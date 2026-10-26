@@ -1,0 +1,552 @@
+"""Small Tkinter center for local workflow definitions, runs, and approvals."""
+
+from __future__ import annotations
+
+import json
+import tkinter as tk
+from tkinter import messagebox, ttk
+from typing import Callable
+
+from .workflow import (
+    WorkflowAuthorizationError,
+    WorkflowService,
+    WorkflowValidationError,
+)
+from .workflow_examples import (
+    device_health_example,
+    local_health_followup_example,
+    workspace_review_example,
+)
+
+RUN_LABELS = {
+    "queued": "待领取", "running": "运行中", "awaiting_approval": "等待审批",
+    "completed": "已完成", "failed": "失败", "cancelled": "已取消",
+    "skipped": "已跳过", "unknown": "结果未知", "needs_review": "需要人工核实",
+}
+STEP_LABELS = {
+    "pending": "待执行", "claimed": "已领取", "running": "运行中",
+    "awaiting_approval": "等待审批", "completed": "已完成", "failed": "失败",
+    "cancelled": "已取消", "skipped": "未执行", "unknown": "结果未知",
+    "needs_review": "需要人工核实",
+}
+
+
+class WorkflowCenterWindow:
+    """User-facing configuration and review UI; execution always uses WorkflowRunner."""
+
+    def __init__(
+        self, parent: tk.Misc, service: WorkflowService,
+        submit_run: Callable[[str], object],
+    ) -> None:
+        self.service = service
+        self.submit_run = submit_run
+        self.window = tk.Toplevel(parent)
+        self.window.title("本地工作流中心")
+        self.window.geometry("1080x760")
+        self.window.minsize(900, 620)
+        self.window.transient(parent)
+        self.window.protocol("WM_DELETE_WINDOW", self.close)
+        self._workflow_ids: list[str] = []
+        self._run_ids: list[str] = []
+        self._approval_ids: list[str] = []
+        self._closed = False
+        self._build()
+        self.refresh()
+        self._poll_id = self.window.after(5000, self._poll)
+
+    def _build(self) -> None:
+        outer = ttk.Frame(self.window, padding=12)
+        outer.pack(fill="both", expand=True)
+        ttk.Label(
+            outer,
+            text="仅执行已审核的结构化内置步骤。工作空间启动会暂停在完整计划审批处，并再次检查底层权限。",
+            wraplength=1000,
+        ).pack(anchor="w", pady=(0, 8))
+        panes = ttk.Panedwindow(outer, orient="horizontal")
+        panes.pack(fill="both", expand=True)
+
+        left = ttk.Frame(panes, padding=(0, 0, 8, 0))
+        right = ttk.Frame(panes)
+        panes.add(left, weight=1)
+        panes.add(right, weight=2)
+        ttk.Label(left, text="工作流定义").pack(anchor="w")
+        self.workflow_list = tk.Listbox(left, activestyle="none", height=12)
+        self.workflow_list.pack(fill="both", expand=True, pady=(4, 6))
+        self.workflow_list.bind("<<ListboxSelect>>", self._render_workflow)
+        self.workflow_detail = tk.Text(left, height=10, wrap="word", state="disabled")
+        self.workflow_detail.pack(fill="both", expand=True)
+        controls = ttk.Frame(left)
+        controls.pack(fill="x", pady=(6, 0))
+        for text, command in (
+            ("新建", self.create), ("编辑", self.edit), ("复制", self.copy),
+            ("启用 / 停用", self.toggle_enabled), ("删除配置", self.delete),
+        ):
+            ttk.Button(controls, text=text, command=command).pack(side="left", padx=(0, 3))
+        ttk.Button(left, text="预览并运行", command=self.start).pack(anchor="w", pady=(6, 0))
+        ttk.Button(left, text="创建两个内置示例", command=self.create_demos).pack(anchor="w", pady=(4, 0))
+
+        ttk.Label(right, text="运行历史与逐步状态").pack(anchor="w")
+        self.run_list = ttk.Treeview(
+            right, columns=("created", "name", "version", "state", "progress"),
+            show="headings", height=9,
+        )
+        for key, title, width in (
+            ("created", "开始时间", 140), ("name", "工作流", 180),
+            ("version", "版本", 55), ("state", "状态", 90), ("progress", "进度", 140),
+        ):
+            self.run_list.heading(key, text=title)
+            self.run_list.column(key, width=width, stretch=key in {"name", "progress"})
+        self.run_list.pack(fill="x", expand=False, pady=(4, 3))
+        self.run_list.bind("<<TreeviewSelect>>", self._render_run)
+        run_buttons = ttk.Frame(right)
+        run_buttons.pack(fill="x", pady=(0, 4))
+        ttk.Button(run_buttons, text="刷新状态", command=self.refresh).pack(side="left")
+        ttk.Button(run_buttons, text="取消后续步骤", command=self.cancel_run).pack(side="left", padx=6)
+        self.run_detail = tk.Text(right, height=12, wrap="word", state="disabled")
+        self.run_detail.pack(fill="both", expand=True)
+
+        ttk.Label(right, text="待审批操作计划").pack(anchor="w", pady=(8, 0))
+        self.approval_list = tk.Listbox(right, activestyle="none", height=4)
+        self.approval_list.pack(fill="x", pady=(4, 4))
+        self.approval_list.bind("<<ListboxSelect>>", self._render_approval)
+        approval_buttons = ttk.Frame(right)
+        approval_buttons.pack(fill="x")
+        ttk.Button(approval_buttons, text="查看完整计划", command=self.show_approval).pack(side="left")
+        ttk.Button(approval_buttons, text="批准并继续", command=lambda: self.decide(True)).pack(side="left", padx=6)
+        ttk.Button(approval_buttons, text="拒绝并停止", command=lambda: self.decide(False)).pack(side="left")
+        self.approval_detail = tk.Text(right, height=10, wrap="word", state="disabled")
+        self.approval_detail.pack(fill="both", expand=True, pady=(4, 0))
+
+    def refresh(self) -> None:
+        if self._closed:
+            return
+        selected_workflow = self._selected_workflow_id()
+        self._workflow_ids = []
+        self.workflow_list.delete(0, tk.END)
+        for row in self.service.list_workflows():
+            self._workflow_ids.append(str(row["workflow_id"]))
+            state = "已启用" if row["enabled"] and row["authorized_version"] == row["version"] else "已停用 / 未授权"
+            self.workflow_list.insert(
+                tk.END, f"{row['name']}｜v{row['version']}｜{state}｜{len(row['definition'].get('steps', []))} 步",
+            )
+        if selected_workflow in self._workflow_ids:
+            index = self._workflow_ids.index(selected_workflow)
+        else:
+            index = 0 if self._workflow_ids else None
+        if index is not None:
+            self.workflow_list.selection_clear(0, tk.END)
+            self.workflow_list.selection_set(index)
+            self._render_workflow()
+
+        selected_run = self._selected_run_id()
+        self._run_ids = []
+        for item in self.run_list.get_children():
+            self.run_list.delete(item)
+        for row in self.service.list_runs(limit=100):
+            run_id = str(row["run_id"])
+            self._run_ids.append(run_id)
+            steps = self.service.run_steps(run_id)
+            complete = sum(1 for step in steps if step["state"] == "completed")
+            current = next((step["step_id"] for step in steps
+                            if step["state"] in {"claimed", "running", "awaiting_approval"}), None)
+            progress = f"{complete}/{len(steps)}" + (f"｜{current}" if current else "")
+            self.run_list.insert("", "end", iid=run_id, values=(
+                row["created_at_utc"], row["workflow_name"], f"v{row['workflow_version']}",
+                RUN_LABELS.get(str(row["state"]), str(row["state"])), progress,
+            ))
+        if selected_run in self._run_ids:
+            self.run_list.selection_set(selected_run)
+            self._render_run()
+        elif self._run_ids:
+            self.run_list.selection_set(self._run_ids[0])
+            self._render_run()
+
+        approvals = self.service.pending_approvals()
+        selected_approval = self._selected_approval_id()
+        self._approval_ids = []
+        self.approval_list.delete(0, tk.END)
+        for approval in approvals:
+            self._approval_ids.append(str(approval["approval_id"]))
+            target = approval["target"]
+            self.approval_list.insert(
+                tk.END,
+                f"{approval['workflow_name']}｜{target.get('workspace_name', '目标未知')}｜到期 {approval['expires_at_utc']}",
+            )
+        if selected_approval in self._approval_ids:
+            index = self._approval_ids.index(selected_approval)
+        else:
+            index = 0 if self._approval_ids else None
+        if index is not None:
+            self.approval_list.selection_set(index)
+            self._render_approval()
+        else:
+            self._set_text(self.approval_detail, "当前没有待审批操作计划。")
+
+    def select_workflow_id(self, workflow_id: str) -> bool:
+        """Select an existing workflow without previewing or starting a run."""
+        index = next((i for i, item in enumerate(self._workflow_ids) if item == workflow_id), None)
+        if index is None:
+            messagebox.showwarning(
+                "工作流已变化", "该工作流已删除或不可用；没有创建运行任务。", parent=self.window,
+            )
+            return False
+        self.workflow_list.selection_clear(0, tk.END)
+        self.workflow_list.selection_set(index)
+        self.workflow_list.activate(index)
+        self._render_workflow()
+        return True
+
+    def select_run_id(self, run_id: str) -> bool:
+        """Focus an existing run without approving or advancing it."""
+        if self._closed:
+            return False
+        self.refresh()
+        if run_id not in self._run_ids:
+            return False
+        try:
+            self.run_list.selection_set(run_id)
+            self.run_list.focus(run_id)
+            self._render_run()
+        except tk.TclError:
+            return False
+        return True
+
+    def _selected_workflow_id(self) -> str | None:
+        selected = self.workflow_list.curselection()
+        return self._workflow_ids[selected[0]] if selected and selected[0] < len(self._workflow_ids) else None
+
+    def _selected_run_id(self) -> str | None:
+        selected = self.run_list.selection()
+        return str(selected[0]) if selected else None
+
+    def _selected_approval_id(self) -> str | None:
+        selected = self.approval_list.curselection()
+        return self._approval_ids[selected[0]] if selected and selected[0] < len(self._approval_ids) else None
+
+    def _render_workflow(self, _event: object = None) -> None:
+        workflow_id = self._selected_workflow_id()
+        row = self.service.get_workflow(workflow_id) if workflow_id else None
+        if row is None:
+            self._set_text(self.workflow_detail, "请选择工作流。")
+            return
+        lines = [
+            f"{row['name']}（{row['workflow_id']}）",
+            f"版本：v{row['version']}；授权版本：{row['authorized_version'] or '无'}",
+            f"说明：{row['description'] or '无'}",
+            "步骤顺序：",
+        ]
+        for index, step in enumerate(row["definition"].get("steps", []), 1):
+            lines.append(f"  {index}. {step['id']}｜{step['type']}｜{json.dumps(step, ensure_ascii=False, sort_keys=True)}")
+        self._set_text(self.workflow_detail, "\n".join(lines))
+
+    def _render_run(self, _event: object = None) -> None:
+        run_id = self._selected_run_id()
+        run = self.service.run(run_id) if run_id else None
+        if run is None:
+            self._set_text(self.run_detail, "选择一条运行记录以查看逐步状态。")
+            return
+        lines = [
+            f"运行 ID：{run['run_id']}",
+            f"定义：{run['workflow_name']} v{run['workflow_version']}（执行快照）",
+            f"来源：{run['source_kind']}；状态：{RUN_LABELS.get(run['state'], run['state'])}",
+            f"失败原因：{run['failure_reason'] or '无'}",
+            "步骤：",
+        ]
+        for step in run["steps"]:
+            lines.append(
+                f"  {step['step_order'] + 1}. {step['step_id']}｜{step['step_type']}｜"
+                f"{STEP_LABELS.get(step['state'], step['state'])}｜尝试 {step['attempt_count']} 次"
+            )
+            if step.get("result"):
+                lines.append(f"     结果：{json.dumps(step['result'], ensure_ascii=False, sort_keys=True)}")
+            if step.get("failure_reason"):
+                lines.append(f"     原因：{step['failure_reason']}")
+        activities = self.service.activities_for_run(str(run["run_id"]))
+        if activities:
+            lines.append("本地提醒与记录：")
+            for activity in activities:
+                lines.append(f"  {activity['title']}｜{activity['created_at_utc']}")
+                lines.append(f"     {activity['content']}")
+        self._set_text(self.run_detail, "\n".join(lines))
+
+    def _render_approval(self, _event: object = None) -> None:
+        approval_id = self._selected_approval_id()
+        approval = next((item for item in self.service.pending_approvals()
+                         if item["approval_id"] == approval_id), None)
+        if approval is None:
+            self._set_text(self.approval_detail, "请选择待审批计划。")
+            return
+        self._set_text(self.approval_detail, _approval_text(approval))
+
+    def show_approval(self) -> None:
+        approval_id = self._selected_approval_id()
+        approval = next((item for item in self.service.pending_approvals()
+                         if item["approval_id"] == approval_id), None)
+        if approval is None:
+            messagebox.showinfo("工作流审批", "当前没有待审批计划。", parent=self.window)
+            return
+        dialog = tk.Toplevel(self.window)
+        dialog.title("完整工作流操作计划")
+        dialog.geometry("760x600")
+        text = tk.Text(dialog, wrap="word")
+        text.pack(fill="both", expand=True, padx=10, pady=10)
+        text.insert("1.0", _approval_text(approval))
+        text.configure(state="disabled")
+
+    def create(self) -> None:
+        self._definition_dialog(None)
+
+    def edit(self) -> None:
+        workflow_id = self._selected_workflow_id()
+        workflow = self.service.get_workflow(workflow_id) if workflow_id else None
+        if workflow is None:
+            messagebox.showinfo("工作流", "请先选择工作流。", parent=self.window)
+            return
+        self._definition_dialog(workflow)
+
+    def _definition_dialog(self, workflow: dict | None) -> None:
+        dialog = tk.Toplevel(self.window)
+        dialog.title("新建工作流" if workflow is None else f"编辑工作流 v{workflow['version']}（生成新版本）")
+        dialog.geometry("760x720")
+        dialog.transient(self.window)
+        frame = ttk.Frame(dialog, padding=10)
+        frame.pack(fill="both", expand=True)
+        frame.columnconfigure(1, weight=1)
+        ttk.Label(frame, text="名称").grid(row=0, column=0, sticky="w", pady=3)
+        name = tk.StringVar(value=str(workflow["name"]) if workflow else "")
+        ttk.Entry(frame, textvariable=name).grid(row=0, column=1, sticky="ew", pady=3)
+        ttk.Label(frame, text="说明").grid(row=1, column=0, sticky="w", pady=3)
+        description = tk.StringVar(value=str(workflow["description"]) if workflow else "")
+        ttk.Entry(frame, textvariable=description).grid(row=1, column=1, sticky="ew", pady=3)
+        ttk.Label(
+            frame,
+            text="在下面编辑严格 JSON：2–8 步，只接受 device_status、diagnostic_summary、workspace_check、authorized_targets_check、notification、record_event、execution_summary、approval、workspace_launch。工作空间启动必须紧邻匹配的审批步骤。",
+            wraplength=720,
+        ).grid(row=2, column=0, columnspan=2, sticky="w", pady=(8, 4))
+        definition_text = tk.Text(frame, wrap="none", height=28)
+        definition_text.grid(row=3, column=0, columnspan=2, sticky="nsew")
+        frame.rowconfigure(3, weight=1)
+        definition = workflow["definition"] if workflow else _demo_definition()
+        definition_text.insert("1.0", json.dumps(definition, ensure_ascii=False, indent=2))
+
+        buttons = ttk.Frame(frame)
+        buttons.grid(row=4, column=0, columnspan=2, sticky="w", pady=(8, 0))
+
+        def save() -> None:
+            try:
+                parsed = json.loads(definition_text.get("1.0", "end-1c"))
+                if workflow is None:
+                    self.service.create_workflow(name.get(), description.get(), parsed)
+                else:
+                    self.service.update_workflow(
+                        str(workflow["workflow_id"]), int(workflow["version"]),
+                        name.get(), description.get(), parsed,
+                    )
+            except (json.JSONDecodeError, WorkflowValidationError, WorkflowAuthorizationError, ValueError) as exc:
+                messagebox.showerror("工作流未保存", str(exc), parent=dialog)
+                return
+            dialog.destroy()
+            self.refresh()
+
+        ttk.Button(buttons, text="保存（新建 / 新版本均保持停用）", command=save).pack(side="left")
+        ttk.Button(buttons, text="取消", command=dialog.destroy).pack(side="left", padx=6)
+
+    def copy(self) -> None:
+        workflow_id = self._selected_workflow_id()
+        if not workflow_id:
+            return
+        try:
+            copied = self.service.copy_workflow(workflow_id)
+            self.refresh()
+            if copied in self._workflow_ids:
+                self.workflow_list.selection_set(self._workflow_ids.index(copied))
+                self._render_workflow()
+        except (ValueError, WorkflowAuthorizationError) as exc:
+            messagebox.showerror("复制失败", str(exc), parent=self.window)
+
+    def create_demos(self) -> None:
+        existing = {str(row["name"]) for row in self.service.list_workflows()}
+        created: list[str] = []
+        for factory in (device_health_example, local_health_followup_example):
+            name, description, definition = factory()
+            if name not in existing:
+                self.service.create_workflow(name, description, definition)
+                created.append(name)
+        workspaces = self.service.store.connection.execute(
+            "SELECT workspace_id FROM workspaces WHERE enabled = 1 ORDER BY name COLLATE NOCASE, workspace_id LIMIT 1"
+        ).fetchone()
+        if workspaces is not None:
+            name, description, definition = workspace_review_example(str(workspaces["workspace_id"]))
+            if name not in existing:
+                self.service.create_workflow(name, description, definition)
+                created.append(name)
+        self.refresh()
+        messagebox.showinfo(
+            "内置工作流示例",
+            "已创建并保持停用：\n" + ("\n".join(created) if created else "这些示例已经存在。")
+            + ("\n包含工作空间审批示例。" if workspaces is not None else "\n配置并授权工作空间后，可另建工作空间审批示例。"),
+            parent=self.window,
+        )
+
+    def toggle_enabled(self) -> None:
+        workflow_id = self._selected_workflow_id()
+        row = self.service.get_workflow(workflow_id) if workflow_id else None
+        if row is None:
+            return
+        enable = not (bool(row["enabled"]) and row["authorized_version"] == row["version"])
+        prompt = (
+            f"启用并确认工作流 v{row['version']}？执行前仍会逐步检查权限，工作空间启动还需审批。"
+            if enable else "停用该工作流？尚未开始的步骤和待审批计划会停止；已经进入执行区间的当前步骤可安全收尾，后续步骤会停止。"
+        )
+        if not messagebox.askyesno("确认工作流状态", prompt, parent=self.window):
+            return
+        try:
+            self.service.set_workflow_enabled(
+                str(row["workflow_id"]), enable, int(row["version"]), user_confirmed=True,
+            )
+            self.refresh()
+        except (ValueError, WorkflowAuthorizationError) as exc:
+            messagebox.showerror("状态未变更", str(exc), parent=self.window)
+
+    def delete(self) -> None:
+        workflow_id = self._selected_workflow_id()
+        row = self.service.get_workflow(workflow_id) if workflow_id else None
+        if row is None:
+            return
+        if not messagebox.askyesno(
+            "删除工作流配置", "删除配置并保留所有版本和运行历史？", parent=self.window,
+        ):
+            return
+        try:
+            self.service.delete_workflow(
+                str(row["workflow_id"]), int(row["version"]), user_confirmed=True,
+            )
+            self.refresh()
+        except (ValueError, WorkflowAuthorizationError) as exc:
+            messagebox.showerror("删除失败", str(exc), parent=self.window)
+
+    def start(self, *, expected_version: int | None = None) -> str | None:
+        workflow_id = self._selected_workflow_id()
+        row = self.service.get_workflow(workflow_id) if workflow_id else None
+        if row is None:
+            messagebox.showinfo("工作流运行", "请先选择一个工作流。", parent=self.window)
+            return None
+        if expected_version is not None and int(row["version"]) != expected_version:
+            messagebox.showwarning(
+                "工作流已变化",
+                "所选工作流在命令检索后已修改。没有创建运行任务；请重新查看完整计划后再启动。",
+                parent=self.window,
+            )
+            self.refresh()
+            return None
+        preview = "\n".join(
+            f"{index}. {step['id']}｜{step['type']}｜{json.dumps(step, ensure_ascii=False, sort_keys=True)}"
+            for index, step in enumerate(row["definition"]["steps"], 1)
+        )
+        if not messagebox.askyesno(
+            "确认启动工作流", f"启动 {row['name']} v{row['version']}？\n\n执行计划：\n{preview}",
+            parent=self.window,
+        ):
+            return None
+        try:
+            run_id = self.service.start_run(
+                str(row["workflow_id"]), expected_version=int(row["version"]), user_confirmed=True,
+            )
+            self.submit_run(run_id)
+            self.refresh()
+            return run_id
+        except (ValueError, WorkflowAuthorizationError) as exc:
+            messagebox.showerror("无法启动工作流", str(exc), parent=self.window)
+            return None
+
+    def cancel_run(self) -> None:
+        run_id = self._selected_run_id()
+        if not run_id:
+            return
+        if not messagebox.askyesno(
+            "取消后续步骤", "停止后续尚未执行的步骤？当前已经进入执行区间的单项可能先完成。",
+            parent=self.window,
+        ):
+            return
+        try:
+            state = self.service.cancel(run_id)
+            messagebox.showinfo("工作流", f"取消状态：{state}", parent=self.window)
+            self.refresh()
+        except (ValueError, WorkflowAuthorizationError) as exc:
+            messagebox.showerror("无法取消", str(exc), parent=self.window)
+
+    def decide(self, approved: bool) -> None:
+        approval_id = self._selected_approval_id()
+        if not approval_id:
+            messagebox.showinfo("工作流审批", "请先选择待审批计划。", parent=self.window)
+            return
+        approval = next((item for item in self.service.pending_approvals()
+                         if item["approval_id"] == approval_id), None)
+        if approval is None:
+            self.refresh()
+            return
+        title = "批准并继续" if approved else "拒绝并停止"
+        if not messagebox.askyesno(title, _approval_text(approval), parent=self.window):
+            return
+        try:
+            run_id = self.service.decide_approval(approval_id, approved=approved)
+            if approved:
+                self.submit_run(run_id)
+            self.refresh()
+        except (ValueError, WorkflowAuthorizationError) as exc:
+            messagebox.showerror("审批未提交", str(exc), parent=self.window)
+            self.refresh()
+
+    def _poll(self) -> None:
+        self._poll_id = None
+        if self._closed:
+            return
+        self.refresh()
+        try:
+            self._poll_id = self.window.after(5000, self._poll)
+        except tk.TclError:
+            self._poll_id = None
+
+    def close(self) -> None:
+        self._closed = True
+        if getattr(self, "_poll_id", None) is not None:
+            try:
+                self.window.after_cancel(self._poll_id)
+            except tk.TclError:
+                pass
+        self.window.destroy()
+
+    @staticmethod
+    def _set_text(widget: tk.Text, value: str) -> None:
+        widget.configure(state="normal")
+        widget.delete("1.0", tk.END)
+        widget.insert("1.0", value)
+        widget.configure(state="disabled")
+
+
+def _approval_text(approval: dict) -> str:
+    target = approval["target"]
+    lines = [
+        f"工作流：{approval['workflow_name']} v{approval['workflow_version']}",
+        f"运行：{approval['run_id']}",
+        f"审批步骤：{approval['step_id']}",
+        f"计划版本校验：{approval['plan_version']}",
+        f"到期：{approval['expires_at_utc']}",
+        f"要求权限：{', '.join(approval['required_permissions'])}",
+        f"操作：{target.get('operation', '未知')}",
+        f"目标：{target.get('workspace_name', '未知工作空间')}（{target.get('workspace_id', '未知')}）",
+        f"设备状态：{target.get('device_state', '未知')}；{target.get('device_warning', '')}",
+        f"审批提示：{target.get('prompt', '')}",
+        "逐项计划：",
+    ]
+    for item in target.get("items", []):
+        lines.append(
+            f"  {item.get('item_index', 0) + 1}. {item.get('target_type')}｜{item.get('display_name')}｜"
+            f"{item.get('target_path')}｜{item.get('state')}｜{item.get('result_detail', '')}"
+        )
+    lines.append("批准只消费一次本计划；底层应用与目录权限仍会在执行前复核。")
+    return "\n".join(lines)
+
+
+def _demo_definition() -> dict:
+    return device_health_example()[2]

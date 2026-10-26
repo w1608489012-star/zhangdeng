@@ -1,0 +1,58 @@
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+.build-env/
+venv/
+env/
+
+# Generated build output
+/build/
+/dist/
+*.egg-info/
+*.exe
+*.dll
+*.pyd
+*.msi
+/SuperBrain.spec
+
+# Local logs and test output
+*.log
+logs/
+test-results/
+TEST-RESULTS*.md
+.coverage
+coverage.xml
+
+# Local user data and credentials
+data/
+userdata/
+user-data/
+exports/
+backups/
+config.ini
+.env*
+!.env.example
+secrets/
+credentials/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Databases are local data except the four reviewed migration fixtures
+*.db
+*.db3
+*.sqlite
+*.sqlite3
+!tests/fixtures/sb004b-schema-v8.sqlite3
+!tests/fixtures/sb005a-schema-v9.sqlite3
+!tests/fixtures/sb005e-schema-v10.sqlite3
+!tests/fixtures/sb006a-schema-v11.sqlite3
+
+# Keep the documented synthetic example; ignore other archives
+*.zip
+!examples/sb-005d-diagnostic-example.zip
