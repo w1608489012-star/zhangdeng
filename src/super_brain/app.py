@@ -2033,7 +2033,10 @@ class SuperBrainApp:
         if self._closing or not self.controller.running:
             return
         try:
-            previous_sample = self.store.latest_sample()
+            previous_sample_row = self.store.latest_sample()
+            previous_sample = (
+                dict(previous_sample_row) if previous_sample_row is not None else None
+            )
             result = self.controller.tick()
         except Exception as exc:
             self._pause_monitoring_after_error("本地采集或记录", exc)
@@ -2051,9 +2054,9 @@ class SuperBrainApp:
                     errors, "等待任务协调", self.coordination.recheck_waiting,
                 )
                 if (previous_sample is not None
-                        and previous_sample.power_state in {"plugged_in", "unplugged"}
+                        and previous_sample["power_state"] in {"plugged_in", "unplugged"}
                         and sample.power_state in {"plugged_in", "unplugged"}
-                        and previous_sample.power_state != sample.power_state):
+                        and previous_sample["power_state"] != sample.power_state):
                     occurred = sample.timestamp_utc.isoformat(timespec="seconds")
                     self._run_monitor_update(
                         errors,
@@ -2078,7 +2081,7 @@ class SuperBrainApp:
                 )
                 if (transition.started is not None or transition.ended_at is not None
                         or (previous_sample is not None
-                            and previous_sample.power_state != sample.power_state)):
+                            and previous_sample["power_state"] != sample.power_state)):
                     self._run_monitor_update(
                         errors, "情境建议触发", lambda: self._request_scenario_advice("device_state_changed"),
                     )
