@@ -42,6 +42,7 @@ class SettingsCenterWindow:
         self._preferences_notice: str | None = None
         self._shortcut_editor: ShortcutEditor | None = None
         self._logo = None
+        self._preference_vars: dict[str, tk.StringVar] = {}
 
         self.window = tk.Toplevel(master)
         self.window.title("掌灯 · 设置与功能状态")
@@ -112,7 +113,9 @@ class SettingsCenterWindow:
         except (AttributeError, tk.TclError):
             in_window = event is None
         if in_window:
-            self.refresh_state()
+            # A child control can receive focus while the combobox popdown is active.
+            # Refresh state without destroying and recreating that active widget.
+            self.refresh_state(redraw=False)
 
     def _update_scroll_region(self, _event=None) -> None:
         if not self._closed:
@@ -197,11 +200,24 @@ class SettingsCenterWindow:
                 self._search_changed()
             else:
                 self.show_category(self._selected_category, reload=False)
+        else:
+            self._sync_preference_controls()
 
     def _replace_rows(self) -> None:
         assert self._row_frame is not None
         for child in self._row_frame.winfo_children():
             child.destroy()
+        self._preference_vars.clear()
+
+    def _sync_preference_controls(self) -> None:
+        current = {
+            "theme": "深色" if self._preferences.theme == "dark" else "浅色",
+            "density": "紧凑" if self._preferences.density == "compact" else "标准",
+        }
+        for control_id, variable in self._preference_vars.items():
+            value = current.get(control_id)
+            if value is not None and variable.get() != value:
+                variable.set(value)
 
     def _render_entry(self, entry: SettingEntry, category_title: str) -> None:
         assert self._row_frame is not None
@@ -232,6 +248,7 @@ class SettingsCenterWindow:
             variable = tk.StringVar(value=("深色" if self._preferences.theme == "dark" else "浅色")
                                     if entry.control_id == "theme" else
                                     ("紧凑" if self._preferences.density == "compact" else "标准"))
+            self._preference_vars[entry.control_id] = variable
             values = ("浅色", "深色") if entry.control_id == "theme" else ("标准", "紧凑")
             widget = ttk.Combobox(row, textvariable=variable, values=values, state="readonly", width=10)
             widget.bind("<<ComboboxSelected>>", lambda _e, control=entry.control_id, var=variable: self._change_preference(control, var))

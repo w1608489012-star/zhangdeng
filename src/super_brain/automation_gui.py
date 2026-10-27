@@ -122,7 +122,8 @@ class AutomationCenterWindow:
         row = ttk.Frame(form)
         row.pack(fill="x")
         ttk.Label(row, text="名称").pack(side="left")
-        ttk.Entry(row, textvariable=self.workspace_name, width=28).pack(side="left", padx=(4, 12))
+        self.workspace_name_entry = ttk.Entry(row, textvariable=self.workspace_name, width=28)
+        self.workspace_name_entry.pack(side="left", padx=(4, 12))
         ttk.Label(row, text="说明").pack(side="left")
         ttk.Entry(row, textvariable=self.workspace_description).pack(side="left", fill="x", expand=True, padx=(4, 0))
         target_row = ttk.Frame(form)
@@ -326,6 +327,8 @@ class AutomationCenterWindow:
         self.workspace_description.set("")
         self._workspace_items = []
         self._render_workspace_items()
+        self.status_var.set("新建状态：填写名称和目标后保存；现有工作空间不会被覆盖。")
+        self.workspace_name_entry.focus_set()
 
     def _render_workspace_items(self) -> None:
         self.workspace_item_list.delete(0, tk.END)
@@ -880,8 +883,9 @@ class AutomationCenterWindow:
         try:
             request = self.clipboard_tasks.approve_preview(preview, user_confirmed=True)
         except Exception as exc:
-            self.clipboard_info.set("授权状态已变化；没有写回。")
-            self.clear_clipboard_preview()
+            self.clear_clipboard_preview(
+                status_message="授权状态已变化；写回未完成，预览正文已清除。",
+            )
             messagebox.showerror("剪贴板任务已拒绝", str(exc), parent=self.window)
             return
         self._clipboard_preview = None
@@ -894,7 +898,9 @@ class AutomationCenterWindow:
                            request, self.clipboard,
                            meta={"task_id": request.task_id})
 
-    def clear_clipboard_preview(self) -> None:
+    def clear_clipboard_preview(
+        self, *, status_message: str = "预览已清除；没有创建剪贴板历史。",
+    ) -> None:
         self._clipboard_generation = getattr(self, "_clipboard_generation", 0) + 1
         if getattr(self, "_active_kind", None) in {"clipboard_read", "clipboard_transform"}:
             active_future = getattr(self, "_active_future", None)
@@ -924,7 +930,7 @@ class AutomationCenterWindow:
         if hasattr(self, "write_clipboard_button"):
             self.write_clipboard_button.configure(state="disabled")
         if hasattr(self, "clipboard_info"):
-            self.clipboard_info.set("预览已清除；没有创建剪贴板历史。")
+            self.clipboard_info.set(status_message)
 
     def _ensure_idle(self) -> bool:
         if self._active_future is None:
@@ -992,12 +998,12 @@ class AutomationCenterWindow:
                     result = json.loads(str(task["result_json"] or "{}"))
                 except (TypeError, ValueError, json.JSONDecodeError):
                     result = {}
-            self.clipboard_info.set(
-                "剪贴板最终状态未知，请人工检查；不会自动重试。"
+            status_message = (
+                "剪贴板最终状态未知；预览正文已清除，请人工检查；不会自动重试。"
                 if result.get("category") == "write_state_uncertain"
-                else "写回未完成；仅记录状态类别，正文不会进入日志。"
+                else "剪贴板写回未完成；预览正文已清除。仅保留状态类别，不保存正文。"
             )
-            self.clear_clipboard_preview()
+            self.clear_clipboard_preview(status_message=status_message)
         elif kind == "application":
             task_id = str(meta.get("task_id", ""))
             task = self.store.get_task(task_id) if task_id else None
@@ -1044,12 +1050,12 @@ class AutomationCenterWindow:
             )
         elif kind == "clipboard_write":
             if result.succeeded:
-                self.clipboard_info.set("剪贴板更新完成。")
+                status_message = "剪贴板写回成功；预览正文已清除。"
             elif result.category == "write_state_uncertain":
-                self.clipboard_info.set("剪贴板最终状态未知，请人工检查；不会自动重试。")
+                status_message = "剪贴板最终状态未知；预览正文已清除，请人工检查；不会自动重试。"
             else:
-                self.clipboard_info.set(f"剪贴板操作未完成：{result.category}。")
-            self.clear_clipboard_preview()
+                status_message = f"剪贴板写回未完成（{result.category}）；预览正文已清除。"
+            self.clear_clipboard_preview(status_message=status_message)
         elif kind == "application":
             self.status_var.set(
                 "应用启动请求已发起并确认进程运行。" if result.request_accepted and result.process_confirmed_running

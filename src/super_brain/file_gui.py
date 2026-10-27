@@ -20,6 +20,67 @@ from .tasking import (
 )
 
 
+class _DirectoryPermissionDialog:
+    # One explicit, independent opt-in form for a directory's permissions.
+    def __init__(self, parent: tk.Misc, directory_path: str) -> None:
+        self.result: dict[str, bool] | None = None
+        self.window = tk.Toplevel(parent)
+        self.window.title("登记目录权限")
+        self.window.geometry("640x360")
+        self.window.minsize(560, 320)
+        self.window.transient(parent.winfo_toplevel())
+        self.window.protocol("WM_DELETE_WINDOW", self._cancel)
+
+        body = ttk.Frame(self.window, padding=16)
+        body.pack(fill="both", expand=True)
+        ttk.Label(
+            body,
+            text="分别选择需要的权限。默认全部关闭；搜索不会授予重命名或打开权限。",
+            wraplength=590,
+            justify="left",
+        ).pack(anchor="w", pady=(0, 6))
+        ttk.Label(
+            body, text=f"目录：{directory_path}", wraplength=590, justify="left",
+        ).pack(anchor="w", pady=(0, 10))
+
+        self.allow_search = tk.BooleanVar(master=self.window, value=False)
+        self.allow_rename = tk.BooleanVar(master=self.window, value=False)
+        self.allow_open_directory = tk.BooleanVar(master=self.window, value=False)
+        ttk.Checkbutton(
+            body, text="搜索文件名和基础元数据（不读取文件正文）",
+            variable=self.allow_search,
+        ).pack(anchor="w", pady=3)
+        ttk.Checkbutton(
+            body, text="重命名选定的普通文件（每个计划仍需预览并确认）",
+            variable=self.allow_rename,
+        ).pack(anchor="w", pady=3)
+        ttk.Checkbutton(
+            body, text="在用户主动确认后通过 Windows 打开此目录",
+            variable=self.allow_open_directory,
+        ).pack(anchor="w", pady=3)
+
+        buttons = ttk.Frame(body)
+        buttons.pack(fill="x", side="bottom", pady=(12, 0))
+        ttk.Button(buttons, text="取消", command=self._cancel).pack(side="right")
+        ttk.Button(buttons, text="确认所选权限", command=self._accept).pack(
+            side="right", padx=(0, 6),
+        )
+        self.window.grab_set()
+        self.window.wait_window()
+
+    def _accept(self) -> None:
+        self.result = {
+            "allow_search": bool(self.allow_search.get()),
+            "allow_rename": bool(self.allow_rename.get()),
+            "allow_open_directory": bool(self.allow_open_directory.get()),
+        }
+        self.window.destroy()
+
+    def _cancel(self) -> None:
+        self.result = None
+        self.window.destroy()
+
+
 class FileWorkspaceWindow:
     def __init__(self, parent: tk.Misc, service: TaskService, store: LocalStore, executor) -> None:
         self.parent = parent
@@ -33,6 +94,9 @@ class FileWorkspaceWindow:
         self.window.protocol("WM_DELETE_WINDOW", self.close)
         self._directories: list[dict] = []
         self._hits: dict[str, str] = {}
+        self._search_result_directory_id: int | None = None
+        self._active_search_directory_id: int | None = None
+        self._invalidated_search_task_ids: set[str] = set()
         self._plan_task_id: str | None = None
         self._active_future: Future | None = None
         self._active_kind: str | None = None
@@ -63,6 +127,9 @@ class FileWorkspaceWindow:
         self.directory_var = tk.StringVar()
         self.directory_combo = ttk.Combobox(roots, textvariable=self.directory_var, state="readonly")
         self.directory_combo.pack(side="left", fill="x", expand=True)
+        self.directory_combo.bind(
+            "<<ComboboxSelected>>", self._on_directory_selection_changed,
+        )
         ttk.Button(roots, text="登记本地目录…", command=self.register_directory).pack(side="left", padx=(6, 0))
         ttk.Button(roots, text="停用 / 恢复目录", command=self.toggle_directory).pack(side="left", padx=(6, 0))
         ttk.Button(roots, text="切换搜索授权", command=lambda: self.toggle_grant("file.search", "filesystem.search")).pack(side="left", padx=(6, 0))
@@ -209,29 +276,28 @@ class FileWorkspaceWindow:
             index = next((i for i, item in enumerate(self._directories) if item["id"] == selected_id), 0)
             self.directory_combo.current(index)
 
+    def _request_directory_permissions(self, path: str) -> dict[str, bool] | None:
+        return _DirectoryPermissionDialog(self.window, path).result
+
     def register_directory(self) -> None:
         path = filedialog.askdirectory(parent=self.window, title="选择明确授权的本地目录")
         if not path:
             return
-        allow_search = messagebox.askyesno(
-            "本地目录授权", "允许 file.search 递归读取此目录下的文件名和基础元数据吗？\n不会读取文件正文。",
-            parent=self.window,
-        )
-        allow_rename = messagebox.askyesno(
-            "写入授权确认", "另行允许 file.rename 在此目录内重命名你选定的普通文件吗？\n每个计划仍需逐项预览并再次确认。",
-            parent=self.window,
-        )
-        allow_open_directory = messagebox.askyesno(
-            "打开目录授权", "允许最强大脑在你主动确认后通过 Windows 打开此目录吗？\n工作空间和收藏不会替代这项授权。",
-            parent=self.window,
-        )
-        if not allow_search and not allow_rename and not allow_open_directory:
+        selected = self._request_directory_permissions(path)
+        if selected is None:
+            return
+        permissions = {
+            "allow_search": bool(selected.get("allow_search", False)),
+            "allow_rename": bool(selected.get("allow_rename", False)),
+            "allow_open_directory": bool(selected.get("allow_open_directory", False)),
+        }
+        if not any(permissions.values()):
+            messagebox.showinfo(
+                "目录未授权", "没有选择任何权限；该目录没有登记。", parent=self.window,
+            )
             return
         try:
-            self.service.register_file_directory(
-                path, allow_search=allow_search, allow_rename=allow_rename,
-                allow_open_directory=allow_open_directory,
-            )
+            self.service.register_file_directory(path, **permissions)
         except (OSError, ValueError) as exc:
             messagebox.showerror("目录未授权", str(exc), parent=self.window)
             return
@@ -253,6 +319,8 @@ class FileWorkspaceWindow:
         except Exception as exc:
             messagebox.showerror("目录权限未改变", str(exc), parent=self.window)
             return
+        if not enabled:
+            self._invalidate_search_results(int(item["id"]), "目录已停用")
         self.refresh_directories()
 
     def toggle_grant(self, skill_id: str, permission: str) -> None:
@@ -282,7 +350,62 @@ class FileWorkspaceWindow:
         except Exception as exc:
             messagebox.showerror("目录权限未改变", str(exc), parent=self.window)
             return
+        if not enabled and permission == "filesystem.search":
+            self._invalidate_search_results(
+                int(item["id"]), "搜索权限已撤销",
+            )
         self.refresh_directories()
+
+    def _on_directory_selection_changed(self, _event=None) -> None:
+        selected = self._selected_directory()
+        result_directory_id = getattr(self, "_search_result_directory_id", None)
+        if selected is None or result_directory_id is None:
+            return
+        selected_id = int(selected["id"])
+        if selected_id != result_directory_id:
+            self.result_status.set(
+                f"历史搜索结果来自目录 #{result_directory_id}；当前选择目录 "
+                f"#{selected_id}。请重新搜索以获取当前结果。",
+            )
+
+    def _clear_visible_search_results(self, message: str) -> None:
+        for row_id in self.results.get_children():
+            self.results.delete(row_id)
+        self._hits.clear()
+        self._search_result_directory_id = None
+        self.result_status.set(message)
+
+    def _invalidate_search_results(self, directory_id: int, reason: str) -> None:
+        if getattr(self, "_search_result_directory_id", None) == directory_id:
+            self._clear_visible_search_results(
+                f"历史搜索结果已失效并清除：{reason}。审计记录仍保留。",
+            )
+        if (getattr(self, "_active_kind", None) == "search"
+                and getattr(self, "_active_search_directory_id", None) == directory_id):
+            task_id = getattr(self, "_active_task_id", None)
+            if task_id is not None:
+                invalidated = getattr(self, "_invalidated_search_task_ids", None)
+                if invalidated is not None:
+                    invalidated.add(str(task_id))
+            cancel_event = getattr(self, "_active_cancel", None)
+            if cancel_event is not None:
+                cancel_event.set()
+            self.result_status.set(
+                f"{reason}；正在停止本次搜索，完成后不会显示其结果。审计记录仍保留。",
+            )
+
+    def _search_scope_is_active(self, directory_id: int) -> bool:
+        try:
+            directory = self.store.get_file_directory(directory_id)
+            grant = self.store.file_directory_grant(
+                directory_id, "file.search", "filesystem.search",
+            )
+            return bool(
+                directory is not None and bool(directory["enabled"])
+                and grant is not None and bool(grant["enabled"])
+            )
+        except Exception:
+            return False
 
     @staticmethod
     def _parse_datetime(value: str) -> datetime | None:
@@ -335,6 +458,7 @@ class FileWorkspaceWindow:
         self._current_options = options
         self._active_future = future
         self._active_kind = "search"
+        self._active_search_directory_id = int(directory["id"])
         self._active_request = request
         self._active_cancel = cancel_event
         self._active_task_id = request.authorization.task_id
@@ -390,6 +514,14 @@ class FileWorkspaceWindow:
             return
         kind, task_id = self._active_kind, self._active_task_id
         request, cancel_event = self._active_request, self._active_cancel
+        search_directory_id = getattr(self, "_active_search_directory_id", None)
+        invalidated_search = bool(
+            kind == "search" and task_id is not None
+            and str(task_id) in getattr(self, "_invalidated_search_task_ids", set())
+        )
+        if task_id is not None:
+            getattr(self, "_invalidated_search_task_ids", set()).discard(str(task_id))
+        self._active_search_directory_id = None
         self._active_future = None
         self._active_kind = None
         self._active_cancel = None
@@ -448,27 +580,38 @@ class FileWorkspaceWindow:
             self._waiting_request = None
             self.retry_button.configure(state="disabled")
             if kind == "search":
-                for row_id in self.results.get_children():
-                    self.results.delete(row_id)
-                self._hits.clear()
-                for hit in result.hits:
-                    row_id = self.results.insert(
-                        "", "end", values=(hit.name, hit.extension or "（无扩展名）", hit.size,
-                                           hit.modified_at_utc.isoformat(timespec="seconds"), hit.path),
-                    )
-                    self._hits[row_id] = hit.path
-                errors = f"；读取错误 {len(result.errors)} 项" if result.errors else ""
-                self.result_status.set(
-                    f"匹配 {result.total_matches} 项｜扫描 {result.scanned_entries} 项｜"
-                    f"跳过链接/联接点 {result.skipped_links} 项{errors}"
-                    f"{'｜结果受资源上限截断' if result.truncated else ''}"
-                    f"{'｜已取消' if result.cancelled else ''}"
+                scope_active = (
+                    search_directory_id is not None
+                    and self._search_scope_is_active(int(search_directory_id))
                 )
-                if result.errors:
-                    messagebox.showwarning(
-                        "部分目录无法读取", "搜索已完成，遇到以下读取问题（仅显示前 5 项）：\n\n"
-                        + "\n".join(result.errors[:5]), parent=self.window,
+                if invalidated_search or not scope_active:
+                    self._clear_visible_search_results(
+                        "目录授权已变化；本次搜索结果已清除。审计记录仍保留。",
                     )
+                else:
+                    self._search_result_directory_id = int(search_directory_id)
+                    for row_id in self.results.get_children():
+                        self.results.delete(row_id)
+                    self._hits.clear()
+                    for hit in result.hits:
+                        row_id = self.results.insert(
+                            "", "end", values=(hit.name, hit.extension or "（无扩展名）", hit.size,
+                                               hit.modified_at_utc.isoformat(timespec="seconds"), hit.path),
+                        )
+                        self._hits[row_id] = hit.path
+                    errors = f"；读取错误 {len(result.errors)} 项" if result.errors else ""
+                    self.result_status.set(
+                        f"当前有效搜索结果（目录 #{search_directory_id}）｜"
+                        f"匹配 {result.total_matches} 项｜扫描 {result.scanned_entries} 项｜"
+                        f"跳过链接/联接点 {result.skipped_links} 项{errors}"
+                        f"{'｜结果受资源上限截断' if result.truncated else ''}"
+                        f"{'｜已取消' if result.cancelled else ''}"
+                    )
+                    if result.errors:
+                        messagebox.showwarning(
+                            "部分目录无法读取", "搜索已完成，遇到以下读取问题（仅显示前 5 项）：\n\n"
+                            + "\n".join(result.errors[:5]), parent=self.window,
+                        )
             elif kind == "rename":
                 self.result_status.set(
                     f"重命名任务结束｜成功 {result['succeeded']}｜失败 {result['failed']}｜"
@@ -654,6 +797,9 @@ class FileWorkspaceWindow:
         self._waiting_request = None
         self._active_future = future
         self._active_kind = kind
+        self._active_search_directory_id = (
+            int(request.authorization.directory_id) if kind == "search" else None
+        )
         self._active_request = request
         self._active_task_id = task_id
         self.retry_button.configure(state="disabled")
