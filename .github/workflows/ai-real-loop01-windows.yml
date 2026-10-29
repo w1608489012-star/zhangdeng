@@ -1,0 +1,61 @@
+name: AI Core Windows evidence (AI-REAL-LOOP01)
+
+on:
+  push:
+    branches:
+      - ai-real-loop01
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-real-loop01-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ai-core-windows:
+    name: Controlled AI plan and approval regression
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - name: Check out exact candidate commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+          check-latest: false
+
+      - name: Install fixed development test dependency
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir --only-binary=:all: -r requirements-test.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Validate existing AIC01 AIC02 AIC04 AI protocol and safety loops
+        shell: pwsh
+        env:
+          PYTHONPATH: ${{ github.workspace }}/src
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pytest -q -ra tests/test_sb010a_aic01.py tests/test_sb010b_aic02_workflow_handoff.py tests/test_sb010d_aic04_personalization.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Scope and limitation notice
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          ## AI-REAL-LOOP01 Windows evidence
+          - Tested: AIC01/AIC02/AIC04 existing automated Python regression suites on Windows CI.
+          - Fixed HTTP fixture on 127.0.0.1; not a live LLM.
+          - Temp test database/fixtures only; no real user files, background workers, or uncontrolled actions.
+          - No desktop UI, packaged EXE, hardware-monitoring, real-model, or user UAT claim.
+          - See docs/AI-REAL-LOOP01.md for evidence boundaries.
+          '@ | Add-Content -Path $env:GITHUB_STEP_SUMMARY
