@@ -36,6 +36,10 @@ $pyInstallerVersion = (& python -m PyInstaller --version)
 if ($LASTEXITCODE -ne 0 -or $pyInstallerVersion.Trim() -cne '6.22.3') {
     throw 'Expected PyInstaller 6.22.3.'
 }
+$qtVersion = (& python -c "import PySide6; print(PySide6.__version__)")
+if ($LASTEXITCODE -ne 0 -or $qtVersion.Trim() -cne '6.12.0') {
+    throw 'Expected PySide6 6.12.0.'
+}
 
 $runnerTemp = [System.IO.Path]::GetFullPath($env:RUNNER_TEMP)
 $outputRoot = Join-Path $runnerTemp "zhangdeng-ci-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
@@ -54,8 +58,9 @@ $null = New-Item -ItemType Directory -Path $specRoot
 $entrypoint = Join-Path $projectRoot 'run_super_brain.py'
 $sourcePath = Join-Path $projectRoot 'src'
 $brandAssetPath = Join-Path $sourcePath 'super_brain\assets\zhangdeng'
+$qmlPath = Join-Path $sourcePath 'super_brain\qml'
 $brandIconPath = Join-Path $brandAssetPath 'ico\zhangdeng_windows_adaptive_dark.ico'
-foreach ($requiredPath in @($entrypoint, $brandAssetPath, $brandIconPath)) {
+foreach ($requiredPath in @($entrypoint, $brandAssetPath, $brandIconPath, (Join-Path $qmlPath 'Main.qml'))) {
     if (-not (Test-Path -LiteralPath $requiredPath)) {
         throw 'A required entrypoint or brand asset is missing.'
     }
@@ -70,6 +75,9 @@ $pyInstallerArgs = @(
     '--name', 'SuperBrain',
     '--icon', $brandIconPath,
     '--add-data', "$($brandAssetPath);super_brain/assets/zhangdeng",
+    '--add-data', "$($qmlPath);super_brain/qml",
+    '--collect-all', 'PySide6',
+    '--collect-all', 'shiboken6',
     '--paths', $sourcePath,
     '--distpath', $distRoot,
     '--workpath', $workRoot,
@@ -84,6 +92,7 @@ if ($LASTEXITCODE -ne 0) {
 $executablePath = Join-Path $programRoot 'SuperBrain.exe'
 $internalPath = Join-Path $programRoot '_internal'
 $bundledBrandIcon = Join-Path $internalPath 'super_brain\assets\zhangdeng\ico\zhangdeng_windows_adaptive_dark.ico'
+$bundledQml = Join-Path $internalPath 'super_brain\qml\Main.qml'
 if (-not (Test-Path -LiteralPath $executablePath -PathType Leaf) -or (Get-Item -LiteralPath $executablePath).Length -le 0) {
     throw 'The generated SuperBrain.exe is missing or empty.'
 }
@@ -93,6 +102,9 @@ if (-not (Test-Path -LiteralPath $internalPath -PathType Container) -or
 }
 if (-not (Test-Path -LiteralPath $bundledBrandIcon -PathType Leaf)) {
     throw 'The bundled brand icon resource is missing.'
+}
+if (-not (Test-Path -LiteralPath $bundledQml -PathType Leaf)) {
+    throw 'The bundled Qt Quick interface resource is missing.'
 }
 
 $forbiddenExtensions = @('.db', '.db3', '.sqlite', '.sqlite3', '.log', '.pem', '.key', '.p12', '.pfx')
@@ -114,6 +126,7 @@ $metadata = @(
     "Source ref: $($env:GITHUB_REF)",
     "Python: $expectedPythonVersion",
     'PyInstaller: 6.22.3',
+    'PySide6: 6.12.0',
     'Runner: windows-2022',
     "Workflow run: $($env:GITHUB_RUN_ID)",
     "Run attempt: $($env:GITHUB_RUN_ATTEMPT)",

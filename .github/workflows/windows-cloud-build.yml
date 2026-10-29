@@ -27,21 +27,24 @@ jobs:
           python-version: '3.13.17'
           check-latest: false
 
-      - name: Run FIX01 and FIX02 regressions
+      - name: Install pinned Qt and build tools
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir --only-binary=:all: -r requirements-build.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run existing regressions and Qt Quick read-only UI tests
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $env:PYTHONPATH = Join-Path $env:GITHUB_WORKSPACE 'src'
+          $env:QT_QPA_PLATFORM = 'offscreen'
           python -m unittest discover -s tests -p test_g6b_win01_fix01_layout.py -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p test_g6b_win01_fix02_monitor_poll.py -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Install pinned build tool
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          python -m pip install --disable-pip-version-check --no-input --no-cache-dir --only-binary=:all: 'PyInstaller==6.22.3'
+          python -m unittest discover -s tests -p test_qt_readonly_ui.py -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build and verify onedir candidate

@@ -9,6 +9,9 @@ description = "Offline-first local Windows monitoring, device memory, reviewed s
 requires-python = ">=3.10"
 dependencies = []
 
+[project.optional-dependencies]
+qt = ["PySide6==6.12.0"]
+
 [project.scripts]
 super-brain = "super_brain.app:main"
 
@@ -19,4 +22,4 @@ package-dir = {"" = "src"}
 where = ["src"]
 
 [tool.setuptools.package-data]
-super_brain = ["assets/zhangdeng/ico/*.ico", "assets/zhangdeng/png/*.png"]
+super_brain = ["assets/zhangdeng/ico/*.ico", "assets/zhangdeng/png/*.png", "qml/*.qml"]
