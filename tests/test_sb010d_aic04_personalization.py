@@ -625,6 +625,17 @@ def test_tk_selection_preview_clear_and_feedback_actions(bundle):
             yield from descendants(child)
 
     try:
+        # Exercise the real GUI preflight: choose a loopback port and explicitly
+        # refresh the model list before requesting a preview. Setting model_var
+        # alone is not sufficient because port changes invalidate old models.
+        window.port_var.set("12345")
+        window.load_models()
+        models_deadline = time.monotonic() + 3.0
+        while window._busy and time.monotonic() < models_deadline:
+            root.update()
+        assert not window._busy
+        assert MODEL_ID in window.model_box.cget("values")
+
         window.open_personal_context_dialog()
         dialog = next(
             child for child in window.window.winfo_children()
