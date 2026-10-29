@@ -25,12 +25,15 @@ class QtReadOnlyStatusModel(QObject):
 
     statusChanged = Signal()
     pageChanged = Signal()
+    refreshFeedbackChanged = Signal()
 
     def __init__(self, tk_root: tk.Tk, desktop_app) -> None:
         super().__init__()
         self._tk_root = tk_root
         self._desktop_app = desktop_app
         self._current_page = "overview"
+        self._refresh_feedback = ""
+        self._manual_refresh_count = 0
         self._status = {
             "ai": "未知",
             "proactive": "未知",
@@ -52,7 +55,7 @@ class QtReadOnlyStatusModel(QObject):
             return fallback
         return " ".join(value.split())[:160]
 
-    def refresh(self) -> None:
+    def refresh(self) -> bool:
         """Read the existing field-level UI projection; this method never writes."""
         try:
             snapshot = self._desktop_app._refresh_control_status()
@@ -94,6 +97,28 @@ class QtReadOnlyStatusModel(QObject):
             for key, fallback in fallbacks.items()
         }
         self.statusChanged.emit()
+        return snapshot is not None
+
+    @Property(str, notify=refreshFeedbackChanged)
+    def refreshFeedback(self) -> str:
+        return self._refresh_feedback
+
+    @Slot()
+    def manualRefresh(self) -> None:
+        """Give a visible response to a user click without sampling or executing work."""
+        read_ok = self.refresh()
+        self._manual_refresh_count += 1
+        if not read_ok:
+            result = "状态读取失败；没有启动新采样"
+        elif "暂停" in self._status["monitoring"]:
+            if self._status["captured_at"] == "尚无有效采样":
+                result = "监测已暂停，暂无有效采样；没有启动新采样"
+            else:
+                result = "监测已暂停；已读取现有状态，没有启动新采样"
+        else:
+            result = "已重新读取现有状态；没有启动新采样"
+        self._refresh_feedback = f"第 {self._manual_refresh_count} 次刷新：{result}"
+        self.refreshFeedbackChanged.emit()
 
     @Property(bool, constant=True)
     def readOnly(self) -> bool:
@@ -188,6 +213,22 @@ class QtReadOnlyStatusModel(QObject):
             self._desktop_app.close()
 
 
+def install_qt_legacy_close_handler(tk_root: tk.Tk, desktop_app, qt_window) -> None:
+    """In Qt mode only, closing the revealed Tk root returns to the Qt shell."""
+    def hide_legacy_on_close() -> None:
+        if getattr(desktop_app, "_closing", False):
+            return
+        try:
+            tk_root.withdraw()
+        except tk.TclError:
+            return
+        qt_window.show()
+        qt_window.raise_()
+        qt_window.requestActivate()
+
+    tk_root.protocol("WM_DELETE_WINDOW", hide_legacy_on_close)
+
+
 def run_qt_app(tk_root: tk.Tk, desktop_app) -> int:
     """Run Qt Quick while pumping the existing Tk-owned application lifecycle."""
     qt_app = QGuiApplication.instance() or QGuiApplication([sys.argv[0]])
@@ -229,6 +270,7 @@ def run_qt_app(tk_root: tk.Tk, desktop_app) -> int:
         run_event_loop = qt_app.exec
         return run_event_loop()
 
+    install_qt_legacy_close_handler(tk_root, desktop_app, engine.rootObjects()[0])
     status_timer.timeout.connect(controller.refresh)
     status_timer.start()
     controller.refresh()
