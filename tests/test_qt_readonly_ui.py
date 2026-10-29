@@ -111,7 +111,7 @@ class QtReadOnlyUiTests(unittest.TestCase):
         engine.deleteLater()
 
     def test_button_content_displays_labels_at_wide_and_compact_widths(self) -> None:
-        """Check the actual Qt Quick contentItem, not only Button.text."""
+        """Inspect the rendered Button.contentItem Text, not only Button.text."""
         engine = QQmlApplicationEngine()
         engine.rootContext().setContextProperty("controller", self.controller)
         engine.load(QUrl.fromLocalFile(str(ROOT / "src" / "super_brain" / "qml" / "Main.qml")))
@@ -120,42 +120,46 @@ class QtReadOnlyUiTests(unittest.TestCase):
         window.show()
         self.qt_app.processEvents()
 
-        def assert_content_label(button_name: str, expected: str) -> None:
-            button = window.findChild(QObject, button_name)
-            self.assertIsNotNone(button, button_name)
-            self.assertEqual(button.property("text"), expected, button_name)
-            content_item = button.property("contentItem")
-            self.assertIsNotNone(content_item, button_name)
-            self.assertEqual(content_item.property("text"), expected, button_name)
-            self.assertTrue(bool(content_item.property("visible")), button_name)
-            self.assertGreater(float(content_item.property("width")), 0.0, button_name)
-            self.assertGreater(float(content_item.property("height")), 0.0, button_name)
+        def visual_items(item):
+            """Repeater delegates are visual children; do not rely on QObject names."""
+            yield item
+            for child in item.childItems():
+                yield from visual_items(child)
 
-        for name, label in (
-            ("navButton-overview", "⌂   总览"),
-            ("navButton-device", "◉   设备状态"),
-            ("navButton-safety", "◇   AI 与授权"),
-            ("navButton-about", "⋯   关于与回退"),
-            ("openLegacyButton", "打开旧版工作台"),
-            ("refreshButton", "刷新"),
+        def assert_visible_button_label(expected: str) -> None:
+            candidates = [
+                item for item in visual_items(window.contentItem())
+                if item.property("text") == expected
+                and item.property("contentItem") is not None
+                and bool(item.property("visible"))
+            ]
+            self.assertTrue(candidates, f"No visible button with text {expected!r}")
+            for button in candidates:
+                content_item = button.property("contentItem")
+                self.assertEqual(content_item.property("text"), expected)
+                self.assertTrue(bool(content_item.property("visible")))
+                self.assertGreater(float(content_item.property("width")), 0.0)
+                self.assertGreater(float(content_item.property("height")), 0.0)
+
+        for label in (
+            "⌂   总览",
+            "◉   设备状态",
+            "◇   AI 与授权",
+            "⋯   关于与回退",
+            "打开旧版工作台",
+            "刷新",
         ):
-            assert_content_label(name, label)
+            assert_visible_button_label(label)
 
         self.controller.selectPage("about")
         self.qt_app.processEvents()
-        assert_content_label("aboutLegacyButton", "打开旧版 Tk 工作台")
+        assert_visible_button_label("打开旧版 Tk 工作台")
 
         window.setWidth(960)
         self.qt_app.processEvents()
-        for name, label in (
-            ("navButton-overview", "⌂"),
-            ("navButton-device", "◉"),
-            ("navButton-safety", "◇"),
-            ("navButton-about", "⋯"),
-            ("openLegacyButton", "Tk"),
-            ("refreshButton", "刷新"),
-        ):
-            assert_content_label(name, label)
+        for label in ("⌂", "◉", "◇", "⋯", "Tk", "刷新"):
+            assert_visible_button_label(label)
+
         window.close()
         engine.deleteLater()
 
