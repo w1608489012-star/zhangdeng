@@ -110,6 +110,59 @@ class QtReadOnlyUiTests(unittest.TestCase):
         window.close()
         engine.deleteLater()
 
+    def test_button_content_displays_labels_at_wide_and_compact_widths(self) -> None:
+        """Inspect the rendered Button.contentItem Text, not only Button.text."""
+        engine = QQmlApplicationEngine()
+        engine.rootContext().setContextProperty("controller", self.controller)
+        engine.load(QUrl.fromLocalFile(str(ROOT / "src" / "super_brain" / "qml" / "Main.qml")))
+        self.assertTrue(engine.rootObjects())
+        window = engine.rootObjects()[0]
+        window.show()
+        self.qt_app.processEvents()
+
+        def visual_items(item):
+            """Repeater delegates are visual children; do not rely on QObject names."""
+            yield item
+            for child in item.childItems():
+                yield from visual_items(child)
+
+        def assert_visible_button_label(expected: str) -> None:
+            candidates = [
+                item for item in visual_items(window.contentItem())
+                if item.property("text") == expected
+                and item.property("contentItem") is not None
+                and bool(item.property("visible"))
+            ]
+            self.assertTrue(candidates, f"No visible button with text {expected!r}")
+            for button in candidates:
+                content_item = button.property("contentItem")
+                self.assertEqual(content_item.property("text"), expected)
+                self.assertTrue(bool(content_item.property("visible")))
+                self.assertGreater(float(content_item.property("width")), 0.0)
+                self.assertGreater(float(content_item.property("height")), 0.0)
+
+        for label in (
+            "⌂   总览",
+            "◉   设备状态",
+            "◇   AI 与授权",
+            "⋯   关于与回退",
+            "打开旧版工作台",
+            "刷新",
+        ):
+            assert_visible_button_label(label)
+
+        self.controller.selectPage("about")
+        self.qt_app.processEvents()
+        assert_visible_button_label("打开旧版 Tk 工作台")
+
+        window.setWidth(960)
+        self.qt_app.processEvents()
+        for label in ("⌂", "◉", "◇", "⋯", "Tk", "刷新"):
+            assert_visible_button_label(label)
+
+        window.close()
+        engine.deleteLater()
+
     def test_qt_exit_uses_the_existing_tk_shutdown_lifecycle(self) -> None:
         desktop = Mock()
         desktop.ui_preferences = SimpleNamespace(theme="light")
