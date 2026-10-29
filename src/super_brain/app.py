@@ -3679,7 +3679,11 @@ def main() -> None:
     parser.add_argument(
         "--version", action="version", version=f"{PRODUCT_NAME} {VERSION_LABEL}",
     )
-    parser.parse_args()
+    parser.add_argument(
+        "--ui", choices=("tk", "qt"), default="tk",
+        help="选择桌面界面；Qt Quick 当前只提供只读状态，Tk 保留完整旧版工作台。",
+    )
+    args = parser.parse_args()
     if sys.platform != "win32":
         sys.stderr.write(f"{PRODUCT_NAME} {VERSION_LABEL} 仅支持 Windows；当前平台不会启动监测界面。\n")
         raise SystemExit(2)
@@ -3693,9 +3697,16 @@ def main() -> None:
         config = load_config(data_dir)
         store = open_monitor_store(data_dir / "super-brain.sqlite3", instance_guard)
         root = tk.Tk()
-        SuperBrainApp(root, data_dir, config, store)
+        if args.ui == "qt":
+            root.withdraw()
+        desktop_app = SuperBrainApp(root, data_dir, config, store)
         store = None  # The application owns and closes it from this point.
-        root.mainloop()
+        if args.ui == "qt":
+            from .qt_app import run_qt_app
+
+            run_qt_app(root, desktop_app)
+        else:
+            root.mainloop()
     except (OSError, ValueError, RuntimeError, sqlite3.Error, tk.TclError) as exc:
         try:
             messagebox.showerror("最强大脑无法启动", str(exc))
