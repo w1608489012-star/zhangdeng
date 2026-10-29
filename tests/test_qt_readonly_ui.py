@@ -13,11 +13,12 @@ try:
     from PySide6.QtGui import QGuiApplication
     from PySide6.QtQml import QQmlApplicationEngine
     from PySide6.QtQuick import QQuickItem
-    from super_brain.qt_app import QtReadOnlyStatusModel, run_qt_app
+    from super_brain.qt_app import (QtReadOnlyStatusModel, install_qt_legacy_close_handler, run_qt_app)
 except ImportError:  # Qt remains an optional extra for the legacy Tk application.
     QObject = QTimer = QUrl = QGuiApplication = QQmlApplicationEngine = QQuickItem = None
     QtReadOnlyStatusModel = None
     run_qt_app = None
+    install_qt_legacy_close_handler = None
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -163,6 +164,59 @@ class QtReadOnlyUiTests(unittest.TestCase):
         window.close()
         engine.deleteLater()
 
+    def test_manual_refresh_shows_a_result_but_never_requests_a_new_sample(self) -> None:
+        self.desktop._refresh_control_status.return_value.captured_at = "尚无有效采样"
+        self.controller.manualRefresh()
+        self.desktop._refresh_control_status.assert_called_once_with()
+        self.assertIn("第 1 次刷新", self.controller.refreshFeedback)
+        self.assertIn("监测已暂停，暂无有效采样", self.controller.refreshFeedback)
+        self.assertIn("没有启动新采样", self.controller.refreshFeedback)
+        self.controller.manualRefresh()
+        self.assertIn("第 2 次刷新", self.controller.refreshFeedback)
+        self.desktop._refresh_control_status.side_effect = OSError("unavailable")
+        self.controller.manualRefresh()
+        self.assertIn("读取失败", self.controller.refreshFeedback)
+        self.assertIn("第 3 次刷新", self.controller.refreshFeedback)
+
+    def test_qml_displays_manual_refresh_feedback(self) -> None:
+        engine = QQmlApplicationEngine()
+        engine.rootContext().setContextProperty("controller", self.controller)
+        engine.load(QUrl.fromLocalFile(str(ROOT / "src" / "super_brain" / "qml" / "Main.qml")))
+        self.assertTrue(engine.rootObjects())
+        window = engine.rootObjects()[0]
+        window.show()
+        self.qt_app.processEvents()
+        label = window.findChild(QObject, "refreshFeedbackText")
+        self.assertIsNotNone(label)
+        self.assertFalse(bool(label.property("visible")))
+        self.controller.manualRefresh()
+        self.qt_app.processEvents()
+        self.assertTrue(bool(label.property("visible")))
+        self.assertEqual(label.property("text"), self.controller.refreshFeedback)
+        self.controller.manualRefresh()
+        self.qt_app.processEvents()
+        self.assertIn("第 2 次刷新", label.property("text"))
+        window.close()
+        engine.deleteLater()
+
+    def test_closing_embedded_tk_returns_to_qt_without_global_shutdown(self) -> None:
+        root = Mock()
+        desktop = Mock()
+        desktop._closing = False
+        qt_window = Mock()
+        install_qt_legacy_close_handler(root, desktop, qt_window)
+        self.assertEqual(root.protocol.call_args.args[0], "WM_DELETE_WINDOW")
+        close_tk = root.protocol.call_args.args[1]
+        close_tk()
+        root.withdraw.assert_called_once_with()
+        desktop.close.assert_not_called()
+        qt_window.show.assert_called_once_with()
+        qt_window.raise_.assert_called_once_with()
+        qt_window.requestActivate.assert_called_once_with()
+        desktop._closing = True
+        close_tk()
+        root.withdraw.assert_called_once_with()
+
     def test_qt_exit_uses_the_existing_tk_shutdown_lifecycle(self) -> None:
         desktop = Mock()
         desktop.ui_preferences = SimpleNamespace(theme="light")
@@ -178,6 +232,12 @@ class QtReadOnlyUiTests(unittest.TestCase):
 
         class TkEventPump:
             updates = 0
+            protocols = None
+
+            def protocol(self, name, callback) -> None:
+                if self.protocols is None:
+                    self.protocols = {}
+                self.protocols[name] = callback
 
             def update(self) -> None:
                 self.updates += 1
@@ -199,6 +259,7 @@ class QtReadOnlyUiTests(unittest.TestCase):
         self.assertEqual(result, 0)
         desktop.close.assert_called_once_with()
         self.assertGreater(tk_root.updates, 0)
+        self.assertIn("WM_DELETE_WINDOW", tk_root.protocols)
 
 
 if __name__ == "__main__":
