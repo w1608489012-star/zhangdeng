@@ -91,6 +91,8 @@ ApplicationWindow {
                         { id: "about", label: "关于与回退", mark: "⋯" }
                     ]
                     delegate: Button {
+                        id: navButton
+                        objectName: "navButton-" + modelData.id
                         required property var modelData
                         Layout.fillWidth: true
                         Layout.preferredHeight: 42
@@ -101,7 +103,7 @@ ApplicationWindow {
                             color: controller.currentPage === modelData.id ? window.softColor : (parent.hovered ? window.softColor : "transparent")
                         }
                         contentItem: Text {
-                            text: parent.parent.text
+                            text: navButton.text
                             color: controller.currentPage === modelData.id ? window.textColor : window.mutedColor
                             font.pixelSize: 14
                             font.weight: controller.currentPage === modelData.id ? Font.DemiBold : Font.Normal
@@ -123,6 +125,7 @@ ApplicationWindow {
                     wrapMode: Text.WordWrap
                 }
                 Button {
+                    id: legacyButton
                     objectName: "openLegacyButton"
                     Layout.fillWidth: true
                     Layout.preferredHeight: 42
@@ -130,7 +133,7 @@ ApplicationWindow {
                     onClicked: controller.showLegacy()
                     background: Rectangle { radius: 10; color: window.softColor }
                     contentItem: Text {
-                        text: parent.parent.text
+                        text: legacyButton.text
                         color: window.textColor
                         font.pixelSize: 12
                         horizontalAlignment: Text.AlignHCenter
@@ -175,11 +178,12 @@ ApplicationWindow {
                     }
                 }
                 Button {
+                    id: refreshButton
                     objectName: "refreshButton"
                     text: "刷新"
                     onClicked: controller.refresh()
                     background: Rectangle { radius: 10; color: window.surfaceColor; border.color: window.lineColor }
-                    contentItem: Text { text: parent.parent.text; color: window.textColor; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; leftPadding: 12; rightPadding: 12 }
+                    contentItem: Text { text: refreshButton.text; color: window.textColor; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; leftPadding: 12; rightPadding: 12 }
                 }
             }
 
@@ -313,10 +317,12 @@ ApplicationWindow {
                                 }
                             }
                             Button {
+                                id: aboutLegacyButton
+                                objectName: "aboutLegacyButton"
                                 text: "打开旧版 Tk 工作台"
                                 onClicked: controller.showLegacy()
                                 background: Rectangle { radius: 12; color: window.accentColor }
-                                contentItem: Text { text: parent.parent.text; color: window.accentTextColor; font.pixelSize: 14; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; padding: 12 }
+                                contentItem: Text { text: aboutLegacyButton.text; color: window.accentTextColor; font.pixelSize: 14; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; padding: 12 }
                             }
                             Text { text: "回退方式：关闭 Qt 窗口后，使用原启动方式；也可直接运行 --ui tk。"; color: window.mutedColor; font.pixelSize: 12; wrapMode: Text.WordWrap; Layout.fillWidth: true }
                         }
