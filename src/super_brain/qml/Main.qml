@@ -181,10 +181,23 @@ ApplicationWindow {
                     id: refreshButton
                     objectName: "refreshButton"
                     text: "刷新"
-                    onClicked: controller.refresh()
+                    onClicked: controller.manualRefresh()
                     background: Rectangle { radius: 10; color: window.surfaceColor; border.color: window.lineColor }
                     contentItem: Text { text: refreshButton.text; color: window.textColor; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; leftPadding: 12; rightPadding: 12 }
                 }
+            }
+
+            Text {
+                objectName: "refreshFeedbackText"
+                visible: controller.refreshFeedback.length > 0
+                text: controller.refreshFeedback
+                color: window.mutedColor
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                Layout.bottomMargin: 8
             }
 
             ScrollView {
