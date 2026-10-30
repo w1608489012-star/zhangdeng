@@ -123,6 +123,9 @@ jobs:
           Compress-Archive -Path (Join-Path $packageRoot '*') -DestinationPath $zipPath -CompressionLevel Optimal
           $zipHash = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
           $exeHash = (Get-FileHash -LiteralPath (Join-Path $packageRoot 'SuperBrain\SuperBrain.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "Candidate ZIP: $zipPath"
+          Write-Host "Candidate ZIP SHA-256: $zipHash"
+          Write-Host "Candidate EXE SHA-256: $exeHash"
           @"
           ## AI-REAL-LOOP01 Windows candidate
           - Source commit: $($env:EXPECTED_SOURCE_SHA)
