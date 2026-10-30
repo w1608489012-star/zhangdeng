@@ -4,11 +4,13 @@ param()
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-if ($env:GITHUB_ACTIONS -cne 'true' -or $env:GITHUB_EVENT_NAME -cne 'workflow_dispatch') {
-    throw 'This CI-only build path may run only inside a manual GitHub Actions workflow_dispatch run.'
+if ($env:GITHUB_ACTIONS -cne 'true') {
+    throw 'This CI-only build path may run only inside GitHub Actions.'
 }
-if ($env:GITHUB_REF_TYPE -cne 'branch') {
-    throw 'The candidate build requires a selected Git branch.'
+if ($env:GITHUB_EVENT_NAME -cnotin @('push', 'workflow_dispatch') -or
+    $env:GITHUB_REF_TYPE -cne 'branch' -or
+    $env:GITHUB_REF -cne 'refs/heads/ai-real-loop01') {
+    throw 'The candidate build is restricted to the ai-real-loop01 branch push or manual run.'
 }
 if ([string]::IsNullOrWhiteSpace($env:RUNNER_TEMP)) {
     throw 'RUNNER_TEMP is unavailable; refusing to create build output.'

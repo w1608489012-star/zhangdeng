@@ -1,22 +1,25 @@
-name: Windows candidate build
+name: AI-REAL-LOOP01 Windows candidate package
 
 on:
+  push:
+    branches:
+      - ai-real-loop01
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: windows-candidate-${{ github.ref }}
+  group: ai-real-loop01-candidate-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   windows-candidate:
-    name: Windows onedir candidate
+    name: Isolated model-list candidate
     runs-on: windows-2022
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
-      - name: Check out selected source
+      - name: Check out exact candidate commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -27,33 +30,117 @@ jobs:
           python-version: '3.13.17'
           check-latest: false
 
-      - name: Run FIX01 and FIX02 regressions
+      - name: Install pinned test and build dependencies
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $env:PYTHONPATH = Join-Path $env:GITHUB_WORKSPACE 'src'
-          python -m unittest discover -s tests -p test_g6b_win01_fix01_layout.py -v
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir --only-binary=:all: -r requirements-test.txt -r requirements-build.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m unittest discover -s tests -p test_g6b_win01_fix02_monitor_poll.py -v
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $version = python -m PyInstaller --version
+          if ($LASTEXITCODE -ne 0 -or $version.Trim() -ne '6.22.3') { throw 'Pinned PyInstaller 6.22.3 was not installed.' }
 
-      - name: Install pinned build tool
+      - name: Validate model-list and persistent UI terminal states
         shell: pwsh
+        env:
+          PYTHONPATH: ${{ github.workspace }}/src
+          PYTHONDONTWRITEBYTECODE: '1'
         run: |
           $ErrorActionPreference = 'Stop'
-          python -m pip install --disable-pip-version-check --no-input --no-cache-dir --only-binary=:all: 'PyInstaller==6.22.3'
+          python -m pytest -q -ra tests/test_sb008a_local_ai.py tests/test_sb010a_aic01.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "from super_brain.ai_core_gui import AICoreWindow; from super_brain.app import SuperBrainApp; assert callable(SuperBrainApp.open_ai_core_center); print('AI Core Tk entry import: PASS')"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Build and verify onedir candidate
+      - name: Build isolated onedir candidate
         shell: pwsh
         env:
           EXPECTED_SOURCE_SHA: ${{ github.sha }}
         run: .\build_windows_ci.ps1
 
-      - name: Upload private candidate artifact
+      - name: Smoke test isolated launcher and assemble ZIP
+        shell: pwsh
+        env:
+          EXPECTED_SOURCE_SHA: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $runRoot = [System.IO.Path]::GetFullPath((Join-Path $env:RUNNER_TEMP "zhangdeng-ci-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"))
+          $programRoot = Join-Path $runRoot 'dist\SuperBrain'
+          $packageRoot = Join-Path $runRoot 'candidate-package'
+          $defaultLocal = $env:LOCALAPPDATA
+          if ([string]::IsNullOrWhiteSpace($defaultLocal)) { throw 'Runner LOCALAPPDATA is missing.' }
+          $defaultData = Join-Path $defaultLocal 'SuperBrain'
+          if (Test-Path -LiteralPath $defaultData) { throw 'Runner has an existing SuperBrain data directory; refusing smoke test.' }
+          if (-not (Test-Path -LiteralPath $programRoot -PathType Container)) { throw 'Built onedir output is missing.' }
+          New-Item -ItemType Directory -Path $packageRoot | Out-Null
+          Copy-Item -LiteralPath $programRoot -Destination (Join-Path $packageRoot 'SuperBrain') -Recurse
+          Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'candidate\Run-Candidate.ps1') -Destination (Join-Path $packageRoot 'Run-Candidate.ps1')
+          Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'candidate\README.md') -Destination (Join-Path $packageRoot 'README.md')
+          & (Join-Path $packageRoot 'Run-Candidate.ps1') -SmokeTest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $candidateData = Join-Path $packageRoot 'candidate-data'
+          $appData = Join-Path $candidateData 'Local\SuperBrain'
+          if (-not (Test-Path -LiteralPath (Join-Path $appData 'config.ini') -PathType Leaf) -or
+              -not (Test-Path -LiteralPath (Join-Path $appData 'super-brain.sqlite3') -PathType Leaf)) {
+            throw 'Smoke launch did not create both config and database under candidate-data.'
+          }
+          if (Test-Path -LiteralPath $defaultData) { throw 'Smoke launch created the runner default SuperBrain data directory.' }
+          $packageFull = [System.IO.Path]::GetFullPath($packageRoot).TrimEnd('\')
+          $candidateDataFull = [System.IO.Path]::GetFullPath($candidateData).TrimEnd('\')
+          if ($candidateDataFull -cne ($packageFull + '\candidate-data')) { throw 'Candidate smoke cleanup path is not the expected package-local directory.' }
+          Remove-Item -LiteralPath $candidateDataFull -Recurse -Force
+          if (Test-Path -LiteralPath $candidateDataFull) { throw 'Candidate smoke data cleanup failed.' }
+
+          $metadataPath = Join-Path $packageRoot 'BUILD-METADATA.txt'
+          $metadata = @(
+            '用途：AI-REAL-LOOP01 模型清单 Windows 候审包',
+            '状态：测试版；未签名；未合并；未正式发布',
+            "Source commit: $($env:EXPECTED_SOURCE_SHA)",
+            "Source ref: $($env:GITHUB_REF)",
+            'Python: 3.13.17',
+            'PyInstaller: 6.22.3',
+            'Runner: windows-2022',
+            "Workflow run: $($env:GITHUB_RUN_ID)",
+            "Run attempt: $($env:GITHUB_RUN_ATTEMPT)",
+            "Build UTC: $((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture))",
+            'Package mode: onedir; unsigned test candidate; isolated launcher included',
+            'Smoke: packaged app entered its Tk main loop; config and SQLite were written only under candidate-data',
+            'Live LM Studio model-list request: not run',
+            'Prompt, plan generation, tool approval, and personal-file access: not tested'
+          )
+          [System.IO.File]::WriteAllLines($metadataPath, [string[]]$metadata, [System.Text.UTF8Encoding]::new($false))
+          $manifestPath = Join-Path $packageRoot 'SHA256SUMS.txt'
+          $hashLines = foreach ($file in Get-ChildItem -LiteralPath $packageRoot -File -Recurse -Force |
+              Where-Object { $_.FullName -cne $manifestPath } |
+              Sort-Object { [System.IO.Path]::GetRelativePath($packageRoot, $_.FullName).Replace('\', '/') }) {
+            $relativePath = [System.IO.Path]::GetRelativePath($packageRoot, $file.FullName).Replace('\', '/')
+            $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $relativePath"
+          }
+          [System.IO.File]::WriteAllLines($manifestPath, [string[]]$hashLines, [System.Text.UTF8Encoding]::new($false))
+
+          $zipPath = Join-Path $runRoot "SuperBrain-AI-REAL-LOOP01-WIN-CANDIDATE01-$($env:EXPECTED_SOURCE_SHA).zip"
+          if (Test-Path -LiteralPath $zipPath) { throw 'Candidate ZIP already exists; refusing to overwrite.' }
+          Compress-Archive -Path (Join-Path $packageRoot '*') -DestinationPath $zipPath -CompressionLevel Optimal
+          $zipHash = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $exeHash = (Get-FileHash -LiteralPath (Join-Path $packageRoot 'SuperBrain\SuperBrain.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+          @"
+          ## AI-REAL-LOOP01 Windows candidate
+          - Source commit: $($env:EXPECTED_SOURCE_SHA)
+          - Runner: windows-2022; Python 3.13.17; PyInstaller 6.22.3
+          - Tests: model-list/AI Core UI regression suite passed; packaged Tk application startup and isolated data write passed.
+          - ZIP: $(Split-Path -Leaf $zipPath)
+          - ZIP SHA-256: $zipHash
+          - SuperBrain.exe SHA-256: $exeHash
+          - Artifact retention: 7 days
+          - Live LM Studio /v1/models: not tested. Prompt/plan/approval/tool execution and personal-file access: not tested.
+          - Candidate is unsigned, unmerged, and unreleased. Do not run on the target PC until the separate engineering review and user authorization.
+          "@ | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+          "zip_path=$zipPath" | Add-Content -Path $env:GITHUB_OUTPUT
+
+      - name: Upload private candidate ZIP
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: SuperBrain-windows-2022-${{ github.sha }}
-          path: ${{ runner.temp }}/zhangdeng-ci-${{ github.run_id }}-${{ github.run_attempt }}/dist/SuperBrain
+          name: SuperBrain-AI-REAL-LOOP01-WIN-CANDIDATE01-${{ github.sha }}
+          path: ${{ runner.temp }}/zhangdeng-ci-${{ github.run_id }}-${{ github.run_attempt }}/SuperBrain-AI-REAL-LOOP01-WIN-CANDIDATE01-${{ github.sha }}.zip
           if-no-files-found: error
           retention-days: 7
