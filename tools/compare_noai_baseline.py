@@ -193,10 +193,11 @@ def main() -> int:
         "",
     ])
     report = "\n".join(lines)
-    print(report)
     summary_path.parent.mkdir(parents=True, exist_ok=True)
     with summary_path.open("a", encoding="utf-8") as stream:
         stream.write(report)
+    safe_console_report = report.encode("ascii", "backslashreplace").decode("ascii")
+    print(safe_console_report)
     return 0
 
 
