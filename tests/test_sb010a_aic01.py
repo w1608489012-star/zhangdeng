@@ -629,6 +629,105 @@ def test_ai_core_mailbox_discards_late_worker_results_after_close():
     assert mailbox.queue.empty()
 
 
+
+@pytest.mark.parametrize(
+    "case", ["normal", "empty", "http_error", "timeout", "unexpected_exception", "unexpected_type"],
+)
+def test_ai_core_model_list_worker_always_updates_visible_status(case):
+    from super_brain.ai_core_gui import AICoreWindow, _Mailbox
+
+    class FakeVariable:
+        def __init__(self, value=""):
+            self.value = value
+            self.set_threads: list[int] = []
+
+        def get(self):
+            return self.value
+
+        def set(self, value):
+            self.value = value
+            self.set_threads.append(threading.get_ident())
+
+    class FakeCombobox:
+        def __init__(self):
+            self.values = ()
+            self.configure_threads: list[int] = []
+
+        def configure(self, **kwargs):
+            self.values = kwargs.get("values", self.values)
+            self.configure_threads.append(threading.get_ident())
+
+    class FakeTkWindow:
+        def after(self, _delay, callback):
+            self.callback = callback
+            return "model-list-poll"
+
+    class FakeService:
+        session_enabled = True
+
+        def list_models(self, _port, _token):
+            if case == "http_error":
+                raise LocalAIError("server_error", "fixture HTTP failure")
+            if case == "timeout":
+                raise LocalAIError("timeout", "fixture timeout")
+            if case == "unexpected_exception":
+                raise RuntimeError("private exception text")
+            if case == "unexpected_type":
+                return ["qwen3.5-4b"]
+            if case == "empty":
+                return ()
+            return ("qwen3.5-4b",)
+
+    window = object.__new__(AICoreWindow)
+    window.service = FakeService()
+    window.window = FakeTkWindow()
+    window._closed = False
+    window._busy = False
+    window._poll_id = None
+    window._mailbox = _Mailbox()
+    window._worker = None
+    window._active_token = None
+    window._execution_cancel = None
+    window._busy_action = ""
+    window._job_context = None
+    window._job_started_at = 0.0
+    window.on_worker_started = None
+    window.on_worker_finished = None
+    window.on_state_change = None
+    window.port_var = FakeVariable("1234")
+    window.status_var = FakeVariable("")
+    window.model_var = FakeVariable("")
+    window.model_box = FakeCombobox()
+    window._suppress_context_events = False
+    window._refresh_controls = lambda: None
+    window._notify_state_change = lambda: None
+    main_thread = threading.get_ident()
+
+    window.load_models()
+    worker = window._worker
+    assert worker is not None
+    worker.join(timeout=3)
+    assert not worker.is_alive()
+    window._poll_job()
+
+    pending = "正在访问固定的 127.0.0.1 地址读取模型清单；尚未发送用户目标。"
+    assert window.status_var.value
+    assert window.status_var.value != pending
+    assert set(window.status_var.set_threads) == {main_thread}
+    assert set(window.model_box.configure_threads) <= {main_thread}
+    if case == "normal":
+        assert window.model_box.values == ("qwen3.5-4b",)
+        assert "已从本机服务读取 1 个模型" in window.status_var.value
+    elif case == "empty":
+        assert window.model_box.values == ()
+        assert "未报告模型" in window.status_var.value
+    elif case == "unexpected_type":
+        assert window.model_box.values == ()
+        assert window.status_var.value == "本机模型清单结果格式无效；未选择模型。"
+    elif case == "unexpected_exception":
+        assert "本次操作未能完成" in window.status_var.value
+        assert "private exception text" not in window.status_var.value
+
 def test_ai_core_source_has_no_dynamic_code_or_direct_network_execution():
     import ast
 
