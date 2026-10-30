@@ -260,8 +260,8 @@ class FileSkillsTests(unittest.TestCase):
         self.assertEqual(len(batch.items), 1)
         self.assertTrue(batch.conflicts)
 
-        case_source = self.root / "Abc.txt"
-        case_source_after = self.root / "ABC2.txt"
+        case_source = self.root / "Abc2.txt"
+        case_source_after = self.root / "ABC22.txt"
         case_source.write_text("case one", encoding="utf-8")
         case_source_after.write_text("case two", encoding="utf-8")
         case_batch = build_rename_preview(
