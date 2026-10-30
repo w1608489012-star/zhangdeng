@@ -91,10 +91,13 @@ def validate_candidate_environment(
     if exe_path.name.casefold() != "superbrain.exe":
         raise CandidateIsolationError("candidate executable identity is invalid")
     package_lexical = exe_path.parent.parent
-    if not package_lexical.is_dir() or _has_reparse_component(package_lexical):
+    declared_root_lexical = Path(os.path.abspath(declared_root))
+    if _has_reparse_component(package_lexical) or not package_lexical.is_dir():
         raise CandidateIsolationError("candidate package path is missing or redirected")
+    if _has_reparse_component(declared_root_lexical):
+        raise CandidateIsolationError("declared candidate package path is redirected")
     package_root = _resolved(package_lexical, strict=True)
-    declared_package_root = _resolved(declared_root, strict=True)
+    declared_package_root = _resolved(declared_root_lexical, strict=True)
     if not _same_path(package_root, declared_package_root):
         raise CandidateIsolationError("candidate package root does not match the executable")
 
@@ -103,7 +106,7 @@ def validate_candidate_environment(
     roaming_lexical = candidate_data_lexical / "Roaming"
     temp_lexical = candidate_data_lexical / "Temp"
     for path in (candidate_data_lexical, local_lexical, roaming_lexical, temp_lexical):
-        if not path.is_dir() or _has_reparse_component(path):
+        if _has_reparse_component(path) or not path.is_dir():
             raise CandidateIsolationError("candidate data path is missing or redirected")
 
     candidate_data_root = _resolved(candidate_data_lexical, strict=True)
@@ -118,7 +121,12 @@ def validate_candidate_environment(
     }
     for name, expected in expected_environment.items():
         actual = environ.get(name)
-        if not actual or not _same_path(_resolved(actual, strict=True), expected):
+        if not actual:
+            raise CandidateIsolationError(f"candidate {name} is not package-local")
+        actual_lexical = Path(os.path.abspath(actual))
+        if _has_reparse_component(actual_lexical):
+            raise CandidateIsolationError(f"candidate {name} path is redirected")
+        if not _same_path(_resolved(actual_lexical, strict=True), expected):
             raise CandidateIsolationError(f"candidate {name} is not package-local")
 
     original_data = _resolved(Path(original_local) / "SuperBrain", strict=False)
