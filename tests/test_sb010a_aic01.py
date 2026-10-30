@@ -261,7 +261,7 @@ def test_ac_plan_v2_local_http_closure_uses_one_approval_and_fixed_read_only_too
             "model": MODEL_ID,
             "messages": [{"role": "user", "content": preview.prompt}],
         }]
-        assert store_count := local_store[1].connection.execute(
+        assert local_store[1].connection.execute(
             "SELECT COUNT(*) FROM task_events"
         ).fetchone()[0] == 0
 
