@@ -112,7 +112,16 @@ if ($SmokeTest) {
         if ($null -ne $process) {
             $process.Refresh()
             if (-not $process.HasExited) {
-                Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+                $closed = $process.CloseMainWindow()
+                if (-not $closed -or -not $process.WaitForExit(5000)) {
+                    $process.Refresh()
+                    if (-not $process.HasExited) {
+                        Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+                        $null = $process.WaitForExit(10000)
+                    }
+                }
+                $process.Refresh()
+                if (-not $process.HasExited) { throw 'Runner smoke process did not exit; refusing to package its open data directory.' }
             }
         }
     }
