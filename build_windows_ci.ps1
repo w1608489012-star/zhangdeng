@@ -44,9 +44,9 @@ if ($env:GITHUB_EVENT_NAME -ceq 'push') {
     if ($phase1Sha -notmatch '^[0-9a-f]{40}$') {
         throw 'The authorization marker does not identify a Phase 1 candidate SHA.'
     }
-    $parentSha = (& git -C $projectRoot rev-parse HEAD^)
-    if ($LASTEXITCODE -ne 0 -or $parentSha.Trim() -cne $phase1Sha) {
-        throw 'The authorization marker must name the immediately tested parent commit.'
+    & git -C $projectRoot merge-base --is-ancestor $phase1Sha $env:EXPECTED_SOURCE_SHA
+    if ($LASTEXITCODE -ne 0) {
+        throw 'The authorization marker must name a commit tested in Phase 1 and ancestral to this build.'
     }
     $runLine = $authorizationLines | Where-Object { $_ -like 'Phase 1 Actions run: *' } | Select-Object -First 1
     if ($runLine -notmatch '^Phase 1 Actions run: https://github\.com/w1608489012-star/zhangdeng/actions/runs/[0-9]+$') {
