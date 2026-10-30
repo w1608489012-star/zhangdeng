@@ -1,0 +1,203 @@
+from __future__ import annotations
+
+import sys
+import xml.etree.ElementTree as ET
+from collections import Counter
+from pathlib import Path
+
+
+AI_ENGINE_MARKERS = (
+    "local_ai",
+    "ai_core",
+    "aic01",
+    "aic02",
+    "aic04",
+    "g5",
+)
+
+
+def _case_id(case: ET.Element) -> str:
+    return f"{case.attrib.get('classname', '')}::{case.attrib.get('name', '')}"
+
+
+def _failure_detail(case: ET.Element) -> str:
+    parts: list[str] = []
+    for tag in ("failure", "error"):
+        for node in case.findall(tag):
+            message = node.attrib.get("message", "")
+            if message:
+                parts.append(message)
+            if node.text:
+                parts.append(node.text)
+    return " ".join(" ".join(parts).split())
+
+
+def _read_cases(path: Path) -> dict[str, dict[str, str]]:
+    root = ET.parse(path).getroot()
+    cases: dict[str, dict[str, str]] = {}
+    for case in root.iter("testcase"):
+        test_id = _case_id(case)
+        status = "passed"
+        if case.find("failure") is not None or case.find("error") is not None:
+            status = "failed"
+        elif case.find("skipped") is not None:
+            status = "skipped"
+        if test_id in cases:
+            raise ValueError(f"Duplicate pytest case ID in {path}: {test_id}")
+        cases[test_id] = {"status": status, "detail": _failure_detail(case)}
+    return cases
+
+
+def _is_ai_engine_test(test_id: str) -> bool:
+    lowered = test_id.casefold()
+    return any(marker in lowered for marker in AI_ENGINE_MARKERS)
+
+
+def _platform_note(test_id: str, detail: str) -> str:
+    lowered_id = test_id.casefold()
+    lowered_detail = detail.casefold()
+    if "test_actual_linux_preflight" in lowered_id:
+        return "Linux-only preflight case on Windows"
+    if "cannot find context for 'fork'" in lowered_detail:
+        return "Windows multiprocessing has no fork context"
+    if "runner~1" in lowered_detail and "runneradmin" in lowered_detail:
+        return "Windows short-path spelling differs from long-path spelling"
+    if ("winerror 32" in lowered_detail or "being used by another process" in lowered_detail) and ".sqlite" in lowered_detail:
+        return "Windows SQLite file-handle contention"
+    return ""
+
+
+def _md(value: str, limit: int = 260) -> str:
+    value = " ".join(value.split()).replace("|", "\\|")
+    if len(value) > limit:
+        value = value[: limit - 1] + "…"
+    return value
+
+
+def _status_counts(cases: dict[str, dict[str, str]]) -> Counter[str]:
+    return Counter(case["status"] for case in cases.values())
+
+
+def main() -> int:
+    if len(sys.argv) != 6:
+        raise SystemExit(
+            "usage: compare_noai_baseline.py BASE_JUNIT CANDIDATE_JUNIT BASE_SHA CANDIDATE_SHA SUMMARY_FILE"
+        )
+    base_path, candidate_path = Path(sys.argv[1]), Path(sys.argv[2])
+    base_sha, candidate_sha = sys.argv[3], sys.argv[4]
+    summary_path = Path(sys.argv[5])
+
+    baseline = _read_cases(base_path)
+    candidate = _read_cases(candidate_path)
+    shared = sorted(
+        case_id
+        for case_id in baseline.keys() & candidate.keys()
+        if not _is_ai_engine_test(case_id)
+    )
+    base_only_non_ai = sorted(
+        case_id for case_id in baseline.keys() - candidate.keys()
+        if not _is_ai_engine_test(case_id)
+    )
+    candidate_only = sorted(candidate.keys() - baseline.keys())
+    base_counts = _status_counts(baseline)
+    candidate_counts = _status_counts(candidate)
+    shared_base_failures = sum(baseline[item]["status"] == "failed" for item in shared)
+    shared_candidate_failures = sum(candidate[item]["status"] == "failed" for item in shared)
+    introduced = 0
+    resolved = 0
+    platform_failures = 0
+    rows: list[str] = []
+
+    for case_id in shared:
+        base_status = baseline[case_id]["status"]
+        candidate_status = candidate[case_id]["status"]
+        base_detail = baseline[case_id]["detail"]
+        candidate_detail = candidate[case_id]["detail"]
+        platform_note = _platform_note(case_id, base_detail + " " + candidate_detail)
+
+        if candidate_status == "failed" and base_status != "failed":
+            if not platform_note:
+                introduced += 1
+        if base_status == "failed" and candidate_status != "failed":
+            resolved += 1
+        if platform_note and (base_status == "failed" or candidate_status == "failed"):
+            platform_failures += 1
+
+        if base_status == "failed" or candidate_status == "failed" or base_status != candidate_status:
+            if platform_note:
+                classification = f"platform-specific: {platform_note}"
+            elif base_status == "failed" and candidate_status == "failed":
+                classification = "failure in both runs; inspect both reasons"
+            elif base_status == "failed":
+                classification = "baseline-only failure"
+            elif candidate_status == "failed":
+                classification = "new candidate failure"
+            else:
+                classification = "status changed"
+            rows.append(
+                f"| {_md(case_id, 180)} | {base_status} | {candidate_status} | "
+                f"{_md(classification)} | {_md(base_detail)} | {_md(candidate_detail)} |"
+            )
+
+    candidate_only_failures = sum(candidate[item]["status"] == "failed" for item in candidate_only)
+    introduced_total = introduced + candidate_only_failures
+    ai_excluded_common = sum(
+        case_id in baseline and case_id in candidate and _is_ai_engine_test(case_id)
+        for case_id in baseline.keys() & candidate.keys()
+    )
+    lines = [
+        "# Windows main vs PR #13 regression comparison",
+        "",
+        f"- Main source: {base_sha}",
+        f"- PR source: {candidate_sha}",
+        "- Both suites ran sequentially on the same Windows 2022 job, Python environment, and installed test dependencies.",
+        "- Test data and local app-data directories were isolated per checkout. Full pytest output remains in this Actions run log.",
+        "",
+        "| Suite | Total | Passed | Failed | Skipped |",
+        "|---|---:|---:|---:|---:|",
+        f"| Main | {len(baseline)} | {base_counts['passed']} | {base_counts['failed']} | {base_counts['skipped']} |",
+        f"| PR #13 | {len(candidate)} | {candidate_counts['passed']} | {candidate_counts['failed']} | {candidate_counts['skipped']} |",
+        "",
+        "## Shared non-AI test IDs",
+        "",
+        f"- Compared: {len(shared)}",
+        f"- Shared failures: main {shared_base_failures}, PR {shared_candidate_failures}",
+        f"- New failing shared IDs: {introduced}",
+        f"- New failing candidate-only IDs: {candidate_only_failures}",
+        f"- Total new failing IDs: {introduced_total}",
+        f"- Baseline failures that pass in PR: {resolved}",
+        f"- Platform-specific failing IDs requiring separate interpretation: {platform_failures}",
+        f"- Common AI-engine test IDs excluded: {ai_excluded_common}",
+        f"- Baseline-only non-AI IDs: {len(base_only_non_ai)}",
+        f"- Candidate-only IDs: {len(candidate_only)} ({candidate_only_failures} failed)",
+        "",
+        "## Failed or changed shared cases",
+        "",
+        "| Test ID | Main | PR #13 | Classification | Main failure detail | PR failure detail |",
+        "|---|---|---|---|---|---|",
+    ]
+    lines.extend(rows or ["| None | — | — | — | — | — |"])
+    if candidate_only:
+        lines.extend(["", "## Candidate-only cases", ""])
+        for case_id in candidate_only:
+            case = candidate[case_id]
+            lines.append(f"- {case['status']}: {_md(case_id, 220)}")
+    if base_only_non_ai:
+        lines.extend(["", "## Baseline-only non-AI cases", ""])
+        for case_id in base_only_non_ai:
+            lines.append(f"- {_md(case_id, 220)}")
+    lines.extend([
+        "",
+        "A baseline failure remains a Windows regression failure unless its case is explicitly identified as platform-specific. Baseline-only failures are not reported as product acceptance.",
+        "",
+    ])
+    report = "\n".join(lines)
+    print(report)
+    summary_path.parent.mkdir(parents=True, exist_ok=True)
+    with summary_path.open("a", encoding="utf-8") as stream:
+        stream.write(report)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
