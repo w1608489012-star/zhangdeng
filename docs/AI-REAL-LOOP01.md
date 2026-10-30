@@ -61,9 +61,48 @@ OpenAI-compatible 接口只接收单条 user 纯文本，不发送 `tools` / `fu
 
 若生成阶段因非 JSON、越权工具或工具调用响应被拒绝，应记录类别并判模型兼容 **FAIL（本次）**；系统必须没有执行任何工具。步骤显示 unknown 或 not_run 应保持原状态，不可改报正常。只有两个只读步骤经一次人工批准实际完成，且 UI 明确分开展示模型建议/用户授权/工具事实，才是目标机闭环 PASS。
 
-## Issue #9 边界
+## UAT-BLOCK01｜模型清单结果未持续显示
 
-Issue #9 报告的是 G5“本机 AI 手动面板”模型列表无反馈；本批闭环走 AI Core 窗口的独立 UI 处理函数，但复用同一个 G5 服务。静态代码表明 AI Core 路径会设置状态并通过 mailbox 处理模型列表结果，因此目前没有证据证明 #9 阻断此闭环。Issue #9 保持原状；若本卡中 AI Core 自己也无反馈，再单独交给总控判断，不在本批修它。
+### 现象与版本证据
+
+用户报告：现有“AI 任务计划（实验）”点击读取模型清单后，短暂显示处理中，随后没有模型列表或明确错误。本次没有重新请求 LM Studio；此前 `/v1/models` 返回 `qwen3.5-4b` 是历史证据，不能代表当前服务状态。
+
+Issue #9 记录的安装版为 Tk V0.6.0；最新 `main` 的 `pyproject.toml` 和 `super_brain.__version__` 也都是 0.6.0。版本标签相同不能证明 EXE 与当前源码来自同一提交；项目没有在窗口中显示构建 SHA。PR #12 的候选代码也不等于用户当前安装版，不能假定其已包含本次补丁。
+
+### 调用链审计与根因
+
+- `AICoreWindow.load_models()` 设置处理中状态，经 `_start_job()` 在后台线程调用 `AICoreService.list_models()`。
+- 服务调用共享的 `LocalAIService.list_models()`，再由 `LocalAITransport.list_models()` 对用户指定端口发 loopback `GET /v1/models`，校验 `data[].id` 并返回 tuple。
+- worker 将成功、`AICoreError` / `LocalAIError` 或未预期异常投递到 mailbox；`_poll_job()` 在 Tk 线程读取结果，再由 `_handle_outcome()` 更新组合框和状态栏。有效 tuple、空 tuple、服务错误、超时和 worker 异常均有终态文案。
+- 发现一个可复现的代码缺陷：`_handle_outcome()` 对模型清单结果使用未捕获的 `assert isinstance(models, tuple)`。若旧安装版或边界异常返回 list / 其他类型，断言会在 Tk 轮询线程抛出，留下处理中状态且没有终态错误。PR 候选现将该形状错误转为明确安全状态并清空无效列表。
+- 这证明当前源码存在一个直接的错误处理缺口；没有证据证明用户这次运行实际收到的是错误类型。实际根因仍 UNKNOWN，不能归因于 LM Studio、HTTP、Tk 或版本差异中的某一项。
+
+### Issue #9 关系
+
+两个窗口使用同一个 `LocalAIService` / HTTP transport，但按钮处理、状态变量和结果回传各自独立。Issue #9 的手动面板无反馈与本次 AI Core 现象可能共享服务可达性、返回内容或安装版本因素，不能据此认定共同根因；此前浏览器成功也未在本次重测。Issue #9 继续保持独立，不扩展为重构。
+
+### 最小可复现测试矩阵
+
+| 场景 | 测试输入 | 预期 |
+| --- | --- | --- |
+| 正常读取 | worker 返回 `("qwen3.5-4b",)` | 组合框更新，状态显示读取数量 |
+| 空列表 | 返回 `()` | 清空组合框，明确显示服务未报告模型 |
+| HTTP 失败 | `LocalAIError(server_error)` | 显示安全错误状态，不显示响应正文 |
+| 超时 | `LocalAIError(timeout)` | 显示超时，不自动重试 |
+| worker 异常 | 抛出 `RuntimeError` | 显示通用失败，不暴露异常正文 |
+| 错误结果类型 | 返回 list / 非字符串条目 | 清空列表并显示“模型清单结果格式无效” |
+| Tk 状态更新 | 记录状态变量与组合框写入线程 | 只在 Tk 主线程更新 |
+
+`tests/test_sb008a_local_ai.py` 已有模型列表正常、空列表、连接失败和超时的 transport/service fixture。PR #12 新增 AI Core worker → mailbox → Tk 状态结果的 6 项 headless 参数化测试。隔离临时副本执行 6/6 通过；它模拟 UI 服务返回，不是真实 LM Studio，也没有打开目标机 UI。
+
+### 最多两项只读检查
+
+1. 在浏览器重新打开 `http://127.0.0.1:1234/v1/models` 一次，只确认本次是否返回 JSON 且是否含 `qwen3.5-4b`。这区分“当前服务/端口/模型清单不可用”与“应用侧处理问题”；不发送用户目标。
+2. 在 Windows 资源管理器查看已安装 EXE 的“属性 → 详细信息”，只记录产品版本与文件版本是否为 V0.6.0。不同版本可确认存在版本差异；即使同为 V0.6.0，也无法确认构建提交，项目未嵌入 SHA。无需上传 EXE 或路径。
+
+### UAT 门
+
+当前不允许重跑完整模型计划、批准或只读设备任务。总控审核补丁及上述检查结果后，可单独授权一次**仅模型清单读取**的 Windows 检查；必须看到持续的模型列表或明确错误状态。此项通过前，不进行 prompt 发送或计划批准。
 
 ## 本阶段停止线
 
