@@ -260,6 +260,7 @@ class FileSkillsTests(unittest.TestCase):
         self.assertEqual(len(batch.items), 1)
         self.assertTrue(batch.conflicts)
 
+        (self.root / "target-alpha.txt").unlink()
         case_variant = self.root / "TARGET-ALPHA.TXT"
         case_variant.write_text("case variant", encoding="utf-8")
         case_preview = build_rename_preview(
@@ -299,9 +300,16 @@ class FileSkillsTests(unittest.TestCase):
         upper = case_root / "ALPHA.txt"
         lower.write_text("lower", encoding="utf-8")
         upper.write_text("upper", encoding="utf-8")
+        (case_root / "TARGET-ALPHA.TXT").write_text("distinct target", encoding="utf-8")
         case_directory_id = self.service.register_file_directory(
             str(case_root), allow_search=True, allow_rename=True,
         )
+        case_variant_preview = build_rename_preview(
+            case_directory_id, case_root, [lower], RenameRule("prefix", "target-"),
+        )
+        self.assertEqual(len(case_variant_preview.items), 1)
+        self.assertFalse(case_variant_preview.conflicts)
+        (case_root / "TARGET-ALPHA.TXT").unlink()
         preview = self.service.prepare_file_rename(
             case_directory_id, [str(lower), str(upper)], RenameRule("prefix", "new-"),
         )
