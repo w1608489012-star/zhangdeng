@@ -446,7 +446,14 @@ def _physically_within_authorized_directory(root: Path, candidate: Path) -> bool
     """Check real directory ancestry by identity, not case-folded path text."""
     try:
         root_identity = directory_identity(root)
-        candidate_is_directory = stat.S_ISDIR(candidate.stat().st_mode)
+        try:
+            candidate_info = candidate.stat()
+        except FileNotFoundError:
+            # A single missing destination leaf is authorized through its
+            # existing parent; callers separately control this allowance.
+            candidate_is_directory = False
+        else:
+            candidate_is_directory = stat.S_ISDIR(candidate_info.st_mode)
         if candidate_is_directory and directory_identity(candidate) == root_identity:
             return False
         current = candidate if candidate_is_directory else candidate.parent
