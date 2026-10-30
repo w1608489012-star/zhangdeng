@@ -1,0 +1,64 @@
+name: Windows non-AI cleanup regression
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - ".github/workflows/windows-noai-clean01.yml"
+      - "README.md"
+      - "docs/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-noai-clean01-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-regression:
+    name: Windows full regression without packaging
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Check out selected source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Verify checkout matches PR head
+        shell: pwsh
+        env:
+          EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $actualSha = (& git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actualSha -cne $env:EXPECTED_SOURCE_SHA) {
+            throw 'The tested checkout does not match the pull request head.'
+          }
+
+      - name: Set up fixed Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+          check-latest: false
+
+      - name: Install test-only dependency
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir --only-binary=:all: -r requirements-test.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Compile application and run full regression
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PYTHONPATH = Join-Path $env:GITHUB_WORKSPACE 'src'
+          python -m compileall -q src tests tools run_super_brain.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest -q -ra
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
