@@ -42,13 +42,19 @@ def _read_cases(path: Path) -> tuple[dict[str, dict[str, str]], Counter[str]]:
     priority = {"skipped": 1, "passed": 2, "failed": 3}
     for case in root.iter("testcase"):
         test_id = _case_id(case)
-        if case.find("failure") is not None or case.find("error") is not None:
+        if case.find("failure") is not None:
             status = "failed"
+            record_status = "failed"
+        elif case.find("error") is not None:
+            status = "failed"
+            record_status = "error"
         elif case.find("skipped") is not None:
             status = "skipped"
+            record_status = "skipped"
         else:
             status = "passed"
-        record_counts[status] += 1
+            record_status = "passed"
+        record_counts[record_status] += 1
         detail = _failure_detail(case)
         if test_id in cases:
             existing = cases[test_id]
