@@ -41,18 +41,16 @@ def _has_reparse_component(path: str | Path) -> bool:
         try:
             info = os.lstat(cursor)
         except FileNotFoundError:
-            pass
-        if stat.S_ISLNK(info.st_mode) if 'info' in locals() and info else False:
-            return True
-        if info is not None and (getattr(info, "st_file_attributes", 0) & reparse_flag):
-            return True
+            info = None
+        if info is not None:
+            if stat.S_ISLNK(info.st_mode):
+                return True
+            if getattr(info, "st_file_attributes", 0) & reparse_flag:
+                return True
         if cursor.parent == cursor:
             break
         cursor = cursor.parent
-        info = None
     return False
-
-
 def _resolved(path: str | Path, *, strict: bool) -> Path:
     try:
         return Path(path).resolve(strict=strict)
