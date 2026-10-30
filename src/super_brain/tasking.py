@@ -26,6 +26,7 @@ from .file_operations import (
     validate_file_in_directory,
     search_directory,
     file_identity,
+    is_direct_file_in_directory,
 )
 from .permissions import (
     AuthorizedApplicationLaunch,
@@ -57,9 +58,7 @@ def _open_local_text_file_with_association(path: Path) -> None:
 
 def _is_direct_file_in_root(root: Path, file_path: str | Path) -> bool:
     candidate = Path(file_path)
-    return candidate.is_absolute() and os.path.normcase(
-        os.path.abspath(str(candidate.parent))
-    ) == os.path.normcase(os.path.abspath(str(root)))
+    return candidate.is_absolute() and is_direct_file_in_directory(root, candidate)
 
 
 @dataclass(frozen=True)
@@ -270,7 +269,7 @@ class TaskService:
                     connection, "file.search", directory_id, "filesystem.search",
                 )
                 candidate = validate_file_in_directory(root, file_path)
-                if not recursive and os.path.normcase(str(candidate.parent)) != os.path.normcase(str(root)):
+                if not recursive and not is_direct_file_in_directory(root, candidate):
                     raise PermissionDenied("当前目录授权不包含子目录，不能打开子目录中的文件位置")
                 current_identity = file_identity(candidate)
                 if expected_identity is not None and current_identity != expected_identity:
@@ -322,7 +321,7 @@ class TaskService:
                 with second_layer_guard(root, candidate, recursive, connection):
                     # The guard rechecks the exact cached identity and holds
                     # the private consent transaction through this one handoff.
-                    if not recursive and os.path.normcase(str(candidate.parent)) != os.path.normcase(str(root)):
+                    if not recursive and not is_direct_file_in_directory(root, candidate):
                         raise PermissionDenied("当前目录授权不包含此子目录，不能打开索引原件")
                     if file_identity(candidate) != expected_identity:
                         raise PermissionDenied("源文件身份在打开前发生变化；没有打开原件")
