@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from super_brain import BRAND_NAME, WINDOW_TITLE, VERSION_LABEL
-from super_brain.control_center import SETTINGS_CATEGORIES, project_runtime_status, search_settings
+from super_brain.control_center import SETTINGS_CATEGORIES, search_settings
 from super_brain.models import Sample
 from super_brain.ui_preferences import (
     DEFAULT_PREFERENCES, MAX_PREFERENCES_BYTES, SHORTCUT_IDS, UIPreferences,
@@ -135,12 +135,6 @@ def test_quick_control_settings_have_only_static_routes_and_real_controls():
     assert any(result.control_id == "theme" for result in search_settings("深色主题"))
 
 
-def test_ai_status_distinguishes_open_manual_panel_from_ai_off():
-    assert project_runtime_status(ai_enabled=False, ai_panel_open=False).ai == "关闭（默认）"
-    assert project_runtime_status(ai_enabled=False, ai_panel_open=True).ai == "手动面板已开 · AI OFF"
-    assert project_runtime_status(ai_enabled=None, ai_panel_open=True).ai == "状态未知"
-
-
 def test_app_scenario_control_write_is_read_back_before_success():
     from super_brain.app import SuperBrainApp
 
@@ -208,10 +202,9 @@ def test_stopped_monitor_marks_last_sample_as_historical():
     app.controller = type("Controller", (), {"running": False})()
     app.config = type("Config", (), {"sample_interval_seconds": 10})()
     app.status_var = Var("当前状态")
-    for name in ("ai_status_var", "proactive_status_var", "dnd_status_var", "approvals_status_var", "freshness_var",
+    for name in ("proactive_status_var", "dnd_status_var", "approvals_status_var", "freshness_var",
                  "cpu_var", "freq_var", "memory_var", "power_var"):
         setattr(app, name, Var())
-    app._local_ai_window = None
     status = SuperBrainApp._refresh_control_status(app)
     assert status.sample_freshness == "新鲜"
     assert app.cpu_var.get().startswith("最近样本（非实时）")
