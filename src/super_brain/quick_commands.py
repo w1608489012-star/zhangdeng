@@ -85,8 +85,6 @@ _FEATURES = (
              "私人资料", ("闪记", "资料箱", "私人笔记", "本地文本索引"), "personal_knowledge"),
     _Feature("quick.personal.skills", "个人技能模板", "创建并复用受审核的工作空间或工作流配置模板；调用时仍经原有预览与授权。",
              "个人技能", ("个人技能", "技能模板", "个人技能模板", "工作空间模板"), "personal_skills"),
-    _Feature("quick.local.ai", "本地 AI（实验）", "默认关闭；打开按需面板后才可手动选择本机服务和发送文本。",
-             "实验功能", ("本地 AI", "本地AI", "AI 试用", "本地模型试用"), "local_ai"),
     _Feature("quick.device.profile", "设备档案中心", "查看设备硬件档案与资料来源。",
              "设备健康", ("设备信息", "硬件档案"), "device_profile"),
     _Feature("quick.device.trends", "历史趋势分析", "查看本机已保存的监测趋势与数据缺失说明。",
