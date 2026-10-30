@@ -127,7 +127,6 @@ def test_navigation_routes_only_to_existing_application_entry_methods():
         "open_workflow_center", "open_coordination_center", "open_quick_command_center",
         "open_diagnostic_center", "open_scenario_center", "open_personal_knowledge_center",
         "open_personal_skill_center",
-        "open_local_ai_center",
     )
     for name in methods:
         setattr(app, name, lambda *args, _name=name, **kwargs: calls.append((_name, args, kwargs)))
@@ -142,14 +141,13 @@ def test_navigation_routes_only_to_existing_application_entry_methods():
         "clipboard.center": "open_automation_center", "diagnostics.center": "open_diagnostic_center",
         "scenario.center": "open_scenario_center", "personal.center": "open_personal_knowledge_center",
         "personal.skills": "open_personal_skill_center",
-        "ai.local": "open_local_ai_center",
     }
     for feature_id, method_name in expected.items():
         calls.clear()
         app._open_navigation_feature(feature_id)
         assert len(calls) == 1 and calls[0][0] == method_name
     assert len(expected) == len(NAVIGATION_FEATURES)
-    assert calls == [("open_local_ai_center", (), {})]
+    assert calls == [("open_personal_skill_center", (), {})]
 
 
 class _FakeWindow:
