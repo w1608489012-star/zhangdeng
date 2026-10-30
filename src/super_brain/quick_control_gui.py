@@ -20,8 +20,6 @@ class QuickControlPanel:
         settings_provider: Callable[[], Mapping[str, bool | None]],
         preferences_provider: Callable[[], UIPreferences],
         on_toggle: Callable[[str, bool], bool],
-        on_ai: Callable[[], None],
-        ai_active_provider: Callable[[], bool],
         routes: Mapping[str, Callable[[], None]],
         *, on_close: Callable[[], None] | None = None,
     ) -> None:
@@ -29,14 +27,12 @@ class QuickControlPanel:
         self.settings_provider = settings_provider
         self.preferences_provider = preferences_provider
         self.on_toggle = on_toggle
-        self.on_ai = on_ai
-        self.ai_active_provider = ai_active_provider
         self.routes = routes
         self.on_close = on_close
         self._closed = False
         self._logo = None
         self.values = {key: tk.StringVar(value="读取中") for key in (
-            "ai", "proactive", "dnd", "approvals", "sample", "read_at",
+            "proactive", "dnd", "approvals", "sample", "read_at",
         )}
         self.pause_var = tk.BooleanVar(value=False)
         self.dnd_var = tk.BooleanVar(value=False)
@@ -75,8 +71,8 @@ class QuickControlPanel:
         status_frame = ttk.LabelFrame(outer, text="当前状态（来自本地服务）", padding=9)
         status_frame.pack(fill="x", pady=(12, 8))
         for label, key in (
-            ("AI", "ai"), ("主动建议", "proactive"), ("勿扰", "dnd"),
-            ("待确认", "approvals"), ("设备样本", "sample"), ("最近读取", "read_at"),
+            ("主动建议", "proactive"), ("勿扰", "dnd"), ("待确认", "approvals"),
+            ("设备样本", "sample"), ("最近读取", "read_at"),
         ):
             line = ttk.Frame(status_frame)
             line.pack(fill="x", pady=2)
@@ -97,13 +93,6 @@ class QuickControlPanel:
             command=lambda: self._toggle("dnd", self.dnd_var),
         )
         self.dnd_check.pack(anchor="w", pady=2)
-        self.ai_button = ttk.Button(controls, text="打开本机 AI 手动面板", command=self.on_ai)
-        self.ai_button.pack(anchor="w", pady=(5, 0))
-        ttk.Label(
-            controls,
-            text="AI 按需打开；此按钮不会启用模型、选择模型或发送内容。",
-            foreground="#64748b", wraplength=500,
-        ).pack(anchor="w", pady=(3, 0))
 
         shortcuts = ttk.LabelFrame(outer, text="常用快捷入口", padding=9)
         shortcuts.pack(fill="both", expand=True)
@@ -239,7 +228,6 @@ class QuickControlPanel:
                 else:
                     self._header_logo_label.configure(image=self._header_logo)
                 self._applied_theme = preferences.theme
-            self.values["ai"].set(status.ai)
             self.values["proactive"].set(status.proactive)
             self.values["dnd"].set(status.do_not_disturb)
             self.values["approvals"].set(status.approvals)
@@ -253,7 +241,6 @@ class QuickControlPanel:
             self.values["read_at"].set(datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %Z"))
             self._set_control(self.pause_check, self.pause_var, settings.get("paused"))
             self._set_control(self.dnd_check, self.dnd_var, settings.get("do_not_disturb"))
-            self.ai_button.configure(text="关闭 AI 手动面板" if self.ai_active_provider() else "打开本机 AI 手动面板")
             self._render_shortcuts()
         except tk.TclError:
             return
