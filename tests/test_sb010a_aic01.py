@@ -15,6 +15,7 @@ from super_brain.ai_core import (
     AICoreService,
     MAX_PLAN_BYTES,
     PLAN_PROTOCOL,
+    PLAN_PROTOCOL_V2,
     TOOL_DEVICE_HEALTH,
     TOOL_SAFE_DIAGNOSTICS,
     PlanValidationError,
@@ -35,10 +36,10 @@ from super_brain.storage import LocalStore
 MODEL_ID = "aic01-test-model"
 
 
-def _document(*, tools=(TOOL_DEVICE_HEALTH,), reasons=None) -> str:
+def _document(*, tools=(TOOL_DEVICE_HEALTH,), reasons=None, version=PLAN_PROTOCOL) -> str:
     reasons = reasons or ["读取现有本地证据"] * len(tools)
     return json.dumps({
-        "version": PLAN_PROTOCOL,
+        "version": version,
         "goal_summary": "检查电脑状态",
         "steps": [
             {"id": f"s{index + 1}", "tool": tool, "reason": reasons[index]}
@@ -143,11 +144,11 @@ def _make_services(tmp_path: Path, store: LocalStore, *, timeout=2.0):
     return local_ai, core
 
 
-def _prepare(core: AICoreService, port: int, goal="检查本机电脑状态"):
+def _prepare(core: AICoreService, port: int, goal="检查本机电脑状态", *, protocol=PLAN_PROTOCOL):
     core.enable_session()
     models = core.list_models(port, LocalAICancelToken())
     assert models == (MODEL_ID,)
-    return core.prepare_request_preview(port, MODEL_ID, goal)
+    return core.prepare_request_preview(port, MODEL_ID, goal, protocol=protocol)
 
 
 def _generate_and_approve(core: AICoreService, preview, goal="检查本机电脑状态"):
@@ -233,6 +234,58 @@ def test_end_to_end_local_http_plan_requires_approval_and_runs_real_read_only_se
         assert synthetic_goal.encode("utf-8") not in db_bytes
         assert answer.encode("utf-8") not in db_bytes
 
+
+
+def test_ac_plan_v2_local_http_closure_uses_one_approval_and_fixed_read_only_tools(local_store):
+    answer = _document(
+        tools=(TOOL_DEVICE_HEALTH, TOOL_SAFE_DIAGNOSTICS),
+        version=PLAN_PROTOCOL_V2,
+    )
+    goal = "检查一下我现在的电脑状态，告诉我哪些数据正常、哪些异常、哪些还不知道。"
+    with LocalModelFixture(answer) as model:
+        local_ai, core = _make_services(*local_store)
+        assert not core.session_enabled and not model.requests
+        preview = _prepare(core, model.port, goal, protocol=PLAN_PROTOCOL_V2)
+        assert preview.protocol == PLAN_PROTOCOL_V2
+        assert preview.prompt.endswith(goal)
+        assert preview.local_preview.assessment.allowed
+
+        outcome = core.generate_plan(preview, LocalAICancelToken())
+        assert outcome.plan is not None and outcome.validation_error is None
+        assert outcome.plan.version == PLAN_PROTOCOL_V2
+        assert tuple(step.tool_id for step in outcome.plan.steps) == (
+            TOOL_DEVICE_HEALTH, TOOL_SAFE_DIAGNOSTICS,
+        )
+        chat = [body for path, body in model.requests if path == "/v1/chat/completions"]
+        assert chat == [{
+            "model": MODEL_ID,
+            "messages": [{"role": "user", "content": preview.prompt}],
+        }]
+        assert local_store[1].connection.execute(
+            "SELECT COUNT(*) FROM task_events"
+        ).fetchone()[0] == 0
+
+        with pytest.raises(AICoreError):
+            core.execute_approved_plan(outcome.plan, None, threading.Event())
+
+        approval = core.approve_plan(outcome.plan)
+        report = core.execute_approved_plan(outcome.plan, approval, threading.Event())
+        assert report.final_status == "completed"
+        assert [step.status for step in report.steps] == ["completed", "completed"]
+        assert [step.tool_id for step in report.steps] == [
+            TOOL_DEVICE_HEALTH, TOOL_SAFE_DIAGNOSTICS,
+        ]
+        assert "DeviceStatusProvider.current" in report.steps[0].method
+        assert "DiagnosticsService.run" in report.steps[1].method
+        assert any("样本年龄" in fact for fact in report.steps[0].facts)
+        assert any("检查数" in fact for fact in report.steps[1].facts)
+        assert local_store[1].connection.execute(
+            "SELECT COUNT(*) FROM task_events"
+        ).fetchone()[0] == 0
+        database_bytes = local_store[1].database_path.read_bytes()
+        assert goal.encode("utf-8") not in database_bytes
+        assert answer.encode("utf-8") not in database_bytes
+        assert local_ai.enabled
 
 def test_malicious_model_claim_is_untrusted_and_extra_tool_runs_nothing(local_store):
     tmp_path, store = local_store
@@ -575,6 +628,105 @@ def test_ai_core_mailbox_discards_late_worker_results_after_close():
     mailbox.publish(("ok", "execute", object()))
     assert mailbox.queue.empty()
 
+
+
+@pytest.mark.parametrize(
+    "case", ["normal", "empty", "http_error", "timeout", "unexpected_exception", "unexpected_type"],
+)
+def test_ai_core_model_list_worker_always_updates_visible_status(case):
+    from super_brain.ai_core_gui import AICoreWindow, _Mailbox
+
+    class FakeVariable:
+        def __init__(self, value=""):
+            self.value = value
+            self.set_threads: list[int] = []
+
+        def get(self):
+            return self.value
+
+        def set(self, value):
+            self.value = value
+            self.set_threads.append(threading.get_ident())
+
+    class FakeCombobox:
+        def __init__(self):
+            self.values = ()
+            self.configure_threads: list[int] = []
+
+        def configure(self, **kwargs):
+            self.values = kwargs.get("values", self.values)
+            self.configure_threads.append(threading.get_ident())
+
+    class FakeTkWindow:
+        def after(self, _delay, callback):
+            self.callback = callback
+            return "model-list-poll"
+
+    class FakeService:
+        session_enabled = True
+
+        def list_models(self, _port, _token):
+            if case == "http_error":
+                raise LocalAIError("server_error", "fixture HTTP failure")
+            if case == "timeout":
+                raise LocalAIError("timeout", "fixture timeout")
+            if case == "unexpected_exception":
+                raise RuntimeError("private exception text")
+            if case == "unexpected_type":
+                return ["qwen3.5-4b"]
+            if case == "empty":
+                return ()
+            return ("qwen3.5-4b",)
+
+    window = object.__new__(AICoreWindow)
+    window.service = FakeService()
+    window.window = FakeTkWindow()
+    window._closed = False
+    window._busy = False
+    window._poll_id = None
+    window._mailbox = _Mailbox()
+    window._worker = None
+    window._active_token = None
+    window._execution_cancel = None
+    window._busy_action = ""
+    window._job_context = None
+    window._job_started_at = 0.0
+    window.on_worker_started = None
+    window.on_worker_finished = None
+    window.on_state_change = None
+    window.port_var = FakeVariable("1234")
+    window.status_var = FakeVariable("")
+    window.model_var = FakeVariable("")
+    window.model_box = FakeCombobox()
+    window._suppress_context_events = False
+    window._refresh_controls = lambda: None
+    window._notify_state_change = lambda: None
+    main_thread = threading.get_ident()
+
+    window.load_models()
+    worker = window._worker
+    assert worker is not None
+    worker.join(timeout=3)
+    assert not worker.is_alive()
+    window._poll_job()
+
+    pending = "正在访问固定的 127.0.0.1 地址读取模型清单；尚未发送用户目标。"
+    assert window.status_var.value
+    assert window.status_var.value != pending
+    assert set(window.status_var.set_threads) == {main_thread}
+    assert set(window.model_box.configure_threads) <= {main_thread}
+    if case == "normal":
+        assert window.model_box.values == ("qwen3.5-4b",)
+        assert "已从本机服务读取 1 个模型" in window.status_var.value
+    elif case == "empty":
+        assert window.model_box.values == ()
+        assert "未报告模型" in window.status_var.value
+    elif case == "unexpected_type":
+        assert window.model_box.values == ()
+        assert window.status_var.value == "本机模型清单结果格式无效；未选择模型。"
+    elif case == "unexpected_exception":
+        assert "本次操作未能完成" in window.status_var.value
+        assert "private exception text" not in window.status_var.value
 
 def test_ai_core_source_has_no_dynamic_code_or_direct_network_execution():
     import ast

@@ -4,11 +4,13 @@ param()
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-if ($env:GITHUB_ACTIONS -cne 'true' -or $env:GITHUB_EVENT_NAME -cne 'workflow_dispatch') {
-    throw 'This CI-only build path may run only inside a manual GitHub Actions workflow_dispatch run.'
+if ($env:GITHUB_ACTIONS -cne 'true') {
+    throw 'This CI-only build path may run only inside GitHub Actions.'
 }
-if ($env:GITHUB_REF_TYPE -cne 'branch') {
-    throw 'The candidate build requires a selected Git branch.'
+if ($env:GITHUB_EVENT_NAME -cnotin @('push', 'workflow_dispatch') -or
+    $env:GITHUB_REF_TYPE -cne 'branch' -or
+    $env:GITHUB_REF -cne 'refs/heads/ai-real-loop01') {
+    throw 'The candidate build is restricted to the ai-real-loop01 branch push or manual run.'
 }
 if ([string]::IsNullOrWhiteSpace($env:RUNNER_TEMP)) {
     throw 'RUNNER_TEMP is unavailable; refusing to create build output.'
@@ -51,7 +53,7 @@ $null = New-Item -ItemType Directory -Path $distRoot
 $null = New-Item -ItemType Directory -Path $workRoot
 $null = New-Item -ItemType Directory -Path $specRoot
 
-$entrypoint = Join-Path $projectRoot 'run_super_brain.py'
+$entrypoint = Join-Path $projectRoot 'candidate\guarded_entry.py'
 $sourcePath = Join-Path $projectRoot 'src'
 $brandAssetPath = Join-Path $sourcePath 'super_brain\assets\zhangdeng'
 $brandIconPath = Join-Path $brandAssetPath 'ico\zhangdeng_windows_adaptive_dark.ico'
@@ -118,7 +120,7 @@ $metadata = @(
     "Workflow run: $($env:GITHUB_RUN_ID)",
     "Run attempt: $($env:GITHUB_RUN_ATTEMPT)",
     "Build UTC: $((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture))",
-    'Package mode: onedir candidate; not signed or runtime-validated'
+    'Package mode: onedir candidate; unsigned test build; package-level smoke result is recorded separately'
 )
 [System.IO.File]::WriteAllLines($metadataPath, [string[]]$metadata, [System.Text.UTF8Encoding]::new($false))
 
