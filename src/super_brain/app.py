@@ -165,12 +165,6 @@ class SuperBrainApp:
         self._diagnostics_window = None
         self._personal_knowledge_window = None
         self._personal_skill_window = None
-        self._local_ai_window = None
-        self._local_ai_service = None
-        self._ai_core_window = None
-        self._ai_core_service = None
-        self._ai_core_workers: set[threading.Thread] = set()
-        self._ai_core_workers_lock = threading.Lock()
         self._insight_window = None
         self._navigation_window = None
         self._settings_window = None
@@ -254,8 +248,6 @@ class SuperBrainApp:
         self.reason_var = tk.StringVar(value="")
         self.alert_var = tk.StringVar(value="设备提醒：暂无历史提醒")
         self.scenario_advice_var = tk.StringVar(value="主动情境建议状态未知")
-        self.task_input_var = tk.StringVar(value="")
-        self.ai_status_var = tk.StringVar(value="未知")
         self.proactive_status_var = tk.StringVar(value="未知")
         self.dnd_status_var = tk.StringVar(value="未知")
         self.approvals_status_var = tk.StringVar(value="待确认数量未知")
@@ -303,8 +295,6 @@ class SuperBrainApp:
         for label, command in (
             ("总览", self._show_monitor_home),
             ("功能导航", self.open_feature_navigation),
-            ("AI 任务计划（实验）", self.open_ai_core_center),
-            ("本机 AI 手动面板", self.open_local_ai_center),
             ("情境建议", self.open_scenario_center),
         ):
             ttk.Button(sidebar, text=label, command=command).pack(fill="x", pady=2)
@@ -331,25 +321,6 @@ class SuperBrainApp:
 
         center = ttk.Frame(body, style="SB.TFrame")
         center.pack(side="left", fill="both", expand=True)
-        welcome = ttk.LabelFrame(center, text="今天想处理什么？", style="SB.Card.TLabelframe")
-        welcome.pack(fill="x", pady=(0, 10))
-        ttk.Label(
-            welcome,
-            text="输入框只保留在本次界面内存。当前版本不会自动理解或执行任务。",
-            foreground="#5e6d81", wraplength=530,
-        ).pack(anchor="w")
-        prompt_row = ttk.Frame(welcome)
-        prompt_row.pack(fill="x", pady=(8, 4))
-        self.task_entry = ttk.Entry(prompt_row, textvariable=self.task_input_var)
-        self.task_entry.pack(side="left", fill="x", expand=True)
-        self.task_entry.bind("<Return>", self._submit_home_prompt)
-        ttk.Button(prompt_row, text="转入手动面板", command=self._submit_home_prompt).pack(side="left", padx=(7, 0))
-        ttk.Label(
-            welcome,
-            text="转入现有本机 AI 面板后仍需用户启用、预览并逐次确认；本按钮不会发送文本。",
-            foreground="#64748b", wraplength=530,
-        ).pack(anchor="w", pady=(2, 0))
-
         quick = ttk.LabelFrame(center, text="常用入口", style="SB.Card.TLabelframe")
         quick.pack(fill="x", pady=(0, 10))
         for row_items in (
@@ -409,7 +380,6 @@ class SuperBrainApp:
         status = ttk.LabelFrame(right, text="运行概况", style="SB.Card.TLabelframe")
         status.pack(fill="x", pady=(0, 10))
         for label, variable in (
-            ("本机 AI", self.ai_status_var),
             ("主动建议", self.proactive_status_var),
             ("勿扰", self.dnd_status_var),
             ("审批", self.approvals_status_var),
@@ -726,322 +696,6 @@ class SuperBrainApp:
     def _release_personal_skill_center(self) -> None:
         self._personal_skill_window = None
 
-    def _submit_home_prompt(self, _event=None):
-        """Move a volatile draft into the existing manual AI panel; never send it."""
-        text = self.task_input_var.get()
-        if not text.strip():
-            messagebox.showinfo("本地助手输入", "请先输入一段文本；尚未执行或发送任何内容。", parent=self.root)
-            return "break"
-        from .local_ai import MAX_PROMPT_BYTES
-        try:
-            size = len(text.encode("utf-8", errors="strict"))
-        except UnicodeEncodeError:
-            messagebox.showwarning("本地助手输入", "文本不能按 UTF-8 编码；没有转交内容。", parent=self.root)
-            return "break"
-        if size > MAX_PROMPT_BYTES:
-            messagebox.showwarning("本地助手输入", "文本超过 8 KiB 上限；没有转交内容。", parent=self.root)
-            return "break"
-        existing = self._local_ai_window
-        if existing is not None and hasattr(existing, "has_prompt_text"):
-            try:
-                if existing.has_prompt_text() and not messagebox.askyesno(
-                    "替换手动输入",
-                    "本机 AI 面板已有未清除文本。是否用当前草稿替换？文本不会自动发送。",
-                    parent=self.root,
-                ):
-                    return "break"
-            except (tk.TclError, AttributeError):
-                pass
-        self.open_local_ai_center(initial_prompt=text)
-        self.task_input_var.set("")
-        return "break"
-
-    def open_local_ai_center(self, *, initial_prompt: str | None = None):
-        if self._local_ai_window is not None:
-            try:
-                if self._local_ai_window.window.winfo_exists():
-                    self._local_ai_window.window.lift()
-                    if initial_prompt is not None and hasattr(self._local_ai_window, "set_prompt_text"):
-                        self._local_ai_window.set_prompt_text(initial_prompt)
-                    return self._local_ai_window
-            except tk.TclError:
-                self._local_ai_window = None
-        from .local_ai_gui import LocalAIWindow
-        service = self._get_local_ai_service()
-        self._local_ai_window = LocalAIWindow(
-            self.root, service, on_close=self._release_local_ai_center,
-        )
-        try:
-            self._local_ai_window.on_state_change = self._local_ai_state_changed
-        except (AttributeError, TypeError):
-            pass
-        if initial_prompt is not None and hasattr(self._local_ai_window, "set_prompt_text"):
-            self._local_ai_window.set_prompt_text(initial_prompt)
-        if getattr(self, "_dashboard_ready", False):
-            self._refresh_control_status()
-            self._refresh_control_views()
-        return self._local_ai_window
-
-    def _get_local_ai_service(self):
-        """Return the single G5 service shared by manual and AI-Core panels."""
-        if getattr(self, "_local_ai_service", None) is None:
-            from .local_ai import LocalAIService
-            self._local_ai_service = LocalAIService(
-                self.store.database_path, self.config.sample_interval_seconds,
-            )
-        return self._local_ai_service
-
-    def open_ai_core_center(self) -> None:
-        if self._ai_core_window is not None:
-            try:
-                if self._ai_core_window.window.winfo_exists():
-                    self._ai_core_window.window.lift()
-                    self._ai_core_window.window.focus_set()
-                    return
-            except tk.TclError:
-                self._ai_core_window = None
-                self._ai_core_service = None
-        from .ai_core import AICoreService
-        from .ai_core_gui import AICoreWindow
-        from .ai_personalization import (
-            CollaborationPreferencesStore, PersonalContextService,
-        )
-        from .personal_knowledge import PersonalKnowledgeService
-        from .personal_skill_templates import PersonalSkillTemplateService
-        task_service = getattr(self, "task_service", None)
-        workflow_service = getattr(self, "workflow_service", None)
-        personal_context = None
-        if task_service is not None and workflow_service is not None:
-            personal_context = PersonalContextService(
-                PersonalKnowledgeService(self.store.database_path, self.data_dir),
-                PersonalSkillTemplateService(
-                    self.store, task_service, self.data_dir, workflow_service,
-                ),
-            )
-        collaboration_preferences = CollaborationPreferencesStore(self.data_dir)
-        service = AICoreService(
-            self._get_local_ai_service(), self.store.database_path, self.data_dir,
-            self.config.sample_interval_seconds,
-            skill_registry=getattr(getattr(self, "task_service", None), "skills", None),
-            personal_context_service=personal_context,
-            collaboration_preferences_store=collaboration_preferences,
-        )
-        self._ai_core_service = service
-        self._ai_core_window = AICoreWindow(
-            self.root, service,
-            on_close=self._release_ai_core_center,
-            on_state_change=self._local_ai_state_changed,
-            on_worker_started=self._register_ai_core_worker,
-            on_worker_finished=self._forget_ai_core_worker,
-            workflow_options_provider=self._ai_core_workflow_options,
-            on_start_selected_workflow=self._start_ai_core_selected_workflow,
-            workflow_run_status_provider=self._ai_core_workflow_run_status,
-            on_open_workflow_run=self._open_ai_core_workflow_run,
-            personal_context_service=personal_context,
-            collaboration_preferences_store=collaboration_preferences,
-        )
-
-    def _ai_core_workflow_options(self):
-        """Build local workflow choices without exposing paths to the model."""
-        from .ai_core import (
-            WorkflowSelection, workflow_authorization_fingerprint,
-            workflow_target_authorization_fingerprint,
-        )
-
-        choices = []
-        try:
-            workflow_skill_enabled = bool(self.task_service.skills.get("workflow.engine").enabled)
-        except (ValueError, sqlite3.Error):
-            workflow_skill_enabled = False
-        for row in self.workflow_service.list_workflows(limit=100):
-            workflow_id = str(row["workflow_id"])
-            version = int(row["version"])
-            definition_json = str(row.get("definition_json", ""))
-            enabled = bool(row["enabled"])
-            authorized_version = (int(row["authorized_version"])
-                                  if row["authorized_version"] is not None else None)
-            deleted_at = row.get("deleted_at_utc")
-            skill_row = self.store.get_skill("workflow.engine")
-            event_row = self.store.connection.execute(
-                "SELECT COALESCE(MAX(event_id), 0) FROM workflow_config_events WHERE workflow_id = ?",
-                (workflow_id,),
-            ).fetchone()
-            target_fingerprint = workflow_target_authorization_fingerprint(
-                self.store.connection, definition_json,
-            )
-            fingerprint = workflow_authorization_fingerprint(
-                workflow_id=workflow_id, name=str(row["name"]), version=version,
-                authorized_version=authorized_version, enabled=enabled,
-                deleted_at_utc=str(deleted_at) if deleted_at is not None else None,
-                definition_json=definition_json, workflow_skill_enabled=workflow_skill_enabled,
-                workflow_skill_updated_at=(str(skill_row["updated_at_utc"]) if skill_row else ""),
-                latest_config_event_id=int(event_row[0]) if event_row else 0,
-                target_authorization_fingerprint=target_fingerprint,
-            )
-            definition = row.get("definition")
-            steps = definition.get("steps", []) if isinstance(definition, dict) else []
-            summary = tuple(
-                f"{str(step.get('id', '未知'))[:32]}：{str(step.get('type', '未知'))[:40]}"
-                for step in steps[:8] if isinstance(step, dict)
-            )
-            has_launch = any(
-                isinstance(step, dict) and step.get("type") == "workspace_launch" for step in steps
-            )
-            available = bool(
-                workflow_skill_enabled and enabled and authorized_version == version
-                and row.get("definition_error") is None
-            )
-            reason = ""
-            if not workflow_skill_enabled:
-                available, reason = False, "本地工作流技能已停用"
-            elif row.get("definition_error") is not None:
-                available, reason = False, "工作流定义无法验证"
-            elif not enabled or authorized_version != version:
-                available, reason = False, "工作流未启用或当前版本未授权"
-            elif has_launch and sys.platform != "win32":
-                available, reason = False, "当前平台不支持工作空间启动交接"
-            elif has_launch:
-                available, reason = self._ai_core_workspace_targets_authorized(steps)
-                if not available:
-                    reason = "工作空间目标授权或状态无法验证"
-            choices.append(WorkflowSelection(
-                workflow_id, str(row["name"]), version, fingerprint, target_fingerprint,
-                available, reason, summary, has_launch,
-            ))
-        return tuple(choices)
-
-    def _ai_core_workspace_targets_authorized(self, steps) -> tuple[bool, str]:
-        """Read-only preflight for a selected workflow's existing launch targets."""
-        try:
-            if not self.task_service.skills.get("workspace.launch").enabled:
-                return False, "workspace_skill_disabled"
-            workspaces = {
-                str(step.get("workspace_id")) for step in steps
-                if isinstance(step, dict) and step.get("type") == "workspace_launch"
-            }
-            if not workspaces:
-                return True, ""
-            for workspace_id in workspaces:
-                workspace = self.store.workspace(workspace_id)
-                if workspace is None or not bool(workspace["enabled"]):
-                    return False, "workspace_unavailable"
-                items = self.store.workspace_items(workspace_id)
-                if not items:
-                    return False, "workspace_empty"
-                for item in items:
-                    target_type, target_id = str(item["target_type"]), int(item["target_id"])
-                    if target_type == "application":
-                        self.task_service.permissions.check_application_launch("app.launch", target_id)
-                    elif target_type == "directory":
-                        self.task_service.permissions.check_file_directory(
-                            "filesystem.open_directory", target_id, "filesystem.open_directory",
-                        )
-                    else:
-                        return False, "workspace_target_type_unknown"
-            return True, ""
-        except Exception:
-            return False, "workspace_target_authorization_unknown"
-
-    def _start_ai_core_selected_workflow(self, selection) -> str | None:
-        current = next((item for item in self._ai_core_workflow_options()
-                        if item.workflow_id == selection.workflow_id), None)
-        if (current is None or not current.available or current.version != selection.version
-                or current.authorization_fingerprint != selection.authorization_fingerprint):
-            messagebox.showwarning(
-                "工作流不可用", "所选工作流的版本、权限或目标状态已变化。没有创建运行任务，请重新检查。",
-                parent=self.root,
-            )
-            return None
-        return self.open_workflow_center(
-            select_workflow_id=selection.workflow_id,
-            start_selected_workflow=True,
-            expected_workflow_version=selection.version,
-        )
-
-    def _ai_core_workflow_run_status(self, run_id: str):
-        connection = None
-        try:
-            uri = self.store.database_path.resolve().as_uri() + "?mode=ro"
-            connection = sqlite3.connect(uri, uri=True, timeout=0.15)
-            connection.row_factory = sqlite3.Row
-            connection.execute("PRAGMA query_only = ON")
-            connection.execute("PRAGMA busy_timeout = 150")
-            run = connection.execute(
-                "SELECT run_id, workflow_name, workflow_version, state FROM workflow_runs WHERE run_id = ?",
-                (run_id,),
-            ).fetchone()
-            if run is None:
-                return None
-            safe_steps = []
-            for item in connection.execute(
-                """SELECT step_id, step_type, state, verification_status
-                     FROM workflow_run_steps WHERE run_id = ? ORDER BY step_order LIMIT 8""",
-                (run_id,),
-            ):
-                safe_steps.append({
-                    "step_id": str(item["step_id"])[:40],
-                    "type": str(item["step_type"])[:40],
-                    "state": str(item["state"])[:40],
-                    "verification_status": str(item["verification_status"])[:40],
-                })
-            return {
-                "run_id": str(run["run_id"]), "state": str(run["state"]),
-                "workflow_name": str(run["workflow_name"])[:100],
-                "workflow_version": int(run["workflow_version"]),
-                "steps": tuple(safe_steps),
-            }
-        except (sqlite3.Error, OSError, TypeError, ValueError):
-            return None
-        finally:
-            if connection is not None:
-                try:
-                    connection.close()
-                except sqlite3.Error:
-                    pass
-
-    def _open_ai_core_workflow_run(self, run_id: str, workflow_id: str) -> None:
-        self.open_workflow_center(select_workflow_id=workflow_id, select_run_id=run_id)
-
-    def _register_ai_core_worker(self, worker: threading.Thread) -> None:
-        with self._ai_core_workers_lock:
-            self._ai_core_workers.add(worker)
-
-    def _forget_ai_core_worker(self, worker: threading.Thread) -> None:
-        with self._ai_core_workers_lock:
-            self._ai_core_workers.discard(worker)
-
-    def _release_ai_core_center(self) -> None:
-        self._ai_core_window = None
-        self._ai_core_service = None
-
-    def _local_ai_state_changed(self) -> None:
-        """Synchronize both panels around the shared G5 session generation."""
-        if getattr(self, "_local_ai_window", None) is not None:
-            try:
-                self._local_ai_window.sync_shared_state()
-            except (tk.TclError, AttributeError):
-                pass
-        if getattr(self, "_ai_core_window", None) is not None:
-            try:
-                self._ai_core_window.shared_local_ai_state_changed()
-            except (tk.TclError, AttributeError):
-                pass
-        if not getattr(self, "_closing", False) and getattr(self, "_dashboard_ready", False):
-            self._refresh_control_status()
-            try:
-                self.root.after_idle(self._refresh_control_views)
-            except tk.TclError:
-                pass
-
-    def _release_local_ai_center(self) -> None:
-        self._local_ai_window = None
-        if not getattr(self, "_closing", False) and getattr(self, "_dashboard_ready", False):
-            self._refresh_control_status()
-            try:
-                self.root.after_idle(self._refresh_control_views)
-            except tk.TclError:
-                pass
-
     def open_settings_center(self) -> None:
         existing = getattr(self, "_settings_window", None)
         if raise_if_open(existing):
@@ -1198,11 +852,6 @@ class SuperBrainApp:
             settings_provider=self._settings_control_values,
             preferences_provider=lambda: self._load_ui_preferences_from_disk()[0],
             on_toggle=self._save_scenario_control,
-            on_ai=self._quick_panel_ai_action,
-            ai_active_provider=lambda: bool(
-                self._local_ai_window is not None
-                and getattr(getattr(self._local_ai_window, "service", None), "enabled", False)
-            ),
             routes=routes,
             on_close=self._release_quick_control_panel,
         )
@@ -1210,43 +859,8 @@ class SuperBrainApp:
     def _release_quick_control_panel(self) -> None:
         self._quick_control_panel = None
 
-    def _quick_panel_ai_action(self) -> None:
-        panel = self._local_ai_window
-        if panel is None:
-            self.open_local_ai_center()
-            return
-        try:
-            if not panel.window.winfo_exists():
-                self._local_ai_window = None
-                self.open_local_ai_center()
-                return
-        except tk.TclError:
-            self._local_ai_window = None
-            self.open_local_ai_center()
-            return
-        if not getattr(panel.service, "enabled", False):
-            panel.window.deiconify()
-            panel.window.lift()
-            panel.window.focus_set()
-            return
-        token = getattr(panel, "_active_token", None)
-        phase = getattr(token, "phase", "") if token is not None else ""
-        possibly_sent = phase in {"sending_prompt", "awaiting_model_response", "reading_prompt_response"}
-        if getattr(panel, "_busy", False) and not messagebox.askyesno(
-            "关闭本机 AI 面板", "请求正在处理中。关闭会走原取消路径；已发送请求的外部结果可能未知。仍要关闭吗？",
-            parent=panel.window,
-        ):
-            return
-        panel.close(confirm_busy=False)
-        if possibly_sent and not self._closing:
-            messagebox.showinfo(
-                "本机 AI 结果未知", "面板已关闭。已发送请求的外部服务可能仍在处理，结果状态未知；掌灯没有自动重试。",
-                parent=self.root,
-            )
-
     def _open_settings_route(self, route_id: str) -> None:
         routes = {
-            "local_ai": self.open_local_ai_center,
             "scenarios": self.open_scenario_center,
             "coordination": self.open_coordination_center,
             "workflow": self.open_workflow_center,
@@ -1278,7 +892,6 @@ class SuperBrainApp:
             if type(schema_version) is int else "数据库结构版本无法检查；未执行迁移。"
         )
         result = {
-            "ai.status": f"{status.ai}；无自动连接或发送。",
             "proactive.status": status.proactive,
             "proactive.pause": "从数据库读取暂停状态；切换后会回读验证。",
             "notifications.dnd": status.do_not_disturb,
@@ -1296,7 +909,6 @@ class SuperBrainApp:
             "appearance.shortcuts": "快捷入口顺序与显示保存在本机偏好文件；Ctrl+K 命令中心保持不变。",
         }
         route_labels = {
-            "ai.manual": "复用本机 AI 手动面板；仍需手动启用、预览和逐次确认。",
             "proactive.manage": "现有情境建议面板；配置状态由原服务读取。",
             "approvals.queue": "已接入原任务协调服务；权限在执行时复核。",
             "approvals.workflows": "已接入原工作流服务；审批绑定原运行版本。",
@@ -1816,7 +1428,6 @@ class SuperBrainApp:
             "clipboard.center": lambda: self.open_automation_center(tab="clipboard"),
             "personal.center": self.open_personal_knowledge_center,
             "personal.skills": self.open_personal_skill_center,
-            "ai.local": self.open_local_ai_center,
             "diagnostics.center": self.open_diagnostic_center,
         }
         route = routes.get(feature_id)
@@ -1981,8 +1592,6 @@ class SuperBrainApp:
             self.open_personal_knowledge_center()
         elif command.action == "personal_skills":
             self.open_personal_skill_center()
-        elif command.action == "local_ai":
-            self.open_local_ai_center()
         elif command.action == "device_profile":
             self.open_device_profile()
         elif command.action == "device_trends":
@@ -2193,36 +1802,16 @@ class SuperBrainApp:
             pass
         self._ui_status_snapshot = snapshot
 
-        ai_enabled = False
-        ai_busy = False
-        ai_detail = None
-        panel = getattr(self, "_local_ai_window", None)
-        if panel is not None:
-            service = getattr(panel, "service", None)
-            value = getattr(service, "enabled", None)
-            ai_enabled = value if type(value) is bool else None
-            ai_busy = bool(getattr(panel, "_busy", False))
-            label = getattr(panel, "status_var", None)
-            if label is not None and hasattr(label, "get"):
-                try:
-                    ai_detail = label.get()
-                except tk.TclError:
-                    ai_detail = None
         status = project_runtime_status(
             sample=getattr(self, "latest_sample", None),
             monitoring=bool(self.controller.running),
             diagnosis=self.status_var.get(),
-            ai_enabled=ai_enabled,
-            ai_busy=ai_busy,
-            ai_detail=ai_detail,
-            ai_panel_open=panel is not None,
             advice_settings=snapshot.get("advice_settings"),
             active_advice_cards=snapshot.get("active_advice_cards"),
             pending_confirmations=snapshot.get("pending_confirmations"),
             sample_interval_seconds=self.config.sample_interval_seconds,
         )
         self.control_status = status
-        self.ai_status_var.set(status.ai)
         self.proactive_status_var.set(status.proactive)
         self.dnd_status_var.set(status.do_not_disturb)
         self.approvals_status_var.set(status.approvals)
@@ -3476,19 +3065,6 @@ class SuperBrainApp:
             except Exception:
                 pass
             self._personal_skill_window = None
-        if self._ai_core_window is not None:
-            try:
-                self._ai_core_window.close(confirm_busy=False)
-            except Exception:
-                pass
-            self._ai_core_window = None
-            self._ai_core_service = None
-        if self._local_ai_window is not None:
-            try:
-                self._local_ai_window.close(confirm_busy=False)
-            except Exception:
-                pass
-            self._local_ai_window = None
         if self._insight_window is not None:
             try:
                 self._insight_window.close()
@@ -3576,10 +3152,6 @@ class SuperBrainApp:
         self._shutdown_poll_id = None
         with self._pending_futures_lock:
             pending = bool(self._pending_futures)
-        with self._ai_core_workers_lock:
-            pending_ai_core = any(worker.is_alive() for worker in self._ai_core_workers)
-            self._ai_core_workers = {worker for worker in self._ai_core_workers if worker.is_alive()}
-        if pending or pending_ai_core or self.automation_runtime.is_alive:
             self._schedule_shutdown_check()
             return
         try:
