@@ -146,15 +146,33 @@ def validate_candidate_environment(
     )
 
 
+def _reject_launch(message: str) -> None:
+    output = getattr(sys, "stderr", None)
+    if output is not None:
+        try:
+            output.write(message + "\n")
+        except Exception:
+            pass
+    elif os.name == "nt" and os.environ.get("GITHUB_ACTIONS") != "true":
+        # PyInstaller windowed builds have no console; explain a direct launch
+        # refusal without opening the application or touching its data.
+        try:
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(
+                None, message, "掌灯候审版启动受阻", 0x10,
+            )
+        except Exception:
+            pass
+    raise SystemExit(EXIT_ISOLATION_REJECTED)
+
+
 def main() -> None:
     if os.name != "nt" or not getattr(sys, "frozen", False):
-        sys.stderr.write("候审程序只能由 Windows 候审启动器启动；应用和数据尚未加载。\n")
-        raise SystemExit(EXIT_ISOLATION_REJECTED)
+        _reject_launch("候审程序只能由 Windows 候审启动器启动；应用和数据尚未加载。")
     try:
         validate_candidate_environment(Path(sys.executable), os.environ)
     except (CandidateIsolationError, OSError, ValueError, RuntimeError):
-        sys.stderr.write("候审启动隔离检查失败；应用和数据尚未加载。请使用包内 Run-Candidate.ps1。\n")
-        raise SystemExit(EXIT_ISOLATION_REJECTED) from None
+        _reject_launch("候审启动隔离检查失败；应用和数据尚未加载。请使用包内 Run-Candidate.ps1。")
 
     # This import can initialize configuration and SQLite, so it must stay below
     # the complete candidate isolation check.

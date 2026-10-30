@@ -116,6 +116,7 @@ jobs:
           $metadata = @(
             '用途：AI-REAL-LOOP01 模型清单 Windows 候审包',
             '状态：测试版；未签名；未合并；未正式发布',
+            'Supersedes earlier candidate package based on commit 27c85268f889a7a6eb7ff2e680b64c70f553fbd6; earlier package is invalid',
             "Source commit: $($env:EXPECTED_SOURCE_SHA)",
             "Source ref: $($env:GITHUB_REF)",
             'Python: 3.13.17',
@@ -158,6 +159,7 @@ jobs:
           - SuperBrain.exe SHA-256: $exeHash
           - Artifact retention: 7 days
           - Live LM Studio /v1/models: not tested. Prompt/plan/approval/tool execution and personal-file access: not tested.
+          - Supersedes the earlier candidate package based on commit 27c85268f889a7a6eb7ff2e680b64c70f553fbd6; that package is invalid.
           - Candidate is unsigned, unmerged, and unreleased. Do not run on the target PC until the separate engineering review and user authorization.
           "@ | Add-Content -Path $env:GITHUB_STEP_SUMMARY
           "zip_path=$zipPath" | Add-Content -Path $env:GITHUB_OUTPUT
