@@ -478,11 +478,13 @@ def is_direct_file_in_directory(
     *,
     allow_missing_leaf: bool = False,
 ) -> bool:
-    """Return true only when a validated file's parent is the authorized root."""
+    """Compare only the containing directory; callers validate the leaf separately."""
+    del allow_missing_leaf  # A missing destination leaf does not change its parent scope.
     try:
-        candidate = validate_file_in_directory(
-            root_path, file_path, allow_missing_leaf=allow_missing_leaf,
-        )
+        candidate = Path(file_path)
+        if not candidate.is_absolute():
+            return False
+        _reject_network_path(str(candidate))
         return directory_identity(candidate.parent) == directory_identity(root_path)
     except (OSError, ValueError):
         return False
