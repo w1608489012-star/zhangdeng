@@ -788,6 +788,8 @@ def _windows_rename_by_handle(
     open_reparse_point = 0x00200000
     backup_semantics = 0x02000000
     file_read_attributes = 0x80
+    file_add_file = 0x2
+    synchronize = 0x00100000
     delete_access = 0x00010000
 
     source_handle = create_file(
@@ -797,7 +799,7 @@ def _windows_rename_by_handle(
     if source_handle == invalid:
         raise ctypes.WinError(ctypes.get_last_error())
     parent_handle = create_file(
-        str(destination.parent), file_read_attributes, share, None,
+        str(destination.parent), file_read_attributes | file_add_file | synchronize, share, None,
         open_existing, open_reparse_point | backup_semantics, None,
     )
     if parent_handle == invalid:
