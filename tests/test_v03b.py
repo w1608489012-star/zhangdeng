@@ -238,7 +238,7 @@ class FileSkillsTests(unittest.TestCase):
                 validate_windows_component(name)
         validate_windows_component("notes-2026.txt")
 
-    def test_rename_preview_detects_existing_and_batch_target_conflicts(self) -> None:
+    def test_rename_preview_detects_existing_casefolded_and_batch_conflicts(self) -> None:
         first = self.root / "alpha.txt"
         second = self.root / "aab.txt"
         (self.root / "target-alpha.txt").write_text("occupied", encoding="utf-8")
