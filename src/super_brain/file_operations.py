@@ -248,7 +248,7 @@ def _directory_is_case_sensitive(directory: Path) -> bool:
 
     from ctypes import wintypes
 
-    directory_identity(directory)
+    expected_identity = directory_identity(directory)
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     create_file = kernel32.CreateFileW
     create_file.argtypes = (
@@ -276,6 +276,10 @@ def _directory_is_case_sensitive(directory: Path) -> bool:
     if handle == invalid:
         raise ctypes.WinError(ctypes.get_last_error())
     try:
+        handle_stat = _stat_for_windows_handle(handle)
+        opened_identity = DirectoryIdentity(int(handle_stat.st_dev), int(handle_stat.st_ino))
+        if not stat.S_ISDIR(handle_stat.st_mode) or opened_identity != expected_identity:
+            raise FileSafetyError("读取目录大小写属性时父目录身份已变化")
         info = FILE_CASE_SENSITIVE_INFO()
         # FileCaseSensitiveInfo is FILE_INFO_BY_HANDLE_CLASS value 23.
         if not get_information(handle, 23, ctypes.byref(info), ctypes.sizeof(info)):
