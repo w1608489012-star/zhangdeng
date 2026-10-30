@@ -53,7 +53,7 @@ $null = New-Item -ItemType Directory -Path $distRoot
 $null = New-Item -ItemType Directory -Path $workRoot
 $null = New-Item -ItemType Directory -Path $specRoot
 
-$entrypoint = Join-Path $projectRoot 'run_super_brain.py'
+$entrypoint = Join-Path $projectRoot 'candidate\guarded_entry.py'
 $sourcePath = Join-Path $projectRoot 'src'
 $brandAssetPath = Join-Path $sourcePath 'super_brain\assets\zhangdeng'
 $brandIconPath = Join-Path $brandAssetPath 'ico\zhangdeng_windows_adaptive_dark.ico'

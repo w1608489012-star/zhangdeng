@@ -43,10 +43,6 @@ if ([string]::IsNullOrWhiteSpace($originalLocal)) {
     $originalLocal = [Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)
 }
 if ([string]::IsNullOrWhiteSpace($originalLocal)) { throw '无法确定原 Windows 本地应用数据目录；拒绝启动。' }
-$originalAppData = $env:APPDATA
-if ([string]::IsNullOrWhiteSpace($originalAppData)) {
-    $originalAppData = [Environment]::GetFolderPath([Environment+SpecialFolder]::ApplicationData)
-}
 $originalSuperBrainData = Join-Path $originalLocal 'SuperBrain'
 
 $candidateRoot = Join-Path $packageRoot 'candidate-data'
@@ -71,27 +67,41 @@ foreach ($directory in @($candidateRoot, $isolatedLocal, $isolatedRoaming, $isol
     Assert-NoReparseComponents $directory
 }
 
+function Start-IsolatedCandidateProcess([switch]$WaitForExit) {
+    $overrides = @{
+        LOCALAPPDATA = $isolatedLocal
+        APPDATA = $isolatedRoaming
+        TEMP = $isolatedTemp
+        TMP = $isolatedTemp
+        ZHANGDENG_CANDIDATE_MODE = 'AI-REAL-LOOP01-WIN-CANDIDATE01'
+        ZHANGDENG_CANDIDATE_PACKAGE_ROOT = $packageRoot
+        ZHANGDENG_CANDIDATE_ORIGINAL_LOCALAPPDATA = $originalLocal
+    }
+    $saved = @{}
+    foreach ($name in $overrides.Keys) {
+        $saved[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
+    }
+    try {
+        foreach ($name in $overrides.Keys) {
+            [Environment]::SetEnvironmentVariable($name, [string]$overrides[$name], 'Process')
+        }
+        if ($WaitForExit) {
+            return (Start-Process -FilePath $exePath -WorkingDirectory $packageRoot -PassThru -Wait)
+        }
+        return (Start-Process -FilePath $exePath -WorkingDirectory $packageRoot -PassThru)
+    }
+    finally {
+        foreach ($name in $overrides.Keys) {
+            [Environment]::SetEnvironmentVariable($name, $saved[$name], 'Process')
+        }
+    }
+}
+
 $process = $null
 if ($SmokeTest) {
     $deadline = [DateTime]::UtcNow.AddSeconds($SmokeTimeoutSeconds)
     try {
-        $savedLocal = $env:LOCALAPPDATA
-        $savedAppData = $env:APPDATA
-        $savedTemp = $env:TEMP
-        $savedTmp = $env:TMP
-        try {
-            $env:LOCALAPPDATA = $isolatedLocal
-            $env:APPDATA = $isolatedRoaming
-            $env:TEMP = $isolatedTemp
-            $env:TMP = $isolatedTemp
-            $process = Start-Process -FilePath $exePath -WorkingDirectory $packageRoot -PassThru
-        }
-        finally {
-            if ($null -eq $savedLocal) { Remove-Item Env:LOCALAPPDATA -ErrorAction SilentlyContinue } else { $env:LOCALAPPDATA = $savedLocal }
-            if ($null -eq $savedAppData) { Remove-Item Env:APPDATA -ErrorAction SilentlyContinue } else { $env:APPDATA = $savedAppData }
-            if ($null -eq $savedTemp) { Remove-Item Env:TEMP -ErrorAction SilentlyContinue } else { $env:TEMP = $savedTemp }
-            if ($null -eq $savedTmp) { Remove-Item Env:TMP -ErrorAction SilentlyContinue } else { $env:TMP = $savedTmp }
-        }
+        $process = Start-IsolatedCandidateProcess
 
         $configPath = Join-Path $candidateSuperBrainData 'config.ini'
         $databasePath = Join-Path $candidateSuperBrainData 'super-brain.sqlite3'
@@ -128,22 +138,6 @@ if ($SmokeTest) {
     return
 }
 
-$savedLocal = $env:LOCALAPPDATA
-$savedAppData = $env:APPDATA
-$savedTemp = $env:TEMP
-$savedTmp = $env:TMP
-try {
-    $env:LOCALAPPDATA = $isolatedLocal
-    $env:APPDATA = $isolatedRoaming
-    $env:TEMP = $isolatedTemp
-    $env:TMP = $isolatedTemp
-    $process = Start-Process -FilePath $exePath -WorkingDirectory $packageRoot -PassThru -Wait
-}
-finally {
-    if ($null -eq $savedLocal) { Remove-Item Env:LOCALAPPDATA -ErrorAction SilentlyContinue } else { $env:LOCALAPPDATA = $savedLocal }
-    if ($null -eq $savedAppData) { Remove-Item Env:APPDATA -ErrorAction SilentlyContinue } else { $env:APPDATA = $savedAppData }
-    if ($null -eq $savedTemp) { Remove-Item Env:TEMP -ErrorAction SilentlyContinue } else { $env:TEMP = $savedTmp }
-    if ($null -eq $savedTmp) { Remove-Item Env:TMP -ErrorAction SilentlyContinue } else { $env:TMP = $savedTmp }
-}
+$process = Start-IsolatedCandidateProcess -WaitForExit
 $process.Refresh()
 Write-Host "候审程序已退出，退出码：$($process.ExitCode)"

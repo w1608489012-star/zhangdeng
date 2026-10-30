@@ -6,11 +6,13 @@
 
 只有工程总控审核并且用户明确授权目标机测试后，才在目标电脑运行本包。请先将 ZIP 完整解压到单独的普通本地文件夹；不要解压到原有 SuperBrain 数据目录、OneDrive 同步目录或目录联接中。
 
+不能直接双击 SuperBrain\SuperBrain.exe。候审 EXE 内置启动隔离门；缺少候审启动器设置的进程环境、数据目录不是包内目录、目录与原 SuperBrain 数据重叠，或路径存在目录联接/符号链接时，程序会在导入掌灯应用和打开配置/数据库之前拒绝启动。
+
 正常关闭原有掌灯实例后，在本目录用 PowerShell 启动：
 
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Run-Candidate.ps1
 
-启动器会保持原 Windows 设置不变，只为新启动的候审进程设置 LOCALAPPDATA、APPDATA、TEMP 和 TMP。数据保存在本目录的 candidate-data 子目录。若检测到候审目录与原 SuperBrain 数据目录重叠，或路径含目录联接/符号链接，启动会拒绝继续。程序仍使用原有单实例互斥量，不会绕过仍运行的实例。
+启动器只对子进程设置 LOCALAPPDATA、APPDATA、TEMP、TMP 和候审标记；退出后恢复启动器进程环境，不写用户/系统环境变量、注册表或系统设置。数据保存在本目录的 candidate-data 子目录。程序仍使用原有单实例互斥量，不会绕过仍运行的实例。
 
 ## 唯一目标机测试
 
