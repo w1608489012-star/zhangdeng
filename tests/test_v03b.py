@@ -260,6 +260,21 @@ class FileSkillsTests(unittest.TestCase):
         self.assertEqual(len(batch.items), 1)
         self.assertTrue(batch.conflicts)
 
+        case_source = self.root / "Abc.txt"
+        case_source_after = self.root / "ABC2.txt"
+        case_source.write_text("case one", encoding="utf-8")
+        case_source_after.write_text("case two", encoding="utf-8")
+        case_batch = build_rename_preview(
+            self.directory_id, self.root, [case_source, case_source_after],
+            RenameRule("replace", value="2", replacement=""),
+        )
+        if os.name == "nt":
+            self.assertEqual(len(case_batch.items), 1)
+            self.assertTrue(case_batch.conflicts)
+        else:
+            self.assertEqual(len(case_batch.items), 2)
+            self.assertFalse(case_batch.conflicts)
+
         (self.root / "target-alpha.txt").unlink()
         case_variant = self.root / "TARGET-ALPHA.TXT"
         case_variant.write_text("case variant", encoding="utf-8")
