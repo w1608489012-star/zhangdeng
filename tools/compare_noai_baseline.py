@@ -128,7 +128,6 @@ def main() -> int:
                 classification = f"platform not applicable: {platform_note}"
             elif base_status == "failed" and candidate_status == "failed":
                 classification = f"failure in both runs; {platform_note}" if platform_note else "failure in both runs; inspect both reasons"
-                classification = "failure in both runs; inspect both reasons"
             elif base_status == "failed":
                 classification = f"baseline-only failure; {platform_note}" if platform_note else "baseline-only failure"
             elif candidate_status == "failed":
