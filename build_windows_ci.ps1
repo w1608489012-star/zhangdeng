@@ -121,7 +121,7 @@ if (-not (Test-Path -LiteralPath $internalPath -PathType Container) -or
     $null -eq (Get-ChildItem -LiteralPath $internalPath -Force | Select-Object -First 1)) {
     throw 'The PyInstaller onedir dependency directory is missing or empty.'
 }
-foreach ($resourceName in @('tcl', 'tk')) {
+foreach ($resourceName in @('_tcl_data', '_tk_data')) {
     $resourcePath = Join-Path $internalPath $resourceName
     if (-not (Test-Path -LiteralPath $resourcePath -PathType Container) -or
         $null -eq (Get-ChildItem -LiteralPath $resourcePath -File -Recurse -Force | Select-Object -First 1)) {
