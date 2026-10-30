@@ -51,7 +51,6 @@ NAVIGATION_FEATURES = (
     NavigationFeature("clipboard.center", "quick", "剪贴板文本整理", "主动读取、预览后确认写回；不记录剪贴板正文。", "clipboard_tools", ("clipboard.transform_text",)),
     NavigationFeature("personal.center", "quick", "闪记与私人资料箱", "在独立本地资料库保存闪记；正文索引还需逐目录单独同意并主动建立。", "quick_commands"),
     NavigationFeature("personal.skills", "quick", "个人技能模板", "创建并复用受审核的工作空间或工作流配置模板；不执行模板中的动作。", "quick_commands"),
-    NavigationFeature("ai.local", "quick", "本地 AI（实验）", "默认关闭；只把用户手动输入的文本发送到用户指定端口上的 127.0.0.1 服务。", "local_ai_experiment"),
     NavigationFeature("diagnostics.center", "diagnostics", "本地自检与脱敏诊断", "按需只读检查应用状态，用户确认后生成本地诊断包。", "self_diagnostics"),
 )
 
