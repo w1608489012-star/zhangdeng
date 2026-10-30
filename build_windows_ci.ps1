@@ -120,7 +120,7 @@ $metadata = @(
     "Workflow run: $($env:GITHUB_RUN_ID)",
     "Run attempt: $($env:GITHUB_RUN_ATTEMPT)",
     "Build UTC: $((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture))",
-    'Package mode: onedir candidate; not signed or runtime-validated'
+    'Package mode: onedir candidate; unsigned test build; package-level smoke result is recorded separately'
 )
 [System.IO.File]::WriteAllLines($metadataPath, [string[]]$metadata, [System.Text.UTF8Encoding]::new($false))
 

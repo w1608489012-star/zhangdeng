@@ -76,7 +76,7 @@ jobs:
           Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'candidate\Run-Candidate.ps1') -Destination (Join-Path $packageRoot 'Run-Candidate.ps1')
           Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'candidate\README.md') -Destination (Join-Path $packageRoot 'README.md')
           & (Join-Path $packageRoot 'Run-Candidate.ps1') -SmokeTest
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not $?) { throw 'Isolated candidate smoke launcher failed.' }
           $candidateData = Join-Path $packageRoot 'candidate-data'
           $appData = Join-Path $candidateData 'Local\SuperBrain'
           if (-not (Test-Path -LiteralPath (Join-Path $appData 'config.ini') -PathType Leaf) -or
