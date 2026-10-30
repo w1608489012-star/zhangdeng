@@ -72,7 +72,7 @@ class CandidateIsolationTests(unittest.TestCase):
     def test_reparse_path_is_rejected(self) -> None:
         with mock.patch.object(
             guarded_entry, "_has_reparse_component",
-            side_effect=lambda path: Path(path) == self.candidate_root,
+            side_effect=lambda path: Path(path).name.casefold() == 'candidate-data',
         ):
             with self.assertRaises(guarded_entry.CandidateIsolationError):
                 guarded_entry.validate_candidate_environment(self.exe, self.environment())
