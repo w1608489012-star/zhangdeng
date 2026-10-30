@@ -3152,6 +3152,7 @@ class SuperBrainApp:
         self._shutdown_poll_id = None
         with self._pending_futures_lock:
             pending = bool(self._pending_futures)
+        if pending or self.automation_runtime.is_alive:
             self._schedule_shutdown_check()
             return
         try:
