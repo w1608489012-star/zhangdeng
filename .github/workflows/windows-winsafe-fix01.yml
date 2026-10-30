@@ -2,7 +2,7 @@ name: Windows WINSAFE-FIX01 baseline comparison
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, zd-noai-integrate01]
     paths:
       - "src/super_brain/file_operations.py"
       - "src/super_brain/personal_knowledge.py"
