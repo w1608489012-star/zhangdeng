@@ -52,6 +52,7 @@ def test_sqlite_contention_and_path_alias_are_both_classified_and_raw_deltas_cou
     assert "Windows SQLite file-handle contention" in report
     assert "Windows runner path alias" in report
     assert "PR #14 original" in report and "WINSAFE candidate" in report
+    assert "new candidate failure (raw status delta)" in report
     assert "candidate-only" in capsys.readouterr().out
 
 

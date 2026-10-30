@@ -160,14 +160,15 @@ def main() -> int:
                 sqlite_lock_failures += 1
 
         if base_status == "failed" or candidate_status == "failed" or base_status != candidate_status:
-            if any(note.startswith("not applicable on Windows:") for note in platform_notes):
-                classification = f"platform note: {platform_note}"
+            if candidate_status == "failed" and base_status != "failed":
+                classification = (
+                    f"new candidate failure (raw status delta); {platform_note}"
+                    if platform_note else "new candidate failure (raw status delta)"
+                )
+            elif base_status == "failed" and candidate_status != "failed":
+                classification = f"baseline-only failure; {platform_note}" if platform_note else "baseline-only failure"
             elif base_status == "failed" and candidate_status == "failed":
                 classification = f"failure in both runs; {platform_note}" if platform_note else "failure in both runs; inspect both reasons"
-            elif base_status == "failed":
-                classification = f"baseline-only failure; {platform_note}" if platform_note else "baseline-only failure"
-            elif candidate_status == "failed":
-                classification = f"new candidate failure; {platform_note}" if platform_note else "new candidate failure"
             else:
                 classification = "status changed"
             rows.append(
@@ -228,7 +229,7 @@ def main() -> int:
         "",
         "## Failed or changed shared cases",
         "",
-        "| Test ID | Main | PR #13 | Classification | Main failure detail | PR failure detail |",
+        f"| Test ID | {base_label} | {candidate_label} | Classification | {base_label} failure detail | {candidate_label} failure detail |",
         "|---|---|---|---|---|---|",
     ]
     lines.extend(rows or ["| None | — | — | — | — | — |"])
@@ -252,7 +253,7 @@ def main() -> int:
             lines.append(f"- {_md(case_id, 220)}")
     lines.extend([
         "",
-        "A baseline failure remains a Windows regression failure unless its case is explicitly identified as platform-specific. Baseline-only failures are not reported as product acceptance.",
+        "Platform notes are descriptive only; every candidate failed status whose baseline status was not failed is counted as a new failure. Baseline-only failures are not product acceptance.",
         "",
     ])
     report = "\n".join(lines)
