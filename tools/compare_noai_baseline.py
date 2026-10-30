@@ -13,6 +13,9 @@ AI_ENGINE_MARKERS = (
     "aic02",
     "aic04",
     "g5",
+    "home_draft",
+    "settings_catalog_has_nine_planned_categories",
+    "ai_status_distinguishes_open_manual_panel",
 )
 
 
@@ -94,10 +97,9 @@ def main() -> int:
         for case_id in baseline.keys() & candidate.keys()
         if not _is_ai_engine_test(case_id)
     )
-    base_only_non_ai = sorted(
-        case_id for case_id in baseline.keys() - candidate.keys()
-        if not _is_ai_engine_test(case_id)
-    )
+    baseline_only = baseline.keys() - candidate.keys()
+    base_only_ai = sorted(case_id for case_id in baseline_only if _is_ai_engine_test(case_id))
+    base_only_non_ai = sorted(case_id for case_id in baseline_only if not _is_ai_engine_test(case_id))
     candidate_only = sorted(candidate.keys() - baseline.keys())
     base_counts = _status_counts(baseline)
     candidate_counts = _status_counts(candidate)
@@ -106,6 +108,11 @@ def main() -> int:
     introduced = 0
     resolved = 0
     platform_failures = 0
+    platform_inapplicable_failures = 0
+    linux_only_failures = 0
+    fork_unavailable_failures = 0
+    runner_path_alias_failures = 0
+    sqlite_lock_failures = 0
     rows: list[str] = []
 
     for case_id in shared:
@@ -122,6 +129,16 @@ def main() -> int:
             resolved += 1
         if platform_note and (base_status == "failed" or candidate_status == "failed"):
             platform_failures += 1
+            if platform_note.startswith("not applicable on Windows:"):
+                platform_inapplicable_failures += 1
+                if "Linux-only preflight" in platform_note:
+                    linux_only_failures += 1
+                if "fork start method" in platform_note:
+                    fork_unavailable_failures += 1
+            elif platform_note.startswith("Windows runner path alias:"):
+                runner_path_alias_failures += 1
+            elif platform_note.startswith("Windows SQLite file-handle contention"):
+                sqlite_lock_failures += 1
 
         if base_status == "failed" or candidate_status == "failed" or base_status != candidate_status:
             if platform_note.startswith("not applicable on Windows:"):
@@ -167,8 +184,11 @@ def main() -> int:
         f"- Total new failing IDs: {introduced_total}",
         f"- Baseline failures that pass in PR: {resolved}",
         f"- Platform-specific failing IDs requiring separate interpretation: {platform_failures}",
-        f"- Platform-inapplicable failing IDs: {sum(_platform_note(item, baseline[item]['detail'] + ' ' + candidate[item]['detail']).startswith('not applicable on Windows:') and (baseline[item]['status'] == 'failed' or candidate[item]['status'] == 'failed') for item in shared)}",
+        f"- Platform-inapplicable failing IDs: {platform_inapplicable_failures} (Linux-only: {linux_only_failures}; fork unavailable: {fork_unavailable_failures})",
+        f"- Windows runner short/long path alias failures: {runner_path_alias_failures}",
+        f"- Windows SQLite file-handle failures: {sqlite_lock_failures}",
         f"- Common AI-engine test IDs excluded: {ai_excluded_common}",
+        f"- Baseline-only AI-retired IDs: {len(base_only_ai)} ({sum(baseline[item]['status'] == 'failed' for item in base_only_ai)} failed)",
         f"- Baseline-only non-AI IDs: {len(base_only_non_ai)}",
         f"- Candidate-only IDs: {len(candidate_only)} ({candidate_only_failures} failed)",
         "",
@@ -182,6 +202,11 @@ def main() -> int:
         lines.extend(["", "## Candidate-only cases", ""])
         for case_id in candidate_only:
             case = candidate[case_id]
+            lines.append(f"- {case['status']}: {_md(case_id, 220)}")
+    if base_only_ai:
+        lines.extend(["", "## AI-specific baseline-only cases removed with the AI entry points", ""])
+        for case_id in base_only_ai:
+            case = baseline[case_id]
             lines.append(f"- {case['status']}: {_md(case_id, 220)}")
     if base_only_non_ai:
         lines.extend(["", "## Baseline-only non-AI cases", ""])
