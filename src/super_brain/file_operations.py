@@ -202,14 +202,48 @@ def _assert_no_reparse_components(path: Path, *, include_missing_leaf: bool = Fa
             raise FileSafetyError(f"不支持符号链接或重解析路径：{component}")
 
 
+def _windows_long_path(path: Path) -> Path:
+    """Expand 8.3 names for comparisons; callers still reject every reparse component."""
+    raw = os.path.abspath(os.fspath(path))
+    if os.name != "nt":
+        return Path(raw)
+
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    get_long_path = kernel32.GetLongPathNameW
+    get_long_path.argtypes = (wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD)
+    get_long_path.restype = wintypes.DWORD
+    buffer = ctypes.create_unicode_buffer(32768)
+    length = int(get_long_path(raw, buffer, len(buffer)))
+    if 0 < length < len(buffer):
+        normalized = buffer.value
+        if normalized.startswith("\\\\?\\UNC\\"):
+            normalized = "\\\\" + normalized[8:]
+        elif normalized.startswith("\\\\?\\"):
+            normalized = normalized[4:]
+        return Path(normalized)
+    if length >= len(buffer):
+        raise FileSafetyError("Windows 规范路径超过支持长度")
+
+    current = Path(raw)
+    parent = current.parent
+    if parent == current:
+        raise ctypes.WinError(ctypes.get_last_error() or 3)
+    # GetLongPathNameW fails for a missing destination leaf. Expand the
+    # nearest existing parent and retain the leaf spelling for collision checks.
+    return _windows_long_path(parent) / current.name
+
+
 def _canonical_key(path: Path) -> str:
-    text = os.path.normpath(str(path))
+    normalized = _windows_long_path(path) if os.name == "nt" else path
+    text = os.path.normpath(str(normalized))
     return text.casefold() if os.name == "nt" else text
 
 
 def _collision_key(path: Path) -> str:
-    """Conservative case-insensitive comparison even when tests run on POSIX."""
-    return os.path.normpath(str(path)).casefold()
+    """Compare collision names with the same Windows alias normalization."""
+    return _canonical_key(path).casefold()
 
 
 def _is_within(root: Path, candidate: Path) -> bool:
@@ -272,7 +306,9 @@ def validate_authorized_directory(raw_path: str, *, for_write: bool = False) -> 
         raise FileSafetyError("授权目录路径不能包含上级目录跳转")
     try:
         _assert_no_reparse_components(path)
-        resolved = path.resolve(strict=True)
+        normalized = _windows_long_path(path) if os.name == "nt" else path
+        _assert_no_reparse_components(normalized)
+        resolved = normalized.resolve(strict=True)
         info = resolved.stat()
     except OSError as exc:
         raise FileSafetyError(f"无法验证所选目录：{exc}") from exc
@@ -304,22 +340,30 @@ def validate_file_in_directory(
     if not candidate.is_absolute():
         raise FileSafetyError("文件路径必须是绝对路径")
     _reject_network_path(str(candidate))
-    candidate_norm = Path(os.path.abspath(candidate))
+    candidate_spelling = Path(os.path.abspath(candidate))
+    candidate_norm = candidate_spelling
     root_norm = Path(os.path.abspath(root))
-    if os.name == "nt" and len(str(candidate_norm).encode("utf-16-le")) // 2 >= 240:
-        raise FileSafetyError("Windows 兼容路径长度过长，已拒绝执行")
     if not _is_within(root_norm, candidate_norm) or candidate_norm == root_norm:
         raise FileSafetyError("文件路径超出用户授权目录")
-    _assert_no_reparse_components(root_norm)
-    _assert_no_reparse_components(candidate_norm, include_missing_leaf=allow_missing_leaf)
     try:
+        _assert_no_reparse_components(root_norm)
+        _assert_no_reparse_components(candidate_norm, include_missing_leaf=allow_missing_leaf)
+        if os.name == "nt":
+            root_norm = _windows_long_path(root_norm)
+            candidate_norm = _windows_long_path(candidate_norm)
+        if len(str(candidate_norm).encode("utf-16-le")) // 2 >= 240:
+            raise FileSafetyError("Windows 兼容路径长度过长，已拒绝执行")
+        _assert_no_reparse_components(root_norm)
+        _assert_no_reparse_components(candidate_norm, include_missing_leaf=allow_missing_leaf)
         resolved_root = root_norm.resolve(strict=True)
         resolved_candidate = candidate_norm.resolve(strict=not allow_missing_leaf)
+    except FileSafetyError:
+        raise
     except OSError as exc:
         raise FileSafetyError(f"无法规范化文件路径：{exc}") from exc
     if not _is_within(resolved_root, resolved_candidate) or resolved_candidate == resolved_root:
         raise FileSafetyError("规范化后的文件路径超出授权目录")
-    return candidate_norm
+    return candidate_spelling
 
 
 def file_identity(path: str | Path) -> FileIdentity:
@@ -649,6 +693,45 @@ def rename_without_replacement(
         raise FileSafetyError("重命名后目标文件身份与计划不符")
 
 
+def _stat_for_windows_handle(handle: object) -> os.stat_result:
+    """Read a Windows handle's identity using Python's os.stat field units."""
+    import msvcrt
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    get_current_process = kernel32.GetCurrentProcess
+    get_current_process.argtypes = ()
+    get_current_process.restype = wintypes.HANDLE
+    duplicate_handle = kernel32.DuplicateHandle
+    duplicate_handle.argtypes = (
+        wintypes.HANDLE, wintypes.HANDLE, wintypes.HANDLE,
+        ctypes.POINTER(wintypes.HANDLE), wintypes.DWORD, wintypes.BOOL, wintypes.DWORD,
+    )
+    duplicate_handle.restype = wintypes.BOOL
+    close_handle = kernel32.CloseHandle
+    close_handle.argtypes = (wintypes.HANDLE,)
+    close_handle.restype = wintypes.BOOL
+
+    process = get_current_process()
+    duplicate = wintypes.HANDLE()
+    if not duplicate_handle(
+        process, handle, process, ctypes.byref(duplicate), 0, False, 0x2,
+    ):
+        raise ctypes.WinError(ctypes.get_last_error())
+    descriptor = -1
+    try:
+        descriptor = msvcrt.open_osfhandle(
+            int(duplicate.value), os.O_RDONLY | getattr(os, "O_BINARY", 0),
+        )
+        duplicate = wintypes.HANDLE()
+        return os.fstat(descriptor)
+    finally:
+        if descriptor >= 0:
+            os.close(descriptor)
+        elif duplicate.value:
+            close_handle(duplicate)
+
+
 def _windows_rename_by_handle(
     source: Path,
     destination: Path,
@@ -685,26 +768,45 @@ def _windows_rename_by_handle(
             ("nFileIndexLow", wintypes.DWORD),
         ]
 
-    class FILE_RENAME_INFO(ctypes.Structure):
+    class FILE_RENAME_INFORMATION(ctypes.Structure):
         _fields_ = [
-            ("Flags", wintypes.DWORD),
+            ("ReplaceIfExists", ctypes.c_ubyte),
             ("RootDirectory", wintypes.HANDLE),
             ("FileNameLength", wintypes.DWORD),
             ("FileName", wintypes.WCHAR * 1),
         ]
 
+    class IO_STATUS_BLOCK(ctypes.Structure):
+        _fields_ = [
+            ("Status", wintypes.LONG),
+            ("Information", ctypes.c_size_t),
+        ]
+
     get_info = kernel32.GetFileInformationByHandle
     get_info.argtypes = (wintypes.HANDLE, ctypes.POINTER(BY_HANDLE_FILE_INFORMATION))
     get_info.restype = wintypes.BOOL
-    set_info = kernel32.SetFileInformationByHandle
-    set_info.argtypes = (wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD)
-    set_info.restype = wintypes.BOOL
+    # The Win32 SetFileInformationByHandle wrapper rejects a non-NULL
+    # RootDirectory for this rename operation on supported Windows runners.
+    # NtSetInformationFile accepts the verified directory handle as the
+    # relative-name anchor, avoiding a second path lookup after validation.
+    ntdll = ctypes.WinDLL("ntdll")
+    nt_set_info = ntdll.NtSetInformationFile
+    nt_set_info.argtypes = (
+        wintypes.HANDLE, ctypes.POINTER(IO_STATUS_BLOCK), wintypes.LPVOID,
+        wintypes.ULONG, ctypes.c_int,
+    )
+    nt_set_info.restype = wintypes.LONG
+    status_to_dos_error = ntdll.RtlNtStatusToDosError
+    status_to_dos_error.argtypes = (wintypes.LONG,)
+    status_to_dos_error.restype = wintypes.ULONG
     invalid = ctypes.c_void_p(-1).value
     share = 0x1 | 0x2 | 0x4
     open_existing = 3
     open_reparse_point = 0x00200000
     backup_semantics = 0x02000000
     file_read_attributes = 0x80
+    file_add_file = 0x2
+    synchronize = 0x00100000
     delete_access = 0x00010000
 
     source_handle = create_file(
@@ -714,7 +816,7 @@ def _windows_rename_by_handle(
     if source_handle == invalid:
         raise ctypes.WinError(ctypes.get_last_error())
     parent_handle = create_file(
-        str(destination.parent), file_read_attributes, share, None,
+        str(destination.parent), file_read_attributes | file_add_file | synchronize, share, None,
         open_existing, open_reparse_point | backup_semantics, None,
     )
     if parent_handle == invalid:
@@ -734,33 +836,47 @@ def _windows_rename_by_handle(
             raise FileSafetyError("实际操作点发现父目录是重解析点")
         if not parent_info.dwFileAttributes & 0x10:  # FILE_ATTRIBUTE_DIRECTORY
             raise FileSafetyError("实际操作点的目标父路径不是目录")
-        volume = int(source_info.dwVolumeSerialNumber)
-        file_index = (int(source_info.nFileIndexHigh) << 32) | int(source_info.nFileIndexLow)
-        size = (int(source_info.nFileSizeHigh) << 32) | int(source_info.nFileSizeLow)
-        modified_ticks = (int(source_info.ftLastWriteTimeHigh) << 32) | int(source_info.ftLastWriteTimeLow)
-        modified_ns = (modified_ticks - 116444736000000000) * 100
-        parent_index = (int(parent_info.nFileIndexHigh) << 32) | int(parent_info.nFileIndexLow)
-        if (volume, file_index, size, modified_ns) != (
-            expected_file.device, expected_file.inode, expected_file.size, expected_file.modified_ns,
-        ):
+        source_stat = _stat_for_windows_handle(source_handle)
+        parent_stat = _stat_for_windows_handle(parent_handle)
+        actual_file = FileIdentity(
+            int(source_stat.st_dev), int(source_stat.st_ino),
+            int(source_stat.st_size), int(source_stat.st_mtime_ns),
+        )
+        actual_parent = DirectoryIdentity(
+            int(parent_stat.st_dev), int(parent_stat.st_ino),
+        )
+        if (not stat.S_ISREG(source_stat.st_mode)
+                or source_info.nNumberOfLinks != 1
+                or actual_file != expected_file):
             raise FileSafetyError("实际操作点的文件身份与已确认计划不一致")
-        if (int(parent_info.dwVolumeSerialNumber), parent_index) != (
-            expected_parent.device, expected_parent.inode,
-        ):
+        if (not stat.S_ISDIR(parent_stat.st_mode)
+                or actual_parent != expected_parent):
             raise FileSafetyError("实际操作点的父目录身份与已确认计划不一致")
+        if (source_stat.st_dev != parent_stat.st_dev
+                or source_info.dwVolumeSerialNumber != parent_info.dwVolumeSerialNumber):
+            raise FileSafetyError("实际操作点的文件与父目录不在同一卷")
         encoded_name = destination.name.encode("utf-16-le")
-        name_offset = FILE_RENAME_INFO.FileName.offset
+        name_offset = FILE_RENAME_INFORMATION.FileName.offset
         buffer_size = name_offset + len(encoded_name)
         buffer = ctypes.create_string_buffer(buffer_size)
-        info = FILE_RENAME_INFO()
-        info.Flags = 0  # no replace-if-exists and no POSIX overwrite semantics
+        info = FILE_RENAME_INFORMATION()
+        info.ReplaceIfExists = 0  # existing destinations must remain untouched
         info.RootDirectory = parent_handle
         info.FileNameLength = len(encoded_name)
         ctypes.memmove(ctypes.addressof(buffer), ctypes.addressof(info), name_offset)
         ctypes.memmove(ctypes.addressof(buffer) + name_offset, encoded_name, len(encoded_name))
-        if not set_info(source_handle, 3, buffer, buffer_size):  # FileRenameInfo
-            error = ctypes.get_last_error()
-            raise ctypes.WinError(error)
+        io_status = IO_STATUS_BLOCK()
+        status = int(nt_set_info(
+            source_handle, ctypes.byref(io_status), buffer, buffer_size, 10,
+        ))  # FileRenameInformation
+        if status != 0 or io_status.Status != 0:
+            failed_status = status if status != 0 else int(io_status.Status)
+            error = int(status_to_dos_error(failed_status))
+            if error not in (0, 317):  # ERROR_MR_MID_NOT_FOUND
+                raise ctypes.WinError(error)
+            raise FileSafetyError(
+                f"Windows 文件系统拒绝了安全重命名操作（NTSTATUS 0x{failed_status & 0xFFFFFFFF:08X}）"
+            )
     finally:
         close_handle(parent_handle)
         close_handle(source_handle)
