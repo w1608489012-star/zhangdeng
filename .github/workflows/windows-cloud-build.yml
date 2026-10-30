@@ -73,7 +73,46 @@ jobs:
           if (-not (Test-Path -LiteralPath $programRoot -PathType Container)) { throw 'Built onedir output is missing.' }
           New-Item -ItemType Directory -Path $packageRoot | Out-Null
           Copy-Item -LiteralPath $programRoot -Destination (Join-Path $packageRoot 'SuperBrain') -Recurse
-          Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'candidate\Run-Candidate.ps1') -Destination (Join-Path $packageRoot 'Run-Candidate.ps1')
+          $launcherSource = Join-Path $env:GITHUB_WORKSPACE 'candidate\Run-Candidate.ps1'
+          $launcherDestination = Join-Path $packageRoot 'Run-Candidate.ps1'
+          $launcherText = [System.IO.File]::ReadAllText($launcherSource, [System.Text.Encoding]::UTF8)
+          [System.IO.File]::WriteAllText($launcherDestination, $launcherText, [System.Text.UTF8Encoding]::new($true))
+          $launcherBytes = [System.IO.File]::ReadAllBytes($launcherDestination)
+          if ($launcherBytes.Length -lt 3 -or
+              $launcherBytes[0] -ne 0xEF -or $launcherBytes[1] -ne 0xBB -or $launcherBytes[2] -ne 0xBF) {
+            throw 'Packaged Run-Candidate.ps1 is missing the UTF-8 BOM required by Windows PowerShell 5.1.'
+          }
+          Write-Host 'PASS: staged Run-Candidate.ps1 uses UTF-8 BOM.'
+
+          $powershell51Path = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+          if (-not (Test-Path -LiteralPath $powershell51Path -PathType Leaf)) {
+            throw 'Windows PowerShell powershell.exe is unavailable on the Windows runner.'
+          }
+          $env:CANDIDATE_PS1_TO_PARSE = $launcherDestination
+          $parserCommand = @'
+          if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) {
+            [Console]::Error.WriteLine("Expected Windows PowerShell 5.1; got $($PSVersionTable.PSVersion).")
+            exit 2
+          }
+          $parseTokens = $null
+          $parseErrors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            $env:CANDIDATE_PS1_TO_PARSE,
+            [ref]$parseTokens,
+            [ref]$parseErrors
+          ) | Out-Null
+          if ($parseErrors.Count -gt 0) {
+            foreach ($parseError in $parseErrors) {
+              [Console]::Error.WriteLine($parseError.ToString())
+            }
+            exit 1
+          }
+          [Console]::WriteLine("PASS: Windows PowerShell $($PSVersionTable.PSVersion) parsed the packaged launcher.")
+          '@
+          $parserCommandEncoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($parserCommand))
+          & $powershell51Path -NoProfile -EncodedCommand $parserCommandEncoded
+          if ($LASTEXITCODE -ne 0) { throw 'Windows PowerShell 5.1 parser check failed.' }
+          Remove-Item Env:CANDIDATE_PS1_TO_PARSE -ErrorAction SilentlyContinue
           Copy-Item -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'candidate\README.md') -Destination (Join-Path $packageRoot 'README.md')
           $directExe = Join-Path $packageRoot 'SuperBrain\SuperBrain.exe'
           $candidateData = Join-Path $packageRoot 'candidate-data'
@@ -97,8 +136,9 @@ jobs:
           if (Test-Path -LiteralPath $defaultData) { throw 'Direct EXE launch touched the runner default SuperBrain data directory.' }
           if (Test-Path -LiteralPath $candidateData) { throw 'Direct EXE launch created candidate data before launcher validation.' }
           Write-Host 'PASS: direct EXE launch was rejected before app initialization and created no data.'
-          & (Join-Path $packageRoot 'Run-Candidate.ps1') -SmokeTest
-          if (-not $?) { throw 'Isolated candidate smoke launcher failed.' }
+          & $powershell51Path -NoProfile -ExecutionPolicy Bypass -File $launcherDestination -SmokeTest
+          if ($LASTEXITCODE -ne 0) { throw "Windows PowerShell 5.1 candidate smoke launcher failed with exit code $LASTEXITCODE." }
+          Write-Host 'PASS: packaged launcher SmokeTest ran through powershell.exe (Windows PowerShell 5.1).'
           $candidateData = Join-Path $packageRoot 'candidate-data'
           $appData = Join-Path $candidateData 'Local\SuperBrain'
           if (-not (Test-Path -LiteralPath (Join-Path $appData 'config.ini') -PathType Leaf) -or
@@ -116,7 +156,7 @@ jobs:
           $metadata = @(
             '用途：AI-REAL-LOOP01 模型清单 Windows 候审包',
             '状态：测试版；未签名；未合并；未正式发布',
-            'Supersedes earlier candidate package based on commit 27c85268f889a7a6eb7ff2e680b64c70f553fbd6; earlier package is invalid',
+            'Supersedes candidate package based on commit 501c6006ebb17049d1644bed2b8d1067c1a087b7; earlier package is invalid',
             "Source commit: $($env:EXPECTED_SOURCE_SHA)",
             "Source ref: $($env:GITHUB_REF)",
             'Python: 3.13.17',
@@ -126,6 +166,7 @@ jobs:
             "Run attempt: $($env:GITHUB_RUN_ATTEMPT)",
             "Build UTC: $((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture))",
             'Package mode: onedir; unsigned test candidate; isolated launcher included',
+            'Run-Candidate.ps1: UTF-8 BOM verified in final ZIP entry; Windows PowerShell 5.1 parser PASS; SmokeTest invoked by powershell.exe PASS',
             'Smoke: direct EXE denied before app/data initialization; valid launcher created config and SQLite only under candidate-data',
             'Live LM Studio model-list request: not run',
             'Prompt, plan generation, tool approval, and personal-file access: not tested'
@@ -144,6 +185,48 @@ jobs:
           $zipPath = Join-Path $runRoot "SuperBrain-AI-REAL-LOOP01-WIN-CANDIDATE01-$($env:EXPECTED_SOURCE_SHA).zip"
           if (Test-Path -LiteralPath $zipPath) { throw 'Candidate ZIP already exists; refusing to overwrite.' }
           Compress-Archive -Path (Join-Path $packageRoot '*') -DestinationPath $zipPath -CompressionLevel Optimal
+
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+          try {
+            $launcherEntries = @($archive.Entries | Where-Object { $_.FullName -ceq 'Run-Candidate.ps1' })
+            if ($launcherEntries.Count -ne 1) { throw 'Final ZIP must contain exactly one root Run-Candidate.ps1.' }
+            $entryStream = $launcherEntries[0].Open()
+            $memoryStream = [System.IO.MemoryStream]::new()
+            try {
+              $entryStream.CopyTo($memoryStream)
+              $packedLauncherBytes = $memoryStream.ToArray()
+            }
+            finally {
+              $memoryStream.Dispose()
+              $entryStream.Dispose()
+            }
+          }
+          finally {
+            $archive.Dispose()
+          }
+          if ($packedLauncherBytes.Length -lt 3 -or
+              $packedLauncherBytes[0] -ne 0xEF -or $packedLauncherBytes[1] -ne 0xBB -or $packedLauncherBytes[2] -ne 0xBF) {
+            throw 'Final ZIP launcher entry is missing the UTF-8 BOM.'
+          }
+          $stagedLauncherHash = (Get-FileHash -LiteralPath $launcherDestination -Algorithm SHA256).Hash.ToLowerInvariant()
+          $launcherSha = [System.Security.Cryptography.SHA256]::Create()
+          try {
+            $packedHashBytes = $launcherSha.ComputeHash($packedLauncherBytes)
+            $packedLauncherHash = (($packedHashBytes | ForEach-Object { $_.ToString('x2') }) -join '')
+          }
+          finally {
+            $launcherSha.Dispose()
+          }
+          if ($packedLauncherHash -cne $stagedLauncherHash) {
+            throw 'Final ZIP launcher bytes differ from the parsed and smoke-tested package file.'
+          }
+          $manifestLauncherLine = "$packedLauncherHash  Run-Candidate.ps1"
+          if (-not (Select-String -LiteralPath $manifestPath -SimpleMatch $manifestLauncherLine -Quiet)) {
+            throw 'Final ZIP launcher hash does not match SHA256SUMS.txt.'
+          }
+          Write-Host "PASS: final ZIP launcher entry bytes verified (UTF-8 BOM, SHA-256 $packedLauncherHash)."
+
           $zipHash = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
           $exeHash = (Get-FileHash -LiteralPath (Join-Path $packageRoot 'SuperBrain\SuperBrain.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
           Write-Host "Candidate ZIP: $zipPath"
@@ -154,12 +237,13 @@ jobs:
           - Source commit: $($env:EXPECTED_SOURCE_SHA)
           - Runner: windows-2022; Python 3.13.17; PyInstaller 6.22.3
           - Tests: model-list/AI Core UI and candidate isolation regressions passed; direct EXE was denied before initialization; valid launcher startup and isolated write passed.
+          - Packaged launcher: UTF-8 BOM byte check, final ZIP entry byte/hash match, Windows PowerShell 5.1 parse check, and powershell.exe SmokeTest passed.
           - ZIP: $(Split-Path -Leaf $zipPath)
           - ZIP SHA-256: $zipHash
           - SuperBrain.exe SHA-256: $exeHash
           - Artifact retention: 7 days
           - Live LM Studio /v1/models: not tested. Prompt/plan/approval/tool execution and personal-file access: not tested.
-          - Supersedes the earlier candidate package based on commit 27c85268f889a7a6eb7ff2e680b64c70f553fbd6; that package is invalid.
+          - Supersedes the candidate package based on commit 501c6006ebb17049d1644bed2b8d1067c1a087b7; that package is invalid.
           - Candidate is unsigned, unmerged, and unreleased. Do not run on the target PC until the separate engineering review and user authorization.
           "@ | Add-Content -Path $env:GITHUB_STEP_SUMMARY
           "zip_path=$zipPath" | Add-Content -Path $env:GITHUB_OUTPUT

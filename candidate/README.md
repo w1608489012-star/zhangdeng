@@ -1,6 +1,6 @@
 # 掌灯 Windows 模型清单候审包
 
-这是 AI-REAL-LOOP01-FIX01 的独立测试候选包。它是未签名测试版，未合并、未正式发布，不会升级或替换已安装的掌灯。此前生成的候审包已作废，不要运行；只使用本次 Artifact。
+这是 AI-REAL-LOOP01-WIN-CANDIDATE01-FIX02 的独立测试候选包。它是未签名测试版，未合并、未正式发布，不会升级或替换已安装的掌灯。此前生成的候审包已作废，不要运行；只使用本次 Artifact。
 
 ## 运行门槛
 
@@ -12,7 +12,7 @@
 
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Run-Candidate.ps1
 
-启动器只对子进程设置 LOCALAPPDATA、APPDATA、TEMP、TMP 和候审标记；退出后恢复启动器进程环境，不写用户/系统环境变量、注册表或系统设置。数据保存在本目录的 candidate-data 子目录。程序仍使用原有单实例互斥量，不会绕过仍运行的实例。
+启动器脚本以 UTF-8 BOM 编码，兼容 Windows PowerShell 5.1。它只对子进程设置 LOCALAPPDATA、APPDATA、TEMP、TMP 和候审标记；退出后恢复启动器进程环境，不写用户/系统环境变量、注册表或系统设置。数据保存在本目录的 candidate-data 子目录。程序仍使用原有单实例互斥量，不会绕过仍运行的实例。
 
 ## 唯一目标机测试
 
@@ -24,3 +24,5 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Run-Candidate.ps1
 本轮不要发送 prompt、生成计划、批准工具或操作个人文件。模型清单测试的人工结果只代表该台电脑当时的服务状态。
 
 候审包自身没有模型、用户数据库或个人文件。Windows CI 中的模拟 HTTP 测试不会被当作 LM Studio 真机结果。
+
+Windows CI 会对最终 ZIP 内的启动器字节检查 UTF-8 BOM，并用 Windows PowerShell 5.1 解析、运行一次隔离 SmokeTest；这不代表目标机 UAT 或真实 LM Studio 请求已通过。
