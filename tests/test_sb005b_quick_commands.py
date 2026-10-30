@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import shutil
 import sqlite3
+import sys
 import tempfile
 import unittest
 from contextlib import closing
@@ -179,10 +180,14 @@ class QuickCommandServiceTests(unittest.TestCase):
             self.assertTrue(app.activate_quick_command(command_id), command_id)
             getattr(app, method).assert_called()
 
-        # The Windows-only feature is explicitly unavailable on this Linux host.
-        with patch("super_brain.app.messagebox.showwarning"):
-            self.assertFalse(app.activate_quick_command("skill.desktop.window.switch"))
-        app.open_window_center.assert_not_called()
+        if sys.platform == "win32":
+            self.assertTrue(app.activate_quick_command("skill.desktop.window.switch"))
+            app.open_window_center.assert_called_once()
+        else:
+            # The Windows-only feature is unavailable on non-Windows hosts.
+            with patch("super_brain.app.messagebox.showwarning"):
+                self.assertFalse(app.activate_quick_command("skill.desktop.window.switch"))
+            app.open_window_center.assert_not_called()
 
     def test_gui_keyboard_controls_and_runtime_boundaries_are_explicit(self) -> None:
         gui_source = (ROOT / "src" / "super_brain" / "quick_commands_gui.py").read_text(encoding="utf-8")
