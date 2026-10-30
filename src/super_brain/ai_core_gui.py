@@ -1212,7 +1212,16 @@ class AICoreWindow:
             return
         if action == "models":
             models = value
-            assert isinstance(models, tuple)
+            if (not isinstance(models, tuple)
+                    or any(type(model_id) is not str or not model_id for model_id in models)):
+                self._suppress_context_events = True
+                try:
+                    self.model_box.configure(values=())
+                    self.model_var.set("")
+                finally:
+                    self._suppress_context_events = False
+                self.status_var.set("本机模型清单结果格式无效；未选择模型。")
+                return
             self._suppress_context_events = True
             try:
                 self.model_box.configure(values=models)
