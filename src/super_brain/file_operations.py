@@ -1323,7 +1323,7 @@ class FileOperationService:
             elif not permission_valid:
                 state, reason = "needs_manual", permission_reason
             elif not recursive and any(
-                os.path.normcase(str(path.parent)) != os.path.normcase(str(root))
+                not is_direct_file_in_directory(root, path, allow_missing_leaf=True)
                 for path in (source, destination)
             ):
                 state, reason = "needs_manual", "当前目录授权不包含该项目所在的子目录；未读取文件状态"
@@ -1396,7 +1396,7 @@ class FileOperationService:
             source = Path(source_text)
             destination = Path(by_source[source_text])
             try:
-                if not recursive and os.path.normcase(str(source.parent)) != os.path.normcase(str(root)):
+                if not recursive and not is_direct_file_in_directory(root, source):
                     raise FileSafetyError("目录授权不包含子目录")
                 validate_file_in_directory(root, source)
                 validate_file_in_directory(root, destination, allow_missing_leaf=True)
