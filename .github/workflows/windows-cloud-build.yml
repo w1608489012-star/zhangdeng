@@ -1,6 +1,10 @@
 name: Windows candidate build
 
 on:
+  push:
+    branches: [zd-noai-candidate01]
+    paths:
+      - CANDIDATE-PACKAGING-AUTHORIZATION.txt
   workflow_dispatch:
     inputs:
       package_candidate:
@@ -18,7 +22,7 @@ concurrency:
 
 jobs:
   windows-candidate:
-    if: ${{ inputs.package_candidate == true }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.package_candidate == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[ZD-NOAI-CANDIDATE01-PACKAGE-AUTHORIZED]')) }}
     name: Windows onedir candidate
     runs-on: windows-2022
     timeout-minutes: 25
@@ -26,6 +30,7 @@ jobs:
       - name: Check out selected source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 2
           persist-credentials: false
 
       - name: Set up fixed Python
@@ -55,7 +60,7 @@ jobs:
         shell: pwsh
         env:
           EXPECTED_SOURCE_SHA: ${{ github.sha }}
-          PACKAGE_CANDIDATE: ${{ inputs.package_candidate }}
+          PACKAGE_CANDIDATE: ${{ (github.event_name == 'workflow_dispatch' && inputs.package_candidate == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[ZD-NOAI-CANDIDATE01-PACKAGE-AUTHORIZED]')) }}
         run: .\build_windows_ci.ps1
 
       - name: Create candidate ZIP and checksum
