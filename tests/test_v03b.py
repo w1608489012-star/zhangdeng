@@ -825,7 +825,8 @@ class FileSkillsTests(unittest.TestCase):
         result = self.service.execute_file_rename_request(request)
         destination = Path(preview.items[0].destination_path)
         items = self.store.file_operation_items(str(preview.task_id))
-        self.assertEqual(result["succeeded"], 1, msg=f"{result!r}; items={items!r}")
+        item_details = [{key: item[key] for key in item.keys()} for item in items]
+        self.assertEqual(result["succeeded"], 1, msg=f"{result!r}; items={item_details!r}")
         self.assertTrue(destination.exists())
         self.assertFalse(source.exists())
         self.assertEqual(destination.read_text(encoding="utf-8"), "local alias test")
