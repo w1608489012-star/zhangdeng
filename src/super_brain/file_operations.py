@@ -895,6 +895,26 @@ def _windows_rename_by_handle(
             ("Information", ctypes.c_size_t),
         ]
 
+    handle_alignment = ctypes.alignment(wintypes.HANDLE)
+    expected_root_offset = (
+        (ctypes.sizeof(ctypes.c_ubyte) + handle_alignment - 1) // handle_alignment
+    ) * handle_alignment
+    expected_length_offset = expected_root_offset + ctypes.sizeof(wintypes.HANDLE)
+    expected_name_offset = expected_length_offset + ctypes.sizeof(wintypes.DWORD)
+    io_alignment = ctypes.alignment(ctypes.c_size_t)
+    expected_information_offset = (
+        (ctypes.sizeof(wintypes.LONG) + io_alignment - 1) // io_alignment
+    ) * io_alignment
+    if (
+        FILE_RENAME_INFORMATION.ReplaceIfExists.offset != 0
+        or FILE_RENAME_INFORMATION.RootDirectory.offset != expected_root_offset
+        or FILE_RENAME_INFORMATION.FileNameLength.offset != expected_length_offset
+        or FILE_RENAME_INFORMATION.FileName.offset != expected_name_offset
+        or IO_STATUS_BLOCK.Status.offset != 0
+        or IO_STATUS_BLOCK.Information.offset != expected_information_offset
+    ):
+        raise FileSafetyError("当前 ctypes ABI 与 Windows 重命名结构布局不兼容；已拒绝操作")
+
     get_info = kernel32.GetFileInformationByHandle
     get_info.argtypes = (wintypes.HANDLE, ctypes.POINTER(BY_HANDLE_FILE_INFORMATION))
     get_info.restype = wintypes.BOOL
