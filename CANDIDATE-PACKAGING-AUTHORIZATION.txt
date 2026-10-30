@@ -4,5 +4,6 @@ Package authorization: YES
 Phase 1 candidate SHA: a195f59ec596656a7576eac9aa33dd483b823b75
 Phase 1 Actions run: https://github.com/w1608489012-star/zhangdeng/actions/runs/41057482577
 Gate evidence: baseline and candidate compile passed; shared non-AI IDs 606; new failing IDs 0; candidate-only IDs 19 passed; candidate key regression tests passed.
+Packaging validator correction: PyInstaller 6.22.3 Tcl/Tk data directories are verified as _tcl_data and _tk_data.
 
 Authorized scope: one Windows Server 2022 onedir candidate ZIP as a private seven-day GitHub Actions Artifact. This does not authorize merging, formal release, installation, or user-data access.
