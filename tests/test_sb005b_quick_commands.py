@@ -462,6 +462,30 @@ class QuickCommandServiceTests(unittest.TestCase):
         self.assertTrue(pinned_skill.favorite_enabled)
         self.assertIn("已停用", pinned_skill.unavailable_reason)
 
+    def test_retired_ai_favorite_is_preserved_but_unavailable(self) -> None:
+        timestamp = "2026-10-29T00:00:00+00:00"
+        self.service.toggle_pin("quick.device.profile")
+        current_favorite = self.store.favorite_for_target("command", "quick.device.profile")
+        self.assertIsNotNone(current_favorite)
+        with self.store.connection:
+            cursor = self.store.connection.execute(
+                """INSERT INTO favorites
+                   (target_type, target_id, label, enabled, sort_order, created_at_utc, updated_at_utc)
+                   VALUES ('command', 'quick.local.ai', '旧本机模型入口', 1, 0, ?, ?)""",
+                (timestamp, timestamp),
+            )
+        retired_favorite_id = int(cursor.lastrowid)
+
+        commands = {row.command_id: row for row in self.service.refresh()}
+        retired = commands[f"favorite:{retired_favorite_id}"]
+        self.assertEqual(retired.action, "stale_favorite")
+        self.assertFalse(retired.enabled)
+        self.assertIn("已失效", retired.unavailable_reason)
+        self.assertIn("quick.local.ai", retired.target_id)
+        self.assertIsNotNone(self.store.favorite_for_target("command", "quick.local.ai"))
+        self.assertEqual(commands["quick.device.profile"].favorite_id, int(current_favorite["favorite_id"]))
+        self.assertNotIn("quick.local.ai", commands)
+
     def test_over_capacity_favorites_are_bounded_and_reported(self) -> None:
         timestamp = "2026-10-23T00:00:00+00:00"
         with self.store.connection:
