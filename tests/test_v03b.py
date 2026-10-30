@@ -48,23 +48,75 @@ def _windows_short_path(path: Path) -> str:
     return buffer.value
 
 
+def _enable_case_sensitive_directory(path: Path) -> None:
+    if os.name != "nt":
+        raise unittest.SkipTest("per-directory case sensitivity is Windows-only")
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    create_file = kernel32.CreateFileW
+    create_file.argtypes = (
+        wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
+        wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE,
+    )
+    create_file.restype = wintypes.HANDLE
+    set_information = kernel32.SetFileInformationByHandle
+    set_information.argtypes = (
+        wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD,
+    )
+    set_information.restype = wintypes.BOOL
+    get_information = kernel32.GetFileInformationByHandleEx
+    get_information.argtypes = (
+        wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD,
+    )
+    get_information.restype = wintypes.BOOL
+    close_handle = kernel32.CloseHandle
+    close_handle.argtypes = (wintypes.HANDLE,)
+    close_handle.restype = wintypes.BOOL
+
+    class FILE_CASE_SENSITIVE_INFO(ctypes.Structure):
+        _fields_ = [("Flags", wintypes.DWORD)]
+
+    invalid = ctypes.c_void_p(-1).value
+    handle = create_file(
+        str(path), 0x80 | 0x100, 0x1 | 0x2 | 0x4, None, 3,
+        0x00200000 | 0x02000000, None,
+    )
+    if handle == invalid:
+        raise unittest.SkipTest(f"无法打开隔离测试目录读取大小写属性：WinError {ctypes.get_last_error()}")
+    try:
+        info = FILE_CASE_SENSITIVE_INFO(Flags=0x1)
+        # FileCaseSensitiveInfo is FILE_INFO_BY_HANDLE_CLASS value 23.
+        if not set_information(handle, 23, ctypes.byref(info), ctypes.sizeof(info)):
+            raise unittest.SkipTest(
+                f"隔离卷不支持设置目录大小写属性：WinError {ctypes.get_last_error()}"
+            )
+        verified = FILE_CASE_SENSITIVE_INFO()
+        if not get_information(handle, 23, ctypes.byref(verified), ctypes.sizeof(verified)):
+            raise AssertionError(
+                f"已设置但无法读取隔离目录大小写属性：WinError {ctypes.get_last_error()}"
+            )
+        if not verified.Flags & 0x1:
+            raise AssertionError("隔离测试目录未进入大小写敏感模式")
+    finally:
+        close_handle(handle)
+
+
 class FileSkillsTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name) / "authorized"
         self.root.mkdir()
         self.subdir = self.root / "nested"
         self.subdir.mkdir()
         self.database = Path(self.temporary.name) / "super-brain.sqlite3"
         self.store = LocalStore(self.database)
+        self.addCleanup(self.store.close)
         self.service = TaskService(self.store, sample_interval_seconds=10)
         self.directory_id = self.service.register_file_directory(
             str(self.root), allow_search=True, allow_rename=True,
         )
-
-    def tearDown(self) -> None:
-        self.store.close()
-        self.temporary.cleanup()
 
     def _plan(self, paths: list[Path], rule: RenameRule):
         return self.service.prepare_file_rename(
@@ -79,13 +131,14 @@ class FileSkillsTests(unittest.TestCase):
         # A crash after the per-item authorization commit leaves this durable
         # marker. Build that persisted state directly rather than exposing a
         # second, write-capable claim API in production code.
-        with sqlite3.connect(self.database) as connection:
-            cursor = connection.execute(
-                "UPDATE file_operation_items SET state = 'running' "
-                "WHERE task_id = ? AND item_index = ? AND state = 'pending'",
-                (task_id, item_index),
-            )
-            self.assertEqual(cursor.rowcount, 1)
+        with closing(sqlite3.connect(self.database)) as connection:
+            with connection:
+                cursor = connection.execute(
+                    "UPDATE file_operation_items SET state = 'running' "
+                    "WHERE task_id = ? AND item_index = ? AND state = 'pending'",
+                    (task_id, item_index),
+                )
+                self.assertEqual(cursor.rowcount, 1)
 
     def test_search_filters_metadata_sorts_and_paginates_without_reading_contents(self) -> None:
         alpha = self.root / "alpha.txt"
@@ -159,6 +212,10 @@ class FileSkillsTests(unittest.TestCase):
             self.service.prepare_file_rename(
                 self.directory_id, [str(outside)], RenameRule("prefix", "x-"),
             )
+        with self.assertRaises(FileSafetyError):
+            self.service.prepare_file_rename(
+                self.directory_id, [str(link)], RenameRule("prefix", "x-"),
+            )
 
     def test_directory_registration_refuses_files_roots_unc_and_reparse_points(self) -> None:
         with self.assertRaises(FileSafetyError):
@@ -183,21 +240,123 @@ class FileSkillsTests(unittest.TestCase):
 
     def test_rename_preview_detects_existing_casefolded_and_batch_conflicts(self) -> None:
         first = self.root / "alpha.txt"
-        second = self.root / "ALPHA.txt"
-        (self.root / "TARGET-ALPHA.TXT").write_text("occupied", encoding="utf-8")
+        second = self.root / "aab.txt"
+        (self.root / "target-alpha.txt").write_text("occupied", encoding="utf-8")
         first.write_text("a", encoding="utf-8")
         second.write_text("b", encoding="utf-8")
-        conflict = build_rename_preview(
+        batch_first = self.root / "ab.txt"
+        batch_first.write_text("batch one", encoding="utf-8")
+
+        exact_target = build_rename_preview(
             self.directory_id, self.root, [first], RenameRule("prefix", "target-"),
         )
-        self.assertEqual(len(conflict.items), 0)
-        self.assertTrue(any("大小写不敏感" in item for item in conflict.conflicts))
+        self.assertEqual(len(exact_target.items), 0)
+        self.assertTrue(exact_target.conflicts)
 
         batch = build_rename_preview(
-            self.directory_id, self.root, [first, second], RenameRule("prefix", "new-"),
+            self.directory_id, self.root, [batch_first, second],
+            RenameRule("replace", value="a", replacement=""),
         )
         self.assertEqual(len(batch.items), 1)
         self.assertTrue(batch.conflicts)
+
+        case_source = self.root / "Abc2.txt"
+        case_source_after = self.root / "ABC22.txt"
+        case_source.write_text("case one", encoding="utf-8")
+        case_source_after.write_text("case two", encoding="utf-8")
+        case_batch = build_rename_preview(
+            self.directory_id, self.root, [case_source, case_source_after],
+            RenameRule("replace", value="2", replacement=""),
+        )
+        if os.name == "nt":
+            self.assertEqual(len(case_batch.items), 1)
+            self.assertTrue(case_batch.conflicts)
+        else:
+            self.assertEqual(len(case_batch.items), 2)
+            self.assertFalse(case_batch.conflicts)
+
+        (self.root / "target-alpha.txt").unlink()
+        case_variant = self.root / "TARGET-ALPHA.TXT"
+        case_variant.write_text("case variant", encoding="utf-8")
+        case_preview = build_rename_preview(
+            self.directory_id, self.root, [first], RenameRule("prefix", "target-"),
+        )
+        if os.name == "nt":
+            self.assertEqual(len(case_preview.items), 0)
+            self.assertTrue(case_preview.conflicts)
+        else:
+            self.assertEqual(len(case_preview.items), 1)
+            self.assertFalse(case_preview.conflicts)
+
+    def test_hard_linked_source_is_rejected_for_rename(self) -> None:
+        source = self.root / "hard-linked-source.txt"
+        second_name = self.root / "hard-linked-alias.txt"
+        source.write_text("keep both names", encoding="utf-8")
+        try:
+            os.link(source, second_name)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"此隔离卷无法创建硬链接：{exc}")
+        with self.assertRaises(FileSafetyError):
+            file_identity(source)
+        with self.assertRaises(FileSafetyError):
+            self.service.prepare_file_rename(
+                self.directory_id, [str(source)], RenameRule("prefix", "renamed-"),
+            )
+        self.assertTrue(source.exists())
+        self.assertTrue(second_name.exists())
+
+    def test_case_sensitive_directory_keeps_case_distinct_rename_targets(self) -> None:
+        if os.name != "nt":
+            self.skipTest("Windows NTFS per-directory case sensitivity")
+        case_root = Path(self.temporary.name) / "CaseSensitive"
+        case_root.mkdir()
+        _enable_case_sensitive_directory(case_root)
+        lower = case_root / "alpha.txt"
+        upper = case_root / "ALPHA.txt"
+        lower.write_text("lower", encoding="utf-8")
+        upper.write_text("upper", encoding="utf-8")
+        (case_root / "TARGET-ALPHA.TXT").write_text("distinct target", encoding="utf-8")
+        case_directory_id = self.service.register_file_directory(
+            str(case_root), allow_search=True, allow_rename=True,
+        )
+        case_variant_preview = build_rename_preview(
+            case_directory_id, case_root, [lower], RenameRule("prefix", "target-"),
+        )
+        self.assertEqual(len(case_variant_preview.items), 1)
+        self.assertFalse(case_variant_preview.conflicts)
+        (case_root / "TARGET-ALPHA.TXT").unlink()
+        preview = self.service.prepare_file_rename(
+            case_directory_id, [str(lower), str(upper)], RenameRule("prefix", "new-"),
+        )
+        self.assertEqual(len(preview.items), 2, msg=repr(preview.conflicts))
+        self.assertFalse(preview.conflicts)
+        request = self._approve(preview)
+        result = self.service.execute_file_rename_request(request)
+        self.assertEqual(result["succeeded"], 2)
+        self.assertTrue((case_root / "new-alpha.txt").exists())
+        self.assertTrue((case_root / "new-ALPHA.txt").exists())
+
+    def test_case_sensitive_sibling_is_outside_authorized_root(self) -> None:
+        if os.name != "nt":
+            self.skipTest("Windows NTFS per-directory case sensitivity")
+        parent = Path(self.temporary.name) / "ScopedParent"
+        parent.mkdir()
+        _enable_case_sensitive_directory(parent)
+        authorized = parent / "Authorized"
+        sibling = parent / "AUTHORIZED"
+        authorized.mkdir()
+        sibling.mkdir()
+        outside = sibling / "outside.txt"
+        outside.write_text("not authorized", encoding="utf-8")
+        with self.assertRaises(FileSafetyError):
+            validate_file_in_directory(authorized, outside)
+        directory_id = self.service.register_file_directory(
+            str(authorized), allow_search=True, allow_rename=True,
+        )
+        with self.assertRaises(FileSafetyError):
+            self.service.prepare_file_rename(
+                directory_id, [str(outside)], RenameRule("prefix", "blocked-"),
+            )
 
     def test_rename_batch_has_a_hard_item_limit(self) -> None:
         paths = [self.root / f"missing-{index}.txt" for index in range(501)]
@@ -701,10 +860,14 @@ class FileSkillsTests(unittest.TestCase):
             with self.assertRaisesRegex(PermissionDenied, "不包含子目录"):
                 self.service.open_file_containing_directory(self.directory_id, str(nested))
             open_shell.assert_not_called()
-            # A file directly in the authorized root passes the scope check.
-            with self.assertRaisesRegex(OSError, "仅能在 Windows"):
+            # A direct root file passes the scope check on every platform.
+            if os.name == "nt":
                 self.service.open_file_containing_directory(self.directory_id, str(direct))
-            open_shell.assert_not_called()
+                open_shell.assert_called_once()
+            else:
+                with self.assertRaisesRegex(OSError, "仅能在 Windows"):
+                    self.service.open_file_containing_directory(self.directory_id, str(direct))
+                open_shell.assert_not_called()
 
     def test_nonrecursive_root_search_and_preview_remain_available(self) -> None:
         direct = self.root / "direct-preview.txt"
