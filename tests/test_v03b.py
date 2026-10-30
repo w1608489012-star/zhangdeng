@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ctypes
 import json
 import os
 import sqlite3
@@ -18,7 +19,10 @@ from super_brain.file_operations import (
     FileSearchOptions,
     RenameRule,
     build_rename_preview,
+    directory_identity,
+    file_identity,
     search_directory,
+    validate_file_in_directory,
     suggest_extension_organization,
     validate_authorized_directory,
     validate_windows_component,
@@ -28,6 +32,20 @@ from super_brain.permissions import PermissionDenied
 from super_brain.single_instance import SingleInstanceGuard
 from super_brain.storage import LocalStore
 from super_brain.tasking import TaskService
+
+
+def _windows_short_path(path: Path) -> str:
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    get_short_path = kernel32.GetShortPathNameW
+    get_short_path.argtypes = (wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD)
+    get_short_path.restype = wintypes.DWORD
+    buffer = ctypes.create_unicode_buffer(32768)
+    length = int(get_short_path(str(path), buffer, len(buffer)))
+    if not length or length >= len(buffer):
+        return str(path)
+    return buffer.value
 
 
 class FileSkillsTests(unittest.TestCase):
@@ -778,6 +796,38 @@ class FileSkillsTests(unittest.TestCase):
         self.assertEqual(old_samples, 0)
         self.assertEqual(self.store.schema_version, 12)
 
+
+    def test_windows_short_path_alias_keeps_rename_authorized_and_identity_checked(self) -> None:
+        if os.name != "nt":
+            self.skipTest("Windows path alias coverage")
+
+        source = self.root / "meeting notes.txt"
+        source.write_text("local alias test", encoding="utf-8")
+        short_root = Path(_windows_short_path(self.root))
+        short_source = Path(_windows_short_path(source))
+        if (str(short_root).casefold() == str(self.root).casefold()
+                and str(short_source).casefold() == str(source).casefold()):
+            self.skipTest("This volume does not expose an 8.3 alias for the fixture")
+
+        self.assertEqual(directory_identity(short_root), directory_identity(self.root))
+        self.assertEqual(file_identity(short_source), file_identity(source))
+        _, short_root_identity = validate_authorized_directory(str(short_root))
+        _, long_root_identity = validate_authorized_directory(str(self.root))
+        self.assertEqual(short_root_identity, long_root_identity)
+
+        outside = Path(self.temporary.name) / "outside.txt"
+        outside.write_text("not authorized", encoding="utf-8")
+        with self.assertRaises(FileSafetyError):
+            validate_file_in_directory(short_root, outside)
+
+        preview = self._plan([short_source], RenameRule("prefix", "renamed-"))
+        request = self._approve(preview)
+        result = self.service.execute_file_rename_request(request)
+        destination = Path(preview.items[0].destination_path)
+        self.assertEqual(result["succeeded"], 1)
+        self.assertTrue(destination.exists())
+        self.assertFalse(source.exists())
+        self.assertEqual(destination.read_text(encoding="utf-8"), "local alias test")
 
 if __name__ == "__main__":
     unittest.main()

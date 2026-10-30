@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import ctypes
 import json
+import os
 import sqlite3
 import threading
 from contextlib import closing
@@ -8,14 +10,33 @@ from pathlib import Path
 
 import pytest
 
-from super_brain.file_operations import DirectoryIdentity
+from super_brain.file_operations import (
+    DirectoryIdentity,
+    FileSafetyError,
+    file_identity,
+)
 from super_brain.personal_knowledge import (
     MAX_NOTE_BODY_BYTES,
     PersonalKnowledgeError,
     PersonalKnowledgeService,
+    _read_file_no_reparse,
 )
 from super_brain.storage import LocalStore, SCHEMA_VERSION
 from super_brain.tasking import TaskService
+
+
+def _windows_short_path(path: Path) -> str:
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    get_short_path = kernel32.GetShortPathNameW
+    get_short_path.argtypes = (wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD)
+    get_short_path.restype = wintypes.DWORD
+    buffer = ctypes.create_unicode_buffer(32768)
+    length = int(get_short_path(str(path), buffer, len(buffer)))
+    if not length or length >= len(buffer):
+        return str(path)
+    return buffer.value
 
 
 def _authorized_fixture(tmp_path: Path):
@@ -1053,3 +1074,23 @@ def test_preview_cancel_does_not_save_but_confirm_saves_locally(tmp_path: Path, 
     assert service.search_notes("本地留存内容")
     assert service.get_note(service.search_notes("本地留存内容")[0].note_id).body == "本地留存内容"
 
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows file identity and 8.3 alias coverage")
+def test_windows_read_handle_uses_python_identity_units_and_alias_aware_scope(tmp_path: Path):
+    root = tmp_path / "authorized"
+    root.mkdir()
+    source = root / "indexed text.txt"
+    source.write_text("private indexed text", encoding="utf-8")
+    short_root = Path(_windows_short_path(root))
+    if str(short_root).casefold() == str(root).casefold():
+        pytest.skip("This volume does not expose an 8.3 alias for the fixture")
+
+    expected = file_identity(source)
+    assert _read_file_no_reparse(short_root, source, expected) == b"private indexed text"
+    assert file_identity(Path(_windows_short_path(source))) == expected
+
+    outside = tmp_path / "outside.txt"
+    outside.write_text("not authorized", encoding="utf-8")
+    with pytest.raises(FileSafetyError):
+        _read_file_no_reparse(short_root, outside, file_identity(outside))

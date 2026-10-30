@@ -72,18 +72,19 @@ def _is_ai_engine_test(test_id: str) -> bool:
     return any(marker in lowered for marker in AI_ENGINE_MARKERS)
 
 
-def _platform_note(test_id: str, detail: str) -> str:
+def _platform_notes(test_id: str, detail: str) -> tuple[str, ...]:
     lowered_id = test_id.casefold()
     lowered_detail = detail.casefold()
+    notes: list[str] = []
     if "test_actual_linux_preflight" in lowered_id:
-        return "not applicable on Windows: Linux-only preflight"
+        notes.append("not applicable on Windows: Linux-only preflight")
     if "cannot find context for 'fork'" in lowered_detail:
-        return "not applicable on Windows: fork start method is unavailable"
-    if "runner~1" in lowered_detail and "runneradmin" in lowered_detail:
-        return "Windows runner path alias: short path differs from long path"
+        notes.append("not applicable on Windows: fork start method is unavailable")
     if ("winerror 32" in lowered_detail or "being used by another process" in lowered_detail) and ".sqlite" in lowered_detail:
-        return "Windows SQLite file-handle contention"
-    return ""
+        notes.append("Windows SQLite file-handle contention")
+    if "runner~1" in lowered_detail and "runneradmin" in lowered_detail:
+        notes.append("Windows runner path alias: short path differs from long path")
+    return tuple(notes)
 
 
 def _md(value: str, limit: int = 260) -> str:
@@ -98,13 +99,16 @@ def _status_counts(cases: dict[str, dict[str, str]]) -> Counter[str]:
 
 
 def main() -> int:
-    if len(sys.argv) != 6:
+    if len(sys.argv) not in (6, 8):
         raise SystemExit(
-            "usage: compare_noai_baseline.py BASE_JUNIT CANDIDATE_JUNIT BASE_SHA CANDIDATE_SHA SUMMARY_FILE"
+            "usage: compare_noai_baseline.py BASE_JUNIT CANDIDATE_JUNIT BASE_SHA "
+            "CANDIDATE_SHA SUMMARY_FILE [BASE_LABEL CANDIDATE_LABEL]"
         )
     base_path, candidate_path = Path(sys.argv[1]), Path(sys.argv[2])
     base_sha, candidate_sha = sys.argv[3], sys.argv[4]
     summary_path = Path(sys.argv[5])
+    base_label = sys.argv[6] if len(sys.argv) == 8 else "Baseline"
+    candidate_label = sys.argv[7] if len(sys.argv) == 8 else "Candidate"
 
     baseline, base_counts = _read_cases(base_path)
     candidate, candidate_counts = _read_cases(candidate_path)
@@ -134,29 +138,30 @@ def main() -> int:
         candidate_status = candidate[case_id]["status"]
         base_detail = baseline[case_id]["detail"]
         candidate_detail = candidate[case_id]["detail"]
-        platform_note = _platform_note(case_id, base_detail + " " + candidate_detail)
+        platform_notes = _platform_notes(case_id, base_detail + " " + candidate_detail)
+        platform_note = "; ".join(platform_notes)
 
         if candidate_status == "failed" and base_status != "failed":
-            if not platform_note.startswith("not applicable on Windows:"):
-                introduced += 1
+            # Platform notes explain failures; they never erase a raw status delta.
+            introduced += 1
         if base_status == "failed" and candidate_status != "failed":
             resolved += 1
-        if platform_note and (base_status == "failed" or candidate_status == "failed"):
+        if platform_notes and (base_status == "failed" or candidate_status == "failed"):
             platform_failures += 1
-            if platform_note.startswith("not applicable on Windows:"):
+            if any(note.startswith("not applicable on Windows:") for note in platform_notes):
                 platform_inapplicable_failures += 1
-                if "Linux-only preflight" in platform_note:
+                if any("Linux-only preflight" in note for note in platform_notes):
                     linux_only_failures += 1
-                if "fork start method" in platform_note:
+                if any("fork start method" in note for note in platform_notes):
                     fork_unavailable_failures += 1
-            elif platform_note.startswith("Windows runner path alias:"):
+            if any(note.startswith("Windows runner path alias:") for note in platform_notes):
                 runner_path_alias_failures += 1
-            elif platform_note.startswith("Windows SQLite file-handle contention"):
+            if any(note.startswith("Windows SQLite file-handle contention") for note in platform_notes):
                 sqlite_lock_failures += 1
 
         if base_status == "failed" or candidate_status == "failed" or base_status != candidate_status:
-            if platform_note.startswith("not applicable on Windows:"):
-                classification = f"platform not applicable: {platform_note}"
+            if any(note.startswith("not applicable on Windows:") for note in platform_notes):
+                classification = f"platform note: {platform_note}"
             elif base_status == "failed" and candidate_status == "failed":
                 classification = f"failure in both runs; {platform_note}" if platform_note else "failure in both runs; inspect both reasons"
             elif base_status == "failed":
@@ -171,36 +176,51 @@ def main() -> int:
             )
 
     candidate_only_failures = sum(candidate[item]["status"] == "failed" for item in candidate_only)
+    for case_id in candidate_only:
+        case = candidate[case_id]
+        platform_notes = _platform_notes(case_id, case["detail"])
+        if case["status"] == "failed" and platform_notes:
+            platform_failures += 1
+            if any(note.startswith("not applicable on Windows:") for note in platform_notes):
+                platform_inapplicable_failures += 1
+                if any("Linux-only preflight" in note for note in platform_notes):
+                    linux_only_failures += 1
+                if any("fork start method" in note for note in platform_notes):
+                    fork_unavailable_failures += 1
+            if any(note.startswith("Windows runner path alias:") for note in platform_notes):
+                runner_path_alias_failures += 1
+            if any(note.startswith("Windows SQLite file-handle contention") for note in platform_notes):
+                sqlite_lock_failures += 1
     introduced_total = introduced + candidate_only_failures
     ai_excluded_common = sum(
         case_id in baseline and case_id in candidate and _is_ai_engine_test(case_id)
         for case_id in baseline.keys() & candidate.keys()
     )
     lines = [
-        "# Windows main vs PR #13 regression comparison",
+        f"# Windows {base_label} vs {candidate_label} regression comparison",
         "",
-        f"- Main source: {base_sha}",
-        f"- PR source: {candidate_sha}",
+        f"- {base_label} source: {base_sha}",
+        f"- {candidate_label} source: {candidate_sha}",
         "- Both suites ran sequentially on the same Windows 2022 job, Python environment, and installed test dependencies.",
         "- Test data and local app-data directories were isolated per checkout. Full pytest output remains in this Actions run log.",
         "",
         "| Suite | JUnit records | Passed | Failed | Errors | Skipped |",
         "|---|---:|---:|---:|---:|---:|",
-        f"| Main | {sum(base_counts.values())} | {base_counts['passed']} | {base_counts['failed']} | {base_counts['error']} | {base_counts['skipped']} |",
-        f"| PR #13 | {sum(candidate_counts.values())} | {candidate_counts['passed']} | {candidate_counts['failed']} | {candidate_counts['error']} | {candidate_counts['skipped']} |",
+        f"| {base_label} | {sum(base_counts.values())} | {base_counts['passed']} | {base_counts['failed']} | {base_counts['error']} | {base_counts['skipped']} |",
+        f"| {candidate_label} | {sum(candidate_counts.values())} | {candidate_counts['passed']} | {candidate_counts['failed']} | {candidate_counts['error']} | {candidate_counts['skipped']} |",
         "",
         "## Shared non-AI test IDs",
         "",
         f"- Compared: {len(shared)}",
-        f"- Shared failures: main {shared_base_failures}, PR {shared_candidate_failures}",
+        f"- Shared failures: {base_label} {shared_base_failures}, {candidate_label} {shared_candidate_failures}",
         f"- New failing shared IDs: {introduced}",
         f"- New failing candidate-only IDs: {candidate_only_failures}",
         f"- Total new failing IDs: {introduced_total}",
         f"- Baseline failures that pass in PR: {resolved}",
         f"- Platform-specific failing IDs requiring separate interpretation: {platform_failures}",
         f"- Platform-inapplicable failing IDs: {platform_inapplicable_failures} (Linux-only: {linux_only_failures}; fork unavailable: {fork_unavailable_failures})",
-        f"- Windows runner short/long path alias failures: {runner_path_alias_failures}",
-        f"- Windows SQLite file-handle failures: {sqlite_lock_failures}",
+        f"- Windows runner short/long path alias failing IDs: {runner_path_alias_failures}",
+        f"- Windows SQLite file-handle failing IDs: {sqlite_lock_failures}",
         f"- Common AI-engine test IDs excluded: {ai_excluded_common}",
         f"- Baseline-only AI-retired IDs: {len(base_only_ai)} ({sum(baseline[item]['status'] == 'failed' for item in base_only_ai)} failed)",
         f"- Baseline-only non-AI IDs: {len(base_only_non_ai)}",
@@ -216,7 +236,11 @@ def main() -> int:
         lines.extend(["", "## Candidate-only cases", ""])
         for case_id in candidate_only:
             case = candidate[case_id]
-            lines.append(f"- {case['status']}: {_md(case_id, 220)}")
+            notes = "; ".join(_platform_notes(case_id, case["detail"]))
+            detail = f"; {notes}" if notes else ""
+            if case["status"] == "failed" and case["detail"]:
+                detail += f"; {_md(case['detail'], 180)}"
+            lines.append(f"- {case['status']}: {_md(case_id, 220)}{detail}")
     if base_only_ai:
         lines.extend(["", "## AI-specific baseline-only cases removed with the AI entry points", ""])
         for case_id in base_only_ai:
@@ -237,7 +261,7 @@ def main() -> int:
         stream.write(report)
     safe_console_report = report.encode("ascii", "backslashreplace").decode("ascii")
     print(safe_console_report)
-    return 0
+    return 1 if introduced_total else 0
 
 
 if __name__ == "__main__":
