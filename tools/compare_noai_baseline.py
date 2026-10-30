@@ -57,11 +57,11 @@ def _platform_note(test_id: str, detail: str) -> str:
     lowered_id = test_id.casefold()
     lowered_detail = detail.casefold()
     if "test_actual_linux_preflight" in lowered_id:
-        return "Linux-only preflight case on Windows"
+        return "not applicable on Windows: Linux-only preflight"
     if "cannot find context for 'fork'" in lowered_detail:
-        return "Windows multiprocessing has no fork context"
+        return "not applicable on Windows: fork start method is unavailable"
     if "runner~1" in lowered_detail and "runneradmin" in lowered_detail:
-        return "Windows short-path spelling differs from long-path spelling"
+        return "Windows runner path alias: short path differs from long path"
     if ("winerror 32" in lowered_detail or "being used by another process" in lowered_detail) and ".sqlite" in lowered_detail:
         return "Windows SQLite file-handle contention"
     return ""
@@ -116,7 +116,7 @@ def main() -> int:
         platform_note = _platform_note(case_id, base_detail + " " + candidate_detail)
 
         if candidate_status == "failed" and base_status != "failed":
-            if not platform_note:
+            if not platform_note.startswith("not applicable on Windows:"):
                 introduced += 1
         if base_status == "failed" and candidate_status != "failed":
             resolved += 1
@@ -124,14 +124,15 @@ def main() -> int:
             platform_failures += 1
 
         if base_status == "failed" or candidate_status == "failed" or base_status != candidate_status:
-            if platform_note:
-                classification = f"platform-specific: {platform_note}"
+            if platform_note.startswith("not applicable on Windows:"):
+                classification = f"platform not applicable: {platform_note}"
             elif base_status == "failed" and candidate_status == "failed":
+                classification = f"failure in both runs; {platform_note}" if platform_note else "failure in both runs; inspect both reasons"
                 classification = "failure in both runs; inspect both reasons"
             elif base_status == "failed":
-                classification = "baseline-only failure"
+                classification = f"baseline-only failure; {platform_note}" if platform_note else "baseline-only failure"
             elif candidate_status == "failed":
-                classification = "new candidate failure"
+                classification = f"new candidate failure; {platform_note}" if platform_note else "new candidate failure"
             else:
                 classification = "status changed"
             rows.append(
@@ -167,6 +168,7 @@ def main() -> int:
         f"- Total new failing IDs: {introduced_total}",
         f"- Baseline failures that pass in PR: {resolved}",
         f"- Platform-specific failing IDs requiring separate interpretation: {platform_failures}",
+        f"- Platform-inapplicable failing IDs: {sum(_platform_note(item, baseline[item]['detail'] + ' ' + candidate[item]['detail']).startswith('not applicable on Windows:') and (baseline[item]['status'] == 'failed' or candidate[item]['status'] == 'failed') for item in shared)}",
         f"- Common AI-engine test IDs excluded: {ai_excluded_common}",
         f"- Baseline-only non-AI IDs: {len(base_only_non_ai)}",
         f"- Candidate-only IDs: {len(candidate_only)} ({candidate_only_failures} failed)",
