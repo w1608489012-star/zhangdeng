@@ -41,6 +41,8 @@
 | 本地 AI Core → G5 → `ac_plan.v2` → 原一次性审批 → 固定只读工具 | PASS（代码审计） | `main` 基线 `7a2b3a65ca3356068c3436a48209ac055558ec97` 已实现该调用链。无模型工具调用字段；返回 `tool_calls` / `function_call` 会拒绝，只有普通文本进入严格计划解析。 |
 | v2 Core 状态机（本地固定应答适配器） | PASS（1 项） | Windows Codex 隔离环境用临时数据库验证原句、v2 校验、未批准拒绝执行及单次批准后的两个只读工具；没有调用 HTTP 或真实模型。 |
 | 本分支 localhost HTTP fixture 回归 / 当前 Windows CI | UNKNOWN | 新增的 HTTP fixture 测试在本地因隔离环境拒绝 loopback 未能运行；PR 当前没有可读取的 CI 状态。此前候选提交 `8a68d979283761971757fb5d626eedfd4409c4ac` 的 79/79 是新增 v2 测试之前的历史结果。 |
+| AI Core 模型清单 worker/mailbox/Tk 状态更新 | PASS（6 个 headless 情况） | 临时副本覆盖正常、空、HTTP 错误、超时、异常和错误返回类型，并验证界面变量仅在主线程更新；不等于实际 Tk 桌面或已安装 EXE 验收。 |
+| 用户本次安装版故障根因 | UNKNOWN | 本次未重新检查模型端点或读取安装文件版本；错误类型缺陷虽已复现于代码，但未证明就是该 EXE 的返回结果。 |
 | LM Studio / Qwen3.5-4B 可用性 | PASS（用户报告） | 用户报告本机 `127.0.0.1:1234` 的离线中文对话已成功；此前浏览器读取模型列表得到 `qwen3.5-4b`。不是本次 Codex 实测。 |
 | Qwen 对本请求生成严格 `ac_plan.v2` JSON | UNKNOWN | 本次没有向 LM Studio 发出请求；Qwen 的 JSON 格式、停止符与上下文表现必须通过下面一次 UAT 核验。 |
 | 实际设备与诊断工具结果 / Windows Tk UI | UNKNOWN | 没有读取目标机数据或操作目标机界面；CI 与模拟服务不升级为真机 PASS。 |
