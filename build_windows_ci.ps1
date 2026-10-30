@@ -7,6 +7,9 @@ Set-StrictMode -Version Latest
 if ($env:GITHUB_ACTIONS -cne 'true' -or $env:GITHUB_EVENT_NAME -cne 'workflow_dispatch') {
     throw 'This CI-only build path may run only inside a manual GitHub Actions workflow_dispatch run.'
 }
+if ($env:PACKAGE_CANDIDATE -ine 'true') {
+    throw 'Candidate packaging is not explicitly authorized; set package_candidate=true in the manual workflow inputs.'
+}
 if ($env:GITHUB_REF_TYPE -cne 'branch') {
     throw 'The candidate build requires a selected Git branch.'
 }
@@ -90,6 +93,15 @@ if (-not (Test-Path -LiteralPath $executablePath -PathType Leaf) -or (Get-Item -
 if (-not (Test-Path -LiteralPath $internalPath -PathType Container) -or
     $null -eq (Get-ChildItem -LiteralPath $internalPath -Force | Select-Object -First 1)) {
     throw 'The PyInstaller onedir dependency directory is missing or empty.'
+}
+
+foreach ($resourceName in @('tcl', 'tk')) {
+    $resourcePath = Join-Path $internalPath $resourceName
+    if (-not (Test-Path -LiteralPath $resourcePath -PathType Container) -or
+        $null -eq (Get-ChildItem -LiteralPath $resourcePath -File -Recurse -Force | Select-Object -First 1)) {
+        throw "The bundled Tcl/Tk resource directory '$resourceName' is missing or empty."
+    }
+    Write-Host "Verified Tcl/Tk resources: $resourcePath"
 }
 if (-not (Test-Path -LiteralPath $bundledBrandIcon -PathType Leaf)) {
     throw 'The bundled brand icon resource is missing.'
