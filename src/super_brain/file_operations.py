@@ -768,20 +768,37 @@ def _windows_rename_by_handle(
             ("nFileIndexLow", wintypes.DWORD),
         ]
 
-    class FILE_RENAME_INFO(ctypes.Structure):
+    class FILE_RENAME_INFORMATION(ctypes.Structure):
         _fields_ = [
-            ("Flags", wintypes.DWORD),
+            ("ReplaceIfExists", ctypes.c_ubyte),
             ("RootDirectory", wintypes.HANDLE),
             ("FileNameLength", wintypes.DWORD),
             ("FileName", wintypes.WCHAR * 1),
         ]
 
+    class IO_STATUS_BLOCK(ctypes.Structure):
+        _fields_ = [
+            ("Status", wintypes.LONG),
+            ("Information", ctypes.c_size_t),
+        ]
+
     get_info = kernel32.GetFileInformationByHandle
     get_info.argtypes = (wintypes.HANDLE, ctypes.POINTER(BY_HANDLE_FILE_INFORMATION))
     get_info.restype = wintypes.BOOL
-    set_info = kernel32.SetFileInformationByHandle
-    set_info.argtypes = (wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD)
-    set_info.restype = wintypes.BOOL
+    # The Win32 SetFileInformationByHandle wrapper rejects a non-NULL
+    # RootDirectory for this rename operation on supported Windows runners.
+    # NtSetInformationFile accepts the verified directory handle as the
+    # relative-name anchor, avoiding a second path lookup after validation.
+    ntdll = ctypes.WinDLL("ntdll")
+    nt_set_info = ntdll.NtSetInformationFile
+    nt_set_info.argtypes = (
+        wintypes.HANDLE, ctypes.POINTER(IO_STATUS_BLOCK), wintypes.LPVOID,
+        wintypes.ULONG, ctypes.c_int,
+    )
+    nt_set_info.restype = wintypes.LONG
+    status_to_dos_error = ntdll.RtlNtStatusToDosError
+    status_to_dos_error.argtypes = (wintypes.LONG,)
+    status_to_dos_error.restype = wintypes.ULONG
     invalid = ctypes.c_void_p(-1).value
     share = 0x1 | 0x2 | 0x4
     open_existing = 3
@@ -842,15 +859,24 @@ def _windows_rename_by_handle(
         name_offset = FILE_RENAME_INFO.FileName.offset
         buffer_size = name_offset + len(encoded_name)
         buffer = ctypes.create_string_buffer(buffer_size)
-        info = FILE_RENAME_INFO()
-        info.Flags = 0  # no replace-if-exists and no POSIX overwrite semantics
+        info = FILE_RENAME_INFORMATION()
+        info.ReplaceIfExists = 0  # existing destinations must remain untouched
         info.RootDirectory = parent_handle
         info.FileNameLength = len(encoded_name)
         ctypes.memmove(ctypes.addressof(buffer), ctypes.addressof(info), name_offset)
         ctypes.memmove(ctypes.addressof(buffer) + name_offset, encoded_name, len(encoded_name))
-        if not set_info(source_handle, 3, buffer, buffer_size):  # FileRenameInfo
-            error = ctypes.get_last_error()
-            raise ctypes.WinError(error)
+        io_status = IO_STATUS_BLOCK()
+        status = int(nt_set_info(
+            source_handle, ctypes.byref(io_status), buffer, buffer_size, 10,
+        ))  # FileRenameInformation
+        if status != 0 or io_status.Status != 0:
+            failed_status = status if status != 0 else int(io_status.Status)
+            error = int(status_to_dos_error(failed_status))
+            if error not in (0, 317):  # ERROR_MR_MID_NOT_FOUND
+                raise ctypes.WinError(error)
+            raise FileSafetyError(
+                f"Windows 文件系统拒绝了安全重命名操作（NTSTATUS 0x{failed_status & 0xFFFFFFFF:08X}）"
+            )
     finally:
         close_handle(parent_handle)
         close_handle(source_handle)
