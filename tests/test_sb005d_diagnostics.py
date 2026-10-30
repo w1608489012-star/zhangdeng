@@ -65,7 +65,7 @@ def test_read_only_schema_and_module_compatibility(diagnostic_env):
     assert {module.module_id for module in result.modules} == {
         "device_monitoring", "file_tools", "workspaces", "automation", "workflows",
         "application_launch", "task_coordination", "window_center", "quick_commands", "clipboard_tools",
-        "skills_tasks", "self_diagnostics", "scenarios", "local_ai_experiment",
+        "skills_tasks", "self_diagnostics", "scenarios",
     }
     window = next(item for item in result.modules if item.module_id == "window_center")
     assert window.present is True
