@@ -244,6 +244,8 @@ class FileSkillsTests(unittest.TestCase):
         (self.root / "target-alpha.txt").write_text("occupied", encoding="utf-8")
         first.write_text("a", encoding="utf-8")
         second.write_text("b", encoding="utf-8")
+        batch_first = self.root / "ab.txt"
+        batch_first.write_text("batch one", encoding="utf-8")
 
         exact_target = build_rename_preview(
             self.directory_id, self.root, [first], RenameRule("prefix", "target-"),
@@ -252,7 +254,7 @@ class FileSkillsTests(unittest.TestCase):
         self.assertTrue(exact_target.conflicts)
 
         batch = build_rename_preview(
-            self.directory_id, self.root, [self.root / "ab.txt", second],
+            self.directory_id, self.root, [batch_first, second],
             RenameRule("replace", value="a", replacement=""),
         )
         self.assertEqual(len(batch.items), 1)
