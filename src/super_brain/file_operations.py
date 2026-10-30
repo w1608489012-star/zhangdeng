@@ -856,7 +856,7 @@ def _windows_rename_by_handle(
                 or source_info.dwVolumeSerialNumber != parent_info.dwVolumeSerialNumber):
             raise FileSafetyError("实际操作点的文件与父目录不在同一卷")
         encoded_name = destination.name.encode("utf-16-le")
-        name_offset = FILE_RENAME_INFO.FileName.offset
+        name_offset = FILE_RENAME_INFORMATION.FileName.offset
         buffer_size = name_offset + len(encoded_name)
         buffer = ctypes.create_string_buffer(buffer_size)
         info = FILE_RENAME_INFORMATION()
