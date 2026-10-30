@@ -35,20 +35,30 @@ def _failure_detail(case: ET.Element) -> str:
     return " ".join(" ".join(parts).split())
 
 
-def _read_cases(path: Path) -> dict[str, dict[str, str]]:
+def _read_cases(path: Path) -> tuple[dict[str, dict[str, str]], Counter[str]]:
     root = ET.parse(path).getroot()
     cases: dict[str, dict[str, str]] = {}
+    record_counts: Counter[str] = Counter()
+    priority = {"skipped": 1, "passed": 2, "failed": 3}
     for case in root.iter("testcase"):
         test_id = _case_id(case)
-        status = "passed"
         if case.find("failure") is not None or case.find("error") is not None:
             status = "failed"
         elif case.find("skipped") is not None:
             status = "skipped"
+        else:
+            status = "passed"
+        record_counts[status] += 1
+        detail = _failure_detail(case)
         if test_id in cases:
-            raise ValueError(f"Duplicate pytest case ID in {path}: {test_id}")
-        cases[test_id] = {"status": status, "detail": _failure_detail(case)}
-    return cases
+            existing = cases[test_id]
+            if priority[status] > priority[existing["status"]]:
+                existing["status"] = status
+            if detail and detail not in existing["detail"]:
+                existing["detail"] = " ".join(part for part in (existing["detail"], detail) if part)
+        else:
+            cases[test_id] = {"status": status, "detail": detail}
+    return cases, record_counts
 
 
 def _is_ai_engine_test(test_id: str) -> bool:
@@ -90,8 +100,8 @@ def main() -> int:
     base_sha, candidate_sha = sys.argv[3], sys.argv[4]
     summary_path = Path(sys.argv[5])
 
-    baseline = _read_cases(base_path)
-    candidate = _read_cases(candidate_path)
+    baseline, base_counts = _read_cases(base_path)
+    candidate, candidate_counts = _read_cases(candidate_path)
     shared = sorted(
         case_id
         for case_id in baseline.keys() & candidate.keys()
@@ -101,8 +111,6 @@ def main() -> int:
     base_only_ai = sorted(case_id for case_id in baseline_only if _is_ai_engine_test(case_id))
     base_only_non_ai = sorted(case_id for case_id in baseline_only if not _is_ai_engine_test(case_id))
     candidate_only = sorted(candidate.keys() - baseline.keys())
-    base_counts = _status_counts(baseline)
-    candidate_counts = _status_counts(candidate)
     shared_base_failures = sum(baseline[item]["status"] == "failed" for item in shared)
     shared_candidate_failures = sum(candidate[item]["status"] == "failed" for item in shared)
     introduced = 0
@@ -170,10 +178,10 @@ def main() -> int:
         "- Both suites ran sequentially on the same Windows 2022 job, Python environment, and installed test dependencies.",
         "- Test data and local app-data directories were isolated per checkout. Full pytest output remains in this Actions run log.",
         "",
-        "| Suite | Total | Passed | Failed | Skipped |",
-        "|---|---:|---:|---:|---:|",
-        f"| Main | {len(baseline)} | {base_counts['passed']} | {base_counts['failed']} | {base_counts['skipped']} |",
-        f"| PR #13 | {len(candidate)} | {candidate_counts['passed']} | {candidate_counts['failed']} | {candidate_counts['skipped']} |",
+        "| Suite | JUnit records | Passed | Failed | Errors | Skipped |",
+        "|---|---:|---:|---:|---:|---:|",
+        f"| Main | {sum(base_counts.values())} | {base_counts['passed']} | {base_counts['failed']} | {base_counts['error']} | {base_counts['skipped']} |",
+        f"| PR #13 | {sum(candidate_counts.values())} | {candidate_counts['passed']} | {candidate_counts['failed']} | {candidate_counts['error']} | {candidate_counts['skipped']} |",
         "",
         "## Shared non-AI test IDs",
         "",
