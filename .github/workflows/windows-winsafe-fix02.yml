@@ -1,4 +1,4 @@
-name: Windows FIX02-FIX02 PR #15 baseline comparison
+name: Windows WINSAFE-FIX02 PR #15 baseline comparison
 
 on:
   pull_request:
@@ -27,7 +27,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 60
     steps:
-      - name: Check out PR #15 original candidate
+      - name: Check out PR #15 baseline candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: 58093b71aef199d3b039fca1906a96798f3030c6
@@ -132,11 +132,11 @@ jobs:
           $env:APPDATA = Join-Path $baselineData 'AppData'
           $env:TEMP = $baselineTemp
           $env:TMP = $baselineTemp
-          Write-Host '=== PR #15 original: compile ==='
+          Write-Host '=== PR #15 baseline: compile ==='
           & python -m compileall -q src tests tools run_super_brain.py *> $baselineCompileLog
           $baselineCompileExit = $LASTEXITCODE
           Get-Content $baselineCompileLog
-          Write-Host '=== PR #15 original: targeted tests ==='
+          Write-Host '=== PR #15 baseline: targeted tests ==='
           & python -m pytest -q -ra "--junitxml=$baselineJunit" @tests *> $baselineLog
           $baselineTestExit = $LASTEXITCODE
           Get-Content $baselineLog
@@ -163,7 +163,7 @@ jobs:
 
           Write-Host '=== Raw test status delta and failing IDs ==='
           $summaryPath = $env:GITHUB_STEP_SUMMARY
-          & python (Join-Path $candidatePath 'tools\compare_noai_baseline.py') $baselineJunit $candidateJunit '58093b71aef199d3b039fca1906a96798f3030c6' $env:EXPECTED_CANDIDATE_SHA $summaryPath 'PR #15 original' 'FIX02 candidate'
+          & python (Join-Path $candidatePath 'tools\compare_noai_baseline.py') $baselineJunit $candidateJunit '58093b71aef199d3b039fca1906a96798f3030c6' $env:EXPECTED_CANDIDATE_SHA $summaryPath 'PR #15 baseline' 'FIX02 candidate'
           $comparisonExit = $LASTEXITCODE
 
           @"
@@ -171,7 +171,7 @@ jobs:
 
           | Check | Result |
           |---|---:|
-          | PR #15 original compile exit | $baselineCompileExit |
+          | PR #15 baseline compile exit | $baselineCompileExit |
           | Candidate compile exit | $candidateCompileExit |
           | PR #15 targeted pytest exit | $baselineTestExit |
           | Candidate targeted pytest exit | $candidateTestExit |
