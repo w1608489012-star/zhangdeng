@@ -33,6 +33,52 @@ function Assert-Throws {
     if (-not $threw) { throw 'Expected operation to stop safely, but it succeeded.' }
 }
 
+function ConvertTo-PowerShellLiteral {
+    param([Parameter(Mandatory = $true)][string]$Value)
+    return "'" + $Value.Replace("'", "''") + "'"
+}
+
+function Invoke-FreshWindowsPowerShell {
+    param(
+        [Parameter(Mandatory = $true)][string]$CommandText,
+        [Parameter(Mandatory = $true)][hashtable]$EnvironmentOverrides
+    )
+    $powershellExe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    $encodedCommand = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($CommandText))
+    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $startInfo.FileName = $powershellExe
+    $startInfo.Arguments = "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand $encodedCommand"
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+    foreach ($key in [Environment]::GetEnvironmentVariables('Process').Keys) {
+        $startInfo.EnvironmentVariables[[string]$key] = [string][Environment]::GetEnvironmentVariable([string]$key, 'Process')
+    }
+    foreach ($key in $EnvironmentOverrides.Keys) {
+        $startInfo.EnvironmentVariables[[string]$key] = [string]$EnvironmentOverrides[$key]
+    }
+    $child = [System.Diagnostics.Process]::Start($startInfo)
+    if ($null -eq $child) { throw 'Could not start a fresh Windows PowerShell 5.1 process.' }
+    try {
+        $stdout = $child.StandardOutput.ReadToEnd()
+        $stderr = $child.StandardError.ReadToEnd()
+        $child.WaitForExit()
+        return [pscustomobject]@{ ExitCode = $child.ExitCode; Stdout = $stdout; Stderr = $stderr }
+    }
+    finally { $child.Dispose() }
+}
+
+function Get-RecursivePathInventory {
+    param([Parameter(Mandatory = $true)][string[]]$Paths)
+    $items = @()
+    foreach ($path in $Paths) {
+        if (-not (Test-Path -LiteralPath $path -PathType Container)) { throw "Synthetic temp directory is missing: $path" }
+        $items += Get-ChildItem -LiteralPath $path -Force -Recurse | ForEach-Object { $_.FullName }
+    }
+    return (@($items | Sort-Object -CaseSensitive) -join "`n")
+}
+
 $fixtureBase = if (Test-Path -LiteralPath 'D:\codex' -PathType Container) { 'D:\codex' } else { $PSScriptRoot }
 $fixtureBaseFull = [System.IO.Path]::GetFullPath($fixtureBase)
 $fixture = Join-Path $fixtureBaseFull ("ZD WIN UAT PREP01 self test " + [Guid]::NewGuid().ToString('N'))
@@ -45,6 +91,97 @@ New-Item -ItemType Directory -Path $fixture -ErrorAction Stop | Out-Null
 try {
     $spaced = Join-Path $fixture 'candidate path with spaces'
     New-Item -ItemType Directory -Path $spaced -ErrorAction Stop | Out-Null
+
+    Assert-Test 'fresh PowerShell refuses unsafe TEMP or TMP before any temp writes' {
+        $syntheticLocal = Join-Path $fixture 'fresh process local app data'
+        $official = Join-Path $syntheticLocal 'SuperBrain'
+        $unsafeTemp = Join-Path $official 'unsafe TEMP'
+        $unsafeTmp = Join-Path $official 'unsafe TMP'
+        $safeTemp = Join-Path $fixture 'safe TEMP for fresh child'
+        $safeTmp = Join-Path $fixture 'safe TMP for fresh child'
+        $syntheticProgramFiles = Join-Path $fixture 'synthetic Program Files'
+        $syntheticProgramFilesX86 = Join-Path $fixture 'synthetic Program Files x86'
+        foreach ($path in @($syntheticLocal, $official, $unsafeTemp, $unsafeTmp, $safeTemp, $safeTmp,
+                $syntheticProgramFiles, $syntheticProgramFilesX86)) {
+            New-Item -ItemType Directory -Path $path -ErrorAction Stop | Out-Null
+        }
+        $scriptLiteral = ConvertTo-PowerShellLiteral -Value $script:ScriptPath
+        $zipLiteral = ConvertTo-PowerShellLiteral -Value (Join-Path $fixture 'unused synthetic candidate.zip')
+        $watchedPaths = @($official, $safeTemp, $safeTmp, $syntheticProgramFiles, $syntheticProgramFilesX86)
+        $cases = @(
+            [pscustomobject]@{ Name = 'TEMP and TMP'; Temp = $unsafeTemp; Tmp = $unsafeTmp; Expected = 'TEMP'; DotNetInsideOfficial = $true },
+            [pscustomobject]@{ Name = 'TEMP only'; Temp = $unsafeTemp; Tmp = $safeTmp; Expected = 'TEMP'; DotNetInsideOfficial = $false },
+            [pscustomobject]@{ Name = 'TMP only'; Temp = $safeTemp; Tmp = $unsafeTmp; Expected = 'TMP'; DotNetInsideOfficial = $true }
+        )
+        foreach ($case in $cases) {
+            $before = Get-RecursivePathInventory -Paths $watchedPaths
+            $commandText = '$dotnetTemp = [System.IO.Path]::GetTempPath(); [Console]::Out.WriteLine("DOTNET_TEMP=" + $dotnetTemp); & ' +
+                $scriptLiteral + ' -CandidateZip ' + $zipLiteral
+            $result = Invoke-FreshWindowsPowerShell -CommandText $commandText -EnvironmentOverrides @{
+                LOCALAPPDATA = $syntheticLocal
+                TEMP = $case.Temp
+                TMP = $case.Tmp
+                ProgramFiles = $syntheticProgramFiles
+                'ProgramFiles(x86)' = $syntheticProgramFilesX86
+            }
+            if ($result.ExitCode -eq 0) { throw "Unsafe $($case.Name) was accepted by a fresh PowerShell process." }
+            if ($result.Stderr -notmatch [regex]::Escape([string]$case.Expected)) {
+                throw "Fresh child failed for the wrong reason in $($case.Name): $($result.Stderr)"
+            }
+            $dotnetMatch = [regex]::Match($result.Stdout, '(?m)^DOTNET_TEMP=(.+)$')
+            if (-not $dotnetMatch.Success) { throw "Fresh child did not report .NET's actual temp path for $($case.Name)." }
+            $dotnetTemp = Get-NormalizedDirectoryPath -Path $dotnetMatch.Groups[1].Value.Trim()
+            if (-not (Test-PathWithinOrEqual -Path $dotnetTemp -Directory $case.Temp) -and
+                -not (Test-PathWithinOrEqual -Path $dotnetTemp -Directory $case.Tmp)) {
+                throw "The fresh child .NET temp directory did not match TEMP or TMP in $($case.Name): $dotnetTemp"
+            }
+            $dotnetIsInside = Test-PathWithinOrEqual -Path $dotnetTemp -Directory $official
+            if ($dotnetIsInside -ne $case.DotNetInsideOfficial) {
+                throw "Unexpected .NET temp path for $($case.Name): $dotnetTemp"
+            }
+            $after = Get-RecursivePathInventory -Paths $watchedPaths
+            if ($after -cne $before) { throw "The $($case.Name) rejection created a file or directory under a watched temp/data path." }
+            Write-Host "INFO fresh PowerShell $($case.Name): rejected before writes; .NET temp=$dotnetTemp"
+        }
+    }
+
+    Assert-Test 'fresh PowerShell compiles path helper on a safe first use' {
+        $safeLocal = Join-Path $fixture 'first compile local app data'
+        $safeRoot = Join-Path $fixture 'first compile safe TEMP'
+        $safeProgramFiles = Join-Path $fixture 'first compile Program Files'
+        $safeProgramFilesX86 = Join-Path $fixture 'first compile Program Files x86'
+        New-Item -ItemType Directory -Path $safeLocal -ErrorAction Stop | Out-Null
+        New-Item -ItemType Directory -Path $safeRoot -ErrorAction Stop | Out-Null
+        New-Item -ItemType Directory -Path $safeProgramFiles -ErrorAction Stop | Out-Null
+        New-Item -ItemType Directory -Path $safeProgramFilesX86 -ErrorAction Stop | Out-Null
+        $scriptLiteral = ConvertTo-PowerShellLiteral -Value $script:ScriptPath
+        $safeLiteral = ConvertTo-PowerShellLiteral -Value $safeRoot
+        $commandText = '. ' + $scriptLiteral + ' -CandidateZip ' +
+            (ConvertTo-PowerShellLiteral -Value (Join-Path $fixture 'unused synthetic candidate.zip')) +
+            ' -LibraryOnly; if (''ZDUatPrepPathApi'' -as [type]) { throw ''Path type was already loaded.'' }; ' +
+            'Assert-SafePrecompileTempPaths; if (''ZDUatPrepPathApi'' -as [type]) { throw ''Bootstrap unexpectedly compiled the path type.'' }; ' +
+            '$actualTemp = [System.IO.Path]::GetTempPath(); $resolved = Resolve-CanonicalLongPath -Path ' + $safeLiteral + '; ' +
+            '$expected = Get-NormalizedDirectoryPath -Path ' + $safeLiteral + '; ' +
+            'if (-not [string]::Equals($resolved, $expected, [StringComparison]::OrdinalIgnoreCase)) { throw "Unexpected path: $resolved" }; ' +
+            '[Console]::Out.WriteLine("FIRST_COMPILE_OK|" + $PSVersionTable.PSVersion.ToString() + "|" + $actualTemp)'
+        $result = Invoke-FreshWindowsPowerShell -CommandText $commandText -EnvironmentOverrides @{
+            LOCALAPPDATA = $safeLocal
+            TEMP = $safeRoot
+            TMP = $safeRoot
+            ProgramFiles = $safeProgramFiles
+            'ProgramFiles(x86)' = $safeProgramFilesX86
+        }
+        if ($result.ExitCode -ne 0) { throw "Fresh first compile failed: $($result.Stderr) $($result.Stdout)" }
+        if ($result.Stdout -notmatch '(?m)^FIRST_COMPILE_OK\|5\.1\.') {
+            throw "Fresh child did not prove a first-use compile under Windows PowerShell 5.1: $($result.Stdout)"
+        }
+        $match = [regex]::Match($result.Stdout, '(?m)^FIRST_COMPILE_OK\|[^|]+\|(.+)$')
+        if (-not $match.Success -or -not (Test-PathWithinOrEqual -Path $match.Groups[1].Value.Trim() -Directory $safeRoot)) {
+            throw "The successful first compile used an unexpected .NET temp path: $($result.Stdout)"
+        }
+        $remainingCompileFiles = @(Get-ChildItem -LiteralPath $safeRoot -File -Force -Recurse | ForEach-Object { $_.FullName })
+        Write-Host "INFO fresh PowerShell first compile: $($result.Stdout.Trim()); remaining temp files=$($remainingCompileFiles.Count)"
+    }
 
     Assert-Test 'handles paths containing spaces' {
         if (-not (Test-PathWithinOrEqual -Path (Join-Path $spaced 'candidate-package') -Directory $spaced)) {
@@ -123,6 +260,15 @@ try {
 
     Assert-Test 'refuses to reuse an existing directory' {
         Assert-Throws { New-UniqueDirectory -Path $spaced } '拒绝复用已存在目录'
+    }
+
+    Assert-Test 'detects the built-in Administrators SID in a token group list' {
+        if (-not (Test-TokenContainsAdministratorSid -GroupSidValues @('S-1-5-32-544'))) {
+            throw 'The built-in Administrators SID was not detected.'
+        }
+        if (Test-TokenContainsAdministratorSid -GroupSidValues @('S-1-5-11', 'S-1-5-32-545')) {
+            throw 'An unrelated group SID was classified as Administrators.'
+        }
     }
 
     $oldAdminCheck = (Get-Item Function:\Test-CurrentTokenAdministrator).ScriptBlock

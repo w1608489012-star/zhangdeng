@@ -163,9 +163,19 @@ function Assert-WindowsPathLength {
 
 function Test-CurrentTokenAdministrator {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-    $principal = New-Object Security.Principal.WindowsPrincipal($identity)
-    $adminSid = [Security.Principal.WindowsBuiltInRole]::Administrator
-    return $principal.IsInRole($adminSid)
+    try {
+        $principal = New-Object Security.Principal.WindowsPrincipal($identity)
+        $adminRole = [Security.Principal.WindowsBuiltInRole]::Administrator
+        if ($principal.IsInRole($adminRole)) { return $true }
+        $groupSids = @($identity.Groups | ForEach-Object { $_.Value })
+        return Test-TokenContainsAdministratorSid -GroupSidValues $groupSids
+    }
+    finally { $identity.Dispose() }
+}
+
+function Test-TokenContainsAdministratorSid {
+    param([string[]]$GroupSidValues)
+    return @($GroupSidValues | Where-Object { $_ -eq 'S-1-5-32-544' }).Count -gt 0
 }
 
 function Assert-StandardUser {
@@ -175,6 +185,78 @@ function Assert-StandardUser {
     }
     if ([string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
         throw '当前用户没有 LOCALAPPDATA；无法证明隔离数据目录与默认目录分离。'
+    }
+}
+
+function Get-PrecompileSafeDirectoryPath {
+    param(
+        [Parameter(Mandatory = $true)][string]$Path,
+        [Parameter(Mandatory = $true)][string]$Label,
+        [switch]$MustExist
+    )
+    if ([string]::IsNullOrWhiteSpace($Path)) { throw "$Label 未设置，无法安全判定临时目录。" }
+    if ($Path -match '^(?i:\\\\[?.]|\\\\\?\\|\\\\\\.\\|\\\?\\)') {
+        throw "$Label 使用设备或扩展路径语法，无法在首次编译前可靠判定。"
+    }
+    try { $full = [System.IO.Path]::GetFullPath($Path) }
+    catch { throw "$Label 路径无法规范化，拒绝继续。" }
+    if ($full -notmatch '^[A-Za-z]:\\') {
+        throw "$Label 不是本地绝对盘符路径，无法在首次编译前可靠判定。"
+    }
+    if ($full -match '(?i)(?:^|\\)[^\\]*~[^\\]*(?:\\|$)') {
+        throw "$Label 含可能的 8.3 短路径别名，无法在首次编译前可靠判定。"
+    }
+    if ($MustExist -and -not (Test-Path -LiteralPath $full -PathType Container)) {
+        throw "$Label 目录不存在或无法访问，拒绝继续。"
+    }
+    Assert-NoReparsePointInPath -Path $full
+    return Get-NormalizedDirectoryPath -Path $full
+}
+
+function Assert-SafePrecompileTempPaths {
+    if ([string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
+        throw 'LOCALAPPDATA 未设置，无法在首次编译前确认正式数据目录。'
+    }
+    $localAppData = Get-PrecompileSafeDirectoryPath -Path $env:LOCALAPPDATA `
+        -Label 'LOCALAPPDATA' -MustExist
+    $officialData = Get-NormalizedDirectoryPath -Path (Join-Path $localAppData 'SuperBrain')
+    Assert-NoReparsePointInPath -Path $officialData
+    $officialRoot = [System.IO.Path]::GetPathRoot($officialData)
+    $protectedInstallPaths = @()
+    foreach ($variableName in @('ProgramFiles', 'ProgramFiles(x86)')) {
+        $programFiles = [Environment]::GetEnvironmentVariable($variableName)
+        if (-not [string]::IsNullOrWhiteSpace($programFiles)) {
+            $protectedInstallPaths += Join-Path $programFiles 'SuperBrain'
+        }
+    }
+    $protectedInstallPaths += Join-Path $localAppData 'Programs\SuperBrain'
+
+    # Check each source separately. These reads use only already-loaded .NET APIs;
+    # no Add-Type, process launch, directory creation, or file write occurs here.
+    $tempSources = @(
+        [pscustomobject]@{ Name = 'TEMP'; Path = $env:TEMP },
+        [pscustomobject]@{ Name = 'TMP'; Path = $env:TMP },
+        [pscustomobject]@{ Name = '.NET Path.GetTempPath()'; Path = [System.IO.Path]::GetTempPath() }
+    )
+    foreach ($source in $tempSources) {
+        $tempPath = Get-PrecompileSafeDirectoryPath -Path $source.Path `
+            -Label $source.Name -MustExist
+        $tempRoot = [System.IO.Path]::GetPathRoot($tempPath)
+        if (-not [string]::Equals($tempRoot, $officialRoot, [StringComparison]::OrdinalIgnoreCase)) {
+            throw "$($source.Name) 与正式数据目录不在同一盘符；无法在首次编译前排除盘符别名。"
+        }
+        if (Test-PathOverlap -First $tempPath -Second $officialData) {
+            throw "$($source.Name) 与正式数据目录重叠；在创建测试文件或首次编译前停止。"
+        }
+        foreach ($installPath in $protectedInstallPaths) {
+            $normalizedInstall = Get-PrecompileSafeDirectoryPath -Path $installPath `
+                -Label '常见安装目录'
+            $installRoot = [System.IO.Path]::GetPathRoot($normalizedInstall)
+            if ([string]::Equals($tempRoot, $installRoot, [StringComparison]::OrdinalIgnoreCase) -and
+                (Test-PathOverlap -First $tempPath -Second $normalizedInstall)) {
+                throw "$($source.Name) 与常见安装目录重叠；在创建测试文件或首次编译前停止。"
+            }
+        }
     }
 }
 
@@ -502,6 +584,7 @@ function Invoke-CandidatePreflight {
         [switch]$LaunchAfterPreflight
     )
     Assert-StandardUser
+    Assert-SafePrecompileTempPaths
     Assert-NoExistingInstance
     if (-not (Test-Path -LiteralPath $env:TEMP -PathType Container)) { throw 'TEMP 目录不存在。' }
     Assert-NoReparsePointInPath -Path $env:TEMP
