@@ -348,7 +348,15 @@ try {
     }
 
     Assert-Test 'rejects a ZIP traversal path' {
-        Assert-Throws { Get-SafeZipRelativePath -EntryName 'SuperBrain/../../outside.txt' } '不安全路径段'
+        Assert-Throws { Get-SafeZipRelativePath -EntryName 'SuperBrain/../outside.txt' } '不安全路径段'
+    }
+
+    Assert-Test 'rejects a ZIP path containing a colon' {
+        Assert-Throws { Get-SafeZipRelativePath -EntryName 'SuperBrain/tzdata/Etc/GMT+1:Zone' } '绝对路径或设备路径'
+    }
+
+    Assert-Test 'rejects entries outside the candidate root' {
+        Assert-Throws { Get-SafeZipRelativePath -EntryName 'OtherRoot/outside.txt' } 'SuperBrain 根目录之外'
     }
 
     $sourceRoot = Join-Path $fixture 'package source'
@@ -359,7 +367,8 @@ try {
     $brandIcon = Join-Path $programRoot '_internal\super_brain\assets\zhangdeng\ico\zhangdeng_windows_adaptive_dark.ico'
     $tclResource = Join-Path $programRoot '_internal\_tcl_data\test-resource.txt'
     $tkResource = Join-Path $programRoot '_internal\_tk_data\test-resource.txt'
-    foreach ($path in @($brandIcon, $tclResource, $tkResource)) {
+    $tzDataPath = Join-Path $programRoot '_internal\_tcl_data\tzdata\Etc\GMT+1'
+    foreach ($path in @($brandIcon, $tclResource, $tkResource, $tzDataPath)) {
         New-Item -ItemType Directory -Path (Split-Path -Parent $path) -Force | Out-Null
         [System.IO.File]::WriteAllBytes($path, [byte[]]@(5, 6, 7))
     }
@@ -380,7 +389,8 @@ try {
         'SuperBrain.exe',
         '_internal/super_brain/assets/zhangdeng/ico/zhangdeng_windows_adaptive_dark.ico',
         '_internal/_tcl_data/test-resource.txt',
-        '_internal/_tk_data/test-resource.txt'
+        '_internal/_tk_data/test-resource.txt',
+        '_internal/_tcl_data/tzdata/Etc/GMT+1'
     )
     $manifestLines = foreach ($path in $manifestPaths) {
         $full = Join-Path $programRoot $path
@@ -390,9 +400,29 @@ try {
     }
     [System.IO.File]::WriteAllLines((Join-Path $programRoot 'SHA256SUMS.txt'), [string[]]$manifestLines, (New-Object System.Text.UTF8Encoding($false)))
 
-    Assert-Test 'accepts correct metadata and a complete per-file manifest in a spaced path' {
+    Assert-Test 'accepts correct metadata and a complete manifest containing tzdata/Etc/GMT+1' {
         $result = Assert-ManifestAndMetadata -ProgramRoot $programRoot -ExpectedSource $script:ExpectedSourceSha
-        if ($result.FileCount -ne 5) { throw "Expected 5 verified files; got $($result.FileCount)." }
+        if ($result.FileCount -ne 6) { throw "Expected 6 verified files; got $($result.FileCount)." }
+    }
+
+    Assert-Test 'manifest still rejects traversal, absolute and colon paths' {
+        $manifestPath = Join-Path $programRoot 'SHA256SUMS.txt'
+        $validLines = [string[]][System.IO.File]::ReadAllLines($manifestPath, [System.Text.Encoding]::UTF8)
+        $badPaths = @(
+            [pscustomobject]@{ Path = '../outside.txt'; Expected = '不安全相对路径' },
+            [pscustomobject]@{ Path = '_internal/../../outside.txt'; Expected = '不安全相对路径' },
+            [pscustomobject]@{ Path = '/absolute.txt'; Expected = '不安全相对路径' },
+            [pscustomobject]@{ Path = 'tzdata/Etc/GMT+1:Zone'; Expected = '格式错误的行' }
+        )
+        try {
+            foreach ($bad in $badPaths) {
+                [System.IO.File]::WriteAllLines($manifestPath, [string[]]($validLines + (('0' * 64) + '  ' + $bad.Path)), (New-Object System.Text.UTF8Encoding($false)))
+                Assert-Throws { Assert-ManifestAndMetadata -ProgramRoot $programRoot -ExpectedSource $script:ExpectedSourceSha } $bad.Expected
+            }
+        }
+        finally {
+            [System.IO.File]::WriteAllLines($manifestPath, $validLines, (New-Object System.Text.UTF8Encoding($false)))
+        }
     }
 
     $innerZip = Join-Path $fixture $script:ExpectedInnerZipName
@@ -436,7 +466,7 @@ try {
         Expand-ZipSafely -ZipPath $directStaged -Destination $expanded
         $program = Join-Path $expanded 'SuperBrain'
         $result = Assert-ManifestAndMetadata -ProgramRoot $program -ExpectedSource $script:ExpectedSourceSha
-        if ($result.FileCount -ne 5) { throw 'Extracted manifest count was incorrect.' }
+        if ($result.FileCount -ne 6) { throw 'Extracted manifest count was incorrect.' }
     }
 
     Write-Host "RESULT: $script:Passed passed; $script:Failed failed. No candidate EXE was run."

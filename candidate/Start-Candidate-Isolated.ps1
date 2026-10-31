@@ -484,7 +484,7 @@ function Assert-ManifestAndMetadata {
 
     $manifest = @{}
     foreach ($line in [System.IO.File]::ReadAllLines($manifestPath, [System.Text.Encoding]::UTF8)) {
-        if ($line -notmatch '^([0-9a-fA-F]{64})  ([A-Za-z0-9._/\\-]+)$') { throw 'SHA256SUMS.txt 含格式错误的行。' }
+        if ($line -notmatch '^([0-9a-fA-F]{64})  ([A-Za-z0-9._/\\+-]+)$') { throw 'SHA256SUMS.txt 含格式错误的行。' }
         $rawRelative = $Matches[2]
         $relative = $rawRelative.Replace('\', '/')
         if ($relative -match '(^/|(^|/)\.?(\.)(/|$)|:)') {
