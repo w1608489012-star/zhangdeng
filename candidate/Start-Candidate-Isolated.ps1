@@ -69,6 +69,60 @@ function Test-PathOverlap {
         (Test-PathWithinOrEqual -Path $Second -Directory $First)
 }
 
+function Resolve-CanonicalLongPath {
+    param([Parameter(Mandatory = $true)][string]$Path)
+    if (-not ('ZDUatPrepPathApi' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class ZDUatPrepPathApi {
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "GetLongPathNameW")]
+    private static extern uint GetLongPathName(string shortPath, StringBuilder longPath, uint bufferLength);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "GetShortPathNameW")]
+    private static extern uint GetShortPathName(string longPath, StringBuilder shortPath, uint bufferLength);
+    public static string GetLongPath(string path) {
+        uint required = GetLongPathName(path, null, 0);
+        if (required == 0) throw new Win32Exception(Marshal.GetLastWin32Error());
+        StringBuilder result = new StringBuilder(checked((int)required + 1));
+        uint written = GetLongPathName(path, result, (uint)result.Capacity);
+        if (written == 0 || written >= result.Capacity) throw new Win32Exception(Marshal.GetLastWin32Error());
+        return result.ToString();
+    }
+    public static string GetShortPath(string path) {
+        uint required = GetShortPathName(path, null, 0);
+        if (required == 0) throw new Win32Exception(Marshal.GetLastWin32Error());
+        StringBuilder result = new StringBuilder(checked((int)required + 1));
+        uint written = GetShortPathName(path, result, (uint)result.Capacity);
+        if (written == 0 || written >= result.Capacity) throw new Win32Exception(Marshal.GetLastWin32Error());
+        return result.ToString();
+    }
+}
+'@
+    }
+    $full = [System.IO.Path]::GetFullPath($Path)
+    $cursor = $full
+    $tail = New-Object 'System.Collections.Generic.List[string]'
+    while (-not (Test-Path -LiteralPath $cursor)) {
+        $leaf = [System.IO.Path]::GetFileName($cursor)
+        if ([string]::IsNullOrWhiteSpace($leaf)) { throw '无法解析候审路径的现存父目录。' }
+        $tail.Insert(0, $leaf)
+        $parent = [System.IO.Path]::GetDirectoryName($cursor)
+        if ([string]::IsNullOrWhiteSpace($parent) -or [string]::Equals($parent, $cursor, [StringComparison]::OrdinalIgnoreCase)) {
+            throw '无法解析候审路径的现存父目录。'
+        }
+        $cursor = $parent
+    }
+    $item = Get-PathItemForCheck -Path $cursor
+    if (($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) {
+        throw "无法安全规范化经过重解析点的路径：$cursor"
+    }
+    $canonical = [ZDUatPrepPathApi]::GetLongPath($cursor)
+    foreach ($part in $tail) { $canonical = Join-Path $canonical $part }
+    return [System.IO.Path]::GetFullPath($canonical)
+}
+
 function Get-RelativePathCompat {
     param(
         [Parameter(Mandatory = $true)][string]$BaseDirectory,
@@ -404,6 +458,9 @@ function Assert-TestPathsSeparated {
     if (-not (Test-PathWithinOrEqual -Path $TestRoot -Directory $tempRoot)) {
         throw '测试目录不在 TEMP 下。'
     }
+    $canonicalTestRoot = Resolve-CanonicalLongPath -Path $TestRoot
+    $canonicalPackageRoot = Resolve-CanonicalLongPath -Path $PackageRoot
+    $canonicalIsolatedLocalAppData = Resolve-CanonicalLongPath -Path $IsolatedLocalAppData
     $officialData = Join-Path $env:LOCALAPPDATA 'SuperBrain'
     $protected = @($officialData)
     foreach ($variableName in @('ProgramFiles', 'ProgramFiles(x86)')) {
@@ -412,9 +469,10 @@ function Assert-TestPathsSeparated {
     }
     $protected += (Join-Path $env:LOCALAPPDATA 'Programs\SuperBrain')
     foreach ($protectedPath in $protected) {
-        if ((Test-PathOverlap -First $TestRoot -Second $protectedPath) -or
-            (Test-PathOverlap -First $PackageRoot -Second $protectedPath) -or
-            (Test-PathOverlap -First $IsolatedLocalAppData -Second $protectedPath)) {
+        $canonicalProtected = Resolve-CanonicalLongPath -Path $protectedPath
+        if ((Test-PathOverlap -First $canonicalTestRoot -Second $canonicalProtected) -or
+            (Test-PathOverlap -First $canonicalPackageRoot -Second $canonicalProtected) -or
+            (Test-PathOverlap -First $canonicalIsolatedLocalAppData -Second $canonicalProtected)) {
             throw '候审目录与正式数据目录或常见安装目录重叠。'
         }
     }
@@ -450,14 +508,19 @@ function Invoke-CandidatePreflight {
 
     $root = [System.IO.Path]::GetFullPath($env:TEMP)
     $testRootPath = Join-Path $root ("ZD-WIN-UAT-PREP01-" + [Guid]::NewGuid().ToString('N'))
+    $packageRoot = Join-Path $testRootPath 'candidate-package'
+    $isolatedLocalAppData = Join-Path $testRootPath 'isolated-local-appdata'
+    $recordPath = Join-Path $testRootPath 'UAT-RECORD.txt'
+    $stagedZip = Join-Path $testRootPath 'verified-inner-candidate.zip'
+
+    # Check the prospective paths before creating the TEMP child or writing a record.
+    # TEMP can be user-configured to point inside a protected application directory.
+    Assert-TestPathsSeparated -TestRoot $testRootPath -PackageRoot $packageRoot `
+        -IsolatedLocalAppData $isolatedLocalAppData
     $testRoot = New-UniqueDirectory -Path $testRootPath
-    $packageRoot = Join-Path $testRoot 'candidate-package'
-    $isolatedLocalAppData = Join-Path $testRoot 'isolated-local-appdata'
-    $recordPath = Join-Path $testRoot 'UAT-RECORD.txt'
     [System.IO.Directory]::CreateDirectory($packageRoot) | Out-Null
     [System.IO.Directory]::CreateDirectory($isolatedLocalAppData) | Out-Null
     [System.IO.File]::WriteAllText($recordPath, "ZD-WIN-UAT-PREP01 - local-only record`r`n", [System.Text.Encoding]::UTF8)
-    $stagedZip = Join-Path $testRoot 'verified-inner-candidate.zip'
 
     try {
         Assert-TestPathsSeparated -TestRoot $testRoot -PackageRoot $packageRoot -IsolatedLocalAppData $isolatedLocalAppData

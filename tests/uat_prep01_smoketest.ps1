@@ -54,6 +54,15 @@ try {
         if ($relative -cne 'candidate-package\SuperBrain.exe') { throw "Unexpected relative path: $relative" }
     }
 
+    Assert-Test 'canonicalizes short and long path spellings to the same location' {
+        $longPath = Resolve-CanonicalLongPath -Path $spaced
+        $shortPath = [ZDUatPrepPathApi]::GetShortPath($spaced)
+        $shortCanonical = Resolve-CanonicalLongPath -Path $shortPath
+        if (-not [string]::Equals($longPath, $shortCanonical, [StringComparison]::OrdinalIgnoreCase)) {
+            throw "8.3 alias was not resolved consistently: $shortPath"
+        }
+    }
+
     Assert-Test 'stops safely when a package path exceeds the conservative Windows limit' {
         $longPath = Join-Path $spaced ('x' * 260)
         Assert-Throws { Assert-WindowsPathLength -Path $longPath } '候审路径过长'
@@ -75,6 +84,32 @@ try {
             $official = Join-Path $env:LOCALAPPDATA 'SuperBrain'
             New-Item -ItemType Directory -Path $official -Force | Out-Null
             Assert-Throws { Assert-TestPathsSeparated -TestRoot $testRoot -PackageRoot $package -IsolatedLocalAppData $official } '重叠'
+        }
+        finally {
+            $env:TEMP = $oldTemp
+            $env:LOCALAPPDATA = $oldLocal
+        }
+    }
+
+    Assert-Test 'rejects TEMP inside official data before creating test artifacts' {
+        $oldTemp = $env:TEMP
+        $oldLocal = $env:LOCALAPPDATA
+        try {
+            $env:LOCALAPPDATA = Join-Path $fixture 'precreate local app data'
+            New-Item -ItemType Directory -Path $env:LOCALAPPDATA | Out-Null
+            $official = Join-Path $env:LOCALAPPDATA 'SuperBrain'
+            New-Item -ItemType Directory -Path $official | Out-Null
+            $env:TEMP = $official
+            $prospectiveRoot = Join-Path $env:TEMP ("ZD-WIN-UAT-PREP01-" + [Guid]::NewGuid().ToString('N'))
+            $prospectivePackage = Join-Path $prospectiveRoot 'candidate-package'
+            $prospectiveLocal = Join-Path $prospectiveRoot 'isolated-local-appdata'
+            Assert-Throws {
+                Assert-TestPathsSeparated -TestRoot $prospectiveRoot -PackageRoot $prospectivePackage `
+                    -IsolatedLocalAppData $prospectiveLocal
+            } '重叠'
+            if (Test-Path -LiteralPath $prospectiveRoot) {
+                throw 'The preflight created a test directory before rejecting protected TEMP.'
+            }
         }
         finally {
             $env:TEMP = $oldTemp

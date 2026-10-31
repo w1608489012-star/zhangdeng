@@ -10,6 +10,8 @@
 d4a5f3317a70933d48021a4deadee202f7f1f703cfb1f03e0f27f0ed92ef59f3
 ```
 
+该构建来自 [PR #17 Windows 候审工作流运行 41061022080](https://github.com/w1608489012-star/zhangdeng/actions/runs/41061022080)，Artifact 名称为 `SuperBrain-windows-2022-c55790e914362d89966de2eec4c458ac1ca5d475`，Artifact ID `12979780411`，计划于 2026-11-06 到期。GitHub Artifact API 摘要为 `sha256:1e0c1348aee3cf86369f8e66cc74ab136d2d66f37ceabf70dc8cd4b8f70b95c2`，这是外层 Artifact 的摘要，不是内部候审 ZIP 摘要。脚本不调用 GitHub API；操作者应从上述工作流下载并人工核对 Artifact 名称和来源，脚本再以固定内部 ZIP 摘要及逐文件清单验证内容。
+
 ## 校验规则
 
 GitHub Actions 页面下载的 Artifact 是**外层下载包**，其中包含内部候审 ZIP 和 `.sha256` 侧车文件。内部 ZIP 才是上述固定 SHA-256 的对象。GitHub Artifact API 显示的 `sha256:1e0c1348…` 是 Artifact 自身摘要，不能拿来替代内部 ZIP SHA。
@@ -25,7 +27,7 @@ GitHub Actions 页面下载的 Artifact 是**外层下载包**，其中包含内
 
 对候审源码的 62 个 Python 文件进行只读扫描。应用自身默认数据根来自 `default_data_dir()`：Windows 下使用 `LOCALAPPDATA\SuperBrain`；仅当 `LOCALAPPDATA` 缺失时才退回 `Path.home()\AppData\Local\SuperBrain`。启动入口在打开配置和主数据库前取得该目录；配置、`super-brain.sqlite3`、私人资料库、界面偏好及依赖该目录的服务沿用同一个 `data_dir`。未发现另一个用于这些应用自身数据的 `APPDATA`、`USERPROFILE` 或 home 目录路径来源。
 
-脚本始终自行生成一个位于 TEMP 下的全新 GUID 目录，不接受用户指定或复用测试目录。候审程序和隔离数据路径都位于该目录内；脚本拒绝与 `%LOCALAPPDATA%\SuperBrain`、常见正式安装目录重叠，拒绝经过重解析点的路径，并在解压前拒绝过长路径。唯一的子进程环境覆盖通过 `ProcessStartInfo.EnvironmentVariables['LOCALAPPDATA']` 传递；PowerShell 父进程环境和系统环境变量不变。掌灯再将该值解析为 `LOCALAPPDATA\SuperBrain`。测试目录、测试记录和候审数据均保留供人工检查。
+脚本先在不创建文件的情况下检查 TEMP 下的拟用路径是否与 `%LOCALAPPDATA%\SuperBrain` 或常见正式安装目录重叠；只有预检通过后才以不覆盖方式创建唯一 GUID 目录。创建后、解压前及校验后会再次复核隔离边界。目录重叠比较通过 Windows `GetLongPathNameW` 统一 8.3 短路径和完整路径；同时拒绝经过重解析点的路径，并在解压前拒绝过长路径。候审程序和隔离数据路径都位于新建测试目录内，不接受用户指定或复用测试目录。唯一的子进程环境覆盖通过 `ProcessStartInfo.EnvironmentVariables['LOCALAPPDATA']` 传递；PowerShell 父进程环境和系统环境变量不变。掌灯再将该值解析为 `LOCALAPPDATA\SuperBrain`。测试目录、测试记录和候审数据均保留供人工检查。
 
 此方式隔离掌灯应用自身的数据目录，**不是 Windows 安全沙箱**。候审进程仍具有当前标准用户的正常文件权限。首次验收只做启动、观察窗口和正常关闭；不要打开文件工具、工作空间、自动化、私人资料或其他可能访问用户选定路径的功能。脚本也会保留掌灯现有的 `Local\SuperBrain.V01.SingleInstance` 单实例锁：检测到 SuperBrain 进程即停止；若检查后出现竞争进程，程序本身仍会依靠原锁拒绝第二实例，不会绕过或终止旧进程。
 
@@ -49,7 +51,7 @@ GitHub Actions 页面下载的 Artifact 是**外层下载包**，其中包含内
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\uat_prep01_smoketest.ps1
 ```
 
-该命令只用于隔离开发/CI 测试环境；`ExecutionPolicy Bypass` 是该测试子进程参数，不写入任何执行策略存储，也不属于目标机验收步骤。模拟测试使用合成 ZIP 和虚构 EXE 字节，不执行候审程序。应覆盖：含空格路径、保守长路径门禁、内部 ZIP 哈希错误、GitHub 外层 Artifact 与内部 ZIP 区分、侧车摘要、重复目录、模拟重解析点、管理员令牌、已有实例、取消启动、EXE 缺失、清单正确性及子进程 `LOCALAPPDATA` 隔离。
+Windows PowerShell 5.1 本机结果：**19 passed, 0 failed**。该命令只用于隔离开发/CI 测试环境；`ExecutionPolicy Bypass` 是该测试子进程参数，不写入任何执行策略存储，也不属于目标机验收步骤。模拟测试使用合成 ZIP 和虚构 EXE 字节，不执行候审程序。覆盖路径含空格、8.3/完整路径规范化、保守长路径门禁、正式数据目录重叠（包括 TEMP 指向正式数据目录时在建目录/记录前拒绝）、内部 ZIP 哈希错误、Artifact 外层与内部 ZIP 区分、侧车摘要、重复目录、模拟重解析点、管理员令牌、已有实例、取消启动、EXE 缺失、清单正确性及子进程 `LOCALAPPDATA` 隔离。
 
 这些模拟不能替代真实 Artifact 预检或 Windows 11 真机启动；本批不运行候审 EXE。
 
@@ -57,7 +59,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\uat_prep01_smokete
 
 仅在总控核验脚本并另行批准后执行：
 
-1. 从 PR #17 的 Windows 候审构建页面下载 `SuperBrain-windows-2022-c55790e914362d89966de2eec4c458ac1ca5d475` Artifact 外层 ZIP。先核对下载对象身份与 PR SHA；不要把外层 Artifact 摘要当内部 ZIP 摘要。
+1. 从 [PR #17 候审构建运行 41061022080](https://github.com/w1608489012-star/zhangdeng/actions/runs/41061022080) 下载名称为 `SuperBrain-windows-2022-c55790e914362d89966de2eec4c458ac1ca5d475` 的 Artifact 外层 ZIP；确认运行提交 SHA 为 `c55790e914362d89966de2eec4c458ac1ca5d475`。不要把外层 Artifact 摘要当内部 ZIP 摘要。
 2. 以普通标准用户打开 PowerShell，不要选择“以管理员身份运行”。确认没有现有掌灯实例；如有，通过原窗口正常关闭，否则停止本次 UAT。
 3. 在脚本所在目录执行默认预检命令。确认它报告 Artifact 类型、固定内部 ZIP SHA、源码 SHA，以及新的 TEMP 测试目录；检查 `BUILD-METADATA.txt`、`SHA256SUMS.txt`、EXE、品牌图标、Tcl/Tk 资源全部校验通过。默认预检不会启动 EXE。
 4. 总控批准后，再执行同一命令并附加 `-RunCandidate`；仅在确认测试目录与隔离数据路径正确时输入 `启动隔离候审版`。
