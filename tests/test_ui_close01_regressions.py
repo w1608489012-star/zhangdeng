@@ -2,15 +2,22 @@ from __future__ import annotations
 
 from concurrent.futures import Future
 from datetime import datetime, timezone
-from threading import Event
+from threading import Event, Lock
 from types import SimpleNamespace
 
 import super_brain.app as app_module
 from super_brain.automation_gui import AutomationCenterWindow
+from super_brain.automation_rules_gui import AutomationRulesWindow
 from super_brain.coordination import SchedulingWait
 import super_brain.file_gui as file_gui_module
 from super_brain.file_gui import FileWorkspaceWindow
-from super_brain.ui_preferences import UIPreferences
+import super_brain.settings_gui as settings_gui_module
+from super_brain.quick_commands import QuickCommand, QuickCommandService
+from super_brain.settings_gui import SettingsCenterWindow
+from super_brain.ui_preferences import (
+    DEFAULT_PREFERENCES, UIPreferences, load_preferences, save_preferences,
+)
+from super_brain.workflow_gui import WorkflowCenterWindow
 
 
 class FakeVar:
@@ -19,6 +26,9 @@ class FakeVar:
 
     def set(self, value):
         self.value = value
+
+    def get(self):
+        return self.value
 
 
 class FakeWidget:
@@ -76,6 +86,214 @@ class FakeExecutor:
     def submit(self, function, *args):
         self.submissions.append((function, args))
         return self.futures.pop(0)
+
+
+def test_settings_focus_from_descendant_does_not_rebuild_focused_control():
+    window = SettingsCenterWindow.__new__(SettingsCenterWindow)
+    window._closed = False
+    window.window = object()
+    refreshes = []
+    window.refresh_state = lambda **kwargs: refreshes.append(kwargs)
+
+    child = SimpleNamespace(winfo_toplevel=lambda: window.window)
+    window._on_focus(SimpleNamespace(widget=child))
+    assert refreshes == []
+
+    window._on_focus(SimpleNamespace(widget=window.window))
+    assert refreshes == [{"redraw": False}]
+
+
+def test_appearance_changes_and_reset_persist_with_visible_feedback(tmp_path, monkeypatch):
+    app = object.__new__(app_module.SuperBrainApp)
+    app.ui_preferences_path = tmp_path / "ui-preferences.json"
+    app.ui_preferences = DEFAULT_PREFERENCES
+    app._dashboard_ready = False
+
+    window = SettingsCenterWindow.__new__(SettingsCenterWindow)
+    window._preferences = DEFAULT_PREFERENCES
+    window.window = object()
+    window.status_var = FakeVar()
+    window.on_preferences_change = lambda value: app._save_ui_preferences(value)
+    refreshes = []
+
+    def refresh_state(*, redraw=True):
+        refreshes.append(redraw)
+        window._preferences, notice = load_preferences(app.ui_preferences_path)
+        window.status_var.set(notice or "状态已刷新")
+
+    window.refresh_state = refresh_state
+    window._change_preference("theme", FakeVar("深色"))
+    saved, _notice = load_preferences(app.ui_preferences_path)
+    assert saved.theme == "dark"
+    assert window.status_var.value == "界面主题已保存为深色。"
+
+    window._change_preference("density", FakeVar("紧凑"))
+    saved, _notice = load_preferences(app.ui_preferences_path)
+    assert saved.theme == "dark"
+    assert saved.density == "compact"
+    assert window.status_var.value == "内容密度已保存为紧凑。"
+    assert refreshes == [False, False]
+
+    prompts = []
+    monkeypatch.setattr(
+        settings_gui_module.messagebox, "askyesno",
+        lambda *args, **kwargs: prompts.append((args, kwargs)) or True,
+    )
+    warnings = []
+    monkeypatch.setattr(
+        settings_gui_module.messagebox, "showwarning",
+        lambda *args, **kwargs: warnings.append(args),
+    )
+    window.reset_preferences()
+
+    saved, _notice = load_preferences(app.ui_preferences_path)
+    assert saved == DEFAULT_PREFERENCES
+    assert prompts and prompts[0][1]["parent"] is window.window
+    assert warnings == []
+    assert window.status_var.value == "默认界面设置已恢复并保存。"
+    assert refreshes[-1] is True
+
+
+def test_quick_command_keyword_search_and_read_only_workflow_route():
+    service = QuickCommandService.__new__(QuickCommandService)
+    service._commands = (
+        QuickCommand(
+            command_id="quick.device.trends", name="历史趋势分析",
+            purpose="查看本地 CPU 趋势", module="设备健康",
+            aliases=("CPU 趋势",), action="device_trends",
+        ),
+    )
+    service.last_search_intent = None
+
+    assert [item.command_id for item in service.search("CPU 趋势")] == ["quick.device.trends"]
+    assert service.search("不存在的关键词") == ()
+
+    workflow_view = QuickCommand(
+        command_id="intent:view_workflow|workflow:7", name="示例工作流",
+        purpose="仅打开现有工作流查看", module="工作流", aliases=(),
+        action="view_workflow", target_type="workflow", target_id="wf-7",
+        enabled=False, route_intent="view_workflow",
+    )
+    routed = []
+    app = object.__new__(app_module.SuperBrainApp)
+    app.root = object()
+    app._quick_command_service = SimpleNamespace(
+        get=lambda command_id, *, refresh: workflow_view if command_id == workflow_view.command_id and refresh else None,
+    )
+    app.open_workflow_center = lambda **kwargs: routed.append(kwargs)
+
+    assert app.activate_quick_command(workflow_view.command_id) is True
+    assert routed == [{"select_workflow_id": "wf-7"}]
+    assert "start_selected_workflow" not in routed[0]
+
+
+def test_workflow_and_automation_center_default_open_does_not_start_tasks(monkeypatch):
+    import super_brain.automation_rules_gui as automation_rules_gui_module
+    import super_brain.workflow_gui as workflow_gui_module
+
+    calls = []
+
+    class ReadOnlyWindow:
+        def __init__(self, *_args):
+            calls.append("opened")
+            self.window = SimpleNamespace(winfo_exists=lambda: True, lift=lambda: None)
+
+        def close(self):
+            calls.append("closed")
+
+    monkeypatch.setattr(workflow_gui_module, "WorkflowCenterWindow", ReadOnlyWindow)
+    monkeypatch.setattr(automation_rules_gui_module, "AutomationRulesWindow", ReadOnlyWindow)
+    app = object.__new__(app_module.SuperBrainApp)
+    app.root = object()
+    app.workflow_service = object()
+    app._submit_workflow = lambda _run_id: calls.append("submitted")
+    app._workflow_window = None
+    app.open_workflow_center()
+    app._workflow_window.close()
+
+    app._automation_rules_window = None
+    app.automation_rule_service = object()
+    app.automation_runtime = object()
+    app.task_service = object()
+    app.launcher = object()
+    app._tracked_executor = object()
+    app.open_automation_rules()
+    app._automation_rules_window.close()
+
+    assert calls == ["opened", "closed", "opened", "closed"]
+
+
+def test_workflow_and_automation_window_close_releases_timers_and_toplevel():
+    class Window:
+        def __init__(self):
+            self.cancelled = []
+            self.destroyed = False
+
+        def after_cancel(self, callback_id):
+            self.cancelled.append(callback_id)
+
+        def destroy(self):
+            self.destroyed = True
+
+        def winfo_exists(self):
+            return True
+
+    workflow_top = Window()
+    workflow = WorkflowCenterWindow.__new__(WorkflowCenterWindow)
+    workflow._closed = False
+    workflow._poll_id = "workflow-poll"
+    workflow.window = workflow_top
+    workflow.close()
+    assert workflow_top.cancelled == ["workflow-poll"]
+    assert workflow_top.destroyed is True
+
+    rules_top = Window()
+    rules = AutomationRulesWindow.__new__(AutomationRulesWindow)
+    rules._closed = False
+    rules._poll_id = "rule-poll"
+    rules._refresh_id = "rule-refresh"
+    rules._active_future = Future()
+    rules.window = rules_top
+    rules.close()
+    assert rules_top.cancelled == ["rule-poll", "rule-refresh"]
+    assert rules._active_future is None
+    assert rules_top.destroyed is True
+
+
+def test_idle_shutdown_closes_controller_and_root_but_pending_work_waits():
+    class Root:
+        def __init__(self):
+            self.after_calls = []
+            self.destroyed = False
+
+        def after(self, delay, callback):
+            self.after_calls.append((delay, callback))
+            return f"after-{len(self.after_calls)}"
+
+        def destroy(self):
+            self.destroyed = True
+
+    def make_app(pending=(), automation_alive=False):
+        app = object.__new__(app_module.SuperBrainApp)
+        app._pending_futures_lock = Lock()
+        app._pending_futures = set(pending)
+        app.automation_runtime = SimpleNamespace(is_alive=automation_alive)
+        app._shutdown_poll_id = "old-poll"
+        app.root = Root()
+        app.controller = SimpleNamespace(close=lambda: setattr(app, "controller_closed", True))
+        return app
+
+    idle = make_app()
+    app_module.SuperBrainApp._finish_shutdown_when_idle(idle)
+    assert idle.controller_closed is True
+    assert idle.root.destroyed is True
+    assert idle.root.after_calls == []
+
+    for app in (make_app((Future(),)), make_app(automation_alive=True)):
+        app_module.SuperBrainApp._finish_shutdown_when_idle(app)
+        assert not hasattr(app, "controller_closed")
+        assert app.root.destroyed is False
+        assert len(app.root.after_calls) == 1
 
 
 def test_workspace_count_uses_the_returned_persisted_target_items():
