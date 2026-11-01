@@ -55,6 +55,19 @@ def test_windows_unresolvable_alias_reports_unknown_instead_of_false_not_found()
     assert statuses[0].status == "unknown"
 
 
+def test_windows_missing_registered_path_is_not_found_after_complete_listing():
+    missing_path = r"C:\Apps\Missing.exe"
+    unrelated_path = r"C:\Other\Editor.exe"
+    with patch.object(windowing.sys, "platform", "win32"), patch.object(
+        windowing.os.path, "samefile", side_effect=FileNotFoundError("synthetic"),
+    ):
+        statuses = windowing.match_workspace_windows(
+            [_workspace(missing_path)], _listing(unrelated_path),
+        )
+
+    assert statuses[0].status == "not_found"
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="requires Windows 8.3 path API")
 def test_real_windows_short_path_alias_matches_without_starting_executable():
     with TemporaryDirectory(prefix="Zhangdeng Synthetic Window Alias ") as temporary:
