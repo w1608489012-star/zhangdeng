@@ -25,3 +25,29 @@ def test_application_catalogs_no_longer_expose_model_routes():
     source = Path(app_module.__file__).read_text(encoding="utf-8")
     assert "open_local_ai_center" not in source
     assert "open_ai_core_center" not in source
+
+ 
+def test_user_facing_ui_and_runtime_dependencies_are_non_ai():
+    ui_files = (
+        "app.py", "automation_gui.py", "automation_rules_gui.py",
+        "control_center.py", "file_gui.py", "personal_knowledge_gui.py",
+        "report.py",
+    )
+    for filename in ui_files:
+        content = (PACKAGE_ROOT / filename).read_text(encoding="utf-8")
+        assert "最强大脑" not in content
+        assert "proactive.autonomy" not in content
+
+    repository_root = PACKAGE_ROOT.parents[1]
+    manifests = (
+        repository_root / "requirements.txt",
+        repository_root / "pyproject.toml",
+    )
+    forbidden_dependencies = (
+        "openai", "anthropic", "transformers", "ollama", "lmstudio",
+        "llama-cpp", "litellm",
+    )
+    for manifest in manifests:
+        text = manifest.read_text(encoding="utf-8").lower()
+        assert all(package not in text for package in forbidden_dependencies)
+

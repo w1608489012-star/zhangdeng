@@ -33,6 +33,9 @@ class FileWorkspaceWindow:
         self.window.protocol("WM_DELETE_WINDOW", self.close)
         self._directories: list[dict] = []
         self._hits: dict[str, str] = {}
+        self._results_generation = 0
+        self._active_search_generation: int | None = None
+        self._refreshing_directories = False
         self._plan_task_id: str | None = None
         self._active_future: Future | None = None
         self._active_kind: str | None = None
@@ -63,6 +66,7 @@ class FileWorkspaceWindow:
         self.directory_var = tk.StringVar()
         self.directory_combo = ttk.Combobox(roots, textvariable=self.directory_var, state="readonly")
         self.directory_combo.pack(side="left", fill="x", expand=True)
+        self.directory_combo.bind("<<ComboboxSelected>>", self._on_directory_selection_changed)
         ttk.Button(roots, text="登记本地目录…", command=self.register_directory).pack(side="left", padx=(6, 0))
         ttk.Button(roots, text="停用 / 恢复目录", command=self.toggle_directory).pack(side="left", padx=(6, 0))
         ttk.Button(roots, text="切换搜索授权", command=lambda: self.toggle_grant("file.search", "filesystem.search")).pack(side="left", padx=(6, 0))
@@ -202,12 +206,38 @@ class FileWorkspaceWindow:
                 f"重命名:{'允许' if grants.get('filesystem.rename') else '未授权'}｜"
                 f"打开目录:{'允许' if grants.get('filesystem.open_directory') else '未授权'}｜{item['canonical_path']}"
             )
-        self.directory_combo.configure(values=values)
-        if not values:
-            self.directory_var.set("")
-        else:
-            index = next((i for i, item in enumerate(self._directories) if item["id"] == selected_id), 0)
-            self.directory_combo.current(index)
+        self._refreshing_directories = True
+        try:
+            self.directory_combo.configure(values=values)
+            if not values:
+                self.directory_var.set("")
+            else:
+                index = next((i for i, item in enumerate(self._directories) if item["id"] == selected_id), 0)
+                self.directory_combo.current(index)
+        finally:
+            self._refreshing_directories = False
+
+    def _on_directory_selection_changed(self, _event=None) -> None:
+        if not self._refreshing_directories:
+            self._invalidate_search_results("已切换授权目录；旧搜索结果已清除。")
+
+    def _invalidate_search_results(self, message: str) -> None:
+        self._results_generation += 1
+        if self._active_kind == "search" and self._active_cancel is not None:
+            self._active_cancel.set()
+        if self._waiting_request is not None and self._waiting_request[0] == "search":
+            task_id = self._waiting_request[3]
+            try:
+                self.service.cancel_task(task_id)
+            except Exception:
+                pass
+            self._waiting_request = None
+            self.retry_button.configure(state="disabled")
+            self.cancel_button.configure(state="disabled")
+        for row_id in self.results.get_children():
+            self.results.delete(row_id)
+        self._hits.clear()
+        self.result_status.set(message)
 
     def register_directory(self) -> None:
         path = filedialog.askdirectory(parent=self.window, title="选择明确授权的本地目录")
@@ -222,7 +252,7 @@ class FileWorkspaceWindow:
             parent=self.window,
         )
         allow_open_directory = messagebox.askyesno(
-            "打开目录授权", "允许最强大脑在你主动确认后通过 Windows 打开此目录吗？\n工作空间和收藏不会替代这项授权。",
+            "打开目录授权", "允许掌灯在你主动确认后通过 Windows 打开此目录吗？\n工作空间和收藏不会替代这项授权。",
             parent=self.window,
         )
         if not allow_search and not allow_rename and not allow_open_directory:
@@ -235,6 +265,7 @@ class FileWorkspaceWindow:
         except (OSError, ValueError) as exc:
             messagebox.showerror("目录未授权", str(exc), parent=self.window)
             return
+        self._invalidate_search_results("目录登记已变化；旧搜索结果已清除。")
         self.refresh_directories()
 
     def toggle_directory(self) -> None:
@@ -253,6 +284,7 @@ class FileWorkspaceWindow:
         except Exception as exc:
             messagebox.showerror("目录权限未改变", str(exc), parent=self.window)
             return
+        self._invalidate_search_results("目录权限已变化；旧搜索结果已清除。")
         self.refresh_directories()
 
     def toggle_grant(self, skill_id: str, permission: str) -> None:
@@ -282,6 +314,7 @@ class FileWorkspaceWindow:
         except Exception as exc:
             messagebox.showerror("目录权限未改变", str(exc), parent=self.window)
             return
+        self._invalidate_search_results("目录权限已变化；旧搜索结果已清除。")
         self.refresh_directories()
 
     @staticmethod
@@ -328,6 +361,7 @@ class FileWorkspaceWindow:
                 self.store.database_path, self.service.sample_interval_seconds,
                 request, cancel_event,
             )
+            self._invalidate_search_results("搜索中…旧结果已清除。")
         except Exception as exc:
             messagebox.showerror("搜索未能开始", str(exc), parent=self.window)
             return
@@ -338,8 +372,9 @@ class FileWorkspaceWindow:
         self._active_request = request
         self._active_cancel = cancel_event
         self._active_task_id = request.authorization.task_id
+        self._active_search_generation = self._results_generation
         self.cancel_button.configure(state="normal")
-        self.result_status.set("搜索中…可取消；只遍历此授权目录，扫描有最大深度与项目数限制。")
+        self.result_status.set("搜索中…旧结果已清除；只遍历此授权目录，扫描有最大深度与项目数限制。")
         self._schedule_poll()
 
     def change_page(self, delta: int) -> None:
@@ -390,6 +425,8 @@ class FileWorkspaceWindow:
             return
         kind, task_id = self._active_kind, self._active_task_id
         request, cancel_event = self._active_request, self._active_cancel
+        search_generation = self._active_search_generation
+        self._active_search_generation = None
         self._active_future = None
         self._active_kind = None
         self._active_cancel = None
@@ -399,6 +436,18 @@ class FileWorkspaceWindow:
             result = future.result()
         except SchedulingWait as exc:
             current_task = self.store.get_task(str(task_id)) if task_id else None
+            if kind == "search" and search_generation != self._results_generation:
+                if task_id and current_task is not None and current_task["status"] == "pending":
+                    try:
+                        self.service.cancel_task(str(task_id))
+                    except Exception:
+                        pass
+                self._active_request = None
+                self.result_status.set("目录或授权已变化；等待中的旧搜索已取消。")
+                self.refresh_plans()
+                if self._closing_after_task:
+                    self._destroy()
+                return
             if self._closing_after_task:
                 if task_id and current_task is not None and current_task["status"] == "pending":
                     try:
@@ -447,6 +496,12 @@ class FileWorkspaceWindow:
             self._active_request = None
             self._waiting_request = None
             self.retry_button.configure(state="disabled")
+            if kind == "search" and search_generation != self._results_generation:
+                self.result_status.set("目录或授权已变化；旧搜索结果已丢弃，请重新搜索。")
+                self.refresh_plans()
+                if self._closing_after_task:
+                    self._destroy()
+                return
             if kind == "search":
                 for row_id in self.results.get_children():
                     self.results.delete(row_id)
@@ -749,3 +804,4 @@ class FileWorkspaceWindow:
                 self.window.destroy()
         except tk.TclError:
             pass
+

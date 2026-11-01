@@ -370,7 +370,7 @@ class PersonalKnowledgeWindow:
         approved = messagebox.askyesno(
             "单独授权读取文件正文",
             f"将为此目录新增独立于 file.search 的正文读取同意：\n\n{path}\n\n"
-            f"本次同意范围：{scope_label}。只有你点击建立/更新索引时，最强大脑才会读取并把此范围内支持的文本复制到本机独立搜索索引库。"
+            f"本次同意范围：{scope_label}。只有你点击建立/更新索引时，掌灯才会读取并把此范围内支持的文本复制到本机独立搜索索引库。"
             "仅包含 UTF-8 TXT、MD、CSV；不会索引其他格式，不会在后台更新。是否单独同意？",
             parent=self.window,
         )
@@ -737,3 +737,4 @@ class PersonalKnowledgeWindow:
             pass
         if self.on_close is not None:
             self.on_close()
+

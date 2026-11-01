@@ -60,7 +60,6 @@ SETTINGS_CATEGORIES = (
         SettingEntry("proactive.status", "主动建议状态", "读取现有暂停状态与已启用场景卡数量。", ("情境", "建议", "暂停"), integrated=True),
         SettingEntry("proactive.pause", "暂停主动建议", "立即保存到既有情境建议设置；保存后重新读取权威状态。", ("暂停", "恢复", "主动建议"), integrated=True, control_id="pause"),
         SettingEntry("proactive.manage", "管理情境建议", "在原情境建议面板查看、暂停或调整已有配置。", ("场景", "情境卡"), "scenarios", True),
-        SettingEntry("proactive.autonomy", "自主等级", "自主判断与授权内代办设置尚未接入本批。", ("自治", "自主", "权限")),
     )),
     SettingCategory("approvals", "行动审批", "继续沿用现有权限、任务和工作流审批链。", (
         SettingEntry("approvals.count", "待确认操作", "来自统一协调队列的待授权/待审批数量。", ("审批", "授权", "待确认", "队列"), integrated=True),
@@ -266,3 +265,4 @@ def _sample_freshness(value: Any, now: datetime, max_age_seconds: int) -> tuple[
     if age < 60:
         return "新鲜", "刚刚采样"
     return "新鲜", f"{int(age // 60)} 分钟前"
+

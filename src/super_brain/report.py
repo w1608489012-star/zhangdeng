@@ -209,7 +209,7 @@ def build_html_report(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">
-<title>最强大脑本地健康报告</title>
+<title>掌灯本地健康报告</title>
 <style>
 body{{font-family:"Microsoft YaHei UI",sans-serif;max-width:1100px;margin:28px auto;padding:0 20px;color:#172033;line-height:1.55}}
 h1,h2{{color:#17365d}}h2{{margin-top:30px;border-bottom:1px solid #dbe3ef;padding-bottom:6px}}
@@ -220,7 +220,7 @@ svg{{width:100%;max-width:900px;height:180px;border:1px solid #e2e8f0;background
 </style>
 </head>
 <body>
-<h1>最强大脑 · 本地健康报告</h1>
+<h1>掌灯 · 本地健康报告</h1>
 <p>生成时间：{_e(timestamp)} UTC<br>统计时间范围：{_e(report_period)}</p>
 <p class="notice">本报告由用户主动在本机生成，仅使用本地 SQLite 记录。规则提示不构成机器学习预测或硬件故障结论；未校准的可信程度不以数值代替。</p>
 
@@ -363,3 +363,4 @@ def _health_note_status(note: Any) -> str:
     if note["note_kind"] != "question":
         return "—"
     return "待确认" if note["resolved_at_utc"] is None else "已确认"
+
