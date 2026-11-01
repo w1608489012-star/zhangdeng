@@ -55,7 +55,7 @@ GitHub Actions 页面下载的 Artifact 是**外层下载包**，其中包含内
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\uat_prep01_smoketest.ps1
 ```
 
-Windows PowerShell 5.1 本机结果：**25 passed, 0 failed**。外层测试由新启动的 `powershell.exe` 执行；关键首次使用测试还各自启动全新 Windows PowerShell 5.1 子进程，因此不会复用预先加载的 `ZDUatPrepPathApi` 类型。危险模拟分别把 TEMP、TMP 及两者同时放在合成正式数据目录内，核实候审脚本以临时目录重叠为由退出，并对受监控目录做前后清单比较，新增文件/目录为 0。安全模拟中，`.NET Path.GetTempPath()` 指向合成安全 TEMP；类型在调用前未加载，安全路径检查未加载类型，首次 `Resolve-CanonicalLongPath` 随后成功，进程报告 PowerShell `5.1.26100.9818`，编译后剩余临时文件为 0。合成候审清单新增 `_internal/_tcl_data/tzdata/Etc/GMT+1`，验证加号文件名可解析；ZIP 路径与清单仍拒绝 `../`、绝对/越界路径及冒号。所有输入均为合成数据，没有运行候审 EXE。本辅助 PR 未另跑 GitHub Actions；Windows 11 真机 UAT 和真实 Artifact 预检仍为 UNKNOWN。其余覆盖路径空格、8.3/完整路径规范化、长路径门禁、目录重叠、哈希与 Artifact 外/内层区分、重解析点、管理员 SID、已有实例、取消、EXE 缺失、ZIP 穿越、元数据/清单及子进程 LOCALAPPDATA。
+Windows PowerShell 5.1 本机结果：**28 passed, 0 failed**。外层测试由新启动的 `powershell.exe` 执行；关键首次使用测试还各自启动全新 Windows PowerShell 5.1 子进程，因此不会复用预先加载的 `ZDUatPrepPathApi` 类型。危险模拟分别把 TEMP、TMP 及两者同时放在合成正式数据目录内，核实候审脚本以临时目录重叠为由退出，并对受监控目录做前后清单比较，新增文件/目录为 0。安全模拟中，`.NET Path.GetTempPath()` 指向合成安全 TEMP；类型在调用前未加载，安全路径检查未加载类型，首次 `Resolve-CanonicalLongPath` 随后成功，进程报告 PowerShell `5.1.26100.9818`，编译后剩余临时文件为 0。合成候审清单新增 `_internal/_tcl_data/tzdata/Etc/GMT+1`，验证加号文件名可解析；ZIP 路径与清单仍拒绝 `../`、绝对/越界路径及冒号。另验证 UAT 记录时间戳、多行中文 UTF-8 和异常原因；记录写入失败时保留原始预检错误。所有输入均为合成数据，没有运行候审 EXE。本辅助 PR 未另跑 GitHub Actions；Windows 11 真机 UAT 和真实 Artifact 预检仍为 UNKNOWN。其余覆盖路径空格、8.3/完整路径规范化、长路径门禁、目录重叠、哈希与 Artifact 外/内层区分、重解析点、管理员 SID、已有实例、取消、EXE 缺失、ZIP 穿越、元数据/清单及子进程 LOCALAPPDATA。
 
 这些模拟不能替代真实 Artifact 预检或 Windows 11 真机启动；本批不运行候审 EXE。真实 Artifact 预检与目标机 UAT 均为 UNKNOWN。预检对非本地盘符、路径别名或重解析场景采取停止策略；它也不防御同一用户下的恶意并发路径替换。
 
