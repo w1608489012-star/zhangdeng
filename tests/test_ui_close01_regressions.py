@@ -383,3 +383,29 @@ def test_close_keeps_window_open_when_waiting_task_cancellation_fails(monkeypatc
     assert destroyed == []
     assert window._waiting_request[3] == "synthetic-search-task"
     assert "状态未知" in window.result_status.value
+
+
+def test_close_preserves_task_status_when_finished_future_returns_scheduling_wait():
+    # Exercise both the still-current and already-invalidated search generation.
+    for search_generation, results_generation in ((4, 4), (3, 4)):
+        window, _task, cancel_calls, cancel_error = _waiting_search_window(
+            search_generation=search_generation,
+            results_generation=results_generation,
+        )
+        cancel_error[0] = RuntimeError("synthetic cancellation failure")
+        destroyed = []
+        window._destroy = lambda: destroyed.append(True)
+
+        # The Future is already done and carries SchedulingWait when close()
+        # synchronously enters _poll().
+        window.close()
+
+        assert destroyed == []
+        assert window._waiting_request[3] == "synthetic-search-task"
+        assert window._waiting_cancel_uncertain_task_id == "synthetic-search-task"
+        assert window._closing_after_task is False
+        assert window.retry_button.configurations[-1] == {"state": "disabled"}
+        assert window.cancel_button.configurations[-1] == {"state": "normal"}
+        assert "状态未知" in window.result_status.value
+        assert "synthetic-search-task" in window.result_status.value
+        assert cancel_calls == ["synthetic-search-task"]

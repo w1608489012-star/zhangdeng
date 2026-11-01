@@ -37,7 +37,7 @@
 - 命令：python -m pytest -q tests/test_noai_retirement.py tests/test_sb009a_ui01.py tests/test_sb009b_ui02.py tests/test_sb009c_ui03.py tests/test_ui_close01_regressions.py
 - PR #20 初始提交 b5ea88b 的原定向集：61 passed，1 skipped。
 - FIX01 更新后命令：`$env:PYTHONPATH='src'; python -m pytest -q tests/test_noai_retirement.py tests/test_sb009a_ui01.py tests/test_sb009b_ui02.py tests/test_sb009c_ui03.py tests/test_ui_close01_regressions.py`
-- FIX01 当前结果：编译通过；66 passed，1 skipped。新增覆盖 SchedulingWait→retry_waiting→成功展示、撤权后旧代次拒绝，以及撤销失败时任务 ID 保留、禁止执行重试、再次取消和关闭窗口时保留可见状态。
+- FIX01/FIX02 当前结果：编译通过；67 passed，1 skipped。覆盖 SchedulingWait→retry_waiting→成功展示、撤权后旧代次拒绝，以及取消失败时保留任务 ID、禁止执行重试、再次取消和关闭窗口时保留可见状态。
 - 该结果来自当前 Codex Windows Python 环境，不代表 GitHub Windows Runner 或目标机 UAT。
 - 真实目标机 UI、各 DPI 截断/焦点键盘、用户数据中的工作空间计数：UNKNOWN。
 - 跨窗口撤权后的旧结果清理范围：UNKNOWN；本 FIX01 只验证文件窗口自身的等待/重试及目录授权变化状态机。
@@ -60,6 +60,7 @@
 - 等待队列记录增加搜索 generation。`retry_waiting()` 在提交之前核对 generation 与当前结果代次；匹配时将原代次恢复到重试 Future，确保正常结果能显示；过时请求不会冒充新搜索。
 - 目录/授权改变时若取消等待任务失败，保留原请求与 task ID，禁用“重试执行”、保留“再次取消”，并明确显示取消状态未知。Future 后续返回 SchedulingWait 且其代次已过期时也使用同一追踪方式。
 - 用户尝试关闭文件窗口而排队任务取消失败时，窗口保持打开以显示 task ID 与未知状态；任务计划列表会刷新。正常取消仍按原流程关闭窗口。
+- FIX02 补覆盖 Future 已完成并返回 SchedulingWait 后，关闭动作同步进入 `_poll()` 的竞态；当前 generation 与已失效 generation 两支在取消失败时都保留窗口、任务 ID 和“状态未知”提示。
 - 补充合成回归，不调用真实目录、数据库或授权服务；未改变 `TaskService`、权限判定或 schema。
 - 目标 Windows GitHub Actions 仍为 UNKNOWN；当前 CI 工作流不能在此 PR 的候选 base 上按既有规则触发。
 

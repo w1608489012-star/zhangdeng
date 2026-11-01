@@ -265,6 +265,9 @@ class FileWorkspaceWindow:
         """Keep an unconfirmed queued task visible and prevent accidental retry."""
         self._waiting_request = (kind, request, cancel_event, task_id, search_generation)
         self._waiting_cancel_uncertain_task_id = task_id
+        # A close request cannot outlive an unconfirmed cancellation: keep the
+        # task controls and its status visible until the user resolves it.
+        self._closing_after_task = False
         self._active_request = request
         self.retry_button.configure(state="disabled")
         self.cancel_button.configure(state="normal")
@@ -499,6 +502,7 @@ class FileWorkspaceWindow:
                         self._waiting_request = (
                             kind, request, cancel_event, str(task_id), search_generation,
                         )
+                        self._closing_after_task = False
                         self._active_request = request
                         self.retry_button.configure(state="disabled")
                         self.cancel_button.configure(state="normal")
@@ -521,15 +525,46 @@ class FileWorkspaceWindow:
                     self._destroy()
                 return
             if self._closing_after_task:
-                if task_id and current_task is not None and current_task["status"] == "pending":
+                if task_id and current_task is None:
+                    self._retain_waiting_task_after_cancel_failure(
+                        str(kind), request, cancel_event, str(task_id), search_generation,
+                        "关闭期间无法读取排队任务状态。",
+                        RuntimeError("任务记录当前不可读取"),
+                    )
+                    self.refresh_plans()
+                    return
+                status = str(current_task["status"]) if current_task is not None else "unknown"
+                cancelable_states = {"pending", "awaiting_authorization"}
+                if kind != "rename":
+                    cancelable_states.add("deferred")
+                if task_id and current_task is not None and status in cancelable_states:
                     try:
                         if kind == "rename":
                             self.service.cancel_file_plan(str(task_id))
                         else:
                             self.service.cancel_task(str(task_id))
-                    except Exception:
-                        pass
-                self._destroy()
+                    except Exception as cancel_exc:
+                        self._retain_waiting_task_after_cancel_failure(
+                            str(kind), request, cancel_event, str(task_id), search_generation,
+                            "关闭期间未能确认排队任务已取消。", cancel_exc,
+                        )
+                        self.refresh_plans()
+                        return
+                    self._destroy()
+                    return
+                if status in {"cancelled", "failed", "completed"}:
+                    self._destroy()
+                    return
+                if kind is not None and request is not None and task_id:
+                    self._retain_waiting_task_after_cancel_failure(
+                        kind, request, cancel_event, str(task_id), search_generation,
+                        f"关闭期间任务状态为 {status}，尚未确认进入终态。",
+                        RuntimeError(f"不能安全确认任务 {task_id} 已停止"),
+                    )
+                    self.refresh_plans()
+                    return
+                self._closing_after_task = False
+                self.result_status.set("关闭已暂缓；当前文件任务状态无法确认，请检查任务记录。")
                 return
             if (kind is not None and request is not None and current_task is not None
                     and current_task["status"] == "pending"
