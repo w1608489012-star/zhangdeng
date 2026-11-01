@@ -574,7 +574,9 @@ function Write-UatRecord {
         [Parameter(Mandatory = $true)][string[]]$Lines
     )
     $stamp = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture)
-    [System.IO.File]::AppendAllLines($RecordPath, @("UTC: $stamp") + $Lines, [System.Text.Encoding]::UTF8)
+    $recordText = (@("UTC: $stamp") + $Lines) -join [Environment]::NewLine
+    $recordText += [Environment]::NewLine
+    [System.IO.File]::AppendAllText($RecordPath, $recordText, (New-Object System.Text.UTF8Encoding($false)))
 }
 
 function Invoke-CandidatePreflight {
@@ -676,8 +678,17 @@ function Invoke-CandidatePreflight {
         return [pscustomobject]@{ TestRoot = $testRoot; ExePath = $verified.ExePath; RecordPath = $recordPath; Started = $true; ExitCode = $processExitCode }
     }
     catch {
-        Write-UatRecord -RecordPath $recordPath -Lines @("Stopped safely: $($_.Exception.Message)")
-        throw
+        $originalError = $_
+        try {
+            Write-UatRecord -RecordPath $recordPath -Lines @("Stopped safely: $($originalError.Exception.Message)")
+        }
+        catch {
+            try {
+                [Console]::Error.WriteLine("Could not append the UAT failure record; preserving the original preflight error. Record error: $($_.Exception.Message)")
+            }
+            catch { }
+        }
+        throw $originalError
     }
 }
 
