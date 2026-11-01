@@ -107,12 +107,17 @@ class SettingsCenterWindow:
     def _on_focus(self, event=None) -> None:
         if self._closed:
             return
-        try:
-            in_window = event is None or event.widget.winfo_toplevel() == self.window
-        except (AttributeError, tk.TclError):
-            in_window = event is None
-        if in_window:
-            self.refresh_state()
+        # The toplevel bind tag also receives FocusIn from descendant widgets.
+        # Redrawing rows there destroys the focused control before its click or
+        # key action can run. Only handle a focus event for the window itself,
+        # and keep that refresh non-destructive.
+        if event is not None:
+            try:
+                if event.widget is not self.window:
+                    return
+            except AttributeError:
+                return
+        self.refresh_state(redraw=False)
 
     def _update_scroll_region(self, _event=None) -> None:
         if not self._closed:
@@ -282,9 +287,20 @@ class SettingsCenterWindow:
                 self._preferences.theme, "compact" if variable.get() == "紧凑" else "standard",
                 self._preferences.shortcut_order, self._preferences.hidden_shortcuts,
             )
-        if not self.on_preferences_change(updated):
+        try:
+            saved = self.on_preferences_change(updated)
+        except Exception:
+            saved = False
+        self.refresh_state(redraw=not saved)
+        if not saved:
             messagebox.showwarning("界面设置", "设置保存失败；已保留当前主题和布局。", parent=self.window)
-        self.refresh_state()
+            return
+        label = "深色" if updated.theme == "dark" else "浅色"
+        if control_id == "density":
+            label = "紧凑" if updated.density == "compact" else "标准"
+            self.status_var.set(f"内容密度已保存为{label}。")
+        else:
+            self.status_var.set(f"界面主题已保存为{label}。")
 
     def open_shortcut_editor(self) -> None:
         if self._shortcut_editor is not None and self._shortcut_editor.exists():
@@ -302,9 +318,16 @@ class SettingsCenterWindow:
             parent=self.window,
         ):
             return
-        if not self.on_preferences_change(DEFAULT_PREFERENCES):
+        try:
+            saved = self.on_preferences_change(DEFAULT_PREFERENCES)
+        except Exception:
+            saved = False
+        if not saved:
             messagebox.showwarning("界面设置", "默认界面设置没有保存。", parent=self.window)
+            self.refresh_state()
+            return
         self.refresh_state()
+        self.status_var.set("默认界面设置已恢复并保存。")
 
     def _navigate(self, route_id: str) -> None:
         if not self._closed:
@@ -424,4 +447,3 @@ class ShortcutEditor:
             self.window.destroy()
         except tk.TclError:
             pass
-
