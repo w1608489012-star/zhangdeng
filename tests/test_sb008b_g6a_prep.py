@@ -88,6 +88,7 @@ def test_preflight_self_test_passes_without_project_or_user_data_writes():
     windows_preflight.self_test()
 
 
+@pytest.mark.skipif(sys.platform != "linux", reason="requires a Linux host for Linux preflight behavior")
 def test_actual_linux_preflight_exits_blocked_and_redacts_home(tmp_path):
     result = subprocess.run(
         [sys.executable, str(PROJECT / "tools" / "windows_preflight.py")],

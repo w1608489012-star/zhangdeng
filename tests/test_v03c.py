@@ -362,7 +362,9 @@ class SB003CTests(unittest.TestCase):
             "Apps", "", [("application", first_id), ("application", second_id)],
         )
         preview = self.workspaces.prepare_launch(workspace_id)
-        self.assertEqual([item.target_path for item in preview.items], [str(first_path), str(second_path)])
+        self.assertEqual(len(preview.items), 2)
+        for item, expected_path in zip(preview.items, (first_path, second_path)):
+            self.assertTrue(Path(item.target_path).samefile(expected_path))
         request = self.workspaces.approve_launch(preview, user_confirmed=True)
         launcher = FakeLauncher([
             LaunchOutcome(True, False, 11, "request sent but no running process confirmation"),
@@ -371,7 +373,9 @@ class SB003CTests(unittest.TestCase):
         result = self.workspaces.execute_launch_request(
             request, launcher, self.workspaces.cancel_event(request.run_id),
         )
-        self.assertEqual(launcher.calls, [str(first_path), str(second_path)])
+        self.assertEqual(len(launcher.calls), 2)
+        for actual_path, expected_path in zip(launcher.calls, (first_path, second_path)):
+            self.assertTrue(Path(actual_path).samefile(expected_path))
         self.assertEqual(result["state"], "partial_failure")
         items = self.store.workspace_run_items(request.run_id)
         self.assertEqual([row["state"] for row in items], ["failed", "completed"])
