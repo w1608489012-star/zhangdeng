@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 from concurrent.futures import Future
+from datetime import datetime, timezone
 from threading import Event
 from types import SimpleNamespace
 
 import super_brain.app as app_module
 from super_brain.automation_gui import AutomationCenterWindow
+from super_brain.coordination import SchedulingWait
+import super_brain.file_gui as file_gui_module
 from super_brain.file_gui import FileWorkspaceWindow
 from super_brain.ui_preferences import UIPreferences
 
@@ -47,12 +50,32 @@ class FakeListbox(FakeWidget):
 class FakeTree:
     def __init__(self, rows=()):
         self.rows = list(rows)
+        self.values = {}
+        self._next_id = 0
 
     def get_children(self):
         return tuple(self.rows)
 
     def delete(self, row_id):
         self.rows.remove(row_id)
+        self.values.pop(row_id, None)
+
+    def insert(self, _parent, _index, *, values):
+        self._next_id += 1
+        row_id = f"row-{self._next_id}"
+        self.rows.append(row_id)
+        self.values[row_id] = values
+        return row_id
+
+
+class FakeExecutor:
+    def __init__(self, futures=()):
+        self.futures = list(futures)
+        self.submissions = []
+
+    def submit(self, function, *args):
+        self.submissions.append((function, args))
+        return self.futures.pop(0)
 
 
 def test_workspace_count_uses_the_returned_persisted_target_items():
@@ -213,3 +236,150 @@ def test_late_search_completion_after_permission_change_is_discarded():
     assert window.results.rows == []
     assert window._hits == {}
     assert "已丢弃" in window.result_status.value
+
+
+def _waiting_search_window(*, search_generation=4, results_generation=4):
+    future = Future()
+    future.set_exception(SchedulingWait("合成调度资源繁忙"))
+    task = {"status": "pending", "execution_attempted_at_utc": None}
+    cancel_calls = []
+    cancel_error = [None]
+
+    def cancel_task(task_id):
+        cancel_calls.append(task_id)
+        if cancel_error[0] is not None:
+            raise cancel_error[0]
+        task["status"] = "cancelled"
+
+    window = FileWorkspaceWindow.__new__(FileWorkspaceWindow)
+    window._closed = False
+    window._poll_id = "scheduled-poll"
+    window._active_future = future
+    window._active_kind = "search"
+    window._active_task_id = "synthetic-search-task"
+    window._active_request = SimpleNamespace(authorization=SimpleNamespace(task_id="synthetic-search-task"))
+    window._active_cancel = Event()
+    window._active_search_generation = search_generation
+    window._results_generation = results_generation
+    window._closing_after_task = False
+    window._waiting_request = None
+    window._waiting_cancel_uncertain_task_id = None
+    window.cancel_button = FakeWidget()
+    window.retry_button = FakeWidget()
+    window.results = FakeTree()
+    window._hits = {}
+    window.result_status = FakeVar()
+    window.refresh_plans = lambda: None
+    window._schedule_poll = lambda: None
+    window.store = SimpleNamespace(
+        database_path="synthetic-only.db",
+        get_task=lambda task_id: task if task_id == "synthetic-search-task" else None,
+    )
+    window.service = SimpleNamespace(
+        sample_interval_seconds=0.01,
+        cancel_task=cancel_task,
+    )
+    window.executor = FakeExecutor()
+    return window, task, cancel_calls, cancel_error
+
+
+def test_scheduling_wait_retry_restores_generation_and_displays_successful_search():
+    window, _task, _cancel_calls, _cancel_error = _waiting_search_window()
+    hit = SimpleNamespace(
+        name="synthetic.txt",
+        extension=".txt",
+        size=12,
+        modified_at_utc=datetime(2025, 1, 1, tzinfo=timezone.utc),
+        path=r"C:\synthetic\synthetic.txt",
+    )
+    successful_future = Future()
+    successful_future.set_result(SimpleNamespace(
+        hits=[hit], errors=(), total_matches=1, scanned_entries=1,
+        skipped_links=0, truncated=False, cancelled=False,
+    ))
+    window.executor = FakeExecutor([successful_future])
+
+    window._poll()
+    assert window._waiting_request[4] == 4
+
+    window.retry_waiting()
+
+    assert window._active_search_generation == 4
+    window._poll()
+
+    assert window.results.rows == ["row-1"]
+    assert window._hits == {"row-1": r"C:\synthetic\synthetic.txt"}
+    assert "匹配 1 项" in window.result_status.value
+
+
+def test_permission_change_cancels_waiting_search_without_retrying_old_generation():
+    window, task, cancel_calls, _cancel_error = _waiting_search_window()
+
+    window._poll()
+    assert window._waiting_request is not None
+
+    window._invalidate_search_results("目录权限已变化；旧搜索结果已清除。")
+    window.retry_waiting()
+
+    assert cancel_calls == ["synthetic-search-task"]
+    assert task["status"] == "cancelled"
+    assert window._waiting_request is None
+    assert window.executor.submissions == []
+    assert "旧搜索结果已清除" in window.result_status.value
+
+
+def test_failed_waiting_search_cancellation_keeps_task_id_and_blocks_retry():
+    window, task, cancel_calls, cancel_error = _waiting_search_window()
+    window._poll()
+    cancel_error[0] = RuntimeError("synthetic cancellation failure")
+
+    window._invalidate_search_results("目录权限已变化；旧搜索结果已清除。")
+    window.retry_waiting()
+
+    assert window._waiting_request[3] == "synthetic-search-task"
+    assert window._waiting_cancel_uncertain_task_id == "synthetic-search-task"
+    assert window.retry_button.configurations[-1] == {"state": "disabled"}
+    assert window.cancel_button.configurations[-1] == {"state": "normal"}
+    assert "状态未知" in window.result_status.value
+    assert "synthetic-search-task" in window.result_status.value
+    assert window.executor.submissions == []
+
+    cancel_error[0] = None
+    window.cancel_active()
+
+    assert task["status"] == "cancelled"
+    assert window._waiting_request is None
+    assert window._waiting_cancel_uncertain_task_id is None
+    assert cancel_calls == ["synthetic-search-task", "synthetic-search-task"]
+
+
+def test_stale_scheduling_wait_with_cancel_failure_remains_traceable():
+    window, _task, cancel_calls, cancel_error = _waiting_search_window(
+        search_generation=3, results_generation=4,
+    )
+    cancel_error[0] = RuntimeError("synthetic cancellation failure")
+
+    window._poll()
+
+    assert window._waiting_request[3] == "synthetic-search-task"
+    assert window._waiting_request[4] == 3
+    assert window._waiting_cancel_uncertain_task_id == "synthetic-search-task"
+    assert cancel_calls == ["synthetic-search-task"]
+    assert "状态未知" in window.result_status.value
+    assert "synthetic-search-task" in window.result_status.value
+
+
+def test_close_keeps_window_open_when_waiting_task_cancellation_fails(monkeypatch):
+    window, _task, _cancel_calls, cancel_error = _waiting_search_window()
+    window._poll()
+    cancel_error[0] = RuntimeError("synthetic cancellation failure")
+    destroyed = []
+    window._destroy = lambda: destroyed.append(True)
+    window.window = object()
+    monkeypatch.setattr(file_gui_module.messagebox, "showwarning", lambda *_args, **_kwargs: None)
+
+    window.close()
+
+    assert destroyed == []
+    assert window._waiting_request[3] == "synthetic-search-task"
+    assert "状态未知" in window.result_status.value

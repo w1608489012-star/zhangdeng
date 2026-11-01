@@ -42,7 +42,8 @@ class FileWorkspaceWindow:
         self._active_cancel: threading.Event | None = None
         self._active_task_id: str | None = None
         self._active_request: object | None = None
-        self._waiting_request: tuple[str, object, threading.Event | None, str] | None = None
+        self._waiting_request: tuple[str, object, threading.Event | None, str, int | None] | None = None
+        self._waiting_cancel_uncertain_task_id: str | None = None
         self._poll_id: str | None = None
         self._current_options = FileSearchOptions()
         self._current_rule = RenameRule("prefix")
@@ -223,21 +224,54 @@ class FileWorkspaceWindow:
 
     def _invalidate_search_results(self, message: str) -> None:
         self._results_generation += 1
+        status_message = message
         if self._active_kind == "search" and self._active_cancel is not None:
             self._active_cancel.set()
         if self._waiting_request is not None and self._waiting_request[0] == "search":
-            task_id = self._waiting_request[3]
+            kind, request, cancel_event, task_id, search_generation = self._waiting_request
             try:
                 self.service.cancel_task(task_id)
-            except Exception:
-                pass
-            self._waiting_request = None
-            self.retry_button.configure(state="disabled")
-            self.cancel_button.configure(state="disabled")
+            except Exception as exc:
+                self._retain_waiting_task_after_cancel_failure(
+                    kind, request, cancel_event, task_id, search_generation,
+                    "目录或授权已变化；旧搜索结果已清除。", exc,
+                )
+                self.refresh_plans()
+                status_message = (
+                    f"{message}排队任务取消状态未知；任务 ID {task_id} 仍被保留，不能重试执行。"
+                    f"可再次尝试取消并检查任务队列。原因：{exc}"
+                )
+            else:
+                self._waiting_request = None
+                self._waiting_cancel_uncertain_task_id = None
+                self._active_request = None
+                self.retry_button.configure(state="disabled")
+                self.cancel_button.configure(state="disabled")
         for row_id in self.results.get_children():
             self.results.delete(row_id)
         self._hits.clear()
-        self.result_status.set(message)
+        self.result_status.set(status_message)
+
+    def _retain_waiting_task_after_cancel_failure(
+        self,
+        kind: str,
+        request: object,
+        cancel_event: threading.Event | None,
+        task_id: str,
+        search_generation: int | None,
+        context: str,
+        error: Exception,
+    ) -> None:
+        """Keep an unconfirmed queued task visible and prevent accidental retry."""
+        self._waiting_request = (kind, request, cancel_event, task_id, search_generation)
+        self._waiting_cancel_uncertain_task_id = task_id
+        self._active_request = request
+        self.retry_button.configure(state="disabled")
+        self.cancel_button.configure(state="normal")
+        self.result_status.set(
+            f"{context}排队任务取消状态未知；任务 ID {task_id} 仍被保留，不能重试执行。"
+            f"可再次尝试取消并检查任务队列。原因：{error}"
+        )
 
     def register_directory(self) -> None:
         path = filedialog.askdirectory(parent=self.window, title="选择明确授权的本地目录")
@@ -385,16 +419,22 @@ class FileWorkspaceWindow:
 
     def cancel_active(self) -> None:
         if self._waiting_request is not None:
-            kind, request, _cancel_event, task_id = self._waiting_request
+            kind, request, cancel_event, task_id, search_generation = self._waiting_request
             try:
                 if kind == "rename":
                     self.service.cancel_file_plan(task_id)
                 else:
                     self.service.cancel_task(task_id)
             except Exception as exc:
+                self._retain_waiting_task_after_cancel_failure(
+                    kind, request, cancel_event, task_id, search_generation,
+                    "排队任务取消失败。", exc,
+                )
+                self.refresh_plans()
                 messagebox.showwarning("不能取消排队任务", str(exc), parent=self.window)
                 return
             self._waiting_request = None
+            self._waiting_cancel_uncertain_task_id = None
             self._active_request = None
             self.retry_button.configure(state="disabled")
             self.cancel_button.configure(state="disabled")
@@ -437,13 +477,45 @@ class FileWorkspaceWindow:
         except SchedulingWait as exc:
             current_task = self.store.get_task(str(task_id)) if task_id else None
             if kind == "search" and search_generation != self._results_generation:
+                cancel_error = None
                 if task_id and current_task is not None and current_task["status"] == "pending":
                     try:
                         self.service.cancel_task(str(task_id))
-                    except Exception:
-                        pass
-                self._active_request = None
-                self.result_status.set("目录或授权已变化；等待中的旧搜索已取消。")
+                    except Exception as cancel_exc:
+                        cancel_error = cancel_exc
+                elif task_id and current_task is None:
+                    cancel_error = RuntimeError("任务记录当前不可读取")
+                if cancel_error is not None:
+                    self._retain_waiting_task_after_cancel_failure(
+                        kind, request, cancel_event, str(task_id), search_generation,
+                        "目录或授权已变化；旧搜索结果未显示。", cancel_error,
+                    )
+                else:
+                    if current_task is None:
+                        state = "未知"
+                    else:
+                        state = str(current_task["status"])
+                    if state not in {"cancelled", "failed", "completed"}:
+                        self._waiting_request = (
+                            kind, request, cancel_event, str(task_id), search_generation,
+                        )
+                        self._active_request = request
+                        self.retry_button.configure(state="disabled")
+                        self.cancel_button.configure(state="normal")
+                        self.result_status.set(
+                            f"目录或授权已变化；旧搜索不会重试，任务 ID {task_id} "
+                            f"仍保留，当前状态：{state}。请核对任务队列。"
+                        )
+                    else:
+                        self._waiting_request = None
+                        self._waiting_cancel_uncertain_task_id = None
+                        self._active_request = None
+                        self.retry_button.configure(state="disabled")
+                        self.cancel_button.configure(state="disabled")
+                        self.result_status.set(
+                            f"目录或授权已变化；旧搜索未重试，任务 ID {task_id} "
+                            f"当前状态：{state}。"
+                        )
                 self.refresh_plans()
                 if self._closing_after_task:
                     self._destroy()
@@ -464,7 +536,10 @@ class FileWorkspaceWindow:
                     and current_task["execution_attempted_at_utc"] is None):
                 # Admission was denied before traversal or the first filesystem
                 # authorization commit point. Keep this exact one-shot request.
-                self._waiting_request = (kind, request, cancel_event, str(task_id))
+                self._waiting_request = (
+                    kind, request, cancel_event, str(task_id), search_generation,
+                )
+                self._waiting_cancel_uncertain_task_id = None
                 self._active_request = request
                 self.cancel_button.configure(state="normal")
                 self.retry_button.configure(state="normal")
@@ -680,11 +755,64 @@ class FileWorkspaceWindow:
         waiting = self._waiting_request
         if waiting is None or (self._active_future is not None and not self._active_future.done()):
             return
-        kind, request, cancel_event, task_id = waiting
-        task = self.store.get_task(task_id)
+        kind, request, cancel_event, task_id, search_generation = waiting
+        if self._waiting_cancel_uncertain_task_id == task_id:
+            self.result_status.set(
+                f"任务 ID {task_id} 的取消状态未知；已禁止重试执行，请先再次取消并检查任务队列。"
+            )
+            return
+        try:
+            task = self.store.get_task(task_id)
+        except Exception as exc:
+            self._retain_waiting_task_after_cancel_failure(
+                kind, request, cancel_event, task_id, search_generation,
+                "无法确认排队任务状态。", exc,
+            )
+            self.refresh_plans()
+            return
+        if kind == "search" and search_generation != self._results_generation:
+            if task is None or (
+                task["status"] == "pending"
+                and task["execution_attempted_at_utc"] is None
+            ):
+                try:
+                    self.service.cancel_task(task_id)
+                except Exception as exc:
+                    self._retain_waiting_task_after_cancel_failure(
+                        kind, request, cancel_event, task_id, search_generation,
+                        "目录或授权已变化；旧搜索没有重试。", exc,
+                    )
+                    self.refresh_plans()
+                    return
+                final_status = "已取消"
+            elif task["status"] == "cancelled":
+                final_status = "已取消"
+            else:
+                self._waiting_request = None
+                self._waiting_cancel_uncertain_task_id = None
+                self._active_request = None
+                self.retry_button.configure(state="disabled")
+                self.cancel_button.configure(state="disabled")
+                self.result_status.set(
+                    f"旧搜索未重试；任务 ID {task_id} 当前状态为 {task['status']}，"
+                    "请查看任务记录。"
+                )
+                self.refresh_plans()
+                return
+            self._waiting_request = None
+            self._waiting_cancel_uncertain_task_id = None
+            self._active_request = None
+            self.retry_button.configure(state="disabled")
+            self.cancel_button.configure(state="disabled")
+            self.result_status.set(
+                f"目录或授权已变化；旧搜索任务{final_status}，未重新提交。"
+            )
+            self.refresh_plans()
+            return
         if (task is None or task["status"] != "pending"
                 or task["execution_attempted_at_utc"] is not None):
             self._waiting_request = None
+            self._waiting_cancel_uncertain_task_id = None
             self._active_request = None
             self.retry_button.configure(state="disabled")
             self.cancel_button.configure(state="disabled")
@@ -711,6 +839,8 @@ class FileWorkspaceWindow:
         self._active_kind = kind
         self._active_request = request
         self._active_task_id = task_id
+        self._active_search_generation = search_generation if kind == "search" else None
+        self._waiting_cancel_uncertain_task_id = None
         self.retry_button.configure(state="disabled")
         self.cancel_button.configure(state="normal")
         self.result_status.set("使用原有用户确认再次请求调度；仍会重新检查授权和设备状态。")
@@ -770,7 +900,8 @@ class FileWorkspaceWindow:
     def close(self) -> None:
         if self._waiting_request is not None:
             self.cancel_active()
-            self._destroy()
+            if self._waiting_request is None:
+                self._destroy()
             return
         if self._active_future is not None:
             self._closing_after_task = True
