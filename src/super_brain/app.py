@@ -223,19 +223,38 @@ class SuperBrainApp:
         for queued_run in self.workflow_service.pending_runs():
             self._submit_workflow(queued_run)
 
-    def _build_widgets(self, data_dir: Path) -> None:
-        # Retain all public StringVar names used by the existing monitor/render path.
-        style = ttk.Style(self.root)
+    def _configure_dashboard_styles(self, style=None) -> None:
+        style = style or ttk.Style(self.root)
+        dark = self.ui_preferences.theme == "dark"
+        background = "#18212f" if dark else "#f4f7fb"
+        surface = "#222e3e" if dark else "#ffffff"
+        foreground = "#e7edf5" if dark else "#1d2939"
+        muted = "#a8b4c4" if dark else "#64748b"
+        spacing = (5, 2) if self.ui_preferences.density == "compact" else (9, 5)
         try:
-            style.configure("SB.TFrame", background="#f4f7fb")
-            style.configure("SB.Card.TLabelframe", padding=10)
-            style.configure("SB.Card.TLabelframe.Label", font=("Microsoft YaHei UI", 10, "bold"))
-            style.configure("SB.Title.TLabel", font=("Microsoft YaHei UI", 19, "bold"), foreground="#14243a")
-            style.configure("SB.Subtitle.TLabel", foreground="#5e6d81")
-            style.configure("SB.Value.TLabel", font=("Microsoft YaHei UI", 12, "bold"), foreground="#14243a")
+            style.configure("SB.TFrame", background=background)
+            style.configure("SB.Title.TLabel", background=background, foreground=foreground,
+                            font=("Microsoft YaHei UI", 20, "bold"))
+            style.configure("SB.Subtitle.TLabel", background=background, foreground=muted,
+                            font=("Microsoft YaHei UI", 10))
+            style.configure("SB.Value.TLabel", background=surface, foreground=foreground,
+                            font=("Microsoft YaHei UI", 13, "bold"))
+            style.configure("SB.Body.TLabel", background=surface, foreground=foreground,
+                            font=("Microsoft YaHei UI", 10))
+            style.configure("SB.Muted.TLabel", background=surface, foreground=muted,
+                            font=("Microsoft YaHei UI", 9))
+            style.configure("SB.Subdued.TLabel", background=background, foreground=muted,
+                            font=("Microsoft YaHei UI", 9))
+            style.configure("SB.Card.TLabelframe", background=surface, foreground=foreground,
+                            padding=spacing, borderwidth=1, relief="solid")
+            style.configure("SB.Card.TLabelframe.Label", background=surface, foreground=foreground,
+                            font=("Microsoft YaHei UI", 10, "bold"))
+            style.configure("SB.Nav.TButton", anchor="w", padding=spacing)
         except tk.TclError:
             pass
 
+    def _build_widgets(self, data_dir: Path) -> None:
+        self._configure_dashboard_styles()
         self.computer_var = tk.StringVar(
             value=f"操作系统：Windows {platform.release()}（当前版本 {platform.version()}）\nCPU：等待采样\n物理内存：等待采样",
         )
@@ -253,12 +272,15 @@ class SuperBrainApp:
         self.approvals_status_var = tk.StringVar(value="待确认数量未知")
         self.freshness_var = tk.StringVar(value="尚无有效采样")
         self.control_status: ControlStatus | None = None
+        self.proactive_attention_var = tk.StringVar(value="没有当前可提示事项；关注开关默认关闭。")
+        self._dashboard_wrapped_labels = []
 
-        outer = ttk.Frame(self.root, padding=16, style="SB.TFrame")
+        spacing = 8 if self.ui_preferences.density == "compact" else 12
+        outer = ttk.Frame(self.root, padding=spacing + 4, style="SB.TFrame")
         outer.pack(fill="both", expand=True)
 
         header = ttk.Frame(outer, style="SB.TFrame")
-        header.pack(fill="x", pady=(0, 14))
+        header.pack(fill="x", pady=(0, spacing))
         heading = ttk.Frame(header, style="SB.TFrame")
         heading.pack(side="left", fill="x", expand=True)
         self.header_logo_image = load_brand_image(
@@ -266,8 +288,8 @@ class SuperBrainApp:
         )
         self.header_logo_label = None
         if self.header_logo_image is not None:
-            self.header_logo_label = ttk.Label(heading, image=self.header_logo_image)
-            self.header_logo_label.pack(side="left", padx=(0, 9))
+            self.header_logo_label = ttk.Label(heading, image=self.header_logo_image, style="SB.TLabel")
+            self.header_logo_label.pack(side="left", padx=(0, 10))
         heading_text = ttk.Frame(heading, style="SB.TFrame")
         heading_text.pack(side="left", fill="x", expand=True)
         ttk.Label(heading_text, text=BRAND_NAME, style="SB.Title.TLabel").pack(anchor="w")
@@ -276,12 +298,14 @@ class SuperBrainApp:
             text="本机工作台  ·  离线优先  ·  操作按原有授权流程进行",
             style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(2, 0))
-        ttk.Label(header, text=VERSION_LABEL, foreground="#60738a").pack(side="right", padx=(8, 0))
-        ttk.Button(header, text="快速控制", command=self.open_quick_control_panel).pack(side="right", padx=(6, 0))
-        ttk.Button(header, text="设置与状态", command=self.open_settings_center).pack(side="right")
         self.preferences_note_var = tk.StringVar(value=self._ui_preferences_notice or "")
         if self._ui_preferences_notice:
-            ttk.Label(header, textvariable=self.preferences_note_var, foreground="#9a6700").pack(side="right", padx=8)
+            ttk.Label(header, textvariable=self.preferences_note_var, style="SB.Subdued.TLabel").pack(
+                side="right", padx=8,
+            )
+        ttk.Label(header, text=VERSION_LABEL, style="SB.Subdued.TLabel").pack(side="right", padx=(8, 0))
+        ttk.Button(header, text="快速控制", command=self.open_quick_control_panel).pack(side="right", padx=(6, 0))
+        ttk.Button(header, text="设置与状态", command=self.open_settings_center).pack(side="right")
 
         self.toggle_button = build_main_monitor_controls(
             outer, self.toggle_monitoring, self.close,
@@ -289,115 +313,117 @@ class SuperBrainApp:
 
         body = ttk.Frame(outer, style="SB.TFrame")
         body.pack(fill="both", expand=True)
-        sidebar = ttk.Frame(body, padding=(0, 0, 12, 0), style="SB.TFrame")
-        sidebar.pack(side="left", fill="y")
-        ttk.Label(sidebar, text="工作台", font=("Microsoft YaHei UI", 10, "bold")).pack(anchor="w", pady=(0, 7))
+        body.grid_rowconfigure(0, weight=1)
+        body.grid_columnconfigure(1, weight=1)
+
+        sidebar = ttk.Frame(body, padding=(0, 0, spacing, 0), style="SB.TFrame", width=174)
+        sidebar.grid(row=0, column=0, sticky="ns")
+        sidebar.grid_propagate(False)
+        ttk.Label(sidebar, text="导航", font=("Microsoft YaHei UI", 11, "bold")).pack(
+            anchor="w", pady=(2, 8),
+        )
         for label, command in (
-            ("总览", self._show_monitor_home),
-            ("功能导航", self.open_feature_navigation),
+            ("全部功能", self.open_feature_navigation),
             ("情境建议", self.open_scenario_center),
+            ("快速命令", self.open_quick_command_center),
         ):
-            ttk.Button(sidebar, text=label, command=command).pack(fill="x", pady=2)
-        ttk.Button(sidebar, text="快速命令…", command=self.open_quick_command_center).pack(fill="x", pady=2)
-        ttk.Label(sidebar, text="快捷键：Ctrl+K", foreground="#64748b").pack(anchor="w", pady=(1, 0))
-        ttk.Button(sidebar, text="快速控制…", command=self.open_quick_control_panel).pack(fill="x", pady=2)
-        ttk.Separator(sidebar).pack(fill="x", pady=10)
-        ttk.Label(sidebar, text="常用功能", font=("Microsoft YaHei UI", 10, "bold")).pack(anchor="w", pady=(0, 7))
-        for label, command in (
-            ("设备诊断", self.open_insight_center),
-            ("文件搜索", self.open_file_workspace),
-            ("应用与权限", lambda: self.open_skills_center(tab="apps")),
-            ("工作空间", lambda: self.open_automation_center(tab="workspace")),
-            ("自动化规则", self.open_automation_rules),
-            ("工作流", self.open_workflow_center),
-            ("任务协调", self.open_coordination_center),
-        ):
-            ttk.Button(sidebar, text=label, command=command).pack(fill="x", pady=2)
+            ttk.Button(sidebar, text=label, style="SB.Nav.TButton", command=command).pack(
+                fill="x", pady=3,
+            )
+        ttk.Label(
+            sidebar, text="Ctrl+K 打开快速命令",
+            style="SB.Subdued.TLabel", wraplength=150, justify="left",
+        ).pack(anchor="w", pady=(8, 12))
+        ttk.Separator(sidebar).pack(fill="x", pady=(0, 10))
         ttk.Label(
             sidebar,
-            text="主界面只读取现有状态；不会新建采样器或后台服务。",
-            foreground="#64748b", wraplength=165, justify="left",
-        ).pack(anchor="w", pady=(14, 0))
+            text="掌灯只显示本地状态。技能权限与每次操作仍由原服务复核。",
+            style="SB.Subdued.TLabel", wraplength=150, justify="left",
+        ).pack(anchor="w")
 
-        center = ttk.Frame(body, style="SB.TFrame")
-        center.pack(side="left", fill="both", expand=True)
-        quick = ttk.LabelFrame(center, text="常用入口", style="SB.Card.TLabelframe")
-        quick.pack(fill="x", pady=(0, 10))
-        for row_items in (
-            (("设备诊断与简报", self.open_insight_center), ("本地文件工具", self.open_file_workspace)),
-            (("应用登记与启动", lambda: self.open_skills_center(tab="apps")),
-             ("工作空间管理", lambda: self.open_automation_center(tab="workspace"))),
-            (("运行窗口切换", self.open_window_center), ("自动化与工作流", self.open_workflow_center)),
+        main = ttk.Frame(body, style="SB.TFrame")
+        main.grid(row=0, column=1, sticky="nsew")
+        main.grid_columnconfigure(0, weight=1, uniform="dashboard")
+        main.grid_columnconfigure(1, weight=1, uniform="dashboard")
+        main.grid_rowconfigure(2, weight=1)
+        self.dashboard_main = main
+
+        device = ttk.LabelFrame(main, text="设备状态", style="SB.Card.TLabelframe")
+        device.grid(row=0, column=0, sticky="nsew", padx=(0, spacing // 2), pady=(0, spacing // 2))
+        ttk.Label(device, textvariable=self.cpu_var, style="SB.Value.TLabel").pack(anchor="w", pady=(0, 4))
+        for variable in (self.freq_var, self.memory_var, self.power_var):
+            ttk.Label(device, textvariable=variable, style="SB.Body.TLabel").pack(anchor="w", pady=2)
+        ttk.Separator(device).pack(fill="x", pady=6)
+        computer = ttk.Label(device, textvariable=self.computer_var, style="SB.Body.TLabel",
+                             justify="left", wraplength=400)
+        computer.pack(anchor="w")
+        self._dashboard_wrapped_labels.append(computer)
+        sample = ttk.Label(device, textvariable=self.sample_time_var, style="SB.Muted.TLabel",
+                           wraplength=400)
+        sample.pack(anchor="w", pady=(4, 0))
+        self._dashboard_wrapped_labels.append(sample)
+        ttk.Label(device, textvariable=self.freshness_var, style="SB.Muted.TLabel").pack(
+            anchor="w", pady=(2, 0),
+        )
+
+        health = ttk.LabelFrame(main, text="监测与提醒", style="SB.Card.TLabelframe")
+        health.grid(row=0, column=1, sticky="nsew", padx=(spacing // 2, 0), pady=(0, spacing // 2))
+        ttk.Label(health, textvariable=self.status_var, style="SB.Value.TLabel",
+                  wraplength=400).pack(anchor="w")
+        for variable in (self.alert_var, self.reason_var):
+            label = ttk.Label(health, textvariable=variable, style="SB.Body.TLabel",
+                              wraplength=400, justify="left")
+            label.pack(anchor="w", pady=(6, 0))
+            self._dashboard_wrapped_labels.append(label)
+
+        runtime = ttk.LabelFrame(main, text="本地运行概况", style="SB.Card.TLabelframe")
+        runtime.grid(row=1, column=0, sticky="nsew", padx=(0, spacing // 2), pady=(spacing // 2, spacing // 2))
+        for label, variable in (
+            ("主动建议", self.proactive_status_var),
+            ("勿扰模式", self.dnd_status_var),
+            ("待确认操作", self.approvals_status_var),
         ):
-            row = ttk.Frame(quick)
-            row.pack(fill="x", pady=3)
-            for label, command in row_items:
-                ttk.Button(row, text=label, command=command).pack(side="left", fill="x", expand=True, padx=(0, 6))
-        ttk.Label(
-            quick,
-            text="快捷入口只负责打开原模块；技能启停、目标权限和逐次确认仍由原服务复核。",
-            foreground="#64748b", wraplength=530,
-        ).pack(anchor="w", pady=(5, 0))
+            line = ttk.Frame(runtime, style="SB.TFrame")
+            line.pack(fill="x", pady=3)
+            ttk.Label(line, text=label, width=12, style="SB.Body.TLabel").pack(side="left", anchor="nw")
+            ttk.Label(line, textvariable=variable, style="SB.Body.TLabel",
+                      wraplength=300, justify="left").pack(side="left", fill="x", expand=True, anchor="nw")
 
-        history_frame = ttk.LabelFrame(center, text="最近异常记录", style="SB.Card.TLabelframe")
-        history_frame.pack(fill="both", expand=True)
+        coordination = ttk.LabelFrame(main, text="情境与本地协调", style="SB.Card.TLabelframe")
+        coordination.grid(row=1, column=1, sticky="nsew", padx=(spacing // 2, 0), pady=(spacing // 2, spacing // 2))
+        for variable in (self.scenario_advice_var, self.proactive_attention_var):
+            label = ttk.Label(coordination, textvariable=variable, style="SB.Body.TLabel",
+                              wraplength=400, justify="left")
+            label.pack(anchor="w", pady=(0, 5))
+            self._dashboard_wrapped_labels.append(label)
+        ttk.Button(
+            coordination, text="打开关注收件箱…", command=self.open_proactive_coordination,
+        ).pack(anchor="w", pady=(2, 0))
+
+        history_frame = ttk.LabelFrame(main, text="最近异常记录", style="SB.Card.TLabelframe")
+        history_frame.grid(row=2, column=0, columnspan=2, sticky="nsew",
+                           padx=0, pady=(spacing // 2, 0))
         self.history_list = tk.Listbox(
-            history_frame, height=6, activestyle="none", relief="flat",
-            background="#ffffff", foreground="#26364a", selectbackground="#dceaff",
+            history_frame, height=4, activestyle="none", relief="flat",
         )
         self.history_list.pack(fill="both", expand=True)
 
-        right = ttk.Frame(body, padding=(12, 0, 0, 0), style="SB.TFrame")
-        right.pack(side="left", fill="y")
-        device = ttk.LabelFrame(right, text="设备状态", style="SB.Card.TLabelframe")
-        device.pack(fill="x", pady=(0, 10))
-        ttk.Label(device, textvariable=self.cpu_var, style="SB.Value.TLabel").pack(anchor="w", pady=(0, 3))
-        ttk.Label(device, textvariable=self.freq_var).pack(anchor="w", pady=2)
-        ttk.Label(device, textvariable=self.memory_var).pack(anchor="w", pady=2)
-        ttk.Label(device, textvariable=self.power_var).pack(anchor="w", pady=2)
-        ttk.Separator(device).pack(fill="x", pady=6)
-        ttk.Label(device, textvariable=self.computer_var, justify="left", wraplength=255).pack(anchor="w")
-        ttk.Label(device, textvariable=self.sample_time_var, foreground="#64748b", wraplength=255).pack(anchor="w", pady=(4, 0))
-        ttk.Label(device, textvariable=self.freshness_var, foreground="#64748b").pack(anchor="w", pady=(2, 0))
-
-        health = ttk.LabelFrame(right, text="诊断与提醒", style="SB.Card.TLabelframe")
-        health.pack(fill="x", pady=(0, 10))
-        ttk.Label(health, textvariable=self.status_var, style="SB.Value.TLabel", wraplength=250).pack(anchor="w")
-        ttk.Label(health, textvariable=self.alert_var, wraplength=250).pack(anchor="w", pady=(5, 0))
-        ttk.Label(health, textvariable=self.reason_var, foreground="#64748b", wraplength=250).pack(anchor="w", pady=(4, 0))
-
-        proactive = ttk.LabelFrame(right, text="主动协调｜本地状态摘要", style="SB.Card.TLabelframe")
-        proactive.pack(fill="x", pady=(0, 10))
-        self.proactive_attention_var = tk.StringVar(value="没有当前可提示事项；关注开关默认关闭。")
-        ttk.Label(
-            proactive, textvariable=self.proactive_attention_var,
-            wraplength=255, justify="left",
-        ).pack(anchor="w")
-        ttk.Button(
-            proactive, text="打开关注收件箱…", command=self.open_proactive_coordination,
-        ).pack(anchor="w", pady=(6, 0))
-
-        status = ttk.LabelFrame(right, text="运行概况", style="SB.Card.TLabelframe")
-        status.pack(fill="x", pady=(0, 10))
-        for label, variable in (
-            ("主动建议", self.proactive_status_var),
-            ("勿扰", self.dnd_status_var),
-            ("审批", self.approvals_status_var),
-        ):
-            line = ttk.Frame(status)
-            line.pack(fill="x", pady=2)
-            ttk.Label(line, text=label, width=9).pack(side="left")
-            ttk.Label(line, textvariable=variable, wraplength=170).pack(side="left", fill="x", expand=True)
-
-        self.scenario_advice_var.set("主动情境建议状态读取中")
-        ttk.Label(right, textvariable=self.scenario_advice_var, foreground="#64748b", wraplength=250).pack(
-            anchor="w", pady=(0, 7),
-        )
-        ttk.Button(right, text="查看判断依据", command=self.open_scenario_center).pack(
-            anchor="w", pady=(0, 8),
-        )
+        main.bind("<Configure>", self._resize_dashboard_labels, add="+")
+        self.root.after_idle(self._resize_dashboard_labels)
         self.root.bind("<Control-k>", lambda _event: self.open_quick_command_center())
         self.root.bind("<Control-Shift-space>", lambda _event: self.open_quick_control_panel())
+
+    def _resize_dashboard_labels(self, _event=None) -> None:
+        main = getattr(self, "dashboard_main", None)
+        labels = getattr(self, "_dashboard_wrapped_labels", ())
+        if main is None:
+            return
+        width = max(180, (main.winfo_width() - 72) // 2)
+        for label in labels:
+            try:
+                label.configure(wraplength=width)
+            except tk.TclError:
+                pass
 
     def _track_future(self, future: Future) -> None:
         with self._pending_futures_lock:
@@ -748,6 +774,7 @@ class SuperBrainApp:
 
     def _apply_ui_preferences(self) -> None:
         apply_preferences(ttk.Style(self.root), self.root, self.ui_preferences)
+        self._configure_dashboard_styles(ttk.Style(self.root))
         self._brand_logo = apply_brand(self.root, theme=self.ui_preferences.theme)
         self.header_logo_image = load_brand_image(
             self.root, theme=self.ui_preferences.theme, role="A2",
@@ -770,7 +797,8 @@ class SuperBrainApp:
                 self._quick_control_panel.refresh()
             except Exception:
                 pass
-        self._refresh_settings_window()
+        # SettingsCenterWindow applies the same preference event after this
+        # callback returns. Rebuilding it here destroys the active combobox.
 
     def _settings_control_values(self) -> dict[str, bool | None]:
         settings = self._ui_status_snapshot.get("advice_settings") if isinstance(self._ui_status_snapshot, dict) else None
@@ -1751,7 +1779,7 @@ class SuperBrainApp:
             pass
         try:
             messagebox.showerror(
-                "最强大脑", f"{stage}失败，监测已暂停：\n{detail}", parent=self.root,
+                "掌灯", f"{stage}失败，监测已暂停：\n{detail}", parent=self.root,
             )
         except Exception:
             pass
@@ -3125,7 +3153,7 @@ class SuperBrainApp:
         try:
             self.controller.pause()
         except Exception as exc:
-            messagebox.showerror("最强大脑", f"暂停监测时出错：\n{exc}", parent=self.root)
+            messagebox.showerror("掌灯", f"暂停监测时出错：\n{exc}", parent=self.root)
         self.automation_runtime.stop()
         self.root.title(f"{WINDOW_TITLE}｜正在完成已授权任务并保存记录")
         self._disable_widget_tree(self.root)
@@ -3162,7 +3190,7 @@ class SuperBrainApp:
             self.controller.close()
         except Exception as exc:
             try:
-                messagebox.showerror("最强大脑", f"关闭本地数据库失败：\n{exc}", parent=self.root)
+                messagebox.showerror("掌灯", f"关闭本地数据库失败：\n{exc}", parent=self.root)
             except tk.TclError:
                 pass
         finally:
@@ -3274,9 +3302,9 @@ def main() -> None:
         root.mainloop()
     except (OSError, ValueError, RuntimeError, sqlite3.Error, tk.TclError) as exc:
         try:
-            messagebox.showerror("最强大脑无法启动", str(exc))
+            messagebox.showerror("掌灯无法启动", str(exc))
         except tk.TclError:
-            sys.stderr.write(f"最强大脑无法启动：{exc}\n")
+            sys.stderr.write(f"掌灯无法启动：{exc}\n")
         raise SystemExit(1) from exc
     finally:
         try:
@@ -3292,12 +3320,12 @@ def _show_instance_conflict() -> None:
         root = tk.Tk()
         root.withdraw()
         messagebox.showwarning(
-            "最强大脑已在运行",
-            "当前 Windows 会话中已有一个最强大脑实例。请切换到现有窗口。",
+            "掌灯已在运行",
+            "当前 Windows 会话中已有一个掌灯实例。请切换到现有窗口。",
             parent=root,
         )
     except tk.TclError:
-        sys.stderr.write("最强大脑已在当前 Windows 会话中运行。\n")
+        sys.stderr.write("掌灯已在当前 Windows 会话中运行。\n")
     finally:
         if root is not None:
             try:
@@ -3308,3 +3336,4 @@ def _show_instance_conflict() -> None:
 
 if __name__ == "__main__":
     main()
+

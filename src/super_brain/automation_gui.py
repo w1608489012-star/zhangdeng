@@ -291,7 +291,7 @@ class AutomationCenterWindow:
         self.workspace_list.delete(0, tk.END)
         for row in rows:
             state = "启用" if row["enabled"] else "停用"
-            self.workspace_list.insert(tk.END, f"{state}｜{row['name']}｜{len(row['items'])} 项")
+            self.workspace_list.insert(tk.END, f"{state}｜{row['name']}｜{len(row['items'])} 个启动目标")
         if select_id in self._workspace_ids:
             index = self._workspace_ids.index(select_id)
             self.workspace_list.selection_set(index)
@@ -326,6 +326,7 @@ class AutomationCenterWindow:
         self.workspace_description.set("")
         self._workspace_items = []
         self._render_workspace_items()
+        self.status_var.set("新建工作空间草稿已就绪；添加目标并保存后才会写入本机配置。")
 
     def _render_workspace_items(self) -> None:
         self.workspace_item_list.delete(0, tk.END)
@@ -404,7 +405,8 @@ class AutomationCenterWindow:
             messagebox.showerror("复制失败", str(exc), parent=self.window)
             return
         self.refresh_workspaces(copied)
-
+        self.status_var.set("工作空间副本已建立；仍可调整目标顺序后再保存。")
+ 
     def toggle_workspace(self) -> None:
         selected = self.selected_workspace_id()
         if selected is None:
@@ -719,7 +721,7 @@ class AutomationCenterWindow:
             messagebox.showerror("不能启动应用", str(exc), parent=self.window)
             return
         warning = preview.resource_decision.reason if preview.resource_decision.warn_user else ""
-        prompt = f"确认通过最强大脑启动以下已授权程序？\n\n{preview.application.executable_path}"
+        prompt = f"确认通过掌灯启动以下已授权程序？\n\n{preview.application.executable_path}"
         if warning:
             prompt += f"\n\n设备状态提醒：{warning}"
         confirmed = messagebox.askyesno("确认应用启动", prompt, parent=self.window)
@@ -992,12 +994,13 @@ class AutomationCenterWindow:
                     result = json.loads(str(task["result_json"] or "{}"))
                 except (TypeError, ValueError, json.JSONDecodeError):
                     result = {}
-            self.clipboard_info.set(
+            message = (
                 "剪贴板最终状态未知，请人工检查；不会自动重试。"
                 if result.get("category") == "write_state_uncertain"
-                else "写回未完成；仅记录状态类别，正文不会进入日志。"
+                else "剪贴板写回未完成；仅记录状态类别，正文不会进入日志。"
             )
             self.clear_clipboard_preview()
+            self.clipboard_info.set(message)
         elif kind == "application":
             task_id = str(meta.get("task_id", ""))
             task = self.store.get_task(task_id) if task_id else None
@@ -1044,12 +1047,13 @@ class AutomationCenterWindow:
             )
         elif kind == "clipboard_write":
             if result.succeeded:
-                self.clipboard_info.set("剪贴板更新完成。")
+                message = "剪贴板已更新；预览正文已从当前界面清除。"
             elif result.category == "write_state_uncertain":
-                self.clipboard_info.set("剪贴板最终状态未知，请人工检查；不会自动重试。")
+                message = "剪贴板最终状态未知，请人工检查；不会自动重试。"
             else:
-                self.clipboard_info.set(f"剪贴板操作未完成：{result.category}。")
+                message = f"剪贴板操作未完成：{result.category}。预览正文已清除。"
             self.clear_clipboard_preview()
+            self.clipboard_info.set(message)
         elif kind == "application":
             self.status_var.set(
                 "应用启动请求已发起并确认进程运行。" if result.request_accepted and result.process_confirmed_running
@@ -1132,3 +1136,4 @@ def _truth_label(value) -> str:
     if value is None:
         return "未适用 / 未知"
     return "是" if value else "否"
+

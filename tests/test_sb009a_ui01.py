@@ -22,6 +22,7 @@ def test_settings_catalog_has_eight_planned_categories_and_read_only_placeholder
     ]
     entries = [entry for category in SETTINGS_CATEGORIES for entry in category.entries]
     assert len(entries) >= 25
+    assert all(entry.entry_id != "proactive.autonomy" for entry in entries)
     assert all(entry.title and entry.description for entry in entries)
     assert all(not entry.integrated or entry.route_id is not None or entry.control_id is not None
                or entry.entry_id.endswith(("status", "count", "dnd", "sample", "schema"))
@@ -176,3 +177,4 @@ def test_local_store_ui_snapshot_degrades_to_unknown_under_database_lock(tmp_pat
         locker.rollback()
         locker.close()
         store.close()
+

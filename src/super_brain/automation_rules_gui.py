@@ -415,7 +415,7 @@ class AutomationRulesWindow:
 
         definition = rule["definition"] if rule else {
             "trigger": {"type": "manual"},
-            "action": {"type": "notification", "title": "最强大脑提醒", "message": ""},
+            "action": {"type": "notification", "title": "掌灯提醒", "message": ""},
             "concurrency": {"policy": "skip", "cooldown_seconds": 0},
         }
         trigger = definition.get("trigger", {})
@@ -431,7 +431,7 @@ class AutomationRulesWindow:
         row("每周日期（0=周一…6=周日）", "weekdays", ",".join(map(str, trigger.get("weekdays", [0, 1, 2, 3, 4]))))
         choice("设备事件", "device_event", list(DEVICE_EVENT_LABELS), _reverse(DEVICE_EVENT_LABELS, trigger.get("event"), "持续严重异常开始"))
         choice("执行动作", "action_type", list(ACTION_LABELS), _reverse(ACTION_LABELS, action.get("type"), "界面提醒"))
-        row("动作标题", "action_title", str(action.get("title", "最强大脑提醒")))
+        row("动作标题", "action_title", str(action.get("title", "掌灯提醒")))
         row("提醒 / 记录内容", "action_content", str(action.get("message", action.get("note", ""))))
         workspace_rows = [row for row in self.tasks.store.workspaces() if bool(row["enabled"])]
         workspace_map = {f"{row['name']} · {row['workspace_id']}": str(row["workspace_id"]) for row in workspace_rows}
@@ -849,3 +849,4 @@ def _format_local_epoch(epoch: float | None) -> str:
     if epoch is None:
         return "—"
     return datetime.fromtimestamp(epoch).astimezone().strftime("%Y-%m-%d %H:%M %Z")
+
