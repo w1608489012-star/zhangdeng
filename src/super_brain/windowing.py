@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import ntpath
+import os
 import sys
 from dataclasses import dataclass
 from typing import Protocol
@@ -122,7 +123,11 @@ def filter_and_sort_windows(
 def match_workspace_windows(
     workspaces: list[dict[str, object]], listing: WindowListing,
 ) -> tuple[WorkspaceWindowStatus, ...]:
-    """Match workspace app records by full executable path, never by name alone."""
+    """Match workspace apps by path or Windows file identity, never by name alone.
+
+    This is a read-only display status. Switching a window still uses the
+    separately confirmed WindowIdentity and its original authorization checks.
+    """
     rows: list[WorkspaceWindowStatus] = []
     for workspace in workspaces:
         workspace_id = str(workspace.get("workspace_id", ""))
@@ -148,20 +153,31 @@ def match_workspace_windows(
                     workspace_id, workspace_name, index, display_name, "unknown",
                 ))
                 continue
+            matches_list: list[WindowInfo] = []
+            identity_unknown = False
+            malformed_path = False
             try:
                 normalized_target = ntpath.normcase(ntpath.normpath(raw_path))
-                matches = tuple(
-                    item for item in listing.windows
-                    if ntpath.normcase(ntpath.normpath(item.identity.executable_path)) == normalized_target
-                )
+                for item in listing.windows:
+                    observed_path = item.identity.executable_path
+                    normalized_observed = ntpath.normcase(ntpath.normpath(observed_path))
+                    if normalized_observed == normalized_target:
+                        matches_list.append(item)
+                    elif sys.platform == "win32":
+                        try:
+                            # Short (8.3) and long Windows paths can name the
+                            # same executable. Compare filesystem identity for
+                            # status only; this does not grant switch authority.
+                            if os.path.samefile(raw_path, observed_path):
+                                matches_list.append(item)
+                        except (OSError, ValueError):
+                            identity_unknown = True
             except (TypeError, ValueError):
-                matches = ()
                 malformed_path = True
-            else:
-                malformed_path = False
+            matches = tuple(matches_list)
             if matches:
                 status = "present"
-            elif malformed_path:
+            elif malformed_path or identity_unknown:
                 status = "unknown"
             elif not listing.enumeration_ok or listing.skipped_unidentified:
                 status = "unknown"
