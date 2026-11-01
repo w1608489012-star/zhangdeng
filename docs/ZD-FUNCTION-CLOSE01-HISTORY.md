@@ -27,6 +27,12 @@ main 快照：`7a2b3a65ca3356068c3436a48209ac055558ec97`（仅用于识别历史
 | PR #4/#5：Qt 壳及按钮标签 | 技术路线已替代 | **已退役；Tk 是当前界面路线** | Issue #19 已明确不接 Qt。两份 Qt Draft 未合入当前候选，Qt 标签问题不再是掌灯当前功能缺陷。 |
 | PR #18：隔离启动辅助脚本、PowerShell 5.1、归档清单兼容 | 候审工具可靠性 | **辅助工具修复通过；不等同于产品验收** | PR #18 FIX02 修复 `+` 文件名清单解析，FIX03 修复 Windows PowerShell 5.1 记录写入并保留原始错误。合成回归为 28/0；真实归档 Artifact 已由总控校验。PR #17 候审包的真实目标机启动证据不自动适用于 PR #20。 |
 
+## Windows 候选对照的纠正记录
+
+- PR #21 初始 Windows 定向 run [41303281292](https://github.com/w1608489012-star/zhangdeng/actions/runs/41303281292) 暴露旧快捷命令测试仍要求已移入侧栏的旧标签。测试已按当前导航入口断言并继续检查 Ctrl+K 绑定；未改产品权限或路由行为。
+- 随后定向 run [41303663036](https://github.com/w1608489012-star/zhangdeng/actions/runs/41303663036) 使用 Windows Server 2022 / Python 3.13.17：候选 119 通过、1 项失败；该失败与基线相同（文件 worker 锁超时，WinError 32），114 个共有用例中新增失败为 0。
+- 全量 run [41303663038](https://github.com/w1608489012-star/zhangdeng/actions/runs/41303663038) 的基线为 673 通过 / 55 失败 / 5 跳过，候选为 635 / 9 / 5，共有 606 个非 AI 用例。它识别出一项候选新增失败：工作空间目标文件不存在时 samefile 抛 FileNotFoundError 被过度归为 unknown，而完整窗口清单下原契约要求 not_found。
+- 当前候选把 FileNotFoundError 作为非匹配，保留权限等其他身份读取错误为 unknown，并新增针对测试。该修复不参与切窗授权。以上为修复前证据；修复后以 PR #21 最新 head 的 Windows Actions 对照为准，历史失败不得因此视为 PASS。
 ## 本次验证记录
 
 - 当前 Codex Windows 会话，Python 3.12.4、pytest 7.4.4；账户不是目标机 `Zhangdeng-UAT`。未读取本机正式数据、未运行正式应用或候审 EXE。
