@@ -170,6 +170,10 @@ def match_workspace_windows(
                             # status only; this does not grant switch authority.
                             if os.path.samefile(raw_path, observed_path):
                                 matches_list.append(item)
+                        except FileNotFoundError:
+                            # A stale registered path is a non-match in a complete listing.
+                            # It does not make other windows unidentifiable.
+                            pass
                         except (OSError, ValueError):
                             identity_unknown = True
             except (TypeError, ValueError):
