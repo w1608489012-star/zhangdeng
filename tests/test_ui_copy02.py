@@ -341,20 +341,27 @@ class TkDiagnosticDetailTests(unittest.TestCase):
 
 class FinalPlainLanguageCopyTests(unittest.TestCase):
     def test_skill_center_normal_copy_hides_manifest_details_and_advanced_copy_retains_them(self) -> None:
-        from super_brain.app import _SKILL_PERMISSION_LABELS, _skill_detail_text, _skill_list_label
+        from super_brain.app import _SKILL_PERMISSION_LABELS, _skill_detail_text, _skill_list_label, _skill_user_copy
         from super_brain.skills import BUILTIN_SKILLS
 
         self.assertEqual(len(_SKILL_PERMISSION_LABELS), 9)
         for manifest in BUILTIN_SKILLS:
             with self.subTest(skill=manifest.name):
-                normal_list = _skill_list_label(manifest.name, True)
-                stopped_list = _skill_list_label(manifest.name, False)
+                normal_list = _skill_list_label(manifest, True)
+                stopped_list = _skill_list_label(manifest, False)
                 normal_detail = _skill_detail_text(manifest, True)
                 stopped_detail = _skill_detail_text(manifest, False)
                 advanced = _skill_detail_text(manifest, True, advanced=True)
+                display_name, display_purpose = _skill_user_copy(manifest)
 
-                self.assertEqual(normal_list, f"{manifest.name}｜已启用")
-                self.assertEqual(stopped_list, f"{manifest.name}｜已停用")
+                self.assertEqual(normal_list, f"{display_name}｜已启用")
+                self.assertEqual(stopped_list, f"{display_name}｜已停用")
+                self.assertIn(display_name, normal_detail)
+                self.assertIn(display_purpose, normal_detail)
+                self.assertNotIn(manifest.name, normal_list + normal_detail)
+                self.assertNotIn(manifest.purpose, normal_detail)
+                self.assertIn(manifest.name, advanced)
+                self.assertIn(manifest.purpose, advanced)
                 self.assertIn("当前状态：已启用", normal_detail)
                 self.assertIn("当前状态：已停用", stopped_detail)
                 self.assertIn("权限范围：", normal_detail)
@@ -376,7 +383,7 @@ class FinalPlainLanguageCopyTests(unittest.TestCase):
 
     def test_skill_center_widgets_use_the_plain_and_advanced_presentations(self) -> None:
         code = (ROOT / "app.py").read_text(encoding="utf-8-sig")
-        self.assertIn("_skill_list_label(item.manifest.name, item.enabled)", code)
+        self.assertIn("_skill_list_label(item.manifest, item.enabled)", code)
         self.assertIn("_skill_detail_text(", code)
         self.assertIn("advanced=bool(skill_details_advanced.get())", code)
         self.assertIn('text="显示技术记录（高级）"', code)

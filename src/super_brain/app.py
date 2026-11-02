@@ -2150,7 +2150,7 @@ class SuperBrainApp:
             skill_ids.clear()
             for item in self.task_service.skills.list():
                 skill_ids.append(item.manifest.skill_id)
-                skill_list.insert(tk.END, _skill_list_label(item.manifest.name, item.enabled))
+                skill_list.insert(tk.END, _skill_list_label(item.manifest, item.enabled))
             if skill_ids:
                 skill_list.selection_set(0)
                 render_skill_detail()
@@ -3479,7 +3479,52 @@ _SKILL_PERMISSION_LABELS = {
 }
 
 
-def _skill_list_label(name: str, enabled: bool) -> str:
+_SKILL_USER_COPY = {
+    "app.launch": ("打开已登记应用", "启动你已登记并授权的 Windows 应用。"),
+    "file.search": (
+        "搜索本地文件",
+        "在你明确授权的文件夹中查找文件，不读取文件内容或建立常驻索引。",
+    ),
+    "file.rename": (
+        "调整文件名称",
+        "先查看改名计划，再逐项调整已授权文件夹中的普通文件名称。",
+    ),
+    "workspace.launch": (
+        "打开工作空间",
+        "按你预览并确认的顺序，打开所选应用和文件夹。",
+    ),
+    "filesystem.open_directory": (
+        "打开已授权文件夹",
+        "打开你单独授权的本地文件夹。",
+    ),
+    "clipboard.transform_text": (
+        "整理剪贴板文字",
+        "主动读取纯文本，先预览整理结果，经你确认后写回当前剪贴板。",
+    ),
+    "automation.rules": (
+        "管理自动化规则",
+        "按你明确设置的本地规则生成提醒、诊断摘要或待你确认的操作请求。",
+    ),
+    "workflow.engine": (
+        "我的工作流程",
+        "按保存的步骤使用内置功能；需要审批时会暂停，等你确认。",
+    ),
+    "desktop.window.switch": (
+        "切换已打开窗口",
+        "列出可切换的已打开窗口，并在你每次确认后切换到所选窗口。",
+    ),
+}
+
+
+def _skill_user_copy(manifest) -> tuple[str, str]:
+    return _SKILL_USER_COPY.get(
+        manifest.skill_id,
+        ("其他内置功能", "具体用途请查看高级技术记录。"),
+    )
+
+
+def _skill_list_label(manifest, enabled: bool) -> str:
+    name, _purpose = _skill_user_copy(manifest)
     return f"{name}｜{'已启用' if enabled else '已停用'}"
 
 
@@ -3501,15 +3546,18 @@ def _skill_detail_text(manifest, enabled: bool, *, advanced: bool = False) -> st
         "此功能声明包含联网能力；当前仅允许本机功能，联网操作会被拒绝。"
         if network_declared else "掌灯不会通过此功能连接网络。"
     )
+    display_name, display_purpose = _skill_user_copy(manifest)
     lines = [
-        f"功能：{manifest.name}",
-        f"用途：{manifest.purpose}",
+        f"功能：{display_name}",
+        f"用途：{display_purpose}",
         f"当前状态：{'已启用' if enabled else '已停用'}",
         f"权限范围：{permission_summary}",
         f"联网限制：{network_summary}",
     ]
     if advanced:
         lines.extend((
+            f"原始功能名称：{manifest.name}",
+            f"原始用途说明：{manifest.purpose}",
             f"技能编号：{manifest.skill_id}",
             f"版本：{manifest.version}",
             f"完整权限标识：{', '.join(permissions) or '无'}",
