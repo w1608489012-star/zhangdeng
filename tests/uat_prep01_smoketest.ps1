@@ -172,12 +172,6 @@ try {
         }
         $scriptLiteral = ConvertTo-PowerShellLiteral -Value $script:ScriptPath
         $zipLiteral = ConvertTo-PowerShellLiteral -Value (Join-Path $fixture 'unused synthetic candidate.zip')
-        # Older Windows PowerShell 5.1 runners can emit only a CLIXML startup
-        # diagnostic when their own bootstrap inherits an unsafe TEMP/TMP.
-        # Bootstrap using a safe synthetic directory, then set the unsafe
-        # paths as the very first command before loading candidate helpers.
-        $bootstrapTemp = Join-Path $fixture 'safe PowerShell bootstrap TEMP'
-        New-Item -ItemType Directory -Path $bootstrapTemp -ErrorAction Stop | Out-Null
         $watchedPaths = @($official, $safeTemp, $safeTmp, $syntheticProgramFiles, $syntheticProgramFilesX86)
         $cases = @(
             [pscustomobject]@{ Name = 'TEMP and TMP'; Temp = $unsafeTemp; Tmp = $unsafeTmp; Expected = 'TEMP'; DotNetInsideOfficial = $true },
@@ -186,20 +180,14 @@ try {
         )
         foreach ($case in $cases) {
             $before = Get-RecursivePathInventory -Paths $watchedPaths
-            # Keep PowerShell's own module/bootstrap environment intact, then
-            # switch all synthetic paths before the candidate safety guard runs.
-            # This avoids false failures in Windows Server 2022 PS 5.1 startup.
-            $commandText = '$env:LOCALAPPDATA = ' + (ConvertTo-PowerShellLiteral -Value $syntheticLocal) +
-                '; $env:TEMP = ' + (ConvertTo-PowerShellLiteral -Value $case.Temp) +
-                '; $env:TMP = ' + (ConvertTo-PowerShellLiteral -Value $case.Tmp) +
-                '; $env:ProgramFiles = ' + (ConvertTo-PowerShellLiteral -Value $syntheticProgramFiles) +
-                '; [Environment]::SetEnvironmentVariable(''ProgramFiles(x86)'', ' +
-                (ConvertTo-PowerShellLiteral -Value $syntheticProgramFilesX86) + ', ''Process'');' +
-                ' $dotnetTemp = [System.IO.Path]::GetTempPath(); [Console]::Out.WriteLine("DOTNET_TEMP=" + $dotnetTemp); & ' +
+            $commandText = '$dotnetTemp = [System.IO.Path]::GetTempPath(); [Console]::Out.WriteLine("DOTNET_TEMP=" + $dotnetTemp); & ' +
                 $scriptLiteral + ' -CandidateZip ' + $zipLiteral
             $result = Invoke-FreshWindowsPowerShell -CommandText $commandText -EnvironmentOverrides @{
-                TEMP = $bootstrapTemp
-                TMP = $bootstrapTemp
+                LOCALAPPDATA = $syntheticLocal
+                TEMP = $case.Temp
+                TMP = $case.Tmp
+                ProgramFiles = $syntheticProgramFiles
+                'ProgramFiles(x86)' = $syntheticProgramFilesX86
             }
             if ($result.ExitCode -eq 0) { throw "Unsafe $($case.Name) was accepted by a fresh PowerShell process." }
             if ($result.Stderr -notmatch [regex]::Escape([string]$case.Expected)) {
