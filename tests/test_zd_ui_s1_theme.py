@@ -7,7 +7,14 @@ import pytest
 
 import super_brain.settings_gui as settings_gui_module
 from super_brain.settings_gui import SettingsCenterWindow
-from super_brain.ui_preferences import SHORTCUT_IDS, UIPreferences, decode_preferences
+from super_brain.ui_preferences import (
+    SHORTCUT_IDS,
+    UIPreferences,
+    apply_preferences,
+    configure_ui_styles,
+    decode_preferences,
+    ui_palette,
+)
 from super_brain.window_gui import WindowCenterWindow
 from super_brain.s1_ui_theme import (
     FONT_BODY_PT,
@@ -108,6 +115,98 @@ def test_s1_palette_has_complete_hex_tokens_and_required_contrast(theme):
     assert all(item.passed for item in checks), [
         (item.label, item.ratio, item.minimum) for item in checks if not item.passed
     ]
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_shared_ui_palette_matches_s1_semantic_tokens(theme):
+    palette = ui_palette(UIPreferences(theme=theme))
+    tokens = tokens_for_theme(theme)
+    assert palette["bg"] == tokens.window_bg
+    assert palette["surface"] == tokens.surface
+    assert palette["field"] == tokens.field
+    assert palette["fg"] == tokens.text
+    assert palette["muted"] == tokens.muted
+    assert palette["accent"] == tokens.selection_bg
+    assert palette["accent_fg"] == tokens.selection_fg
+    assert palette["border"] == tokens.border
+    assert palette["focus"] == tokens.focus
+    assert palette["success"] == tokens.success
+    assert palette["warning"] == tokens.warning
+    assert palette["error"] == tokens.error
+
+
+@pytest.mark.parametrize(
+    ("density", "rowheight"), [("compact", 27), ("standard", 33)]
+)
+def test_shared_styles_apply_typography_density_and_focus_without_touching_s1(density, rowheight):
+    style = _Style()
+    s1_before = {"background": "#123456"}
+    style.configure("S1.TFrame", **s1_before)
+    prefs = UIPreferences(density=density)
+
+    configure_ui_styles(style, prefs, "Microsoft YaHei UI")
+
+    assert style.configured["TButton"]["focuscolor"] == ui_palette(prefs)["focus"]
+    assert style.configured["TEntry"]["font"] == ("Microsoft YaHei UI", 10)
+    assert style.configured["Treeview"]["rowheight"] == rowheight
+    assert style.configured["SB.Muted.TLabel"]["font"] == ("Microsoft YaHei UI", 10)
+    assert style.configured["S1.TFrame"] == s1_before
+    assert style.configured["."]["font"] == ("Microsoft YaHei UI", 10)
+
+
+def test_shared_style_refresh_does_not_reenter_ttk_theme_after_s1_pages_exist():
+    class _ThemedStyle(_Style):
+        def __init__(self):
+            super().__init__()
+            self.current = "clam"
+            self.theme_changes = []
+
+        def theme_names(self):
+            return ("clam", "vista")
+
+        def theme_use(self, value=None):
+            if value is None:
+                return self.current
+            self.theme_changes.append(value)
+            self.current = value
+
+    style = _ThemedStyle()
+    style.configure("S1.TFrame", background="#F6F2EA")
+
+    configure_ui_styles(style, UIPreferences(theme="dark"), "Microsoft YaHei UI")
+
+    assert style.theme_changes == []
+    assert style.configured["S1.TFrame"]["background"] == "#F6F2EA"
+
+
+def test_apply_preferences_updates_root_palette_and_focus_options_in_place():
+    class _Root:
+        def __init__(self):
+            self.options = {}
+            self.configured = {}
+
+        def configure(self, **options):
+            self.configured.update(options)
+
+        def option_add(self, pattern, value, _priority):
+            self.options[pattern] = value
+
+        def winfo_children(self):
+            return ()
+
+    root = _Root()
+    style = _Style()
+    prefs = UIPreferences(theme="dark", density="compact")
+    palette = ui_palette(prefs)
+
+    apply_preferences(style, root, prefs)
+
+    assert root.configured["background"] == palette["bg"]
+    assert root.options["*selectBackground"] == palette["accent"]
+    assert root.options["*selectForeground"] == palette["accent_fg"]
+    assert root.options["*highlightColor"] == palette["focus"]
+    assert root.options["*Font"][1] == 10
+    assert style.configured["Treeview"]["rowheight"] == 27
 
 
 def test_s1_styles_expose_selected_and_keyboard_focus_states_for_controls():

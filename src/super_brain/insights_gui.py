@@ -40,6 +40,7 @@ class LocalInsightWindow:
     def _build(self) -> None:
         outer = ttk.Frame(self.window, padding=12)
         outer.pack(fill="both", expand=True)
+        ttk.Label(outer, text="设备诊断说明与今日简报", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             outer,
             text=("只读读取本地采样、事件和状态数量。此窗口不会发出系统提醒、启动任务、"
@@ -55,7 +56,7 @@ class LocalInsightWindow:
         ttk.Button(controls, text="任务协调", command=self.open_coordination).pack(side="left", padx=6)
         ttk.Button(controls, text="工作流审批", command=self.open_workflows).pack(side="left", padx=6)
         self.status_var = tk.StringVar(value="正在读取简报…")
-        ttk.Label(outer, textvariable=self.status_var, foreground="#4b5563").pack(anchor="w", pady=(0, 5))
+        ttk.Label(outer, textvariable=self.status_var).pack(anchor="w", pady=(0, 5))
         self.entry_actions = ttk.Frame(outer)
         self.entry_actions.pack(fill="x", pady=(0, 5))
         frame = ttk.Frame(outer)

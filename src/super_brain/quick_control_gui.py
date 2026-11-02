@@ -65,7 +65,7 @@ class QuickControlPanel:
         if self._header_logo is not None:
             self._header_logo_label = ttk.Label(header, image=self._header_logo)
             self._header_logo_label.pack(side="left", padx=(0, 6))
-        self._title_label = ttk.Label(header, text="掌灯 · 快速控制", font=("Microsoft YaHei UI", 16, "bold"))
+        self._title_label = ttk.Label(header, text="掌灯 · 快速控制", style="SB.PageTitle.TLabel")
         self._title_label.pack(side="left")
         ttk.Button(header, text="刷新", command=self.refresh).pack(side="right")
 
@@ -98,7 +98,7 @@ class QuickControlPanel:
         shortcuts = ttk.LabelFrame(outer, text="常用快捷入口", padding=9)
         shortcuts.pack(fill="both", expand=True)
         ttk.Label(
-            shortcuts, text="打开入口只显示原功能界面，不会自动执行技能。", foreground="#64748b",
+            shortcuts, text="打开入口只显示原功能界面，不会自动执行技能。",
         ).pack(anchor="w", pady=(0, 5))
         shortcut_view = ttk.Frame(shortcuts)
         shortcut_view.pack(fill="both", expand=True)

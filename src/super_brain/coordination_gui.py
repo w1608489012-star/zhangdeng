@@ -45,9 +45,10 @@ class CoordinationWindow:
     def _build(self) -> None:
         outer = ttk.Frame(self.window, padding=12)
         outer.pack(fill="both", expand=True)
+        ttk.Label(outer, text="统一任务协调与设备提醒", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(outer, text="任务领取按优先级和稳定入队顺序执行；运行中的助手任务不会被抢占。", wraplength=990).pack(anchor="w")
         self.status = tk.StringVar(value="正在读取本地队列…")
-        ttk.Label(outer, textvariable=self.status, foreground="#374151").pack(anchor="w", pady=(4, 8))
+        ttk.Label(outer, textvariable=self.status).pack(anchor="w", pady=(4, 8))
         pane = ttk.Panedwindow(outer, orient="vertical")
         pane.pack(fill="both", expand=True)
         jobs_frame = ttk.LabelFrame(pane, text="助手任务队列", padding=6)
@@ -92,7 +93,7 @@ class CoordinationWindow:
         ttk.Label(
             outer,
             text="资源类别是调度估算，不是操作系统级限额。仅复用已有本地采样；未知状态不会被当成正常或严重异常。",
-            foreground="#6b7280", wraplength=990,
+            wraplength=990,
         ).pack(anchor="w", pady=(7, 0))
 
     def refresh(self) -> None:

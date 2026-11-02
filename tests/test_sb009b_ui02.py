@@ -15,6 +15,7 @@ from super_brain.ui_preferences import (
     PreferenceFileError, apply_preferences, decode_preferences, encode_preferences,
     load_preferences, preferences_path, save_preferences,
 )
+from super_brain.s1_ui_theme import tokens_for_theme
 
 
 def test_ui_preferences_are_versioned_strict_and_bounded(tmp_path):
@@ -93,12 +94,17 @@ def test_theme_and_density_apply_through_existing_tk_style_api():
     class FakeStyle:
         def __init__(self):
             self.calls = []
+            self.active_theme = "default"
 
         def theme_names(self):
             return ("clam",)
 
-        def theme_use(self, value):
-            self.calls.append(("theme", value))
+        def theme_use(self, value=None):
+            if value is None:
+                return self.active_theme
+            if value != self.active_theme:
+                self.calls.append(("theme", value))
+                self.active_theme = value
 
         def configure(self, name, **kwargs):
             self.calls.append((name, kwargs))
@@ -116,7 +122,7 @@ def test_theme_and_density_apply_through_existing_tk_style_api():
     style, root = FakeStyle(), FakeRoot()
     apply_preferences(style, root, UIPreferences("dark", "compact"))
     assert ("theme", "clam") in style.calls
-    assert root.options["background"] == "#18212f"
+    assert root.options["background"] == tokens_for_theme("dark").window_bg
     assert any(name == "TButton" and kwargs.get("padding") == (5, 2) for name, kwargs in style.calls if isinstance(kwargs, dict))
 
 

@@ -57,6 +57,7 @@ class WorkflowCenterWindow:
     def _build(self) -> None:
         outer = ttk.Frame(self.window, padding=12)
         outer.pack(fill="both", expand=True)
+        ttk.Label(outer, text="本地工作流中心", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             outer,
             text="仅执行已审核的结构化内置步骤。工作空间启动会暂停在完整计划审批处，并再次检查底层权限。",
@@ -69,7 +70,7 @@ class WorkflowCenterWindow:
         right = ttk.Frame(panes)
         panes.add(left, weight=1)
         panes.add(right, weight=2)
-        ttk.Label(left, text="工作流定义").pack(anchor="w")
+        ttk.Label(left, text="工作流定义", style="SB.Section.TLabel").pack(anchor="w")
         self.workflow_list = tk.Listbox(left, activestyle="none", height=12)
         self.workflow_list.pack(fill="both", expand=True, pady=(4, 6))
         self.workflow_list.bind("<<ListboxSelect>>", self._render_workflow)
@@ -85,7 +86,7 @@ class WorkflowCenterWindow:
         ttk.Button(left, text="预览并运行", command=self.start).pack(anchor="w", pady=(6, 0))
         ttk.Button(left, text="创建两个内置示例", command=self.create_demos).pack(anchor="w", pady=(4, 0))
 
-        ttk.Label(right, text="运行历史与逐步状态").pack(anchor="w")
+        ttk.Label(right, text="运行历史与逐步状态", style="SB.Section.TLabel").pack(anchor="w")
         self.run_list = ttk.Treeview(
             right, columns=("created", "name", "version", "state", "progress"),
             show="headings", height=9,
@@ -105,7 +106,7 @@ class WorkflowCenterWindow:
         self.run_detail = tk.Text(right, height=12, wrap="word", state="disabled")
         self.run_detail.pack(fill="both", expand=True)
 
-        ttk.Label(right, text="待审批操作计划").pack(anchor="w", pady=(8, 0))
+        ttk.Label(right, text="待审批操作计划", style="SB.Section.TLabel").pack(anchor="w", pady=(8, 0))
         self.approval_list = tk.Listbox(right, activestyle="none", height=4)
         self.approval_list.pack(fill="x", pady=(4, 4))
         self.approval_list.bind("<<ListboxSelect>>", self._render_approval)

@@ -80,6 +80,7 @@ class AutomationRulesWindow:
     def _build(self) -> None:
         outer = ttk.Frame(self.window, padding=10)
         outer.pack(fill="both", expand=True)
+        ttk.Label(outer, text="自动化规则中心", style="SB.PageTitle.TLabel").pack(anchor="w")
         header = ttk.Frame(outer)
         header.pack(fill="x", pady=(0, 8))
         self.global_button = ttk.Button(header, command=self.toggle_global)

@@ -60,6 +60,7 @@ class FileWorkspaceWindow:
     def _build(self) -> None:
         outer = ttk.Frame(self.window, padding=10)
         outer.pack(fill="both", expand=True)
+        ttk.Label(outer, text="本地文件搜索与安全整理", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             outer,
             text="仅按需扫描你登记的本地目录；搜索读取文件名和元数据，不读取正文。重命名逐项预览、再次确认并记录结果。",
@@ -69,14 +70,18 @@ class FileWorkspaceWindow:
         roots = ttk.LabelFrame(outer, text="授权目录", padding=8)
         roots.pack(fill="x", pady=(0, 8))
         self.directory_var = tk.StringVar()
-        self.directory_combo = ttk.Combobox(roots, textvariable=self.directory_var, state="readonly")
+        directory_row = ttk.Frame(roots)
+        directory_row.pack(fill="x")
+        self.directory_combo = ttk.Combobox(directory_row, textvariable=self.directory_var, state="readonly")
         self.directory_combo.pack(side="left", fill="x", expand=True)
         self.directory_combo.bind("<<ComboboxSelected>>", self._on_directory_selection_changed)
-        ttk.Button(roots, text="登记本地目录…", command=self.register_directory).pack(side="left", padx=(6, 0))
-        ttk.Button(roots, text="停用 / 恢复目录", command=self.toggle_directory).pack(side="left", padx=(6, 0))
-        ttk.Button(roots, text="切换搜索授权", command=lambda: self.toggle_grant("file.search", "filesystem.search")).pack(side="left", padx=(6, 0))
-        ttk.Button(roots, text="切换重命名授权", command=lambda: self.toggle_grant("file.rename", "filesystem.rename")).pack(side="left", padx=(6, 0))
-        ttk.Button(roots, text="切换打开目录授权", command=lambda: self.toggle_grant("filesystem.open_directory", "filesystem.open_directory")).pack(side="left", padx=(6, 0))
+        ttk.Button(directory_row, text="登记本地目录…", command=self.register_directory).pack(side="left", padx=(6, 0))
+        permission_actions = ttk.Frame(roots)
+        permission_actions.pack(fill="x", pady=(6, 0))
+        ttk.Button(permission_actions, text="停用 / 恢复目录", command=self.toggle_directory).pack(side="left")
+        ttk.Button(permission_actions, text="切换搜索授权", command=lambda: self.toggle_grant("file.search", "filesystem.search")).pack(side="left", padx=(6, 0))
+        ttk.Button(permission_actions, text="切换重命名授权", command=lambda: self.toggle_grant("file.rename", "filesystem.rename")).pack(side="left", padx=(6, 0))
+        ttk.Button(permission_actions, text="切换打开目录授权", command=lambda: self.toggle_grant("filesystem.open_directory", "filesystem.open_directory")).pack(side="left", padx=(6, 0))
 
         search = ttk.LabelFrame(outer, text="只读搜索条件", padding=8)
         search.pack(fill="x", pady=(0, 8))
@@ -170,7 +175,6 @@ class FileWorkspaceWindow:
         ttk.Label(
             outer,
             text="规则默认保留扩展名。系统目录、网络/云同步目录、链接和跨目录移动不支持；不覆盖已有文件。",
-            foreground="#6b7280",
         ).pack(anchor="w", pady=(0, 8))
 
         history = ttk.LabelFrame(outer, text="最近文件任务与恢复检查", padding=6)
