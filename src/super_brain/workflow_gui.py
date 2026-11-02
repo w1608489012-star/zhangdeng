@@ -23,6 +23,18 @@ RUN_LABELS = {
     "completed": "已完成", "failed": "失败", "cancelled": "已取消",
     "skipped": "已跳过", "unknown": "结果未知", "needs_review": "需要人工核实",
 }
+WORKFLOW_STEP_TITLES = {
+    "device_status": "查看设备状态",
+    "diagnostic_summary": "生成设备情况摘要",
+    "workspace_check": "检查工作空间",
+    "authorized_targets_check": "核对操作权限",
+    "notification": "显示提醒",
+    "record_event": "保存本地记录",
+    "execution_summary": "生成本次操作摘要",
+    "approval": "等待你确认操作计划",
+    "workspace_launch": "按已确认的计划启动工作空间",
+}
+
 STEP_LABELS = {
     "pending": "待执行", "claimed": "已领取", "running": "运行中",
     "awaiting_approval": "等待审批", "completed": "已完成", "failed": "失败",
@@ -50,6 +62,7 @@ class WorkflowCenterWindow:
         self._run_ids: list[str] = []
         self._approval_ids: list[str] = []
         self._closed = False
+        self._advanced_details = tk.BooleanVar(value=False)
         self._build()
         self.refresh()
         self._poll_id = self.window.after(5000, self._poll)
@@ -60,7 +73,7 @@ class WorkflowCenterWindow:
         ttk.Label(outer, text="本地工作流中心", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             outer,
-            text="仅执行已审核的结构化内置步骤。工作空间启动会暂停在完整计划审批处，并再次检查底层权限。",
+            text="只运行掌灯支持的步骤。涉及打开工作空间时，会先展示完整计划并请你确认权限。",
             wraplength=1000,
         ).pack(anchor="w", pady=(0, 8))
         panes = ttk.Panedwindow(outer, orient="horizontal")
@@ -103,6 +116,10 @@ class WorkflowCenterWindow:
         run_buttons.pack(fill="x", pady=(0, 4))
         ttk.Button(run_buttons, text="刷新状态", command=self.refresh).pack(side="left")
         ttk.Button(run_buttons, text="取消后续步骤", command=self.cancel_run).pack(side="left", padx=6)
+        ttk.Checkbutton(
+            run_buttons, text="显示详细运行记录（高级）", variable=self._advanced_details,
+            command=lambda: (self._render_workflow(), self._render_run()),
+        ).pack(side="right")
         self.run_detail = tk.Text(right, height=12, wrap="word", state="disabled")
         self.run_detail.pack(fill="both", expand=True)
 
@@ -237,7 +254,10 @@ class WorkflowCenterWindow:
             "步骤顺序：",
         ]
         for index, step in enumerate(row["definition"].get("steps", []), 1):
-            lines.append(f"  {index}. {step['id']}｜{step['type']}｜{json.dumps(step, ensure_ascii=False, sort_keys=True)}")
+            step_name = WORKFLOW_STEP_TITLES.get(str(step.get("type")), "其他已保存步骤")
+            lines.append(f"  {index}. {step_name}")
+            if self._advanced_details.get():
+                lines.append(f"     详细记录：{json.dumps(step, ensure_ascii=False, sort_keys=True)}")
         self._set_text(self.workflow_detail, "\n".join(lines))
 
     def _render_run(self, _event: object = None) -> None:
@@ -247,21 +267,22 @@ class WorkflowCenterWindow:
             self._set_text(self.run_detail, "选择一条运行记录以查看逐步状态。")
             return
         lines = [
-            f"运行 ID：{run['run_id']}",
-            f"定义：{run['workflow_name']} v{run['workflow_version']}（执行快照）",
-            f"来源：{run['source_kind']}；状态：{RUN_LABELS.get(run['state'], run['state'])}",
-            f"失败原因：{run['failure_reason'] or '无'}",
+            f"工作流：{run['workflow_name']}（版本 {run['workflow_version']}）",
+            f"状态：{RUN_LABELS.get(run['state'], '需要检查')}",
+            f"失败原因：{'请查看详细运行记录' if run['failure_reason'] and not self._advanced_details.get() else run['failure_reason'] or '无'}",
             "步骤：",
         ]
         for step in run["steps"]:
             lines.append(
-                f"  {step['step_order'] + 1}. {step['step_id']}｜{step['step_type']}｜"
-                f"{STEP_LABELS.get(step['state'], step['state'])}｜尝试 {step['attempt_count']} 次"
+                f"  {step['step_order'] + 1}. {WORKFLOW_STEP_TITLES.get(str(step['step_type']), '其他已保存步骤')}｜"
+                f"{STEP_LABELS.get(step['state'], '需要检查')}｜尝试 {step['attempt_count']} 次"
             )
             if step.get("result"):
-                lines.append(f"     结果：{json.dumps(step['result'], ensure_ascii=False, sort_keys=True)}")
+                lines.append("     结果已保存在本机。" if not self._advanced_details.get()
+                             else f"     详细结果：{json.dumps(step['result'], ensure_ascii=False, sort_keys=True)}")
             if step.get("failure_reason"):
-                lines.append(f"     原因：{step['failure_reason']}")
+                lines.append("     本步骤未成功，详细原因见高级记录。" if not self._advanced_details.get()
+                             else f"     详细原因：{step['failure_reason']}")
         activities = self.service.activities_for_run(str(run["run_id"]))
         if activities:
             lines.append("本地提醒与记录：")
@@ -319,23 +340,77 @@ class WorkflowCenterWindow:
         ttk.Label(frame, text="说明").grid(row=1, column=0, sticky="w", pady=3)
         description = tk.StringVar(value=str(workflow["description"]) if workflow else "")
         ttk.Entry(frame, textvariable=description).grid(row=1, column=1, sticky="ew", pady=3)
-        ttk.Label(
-            frame,
-            text="在下面编辑严格 JSON：2–8 步，只接受 device_status、diagnostic_summary、workspace_check、authorized_targets_check、notification、record_event、execution_summary、approval、workspace_launch。工作空间启动必须紧邻匹配的审批步骤。",
-            wraplength=720,
-        ).grid(row=2, column=0, columnspan=2, sticky="w", pady=(8, 4))
-        definition_text = tk.Text(frame, wrap="none", height=28)
-        definition_text.grid(row=3, column=0, columnspan=2, sticky="nsew")
-        frame.rowconfigure(3, weight=1)
-        definition = workflow["definition"] if workflow else _demo_definition()
-        definition_text.insert("1.0", json.dumps(definition, ensure_ascii=False, indent=2))
+        # Simple presets make ordinary workflow creation possible without exposing JSON.
+        # Existing/custom definitions remain unchanged unless explicitly edited.
+        templates = {
+            "设备健康巡查": device_health_example(),
+            "健康巡查并记录": local_health_followup_example(),
+        }
+        keep_label = "保留当前步骤"
+        selected = tk.StringVar(value=keep_label if workflow else "设备健康巡查")
+        options = ([keep_label] if workflow else []) + list(templates)
+        ttk.Label(frame, text="执行方案").grid(row=2, column=0, sticky="w", pady=(8, 4))
+        template_combo = ttk.Combobox(frame, textvariable=selected, values=options, state="readonly")
+        template_combo.grid(row=2, column=1, sticky="ew", pady=(8, 4))
+        steps_summary = tk.StringVar()
+        ttk.Label(frame, textvariable=steps_summary, wraplength=700, justify="left").grid(
+            row=3, column=0, columnspan=2, sticky="w", pady=(6, 6),
+        )
+        technical_note = ttk.Label(
+            frame, text="仅供需要自定义复杂步骤的人使用；保存前仍会检查步骤及权限。",
+            wraplength=700,
+        )
+        technical_note.grid(row=4, column=0, columnspan=2, sticky="w")
+        technical_note.grid_remove()
+        definition_text = tk.Text(frame, wrap="none", height=21)
+        definition_text.grid(row=5, column=0, columnspan=2, sticky="nsew")
+        definition_text.grid_remove()
+        advanced_open = tk.BooleanVar(value=False)
+
+        def current_definition() -> dict:
+            if selected.get() == keep_label and workflow is not None:
+                return workflow["definition"]
+            return templates[selected.get()][2]
+
+        def refresh_template(_event=None) -> None:
+            definition = current_definition()
+            step_titles = [WORKFLOW_STEP_TITLES.get(str(step.get("type")), "其他已保存步骤")
+                           for step in definition.get("steps", [])]
+            steps_summary.set("将按顺序完成：\n" + "\n".join(
+                f"{index}. {label}" for index, label in enumerate(step_titles, 1)
+            ))
+            definition_text.delete("1.0", "end")
+            definition_text.insert("1.0", json.dumps(definition, ensure_ascii=False, indent=2))
+            if workflow is None:
+                name_value, desc_value, _ = templates[selected.get()]
+                name.set(name_value)
+                description.set(desc_value)
+
+        def toggle_advanced() -> None:
+            advanced_open.set(not advanced_open.get())
+            if advanced_open.get():
+                technical_note.grid()
+                definition_text.grid()
+                frame.rowconfigure(5, weight=1)
+                advanced_button.configure(text="收起高级编辑")
+            else:
+                technical_note.grid_remove()
+                definition_text.grid_remove()
+                frame.rowconfigure(5, weight=0)
+                advanced_button.configure(text="高级编辑步骤…")
+
+        template_combo.bind("<<ComboboxSelected>>", refresh_template)
+        advanced_button = ttk.Button(frame, text="高级编辑步骤…", command=toggle_advanced)
+        advanced_button.grid(row=6, column=0, columnspan=2, sticky="w", pady=(4, 4))
+        refresh_template()
 
         buttons = ttk.Frame(frame)
-        buttons.grid(row=4, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        buttons.grid(row=7, column=0, columnspan=2, sticky="w", pady=(8, 0))
 
         def save() -> None:
             try:
-                parsed = json.loads(definition_text.get("1.0", "end-1c"))
+                parsed = (json.loads(definition_text.get("1.0", "end-1c"))
+                          if advanced_open.get() else current_definition())
                 if workflow is None:
                     self.service.create_workflow(name.get(), description.get(), parsed)
                 else:
