@@ -67,6 +67,14 @@ class PrototypeTkTests(unittest.TestCase):
         self.assertEqual(app.preview_title.cget("text"), "权限管理")
         app._nav_buttons["settings"].invoke()
         self.assertEqual(app.preview_title.cget("text"), "设置")
+        app._nav_buttons["windows"].invoke()
+        self.assertEqual(app.preview_title.cget("text"), "运行窗口")
+        app._nav_buttons["workspace"].invoke()
+        self.assertEqual(app.preview_title.cget("text"), "工作空间")
+        app.show_dashboard()
+        app._on_control_k()
+        self.root.update()
+        self.assertEqual(app.preview_title.cget("text"), "快捷命令")
         self.assertIn("不会读取、授予或撤销", prototype.ROUTES["permissions"][1])
         self.assertIn("不会读取或写入", prototype.ROUTES["settings"][1])
 
@@ -87,3 +95,4 @@ class PrototypeTkTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
