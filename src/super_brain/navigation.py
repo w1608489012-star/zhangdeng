@@ -102,9 +102,9 @@ def feature_status(snapshot: DiagnosticSnapshot | None, feature: NavigationFeatu
                or skill_map[skill_id].enabled is None for skill_id in feature.skill_ids):
             return "状态未知"
     if status.can_execute == "runtime_check_required":
-        return "运行时复核"
+        return "使用前需检查"
     if status.can_execute == "target_recheck_required" or status.permission_configured == "per_operation":
-        return "使用时复核"
+        return "使用前需确认"
     if status.can_execute == "blocked":
         return "当前不可用"
     return "可打开"
@@ -117,36 +117,36 @@ def feature_detail_lines(
     if snapshot is None:
         return (
             feature.description,
-            "功能已登记；当前平台、技能和授权状态尚未检查。",
-            "打开此入口只进行导航，不代表执行授权。",
+            "尚未检查功能是否可用，请刷新状态。",
+            "打开页面不会执行操作；真正操作前仍须确认。",
         )
     status = _module_status(snapshot, feature.module_id)
     if status is None:
-        return (feature.description, "模块状态未知或无法读取。", "打开此入口不会改变权限。")
+        return (feature.description, "暂时无法确认功能状态。", "打开页面不会更改权限。")
 
-    dependencies = _bool_label(status.dependencies_available, yes="可导入", no="不可用")
+    dependencies = _bool_label(status.dependencies_available, yes="正常", no="不可用")
     platform_label = _PLATFORM_LABELS.get(status.platform_support, "平台状态未知")
     permission_label = _PERMISSION_LABELS.get(status.permission_configured, "授权状态未知")
     execution_label = _EXECUTION_LABELS.get(status.can_execute, "执行状态未知")
     lines = [
         feature.description,
-        f"功能模块：{'已安装' if status.present is True else '未安装' if status.present is False else '状态未知'}；"
-        f"依赖：{dependencies}；平台：{platform_label}。",
+        f"功能准备情况：{'已就绪' if status.present is True else '暂不可用' if status.present is False else '待检查'}；"
+        f"运行条件：{dependencies}；系统支持：{platform_label}。",
     ]
     skill_map = {item.skill_id: item for item in snapshot.skills}
     if feature.skill_ids:
-        lines.append("技能状态：" + "；".join(
+        lines.append("相关功能状态：" + "；".join(
             _skill_label(skill_id, skill_map.get(skill_id)) for skill_id in feature.skill_ids
         ))
     else:
-        lines.append("技能状态：此入口本身不直接调用执行技能。")
+        lines.append("此入口只打开页面，不会直接执行操作。")
     lines.extend((f"授权：{permission_label}。", f"执行状态：{execution_label}。"))
     reasons = _unavailable_reasons(snapshot, feature, status)
     if reasons:
         lines.append("当前不可用原因：" + "；".join(reasons) + "。")
     else:
-        lines.append("当前不可用原因：未发现明确阻止项；操作时仍以原服务复核结果为准。")
-    lines.append("导航不会修改系统权限，也不会绕过技能、审批或目标检查。")
+        lines.append("目前未发现明确限制；实际使用时仍须再次检查。")
+    lines.append("打开页面不会更改权限，也不会跳过必要确认。")
     return tuple(lines)
 
 
@@ -161,13 +161,13 @@ def _unavailable_reasons(
 ) -> list[str]:
     reasons: list[str] = []
     if status.present is False:
-        reasons.append("功能模块代码未找到")
+        reasons.append("功能尚未准备好")
     elif status.present is None:
-        reasons.append("功能安装状态未知")
+        reasons.append("功能是否可用尚不明确")
     if status.dependencies_available is False:
-        reasons.append("模块依赖无法导入")
+        reasons.append("功能所需条件不满足")
     elif status.dependencies_available is None:
-        reasons.append("模块依赖状态未知")
+        reasons.append("功能所需条件尚未确认")
     if status.platform_support == "unsupported":
         reasons.append("当前平台不支持")
     elif status.platform_support == "unknown":
@@ -177,11 +177,11 @@ def _unavailable_reasons(
         for skill_id in feature.skill_ids:
             skill = skill_map.get(skill_id)
             if skill is None or skill.registered is None or skill.enabled is None:
-                reasons.append(f"技能 {skill_id} 状态未知")
+                reasons.append("相关功能状态暂时无法确认")
             elif skill.registered is False:
-                reasons.append(f"技能 {skill_id} 未登记")
+                reasons.append("相关功能尚未准备好")
             elif skill.enabled is False:
-                reasons.append(f"技能 {skill_id} 已停用")
+                reasons.append("相关功能已停用")
     if status.permission_configured == "not_configured":
         reasons.append("尚未配置可用授权")
     elif status.permission_configured == "unknown":
@@ -195,10 +195,10 @@ def _unavailable_reasons(
 
 def _skill_label(skill_id: str, status: SkillStatus | None) -> str:
     if status is None or status.registered is None or status.enabled is None:
-        return f"{skill_id} 状态未知"
+        return "暂时无法确认"
     if not status.registered:
-        return f"{skill_id} 未登记"
-    return f"{skill_id} {'已启用' if status.enabled else '已停用'}"
+        return "尚未准备好"
+    return "已开启" if status.enabled else "已停用"
 
 
 def _bool_label(value: bool | None, *, yes: str = "存在", no: str = "缺失") -> str:
