@@ -23,7 +23,7 @@
 ## 回归证据
 
 - 阶段 A 的 `tests/test_ui_close01_regressions.py` 与既有 S1 定向回归：**61 passed / 0 failed**；`python -m compileall -q src tests` 通过。
-- 阶段 B 的扩展回归、Windows Codex 本地环境及明确 skip/deselect 数量见 [`ZD-CLOSEOUT-01-UI-UNIFICATION.md`](ZD-CLOSEOUT-01-UI-UNIFICATION.md)。
+- 阶段 B 将在后续层叠 Draft PR 的独立报告中记录完整扩展回归与界面整合证据。
 - 本机结果不是 Windows Server 2022 / Python 3.13.17 Actions，也不是 `Zhangdeng-UAT` 标准账户实机验收。
 
 ## 尚未闭合
