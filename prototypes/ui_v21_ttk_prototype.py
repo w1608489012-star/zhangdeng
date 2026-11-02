@@ -815,9 +815,11 @@ def _capture_window(root: tk.Tk, path: Path) -> None:
     )
     if result != 0:
         raise OSError(result, "DwmGetWindowAttribute(DWMWA_EXTENDED_FRAME_BOUNDS) failed.")
-    # Check against both raw Windows work-area coordinates and a conservative
-    # DPI-scaled interpretation before Pillow reads any desktop pixels. If the
-    # API coordinate spaces cannot be reconciled, capture fails closed.
+    # DWM frame bounds and Windows work-area metrics may use different
+    # coordinate spaces in a DPI-virtualized process. Estimate a mapping from
+    # the DWM frame width and Tk client width for this bounds check only; this
+    # is not a Windows display-DPI measurement. If the ratio is implausible or
+    # the mapped work area does not contain the full window, fail closed.
     work_area = RECT()
     if not user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(work_area), 0):  # SPI_GETWORKAREA
         raise ctypes.WinError()
