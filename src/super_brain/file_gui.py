@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import threading
 import tkinter as tk
 from concurrent.futures import Future
@@ -18,6 +19,7 @@ from .tasking import (
     TaskService,
     execute_file_search_and_audit,
 )
+from .ui_copy import decision_label, event_label, reason_label, safe_error_message, skill_label, state_label, task_state_label
 
 
 class FileWorkspaceWindow:
@@ -179,10 +181,9 @@ class FileWorkspaceWindow:
 
         history = ttk.LabelFrame(outer, text="最近文件任务与恢复检查", padding=6)
         history.pack(fill="x")
-        self.plans = ttk.Treeview(history, columns=("task", "state", "created", "count"), show="headings", height=4)
+        self.plans = ttk.Treeview(history, columns=("state", "created", "count"), show="headings", height=4)
         for key, label, width in (
-            ("task", "任务 ID", 360), ("state", "计划状态", 180),
-            ("created", "创建时间 UTC", 220), ("count", "项目数", 90),
+            ("state", "当前状态", 180), ("created", "创建时间", 220), ("count", "项目数", 90),
         ):
             self.plans.heading(key, text=label)
             self.plans.column(key, width=width, anchor="w")
@@ -192,6 +193,7 @@ class FileWorkspaceWindow:
         ttk.Button(plan_buttons, text="刷新任务", command=self.refresh_plans).pack(side="left")
         ttk.Button(plan_buttons, text="检查异常中断文件状态", command=self.inspect_selected_recovery).pack(side="left", padx=4)
         ttk.Button(plan_buttons, text="重新预览可安全继续项", command=self.prepare_selected_recovery).pack(side="left")
+        ttk.Button(plan_buttons, text="查看详细记录（高级）", command=self.show_selected_plan_details).pack(side="left", padx=4)
 
     def _selected_directory(self) -> dict | None:
         index = self.directory_combo.current()
@@ -211,7 +213,7 @@ class FileWorkspaceWindow:
             grants = {grant["permission"]: bool(grant["enabled"]) for grant in item["grants"]}
             state = "已启用" if item["enabled"] else "已停用"
             values.append(
-                f"#{item['id']}｜{state}｜搜索:{'允许' if grants.get('filesystem.search') else '未授权'}｜"
+                f"{state}｜搜索:{'允许' if grants.get('filesystem.search') else '未授权'}｜"
                 f"重命名:{'允许' if grants.get('filesystem.rename') else '未授权'}｜"
                 f"打开目录:{'允许' if grants.get('filesystem.open_directory') else '未授权'}｜{item['canonical_path']}"
             )
@@ -246,8 +248,8 @@ class FileWorkspaceWindow:
                 )
                 self.refresh_plans()
                 status_message = (
-                    f"{message}排队任务取消状态未知；任务 ID {task_id} 仍被保留，不能重试执行。"
-                    f"可再次尝试取消并检查任务队列。原因：{exc}"
+                    f"{message}排队任务取消状态未知；不能重试执行。"
+                    "请再次尝试取消，并在详细记录中核对当前状态。"
                 )
             else:
                 self._waiting_request = None
@@ -280,8 +282,8 @@ class FileWorkspaceWindow:
         self.retry_button.configure(state="disabled")
         self.cancel_button.configure(state="normal")
         self.result_status.set(
-            f"{context}排队任务取消状态未知；任务 ID {task_id} 仍被保留，不能重试执行。"
-            f"可再次尝试取消并检查任务队列。原因：{error}"
+            f"{context}排队任务取消状态未知；不能重试执行。"
+            "请再次尝试取消，并在详细记录中核对当前状态。"
         )
 
     def register_directory(self) -> None:
@@ -289,11 +291,11 @@ class FileWorkspaceWindow:
         if not path:
             return
         allow_search = messagebox.askyesno(
-            "本地目录授权", "允许 file.search 递归读取此目录下的文件名和基础元数据吗？\n不会读取文件正文。",
+            "本地目录授权", "允许文件搜索功能在此目录及其子目录中读取文件名和基础信息吗？\n不会读取文件正文。",
             parent=self.window,
         )
         allow_rename = messagebox.askyesno(
-            "写入授权确认", "另行允许 file.rename 在此目录内重命名你选定的普通文件吗？\n每个计划仍需逐项预览并再次确认。",
+            "写入授权确认", "另行允许文件重命名功能在此目录内更改你选定的普通文件名吗？\n每个计划仍需逐项预览并再次确认。",
             parent=self.window,
         )
         allow_open_directory = messagebox.askyesno(
@@ -308,7 +310,7 @@ class FileWorkspaceWindow:
                 allow_open_directory=allow_open_directory,
             )
         except (OSError, ValueError) as exc:
-            messagebox.showerror("目录未授权", str(exc), parent=self.window)
+            messagebox.showerror("目录未授权", safe_error_message("当前操作", exc), parent=self.window)
             return
         self._invalidate_search_results("目录登记已变化；旧搜索结果已清除。")
         self.refresh_directories()
@@ -327,7 +329,7 @@ class FileWorkspaceWindow:
         try:
             self.service.set_file_directory_enabled(int(item["id"]), enabled)
         except Exception as exc:
-            messagebox.showerror("目录权限未改变", str(exc), parent=self.window)
+            messagebox.showerror("目录权限未改变", safe_error_message("当前操作", exc), parent=self.window)
             return
         self._invalidate_search_results("目录权限已变化；旧搜索结果已清除。")
         self.refresh_directories()
@@ -357,7 +359,7 @@ class FileWorkspaceWindow:
         try:
             self.service.set_file_directory_grant(int(item["id"]), skill_id, permission, enabled)
         except Exception as exc:
-            messagebox.showerror("目录权限未改变", str(exc), parent=self.window)
+            messagebox.showerror("目录权限未改变", safe_error_message("当前操作", exc), parent=self.window)
             return
         self._invalidate_search_results("目录权限已变化；旧搜索结果已清除。")
         self.refresh_directories()
@@ -408,7 +410,7 @@ class FileWorkspaceWindow:
             )
             self._invalidate_search_results("搜索中…旧结果已清除。")
         except Exception as exc:
-            messagebox.showerror("搜索未能开始", str(exc), parent=self.window)
+            messagebox.showerror("搜索未能开始", safe_error_message("当前操作", exc), parent=self.window)
             return
         self.page_var.set(options.page)
         self._current_options = options
@@ -442,7 +444,7 @@ class FileWorkspaceWindow:
                     "排队任务取消失败。", exc,
                 )
                 self.refresh_plans()
-                messagebox.showwarning("不能取消排队任务", str(exc), parent=self.window)
+                messagebox.showwarning("不能取消排队任务", safe_error_message("当前操作", exc , uncertain=True), parent=self.window)
                 return
             self._waiting_request = None
             self._waiting_cancel_uncertain_task_id = None
@@ -460,7 +462,7 @@ class FileWorkspaceWindow:
                 self.service.cancel_file_plan(self._active_task_id)
                 self.result_status.set("已请求停止批次；当前文件操作完成后会停止后续项目。")
             except Exception as exc:
-                messagebox.showwarning("不能取消当前计划", str(exc), parent=self.window)
+                messagebox.showwarning("不能取消当前计划", safe_error_message("当前操作", exc , uncertain=True), parent=self.window)
 
     def _schedule_poll(self) -> None:
         if self._poll_id is None and not self._closed:
@@ -515,8 +517,8 @@ class FileWorkspaceWindow:
                         self.retry_button.configure(state="disabled")
                         self.cancel_button.configure(state="normal")
                         self.result_status.set(
-                            f"目录或授权已变化；旧搜索不会重试，任务 ID {task_id} "
-                            f"仍保留，当前状态：{state}。请核对任务队列。"
+                            f"目录或授权已变化；旧搜索不会重试，当前状态：{task_state_label(state)}。"
+                            "请在详细记录中核对任务队列。"
                         )
                     else:
                         self._waiting_request = None
@@ -525,8 +527,7 @@ class FileWorkspaceWindow:
                         self.retry_button.configure(state="disabled")
                         self.cancel_button.configure(state="disabled")
                         self.result_status.set(
-                            f"目录或授权已变化；旧搜索未重试，任务 ID {task_id} "
-                            f"当前状态：{state}。"
+                            f"目录或授权已变化；旧搜索未重试，当前状态：{task_state_label(state)}。"
                         )
                 self.refresh_plans()
                 if self._closing_after_task:
@@ -566,7 +567,7 @@ class FileWorkspaceWindow:
                 if kind is not None and request is not None and task_id:
                     self._retain_waiting_task_after_cancel_failure(
                         kind, request, cancel_event, str(task_id), search_generation,
-                        f"关闭期间任务状态为 {status}，尚未确认进入终态。",
+                        "关闭期间，排队任务最终状态尚未确认。",
                         RuntimeError(f"不能安全确认任务 {task_id} 已停止"),
                     )
                     self.refresh_plans()
@@ -586,7 +587,9 @@ class FileWorkspaceWindow:
                 self._active_request = request
                 self.cancel_button.configure(state="normal")
                 self.retry_button.configure(state="normal")
-                self.result_status.set(f"尚未开始文件读取或写入；任务已留在本地队列：{exc}")
+                self.result_status.set(
+                    f"尚未开始文件读取或写入；任务仍在本地队列。等待原因：{reason_label(getattr(exc, 'reason_code', None))}"
+                )
             else:
                 self._active_request = None
                 self.result_status.set("调度等待期间任务状态发生变化；请查看计划与队列记录。")
@@ -603,13 +606,13 @@ class FileWorkspaceWindow:
                 if self._closing_after_task:
                     self._destroy()
                 return
-            self.result_status.set(f"任务未能完成：{exc}")
+            self.result_status.set(safe_error_message("文件任务", exc))
             if task_id:
                 if kind == "search":
                     self.service.fail_file_search(task_id, str(exc))
                 elif kind == "rename":
                     self.service.fail_file_plan_before_claim(task_id, str(exc))
-            messagebox.showerror("文件任务失败", str(exc), parent=self.window)
+            messagebox.showerror("文件任务失败", safe_error_message("当前操作", exc), parent=self.window)
         else:
             self._active_request = None
             self._waiting_request = None
@@ -639,8 +642,9 @@ class FileWorkspaceWindow:
                 )
                 if result.errors:
                     messagebox.showwarning(
-                        "部分目录无法读取", "搜索已完成，遇到以下读取问题（仅显示前 5 项）：\n\n"
-                        + "\n".join(result.errors[:5]), parent=self.window,
+                        "部分目录无法读取",
+                        f"搜索已完成，但有 {len(result.errors)} 项无法读取。请检查目录是否仍存在且已授权，再决定是否重新搜索。",
+                        parent=self.window,
                     )
             elif kind == "rename":
                 self.result_status.set(
@@ -664,7 +668,7 @@ class FileWorkspaceWindow:
         try:
             self.service.open_file_containing_directory(int(directory["id"]), paths[0])
         except Exception as exc:
-            messagebox.showerror("不能打开文件目录", str(exc), parent=self.window)
+            messagebox.showerror("不能打开文件目录", safe_error_message("当前操作", exc), parent=self.window)
 
     def show_organization_suggestions(self) -> None:
         directory = self._selected_directory()
@@ -675,11 +679,12 @@ class FileWorkspaceWindow:
         try:
             suggestions = self.service.suggest_file_organization(int(directory["id"]), paths)
         except Exception as exc:
-            messagebox.showerror("无法生成建议", str(exc), parent=self.window)
+            messagebox.showerror("无法生成建议", safe_error_message("当前操作", exc), parent=self.window)
             return
         text = "按扩展名生成的只读方案；没有创建目录或移动文件：\n\n"
         text += "\n".join(
-            f"{Path(item.source_path).name} → {item.suggested_directory}/{Path(item.suggested_path).name} [{item.status}] {item.detail}"
+            f"{Path(item.source_path).name} → {Path(item.suggested_path).name}｜"
+            f"{'可作为整理建议' if item.status in {'ready', 'suggested', 'ok'} else '当前不能用于整理'}"
             for item in suggestions
         )
         messagebox.showinfo("整理建议预览", text, parent=self.window)
@@ -708,13 +713,13 @@ class FileWorkspaceWindow:
                 return True
         except (AttributeError, tk.TclError):
             self.result_status.set(
-                f"重命名预览窗口状态未知；任务 ID {self._rename_preview_task_id or '未知'} 仍被保留。"
+                "重命名预览窗口状态未知；预览仍保留，取消状态尚未核实。"
             )
             return True
         preview = self._rename_preview_preview
         if preview is None:
             self.result_status.set(
-                f"重命名预览窗口已关闭，但任务 ID {self._rename_preview_task_id or '未知'} 状态未知。"
+                "重命名预览窗口已关闭，但任务状态仍未知；记录已保留供再次检查。"
             )
             return True
         self._close_rename_preview(preview, dialog)
@@ -746,16 +751,16 @@ class FileWorkspaceWindow:
                 current = self.store.get_task(task_id)
                 if current is None or str(current["status"]) != "cancelled":
                     raise RuntimeError("取消请求后未能确认任务已进入取消状态")
-                message = f"重命名计划已取消；任务 ID {task_id}。"
+                message = "重命名计划已取消。"
             elif status == "cancelled":
-                message = f"重命名计划已取消；任务 ID {task_id}。"
+                message = "重命名计划已取消。"
             elif status in {"pending", "running"}:
                 message = (
-                    f"任务 ID {task_id} 当前状态为 {status}；关闭预览不会撤销已确认的任务。"
-                    "请在任务记录中核对执行状态。"
+                    f"当前状态为“{task_state_label(status)}”；关闭预览不会撤销已确认的任务。"
+                    "请在详细记录中核对执行状态。"
                 )
             elif status in {"failed", "completed"}:
-                message = f"任务 ID {task_id} 已结束，当前状态为 {status}；关闭预览不会改写结果。"
+                message = f"计划已结束，当前状态为“{task_state_label(status)}”；关闭预览不会改写结果。"
             else:
                 raise RuntimeError(f"无法安全判定文件任务状态：{status}")
         except Exception as exc:
@@ -765,11 +770,11 @@ class FileWorkspaceWindow:
             except Exception:
                 pass
             if current is not None and str(current["status"]) == "cancelled":
-                message = f"重命名计划已取消；任务 ID {task_id}。"
+                message = "重命名计划已取消。"
             else:
                 self._rename_preview_resolving = False
                 self.result_status.set(
-                    f"任务 ID {task_id or '未知'} 的取消状态未知；预览仍保留，未宣称已取消。原因：{exc}"
+                    "取消状态未知；预览仍保留，没有宣称已取消。请勿重试，先在详细记录中核对当前状态。"
                 )
                 if notify:
                     try:
@@ -809,7 +814,7 @@ class FileWorkspaceWindow:
             rule = self._rule()
             preview = self.service.prepare_file_rename(int(directory["id"]), paths, rule)
         except Exception as exc:
-            messagebox.showerror("不能建立重命名预览", str(exc), parent=self.window)
+            messagebox.showerror("不能建立重命名预览", safe_error_message("当前操作", exc), parent=self.window)
             self.refresh_plans()
             return
         self._current_rule = rule
@@ -889,11 +894,11 @@ class FileWorkspaceWindow:
                 except Exception:
                     pass
                 self.result_status.set(
-                    f"任务 ID {preview.task_id or '未知'} 的确认/提交状态需核对"
-                    f"{'；当前状态：' + str(current['status']) if current is not None else ''}。原因：{exc}"
+                    "确认或提交状态需要核对；没有将未知结果当作成功。"
+                    "请勿重复提交，先在详细记录中核对当前状态。"
                 )
                 try:
-                    messagebox.showerror("重命名计划状态需核对", self.result_status.get(), parent=dialog)
+                    messagebox.showwarning("重命名计划状态需核对", self.result_status.get(), parent=dialog)
                 except tk.TclError:
                     pass
                 try:
@@ -940,7 +945,7 @@ class FileWorkspaceWindow:
         kind, request, cancel_event, task_id, search_generation = waiting
         if self._waiting_cancel_uncertain_task_id == task_id:
             self.result_status.set(
-                f"任务 ID {task_id} 的取消状态未知；已禁止重试执行，请先再次取消并检查任务队列。"
+                "取消结果尚未确认；本次计划不会重试。请先在详细记录中核对任务状态，再决定下一步。"
             )
             return
         try:
@@ -976,8 +981,8 @@ class FileWorkspaceWindow:
                 self.retry_button.configure(state="disabled")
                 self.cancel_button.configure(state="disabled")
                 self.result_status.set(
-                    f"旧搜索未重试；任务 ID {task_id} 当前状态为 {task['status']}，"
-                    "请查看任务记录。"
+                    f"旧搜索未重试；当前状态为“{task_state_label(task['status'])}”。"
+                    "请在详细记录中核对任务。"
                 )
                 self.refresh_plans()
                 return
@@ -1014,7 +1019,9 @@ class FileWorkspaceWindow:
                 future = self.executor.submit(self.service.execute_file_rename_request, request)
                 self._active_cancel = None
         except Exception as exc:
-            self.result_status.set(f"任务仍在队列；本次重新提交未开始：{exc}")
+            self.result_status.set(
+                "任务仍在队列；本次重新提交未开始。请核对当前状态后再操作。"
+            )
             return
         self._waiting_request = None
         self._active_future = future
@@ -1028,6 +1035,47 @@ class FileWorkspaceWindow:
         self.result_status.set("使用原有用户确认再次请求调度；仍会重新检查授权和设备状态。")
         self._schedule_poll()
 
+    def show_selected_plan_details(self) -> None:
+        task_id = self._selected_plan_id()
+        if not task_id:
+            messagebox.showinfo("文件任务记录", "请先选择一条记录。", parent=self.window)
+            return
+        try:
+            task = self.store.get_task(task_id)
+            events = self.store.task_events(task_id)
+        except Exception as exc:
+            messagebox.showerror("文件任务记录", safe_error_message("详细记录", exc), parent=self.window)
+            return
+        if task is None:
+            messagebox.showwarning("文件任务记录", "这条记录当前无法读取；请刷新列表后再查看。", parent=self.window)
+            return
+        lines = [
+            "详细本地记录（仅在当前电脑显示）",
+            f"记录编号：{task['task_id']}",
+            f"当前状态：{task_state_label(task['status'])}",
+            f"操作类型：{skill_label(task['skill_id'])}",
+            f"授权决定：{decision_label(task['authorization_decision'])}",
+            f"创建时间：{task['created_at_utc']}",
+            f"失败记录：{'有记录，原文未在此页展开' if task['failure_reason'] else '无'}",
+            "状态变化：",
+        ]
+        lines.extend(
+            f"  {event['occurred_at_utc']}｜{event_label(event['event_name'])}｜"
+            f"{task_state_label(event['status'])}｜{event['details_json']}"
+            for event in events
+        )
+        dialog = tk.Toplevel(self.window)
+        dialog.title("文件任务详细记录（高级）")
+        dialog.transient(self.window)
+        dialog.geometry("760x520")
+        body = ttk.Frame(dialog, padding=10)
+        body.pack(fill="both", expand=True)
+        view = tk.Text(body, wrap="word", height=20)
+        view.pack(fill="both", expand=True)
+        view.insert("1.0", "\n".join(lines))
+        view.configure(state="disabled")
+        ttk.Button(body, text="关闭", command=dialog.destroy).pack(anchor="e", pady=(6, 0))
+
     def refresh_plans(self) -> None:
         for row_id in self.plans.get_children():
             self.plans.delete(row_id)
@@ -1035,7 +1083,7 @@ class FileWorkspaceWindow:
             items = self.store.file_operation_items(str(plan["task_id"]))
             self.plans.insert(
                 "", "end", iid=str(plan["task_id"]),
-                values=(plan["task_id"], plan["state"], plan["created_at_utc"], len(items)),
+                values=(task_state_label(plan["state"]), plan["created_at_utc"], len(items)),
             )
 
     def _selected_plan_id(self) -> str | None:
@@ -1050,7 +1098,7 @@ class FileWorkspaceWindow:
         try:
             outcomes = self.service.inspect_file_recovery(task_id)
         except Exception as exc:
-            messagebox.showerror("恢复检查失败", str(exc), parent=self.window)
+            messagebox.showerror("恢复检查失败", safe_error_message("当前操作", exc), parent=self.window)
             return
         if not outcomes:
             messagebox.showinfo("恢复检查", "没有待检查项目。", parent=self.window)
@@ -1059,7 +1107,7 @@ class FileWorkspaceWindow:
         messagebox.showinfo(
             "恢复检查结果",
             "本次只检查状态，没有执行写入：\n\n" + "\n".join(
-                f"项目 {item['item_index']}：{item['state']}｜{item['reason']}"
+                f"项目 {int(item['item_index']) + 1}：{task_state_label(item['state'])}｜{reason_label(item['reason'])}"
                 for item in outcomes
             ),
             parent=self.window,
@@ -1076,7 +1124,7 @@ class FileWorkspaceWindow:
         try:
             preview = self.service.prepare_file_recovery(task_id)
         except Exception as exc:
-            messagebox.showerror("不能建立恢复预览", str(exc), parent=self.window)
+            messagebox.showerror("不能建立恢复预览", safe_error_message("当前操作", exc), parent=self.window)
             self.refresh_plans()
             return
         self._show_rename_preview(preview)
@@ -1087,21 +1135,17 @@ class FileWorkspaceWindow:
             return True
         preview = getattr(self, "_rename_preview_preview", None)
         if preview is None:
-            task_id = getattr(self, "_rename_preview_task_id", None) or "未知"
             self.result_status.set(
-                f"重命名预览任务 ID {task_id} 状态未知；"
-                "正常关闭已暂缓，应用退出时由持久任务记录保留待检查状态。"
+                "重命名预览状态未知；正常关闭已暂缓，应用退出时会保留记录供再次检查。"
             )
             return force
 
         self._close_rename_preview(preview, dialog, notify=not force)
         if getattr(self, "_rename_preview_dialog", None) is None:
             return True
-        task_id = getattr(self, "_rename_preview_task_id", None) or str(preview.task_id or "未知")
         if force:
             self.result_status.set(
-                f"应用正在退出；重命名任务 ID {task_id} 的取消状态未知。"
-                "未宣称已取消；持久任务记录保留供下次检查。"
+                "应用正在退出；重命名任务的取消状态未知。未宣称已取消；记录已保留供再次检查。"
             )
             return True
         return False

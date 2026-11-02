@@ -40,6 +40,7 @@ from .sampler import create_system_sampler
 from .session import open_monitor_store
 from .single_instance import SingleInstanceGuard
 from .storage import LocalStore
+from .ui_copy import decision_label, event_label, reason_label, safe_error_message, skill_label, task_state_label
 from .ui_preferences import (
     DEFAULT_PREFERENCES, UIPreferences, apply_preferences, configure_ui_styles,
     load_preferences, preferences_path, save_preferences, ui_palette,
@@ -52,6 +53,7 @@ from .tasking import (
 )
 from .trends import TrendAnalyzer
 from .window_lifecycle import raise_if_open, reuse_or_create_window
+from .ui_copy import decision_label, event_label, safe_error_message, skill_label, task_state_label
 
 INSTANCE_MUTEX_NAME = r"Local\SuperBrain.V01.SingleInstance"
 
@@ -1740,7 +1742,7 @@ class SuperBrainApp:
             try:
                 current_skill = self.task_service.skills.get(command.required_skill)
             except ValueError as exc:
-                messagebox.showwarning("技能不可用", str(exc), parent=self.root)
+                messagebox.showwarning("技能不可用", safe_error_message("当前操作", exc), parent=self.root)
                 return False
             if not current_skill.enabled:
                 messagebox.showwarning(
@@ -1911,12 +1913,9 @@ class SuperBrainApp:
             errors.append((name, exc))
 
     def _show_monitor_update_warning(self, errors: list[tuple[str, Exception]]) -> None:
-        details = "；".join(
-            f"{name}（{type(exc).__name__}）" for name, exc in errors[:4]
-        )
         try:
-            self.status_var.set("监测仍在运行；部分状态更新失败")
-            self.reason_var.set(f"本次样本已记录；受影响步骤：{details}")
+            self.status_var.set("监测仍在运行；部分设备信息暂时无法更新。")
+            self.reason_var.set("本次样本已记录；设备信息暂不可用，监测会继续。")
         except Exception:
             # A broken Tk variable must not stop timer recovery.
             pass
@@ -1939,12 +1938,12 @@ class SuperBrainApp:
         except Exception as close_exc:
             pause_error = close_exc
         self.after_id = None
-        detail = f"{type(exc).__name__}: {exc}"
+        detail = safe_error_message("监测更新", exc)
         if pause_error is not None:
-            detail += f"\n关闭当前事件记录也失败：{pause_error}"
+            detail += "\n监测暂停状态需要核对；请重新查看当前状态。"
         try:
             self.toggle_button.configure(text="开始监测")
-            self.status_var.set(f"{stage}失败，监测已暂停")
+            self.status_var.set("监测更新未完成，已尝试暂停监测")
             self.reason_var.set(detail)
         except Exception:
             pass
@@ -2045,9 +2044,7 @@ class SuperBrainApp:
             "silenced": "暂时静默（监测仍继续）", "resolved": "已解除",
             "unknown": "状态未知",
         }.get(str(alert["state"]), "状态待核实")
-        self.alert_var.set(
-            f"设备提醒：{translated}｜{alert['title']}｜{alert['reason_code']}"
-        )
+        self.alert_var.set(f"设备提醒：{translated}｜{alert['title']}")
 
     def _render_history(self) -> None:
         self.history_list.delete(0, tk.END)
@@ -2157,7 +2154,7 @@ class SuperBrainApp:
             try:
                 self.task_service.set_skill_enabled(skill_id, not current.enabled)
             except (ValueError, sqlite3.Error) as exc:
-                messagebox.showerror("技能中心", str(exc), parent=window)
+                messagebox.showerror("技能中心", safe_error_message("当前操作", exc), parent=window)
                 return
             render_skills()
             render_task_logs()
@@ -2198,7 +2195,7 @@ class SuperBrainApp:
             try:
                 self.task_service.register_application(selected_path)
             except (ApplicationValidationError, sqlite3.Error, ValueError) as exc:
-                messagebox.showerror("授权应用", str(exc), parent=window)
+                messagebox.showerror("授权应用", safe_error_message("当前操作", exc), parent=window)
                 return
             render_apps()
             render_task_logs()
@@ -2220,7 +2217,7 @@ class SuperBrainApp:
             try:
                 self.task_service.set_application_enabled(target_id, enabled)
             except (ValueError, sqlite3.Error) as exc:
-                messagebox.showerror("授权应用", str(exc), parent=window)
+                messagebox.showerror("授权应用", safe_error_message("当前操作", exc), parent=window)
                 return
             render_apps()
             render_task_logs()
@@ -2260,6 +2257,7 @@ class SuperBrainApp:
         task_details = tk.Text(task_detail_frame, wrap="word", state="disabled")
         task_details.pack(fill="both", expand=True)
         task_ids: list[str] = []
+        task_details_advanced = tk.BooleanVar(value=False)
 
         def render_task_detail(_event: object = None) -> None:
             selection = task_list.curselection()
@@ -2274,38 +2272,69 @@ class SuperBrainApp:
                 if task["skill_id"] == "desktop.window.switch"
                 else task["target_path"] or "无"
             )
-            lines = [
-                f"任务 ID：{task['task_id']}",
-                f"调用技能：{task['skill_id']}",
-                f"来源：{task['origin']}",
-                f"状态：{_task_status_label(str(task['status']))}",
-                f"授权决定：{task['authorization_decision']}",
-                f"目标：{target_display}",
-                f"创建：{task['created_at_utc']}",
-                f"开始：{task['started_at_utc'] or '尚未开始'}",
-                f"结束：{task['ended_at_utc'] or '尚未结束'}",
-                f"执行结果：{_pretty_task_result(task['result_json'])}",
-                f"失败原因：{task['failure_reason'] or '无'}",
-                "\n状态事件：",
-            ]
-            lines.extend(
-                f"  {event['occurred_at_utc']}｜{event['previous_status'] or '—'} → "
-                f"{event['status']}｜{event['event_name']}｜{event['details_json']}"
-                for event in self.store.task_events(task_id)
-            )
-            lines.append("\n授权审计：")
+            events = self.store.task_events(task_id)
             related_audit = [
                 item for item in self.store.permission_audit(200)
                 if item["task_id"] == task_id or item["target_id"] == task["target_id"]
             ]
-            lines.extend(
-                f"  {item['occurred_at_utc']}｜{item['action']}｜{item['decision']}｜{item['reason']}"
-                for item in related_audit
+            status = str(task["status"])
+            source_labels = {"user": "你发起", "automation": "自动化规则", "workflow": "工作流"}
+            result_summary = _task_result_summary(
+                status, str(task["skill_id"]), task["result_json"],
             )
+            lines = [
+                f"操作：{skill_label(task['skill_id'])}",
+                f"发起方式：{source_labels.get(str(task['origin']), '本地操作')}",
+                f"当前状态：{_task_status_label(status)}",
+                f"授权决定：{decision_label(task['authorization_decision'])}",
+                f"目标：{target_display}",
+                f"创建时间：{task['created_at_utc']}",
+                f"开始时间：{task['started_at_utc'] or '尚未开始'}",
+                f"结束时间：{task['ended_at_utc'] or '尚未结束'}",
+                f"执行情况：{result_summary}",
+            ]
+            if events:
+                lines.append("\n状态变化：")
+                lines.extend(
+                    f"  {event['occurred_at_utc']}｜"
+                    f"{_task_status_label(str(event['previous_status'])) if event['previous_status'] else '开始'} → "
+                    f"{_task_status_label(str(event['status']))}｜{event_label(event['event_name'])}"
+                    for event in events
+                )
+            if related_audit:
+                lines.append("\n授权记录：")
+                lines.extend(
+                    f"  {item['occurred_at_utc']}｜{decision_label(item['decision'])}"
+                    for item in related_audit
+                )
+            if task_details_advanced.get():
+                lines.extend((
+                    f"任务编号：{task['task_id']}",
+                    f"内部操作名称：{task['skill_id']}｜来源：{task['origin']}",
+                    f"原始授权决定：{task['authorization_decision']}",
+                    f"原始执行结果：{_pretty_task_result(task['result_json'])}",
+                    f"失败记录：{task['failure_reason'] or '无'}",
+                    "\n详细状态事件：",
+                ))
+                lines.extend(
+                    f"  {event['occurred_at_utc']}｜{event['previous_status'] or '—'} → "
+                    f"{event['status']}｜{event['event_name']}｜{event['details_json']}"
+                    for event in events
+                )
+                lines.append("\n详细授权记录：")
+                lines.extend(
+                    f"  {item['occurred_at_utc']}｜{item['action']}｜{item['decision']}｜{item['reason']}"
+                    for item in related_audit
+                )
             task_details.configure(state="normal")
             task_details.delete("1.0", tk.END)
             task_details.insert("1.0", "\n".join(lines))
             task_details.configure(state="disabled")
+
+        ttk.Checkbutton(
+            task_detail_frame, text="显示详细记录（高级）", variable=task_details_advanced,
+            command=render_task_detail,
+        ).pack(anchor="e", pady=(0, 4))
 
         def render_task_logs() -> None:
             task_list.delete(0, tk.END)
@@ -2314,7 +2343,7 @@ class SuperBrainApp:
                 task_ids.append(str(task["task_id"]))
                 task_list.insert(
                     tk.END,
-                    f"{task['created_at_utc']}｜{task['skill_id']}｜{_task_status_label(str(task['status']))}",
+                    f"{task['created_at_utc']}｜{skill_label(task['skill_id'])}｜{_task_status_label(str(task['status']))}",
                 )
             if task_ids:
                 task_list.selection_set(0)
@@ -2362,7 +2391,7 @@ class SuperBrainApp:
                     except RuntimeError as exc:
                         self._active_task_id = None
                         cancel_queued_button.configure(state="normal")
-                        messagebox.showerror("任务未能重试", str(exc), parent=window)
+                        messagebox.showerror("任务未能重试", safe_error_message("当前操作", exc), parent=window)
                         return
                     self._watch_task_completion(execute_button, cancel_queued_button)
                     return
@@ -2376,7 +2405,7 @@ class SuperBrainApp:
             try:
                 preview = self.task_service.prepare_launch(command_id.get(), app_ids[selection[0]])
             except (ValueError, sqlite3.Error) as exc:
-                messagebox.showerror("任务未能准备", str(exc), parent=window)
+                messagebox.showerror("任务未能准备", safe_error_message("当前操作", exc), parent=window)
                 render_task_logs()
                 return
 
@@ -2437,7 +2466,7 @@ class SuperBrainApp:
                 render_task_logs()
                 self._watch_task_completion(execute_button, cancel_queued_button)
             except (ValueError, PermissionError, sqlite3.Error, RuntimeError) as exc:
-                messagebox.showerror("任务未能启动", str(exc), parent=window)
+                messagebox.showerror("任务未能启动", safe_error_message("当前操作", exc), parent=window)
                 render_task_logs()
 
         def cancel_waiting_launch() -> None:
@@ -2447,7 +2476,7 @@ class SuperBrainApp:
             try:
                 self.task_service.cancel_task(request.authorization.task_id)
             except (ValueError, PermissionError, sqlite3.Error) as exc:
-                messagebox.showwarning("不能取消排队任务", str(exc), parent=window)
+                messagebox.showwarning("不能取消排队任务", safe_error_message("当前操作", exc , uncertain=True), parent=window)
                 return
             self._active_launch_request = None
             cancel_queued_button.configure(state="disabled")
@@ -2613,7 +2642,8 @@ class SuperBrainApp:
                 if cancel_queued_button is not None:
                     cancel_queued_button.configure(state="normal")
                 messagebox.showinfo(
-                    "任务等待调度", f"任务尚未进入执行区间，也没有启动应用。\n\n{exc}\n\n"
+                    "任务等待调度",
+                    f"任务尚未进入执行区间，也没有启动应用。\n\n等待原因：{reason_label(getattr(exc, 'reason_code', None))}\n\n"
                     "队列状态和等待原因已保存。队列条件改变后，可再次点击同一按钮重试这次已确认的请求。",
                     parent=self.root,
                 )
@@ -2644,7 +2674,7 @@ class SuperBrainApp:
                     parent=self.root,
                 )
             else:
-                messagebox.showerror("应用启动失败", str(exc), parent=self.root)
+                messagebox.showerror("应用启动失败", safe_error_message("当前操作", exc), parent=self.root)
         else:
             self._active_launch_request = None
             if cancel_queued_button is not None:
@@ -2826,7 +2856,7 @@ class SuperBrainApp:
                     manual_note.get(), confidence,
                 )
             except (ValueError, sqlite3.Error) as exc:
-                messagebox.showerror("设备档案", str(exc), parent=window)
+                messagebox.showerror("设备档案", safe_error_message("当前操作", exc), parent=window)
                 return
             manual_key.set("")
             manual_value.set("")
@@ -2878,7 +2908,7 @@ class SuperBrainApp:
                     health_case_id=health_case_id,
                 )
             except (ValueError, sqlite3.Error) as exc:
-                messagebox.showerror("第三方诊断记录", str(exc), parent=window)
+                messagebox.showerror("第三方诊断记录", safe_error_message("当前操作", exc), parent=window)
                 return
             result_text.delete("1.0", tk.END)
             render()
@@ -2892,7 +2922,7 @@ class SuperBrainApp:
         try:
             self.profile.refresh_automatic_facts()
         except (OSError, sqlite3.Error, ValueError) as exc:
-            messagebox.showerror("设备档案", f"当前设备信息读取失败：\n{exc}", parent=self.root)
+            messagebox.showerror("设备档案", safe_error_message("设备信息读取", exc), parent=self.root)
         if callable(render):
             render()
 
@@ -3050,7 +3080,7 @@ class SuperBrainApp:
                     evidence_source="用户人工记录",
                 )
             except (ValueError, sqlite3.Error) as exc:
-                messagebox.showerror("故障记录", str(exc), parent=window)
+                messagebox.showerror("故障记录", safe_error_message("当前操作", exc), parent=window)
                 return
             refresh_cases(case_id)
 
@@ -3072,7 +3102,7 @@ class SuperBrainApp:
             try:
                 self.store.add_health_note(case_id, note_kind, content.strip())
             except (ValueError, sqlite3.Error) as exc:
-                messagebox.showerror("故障记录", str(exc), parent=window)
+                messagebox.showerror("故障记录", safe_error_message("当前操作", exc), parent=window)
                 return
             refresh_cases(case_id)
 
@@ -3084,7 +3114,7 @@ class SuperBrainApp:
             try:
                 self.store.resolve_health_case(case_id)
             except (ValueError, sqlite3.Error) as exc:
-                messagebox.showerror("故障记录", str(exc), parent=window)
+                messagebox.showerror("故障记录", safe_error_message("当前操作", exc), parent=window)
                 return
             refresh_cases(case_id)
 
@@ -3123,7 +3153,7 @@ class SuperBrainApp:
                 try:
                     self.store.resolve_health_note(pending_ids[chosen[0]])
                 except (ValueError, sqlite3.Error) as exc:
-                    messagebox.showerror("确认问题", str(exc), parent=dialog)
+                    messagebox.showerror("确认问题", safe_error_message("当前操作", exc), parent=dialog)
                     return
                 dialog.destroy()
                 refresh_cases(case_id)
@@ -3164,7 +3194,7 @@ class SuperBrainApp:
                 Path(path), self.store, sample_interval_seconds=self.config.sample_interval_seconds
             )
         except (OSError, sqlite3.Error, ValueError) as exc:
-            messagebox.showerror("健康报告", f"报告生成失败：\n{exc}", parent=self.root)
+            messagebox.showerror("健康报告", safe_error_message("报告生成", exc), parent=self.root)
             return
         messagebox.showinfo("健康报告", f"离线 HTML 报告已保存：\n{destination}", parent=self.root)
 
@@ -3281,25 +3311,25 @@ class SuperBrainApp:
             try:
                 self._automation_window.close_from_app()
             except Exception as exc:
-                messagebox.showerror("工作空间与剪贴板", f"关闭功能窗口时出错：\n{exc}", parent=self.root)
+                messagebox.showerror("工作空间与剪贴板", safe_error_message("关闭功能窗口", exc, uncertain=True), parent=self.root)
             self._automation_window = None
         if self._automation_rules_window is not None:
             try:
                 self._automation_rules_window.close_from_app()
             except Exception as exc:
-                messagebox.showerror("自动化规则", f"关闭规则窗口时出错：\n{exc}", parent=self.root)
+                messagebox.showerror("自动化规则", safe_error_message("关闭规则窗口", exc, uncertain=True), parent=self.root)
             self._automation_rules_window = None
         if self._workflow_window is not None:
             try:
                 self._workflow_window.close()
             except Exception as exc:
-                messagebox.showerror("本地工作流", f"关闭工作流窗口时出错：\n{exc}", parent=self.root)
+                messagebox.showerror("本地工作流", safe_error_message("关闭工作流窗口", exc, uncertain=True), parent=self.root)
             self._workflow_window = None
         if self._file_workspace is not None:
             try:
                 self._file_workspace.close_from_app()
             except Exception as exc:
-                messagebox.showerror("本地文件任务", f"关闭文件任务窗口时出错：\n{exc}", parent=self.root)
+                messagebox.showerror("本地文件任务", safe_error_message("关闭文件任务窗口", exc, uncertain=True), parent=self.root)
             self._file_workspace = None
         for key, window in tuple(self._simple_windows.items()):
             self._close_simple_window(key, window)
@@ -3322,7 +3352,7 @@ class SuperBrainApp:
         try:
             self.controller.pause()
         except Exception as exc:
-            messagebox.showerror("掌灯", f"暂停监测时出错：\n{exc}", parent=self.root)
+            messagebox.showerror("掌灯", safe_error_message("暂停监测", exc, uncertain=True), parent=self.root)
         self.automation_runtime.stop()
         self.root.title(f"{WINDOW_TITLE}｜正在完成已授权任务并保存记录")
         self._disable_widget_tree(self.root)
@@ -3359,7 +3389,7 @@ class SuperBrainApp:
             self.controller.close()
         except Exception as exc:
             try:
-                messagebox.showerror("掌灯", f"关闭本地数据库失败：\n{exc}", parent=self.root)
+                messagebox.showerror("掌灯", safe_error_message("保存本地记录", exc, uncertain=True), parent=self.root)
             except tk.TclError:
                 pass
         finally:
@@ -3404,15 +3434,7 @@ def _confidence_label(value: object) -> str:
 
 
 def _task_status_label(value: str) -> str:
-    return {
-        "pending": "待执行",
-        "awaiting_authorization": "待授权",
-        "running": "运行中",
-        "completed": "已完成",
-        "failed": "失败",
-        "cancelled": "已取消",
-        "deferred": "已暂缓",
-    }.get(value, value)
+    return task_state_label(value)
 
 
 def _device_status_label(snapshot: DeviceHealthSnapshot) -> str:
@@ -3422,6 +3444,29 @@ def _device_status_label(snapshot: DeviceHealthSnapshot) -> str:
         age = "未知" if snapshot.age_seconds is None else f"{snapshot.age_seconds:.1f} 秒前"
         return f"有效监测样本（{age}），没有进行中的严重异常规则"
     return f"未知 / 数据不可用；{snapshot.reason}"
+
+
+def _task_result_summary(status: str, skill_id: str, value: object) -> str:
+    if skill_id == "app.launch" and value:
+        try:
+            result = json.loads(str(value))
+        except (TypeError, json.JSONDecodeError):
+            result = {}
+        if isinstance(result, dict):
+            request_state = result.get("launch_request")
+            if request_state == "submitted":
+                if result.get("process_confirmed_running"):
+                    return "启动请求已提交；首次观察时进程仍在运行。"
+                return "启动请求已提交；尚未确认进程是否仍在运行。"
+            if request_state == "unknown":
+                return "启动结果未知；请检查目标应用，掌灯不会自动重试。"
+    if status == "completed":
+        return "任务处理已结束；请按记录中的目标核对具体结果。"
+    if status == "failed":
+        return "本次操作未能完成；具体原因可在详细记录中查看。"
+    if status in {"unknown", "needs_review"}:
+        return "结果尚未确认；请核对记录后再决定下一步。"
+    return "尚无完成结果。"
 
 
 def _pretty_task_result(value: object) -> str:
@@ -3471,7 +3516,7 @@ def main() -> None:
         root.mainloop()
     except (OSError, ValueError, RuntimeError, sqlite3.Error, tk.TclError) as exc:
         try:
-            messagebox.showerror("掌灯无法启动", str(exc))
+            messagebox.showerror("掌灯无法启动", safe_error_message("程序启动", exc))
         except tk.TclError:
             sys.stderr.write(f"掌灯无法启动：{exc}\n")
         raise SystemExit(1) from exc

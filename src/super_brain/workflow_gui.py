@@ -17,11 +17,12 @@ from .workflow_examples import (
     local_health_followup_example,
     workspace_review_example,
 )
+from .ui_copy import reason_label, safe_error_message, state_label
 
 RUN_LABELS = {
-    "queued": "待领取", "running": "运行中", "awaiting_approval": "等待审批",
-    "completed": "已完成", "failed": "失败", "cancelled": "已取消",
-    "skipped": "已跳过", "unknown": "结果未知", "needs_review": "需要人工核实",
+    "queued": "等待处理", "running": "正在处理", "awaiting_approval": "等待确认",
+    "completed": "已完成", "failed": "未完成", "cancelled": "已取消",
+    "skipped": "已跳过", "unknown": "结果未知", "needs_review": "需要核实",
 }
 WORKFLOW_STEP_TITLES = {
     "device_status": "查看设备状态",
@@ -36,8 +37,8 @@ WORKFLOW_STEP_TITLES = {
 }
 
 STEP_LABELS = {
-    "pending": "待执行", "claimed": "已领取", "running": "运行中",
-    "awaiting_approval": "等待审批", "completed": "已完成", "failed": "失败",
+    "pending": "等待执行", "claimed": "已开始处理", "running": "正在处理",
+    "awaiting_approval": "等待你确认", "completed": "已完成", "failed": "未完成",
     "cancelled": "已取消", "skipped": "未执行", "unknown": "结果未知",
     "needs_review": "需要人工核实",
 }
@@ -165,12 +166,16 @@ class WorkflowCenterWindow:
             self._run_ids.append(run_id)
             steps = self.service.run_steps(run_id)
             complete = sum(1 for step in steps if step["state"] == "completed")
-            current = next((step["step_id"] for step in steps
-                            if step["state"] in {"claimed", "running", "awaiting_approval"}), None)
-            progress = f"{complete}/{len(steps)}" + (f"｜{current}" if current else "")
+            current = next((step for step in steps
+                             if step["state"] in {"claimed", "running", "awaiting_approval"}), None)
+            current_label = (
+                WORKFLOW_STEP_TITLES.get(str(current.get("step_type")), "其他步骤")
+                if current else None
+            )
+            progress = f"{complete}/{len(steps)}" + (f"｜{current_label}" if current_label else "")
             self.run_list.insert("", "end", iid=run_id, values=(
                 row["created_at_utc"], row["workflow_name"], f"v{row['workflow_version']}",
-                RUN_LABELS.get(str(row["state"]), str(row["state"])), progress,
+                state_label(row["state"], RUN_LABELS), progress,
             ))
         if selected_run in self._run_ids:
             self.run_list.selection_set(selected_run)
@@ -248,8 +253,7 @@ class WorkflowCenterWindow:
             self._set_text(self.workflow_detail, "请选择工作流。")
             return
         lines = [
-            f"{row['name']}（{row['workflow_id']}）",
-            f"版本：v{row['version']}；授权版本：{row['authorized_version'] or '无'}",
+            row["name"],
             f"说明：{row['description'] or '无'}",
             "步骤顺序：",
         ]
@@ -258,6 +262,9 @@ class WorkflowCenterWindow:
             lines.append(f"  {index}. {step_name}")
             if self._advanced_details.get():
                 lines.append(f"     详细记录：{json.dumps(step, ensure_ascii=False, sort_keys=True)}")
+        if self._advanced_details.get():
+            lines.append(f"配置版本：v{row['version']}｜内部编号：{row['workflow_id']}")
+            lines.append(f"当前授权版本：{row['authorized_version'] or '无'}")
         self._set_text(self.workflow_detail, "\n".join(lines))
 
     def _render_run(self, _event: object = None) -> None:
@@ -268,18 +275,20 @@ class WorkflowCenterWindow:
             return
         lines = [
             f"工作流：{run['workflow_name']}（版本 {run['workflow_version']}）",
-            f"状态：{RUN_LABELS.get(run['state'], '需要检查')}",
-            f"失败原因：{'请查看详细运行记录' if run['failure_reason'] and not self._advanced_details.get() else run['failure_reason'] or '无'}",
+            f"状态：{state_label(run['state'], RUN_LABELS)}",
+            f"失败说明：{'本次未能完成；请查看详细运行记录。' if run['failure_reason'] and not self._advanced_details.get() else run['failure_reason'] or '无'}",
             "步骤：",
         ]
         for step in run["steps"]:
             lines.append(
                 f"  {step['step_order'] + 1}. {WORKFLOW_STEP_TITLES.get(str(step['step_type']), '其他已保存步骤')}｜"
-                f"{STEP_LABELS.get(step['state'], '需要检查')}｜尝试 {step['attempt_count']} 次"
+                f"{state_label(step['state'], STEP_LABELS)}"
             )
             if step.get("result"):
                 lines.append("     结果已保存在本机。" if not self._advanced_details.get()
                              else f"     详细结果：{json.dumps(step['result'], ensure_ascii=False, sort_keys=True)}")
+            if self._advanced_details.get():
+                lines.append(f"     尝试次数：{step['attempt_count']}")
             if step.get("failure_reason"):
                 lines.append("     本步骤未成功，详细原因见高级记录。" if not self._advanced_details.get()
                              else f"     详细原因：{step['failure_reason']}")
@@ -419,7 +428,7 @@ class WorkflowCenterWindow:
                         name.get(), description.get(), parsed,
                     )
             except (json.JSONDecodeError, WorkflowValidationError, WorkflowAuthorizationError, ValueError) as exc:
-                messagebox.showerror("工作流未保存", str(exc), parent=dialog)
+                messagebox.showerror("工作流未保存", safe_error_message("工作流", exc), parent=dialog)
                 return
             dialog.destroy()
             self.refresh()
@@ -438,7 +447,7 @@ class WorkflowCenterWindow:
                 self.workflow_list.selection_set(self._workflow_ids.index(copied))
                 self._render_workflow()
         except (ValueError, WorkflowAuthorizationError) as exc:
-            messagebox.showerror("复制失败", str(exc), parent=self.window)
+            messagebox.showerror("复制失败", safe_error_message("工作流", exc), parent=self.window)
 
     def create_demos(self) -> None:
         existing = {str(row["name"]) for row in self.service.list_workflows()}
@@ -482,7 +491,7 @@ class WorkflowCenterWindow:
             )
             self.refresh()
         except (ValueError, WorkflowAuthorizationError) as exc:
-            messagebox.showerror("状态未变更", str(exc), parent=self.window)
+            messagebox.showerror("状态未变更", safe_error_message("工作流状态", exc), parent=self.window)
 
     def delete(self) -> None:
         workflow_id = self._selected_workflow_id()
@@ -499,7 +508,7 @@ class WorkflowCenterWindow:
             )
             self.refresh()
         except (ValueError, WorkflowAuthorizationError) as exc:
-            messagebox.showerror("删除失败", str(exc), parent=self.window)
+            messagebox.showerror("删除失败", safe_error_message("工作流配置", exc), parent=self.window)
 
     def start(self, *, expected_version: int | None = None) -> str | None:
         workflow_id = self._selected_workflow_id()
@@ -516,11 +525,12 @@ class WorkflowCenterWindow:
             self.refresh()
             return None
         preview = "\n".join(
-            f"{index}. {step['id']}｜{step['type']}｜{json.dumps(step, ensure_ascii=False, sort_keys=True)}"
+            _workflow_step_summary(self.service, index, step)
             for index, step in enumerate(row["definition"]["steps"], 1)
         )
         if not messagebox.askyesno(
-            "确认启动工作流", f"启动 {row['name']} v{row['version']}？\n\n执行计划：\n{preview}",
+            "确认启动工作流", f"启动 {row['name']}？\n\n执行计划：\n{preview}\n\n"
+            "涉及具体应用或目录时，仍会再次显示目标并请求相应确认。",
             parent=self.window,
         ):
             return None
@@ -532,7 +542,7 @@ class WorkflowCenterWindow:
             self.refresh()
             return run_id
         except (ValueError, WorkflowAuthorizationError) as exc:
-            messagebox.showerror("无法启动工作流", str(exc), parent=self.window)
+            messagebox.showerror("无法启动工作流", safe_error_message("工作流", exc), parent=self.window)
             return None
 
     def cancel_run(self) -> None:
@@ -546,10 +556,21 @@ class WorkflowCenterWindow:
             return
         try:
             state = self.service.cancel(run_id)
-            messagebox.showinfo("工作流", f"取消状态：{state}", parent=self.window)
+            label = state_label(state, RUN_LABELS)
+            if state in {"unknown", "needs_review"}:
+                messagebox.showwarning(
+                    "工作流状态需要核实",
+                    f"取消请求已处理，但当前结果为“{label}”。请检查运行记录；未核实前不要再次启动。",
+                    parent=self.window,
+                )
+            else:
+                messagebox.showinfo(
+                    "工作流", f"当前状态：{label}。涉及中的单项可能已完成；后续步骤会按现有取消规则处理。",
+                    parent=self.window,
+                )
             self.refresh()
         except (ValueError, WorkflowAuthorizationError) as exc:
-            messagebox.showerror("无法取消", str(exc), parent=self.window)
+            messagebox.showerror("无法取消", safe_error_message("取消请求", exc, uncertain=True), parent=self.window)
 
     def decide(self, approved: bool) -> None:
         approval_id = self._selected_approval_id()
@@ -570,7 +591,7 @@ class WorkflowCenterWindow:
                 self.submit_run(run_id)
             self.refresh()
         except (ValueError, WorkflowAuthorizationError) as exc:
-            messagebox.showerror("审批未提交", str(exc), parent=self.window)
+            messagebox.showerror("审批未提交", safe_error_message("审批", exc, uncertain=True), parent=self.window)
             self.refresh()
 
     def _poll(self) -> None:
@@ -600,25 +621,68 @@ class WorkflowCenterWindow:
         widget.configure(state="disabled")
 
 
+def _workflow_step_summary(service: WorkflowService, index: int, step: dict) -> str:
+    kind = str(step.get("type", ""))
+    title = WORKFLOW_STEP_TITLES.get(kind, "其他已保存步骤")
+    lines = [f"{index}. {title}"]
+    if kind in {"workspace_check", "authorized_targets_check", "workspace_launch", "approval"}:
+        workspace_id = step.get("workspace_id")
+        store = getattr(service, "store", None)
+        try:
+            workspace = store.workspace(str(workspace_id)) if workspace_id and store is not None else None
+        except Exception:
+            workspace = None
+        lines.append(f"   工作空间：{workspace['name'] if workspace else '当前无法核对'}")
+    if kind == "approval" and step.get("prompt"):
+        lines.append(f"   确认提示：{step['prompt']}")
+    elif kind == "notification":
+        if step.get("title"):
+            lines.append(f"   提醒标题：{step['title']}")
+        if step.get("message"):
+            lines.append(f"   提醒内容：{step['message']}")
+    elif kind == "record_event":
+        if step.get("title"):
+            lines.append(f"   记录标题：{step['title']}")
+        if step.get("note"):
+            lines.append(f"   记录内容：{step['note']}")
+    elif kind not in WORKFLOW_STEP_TITLES:
+        lines.append("   此步骤类型当前无法识别；工作流服务仍会按原规则复核。")
+    return "\n".join(lines)
+
+
 def _approval_text(approval: dict) -> str:
     target = approval["target"]
-    lines = [
-        f"工作流：{approval['workflow_name']} v{approval['workflow_version']}",
-        f"运行：{approval['run_id']}",
-        f"审批步骤：{approval['step_id']}",
-        f"计划版本校验：{approval['plan_version']}",
-        f"到期：{approval['expires_at_utc']}",
-        f"要求权限：{', '.join(approval['required_permissions'])}",
-        f"操作：{target.get('operation', '未知')}",
-        f"目标：{target.get('workspace_name', '未知工作空间')}（{target.get('workspace_id', '未知')}）",
-        f"设备状态：{target.get('device_state', '未知')}；{target.get('device_warning', '')}",
-        f"审批提示：{target.get('prompt', '')}",
-        "逐项计划：",
+    permission_labels = {
+        "application.launch": "启动已登记应用",
+        "filesystem.search": "搜索已授权目录",
+        "filesystem.rename": "按已确认计划重命名",
+        "filesystem.open_directory": "打开已授权目录",
+        "workspace.launch": "打开已确认的工作空间",
+        "desktop.window.switch": "切换已确认的窗口",
+    }
+    permissions = [
+        permission_labels.get(str(item), "其他已授权操作")
+        for item in approval["required_permissions"]
     ]
+    lines = [
+        f"工作流：{approval['workflow_name']}",
+        f"到期时间：{approval['expires_at_utc']}",
+        f"需要确认的操作：{', '.join(permissions) or '请查看下面的具体计划'}",
+        f"操作：{'打开工作空间' if target.get('operation') == 'workspace.launch' else '启动已登记应用' if target.get('operation') == 'application.launch' else '请核对下方具体计划'}",
+        f"工作空间：{target.get('workspace_name', '未知工作空间')}",
+        f"设备状态：{'正常' if target.get('device_state') == 'normal' else '检测到严重异常' if target.get('device_state') == 'severe' else '未知，无法判定'}",
+    ]
+    if target.get("device_warning"):
+        lines.append(f"设备提醒：{reason_label(target['device_warning'])}")
+    if target.get("prompt"):
+        lines.append(f"审批提示：{target['prompt']}")
+    lines.append("逐项计划：")
     for item in target.get("items", []):
         lines.append(
-            f"  {item.get('item_index', 0) + 1}. {item.get('target_type')}｜{item.get('display_name')}｜"
-            f"{item.get('target_path')}｜{item.get('state')}｜{item.get('result_detail', '')}"
+            f"  {item.get('item_index', 0) + 1}. "
+            f"{'应用' if item.get('target_type') == 'application' else '目录' if item.get('target_type') == 'directory' else '其他目标'}｜"
+            f"{item.get('display_name')}｜{item.get('target_path')}｜"
+            f"{state_label(item.get('state'), {'ready': '可执行，仍会再次核对', 'blocked': '暂不可执行', 'unknown': '状态未知'})}"
         )
     lines.append("批准只消费一次本计划；底层应用与目录权限仍会在执行前复核。")
     return "\n".join(lines)

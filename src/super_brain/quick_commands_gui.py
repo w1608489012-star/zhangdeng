@@ -4,9 +4,26 @@ from __future__ import annotations
 
 import tkinter as tk
 from tkinter import messagebox, ttk
+from .ui_copy import reason_label, safe_error_message, skill_label
 from typing import Callable
 
 from .quick_commands import QuickCommand, QuickCommandService
+
+
+def _availability_reason(value: object) -> str:
+    text = str(value or "")
+    if text.startswith("技能已停用：") or text.startswith("启动技能已停用"):
+        return "此功能当前已停用。"
+    return reason_label(text, fallback="当前状态无法核实。")
+
+
+def _module_label(value: object) -> str:
+    known = {
+        "应用管理", "文件与入口", "工作空间", "桌面窗口", "文件管理", "自动化",
+        "工作流", "文字工具", "私人资料", "个人技能", "设备健康", "任务管理",
+        "技能管理", "情境建议", "已登记应用", "已授权目录", "已登记工作流", "常用入口",
+    }
+    return str(value) if str(value) in known else "本地功能"
 
 
 class QuickCommandCenter:
@@ -118,22 +135,22 @@ class QuickCommandCenter:
         for item in self._rows:
             if item.route_intent == "prepare_workspace":
                 state = ("已匹配；进入完整计划预览" if item.enabled else
-                         f"不可准备：{item.unavailable_reason or '目标状态无效'}")
+                         f"不可准备：{_availability_reason(item.unavailable_reason or '目标状态无效')}")
             elif item.route_intent == "view_workflow":
                 state = ("已匹配；可查看当前版本" if item.enabled else
-                         f"可查看；不可启动：{item.unavailable_reason or '工作流状态无效'}")
+                         f"可查看；不可启动：{_availability_reason(item.unavailable_reason or '工作流状态无效')}")
             elif item.route_intent == "start_workflow":
                 state = ("已匹配；启动前仍需确认版本与步骤" if item.enabled else
-                         f"不可启动：{item.unavailable_reason or '工作流状态无效'}")
+                         f"不可启动：{_availability_reason(item.unavailable_reason or '工作流状态无效')}")
             elif item.unavailable_reason:
-                state = f"不可执行：{item.unavailable_reason}"
+                state = f"不可执行：{_availability_reason(item.unavailable_reason)}"
             elif item.pinned:
                 state = "已收藏"
             elif item.favorite_id is not None:
                 state = "收藏入口已停用"
             else:
                 state = "可用；操作前仍会复核"
-            self.tree.insert("", "end", iid=item.command_id, values=(item.name, item.module, state))
+            self.tree.insert("", "end", iid=item.command_id, values=(item.name, _module_label(item.module), state))
         ambiguous_intent = len(self._rows) > 1 and all(item.route_intent for item in self._rows)
         if ambiguous_intent:
             self.count_var.set(f"匹配到 {len(self._rows)} 个候选；请选择目标，不会默认启动第一项。")
@@ -157,9 +174,9 @@ class QuickCommandCenter:
         item = self.selected()
         if item is None:
             return
-        lines = [item.name, f"用途：{item.purpose}", f"所属模块：{item.module}"]
+        lines = [item.name, f"用途：{item.purpose}", f"所属功能：{_module_label(item.module)}"]
         if item.required_skill:
-            lines.append(f"内置技能：{item.required_skill}")
+            lines.append(f"关联功能：{skill_label(item.required_skill)}")
         if item.pinned:
             lines.append("快捷收藏：已固定；收藏不包含执行授权。")
         elif item.favorite_id is not None:
@@ -173,7 +190,7 @@ class QuickCommandCenter:
         elif item.route_intent == "start_workflow":
             lines.append("后续：打开原工作流步骤确认；只有再次确认后才提交运行。")
         if item.unavailable_reason:
-            lines.append(f"当前不可执行：{item.unavailable_reason}")
+            lines.append(f"当前不可执行：{_availability_reason(item.unavailable_reason)}")
         self.detail_var.set("\n".join(lines))
 
     def activate_selected(self) -> None:
@@ -201,7 +218,7 @@ class QuickCommandCenter:
         try:
             self.service.toggle_pin(item.command_id)
         except Exception as exc:
-            messagebox.showwarning("收藏状态未改变", str(exc), parent=self.window)
+            messagebox.showwarning("收藏状态未改变", safe_error_message("收藏设置", exc), parent=self.window)
             return
         self.render_results()
 
@@ -215,7 +232,7 @@ class QuickCommandCenter:
         try:
             self.service.move_pin(item.command_id, delta)
         except Exception as exc:
-            messagebox.showwarning("收藏顺序未改变", str(exc), parent=self.window)
+            messagebox.showwarning("收藏顺序未改变", safe_error_message("收藏顺序", exc), parent=self.window)
             return
         self.render_results()
 

@@ -7,6 +7,7 @@ import tkinter as tk
 from concurrent.futures import Future
 from pathlib import Path
 from tkinter import messagebox, ttk
+from .ui_copy import reason_label, safe_error_message
 
 from .clipboard import WindowsClipboard
 from .file_operations import FileSafetyError
@@ -26,6 +27,15 @@ from .personal_knowledge import (
 from .permissions import PermissionDenied
 from .storage import LocalStore
 from .tasking import TaskService
+
+
+def _index_state_label(value: object) -> str:
+    return {
+        "complete": "完整",
+        "incomplete": "不完整，需更新",
+        "cancelled": "已取消，索引不完整",
+        "unknown": "结果未知",
+    }.get(str(value), "需要核实")
 
 
 def _text_metrics(value: str) -> tuple[int, int, int]:
@@ -81,10 +91,10 @@ class PersonalKnowledgeWindow:
         ttk.Label(outer, text="闪记与私人资料箱", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             outer,
-            text="内容只保存在独立本地资料库。不会进入任务日志、诊断包、云端或剪贴板历史；不会在后台扫描目录。",
+            text="内容只保存在独立本地资料库。不会进入任务日志、诊断包、云端或剪贴板历史；不会自动扫描目录。",
             wraplength=1020,
         ).pack(anchor="w", pady=(4, 9))
-        self.status_var = tk.StringVar(value="资料箱尚未创建；查看界面不会创建数据库。")
+        self.status_var = tk.StringVar(value="资料箱尚未创建；打开此页面不会自动建立资料库。")
         ttk.Label(outer, textvariable=self.status_var, wraplength=1020).pack(anchor="w", pady=(0, 8))
         self.tabs = ttk.Notebook(outer)
         self.tabs.pack(fill="both", expand=True)
@@ -166,7 +176,7 @@ class PersonalKnowledgeWindow:
         self.tabs.add(tab, text="已授权目录的正文索引")
         ttk.Label(
             tab,
-            text=("须先有 file.search 技能及目录授权，再单独同意读取此目录正文。仅用户点击建立/更新时扫描；"
+            text=("须先启用文件搜索并授权目录，再单独同意读取此目录正文。仅在你点击建立或更新时扫描；"
                   "只读 UTF-8 TXT、MD、CSV。单文件 ≤1 MiB，目录最多 1000 个普通文件、深度 4、正文总量 20 MiB。"),
             wraplength=980,
         ).pack(anchor="w", pady=(0, 8))
@@ -225,7 +235,7 @@ class PersonalKnowledgeWindow:
             self._future = None
             self._future_kind = None
             self._cancel_event = None
-            self.status_var.set("操作未能开始；后台任务执行器不可用。")
+            self.status_var.set("操作未能开始；请重新打开此窗口后再试。")
             return False
         self._on_success = on_success
         self._schedule_poll()
@@ -248,7 +258,7 @@ class PersonalKnowledgeWindow:
         try:
             result = future.result()
         except PersonalKnowledgeError as exc:
-            self.status_var.set(str(exc))
+            self.status_var.set(safe_error_message("私人资料操作", exc))
         except PermissionDenied:
             self.status_var.set("文件授权、技能状态或目标身份已变化；本次结果未打开，请刷新并重新核对。")
         except FileSafetyError:
@@ -278,7 +288,7 @@ class PersonalKnowledgeWindow:
     def _selected_directory(self) -> dict | None:
         index = self.directory_combo.current()
         if index < 0 or index >= len(self._directories):
-            messagebox.showinfo("正文索引", "请先选择一个当前已授权 file.search 的本地目录。", parent=self.window)
+            messagebox.showinfo("正文索引", "请先选择一个已获文件搜索授权的本地目录。", parent=self.window)
             return None
         return self._directories[index]
 
@@ -300,11 +310,11 @@ class PersonalKnowledgeWindow:
                 continue
             self._directories.append(row)
             state = "递归" if grant.get("recursive") else "仅此层"
-            values.append(f"#{row['id']}｜{state}｜{row['canonical_path']}")
+            values.append(f"{state}｜{row['canonical_path']}")
         self.directory_combo.configure(values=values)
         if not values:
             self.directory_var.set("")
-            self.index_status_var.set("没有发现有效的 file.search 目录授权。此面板不会自动登记目录。")
+            self.index_status_var.set("没有发现可用的文件搜索目录授权；此页面不会自动登记目录。")
             self._render_index_results(())
             return
         selected = next((i for i, row in enumerate(self._directories) if int(row["id"]) == old_id), 0)
@@ -349,9 +359,9 @@ class PersonalKnowledgeWindow:
             return
         if status.indexed_at_utc:
             self.index_status_var.set(
-                f"索引状态：{'完整' if status.state == 'complete' else '不完整 / 待更新'}｜"
+                f"索引状态：{_index_state_label(status.state)}｜"
                 f"最后索引：{_format_time(status.indexed_at_utc)}｜文件 {status.file_count}｜正文 {status.text_bytes} 字节｜"
-                f"{status.reason}（不是实时文件监控）"
+                f"{reason_label(status.reason)}（不是实时文件监控）"
             )
         else:
             self.index_status_var.set("已单独授权，但尚未建立索引；必须由用户主动启动。")
@@ -368,9 +378,9 @@ class PersonalKnowledgeWindow:
         scope_label = "当前已授权目录及其子目录" if recursive_scope else "当前已授权目录本层"
         approved = messagebox.askyesno(
             "单独授权读取文件正文",
-            f"将为此目录新增独立于 file.search 的正文读取同意：\n\n{path}\n\n"
+            f"将为此目录新增独立于常规文件搜索授权的正文读取同意：\n\n{path}\n\n"
             f"本次同意范围：{scope_label}。只有你点击建立/更新索引时，掌灯才会读取并把此范围内支持的文本复制到本机独立搜索索引库。"
-            "仅包含 UTF-8 TXT、MD、CSV；不会索引其他格式，不会在后台更新。是否单独同意？",
+            "仅包含 UTF-8 TXT、MD、CSV；不会索引其他格式，不会自动更新。是否单独同意？",
             parent=self.window,
         )
         if not approved:
@@ -416,9 +426,9 @@ class PersonalKnowledgeWindow:
             self.cancel_index_button.configure(state="disabled")
 
     def _after_index_build(self, result) -> None:
-        label = "完整" if result.state == "complete" else "不完整"
+        label = _index_state_label(result.state)
         self.status_var.set(
-            f"索引{label}｜已纳入 {result.file_count} 个文件｜跳过 {result.skipped_files} 项。{result.reason}"
+            f"索引{label}｜已纳入 {result.file_count} 个文件｜跳过 {result.skipped_files} 项。{reason_label(result.reason)}"
         )
         self._render_index_status()
         self._clear_index_results()
@@ -442,8 +452,8 @@ class PersonalKnowledgeWindow:
 
     def _render_index_result(self, result) -> None:
         self._render_index_results(result.hits)
-        label = "完整索引" if result.state == "complete" else "不完整索引" if result.state == "incomplete" else result.state
-        self.status_var.set(f"{label}｜命中 {len(result.hits)} 项。{result.reason}")
+        label = f"{_index_state_label(result.state)}索引"
+        self.status_var.set(f"{label}｜命中 {len(result.hits)} 项。{reason_label(result.reason)}")
 
     def _render_index_results(self, hits) -> None:
         self.index_results.delete(*self.index_results.get_children())
@@ -474,7 +484,7 @@ class PersonalKnowledgeWindow:
             return
         if not messagebox.askyesno(
             "打开索引原件",
-            f"将重新校验 file.search 授权、独立正文同意及文件身份，然后请求 Windows 使用该文件类型的关联程序打开：\n\n"
+            f"将重新核对文件搜索授权、单独的正文读取同意和文件身份，然后请求 Windows 使用此文件类型的关联程序打开：\n\n"
             f"{hit.source_path}\n\n这可能会启动关联应用。继续？",
             parent=self.window,
         ):
@@ -567,7 +577,7 @@ class PersonalKnowledgeWindow:
             snapshot = WindowsClipboard(owner_handle=owner).read_snapshot()
         except Exception as exc:
             if isinstance(exc, PersonalKnowledgeError):
-                message = str(exc)
+                message = safe_error_message("剪贴板读取", exc)
             else:
                 # Clipboard adapter exceptions may include backend details; do
                 # not echo them into ordinary logs or UI state.
@@ -591,7 +601,7 @@ class PersonalKnowledgeWindow:
             if byte_count > MAX_NOTE_BODY_BYTES:
                 raise PersonalKnowledgeError("note_too_large", "闪记正文最多 64 KiB；没有生成预览。")
         except (UnicodeError, PersonalKnowledgeError) as exc:
-            self.status_var.set(str(exc))
+            self.status_var.set(safe_error_message("私人资料操作", exc))
             self.clear_preview()
             return
         self._pending_note = (title, tags, source, body, self._selected_note_id)
