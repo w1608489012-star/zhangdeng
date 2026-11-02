@@ -1,4 +1,4 @@
-# ZD-CLOSEOUT-01｜最终候审隔离启动工具适配
+# ZD-UI-V21-FINAL-TOOL01｜V2.1 最终候审隔离启动工具适配
 
 ## 目标与边界
 
@@ -14,7 +14,7 @@
 
 ## 校验规则
 
-GitHub Actions 页面下载的 Artifact 是**外层下载包**，其中包含内部候审 ZIP 和 `.sha256` 侧车文件。内部 ZIP 才是脚本固定校验的对象。外层 Artifact 摘要 `9ae3a463…` 不能拿来替代内部 ZIP SHA。
+GitHub Actions 页面下载的 Artifact 是**外层下载包**，其中包含内部候审 ZIP 和 `.sha256` 侧车文件。内部 ZIP 才是脚本固定校验的对象。外层 Artifact 摘要 `08565761…` 不能拿来替代内部 ZIP SHA。
 
 辅助脚本支持两种明确标注的输入：
 
