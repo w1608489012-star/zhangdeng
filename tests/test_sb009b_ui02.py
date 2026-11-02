@@ -94,12 +94,17 @@ def test_theme_and_density_apply_through_existing_tk_style_api():
     class FakeStyle:
         def __init__(self):
             self.calls = []
+            self.active_theme = "default"
 
         def theme_names(self):
             return ("clam",)
 
-        def theme_use(self, value):
-            self.calls.append(("theme", value))
+        def theme_use(self, value=None):
+            if value is None:
+                return self.active_theme
+            if value != self.active_theme:
+                self.calls.append(("theme", value))
+                self.active_theme = value
 
         def configure(self, name, **kwargs):
             self.calls.append((name, kwargs))

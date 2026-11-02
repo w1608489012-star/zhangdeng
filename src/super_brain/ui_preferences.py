@@ -212,7 +212,7 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
     pad = (5, 2) if preferences.density == "compact" else (9, 5)
     rowheight = 27 if preferences.density == "compact" else 33
     try:
-        if "clam" in style.theme_names():
+        if "clam" in style.theme_names() and style.theme_use() != "clam":
             style.theme_use("clam")
     except Exception:
         pass

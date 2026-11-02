@@ -154,6 +154,31 @@ def test_shared_styles_apply_typography_density_and_focus_without_touching_s1(de
     assert style.configured["."]["font"] == ("Microsoft YaHei UI", 10)
 
 
+def test_shared_style_refresh_does_not_reenter_ttk_theme_after_s1_pages_exist():
+    class _ThemedStyle(_Style):
+        def __init__(self):
+            super().__init__()
+            self.current = "clam"
+            self.theme_changes = []
+
+        def theme_names(self):
+            return ("clam", "vista")
+
+        def theme_use(self, value=None):
+            if value is None:
+                return self.current
+            self.theme_changes.append(value)
+            self.current = value
+
+    style = _ThemedStyle()
+    style.configure("S1.TFrame", background="#F6F2EA")
+
+    configure_ui_styles(style, UIPreferences(theme="dark"), "Microsoft YaHei UI")
+
+    assert style.theme_changes == []
+    assert style.configured["S1.TFrame"]["background"] == "#F6F2EA"
+
+
 def test_apply_preferences_updates_root_palette_and_focus_options_in_place():
     class _Root:
         def __init__(self):
