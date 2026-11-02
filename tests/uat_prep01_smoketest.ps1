@@ -190,8 +190,15 @@ try {
                 'ProgramFiles(x86)' = $syntheticProgramFilesX86
             }
             if ($result.ExitCode -eq 0) { throw "Unsafe $($case.Name) was accepted by a fresh PowerShell process." }
-            if ($result.Stderr -notmatch [regex]::Escape([string]$case.Expected)) {
-                throw "Fresh child failed for the wrong reason in $($case.Name): $($result.Stderr)"
+            $expectedRefusal = [regex]::Escape([string]$case.Expected)
+            $combinedChildOutput = $result.Stdout + "`n" + $result.Stderr
+            if ($result.Stderr -notmatch $expectedRefusal) {
+                $stdoutB64 = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($result.Stdout))
+                $stderrB64 = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($result.Stderr))
+                Write-Host "INFO child stream routing for $($case.Name): exit=$($result.ExitCode); stdout UTF-16LE base64=$stdoutB64; stderr UTF-16LE base64=$stderrB64"
+            }
+            if ($combinedChildOutput -notmatch $expectedRefusal) {
+                throw "Fresh child failed for the wrong reason in $($case.Name): exit=$($result.ExitCode); stdout=[$($result.Stdout)]; stderr=[$($result.Stderr)]"
             }
             $dotnetMatch = [regex]::Match($result.Stdout, '(?m)^DOTNET_TEMP=(.+)$')
             if (-not $dotnetMatch.Success) { throw "Fresh child did not report .NET's actual temp path for $($case.Name)." }
