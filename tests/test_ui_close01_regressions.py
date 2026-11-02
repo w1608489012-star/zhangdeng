@@ -672,6 +672,9 @@ class _FakePreviewWidget:
 
     def destroy(self):
         self.destroyed = True
+        for child in list(self.children):
+            if hasattr(child, "destroy"):
+                child.destroy()
 
     def configure(self, **kwargs):
         self.configurations.append(kwargs)
@@ -720,10 +723,16 @@ class _FakeShortcutButton(_FakePreviewWidget):
             self.master.children.remove(self)
 
 
-def _install_fake_preview_widgets(monkeypatch, module):
+def _install_fake_preview_widgets(monkeypatch, module, parent=None):
     _FakePreviewButton.instances = []
     dialog = _FakePreviewWidget()
-    monkeypatch.setattr(module.tk, "Toplevel", lambda _parent: dialog)
+
+    def create_dialog(master):
+        if hasattr(master, "children"):
+            master.children.append(dialog)
+        return dialog
+
+    monkeypatch.setattr(module.tk, "Toplevel", create_dialog)
     monkeypatch.setattr(module.tk, "Text", _FakePreviewWidget)
     monkeypatch.setattr(module.ttk, "Frame", _FakePreviewWidget)
     monkeypatch.setattr(module.ttk, "Label", _FakePreviewWidget)
@@ -738,6 +747,11 @@ def _file_preview_window(state, cancel_error=None):
     window.result_status = FakeVar()
     window.refresh_plans = lambda: None
     window._active_future = None
+    window._active_kind = None
+    window._active_task_id = None
+    window._waiting_request = None
+    window._poll_id = None
+    window._closed = False
     window._rename_preview_dialog = None
     window._rename_preview_preview = None
     window._rename_preview_task_id = None
@@ -770,6 +784,10 @@ def _file_preview_window(state, cancel_error=None):
             state["prepare_calls"] = state.get("prepare_calls", 0) + 1
             raise AssertionError("an open preview must be reused before preparing another plan")
 
+        def prepare_file_recovery(self, _task_id):
+            state["recovery_prepare_calls"] = state.get("recovery_prepare_calls", 0) + 1
+            return window._recovery_preview
+
     window.store = Store()
     window.service = Service()
     window._start_rename = lambda _request: None
@@ -788,6 +806,13 @@ def _workspace_preview_window(state, cancel_error=None):
     window._workspace_preview_dialog = None
     window._workspace_preview = None
     window._workspace_preview_resolving = False
+    window._active_kind = None
+    window._active_future = None
+    window._active_meta = {}
+    window._poll_id = None
+    window._clipboard_preview = None
+    window._clipboard_render_after = None
+    window._closed = False
     preview = SimpleNamespace(
         run_id="synthetic-run", task_id="synthetic-workspace-task",
         workspace_id="synthetic-workspace", workspace_name="合成工作空间",
@@ -897,7 +922,7 @@ def test_quick_control_ignores_descendant_focus_and_preserves_shortcut_widgets(m
 def test_file_rename_preview_close_paths_cancel_only_waiting_plan(monkeypatch, close_action):
     state = {"task": "awaiting_authorization"}
     window, preview = _file_preview_window(state)
-    dialog = _install_fake_preview_widgets(monkeypatch, file_gui_module)
+    dialog = _install_fake_preview_widgets(monkeypatch, file_gui_module, window.window)
     window._show_rename_preview(preview)
 
     if close_action == "window_close":
@@ -959,7 +984,7 @@ def test_file_rename_preview_cancel_failure_is_visible_and_blocks_duplicate_prep
 def test_workspace_preview_close_paths_use_existing_denial_once(monkeypatch, close_action):
     state = {"task": "awaiting_authorization", "run": "awaiting_authorization"}
     window, preview = _workspace_preview_window(state)
-    dialog = _install_fake_preview_widgets(monkeypatch, automation_gui_module)
+    dialog = _install_fake_preview_widgets(monkeypatch, automation_gui_module, window.window)
     window._show_workspace_preview(preview)
 
     if close_action == "window_close":
@@ -1031,3 +1056,208 @@ def test_existing_workspace_preview_is_lifted_before_another_plan_is_prepared():
 
     assert calls == []
     assert dialog.lift_count == 1
+
+
+def test_file_parent_close_cancels_open_preview_once():
+    state = {"task": "awaiting_authorization"}
+    window, preview = _file_preview_window(state)
+    dialog = _FakePreviewWidget()
+    window._rename_preview_dialog = dialog
+    window._rename_preview_preview = preview
+    window._rename_preview_task_id = preview.task_id
+    window._rename_preview_resolving = False
+
+    window.close()
+    window.close()
+
+    assert window.service.cancelled == [preview.task_id]
+    assert state["task"] == "cancelled"
+    assert dialog.destroyed is True
+    assert window.window.destroyed is True
+
+
+def test_file_parent_close_stays_open_when_preview_cancel_is_uncertain(monkeypatch):
+    state = {"task": "awaiting_authorization"}
+    window, preview = _file_preview_window(state, RuntimeError("synthetic cancel failure"))
+    monkeypatch.setattr(file_gui_module.messagebox, "showwarning", lambda *_args, **_kwargs: None)
+    dialog = _FakePreviewWidget()
+    window._rename_preview_dialog = dialog
+    window._rename_preview_preview = preview
+    window._rename_preview_task_id = preview.task_id
+    window._rename_preview_resolving = False
+
+    window.close()
+
+    assert state["task"] == "awaiting_authorization"
+    assert window._rename_preview_dialog is dialog
+    assert dialog.destroyed is False
+    assert window.window.destroyed is False
+    assert preview.task_id in window.result_status.value
+    assert "取消状态未知" in window.result_status.value
+
+
+def test_file_application_exit_keeps_uncertain_preview_task_traceable(monkeypatch):
+    state = {"task": "awaiting_authorization"}
+    window, preview = _file_preview_window(state, RuntimeError("synthetic cancel failure"))
+    dialog = _FakePreviewWidget()
+    window._rename_preview_dialog = dialog
+    window._rename_preview_preview = preview
+    window._rename_preview_task_id = preview.task_id
+    window._rename_preview_resolving = False
+    window.window.children.append(dialog)
+    warnings = []
+    monkeypatch.setattr(
+        file_gui_module.messagebox, "showwarning",
+        lambda *args, **_kwargs: warnings.append(args),
+    )
+
+    window.close_from_app()
+
+    assert state["task"] == "awaiting_authorization"
+    assert window.service.cancelled == [preview.task_id]
+    assert dialog.destroyed is True
+    assert window.window.destroyed is True
+    assert preview.task_id in window.result_status.value
+    assert "应用正在退出" in window.result_status.value
+    assert "取消状态未知" in window.result_status.value
+    assert "未宣称已取消" in window.result_status.value
+    assert warnings == []
+
+
+def test_recovery_preview_uses_same_parent_close_cancellation_path(monkeypatch):
+    state = {"task": "awaiting_authorization"}
+    window, preview = _file_preview_window(state)
+    window._selected_plan_id = lambda: "old-file-plan"
+    window._recovery_preview = preview
+    dialog = _install_fake_preview_widgets(monkeypatch, file_gui_module)
+
+    window.prepare_selected_recovery()
+    assert state["recovery_prepare_calls"] == 1
+    assert window._rename_preview_dialog is dialog
+
+    window.close()
+
+    assert window.service.cancelled == [preview.task_id]
+    assert state["task"] == "cancelled"
+    assert dialog.destroyed is True
+    assert window.window.destroyed is True
+
+
+def test_file_parent_close_after_confirmation_does_not_cancel_authorized_task(monkeypatch):
+    state = {"task": "awaiting_authorization"}
+    window, preview = _file_preview_window(state)
+    dialog = _install_fake_preview_widgets(monkeypatch, file_gui_module)
+    monkeypatch.setattr(file_gui_module.messagebox, "askyesno", lambda *_args, **_kwargs: True)
+    window._show_rename_preview(preview)
+    confirm = next(button for button in _FakePreviewButton.instances if button.text == "确认并执行")
+
+    confirm.command()
+    window.close()
+
+    assert window.service.approved == [(preview.task_id, True)]
+    assert window.service.cancelled == []
+    assert state["task"] == "pending"
+    assert window.window.destroyed is True
+
+
+def test_workspace_parent_close_cancels_open_preview_once():
+    state = {"task": "awaiting_authorization", "run": "awaiting_authorization"}
+    window, preview = _workspace_preview_window(state)
+    dialog = _FakePreviewWidget()
+    window._workspace_preview_dialog = dialog
+    window._workspace_preview = preview
+    window._workspace_preview_resolving = False
+
+    window.close()
+    window.close()
+
+    assert window.workspaces.approvals == [(preview, False)]
+    assert state == {"task": "cancelled", "run": "cancelled"}
+    assert dialog.destroyed is True
+    assert window.window.destroyed is True
+
+
+def test_workspace_parent_close_stays_open_when_preview_rejection_is_uncertain(monkeypatch):
+    state = {"task": "awaiting_authorization", "run": "awaiting_authorization"}
+    window, preview = _workspace_preview_window(state, RuntimeError("synthetic reject failure"))
+    monkeypatch.setattr(automation_gui_module.messagebox, "showwarning", lambda *_args, **_kwargs: None)
+    dialog = _FakePreviewWidget()
+    window._workspace_preview_dialog = dialog
+    window._workspace_preview = preview
+    window._workspace_preview_resolving = False
+
+    window.close()
+
+    assert state == {"task": "awaiting_authorization", "run": "awaiting_authorization"}
+    assert window._workspace_preview_dialog is dialog
+    assert dialog.destroyed is False
+    assert window.window.destroyed is False
+    assert preview.task_id in window.status_var.value
+    assert preview.run_id in window.status_var.value
+    assert "取消状态未知" in window.status_var.value
+
+
+def test_workspace_parent_close_keeps_inconsistent_task_run_pair_traceable(monkeypatch):
+    state = {"task": "pending", "run": "awaiting_authorization"}
+    window, preview = _workspace_preview_window(state)
+    monkeypatch.setattr(automation_gui_module.messagebox, "showwarning", lambda *_args, **_kwargs: None)
+    dialog = _FakePreviewWidget()
+    window._workspace_preview_dialog = dialog
+    window._workspace_preview = preview
+    window._workspace_preview_resolving = False
+
+    window.close()
+
+    assert state == {"task": "pending", "run": "awaiting_authorization"}
+    assert window.workspaces.approvals == []
+    assert window._workspace_preview_dialog is dialog
+    assert dialog.destroyed is False
+    assert window.window.destroyed is False
+    assert preview.task_id in window.status_var.value
+    assert preview.run_id in window.status_var.value
+    assert "取消状态未知" in window.status_var.value
+    assert "任务=pending" in window.status_var.value
+    assert "运行=awaiting_authorization" in window.status_var.value
+
+
+def test_workspace_application_exit_preserves_uncertain_run_record_without_claiming_cancel(monkeypatch):
+    state = {"task": "awaiting_authorization", "run": "awaiting_authorization"}
+    window, preview = _workspace_preview_window(state, RuntimeError("synthetic reject failure"))
+    dialog = _FakePreviewWidget()
+    window._workspace_preview_dialog = dialog
+    window._workspace_preview = preview
+    window._workspace_preview_resolving = False
+    window.window.children.append(dialog)
+    warnings = []
+    monkeypatch.setattr(
+        automation_gui_module.messagebox, "showwarning",
+        lambda *args, **_kwargs: warnings.append(args),
+    )
+
+    window.close_from_app()
+
+    assert state == {"task": "awaiting_authorization", "run": "awaiting_authorization"}
+    assert window.workspaces.approvals == [(preview, False)]
+    assert window.window.destroyed is True
+    assert dialog.destroyed is True
+    assert preview.task_id in window.status_var.value
+    assert preview.run_id in window.status_var.value
+    assert "应用正在退出" in window.status_var.value
+    assert "取消状态未知" in window.status_var.value
+    assert "未宣称已取消" in window.status_var.value
+    assert warnings == []
+
+
+def test_workspace_parent_close_after_confirmation_does_not_deny_authorized_run(monkeypatch):
+    state = {"task": "awaiting_authorization", "run": "awaiting_authorization"}
+    window, preview = _workspace_preview_window(state)
+    dialog = _install_fake_preview_widgets(monkeypatch, automation_gui_module)
+    window._show_workspace_preview(preview)
+    confirm = next(button for button in _FakePreviewButton.instances if button.text == "确认本次计划")
+
+    confirm.command()
+    window.close()
+
+    assert window.workspaces.approvals == [(preview, True)]
+    assert state == {"task": "pending", "run": "pending"}
+    assert window.window.destroyed is True

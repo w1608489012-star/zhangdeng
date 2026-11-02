@@ -621,7 +621,9 @@ class AutomationCenterWindow:
         ttk.Button(buttons, text="确认本次计划", command=confirm).pack(side="left")
         ttk.Button(buttons, text="取消", command=close_preview).pack(side="left", padx=6)
 
-    def _decline_workspace(self, preview: WorkspaceLaunchPreview, dialog: tk.Toplevel) -> None:
+    def _decline_workspace(
+        self, preview: WorkspaceLaunchPreview, dialog: tk.Toplevel, *, notify: bool = True,
+    ) -> None:
         if self._workspace_preview_dialog is not dialog or self._workspace_preview_resolving:
             return
         self._workspace_preview_resolving = True
@@ -641,10 +643,15 @@ class AutomationCenterWindow:
                 message = f"工作空间计划已取消；任务 ID {preview.task_id}。"
             elif task_state == "cancelled" and run_state == "cancelled":
                 message = f"工作空间计划已取消；任务 ID {preview.task_id}。"
-            elif task_state in {"pending", "running", "completed", "failed"}:
+            elif (task_state, run_state) in {
+                ("pending", "pending"), ("pending", "running"),
+                ("running", "pending"), ("running", "running"),
+                ("completed", "completed"),
+                ("failed", "failed"), ("failed", "partial_failure"),
+            }:
                 message = (
-                    f"工作空间任务 {preview.task_id} 当前为 {task_state}；"
-                    "关闭预览不会撤销已确认的任务。请核对运行记录。"
+                    f"工作空间任务 {preview.task_id} 当前为 {task_state}，"
+                    f"运行记录为 {run_state}；关闭预览不会更改已保存状态。请核对运行记录。"
                 )
             else:
                 raise RuntimeError(f"任务和运行记录状态不一致或无法安全判定：{task_state}/{run_state}")
@@ -665,13 +672,16 @@ class AutomationCenterWindow:
                     f"运行={run['state'] if run is not None else '未知'}。"
                 )
                 self.status_var.set(
-                    f"工作空间任务 {preview.task_id} 的取消状态未知；预览仍保留，没有宣称已取消。"
-                    f"{state}原因：{exc}"
+                    f"工作空间任务 {preview.task_id}、运行 ID {preview.run_id} 的取消状态未知；"
+                    f"预览仍保留，没有宣称已取消。{state}原因：{exc}"
                 )
-                try:
-                    messagebox.showwarning("工作空间取消状态未知", self.status_var.get(), parent=dialog)
-                except tk.TclError:
-                    pass
+                if notify:
+                    try:
+                        messagebox.showwarning(
+                            "工作空间取消状态未知", self.status_var.get(), parent=dialog,
+                        )
+                    except tk.TclError:
+                        pass
                 try:
                     self.refresh_recent_run()
                 except Exception:
@@ -1211,8 +1221,33 @@ class AutomationCenterWindow:
     def close_from_app(self) -> None:
         self.close(from_app=True)
 
+    def _prepare_preview_for_parent_close(self, *, force: bool) -> bool:
+        dialog = getattr(self, "_workspace_preview_dialog", None)
+        preview = getattr(self, "_workspace_preview", None)
+        if dialog is None:
+            return True
+        if preview is None:
+            self.status_var.set(
+                "工作空间预览任务状态未知；正常关闭已暂缓，"
+                "应用退出时依赖持久运行记录供下次检查。"
+            )
+            return force
+
+        self._decline_workspace(preview, dialog, notify=not force)
+        if getattr(self, "_workspace_preview_dialog", None) is None:
+            return True
+        if force:
+            self.status_var.set(
+                f"应用正在退出；工作空间任务 ID {preview.task_id}、运行 ID {preview.run_id} "
+                "的取消状态未知。未宣称已取消；持久记录保留供下次检查。"
+            )
+            return True
+        return False
+
     def close(self, from_app: bool = False) -> None:
         if self._closed:
+            return
+        if not self._prepare_preview_for_parent_close(force=from_app):
             return
         if self._active_kind == "workspace":
             request = self._active_meta.get("request")

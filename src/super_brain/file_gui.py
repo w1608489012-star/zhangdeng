@@ -723,7 +723,9 @@ class FileWorkspaceWindow:
             self._rename_preview_task_id = None
             self._rename_preview_resolving = False
 
-    def _close_rename_preview(self, preview: RenamePreview, dialog: tk.Toplevel) -> None:
+    def _close_rename_preview(
+        self, preview: RenamePreview, dialog: tk.Toplevel, *, notify: bool = True,
+    ) -> None:
         if self._rename_preview_dialog is not dialog or self._rename_preview_resolving:
             return
         self._rename_preview_resolving = True
@@ -765,12 +767,13 @@ class FileWorkspaceWindow:
                 self.result_status.set(
                     f"任务 ID {task_id or '未知'} 的取消状态未知；预览仍保留，未宣称已取消。原因：{exc}"
                 )
-                try:
-                    messagebox.showwarning(
-                        "计划取消状态未知", self.result_status.get(), parent=dialog,
-                    )
-                except tk.TclError:
-                    pass
+                if notify:
+                    try:
+                        messagebox.showwarning(
+                            "计划取消状态未知", self.result_status.get(), parent=dialog,
+                        )
+                    except tk.TclError:
+                        pass
                 try:
                     self.refresh_plans()
                 except Exception:
@@ -1074,7 +1077,36 @@ class FileWorkspaceWindow:
             return
         self._show_rename_preview(preview)
 
+    def _prepare_preview_for_parent_close(self, *, force: bool) -> bool:
+        dialog = getattr(self, "_rename_preview_dialog", None)
+        if dialog is None:
+            return True
+        preview = getattr(self, "_rename_preview_preview", None)
+        if preview is None:
+            task_id = getattr(self, "_rename_preview_task_id", None) or "未知"
+            self.result_status.set(
+                f"重命名预览任务 ID {task_id} 状态未知；"
+                "正常关闭已暂缓，应用退出时由持久任务记录保留待检查状态。"
+            )
+            return force
+
+        self._close_rename_preview(preview, dialog, notify=not force)
+        if getattr(self, "_rename_preview_dialog", None) is None:
+            return True
+        task_id = getattr(self, "_rename_preview_task_id", None) or str(preview.task_id or "未知")
+        if force:
+            self.result_status.set(
+                f"应用正在退出；重命名任务 ID {task_id} 的取消状态未知。"
+                "未宣称已取消；持久任务记录保留供下次检查。"
+            )
+            return True
+        return False
+
     def close(self) -> None:
+        if self._closed:
+            return
+        if not self._prepare_preview_for_parent_close(force=False):
+            return
         if self._waiting_request is not None:
             self.cancel_active()
             if self._waiting_request is None:
@@ -1093,6 +1125,9 @@ class FileWorkspaceWindow:
 
     def close_from_app(self) -> None:
         """Request cancellation and detach without blocking Tk shutdown."""
+        if self._closed:
+            return
+        self._prepare_preview_for_parent_close(force=True)
         if self._waiting_request is not None:
             self.cancel_active()
         if self._active_future is not None:
