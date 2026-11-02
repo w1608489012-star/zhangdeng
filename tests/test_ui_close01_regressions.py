@@ -638,10 +638,11 @@ def test_file_authorization_toolbar_uses_two_full_width_sibling_rows():
 
 def test_main_window_geometry_bounds_common_screen_and_scaled_coordinates():
     cases = (
-        (1366, 768, "1220x672+73+48", (820, 520)),
-        (1920, 1080, "1220x790+350+145", (820, 520)),
-        (1092, 614, "1044x518+24+48", (820, 518)),
-        (911, 512, "863x416+24+48", (820, 416)),
+        (1366, 768, "1220x672+73+48", (640, 360)),
+        (1920, 1080, "1220x790+350+145", (640, 360)),
+        (1092, 614, "1044x518+24+48", (640, 360)),
+        (911, 512, "863x416+24+48", (640, 360)),
+        (640, 480, "592x384+24+48", (592, 360)),
     )
     for width, height, expected_geometry, expected_minimum in cases:
         assert app_module.responsive_main_window_geometry(width, height) == (
