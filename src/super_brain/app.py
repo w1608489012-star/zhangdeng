@@ -1142,8 +1142,10 @@ class SuperBrainApp:
             elif disabled:
                 route_labels[entry_id] = "该功能当前已关闭，暂时不能使用。"
             else:
+                # Preserve action-specific plain-language guidance for enabled features.
+                detail = route_labels.get(entry_id, "")
                 route_labels[entry_id] = (
-                    "该功能已开启；使用前仍需核对目标和权限，并由你确认。"
+                    f"{detail} 该功能已开启；使用前仍需核对目标和权限，并由你确认。"
                 )
         platform_label = "当前平台：Windows" if platform.system() == "Windows" else "当前系统不支持运行掌灯"
         for entry_id in ("privacy.files", "privacy.clipboard", "skills.center", "skills.workspaces", "skills.windows"):
