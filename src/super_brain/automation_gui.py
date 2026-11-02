@@ -68,6 +68,7 @@ class AutomationCenterWindow:
     def _build(self) -> None:
         outer = ttk.Frame(self.window, padding=10)
         outer.pack(fill="both", expand=True)
+        ttk.Label(outer, text="工作空间、常用入口与剪贴板文本", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             outer,
             text="工作空间只保存目标顺序，不授予底层权限。收藏只是快捷入口。剪贴板不会自动监听或保存历史。",
@@ -104,7 +105,7 @@ class AutomationCenterWindow:
         pane.add(left, weight=1)
         pane.add(right, weight=2)
 
-        ttk.Label(left, text="已配置工作空间").pack(anchor="w")
+        ttk.Label(left, text="已配置工作空间", style="SB.Section.TLabel").pack(anchor="w")
         self.workspace_list = tk.Listbox(left, activestyle="none", height=12)
         self.workspace_list.pack(fill="both", expand=True, pady=(4, 6))
         self.workspace_list.bind("<<ListboxSelect>>", lambda _event: self.load_selected_workspace())
@@ -289,12 +290,23 @@ class AutomationCenterWindow:
             self.target_combo.current(0)
 
     def refresh_workspaces(self, select_id: str | None = None) -> None:
-        rows = self.workspaces.list_workspaces()
+        try:
+            rows = self.workspaces.list_workspaces()
+        except Exception:
+            self.status_var.set("工作空间读取失败；列表未更新，未将错误显示为空列表。")
+            return
         self._workspace_ids = [str(row["workspace_id"]) for row in rows]
         self.workspace_list.delete(0, tk.END)
         for row in rows:
             state = "启用" if row["enabled"] else "停用"
             self.workspace_list.insert(tk.END, f"{state}｜{row['name']}｜{len(row['items'])} 个启动目标")
+        if not rows:
+            self.status_var.set("当前没有已保存的工作空间。")
+        else:
+            target_count = sum(len(row["items"]) for row in rows)
+            self.status_var.set(
+                f"已读取 {len(rows)} 个工作空间，共 {target_count} 个启动目标。"
+            )
         if select_id in self._workspace_ids:
             index = self._workspace_ids.index(select_id)
             self.workspace_list.selection_set(index)
