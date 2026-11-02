@@ -45,6 +45,9 @@ class _Window:
     def configure(self, **options):
         self.options.update(options)
 
+    def cget(self, option):
+        return self.options.get(option, "")
+
 
 class _Canvas:
     def __init__(self):
@@ -262,6 +265,118 @@ def test_open_settings_theme_change_syncs_open_window_center_on_focus(monkeypatc
     assert window_page.window_tree.focus() == "window-2"
     assert window_page.workspace_tree.selection() == ("workspace-1",)
     assert window_page.workspace_tree.focus() == "workspace-1"
+
+
+def test_open_settings_and_window_pages_restore_background_after_same_theme_density_save(monkeypatch):
+    shared_style = _Style("#18212f")
+    preferences = [UIPreferences(theme="dark", density="standard")]
+    settings = SettingsCenterWindow.__new__(SettingsCenterWindow)
+    settings._s1_style = shared_style
+    settings._font_family = "Microsoft YaHei UI"
+    settings.window = _Window()
+    settings.results_canvas = _Canvas()
+    settings.query_var = _Value("电源")
+    settings.status_var = _Value("")
+    settings._row_frame = SimpleNamespace(children=[object(), object()])
+    settings._shortcut_editor = None
+    settings._closed = False
+    settings._statuses = {}
+    settings._control_values = {}
+    settings._preferences = preferences[0]
+    settings._preferences_notice = None
+    settings._applied_theme = "dark"
+    settings._logo = None
+    settings.status_provider = lambda: {}
+    settings.controls_provider = lambda: {}
+    settings.preferences_provider = lambda: (preferences[0], None)
+
+    window_page = WindowCenterWindow.__new__(WindowCenterWindow)
+    window_page._s1_style = shared_style
+    window_page._font_family = "Microsoft YaHei UI"
+    window_page.window = _Window()
+    window_page._closed = False
+    window_page._applied_theme = "dark"
+    window_page.filter_var = _Value("终端")
+    window_page.window_tree = _TreeState("window-2", "window-2")
+    window_page.workspace_tree = _TreeState("workspace-1", "workspace-1")
+    settings._apply_s1_theme("dark")
+    window_page._apply_s1_theme("dark")
+    rows_before = settings._row_frame.children[:]
+    settings_apply_calls = []
+    original_settings_apply = settings._apply_s1_theme
+    settings._apply_s1_theme = lambda theme: (
+        settings_apply_calls.append(theme), original_settings_apply(theme),
+    )[1]
+    window_apply_calls = []
+    original_window_apply = window_page._apply_s1_theme
+    window_page._apply_s1_theme = lambda theme: (
+        window_apply_calls.append(theme), original_window_apply(theme),
+    )[1]
+    renders = []
+    window_page._render_windows = lambda: renders.append(True)
+    focus_event = SimpleNamespace(widget=_DescendantWidget(window_page.window))
+    settings.refresh_state(redraw=False)
+    window_page._on_focus(focus_event)
+    assert settings_apply_calls == []
+    assert window_apply_calls == []
+
+    def save_preferences(updated):
+        assert updated.theme == "dark"
+        preferences[0] = updated
+        # Match apply_preferences: the same-theme save resets top-level
+        # backgrounds and replaces the active ttk theme's local style table.
+        shared_style.background = "#18212f"
+        shared_style.configured.clear()
+        shared_style.mapped.clear()
+        settings.window.configure(background="#18212f")
+        window_page.window.configure(background="#18212f")
+        return True
+
+    settings.on_preferences_change = save_preferences
+    settings._change_preference("density", _Value("紧凑"))
+
+    dark_tokens = tokens_for_theme("dark")
+    assert preferences[0].density == "compact"
+    assert settings._applied_theme == "dark"
+    assert settings.window.options["background"] == dark_tokens.window_bg
+    assert settings.results_canvas.options["background"] == dark_tokens.window_bg
+    assert shared_style.configured["S1.TFrame"]["background"] == dark_tokens.window_bg
+    assert window_page.window.options["background"] == "#18212f"
+
+    window_page._on_focus(focus_event)
+
+    assert window_page._applied_theme == "dark"
+    assert window_page.window.options["background"] == dark_tokens.window_bg
+    assert shared_style.configured["S1.TFrame"]["background"] == dark_tokens.window_bg
+    assert window_apply_calls == ["dark"]
+    assert settings._row_frame.children == rows_before
+    assert settings.query_var.get() == "电源"
+    assert window_page.filter_var.get() == "终端"
+    assert window_page.window_tree.selection() == ("window-2",)
+    assert window_page.window_tree.focus() == "window-2"
+    assert window_page.workspace_tree.selection() == ("workspace-1",)
+    assert window_page.workspace_tree.focus() == "workspace-1"
+    assert renders == []
+
+    # A same-theme save from another preference surface follows the same
+    # existing refresh/focus path and must not leave either page on global colors.
+    save_preferences(UIPreferences(
+        theme="dark", density="compact",
+        shortcut_order=tuple(reversed(preferences[0].shortcut_order)),
+        hidden_shortcuts=preferences[0].hidden_shortcuts,
+    ))
+    settings.refresh_state(redraw=False)
+    window_page._on_focus(focus_event)
+
+    assert settings.window.options["background"] == dark_tokens.window_bg
+    assert window_page.window.options["background"] == dark_tokens.window_bg
+    assert settings._row_frame.children == rows_before
+    assert window_page.filter_var.get() == "终端"
+    assert window_page.window_tree.selection() == ("window-2",)
+    assert window_page.window_tree.focus() == "window-2"
+    assert window_page.workspace_tree.selection() == ("workspace-1",)
+    assert window_page.workspace_tree.focus() == "workspace-1"
+    assert renders == []
 
 
 def test_target_pages_no_longer_use_low_contrast_legacy_gray_literals():

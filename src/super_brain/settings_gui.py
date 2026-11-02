@@ -9,7 +9,7 @@ from typing import Callable, Mapping
 from .brand_assets import apply_brand
 from .control_center import SETTINGS_CATEGORIES, SettingCategory, SettingEntry, search_settings
 from .ui_preferences import DEFAULT_PREFERENCES, SHORTCUT_IDS, SHORTCUT_LABELS, UIPreferences
-from .s1_ui_theme import apply_s1_styles, font_family_for
+from .s1_ui_theme import apply_s1_styles, font_family_for, tokens_for_theme
 
 
 class SettingsCenterWindow:
@@ -139,6 +139,16 @@ class SettingsCenterWindow:
             editor.apply_theme(theme)
         return tokens
 
+    def _restore_s1_theme_if_overridden(self, theme: str) -> bool:
+        try:
+            background = str(self.window.cget("background"))
+        except (AttributeError, tk.TclError):
+            return False
+        if background.casefold() == tokens_for_theme(theme).window_bg.casefold():
+            return False
+        self._apply_s1_theme(theme)
+        return True
+
     def _update_scroll_region(self, _event=None) -> None:
         if not self._closed:
             self.results_canvas.configure(scrollregion=self.results_canvas.bbox("all"))
@@ -214,6 +224,8 @@ class SettingsCenterWindow:
             self._logo = apply_brand(self.window, theme=self._preferences.theme, title="掌灯 · 设置与功能状态")
             self._apply_s1_theme(self._preferences.theme)
             self._applied_theme = self._preferences.theme
+        else:
+            self._restore_s1_theme_if_overridden(self._preferences.theme)
         if redraw:
             if self.query_var.get().strip():
                 self._search_changed()

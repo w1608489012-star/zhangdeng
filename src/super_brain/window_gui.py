@@ -12,7 +12,7 @@ from typing import Any
 from .permissions import PermissionDenied
 from .window_service import WindowSwitchRequest, WindowSwitchService
 from .windowing import WindowInfo, WindowListing, filter_and_sort_windows
-from .s1_ui_theme import apply_s1_styles, font_family_for, infer_manual_theme
+from .s1_ui_theme import apply_s1_styles, font_family_for, infer_manual_theme, tokens_for_theme
 
 
 class WindowCenterWindow:
@@ -61,10 +61,21 @@ class WindowCenterWindow:
             except (AttributeError, tk.TclError):
                 return
         theme = infer_manual_theme(self._s1_style)
-        if theme == self._applied_theme:
+        if theme != self._applied_theme:
+            self._apply_s1_theme(theme)
+            self._applied_theme = theme
             return
+        self._restore_s1_theme_if_overridden(theme)
+
+    def _restore_s1_theme_if_overridden(self, theme: str) -> bool:
+        try:
+            background = str(self.window.cget("background"))
+        except (AttributeError, tk.TclError):
+            return False
+        if background.casefold() == tokens_for_theme(theme).window_bg.casefold():
+            return False
         self._apply_s1_theme(theme)
-        self._applied_theme = theme
+        return True
 
     def _apply_s1_theme(self, theme: str):
         tokens = apply_s1_styles(self._s1_style, theme, self._font_family)
