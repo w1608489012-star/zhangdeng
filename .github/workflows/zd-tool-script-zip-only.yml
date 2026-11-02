@@ -1,0 +1,67 @@
+name: ZD tool script ZIP only (no execution)
+on:
+  push:
+    branches: [zd-tool-script-zip-only-20261103]
+    paths:
+      - .github/workflows/zd-tool-script-zip-only.yml
+permissions:
+  contents: read
+jobs:
+  package-reviewed-script:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - name: Check out packaging-only overlay
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate pinned script and create ZIP without running it
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $parent = (& git rev-parse HEAD^).Trim()
+          if ($LASTEXITCODE -ne 0 -or $parent -cne '8d2e3ecdd94a36eb1db9489ab87aec019c4e6c5c') { throw 'Wrong source parent SHA' }
+          $changed = @(& git diff --name-only HEAD^ HEAD)
+          if ($changed.Count -ne 1 -or $changed[0] -cne '.github/workflows/zd-tool-script-zip-only.yml') { throw 'Unexpected changes outside QA-only workflow' }
+          $source = Join-Path $env:GITHUB_WORKSPACE 'candidate/Start-Candidate-Isolated.ps1'
+          $blob = (& git hash-object -- $source).Trim()
+          if ($LASTEXITCODE -ne 0 -or $blob -cne 'c315b1a5d135c9b058888d6ace6bfce10cff0a9b') { throw 'Reviewed script blob mismatch' }
+          $bytes = [IO.File]::ReadAllBytes($source)
+          if ($bytes.Length -lt 3 -or $bytes[0] -ne 239 -or $bytes[1] -ne 187 -or $bytes[2] -ne 191) { throw 'PowerShell 5.1 UTF-8 BOM missing' }
+          $staging = Join-Path $env:RUNNER_TEMP 'ZD-Safe-Launcher'
+          if (Test-Path -LiteralPath $staging) { throw 'Staging directory exists' }
+          New-Item -ItemType Directory -Path $staging | Out-Null
+          $dest = Join-Path $staging 'Start-Candidate-Isolated.ps1'
+          Copy-Item -LiteralPath $source -Destination $dest -ErrorAction Stop
+          if ((& git hash-object -- $dest).Trim() -cne $blob) { throw 'Copied script changed' }
+          $readme = @(
+            '《掌灯》候审版安全启动脚本｜离线分发包',
+            '来源 PR #33 工具 SHA：8d2e3ecdd94a36eb1db9489ab87aec019c4e6c5c',
+            '对应产品 SHA：05757caca69c8e86ced627250c488fac116b4138',
+            '对应 GitHub Artifact：13147045272',
+            '重要：此压缩包仅含安全启动脚本和说明，不包含掌灯 EXE。',
+            '请勿直接双击、运行或以管理员权限启动 .ps1。',
+            '后续须在专用 Windows 11 标准用户账户、核对真实候审包后按验收步骤执行。',
+            '默认预检会在 TEMP 创建隔离文件并写入记录，但不会启动 EXE。',
+            '带 -RunCandidate 的模式会尝试运行 EXE，须先获得单独授权。',
+            'LOCALAPPDATA 隔离并非 Windows 安全沙箱。'
+          )
+          [IO.File]::WriteAllLines((Join-Path $staging '使用前必读.txt'), [string[]]$readme, [Text.UTF8Encoding]::new($true))
+          $zip = Join-Path $env:RUNNER_TEMP "ZD-Safe-Launcher-8d2e3ecd-$($env:GITHUB_RUN_ID).zip"
+          Compress-Archive -LiteralPath $staging -DestinationPath $zip -CompressionLevel Optimal
+          if (-not (Test-Path -LiteralPath $zip -PathType Leaf)) { throw 'ZIP not created' }
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          $scriptHash = (Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "PINNED_SOURCE_SHA=$parent"
+          Write-Host "PINNED_GIT_BLOB=$blob"
+          Write-Host "SCRIPT_SHA256=$scriptHash"
+          Write-Host "PACKAGE_ZIP_SHA256=$hash"
+          Write-Host "PACKAGE_ZIP=$zip"
+      - name: Upload script ZIP only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ZD-Safe-Launcher-8d2e3ecd
+          path: ${{ runner.temp }}/ZD-Safe-Launcher-8d2e3ecd-${{ github.run_id }}.zip
+          if-no-files-found: error
+          retention-days: 7
