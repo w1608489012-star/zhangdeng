@@ -1,0 +1,61 @@
+# QA-only run for the exact PR #33 FIX01 tool source.
+# Synthetic PowerShell tests only; never runs the candidate executable.
+name: ZD V2.1 isolated-tool QA FIX02 final
+
+on:
+  push:
+    branches:
+      - zd-ui-v21-tool-qa06-8d2e3ecd
+    paths:
+      - .github/workflows/zd-ui-v21-tool-qa06-8d2e3ecd.yml
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-preflight:
+    name: Windows 2022 PowerShell 5.1 synthetic safety tests
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - name: Check out QA branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Lock exact PR 33 source and QA-only diff
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $parent = (& git rev-parse HEAD^).Trim()
+          if ($LASTEXITCODE -ne 0 -or $parent -cne '8d2e3ecdd94a36eb1db9489ab87aec019c4e6c5c') {
+            throw "Tool source baseline mismatch: $parent"
+          }
+          $changes = @(& git diff --name-only HEAD^ HEAD)
+          if ($LASTEXITCODE -ne 0 -or $changes.Count -ne 1 -or $changes[0] -cne '.github/workflows/zd-ui-v21-tool-qa06-8d2e3ecd.yml') {
+            throw "Unexpected QA branch diff: $($changes -join ', ')"
+          }
+          Write-Host "LOCKED_PR33_SOURCE=$parent"
+          Write-Host "QA_WORKFLOW_ONLY_SHA=$env:GITHUB_SHA"
+
+      - name: Run full synthetic tool tests in Windows PowerShell 5.1
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = & powershell.exe -NoProfile -NonInteractive -Command '$PSVersionTable.PSVersion.ToString()'
+          if ($LASTEXITCODE -ne 0 -or -not $version.StartsWith('5.1.')) {
+            throw "Expected Windows PowerShell 5.1: $version"
+          }
+          Write-Host "PowerShell version: $version"
+          & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File tests/uat_prep01_smoketest.ps1
+          $testExit = $LASTEXITCODE
+          @"
+          ## V2.1 isolated tool QA FIX01 final
+          - PR #33 source: `8d2e3ecdd94a36eb1db9489ab87aec019c4e6c5c`
+          - Runner: windows-2022; PowerShell: $version
+          - Test: tests/uat_prep01_smoketest.ps1
+          - Exit: $testExit
+          - No candidate EXE execution, installation, artifact creation, or upload
+          "@ | Add-Content -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          if ($testExit -ne 0) { throw "PowerShell synthetic test failures: exit $testExit" }
