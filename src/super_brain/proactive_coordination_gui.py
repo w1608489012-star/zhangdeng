@@ -62,7 +62,7 @@ class ProactiveCoordinationWindow:
         outer = ttk.Frame(self.window, padding=12)
         outer.pack(fill="both", expand=True)
         ttk.Label(
-            outer, text="值得关注", font=("Microsoft YaHei UI", 16, "bold"),
+            outer, text="值得关注", style="SB.PageTitle.TLabel",
         ).pack(anchor="w")
         ttk.Label(
             outer,

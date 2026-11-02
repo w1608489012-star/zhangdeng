@@ -88,7 +88,7 @@ class DiagnosticCenterWindow:
         body = ttk.Frame(self.window, padding=14)
         body.pack(fill="both", expand=True)
         ttk.Label(
-            body, text="本地自检与脱敏诊断", font=("Microsoft YaHei UI", 16, "bold"),
+            body, text="本地自检与脱敏诊断", style="SB.PageTitle.TLabel",
         ).pack(anchor="w")
         ttk.Label(
             body,

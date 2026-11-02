@@ -34,6 +34,7 @@ class QuickCommandCenter:
     def _build(self) -> None:
         outer = ttk.Frame(self.window, padding=12)
         outer.pack(fill="both", expand=True)
+        ttk.Label(outer, text="快速命令中心", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             outer,
             text="只检索本机已登记的技能、入口和收藏。文件搜索与窗口枚举只会在你明确进入对应功能后按需运行。",
@@ -42,7 +43,7 @@ class QuickCommandCenter:
         self.catalog_notice_var = tk.StringVar(value="")
         ttk.Label(
             outer, textvariable=self.catalog_notice_var, wraplength=780,
-            foreground="#9a3412",
+            style="SB.Warning.TLabel",
         ).pack(anchor="w", pady=(0, 6))
 
         search_row = ttk.Frame(outer)
@@ -75,8 +76,9 @@ class QuickCommandCenter:
         self.query_entry.bind("<Down>", self.focus_results)
 
         self.detail_var = tk.StringVar(value="选择一项以查看用途、模块和可用状态。")
-        ttk.Label(outer, textvariable=self.detail_var, justify="left", wraplength=780,
-                  foreground="#374151").pack(fill="x", anchor="w", pady=(8, 4))
+        ttk.Label(outer, textvariable=self.detail_var, justify="left", wraplength=780).pack(
+            fill="x", anchor="w", pady=(8, 4),
+        )
         self.count_var = tk.StringVar(value="")
         footer = ttk.Frame(outer)
         footer.pack(fill="x", pady=(5, 0))

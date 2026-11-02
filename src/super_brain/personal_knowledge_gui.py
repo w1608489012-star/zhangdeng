@@ -78,7 +78,7 @@ class PersonalKnowledgeWindow:
 
         outer = ttk.Frame(self.window, padding=12)
         outer.pack(fill="both", expand=True)
-        ttk.Label(outer, text="闪记与私人资料箱", font=("Microsoft YaHei UI", 16, "bold")).pack(anchor="w")
+        ttk.Label(outer, text="闪记与私人资料箱", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             outer,
             text="内容只保存在独立本地资料库。不会进入任务日志、诊断包、云端或剪贴板历史；不会在后台扫描目录。",
@@ -93,7 +93,7 @@ class PersonalKnowledgeWindow:
         ttk.Label(
             outer,
             text="删除会从应用资料库和搜索结果中清除内容；SSD 闪存磨损均衡、文件系统快照或备份中的物理副本不作安全擦除保证。",
-            foreground="#6b7280", wraplength=1020,
+            wraplength=1020,
         ).pack(anchor="w", pady=(8, 0))
         self._submit("加载闪记列表", self.service.list_notes, self._render_notes)
         self.refresh_directories()
@@ -206,8 +206,7 @@ class PersonalKnowledgeWindow:
         self.index_results.bind("<<TreeviewSelect>>", self._select_index_hit)
         self.snippet = tk.Text(tab, wrap="word", height=6, state="disabled")
         self.snippet.pack(fill="x", pady=(6, 3))
-        ttk.Label(tab, text=f"搜索摘要最多显示 {MAX_SNIPPET_CHARS} 个字符；源文件内容改变后旧索引结果会被跳过。",
-                  foreground="#6b7280").pack(anchor="w")
+        ttk.Label(tab, text=f"搜索摘要最多显示 {MAX_SNIPPET_CHARS} 个字符；源文件内容改变后旧索引结果会被跳过。").pack(anchor="w")
         footer = ttk.Frame(tab)
         footer.pack(fill="x", pady=(6, 0))
         ttk.Button(footer, text="打开所选原件（重新校验两层授权与身份）",

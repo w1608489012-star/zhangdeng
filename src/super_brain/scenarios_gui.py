@@ -87,7 +87,7 @@ class ScenarioCenterWindow:
     def _build(self) -> None:
         outer = ttk.Frame(self.window, padding=12)
         outer.pack(fill="both", expand=True)
-        ttk.Label(outer, text="情境建议与场景卡", font=("Microsoft YaHei UI", 16, "bold")).pack(anchor="w")
+        ttk.Label(outer, text="情境建议与场景卡", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             outer,
             text=("建议只在本应用既有事件发生时评估；主动提示默认关闭。"
@@ -584,8 +584,10 @@ class ScenarioCenterWindow:
         chooser = ttk.Combobox(form, textvariable=target_var, values=display_values, state="readonly")
         chooser.pack(fill="x", pady=(2, 5))
         if self.service.target_catalog_notice:
-            ttk.Label(form, text=self.service.target_catalog_notice, wraplength=600,
-                      foreground="#9a3412").pack(anchor="w", pady=(0, 4))
+            ttk.Label(
+                form, text=self.service.target_catalog_notice, wraplength=600,
+                style="SB.Warning.TLabel",
+            ).pack(anchor="w", pady=(0, 4))
         reverse = {display: key for display, key in zip(display_values, by_key)}
         selected_keys: list[tuple[str, str]] = [
             (str(item["target_type"]), str(item["target_id"])) for item in (current["items"] if current else [])

@@ -41,8 +41,8 @@ from .session import open_monitor_store
 from .single_instance import SingleInstanceGuard
 from .storage import LocalStore
 from .ui_preferences import (
-    DEFAULT_PREFERENCES, UIPreferences, apply_preferences, load_preferences,
-    preferences_path, save_preferences,
+    DEFAULT_PREFERENCES, UIPreferences, apply_preferences, configure_ui_styles,
+    load_preferences, preferences_path, save_preferences,
 )
 from .tasking import (
     ApplicationLaunchRequest,
@@ -205,8 +205,6 @@ class SuperBrainApp:
         self._build_widgets(data_dir)
         apply_preferences(ttk.Style(self.root), self.root, self.ui_preferences)
         self._brand_logo = apply_brand(self.root, theme=self.ui_preferences.theme)
-        if self.ui_preferences.theme == "dark":
-            self.history_list.configure(background="#222e3e", foreground="#e7edf5", selectbackground="#35577a")
         self._dashboard_ready = True
         self._render_proactive_summary(self._proactive_snapshot)
         self._scenario_target_change_unsubscribe = self.store.subscribe_scenario_target_changes(
@@ -225,33 +223,7 @@ class SuperBrainApp:
 
     def _configure_dashboard_styles(self, style=None) -> None:
         style = style or ttk.Style(self.root)
-        dark = self.ui_preferences.theme == "dark"
-        background = "#18212f" if dark else "#f4f7fb"
-        surface = "#222e3e" if dark else "#ffffff"
-        foreground = "#e7edf5" if dark else "#1d2939"
-        muted = "#a8b4c4" if dark else "#64748b"
-        spacing = (5, 2) if self.ui_preferences.density == "compact" else (9, 5)
-        try:
-            style.configure("SB.TFrame", background=background)
-            style.configure("SB.Title.TLabel", background=background, foreground=foreground,
-                            font=("Microsoft YaHei UI", 20, "bold"))
-            style.configure("SB.Subtitle.TLabel", background=background, foreground=muted,
-                            font=("Microsoft YaHei UI", 10))
-            style.configure("SB.Value.TLabel", background=surface, foreground=foreground,
-                            font=("Microsoft YaHei UI", 13, "bold"))
-            style.configure("SB.Body.TLabel", background=surface, foreground=foreground,
-                            font=("Microsoft YaHei UI", 10))
-            style.configure("SB.Muted.TLabel", background=surface, foreground=muted,
-                            font=("Microsoft YaHei UI", 9))
-            style.configure("SB.Subdued.TLabel", background=background, foreground=muted,
-                            font=("Microsoft YaHei UI", 9))
-            style.configure("SB.Card.TLabelframe", background=surface, foreground=foreground,
-                            padding=spacing, borderwidth=1, relief="solid")
-            style.configure("SB.Card.TLabelframe.Label", background=surface, foreground=foreground,
-                            font=("Microsoft YaHei UI", 10, "bold"))
-            style.configure("SB.Nav.TButton", anchor="w", padding=spacing)
-        except tk.TclError:
-            pass
+        configure_ui_styles(style, self.ui_preferences)
 
     def _build_widgets(self, data_dir: Path) -> None:
         self._configure_dashboard_styles()
@@ -319,7 +291,7 @@ class SuperBrainApp:
         sidebar = ttk.Frame(body, padding=(0, 0, spacing, 0), style="SB.TFrame", width=174)
         sidebar.grid(row=0, column=0, sticky="ns")
         sidebar.grid_propagate(False)
-        ttk.Label(sidebar, text="导航", font=("Microsoft YaHei UI", 11, "bold")).pack(
+        ttk.Label(sidebar, text="导航", style="SB.Section.TLabel").pack(
             anchor="w", pady=(2, 8),
         )
         for label, command in (
@@ -784,13 +756,6 @@ class SuperBrainApp:
             if self.header_logo_label is not None and self.header_logo_image is not None:
                 self.header_logo_label.configure(image=self.header_logo_image)
         except (tk.TclError, AttributeError):
-            pass
-        try:
-            if self.ui_preferences.theme == "dark":
-                self.history_list.configure(background="#222e3e", foreground="#e7edf5", selectbackground="#35577a")
-            else:
-                self.history_list.configure(background="#ffffff", foreground="#26364a", selectbackground="#dceaff")
-        except (AttributeError, tk.TclError):
             pass
         if self._quick_control_panel is not None:
             try:
@@ -2072,7 +2037,6 @@ class SuperBrainApp:
             apps_tab,
             text="关闭 / 取消确认不会启动。启动后只记录系统是否接受请求及初次观察到的进程状态；不会控制或结束已启动程序。",
             wraplength=980,
-            foreground="#4b5563",
         ).pack(anchor="w", pady=(5, 0))
 
         ttk.Label(

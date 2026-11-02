@@ -48,7 +48,7 @@ class FeatureNavigationCenter:
 
         outer = ttk.Frame(self.window, padding=12)
         outer.pack(fill="both", expand=True)
-        ttk.Label(outer, text="功能导航", font=("Microsoft YaHei UI", 16, "bold")).pack(anchor="w")
+        ttk.Label(outer, text="功能导航", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             outer,
             text="按使用场景打开现有功能。状态来自本地只读检查；这里仅负责导航，不替代权限、预览或逐次确认。",

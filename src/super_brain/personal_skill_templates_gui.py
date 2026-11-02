@@ -57,6 +57,7 @@ class PersonalSkillCenterWindow:
     def _build(self) -> None:
         frame = ttk.Frame(self.window, padding=12)
         frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text="个人技能模板", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             frame,
             text=("个人技能卡只保存经过校验的工作空间/工作流模板，不是脚本或权限。"

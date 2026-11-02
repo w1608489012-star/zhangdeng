@@ -9,6 +9,8 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from .s1_ui_theme import font_family_for, tokens_for_theme
+
 PREFERENCES_VERSION = 1
 MAX_PREFERENCES_BYTES = 4096
 SHORTCUT_IDS = ("diagnostics", "files", "apps", "workspace", "windows", "automation")
@@ -175,59 +177,212 @@ def save_preferences(path: Path, preferences: UIPreferences) -> None:
                 pass
 
 
-def apply_preferences(style, root, preferences: UIPreferences) -> None:
-    """Apply preferences to the existing Tk theme; this creates no windows or workers."""
+def ui_palette(preferences: UIPreferences) -> dict[str, str]:
+    """Return the shared semantic palette used by all Tk pages."""
     preferences.validate()
+    tokens = tokens_for_theme(preferences.theme)
+    return {
+        "bg": tokens.window_bg,
+        "surface": tokens.surface,
+        "fg": tokens.text,
+        "muted": tokens.muted,
+        "accent": tokens.selection_bg,
+        "accent_fg": tokens.selection_fg,
+        "hover": "#324157" if preferences.theme == "dark" else "#E7ECF5",
+        "field": tokens.field,
+        "border": tokens.border,
+        "focus": tokens.focus,
+        "success": tokens.success,
+        "warning": tokens.warning,
+        "error": tokens.error,
+    }
+
+
+def configure_ui_styles(style, preferences: UIPreferences, font_family: str | None = None) -> None:
+    """Apply shared typography, color, focus, and density to existing ttk styles."""
+    preferences.validate()
+    palette = ui_palette(preferences)
+    if not font_family:
+        try:
+            font_family = font_family_for(style.master)
+        except Exception:
+            font_family = "TkDefaultFont"
+    body_font = (font_family, 10)
+    detail_font = (font_family, 10)
+    pad = (5, 2) if preferences.density == "compact" else (9, 5)
+    rowheight = 27 if preferences.density == "compact" else 33
     try:
         if "clam" in style.theme_names():
             style.theme_use("clam")
     except Exception:
         pass
-    dark = preferences.theme == "dark"
-    palette = {
-        "bg": "#18212f" if dark else "#f4f7fb",
-        "surface": "#222e3e" if dark else "#ffffff",
-        "fg": "#e7edf5" if dark else "#1d2939",
-        "muted": "#a8b4c4" if dark else "#64748b",
-        "accent": "#4c8dce" if dark else "#d9e9fb",
-        "field": "#101722" if dark else "#ffffff",
-    }
-    pad = (5, 2) if preferences.density == "compact" else (9, 5)
+
+    style.configure(".", background=palette["bg"], foreground=palette["fg"], font=body_font)
+    style.configure("TFrame", background=palette["bg"])
+    style.configure("TLabel", background=palette["bg"], foreground=palette["fg"], font=body_font)
+    style.configure(
+        "TButton", background=palette["surface"], foreground=palette["fg"],
+        bordercolor=palette["border"], focuscolor=palette["focus"],
+        focusthickness=2, padding=pad, font=detail_font,
+    )
+    style.map(
+        "TButton",
+        background=[("disabled", palette["surface"]), ("pressed", palette["accent"]),
+                    ("active", palette["hover"])],
+        foreground=[("disabled", palette["muted"]), ("pressed", palette["accent_fg"]),
+                    ("active", palette["fg"])],
+        bordercolor=[("focus", palette["focus"]), ("pressed", palette["focus"])],
+    )
+    for style_name in ("TCheckbutton", "TRadiobutton"):
+        style.configure(
+            style_name, background=palette["bg"], foreground=palette["fg"],
+            focuscolor=palette["focus"], focusthickness=2, padding=pad, font=body_font,
+        )
+        style.map(
+            style_name,
+            background=[("active", palette["bg"])],
+            foreground=[("disabled", palette["muted"]), ("active", palette["fg"])],
+        )
+    style.configure(
+        "TEntry", fieldbackground=palette["field"], foreground=palette["fg"],
+        bordercolor=palette["border"], focuscolor=palette["focus"],
+        focusthickness=2, padding=pad, font=body_font,
+    )
+    style.map(
+        "TEntry",
+        fieldbackground=[("disabled", palette["surface"]), ("readonly", palette["surface"])],
+        foreground=[("disabled", palette["muted"])],
+        bordercolor=[("focus", palette["focus"])],
+    )
+    style.configure(
+        "TCombobox", fieldbackground=palette["field"], foreground=palette["fg"],
+        background=palette["surface"], bordercolor=palette["border"],
+        focuscolor=palette["focus"], padding=pad, font=body_font,
+    )
+    style.map(
+        "TCombobox",
+        fieldbackground=[("disabled", palette["surface"]), ("readonly", palette["field"])],
+        foreground=[("disabled", palette["muted"]), ("readonly", palette["fg"])],
+        selectbackground=[("readonly", palette["accent"])],
+        selectforeground=[("readonly", palette["accent_fg"])],
+        bordercolor=[("focus", palette["focus"])],
+    )
+    style.configure(
+        "TLabelframe", background=palette["bg"], foreground=palette["fg"],
+        bordercolor=palette["border"], padding=pad,
+    )
+    style.configure(
+        "TLabelframe.Label", background=palette["bg"], foreground=palette["fg"],
+        font=(font_family, 10, "bold"),
+    )
+    style.configure(
+        "Treeview", background=palette["surface"], fieldbackground=palette["surface"],
+        foreground=palette["fg"], rowheight=rowheight, font=body_font,
+    )
+    style.map(
+        "Treeview",
+        background=[("selected", palette["accent"])],
+        foreground=[("selected", palette["accent_fg"])],
+    )
+    style.configure(
+        "Treeview.Heading", background=palette["bg"], foreground=palette["fg"],
+        font=(font_family, 10, "bold"), padding=pad,
+    )
+    style.map(
+        "Treeview.Heading",
+        background=[("active", palette["hover"])],
+        foreground=[("active", palette["fg"])],
+    )
+    style.configure("TNotebook", background=palette["bg"], bordercolor=palette["border"])
+    style.configure(
+        "TNotebook.Tab", background=palette["surface"], foreground=palette["fg"],
+        padding=pad, font=body_font,
+    )
+    style.map(
+        "TNotebook.Tab",
+        background=[("selected", palette["bg"]), ("active", palette["hover"])],
+        foreground=[("selected", palette["fg"]), ("active", palette["fg"])],
+    )
+    style.configure(
+        "Horizontal.TProgressbar", background=palette["focus"],
+        troughcolor=palette["surface"],
+    )
+
+    style.configure("SB.TFrame", background=palette["bg"])
+    style.configure(
+        "SB.Title.TLabel", background=palette["bg"], foreground=palette["fg"],
+        font=(font_family, 20, "bold"),
+    )
+    style.configure(
+        "SB.PageTitle.TLabel", background=palette["bg"], foreground=palette["fg"],
+        font=(font_family, 16, "bold"),
+    )
+    style.configure(
+        "SB.Section.TLabel", background=palette["bg"], foreground=palette["fg"],
+        font=(font_family, 13, "bold"),
+    )
+    style.configure(
+        "SB.Subtitle.TLabel", background=palette["bg"], foreground=palette["muted"],
+        font=body_font,
+    )
+    style.configure(
+        "SB.Value.TLabel", background=palette["surface"], foreground=palette["fg"],
+        font=(font_family, 13, "bold"),
+    )
+    style.configure("SB.Body.TLabel", background=palette["surface"], foreground=palette["fg"], font=body_font)
+    style.configure("SB.Muted.TLabel", background=palette["surface"], foreground=palette["muted"], font=detail_font)
+    style.configure("SB.Subdued.TLabel", background=palette["bg"], foreground=palette["muted"], font=detail_font)
+    style.configure(
+        "SB.Card.TLabelframe", background=palette["surface"], foreground=palette["fg"],
+        padding=pad, bordercolor=palette["border"], borderwidth=1, relief="solid",
+    )
+    style.configure(
+        "SB.Card.TLabelframe.Label", background=palette["surface"],
+        foreground=palette["fg"], font=(font_family, 10, "bold"),
+    )
+    style.configure(
+        "SB.Nav.TButton", anchor="w", background=palette["surface"],
+        foreground=palette["fg"], bordercolor=palette["border"],
+        focuscolor=palette["focus"], focusthickness=2, padding=pad, font=body_font,
+    )
+    style.map(
+        "SB.Nav.TButton",
+        background=[("disabled", palette["surface"]), ("pressed", palette["accent"]),
+                    ("active", palette["hover"])],
+        foreground=[("disabled", palette["muted"]), ("pressed", palette["accent_fg"]),
+                    ("active", palette["fg"])],
+        bordercolor=[("focus", palette["focus"]), ("pressed", palette["focus"])],
+    )
+    for style_name, color in (
+        ("SB.Success.TLabel", palette["success"]),
+        ("SB.Warning.TLabel", palette["warning"]),
+        ("SB.Error.TLabel", palette["error"]),
+    ):
+        style.configure(style_name, background=palette["bg"], foreground=color, font=body_font)
+
+
+def apply_preferences(style, root, preferences: UIPreferences) -> None:
+    """Apply preferences to the existing Tk theme; this creates no windows or workers."""
+    preferences.validate()
+    palette = ui_palette(preferences)
+    configure_ui_styles(style, preferences)
     try:
         root.configure(background=palette["bg"])
     except Exception:
         pass
-    # Tk's option database also covers classic widgets created later by the
-    # existing module windows; ttk styles below cover themed controls.
     try:
         for pattern, color in (
             ("*Background", palette["bg"]), ("*Foreground", palette["fg"]),
             ("*Entry.Background", palette["field"]), ("*Text.Background", palette["field"]),
             ("*Listbox.Background", palette["surface"]), ("*Canvas.Background", palette["bg"]),
-            ("*selectBackground", palette["accent"]), ("*insertBackground", palette["fg"]),
+            ("*selectBackground", palette["accent"]), ("*selectForeground", palette["accent_fg"]),
+            ("*insertBackground", palette["fg"]), ("*highlightBackground", palette["border"]),
+            ("*highlightColor", palette["focus"]),
         ):
             root.option_add(pattern, color, "userDefault")
+        root.option_add("*Font", (font_family_for(root), 10), "userDefault")
     except Exception:
         pass
-    style.configure(".", background=palette["bg"], foreground=palette["fg"], font=("Segoe UI", 10))
-    style.configure("TFrame", background=palette["bg"])
-    style.configure("TLabel", background=palette["bg"], foreground=palette["fg"])
-    style.configure("TButton", background=palette["surface"], foreground=palette["fg"], padding=pad)
-    style.configure("TCheckbutton", background=palette["bg"], foreground=palette["fg"], padding=pad)
-    style.configure("TRadiobutton", background=palette["bg"], foreground=palette["fg"], padding=pad)
-    style.configure("TEntry", fieldbackground=palette["field"], foreground=palette["fg"], padding=pad)
-    style.configure("TCombobox", fieldbackground=palette["field"], foreground=palette["fg"], padding=pad)
-    style.configure("TLabelframe", background=palette["bg"], foreground=palette["fg"])
-    style.configure("TLabelframe.Label", background=palette["bg"], foreground=palette["fg"])
-    style.configure("Treeview", background=palette["surface"], fieldbackground=palette["surface"], foreground=palette["fg"])
-    style.map("TButton", background=[("active", palette["accent"])])
-    # Existing app-specific styles are used by the dashboard and updated together.
-    style.configure("SB.TFrame", background=palette["bg"])
-    style.configure("SB.Card.TLabelframe", background=palette["surface"], padding=pad)
-    style.configure("SB.Card.TLabelframe.Label", background=palette["bg"], foreground=palette["fg"])
-    style.configure("SB.Title.TLabel", background=palette["bg"], foreground=palette["fg"])
-    style.configure("SB.Subtitle.TLabel", background=palette["bg"], foreground=palette["muted"])
-    style.configure("SB.Value.TLabel", background=palette["bg"], foreground=palette["fg"])
     try:
         from tkinter import ttk
 
@@ -242,12 +397,31 @@ def apply_preferences(style, root, preferences: UIPreferences) -> None:
                 continue
             try:
                 widget_class = widget.winfo_class()
-                if widget_class in {"Frame", "Label", "Button", "Entry", "Listbox", "Text", "Canvas", "Toplevel"}:
-                    widget.configure(background=palette["surface"] if widget_class in {"Listbox", "Text", "Entry"} else palette["bg"])
+                if widget_class in {
+                    "Frame", "LabelFrame", "Labelframe", "Label", "Button", "Entry",
+                    "Listbox", "Text", "Canvas", "Toplevel",
+                }:
+                    background = palette["surface"] if widget_class in {"Listbox", "Text", "Entry"} else palette["bg"]
+                    widget.configure(background=background)
                 if widget_class in {"Label", "Button", "Entry", "Listbox", "Text"}:
                     widget.configure(foreground=palette["fg"])
                 if widget_class in {"Entry", "Text"}:
                     widget.configure(insertbackground=palette["fg"])
+                if widget_class in {"Entry", "Text", "Listbox"}:
+                    widget.configure(
+                        selectbackground=palette["accent"],
+                        selectforeground=palette["accent_fg"],
+                    )
+                if widget_class in {"Button", "Checkbutton", "Radiobutton"}:
+                    widget.configure(
+                        activebackground=palette["hover"],
+                        activeforeground=palette["fg"],
+                    )
+                if widget_class == "Listbox":
+                    widget.configure(
+                        highlightbackground=palette["border"],
+                        highlightcolor=palette["focus"],
+                    )
             except Exception:
                 pass
     except Exception:
