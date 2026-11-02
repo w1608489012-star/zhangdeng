@@ -309,7 +309,7 @@ class PersonalKnowledgeWindow:
             if not row.get("enabled") or not skill_enabled or not grant or not grant.get("enabled"):
                 continue
             self._directories.append(row)
-            state = "递归" if grant.get("recursive") else "仅此层"
+            state = "当前目录及子目录" if grant.get("recursive") else "仅当前目录"
             values.append(f"{state}｜{row['canonical_path']}")
         self.directory_combo.configure(values=values)
         if not values:

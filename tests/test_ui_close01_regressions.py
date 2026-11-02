@@ -1277,6 +1277,10 @@ def test_workspace_preview_cancel_failure_is_visible_and_retains_review(monkeypa
     assert dialog.bindings["<Escape>"](SimpleNamespace()) == "break"
     assert "取消状态未知" in window.status_var.value
     assert preview.task_id in window.status_var.value
+    assert preview.run_id in window.status_var.value
+    assert "任务状态：等待你确认" in window.status_var.value
+    assert "运行状态：待确认" in window.status_var.value
+    assert "awaiting_authorization" not in window.status_var.value
     assert dialog.destroyed is False
     assert window._workspace_preview_dialog is dialog
     assert warnings
@@ -1459,8 +1463,10 @@ def test_workspace_parent_close_keeps_inconsistent_task_run_pair_traceable(monke
     assert preview.task_id in window.status_var.value
     assert preview.run_id in window.status_var.value
     assert "取消状态未知" in window.status_var.value
-    assert "任务=pending" in window.status_var.value
-    assert "运行=awaiting_authorization" in window.status_var.value
+    assert "任务状态：等待处理" in window.status_var.value
+    assert "运行状态：待确认" in window.status_var.value
+    assert "pending" not in window.status_var.value
+    assert "awaiting_authorization" not in window.status_var.value
 
 
 def test_workspace_application_exit_preserves_uncertain_run_record_without_claiming_cancel(monkeypatch):

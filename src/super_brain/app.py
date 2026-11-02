@@ -40,7 +40,6 @@ from .sampler import create_system_sampler
 from .session import open_monitor_store
 from .single_instance import SingleInstanceGuard
 from .storage import LocalStore
-from .ui_copy import decision_label, event_label, reason_label, safe_error_message, skill_label, task_state_label
 from .ui_preferences import (
     DEFAULT_PREFERENCES, UIPreferences, apply_preferences, configure_ui_styles,
     load_preferences, preferences_path, save_preferences, ui_palette,
@@ -1913,9 +1912,29 @@ class SuperBrainApp:
             errors.append((name, exc))
 
     def _show_monitor_update_warning(self, errors: list[tuple[str, Exception]]) -> None:
+        stage_labels = {
+            "样本界面更新": "设备信息显示",
+            "诊断状态更新": "设备状态检查",
+            "等待任务协调": "待处理事项检查",
+            "设备提醒更新": "设备提醒检查",
+            "提醒界面更新": "设备提醒显示",
+            "自动化设备观察": "自动化状态检查",
+            "情境建议触发": "情境建议检查",
+            "历史记录界面更新": "历史记录显示",
+        }
+        affected = [stage_labels.get(name, "其他设备信息") for name, _exc in errors[:4]]
+        if len(errors) > 4:
+            affected.append("其他信息")
         try:
-            self.status_var.set("监测仍在运行；部分设备信息暂时无法更新。")
-            self.reason_var.set("本次样本已记录；设备信息暂不可用，监测会继续。")
+            self.status_var.set("监测仍在运行；部分信息暂未更新。")
+            if affected:
+                self.reason_var.set(
+                    "本次样本已记录；以下信息暂时无法更新："
+                    + "、".join(affected)
+                    + "。其余监测会继续。"
+                )
+            else:
+                self.reason_var.set("本次样本已记录；其余监测会继续。")
         except Exception:
             # A broken Tk variable must not stop timer recovery.
             pass
@@ -1932,25 +1951,39 @@ class SuperBrainApp:
             self._pause_monitoring_after_error("采样定时器调度", exc)
 
     def _pause_monitoring_after_error(self, stage: str, exc: Exception) -> None:
+        stage_labels = {
+            "本地采集或记录": "设备信息采集",
+            "采样定时器调度": "下次检查安排",
+        }
+        operation = stage_labels.get(stage, "设备状态检查")
         pause_error = None
         try:
             self.controller.pause()
         except Exception as close_exc:
             pause_error = close_exc
         self.after_id = None
-        detail = safe_error_message("监测更新", exc)
+        try:
+            paused = not bool(self.controller.running)
+        except Exception:
+            paused = False
+        state_text = (
+            "监测已暂停"
+            if paused else "无法确认监测已暂停，请立即核对监测状态"
+        )
+        detail = (
+            f"{operation}未完成；{state_text}。\n"
+            f"{safe_error_message('监测更新', exc)}"
+        )
         if pause_error is not None:
             detail += "\n监测暂停状态需要核对；请重新查看当前状态。"
         try:
-            self.toggle_button.configure(text="开始监测")
-            self.status_var.set("监测更新未完成，已尝试暂停监测")
+            self.toggle_button.configure(text="开始监测" if paused else "停止监测")
+            self.status_var.set(f"{operation}未完成；{state_text}。")
             self.reason_var.set(detail)
         except Exception:
             pass
         try:
-            messagebox.showerror(
-                "掌灯", f"{stage}失败，监测已暂停：\n{detail}", parent=self.root,
-            )
+            messagebox.showerror("掌灯", detail, parent=self.root)
         except Exception:
             pass
 

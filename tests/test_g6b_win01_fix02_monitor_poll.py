@@ -161,7 +161,8 @@ class MonitorPollRecoveryTests(unittest.TestCase):
         self.assertEqual(app.coordination.alert_calls, 1)
         self.assertEqual(app.automation_runtime.calls, 1)
         self.assertIn("监测仍在运行", app.status_var.value)
-        self.assertIn("RuntimeError", app.reason_var.value)
+        self.assertIn("待处理事项检查", app.reason_var.value)
+        self.assertNotIn("RuntimeError", app.reason_var.value)
 
     def test_automation_error_does_not_interrupt_sampling_timer(self):
         app = make_app(automation_error=RuntimeError("automation unavailable"))
@@ -169,7 +170,7 @@ class MonitorPollRecoveryTests(unittest.TestCase):
 
         self.assertTrue(app.controller.running)
         self.assertEqual(len(app.root.after_calls), 1)
-        self.assertIn("自动化", app.reason_var.value)
+        self.assertIn("自动化状态检查", app.reason_var.value)
 
     def test_sample_render_error_is_visible_and_does_not_interrupt_sampling_timer(self):
         app = make_app()
@@ -183,7 +184,7 @@ class MonitorPollRecoveryTests(unittest.TestCase):
         self.assertTrue(app.controller.running)
         self.assertIsNotNone(app.latest_sample)
         self.assertEqual(len(app.root.after_calls), 1)
-        self.assertIn("样本界面更新", app.reason_var.value)
+        self.assertIn("设备信息显示", app.reason_var.value)
 
     def test_tick_error_stops_monitoring_and_reports_instead_of_claiming_running(self):
         app = make_app(tick_error=OSError("sampler failed"))
@@ -198,7 +199,9 @@ class MonitorPollRecoveryTests(unittest.TestCase):
         self.assertFalse(app.controller.running)
         self.assertEqual(app.controller.pause_calls, 1)
         self.assertFalse(app.root.after_calls)
-        self.assertIn("已暂停", app.status_var.value)
+        self.assertIn("监测已暂停", app.status_var.value)
+        self.assertNotIn("sampler failed", app.reason_var.value)
+        self.assertNotIn("OSError", app.reason_var.value)
         self.assertEqual(len(shown), 1)
 
     def test_timer_schedule_error_stops_monitoring_and_reports(self):
@@ -213,7 +216,9 @@ class MonitorPollRecoveryTests(unittest.TestCase):
 
         self.assertFalse(app.controller.running)
         self.assertEqual(app.controller.pause_calls, 1)
-        self.assertIn("采样定时器", app.status_var.value)
+        self.assertIn("下次检查安排", app.status_var.value)
+        self.assertNotIn("timer unavailable", app.reason_var.value)
+        self.assertNotIn("RuntimeError", app.reason_var.value)
         self.assertEqual(len(shown), 1)
 
     def test_existing_sqlite_row_is_normalized_before_power_checks_and_automation(
@@ -252,7 +257,7 @@ class MonitorPollRecoveryTests(unittest.TestCase):
         self.assertEqual(app.coordination.alert_calls, 1)
         self.assertEqual(app.automation_runtime.calls, 1)
         self.assertEqual(len(app.root.after_calls), 1)
-        self.assertIn("设备提醒更新", app.reason_var.value)
+        self.assertIn("设备提醒检查", app.reason_var.value)
 
     def test_power_change_is_recorded_once_across_consecutive_samples(self):
         connection, rows = make_sqlite_rows("unplugged", "plugged_in")

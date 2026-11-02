@@ -40,6 +40,7 @@ class UserFacingErrorCopyTests(unittest.TestCase):
         )
         self.assertEqual(reason_label("设备状态无法确认"), "设备状态无法确认")
         self.assertEqual(reason_label("授权目录异常：C:\\Users\\private\\data"), "原因需在详细记录中核对")
+        self.assertEqual(reason_label("读取失败：SQLITE_BUSY"), "原因需在详细记录中核对")
         self.assertEqual(skill_label("filesystem.search"), "搜索已授权目录")
         self.assertEqual(_availability_reason("技能已停用：app.launch"), "此功能当前已停用。")
         self.assertEqual(_module_label("unknown.module"), "本地功能")
@@ -127,10 +128,10 @@ class TkDiagnosticDetailTests(unittest.TestCase):
         self.assertNotIn("internal.module.key", rendered)
 
     def test_personal_skill_binding_hides_missing_workspace_id(self) -> None:
-        from super_brain.personal_skill_templates_gui import PersonalSkillCenterWindow
+        from super_brain.personal_skill_templates_gui import PersonalSkillEditorDialog
 
         root = self._root()
-        window = object.__new__(PersonalSkillCenterWindow)
+        window = object.__new__(PersonalSkillEditorDialog)
         window.binding_list = tk.Listbox(root)
         window.workspace_binding_ids = ["private-workspace-id"]
         window.workspace_choices = []
@@ -138,6 +139,49 @@ class TkDiagnosticDetailTests(unittest.TestCase):
         rendered = window.binding_list.get(0)
         self.assertIn("工作空间已删除或无法读取", rendered)
         self.assertNotIn("private-workspace-id", rendered)
+
+    def test_file_task_failure_and_event_json_are_visible_only_in_advanced_detail(self) -> None:
+        from super_brain.file_gui import FileWorkspaceWindow
+
+        root = self._root()
+        raw = r"C:\Users\private\folder\data.sqlite3: access denied"
+        task = {
+            "task_id": "file-private-task-id",
+            "status": "unknown",
+            "skill_id": "filesystem.search",
+            "authorization_decision": "unknown",
+            "created_at_utc": "2026-11-02T12:00:00Z",
+            "failure_reason": raw,
+        }
+        events = [{
+            "occurred_at_utc": "2026-11-02T12:00:01Z",
+            "event_name": "file_search_failed",
+            "status": "unknown",
+            "details_json": '{"private":"file_event"}',
+        }]
+
+        class Store:
+            def get_task(self, task_id):
+                return task
+
+            def task_events(self, task_id):
+                return events
+
+        window = object.__new__(FileWorkspaceWindow)
+        window.store = Store()
+        window.window = root
+        window._selected_plan_id = lambda: "file-private-task-id"
+        window.show_selected_plan_details()
+        root.update_idletasks()
+        dialog = root.winfo_children()[0]
+        self.assertIn("高级", dialog.title())
+        body = dialog.winfo_children()[0]
+        view = next(child for child in body.winfo_children() if isinstance(child, tk.Text))
+        detail = view.get("1.0", "end-1c")
+        self.assertIn(raw, detail)
+        self.assertIn("file-private-task-id", detail)
+        self.assertIn("file_event", detail)
+        self.assertIn("结果未知", detail)
 
     def test_workflow_run_hides_raw_failure_by_default_and_retains_advanced_record(self) -> None:
         from super_brain.workflow_gui import WorkflowCenterWindow

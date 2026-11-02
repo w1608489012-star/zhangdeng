@@ -250,6 +250,7 @@ class FileWorkspaceWindow:
                 status_message = (
                     f"{message}排队任务取消状态未知；不能重试执行。"
                     "请再次尝试取消，并在详细记录中核对当前状态。"
+                    f"任务编号：{task_id}。"
                 )
             else:
                 self._waiting_request = None
@@ -284,6 +285,7 @@ class FileWorkspaceWindow:
         self.result_status.set(
             f"{context}排队任务取消状态未知；不能重试执行。"
             "请再次尝试取消，并在详细记录中核对当前状态。"
+            f"任务编号：{task_id}。"
         )
 
     def register_directory(self) -> None:
@@ -773,8 +775,11 @@ class FileWorkspaceWindow:
                 message = "重命名计划已取消。"
             else:
                 self._rename_preview_resolving = False
+                task_reference = f"任务编号：{task_id}。" if task_id else "任务编号暂不可读取。"
                 self.result_status.set(
-                    "取消状态未知；预览仍保留，没有宣称已取消。请勿重试，先在详细记录中核对当前状态。"
+                    "取消状态未知；预览仍保留，没有宣称已取消。"
+                    "请勿重试，先在详细记录中核对当前状态。"
+                    + task_reference
                 )
                 if notify:
                     try:
@@ -1056,7 +1061,7 @@ class FileWorkspaceWindow:
             f"操作类型：{skill_label(task['skill_id'])}",
             f"授权决定：{decision_label(task['authorization_decision'])}",
             f"创建时间：{task['created_at_utc']}",
-            f"失败记录：{'有记录，原文未在此页展开' if task['failure_reason'] else '无'}",
+            f"详细失败原因：{task['failure_reason'] or '无'}",
             "状态变化：",
         ]
         lines.extend(
@@ -1144,8 +1149,12 @@ class FileWorkspaceWindow:
         if getattr(self, "_rename_preview_dialog", None) is None:
             return True
         if force:
+            task_id = str(getattr(preview, "task_id", "") or "")
+            task_reference = f"任务编号：{task_id}。" if task_id else "任务编号暂不可读取。"
             self.result_status.set(
-                "应用正在退出；重命名任务的取消状态未知。未宣称已取消；记录已保留供再次检查。"
+                "应用正在退出；重命名任务的取消状态未知。"
+                "未宣称已取消；记录已保留供再次检查。"
+                + task_reference
             )
             return True
         return False

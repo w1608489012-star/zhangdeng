@@ -678,9 +678,20 @@ class AutomationCenterWindow:
                 message = "工作空间计划已取消。"
             else:
                 self._workspace_preview_resolving = False
+                state_parts = []
+                if task is not None:
+                    state_parts.append(f"任务状态：{task_state_label(task['status'])}")
+                if run is not None:
+                    state_parts.append(f"运行状态：{_workspace_state(str(run['state']))}")
+                current_state = (
+                    "当前记录：" + "；".join(state_parts) + "。"
+                    if state_parts else "任务和运行状态暂时无法读取。"
+                )
                 self.status_var.set(
                     "工作空间取消状态未知；预览仍保留，没有宣称已取消。"
                     "请勿重试，先查看运行记录并核对当前状态。"
+                    f"任务编号：{preview.task_id}；运行编号：{preview.run_id}。"
+                    + current_state
                 )
                 if notify:
                     try:
@@ -1254,8 +1265,15 @@ class AutomationCenterWindow:
         if getattr(self, "_workspace_preview_dialog", None) is None:
             return True
         if force:
+            preview = getattr(self, "_workspace_preview", None)
+            if preview is None:
+                references = "任务编号及运行编号暂不可读取。"
+            else:
+                references = f"任务编号：{preview.task_id}；运行编号：{preview.run_id}。"
             self.status_var.set(
-                "应用正在退出；工作空间取消状态未知。未宣称已取消；记录已保留供再次检查。"
+                "应用正在退出；工作空间取消状态未知。"
+                "未宣称已取消；记录已保留供再次检查。"
+                + references
             )
             return True
         return False
