@@ -12,6 +12,7 @@ from typing import Any
 from .permissions import PermissionDenied
 from .window_service import WindowSwitchRequest, WindowSwitchService
 from .windowing import WindowInfo, WindowListing, filter_and_sort_windows
+from .s1_ui_theme import apply_s1_styles, font_family_for, infer_manual_theme, tokens_for_theme
 
 
 class WindowCenterWindow:
@@ -37,38 +38,82 @@ class WindowCenterWindow:
         self._switch_request: WindowSwitchRequest | None = None
         self._cancel_if_waiting = threading.Event()
         self._poll_id: str | None = None
+        self._s1_style = ttk.Style(self.window)
+        self._font_family = font_family_for(self.window)
+        self._applied_theme = infer_manual_theme(self._s1_style)
+        self._apply_s1_theme(self._applied_theme)
+        # Settings can change the shared ttk palette while this Toplevel stays
+        # open. FocusIn is a cheap, event-driven point to synchronize its frame.
+        self.window.bind("<FocusIn>", self._on_focus, add="+")
         self._build()
         self.refresh_windows()
 
+    def _on_focus(self, event=None) -> None:
+        if self._closed:
+            return
+        if event is not None:
+            try:
+                # Toplevel bind tags also see FocusIn from descendant controls.
+                # Those events are safe here because this handler only applies
+                # theme tokens; it never refreshes or rebuilds window rows.
+                if event.widget.winfo_toplevel() is not self.window:
+                    return
+            except (AttributeError, tk.TclError):
+                return
+        theme = infer_manual_theme(self._s1_style)
+        if theme != self._applied_theme:
+            self._apply_s1_theme(theme)
+            self._applied_theme = theme
+            return
+        self._restore_s1_theme_if_overridden(theme)
+
+    def _restore_s1_theme_if_overridden(self, theme: str) -> bool:
+        try:
+            background = str(self.window.cget("background"))
+        except (AttributeError, tk.TclError):
+            return False
+        if background.casefold() == tokens_for_theme(theme).window_bg.casefold():
+            return False
+        self._apply_s1_theme(theme)
+        return True
+
+    def _apply_s1_theme(self, theme: str):
+        tokens = apply_s1_styles(self._s1_style, theme, self._font_family)
+        try:
+            self.window.configure(background=tokens.window_bg)
+        except tk.TclError:
+            pass
+        return tokens
+
     def _build(self) -> None:
-        outer = ttk.Frame(self.window, padding=10)
+        outer = ttk.Frame(self.window, padding=10, style="S1.TFrame")
         outer.pack(fill="both", expand=True)
         ttk.Label(
             outer,
             text="窗口仅在本面板打开时按需读取。窗口标题只用于当前筛选和选择，不保存到历史；不读取输入框、不截图、不关闭或重排窗口。",
-            wraplength=1010,
+            wraplength=1010, style="S1.TLabel",
         ).pack(anchor="w", pady=(0, 8))
         self.status = tk.StringVar(value="尚未读取窗口")
-        ttk.Label(outer, textvariable=self.status, foreground="#374151", wraplength=1010).pack(anchor="w", pady=(0, 6))
+        ttk.Label(outer, textvariable=self.status, style="S1.Muted.TLabel", wraplength=1010).pack(anchor="w", pady=(0, 6))
 
-        self.tabs = ttk.Notebook(outer)
+        self.tabs = ttk.Notebook(outer, style="S1.TNotebook")
         self.tabs.pack(fill="both", expand=True)
-        running = ttk.Frame(self.tabs, padding=7)
-        workspace = ttk.Frame(self.tabs, padding=7)
+        running = ttk.Frame(self.tabs, padding=7, style="S1.TFrame")
+        workspace = ttk.Frame(self.tabs, padding=7, style="S1.TFrame")
         self.tabs.add(running, text="运行窗口")
         self.tabs.add(workspace, text="工作空间窗口")
 
-        filter_row = ttk.Frame(running)
+        filter_row = ttk.Frame(running, style="S1.TFrame")
         filter_row.pack(fill="x", pady=(0, 6))
-        ttk.Label(filter_row, text="按应用或当前窗口标题筛选").pack(side="left")
+        ttk.Label(filter_row, text="按应用或当前窗口标题筛选", style="S1.TLabel").pack(side="left")
         self.filter_var = tk.StringVar()
-        entry = ttk.Entry(filter_row, textvariable=self.filter_var, width=34)
+        entry = ttk.Entry(filter_row, textvariable=self.filter_var, width=34, style="S1.TEntry")
         entry.pack(side="left", padx=6)
         entry.bind("<KeyRelease>", lambda _event: self._render_windows())
-        ttk.Button(filter_row, text="刷新窗口", command=self.refresh_windows).pack(side="left")
+        ttk.Button(filter_row, text="刷新窗口", command=self.refresh_windows, style="S1.TButton").pack(side="left")
         self.window_tree = ttk.Treeview(
             running, columns=("application", "title", "pid", "minimized", "operable"),
-            show="headings", selectmode="browse",
+            show="headings", selectmode="browse", style="S1.Treeview",
         )
         for key, label, width in (
             ("application", "应用", 180), ("title", "当前窗口标题", 420),
@@ -78,23 +123,23 @@ class WindowCenterWindow:
             self.window_tree.heading(key, text=label)
             self.window_tree.column(key, width=width, anchor="w")
         self.window_tree.pack(fill="both", expand=True)
-        controls = ttk.Frame(running)
+        controls = ttk.Frame(running, style="S1.TFrame")
         controls.pack(fill="x", pady=(7, 0))
-        ttk.Button(controls, text="切换到选中窗口…", command=self.switch_selected_running).pack(side="left")
-        ttk.Label(controls, text="最小化窗口会在确认后尝试恢复；Windows 可拒绝前台切换。", foreground="#6b7280").pack(side="left", padx=10)
+        ttk.Button(controls, text="切换到选中窗口…", command=self.switch_selected_running, style="S1.TButton").pack(side="left")
+        ttk.Label(controls, text="最小化窗口会在确认后尝试恢复；Windows 可拒绝前台切换。", style="S1.Muted.TLabel").pack(side="left", padx=10)
 
         ttk.Label(
             workspace,
             text="仅按登记的完整可执行文件路径匹配现有应用窗口。目录项不会被匹配或打开；未能可靠匹配时显示未知，不会自动启动应用。",
-            wraplength=990,
+            wraplength=990, style="S1.TLabel",
         ).pack(anchor="w", pady=(0, 6))
-        workspace_controls = ttk.Frame(workspace)
+        workspace_controls = ttk.Frame(workspace, style="S1.TFrame")
         workspace_controls.pack(fill="x", pady=(0, 6))
-        ttk.Button(workspace_controls, text="检查工作空间窗口", command=self.check_workspaces).pack(side="left")
-        ttk.Button(workspace_controls, text="切换到选中窗口…", command=self.switch_selected_workspace).pack(side="left", padx=6)
+        ttk.Button(workspace_controls, text="检查工作空间窗口", command=self.check_workspaces, style="S1.TButton").pack(side="left")
+        ttk.Button(workspace_controls, text="切换到选中窗口…", command=self.switch_selected_workspace, style="S1.TButton").pack(side="left", padx=6)
         self.workspace_tree = ttk.Treeview(
             workspace, columns=("workspace", "application", "status", "title", "pid", "minimized", "operable"),
-            show="headings", selectmode="browse",
+            show="headings", selectmode="browse", style="S1.Treeview",
         )
         for key, label, width in (
             ("workspace", "工作空间", 150), ("application", "登记应用", 170),
@@ -105,14 +150,14 @@ class WindowCenterWindow:
             self.workspace_tree.column(key, width=width, anchor="w")
         self.workspace_tree.pack(fill="both", expand=True)
 
-        footer = ttk.Frame(outer)
+        footer = ttk.Frame(outer, style="S1.TFrame")
         footer.pack(fill="x", pady=(7, 0))
         ttk.Label(
             footer,
             text="Snap Layouts 由 Windows 自身提供；本功能不实现窗口布局引擎。",
-            foreground="#6b7280",
+            style="S1.Muted.TLabel",
         ).pack(side="left", fill="x", expand=True)
-        ttk.Button(footer, text="关闭面板", command=self.close).pack(side="right")
+        ttk.Button(footer, text="关闭面板", command=self.close, style="S1.TButton").pack(side="right")
 
     def refresh_windows(self) -> None:
         if self._closed:
