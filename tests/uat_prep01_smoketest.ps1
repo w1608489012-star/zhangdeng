@@ -90,10 +90,10 @@ if (-not $fixture.StartsWith(($fixtureBaseFull.TrimEnd('\') + '\'), [StringCompa
 New-Item -ItemType Directory -Path $fixture -ErrorAction Stop | Out-Null
 try {
     Assert-Test 'pins the final candidate commit and internal ZIP hash' {
-        if ($script:ExpectedSourceSha -cne '77a680eed69b3e6d721217fcd787029da783aee7') { throw 'Final source SHA pin changed.' }
-        if ($script:ExpectedInnerZipSha256 -cne 'f87350413d48913471ea94ed7af542037e1f2ffe4a958353376679ae5e646bfc') { throw 'Final internal ZIP SHA pin changed.' }
-        if ($script:ExpectedInnerZipName -cne 'SuperBrain-windows-2022-77a680eed69b3e6d721217fcd787029da783aee7.zip') { throw 'Expected inner ZIP name changed.' }
-        if ($script:ExpectedArtifactName -cne 'SuperBrain-windows-2022-77a680eed69b3e6d721217fcd787029da783aee7') { throw 'Expected Artifact name changed.' }
+        if ($script:ExpectedSourceSha -cne '1178a38f95b7752a4732a5a519ea95bdb9065c12') { throw 'Final source SHA pin changed.' }
+        if ($script:ExpectedInnerZipSha256 -cne '91f7c591c5a415fe988737c43bbe58c7e0ab7db68ab68514da271c6cee1765b7') { throw 'Final internal ZIP SHA pin changed.' }
+        if ($script:ExpectedInnerZipName -cne 'SuperBrain-windows-2022-1178a38f95b7752a4732a5a519ea95bdb9065c12.zip') { throw 'Expected inner ZIP name changed.' }
+        if ($script:ExpectedArtifactName -cne 'SuperBrain-windows-2022-1178a38f95b7752a4732a5a519ea95bdb9065c12') { throw 'Expected Artifact name changed.' }
     }
 
     Assert-Test 'writes timestamped multiline UTF-8 records' {
@@ -439,11 +439,11 @@ try {
     }
     $metadata = @(
         "Source commit: $script:ExpectedSourceSha",
-        'Source ref: refs/heads/zd-closeout-ui01',
+        'Source ref: refs/heads/zd-ui-v21-integrate01',
         'Python: 3.13.17',
         'PyInstaller: 6.22.3',
         'Runner: windows-2022',
-        'Workflow run: 41407446780',
+        'Workflow run: 41434160639',
         'Run attempt: 1',
         'Build UTC: 2026-10-30T00:00:00Z',
         'Package mode: onedir candidate; not signed or runtime-validated'
