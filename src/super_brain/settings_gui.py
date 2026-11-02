@@ -9,6 +9,7 @@ from typing import Callable, Mapping
 from .brand_assets import apply_brand
 from .control_center import SETTINGS_CATEGORIES, SettingCategory, SettingEntry, search_settings
 from .ui_preferences import DEFAULT_PREFERENCES, SHORTCUT_IDS, SHORTCUT_LABELS, UIPreferences
+from .s1_ui_theme import apply_s1_styles, font_family_for
 
 
 class SettingsCenterWindow:
@@ -50,48 +51,46 @@ class SettingsCenterWindow:
         self.window.transient(master.winfo_toplevel())
         self.window.protocol("WM_DELETE_WINDOW", self.close)
         self.window.bind("<FocusIn>", self._on_focus, add="+")
+        self._s1_style = ttk.Style(self.window)
+        self._font_family = font_family_for(self.window)
         self.query_var = tk.StringVar(value="")
         self.status_var = tk.StringVar(value="状态来自现有本地服务；未在此页修改权限或系统设置。")
         self._build()
         self.refresh_state(redraw=False)
-        try:
-            self.results_canvas.configure(background="#18212f" if self._preferences.theme == "dark" else "#ffffff")
-        except tk.TclError:
-            pass
         self.show_category(self._selected_category, reload=False)
 
     def _build(self) -> None:
         self._logo = apply_brand(self.window, theme=self._preferences.theme, title="掌灯 · 设置与功能状态")
-        outer = ttk.Frame(self.window, padding=14)
+        outer = ttk.Frame(self.window, padding=14, style="S1.TFrame")
         outer.pack(fill="both", expand=True)
-        header = ttk.Frame(outer)
+        header = ttk.Frame(outer, style="S1.TFrame")
         header.pack(fill="x", pady=(0, 10))
-        ttk.Label(header, text="掌灯 · 设置与功能状态", font=("Microsoft YaHei UI", 17, "bold")).pack(side="left")
-        ttk.Label(header, textvariable=self.status_var, foreground="#64748b", wraplength=420).pack(side="right")
-        ttk.Button(header, text="刷新状态", command=self.refresh_state).pack(side="right", padx=(8, 0))
+        ttk.Label(header, text="掌灯 · 设置与功能状态", style="S1.Title.TLabel").pack(side="left")
+        ttk.Label(header, textvariable=self.status_var, style="S1.Muted.TLabel", wraplength=420).pack(side="right")
+        ttk.Button(header, text="刷新状态", command=self.refresh_state, style="S1.TButton").pack(side="right", padx=(8, 0))
 
-        body = ttk.Frame(outer)
+        body = ttk.Frame(outer, style="S1.TFrame")
         body.pack(fill="both", expand=True)
-        navigation = ttk.Frame(body, padding=(0, 0, 10, 0))
+        navigation = ttk.Frame(body, padding=(0, 0, 10, 0), style="S1.TFrame")
         navigation.pack(side="left", fill="y")
-        ttk.Label(navigation, text="设置分类", font=("Microsoft YaHei UI", 10, "bold")).pack(anchor="w", pady=(0, 6))
+        ttk.Label(navigation, text="设置分类", style="S1.Section.TLabel").pack(anchor="w", pady=(0, 6))
         for category in SETTINGS_CATEGORIES:
-            button = ttk.Button(navigation, text=category.title, command=lambda value=category: self.show_category(value))
+            button = ttk.Button(navigation, text=category.title, command=lambda value=category: self.show_category(value), style="S1.Nav.TButton")
             button.pack(fill="x", pady=2)
             self._category_buttons[category.category_id] = button
 
-        content = ttk.Frame(body)
+        content = ttk.Frame(body, style="S1.TFrame")
         content.pack(side="left", fill="both", expand=True)
-        search = ttk.LabelFrame(content, text="查找设置或功能", padding=8)
+        search = ttk.LabelFrame(content, text="查找设置或功能", padding=8, style="S1.TLabelframe")
         search.pack(fill="x", pady=(0, 10))
-        self.search_entry = ttk.Entry(search, textvariable=self.query_var)
+        self.search_entry = ttk.Entry(search, textvariable=self.query_var, style="S1.TEntry")
         self.search_entry.pack(side="left", fill="x", expand=True)
-        ttk.Button(search, text="清除", command=self.clear_search).pack(side="left", padx=(6, 0))
+        ttk.Button(search, text="清除", command=self.clear_search, style="S1.TButton").pack(side="left", padx=(6, 0))
         self.query_var.trace_add("write", self._search_changed)
         self.heading_var = tk.StringVar(value="")
         self.description_var = tk.StringVar(value="")
-        ttk.Label(content, textvariable=self.heading_var, font=("Microsoft YaHei UI", 13, "bold")).pack(anchor="w")
-        ttk.Label(content, textvariable=self.description_var, foreground="#64748b", wraplength=720).pack(
+        ttk.Label(content, textvariable=self.heading_var, style="S1.Section.TLabel").pack(anchor="w")
+        ttk.Label(content, textvariable=self.description_var, style="S1.Muted.TLabel", wraplength=720).pack(
             anchor="w", fill="x", pady=(2, 8),
         )
         self.results_canvas = tk.Canvas(content, highlightthickness=0, borderwidth=0)
@@ -99,7 +98,7 @@ class SettingsCenterWindow:
         scroll = ttk.Scrollbar(content, orient="vertical", command=self.results_canvas.yview)
         scroll.pack(side="right", fill="y")
         self.results_canvas.configure(yscrollcommand=scroll.set)
-        self._row_frame = ttk.Frame(self.results_canvas)
+        self._row_frame = ttk.Frame(self.results_canvas, style="S1.Surface.TFrame")
         self._canvas_window = self.results_canvas.create_window((0, 0), window=self._row_frame, anchor="nw")
         self._row_frame.bind("<Configure>", self._update_scroll_region)
         self.results_canvas.bind("<Configure>", self._resize_content)
@@ -118,6 +117,27 @@ class SettingsCenterWindow:
             except AttributeError:
                 return
         self.refresh_state(redraw=False)
+
+    def _apply_s1_theme(self, theme: str):
+        tokens = apply_s1_styles(self._s1_style, theme, self._font_family)
+        try:
+            self.window.configure(background=tokens.window_bg)
+        except tk.TclError:
+            pass
+        canvas = getattr(self, "results_canvas", None)
+        if canvas is not None:
+            try:
+                canvas.configure(
+                    background=tokens.window_bg,
+                    highlightbackground=tokens.border,
+                    highlightcolor=tokens.focus,
+                )
+            except tk.TclError:
+                pass
+        editor = getattr(self, "_shortcut_editor", None)
+        if editor is not None and editor.exists():
+            editor.apply_theme(theme)
+        return tokens
 
     def _update_scroll_region(self, _event=None) -> None:
         if not self._closed:
@@ -142,7 +162,7 @@ class SettingsCenterWindow:
             results = ()
         self._replace_rows()
         if not results:
-            ttk.Label(self._row_frame, text="没有匹配的设置或功能。", foreground="#64748b").pack(anchor="w", pady=12)
+            ttk.Label(self._row_frame, text="没有匹配的设置或功能。", style="S1.SurfaceMuted.TLabel").pack(anchor="w", pady=12)
             return
         for result in results:
             entry = SettingEntry(
@@ -192,11 +212,8 @@ class SettingsCenterWindow:
         self.status_var.set(self._preferences_notice or "状态已从当前本地服务刷新。")
         if self._applied_theme != self._preferences.theme:
             self._logo = apply_brand(self.window, theme=self._preferences.theme, title="掌灯 · 设置与功能状态")
+            self._apply_s1_theme(self._preferences.theme)
             self._applied_theme = self._preferences.theme
-        try:
-            self.results_canvas.configure(background="#18212f" if self._preferences.theme == "dark" else "#ffffff")
-        except tk.TclError:
-            pass
         if redraw:
             if self.query_var.get().strip():
                 self._search_changed()
@@ -210,16 +227,16 @@ class SettingsCenterWindow:
 
     def _render_entry(self, entry: SettingEntry, category_title: str) -> None:
         assert self._row_frame is not None
-        row = ttk.Frame(self._row_frame, padding=(10, 8))
+        row = ttk.Frame(self._row_frame, padding=(10, 8), style="S1.Surface.TFrame")
         row.pack(fill="x", pady=(0, 6))
         row.columnconfigure(0, weight=1)
-        ttk.Label(row, text=entry.title, font=("Microsoft YaHei UI", 10, "bold")).grid(row=0, column=0, sticky="w")
-        ttk.Label(row, text=category_title, foreground="#64748b").grid(row=0, column=1, sticky="e", padx=(8, 0))
-        ttk.Label(row, text=entry.description, foreground="#475569", wraplength=560, justify="left").grid(
+        ttk.Label(row, text=entry.title, style="S1.RowTitle.TLabel").grid(row=0, column=0, sticky="w")
+        ttk.Label(row, text=category_title, style="S1.SurfaceMuted.TLabel").grid(row=0, column=1, sticky="e", padx=(8, 0))
+        ttk.Label(row, text=entry.description, style="S1.Surface.TLabel", wraplength=560, justify="left").grid(
             row=1, column=0, columnspan=2, sticky="w", pady=(3, 4),
         )
         status = self._status_for(entry.entry_id, entry)
-        ttk.Label(row, text=status, foreground="#64748b", wraplength=520).grid(row=2, column=0, sticky="w")
+        ttk.Label(row, text=status, style="S1.SurfaceMuted.TLabel", wraplength=520).grid(row=2, column=0, sticky="w")
         if entry.control_id in {"pause", "dnd"}:
             key = "paused" if entry.control_id == "pause" else "do_not_disturb"
             value = self._control_values.get(key)
@@ -229,6 +246,7 @@ class SettingsCenterWindow:
                 text="暂停主动建议" if entry.control_id == "pause" else "勿扰模式（监测仍继续）",
                 variable=variable,
                 command=lambda control=entry.control_id, var=variable: self._change_control(control, var),
+                style="S1.Surface.TCheckbutton",
             )
             if type(value) is not bool:
                 widget.state(["disabled"])
@@ -238,24 +256,24 @@ class SettingsCenterWindow:
                                     if entry.control_id == "theme" else
                                     ("紧凑" if self._preferences.density == "compact" else "标准"))
             values = ("浅色", "深色") if entry.control_id == "theme" else ("标准", "紧凑")
-            widget = ttk.Combobox(row, textvariable=variable, values=values, state="readonly", width=10)
+            widget = ttk.Combobox(row, textvariable=variable, values=values, state="readonly", width=10, style="S1.TCombobox")
             widget.bind("<<ComboboxSelected>>", lambda _e, control=entry.control_id, var=variable: self._change_preference(control, var))
             widget.grid(row=2, column=1, sticky="e", padx=(8, 0))
         elif entry.control_id == "shortcuts":
-            ttk.Button(row, text="编辑显示与顺序", command=self.open_shortcut_editor).grid(
+            ttk.Button(row, text="编辑显示与顺序", command=self.open_shortcut_editor, style="S1.TButton").grid(
                 row=2, column=1, sticky="e", padx=(8, 0),
             )
         elif entry.control_id == "reset":
-            ttk.Button(row, text="恢复默认界面设置", command=self.reset_preferences).grid(
+            ttk.Button(row, text="恢复默认界面设置", command=self.reset_preferences, style="S1.TButton").grid(
                 row=2, column=1, sticky="e", padx=(8, 0),
             )
         elif entry.route_id is not None and entry.integrated:
-            ttk.Button(row, text="打开原功能", command=lambda value=entry.route_id: self._navigate(value)).grid(
+            ttk.Button(row, text="打开原功能", command=lambda value=entry.route_id: self._navigate(value), style="S1.TButton").grid(
                 row=2, column=1, sticky="e", padx=(8, 0),
             )
         else:
-            ttk.Button(row, text="尚未接入", state="disabled").grid(row=2, column=1, sticky="e", padx=(8, 0))
-        ttk.Separator(row).grid(row=3, column=0, columnspan=2, sticky="ew", pady=(8, 0))
+            ttk.Button(row, text="尚未接入", state="disabled", style="S1.TButton").grid(row=2, column=1, sticky="e", padx=(8, 0))
+        ttk.Separator(row, style="S1.TSeparator").grid(row=3, column=0, columnspan=2, sticky="ew", pady=(8, 0))
 
     def _status_for(self, entry_id: str, entry: SettingEntry) -> str:
         value = self._statuses.get(entry_id)
@@ -309,6 +327,7 @@ class SettingsCenterWindow:
         self._shortcut_editor = ShortcutEditor(
             self.window, self._preferences, self.on_preferences_change,
             on_change=self.refresh_state, base_preferences=self._preferences,
+            font_family=self._font_family,
         )
 
     def reset_preferences(self) -> None:
@@ -350,7 +369,7 @@ class SettingsCenterWindow:
 
 class ShortcutEditor:
     def __init__(self, master, preferences: UIPreferences, save: Callable[[UIPreferences], bool], on_change=None,
-                 base_preferences: UIPreferences = DEFAULT_PREFERENCES):
+                 base_preferences: UIPreferences = DEFAULT_PREFERENCES, font_family: str | None = None):
         self.save = save
         self.on_change = on_change
         self._closed = False
@@ -363,19 +382,29 @@ class ShortcutEditor:
         self.window.geometry("600x480")
         self.window.transient(master.winfo_toplevel())
         self.window.protocol("WM_DELETE_WINDOW", self.close)
-        self._logo = apply_brand(self.window, theme=preferences.theme, title="掌灯 · 常用快捷入口")
-        frame = ttk.Frame(self.window, padding=14)
+        self._font_family = font_family or font_family_for(self.window)
+        self._s1_style = ttk.Style(self.window)
+        self.apply_theme(preferences.theme)
+        frame = ttk.Frame(self.window, padding=14, style="S1.TFrame")
         frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text="调整显示和顺序", font=("Microsoft YaHei UI", 14, "bold")).pack(anchor="w")
-        ttk.Label(frame, text="仅显示固定的内置页面；点击不会执行技能或启动操作。", foreground="#64748b").pack(anchor="w", pady=(3, 10))
-        self.list_frame = ttk.Frame(frame)
+        ttk.Label(frame, text="调整显示和顺序", style="S1.Section.TLabel").pack(anchor="w")
+        ttk.Label(frame, text="仅显示固定的内置页面；点击不会执行技能或启动操作。", style="S1.Muted.TLabel").pack(anchor="w", pady=(3, 10))
+        self.list_frame = ttk.Frame(frame, style="S1.TFrame")
         self.list_frame.pack(fill="both", expand=True)
-        controls = ttk.Frame(frame)
+        controls = ttk.Frame(frame, style="S1.TFrame")
         controls.pack(fill="x", pady=(10, 0))
-        ttk.Button(controls, text="恢复此页默认", command=self.reset).pack(side="left")
-        ttk.Button(controls, text="保存", command=self.commit).pack(side="right")
-        ttk.Button(controls, text="取消", command=self.close).pack(side="right", padx=(0, 6))
+        ttk.Button(controls, text="恢复此页默认", command=self.reset, style="S1.TButton").pack(side="left")
+        ttk.Button(controls, text="保存", command=self.commit, style="S1.TButton").pack(side="right")
+        ttk.Button(controls, text="取消", command=self.close, style="S1.TButton").pack(side="right", padx=(0, 6))
         self._render()
+
+    def apply_theme(self, theme: str) -> None:
+        tokens = apply_s1_styles(self._s1_style, theme, self._font_family)
+        try:
+            self.window.configure(background=tokens.window_bg)
+        except tk.TclError:
+            pass
+        self._logo = apply_brand(self.window, theme=theme, title="掌灯 · 常用快捷入口")
 
     def exists(self) -> bool:
         try:
@@ -388,15 +417,15 @@ class ShortcutEditor:
             child.destroy()
         self.vars = {}
         for index, shortcut_id in enumerate(self.order):
-            row = ttk.Frame(self.list_frame, padding=(4, 3))
+            row = ttk.Frame(self.list_frame, padding=(4, 3), style="S1.TFrame")
             row.pack(fill="x")
             variable = tk.BooleanVar(value=shortcut_id not in self.hidden)
             self.vars[shortcut_id] = variable
-            ttk.Checkbutton(row, text=SHORTCUT_LABELS[shortcut_id], variable=variable,
+            ttk.Checkbutton(row, text=SHORTCUT_LABELS[shortcut_id], variable=variable, style="S1.TCheckbutton",
                             command=lambda value=shortcut_id: self._toggle(value)).pack(side="left", fill="x", expand=True)
-            ttk.Button(row, text="上移", width=5, command=lambda value=shortcut_id: self._move(value, -1),
+            ttk.Button(row, text="上移", width=5, command=lambda value=shortcut_id: self._move(value, -1), style="S1.TButton",
                        state="normal" if index else "disabled").pack(side="right", padx=(4, 0))
-            ttk.Button(row, text="下移", width=5, command=lambda value=shortcut_id: self._move(value, 1),
+            ttk.Button(row, text="下移", width=5, command=lambda value=shortcut_id: self._move(value, 1), style="S1.TButton",
                        state="normal" if index < len(self.order) - 1 else "disabled").pack(side="right")
 
     def _toggle(self, shortcut_id: str) -> None:
