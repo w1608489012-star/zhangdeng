@@ -309,6 +309,7 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
     )
 
     style.configure("SB.TFrame", background=palette["bg"])
+    style.configure("SB.CardInner.TFrame", background=palette["surface"])
     style.configure(
         "SB.Title.TLabel", background=palette["bg"], foreground=palette["fg"],
         font=(font_family, 20, "bold"),

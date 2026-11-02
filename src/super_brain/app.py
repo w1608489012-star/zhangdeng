@@ -355,7 +355,7 @@ class SuperBrainApp:
             ("勿扰模式", self.dnd_status_var),
             ("待确认操作", self.approvals_status_var),
         ):
-            line = ttk.Frame(runtime, style="SB.TFrame")
+            line = ttk.Frame(runtime, style="SB.CardInner.TFrame")
             line.pack(fill="x", pady=3)
             ttk.Label(line, text=label, width=12, style="SB.Body.TLabel").pack(side="left", anchor="nw")
             ttk.Label(line, textvariable=variable, style="SB.Body.TLabel",

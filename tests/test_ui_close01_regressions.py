@@ -2,6 +2,9 @@ from __future__ import annotations
 
 from concurrent.futures import Future
 from concurrent.futures import ThreadPoolExecutor
+import ast
+import inspect
+import textwrap
 import pytest
 from datetime import datetime, timezone
 from threading import Event, Lock
@@ -22,7 +25,8 @@ from super_brain.quick_control_gui import QuickControlPanel
 from super_brain.settings_gui import SettingsCenterWindow
 from super_brain.window_gui import WindowCenterWindow
 from super_brain.ui_preferences import (
-    DEFAULT_PREFERENCES, UIPreferences, load_preferences, save_preferences,
+    DEFAULT_PREFERENCES, UIPreferences, configure_ui_styles, load_preferences,
+    save_preferences, ui_palette,
 )
 from super_brain.workflow_gui import WorkflowCenterWindow
 
@@ -557,7 +561,8 @@ def test_theme_callback_does_not_destroy_the_active_settings_window(monkeypatch)
     assert refresh.configurations == []
 
 
-def test_dashboard_custom_styles_follow_dark_theme_and_density():
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_dashboard_custom_styles_keep_card_inner_frames_on_surface(theme):
     configured = {}
 
     class FakeStyle:
@@ -568,15 +573,67 @@ def test_dashboard_custom_styles_follow_dark_theme_and_density():
             pass
 
     app = app_module.SuperBrainApp.__new__(app_module.SuperBrainApp)
-    app.ui_preferences = UIPreferences(theme="dark", density="compact")
+    app.ui_preferences = UIPreferences(theme=theme, density="compact")
 
     app._configure_dashboard_styles(FakeStyle())
 
-    assert configured["SB.TFrame"]["background"] == "#1B2230"
-    assert configured["SB.Title.TLabel"]["foreground"] == "#E8ECF3"
-    assert configured["SB.Subdued.TLabel"]["background"] == "#1B2230"
+    palette = ui_palette(app.ui_preferences)
+    assert configured["SB.TFrame"]["background"] == palette["bg"]
+    assert configured["SB.Card.TLabelframe"]["background"] == palette["surface"]
+    assert configured["SB.CardInner.TFrame"]["background"] == palette["surface"]
+    assert configured["SB.Body.TLabel"]["background"] == palette["surface"]
+    assert configured["SB.Title.TLabel"]["foreground"] == palette["fg"]
+    assert configured["SB.Subdued.TLabel"]["background"] == palette["bg"]
     assert configured["SB.Muted.TLabel"]["font"][1] == 10
     assert configured["SB.Card.TLabelframe"]["padding"] == (5, 2)
+
+    source = ast.parse(textwrap.dedent(inspect.getsource(app_module.SuperBrainApp._build_widgets)))
+    runtime_frames = [
+        node for node in ast.walk(source)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "ttk"
+        and node.func.attr == "Frame"
+        and node.args
+        and isinstance(node.args[0], ast.Name)
+        and node.args[0].id == "runtime"
+    ]
+    assert len(runtime_frames) == 1
+    assert next(keyword.value.value for keyword in runtime_frames[0].keywords if keyword.arg == "style") == "SB.CardInner.TFrame"
+
+
+def test_file_authorization_toolbar_uses_two_full_width_sibling_rows():
+    source = ast.parse(textwrap.dedent(inspect.getsource(FileWorkspaceWindow._build)))
+    frame_parents = {}
+    full_width_rows = set()
+    for node in ast.walk(source):
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Call):
+            target_names = [item.id for item in node.targets if isinstance(item, ast.Name)]
+            call = node.value
+            if (target_names and isinstance(call.func, ast.Attribute)
+                    and isinstance(call.func.value, ast.Name)
+                    and call.func.value.id == "ttk" and call.func.attr == "Frame"
+                    and call.args and isinstance(call.args[0], ast.Name)):
+                frame_parents[target_names[0]] = call.args[0].id
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "pack" and isinstance(node.func.value, ast.Name)
+                and node.func.value.id in {"directory_row", "permission_actions"}
+                and any(keyword.arg == "fill" and isinstance(keyword.value, ast.Constant)
+                        and keyword.value.value == "x" for keyword in node.keywords)):
+            full_width_rows.add(node.func.value.id)
+    assert frame_parents["directory_row"] == "roots"
+    assert frame_parents["permission_actions"] == "roots"
+    assert full_width_rows == {"directory_row", "permission_actions"}
+
+    source_text = inspect.getsource(FileWorkspaceWindow._build)
+    assert "self.directory_combo = ttk.Combobox(directory_row," in source_text
+    assert 'ttk.Button(directory_row, text="登记本地目录…", command=self.register_directory)' in source_text
+    assert 'ttk.Button(permission_actions, text="停用 / 恢复目录", command=self.toggle_directory)' in source_text
+    assert 'command=lambda: self.toggle_grant("file.search", "filesystem.search")' in source_text
+    assert 'command=lambda: self.toggle_grant("file.rename", "filesystem.rename")' in source_text
+    assert 'command=lambda: self.toggle_grant("filesystem.open_directory", "filesystem.open_directory")' in source_text
+    assert "permission_actions.pack(fill=\"x\", pady=(6, 0))" in source_text
 
 
 def test_main_window_geometry_bounds_common_screen_and_scaled_coordinates():
