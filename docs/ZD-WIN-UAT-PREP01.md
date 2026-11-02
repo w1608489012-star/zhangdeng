@@ -2,15 +2,15 @@
 
 ## 目标与边界
 
-本工具分支从 PR #18 的隔离启动工具派生，仅适配最终候审构建身份并更新对应说明。它不修改掌灯产品代码，不重新打包，也不执行候审 EXE。最终源码 SHA 为 `77a680eed69b3e6d721217fcd787029da783aee7`。**默认预检不会运行 EXE，但并非只读操作**：经授权在目标环境运行时，校验通过后会在 TEMP 下新建唯一目录，暂存并解压候审包，写入本地 `UAT-RECORD.txt`，供人工检查；不会自动清理。本轮仅运行合成测试，不运行真实候审包或安排真机 UAT。
+本工具分支从 PR #31 的既有隔离启动工具派生（其历史基线为 PR #18），仅适配 V2.1 最终候审构建身份并更新对应说明。它不修改掌灯产品代码，不重新打包，也不执行候审 EXE。最终源码 SHA 为 `1178a38f95b7752a4732a5a519ea95bdb9065c12`。**默认预检不会运行 EXE，但并非只读操作**：经授权在目标环境运行时，校验通过后会在 TEMP 下新建唯一目录，暂存并解压候审包，写入本地 `UAT-RECORD.txt`，供人工检查；不会自动清理。本工具适配阶段不启动真实候审 EXE，也不安排真机 UAT。
 
-候审包对应源码提交 `77a680eed69b3e6d721217fcd787029da783aee7`。预期内部候审 ZIP 为 `SuperBrain-windows-2022-77a680eed69b3e6d721217fcd787029da783aee7.zip`，SHA-256：
+候审包对应源码提交 `1178a38f95b7752a4732a5a519ea95bdb9065c12`。预期内部候审 ZIP 为 `SuperBrain-windows-2022-1178a38f95b7752a4732a5a519ea95bdb9065c12.zip`，SHA-256：
 
 ```text
-f87350413d48913471ea94ed7af542037e1f2ffe4a958353376679ae5e646bfc
+91f7c591c5a415fe988737c43bbe58c7e0ab7db68ab68514da271c6cee1765b7
 ```
 
-该构建来自 [Windows 候审工作流运行 41407446780](https://github.com/w1608489012-star/zhangdeng/actions/runs/41407446780)，Artifact 名称为 `SuperBrain-windows-2022-77a680eed69b3e6d721217fcd787029da783aee7`，Artifact ID `13124296091`，到期时间为 2026-11-09 07:37:51 UTC。总控提供的外层 Artifact SHA-256 为 `9ae3a46312b02cf3ffe8f04f4d20beb2c4cbb742d89c3e14effbc0b6cf25f579`；内部候审 ZIP SHA-256 是上方锁定值，两者不能互换。根据总控交接记录，真实归档外层/内层哈希、ZIP 路径安全、构建元数据、SHA256SUMS 的 1006 项、EXE、图标及 Tcl/Tk 资源均已通过独立字节级核验；本工具分支不重复下载 Artifact。脚本不调用 GitHub API；后续获批操作时，操作者须从上述工作流下载并人工核对 Artifact 名称和来源，脚本再以固定内部 ZIP 摘要及逐文件清单验证内容。
+该构建来自 [Windows 候审工作流运行 41434160639](https://github.com/w1608489012-star/zhangdeng/actions/runs/41434160639)，Artifact 名称为 `SuperBrain-windows-2022-1178a38f95b7752a4732a5a519ea95bdb9065c12`，Artifact ID `13135363381`，到期时间为 2026-11-09 11:07:41 UTC。总控独立下载复算的外层 Artifact SHA-256 为 `0856576159f8746613ddcf5e73c6e554dade655d7d840ec99a0c04b2f8baf932`；内部候审 ZIP SHA-256 是上方锁定值，两者不能互换。根据总控交接记录，真实归档外层/内层哈希、ZIP 路径安全、构建元数据、SHA256SUMS 的 1006 项、EXE、图标及 Tcl/Tk 资源均已通过独立字节级核验；本工具分支不重复下载 Artifact。脚本不调用 GitHub API；后续获批操作时，操作者须从上述工作流下载并人工核对 Artifact 名称和来源，脚本再以固定内部 ZIP 摘要及逐文件清单验证内容。
 
 ## 校验规则
 
@@ -55,15 +55,15 @@ PR #18 原始审计曾对 PR #17 对应源码的 62 个 Python 文件做只读�
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\uat_prep01_smoketest.ps1
 ```
 
-Windows PowerShell 5.1.26100.9818 本机合成测试结果：**29 passed, 0 failed**。测试使用全新 `powershell.exe` 启动；首次使用路径解析测试也使用全新 Windows PowerShell 5.1 子进程，不复用预加载的 `ZDUatPrepPathApi` 类型。覆盖最终源码 SHA、内部 ZIP SHA 和派生文件名锁定，临时目录与合成正式数据重叠时的零写入拒绝、首次动态编译、路径空格、8.3/完整路径规范化、哈希与 Artifact 外/内层区分、重解析点、管理员 SID、已有实例、取消、缺失 EXE、ZIP 穿越、元数据/清单、`Etc/GMT+1`、子进程 LOCALAPPDATA 隔离及日志编码/异常保留。所有测试均使用合成数据，不运行候审 EXE。本轮未重新下载或预检真实 Artifact；该归档检查 PASS 依据上方总控交接记录。Windows 11 真机 UAT 仍为 UNKNOWN。
+原 PR #31 在 Windows PowerShell 5.1.26100.9818 环境的合成测试历史记录为 **29 passed, 0 failed**；这属于旧工具身份，不可作为本次 V2.1 新提交的独立测试证据。测试使用全新 `powershell.exe` 启动；首次使用路径解析测试也使用全新 Windows PowerShell 5.1 子进程，不复用预加载的 `ZDUatPrepPathApi` 类型。覆盖最终源码 SHA、内部 ZIP SHA 和派生文件名锁定，临时目录与合成正式数据重叠时的零写入拒绝、首次动态编译、路径空格、8.3/完整路径规范化、哈希与 Artifact 外/内层区分、重解析点、管理员 SID、已有实例、取消、缺失 EXE、ZIP 穿越、元数据/清单、`Etc/GMT+1`、子进程 LOCALAPPDATA 隔离及日志编码/异常保留。所有测试均使用合成数据，不运行候审 EXE。本轮未重新下载或预检真实 Artifact；该归档检查 PASS 依据本次 V2.1 总控真实独立核验记录。Windows 11 真机 UAT 仍为 UNKNOWN。
 
-这些模拟不能替代目标机上的脚本预检或 Windows 11 真机启动；本批不运行候审 EXE。最终 Artifact 完整性检查是继承的总控证据，本工具分支没有独立重复；目标机脚本预检和 UAT 仍为 UNKNOWN。预检对非本地盘符、路径别名或重解析场景采取停止策略；它也不防御同一用户下的恶意并发路径替换。
+这些模拟不能替代目标机上的脚本预检或 Windows 11 真机启动；本批不运行候审 EXE。最终 Artifact 完整性检查来源于总控对 V2.1 实际 Artifact 的独立下载和 1006 项逐文件核验；本工具适配分支没有独立重复；目标机脚本预检和 UAT 仍为 UNKNOWN。预检对非本地盘符、路径别名或重解析场景采取停止策略；它也不防御同一用户下的恶意并发路径替换。
 
 ## Windows 11 首次启动 UAT 卡
 
 仅在总控核验脚本并另行批准后执行：
 
-1. 仅在另行批准真机 UAT 后，从 [最终候审构建运行 41407446780](https://github.com/w1608489012-star/zhangdeng/actions/runs/41407446780) 下载 Artifact ID `13124296091`，名称为 `SuperBrain-windows-2022-77a680eed69b3e6d721217fcd787029da783aee7` 的外层 ZIP；确认运行提交 SHA 为 `77a680eed69b3e6d721217fcd787029da783aee7`。内部候审 ZIP SHA-256 必须为 `f87350413d48913471ea94ed7af542037e1f2ffe4a958353376679ae5e646bfc`，不要把外层 Artifact 摘要当作内部 ZIP 摘要。
+1. 仅在另行批准真机 UAT 后，从 [最终候审构建运行 41434160639](https://github.com/w1608489012-star/zhangdeng/actions/runs/41434160639) 下载 Artifact ID `13135363381`，名称为 `SuperBrain-windows-2022-1178a38f95b7752a4732a5a519ea95bdb9065c12` 的外层 ZIP；确认运行提交 SHA 为 `1178a38f95b7752a4732a5a519ea95bdb9065c12`。内部候审 ZIP SHA-256 必须为 `91f7c591c5a415fe988737c43bbe58c7e0ab7db68ab68514da271c6cee1765b7`，不要把外层 Artifact 摘要当作内部 ZIP 摘要。
 2. 以专用 Windows 标准用户账户打开 Windows PowerShell 5.1，不要以管理员身份运行。确认没有现有掌灯实例；如有，通过原窗口正常关闭，否则停止本次 UAT。
 3. 在脚本所在目录执行默认预检命令。默认预检不会启动 EXE，但会在 TEMP 新建目录、暂存及解压候审文件，并写入 `UAT-RECORD.txt`。确认它报告 Artifact 类型、固定内部 ZIP SHA、源码 SHA，以及新的 TEMP 测试目录；检查 `BUILD-METADATA.txt`、`SHA256SUMS.txt`、EXE、品牌图标、Tcl/Tk 资源全部校验通过。
 4. 只有获得独立真机启动批准后，才执行同一命令并附加 `-RunCandidate`；仅在确认测试目录与隔离数据路径正确时输入 `启动隔离候审版`。本轮不运行该模式。
@@ -80,6 +80,13 @@ Windows PowerShell 5.1.26100.9818 本机合成测试结果：**29 passed, 0 fail
 
 早期 PR #17 的 Windows 测试曾出现 8.3 短路径（如 `RUNNER~1`）与完整路径（如 `runneradmin`）指向同一可执行文件、却被误判为 `not_found` 的问题。这是**历史问题**，不应继续标为当前版本尚未开发的功能。
 
-PR #21 已在只读的 `match_workspace_windows()` 中加入 Windows `os.path.samefile()` 文件身份比较：路径文字不一致时，若 Windows 能证实两者是同一文件，可返回 `present`；身份读取发生异常时保留不确定态处理。最终产品 SHA `77a680eed69b3e6d721217fcd787029da783aee7` 已继承该实现及历史 Windows 测试证据。窗口激活仍使用独立身份绑定、授权和用户确认，不靠文件名匹配越权。
+PR #21 已在只读的 `match_workspace_windows()` 中加入 Windows `os.path.samefile()` 文件身份比较：路径文字不一致时，若 Windows 能证实两者是同一文件，可返回 `present`；身份读取发生异常时保留不确定态处理。最终产品 SHA `1178a38f95b7752a4732a5a519ea95bdb9065c12` 已继承该实现及历史 Windows 测试证据。窗口激活仍使用独立身份绑定、授权和用户确认，不靠文件名匹配越权。
 
 **尚未验证的边界**：目标 Windows 11 机器是否提供可用的 8.3 短路径别名、不同文件系统上的身份读取行为，以及真实窗口环境下的结果。只有出现新的可复现失败证据，才需要另开修复；本工具适配不改变产品代码，也不把合成测试冒充目标机实测。
+
+
+## V2.1 独立构建来源（准确版本）
+
+- Windows 完整 pytest：[Run 41433223611](https://github.com/w1608489012-star/zhangdeng/actions/runs/41433223611)，**705 passed / 9 skipped / 0 failed / 0 deselected**；这是产品源码 `1178a38f95b7752a4732a5a519ea95bdb9065c12` 的自动化证据，不是 Windows 11 实机 UAT。
+- V2.1 新版最终候审构建：[Run 41434160639](https://github.com/w1608489012-star/zhangdeng/actions/runs/41434160639)，Artifact **13135363381**。总控实际下载外层 ZIP，外层 SHA256 `0856576159f8746613ddcf5e73c6e554dade655d7d840ec99a0c04b2f8baf932`，内部 SHA256 `91f7c591c5a415fe988737c43bbe58c7e0ab7db68ab68514da271c6cee1765b7`；内层 CRC 与 1006/1006 文件清单全部匹配。该摘要校验不等于运行安全保证或 EXE 实际启动成功。
+- 此新工具分支只更新精确构建身份，不影响旧 PR #31 或新产品 PR #32；V2.1 工具的合成测试以本分支实际执行结果为准。
