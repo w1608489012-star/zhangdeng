@@ -3,6 +3,7 @@
 from types import SimpleNamespace
 from pathlib import Path
 import tkinter as tk
+from tkinter import ttk
 from unittest.mock import Mock
 
 import pytest
@@ -219,33 +220,80 @@ def test_theme_change_updates_dashboard_canvas_and_history_list_in_place(monkeyp
     }
 
 
-def test_real_tk_dashboard_builds_and_theme_refresh_keeps_controls():
+@pytest.mark.parametrize("initial_theme", ["light", "dark"])
+def test_real_tk_dashboard_scroll_theme_startup_and_header_layout(initial_theme):
     try:
         root = tk.Tk()
-        root.withdraw()
     except tk.TclError as exc:
         pytest.skip(f"Tk display initialization is unavailable: {exc}")
 
-    app = app_module.SuperBrainApp.__new__(app_module.SuperBrainApp)
-    app.root = root
-    app.ui_preferences = UIPreferences(theme="light")
-    app._ui_preferences_notice = None
-    app._quick_control_panel = None
-    app._brand_logo = None
     try:
+        root.geometry("640x500+0+0")
+        try:
+            root.attributes("-alpha", 0.0)
+        except tk.TclError:
+            pass
+        app = app_module.SuperBrainApp.__new__(app_module.SuperBrainApp)
+        app.root = root
+        app.ui_preferences = UIPreferences(theme=initial_theme)
+        app._ui_preferences_notice = None
+        app._quick_control_panel = None
+        app._brand_logo = None
         app._build_widgets(Path.cwd())
-        root.update_idletasks()
-        buttons = tuple(app.dashboard_action_buttons)
-        assert len(buttons) == 4
+        app_module.apply_preferences(ttk.Style(root), root, app.ui_preferences)
+        root.deiconify()
+        root.update()
 
-        app.ui_preferences = UIPreferences(theme="dark")
+        tokens = tokens_for_theme(initial_theme)
+        assert app.history_list.cget("background") == tokens.surface
+        assert app.history_list.cget("foreground") == tokens.text
+        assert app.history_list.cget("selectbackground") == tokens.selection_bg
+        action_buttons = tuple(app.dashboard_header_buttons)
+        assert len(action_buttons) == 3
+
+        for width in (640, 863):
+            root.geometry(f"{width}x500+0+0")
+            root.update()
+            assert root.winfo_width() == width
+            assert app.dashboard_header_actions_frame.winfo_ismapped()
+            assert app.header_version_label.winfo_ismapped()
+            for button in action_buttons:
+                assert button.winfo_ismapped()
+                assert button.winfo_width() > 0
+                assert button.instate(["!disabled"])
+                assert 0 <= button.winfo_x()
+                assert button.winfo_x() + button.winfo_width() <= app.dashboard_header_actions_frame.winfo_width()
+
+        app.history_list.delete(0, tk.END)
+        for index in range(5):
+            app.history_list.insert(tk.END, f"合成异常记录 {index + 1}")
+        root.update()
+        list_before = app.history_list.yview()
+        canvas_before = app.dashboard_canvas.yview()
+        assert list_before[1] < 1.0
+        app.history_list.event_generate("<MouseWheel>", delta=-120)
+        root.update()
+        list_after = app.history_list.yview()
+        canvas_after_list_wheel = app.dashboard_canvas.yview()
+        assert list_after[0] > list_before[0]
+        assert canvas_after_list_wheel == pytest.approx(canvas_before)
+
+        app.dashboard_canvas.yview_moveto(0.0)
+        root.update()
+        canvas_before = app.dashboard_canvas.yview()
+        assert canvas_before[1] < 1.0
+        app.dashboard_canvas.event_generate("<MouseWheel>", delta=-120)
+        root.update()
+        assert app.dashboard_canvas.yview()[0] > canvas_before[0]
+
+        list_widget = app.history_list
+        changed_theme = "dark" if initial_theme == "light" else "light"
+        app.ui_preferences = UIPreferences(theme=changed_theme)
         app._apply_ui_preferences()
-        root.update_idletasks()
-        assert tuple(app.dashboard_action_buttons) == buttons
-        assert app.dashboard_canvas.cget("background") == tokens_for_theme("dark").window_bg
-
-        app._layout_dashboard(SimpleNamespace(width=420))
-        assert app._dashboard_columns == 1
-        assert app._dashboard_action_columns == 2
+        root.update()
+        changed_tokens = tokens_for_theme(changed_theme)
+        assert app.history_list is list_widget
+        assert app.history_list.cget("background") == changed_tokens.surface
+        assert app.dashboard_canvas.cget("background") == changed_tokens.window_bg
     finally:
         root.destroy()
