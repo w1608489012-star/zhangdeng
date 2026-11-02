@@ -1085,12 +1085,12 @@ class SuperBrainApp:
         preferences_file = getattr(self, "ui_preferences_path", "本地 UI 偏好文件")
         schema_version = getattr(self, "_ui_status_snapshot", {}).get("schema_version")
         schema_label = (
-            f"SQLite schema v{schema_version}（只读检查）。"
-            if type(schema_version) is int else "数据库结构版本无法检查；未执行迁移。"
+            "已读取本地数据结构信息；没有修改任何数据。"
+            if type(schema_version) is int else "暂时无法检查本地数据结构；没有修改任何数据。"
         )
         result = {
             "proactive.status": status.proactive,
-            "proactive.pause": "从数据库读取暂停状态；切换后会回读验证。",
+            "proactive.pause": "暂停状态保存在本机；修改后会确认是否保存成功。",
             "notifications.dnd": status.do_not_disturb,
             "approvals.count": status.approvals,
             "device.sample": (
@@ -1107,18 +1107,18 @@ class SuperBrainApp:
         }
         route_labels = {
             "proactive.manage": "现有情境建议面板；配置状态由原服务读取。",
-            "approvals.queue": "已接入原任务协调服务；权限在执行时复核。",
-            "approvals.workflows": "已接入原工作流服务；审批绑定原运行版本。",
-            "privacy.personal": "已接入独立本地资料中心；本页不读取正文。",
-            "privacy.files": "已接入原本地文件服务；仅按授权目录操作。",
-            "privacy.clipboard": "已接入原主动剪贴板流程；预览与确认不绕过。",
-            "skills.center": "已接入原技能与应用登记；停用和权限由原服务检查。",
-            "skills.workflows": "已接入原工作流服务；使用原版本与审批检查。",
-            "skills.templates": "已接入原模板中心；不在此页执行模板。",
-            "skills.rules": "已接入原自动化规则中心；本页不会触发规则。",
-            "notifications.manage": "已接入原情境面板；不新增后台通知服务。",
-            "device.health": "已接入既有健康诊断与历史趋势。",
-            "advanced.diagnostics": "已接入现有只读自检；导出仍需用户确认。",
+            "approvals.queue": "可查看待处理事项；实际操作前会再次确认权限。",
+            "approvals.workflows": "可查看工作流；确认操作时会核对当前方案。",
+            "privacy.personal": "私人资料仅保存在本机；此页面不会读取正文。",
+            "privacy.files": "仅能操作你已经授权的文件夹。",
+            "privacy.clipboard": "剪贴板内容会先展示预览，由你确认后才写入。",
+            "skills.center": "可管理已登记的应用；使用前会确认是否启用及已获授权。",
+            "skills.workflows": "可以使用已保存的工作流；执行前须确认当前方案。",
+            "skills.templates": "可以查看个人模板；此处不会运行任何操作。",
+            "skills.rules": "可以管理自动化规则；打开此页不会触发任务。",
+            "notifications.manage": "可以管理情境提醒；不会因此开启新的常驻提醒。",
+            "device.health": "可以查看设备状况及历史变化。",
+            "advanced.diagnostics": "可以检查本机状态；导出文件前会先征求确认。",
         }
         skill_for_entry = {
             "privacy.files": ("file.search", "file.rename"),
@@ -1132,20 +1132,20 @@ class SuperBrainApp:
         registered_skills = getattr(self, "_ui_status_snapshot", {}).get("skills")
         for entry_id, skill_ids in skill_for_entry.items():
             if not isinstance(registered_skills, dict):
-                route_labels[entry_id] = "功能已接入；技能启用状态未知，权限和目标仍由原服务核验。"
+                route_labels[entry_id] = "暂时无法确认该功能是否开启；操作前仍会检查权限和目标。"
                 continue
             missing = [skill_id for skill_id in skill_ids if skill_id not in registered_skills]
             disabled = [skill_id for skill_id in skill_ids if registered_skills.get(skill_id) is False]
             unknown = [skill_id for skill_id in skill_ids if registered_skills.get(skill_id) is None]
             if missing or unknown:
-                route_labels[entry_id] = "功能已接入；技能登记状态未知或配置缺失，没有执行操作。"
+                route_labels[entry_id] = "暂时无法确认该功能是否准备就绪；没有执行任何操作。"
             elif disabled:
-                route_labels[entry_id] = "功能已接入；技能已停用，原执行入口将拒绝调用。"
+                route_labels[entry_id] = "该功能当前已关闭，暂时不能使用。"
             else:
                 route_labels[entry_id] = (
-                    "功能已接入，技能已启用；使用时仍由原权限服务检查目标并逐次确认。"
+                    "该功能已开启；使用前仍需核对目标和权限，并由你确认。"
                 )
-        platform_label = "当前平台：Windows" if platform.system() == "Windows" else "当前平台不支持主程序运行；此为开发环境状态"
+        platform_label = "当前平台：Windows" if platform.system() == "Windows" else "当前系统不支持运行掌灯"
         for entry_id in ("privacy.files", "privacy.clipboard", "skills.center", "skills.workspaces", "skills.windows"):
             route_labels[entry_id] = f"{route_labels.get(entry_id, '状态未知')} {platform_label}。"
         result.update(route_labels)
@@ -2230,9 +2230,8 @@ class SuperBrainApp:
 
         command_row = ttk.Frame(apps_tab)
         command_row.pack(fill="x", pady=(2, 4))
-        ttk.Label(command_row, text="确定性命令 ID：").pack(side="left")
+        # Built-in application launch command remains fixed; users do not edit internal IDs.
         command_id = tk.StringVar(value="app.launch")
-        ttk.Entry(command_row, textvariable=command_id, width=24).pack(side="left", padx=(4, 12))
         execute_button = ttk.Button(command_row, text="预览并启动选中应用")
         execute_button.pack(side="left")
         cancel_queued_button = ttk.Button(command_row, text="取消排队任务", state="disabled")
@@ -2332,7 +2331,7 @@ class SuperBrainApp:
                 f"技能：{preview.skill.manifest.name}（{preview.skill.manifest.version}）",
                 "操作：启动此应用，不附加参数。",
                 f"真实可执行文件路径：\n{preview.application.executable_path}",
-                "权限：application.launch（该精确路径已登记；本次仍需单独确认）",
+                "启动权限：该应用路径已登记，本次仍须单独确认。",
                 f"设备状态：{_device_status_label(health)}",
             ]
             if preview.resource_decision.warn_user:
