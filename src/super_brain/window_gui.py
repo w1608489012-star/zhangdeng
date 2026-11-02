@@ -40,9 +40,31 @@ class WindowCenterWindow:
         self._poll_id: str | None = None
         self._s1_style = ttk.Style(self.window)
         self._font_family = font_family_for(self.window)
-        self._apply_s1_theme(infer_manual_theme(self._s1_style))
+        self._applied_theme = infer_manual_theme(self._s1_style)
+        self._apply_s1_theme(self._applied_theme)
+        # Settings can change the shared ttk palette while this Toplevel stays
+        # open. FocusIn is a cheap, event-driven point to synchronize its frame.
+        self.window.bind("<FocusIn>", self._on_focus, add="+")
         self._build()
         self.refresh_windows()
+
+    def _on_focus(self, event=None) -> None:
+        if self._closed:
+            return
+        if event is not None:
+            try:
+                # Toplevel bind tags also see FocusIn from descendant controls.
+                # Those events are safe here because this handler only applies
+                # theme tokens; it never refreshes or rebuilds window rows.
+                if event.widget.winfo_toplevel() is not self.window:
+                    return
+            except (AttributeError, tk.TclError):
+                return
+        theme = infer_manual_theme(self._s1_style)
+        if theme == self._applied_theme:
+            return
+        self._apply_s1_theme(theme)
+        self._applied_theme = theme
 
     def _apply_s1_theme(self, theme: str):
         tokens = apply_s1_styles(self._s1_style, theme, self._font_family)

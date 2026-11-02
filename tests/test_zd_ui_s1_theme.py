@@ -65,6 +65,26 @@ class _Value:
         self.value = value
 
 
+class _TreeState:
+    def __init__(self, selected, focused):
+        self._selected = selected
+        self._focused = focused
+
+    def selection(self):
+        return (self._selected,)
+
+    def focus(self):
+        return self._focused
+
+
+class _DescendantWidget:
+    def __init__(self, top_level):
+        self._top_level = top_level
+
+    def winfo_toplevel(self):
+        return self._top_level
+
+
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_s1_palette_has_complete_hex_tokens_and_required_contrast(theme):
     tokens = tokens_for_theme(theme)
@@ -187,6 +207,61 @@ def test_theme_style_update_preserves_window_filter_and_selected_rows():
     assert page.window_tree.selection() == ("window-2",)
     assert page.workspace_tree.selection() == ("workspace-1",)
     assert page.window.options["background"] == tokens_for_theme("dark").window_bg
+
+
+def test_open_settings_theme_change_syncs_open_window_center_on_focus(monkeypatch):
+    shared_style = _Style("#f4f7fb")
+    settings = SettingsCenterWindow.__new__(SettingsCenterWindow)
+    settings._s1_style = shared_style
+    settings._font_family = "Microsoft YaHei UI"
+    settings.window = _Window()
+    settings.results_canvas = _Canvas()
+    settings.query_var = _Value("浏览器")
+    settings.status_var = _Value("")
+    settings._row_frame = SimpleNamespace(children=[object(), object()])
+    settings._shortcut_editor = None
+    settings._closed = False
+    settings._statuses = {}
+    settings._control_values = {}
+    settings._preferences = UIPreferences()
+    settings._preferences_notice = None
+    settings._applied_theme = "light"
+    settings._logo = None
+    settings.status_provider = lambda: {}
+    settings.controls_provider = lambda: {}
+    settings.preferences_provider = lambda: (UIPreferences(theme="dark"), None)
+
+    window_page = WindowCenterWindow.__new__(WindowCenterWindow)
+    window_page._s1_style = shared_style
+    window_page._font_family = "Microsoft YaHei UI"
+    window_page.window = _Window()
+    window_page._closed = False
+    window_page._applied_theme = "light"
+    window_page.filter_var = _Value("终端")
+    window_page.window_tree = _TreeState("window-2", "window-2")
+    window_page.workspace_tree = _TreeState("workspace-1", "workspace-1")
+    window_page._apply_s1_theme("light")
+
+    # The existing preference application updates the shared ttk "." palette
+    # before SettingsCenterWindow refreshes its own page.
+    shared_style.background = "#18212f"
+    monkeypatch.setattr(settings_gui_module, "apply_brand", lambda *_args, **_kwargs: object())
+    settings.refresh_state(redraw=False)
+    assert settings._applied_theme == "dark"
+    assert window_page.window.options["background"] == tokens_for_theme("light").window_bg
+
+    rendered = []
+    window_page._render_windows = lambda: rendered.append(True)
+    window_page._on_focus(SimpleNamespace(widget=_DescendantWidget(window_page.window)))
+
+    assert window_page._applied_theme == "dark"
+    assert window_page.window.options["background"] == tokens_for_theme("dark").window_bg
+    assert rendered == []
+    assert window_page.filter_var.get() == "终端"
+    assert window_page.window_tree.selection() == ("window-2",)
+    assert window_page.window_tree.focus() == "window-2"
+    assert window_page.workspace_tree.selection() == ("workspace-1",)
+    assert window_page.workspace_tree.focus() == "workspace-1"
 
 
 def test_target_pages_no_longer_use_low_contrast_legacy_gray_literals():
