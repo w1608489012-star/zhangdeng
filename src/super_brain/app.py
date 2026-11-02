@@ -42,7 +42,7 @@ from .single_instance import SingleInstanceGuard
 from .storage import LocalStore
 from .ui_preferences import (
     DEFAULT_PREFERENCES, UIPreferences, apply_preferences, configure_ui_styles,
-    load_preferences, preferences_path, save_preferences,
+    load_preferences, preferences_path, save_preferences, ui_palette,
 )
 from .tasking import (
     ApplicationLaunchRequest,
@@ -62,8 +62,8 @@ def responsive_main_window_geometry(screen_width: int, screen_height: int) -> tu
     height_px = max(1, int(screen_height))
     width = min(1220, max(320, width_px - 48))
     height = min(790, max(320, height_px - 96))
-    min_width = min(820, width)
-    min_height = min(520, height)
+    min_width = min(640, width)
+    min_height = min(360, height)
     x = max(0, (width_px - width) // 2)
     y = max(0, (height_px - height) // 2)
     return f"{width}x{height}+{x}+{y}", (min_width, min_height)
@@ -225,6 +225,34 @@ class SuperBrainApp:
         style = style or ttk.Style(self.root)
         configure_ui_styles(style, self.ui_preferences)
 
+    def _dashboard_action_specs(self):
+        """Return the four first-page routes backed by existing product windows."""
+        return (
+            ("快捷命令 · Ctrl+K", self.open_quick_command_center),
+            ("运行窗口", self.open_window_center),
+            ("工作空间", lambda: self.open_automation_center(tab="workspace")),
+            ("文件工具", self.open_file_workspace),
+        )
+
+    def _dashboard_header_action_specs(self):
+        """Keep quick control, application permissions, and settings as distinct routes."""
+        return (
+            ("快速控制", self.open_quick_control_panel),
+            ("应用与权限", lambda: self.open_skills_center(tab="apps")),
+            ("设置与状态", self.open_settings_center),
+        )
+
+    def _history_list_theme_options(self) -> dict[str, str]:
+        palette = ui_palette(self.ui_preferences)
+        return {
+            "background": palette["surface"],
+            "foreground": palette["fg"],
+            "selectbackground": palette["accent"],
+            "selectforeground": palette["accent_fg"],
+            "highlightbackground": palette["border"],
+            "highlightcolor": palette["focus"],
+        }
+
     def _build_widgets(self, data_dir: Path) -> None:
         self._configure_dashboard_styles()
         self.computer_var = tk.StringVar(
@@ -253,8 +281,9 @@ class SuperBrainApp:
 
         header = ttk.Frame(outer, style="SB.TFrame")
         header.pack(fill="x", pady=(0, spacing))
+        header.grid_columnconfigure(0, weight=1)
         heading = ttk.Frame(header, style="SB.TFrame")
-        heading.pack(side="left", fill="x", expand=True)
+        heading.grid(row=0, column=0, sticky="ew")
         self.header_logo_image = load_brand_image(
             self.root, theme=self.ui_preferences.theme, role="A2",
         )
@@ -271,13 +300,26 @@ class SuperBrainApp:
             style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(2, 0))
         self.preferences_note_var = tk.StringVar(value=self._ui_preferences_notice or "")
+        self.header_version_label = ttk.Label(
+            header, text=VERSION_LABEL, style="SB.Subdued.TLabel",
+        )
+        self.header_version_label.grid(row=0, column=1, sticky="e", padx=(8, 0))
+        self.dashboard_header_buttons = []
+        header_actions = ttk.Frame(header, style="SB.TFrame")
+        self.dashboard_header_actions_frame = header_actions
+        header_actions.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(6, 0))
+        for _label, command in self._dashboard_header_action_specs():
+            button = ttk.Button(header_actions, text=_label, command=command)
+            button.pack(side="right", padx=(6, 0))
+            self.dashboard_header_buttons.append(button)
         if self._ui_preferences_notice:
-            ttk.Label(header, textvariable=self.preferences_note_var, style="SB.Subdued.TLabel").pack(
-                side="right", padx=8,
+            self.preferences_note_label = ttk.Label(
+                header, textvariable=self.preferences_note_var,
+                style="SB.Subdued.TLabel", wraplength=600, justify="left",
             )
-        ttk.Label(header, text=VERSION_LABEL, style="SB.Subdued.TLabel").pack(side="right", padx=(8, 0))
-        ttk.Button(header, text="快速控制", command=self.open_quick_control_panel).pack(side="right", padx=(6, 0))
-        ttk.Button(header, text="设置与状态", command=self.open_settings_center).pack(side="right")
+            self.preferences_note_label.grid(
+                row=2, column=0, columnspan=2, sticky="ew", pady=(4, 0),
+            )
 
         self.toggle_button = build_main_monitor_controls(
             outer, self.toggle_monitoring, self.close,
@@ -288,7 +330,7 @@ class SuperBrainApp:
         body.grid_rowconfigure(0, weight=1)
         body.grid_columnconfigure(1, weight=1)
 
-        sidebar = ttk.Frame(body, padding=(0, 0, spacing, 0), style="SB.TFrame", width=174)
+        sidebar = ttk.Frame(body, padding=(0, 0, spacing, 0), style="SB.TFrame", width=154)
         sidebar.grid(row=0, column=0, sticky="ns")
         sidebar.grid_propagate(False)
         ttk.Label(sidebar, text="导航", style="SB.Section.TLabel").pack(
@@ -297,31 +339,58 @@ class SuperBrainApp:
         for label, command in (
             ("全部功能", self.open_feature_navigation),
             ("情境建议", self.open_scenario_center),
-            ("快速命令", self.open_quick_command_center),
         ):
             ttk.Button(sidebar, text=label, style="SB.Nav.TButton", command=command).pack(
                 fill="x", pady=3,
             )
         ttk.Label(
-            sidebar, text="Ctrl+K 打开快速命令",
-            style="SB.Subdued.TLabel", wraplength=150, justify="left",
+            sidebar, text="常用任务入口在首页。Ctrl+K 可随时打开快捷命令。",
+            style="SB.Subdued.TLabel", wraplength=132, justify="left",
         ).pack(anchor="w", pady=(8, 12))
         ttk.Separator(sidebar).pack(fill="x", pady=(0, 10))
         ttk.Label(
             sidebar,
             text="掌灯只显示本地状态。技能权限与每次操作仍由原服务复核。",
-            style="SB.Subdued.TLabel", wraplength=150, justify="left",
+            style="SB.Subdued.TLabel", wraplength=132, justify="left",
         ).pack(anchor="w")
 
-        main = ttk.Frame(body, style="SB.TFrame")
-        main.grid(row=0, column=1, sticky="nsew")
-        main.grid_columnconfigure(0, weight=1, uniform="dashboard")
-        main.grid_columnconfigure(1, weight=1, uniform="dashboard")
-        main.grid_rowconfigure(2, weight=1)
+        dashboard_view = ttk.Frame(body, style="SB.TFrame")
+        dashboard_view.grid(row=0, column=1, sticky="nsew")
+        dashboard_view.grid_rowconfigure(0, weight=1)
+        dashboard_view.grid_columnconfigure(0, weight=1)
+        palette = ui_palette(self.ui_preferences)
+        self.dashboard_canvas = tk.Canvas(
+            dashboard_view, background=palette["bg"], borderwidth=0,
+            highlightthickness=0, takefocus=False,
+        )
+        self.dashboard_canvas.grid(row=0, column=0, sticky="nsew")
+        self.dashboard_scrollbar = ttk.Scrollbar(
+            dashboard_view, orient="vertical", command=self.dashboard_canvas.yview,
+        )
+        self.dashboard_scrollbar.grid(row=0, column=1, sticky="ns")
+        self.dashboard_canvas.configure(yscrollcommand=self.dashboard_scrollbar.set)
+        main = ttk.Frame(self.dashboard_canvas, style="SB.TFrame", padding=(0, 0, 6, 0))
+        self._dashboard_canvas_window = self.dashboard_canvas.create_window(
+            (0, 0), window=main, anchor="nw",
+        )
+        main.bind("<Configure>", self._update_dashboard_scrollregion, add="+")
+        self.dashboard_canvas.bind("<Configure>", self._resize_dashboard_content, add="+")
+        for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            self.dashboard_canvas.bind(sequence, self._scroll_dashboard, add="+")
         self.dashboard_main = main
 
+        actions = ttk.LabelFrame(main, text="开始任务", style="SB.Card.TLabelframe")
+        actions.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, spacing // 2))
+        action_specs = self._dashboard_action_specs()
+        self.dashboard_action_buttons = []
+        for index, (label, command) in enumerate(action_specs):
+            button = ttk.Button(actions, text=label, style="SB.Nav.TButton", command=command)
+            button.grid(row=0, column=index, sticky="ew", padx=4, pady=4)
+            self.dashboard_action_buttons.append(button)
+        self.dashboard_actions = actions
+
         device = ttk.LabelFrame(main, text="设备状态", style="SB.Card.TLabelframe")
-        device.grid(row=0, column=0, sticky="nsew", padx=(0, spacing // 2), pady=(0, spacing // 2))
+        device.grid(row=1, column=0, sticky="nsew", padx=(0, spacing // 2), pady=(spacing // 2, spacing // 2))
         ttk.Label(device, textvariable=self.cpu_var, style="SB.Value.TLabel").pack(anchor="w", pady=(0, 4))
         for variable in (self.freq_var, self.memory_var, self.power_var):
             ttk.Label(device, textvariable=variable, style="SB.Body.TLabel").pack(anchor="w", pady=2)
@@ -339,7 +408,7 @@ class SuperBrainApp:
         )
 
         health = ttk.LabelFrame(main, text="监测与提醒", style="SB.Card.TLabelframe")
-        health.grid(row=0, column=1, sticky="nsew", padx=(spacing // 2, 0), pady=(0, spacing // 2))
+        health.grid(row=1, column=1, sticky="nsew", padx=(spacing // 2, 0), pady=(spacing // 2, spacing // 2))
         ttk.Label(health, textvariable=self.status_var, style="SB.Value.TLabel",
                   wraplength=400).pack(anchor="w")
         for variable in (self.alert_var, self.reason_var):
@@ -349,7 +418,7 @@ class SuperBrainApp:
             self._dashboard_wrapped_labels.append(label)
 
         runtime = ttk.LabelFrame(main, text="本地运行概况", style="SB.Card.TLabelframe")
-        runtime.grid(row=1, column=0, sticky="nsew", padx=(0, spacing // 2), pady=(spacing // 2, spacing // 2))
+        runtime.grid(row=2, column=0, sticky="nsew", padx=(0, spacing // 2), pady=(spacing // 2, spacing // 2))
         for label, variable in (
             ("主动建议", self.proactive_status_var),
             ("勿扰模式", self.dnd_status_var),
@@ -362,7 +431,7 @@ class SuperBrainApp:
                       wraplength=300, justify="left").pack(side="left", fill="x", expand=True, anchor="nw")
 
         coordination = ttk.LabelFrame(main, text="情境与本地协调", style="SB.Card.TLabelframe")
-        coordination.grid(row=1, column=1, sticky="nsew", padx=(spacing // 2, 0), pady=(spacing // 2, spacing // 2))
+        coordination.grid(row=2, column=1, sticky="nsew", padx=(spacing // 2, 0), pady=(spacing // 2, spacing // 2))
         for variable in (self.scenario_advice_var, self.proactive_attention_var):
             label = ttk.Label(coordination, textvariable=variable, style="SB.Body.TLabel",
                               wraplength=400, justify="left")
@@ -373,24 +442,153 @@ class SuperBrainApp:
         ).pack(anchor="w", pady=(2, 0))
 
         history_frame = ttk.LabelFrame(main, text="最近异常记录", style="SB.Card.TLabelframe")
-        history_frame.grid(row=2, column=0, columnspan=2, sticky="nsew",
+        history_frame.grid(row=3, column=0, columnspan=2, sticky="nsew",
                            padx=0, pady=(spacing // 2, 0))
         self.history_list = tk.Listbox(
             history_frame, height=4, activestyle="none", relief="flat",
+            **self._history_list_theme_options(),
         )
         self.history_list.pack(fill="both", expand=True)
 
+        self._dashboard_cards = (device, health, runtime, coordination, history_frame)
+        self._dashboard_columns = None
+        self._dashboard_action_columns = None
         main.bind("<Configure>", self._resize_dashboard_labels, add="+")
+        self.dashboard_canvas.bind("<Configure>", self._layout_dashboard, add="+")
+        self._bind_dashboard_scroll_support(main)
+        self.root.after_idle(self._layout_dashboard)
         self.root.after_idle(self._resize_dashboard_labels)
         self.root.bind("<Control-k>", lambda _event: self.open_quick_command_center())
         self.root.bind("<Control-Shift-space>", lambda _event: self.open_quick_control_panel())
+
+    def _update_dashboard_scrollregion(self, _event=None) -> None:
+        try:
+            self.dashboard_canvas.configure(scrollregion=self.dashboard_canvas.bbox("all"))
+            self._update_dashboard_scrollbar_visibility()
+        except tk.TclError:
+            pass
+
+    def _resize_dashboard_content(self, event) -> None:
+        try:
+            self.dashboard_canvas.itemconfigure(self._dashboard_canvas_window, width=max(1, event.width))
+            self._layout_dashboard(event)
+            self.dashboard_canvas.configure(scrollregion=self.dashboard_canvas.bbox("all"))
+        except tk.TclError:
+            pass
+
+    def _layout_dashboard(self, event=None) -> None:
+        """Reflow the existing homepage widgets without replacing focused controls."""
+        canvas = getattr(self, "dashboard_canvas", None)
+        if canvas is None:
+            return
+        try:
+            width = int(getattr(event, "width", 0) or canvas.winfo_width())
+            width = max(1, width)
+            columns = 2 if width >= 700 else 1
+            action_columns = 4 if width >= 760 else 2 if width >= 420 else 1
+            if columns != self._dashboard_columns:
+                for column in range(2):
+                    self.dashboard_main.grid_columnconfigure(
+                        column, weight=1 if column < columns else 0,
+                        uniform="dashboard" if columns == 2 else "",
+                    )
+                placements = (
+                    (0, 1, 0, 1), (1, 1, 1, 1),
+                    (2, 2, 0, 1), (3, 2, 1, 1), (4, 3 if columns == 2 else 5, 0, 2 if columns == 2 else 1),
+                )
+                if columns == 1:
+                    placements = tuple((index, index + 1, 0, 1) for index in range(5))
+                for card_index, row, column, span in placements:
+                    card = self._dashboard_cards[card_index]
+                    card.grid_configure(row=row, column=column, columnspan=span, sticky="nsew")
+                self._dashboard_columns = columns
+            if action_columns != self._dashboard_action_columns:
+                for column in range(4):
+                    self.dashboard_actions.grid_columnconfigure(
+                        column, weight=1 if column < action_columns else 0,
+                        uniform="dashboard-actions" if action_columns > 1 else "",
+                    )
+                for index, button in enumerate(self.dashboard_action_buttons):
+                    button.grid_configure(row=index // action_columns, column=index % action_columns)
+                self._dashboard_action_columns = action_columns
+            self._resize_dashboard_labels()
+            self.dashboard_main.update_idletasks()
+            self.dashboard_canvas.configure(scrollregion=self.dashboard_canvas.bbox("all"))
+            self._update_dashboard_scrollbar_visibility()
+        except (tk.TclError, AttributeError, TypeError, ValueError):
+            pass
+
+    def _update_dashboard_scrollbar_visibility(self) -> None:
+        try:
+            bounds = self.dashboard_canvas.bbox("all")
+            if not bounds or self.dashboard_canvas.winfo_height() <= 1:
+                return
+            content_height = bounds[3] - bounds[1]
+            if content_height > self.dashboard_canvas.winfo_height() + 1:
+                if not self.dashboard_scrollbar.winfo_ismapped():
+                    self.dashboard_scrollbar.grid()
+            elif self.dashboard_scrollbar.winfo_ismapped():
+                self.dashboard_scrollbar.grid_remove()
+        except tk.TclError:
+            pass
+
+    def _bind_dashboard_scroll_support(self, widget) -> None:
+        try:
+            # Native scrollable controls keep their class bindings; otherwise the
+            # dashboard callback would return "break" before they can scroll.
+            if not isinstance(widget, tk.Listbox):
+                widget.bind("<MouseWheel>", self._scroll_dashboard, add="+")
+                widget.bind("<Button-4>", self._scroll_dashboard, add="+")
+                widget.bind("<Button-5>", self._scroll_dashboard, add="+")
+            widget.bind("<FocusIn>", self._reveal_dashboard_focus, add="+")
+            for child in widget.winfo_children():
+                self._bind_dashboard_scroll_support(child)
+        except tk.TclError:
+            pass
+
+    def _scroll_dashboard(self, event):
+        try:
+            number = getattr(event, "num", None)
+            if number == 4:
+                amount = -1
+            elif number == 5:
+                amount = 1
+            else:
+                delta = int(getattr(event, "delta", 0) or 0)
+                amount = -1 if delta > 0 else 1
+                if delta and abs(delta) >= 120:
+                    amount = -max(1, abs(delta) // 120) if delta > 0 else max(1, abs(delta) // 120)
+            self.dashboard_canvas.yview_scroll(amount, "units")
+        except (tk.TclError, TypeError, ValueError):
+            pass
+        return "break"
+
+    def _reveal_dashboard_focus(self, event) -> None:
+        try:
+            widget = event.widget
+            top = self.dashboard_canvas.canvasy(
+                widget.winfo_rooty() - self.dashboard_canvas.winfo_rooty(),
+            )
+            bottom = top + max(1, widget.winfo_height())
+            visible_top = self.dashboard_canvas.canvasy(0)
+            visible_height = max(1, self.dashboard_canvas.winfo_height())
+            visible_bottom = visible_top + visible_height
+            content_height = max(1, self.dashboard_main.winfo_height())
+            if top < visible_top:
+                self.dashboard_canvas.yview_moveto(max(0.0, top / content_height))
+            elif bottom > visible_bottom:
+                target = max(0.0, (bottom - visible_height) / content_height)
+                self.dashboard_canvas.yview_moveto(min(1.0, target))
+        except (AttributeError, tk.TclError, TypeError, ValueError):
+            pass
 
     def _resize_dashboard_labels(self, _event=None) -> None:
         main = getattr(self, "dashboard_main", None)
         labels = getattr(self, "_dashboard_wrapped_labels", ())
         if main is None:
             return
-        width = max(180, (main.winfo_width() - 72) // 2)
+        column_count = getattr(self, "_dashboard_columns", 2) or 1
+        width = max(180, main.winfo_width() - 36) if column_count == 1 else max(180, (main.winfo_width() - 72) // 2)
         for label in labels:
             try:
                 label.configure(wraplength=width)
@@ -747,6 +945,12 @@ class SuperBrainApp:
     def _apply_ui_preferences(self) -> None:
         apply_preferences(ttk.Style(self.root), self.root, self.ui_preferences)
         self._configure_dashboard_styles(ttk.Style(self.root))
+        try:
+            palette = ui_palette(self.ui_preferences)
+            self.dashboard_canvas.configure(background=palette["bg"])
+            self.history_list.configure(**self._history_list_theme_options())
+        except (AttributeError, tk.TclError):
+            pass
         self._brand_logo = apply_brand(self.root, theme=self.ui_preferences.theme)
         self.header_logo_image = load_brand_image(
             self.root, theme=self.ui_preferences.theme, role="A2",
