@@ -180,8 +180,18 @@ try {
         )
         foreach ($case in $cases) {
             $before = Get-RecursivePathInventory -Paths $watchedPaths
-            $commandText = '$dotnetTemp = [System.IO.Path]::GetTempPath(); [Console]::Out.WriteLine("DOTNET_TEMP=" + $dotnetTemp); & ' +
-                $scriptLiteral + ' -CandidateZip ' + $zipLiteral
+            # The Windows Server runner is elevated; isolate the production TEMP guard so Assert-StandardUser does not stop first.
+            $expectedLiteral = ConvertTo-PowerShellLiteral -Value ([string]$case.Expected)
+            $overlapPhraseLiteral = ConvertTo-PowerShellLiteral -Value '与正式数据目录重叠'
+            $commandText = '. ' + $scriptLiteral + ' -CandidateZip ' + $zipLiteral + ' -LibraryOnly; ' +
+                '$dotnetTemp = [System.IO.Path]::GetTempPath(); [Console]::Out.WriteLine("DOTNET_TEMP=" + $dotnetTemp); ' +
+                '$expectedRefusal = ' + $expectedLiteral + '; $overlapPhrase = ' + $overlapPhraseLiteral + '; ' +
+                'try { Assert-SafePrecompileTempPaths; [Console]::Out.WriteLine("TEMP_GUARD_ACCEPTED"); exit 0 } ' +
+                'catch { $message = [string]$_.Exception.Message; ' +
+                'if ($message.IndexOf($expectedRefusal, [StringComparison]::OrdinalIgnoreCase) -lt 0 -or ' +
+                '$message.IndexOf($overlapPhrase, [StringComparison]::Ordinal) -lt 0) { ' +
+                '[Console]::Out.WriteLine("TEMP_GUARD_WRONG_REASON|" + $message); exit 24 }; ' +
+                '[Console]::Out.WriteLine("TEMP_GUARD_REJECTED|" + $expectedRefusal); exit 23 }'
             $result = Invoke-FreshWindowsPowerShell -CommandText $commandText -EnvironmentOverrides @{
                 LOCALAPPDATA = $syntheticLocal
                 TEMP = $case.Temp
@@ -189,16 +199,13 @@ try {
                 ProgramFiles = $syntheticProgramFiles
                 'ProgramFiles(x86)' = $syntheticProgramFilesX86
             }
-            if ($result.ExitCode -eq 0) { throw "Unsafe $($case.Name) was accepted by a fresh PowerShell process." }
-            $expectedRefusal = [regex]::Escape([string]$case.Expected)
-            $combinedChildOutput = $result.Stdout + "`n" + $result.Stderr
-            if ($result.Stderr -notmatch $expectedRefusal) {
-                $stdoutB64 = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($result.Stdout))
-                $stderrB64 = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($result.Stderr))
-                Write-Host "INFO child stream routing for $($case.Name): exit=$($result.ExitCode); stdout UTF-16LE base64=$stdoutB64; stderr UTF-16LE base64=$stderrB64"
+            if ($result.ExitCode -ne 23) {
+                throw "Fresh child did not prove the TEMP guard rejection for $($case.Name): exit=$($result.ExitCode); stdout=[$($result.Stdout)]; stderr=[$($result.Stderr)]"
             }
-            if ($combinedChildOutput -notmatch $expectedRefusal) {
-                throw "Fresh child failed for the wrong reason in $($case.Name): exit=$($result.ExitCode); stdout=[$($result.Stdout)]; stderr=[$($result.Stderr)]"
+            $expectedMarker = "TEMP_GUARD_REJECTED|$([string]$case.Expected)"
+            $stdoutLines = @($result.Stdout -split "`r?`n")
+            if ($stdoutLines -cnotcontains $expectedMarker) {
+                throw "Fresh child did not emit the validated refusal marker for $($case.Name): exit=$($result.ExitCode); stdout=[$($result.Stdout)]; stderr=[$($result.Stderr)]"
             }
             $dotnetMatch = [regex]::Match($result.Stdout, '(?m)^DOTNET_TEMP=(.+)$')
             if (-not $dotnetMatch.Success) { throw "Fresh child did not report .NET's actual temp path for $($case.Name)." }
