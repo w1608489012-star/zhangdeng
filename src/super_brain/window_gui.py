@@ -125,7 +125,7 @@ class WindowCenterWindow:
         )
         for key, label, width in (
             ("application", "应用", 180), ("title", "当前窗口标题", 420),
-            ("pid", "进程实例", 80), ("minimized", "最小化", 80),
+            ("pid", "程序编号", 80), ("minimized", "最小化", 80),
             ("operable", "可操作", 100),
         ):
             self.window_tree.heading(key, text=label)
@@ -152,7 +152,7 @@ class WindowCenterWindow:
         for key, label, width in (
             ("workspace", "工作空间", 150), ("application", "登记应用", 170),
             ("status", "匹配状态", 95), ("title", "当前窗口标题", 380),
-            ("pid", "进程实例", 80), ("minimized", "最小化", 80), ("operable", "可操作", 90),
+            ("pid", "程序编号", 80), ("minimized", "最小化", 80), ("operable", "可操作", 90),
         ):
             self.workspace_tree.heading(key, text=label)
             self.workspace_tree.column(key, width=width, anchor="w")
@@ -162,7 +162,7 @@ class WindowCenterWindow:
         footer.pack(fill="x", pady=(7, 0))
         ttk.Label(
             footer,
-            text="Snap Layouts 由 Windows 自身提供；本功能不实现窗口布局引擎。",
+            text="需要排列窗口时，可使用 Windows 自带的贴靠布局功能。",
             style="S1.Muted.TLabel",
         ).pack(side="left", fill="x", expand=True)
         ttk.Button(footer, text="关闭面板", command=self.close, style="S1.TButton").pack(side="right")
@@ -380,7 +380,7 @@ class WindowCenterWindow:
         except RuntimeError:
             self.service.cancel_request(request)
             self._switch_request = None
-            self.status.set("执行线程正在关闭；本次尚未开始的请求已取消。")
+            self.status.set("窗口正在关闭；本次尚未开始的操作已取消。")
             return
         self._watch_switch()
 
