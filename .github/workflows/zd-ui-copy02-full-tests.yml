@@ -1,0 +1,81 @@
+name: ZD UI COPY02 full Windows tests
+
+on:
+  push:
+    branches: [zd-ui-copy02-qa04-a25e22a0]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zd-ui-copy02-full-windows-tests
+  cancel-in-progress: false
+
+jobs:
+  windows-tests:
+    name: Windows 2022 full compile and pytest
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - name: Check out QA overlay
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify exact product parent and QA-only overlay
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $expectedProductSha = 'a25e22a0da144ad24c88466a9523d856dd1f64e3'
+          $productSha = (& git rev-parse HEAD^).Trim()
+          if ($LASTEXITCODE -ne 0 -or $productSha -cne $expectedProductSha) {
+            throw "Product source parent mismatch: $productSha"
+          }
+          $changed = @(& git diff-tree --no-commit-id --name-only -r HEAD)
+          if ($LASTEXITCODE -ne 0 -or $changed.Count -ne 1 -or $changed[0] -cne '.github/workflows/zd-ui-copy02-full-tests.yml') {
+            throw "QA commit must add only the test workflow. Changed paths: $($changed -join ', ')"
+          }
+          Write-Host "PRODUCT_SHA=$productSha"
+          Write-Host "QA_OVERLAY_SHA=$((git rev-parse HEAD).Trim())"
+          Write-Host 'QA_OVERLAY_PATH=.github/workflows/zd-ui-copy02-full-tests.yml'
+
+      - name: Set up fixed Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+          check-latest: false
+
+      - name: Install test dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python --version
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir --only-binary=:all: -r requirements-test.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Compile and run full test suite in isolated temporary data
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $testRoot = Join-Path $env:RUNNER_TEMP ('zd-ui-copy02-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $testRoot) { throw 'Refusing to reuse an existing test directory.' }
+          New-Item -ItemType Directory -Path $testRoot | Out-Null
+          $env:LOCALAPPDATA = Join-Path $testRoot 'LocalAppData'
+          $env:APPDATA = Join-Path $testRoot 'AppData'
+          $env:TEMP = Join-Path $testRoot 'Temp'
+          $env:TMP = $env:TEMP
+          New-Item -ItemType Directory -Path $env:LOCALAPPDATA, $env:APPDATA, $env:TEMP | Out-Null
+          $env:PYTHONPATH = Join-Path $env:GITHUB_WORKSPACE 'src'
+          Write-Host "ISOLATED_TEST_ROOT=$testRoot"
+          Write-Host "LOCALAPPDATA=$env:LOCALAPPDATA"
+          Write-Host "APPDATA=$env:APPDATA"
+          Write-Host "TEMP=$env:TEMP"
+          python -m compileall -q src tests tools run_super_brain.py
+          $compileExit = $LASTEXITCODE
+          $junitPath = Join-Path $testRoot 'pytest-junit.xml'
+          python -m pytest -q -ra "--junitxml=$junitPath"
+          $pytestExit = $LASTEXITCODE
+          Write-Host "COMPILE_EXIT=$compileExit"
+          Write-Host "PYTEST_EXIT=$pytestExit"
+          if ($compileExit -ne 0 -or $pytestExit -ne 0) { exit 1 }
