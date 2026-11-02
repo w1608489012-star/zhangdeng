@@ -47,6 +47,10 @@ class FileWorkspaceWindow:
         self._poll_id: str | None = None
         self._current_options = FileSearchOptions()
         self._current_rule = RenameRule("prefix")
+        self._rename_preview_dialog: tk.Toplevel | None = None
+        self._rename_preview_preview: RenamePreview | None = None
+        self._rename_preview_task_id: str | None = None
+        self._rename_preview_resolving = False
         self._closing_after_task = False
         self._closed = False
         self._build()
@@ -690,7 +694,102 @@ class FileWorkspaceWindow:
             keep_extension=True,
         )
 
+    def _focus_existing_rename_preview(self) -> bool:
+        dialog = self._rename_preview_dialog
+        if dialog is None:
+            return False
+        try:
+            if dialog.winfo_exists():
+                dialog.lift()
+                return True
+        except (AttributeError, tk.TclError):
+            self.result_status.set(
+                f"重命名预览窗口状态未知；任务 ID {self._rename_preview_task_id or '未知'} 仍被保留。"
+            )
+            return True
+        preview = self._rename_preview_preview
+        if preview is None:
+            self.result_status.set(
+                f"重命名预览窗口已关闭，但任务 ID {self._rename_preview_task_id or '未知'} 状态未知。"
+            )
+            return True
+        self._close_rename_preview(preview, dialog)
+        return True
+
+    def _release_rename_preview(self, dialog: tk.Toplevel) -> None:
+        if self._rename_preview_dialog is dialog:
+            self._rename_preview_dialog = None
+            self._rename_preview_preview = None
+            self._rename_preview_task_id = None
+            self._rename_preview_resolving = False
+
+    def _close_rename_preview(self, preview: RenamePreview, dialog: tk.Toplevel) -> None:
+        if self._rename_preview_dialog is not dialog or self._rename_preview_resolving:
+            return
+        self._rename_preview_resolving = True
+        task_id = str(preview.task_id or "")
+        try:
+            if not task_id:
+                raise RuntimeError("预览没有可核对的任务 ID")
+            task = self.store.get_task(task_id)
+            if task is None:
+                raise RuntimeError("文件任务记录当前不可读取")
+            status = str(task["status"])
+            if status == "awaiting_authorization":
+                self.service.cancel_file_plan(task_id)
+                current = self.store.get_task(task_id)
+                if current is None or str(current["status"]) != "cancelled":
+                    raise RuntimeError("取消请求后未能确认任务已进入取消状态")
+                message = f"重命名计划已取消；任务 ID {task_id}。"
+            elif status == "cancelled":
+                message = f"重命名计划已取消；任务 ID {task_id}。"
+            elif status in {"pending", "running"}:
+                message = (
+                    f"任务 ID {task_id} 当前状态为 {status}；关闭预览不会撤销已确认的任务。"
+                    "请在任务记录中核对执行状态。"
+                )
+            elif status in {"failed", "completed"}:
+                message = f"任务 ID {task_id} 已结束，当前状态为 {status}；关闭预览不会改写结果。"
+            else:
+                raise RuntimeError(f"无法安全判定文件任务状态：{status}")
+        except Exception as exc:
+            current = None
+            try:
+                current = self.store.get_task(task_id) if task_id else None
+            except Exception:
+                pass
+            if current is not None and str(current["status"]) == "cancelled":
+                message = f"重命名计划已取消；任务 ID {task_id}。"
+            else:
+                self._rename_preview_resolving = False
+                self.result_status.set(
+                    f"任务 ID {task_id or '未知'} 的取消状态未知；预览仍保留，未宣称已取消。原因：{exc}"
+                )
+                try:
+                    messagebox.showwarning(
+                        "计划取消状态未知", self.result_status.get(), parent=dialog,
+                    )
+                except tk.TclError:
+                    pass
+                try:
+                    self.refresh_plans()
+                except Exception:
+                    pass
+                return
+        self._release_rename_preview(dialog)
+        self.result_status.set(message)
+        try:
+            self.refresh_plans()
+        except Exception:
+            pass
+        try:
+            dialog.destroy()
+        except tk.TclError:
+            pass
+
     def preview_rename(self) -> None:
+        if self._focus_existing_rename_preview():
+            return
         if self._active_future is not None and not self._active_future.done():
             messagebox.showinfo("重命名预览", "请先等待或取消当前文件任务。", parent=self.window)
             return
@@ -711,9 +810,20 @@ class FileWorkspaceWindow:
 
     def _show_rename_preview(self, preview: RenamePreview) -> None:
         dialog = tk.Toplevel(self.window)
+        self._rename_preview_dialog = dialog
+        self._rename_preview_preview = preview
+        self._rename_preview_task_id = str(preview.task_id or "")
+        self._rename_preview_resolving = False
         dialog.title("核对重命名计划")
         dialog.geometry("900x560")
         dialog.transient(self.window)
+
+        def close_preview(_event=None):
+            self._close_rename_preview(preview, dialog)
+            return "break"
+
+        dialog.protocol("WM_DELETE_WINDOW", close_preview)
+        dialog.bind("<Escape>", close_preview, add="+")
         ttk.Label(
             dialog,
             text=f"计划版本 {preview.plan_version}｜共 {len(preview.items)} 项。仅在再次确认后执行；每项写入前会重新检查权限、路径与文件身份。",
@@ -739,17 +849,15 @@ class FileWorkspaceWindow:
         buttons.pack(fill="x")
 
         def cancel_plan() -> None:
-            try:
-                if preview.task_id:
-                    self.service.cancel_file_plan(preview.task_id)
-            except Exception as exc:
-                messagebox.showwarning("计划取消", str(exc), parent=dialog)
-            self.refresh_plans()
-            dialog.destroy()
+            close_preview()
 
         def confirm_plan() -> None:
+            if self._rename_preview_dialog is not dialog or self._rename_preview_resolving:
+                return
             directory = self.store.get_file_directory(preview.directory_id)
-            directory_path = str(directory["canonical_path"]) if directory is not None else "（授权目录不可用）"
+            directory_path = (
+                str(directory["canonical_path"]) if directory is not None else "（授权目录不可用）"
+            )
             if not messagebox.askyesno(
                 "确认文件写入",
                 f"即将对以下目录中的 {len(preview.items)} 个文件执行本次重命名。\n\n"
@@ -757,16 +865,48 @@ class FileWorkspaceWindow:
                 parent=dialog,
             ):
                 return
+            self._rename_preview_resolving = True
             try:
-                request = self.service.approve_file_rename(str(preview.task_id), user_confirmed=True)
+                task_id = str(preview.task_id or "")
+                task = self.store.get_task(task_id) if task_id else None
+                if task is None or str(task["status"]) != "awaiting_authorization":
+                    raise RuntimeError("重命名计划已结束或当前状态无法确认")
+                request = self.service.approve_file_rename(task_id, user_confirmed=True)
                 if request is None:
                     raise RuntimeError("本次计划未获用户确认")
                 self._start_rename(request)
             except Exception as exc:
-                messagebox.showerror("执行未能开始", str(exc), parent=dialog)
-                self.refresh_plans()
+                current = None
+                try:
+                    current = self.store.get_task(str(preview.task_id)) if preview.task_id else None
+                except Exception:
+                    pass
+                self.result_status.set(
+                    f"任务 ID {preview.task_id or '未知'} 的确认/提交状态需核对"
+                    f"{'；当前状态：' + str(current['status']) if current is not None else ''}。原因：{exc}"
+                )
+                try:
+                    messagebox.showerror("重命名计划状态需核对", self.result_status.get(), parent=dialog)
+                except tk.TclError:
+                    pass
+                try:
+                    self.refresh_plans()
+                except Exception:
+                    pass
+                if current is not None and str(current["status"]) == "awaiting_authorization":
+                    self._rename_preview_resolving = False
+                    return
+                self._release_rename_preview(dialog)
+                try:
+                    dialog.destroy()
+                except tk.TclError:
+                    pass
                 return
-            dialog.destroy()
+            self._release_rename_preview(dialog)
+            try:
+                dialog.destroy()
+            except tk.TclError:
+                pass
 
         ttk.Button(buttons, text="取消计划", command=cancel_plan).pack(side="left")
         ttk.Button(buttons, text="确认并执行", command=confirm_plan).pack(side="right")
@@ -920,6 +1060,8 @@ class FileWorkspaceWindow:
         self.refresh_plans()
 
     def prepare_selected_recovery(self) -> None:
+        if self._focus_existing_rename_preview():
+            return
         task_id = self._selected_plan_id()
         if not task_id:
             messagebox.showinfo("恢复预览", "请先选择一个文件计划。", parent=self.window)

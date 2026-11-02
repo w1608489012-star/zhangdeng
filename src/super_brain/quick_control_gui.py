@@ -38,6 +38,7 @@ class QuickControlPanel:
         self.dnd_var = tk.BooleanVar(value=False)
         self._applied_theme = None
         self._header_logo_label = None
+        self._rendered_shortcut_signature = None
 
         self.window = tk.Toplevel(master)
         self.window.title("掌灯 · 快速控制")
@@ -175,10 +176,17 @@ class QuickControlPanel:
             pass
 
     def _render_shortcuts(self) -> None:
-        for child in self.shortcut_frame.winfo_children():
-            child.destroy()
         preferences = self.preferences_provider()
         visible = [item for item in preferences.shortcut_order if item not in preferences.hidden_shortcuts]
+        signature = tuple(
+            (shortcut_id, SHORTCUT_LABELS[shortcut_id], id(self.routes.get(shortcut_id)))
+            for shortcut_id in visible
+        )
+        if signature == self._rendered_shortcut_signature:
+            return
+
+        for child in self.shortcut_frame.winfo_children():
+            child.destroy()
         for index, shortcut_id in enumerate(visible):
             route = self.routes.get(shortcut_id)
             button = ttk.Button(
@@ -198,15 +206,19 @@ class QuickControlPanel:
             ttk.Label(self.shortcut_frame, text="当前没有显示快捷入口；可在设置中恢复。").grid(
                 row=0, column=0, columnspan=2, sticky="w",
             )
+        self._rendered_shortcut_signature = signature
 
     def _on_focus(self, event=None) -> None:
         if self._closed:
             return
+        if event is None:
+            self.refresh()
+            return
         try:
-            in_window = event is None or event.widget.winfo_toplevel() == self.window
+            is_window_focus = event.widget == self.window
         except (AttributeError, tk.TclError):
-            in_window = event is None
-        if in_window:
+            is_window_focus = False
+        if is_window_focus:
             self.refresh()
 
     def refresh(self) -> None:
