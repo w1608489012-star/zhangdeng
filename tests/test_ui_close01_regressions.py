@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from concurrent.futures import Future
+from concurrent.futures import ThreadPoolExecutor
 import pytest
 from datetime import datetime, timezone
 from threading import Event, Lock
@@ -15,9 +16,11 @@ import super_brain.file_gui as file_gui_module
 from super_brain.file_gui import FileWorkspaceWindow
 import super_brain.settings_gui as settings_gui_module
 import super_brain.quick_control_gui as quick_control_gui_module
+import super_brain.window_gui as window_gui_module
 from super_brain.quick_commands import QuickCommand, QuickCommandService
 from super_brain.quick_control_gui import QuickControlPanel
 from super_brain.settings_gui import SettingsCenterWindow
+from super_brain.window_gui import WindowCenterWindow
 from super_brain.ui_preferences import (
     DEFAULT_PREFERENCES, UIPreferences, load_preferences, save_preferences,
 )
@@ -70,9 +73,10 @@ class FakeTree:
     def get_children(self):
         return tuple(self.rows)
 
-    def delete(self, row_id):
-        self.rows.remove(row_id)
-        self.values.pop(row_id, None)
+    def delete(self, *row_ids):
+        for row_id in row_ids:
+            self.rows.remove(row_id)
+            self.values.pop(row_id, None)
 
     def insert(self, _parent, _index, *, values):
         self._next_id += 1
@@ -90,6 +94,27 @@ class FakeExecutor:
     def submit(self, function, *args):
         self.submissions.append((function, args))
         return self.futures.pop(0)
+
+
+class FakeAfterWindow:
+    def __init__(self):
+        self.callbacks = {}
+        self.cancelled = []
+        self.destroyed = False
+        self._next_id = 0
+
+    def after(self, _delay, callback):
+        self._next_id += 1
+        callback_id = f"after-{self._next_id}"
+        self.callbacks[callback_id] = callback
+        return callback_id
+
+    def after_cancel(self, callback_id):
+        self.cancelled.append(callback_id)
+        self.callbacks.pop(callback_id, None)
+
+    def destroy(self):
+        self.destroyed = True
 
 
 def test_settings_focus_from_descendant_does_not_rebuild_focused_control():
@@ -310,10 +335,163 @@ def test_workspace_count_uses_the_returned_persisted_target_items():
     }])
     window.workspace_list = FakeListbox()
     window._workspace_ids = []
+    window.status_var = FakeVar()
 
     window.refresh_workspaces()
 
     assert window.workspace_list.items == ["启用｜合成工作台｜2 个启动目标"]
+    assert window.status_var.value == "已读取 1 个工作空间，共 2 个启动目标。"
+
+
+def test_workspace_refresh_distinguishes_empty_workspace_from_no_workspaces():
+    window = AutomationCenterWindow.__new__(AutomationCenterWindow)
+    window.workspaces = SimpleNamespace(list_workspaces=lambda: [{
+        "workspace_id": "synthetic-empty",
+        "name": "空工作空间",
+        "enabled": True,
+        "items": [],
+    }])
+    window.workspace_list = FakeListbox()
+    window._workspace_ids = []
+    window.status_var = FakeVar()
+
+    window.refresh_workspaces()
+
+    assert window.workspace_list.items == ["启用｜空工作空间｜0 个启动目标"]
+    assert window.status_var.value == "已读取 1 个工作空间，共 0 个启动目标。"
+
+    window.workspaces.list_workspaces = lambda: []
+    window.refresh_workspaces()
+
+    assert window.workspace_list.items == []
+    assert window._workspace_ids == []
+    assert window.status_var.value == "当前没有已保存的工作空间。"
+
+
+def test_workspace_refresh_failure_is_not_rendered_as_an_empty_list():
+    window = AutomationCenterWindow.__new__(AutomationCenterWindow)
+    window.workspaces = SimpleNamespace(
+        list_workspaces=lambda: (_ for _ in ()).throw(RuntimeError("synthetic read error")),
+    )
+    window.workspace_list = FakeListbox()
+    window.workspace_list.items = ["启用｜旧缓存｜1 个启动目标"]
+    window._workspace_ids = ["synthetic-old"]
+    window.status_var = FakeVar()
+
+    window.refresh_workspaces()
+
+    assert window.workspace_list.items == ["启用｜旧缓存｜1 个启动目标"]
+    assert window._workspace_ids == ["synthetic-old"]
+    assert "读取失败" in window.status_var.value
+    assert "未更新" in window.status_var.value
+    assert "0 个" not in window.status_var.value
+
+
+def _workspace_check_window(executor, listing):
+    window = WindowCenterWindow.__new__(WindowCenterWindow)
+    window._closed = False
+    window._listing = listing
+    window._listing_generation = 7
+    window._visible_windows = {}
+    window._workspace_windows = {}
+    window._enumeration_future = None
+    window._workspace_check_future = None
+    window._workspace_check_poll_id = None
+    window._workspace_check_generation = 0
+    window._workspace_check_listing_generation = None
+    window._workspace_check_listing = None
+    window._switch_future = None
+    window._switch_request = None
+    window._cancel_if_waiting = Event()
+    window._poll_id = None
+    window.window = FakeAfterWindow()
+    window.status = FakeVar()
+    window.workspace_tree = FakeTree()
+    workspaces = [{
+        "workspace_id": "synthetic-workspace",
+        "name": "合成工作空间",
+        "items": [{"target_type": "application", "target_path": r"C:\synthetic\app.exe"}],
+    }]
+    window.service = SimpleNamespace(
+        workspaces=SimpleNamespace(list_workspaces=lambda: workspaces),
+    )
+    window.executor = executor
+    return window
+
+
+def test_workspace_window_matching_is_submitted_and_polled_without_blocking_ui(monkeypatch):
+    future = Future()
+    listing = object()
+    executor = FakeExecutor([future])
+    window = _workspace_check_window(executor, listing)
+    calls = []
+
+    def match(workspaces, submitted_listing):
+        calls.append((workspaces, submitted_listing))
+        return ()
+
+    monkeypatch.setattr(window_gui_module, "match_workspace_windows", match)
+
+    window.check_workspaces()
+
+    assert calls == []
+    assert executor.submissions == [(match, (window.service.workspaces.list_workspaces(), listing))]
+    assert "正在按完整路径检查 1 个" in window.status.value
+    assert window._workspace_check_future is future
+
+    future.set_result(())
+    window._watch_workspace_check(window._workspace_check_generation)
+
+    assert window.status.value == "已按完整路径检查 0 个工作空间应用目标；不会自动启动未匹配的应用。"
+    assert window.workspace_tree.rows == []
+    assert calls == []
+
+
+def test_slow_workspace_match_does_not_block_and_close_discards_its_result(monkeypatch):
+    started = Event()
+    release = Event()
+    listing = object()
+
+    def slow_match(_workspaces, _listing):
+        started.set()
+        if not release.wait(timeout=3):
+            raise TimeoutError("synthetic match was not released")
+        return ()
+
+    monkeypatch.setattr(window_gui_module, "match_workspace_windows", slow_match)
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        window = _workspace_check_window(executor, listing)
+        window.check_workspaces()
+        generation = window._workspace_check_generation
+
+        assert started.wait(timeout=1)
+        assert window.status.value.startswith("正在按完整路径检查")
+        assert not window._workspace_check_future.done()
+        pending_poll = window._workspace_check_poll_id
+
+        window.close()
+        release.set()
+        assert window._workspace_check_future is None
+        assert pending_poll in window.window.cancelled
+        assert window.window.destroyed
+        assert window.workspace_tree.rows == []
+        window._watch_workspace_check(generation)
+        assert window.workspace_tree.rows == []
+
+
+def test_file_workspace_route_reuses_its_window_for_cross_window_permission_state():
+    app = object.__new__(app_module.SuperBrainApp)
+    calls = []
+    app._file_workspace = SimpleNamespace(
+        window=SimpleNamespace(
+            winfo_exists=lambda: True,
+            lift=lambda: calls.append("lift"),
+        ),
+    )
+
+    app.open_file_workspace()
+
+    assert calls == ["lift"]
 
 
 def test_new_workspace_shows_a_persistent_draft_status():
@@ -355,6 +533,9 @@ def test_theme_callback_does_not_destroy_the_active_settings_window(monkeypatch)
         def configure(self, *_args, **_kwargs):
             pass
 
+        def map(self, *_args, **_kwargs):
+            pass
+
     refresh = FakeWidget()
     refresh.refresh_state = lambda: refresh.configurations.append({"refreshed": True})
     app = app_module.SuperBrainApp.__new__(app_module.SuperBrainApp)
@@ -383,14 +564,18 @@ def test_dashboard_custom_styles_follow_dark_theme_and_density():
         def configure(self, name, **options):
             configured[name] = options
 
+        def map(self, *_args, **_kwargs):
+            pass
+
     app = app_module.SuperBrainApp.__new__(app_module.SuperBrainApp)
     app.ui_preferences = UIPreferences(theme="dark", density="compact")
 
     app._configure_dashboard_styles(FakeStyle())
 
-    assert configured["SB.TFrame"]["background"] == "#18212f"
-    assert configured["SB.Title.TLabel"]["foreground"] == "#e7edf5"
-    assert configured["SB.Subdued.TLabel"]["background"] == "#18212f"
+    assert configured["SB.TFrame"]["background"] == "#1B2230"
+    assert configured["SB.Title.TLabel"]["foreground"] == "#E8ECF3"
+    assert configured["SB.Subdued.TLabel"]["background"] == "#1B2230"
+    assert configured["SB.Muted.TLabel"]["font"][1] == 10
     assert configured["SB.Card.TLabelframe"]["padding"] == (5, 2)
 
 

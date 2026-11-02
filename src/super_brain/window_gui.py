@@ -11,7 +11,9 @@ from typing import Any
 
 from .permissions import PermissionDenied
 from .window_service import WindowSwitchRequest, WindowSwitchService
-from .windowing import WindowInfo, WindowListing, filter_and_sort_windows
+from .windowing import (
+    WindowInfo, WindowListing, filter_and_sort_windows, match_workspace_windows,
+)
 from .s1_ui_theme import apply_s1_styles, font_family_for, infer_manual_theme, tokens_for_theme
 
 
@@ -31,9 +33,15 @@ class WindowCenterWindow:
         self.window.protocol("WM_DELETE_WINDOW", self.close)
         self._closed = False
         self._listing: WindowListing | None = None
+        self._listing_generation = 0
         self._visible_windows: dict[str, WindowInfo] = {}
         self._workspace_windows: dict[str, WindowInfo] = {}
         self._enumeration_future: Future | None = None
+        self._workspace_check_future: Future | None = None
+        self._workspace_check_poll_id: str | None = None
+        self._workspace_check_generation = 0
+        self._workspace_check_listing_generation: int | None = None
+        self._workspace_check_listing: WindowListing | None = None
         self._switch_future: Future | None = None
         self._switch_request: WindowSwitchRequest | None = None
         self._cancel_if_waiting = threading.Event()
@@ -162,6 +170,8 @@ class WindowCenterWindow:
     def refresh_windows(self) -> None:
         if self._closed:
             return
+        self._listing_generation += 1
+        self._invalidate_workspace_check(clear=True)
         if self._enumeration_future is not None and not self._enumeration_future.done():
             self.status.set("正在读取窗口；请稍候。")
             return
@@ -214,13 +224,74 @@ class WindowCenterWindow:
         if self._listing is None:
             self.status.set("先刷新运行窗口，再检查工作空间。")
             return
+        if self._enumeration_future is not None:
+            self.status.set("窗口刷新尚未完成；完成后再检查工作空间。")
+            return
+        if (self._workspace_check_future is not None
+                and not self._workspace_check_future.done()):
+            self.status.set("工作空间检查仍在进行；请稍候。")
+            return
         self.workspace_tree.delete(*self.workspace_tree.get_children())
         self._workspace_windows.clear()
         try:
-            statuses = self.service.workspace_window_statuses(self._listing)
+            # WorkspaceService uses the Tk-owned SQLite connection. Read a
+            # bounded immutable snapshot here; path/window matching is the
+            # potentially slow part and runs on the existing worker executor.
+            workspaces = self.service.workspaces.list_workspaces()
         except (sqlite3.Error, ValueError, OSError):
             self.status.set("工作空间配置读取失败；没有启动或切换任何应用。")
             return
+        listing = self._listing
+        self._workspace_check_generation += 1
+        generation = self._workspace_check_generation
+        self._workspace_check_listing_generation = self._listing_generation
+        self._workspace_check_listing = listing
+        try:
+            self._workspace_check_future = self.executor.submit(
+                match_workspace_windows, workspaces, listing,
+            )
+        except RuntimeError:
+            self._workspace_check_future = None
+            self.status.set("工作空间检查未能开始；应用正在关闭。")
+            return
+        self.status.set(
+            f"正在按完整路径检查 {sum(len(row.get('items', ())) for row in workspaces)} "
+            "个工作空间应用目标；不会自动启动或切换应用。"
+        )
+        self._watch_workspace_check(generation)
+
+    def _watch_workspace_check(self, generation: int) -> None:
+        if self._closed or generation != self._workspace_check_generation:
+            return
+        future = self._workspace_check_future
+        if future is None:
+            return
+        if not future.done():
+            try:
+                self._workspace_check_poll_id = self.window.after(
+                    80, lambda: self._watch_workspace_check(generation),
+                )
+            except tk.TclError:
+                self._workspace_check_poll_id = None
+            return
+        self._workspace_check_poll_id = None
+        self._workspace_check_future = None
+        listing = self._workspace_check_listing
+        listing_generation = self._workspace_check_listing_generation
+        self._workspace_check_listing = None
+        self._workspace_check_listing_generation = None
+        if (listing is None or listing is not self._listing
+                or listing_generation != self._listing_generation):
+            self.status.set("窗口列表已更新；工作空间检查结果已作废，请重新检查。")
+            return
+        try:
+            statuses = future.result()
+        except Exception:
+            self.status.set("工作空间窗口检查失败；没有启动或切换任何应用。")
+            return
+        self._render_workspace_statuses(statuses)
+
+    def _render_workspace_statuses(self, statuses) -> None:
         labels = {"present": "已找到", "not_found": "未发现", "unknown": "未知"}
         row_index = 0
         for status in statuses:
@@ -242,6 +313,24 @@ class WindowCenterWindow:
                 ))
                 row_index += 1
         self.status.set(f"已按完整路径检查 {len(statuses)} 个工作空间应用目标；不会自动启动未匹配的应用。")
+
+    def _invalidate_workspace_check(self, *, clear: bool) -> None:
+        self._workspace_check_generation += 1
+        future, self._workspace_check_future = self._workspace_check_future, None
+        self._workspace_check_listing = None
+        self._workspace_check_listing_generation = None
+        if future is not None:
+            future.cancel()
+        if self._workspace_check_poll_id is not None:
+            try:
+                self.window.after_cancel(self._workspace_check_poll_id)
+            except tk.TclError:
+                pass
+            self._workspace_check_poll_id = None
+        if clear:
+            for row_id in self.workspace_tree.get_children():
+                self.workspace_tree.delete(row_id)
+            self._workspace_windows.clear()
 
     def switch_selected_running(self) -> None:
         selection = self.window_tree.selection()
@@ -317,6 +406,7 @@ class WindowCenterWindow:
         if self._closed:
             return
         self._closed = True
+        self._invalidate_workspace_check(clear=True)
         enumeration = self._enumeration_future
         self._enumeration_future = None
         if enumeration is not None:
