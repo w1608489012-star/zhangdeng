@@ -242,6 +242,17 @@ class SuperBrainApp:
             ("设置与状态", self.open_settings_center),
         )
 
+    def _history_list_theme_options(self) -> dict[str, str]:
+        palette = ui_palette(self.ui_preferences)
+        return {
+            "background": palette["surface"],
+            "foreground": palette["fg"],
+            "selectbackground": palette["accent"],
+            "selectforeground": palette["accent_fg"],
+            "highlightbackground": palette["border"],
+            "highlightcolor": palette["focus"],
+        }
+
     def _build_widgets(self, data_dir: Path) -> None:
         self._configure_dashboard_styles()
         self.computer_var = tk.StringVar(
@@ -270,8 +281,9 @@ class SuperBrainApp:
 
         header = ttk.Frame(outer, style="SB.TFrame")
         header.pack(fill="x", pady=(0, spacing))
+        header.grid_columnconfigure(0, weight=1)
         heading = ttk.Frame(header, style="SB.TFrame")
-        heading.pack(side="left", fill="x", expand=True)
+        heading.grid(row=0, column=0, sticky="ew")
         self.header_logo_image = load_brand_image(
             self.root, theme=self.ui_preferences.theme, role="A2",
         )
@@ -288,13 +300,26 @@ class SuperBrainApp:
             style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(2, 0))
         self.preferences_note_var = tk.StringVar(value=self._ui_preferences_notice or "")
-        if self._ui_preferences_notice:
-            ttk.Label(header, textvariable=self.preferences_note_var, style="SB.Subdued.TLabel").pack(
-                side="right", padx=8,
-            )
-        ttk.Label(header, text=VERSION_LABEL, style="SB.Subdued.TLabel").pack(side="right", padx=(8, 0))
+        self.header_version_label = ttk.Label(
+            header, text=VERSION_LABEL, style="SB.Subdued.TLabel",
+        )
+        self.header_version_label.grid(row=0, column=1, sticky="e", padx=(8, 0))
+        self.dashboard_header_buttons = []
+        header_actions = ttk.Frame(header, style="SB.TFrame")
+        self.dashboard_header_actions_frame = header_actions
+        header_actions.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(6, 0))
         for _label, command in self._dashboard_header_action_specs():
-            ttk.Button(header, text=_label, command=command).pack(side="right", padx=(6, 0))
+            button = ttk.Button(header_actions, text=_label, command=command)
+            button.pack(side="right", padx=(6, 0))
+            self.dashboard_header_buttons.append(button)
+        if self._ui_preferences_notice:
+            self.preferences_note_label = ttk.Label(
+                header, textvariable=self.preferences_note_var,
+                style="SB.Subdued.TLabel", wraplength=600, justify="left",
+            )
+            self.preferences_note_label.grid(
+                row=2, column=0, columnspan=2, sticky="ew", pady=(4, 0),
+            )
 
         self.toggle_button = build_main_monitor_controls(
             outer, self.toggle_monitoring, self.close,
@@ -350,6 +375,8 @@ class SuperBrainApp:
         )
         main.bind("<Configure>", self._update_dashboard_scrollregion, add="+")
         self.dashboard_canvas.bind("<Configure>", self._resize_dashboard_content, add="+")
+        for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            self.dashboard_canvas.bind(sequence, self._scroll_dashboard, add="+")
         self.dashboard_main = main
 
         actions = ttk.LabelFrame(main, text="开始任务", style="SB.Card.TLabelframe")
@@ -419,6 +446,7 @@ class SuperBrainApp:
                            padx=0, pady=(spacing // 2, 0))
         self.history_list = tk.Listbox(
             history_frame, height=4, activestyle="none", relief="flat",
+            **self._history_list_theme_options(),
         )
         self.history_list.pack(fill="both", expand=True)
 
@@ -506,9 +534,12 @@ class SuperBrainApp:
 
     def _bind_dashboard_scroll_support(self, widget) -> None:
         try:
-            widget.bind("<MouseWheel>", self._scroll_dashboard, add="+")
-            widget.bind("<Button-4>", self._scroll_dashboard, add="+")
-            widget.bind("<Button-5>", self._scroll_dashboard, add="+")
+            # Native scrollable controls keep their class bindings; otherwise the
+            # dashboard callback would return "break" before they can scroll.
+            if not isinstance(widget, tk.Listbox):
+                widget.bind("<MouseWheel>", self._scroll_dashboard, add="+")
+                widget.bind("<Button-4>", self._scroll_dashboard, add="+")
+                widget.bind("<Button-5>", self._scroll_dashboard, add="+")
             widget.bind("<FocusIn>", self._reveal_dashboard_focus, add="+")
             for child in widget.winfo_children():
                 self._bind_dashboard_scroll_support(child)
@@ -917,11 +948,7 @@ class SuperBrainApp:
         try:
             palette = ui_palette(self.ui_preferences)
             self.dashboard_canvas.configure(background=palette["bg"])
-            self.history_list.configure(
-                background=palette["surface"], foreground=palette["fg"],
-                selectbackground=palette["accent"], selectforeground=palette["accent_fg"],
-                highlightbackground=palette["border"], highlightcolor=palette["focus"],
-            )
+            self.history_list.configure(**self._history_list_theme_options())
         except (AttributeError, tk.TclError):
             pass
         self._brand_logo = apply_brand(self.root, theme=self.ui_preferences.theme)
