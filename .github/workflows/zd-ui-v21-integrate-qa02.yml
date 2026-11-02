@@ -1,0 +1,89 @@
+# One-time QA-only verification. This workflow never builds, runs, or uploads an EXE.
+name: ZD UI V21 Windows QA only
+
+on:
+  push:
+    branches:
+      - zd-ui-v21-integrate-qa02
+    paths:
+      - .github/workflows/zd-ui-v21-integrate-qa02.yml
+
+permissions:
+  contents: read
+
+jobs:
+  full-suite:
+    name: Windows 2022 full pytest and compilation
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - name: Check out exact QA-only branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Verify unchanged PR 32 candidate source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $parent = (& git rev-parse 'HEAD^').Trim()
+          if ($LASTEXITCODE -ne 0 -or $parent -cne '1178a38f95b7752a4732a5a519ea95bdb9065c12') {
+            throw "Source baseline mismatch: $parent"
+          }
+          $changed = @(& git diff --name-only HEAD^ HEAD)
+          if ($LASTEXITCODE -ne 0 -or $changed.Count -ne 1 -or $changed[0] -cne '.github/workflows/zd-ui-v21-integrate-qa02.yml') {
+            throw "Unexpected QA branch file diff: $($changed -join ', ')"
+          }
+          Write-Host "LOCKED_PRODUCT_SHA=$parent"
+          Write-Host "QA_WORKFLOW_ONLY_SHA=$env:GITHUB_SHA"
+
+      - name: Set up fixed Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+          check-latest: false
+
+      - name: Install test-only dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python --version
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir --only-binary=:all: -r requirements-test.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Compile and run full test suite with isolated runner data
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $qa = Join-Path $env:RUNNER_TEMP 'zd-ui-v21-integrate-qa02'
+          foreach ($p in @('LocalAppData','AppData','TEMP','TMP')) {
+            New-Item -ItemType Directory -Force -Path (Join-Path $qa $p) | Out-Null
+          }
+          $env:LOCALAPPDATA = Join-Path $qa 'LocalAppData'
+          $env:APPDATA = Join-Path $qa 'AppData'
+          $env:TEMP = Join-Path $qa 'TEMP'
+          $env:TMP = Join-Path $qa 'TMP'
+          $env:PYTHONPATH = Join-Path $env:GITHUB_WORKSPACE 'src'
+          foreach ($name in @('sb004b-schema-v8.sqlite3','sb005a-schema-v9.sqlite3','sb005e-schema-v10.sqlite3','sb006a-schema-v11.sqlite3')) {
+            if (-not (Test-Path -LiteralPath (Join-Path 'tests/fixtures' $name) -PathType Leaf)) {
+              throw "Required historical synthetic SQLite fixture is missing: $name"
+            }
+          }
+          Write-Host 'All four historical synthetic SQLite fixtures are present.'
+          python -m compileall -q src tests tools run_super_brain.py
+          if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
+          $junit = Join-Path $qa 'pytest-full.xml'
+          python -m pytest -q -ra "--junitxml=$junit"
+          $testExit = $LASTEXITCODE
+          @"
+          ## ZD UI V21 QA-only Windows gate
+          - Pinned product source: `1178a38f95b7752a4732a5a519ea95bdb9065c12`
+          - Windows runner: windows-2022
+          - Python: 3.13.17
+          - All four checked-in migration fixtures: present
+          - Compile: pass
+          - Full pytest exit: $testExit
+          - No product EXE build, no ZIP, no upload, no Win11 UAT
+          "@ | Add-Content -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          if ($testExit -ne 0) { exit $testExit }
