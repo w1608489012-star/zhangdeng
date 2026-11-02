@@ -39,6 +39,21 @@ class PrototypeTkTests(unittest.TestCase):
         self.assertEqual(str(app.job_tree), tree_id)
         self.assertEqual(len(tree.get_children()), 3)
 
+    def test_non_home_route_selection_survives_theme_toggle(self) -> None:
+        app = self.make_app()
+        permissions_button = app._nav_buttons["permissions"]
+        button_id = str(permissions_button)
+        permissions_button.invoke()
+        self.assertEqual(app.active_route, "permissions")
+        self.assertEqual(permissions_button.cget("style"), "S1.NavActive.TButton")
+
+        app.toggle_theme()
+        self.root.update_idletasks()
+        self.assertEqual(app.preview_title.cget("text"), "权限管理")
+        self.assertEqual(app.active_route, "permissions")
+        self.assertEqual(str(app._nav_buttons["permissions"]), button_id)
+        self.assertEqual(permissions_button.cget("style"), "S1.NavActive.TButton")
+
     def test_normal_exception_and_empty_are_synthetic_states(self) -> None:
         normal = self.make_app(state="normal")
         self.assertEqual(len(normal.job_tree.get_children()), 3)
@@ -67,11 +82,12 @@ class PrototypeTkTests(unittest.TestCase):
         self.assertEqual(app.preview_title.cget("text"), "权限管理")
         app._nav_buttons["settings"].invoke()
         self.assertEqual(app.preview_title.cget("text"), "设置")
-        app._nav_buttons["windows"].invoke()
+        app._shortcut_buttons["windows"].invoke()
         self.assertEqual(app.preview_title.cget("text"), "运行窗口")
-        app._nav_buttons["workspace"].invoke()
+        app._shortcut_buttons["workspace"].invoke()
         self.assertEqual(app.preview_title.cget("text"), "工作空间")
         app.show_dashboard()
+        self.assertEqual(app.active_route, "home")
         app._on_control_k()
         self.root.update()
         self.assertEqual(app.preview_title.cget("text"), "快捷命令")
@@ -80,9 +96,12 @@ class PrototypeTkTests(unittest.TestCase):
 
     def test_narrow_high_scale_keeps_sidebar_settings_reachable(self) -> None:
         self.root.tk.call("tk", "scaling", 1.5)
-        app = self.make_app(width=960, height=660)
+        fitted = prototype.fit_geometry_to_screen(1400, 800, 911, 512)
+        self.assertEqual(fitted, (863, 416))
+        app = self.make_app(width=fitted[0], height=fitted[1])
+        self.assertEqual(app.root.winfo_geometry().split("+")[0], "863x416")
+        self.assertGreater(app.dashboard_canvas.winfo_height(), 1)
         self.assertEqual(app._last_columns, (2, 1, 1))
-        self.assertTrue(app.sidebar_scrollbar.winfo_ismapped())
         app.sidebar_canvas.yview_moveto(1.0)
         self.root.update_idletasks()
         self.root.update()
@@ -91,8 +110,28 @@ class PrototypeTkTests(unittest.TestCase):
         viewport_bottom = viewport_top + app.sidebar_canvas.winfo_height()
         self.assertGreaterEqual(button.winfo_rooty(), viewport_top)
         self.assertLessEqual(button.winfo_rooty() + button.winfo_height(), viewport_bottom)
+        app.dashboard_canvas.yview_moveto(1.0)
+        self.root.update_idletasks()
+        self.root.update()
+        view_top, view_bottom = app.dashboard_canvas.yview()
+        self.assertGreater(view_top, 0.0)
+        self.assertAlmostEqual(view_bottom, 1.0, places=2)
+
+    def test_capture_mode_requires_explicit_desktop_read_opt_in(self) -> None:
+        with self.assertRaisesRegex(SystemExit, "reads the primary desktop"):
+            prototype.main(["--capture", "synthetic-output.png"])
+
+    def test_capture_guard_rejects_taskbar_or_uncertain_coordinate_bounds(self) -> None:
+        frame = (40, 40, 880, 480)
+        work_area = (8, 8, 900, 500)
+        self.assertAlmostEqual(prototype.estimate_capture_scale(1702, 1360), 1.25)
+        self.assertTrue(prototype.capture_frame_is_safe(frame, work_area, (1920, 1080)))
+        self.assertFalse(
+            prototype.capture_frame_is_safe(frame, (8, 8, 900, 450), (1920, 1080)),
+        )
+        self.assertFalse(prototype.capture_frame_is_safe(frame, work_area, (800, 600)))
+        self.assertIsNone(prototype.estimate_capture_scale(100, 0))
 
 
 if __name__ == "__main__":
     unittest.main()
-

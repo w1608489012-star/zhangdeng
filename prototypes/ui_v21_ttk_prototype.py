@@ -40,8 +40,56 @@ class Shortcut:
     key_hint: str
 
 
+def fit_geometry_to_screen(
+    width: int,
+    height: int,
+    screen_width: int,
+    screen_height: int,
+) -> tuple[int, int]:
+    """Clamp requested Tk geometry to a logical screen viewport with room for chrome."""
+    available_width = max(1, int(screen_width) - 48)
+    # Keep vertical room for the title bar, taskbar, and a little window-manager
+    # variation. These are Tk logical dimensions, not a Windows DPI measurement.
+    available_height = max(1, int(screen_height) - 96)
+    minimum_width = min(640, available_width)
+    minimum_height = min(420, available_height)
+    return (
+        max(minimum_width, min(int(width), available_width)),
+        max(minimum_height, min(int(height), available_height)),
+    )
+
+
+def estimate_capture_scale(frame_width: int, tk_width: int) -> float | None:
+    """Estimate only a Tk-to-DWM coordinate ratio; this is not a DPI reading."""
+    if tk_width <= 0:
+        return None
+    ratio = frame_width / tk_width
+    if not 0.75 <= ratio <= 3.0:
+        return None
+    # DWM's frame adds a few physical border pixels. Rounding down avoids
+    # enlarging the reported work area beyond the likely physical boundary.
+    return int(ratio * 100) / 100
+
+
+def capture_frame_is_safe(
+    frame: tuple[int, int, int, int],
+    work_area: tuple[int, int, int, int],
+    screen: tuple[int, int],
+) -> bool:
+    """Fail-closed bound check before any full-display screenshot is read."""
+    def contains(outer: tuple[int, int, int, int], inner: tuple[int, int, int, int]) -> bool:
+        return outer[0] <= inner[0] and outer[1] <= inner[1] and inner[2] <= outer[2] and inner[3] <= outer[3]
+
+    return (
+        frame[0] >= 0
+        and frame[1] >= 0
+        and frame[2] <= screen[0]
+        and frame[3] <= screen[1]
+        and contains(work_area, frame)
+    )
+
+
 SHORTCUTS = (
-    Shortcut("commands", "快捷命令", "按关键词进入已有本地功能", "Ctrl+K"),
     Shortcut("windows", "运行窗口", "查看并切换当前窗口", "只读预览"),
     Shortcut("workspace", "工作空间", "整理常用场景与目标顺序", "逐次复核"),
     Shortcut("files", "文件工具", "搜索授权目录，重命名先预览", "权限保护"),
@@ -91,10 +139,12 @@ class WorkbenchPrototype:
         self.state = state
         self.width = width
         self.height = height
+        self.active_route = "home"
         self.font_family = font_family_for(root)
         self._layout_after: str | None = None
         self._last_columns: tuple[int, int, int] | None = None
         self._nav_buttons: dict[str, ttk.Button] = {}
+        self._shortcut_buttons: dict[str, ttk.Button] = {}
         self._build()
         self._apply_theme()
         self._apply_state()
@@ -102,7 +152,7 @@ class WorkbenchPrototype:
 
     def _build(self) -> None:
         self.root.title("掌灯 · 本地工作台样机")
-        self.root.minsize(840, 650)
+        self.root.minsize(min(840, self.width), min(420, self.height))
         self.root.geometry(f"{self.width}x{self.height}")
         self.root.grid_rowconfigure(0, weight=1)
         self.root.grid_columnconfigure(1, weight=1)
@@ -224,17 +274,10 @@ class WorkbenchPrototype:
             padding=(8, 4),
         ).pack(anchor="w")
 
-        ttk.Label(self.sidebar_content, text="常用工作", style="S1.SurfaceSection.TLabel").pack(anchor="w", pady=(0, 5))
-        primary_routes = (
-            ("commands", "快捷命令"),
-            ("windows", "运行窗口"),
-            ("workspace", "工作空间"),
-            ("files", "文件工具"),
-        )
-        for route, label in primary_routes:
-            self._add_nav(route, label)
+        ttk.Label(self.sidebar_content, text="导航", style="S1.SurfaceSection.TLabel").pack(anchor="w", pady=(0, 5))
+        self._add_nav("home", "工作台")
 
-        ttk.Separator(self.sidebar_content, style="S1.TSeparator").pack(fill="x", pady=12)
+        ttk.Separator(self.sidebar_content, style="S1.TSeparator").pack(fill="x", pady=14)
         ttk.Label(self.sidebar_content, text="任务管理", style="S1.SurfaceSection.TLabel").pack(anchor="w", pady=(0, 5))
         self._add_nav("automation", "自动化规则")
         self._add_nav("workflows", "本地工作流")
@@ -257,7 +300,7 @@ class WorkbenchPrototype:
         button = ttk.Button(
             self.sidebar_content,
             text=label,
-            command=lambda value=route: self.show_route(value),
+            command=self.show_dashboard if route == "home" else lambda value=route: self.show_route(value),
             style="S1.Nav.TButton",
         )
         button.pack(fill="x", pady=2)
@@ -286,28 +329,28 @@ class WorkbenchPrototype:
         search = ttk.Frame(self.main, style="S1.Surface.TFrame", padding=(12, 9))
         search.grid(row=2, column=0, sticky="ew")
         search.grid_columnconfigure(1, weight=1)
-        ttk.Label(search, text="快速查找", style="S1.SurfaceSection.TLabel").grid(row=0, column=0, sticky="w", padx=(0, 12))
+        ttk.Label(search, text="快捷命令", style="S1.SurfaceSection.TLabel").grid(row=0, column=0, sticky="w", padx=(0, 12))
         self.search_var = tk.StringVar()
         self.search_entry = ttk.Entry(search, textvariable=self.search_var, style="S1.TEntry")
         self.search_entry.grid(row=0, column=1, sticky="ew")
         self.search_entry.bind("<Return>", self._on_search)
         ttk.Button(
             search,
-            text="打开快速命令",
+            text="打开命令中心 · Ctrl+K",
             command=lambda: self.show_route("commands"),
             style="S1.Primary.TButton",
         ).grid(row=0, column=2, padx=(10, 0))
 
     def _build_dashboard(self) -> None:
         self.shortcut_section = ttk.Frame(self.dashboard, style="S1.TFrame")
-        self.shortcut_section.grid(row=0, column=0, sticky="ew", pady=(0, 13))
+        self.shortcut_section.grid(row=0, column=0, sticky="ew", pady=(0, 18))
         ttk.Label(self.shortcut_section, text="常用入口", style="S1.Section.TLabel").pack(anchor="w", pady=(0, 7))
         self.shortcut_grid = ttk.Frame(self.shortcut_section, style="S1.TFrame")
         self.shortcut_grid.pack(fill="x")
         self.shortcut_cards = [self._build_shortcut_card(item) for item in SHORTCUTS]
 
         self.middle_grid = ttk.Frame(self.dashboard, style="S1.TFrame")
-        self.middle_grid.grid(row=1, column=0, sticky="ew", pady=(0, 13))
+        self.middle_grid.grid(row=1, column=0, sticky="ew", pady=(0, 18))
         self.pending_card = self._make_card(self.middle_grid, "待确认事项")
         self.pending_body = self._card_body(self.pending_card)
         self.device_card = self._make_card(self.middle_grid, "设备状态")
@@ -346,12 +389,14 @@ class WorkbenchPrototype:
         footer = ttk.Frame(body, style="S1.Surface.TFrame")
         footer.pack(fill="x", pady=(9, 0))
         ttk.Label(footer, text=shortcut.key_hint, style="S1.Sample.TLabel", padding=(6, 3)).pack(side="left")
-        ttk.Button(
+        button = ttk.Button(
             footer,
             text="打开入口",
             command=lambda value=shortcut.route: self.show_route(value),
             style="S1.TButton",
-        ).pack(side="right")
+        )
+        button.pack(side="right")
+        self._shortcut_buttons[shortcut.route] = button
         return card
 
     def _build_pending_rows(self) -> None:
@@ -427,7 +472,7 @@ class WorkbenchPrototype:
         self.exception_empty.pack(anchor="w")
 
     def _make_card(self, parent: tk.Misc, title: str) -> ttk.LabelFrame:
-        return ttk.LabelFrame(parent, text=title, style="S1.TLabelframe", padding=11)
+        return ttk.LabelFrame(parent, text=title, style="V21.Card.TLabelframe")
 
     @staticmethod
     def _card_body(card: ttk.LabelFrame) -> ttk.Frame:
@@ -461,6 +506,23 @@ class WorkbenchPrototype:
             "S1.Error.TLabel",
             background=tokens.surface,
             foreground=tokens.error,
+            font=(self.font_family, FONT_DETAIL_PT, "bold"),
+        )
+        # Prototype-local surface cards use fill and spacing for grouping;
+        # primary controls retain S1 border and focus treatment.
+        style.configure(
+            "V21.Card.TLabelframe",
+            background=tokens.surface,
+            foreground=tokens.text,
+            bordercolor=tokens.surface,
+            borderwidth=0,
+            relief="flat",
+            padding=(14, 12),
+        )
+        style.configure(
+            "V21.Card.TLabelframe.Label",
+            background=tokens.surface,
+            foreground=tokens.text,
             font=(self.font_family, FONT_DETAIL_PT, "bold"),
         )
         style.configure(
@@ -526,9 +588,11 @@ class WorkbenchPrototype:
         self.theme_button.configure(text="切换到深色" if self.theme == "light" else "切换到浅色")
         self._update_nav_styles()
 
-    def _update_nav_styles(self, active: str = "home") -> None:
+    def _update_nav_styles(self, active: str | None = None) -> None:
+        if active is not None:
+            self.active_route = active
         for route, button in self._nav_buttons.items():
-            button.configure(style="S1.NavActive.TButton" if route == active else "S1.Nav.TButton")
+            button.configure(style="S1.NavActive.TButton" if route == self.active_route else "S1.Nav.TButton")
 
     def toggle_theme(self) -> None:
         self.theme = "dark" if self.theme == "light" else "light"
@@ -711,44 +775,71 @@ def _configure_style(root: tk.Tk) -> ttk.Style:
 
 
 def _capture_window(root: tk.Tk, path: Path) -> None:
-    """Save a real desktop capture of the Tk window; Pillow is capture-only."""
+    """Save a Tk-window crop after foreground/work-area guards in an opted-in dev run."""
     try:
         from PIL import ImageGrab
     except ImportError as exc:
         raise RuntimeError("截图模式需要已存在的 Pillow；普通样机运行不需要 Pillow。") from exc
 
-    path.parent.mkdir(parents=True, exist_ok=True)
     class RECT(ctypes.Structure):
         _fields_ = [(name, ctypes.c_long) for name in ("left", "top", "right", "bottom")]
 
     user32 = ctypes.windll.user32
+    user32.GetAncestor.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+    user32.GetAncestor.restype = ctypes.c_void_p
+    user32.GetForegroundWindow.argtypes = []
+    user32.GetForegroundWindow.restype = ctypes.c_void_p
+    user32.IsWindowVisible.argtypes = [ctypes.c_void_p]
+    user32.IsWindowVisible.restype = ctypes.c_int
+    user32.IsIconic.argtypes = [ctypes.c_void_p]
+    user32.IsIconic.restype = ctypes.c_int
+    user32.SystemParametersInfoW.argtypes = [ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p, ctypes.c_uint]
+    user32.SystemParametersInfoW.restype = ctypes.c_int
+    user32.GetSystemMetrics.argtypes = [ctypes.c_int]
+    user32.GetSystemMetrics.restype = ctypes.c_int
     hwnd = user32.GetAncestor(root.winfo_id(), 2) or root.winfo_id()
-    rect = RECT()
-    if not user32.GetWindowRect(hwnd, ctypes.byref(rect)):
-        raise ctypes.WinError()
-    # DWM returns the extended frame bounds in physical desktop pixels. Pillow's
-    # desktop capture uses the same coordinate space, unlike DPI-virtualized
-    # GetWindowRect coordinates from this process.
-    screen = ImageGrab.grab(all_screens=True)
+    hwnd_value = hwnd.value if isinstance(hwnd, ctypes.c_void_p) else hwnd
+    foreground = user32.GetForegroundWindow()
+    foreground_value = foreground.value if isinstance(foreground, ctypes.c_void_p) else foreground
+    if foreground_value != hwnd_value or not user32.IsWindowVisible(hwnd) or user32.IsIconic(hwnd):
+        raise RuntimeError(
+            "Tk window is not the visible foreground window; no screenshot was read. "
+            "This capture mode will not activate or raise it."
+        )
     frame = RECT()
-    result = ctypes.windll.dwmapi.DwmGetWindowAttribute(
+    dwmapi = ctypes.windll.dwmapi
+    dwmapi.DwmGetWindowAttribute.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p, ctypes.c_uint]
+    dwmapi.DwmGetWindowAttribute.restype = ctypes.c_long
+    result = dwmapi.DwmGetWindowAttribute(
         hwnd, 9, ctypes.byref(frame), ctypes.sizeof(frame),  # DWMWA_EXTENDED_FRAME_BOUNDS
     )
     if result != 0:
         raise OSError(result, "DwmGetWindowAttribute(DWMWA_EXTENDED_FRAME_BOUNDS) failed.")
-    virtual_left = user32.GetSystemMetrics(76)  # SM_XVIRTUALSCREEN
-    virtual_top = user32.GetSystemMetrics(77)  # SM_YVIRTUALSCREEN
-    scale_x = screen.width / user32.GetSystemMetrics(78)
-    scale_y = screen.height / user32.GetSystemMetrics(79)
-    box = (
-        round(frame.left - virtual_left * scale_x),
-        round(frame.top - virtual_top * scale_y),
-        round(frame.right - virtual_left * scale_x),
-        round(frame.bottom - virtual_top * scale_y),
-    )
-    if box[0] < 0 or box[1] < 0 or box[2] > screen.width or box[3] > screen.height:
-        raise RuntimeError("Tk window is not fully inside the captured desktop; refusing a clipped screenshot.")
+    # Check against both raw Windows work-area coordinates and a conservative
+    # DPI-scaled interpretation before Pillow reads any desktop pixels. If the
+    # API coordinate spaces cannot be reconciled, capture fails closed.
+    work_area = RECT()
+    if not user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(work_area), 0):  # SPI_GETWORKAREA
+        raise ctypes.WinError()
+    screen_w = user32.GetSystemMetrics(0)
+    screen_h = user32.GetSystemMetrics(1)
+    box = (frame.left, frame.top, frame.right, frame.bottom)
+    scale = estimate_capture_scale(box[2] - box[0], root.winfo_width())
+    if scale is None:
+        raise RuntimeError("Cannot infer a safe Tk-to-DWM coordinate ratio; refusing desktop read.")
+    work_box = tuple(round(value * scale) for value in (work_area.left, work_area.top, work_area.right, work_area.bottom))
+    # Leave a small tolerance for Windows frame/work-area rounding.
+    work_box = (work_box[0] + 8, work_box[1] + 8, work_box[2] - 8, work_box[3] - 8)
+    physical_screen = (round(screen_w * scale), round(screen_h * scale))
+    if not capture_frame_is_safe(box, work_box, physical_screen):
+        raise RuntimeError("Tk window is outside a conservative primary work-area interpretation; refusing desktop read.")
+    # Pillow 10.3 reads the entire primary display before cropping. This opt-in
+    # is limited to an isolated dev desktop; only the Tk crop is ever saved.
+    screen = ImageGrab.grab()
+    if box[2] > screen.width or box[3] > screen.height:
+        raise RuntimeError("Tk window exceeds the captured primary display; refusing a clipped screenshot.")
     image = screen.crop(box)
+    path.parent.mkdir(parents=True, exist_ok=True)
     image.save(path, format="PNG")
     print(f"Captured actual Tk window: {path} ({image.width}x{image.height}); DPI scaling is environment-specific.")
 
@@ -759,54 +850,69 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--state", choices=("normal", "exception", "empty"), default="normal")
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--height", type=int, default=820)
-    parser.add_argument("--scroll-fraction", type=float, default=0.0, help="Capture view position: 0=top, 1=bottom.")
-    parser.add_argument("--sidebar-scroll-fraction", type=float, default=0.0, help="Capture sidebar view: 0=top, 1=bottom.")
+    parser.add_argument("--scroll-fraction", type=float, default=0.0, help="Initial dashboard view: 0=top, 1=bottom.")
+    parser.add_argument("--sidebar-scroll-fraction", type=float, default=0.0, help="Initial sidebar view: 0=top, 1=bottom.")
     parser.add_argument(
         "--tk-scale",
         type=float,
         default=1.0,
-        help="Optional Tk font/metric simulation only; does not change Windows display DPI.",
+        help="Tk font/metric simulation only; does not change Windows display DPI.",
     )
-    parser.add_argument("--capture", type=Path, help="Optional real-window PNG capture path; Pillow is needed only for capture.")
+    parser.add_argument("--capture", type=Path, help="Save a Tk-window crop; Pillow is needed only for capture.")
+    parser.add_argument(
+        "--allow-desktop-capture",
+        action="store_true",
+        help="Required opt-in: Pillow reads the primary display into memory after foreground/work-area checks.",
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    if args.width < 840 or args.height < 650:
-        raise SystemExit("Minimum prototype geometry is 840 x 650 logical pixels.")
+    if args.width < 640 or args.height < 400:
+        raise SystemExit("Minimum prototype geometry is 640 x 400 Tk logical pixels.")
     if not 0.75 <= args.tk_scale <= 2.0:
         raise SystemExit("--tk-scale must be between 0.75 and 2.0.")
     if not 0.0 <= args.scroll_fraction <= 1.0:
         raise SystemExit("--scroll-fraction must be between 0 and 1.")
     if not 0.0 <= args.sidebar_scroll_fraction <= 1.0:
         raise SystemExit("--sidebar-scroll-fraction must be between 0 and 1.")
+    if args.capture and not args.allow_desktop_capture:
+        raise SystemExit(
+            "Screenshot mode reads the primary desktop into memory before cropping. "
+            "Use only an isolated development desktop and pass --allow-desktop-capture."
+        )
+    if args.allow_desktop_capture and not args.capture:
+        raise SystemExit("--allow-desktop-capture requires --capture.")
+    if args.capture:
+        print(
+            "WARNING: capture mode reads the full primary display into process memory, "
+            "then saves only the Tk crop. Use only on an isolated development desktop; "
+            "capture mode does not move the mouse or force/raise focus."
+        )
 
     root = tk.Tk()
     root.tk.call("tk", "scaling", args.tk_scale)
     _configure_style(root)
+    width, height = fit_geometry_to_screen(
+        args.width, args.height, root.winfo_screenwidth(), root.winfo_screenheight(),
+    )
     app = WorkbenchPrototype(
         root,
         theme=args.theme,
         state=args.state,
-        width=args.width,
-        height=args.height,
+        width=width,
+        height=height,
     )
+    root.after_idle(lambda: app.dashboard_canvas.yview_moveto(args.scroll_fraction))
+    root.after_idle(lambda: app.sidebar_canvas.yview_moveto(args.sidebar_scroll_fraction))
     if args.capture:
         error: list[BaseException] = []
 
         def capture_and_close() -> None:
             try:
-                root.deiconify()
-                root.attributes("-topmost", True)
-                root.lift()
-                root.focus_force()
                 root.update_idletasks()
                 root.update()
-                root.after_idle(lambda: app.dashboard_canvas.yview_moveto(args.scroll_fraction))
-                root.after_idle(lambda: app.sidebar_canvas.yview_moveto(args.sidebar_scroll_fraction))
-                user32 = ctypes.windll.user32
-                user32.SetCursorPos(user32.GetSystemMetrics(0) // 2, user32.GetSystemMetrics(1) // 2)
                 root.after(700, capture_visible_window)
             except BaseException as exc:  # surfaced after the event loop exits
                 error.append(exc)
