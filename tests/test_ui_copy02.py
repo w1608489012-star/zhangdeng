@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import ast
-from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 import tkinter as tk
@@ -447,7 +446,7 @@ class FinalPlainLanguageCopyTests(unittest.TestCase):
             memory_percent=0.5,
             power_state="plugged_in",
             cpu_name="Synthetic CPU",
-            timestamp_utc=datetime(2026, 11, 2, 12, 0, tzinfo=timezone.utc),
+            timestamp_utc="2026-11-02T12:00:00+00:00",
             unavailable_reasons={},
         )
         SuperBrainApp._render_sample(app, sample)
