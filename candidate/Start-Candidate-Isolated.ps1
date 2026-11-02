@@ -633,7 +633,7 @@ function Invoke-CandidatePreflight {
         Write-Host "候审数据将写入：$(Join-Path $isolatedLocalAppData 'SuperBrain')"
 
         if (-not $LaunchAfterPreflight) {
-            Write-Host '当前为默认只读预检模式。若经批准进行 UAT，需显式添加 -RunCandidate。'
+            Write-Host '默认仅预检，未启动 EXE；已在 TEMP 创建隔离目录、解压候审包并写入记录。'
             return [pscustomobject]@{ TestRoot = $testRoot; ExePath = $verified.ExePath; RecordPath = $recordPath; Started = $false }
         }
 
