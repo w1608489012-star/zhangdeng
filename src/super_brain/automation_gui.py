@@ -24,6 +24,7 @@ from .clipboard import (
 from .launcher import LaunchOutcome
 from .permissions import PermissionDenied
 from .tasking import ApplicationLaunchRequest, TaskService, execute_application_launch_and_audit
+from .ui_copy import reason_label, safe_error_message, state_label, task_state_label
 
 
 class AutomationCenterWindow:
@@ -240,7 +241,7 @@ class AutomationCenterWindow:
         self.tab_width_combo.bind("<<ComboboxSelected>>", lambda _event: changed())
         row_three = ttk.Frame(options)
         row_three.pack(fill="x", pady=(5, 0))
-        ttk.Checkbutton(row_three, text="严格解析并美化 JSON（需单独执行）",
+        ttk.Checkbutton(row_three, text="按 JSON 格式整理（需单独执行）",
                         variable=self.format_json_var, command=changed).pack(side="left", padx=(0, 12))
         ttk.Label(row_three, text="英文字母").pack(side="left")
         for label, value in (("不变", "none"), ("大写", "uppercase"), ("小写", "lowercase")):
@@ -254,7 +255,7 @@ class AutomationCenterWindow:
         )
         ttk.Label(
             options,
-            text="提示：首尾 / 行尾清理会删除空白；合并空行和去重会删除重复内容；换行、制表符和 JSON 美化会改变格式。请检查预览后再确认。",
+            text="提示：首尾 / 行尾清理会删除空白；合并空行和去重会删除重复内容；换行、制表符和 JSON 格式整理会改变内容。请检查预览后再确认。",
             wraplength=930,
         ).pack(anchor="w", pady=(4, 0))
         self._update_clipboard_order_text()
@@ -399,7 +400,7 @@ class AutomationCenterWindow:
                 )
                 workspace_id = selected
         except Exception as exc:
-            messagebox.showerror("工作空间未保存", str(exc), parent=self.window)
+            messagebox.showerror("工作空间未保存", safe_error_message("当前操作", exc), parent=self.window)
             return
         self.refresh_workspaces(workspace_id)
         self.status_var.set("工作空间配置已保存；目标授权仍由各技能单独控制。")
@@ -417,7 +418,7 @@ class AutomationCenterWindow:
         try:
             copied = self.workspaces.copy_workspace(selected, name)
         except Exception as exc:
-            messagebox.showerror("复制失败", str(exc), parent=self.window)
+            messagebox.showerror("复制失败", safe_error_message("当前操作", exc), parent=self.window)
             return
         self.refresh_workspaces(copied)
         self.status_var.set("工作空间副本已建立；仍可调整目标顺序后再保存。")
@@ -431,7 +432,7 @@ class AutomationCenterWindow:
             self.workspaces.set_workspace_enabled(selected, not bool(row["enabled"]))
             self.refresh_workspaces(selected)
         except Exception as exc:
-            messagebox.showerror("状态未改变", str(exc), parent=self.window)
+            messagebox.showerror("状态未改变", safe_error_message("当前操作", exc), parent=self.window)
 
     def delete_workspace(self) -> None:
         selected = self.selected_workspace_id()
@@ -442,7 +443,7 @@ class AutomationCenterWindow:
         try:
             self.workspaces.delete_workspace(selected)
         except Exception as exc:
-            messagebox.showerror("删除失败", str(exc), parent=self.window)
+            messagebox.showerror("删除失败", safe_error_message("当前操作", exc), parent=self.window)
             return
         self.new_workspace()
         self.refresh_workspaces()
@@ -456,7 +457,7 @@ class AutomationCenterWindow:
             self.workspaces.add_favorite("workspace", selected)
             self.refresh_favorites()
         except Exception as exc:
-            messagebox.showerror("未收藏", str(exc), parent=self.window)
+            messagebox.showerror("未收藏", safe_error_message("当前操作", exc), parent=self.window)
 
     def _focus_existing_workspace_preview(self) -> bool:
         dialog = self._workspace_preview_dialog
@@ -467,9 +468,8 @@ class AutomationCenterWindow:
                 dialog.lift()
                 return True
         except (AttributeError, tk.TclError):
-            run_id = self._workspace_preview.run_id if self._workspace_preview is not None else "未知"
             self.status_var.set(
-                f"工作空间预览窗口状态未知；运行 ID {run_id} 仍被保留。"
+                "工作空间预览窗口状态未知；记录仍被保留，请从本地运行记录核对。"
             )
             return True
         preview = self._workspace_preview
@@ -500,7 +500,7 @@ class AutomationCenterWindow:
                     selected, expected_version=expected_version,
                 )
         except Exception as exc:
-            messagebox.showerror("不能生成执行计划", str(exc), parent=self.window)
+            messagebox.showerror("不能生成执行计划", safe_error_message("当前操作", exc), parent=self.window)
             return
         self._current_workspace_run_id = preview.run_id
         self.refresh_recent_run()
@@ -524,7 +524,7 @@ class AutomationCenterWindow:
         try:
             preview = self.workspaces.prepare_directory_open(directory_id)
         except Exception as exc:
-            messagebox.showerror("不能打开授权目录", str(exc), parent=self.window)
+            messagebox.showerror("不能打开授权目录", safe_error_message("当前操作", exc), parent=self.window)
             return
         confirmed = messagebox.askyesno(
             "确认打开目录",
@@ -542,7 +542,7 @@ class AutomationCenterWindow:
                     request, meta={"request": request},
                 )
         except Exception as exc:
-            messagebox.showerror("目录打开请求未能提交", str(exc), parent=self.window)
+            messagebox.showerror("目录打开请求未能提交", safe_error_message("当前操作", exc), parent=self.window)
 
     def _show_workspace_preview(self, preview: WorkspaceLaunchPreview) -> None:
         dialog = tk.Toplevel(self.window)
@@ -564,11 +564,14 @@ class AutomationCenterWindow:
         ttk.Label(frame, text="以下为完整执行顺序。每项运行前仍会复核技能、授权和目标。", wraplength=780).pack(anchor="w")
         text = tk.Text(frame, wrap="word", height=22)
         text.pack(fill="both", expand=True, pady=6)
-        lines = [f"工作空间：{preview.workspace_name}", f"设备状态：{preview.device_state}"]
+        lines = [f"工作空间：{preview.workspace_name}", f"设备状态：{_device_state_label(preview.device_state)}"]
         if preview.device_warning:
-            lines.append(f"设备提醒：{preview.device_warning}")
+            lines.append(f"设备提醒：{reason_label(preview.device_warning)}")
         for item in preview.items:
-            state = "可执行（仍需执行时复核）" if item.state == "ready" else f"当前阻止：{item.result_detail}"
+            state = (
+                "可执行（执行时仍会复核）" if item.state == "ready"
+                else "当前目标未通过状态或授权核对；此项目未启动。"
+            )
             lines.extend((
                 f"\n{item.item_index + 1}. {'应用' if item.target_type == 'application' else '目录'}｜{item.display_name}",
                 f"目标：{item.target_path}", f"预览状态：{state}",
@@ -599,13 +602,9 @@ class AutomationCenterWindow:
                     run = self.store.workspace_run(preview.run_id)
                 except Exception:
                     pass
-                state = (
-                    f"任务={task['status'] if task is not None else '未知'}；"
-                    f"运行={run['state'] if run is not None else '未知'}"
-                )
                 self.status_var.set(
-                    f"工作空间任务 {preview.task_id} 确认/提交状态需核对（{state}）；"
-                    f"没有重复提交。原因：{exc}"
+                    "工作空间确认或提交状态尚未确认；没有重复提交。"
+                    "请勿重试，先查看运行记录并核对当前状态。"
                 )
                 try:
                     messagebox.showerror("工作空间任务状态需核对", self.status_var.get(), parent=dialog)
@@ -652,9 +651,9 @@ class AutomationCenterWindow:
                 run = self.store.workspace_run(preview.run_id)
                 if task is None or run is None or task["status"] != "cancelled" or run["state"] != "cancelled":
                     raise RuntimeError("拒绝请求后未能确认任务和运行记录均已取消")
-                message = f"工作空间计划已取消；任务 ID {preview.task_id}。"
+                message = "工作空间计划已取消。"
             elif task_state == "cancelled" and run_state == "cancelled":
-                message = f"工作空间计划已取消；任务 ID {preview.task_id}。"
+                message = "工作空间计划已取消。"
             elif (task_state, run_state) in {
                 ("pending", "pending"), ("pending", "running"),
                 ("running", "pending"), ("running", "running"),
@@ -662,8 +661,8 @@ class AutomationCenterWindow:
                 ("failed", "failed"), ("failed", "partial_failure"),
             }:
                 message = (
-                    f"工作空间任务 {preview.task_id} 当前为 {task_state}，"
-                    f"运行记录为 {run_state}；关闭预览不会更改已保存状态。请核对运行记录。"
+                    f"工作空间当前状态为“{task_state_label(task_state)}”；"
+                    "关闭预览不会更改已保存结果，请在运行记录中核对。"
                 )
             else:
                 raise RuntimeError(f"任务和运行记录状态不一致或无法安全判定：{task_state}/{run_state}")
@@ -676,16 +675,23 @@ class AutomationCenterWindow:
             except Exception:
                 pass
             if task is not None and run is not None and task["status"] == "cancelled" and run["state"] == "cancelled":
-                message = f"工作空间计划已取消；任务 ID {preview.task_id}。"
+                message = "工作空间计划已取消。"
             else:
                 self._workspace_preview_resolving = False
-                state = (
-                    f"当前状态：任务={task['status'] if task is not None else '未知'}；"
-                    f"运行={run['state'] if run is not None else '未知'}。"
+                state_parts = []
+                if task is not None:
+                    state_parts.append(f"任务状态：{task_state_label(task['status'])}")
+                if run is not None:
+                    state_parts.append(f"运行状态：{_workspace_state(str(run['state']))}")
+                current_state = (
+                    "当前记录：" + "；".join(state_parts) + "。"
+                    if state_parts else "任务和运行状态暂时无法读取。"
                 )
                 self.status_var.set(
-                    f"工作空间任务 {preview.task_id}、运行 ID {preview.run_id} 的取消状态未知；"
-                    f"预览仍保留，没有宣称已取消。{state}原因：{exc}"
+                    "工作空间取消状态未知；预览仍保留，没有宣称已取消。"
+                    "请勿重试，先查看运行记录并核对当前状态。"
+                    f"任务编号：{preview.task_id}；运行编号：{preview.run_id}。"
+                    + current_state
                 )
                 if notify:
                     try:
@@ -728,7 +734,7 @@ class AutomationCenterWindow:
                 _workspace_state(str(item["state"])),
                 _truth_label(item["request_submitted"]),
                 _truth_label(item["process_confirmed_running"]),
-                item["result_detail"] or item["result_category"] or "",
+                _workspace_result_summary(item["state"], item["result_category"]),
                 item["target_path"],
             ))
         self.cancel_workspace_button.configure(
@@ -752,7 +758,7 @@ class AutomationCenterWindow:
             self.workspaces.cancel(str(run["run_id"]))
             self.status_var.set("已提交取消；当前已进入执行区间的单项会返回结果后停止后续项目。")
         except Exception as exc:
-            messagebox.showerror("无法取消", str(exc), parent=self.window)
+            messagebox.showerror("无法取消", safe_error_message("当前操作", exc , uncertain=True), parent=self.window)
 
     def refresh_favorites(self) -> None:
         self._favorite_rows = self.workspaces.list_favorites(
@@ -802,7 +808,7 @@ class AutomationCenterWindow:
             try:
                 self.workspaces.add_favorite(kind, target_id)
             except Exception as exc:
-                messagebox.showerror("未收藏", str(exc), parent=dialog)
+                messagebox.showerror("未收藏", safe_error_message("当前操作", exc), parent=dialog)
                 return
             self.refresh_favorites()
             dialog.destroy()
@@ -878,7 +884,7 @@ class AutomationCenterWindow:
         try:
             preview = self.tasks.prepare_launch("app.launch", target_id)
         except Exception as exc:
-            messagebox.showerror("不能启动应用", str(exc), parent=self.window)
+            messagebox.showerror("不能启动应用", safe_error_message("当前操作", exc), parent=self.window)
             return
         warning = preview.resource_decision.reason if preview.resource_decision.warn_user else ""
         prompt = f"确认通过掌灯启动以下已授权程序？\n\n{preview.application.executable_path}"
@@ -906,12 +912,12 @@ class AutomationCenterWindow:
         try:
             self.tasks.router.resolve("clipboard.transform_text")
         except Exception as exc:
-            messagebox.showwarning("剪贴板技能不可用", str(exc), parent=self.window)
+            messagebox.showwarning("剪贴板技能不可用", safe_error_message("当前操作", exc), parent=self.window)
             return
         try:
             operations = self._clipboard_operations()
         except ValueError as exc:
-            messagebox.showwarning("转换规则不相容", str(exc), parent=self.window)
+            messagebox.showwarning("转换规则不相容", safe_error_message("当前操作", exc), parent=self.window)
             return
         self.clear_clipboard_preview()
         generation = self._clipboard_generation
@@ -956,7 +962,9 @@ class AutomationCenterWindow:
         try:
             operations = self._clipboard_operations()
         except ValueError as exc:
-            self.clipboard_order_var.set(f"当前选择不相容：{exc}")
+            self.clipboard_order_var.set(
+                "当前转换选择不相容；请调整选项后重新生成预览。"
+            )
             return
         labels = [TRANSFORM_OPERATION_LABELS[item] for item in operations]
         sequence = " → ".join(labels) if labels else "无转换"
@@ -971,7 +979,9 @@ class AutomationCenterWindow:
             )
         except ClipboardOperationError as exc:
             self.clipboard_tasks.record_preview_failure(exc.category, operations)
-            self.clipboard_info.set(f"没有创建预览：{exc}")
+            self.clipboard_info.set(
+                safe_error_message("剪贴板预览", exc)
+            )
             return
         except Exception as exc:
             self.clipboard_tasks.record_preview_failure("read_failed", operations)
@@ -1018,7 +1028,8 @@ class AutomationCenterWindow:
         except ValueError as exc:
             self.clear_clipboard_preview()
             messagebox.showwarning(
-                "预览规则已失效", f"当前转换选择无效，旧预览不能写回。请重新生成预览。\n\n{exc}",
+                "预览规则已失效",
+                "当前转换选择无效，旧预览不能写回。请调整选项并重新生成预览。",
                 parent=self.window,
             )
             return
@@ -1044,7 +1055,7 @@ class AutomationCenterWindow:
         except Exception as exc:
             self.clipboard_info.set("授权状态已变化；没有写回。")
             self.clear_clipboard_preview()
-            messagebox.showerror("剪贴板任务已拒绝", str(exc), parent=self.window)
+            messagebox.showerror("剪贴板任务已拒绝", safe_error_message("当前操作", exc), parent=self.window)
             return
         self._clipboard_preview = None
         if request is None:
@@ -1138,13 +1149,14 @@ class AutomationCenterWindow:
         if kind == "clipboard_read":
             category = exc.category if isinstance(exc, ClipboardOperationError) else "read_failed"
             self.clipboard_tasks.record_read_failure(category)
-            self.clipboard_info.set(f"剪贴板读取失败：{category}；没有保存正文。")
+            self.clipboard_info.set("剪贴板读取未完成；没有保存正文。请检查当前内容后再试。")
         elif kind == "clipboard_transform":
             category = exc.category if isinstance(exc, ClipboardOperationError) else "read_failed"
             operations = tuple(meta.get("operations", ()))
             self.clipboard_tasks.record_preview_failure(category, operations)
-            message = str(exc) if isinstance(exc, ClipboardOperationError) else "内部转换错误"
-            self.clipboard_info.set(f"文本转换失败：{message}；没有写回剪贴板。")
+            self.clipboard_info.set(
+                "文本转换未完成；没有写回剪贴板。请检查所选规则与文本后再试。"
+            )
         elif kind == "clipboard_write":
             task_id = str(meta.get("task_id", ""))
             task = self.store.get_task(task_id) if task_id else None
@@ -1181,12 +1193,16 @@ class AutomationCenterWindow:
                     parent=self.window,
                 )
             else:
-                messagebox.showerror("应用启动失败", str(exc), parent=self.window)
+                messagebox.showerror(
+                    "应用启动失败", safe_error_message("应用启动", exc, uncertain=True), parent=self.window,
+                )
         elif kind == "workspace":
             self.refresh_recent_run()
-            messagebox.showerror("工作空间执行异常", str(exc), parent=self.window)
+            messagebox.showerror(
+                "工作空间执行异常", safe_error_message("工作空间任务", exc, uncertain=True), parent=self.window,
+            )
         elif kind == "directory":
-            messagebox.showerror("目录打开失败", str(exc), parent=self.window)
+            messagebox.showerror("目录打开失败", safe_error_message("打开目录", exc), parent=self.window)
         self.write_clipboard_button.configure(state="disabled")
 
     def _finish_successful_future(self, kind: str | None, meta: dict, result) -> None:
@@ -1211,7 +1227,7 @@ class AutomationCenterWindow:
             elif result.category == "write_state_uncertain":
                 message = "剪贴板最终状态未知，请人工检查；不会自动重试。"
             else:
-                message = f"剪贴板操作未完成：{result.category}。预览正文已清除。"
+                message = "剪贴板操作未完成。预览正文已清除；请检查当前内容后再试。"
             self.clear_clipboard_preview()
             self.clipboard_info.set(message)
         elif kind == "application":
@@ -1228,7 +1244,7 @@ class AutomationCenterWindow:
             if result.get("succeeded"):
                 self.status_var.set("目录打开请求已提交；是否显示资源管理器由 Windows 决定。")
             else:
-                self.status_var.set(f"目录打开未完成：{result.get('category', 'unknown')}。")
+                self.status_var.set("目录打开未完成；请检查任务记录后再决定下一步。")
 
     def close_from_app(self) -> None:
         self.close(from_app=True)
@@ -1249,9 +1265,15 @@ class AutomationCenterWindow:
         if getattr(self, "_workspace_preview_dialog", None) is None:
             return True
         if force:
+            preview = getattr(self, "_workspace_preview", None)
+            if preview is None:
+                references = "任务编号及运行编号暂不可读取。"
+            else:
+                references = f"任务编号：{preview.task_id}；运行编号：{preview.run_id}。"
             self.status_var.set(
-                f"应用正在退出；工作空间任务 ID {preview.task_id}、运行 ID {preview.run_id} "
-                "的取消状态未知。未宣称已取消；持久记录保留供下次检查。"
+                "应用正在退出；工作空间取消状态未知。"
+                "未宣称已取消；记录已保留供再次检查。"
+                + references
             )
             return True
         return False
@@ -1308,13 +1330,36 @@ class AutomationCenterWindow:
             pass
 
 
+def _workspace_result_summary(state: object, category: object = None) -> str:
+    if state == "completed":
+        return "已完成"
+    if state == "ready":
+        return "等待执行"
+    if state in {"cancelled", "not_attempted", "skipped"}:
+        return "未执行或已取消"
+    if state in {"failed", "partial_failure"}:
+        return "未能完成；请查看本地任务记录"
+    if state in {"unknown", "needs_review"}:
+        return "结果未知；请核对本地任务记录"
+    if category:
+        return reason_label(category)
+    return "需要核对"
+
+
 def _workspace_state(value: str) -> str:
     return {
         "awaiting_authorization": "待确认", "pending": "待执行", "running": "运行中",
-        "completed": "已完成", "partial_failure": "部分失败 / 需检查",
-        "failed": "失败", "cancelled": "已取消", "ready": "待执行",
+        "completed": "已完成", "partial_failure": "部分项目未完成，请检查记录",
+        "failed": "未完成", "cancelled": "已取消", "ready": "等待执行",
         "blocked": "被权限阻止", "not_attempted": "未执行", "unknown": "结果未知",
-    }.get(value, value)
+    }.get(value, "需要核对")
+
+
+def _device_state_label(value: object) -> str:
+    return {
+        "normal": "正常", "healthy": "正常", "severe": "检测到严重异常",
+        "unknown": "未知，无法判定",
+    }.get(str(value), "未知，无法判定")
 
 
 def _truth_label(value) -> str:

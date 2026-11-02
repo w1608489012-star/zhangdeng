@@ -133,10 +133,11 @@ def test_settings_projection_reports_real_skill_disable_and_schema_state():
         power="未知", captured_at="尚无有效采样",
     )
     result = SuperBrainApp._settings_status_projection(app)
-    assert "功能已接入" in result["privacy.files"]
-    assert "技能已停用" in result["privacy.files"]
-    assert "逐次确认" in result["privacy.clipboard"]
-    assert "schema v12" in result["advanced.schema"]
+    assert "该功能当前已关闭" in result["privacy.files"]
+    assert "暂时不能使用" in result["privacy.files"]
+    assert "由你确认后才写入" in result["privacy.clipboard"]
+    assert "已读取本地数据结构信息" in result["advanced.schema"]
+    assert "SQLite" not in result["advanced.schema"]
 
 
 def test_local_store_ui_snapshot_is_bounded_read_only_and_aggregated(tmp_path):

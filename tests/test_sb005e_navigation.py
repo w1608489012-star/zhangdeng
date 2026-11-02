@@ -66,8 +66,9 @@ def test_navigation_status_uses_real_platform_skill_and_permission_state(tmp_pat
 
     assert feature_status(disabled_snapshot, file_feature) == "需要注意"
     lines = "\n".join(feature_detail_lines(disabled_snapshot, file_feature))
-    assert "file.rename 已停用" in lines
-    assert "功能模块：已安装" in lines
+    assert "相关功能已停用" in lines
+    assert "file.rename" not in lines
+    assert "功能准备情况：已就绪" in lines
     assert "授权：" in lines and "执行状态：" in lines
     if sys.platform != "win32":
         window = next(item for item in snapshot.modules if item.module_id == "window_center")
@@ -89,7 +90,8 @@ def test_navigation_reports_module_dependency_and_permission_failures(tmp_path):
     details = "\n".join(feature_detail_lines(altered, feature))
 
     assert feature_status(altered, feature) == "需要注意"
-    assert "模块依赖无法导入" in details
+    assert "功能所需条件不满足" in details
+    assert "模块依赖" not in details
     assert "当前不可用原因" in details
     no_permission = replace(
         next(item for item in altered.modules if item.module_id == feature.module_id),

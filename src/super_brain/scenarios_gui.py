@@ -6,6 +6,7 @@ import threading
 import tkinter as tk
 from concurrent.futures import Future
 from tkinter import messagebox, ttk
+from .ui_copy import safe_error_message
 from typing import Callable
 
 from .scenarios import (
@@ -202,7 +203,7 @@ class ScenarioCenterWindow:
         except RuntimeError:
             self._refresh_future = None
             self.refresh_button.configure(state="normal")
-            self.status_var.set("状态读取未开始：后台执行器已关闭。")
+            self.status_var.set("当前无法读取设备状态；没有执行操作。请重新打开掌灯后再试。")
             return
         self._schedule_poll()
 
@@ -401,7 +402,7 @@ class ScenarioCenterWindow:
             settings = self.advice_service.set_global(paused=self.pause_all_var.get())
         except Exception as exc:
             self.pause_all_var.set(not self.pause_all_var.get())
-            self.status_var.set(f"全局设置未保存：{type(exc).__name__}")
+            self.status_var.set(safe_error_message("全局提示设置", exc))
             return
         self._notify_advice_controls_changed(_advice_control_message(settings))
         self.refresh()
@@ -411,7 +412,7 @@ class ScenarioCenterWindow:
             settings = self.advice_service.set_global(do_not_disturb=self.do_not_disturb_var.get())
         except Exception as exc:
             self.do_not_disturb_var.set(not self.do_not_disturb_var.get())
-            self.status_var.set(f"勿扰设置未保存：{type(exc).__name__}")
+            self.status_var.set(safe_error_message("勿扰设置", exc))
             return
         self._notify_advice_controls_changed(_advice_control_message(settings))
         self.refresh()
@@ -425,7 +426,7 @@ class ScenarioCenterWindow:
             self.advice_service.set_card_enabled(recommendation.scenario_id, self.card_advice_var.get())
         except Exception as exc:
             self.card_advice_var.set(recommendation.proactive_enabled)
-            self.status_var.set(f"卡片设置未保存：{type(exc).__name__}")
+            self.status_var.set(safe_error_message("卡片设置", exc))
             return
         self._notify_advice_controls_changed("主动提示设置已变更；旧提示已取消，正在重新检查。")
         self.refresh()
@@ -437,7 +438,7 @@ class ScenarioCenterWindow:
         try:
             self.advice_service.ignore(recommendation)
         except (ValueError, RuntimeError) as exc:
-            self.status_var.set(str(exc))
+            self.status_var.set(safe_error_message("情境提示", exc))
             return
         self._notify_advice_controls_changed("当前提示已忽略；旧提示已取消。")
         self.status_var.set("已忽略此状态签名；状态证据变化后仍可重新建议。")
@@ -458,7 +459,7 @@ class ScenarioCenterWindow:
         try:
             self.advice_service.snooze(recommendation, minutes)
         except (ValueError, RuntimeError) as exc:
-            self.status_var.set(str(exc))
+            self.status_var.set(safe_error_message("情境提示", exc))
             return
         self._notify_advice_controls_changed("稍后提醒设置已更新；旧提示已取消。")
         self.status_var.set("已暂缓当前状态；到期不会唤醒程序，到期后的下一次合格事件可重新提示。")
@@ -473,7 +474,7 @@ class ScenarioCenterWindow:
         try:
             self.advice_service.clear_state()
         except Exception as exc:
-            self.status_var.set(f"提示状态未清除：{type(exc).__name__}")
+            self.status_var.set(safe_error_message("提示状态清除", exc))
             return
         self._new_candidate_ids.clear()
         self._notify_advice_controls_changed("提示状态已清除；旧提示已取消。")
@@ -541,7 +542,7 @@ class ScenarioCenterWindow:
             self.open_button.configure(state="normal")
             self._render_prepare_button()
             self._route_action = "open"
-            self.status_var.set("入口复核未开始：后台执行器已关闭。")
+            self.status_var.set("当前无法核对入口状态；没有启动目标。请重新打开掌灯后再试。")
             return
         self._schedule_poll()
 
@@ -666,7 +667,7 @@ class ScenarioCenterWindow:
                         name_var.get(), description_var.get(), selected_keys, conditions_value,
                     )
             except (ValueError, RuntimeError) as exc:
-                messagebox.showwarning("场景卡未保存", str(exc), parent=dialog)
+                messagebox.showwarning("场景卡未保存", safe_error_message("当前操作", exc), parent=dialog)
                 return
             self._notify_advice_controls_changed("场景卡已变更；基于旧版本的提示已取消。")
             dialog.destroy()
@@ -690,7 +691,7 @@ class ScenarioCenterWindow:
         try:
             self.service.set_enabled(recommendation.scenario_id, recommendation.version, enabled)
         except (ValueError, RuntimeError) as exc:
-            messagebox.showwarning("状态未改变", str(exc), parent=self.window)
+            messagebox.showwarning("状态未改变", safe_error_message("当前操作", exc), parent=self.window)
         else:
             self._notify_advice_controls_changed("场景卡状态已变更；旧提示已取消。")
         self.refresh()
@@ -709,7 +710,7 @@ class ScenarioCenterWindow:
                 recommendation.scenario_id, recommendation.version, user_confirmed=True,
             )
         except (ValueError, RuntimeError) as exc:
-            messagebox.showwarning("场景卡未删除", str(exc), parent=self.window)
+            messagebox.showwarning("场景卡未删除", safe_error_message("当前操作", exc), parent=self.window)
         else:
             self._notify_advice_controls_changed("场景卡已删除；旧提示已取消。")
         self.refresh()

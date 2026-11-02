@@ -51,7 +51,7 @@ class FeatureNavigationCenter:
         ttk.Label(outer, text="功能导航", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             outer,
-            text="按使用场景打开现有功能。状态来自本地只读检查；这里仅负责导航，不替代权限、预览或逐次确认。",
+            text="按需要查找并打开功能。打开页面不会直接执行操作；涉及实际操作时仍须确认。",
             wraplength=850,
         ).pack(anchor="w", pady=(4, 10))
 
@@ -62,7 +62,7 @@ class FeatureNavigationCenter:
         body.add(left, weight=1)
         body.add(right, weight=2)
         self.tree = ttk.Treeview(left, columns=("state",), show="tree headings", selectmode="browse")
-        self.tree.heading("#0", text="功能模块")
+        self.tree.heading("#0", text="功能")
         self.tree.heading("state", text="当前状态")
         self.tree.column("#0", width=245, anchor="w")
         self.tree.column("state", width=95, anchor="w")
@@ -72,12 +72,12 @@ class FeatureNavigationCenter:
 
         self.details = tk.Text(right, wrap="word", state="disabled", height=18)
         self.details.pack(fill="both", expand=True)
-        self.status_var = tk.StringVar(value="尚未读取模块状态。")
+        self.status_var = tk.StringVar(value="尚未检查功能状态。")
         ttk.Label(right, textvariable=self.status_var, wraplength=540).pack(anchor="w", pady=(8, 0))
 
         controls = ttk.Frame(outer)
         controls.pack(fill="x", pady=(10, 0))
-        self.refresh_button = ttk.Button(controls, text="刷新模块状态", command=self.refresh_status)
+        self.refresh_button = ttk.Button(controls, text="刷新功能状态", command=self.refresh_status)
         self.refresh_button.pack(side="left")
         self.open_button = ttk.Button(controls, text="打开所选功能", command=self.open_selected, state="disabled")
         self.open_button.pack(side="left", padx=(7, 0))
@@ -103,14 +103,14 @@ class FeatureNavigationCenter:
         self.snapshot = None
         self.cancel_event = threading.Event()
         self._update_tree_status()
-        self.status_var.set("正在读取技能、平台、依赖与授权状态…")
+        self.status_var.set("正在检查功能是否可用及所需权限…")
         self.refresh_button.configure(state="disabled")
         try:
             self.future = self.executor.submit(self.diagnostics.run, self.cancel_event)
         except RuntimeError:
             self.future = None
             self.refresh_button.configure(state="normal")
-            self.status_var.set("状态检查未能开始；后台工作线程不可用。")
+            self.status_var.set("暂时无法检查功能状态，请稍后重试。")
             self._render_selected()
             return
         self._schedule_poll()
@@ -131,12 +131,12 @@ class FeatureNavigationCenter:
         try:
             result = future.result()
         except DiagnosticCancelled:
-            self.status_var.set("状态检查已取消；没有修改配置或数据库。")
+            self.status_var.set("已取消检查，没有修改任何设置或数据。")
         except Exception:
-            self.status_var.set("状态检查失败；没有执行任何模块操作。")
+            self.status_var.set("检查未成功；没有执行任何操作。")
         else:
             self.snapshot = result
-            self.status_var.set("状态来自本地只读检查；操作时仍由原业务服务复核。")
+            self.status_var.set("已检查本机功能状态；实际操作前仍会再次确认。")
         self._update_tree_status()
         self._render_selected()
 
