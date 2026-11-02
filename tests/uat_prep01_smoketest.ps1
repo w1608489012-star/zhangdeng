@@ -90,10 +90,10 @@ if (-not $fixture.StartsWith(($fixtureBaseFull.TrimEnd('\') + '\'), [StringCompa
 New-Item -ItemType Directory -Path $fixture -ErrorAction Stop | Out-Null
 try {
     Assert-Test 'pins the final candidate commit and internal ZIP hash' {
-        if ($script:ExpectedSourceSha -cne '77a680eed69b3e6d721217fcd787029da783aee7') { throw 'Final source SHA pin changed.' }
-        if ($script:ExpectedInnerZipSha256 -cne 'f87350413d48913471ea94ed7af542037e1f2ffe4a958353376679ae5e646bfc') { throw 'Final internal ZIP SHA pin changed.' }
-        if ($script:ExpectedInnerZipName -cne 'SuperBrain-windows-2022-77a680eed69b3e6d721217fcd787029da783aee7.zip') { throw 'Expected inner ZIP name changed.' }
-        if ($script:ExpectedArtifactName -cne 'SuperBrain-windows-2022-77a680eed69b3e6d721217fcd787029da783aee7') { throw 'Expected Artifact name changed.' }
+        if ($script:ExpectedSourceSha -cne '05757caca69c8e86ced627250c488fac116b4138') { throw 'Final source SHA pin changed.' }
+        if ($script:ExpectedInnerZipSha256 -cne '85afce60dff626761c0523b16491f98b1567e729c1897ddca3407d0ad7982375') { throw 'Final internal ZIP SHA pin changed.' }
+        if ($script:ExpectedInnerZipName -cne 'SuperBrain-windows-2022-05757caca69c8e86ced627250c488fac116b4138.zip') { throw 'Expected inner ZIP name changed.' }
+        if ($script:ExpectedArtifactName -cne 'SuperBrain-windows-2022-05757caca69c8e86ced627250c488fac116b4138') { throw 'Expected Artifact name changed.' }
     }
 
     Assert-Test 'writes timestamped multiline UTF-8 records' {
@@ -180,8 +180,18 @@ try {
         )
         foreach ($case in $cases) {
             $before = Get-RecursivePathInventory -Paths $watchedPaths
-            $commandText = '$dotnetTemp = [System.IO.Path]::GetTempPath(); [Console]::Out.WriteLine("DOTNET_TEMP=" + $dotnetTemp); & ' +
-                $scriptLiteral + ' -CandidateZip ' + $zipLiteral
+            # The Windows Server runner is elevated; isolate the production TEMP guard so Assert-StandardUser does not stop first.
+            $expectedLiteral = ConvertTo-PowerShellLiteral -Value ([string]$case.Expected)
+            $overlapPhraseLiteral = ConvertTo-PowerShellLiteral -Value '与正式数据目录重叠'
+            $commandText = '. ' + $scriptLiteral + ' -CandidateZip ' + $zipLiteral + ' -LibraryOnly; ' +
+                '$dotnetTemp = [System.IO.Path]::GetTempPath(); [Console]::Out.WriteLine("DOTNET_TEMP=" + $dotnetTemp); ' +
+                '$expectedRefusal = ' + $expectedLiteral + '; $overlapPhrase = ' + $overlapPhraseLiteral + '; ' +
+                'try { Assert-SafePrecompileTempPaths; [Console]::Out.WriteLine("TEMP_GUARD_ACCEPTED"); exit 0 } ' +
+                'catch { $message = [string]$_.Exception.Message; ' +
+                'if ($message.IndexOf($expectedRefusal, [StringComparison]::OrdinalIgnoreCase) -lt 0 -or ' +
+                '$message.IndexOf($overlapPhrase, [StringComparison]::Ordinal) -lt 0) { ' +
+                '[Console]::Out.WriteLine("TEMP_GUARD_WRONG_REASON|" + $message); exit 24 }; ' +
+                '[Console]::Out.WriteLine("TEMP_GUARD_REJECTED|" + $expectedRefusal); exit 23 }'
             $result = Invoke-FreshWindowsPowerShell -CommandText $commandText -EnvironmentOverrides @{
                 LOCALAPPDATA = $syntheticLocal
                 TEMP = $case.Temp
@@ -189,9 +199,13 @@ try {
                 ProgramFiles = $syntheticProgramFiles
                 'ProgramFiles(x86)' = $syntheticProgramFilesX86
             }
-            if ($result.ExitCode -eq 0) { throw "Unsafe $($case.Name) was accepted by a fresh PowerShell process." }
-            if ($result.Stderr -notmatch [regex]::Escape([string]$case.Expected)) {
-                throw "Fresh child failed for the wrong reason in $($case.Name): $($result.Stderr)"
+            if ($result.ExitCode -ne 23) {
+                throw "Fresh child did not prove the TEMP guard rejection for $($case.Name): exit=$($result.ExitCode); stdout=[$($result.Stdout)]; stderr=[$($result.Stderr)]"
+            }
+            $expectedMarker = "TEMP_GUARD_REJECTED|$([string]$case.Expected)"
+            $stdoutLines = @($result.Stdout -split "`r?`n")
+            if ($stdoutLines -cnotcontains $expectedMarker) {
+                throw "Fresh child did not emit the validated refusal marker for $($case.Name): exit=$($result.ExitCode); stdout=[$($result.Stdout)]; stderr=[$($result.Stderr)]"
             }
             $dotnetMatch = [regex]::Match($result.Stdout, '(?m)^DOTNET_TEMP=(.+)$')
             if (-not $dotnetMatch.Success) { throw "Fresh child did not report .NET's actual temp path for $($case.Name)." }
@@ -439,13 +453,13 @@ try {
     }
     $metadata = @(
         "Source commit: $script:ExpectedSourceSha",
-        'Source ref: refs/heads/zd-closeout-ui01',
+        'Source ref: refs/heads/zd-ui-copy01',
         'Python: 3.13.17',
         'PyInstaller: 6.22.3',
         'Runner: windows-2022',
-        'Workflow run: 41407446780',
+        'Workflow run: 41454928130',
         'Run attempt: 1',
-        'Build UTC: 2026-10-30T00:00:00Z',
+        'Build UTC: 2026-11-02T13:40:40Z',
         'Package mode: onedir candidate; not signed or runtime-validated'
     )
     [System.IO.File]::WriteAllLines((Join-Path $programRoot 'BUILD-METADATA.txt'), [string[]]$metadata, (New-Object System.Text.UTF8Encoding($false)))
