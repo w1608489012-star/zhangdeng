@@ -186,16 +186,20 @@ try {
         )
         foreach ($case in $cases) {
             $before = Get-RecursivePathInventory -Paths $watchedPaths
-            $commandText = '$env:TEMP = ' + (ConvertTo-PowerShellLiteral -Value $case.Temp) +
+            # Keep PowerShell's own module/bootstrap environment intact, then
+            # switch all synthetic paths before the candidate safety guard runs.
+            # This avoids false failures in Windows Server 2022 PS 5.1 startup.
+            $commandText = '$env:LOCALAPPDATA = ' + (ConvertTo-PowerShellLiteral -Value $syntheticLocal) +
+                '; $env:TEMP = ' + (ConvertTo-PowerShellLiteral -Value $case.Temp) +
                 '; $env:TMP = ' + (ConvertTo-PowerShellLiteral -Value $case.Tmp) +
-                '; $dotnetTemp = [System.IO.Path]::GetTempPath(); [Console]::Out.WriteLine("DOTNET_TEMP=" + $dotnetTemp); & ' +
+                '; $env:ProgramFiles = ' + (ConvertTo-PowerShellLiteral -Value $syntheticProgramFiles) +
+                '; [Environment]::SetEnvironmentVariable(''ProgramFiles(x86)'', ' +
+                (ConvertTo-PowerShellLiteral -Value $syntheticProgramFilesX86) + ', ''Process'');' +
+                ' $dotnetTemp = [System.IO.Path]::GetTempPath(); [Console]::Out.WriteLine("DOTNET_TEMP=" + $dotnetTemp); & ' +
                 $scriptLiteral + ' -CandidateZip ' + $zipLiteral
             $result = Invoke-FreshWindowsPowerShell -CommandText $commandText -EnvironmentOverrides @{
-                LOCALAPPDATA = $syntheticLocal
                 TEMP = $bootstrapTemp
                 TMP = $bootstrapTemp
-                ProgramFiles = $syntheticProgramFiles
-                'ProgramFiles(x86)' = $syntheticProgramFilesX86
             }
             if ($result.ExitCode -eq 0) { throw "Unsafe $($case.Name) was accepted by a fresh PowerShell process." }
             if ($result.Stderr -notmatch [regex]::Escape([string]$case.Expected)) {
