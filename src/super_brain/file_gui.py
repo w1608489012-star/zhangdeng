@@ -950,7 +950,9 @@ class FileWorkspaceWindow:
         kind, request, cancel_event, task_id, search_generation = waiting
         if self._waiting_cancel_uncertain_task_id == task_id:
             self.result_status.set(
-                "取消结果尚未确认；本次计划不会重试。请先在详细记录中核对任务状态，再决定下一步。"
+                "取消结果尚未确认；本次计划不会重试。"
+                "请先在详细记录中核对任务状态，再决定下一步。"
+                f"任务编号：{task_id}。"
             )
             return
         try:
