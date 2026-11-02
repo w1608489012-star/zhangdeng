@@ -805,7 +805,7 @@ def test_failed_waiting_search_cancellation_keeps_task_id_and_blocks_retry():
     assert window._waiting_cancel_uncertain_task_id == "synthetic-search-task"
     assert window.retry_button.configurations[-1] == {"state": "disabled"}
     assert window.cancel_button.configurations[-1] == {"state": "normal"}
-    assert "状态未知" in window.result_status.value
+    assert "取消结果尚未确认" in window.result_status.value
     assert "synthetic-search-task" in window.result_status.value
     assert window.executor.submissions == []
 
