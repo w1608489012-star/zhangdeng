@@ -1083,7 +1083,6 @@ class SuperBrainApp:
     def _settings_status_projection(self) -> dict[str, str]:
         status = self._refresh_control_status()
         preferences = getattr(self, "ui_preferences", DEFAULT_PREFERENCES)
-        preferences_file = getattr(self, "ui_preferences_path", "本地 UI 偏好文件")
         schema_version = getattr(self, "_ui_status_snapshot", {}).get("schema_version")
         schema_label = (
             "已读取本地数据结构信息；没有修改任何数据。"
@@ -1100,20 +1099,20 @@ class SuperBrainApp:
             ),
             "advanced.schema": schema_label,
             "appearance.theme": (
-                f"当前为{'深色' if preferences.theme == 'dark' else '浅色'}主题；只影响掌灯界面。"
-                f"本地偏好文件：{preferences_file}。"
+                f"当前界面使用{'深色' if preferences.theme == 'dark' else '浅色'}主题；"
+                "主题仅影响掌灯界面。"
             ),
             "appearance.density": f"当前为{'紧凑' if preferences.density == 'compact' else '标准'}控件间距。",
-            "appearance.shortcuts": "快捷入口顺序与显示保存在本机偏好文件；Ctrl+K 命令中心保持不变。",
+            "appearance.shortcuts": "可调整常用入口的顺序和显示状态；Ctrl+K 命令中心保持不变。",
         }
         route_labels = {
-            "proactive.manage": "现有情境建议面板；配置状态由原服务读取。",
+            "proactive.manage": "可查看、暂停或调整已有情境建议；打开面板会显示当前状态。",
             "approvals.queue": "可查看待处理事项；实际操作前会再次确认权限。",
             "approvals.workflows": "可查看工作流；确认操作时会核对当前方案。",
             "privacy.personal": "私人资料仅保存在本机；此页面不会读取正文。",
             "privacy.files": "仅能操作你已经授权的文件夹。",
             "privacy.clipboard": "剪贴板内容会先展示预览，由你确认后才写入。",
-            "skills.center": "可管理已登记的应用；使用前会确认是否启用及已获授权。",
+            "skills.center": "可查看内置功能状态、应用登记和任务记录；启动应用前仍需单独确认。",
             "skills.workflows": "可以使用已保存的工作流；执行前须确认当前方案。",
             "skills.templates": "可以查看个人模板；此处不会运行任何操作。",
             "skills.rules": "可以管理自动化规则；打开此页不会触发任务。",
@@ -2003,7 +2002,10 @@ class SuperBrainApp:
         )
         self.sample_time_var.set(f"最近采样时间：{_local_time(sample.timestamp_utc)}")
         reasons = list(sample.unavailable_reasons.values())
-        self.reason_var.set("数据说明：" + "；".join(dict.fromkeys(reasons[:3])) if reasons else "数据来源：Windows 只读系统 API")
+        self.reason_var.set(
+            "数据说明：" + "；".join(dict.fromkeys(reasons[:3]))
+            if reasons else "数据来自 Windows 设备状态；仅查看，不修改系统设置。"
+        )
 
     def _render_status(self) -> None:
         if not self.controller.running:
@@ -2121,7 +2123,7 @@ class SuperBrainApp:
         frame.pack(fill="both", expand=True)
         ttk.Label(
             frame,
-            text="仅运行随程序审核的内置技能。命令 ID 精确匹配；文件写入需要授权目录、计划预览和逐次确认。",
+            text="掌灯内置功能不具备联网权限。文件整理只作用于已授权目录；修改前会展示计划，并由你逐次确认。",
             wraplength=1000,
         ).pack(anchor="w", pady=(0, 8))
 
@@ -2139,6 +2141,7 @@ class SuperBrainApp:
         skill_ids: list[str] = []
         skill_details = tk.Text(skills_tab, height=8, wrap="word", state="disabled")
         skill_details.pack(fill="both", expand=True, pady=(8, 4))
+        skill_details_advanced = tk.BooleanVar(master=window, value=False)
         skill_toggle = ttk.Button(skills_tab, text="启用 / 停用选中技能")
         skill_toggle.pack(anchor="w")
 
@@ -2147,11 +2150,7 @@ class SuperBrainApp:
             skill_ids.clear()
             for item in self.task_service.skills.list():
                 skill_ids.append(item.manifest.skill_id)
-                state = "已启用" if item.enabled else "已停用"
-                skill_list.insert(
-                    tk.END,
-                    f"{item.manifest.name}｜{item.manifest.skill_id}｜{state}｜v{item.manifest.version}",
-                )
+                skill_list.insert(tk.END, _skill_list_label(item.manifest.name, item.enabled))
             if skill_ids:
                 skill_list.selection_set(0)
                 render_skill_detail()
@@ -2162,21 +2161,22 @@ class SuperBrainApp:
                 return
             skill = self.task_service.skills.get(skill_ids[selection[0]])
             manifest = skill.manifest
-            content = "\n".join((
-                f"技能：{manifest.name}（{manifest.skill_id}）",
-                f"版本：{manifest.version}",
-                f"用途：{manifest.purpose}",
-                f"声明权限：{', '.join(manifest.permissions) or '无'}",
-                f"运行状态：{'已启用' if skill.enabled else '已停用'}",
-                f"联网声明：{'是（当前执行关口会拒绝）' if manifest.requires_network else '否'}",
-                f"调度属性：{'必要' if manifest.essential else '非必要'}；"
-                f"{'高资源消耗' if manifest.high_resource else '未标记为高资源消耗'}",
-                "来源：程序内审核的内置实现；不会从外部目录导入或执行代码。",
-            ))
+            content = _skill_detail_text(
+                manifest,
+                skill.enabled,
+                advanced=bool(skill_details_advanced.get()),
+            )
             skill_details.configure(state="normal")
             skill_details.delete("1.0", tk.END)
             skill_details.insert("1.0", content)
             skill_details.configure(state="disabled")
+
+        ttk.Checkbutton(
+            skills_tab,
+            text="显示技术记录（高级）",
+            variable=skill_details_advanced,
+            command=render_skill_detail,
+        ).pack(anchor="e", pady=(4, 0))
 
         def toggle_skill() -> None:
             selection = skill_list.curselection()
@@ -3464,6 +3464,61 @@ def _parse_optional_confidence(value: str) -> float | None:
 
 def _confidence_label(value: object) -> str:
     return "未量化 / 未校准" if value is None else f"{float(value):.2f}（人工填写）"
+
+
+_SKILL_PERMISSION_LABELS = {
+    "application.launch": "启动已登记的应用",
+    "filesystem.search": "在已授权目录搜索文件名和基础信息，不读取正文",
+    "filesystem.rename": "按已确认的计划重命名已授权目录中的文件",
+    "workspace.launch": "按已确认的计划启动工作空间",
+    "filesystem.open_directory": "打开单独授权的本地目录",
+    "clipboard.transform_text": "在预览和确认后处理当前剪贴板文本",
+    "automation.rules": "管理本地自动化规则",
+    "workflow.execute": "运行本地工作流；审批步骤仍需逐次确认",
+    "desktop.window.activate": "切换到本次确认的运行窗口",
+}
+
+
+def _skill_list_label(name: str, enabled: bool) -> str:
+    return f"{name}｜{'已启用' if enabled else '已停用'}"
+
+
+def _skill_detail_text(manifest, enabled: bool, *, advanced: bool = False) -> str:
+    permissions = tuple(str(item) for item in manifest.permissions)
+    permission_labels = [
+        _SKILL_PERMISSION_LABELS.get(item, "其他已登记权限（详见技术记录）")
+        for item in permissions
+    ]
+    permission_summary = (
+        "；".join(dict.fromkeys(permission_labels))
+        if permission_labels else "无需额外权限"
+    )
+    network_declared = bool(
+        manifest.requires_network
+        or any(item == "network" or item.startswith("network.") for item in permissions)
+    )
+    network_summary = (
+        "此功能声明包含联网能力；当前仅允许本机功能，联网操作会被拒绝。"
+        if network_declared else "掌灯不会通过此功能连接网络。"
+    )
+    lines = [
+        f"功能：{manifest.name}",
+        f"用途：{manifest.purpose}",
+        f"当前状态：{'已启用' if enabled else '已停用'}",
+        f"权限范围：{permission_summary}",
+        f"联网限制：{network_summary}",
+    ]
+    if advanced:
+        lines.extend((
+            f"技能编号：{manifest.skill_id}",
+            f"版本：{manifest.version}",
+            f"完整权限标识：{', '.join(permissions) or '无'}",
+            f"联网声明：{'需要联网' if network_declared else '不需要联网'}",
+            f"调度属性：{'必要' if manifest.essential else '非必要'}；"
+            f"{'高资源消耗' if manifest.high_resource else '未标记为高资源消耗'}",
+            "来源：随程序提供的固定功能；不会从外部目录导入或执行代码。",
+        ))
+    return "\n".join(lines)
 
 
 def _task_status_label(value: str) -> str:

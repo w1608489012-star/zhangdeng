@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import ast
+from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 import tkinter as tk
 from tkinter import ttk
 import unittest
@@ -335,6 +337,124 @@ class TkDiagnosticDetailTests(unittest.TestCase):
         self.assertNotIn("private-run-id", rendered)
         self.assertNotIn("private-step-id", rendered)
         self.assertNotIn("private-plan-version", rendered)
+
+
+
+class FinalPlainLanguageCopyTests(unittest.TestCase):
+    def test_skill_center_normal_copy_hides_manifest_details_and_advanced_copy_retains_them(self) -> None:
+        from super_brain.app import _SKILL_PERMISSION_LABELS, _skill_detail_text, _skill_list_label
+        from super_brain.skills import BUILTIN_SKILLS
+
+        self.assertEqual(len(_SKILL_PERMISSION_LABELS), 9)
+        for manifest in BUILTIN_SKILLS:
+            with self.subTest(skill=manifest.name):
+                normal_list = _skill_list_label(manifest.name, True)
+                stopped_list = _skill_list_label(manifest.name, False)
+                normal_detail = _skill_detail_text(manifest, True)
+                stopped_detail = _skill_detail_text(manifest, False)
+                advanced = _skill_detail_text(manifest, True, advanced=True)
+
+                self.assertEqual(normal_list, f"{manifest.name}｜已启用")
+                self.assertEqual(stopped_list, f"{manifest.name}｜已停用")
+                self.assertIn("当前状态：已启用", normal_detail)
+                self.assertIn("当前状态：已停用", stopped_detail)
+                self.assertIn("权限范围：", normal_detail)
+                self.assertIn("不会通过此功能连接网络", normal_detail)
+                self.assertNotIn(manifest.skill_id, normal_list + normal_detail)
+                self.assertNotIn(manifest.version, normal_list + normal_detail)
+                for permission in manifest.permissions:
+                    self.assertIn(permission, advanced)
+                    self.assertNotIn(permission, normal_list + normal_detail)
+                    self.assertIn(permission, _SKILL_PERMISSION_LABELS)
+                    self.assertIn(_SKILL_PERMISSION_LABELS[permission], normal_detail)
+                self.assertIn(manifest.skill_id, advanced)
+                self.assertIn(manifest.version, advanced)
+
+        rename = next(item for item in BUILTIN_SKILLS if item.skill_id == "file.rename")
+        rename_copy = _skill_detail_text(rename, True)
+        self.assertIn("已确认的计划", rename_copy)
+        self.assertIn("已授权目录", rename_copy)
+
+    def test_skill_center_widgets_use_the_plain_and_advanced_presentations(self) -> None:
+        code = (ROOT / "app.py").read_text(encoding="utf-8-sig")
+        self.assertIn("_skill_list_label(item.manifest.name, item.enabled)", code)
+        self.assertIn("_skill_detail_text(", code)
+        self.assertIn("advanced=bool(skill_details_advanced.get())", code)
+        self.assertIn('text="显示技术记录（高级）"', code)
+        self.assertIn("不具备联网权限", code)
+        self.assertIn("由你逐次确认", code)
+
+    def test_settings_status_hides_preference_path_and_does_not_claim_unknown_feature_ready(self) -> None:
+        from super_brain.app import SuperBrainApp
+
+        status = SimpleNamespace(
+            proactive="已暂停",
+            do_not_disturb="关闭",
+            approvals=0,
+            sample_freshness="最新样本",
+            cpu="正常",
+            frequency="正常",
+            memory="正常",
+            power="接通电源",
+        )
+        app = SimpleNamespace(
+            ui_preferences=SimpleNamespace(theme="dark", density="standard"),
+            ui_preferences_path=Path("C:/private/LocalAppData/SuperBrain/ui-preferences.json"),
+            _ui_status_snapshot={
+                "schema_version": 12,
+                "skills": {"app.launch": None},
+            },
+            _refresh_control_status=lambda: status,
+        )
+        projection = SuperBrainApp._settings_status_projection(app)
+
+        theme = projection["appearance.theme"]
+        self.assertIn("当前界面使用深色主题", theme)
+        self.assertIn("仅影响掌灯界面", theme)
+        self.assertNotIn("ui-preferences.json", theme)
+        self.assertNotIn("本地偏好文件", theme)
+        self.assertNotIn("已保存", theme)
+        self.assertIn("可查看、暂停或调整已有情境建议", projection["proactive.manage"])
+        self.assertNotIn("原服务", projection["proactive.manage"])
+        self.assertNotIn("配置状态由原服务读取", projection["proactive.manage"])
+        self.assertIn("暂时无法确认", projection["skills.center"])
+        self.assertNotIn("该功能已开启", projection["skills.center"])
+        self.assertNotIn("本机偏好文件", projection["appearance.shortcuts"])
+
+    def test_device_home_reports_the_source_in_plain_language(self) -> None:
+        from super_brain.app import SuperBrainApp
+
+        class Var:
+            def __init__(self):
+                self.value = None
+
+            def set(self, value):
+                self.value = value
+
+        app = SimpleNamespace(
+            cpu_var=Var(),
+            freq_var=Var(),
+            memory_var=Var(),
+            power_var=Var(),
+            computer_var=Var(),
+            sample_time_var=Var(),
+            reason_var=Var(),
+        )
+        sample = SimpleNamespace(
+            cpu_percent=18.0,
+            cpu_frequency_ghz=3.2,
+            memory_total_bytes=16 * 1024**3,
+            memory_percent=0.5,
+            power_state="plugged_in",
+            cpu_name="Synthetic CPU",
+            timestamp_utc=datetime(2026, 11, 2, 12, 0, tzinfo=timezone.utc),
+            unavailable_reasons={},
+        )
+        SuperBrainApp._render_sample(app, sample)
+
+        self.assertEqual(app.reason_var.value, "数据来自 Windows 设备状态；仅查看，不修改系统设置。")
+        self.assertNotIn("只读系统 API", app.reason_var.value)
+        self.assertNotIn("internal", app.reason_var.value)
 
 
 if __name__ == "__main__":
