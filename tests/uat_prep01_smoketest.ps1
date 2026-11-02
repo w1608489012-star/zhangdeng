@@ -90,10 +90,10 @@ if (-not $fixture.StartsWith(($fixtureBaseFull.TrimEnd('\') + '\'), [StringCompa
 New-Item -ItemType Directory -Path $fixture -ErrorAction Stop | Out-Null
 try {
     Assert-Test 'pins the final candidate commit and internal ZIP hash' {
-        if ($script:ExpectedSourceSha -cne '1178a38f95b7752a4732a5a519ea95bdb9065c12') { throw 'Final source SHA pin changed.' }
-        if ($script:ExpectedInnerZipSha256 -cne '91f7c591c5a415fe988737c43bbe58c7e0ab7db68ab68514da271c6cee1765b7') { throw 'Final internal ZIP SHA pin changed.' }
-        if ($script:ExpectedInnerZipName -cne 'SuperBrain-windows-2022-1178a38f95b7752a4732a5a519ea95bdb9065c12.zip') { throw 'Expected inner ZIP name changed.' }
-        if ($script:ExpectedArtifactName -cne 'SuperBrain-windows-2022-1178a38f95b7752a4732a5a519ea95bdb9065c12') { throw 'Expected Artifact name changed.' }
+        if ($script:ExpectedSourceSha -cne '05757caca69c8e86ced627250c488fac116b4138') { throw 'Final source SHA pin changed.' }
+        if ($script:ExpectedInnerZipSha256 -cne '85afce60dff626761c0523b16491f98b1567e729c1897ddca3407d0ad7982375') { throw 'Final internal ZIP SHA pin changed.' }
+        if ($script:ExpectedInnerZipName -cne 'SuperBrain-windows-2022-05757caca69c8e86ced627250c488fac116b4138.zip') { throw 'Expected inner ZIP name changed.' }
+        if ($script:ExpectedArtifactName -cne 'SuperBrain-windows-2022-05757caca69c8e86ced627250c488fac116b4138') { throw 'Expected Artifact name changed.' }
     }
 
     Assert-Test 'writes timestamped multiline UTF-8 records' {
@@ -453,13 +453,13 @@ try {
     }
     $metadata = @(
         "Source commit: $script:ExpectedSourceSha",
-        'Source ref: refs/heads/zd-ui-v21-integrate01',
+        'Source ref: refs/heads/zd-ui-copy01',
         'Python: 3.13.17',
         'PyInstaller: 6.22.3',
         'Runner: windows-2022',
-        'Workflow run: 41434160639',
+        'Workflow run: 41454928130',
         'Run attempt: 1',
-        'Build UTC: 2026-10-30T00:00:00Z',
+        'Build UTC: 2026-11-02T13:40:40Z',
         'Package mode: onedir candidate; not signed or runtime-validated'
     )
     [System.IO.File]::WriteAllLines((Join-Path $programRoot 'BUILD-METADATA.txt'), [string[]]$metadata, (New-Object System.Text.UTF8Encoding($false)))

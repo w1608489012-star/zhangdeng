@@ -13,8 +13,8 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$script:ExpectedInnerZipSha256 = '91f7c591c5a415fe988737c43bbe58c7e0ab7db68ab68514da271c6cee1765b7'
-$script:ExpectedSourceSha = '1178a38f95b7752a4732a5a519ea95bdb9065c12'
+$script:ExpectedInnerZipSha256 = '85afce60dff626761c0523b16491f98b1567e729c1897ddca3407d0ad7982375'
+$script:ExpectedSourceSha = '05757caca69c8e86ced627250c488fac116b4138'
 $script:ExpectedInnerZipName = "SuperBrain-windows-2022-$($script:ExpectedSourceSha).zip"
 $script:ExpectedArtifactName = "SuperBrain-windows-2022-$($script:ExpectedSourceSha)"
 $script:ConfirmText = '启动隔离候审版'
