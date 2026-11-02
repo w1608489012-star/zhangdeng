@@ -52,5 +52,88 @@ class UserFacingCopyTests(unittest.TestCase):
         self.assertIn('else current_definition()', code)
 
 
+
+class WorkflowEntryTkTests(unittest.TestCase):
+    @staticmethod
+    def _all_widgets(root):
+        for child in root.winfo_children():
+            yield child
+            yield from WorkflowEntryTkTests._all_widgets(child)
+
+    def _run_dialog(self, original):
+        import tkinter as tk
+        from tkinter import ttk
+        from super_brain.workflow_gui import WorkflowCenterWindow
+
+        try:
+            root = tk.Tk()
+        except tk.TclError as exc:
+            self.skipTest(f"Tk display is unavailable: {exc}")
+        root.withdraw()
+
+        calls = []
+
+        class FakeService:
+            def create_workflow(self, name, description, definition):
+                calls.append(("create", name, description, definition))
+
+            def update_workflow(self, identity, version, name, description, definition):
+                calls.append(("update", identity, version, name, description, definition))
+
+        window = object.__new__(WorkflowCenterWindow)
+        window.window = root
+        window.service = FakeService()
+        window.refresh = lambda: None
+        try:
+            window._definition_dialog(original)
+            dialogs = [item for item in root.winfo_children() if isinstance(item, tk.Toplevel)]
+            self.assertEqual(len(dialogs), 1)
+            dialog = dialogs[0]
+            widgets = list(self._all_widgets(dialog))
+            editors = [item for item in widgets if isinstance(item, tk.Text)]
+            self.assertEqual(len(editors), 1)
+            self.assertEqual(editors[0].winfo_manager(), "")
+            combos = [item for item in widgets if isinstance(item, ttk.Combobox)]
+            self.assertEqual(len(combos), 1)
+            self.assertEqual(str(combos[0].cget("state")), "readonly")
+            save = next(item for item in widgets if isinstance(item, ttk.Button)
+                        and str(item.cget("text")).startswith("保存（"))
+            save.invoke()
+            self.assertFalse(dialog.winfo_exists())
+            return calls
+        finally:
+            root.destroy()
+
+    def test_new_workflow_uses_existing_approved_preset_without_json_input(self) -> None:
+        from super_brain.workflow_examples import device_health_example
+
+        calls = self._run_dialog(None)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][0], "create")
+        self.assertEqual(calls[0][1:], device_health_example())
+
+    def test_editing_existing_workflow_preserves_custom_definition(self) -> None:
+        original = {
+            "workflow_id": "synthetic-custom-workflow",
+            "version": 3,
+            "name": "保留原配置",
+            "description": "只更新说明时不得重置步骤",
+            "definition": {
+                "on_failure": "stop",
+                "steps": [
+                    {"id": "first", "type": "device_status"},
+                    {"id": "second", "type": "execution_summary"},
+                ],
+            },
+        }
+        calls = self._run_dialog(original)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0], (
+            "update", original["workflow_id"], original["version"],
+            original["name"], original["description"], original["definition"],
+        ))
+
+
+
 if __name__ == "__main__":
     unittest.main()
