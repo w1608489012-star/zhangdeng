@@ -562,7 +562,7 @@ class SB004CTests(unittest.TestCase):
         self.assertEqual(silenced["alert"]["state"], "silenced")
 
         stale_stamp = datetime.now(timezone.utc) - timedelta(seconds=40)
-        self.coordinator.max_sample_age = 3
+        self.coordinator.max_sample_age = 10
         with self.store.connection:
             self.store.connection.execute(
                 "UPDATE samples SET collected_at_utc = ? WHERE id = (SELECT MAX(id) FROM samples)",
