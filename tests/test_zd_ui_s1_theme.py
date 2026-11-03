@@ -146,12 +146,63 @@ def test_shared_styles_apply_typography_density_and_focus_without_touching_s1(de
 
     configure_ui_styles(style, prefs, "Microsoft YaHei UI")
 
-    assert style.configured["TButton"]["focuscolor"] == ui_palette(prefs)["focus"]
+    palette = ui_palette(prefs)
+    assert style.configured["TButton"]["focuscolor"] == palette["focus"]
+    assert style.configured["TButton"]["relief"] == "flat"
+    assert style.configured["TLabelframe"]["borderwidth"] == 0
+    assert style.configured["SB.Card.TLabelframe"]["borderwidth"] == 0
+    assert style.configured["SB.Card.TLabelframe"]["relief"] == "flat"
+    assert style.configured["SB.Primary.TButton"]["background"] == palette["accent"]
+    assert style.configured["SB.Primary.TButton"]["foreground"] == palette["accent_fg"]
+    assert style.configured["SB.Primary.TButton"]["focuscolor"] == palette["focus"]
     assert style.configured["TEntry"]["font"] == ("Microsoft YaHei UI", FONT_BODY_PT)
     assert style.configured["Treeview"]["rowheight"] == rowheight
     assert style.configured["SB.Muted.TLabel"]["font"] == ("Microsoft YaHei UI", FONT_DETAIL_PT)
     assert style.configured["S1.TFrame"] == s1_before
     assert style.configured["."]["font"] == ("Microsoft YaHei UI", FONT_BODY_PT)
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_primary_action_uses_theme_accent_and_visible_focus(theme):
+    style = _Style()
+    preferences = UIPreferences(theme=theme)
+    palette = ui_palette(preferences)
+    configure_ui_styles(style, preferences, "Microsoft YaHei UI")
+    primary = style.configured["SB.Primary.TButton"]
+    assert primary["background"] == palette["accent"]
+    assert primary["foreground"] == palette["accent_fg"]
+    assert primary["focuscolor"] == palette["focus"]
+    assert primary["focusthickness"] == 2
+    assert primary["relief"] == "flat"
+
+
+def test_main_monitor_footer_keeps_compact_primary_and_exit_actions(monkeypatch):
+    from super_brain import app as app_module
+
+    created = []
+
+    class _Widget:
+        def __init__(self, **kwargs):
+            self.options = kwargs
+            self.pack_options = None
+
+        def pack(self, **kwargs):
+            self.pack_options = kwargs
+
+    fake_ttk = SimpleNamespace(
+        Frame=lambda *_args, **_kwargs: _Widget(),
+        Button=lambda _parent, **kwargs: created.append(_Widget(**kwargs)) or created[-1],
+    )
+    monkeypatch.setattr(app_module, "ttk", fake_ttk)
+    start = app_module.build_main_monitor_controls(object(), lambda: None, lambda: None)
+
+    assert start is created[0]
+    assert start.options["style"] == "SB.Primary.TButton"
+    assert start.options["width"] == 18
+    assert created[1].options["text"] == "退出"
+    assert created[1].options["width"] == 14
+    assert created[0].pack_options == {"side": "left"}
+    assert created[1].pack_options == {"side": "right"}
 
 
 def test_shared_style_refresh_does_not_reenter_ttk_theme_after_s1_pages_exist():
@@ -229,11 +280,14 @@ def test_real_ttk_styles_use_the_shared_s1_typography_tokens():
             "SB.Title.TLabel": FONT_TITLE_PT,
             "SB.PageTitle.TLabel": FONT_TITLE_PT,
             "SB.Section.TLabel": FONT_SECTION_PT,
+            "SB.Primary.TButton": FONT_BODY_PT,
             "SB.Muted.TLabel": FONT_DETAIL_PT,
         }
         for style_name, point_size in expected.items():
             resolved = style.lookup(style_name, "font")
             assert tkfont.Font(root=root, font=resolved).actual("size") == point_size
+        assert style.lookup("SB.Card.TLabelframe", "relief") == "flat"
+        assert int(style.lookup("SB.Card.TLabelframe", "borderwidth")) == 0
     finally:
         root.destroy()
 
@@ -242,6 +296,9 @@ def test_s1_styles_expose_selected_and_keyboard_focus_states_for_controls():
     style = _Style()
     tokens = apply_s1_styles(style, "dark", "Microsoft YaHei UI")
     assert style.configured["S1.TButton"]["focuscolor"] == tokens.focus
+    assert style.configured["S1.TButton"]["relief"] == "flat"
+    assert style.configured["S1.TLabelframe"]["borderwidth"] == 0
+    assert style.configured["S1.TLabelframe"]["relief"] == "flat"
     assert style.configured["S1.TEntry"]["focusthickness"] >= 2
     assert style.mapped["S1.Nav.TButton"]["background"][1] == ("pressed", tokens.selection_bg)
     assert style.mapped["S1.Treeview"]["background"] == [("selected", tokens.selection_bg)]

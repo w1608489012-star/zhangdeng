@@ -82,10 +82,13 @@ def build_main_monitor_controls(parent, toggle_callback, close_callback):
     """Create the persistent bottom-row controls and return the monitor button."""
     controls = ttk.Frame(parent, style="SB.TFrame")
     controls.pack(side="bottom", fill="x", pady=(8, 0))
-    toggle_button = ttk.Button(controls, text="开始监测", command=toggle_callback)
-    toggle_button.pack(side="left", fill="x", expand=True)
-    ttk.Button(controls, text="退出", command=close_callback).pack(
-        side="left", fill="x", expand=True, padx=(6, 0),
+    toggle_button = ttk.Button(
+        controls, text="开始监测", command=toggle_callback,
+        style="SB.Primary.TButton", width=18,
+    )
+    toggle_button.pack(side="left")
+    ttk.Button(controls, text="退出", command=close_callback, width=14).pack(
+        side="right",
     )
     return toggle_button
 

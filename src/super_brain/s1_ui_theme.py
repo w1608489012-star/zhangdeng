@@ -187,7 +187,7 @@ def apply_s1_styles(style, theme: str, font_family: str) -> S1Tokens:
 
     style.configure(
         "S1.TLabelframe", background=tokens.surface, foreground=tokens.text,
-        bordercolor=tokens.border, relief="solid",
+        bordercolor=tokens.border, borderwidth=0, relief="flat",
     )
     style.configure(
         "S1.TLabelframe.Label", background=tokens.surface, foreground=tokens.text,
@@ -196,7 +196,7 @@ def apply_s1_styles(style, theme: str, font_family: str) -> S1Tokens:
     style.configure(
         "S1.TButton", background=tokens.surface, foreground=tokens.text,
         bordercolor=tokens.border, focuscolor=tokens.focus, focusthickness=2,
-        font=detail,
+        borderwidth=1, relief="flat", font=detail,
     )
     style.map(
         "S1.TButton",
@@ -207,7 +207,7 @@ def apply_s1_styles(style, theme: str, font_family: str) -> S1Tokens:
     style.configure(
         "S1.Nav.TButton", background=tokens.surface, foreground=tokens.text,
         bordercolor=tokens.border, focuscolor=tokens.focus, focusthickness=2,
-        font=detail,
+        borderwidth=1, relief="flat", font=detail,
     )
     style.map(
         "S1.Nav.TButton",

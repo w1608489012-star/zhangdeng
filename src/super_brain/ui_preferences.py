@@ -230,7 +230,7 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
     style.configure(
         "TButton", background=palette["surface"], foreground=palette["fg"],
         bordercolor=palette["border"], focuscolor=palette["focus"],
-        focusthickness=2, padding=pad, font=body_font,
+        focusthickness=2, borderwidth=1, relief="flat", padding=pad, font=body_font,
     )
     style.map(
         "TButton",
@@ -276,7 +276,7 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
     )
     style.configure(
         "TLabelframe", background=palette["bg"], foreground=palette["fg"],
-        bordercolor=palette["border"], padding=pad,
+        bordercolor=palette["border"], borderwidth=0, relief="flat", padding=pad,
     )
     style.configure(
         "TLabelframe.Label", background=palette["bg"], foreground=palette["fg"],
@@ -342,7 +342,7 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
     style.configure("SB.Subdued.TLabel", background=palette["bg"], foreground=palette["muted"], font=detail_font)
     style.configure(
         "SB.Card.TLabelframe", background=palette["surface"], foreground=palette["fg"],
-        padding=pad, bordercolor=palette["border"], borderwidth=1, relief="solid",
+        padding=pad, bordercolor=palette["border"], borderwidth=0, relief="flat",
     )
     style.configure(
         "SB.Card.TLabelframe.Label", background=palette["surface"],
@@ -351,7 +351,8 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
     style.configure(
         "SB.Nav.TButton", anchor="w", background=palette["surface"],
         foreground=palette["fg"], bordercolor=palette["border"],
-        focuscolor=palette["focus"], focusthickness=2, padding=pad, font=body_font,
+        focuscolor=palette["focus"], focusthickness=2, borderwidth=1,
+        relief="flat", padding=pad, font=body_font,
     )
     style.map(
         "SB.Nav.TButton",
@@ -361,6 +362,21 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
                     ("active", palette["fg"])],
         bordercolor=[("focus", palette["focus"]), ("pressed", palette["focus"])],
     )
+    style.configure(
+        "SB.Primary.TButton", background=palette["accent"],
+        foreground=palette["accent_fg"], bordercolor=palette["accent"],
+        focuscolor=palette["focus"], focusthickness=2, borderwidth=1,
+        relief="flat", padding=pad, font=body_font,
+    )
+    style.map(
+        "SB.Primary.TButton",
+        background=[("disabled", palette["surface"]), ("pressed", palette["accent"]),
+                    ("active", palette["hover"])],
+        foreground=[("disabled", palette["muted"]), ("pressed", palette["accent_fg"]),
+                    ("active", palette["fg"])],
+        bordercolor=[("focus", palette["focus"]), ("pressed", palette["focus"])],
+    )
+
     for style_name, color in (
         ("SB.Success.TLabel", palette["success"]),
         ("SB.Warning.TLabel", palette["warning"]),
