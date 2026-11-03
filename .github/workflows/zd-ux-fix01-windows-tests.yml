@@ -27,14 +27,14 @@ jobs:
       - name: Check out exact product source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.product_sha }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.product_sha || 'e0d5a0c0ae748d7147f6281fb6de9fc2dfd619b0' }}
           path: candidate
           persist-credentials: false
 
       - name: Verify product commit
         shell: pwsh
         env:
-          EXPECTED_PRODUCT_SHA: ${{ inputs.product_sha }}
+          EXPECTED_PRODUCT_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.product_sha || 'e0d5a0c0ae748d7147f6281fb6de9fc2dfd619b0' }}
         run: |
           $ErrorActionPreference = 'Stop'
           $candidatePath = Join-Path $env:GITHUB_WORKSPACE 'candidate'
