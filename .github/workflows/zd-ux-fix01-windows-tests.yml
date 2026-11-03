@@ -1,6 +1,8 @@
 name: ZD UX FIX01 Windows tests
 
 on:
+  push:
+    branches: [zd-ux-fix01-qa]
   workflow_dispatch:
     inputs:
       product_sha:
