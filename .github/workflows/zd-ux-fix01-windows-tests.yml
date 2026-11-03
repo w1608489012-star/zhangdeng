@@ -8,7 +8,7 @@ on:
       product_sha:
         description: Exact product commit to test
         required: true
-        default: "f1fc5d7aee43314b8b0d828af38efc68119308f2"
+        default: "5ed9ab2ea1f173cd6ce1e2db099764628d6b2edc"
         type: string
 
 permissions:
@@ -27,14 +27,14 @@ jobs:
       - name: Check out exact product source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.product_sha || 'f1fc5d7aee43314b8b0d828af38efc68119308f2' }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.product_sha || '5ed9ab2ea1f173cd6ce1e2db099764628d6b2edc' }}
           path: candidate
           persist-credentials: false
 
       - name: Verify product commit
         shell: pwsh
         env:
-          EXPECTED_PRODUCT_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.product_sha || 'f1fc5d7aee43314b8b0d828af38efc68119308f2' }}
+          EXPECTED_PRODUCT_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.product_sha || '5ed9ab2ea1f173cd6ce1e2db099764628d6b2edc' }}
         run: |
           $ErrorActionPreference = 'Stop'
           $candidatePath = Join-Path $env:GITHUB_WORKSPACE 'candidate'
@@ -66,5 +66,12 @@ jobs:
           $env:PYTHONPATH = Join-Path (Get-Location) 'src'
           python -m compileall -q src tests
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # One exact-SHA Windows run: targeted native-file regression plus complete suite.
+          # Capture both outcomes even when the targeted suite fails.
+          python -m pytest -q -ra tests/test_v03b.py
+          $targetedExit = $LASTEXITCODE
+          "RENAME_TARGETED_EXIT=$targetedExit" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
           python -m pytest -q -ra
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $fullExit = $LASTEXITCODE
+          "FULL_PYTEST_EXIT=$fullExit" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          if ($targetedExit -ne 0 -or $fullExit -ne 0) { throw "Test gate failed: targeted=$targetedExit full=$fullExit" }
