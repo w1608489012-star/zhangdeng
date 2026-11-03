@@ -1,0 +1,68 @@
+name: ZD UX FIX01 Windows tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      product_sha:
+        description: Exact product commit to test
+        required: true
+        default: "e0d5a0c0ae748d7147f6281fb6de9fc2dfd619b0"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zd-ux-fix01-windows-tests-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows-tests:
+    name: Windows 2022 full test suite
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - name: Check out exact product source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.product_sha }}
+          path: candidate
+          persist-credentials: false
+
+      - name: Verify product commit
+        shell: pwsh
+        env:
+          EXPECTED_PRODUCT_SHA: ${{ inputs.product_sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $candidatePath = Join-Path $env:GITHUB_WORKSPACE 'candidate'
+          $actual = (& git -C $candidatePath rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -cne $env:EXPECTED_PRODUCT_SHA) {
+            throw "Product source mismatch: $actual"
+          }
+          "PRODUCT_SHA=$actual" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Set up fixed Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+          check-latest: false
+
+      - name: Install pinned test dependency
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python --version
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir --only-binary=:all: -r (Join-Path $env:GITHUB_WORKSPACE 'candidate\requirements-test.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Compile and run complete test suite
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-Location (Join-Path $env:GITHUB_WORKSPACE 'candidate')
+          $env:PYTHONPATH = Join-Path (Get-Location) 'src'
+          python -m compileall -q src tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest -q -ra
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
