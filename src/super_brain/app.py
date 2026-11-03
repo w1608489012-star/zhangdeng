@@ -2155,6 +2155,9 @@ class SuperBrainApp:
         frame = ttk.Frame(window, padding=12)
         frame.pack(fill="both", expand=True)
         ttk.Label(
+            frame, text="技能中心与任务记录", style="SB.PageTitle.TLabel",
+        ).pack(anchor="w", pady=(0, 4))
+        ttk.Label(
             frame,
             text="掌灯内置功能不具备联网权限。文件整理只作用于已授权目录；修改前会展示计划，并由你逐次确认。",
             wraplength=1000,
@@ -3002,17 +3005,18 @@ class SuperBrainApp:
         frame = ttk.Frame(window, padding=12)
         frame.pack(fill="both", expand=True)
         ttk.Label(
+            frame, text="历史趋势分析", style="SB.PageTitle.TLabel",
+        ).pack(anchor="w", pady=(0, 4))
+        ttk.Label(
             frame,
             text="汇总只描述数据库中实际记录的数据；缺失和采样空档会单独说明，不作预测。",
             wraplength=850,
         ).pack(anchor="w", pady=(0, 8))
-        text = tk.Text(frame, wrap="none", state="disabled")
+        text = tk.Text(frame, wrap="word", state="disabled")
         y_scroll = ttk.Scrollbar(frame, orient="vertical", command=text.yview)
-        x_scroll = ttk.Scrollbar(frame, orient="horizontal", command=text.xview)
-        text.configure(yscrollcommand=y_scroll.set, xscrollcommand=x_scroll.set)
+        text.configure(yscrollcommand=y_scroll.set)
         text.pack(side="left", fill="both", expand=True)
         y_scroll.pack(side="right", fill="y")
-        x_scroll.pack(side="bottom", fill="x")
 
         def refresh() -> None:
             content = self.trends.format_text()
