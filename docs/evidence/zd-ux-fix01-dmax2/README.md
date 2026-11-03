@@ -68,9 +68,11 @@
 - 定向真实 Tk + 集成回归：**89 passed / 0 failed**，4.20 秒。
 - 编译检查：`python -m compileall -q src tests`，通过。
 - 真实截图使用新建临时目录与合成 SQLite；没有读取或写入正式数据库。设备卡显示等待样本状态；未保留主机硬件信息。临时数据目录在采集后删除。
-- 完整 Windows Server 2022 CI 将在该 PR 最终 HEAD 上核验；不要将旧 SHA 的 736/6/0 结果当作本轮结果。
+- Windows Server 2022 全量 CI = **UNKNOWN**。PR 更新没有触发可用的全量工作流；可用的精确 SHA 工作流需手动派发，但本轮 GitHub 接口不提供 dispatch，浏览器操作又在当前 URL 安全校验处停止。本轮没有改 workflow 或 QA 分支绕过限制。父提交 d8fde73 的 736/6/0 不代表本轮。
 
 测试原始摘要见 [test-results.txt](test-results.txt)。
+本机全量套件尝试（非 CI）：**250 passed / 6 failed / 4 skipped**，22.23 秒。该目录是验证镜像而非完整 Git checkout：有构建脚本/requirements-build 缺失、历史 SQLite fixture 缺失，并混入来自另一个工作目录的测试文件；因此不能将这次结果当作 PR 源码的全量回归。六项失败 ID 和来源列在 test-results.txt。
+
 
 ## 文件清单、回退与状态
 
