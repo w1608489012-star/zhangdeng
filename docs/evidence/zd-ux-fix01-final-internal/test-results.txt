@@ -1,0 +1,24 @@
+ZD-UX-FIX01 集中定向回归记录
+环境：Windows Codex desktop；Python 3.12.4；Tk 8.6.14
+数据：合成服务/测试隔离数据，无正式用户数据库
+
+命令：
+python -m compileall -q src tests
+python -m pytest -q -ra tests/test_zd_ux_fix01_visual_hierarchy.py tests/test_zd_ui_s1_theme.py tests/test_sb005e_navigation.py tests/test_g6b_win01_fix01_layout.py tests/test_g6b_win01_fix02_monitor_poll.py tests/test_v04c.py tests/test_workflow.py tests/test_sb006c_g1.py tests/test_v04a.py tests/test_sb007b_g3_personal_knowledge.py tests/test_sb007c_g4_personal_skill_templates.py
+
+结果：
+compileall: PASS
+pytest: 219 passed, 4 skipped, 0 failed (45.79s)
+跳过原因：2 项需要 time.tzset 进程时区切换（当前 Python 平台不提供）；1 项需要创建符号链接（当前运行环境拒绝）；1 项 Tk 初始化偶发无法加载已安装的 Tcl/Tk 脚本。
+
+真实 Tk 专项（各自新进程，每项 `1 passed`）：
+- test_dmax_home_workspace_and_settings_hierarchy_with_real_tk
+- test_tk_scaling_simulation_keeps_primary_home_controls_reachable
+- test_inline_pages_use_shared_titles_and_permissions_tabs_show_empty_states
+- test_health_record_action_buttons_fit_visible_900px_window
+- test_workflow_center_shows_explanatory_empty_states_with_real_tk
+合并运行时有一次 Tk 初始化脚本加载间歇性失败，导致该运行 1 项跳过；隔离各检查可通过。该环境不稳定性保留为风险。
+
+基线 Windows CI（仅 PR HEAD f1fc5d7aee43314b8b0d828af38efc68119308f2）：
+Run 41589539009 — Windows Server 2022 / Python 3.13.17 — 737 passed / 6 skipped / 0 failed。
+这不是本轮新候选 SHA 的 CI 结果。

@@ -13,6 +13,7 @@ from super_brain.automation_gui import AutomationCenterWindow
 from super_brain.settings_gui import SettingsCenterWindow
 from super_brain.s1_ui_theme import tokens_for_theme
 from super_brain.ui_preferences import UIPreferences, apply_preferences
+from super_brain.workflow_gui import WorkflowCenterWindow
 
 
 def _new_root():
@@ -32,6 +33,12 @@ def _buttons_below(widget):
             result.append(child)
         result.extend(_buttons_below(child))
     return result
+
+
+def _walk_widgets(widget):
+    yield widget
+    for child in widget.winfo_children():
+        yield from _walk_widgets(child)
 
 
 def test_dmax_home_workspace_and_settings_hierarchy_with_real_tk():
@@ -172,5 +179,221 @@ def test_tk_scaling_simulation_keeps_primary_home_controls_reachable():
             assert app.toggle_button.winfo_ismapped()
             assert app.toggle_button.winfo_width() > 0
     finally:
+        root.destroy()
+
+
+def test_inline_pages_use_shared_titles_and_permissions_tabs_show_empty_states():
+    root = _new_root()
+    app = app_module.SuperBrainApp.__new__(app_module.SuperBrainApp)
+    app.root = root
+    app._simple_windows = {}
+    app._skills_window = None
+    app._skills_refresh_callback = None
+    app._skills_navigation_callback = None
+    app.task_service = SimpleNamespace(
+        skills=SimpleNamespace(list=lambda: []),
+        set_skill_enabled=Mock(),
+    )
+    app.store = SimpleNamespace(
+        latest_device_facts=lambda: [],
+        device_fact_history=lambda: [],
+        diagnostic_records=lambda *_args: [],
+        health_cases=lambda: [],
+        health_notes=lambda *_args: [],
+        case_occurrences=lambda *_args: [],
+        application_targets=lambda: [],
+        list_tasks=lambda *_args: [],
+        permission_audit=lambda *_args: [],
+    )
+    apply_preferences(ttk.Style(root), root, UIPreferences())
+    try:
+        app.open_device_profile()
+        app.open_health_records()
+        app.open_skills_center(tab="apps")
+        root.update_idletasks()
+
+        health_window = app._simple_windows["health_records"]
+        health_frame = next(
+            widget for widget in health_window.winfo_children()
+            if isinstance(widget, ttk.Frame)
+        )
+        health_toolbar = health_frame.winfo_children()[-1]
+        action_rows = health_toolbar.winfo_children()
+        expected_action_rows = (
+            ["新建人工记录", "添加处理动作", "添加观察记录", "添加处理结果"],
+            ["添加待确认问题", "确认单个问题", "标记为已解决", "刷新"],
+        )
+        assert len(action_rows) == len(expected_action_rows)
+        for row, expected_labels in zip(action_rows, expected_action_rows):
+            buttons = [widget for widget in row.winfo_children() if isinstance(widget, ttk.Button)]
+            assert [button.cget("text") for button in buttons] == expected_labels
+
+        for window, title in (
+            (app._simple_windows["device_profile"], "设备档案中心"),
+            (app._simple_windows["health_records"], "故障与健康记录"),
+        ):
+            matches = [
+                widget for widget in _walk_widgets(window)
+                if isinstance(widget, ttk.Label) and widget.cget("text") == title
+            ]
+            assert len(matches) == 1
+            assert matches[0].cget("style") == "SB.PageTitle.TLabel"
+
+        skills_window = app._skills_window
+        assert skills_window is not None
+        empty_states = {
+            widget.cget("text"): widget
+            for widget in _walk_widgets(skills_window)
+            if isinstance(widget, ttk.Label)
+            and widget.cget("text") in {
+                "暂无可用技能记录。",
+                "还没有登记应用。选择“登记应用路径”后，授权状态会显示在这里。",
+                "暂无任务执行记录。",
+            }
+        }
+        assert set(empty_states) == {
+            "暂无可用技能记录。",
+            "还没有登记应用。选择“登记应用路径”后，授权状态会显示在这里。",
+            "暂无任务执行记录。",
+        }
+        assert all(widget.winfo_manager() == "place" for widget in empty_states.values())
+    finally:
+        root.destroy()
+
+
+def test_health_record_action_buttons_fit_visible_900px_window():
+    root = _new_root()
+    app = app_module.SuperBrainApp.__new__(app_module.SuperBrainApp)
+    app.root = root
+    app._simple_windows = {}
+    app.store = SimpleNamespace(
+        health_cases=lambda: [],
+        health_notes=lambda *_args: [],
+        case_occurrences=lambda *_args: [],
+        diagnostic_records=lambda *_args: [],
+    )
+    apply_preferences(ttk.Style(root), root, UIPreferences())
+    try:
+        root.deiconify()
+        app.open_health_records()
+        window = app._simple_windows["health_records"]
+        window.geometry("900x650+20+20")
+        window.lift()
+        window.wait_visibility()
+        root.update()
+        root.update_idletasks()
+
+        assert window.winfo_ismapped()
+        frame = next(widget for widget in window.winfo_children() if isinstance(widget, ttk.Frame))
+        toolbar = frame.winfo_children()[-1]
+        rows = toolbar.winfo_children()
+        expected_action_rows = (
+            ["新建人工记录", "添加处理动作", "添加观察记录", "添加处理结果"],
+            ["添加待确认问题", "确认单个问题", "标记为已解决", "刷新"],
+        )
+        assert len(rows) == len(expected_action_rows)
+        for row, expected_labels in zip(rows, expected_action_rows):
+            buttons = [widget for widget in row.winfo_children() if isinstance(widget, ttk.Button)]
+            assert [button.cget("text") for button in buttons] == expected_labels
+            assert row.winfo_ismapped(), [
+                (type(widget).__name__, widget.winfo_manager(), widget.winfo_ismapped(),
+                 widget.winfo_width(), widget.winfo_height(),
+                 widget.winfo_reqwidth(), widget.winfo_reqheight())
+                for widget in (window, frame, toolbar, row)
+            ]
+            assert row.winfo_width() > 0
+            assert all(button.winfo_ismapped() for button in buttons)
+            assert all(button.winfo_x() + button.winfo_width() <= row.winfo_width() for button in buttons)
+    finally:
+        root.destroy()
+
+
+def test_workflow_center_shows_explanatory_empty_states_with_real_tk():
+    root = _new_root()
+
+    class EmptyWorkflowService:
+        def __init__(self):
+            self.workflows = []
+
+        def list_workflows(self):
+            return self.workflows
+
+        @staticmethod
+        def list_runs(*, limit):
+            return []
+
+        @staticmethod
+        def pending_approvals():
+            return []
+
+        def get_workflow(self, workflow_id):
+            return next(
+                (row for row in self.workflows if row["workflow_id"] == workflow_id),
+                None,
+            )
+
+    service = EmptyWorkflowService()
+    window = None
+    apply_preferences(ttk.Style(root), root, UIPreferences())
+    try:
+        root.deiconify()
+        window = WorkflowCenterWindow(root, service, Mock())
+        window.window.geometry("1080x760+20+20")
+        window.window.wait_visibility()
+        root.update()
+        root.update_idletasks()
+
+        assert window.workflow_list.size() == 0
+        assert not window.run_list.get_children()
+        assert window.approval_list.size() == 0
+        panes = next(
+            widget for widget in window.window.winfo_children()[0].winfo_children()
+            if isinstance(widget, ttk.Panedwindow)
+        )
+        left_buttons = {
+            button.cget("text"): button
+            for button in _buttons_below(panes.winfo_children()[0])
+        }
+        expected_workflow_buttons = {
+            "新建", "编辑", "复制", "启用 / 停用",
+            "预览并运行", "创建两个内置示例", "删除配置",
+        }
+        assert expected_workflow_buttons.issubset(left_buttons)
+        for label in expected_workflow_buttons:
+            button = left_buttons[label]
+            assert button.winfo_ismapped()
+            parent_width = button.master.winfo_width()
+            assert button.winfo_x() + button.winfo_width() <= parent_width
+        advanced_check = window._advanced_details_check
+        assert advanced_check.winfo_ismapped()
+        assert advanced_check.winfo_width() >= advanced_check.winfo_reqwidth()
+        assert advanced_check.winfo_x() + advanced_check.winfo_width() <= advanced_check.master.winfo_width()
+        for label, expected in (
+            (window.workflow_empty_label, "暂无工作流。"),
+            (window.run_empty_label, "暂无运行记录。"),
+            (window.approval_empty_label, "暂无待审批操作计划。"),
+        ):
+            assert expected in label.cget("text")
+            assert label.winfo_manager() == "place"
+            assert label.winfo_ismapped()
+        assert "没有可显示的工作流步骤" in window.workflow_detail.get("1.0", tk.END)
+        assert "暂无逐步运行详情" in window.run_detail.get("1.0", tk.END)
+
+        service.workflows.append({
+            "workflow_id": "synthetic-workflow",
+            "name": "合成工作流",
+            "description": "仅用于空态切换测试。",
+            "version": 1,
+            "enabled": False,
+            "authorized_version": None,
+            "definition": {"steps": []},
+        })
+        window.refresh()
+        root.update_idletasks()
+        assert window.workflow_empty_label.winfo_manager() == ""
+        assert window.workflow_list.size() == 1
+    finally:
+        if window is not None:
+            window.close()
         root.destroy()
 

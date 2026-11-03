@@ -1,0 +1,25 @@
+{
+  "capture_method": "真实可见 Tk 窗口；按窗口标题与进程归属只读匹配目标 HWND，仅保存目标应用客户区像素",
+  "data": "合成空服务、测试隔离数据；未读取正式数据库",
+  "runtime": {
+    "python": "3.12.4",
+    "tk": "8.6.14"
+  },
+  "display": {
+    "desktop_pixels": "1536x864",
+    "window_dpi_api": 96,
+    "tk_scaling": 1.334646962233169,
+    "note": "Tk scaling 与 Windows 系统 DPI 独立；96 DPI API 结果不代表已验证 100%/125%/150% 系统缩放。"
+  },
+  "windows": [
+    {"file":"home-light.png","client":"1366x768"},
+    {"file":"quick-commands-light.png","client":"820x590"},
+    {"file":"skills-apps-empty-after-fix.png","client":"1050x720"},
+    {"file":"skills-built-in-catalog.png","client":"1050x720"},
+    {"file":"tasks-audit-empty-after-fix.png","client":"1050x720"},
+    {"file":"device-profile-after-fix.png","client":"900x700"},
+    {"file":"health-records-after-fix.png","client":"900x650"},
+    {"file":"workflow-center-synthetic.png","client":"1080x760","theme":"light"},
+    {"file":"workflow-center-dark-synthetic.png","client":"1080x760","theme":"dark"}
+  ]
+}

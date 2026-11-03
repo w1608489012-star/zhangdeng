@@ -2176,8 +2176,14 @@ class SuperBrainApp:
         tabs.add(apps_tab, text="授权应用与执行")
         tabs.add(tasks_tab, text="任务日志与权限审计")
 
-        skill_list = tk.Listbox(skills_tab, activestyle="none", height=8)
+        skill_list_frame = ttk.Frame(skills_tab)
+        skill_list_frame.pack(fill="x", expand=False)
+        skill_list = tk.Listbox(skill_list_frame, activestyle="none", height=8)
         skill_list.pack(fill="x", expand=False)
+        skill_empty_label = ttk.Label(
+            skill_list_frame, text="暂无可用技能记录。", style="SB.Muted.TLabel",
+        )
+        skill_empty_label.place(relx=0.5, rely=0.5, anchor="center")
         skill_ids: list[str] = []
         skill_details = tk.Text(skills_tab, height=8, wrap="word", state="disabled")
         skill_details.pack(fill="both", expand=True, pady=(8, 4))
@@ -2192,8 +2198,11 @@ class SuperBrainApp:
                 skill_ids.append(item.manifest.skill_id)
                 skill_list.insert(tk.END, _skill_list_label(item.manifest, item.enabled))
             if skill_ids:
+                skill_empty_label.place_forget()
                 skill_list.selection_set(0)
                 render_skill_detail()
+            else:
+                skill_empty_label.place(relx=0.5, rely=0.5, anchor="center")
 
         def render_skill_detail(_event: object = None) -> None:
             selection = skill_list.curselection()
@@ -2240,8 +2249,16 @@ class SuperBrainApp:
             text="登记只保存你选定的 .exe 路径。停用会撤销启动授权但保留档案与历史；更换路径需重新登记。",
             wraplength=980,
         ).pack(anchor="w", pady=(0, 6))
-        app_list = tk.Listbox(apps_tab, activestyle="none", height=8)
+        app_list_frame = ttk.Frame(apps_tab)
+        app_list_frame.pack(fill="both", expand=True)
+        app_list = tk.Listbox(app_list_frame, activestyle="none", height=8)
         app_list.pack(fill="both", expand=True)
+        app_empty_label = ttk.Label(
+            app_list_frame,
+            text="还没有登记应用。选择“登记应用路径”后，授权状态会显示在这里。",
+            style="SB.Muted.TLabel", wraplength=820, justify="center",
+        )
+        app_empty_label.place(relx=0.5, rely=0.5, anchor="center")
         app_ids: list[int] = []
 
         def render_apps() -> None:
@@ -2255,7 +2272,10 @@ class SuperBrainApp:
                     f"#{item['id']}｜{item['display_name']}｜{state}\n  {item['executable_path']}",
                 )
             if app_ids:
+                app_empty_label.place_forget()
                 app_list.selection_set(0)
+            else:
+                app_empty_label.place(relx=0.5, rely=0.5, anchor="center")
 
         def register_app() -> None:
             selected_path = filedialog.askopenfilename(
@@ -2325,8 +2345,14 @@ class SuperBrainApp:
         task_detail_frame = ttk.Frame(task_pane)
         task_pane.add(task_list_frame, weight=1)
         task_pane.add(task_detail_frame, weight=2)
-        task_list = tk.Listbox(task_list_frame, activestyle="none")
+        task_list_host = ttk.Frame(task_list_frame)
+        task_list_host.pack(fill="both", expand=True)
+        task_list = tk.Listbox(task_list_host, activestyle="none")
         task_list.pack(fill="both", expand=True)
+        task_empty_label = ttk.Label(
+            task_list_host, text="暂无任务执行记录。", style="SB.Muted.TLabel",
+        )
+        task_empty_label.place(relx=0.5, rely=0.5, anchor="center")
         task_details = tk.Text(task_detail_frame, wrap="word", state="disabled")
         task_details.pack(fill="both", expand=True)
         task_ids: list[str] = []
@@ -2419,9 +2445,11 @@ class SuperBrainApp:
                     f"{task['created_at_utc']}｜{skill_label(task['skill_id'])}｜{_task_status_label(str(task['status']))}",
                 )
             if task_ids:
+                task_empty_label.place_forget()
                 task_list.selection_set(0)
                 render_task_detail()
             else:
+                task_empty_label.place(relx=0.5, rely=0.5, anchor="center")
                 task_details.configure(state="normal")
                 task_details.delete("1.0", tk.END)
                 task_details.insert("1.0", "暂无任务执行记录")
@@ -2831,8 +2859,11 @@ class SuperBrainApp:
         content = ttk.Frame(window, padding=12)
         content.pack(fill="both", expand=True)
         ttk.Label(
+            content, text="设备档案中心", style="SB.PageTitle.TLabel",
+        ).pack(anchor="w", pady=(0, 4))
+        ttk.Label(
             content,
-            text="自动采集值只在本机读取；人工补录会单独标记来源。档案记载的是检测时信息，不会改写实时采样。",
+            text="自动采集值只在本机读取；人工补录会单独标记来源。档案记载的是检测时信息，不会改写实时采样。"
             wraplength=850,
         ).pack(anchor="w", pady=(0, 8))
         display = tk.Text(content, height=17, wrap="word", state="disabled")
@@ -3042,11 +3073,13 @@ class SuperBrainApp:
         frame = ttk.Frame(window, padding=12)
         frame.pack(fill="both", expand=True)
         ttk.Label(
+            frame, text="故障与健康记录", style="SB.PageTitle.TLabel",
+        ).pack(anchor="w", pady=(0, 4))
+        ttk.Label(
             frame,
-            text="本地候选异常会按规则类别关联；人工记录可补充排查过程与待确认问题。",
+            text="本地候选异常会按规则类别关联；人工记录可补充排查过程与待确认问题。"
         ).pack(anchor="w", pady=(0, 8))
         panes = ttk.Panedwindow(frame, orient="horizontal")
-        panes.pack(fill="both", expand=True)
         left = ttk.Frame(panes)
         right = ttk.Frame(panes)
         panes.add(left, weight=1)
@@ -3055,6 +3088,11 @@ class SuperBrainApp:
         case_list.pack(fill="both", expand=True)
         detail = tk.Text(right, wrap="word", state="disabled")
         detail.pack(fill="both", expand=True)
+        buttons = ttk.Frame(frame, style="SB.TFrame")
+        buttons.pack(side="bottom", fill="x", pady=(8, 0))
+        button_rows = [ttk.Frame(buttons, style="SB.TFrame") for _ in range(2)]
+        for row_index, button_row in enumerate(button_rows):
+            button_row.pack(fill="x", pady=(0, 4 if row_index == 0 else 0))
         case_ids: list[int] = []
 
         def render_detail() -> None:
@@ -3136,9 +3174,6 @@ class SuperBrainApp:
                 detail.configure(state="disabled")
 
         case_list.bind("<<ListboxSelect>>", lambda _event: render_detail())
-        buttons = ttk.Frame(frame)
-        buttons.pack(fill="x", pady=(8, 0))
-
         def new_case() -> None:
             title = simpledialog.askstring("新建健康记录", "记录标题：", parent=window)
             if not title or not title.strip():
@@ -3238,7 +3273,7 @@ class SuperBrainApp:
             ttk.Button(dialog_buttons, text="取消", command=dialog.destroy).pack(side="left", padx=(8, 0))
             dialog.grab_set()
 
-        for label, command in (
+        for index, (label, command) in enumerate((
             ("新建人工记录", new_case),
             ("添加处理动作", lambda: add_note("action")),
             ("添加观察记录", lambda: add_note("observation")),
@@ -3247,8 +3282,11 @@ class SuperBrainApp:
             ("确认单个问题", confirm_question),
             ("标记为已解决", resolve_case),
             ("刷新", refresh_cases),
-        ):
-            ttk.Button(buttons, text=label, command=command).pack(side="left", padx=(0, 6))
+        )):
+            ttk.Button(button_rows[index // 4], text=label, command=command).pack(
+                side="left", padx=(0, 6),
+            )
+        panes.pack(fill="both", expand=True)
         refresh_cases()
 
     def generate_report(self) -> None:
