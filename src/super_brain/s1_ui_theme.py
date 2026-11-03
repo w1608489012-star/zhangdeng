@@ -25,15 +25,15 @@ class S1Tokens:
 
 
 _LIGHT = S1Tokens(
-    window_bg="#F6F2EA",
+    window_bg="#F6F8FB",
     surface="#FFFFFF",
     field="#FFFFFF",
-    text="#1F2430",
-    muted="#4F5663",
-    selection_bg="#1E2A4A",
+    text="#253247",
+    muted="#536174",
+    selection_bg="#4D68C8",
     selection_fg="#FFFFFF",
-    border="#667085",
-    focus="#0F5B78",
+    border="#8191A8",
+    focus="#4562C4",
     success="#166534",
     warning="#854D0E",
     error="#B42318",
@@ -287,3 +287,4 @@ def apply_s1_styles(style, theme: str, font_family: str) -> S1Tokens:
         foreground=[("active", tokens.text)],
     )
     return tokens
+
