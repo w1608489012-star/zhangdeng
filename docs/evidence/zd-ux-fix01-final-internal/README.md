@@ -2,9 +2,11 @@
 
 ## 范围与结论
 
-依据 PR #35 最新总控要求，继续使用已批准的《微光设计系统 V1.0》，未重选方向或修改业务授权、SQLite 结构、任务执行和用户数据。本报告与本轮源代码、自动化测试及截图由同一提交交付；以包含本报告的 PR HEAD 作为验收对象。
+被测产品代码：`5ed9ab2ea1f173cd6ce1e2db099764628d6b2edc`。PR #35 仍为 Draft，base `zd-ui-copy01@05757caca69c8e86ced627250c488fac116b4138`。
 
-**内部结论：可交总控复核，不能宣称最终验收全部通过。** 本轮定向回归 PASS；最新候选的 Windows 全量 CI 要以本轮提交 SHA 的 Actions 结果为准。Windows 11 Zhangdeng-UAT 标准账户、目标机器实际 100%/125%/150% DPI 和最终用户真实流程仍未做实机验收。
+**内部验收结论：BLOCKED，不能交产品负责人做最终视觉签收。** 本轮 UI 定向组通过，但全量本机候选副本出现 7 项文件重命名执行失败（Windows 原生 API 返回 `WinError 6：句柄无效`）。失败时合成源文件仍在、目标文件未生成；根因尚未查明，禁止修改或绕开原生文件身份及授权校验。当前精确候选 SHA 的 Windows Actions 全量 CI 没有运行。Windows 11 `Zhangdeng-UAT` 标准账户、真实 100%/125%/150% 系统 DPI 与最终操作流程也仍未验收。
+
+前一候选 `a8fb2f80` 的 `app.py` 设备档案说明参数漏逗号，确实造成语法错误；`5ed9ab2ea1f173cd6ce1e2db099764628d6b2edc` 只补回该逗号。修正后的远端 `app.py` 独立 `py_compile` 与候选副本 `compileall` 均通过。视觉截图仍按 `capture-meta.json` 标注其真实捕获来源，不声称所有截图均由最终 SHA 实际渲染。
 
 ## 本轮定点整改
 
@@ -25,7 +27,7 @@
 
 ## 实际 Tk 截图
 
-本目录中新截图均来自真实运行的 Python Tk/ttk 窗口；使用合成空服务，不访问正式数据库。浅深主题的工作流中心截图也来自真实控件渲染，不是概念图。窗口尺寸与环境记录见 [capture-meta.json](capture-meta.json)，截图 SHA-256 见 [SHA256SUMS.txt](SHA256SUMS.txt)。
+本目录截图均为真实 Python Tk/ttk 控件渲染，不是概念图；使用合成空服务，不访问正式数据库。**捕获来源边界：** [capture-meta.json](capture-meta.json) 记录新增页截图来自 `f1fc5d7a...` 加本地 UI-only 补丁的工作副本，而不是本次精确源码 SHA；因此截图证明实际渲染与布局，不证明最终 SHA 的逐屏像素一致性。截图 SHA-256 见 [SHA256SUMS.txt](SHA256SUMS.txt)。
 
 | 页面 | 客户区 | 图片 |
 |---|---:|---|
@@ -60,19 +62,22 @@
 | 设备档案与健康记录 | **PASS（布局/空态）** | 本轮真实 Tk 页面、标题、两行按钮映射测试 | 未写入健康记录或采样真实硬件 |
 | 工作流中心 | **PASS（布局/空态）** | 本轮浅深截图、实际控件可见性；空态到合成工作流状态切换测试 | 未启动工作流、审批或自动化 |
 | 自动化规则/主动协调 | **PARTIAL** | 定向服务与生命周期回归 | 未使用真实计划或外部动作 |
-| 文件工具 | **PARTIAL** | 历史真实 Tk 文件工具截图及搜索/授权/预览测试 | 不执行真实重命名或删除 |
+| 文件工具 | **FAIL（重命名执行）/ PARTIAL（搜索与预览）** | 隔离合成测试覆盖搜索、预览、授权撤销与重命名；本轮 7 项原生重命名执行失败，失败时源文件未动、目标未生成 | 根因和正常 Windows 目标环境兼容性 UNKNOWN；不修改安全关键句柄校验 |
 | 私人资料库、个人技能模板 | **PASS（自动化）** | 隔离数据库与权限相关自动化回归 | 未用真实私人资料；不代表用户库迁移 |
 | 数据格式、关闭及异常恢复 | **PASS（自动化）** | SQLite 兼容、退出、监测恢复及工作流异常回归 | 未触碰正式数据库 |
 
 ## 测试记录
 
-**环境：** Windows Codex 桌面；Python 3.12.4；Tk 8.6.14。所有测试使用隔离临时目录、合成服务和合成数据库；没有读取或写入正式用户资料。
+**被测产品代码 SHA：** `5ed9ab2ea1f173cd6ce1e2db099764628d6b2edc`。环境为 Windows Codex desktop、Python 3.12.4、Tk 8.6.14；候选副本基于 PR base，并装入分支上的候选源码和测试文件；新拉取的精确候选 `app.py` 用于编译及全套回归。测试使用新建临时目录和合成数据，不访问正式用户数据库。
 
-- 编译：`python -m compileall -q src tests` — **PASS**。
-- 定向回归：见 [test-results.txt](test-results.txt)，11 个测试模块：**219 passed / 4 skipped / 0 failed**。
-- 本轮真实 Tk 专项：主工作台/工作空间/设置、Tk scaling 布局、功能页空态、健康按钮尺寸、工作流中心布局与空→有状态切换，5 项均分别在新 Python 进程 **1 passed**。合并运行偶发 Tk 库初始化跳过，见测试记录。
-- 4 项跳过：两项需要进程级时区切换（当前环境不支持 `time.tzset`）；一项需要创建符号链接（当前运行环境拒绝该能力）；一项合并运行中 Tk 初始化脚本加载间歇性失败。其余关键 Tk 检查拆成新进程均通过。这些跳过都不算产品 PASS。
-- 先前 PR HEAD `f1fc5d7aee43314b8b0d828af38efc68119308f2` 的 Windows Server 2022 全量 CI：**Run 41589539009，737 passed / 6 skipped / 0 failed**。这只作为本轮前基线；不替代本轮最终 SHA 的 CI。新 SHA 的全量 CI 状态以 GitHub Actions 为准。
+- `python -m compileall -q src tests`：**PASS**。
+- 定向 UI/核心集成回归：**218 passed / 5 skipped / 0 failed**（35.89 秒）。
+- 全量本机候选副本：**722 passed / 17 skipped / 7 failed**（97.95 秒）。
+- 7 项失败均来自 `tests/test_v03b.py` 的文件重命名执行路径：并发重复请求、跨服务撤权超时、重复确认请求、撤权后的部分失败、撤权等待当前操作、恢复需重新确认、正常重命名规则。底层报告 `WinError 6：句柄无效`；服务结果为 succeeded=0/failed=1。已在新建 `D:\\codex` 测试临时目录复现；根因 UNKNOWN。未修改权限或原生句柄安全代码。
+- 短路径/8.3 别名检查因测试卷不提供别名而跳过；其余跳过涉及符号链接、硬链接、大小写敏感目录、POSIX/Linux 专属行为、进程时区能力和一次 Tcl/Tk 初始化不稳定。跳过不计为 PASS。
+- **精确候选 SHA 的 Windows Actions 全量 CI：UNKNOWN / 未运行。** 当前 SHA `5ed9ab2ea1f173cd6ce1e2db099764628d6b2edc` 无 Actions 运行。Run 41589539009（737 passed/6 skipped/0 failed）只对应旧 SHA `f1fc5d7aee43314b8b0d828af38efc68119308f2`，仅作为旧基线，不能代表当前候选。
+
+完整非 AI 功能入口、边界与数据保持覆盖见[功能验收矩阵](non-ai-functional-matrix.md)。定向命令、失败用例 ID 与计数见 [test-results.txt](test-results.txt)。
 
 ## 安全、风险与回退
 
