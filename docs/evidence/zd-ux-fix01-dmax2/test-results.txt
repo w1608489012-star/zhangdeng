@@ -2,7 +2,7 @@ Dmax 第二轮本机验证摘要
 日期：2026-11-03（Asia/Taipei）
 
 环境：
-- Windows 注册表 ProductName：Windows 10 Pro / 26H2 / build 26300.9818（不是 Windows 11 UAT）
+- 原始 Windows 注册表 ProductName：`Windows 10 Pro`；显示版本 26H2，OS build `26300.9818`；据微软官方版本表（https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information）归类为 **Windows 11 26H2**。这不是用户目标 `Zhangdeng-UAT` 账户的正式 UAT。
 - Python 3.12.4
 - Tcl/Tk 8.6.14
 
