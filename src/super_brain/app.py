@@ -957,6 +957,10 @@ class SuperBrainApp:
             palette = ui_palette(self.ui_preferences)
             self.dashboard_canvas.configure(background=palette["bg"])
             self.history_list.configure(**self._history_list_theme_options())
+            file_workspace = getattr(self, "_file_workspace", None)
+            refresh_file_theme = getattr(file_workspace, "apply_theme_background", None)
+            if callable(refresh_file_theme):
+                refresh_file_theme(palette["bg"])
         except (AttributeError, tk.TclError):
             pass
         self._brand_logo = apply_brand(self.root, theme=self.ui_preferences.theme)
