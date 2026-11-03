@@ -74,7 +74,11 @@ class AutomationCenterWindow:
         ttk.Label(
             outer,
             text="工作空间只保存目标顺序，不授予底层权限。收藏只是快捷入口。剪贴板不会自动监听或保存历史。",
-            wraplength=980,
+            wraplength=980, style="SB.Subtitle.TLabel",
+        ).pack(anchor="w", pady=(0, 8))
+        ttk.Label(
+            outer, text="创建或选择 → 配置并保存 → 预览计划后按提示确认",
+            style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(0, 8))
         self.tabs = ttk.Notebook(outer)
         self.tabs.pack(fill="both", expand=True)
@@ -108,48 +112,50 @@ class AutomationCenterWindow:
         pane.add(right, weight=2)
 
         self.workspace_group = ttk.LabelFrame(
-            left, text="已配置的工作空间", style="SB.Card.TLabelframe",
+            left, text="1 · 选择工作空间", style="SB.Card.TLabelframe",
         )
         self.workspace_group.pack(fill="x")
         self.workspace_list = tk.Listbox(
             self.workspace_group, activestyle="none", height=10,
             relief="flat", borderwidth=0, highlightthickness=1,
         )
-        self.workspace_list.bind(
-            "<<ListboxSelect>>", lambda _event: self.load_selected_workspace(),
-        )
+        self.workspace_list.bind("<<ListboxSelect>>", self._on_workspace_selection)
         self.workspace_empty_label = ttk.Label(
             self.workspace_group,
-            text="还没有工作空间。\n点“新建”添加一个，再选择已登记的应用或目录。保存后，可预览并确认启动顺序。",
+            text="还没有已保存的工作空间。\n点“新建”开始；添加目标并保存后，再预览启动计划。",
             style="SB.Subdued.TLabel", wraplength=280, justify="left",
         )
 
         manage_group = ttk.LabelFrame(
-            left, text="管理工作空间", style="SB.Card.TLabelframe",
+            left, text="草稿与配置操作", style="SB.Card.TLabelframe",
         )
         manage_group.pack(fill="x", pady=(8, 0))
         self.workspace_actions = ttk.Frame(manage_group, style="SB.CardInner.TFrame")
         self.workspace_actions.pack(fill="x")
         for column in range(2):
             self.workspace_actions.grid_columnconfigure(column, weight=1, uniform="workspace-actions")
+        self.workspace_manage_buttons = {}
         for index, (label, command) in enumerate((
             ("新建", self.new_workspace), ("复制", self.copy_workspace),
             ("启用 / 停用", self.toggle_workspace), ("删除配置", self.delete_workspace),
         )):
-            ttk.Button(self.workspace_actions, text=label, command=command).grid(
+            button = ttk.Button(self.workspace_actions, text=label, command=command)
+            button.grid(
                 row=index // 2, column=index % 2, sticky="ew", padx=3, pady=3,
             )
+            self.workspace_manage_buttons[label] = button
         self.workspace_preview_button = ttk.Button(
-            left, text="预览并启动工作空间…", command=self.preview_workspace,
+            left, text="3 · 预览计划并启动…", command=self.preview_workspace,
             style="SB.Primary.TButton",
         )
         self.workspace_preview_button.pack(fill="x", pady=(8, 0))
-        ttk.Button(
+        self.workspace_favorite_button = ttk.Button(
             left, text="收藏选中工作空间", command=self.favorite_selected_workspace,
-        ).pack(fill="x", pady=(4, 0))
+        )
+        self.workspace_favorite_button.pack(fill="x", pady=(4, 0))
 
         form = ttk.LabelFrame(
-            right, text="工作空间配置", padding=10, style="SB.Card.TLabelframe",
+            right, text="2 · 编辑启动顺序并保存", padding=10, style="SB.Card.TLabelframe",
         )
         form.pack(fill="x", pady=(0, 8))
         self.workspace_name = tk.StringVar()
@@ -205,7 +211,7 @@ class AutomationCenterWindow:
         ).pack(side="right")
 
         preview_frame = ttk.LabelFrame(
-            right, text="计划与最近执行结果", padding=10,
+            right, text="预览与最近结果", padding=10,
             style="SB.Card.TLabelframe",
         )
         self.workspace_preview_frame = preview_frame
@@ -239,6 +245,29 @@ class AutomationCenterWindow:
             state="disabled",
         )
         self.cancel_workspace_button.pack(side="left", padx=(6, 0))
+        self._update_workspace_action_states()
+
+    def _on_workspace_selection(self, _event=None) -> None:
+        self._update_workspace_action_states()
+        self.load_selected_workspace()
+
+    def _update_workspace_action_states(self) -> None:
+        buttons = getattr(self, "workspace_manage_buttons", None)
+        if not buttons:
+            return
+        try:
+            selected = self.selected_workspace_id() is not None
+        except (AttributeError, tk.TclError):
+            selected = False
+        for label, button in buttons.items():
+            if label != "新建":
+                button.configure(state="normal" if selected else "disabled")
+        preview = getattr(self, "workspace_preview_button", None)
+        if preview is not None:
+            preview.configure(state="normal" if selected else "disabled")
+        favorite = getattr(self, "workspace_favorite_button", None)
+        if favorite is not None:
+            favorite.configure(state="normal" if selected else "disabled")
     def _build_favorites_tab(self) -> None:
         controls = ttk.Frame(self.favorites_tab)
         controls.pack(fill="x", pady=(0, 6))
@@ -403,6 +432,8 @@ class AutomationCenterWindow:
             self.workspace_list.selection_set(index)
             self.workspace_list.activate(index)
             self.load_selected_workspace()
+        else:
+            self._update_workspace_action_states()
 
     def selected_workspace_id(self) -> str | None:
         selection = self.workspace_list.curselection()
@@ -412,6 +443,7 @@ class AutomationCenterWindow:
 
     def load_selected_workspace(self) -> None:
         workspace_id = self.selected_workspace_id()
+        self._update_workspace_action_states()
         if workspace_id is None:
             return
         row = self.store.workspace(workspace_id)
@@ -428,6 +460,7 @@ class AutomationCenterWindow:
 
     def new_workspace(self) -> None:
         self.workspace_list.selection_clear(0, tk.END)
+        self._update_workspace_action_states()
         self.workspace_name.set("")
         self.workspace_description.set("")
         self._workspace_items = []
@@ -1482,4 +1515,5 @@ def _truth_label(value) -> str:
     if value is None:
         return "未适用 / 未知"
     return "是" if value else "否"
+
 

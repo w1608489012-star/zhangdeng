@@ -85,7 +85,7 @@ class FileWorkspaceWindow:
         self.page_intro_label = ttk.Label(
             outer,
             text="仅按需扫描你登记的本地目录；搜索读取文件名和元数据，不读取正文。重命名逐项预览、再次确认并记录结果。",
-            wraplength=1050,
+            wraplength=1050, style="SB.Subtitle.TLabel",
         )
         self.page_intro_label.pack(anchor="w", pady=(0, 8))
 
@@ -122,23 +122,32 @@ class FileWorkspaceWindow:
         ):
             ttk.Label(row1, text=label).pack(side="left", padx=(0, 3))
             ttk.Entry(row1, textvariable=variable, width=width).pack(side="left", padx=(0, 10))
-        row2 = ttk.Frame(search)
-        row2.pack(fill="x", pady=(6, 0))
+        self.advanced_filters_var = tk.BooleanVar(value=False)
+        self.advanced_filters_toggle = ttk.Checkbutton(
+            search, text="更多筛选条件（文件大小、修改时间）",
+            variable=self.advanced_filters_var, command=self._toggle_advanced_filters,
+        )
+        self.advanced_filters_toggle.pack(anchor="w", pady=(5, 0))
+        self.advanced_filters_frame = ttk.Frame(search)
+        row2 = ttk.Frame(self.advanced_filters_frame)
+        row2.pack(fill="x")
         for label, variable, width in (
             ("最小字节数", self.minimum_size_var, 12),
             ("最大字节数", self.maximum_size_var, 12),
         ):
             ttk.Label(row2, text=label).pack(side="left", padx=(0, 3))
             ttk.Entry(row2, textvariable=variable, width=width).pack(side="left", padx=(0, 10))
-        row3 = ttk.Frame(search)
-        row3.pack(fill="x", pady=(6, 0))
+        row3 = ttk.Frame(self.advanced_filters_frame)
+        row3.pack(fill="x", pady=(5, 0))
         ttk.Label(row3, text="修改时间起（ISO 8601）").pack(side="left")
         ttk.Entry(row3, textvariable=self.after_var, width=24).pack(side="left", padx=(4, 10))
         ttk.Label(row3, text="止（ISO 8601）").pack(side="left")
         ttk.Entry(row3, textvariable=self.before_var, width=24).pack(side="left", padx=(4, 10))
         row4 = ttk.Frame(search)
         row4.pack(fill="x", pady=(6, 0))
-        self.search_filter_rows = (row1, row2, row3, row4)
+        # The common name/extension filters and search actions remain visible;
+        # less-used size/time constraints are available on demand above.
+        self.search_filter_rows = (row1, row4)
         ttk.Label(row4, text="排序").pack(side="left")
         ttk.Combobox(
             row4, textvariable=self.sort_var, values=("name", "path", "size", "modified"),
@@ -151,7 +160,9 @@ class FileWorkspaceWindow:
             row4, textvariable=self.page_size_var, values=("25", "50", "100", "200"),
             state="readonly", width=6,
         ).pack(side="left", padx=4)
-        self.search_button = ttk.Button(row4, text="搜索", command=self.start_search)
+        self.search_button = ttk.Button(
+            row4, text="搜索", command=self.start_search, style="SB.Primary.TButton",
+        )
         self.search_button.pack(side="left", padx=(4, 4))
         self.cancel_button = ttk.Button(row4, text="取消当前任务", command=self.cancel_active, state="disabled")
         self.cancel_button.pack(side="left")
@@ -234,6 +245,16 @@ class FileWorkspaceWindow:
 
         self._bind_page_scroll_support(outer)
         self._update_page_scrollregion()
+
+    def _toggle_advanced_filters(self) -> None:
+        if self.advanced_filters_var.get():
+            self.advanced_filters_frame.pack(fill="x", pady=(4, 0), before=self.search_filter_rows[1])
+        else:
+            self.advanced_filters_frame.pack_forget()
+        try:
+            self.window.after_idle(self._update_page_scrollregion)
+        except tk.TclError:
+            self._update_page_scrollregion()
 
     def _resize_result_columns(self, _event=None) -> None:
         try:
@@ -1330,4 +1351,5 @@ class FileWorkspaceWindow:
                 self.window.destroy()
         except tk.TclError:
             pass
+
 

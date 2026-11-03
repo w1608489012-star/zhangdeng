@@ -92,7 +92,7 @@ def test_dmax_home_workspace_and_settings_hierarchy_with_real_tk():
 
         assert not center.workspace_list.winfo_manager()
         assert center.workspace_empty_label.winfo_manager()
-        assert "还没有工作空间" in center.workspace_empty_label.cget("text")
+        assert "还没有已保存的工作空间" in center.workspace_empty_label.cget("text")
         assert not center.run_tree.winfo_manager()
         assert center.run_empty_label.winfo_manager()
         assert not center.workspace_item_list.winfo_manager()
@@ -102,6 +102,9 @@ def test_dmax_home_workspace_and_settings_hierarchy_with_real_tk():
         }
         assert action_labels == {"新建", "复制", "启用 / 停用", "删除配置"}
         assert center.workspace_preview_button.cget("style") == "SB.Primary.TButton"
+        assert center.workspace_manage_buttons["复制"].instate(["disabled"])
+        assert center.workspace_preview_button.instate(["disabled"])
+        assert center.workspace_favorite_button.instate(["disabled"])
         assert center.workspace_items_empty_label.winfo_manager()
 
         center.workspaces.list_workspaces = lambda: [{
@@ -122,6 +125,9 @@ def test_dmax_home_workspace_and_settings_hierarchy_with_real_tk():
         assert center.workspace_list.winfo_manager()
         assert center.workspace_list.cget("height") == 1
         assert center.workspace_name.get() == "合成示例：工作空间"
+        assert not center.workspace_manage_buttons["复制"].instate(["disabled"])
+        assert not center.workspace_preview_button.instate(["disabled"])
+        assert not center.workspace_favorite_button.instate(["disabled"])
         assert center.workspace_items_empty_label.winfo_manager()
         assert "没有执行记录" in center.run_empty_label.cget("text")
 
@@ -376,8 +382,12 @@ def test_workflow_center_shows_explanatory_empty_states_with_real_tk():
             assert expected in label.cget("text")
             assert label.winfo_manager() == "place"
             assert label.winfo_ismapped()
-        assert "没有可显示的工作流步骤" in window.workflow_detail.get("1.0", tk.END)
-        assert "暂无逐步运行详情" in window.run_detail.get("1.0", tk.END)
+        assert "选择工作流后" in window.workflow_detail.get("1.0", tk.END)
+        assert "选择运行记录后" in window.run_detail.get("1.0", tk.END)
+        right_children = window.approval_section.master.winfo_children()
+        assert right_children.index(window.approval_section) < right_children.index(window.run_section)
+        assert window.approval_section.cget("text").startswith("2 ·")
+        assert window.run_section.cget("text").startswith("3 ·")
 
         service.workflows.append({
             "workflow_id": "synthetic-workflow",
@@ -396,4 +406,5 @@ def test_workflow_center_shows_explanatory_empty_states_with_real_tk():
         if window is not None:
             window.close()
         root.destroy()
+
 

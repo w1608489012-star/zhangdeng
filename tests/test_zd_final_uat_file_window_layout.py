@@ -105,3 +105,29 @@ def test_file_window_keeps_treeview_wheel_and_refreshes_canvas_theme():
     finally:
         window._destroy()
         root.destroy()
+
+
+def test_file_window_advanced_filters_are_reachable_and_retain_values():
+    root, window = _new_file_window()
+    try:
+        root.update_idletasks()
+        assert not window.advanced_filters_frame.winfo_ismapped()
+        window.minimum_size_var.set("128")
+        window.after_var.set("2026-01-01T00:00:00+00:00")
+        window.advanced_filters_var.set(True)
+        window._toggle_advanced_filters()
+        root.update_idletasks()
+        assert window.advanced_filters_frame.winfo_ismapped()
+        assert all(row.winfo_ismapped() for row in (window.advanced_filters_frame.winfo_children()))
+        assert window.minimum_size_var.get() == "128"
+        assert window.after_var.get() == "2026-01-01T00:00:00+00:00"
+        assert window.search_button.cget("style") == "SB.Primary.TButton"
+        window.advanced_filters_var.set(False)
+        window._toggle_advanced_filters()
+        root.update_idletasks()
+        assert not window.advanced_filters_frame.winfo_ismapped()
+        assert window.minimum_size_var.get() == "128"
+    finally:
+        window._destroy()
+        root.destroy()
+
