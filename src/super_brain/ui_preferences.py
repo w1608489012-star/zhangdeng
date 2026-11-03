@@ -195,7 +195,8 @@ def ui_palette(preferences: UIPreferences) -> dict[str, str]:
         "muted": tokens.muted,
         "accent": tokens.selection_bg,
         "accent_fg": tokens.selection_fg,
-        "hover": "#324157" if preferences.theme == "dark" else "#E7ECF5",
+        "hover": "#324157" if preferences.theme == "dark" else "#E8EEF9",
+        "primary_hover": "#9BADEF" if preferences.theme == "dark" else "#415FC9",
         "field": tokens.field,
         "border": tokens.border,
         "focus": tokens.focus,
@@ -370,10 +371,12 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
     )
     style.map(
         "SB.Primary.TButton",
-        background=[("disabled", palette["surface"]), ("pressed", palette["accent"]),
-                    ("active", palette["hover"])],
-        foreground=[("disabled", palette["muted"]), ("pressed", palette["accent_fg"]),
-                    ("active", palette["fg"])],
+        background=[("disabled", palette["surface"]),
+                    ("pressed", palette["primary_hover"]),
+                    ("active", palette["accent"])],
+        foreground=[("disabled", palette["muted"]),
+                    ("pressed", palette["accent_fg"]),
+                    ("active", palette["accent_fg"])],
         bordercolor=[("focus", palette["focus"]), ("pressed", palette["focus"])],
     )
 
@@ -450,4 +453,5 @@ def apply_preferences(style, root, preferences: UIPreferences) -> None:
                 pass
     except Exception:
         pass
+
 
