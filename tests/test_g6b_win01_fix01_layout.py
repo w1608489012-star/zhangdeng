@@ -83,15 +83,16 @@ class MainWindowLayoutTests(unittest.TestCase):
             self.assertIs(bar.parent, outer)
             self.assertEqual(bar.pack_options, {"side": "bottom", "fill": "x", "pady": (8, 0)})
             self.assertEqual(monitor_button.kwargs["text"], "开始监测")
+            self.assertEqual(monitor_button.kwargs["style"], "SB.Primary.TButton")
+            self.assertEqual(monitor_button.kwargs["width"], 18)
             self.assertIs(monitor_button.kwargs["command"], toggle)
-            self.assertEqual(
-                monitor_button.pack_options,
-                {"side": "left", "fill": "x", "expand": True},
-            )
+            self.assertEqual(monitor_button.pack_options, {"side": "left"})
             exit_button = created[2]
             self.assertIs(exit_button.parent, bar)
             self.assertEqual(exit_button.kwargs["text"], "退出")
+            self.assertEqual(exit_button.kwargs["width"], 14)
             self.assertIs(exit_button.kwargs["command"], close)
+            self.assertEqual(exit_button.pack_options, {"side": "right"})
             source = inspect.getsource(app_module.SuperBrainApp._build_widgets)
             self.assertIn("build_main_monitor_controls(\n            outer,", source)
             toggle_source = inspect.getsource(app_module.SuperBrainApp.toggle_monitoring)
