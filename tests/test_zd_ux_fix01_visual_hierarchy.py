@@ -228,7 +228,9 @@ def test_home_routes_unknown_states_and_theme_refresh_with_real_tk():
         app.open_window_center.assert_called_once_with()
         app.toggle_monitoring.assert_called_once_with()
         app.open_quick_command_center.reset_mock()
-        root.event_generate("<Control-KeyPress-k>")
+        root.focus_force()
+        root.update()
+        root.event_generate("<Control-k>")
         root.update()
         app.open_quick_command_center.assert_called_once_with()
 
