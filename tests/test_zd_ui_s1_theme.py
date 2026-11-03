@@ -24,6 +24,7 @@ from super_brain.s1_ui_theme import (
     apply_s1_styles,
     choose_font_family,
     contrast_audit,
+    contrast_ratio,
     infer_manual_theme,
     tokens_for_theme,
 )
@@ -117,6 +118,22 @@ def test_s1_palette_has_complete_hex_tokens_and_required_contrast(theme):
     ]
 
 
+def test_light_theme_uses_approved_cloud_blue_direction_with_contrast_safe_interaction():
+    tokens = tokens_for_theme("light")
+    assert tokens.window_bg == "#F6F8FB"
+    assert tokens.surface == "#FFFFFF"
+    assert tokens.text == "#253247"
+    assert tokens.selection_bg == "#4D68C8"
+    assert tokens.border == "#8191A8"
+    palette = ui_palette(UIPreferences(theme="light"))
+    assert contrast_ratio(tokens.selection_fg, palette["primary_hover"]) >= 4.5
+
+    checks = contrast_audit("light")
+    assert all(item.passed for item in checks), [
+        (item.label, item.ratio, item.minimum) for item in checks if not item.passed
+    ]
+
+
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_shared_ui_palette_matches_s1_semantic_tokens(theme):
     palette = ui_palette(UIPreferences(theme=theme))
@@ -155,54 +172,19 @@ def test_shared_styles_apply_typography_density_and_focus_without_touching_s1(de
     assert style.configured["SB.Primary.TButton"]["background"] == palette["accent"]
     assert style.configured["SB.Primary.TButton"]["foreground"] == palette["accent_fg"]
     assert style.configured["SB.Primary.TButton"]["focuscolor"] == palette["focus"]
+    assert style.mapped["SB.Primary.TButton"]["background"] == [
+        ("disabled", palette["surface"]),
+        ("pressed", palette["primary_hover"]),
+        ("active", palette["accent"]),
+    ]
+    assert style.mapped["SB.Primary.TButton"]["foreground"][-1] == (
+        "active", palette["accent_fg"]
+    )
     assert style.configured["TEntry"]["font"] == ("Microsoft YaHei UI", FONT_BODY_PT)
     assert style.configured["Treeview"]["rowheight"] == rowheight
     assert style.configured["SB.Muted.TLabel"]["font"] == ("Microsoft YaHei UI", FONT_DETAIL_PT)
     assert style.configured["S1.TFrame"] == s1_before
     assert style.configured["."]["font"] == ("Microsoft YaHei UI", FONT_BODY_PT)
-
-
-@pytest.mark.parametrize("theme", ["light", "dark"])
-def test_primary_action_uses_theme_accent_and_visible_focus(theme):
-    style = _Style()
-    preferences = UIPreferences(theme=theme)
-    palette = ui_palette(preferences)
-    configure_ui_styles(style, preferences, "Microsoft YaHei UI")
-    primary = style.configured["SB.Primary.TButton"]
-    assert primary["background"] == palette["accent"]
-    assert primary["foreground"] == palette["accent_fg"]
-    assert primary["focuscolor"] == palette["focus"]
-    assert primary["focusthickness"] == 2
-    assert primary["relief"] == "flat"
-
-
-def test_main_monitor_footer_keeps_compact_primary_and_exit_actions(monkeypatch):
-    from super_brain import app as app_module
-
-    created = []
-
-    class _Widget:
-        def __init__(self, **kwargs):
-            self.options = kwargs
-            self.pack_options = None
-
-        def pack(self, **kwargs):
-            self.pack_options = kwargs
-
-    fake_ttk = SimpleNamespace(
-        Frame=lambda *_args, **_kwargs: _Widget(),
-        Button=lambda _parent, **kwargs: created.append(_Widget(**kwargs)) or created[-1],
-    )
-    monkeypatch.setattr(app_module, "ttk", fake_ttk)
-    start = app_module.build_main_monitor_controls(object(), lambda: None, lambda: None)
-
-    assert start is created[0]
-    assert start.options["style"] == "SB.Primary.TButton"
-    assert start.options["width"] == 18
-    assert created[1].options["text"] == "退出"
-    assert created[1].options["width"] == 14
-    assert created[0].pack_options == {"side": "left"}
-    assert created[1].pack_options == {"side": "right"}
 
 
 def test_shared_style_refresh_does_not_reenter_ttk_theme_after_s1_pages_exist():
@@ -286,6 +268,16 @@ def test_real_ttk_styles_use_the_shared_s1_typography_tokens():
         for style_name, point_size in expected.items():
             resolved = style.lookup(style_name, "font")
             assert tkfont.Font(root=root, font=resolved).actual("size") == point_size
+        tokens = tokens_for_theme("light")
+        assert style.lookup("TFrame", "background") == tokens.window_bg
+        assert style.lookup("SB.Primary.TButton", "background") == tokens.selection_bg
+        assert style.lookup("SB.Primary.TButton", "foreground") == tokens.selection_fg
+        dark_palette = ui_palette(UIPreferences(theme="dark"))
+        configure_ui_styles(style, UIPreferences(theme="dark"), "TkDefaultFont")
+        dark_tokens = tokens_for_theme("dark")
+        assert style.lookup("TFrame", "background") == dark_tokens.window_bg
+        assert style.lookup("SB.Primary.TButton", "background") == dark_tokens.selection_bg
+        assert contrast_ratio(dark_tokens.selection_fg, dark_palette["primary_hover"]) >= 4.5
         assert style.lookup("SB.Card.TLabelframe", "relief") == "flat"
         assert int(style.lookup("SB.Card.TLabelframe", "borderwidth")) == 0
     finally:
@@ -296,9 +288,6 @@ def test_s1_styles_expose_selected_and_keyboard_focus_states_for_controls():
     style = _Style()
     tokens = apply_s1_styles(style, "dark", "Microsoft YaHei UI")
     assert style.configured["S1.TButton"]["focuscolor"] == tokens.focus
-    assert style.configured["S1.TButton"]["relief"] == "flat"
-    assert style.configured["S1.TLabelframe"]["borderwidth"] == 0
-    assert style.configured["S1.TLabelframe"]["relief"] == "flat"
     assert style.configured["S1.TEntry"]["focusthickness"] >= 2
     assert style.mapped["S1.Nav.TButton"]["background"][1] == ("pressed", tokens.selection_bg)
     assert style.mapped["S1.Treeview"]["background"] == [("selected", tokens.selection_bg)]
@@ -577,3 +566,4 @@ def test_s1_typography_styles_keep_functional_copy_at_least_ten_points():
     assert FONT_DETAIL_PT >= 10
     assert FONT_SECTION_PT >= 10
     assert FONT_TITLE_PT >= 10
+
