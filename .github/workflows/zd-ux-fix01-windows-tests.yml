@@ -8,7 +8,7 @@ on:
       product_sha:
         description: Exact product commit to test
         required: true
-        default: "642ce369793429629a29170f8dd5978396dc5760"
+        default: "ca561e43abb48cc04321b9dddf74d1097b0ecd26"
         type: string
 
 permissions:
@@ -27,14 +27,14 @@ jobs:
       - name: Check out exact product source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.product_sha || '642ce369793429629a29170f8dd5978396dc5760' }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.product_sha || 'ca561e43abb48cc04321b9dddf74d1097b0ecd26' }}
           path: candidate
           persist-credentials: false
 
       - name: Verify product commit
         shell: pwsh
         env:
-          EXPECTED_PRODUCT_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.product_sha || '642ce369793429629a29170f8dd5978396dc5760' }}
+          EXPECTED_PRODUCT_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.product_sha || 'ca561e43abb48cc04321b9dddf74d1097b0ecd26' }}
         run: |
           $ErrorActionPreference = 'Stop'
           $candidatePath = Join-Path $env:GITHUB_WORKSPACE 'candidate'
