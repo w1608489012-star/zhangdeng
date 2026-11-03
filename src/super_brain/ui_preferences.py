@@ -286,30 +286,40 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
     style.configure(
         "Treeview", background=palette["surface"], fieldbackground=palette["surface"],
         foreground=palette["fg"], rowheight=rowheight, font=body_font,
+        bordercolor=palette["border"], borderwidth=0, relief="flat",
+        focuscolor=palette["focus"], focusthickness=2,
     )
     style.map(
         "Treeview",
         background=[("selected", palette["accent"])],
         foreground=[("selected", palette["accent_fg"])],
+        bordercolor=[("focus", palette["focus"])],
     )
     style.configure(
         "Treeview.Heading", background=palette["bg"], foreground=palette["fg"],
-        font=(font_family, FONT_DETAIL_PT, "bold"), padding=pad,
+        font=(font_family, FONT_DETAIL_PT, "bold"), padding=(10, 7),
+        borderwidth=0, relief="flat", bordercolor=palette["border"],
     )
     style.map(
         "Treeview.Heading",
         background=[("active", palette["hover"])],
         foreground=[("active", palette["fg"])],
     )
-    style.configure("TNotebook", background=palette["bg"], bordercolor=palette["border"])
+    style.configure(
+        "TNotebook", background=palette["bg"], bordercolor=palette["border"],
+        borderwidth=0, relief="flat",
+    )
     style.configure(
         "TNotebook.Tab", background=palette["surface"], foreground=palette["fg"],
-        padding=pad, font=body_font,
+        padding=(10, 7) if preferences.density == "compact" else (14, 9),
+        font=body_font, borderwidth=0, relief="flat",
+        focuscolor=palette["focus"], focusthickness=2,
     )
     style.map(
         "TNotebook.Tab",
         background=[("selected", palette["bg"]), ("active", palette["hover"])],
         foreground=[("selected", palette["fg"]), ("active", palette["fg"])],
+        bordercolor=[("focus", palette["focus"])],
     )
     style.configure(
         "Horizontal.TProgressbar", background=palette["focus"],
@@ -405,6 +415,11 @@ def apply_preferences(style, root, preferences: UIPreferences) -> None:
             ("*selectBackground", palette["accent"]), ("*selectForeground", palette["accent_fg"]),
             ("*insertBackground", palette["fg"]), ("*highlightBackground", palette["border"]),
             ("*highlightColor", palette["focus"]),
+            ("*Text.relief", "flat"), ("*Text.borderWidth", 0),
+            ("*Text.highlightThickness", 1), ("*Text.padX", 7), ("*Text.padY", 5),
+            ("*Listbox.relief", "flat"), ("*Listbox.borderWidth", 0),
+            ("*Listbox.highlightThickness", 1),
+            ("*Listbox.selectBorderWidth", 0),
         ):
             root.option_add(pattern, color, "userDefault")
         root.option_add("*Font", (font_family_for(root), FONT_BODY_PT), "userDefault")
@@ -432,6 +447,8 @@ def apply_preferences(style, root, preferences: UIPreferences) -> None:
                     widget.configure(background=background)
                 if widget_class in {"Label", "Button", "Entry", "Listbox", "Text"}:
                     widget.configure(foreground=palette["fg"])
+                if widget_class in {"Label", "Button", "Entry", "Listbox", "Text", "Checkbutton", "Radiobutton"}:
+                    widget.configure(font=(font_family_for(root), FONT_BODY_PT))
                 if widget_class in {"Entry", "Text"}:
                     widget.configure(insertbackground=palette["fg"])
                 if widget_class in {"Entry", "Text", "Listbox"}:
@@ -448,6 +465,15 @@ def apply_preferences(style, root, preferences: UIPreferences) -> None:
                     widget.configure(
                         highlightbackground=palette["border"],
                         highlightcolor=palette["focus"],
+                        highlightthickness=1, borderwidth=0, relief="flat",
+                        selectborderwidth=0,
+                    )
+                elif widget_class == "Text":
+                    widget.configure(
+                        highlightbackground=palette["border"],
+                        highlightcolor=palette["focus"],
+                        highlightthickness=1, borderwidth=0, relief="flat",
+                        padx=7, pady=5,
                     )
             except Exception:
                 pass

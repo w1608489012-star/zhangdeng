@@ -239,7 +239,13 @@ def test_apply_preferences_updates_root_palette_and_focus_options_in_place():
     assert root.options["*selectForeground"] == palette["accent_fg"]
     assert root.options["*highlightColor"] == palette["focus"]
     assert root.options["*Font"][1] == FONT_BODY_PT
+    assert root.options["*Text.relief"] == "flat"
+    assert root.options["*Listbox.relief"] == "flat"
+    assert root.options["*Text.highlightThickness"] == 1
     assert style.configured["Treeview"]["rowheight"] == 27
+    assert style.configured["Treeview"]["relief"] == "flat"
+    assert style.configured["Treeview.Heading"]["relief"] == "flat"
+    assert style.configured["TNotebook.Tab"]["focuscolor"] == palette["focus"]
 
 
 
@@ -272,6 +278,25 @@ def test_real_ttk_styles_use_the_shared_s1_typography_tokens():
         assert style.lookup("TFrame", "background") == tokens.window_bg
         assert style.lookup("SB.Primary.TButton", "background") == tokens.selection_bg
         assert style.lookup("SB.Primary.TButton", "foreground") == tokens.selection_fg
+        assert style.lookup("Treeview", "relief") == "flat"
+        assert int(style.lookup("Treeview", "borderwidth")) == 0
+        assert style.lookup("Treeview.Heading", "relief") == "flat"
+        assert style.lookup("TNotebook.Tab", "focuscolor") == tokens.focus
+
+        existing_text = tk.Text(root)
+        existing_list = tk.Listbox(root)
+        apply_preferences(style, root, UIPreferences())
+        assert existing_text.cget("relief") == "flat"
+        assert int(existing_text.cget("borderwidth")) == 0
+        assert int(existing_text.cget("highlightthickness")) == 1
+        assert existing_list.cget("relief") == "flat"
+        assert int(existing_list.cget("borderwidth")) == 0
+        assert int(existing_list.cget("highlightthickness")) == 1
+
+        later_text = tk.Text(root)
+        later_list = tk.Listbox(root)
+        assert later_text.cget("relief") == "flat"
+        assert later_list.cget("relief") == "flat"
         dark_palette = ui_palette(UIPreferences(theme="dark"))
         configure_ui_styles(style, UIPreferences(theme="dark"), "TkDefaultFont")
         dark_tokens = tokens_for_theme("dark")
@@ -609,3 +634,5 @@ def test_device_trends_page_uses_shared_title_and_wraps_report_text():
         )
     finally:
         root.destroy()
+
+
