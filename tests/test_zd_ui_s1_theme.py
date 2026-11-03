@@ -567,3 +567,45 @@ def test_s1_typography_styles_keep_functional_copy_at_least_ten_points():
     assert FONT_SECTION_PT >= 10
     assert FONT_TITLE_PT >= 10
 
+def test_device_trends_page_uses_shared_title_and_wraps_report_text():
+    import tkinter as tk
+    from tkinter import ttk
+    from types import SimpleNamespace
+    from super_brain.app import SuperBrainApp
+
+    try:
+        root = tk.Tk()
+    except tk.TclError as exc:
+        pytest.skip(f"真实 Tk 窗口不可用：{exc}")
+    try:
+        root.withdraw()
+        configure_ui_styles(ttk.Style(root), UIPreferences(), "Microsoft YaHei UI")
+        app = object.__new__(SuperBrainApp)
+        app.root = root
+        app._simple_windows = {}
+        app.trends = SimpleNamespace(format_text=lambda: "实际历史记录文本")
+        app.open_trends()
+        root.update_idletasks()
+
+        window = app._simple_windows["device_trends"]
+        descendants = []
+        pending = list(window.winfo_children())
+        while pending:
+            widget = pending.pop()
+            descendants.append(widget)
+            pending.extend(widget.winfo_children())
+
+        assert any(
+            isinstance(widget, ttk.Label)
+            and widget.cget("text") == "历史趋势分析"
+            and widget.cget("style") == "SB.PageTitle.TLabel"
+            for widget in descendants
+        )
+        report = next(widget for widget in descendants if isinstance(widget, tk.Text))
+        assert report.cget("wrap") == "word"
+        assert not any(
+            isinstance(widget, ttk.Scrollbar) and widget.cget("orient") == "horizontal"
+            for widget in descendants
+        )
+    finally:
+        root.destroy()
