@@ -260,11 +260,11 @@ class SuperBrainApp:
     def _build_widgets(self, data_dir: Path) -> None:
         self._configure_dashboard_styles()
         self.computer_var = tk.StringVar(
-            value=f"操作系统：Windows {platform.release()}（当前版本 {platform.version()}）\nCPU：等待采样\n物理内存：等待采样",
+            value="设备信息：尚无有效采样",
         )
-        self.cpu_var = tk.StringVar(value="CPU 使用率：数据不可用")
-        self.freq_var = tk.StringVar(value="CPU 当前频率：数据不可用")
-        self.memory_var = tk.StringVar(value="物理内存使用率：数据不可用")
+        self.cpu_var = tk.StringVar(value="CPU 使用率：等待有效样本")
+        self.freq_var = tk.StringVar(value="CPU 频率：等待有效样本")
+        self.memory_var = tk.StringVar(value="内存使用率：等待有效样本")
         self.power_var = tk.StringVar(value="电源状态：未知")
         self.status_var = tk.StringVar(value="监测已暂停")
         self.sample_time_var = tk.StringVar(value="最近采样时间：尚无")
@@ -274,7 +274,7 @@ class SuperBrainApp:
         self.proactive_status_var = tk.StringVar(value="未知")
         self.dnd_status_var = tk.StringVar(value="未知")
         self.approvals_status_var = tk.StringVar(value="待确认数量未知")
-        self.freshness_var = tk.StringVar(value="尚无有效采样")
+        self.freshness_var = tk.StringVar(value="开始监测后显示有效样本时效")
         self.control_status: ControlStatus | None = None
         self.proactive_attention_var = tk.StringVar(value="没有当前可提示事项；关注开关默认关闭。")
         self._dashboard_wrapped_labels = []
@@ -284,7 +284,7 @@ class SuperBrainApp:
         outer.pack(fill="both", expand=True)
 
         header = ttk.Frame(outer, style="SB.TFrame")
-        header.pack(fill="x", pady=(0, spacing))
+        header.pack(fill="x", pady=(0, max(4, spacing // 2)))
         header.grid_columnconfigure(0, weight=1)
         heading = ttk.Frame(header, style="SB.TFrame")
         heading.grid(row=0, column=0, sticky="ew")
@@ -311,7 +311,7 @@ class SuperBrainApp:
         self.dashboard_header_buttons = []
         header_actions = ttk.Frame(header, style="SB.TFrame")
         self.dashboard_header_actions_frame = header_actions
-        header_actions.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(6, 0))
+        header_actions.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(4, 0))
         for _label, command in self._dashboard_header_action_specs():
             button = ttk.Button(header_actions, text=_label, command=command)
             button.pack(side="right", padx=(6, 0))
@@ -322,7 +322,7 @@ class SuperBrainApp:
                 style="SB.Subdued.TLabel", wraplength=600, justify="left",
             )
             self.preferences_note_label.grid(
-                row=2, column=0, columnspan=2, sticky="ew", pady=(4, 0),
+                row=2, column=0, columnspan=2, sticky="ew", pady=(2, 0),
             )
 
         self.toggle_button = build_main_monitor_controls(
@@ -388,7 +388,11 @@ class SuperBrainApp:
         action_specs = self._dashboard_action_specs()
         self.dashboard_action_buttons = []
         for index, (label, command) in enumerate(action_specs):
-            button = ttk.Button(actions, text=label, style="SB.Nav.TButton", command=command)
+            button = ttk.Button(
+                actions, text=label,
+                style="SB.Primary.TButton" if index == 0 else "SB.TButton",
+                command=command,
+            )
             button.grid(row=0, column=index, sticky="ew", padx=4, pady=4)
             self.dashboard_action_buttons.append(button)
         self.dashboard_actions = actions

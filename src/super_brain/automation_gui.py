@@ -65,6 +65,7 @@ class AutomationCenterWindow:
         self.refresh_workspaces()
         self.refresh_targets()
         self.refresh_favorites()
+        self.refresh_recent_run()
 
     def _build(self) -> None:
         outer = ttk.Frame(self.window, padding=10)
@@ -101,52 +102,118 @@ class AutomationCenterWindow:
     def _build_workspace_tab(self) -> None:
         pane = ttk.Panedwindow(self.workspace_tab, orient="horizontal")
         pane.pack(fill="both", expand=True)
-        left = ttk.Frame(pane, padding=(0, 0, 8, 0))
+        left = ttk.Frame(pane, padding=(0, 0, 10, 0))
         right = ttk.Frame(pane)
         pane.add(left, weight=1)
         pane.add(right, weight=2)
 
-        ttk.Label(left, text="已配置工作空间", style="SB.Section.TLabel").pack(anchor="w")
-        self.workspace_list = tk.Listbox(left, activestyle="none", height=12)
-        self.workspace_list.pack(fill="both", expand=True, pady=(4, 6))
-        self.workspace_list.bind("<<ListboxSelect>>", lambda _event: self.load_selected_workspace())
-        workspace_actions = ttk.Frame(left)
-        workspace_actions.pack(fill="x")
-        for label, command in (
+        self.workspace_group = ttk.LabelFrame(
+            left, text="已配置的工作空间", style="SB.Card.TLabelframe",
+        )
+        self.workspace_group.pack(fill="x")
+        self.workspace_list = tk.Listbox(
+            self.workspace_group, activestyle="none", height=10,
+            relief="flat", borderwidth=0, highlightthickness=1,
+        )
+        self.workspace_list.bind(
+            "<<ListboxSelect>>", lambda _event: self.load_selected_workspace(),
+        )
+        self.workspace_empty_label = ttk.Label(
+            self.workspace_group,
+            text="还没有工作空间。\n点“新建”添加一个，再选择已登记的应用或目录。保存后，可预览并确认启动顺序。",
+            style="SB.Subdued.TLabel", wraplength=280, justify="left",
+        )
+
+        manage_group = ttk.LabelFrame(
+            left, text="管理工作空间", style="SB.Card.TLabelframe",
+        )
+        manage_group.pack(fill="x", pady=(8, 0))
+        self.workspace_actions = ttk.Frame(manage_group, style="SB.CardInner.TFrame")
+        self.workspace_actions.pack(fill="x")
+        for column in range(2):
+            self.workspace_actions.grid_columnconfigure(column, weight=1, uniform="workspace-actions")
+        for index, (label, command) in enumerate((
             ("新建", self.new_workspace), ("复制", self.copy_workspace),
             ("启用 / 停用", self.toggle_workspace), ("删除配置", self.delete_workspace),
-        ):
-            ttk.Button(workspace_actions, text=label, command=command).pack(fill="x", pady=2)
-        ttk.Button(left, text="预览并启动工作空间…", command=self.preview_workspace).pack(fill="x", pady=(6, 0))
-        ttk.Button(left, text="收藏选中工作空间", command=self.favorite_selected_workspace).pack(fill="x", pady=(4, 0))
+        )):
+            ttk.Button(self.workspace_actions, text=label, command=command).grid(
+                row=index // 2, column=index % 2, sticky="ew", padx=3, pady=3,
+            )
+        self.workspace_preview_button = ttk.Button(
+            left, text="预览并启动工作空间…", command=self.preview_workspace,
+            style="SB.Primary.TButton",
+        )
+        self.workspace_preview_button.pack(fill="x", pady=(8, 0))
+        ttk.Button(
+            left, text="收藏选中工作空间", command=self.favorite_selected_workspace,
+        ).pack(fill="x", pady=(4, 0))
 
-        form = ttk.LabelFrame(right, text="工作空间配置", padding=8)
+        form = ttk.LabelFrame(
+            right, text="工作空间配置", padding=10, style="SB.Card.TLabelframe",
+        )
         form.pack(fill="x", pady=(0, 8))
         self.workspace_name = tk.StringVar()
         self.workspace_description = tk.StringVar()
-        row = ttk.Frame(form)
+        row = ttk.Frame(form, style="SB.CardInner.TFrame")
         row.pack(fill="x")
         ttk.Label(row, text="名称").pack(side="left")
-        ttk.Entry(row, textvariable=self.workspace_name, width=28).pack(side="left", padx=(4, 12))
+        ttk.Entry(row, textvariable=self.workspace_name, width=28).pack(
+            side="left", padx=(4, 12),
+        )
         ttk.Label(row, text="说明").pack(side="left")
-        ttk.Entry(row, textvariable=self.workspace_description).pack(side="left", fill="x", expand=True, padx=(4, 0))
-        target_row = ttk.Frame(form)
-        target_row.pack(fill="x", pady=(8, 4))
-        self.target_var = tk.StringVar()
-        self.target_combo = ttk.Combobox(target_row, textvariable=self.target_var, state="readonly")
-        self.target_combo.pack(side="left", fill="x", expand=True)
-        ttk.Button(target_row, text="按顺序添加", command=self.add_workspace_item).pack(side="left", padx=(5, 0))
-        ttk.Button(target_row, text="从列表移除", command=self.remove_workspace_item).pack(side="left", padx=(5, 0))
-        ttk.Button(target_row, text="上移", command=lambda: self.move_workspace_item(-1)).pack(side="left", padx=(5, 0))
-        ttk.Button(target_row, text="下移", command=lambda: self.move_workspace_item(1)).pack(side="left", padx=(5, 0))
-        self.workspace_item_list = tk.Listbox(form, activestyle="none", height=7)
-        self.workspace_item_list.pack(fill="x")
-        ttk.Button(form, text="保存工作空间配置", command=self.save_workspace).pack(anchor="w", pady=(6, 0))
+        ttk.Entry(row, textvariable=self.workspace_description).pack(
+            side="left", fill="x", expand=True, padx=(4, 0),
+        )
 
-        preview_frame = ttk.LabelFrame(right, text="计划和最近执行结果", padding=8)
-        preview_frame.pack(fill="both", expand=True)
+        ttk.Label(
+            form, text="启动目标顺序", style="SB.Section.TLabel",
+        ).pack(anchor="w", pady=(10, 4))
+        target_row = ttk.Frame(form, style="SB.CardInner.TFrame")
+        target_row.pack(fill="x", pady=(0, 5))
+        self.target_var = tk.StringVar()
+        self.target_combo = ttk.Combobox(
+            target_row, textvariable=self.target_var, state="readonly",
+        )
+        self.target_combo.pack(side="left", fill="x", expand=True)
+        ttk.Button(
+            target_row, text="添加到顺序", command=self.add_workspace_item,
+        ).pack(side="left", padx=(6, 0))
+
+        self.workspace_item_list = tk.Listbox(
+            form, activestyle="none", height=5,
+            relief="flat", borderwidth=0, highlightthickness=1,
+        )
+        self.workspace_items_empty_label = ttk.Label(
+            form, text="尚未添加目标；请从上方选择已登记的应用或目录。",
+            style="SB.Subdued.TLabel", wraplength=700, justify="left",
+        )
+        self.workspace_items_empty_label.pack(fill="x", pady=(2, 4))
+        item_actions = ttk.Frame(form, style="SB.CardInner.TFrame")
+        item_actions.pack(fill="x", pady=(6, 0))
+        ttk.Button(
+            item_actions, text="从列表移除", command=self.remove_workspace_item,
+        ).pack(side="left")
+        ttk.Button(
+            item_actions, text="上移", command=lambda: self.move_workspace_item(-1),
+        ).pack(side="left", padx=(6, 0))
+        ttk.Button(
+            item_actions, text="下移", command=lambda: self.move_workspace_item(1),
+        ).pack(side="left", padx=(6, 0))
+        ttk.Button(
+            item_actions, text="保存配置", command=self.save_workspace,
+            style="SB.Primary.TButton",
+        ).pack(side="right")
+
+        preview_frame = ttk.LabelFrame(
+            right, text="计划与最近执行结果", padding=10,
+            style="SB.Card.TLabelframe",
+        )
+        self.workspace_preview_frame = preview_frame
+        preview_frame.pack(fill="x")
         columns = ("order", "target", "status", "request", "ready", "details", "path")
-        self.run_tree = ttk.Treeview(preview_frame, columns=columns, show="headings", height=12)
+        self.run_tree = ttk.Treeview(
+            preview_frame, columns=columns, show="headings", height=10,
+        )
         headings = {
             "order": "顺序", "target": "目标", "status": "状态", "request": "启动请求",
             "ready": "运行确认", "details": "结果说明", "path": "目标路径",
@@ -156,15 +223,22 @@ class AutomationCenterWindow:
         for column in columns:
             self.run_tree.heading(column, text=headings[column])
             self.run_tree.column(column, width=widths[column], stretch=column in {"details", "path"})
-        self.run_tree.pack(fill="both", expand=True)
-        run_actions = ttk.Frame(preview_frame)
-        run_actions.pack(fill="x", pady=(6, 0))
-        ttk.Button(run_actions, text="刷新最近执行", command=self.refresh_recent_run).pack(side="left")
+        self.run_content = ttk.Frame(preview_frame, style="SB.CardInner.TFrame")
+        self.run_content.pack(fill="both", expand=True)
+        self.run_empty_label = ttk.Label(
+            self.run_content, text="暂无执行记录。选择一个工作空间，预览并确认后，逐项结果会显示在这里。",
+            style="SB.Subdued.TLabel", wraplength=720, justify="left",
+        )
+        self.run_actions = ttk.Frame(preview_frame, style="SB.CardInner.TFrame")
+        self.run_actions.pack(fill="x", pady=(8, 0))
+        ttk.Button(
+            self.run_actions, text="刷新最近执行", command=self.refresh_recent_run,
+        ).pack(side="left")
         self.cancel_workspace_button = ttk.Button(
-            run_actions, text="取消后续项目", command=self.cancel_workspace_run, state="disabled",
+            self.run_actions, text="取消后续项目", command=self.cancel_workspace_run,
+            state="disabled",
         )
         self.cancel_workspace_button.pack(side="left", padx=(6, 0))
-
     def _build_favorites_tab(self) -> None:
         controls = ttk.Frame(self.favorites_tab)
         controls.pack(fill="x", pady=(0, 6))
@@ -301,9 +375,25 @@ class AutomationCenterWindow:
         for row in rows:
             state = "启用" if row["enabled"] else "停用"
             self.workspace_list.insert(tk.END, f"{state}｜{row['name']}｜{len(row['items'])} 个启动目标")
+        empty_label = getattr(self, "workspace_empty_label", None)
+        if empty_label is not None:
+            if rows:
+                empty_label.pack_forget()
+                self.workspace_list.configure(height=min(len(rows), 10))
+                if len(rows) <= 3:
+                    self.workspace_group.pack_configure(fill="x", expand=False)
+                else:
+                    self.workspace_group.pack_configure(fill="both", expand=True)
+                if not self.workspace_list.winfo_manager():
+                    self.workspace_list.pack(fill="both", expand=True)
+            else:
+                self.workspace_group.pack_configure(fill="x", expand=False)
+                self.workspace_list.pack_forget()
+                if not empty_label.winfo_manager():
+                    empty_label.pack(fill="x", padx=10, pady=10)
         if not rows:
             self.status_var.set("当前没有已保存的工作空间。")
-        else:
+        if rows:
             target_count = sum(len(row["items"]) for row in rows)
             self.status_var.set(
                 f"已读取 {len(rows)} 个工作空间，共 {target_count} 个启动目标。"
@@ -352,6 +442,16 @@ class AutomationCenterWindow:
                 tk.END, f"{index}. {'应用' if kind == 'application' else '目录'}｜"
                 f"{target['display_name']}｜{target['target_path']}",
             )
+        empty_label = getattr(self, "workspace_items_empty_label", None)
+        if empty_label is not None:
+            if self._workspace_items:
+                empty_label.pack_forget()
+                if not self.workspace_item_list.winfo_manager():
+                    self.workspace_item_list.pack(fill="x")
+            else:
+                self.workspace_item_list.pack_forget()
+                if not empty_label.winfo_manager():
+                    empty_label.pack(fill="x", pady=(2, 4))
 
     def add_workspace_item(self) -> None:
         index = self.target_combo.current()
@@ -725,7 +825,23 @@ class AutomationCenterWindow:
         runs = ([active] if active is not None else
                 (self.store.workspace_runs(selected, 1) if selected else self.store.workspace_runs(limit=1)))
         if not runs:
+            self.run_tree.pack_forget()
+            self.run_empty_label.configure(
+                text=(
+                    "此工作空间还没有执行记录。预览并确认后，逐项结果会显示在这里。"
+                    if selected else
+                    "暂无执行记录。创建或选择工作空间，预览并确认后，逐项结果会显示在这里。"
+                ),
+            )
+            self.workspace_preview_frame.pack_configure(fill="x", expand=False)
+            if not self.run_empty_label.winfo_manager():
+                self.run_empty_label.pack(fill="x", padx=10, pady=8)
+            self.cancel_workspace_button.configure(state="disabled")
             return
+        self.workspace_preview_frame.pack_configure(fill="both", expand=True)
+        self.run_empty_label.pack_forget()
+        if not self.run_tree.winfo_manager():
+            self.run_tree.pack(fill="both", expand=True)
         run_id = str(runs[0]["run_id"])
         for item in self.store.workspace_run_items(run_id):
             self.run_tree.insert("", "end", values=(
