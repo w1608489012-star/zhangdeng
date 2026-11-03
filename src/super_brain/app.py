@@ -2863,7 +2863,7 @@ class SuperBrainApp:
         ).pack(anchor="w", pady=(0, 4))
         ttk.Label(
             content,
-            text="自动采集值只在本机读取；人工补录会单独标记来源。档案记载的是检测时信息，不会改写实时采样。"
+            text="自动采集值只在本机读取；人工补录会单独标记来源。档案记载的是检测时信息，不会改写实时采样。",
             wraplength=850,
         ).pack(anchor="w", pady=(0, 8))
         display = tk.Text(content, height=17, wrap="word", state="disabled")
