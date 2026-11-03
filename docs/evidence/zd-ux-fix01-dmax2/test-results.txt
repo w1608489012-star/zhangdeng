@@ -1,0 +1,25 @@
+Dmax 第二轮本机验证摘要
+日期：2026-11-03（Asia/Taipei）
+
+环境：
+- Windows 注册表 ProductName：Windows 10 Pro / 26H2 / build 26300.9818（不是 Windows 11 UAT）
+- Python 3.12.4
+- Tcl/Tk 8.6.14
+
+命令：
+$env:PYTHONPATH='src'
+python -m pytest tests/test_zd_ux_fix01_visual_hierarchy.py tests/test_ui_v21_integrate01.py tests/test_zd_ui_s1_theme.py tests/test_ui_close01_regressions.py -q
+结果：89 passed in 4.20s，0 failed
+
+python -m compileall -q src tests
+结果：PASS（exit code 0）
+
+Tk 缩放：
+- 在 863x620 Tk 客户区模拟 scaling 1.0 / 1.25 / 1.5，顶部入口和开始监测按钮布局检查通过。
+- 这是进程内 Tk scaling 模拟，不是 Windows 显示 DPI 测量。
+
+真实 Tk 截图：
+- 使用本轮产品源码；临时目录及合成 SQLite；一个零目标合成工作空间用于显示选中态。
+- 8 项窗口/返回/焦点/取消检查 PASS。
+- 不包含真实用户数据；未保存或上传真实设备画像；临时根目录采集后删除。
+- 完整 Windows Server 2022 CI：待最终 SHA 对应 Actions 运行结果，单独在 PR 评论交付。

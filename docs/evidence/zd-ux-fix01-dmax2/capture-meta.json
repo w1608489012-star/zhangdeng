@@ -1,0 +1,28 @@
+{
+  "product_source_sha": "2ffb4f06c623080497dd6aea97b6880e229a23cf",
+  "capture_source": "PR #35 head 70ba108 plus UI change commit 2ffb4f06; no intervening product changes",
+  "host_os_registry": "Windows 10 Pro / 26H2 / build 26300.9818 (not Windows 11 UAT)",
+  "primary_display_mode": "1920x1080 at 60 Hz",
+  "primary_monitor_scaling": "125% (measured through Windows monitor API)",
+  "tk_scaling": 1.334646962233169,
+  "font_family": "Microsoft YaHei UI",
+  "capture_method": "PrintWindow target HWND only; system display mode and scaling were not changed",
+  "client_geometries": {
+    "1366x768": "Tk client geometry; captured window bitmap 1382x807 process pixels",
+    "1920x1080-monitor-125pct": "actual display mode 1920x1080; app client geometry 1520x800 Tk units; captured window bitmap 1536x839 process pixels",
+    "reset-confirmation-dialog": "captured dialog 494x179 process pixels"
+  },
+  "synthetic_data": "Fresh temporary SQLite data only; one clearly labeled synthetic workspace with no launch targets; temporary data directory deleted after capture",
+  "real_device_sample": "Not recorded; dashboard shows no-sample state",
+  "navigation_checks": {
+    "workspace_select_edit_return": "PASS",
+    "home_to_workspace_return": "PASS",
+    "navigation_to_workspace_return": "PASS (navigation tree focus restored)",
+    "navigation_reentry": "PASS",
+    "settings_category_return": "PASS",
+    "ctrl_k_escape_close_root": "PASS",
+    "ctrl_k_focus_restore": "PASS (root focus restored)",
+    "confirmation_cancel": "PASS (preferences unchanged after selecting No)"
+  },
+  "dpi_test_boundary": "Tk scaling simulation at 1.0/1.25/1.5 and 863x620 is automated only; real Windows 100% and 150% settings are UNKNOWN"
+}
