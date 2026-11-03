@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 import tkinter as tk
 from tkinter import ttk
 
@@ -55,11 +55,16 @@ def test_dmax_home_workspace_and_settings_hierarchy_with_real_tk():
         root.update_idletasks()
 
         assert [button.cget("style") for button in app.dashboard_action_buttons] == [
-            "SB.Primary.TButton", "SB.TButton", "SB.TButton", "SB.TButton",
+            "SB.Home.Primary.TButton", "SB.TButton", "SB.TButton",
         ]
-        assert len({app.cpu_var.get(), app.freq_var.get(), app.memory_var.get(), app.power_var.get()}) == 4
-        assert "尚无有效采样" in app.computer_var.get()
+        assert {app.cpu_var.get(), app.freq_var.get(), app.memory_var.get()} == {"等待采样"}
+        assert app.power_var.get() == "未知"
+        assert "有效采样后显示" in app.computer_var.get()
         assert "尚未采样" not in app.freshness_var.get()
+        assert set(app.dashboard_nav_buttons) == {"home", "device", "workspace", "apps", "settings"}
+        assert app.dashboard_nav_buttons["home"].cget("style") == "SB.Home.NavActive.TButton"
+        assert app.history_empty_label.winfo_manager() == "pack"
+        assert not app.history_list.winfo_manager()
 
         center = AutomationCenterWindow.__new__(AutomationCenterWindow)
         center.workspace_tab = ttk.Frame(root)
@@ -154,6 +159,99 @@ def test_dmax_home_workspace_and_settings_hierarchy_with_real_tk():
     finally:
         if settings is not None:
             settings.close()
+        root.destroy()
+
+
+def test_home_routes_unknown_states_and_theme_refresh_with_real_tk():
+    root = _new_root()
+    try:
+        app = app_module.SuperBrainApp.__new__(app_module.SuperBrainApp)
+        app.root = root
+        app.ui_preferences = UIPreferences(theme="light", density="standard")
+        app._ui_preferences_notice = None
+        app._quick_control_panel = None
+        callbacks = (
+            "_show_monitor_home", "open_trends", "open_automation_center",
+            "open_skills_center", "open_settings_center", "open_quick_command_center",
+            "open_quick_control_panel", "open_feature_navigation", "open_scenario_center",
+            "open_file_workspace", "open_window_center", "open_proactive_coordination",
+            "toggle_monitoring", "close",
+        )
+        for name in callbacks:
+            setattr(app, name, Mock())
+        app._build_widgets(Path.cwd())
+        apply_preferences(ttk.Style(root), root, app.ui_preferences)
+        root.geometry("1366x768+0+0")
+        root.deiconify()
+        root.update_idletasks()
+        root.update()
+
+        assert tuple(button.cget("text") for button in app.dashboard_nav_buttons.values()) == (
+            "工作台", "设备监测", "工作空间", "应用与权限", "设置与状态",
+        )
+        assert all(button.winfo_ismapped() and button.winfo_width() > 0
+                   for button in app.dashboard_nav_buttons.values())
+        assert app.dashboard_nav_buttons["home"].cget("style") == "SB.Home.NavActive.TButton"
+        assert app.cpu_var.get() == app.freq_var.get() == app.memory_var.get() == "等待采样"
+        assert app.power_var.get() == "未知"
+        assert app.status_var.get() == "监测已暂停"
+        assert app.history_empty_label.winfo_ismapped()
+        assert not app.history_list.winfo_ismapped()
+        assert root.bind("<Control-k>")
+
+        app.dashboard_nav_buttons["home"].invoke()
+        app.dashboard_nav_buttons["device"].invoke()
+        app.dashboard_nav_buttons["workspace"].invoke()
+        app.dashboard_nav_buttons["apps"].invoke()
+        app.dashboard_nav_buttons["settings"].invoke()
+        app.dashboard_header_buttons[0].invoke()
+        app.dashboard_header_buttons[1].invoke()
+        app.dashboard_all_features_button.invoke()
+        app.dashboard_scenario_button.invoke()
+        app.dashboard_action_buttons[0].invoke()
+        app.dashboard_action_buttons[1].invoke()
+        app.dashboard_action_buttons[2].invoke()
+        app.toggle_button.invoke()
+
+        app.open_trends.assert_called_once_with()
+        assert app.open_automation_center.call_count == 2
+        assert app.open_automation_center.call_args_list == [
+            call(tab="workspace"), call(tab="workspace"),
+        ]
+        app.open_skills_center.assert_called_once_with(tab="apps")
+        app.open_settings_center.assert_called_once_with()
+        app.open_quick_command_center.assert_called_once_with()
+        app.open_quick_control_panel.assert_called_once_with()
+        app.open_feature_navigation.assert_called_once_with()
+        app.open_scenario_center.assert_called_once_with()
+        app.open_file_workspace.assert_called_once_with()
+        app.open_window_center.assert_called_once_with()
+        app.toggle_monitoring.assert_called_once_with()
+
+        for theme in ("light", "dark"):
+            app.ui_preferences = UIPreferences(theme=theme, density="standard")
+            apply_preferences(ttk.Style(root), root, app.ui_preferences)
+            app._configure_dashboard_styles(ttk.Style(root))
+            palette = app_module.ui_palette(app.ui_preferences)
+            app.dashboard_canvas.configure(background=palette["bg"])
+            app.history_list.configure(**app._history_list_theme_options())
+            root.update_idletasks()
+            assert app.dashboard_canvas.cget("background") == palette["bg"]
+            assert ttk.Style(root).lookup("SB.Home.PageTitle.TLabel", "foreground") == palette["fg"]
+            assert ttk.Style(root).lookup("SB.Home.Card.TFrame", "background") == palette["surface"]
+            assert ttk.Style(root).lookup("SB.Home.MetricLabel.TLabel", "background") == palette["field"]
+            assert ttk.Style(root).lookup("SB.Home.MetricValue.TLabel", "background") == palette["field"]
+
+        for geometry in ("900x650+0+0", "863x620+0+0"):
+            root.geometry(geometry)
+            root.update_idletasks()
+            root.update()
+            assert all(button.winfo_ismapped() for button in app.dashboard_nav_buttons.values())
+            assert all(button.winfo_ismapped() for button in app.dashboard_header_buttons)
+            assert app.toggle_button.winfo_ismapped()
+            assert app.dashboard_canvas.winfo_width() > 0
+            assert app.dashboard_canvas.cget("scrollregion")
+    finally:
         root.destroy()
 
 
