@@ -54,8 +54,20 @@ def test_file_window_filters_fit_minimum_width_and_lower_controls_are_scrollable
         assert window.page_canvas.yview()[0] > before[0]
 
         window.page_canvas.yview_moveto(0.0)
+        focus_events = []
+        window.rename_preview_button.bind(
+            "<FocusIn>", lambda event: focus_events.append(event.widget), add="+"
+        )
         window.rename_preview_button.focus_set()
         root.update()
+        focus_set_changed_widget = root.focus_get() is window.rename_preview_button
+        if not focus_events:
+            # Tk focus_set() defers FocusIn until the top-level is active. Hosted
+            # Windows runners may not activate a Tk window, so deterministically
+            # deliver the event to exercise the real bound page-reveal handler.
+            window.rename_preview_button.event_generate("<FocusIn>", when="now")
+            root.update()
+        assert focus_events == [window.rename_preview_button]
         canvas_top = window.page_canvas.canvasy(0)
         control_top = window.page_canvas.canvasy(
             window.rename_preview_button.winfo_rooty() - window.page_canvas.winfo_rooty(),
@@ -63,6 +75,10 @@ def test_file_window_filters_fit_minimum_width_and_lower_controls_are_scrollable
         assert control_top >= canvas_top - 1
         assert control_top + window.rename_preview_button.winfo_height() <= (
             canvas_top + window.page_canvas.winfo_height() + 1
+        ), (
+            f"focus_set_changed_widget={focus_set_changed_widget}; "
+            f"yview={window.page_canvas.yview()}; "
+            f"scrollregion={window.page_canvas.cget('scrollregion')}"
         )
     finally:
         window._destroy()
