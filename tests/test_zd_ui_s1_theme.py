@@ -147,11 +147,11 @@ def test_shared_styles_apply_typography_density_and_focus_without_touching_s1(de
     configure_ui_styles(style, prefs, "Microsoft YaHei UI")
 
     assert style.configured["TButton"]["focuscolor"] == ui_palette(prefs)["focus"]
-    assert style.configured["TEntry"]["font"] == ("Microsoft YaHei UI", 10)
+    assert style.configured["TEntry"]["font"] == ("Microsoft YaHei UI", FONT_BODY_PT)
     assert style.configured["Treeview"]["rowheight"] == rowheight
-    assert style.configured["SB.Muted.TLabel"]["font"] == ("Microsoft YaHei UI", 10)
+    assert style.configured["SB.Muted.TLabel"]["font"] == ("Microsoft YaHei UI", FONT_DETAIL_PT)
     assert style.configured["S1.TFrame"] == s1_before
-    assert style.configured["."]["font"] == ("Microsoft YaHei UI", 10)
+    assert style.configured["."]["font"] == ("Microsoft YaHei UI", FONT_BODY_PT)
 
 
 def test_shared_style_refresh_does_not_reenter_ttk_theme_after_s1_pages_exist():
@@ -205,8 +205,37 @@ def test_apply_preferences_updates_root_palette_and_focus_options_in_place():
     assert root.options["*selectBackground"] == palette["accent"]
     assert root.options["*selectForeground"] == palette["accent_fg"]
     assert root.options["*highlightColor"] == palette["focus"]
-    assert root.options["*Font"][1] == 10
+    assert root.options["*Font"][1] == FONT_BODY_PT
     assert style.configured["Treeview"]["rowheight"] == 27
+
+
+
+def test_real_ttk_styles_use_the_shared_s1_typography_tokens():
+    import tkinter as tk
+    import tkinter.font as tkfont
+    from tkinter import ttk
+
+    try:
+        root = tk.Tk()
+    except tk.TclError as exc:
+        pytest.skip(f"真实 Tk 窗口不可用：{exc}")
+    try:
+        root.withdraw()
+        style = ttk.Style(root)
+        configure_ui_styles(style, UIPreferences(), "TkDefaultFont")
+        expected = {
+            "TEntry": FONT_BODY_PT,
+            "TButton": FONT_BODY_PT,
+            "SB.Title.TLabel": FONT_TITLE_PT,
+            "SB.PageTitle.TLabel": FONT_TITLE_PT,
+            "SB.Section.TLabel": FONT_SECTION_PT,
+            "SB.Muted.TLabel": FONT_DETAIL_PT,
+        }
+        for style_name, point_size in expected.items():
+            resolved = style.lookup(style_name, "font")
+            assert tkfont.Font(root=root, font=resolved).actual("size") == point_size
+    finally:
+        root.destroy()
 
 
 def test_s1_styles_expose_selected_and_keyboard_focus_states_for_controls():

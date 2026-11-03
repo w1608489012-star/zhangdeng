@@ -9,7 +9,14 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from .s1_ui_theme import font_family_for, tokens_for_theme
+from .s1_ui_theme import (
+    FONT_BODY_PT,
+    FONT_DETAIL_PT,
+    FONT_SECTION_PT,
+    FONT_TITLE_PT,
+    font_family_for,
+    tokens_for_theme,
+)
 
 PREFERENCES_VERSION = 1
 MAX_PREFERENCES_BYTES = 4096
@@ -207,8 +214,8 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
             font_family = font_family_for(style.master)
         except Exception:
             font_family = "TkDefaultFont"
-    body_font = (font_family, 10)
-    detail_font = (font_family, 10)
+    body_font = (font_family, FONT_BODY_PT)
+    detail_font = (font_family, FONT_DETAIL_PT)
     pad = (5, 2) if preferences.density == "compact" else (9, 5)
     rowheight = 27 if preferences.density == "compact" else 33
     try:
@@ -223,7 +230,7 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
     style.configure(
         "TButton", background=palette["surface"], foreground=palette["fg"],
         bordercolor=palette["border"], focuscolor=palette["focus"],
-        focusthickness=2, padding=pad, font=detail_font,
+        focusthickness=2, padding=pad, font=body_font,
     )
     style.map(
         "TButton",
@@ -273,7 +280,7 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
     )
     style.configure(
         "TLabelframe.Label", background=palette["bg"], foreground=palette["fg"],
-        font=(font_family, 10, "bold"),
+        font=(font_family, FONT_DETAIL_PT, "bold"),
     )
     style.configure(
         "Treeview", background=palette["surface"], fieldbackground=palette["surface"],
@@ -286,7 +293,7 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
     )
     style.configure(
         "Treeview.Heading", background=palette["bg"], foreground=palette["fg"],
-        font=(font_family, 10, "bold"), padding=pad,
+        font=(font_family, FONT_DETAIL_PT, "bold"), padding=pad,
     )
     style.map(
         "Treeview.Heading",
@@ -312,15 +319,15 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
     style.configure("SB.CardInner.TFrame", background=palette["surface"])
     style.configure(
         "SB.Title.TLabel", background=palette["bg"], foreground=palette["fg"],
-        font=(font_family, 20, "bold"),
+        font=(font_family, FONT_TITLE_PT, "bold"),
     )
     style.configure(
         "SB.PageTitle.TLabel", background=palette["bg"], foreground=palette["fg"],
-        font=(font_family, 16, "bold"),
+        font=(font_family, FONT_TITLE_PT, "bold"),
     )
     style.configure(
         "SB.Section.TLabel", background=palette["bg"], foreground=palette["fg"],
-        font=(font_family, 13, "bold"),
+        font=(font_family, FONT_SECTION_PT, "bold"),
     )
     style.configure(
         "SB.Subtitle.TLabel", background=palette["bg"], foreground=palette["muted"],
@@ -328,7 +335,7 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
     )
     style.configure(
         "SB.Value.TLabel", background=palette["surface"], foreground=palette["fg"],
-        font=(font_family, 13, "bold"),
+        font=(font_family, FONT_SECTION_PT, "bold"),
     )
     style.configure("SB.Body.TLabel", background=palette["surface"], foreground=palette["fg"], font=body_font)
     style.configure("SB.Muted.TLabel", background=palette["surface"], foreground=palette["muted"], font=detail_font)
@@ -339,7 +346,7 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
     )
     style.configure(
         "SB.Card.TLabelframe.Label", background=palette["surface"],
-        foreground=palette["fg"], font=(font_family, 10, "bold"),
+        foreground=palette["fg"], font=(font_family, FONT_DETAIL_PT, "bold"),
     )
     style.configure(
         "SB.Nav.TButton", anchor="w", background=palette["surface"],
@@ -381,7 +388,7 @@ def apply_preferences(style, root, preferences: UIPreferences) -> None:
             ("*highlightColor", palette["focus"]),
         ):
             root.option_add(pattern, color, "userDefault")
-        root.option_add("*Font", (font_family_for(root), 10), "userDefault")
+        root.option_add("*Font", (font_family_for(root), FONT_BODY_PT), "userDefault")
     except Exception:
         pass
     try:

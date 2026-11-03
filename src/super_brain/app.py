@@ -1607,7 +1607,7 @@ class SuperBrainApp:
     def _release_feature_navigation(self) -> None:
         self._navigation_window = None
 
-    def _open_navigation_feature(self, feature_id: str) -> None:
+    def _open_navigation_feature(self, feature_id: str) -> tk.Misc | None:
         routes = {
             "device.home": self._show_monitor_home,
             "device.profile": self.open_device_profile,
@@ -1632,8 +1632,38 @@ class SuperBrainApp:
         route = routes.get(feature_id)
         if route is None:
             messagebox.showwarning("功能导航", "该功能入口已失效；没有执行任何操作。", parent=self.root)
-            return
+            return None
         route()
+
+        # Return the existing review window so the navigator can restore focus
+        # when that window closes. Report generation and the home route have no
+        # child review window and keep their existing behavior.
+        target_windows = {
+            "device.profile": lambda: getattr(self, "_simple_windows", {}).get("device_profile"),
+            "device.trends": lambda: getattr(self, "_simple_windows", {}).get("device_trends"),
+            "device.health": lambda: getattr(self, "_simple_windows", {}).get("health_records"),
+            "files.center": lambda: getattr(self, "_file_workspace", None),
+            "apps.center": lambda: getattr(self, "_skills_window", None),
+            "workspaces.center": lambda: getattr(self, "_automation_window", None),
+            "windows.center": lambda: getattr(self, "_window_center", None),
+            "skills.center": lambda: getattr(self, "_skills_window", None),
+            "rules.center": lambda: getattr(self, "_automation_rules_window", None),
+            "workflows.center": lambda: getattr(self, "_workflow_window", None),
+            "coordination.center": lambda: getattr(self, "_coordination_window", None),
+            "scenario.center": lambda: getattr(self, "_scenario_window", None),
+            "commands.center": lambda: getattr(self, "_quick_command_window", None),
+            "clipboard.center": lambda: getattr(self, "_automation_window", None),
+            "personal.center": lambda: getattr(self, "_personal_knowledge_window", None),
+            "personal.skills": lambda: getattr(self, "_personal_skill_window", None),
+            "diagnostics.center": lambda: getattr(self, "_diagnostics_window", None),
+        }
+        get_target = target_windows.get(feature_id)
+        candidate = get_target() if get_target is not None else None
+        target = getattr(candidate, "window", candidate)
+        try:
+            return target if target is not None and target.winfo_exists() else None
+        except (AttributeError, tk.TclError):
+            return None
 
     def _open_scenario_target(self, target_type: str, target_id: str) -> None:
         """Route a revalidated scenario reference to an existing review UI only."""
