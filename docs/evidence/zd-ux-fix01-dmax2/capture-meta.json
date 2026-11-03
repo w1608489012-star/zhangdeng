@@ -1,7 +1,7 @@
 {
   "product_source_sha": "2ffb4f06c623080497dd6aea97b6880e229a23cf",
   "capture_source": "PR #35 head 70ba108 plus UI change commit 2ffb4f06; no intervening product changes",
-  "host_os_registry": "Windows 10 Pro / 26H2 / build 26300.9818 (not Windows 11 UAT)",
+  "host_os_registry": "ProductName=Windows 10 Pro (verbatim registry field); DisplayVersion=26H2; OS build=26300.9818",
   "primary_display_mode": "1920x1080 at 60 Hz",
   "primary_monitor_scaling": "125% (measured through Windows monitor API)",
   "tk_scaling": 1.334646962233169,
@@ -24,5 +24,7 @@
     "ctrl_k_focus_restore": "PASS (root focus restored)",
     "confirmation_cancel": "PASS (preferences unchanged after selecting No)"
   },
-  "dpi_test_boundary": "Tk scaling simulation at 1.0/1.25/1.5 and 863x620 is automated only; real Windows 100% and 150% settings are UNKNOWN"
+  "dpi_test_boundary": "Tk scaling simulation at 1.0/1.25/1.5 and 863x620 is automated only; real Windows 100% and 150% settings are UNKNOWN",
+  "host_os_interpretation": "Microsoft Windows 11 version 26H2, OS build 26300.9818 (official release table); capture host is NOT user's dedicated Zhangdeng-UAT account",
+  "host_os_reference": "https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information"
 }
