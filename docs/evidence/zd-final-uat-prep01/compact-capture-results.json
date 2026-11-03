@@ -1,0 +1,51 @@
+{
+  "source_sha": "642ce369793429629a29170f8dd5978396dc5760",
+  "screen_pixels": [
+    1536,
+    864
+  ],
+  "system_scale": "125% via Windows monitor API",
+  "tk_scaling": 1.334646962233169,
+  "captures": [
+    {
+      "file": "home-900x650.png",
+      "client_px": [
+        900,
+        650
+      ],
+      "actual_geometry": "900x650+20+20"
+    },
+    {
+      "file": "settings-900x650.png",
+      "client_px": [
+        900,
+        650
+      ],
+      "actual_geometry": "900x650+20+20"
+    },
+    {
+      "file": "workspace-900x650.png",
+      "client_px": [
+        900,
+        650
+      ],
+      "actual_geometry": "900x650+20+20"
+    },
+    {
+      "file": "file-tools-900x650.png",
+      "client_px": [
+        900,
+        650
+      ],
+      "actual_geometry": "900x650+20+20"
+    },
+    {
+      "file": "file-tools-bottom-900x650.png",
+      "client_px": [
+        900,
+        650
+      ],
+      "actual_geometry": "900x650+20+20"
+    }
+  ]
+}
