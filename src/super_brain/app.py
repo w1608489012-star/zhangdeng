@@ -870,7 +870,7 @@ class SuperBrainApp:
             width = max(1, width)
             columns = 2 if width >= 580 else 1
             action_columns = 2 if width >= 420 else 1
-            metric_columns = 2 if width >= 420 else 1
+            metric_columns = 4 if width >= 980 else 2 if width >= 420 else 1
             if columns != self._dashboard_columns:
                 for column in range(2):
                     self.dashboard_main.grid_columnconfigure(
@@ -915,10 +915,10 @@ class SuperBrainApp:
                     )
                 self._dashboard_action_columns = action_columns
             if metric_columns != self._dashboard_metric_columns:
-                for column in range(2):
+                for column in range(4):
                     self.dashboard_metric_frame.grid_columnconfigure(
                         column, weight=1 if column < metric_columns else 0,
-                        uniform="dashboard-metrics" if metric_columns == 2 else "",
+                        uniform="dashboard-metrics" if metric_columns > 1 else "",
                     )
                 for index, tile in enumerate(self.dashboard_metric_tiles):
                     column = index % metric_columns
