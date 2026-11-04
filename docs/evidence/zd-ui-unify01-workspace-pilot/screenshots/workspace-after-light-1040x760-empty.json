@@ -1,0 +1,37 @@
+{
+  "capture": "workspace-after-light-1040x760-empty.png",
+  "capture_sha256": "a7b6b277147c829a52f7e0d665e61361578d16452994f755dfd57b23b889e6c1",
+  "product_commit_sha": "31fd1909481f766ed0714fbc1ba520a079927e45",
+  "product_automation_gui_blob_sha": "0c370c8b86ec3e172c2c1d386db527e74828c1e0",
+  "runtime_source": "AutomationCenterWindow production Tk/ttk widget tree",
+  "capture_source": "Win32 BitBlt from this workspace Toplevel HWND client DC only",
+  "synthetic_data": true,
+  "service_mode": "synthetic fake store/workspace service; no SQLite or application services",
+  "callbacks": "No command, save, delete, preview-confirm, clipboard, launch, or file action invoked",
+  "empty_state": true,
+  "preview_dialog": false,
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "windows_build": "10.0.26300",
+    "python": "3.12.4",
+    "python_architecture": "64bit",
+    "tk": "8.6.14",
+    "screen_tk_pixels": [
+      1536,
+      864
+    ],
+    "window_client_tk_pixels": [
+      1040,
+      760
+    ],
+    "capture_client_pixels": [
+      1040,
+      760
+    ],
+    "window_dpi": 96,
+    "tk_scaling": 1.334646962233169,
+    "theme": "light",
+    "density": "standard",
+    "font_family": "Microsoft YaHei UI"
+  }
+}
