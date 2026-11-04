@@ -605,24 +605,6 @@ class SuperBrainApp:
             device_header, textvariable=self.status_var, style="SB.Home.Status.TLabel",
         )
         self.home_monitor_status_label.pack(side="right")
-        self.dashboard_metric_frame = ttk.Frame(device, style="SB.Home.Card.TFrame")
-        self.dashboard_metric_frame.pack(fill="x")
-        self.dashboard_metric_tiles = []
-        for label, variable in (
-            ("CPU", self.cpu_var),
-            ("内存", self.memory_var),
-            ("频率", self.freq_var),
-            ("电源", self.power_var),
-        ):
-            tile = ttk.Frame(
-                self.dashboard_metric_frame, padding=(9, 8),
-                style="SB.Home.Metric.TFrame",
-            )
-            ttk.Label(tile, text=label, style="SB.Home.MetricLabel.TLabel").pack(anchor="w")
-            ttk.Label(tile, textvariable=variable, style="SB.Home.MetricValue.TLabel").pack(
-                anchor="w", pady=(3, 0),
-            )
-            self.dashboard_metric_tiles.append(tile)
         meta = ttk.Frame(device, style="SB.Home.Card.TFrame")
         meta.pack(fill="x", pady=(9, 0))
         computer = ttk.Label(
@@ -630,6 +612,12 @@ class SuperBrainApp:
             justify="left", wraplength=420,
         )
         computer.pack(anchor="w", fill="x")
+        power_row = ttk.Frame(device, style="SB.Home.Card.TFrame")
+        power_row.pack(fill="x", pady=(7, 0))
+        ttk.Label(power_row, text="电源", style="SB.Home.MetricLabel.TLabel").pack(side="left")
+        ttk.Label(
+            power_row, textvariable=self.power_var, style="SB.Home.Body.TLabel",
+        ).pack(side="left", padx=(8, 0))
         sample_row = ttk.Frame(meta, style="SB.Home.Card.TFrame")
         sample_row.pack(fill="x", pady=(4, 0))
         self._dashboard_wrapped_labels.extend((computer,))
@@ -665,6 +653,23 @@ class SuperBrainApp:
         ttk.Label(
             runtime_heading, text="本地状态", style="SB.Home.Accent.TLabel",
         ).pack(side="right")
+        self.dashboard_metric_frame = ttk.Frame(runtime, style="SB.Home.Card.TFrame")
+        self.dashboard_metric_frame.pack(fill="x", pady=(0, 5))
+        self.dashboard_metric_tiles = []
+        for label, variable in (
+            ("CPU", self.cpu_var),
+            ("内存", self.memory_var),
+            ("频率", self.freq_var),
+        ):
+            tile = ttk.Frame(
+                self.dashboard_metric_frame, padding=(8, 7),
+                style="SB.Home.Metric.TFrame",
+            )
+            ttk.Label(tile, text=label, style="SB.Home.MetricLabel.TLabel").pack(anchor="w")
+            ttk.Label(tile, textvariable=variable, style="SB.Home.MetricValue.TLabel").pack(
+                anchor="w", pady=(2, 0),
+            )
+            self.dashboard_metric_tiles.append(tile)
         self.dashboard_runtime_labels = []
         for label, variable in (
             ("待确认操作", self.approvals_status_var),
@@ -870,7 +875,7 @@ class SuperBrainApp:
             width = max(1, width)
             columns = 2 if width >= 580 else 1
             action_columns = 2 if width >= 420 else 1
-            metric_columns = 4 if width >= 980 else 2 if width >= 420 else 1
+            metric_columns = 3 if width >= 980 else 2 if width >= 420 else 1
             if columns != self._dashboard_columns:
                 for column in range(2):
                     self.dashboard_main.grid_columnconfigure(

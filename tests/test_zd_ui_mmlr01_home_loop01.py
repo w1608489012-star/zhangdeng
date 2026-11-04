@@ -68,9 +68,10 @@ def test_home_loop01_restores_original_two_row_composition_at_target_sizes():
             assert [tile.grid_info()["row"] for tile in app.dashboard_action_tiles] == [0, 0, 1, 1]
             assert [tile.grid_info()["column"] for tile in app.dashboard_action_tiles] == [0, 1, 0, 1]
             assert app._dashboard_action_columns == 2
-            assert app._dashboard_metric_columns == 4
-            assert [tile.grid_info()["row"] for tile in app.dashboard_metric_tiles] == [0, 0, 0, 0]
-            assert [tile.grid_info()["column"] for tile in app.dashboard_metric_tiles] == [0, 1, 2, 3]
+            assert app.dashboard_metric_frame.master is app.home_runtime_card
+            assert app._dashboard_metric_columns == 3
+            assert [tile.grid_info()["row"] for tile in app.dashboard_metric_tiles] == [0, 0, 0]
+            assert [tile.grid_info()["column"] for tile in app.dashboard_metric_tiles] == [0, 1, 2]
             assert all(tile.winfo_width() >= 100 for tile in app.dashboard_metric_tiles)
             assert all(button.winfo_ismapped() and button.winfo_width() > 0
                        for button in app.dashboard_header_buttons)
@@ -92,8 +93,8 @@ def test_home_loop01_restores_original_two_row_composition_at_target_sizes():
         if expected_subcolumns == 2:
             assert [tile.grid_info()["row"] for tile in app.dashboard_action_tiles] == [0, 0, 1, 1]
             assert [tile.grid_info()["column"] for tile in app.dashboard_action_tiles] == [0, 1, 0, 1]
-            assert [tile.grid_info()["row"] for tile in app.dashboard_metric_tiles] == [0, 0, 1, 1]
-            assert [tile.grid_info()["column"] for tile in app.dashboard_metric_tiles] == [0, 1, 0, 1]
+            assert [tile.grid_info()["row"] for tile in app.dashboard_metric_tiles] == [0, 0, 1]
+            assert [tile.grid_info()["column"] for tile in app.dashboard_metric_tiles] == [0, 1, 0]
 
         root.geometry("640x500+0+0")
         root.update_idletasks()
