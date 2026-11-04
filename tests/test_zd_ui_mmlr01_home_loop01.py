@@ -64,6 +64,12 @@ def test_home_loop01_restores_original_two_row_composition_at_target_sizes():
             assert app.home_actions_card.grid_info()["column"] == 0
             assert app.home_history_card.grid_info()["row"] == 2
             assert app.home_history_card.grid_info()["column"] == 1
+            assert isinstance(app.home_device_divider, tk.Frame)
+            assert app.home_device_divider.winfo_ismapped()
+            assert str(app.home_device_divider.cget("takefocus")) == "0"
+            assert isinstance(app.home_runtime_divider, tk.Frame)
+            assert app.home_runtime_divider.winfo_ismapped()
+            assert str(app.home_runtime_divider.cget("takefocus")) == "0"
             assert len(app.dashboard_action_buttons) == 4
             assert [tile.grid_info()["row"] for tile in app.dashboard_action_tiles] == [0, 0, 1, 1]
             assert [tile.grid_info()["column"] for tile in app.dashboard_action_tiles] == [0, 1, 0, 1]
@@ -119,6 +125,26 @@ def test_home_loop01_restores_original_two_row_composition_at_target_sizes():
         assert app.dashboard_action_descriptions[0].winfo_rooty() + app.dashboard_action_descriptions[0].winfo_height() <= canvas_bottom + 1
         assert app.home_device_summary_frame.winfo_height() >= 48
         assert app.home_device_card.winfo_height() <= 270
+        device_summary_bottom = (
+            app.home_device_summary_frame.winfo_rooty()
+            + app.home_device_summary_frame.winfo_height()
+        )
+        device_divider_top = app.home_device_divider.winfo_rooty()
+        device_divider_bottom = device_divider_top + app.home_device_divider.winfo_height()
+        status_group_top = app.home_device_status_frame.winfo_rooty()
+        assert device_summary_bottom <= device_divider_top
+        assert device_divider_bottom <= status_group_top
+        metric_group_bottom = (
+            app.dashboard_metric_frame.winfo_rooty()
+            + app.dashboard_metric_frame.winfo_height()
+        )
+        runtime_divider_top = app.home_runtime_divider.winfo_rooty()
+        runtime_divider_bottom = runtime_divider_top + app.home_runtime_divider.winfo_height()
+        status_group_top = app.dashboard_runtime_status_frame.winfo_rooty()
+        assert metric_group_bottom <= runtime_divider_top
+        assert runtime_divider_bottom <= status_group_top
+        assert app.home_device_divider.winfo_height() == 1
+        assert app.home_runtime_divider.winfo_height() == 1
 
         root.geometry("640x500+0+0")
         root.update_idletasks()
@@ -174,6 +200,8 @@ def test_home_loop01_unknown_values_and_theme_refresh_are_truthful_and_in_place(
         style = ttk.Style(root)
         assert str(style.lookup("SB.Home.Inner.TFrame", "relief")) == "flat"
         assert style.lookup("SB.Home.Card.TFrame", "bordercolor") == "#E7ECF3"
+        assert app.home_device_divider.cget("background") == "#E7ECF3"
+        assert app.home_runtime_divider.cget("background") == "#E7ECF3"
         assert style.lookup("SB.Home.NavActive.TButton", "background") == "#EEF2FC"
         assert style.lookup("SB.Home.Primary.TButton", "background") == "#DDE6FC"
         assert app.toggle_button.cget("style") == "SB.Home.Monitor.TButton"
@@ -197,6 +225,8 @@ def test_home_loop01_unknown_values_and_theme_refresh_are_truthful_and_in_place(
 
         assert app.dashboard_canvas.cget("background") == tokens_for_theme("dark").window_bg
         assert ttk.Style(root).lookup("SB.Home.Card.TFrame", "background") == tokens_for_theme("dark").surface
+        assert app.home_device_divider.cget("background") == "#354155"
+        assert app.home_runtime_divider.cget("background") == "#354155"
         assert app.home_device_mark.cget("background") == tokens_for_theme("dark").surface
         assert app.home_device_mark.find_all()
         assert tuple(button.winfo_id() for button in app.dashboard_nav_buttons.values()) == button_ids
@@ -207,6 +237,19 @@ def test_home_loop01_unknown_values_and_theme_refresh_are_truthful_and_in_place(
         app.sample_time_var.set("最近样本：10:32")
         app.freshness_var.set("实时采样 · 10:32")
         assert app.home_sample_summary_var.get() == "实时 · 10:32"
+    finally:
+        root.destroy()
+
+
+def test_home_line01_dividers_stay_one_pixel_in_tk_scaling_simulation():
+    root, app = _build_isolated_home()
+    try:
+        for simulated_scaling in (1.333333, 1.666667, 2.0):
+            root.tk.call("tk", "scaling", simulated_scaling)
+            root.update_idletasks()
+            root.update()
+            assert app.home_device_divider.winfo_height() == 1
+            assert app.home_runtime_divider.winfo_height() == 1
     finally:
         root.destroy()
 

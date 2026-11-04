@@ -270,6 +270,11 @@ class SuperBrainApp:
             "SB.Home.StatusTile.TFrame", background=metric_surface,
             bordercolor=metric_surface, borderwidth=0, relief="flat",
         )
+        self._home_divider_color = soft_border
+        for divider_name in ("home_device_divider", "home_runtime_divider"):
+            divider = getattr(self, divider_name, None)
+            if isinstance(divider, tk.Frame):
+                divider.configure(background=soft_border)
         style.configure(
             "SB.Home.PageTitle.TLabel", background=palette["bg"],
             foreground=palette["fg"], font=(family, 20, "bold"),
@@ -669,8 +674,13 @@ class SuperBrainApp:
         computer.pack(side="left", anchor="center", fill="x", expand=True, pady=(4, 0))
         self.home_device_summary_label = computer
         self.home_device_summary_frame = device_summary
+        self.home_device_divider = tk.Frame(
+            device, background=self._home_divider_color, height=1,
+            borderwidth=0, highlightthickness=0, takefocus=False,
+        )
+        self.home_device_divider.pack(fill="x", padx=8, pady=(4, 4))
         meta = ttk.Frame(device, style="SB.Home.Inner.TFrame")
-        meta.pack(fill="x", pady=(8, 0))
+        meta.pack(fill="x")
         self._dashboard_wrapped_labels.append(computer)
         self.home_device_status_frame = ttk.Frame(meta, style="SB.Home.Inner.TFrame")
         self.home_device_status_frame.pack(fill="x")
@@ -729,7 +739,7 @@ class SuperBrainApp:
             runtime_heading, text="本地状态", style="SB.Home.Accent.TLabel",
         ).pack(side="right")
         self.dashboard_metric_frame = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
-        self.dashboard_metric_frame.pack(fill="x", pady=(0, 6))
+        self.dashboard_metric_frame.pack(fill="x")
         self.dashboard_metric_tiles = []
         for label, variable in (
             ("CPU", self.cpu_var),
@@ -745,6 +755,11 @@ class SuperBrainApp:
                 anchor="w", pady=(1, 0),
             )
             self.dashboard_metric_tiles.append(tile)
+        self.home_runtime_divider = tk.Frame(
+            runtime, background=self._home_divider_color, height=1,
+            borderwidth=0, highlightthickness=0, takefocus=False,
+        )
+        self.home_runtime_divider.pack(fill="x", padx=8, pady=(2, 3))
         self.dashboard_runtime_status_frame = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
         self.dashboard_runtime_status_frame.pack(fill="x", pady=(0, 1))
         self.dashboard_runtime_status_tiles = []
