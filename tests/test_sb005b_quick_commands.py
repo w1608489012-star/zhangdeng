@@ -200,7 +200,7 @@ class QuickCommandServiceTests(unittest.TestCase):
             "self.service.clear()",
         ):
             self.assertIn(expected, gui_source)
-        self.assertIn('("快捷命令 · Ctrl+K", self.open_quick_command_center)', app_source)
+        self.assertIn('("⌕  搜索功能、文件、设备…    Ctrl+K", self.open_quick_command_center)', app_source)
         self.assertIn('"<Control-k>"', app_source)
         for source in (gui_source, quick_source):
             lowered = source.casefold()
