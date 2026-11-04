@@ -1,0 +1,245 @@
+name: ZD-FINAL-QG01 Windows 2022 full CI
+
+on:
+  push:
+    branches:
+      - zd-ux-fix01
+    paths:
+      - ".github/workflows/zd-final-qg01-windows-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zd-final-qg01-branch35
+  cancel-in-progress: false
+
+jobs:
+  windows-full-ci:
+    name: Exact product SHA full regression
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - name: Check out locked product source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 9b911466dc233193dcc819c020838a2a91021dfa
+          path: product
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify exact SHA and clean source
+        shell: pwsh
+        env:
+          EXPECTED_PRODUCT_SHA: 9b911466dc233193dcc819c020838a2a91021dfa
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $productPath = Join-Path $env:GITHUB_WORKSPACE 'product'
+          $actual = (& git -C $productPath rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -cne $env:EXPECTED_PRODUCT_SHA) {
+            throw "Product SHA mismatch: expected=$env:EXPECTED_PRODUCT_SHA actual=$actual"
+          }
+          $status = @(& git -C $productPath status --porcelain)
+          if ($LASTEXITCODE -ne 0 -or $status.Count -ne 0) {
+            throw "Product worktree is not clean: $($status -join '; ')"
+          }
+          $os = Get-CimInstance Win32_OperatingSystem
+          $reportRoot = Join-Path $env:GITHUB_WORKSPACE 'qg01-report'
+          $isolationRoot = Join-Path $env:RUNNER_TEMP "zd-final-qg01-isolation-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
+          foreach ($path in @($reportRoot, $isolationRoot)) {
+            if (Test-Path -LiteralPath $path) { throw "Refusing to reuse existing run directory: $path" }
+          }
+          New-Item -ItemType Directory -Path $reportRoot | Out-Null
+          New-Item -ItemType Directory -Path $isolationRoot | Out-Null
+          $localData = Join-Path $isolationRoot 'LocalAppData'
+          $roamingData = Join-Path $isolationRoot 'AppData'
+          $tempData = Join-Path $isolationRoot 'Temp'
+          New-Item -ItemType Directory -Path @($localData, $roamingData, $tempData) | Out-Null
+          $runnerTempPrefix = [IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd('\') + '\'
+          foreach ($path in @($reportRoot, $isolationRoot, $localData, $roamingData, $tempData)) {
+            $full = [IO.Path]::GetFullPath($path)
+            if (-not $full.StartsWith($runnerTempPrefix, [StringComparison]::OrdinalIgnoreCase) -and $full -notlike "$env:GITHUB_WORKSPACE\qg01-report*") {
+              throw "Run path escaped runner-managed temporary locations: $full"
+            }
+          }
+          foreach ($path in @($localData, $roamingData, $tempData)) {
+            if (@(Get-ChildItem -LiteralPath $path -Force).Count -ne 0) {
+              throw "Isolation directory was not empty before tests: $path"
+            }
+          }
+          $envLines = @(
+            "Workflow SHA: $env:GITHUB_SHA"
+            "Workflow ref: $env:GITHUB_REF"
+            "Product SHA: $actual"
+            "Runner OS: $env:RUNNER_OS"
+            "OS caption: $($os.Caption)"
+            "OS version: $($os.Version)"
+            "OS build: $($os.BuildNumber)"
+            "PowerShell: $($PSVersionTable.PSVersion)"
+            "Architecture: $env:PROCESSOR_ARCHITECTURE"
+            "Requirements SHA-256: $((Get-FileHash -LiteralPath (Join-Path $productPath 'requirements-test.txt') -Algorithm SHA256).Hash.ToLowerInvariant())"
+            "Report root: $reportRoot"
+            "Isolated data root: $isolationRoot"
+            "LOCALAPPDATA: $localData"
+            "APPDATA: $roamingData"
+            "TEMP: $tempData"
+            "TMP: $tempData"
+          )
+          [IO.File]::WriteAllLines((Join-Path $reportRoot 'environment-info.txt'), $envLines, [Text.UTF8Encoding]::new($false))
+          @(
+            "ZD_PRODUCT_SHA=$actual"
+            "ZD_PRODUCT_PATH=$productPath"
+            "ZD_REPORT_ROOT=$reportRoot"
+            "ZD_ISOLATION_ROOT=$isolationRoot"
+            "LOCALAPPDATA=$localData"
+            "APPDATA=$roamingData"
+            "TEMP=$tempData"
+            "TMP=$tempData"
+            "PYTHONPATH=$(Join-Path $productPath 'src')"
+            "PYTHONDONTWRITEBYTECODE=1"
+          ) | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "PRODUCT_SHA=$actual"
+          Write-Host "WORKFLOW_SHA=$env:GITHUB_SHA"
+          Write-Host "SOURCE_WORKTREE_CLEAN=true"
+          Write-Host "ISOLATED_DATA_ROOT=$isolationRoot"
+
+      - name: Set up fixed Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+          check-latest: false
+
+      - name: Install fixed test dependencies
+        shell: pwsh
+        working-directory: product
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $requirementsHash = (Get-FileHash -LiteralPath 'requirements-test.txt' -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($requirementsHash -cne '4d4ce1ee2b066ecdf22c39b7b6a5501c6f280b00') {
+            throw "Test dependency manifest changed unexpectedly: $requirementsHash"
+          }
+          python --version
+          python -m pip --version
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir --only-binary=:all: 'pytest==8.4.2' 'colorama==0.4.6' 'iniconfig==2.3.1' 'packaging==26.3' 'pluggy==1.7.0' 'pygments==2.21.0'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip freeze | Tee-Object -FilePath (Join-Path $env:ZD_REPORT_ROOT 'pip-freeze.txt')
+
+      - name: Compile, targeted safety regressions, and full test suite
+        shell: pwsh
+        working-directory: product
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $compileLog = Join-Path $env:ZD_REPORT_ROOT 'compileall.log'
+          $targetLog = Join-Path $env:ZD_REPORT_ROOT 'targeted-regressions.log'
+          $fullLog = Join-Path $env:ZD_REPORT_ROOT 'full-pytest.log'
+          $targetJunit = Join-Path $env:ZD_REPORT_ROOT 'targeted-junit.xml'
+          $fullJunit = Join-Path $env:ZD_REPORT_ROOT 'full-junit.xml'
+
+          python -m compileall -q src tests tools run_super_brain.py *> $compileLog
+          $compileExit = $LASTEXITCODE
+          Write-Host "COMPILEALL_EXIT=$compileExit"
+          Get-Content -LiteralPath $compileLog
+
+          $targetFiles = @(
+            'tests/test_zd_ui_unify01_workspace_pilot.py'
+            'tests/test_zd_ui_unify02_device_family.py'
+            'tests/test_zd_ui_s1_theme.py'
+            'tests/test_sb005b_quick_commands.py'
+            'tests/test_sb005e_navigation.py'
+            'tests/test_g6b_win01_fix02_monitor_poll.py'
+            'tests/test_shutdown.py'
+            'tests/test_ui_close01_regressions.py'
+            'tests/test_sb007a_g2.py'
+            'tests/test_sb007b_g3_personal_knowledge.py'
+            'tests/test_sb007c_g4_personal_skill_templates.py'
+            'tests/test_v02.py'
+            'tests/test_v03b.py'
+            'tests/test_v04a.py'
+            'tests/test_v04c.py'
+            'tests/test_v05a.py'
+            'tests/test_v05a_fix01_win32_abi.py'
+            'tests/test_zd_history_windows_path_alias.py'
+            'tests/test_zd_final_uat_file_window_layout.py'
+            'tests/test_rules.py'
+            'tests/test_workflow.py'
+            'tests/test_sb004a_fix01_worker_recovery.py'
+            'tests/test_lifecycle.py'
+          )
+          $targetArgs = @('-m', 'pytest', '-q', '-ra', '-p', 'no:cacheprovider', "--junitxml=$targetJunit") + $targetFiles
+          & python @targetArgs *> $targetLog
+          $targetExit = $LASTEXITCODE
+          Write-Host "TARGETED_REGRESSIONS_EXIT=$targetExit"
+          Get-Content -LiteralPath $targetLog
+
+          & python -m pytest -q -ra -p no:cacheprovider "--junitxml=$fullJunit" *> $fullLog
+          $fullExit = $LASTEXITCODE
+          Write-Host "FULL_PYTEST_EXIT=$fullExit"
+          Get-Content -LiteralPath $fullLog
+
+          $summaryPath = Join-Path $env:ZD_REPORT_ROOT 'test-summary.txt'
+          $summary = [System.Collections.Generic.List[string]]::new()
+          $summary.Add("PRODUCT_SHA=$env:ZD_PRODUCT_SHA")
+          $summary.Add("WORKFLOW_SHA=$env:GITHUB_SHA")
+          $summary.Add("COMPILEALL_EXIT=$compileExit")
+          $summary.Add("TARGETED_REGRESSIONS_EXIT=$targetExit")
+          $summary.Add("FULL_PYTEST_EXIT=$fullExit")
+          $caseLines = [System.Collections.Generic.List[string]]::new()
+          foreach ($entry in @(@{ Label='TARGETED'; Path=$targetJunit }, @{ Label='FULL'; Path=$fullJunit })) {
+            if (-not (Test-Path -LiteralPath $entry.Path)) {
+              $summary.Add("$($entry.Label)_JUNIT=MISSING")
+              continue
+            }
+            [xml]$xml = Get-Content -LiteralPath $entry.Path -Raw
+            $cases = @($xml.SelectNodes('//testcase'))
+            $failed = @($cases | Where-Object { $_.SelectSingleNode('failure') -or $_.SelectSingleNode('error') })
+            $skipped = @($cases | Where-Object { $_.SelectSingleNode('skipped') })
+            $passed = $cases.Count - $failed.Count - $skipped.Count
+            $summary.Add("$($entry.Label)_COUNTS=passed:$passed failed:$($failed.Count) skipped:$($skipped.Count) total:$($cases.Count)")
+            foreach ($case in $failed) {
+              $caseLines.Add("FAIL $($case.classname)::$($case.name)")
+            }
+            foreach ($case in $skipped) {
+              $node = $case.SelectSingleNode('skipped')
+              $caseLines.Add("SKIP $($case.classname)::$($case.name) :: $($node.GetAttribute('message'))")
+            }
+          }
+          [IO.File]::WriteAllLines($summaryPath, $summary, [Text.UTF8Encoding]::new($false))
+          [IO.File]::WriteAllLines((Join-Path $env:ZD_REPORT_ROOT 'case-status.txt'), $caseLines, [Text.UTF8Encoding]::new($false))
+          $summary | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          $caseLines | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+          $remaining = @(& git status --porcelain)
+          if ($LASTEXITCODE -ne 0 -or $remaining.Count -ne 0) {
+            Write-Host "POST_TEST_WORKTREE_STATUS=$($remaining -join '; ')"
+            $compileExit = 1
+          }
+          $expectedLocal = Join-Path $env:ZD_ISOLATION_ROOT 'LocalAppData'
+          $expectedRoaming = Join-Path $env:ZD_ISOLATION_ROOT 'AppData'
+          $expectedTemp = Join-Path $env:ZD_ISOLATION_ROOT 'Temp'
+          if ($env:LOCALAPPDATA -cne $expectedLocal -or $env:APPDATA -cne $expectedRoaming -or $env:TEMP -cne $expectedTemp -or $env:TMP -cne $expectedTemp) {
+            Write-Host 'ISOLATION_ENVIRONMENT_CHANGED=true'
+            $compileExit = 1
+          }
+          "POST_TEST_WORKTREE_CLEAN=$($remaining.Count -eq 0)" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "ISOLATED_PROFILE_ENV_STILL_ACTIVE=$($env:LOCALAPPDATA -ceq $expectedLocal)" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          if ($compileExit -ne 0 -or $targetExit -ne 0 -or $fullExit -ne 0) {
+            exit 1
+          }
+
+      - name: Upload raw logs and JUnit reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zd-final-qg01-full-ci-evidence
+          path: |
+            qg01-report/environment-info.txt
+            qg01-report/pip-freeze.txt
+            qg01-report/compileall.log
+            qg01-report/targeted-regressions.log
+            qg01-report/full-pytest.log
+            qg01-report/targeted-junit.xml
+            qg01-report/full-junit.xml
+            qg01-report/test-summary.txt
+            qg01-report/case-status.txt
+          if-no-files-found: warn
+          retention-days: 7
