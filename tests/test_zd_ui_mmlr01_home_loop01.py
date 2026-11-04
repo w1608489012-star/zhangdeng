@@ -84,6 +84,7 @@ def test_home_loop01_restores_original_two_row_composition_at_target_sizes():
         # to preserve the approved two-column overview even at 900x650.
         assert app.dashboard_sidebar.winfo_width() <= 260
         assert app._dashboard_columns == 2
+        assert app.home_power_row.winfo_width() >= 200
         assert [card.grid_info()["row"] for card in app._dashboard_cards] == [0, 1, 1, 2, 2]
         assert [card.grid_info()["column"] for card in app._dashboard_cards] == [0, 0, 1, 0, 1]
         assert all(tile.winfo_width() >= 100 for tile in app.dashboard_metric_tiles)
@@ -148,7 +149,7 @@ def test_home_loop01_unknown_values_and_theme_refresh_are_truthful_and_in_place(
         assert app.home_device_mark.find_all()
         assert app.home_device_mark.cget("background") == tokens_for_theme("light").surface
         style = ttk.Style(root)
-        assert style.lookup("SB.Home.Inner.TFrame", "relief") == "flat"
+        assert str(style.lookup("SB.Home.Inner.TFrame", "relief")) == "flat"
         button_ids = tuple(button.winfo_id() for button in app.dashboard_nav_buttons.values())
         action_ids = tuple(button.winfo_id() for button in app.dashboard_action_buttons)
 

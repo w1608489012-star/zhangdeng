@@ -609,8 +609,10 @@ class SuperBrainApp:
             device_header, textvariable=self.status_var, style="SB.Home.Status.TLabel",
         )
         self.home_monitor_status_label.pack(side="right")
+        device_summary = ttk.Frame(device, style="SB.Home.Inner.TFrame")
+        device_summary.pack(fill="x", pady=(4, 0))
         self.home_device_mark = tk.Canvas(
-            device, width=76, height=58,
+            device_summary, width=76, height=58,
             background=ui_palette(self.ui_preferences)["surface"],
             borderwidth=0, highlightthickness=0, takefocus=False,
         )
@@ -619,7 +621,7 @@ class SuperBrainApp:
             "<Configure>", lambda _event: self._draw_home_device_mark(), add="+",
         )
         computer = ttk.Label(
-            device, textvariable=self.computer_var, style="SB.Home.Muted.TLabel",
+            device_summary, textvariable=self.computer_var, style="SB.Home.Muted.TLabel",
             justify="left", wraplength=420,
         )
         computer.pack(side="left", anchor="center", fill="x", expand=True, pady=(4, 0))
@@ -629,6 +631,7 @@ class SuperBrainApp:
         self._dashboard_wrapped_labels.append(computer)
         power_row = ttk.Frame(meta, style="SB.Home.Inner.TFrame")
         power_row.pack(fill="x", pady=(7, 0))
+        self.home_power_row = power_row
         ttk.Label(power_row, text="电源", style="SB.Home.MetricLabel.TLabel").pack(side="left")
         ttk.Label(
             power_row, textvariable=self.power_var, style="SB.Home.Body.TLabel",
