@@ -70,6 +70,18 @@ def _make_root():
     return root
 
 
+def _tk_map_chain(widget):
+    entries = []
+    while widget is not None:
+        entries.append(
+            f"{widget.winfo_class()}[{widget.winfo_name()}] "
+            f"map={widget.winfo_ismapped()} viewable={widget.winfo_viewable()} "
+            f"manager={widget.winfo_manager()} size={widget.winfo_width()}x{widget.winfo_height()} "
+            f"request={widget.winfo_reqwidth()}x{widget.winfo_reqheight()}"
+        )
+        widget = getattr(widget, "master", None)
+    return " <- ".join(entries)
+
 @pytest.fixture(scope="module")
 def tk_root():
     root = _make_root()
@@ -98,12 +110,7 @@ def test_quick_command_details_and_actions_remain_visible_at_compact_sizes(tk_ro
         assert view.window.winfo_ismapped()
         assert view.tree.winfo_height() > 0
         assert view.tree_scrollbar.winfo_ismapped(), (
-            "quick-command scrollbar mapping: "
-            f"mapped={view.tree_scrollbar.winfo_ismapped()} manager={view.tree_scrollbar.winfo_manager()} "
-            f"size={view.tree_scrollbar.winfo_width()}x{view.tree_scrollbar.winfo_height()} "
-            f"parent={view.tree_scrollbar.master.winfo_ismapped()}:{view.tree_scrollbar.master.winfo_width()}x{view.tree_scrollbar.master.winfo_height()} "
-            f"tree={view.tree.winfo_ismapped()}:{view.tree.winfo_width()}x{view.tree.winfo_height()} "
-            f"window={view.window.winfo_ismapped()}:{view.window.winfo_width()}x{view.window.winfo_height()}"
+            "quick-command mapping chain: " + _tk_map_chain(view.tree_scrollbar)
         )
         first, last = map(float, view.tree.yview())
         assert first == 0.0 and last < 1.0
@@ -318,13 +325,8 @@ def test_sensitive_page_windows_keep_shared_surfaces_and_native_scrollbars(tk_ro
         assert workflow_window.approval_detail_vscroll.winfo_ismapped()
         assert workflow_window.run_list_vscroll.winfo_ismapped()
         assert workflow_window.run_detail_vscroll.winfo_ismapped(), (
-            "workflow run-detail scrollbar mapping: "
-            f"mapped={workflow_window.run_detail_vscroll.winfo_ismapped()} "
-            f"manager={workflow_window.run_detail_vscroll.winfo_manager()} "
-            f"size={workflow_window.run_detail_vscroll.winfo_width()}x{workflow_window.run_detail_vscroll.winfo_height()} "
-            f"parent={workflow_window.run_detail_vscroll.master.winfo_ismapped()}:{workflow_window.run_detail_vscroll.master.winfo_width()}x{workflow_window.run_detail_vscroll.master.winfo_height()} "
-            f"text={workflow_window.run_detail.winfo_ismapped()}:{workflow_window.run_detail.winfo_width()}x{workflow_window.run_detail.winfo_height()} "
-            f"window={workflow_window.window.winfo_ismapped()}:{workflow_window.window.winfo_width()}x{workflow_window.window.winfo_height()}"
+            "workflow run-detail mapping chain: "
+            + _tk_map_chain(workflow_window.run_detail_vscroll)
         )
         assert workflow_window.run_detail.winfo_height() > 0
         assert float(workflow_window.run_detail.yview()[1]) < 1.0
