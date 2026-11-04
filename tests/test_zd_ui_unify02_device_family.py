@@ -149,6 +149,22 @@ def test_device_windows_are_singletons_and_native_text_controls_follow_theme(tk_
             assert contrast_ratio(tokens.text, tokens.surface) >= 4.5
             assert contrast_ratio(tokens.selection_fg, tokens.selection_bg) >= 4.5
         assert writes == []
+
+        for key, window in tuple(app._simple_windows.items()):
+            app._close_simple_window(key, window)
+        root.focus_force()
+        root.update()
+        app.open_trends()
+        first_trends = app._simple_windows["device_trends"]
+        first_trends.focus_force()
+        root.update()
+        app._close_simple_window("device_trends", first_trends)
+        root.update()
+        assert "device_trends" not in app._simple_windows
+        focused = root.focus_get()
+        assert focused is None or focused.winfo_toplevel() is root
+        app.open_trends()
+        assert app._simple_windows["device_trends"] is not first_trends
     finally:
         _clear_toplevels(root)
 
