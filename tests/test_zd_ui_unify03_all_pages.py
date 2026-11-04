@@ -150,7 +150,7 @@ def test_shared_treeview_keeps_native_scrollbars_visible_and_selection_stable(tk
     host = ttk.Frame(tk_root)
     host.pack(fill="both", expand=True)
     tree, vertical, horizontal = create_scrolled_treeview(
-        host, columns=("name",), show="headings", height=4,
+        host, columns=("name",), show="headings", height=4, horizontal=True,
     )
     tree.heading("name", text="合成长中文名称")
     tree.column("name", width=720, stretch=False)

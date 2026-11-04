@@ -86,7 +86,7 @@ class CoordinationWindow:
         pane.add(alerts_frame, weight=2)
         self.jobs, self.jobs_vscroll, self.jobs_hscroll = create_scrolled_treeview(
             jobs_frame, columns=("priority", "source", "state", "load", "reason"),
-            show="headings", height=11,
+            show="headings", height=11, horizontal=True,
         )
         for col, title, width in (
             ("priority", "优先级", 92), ("source", "任务", 230), ("state", "状态", 95),
@@ -96,7 +96,7 @@ class CoordinationWindow:
             self.jobs.column(col, width=width, anchor="w")
         self.alerts, self.alerts_vscroll, self.alerts_hscroll = create_scrolled_treeview(
             alerts_frame, columns=("state", "title", "count", "last", "reason"),
-            show="headings", height=7,
+            show="headings", height=7, horizontal=True,
         )
         for col, title, width in (
             ("state", "状态", 90), ("title", "提醒", 210), ("count", "次数", 65),

@@ -399,8 +399,8 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
         style.configure(style_name, background=palette["bg"], foreground=color, font=body_font)
 
 
-def create_scrolled_treeview(parent, *args, **kwargs):
-    """Create a Treeview with always-visible native vertical and horizontal scrollbars."""
+def create_scrolled_treeview(parent, *args, horizontal: bool = False, **kwargs):
+    """Create a Treeview with a visible native vertical bar and optional horizontal bar."""
     from tkinter import ttk
 
     container = ttk.Frame(parent, style="SB.CardInner.TFrame")
@@ -408,14 +408,17 @@ def create_scrolled_treeview(parent, *args, **kwargs):
     kwargs.setdefault("style", "Treeview")
     tree = ttk.Treeview(container, *args, **kwargs)
     vertical = ttk.Scrollbar(container, orient="vertical", command=tree.yview)
-    horizontal = ttk.Scrollbar(container, orient="horizontal", command=tree.xview)
-    tree.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
+    tree.configure(yscrollcommand=vertical.set)
     tree.grid(row=0, column=0, sticky="nsew")
     vertical.grid(row=0, column=1, sticky="ns")
-    horizontal.grid(row=1, column=0, sticky="ew")
     container.grid_rowconfigure(0, weight=1)
     container.grid_columnconfigure(0, weight=1)
-    return tree, vertical, horizontal
+    horizontal_scrollbar = None
+    if horizontal:
+        horizontal_scrollbar = ttk.Scrollbar(container, orient="horizontal", command=tree.xview)
+        tree.configure(xscrollcommand=horizontal_scrollbar.set)
+        horizontal_scrollbar.grid(row=1, column=0, sticky="ew")
+    return tree, vertical, horizontal_scrollbar
 
 
 def apply_preferences(style, root, preferences: UIPreferences) -> None:

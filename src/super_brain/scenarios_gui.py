@@ -84,6 +84,7 @@ class ScenarioCenterWindow:
         self._new_candidate_ids: set[str] = set()
         self._pending_card_id: str | None = None
         self._build()
+        self._set_detail("正在读取本地场景状态；没有场景卡时会显示明确提示。")
         self.refresh()
 
     def _build(self) -> None:
@@ -125,6 +126,7 @@ class ScenarioCenterWindow:
         body.add(right, weight=2)
         self.card_list, self.card_list_vscroll, self.card_list_hscroll = create_scrolled_treeview(
             left, columns=("state", "enabled"), show="tree headings", selectmode="browse",
+            horizontal=True,
         )
         self.card_list.heading("#0", text="场景卡")
         self.card_list.heading("state", text="建议状态")
