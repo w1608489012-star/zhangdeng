@@ -449,7 +449,11 @@ class SuperBrainApp:
             width=208,
         )
         sidebar.grid(row=0, column=0, sticky="ns")
-        sidebar.grid_propagate(False)
+        # The sidebar's children use pack; grid_propagate does not constrain
+        # their requested width.  Keep the navigation at its intended width
+        # so the decorative Canvas cannot expand the entire sidebar column.
+        sidebar.pack_propagate(False)
+        self.dashboard_sidebar = sidebar
 
         brand = ttk.Frame(sidebar, style="SB.Home.Sidebar.TFrame")
         brand.pack(fill="x", pady=(2, 18))

@@ -297,7 +297,9 @@ def test_real_tk_dashboard_scroll_theme_startup_and_header_layout(initial_theme)
         app.history_empty_label.pack_forget()
         app.history_list.pack(fill="both", expand=True)
         app.history_list.delete(0, tk.END)
-        for index in range(5):
+        # Fill beyond the Listbox viewport so its own wheel routing is tested
+        # regardless of the wider content area in the restored sidebar layout.
+        for index in range(20):
             app.history_list.insert(tk.END, f"合成异常记录 {index + 1}")
         root.update()
         list_before = app.history_list.yview()
