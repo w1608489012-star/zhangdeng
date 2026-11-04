@@ -10,7 +10,11 @@ from super_brain.navigation_gui import FeatureNavigationCenter
 from super_brain.automation_rules_gui import AutomationRulesWindow
 from super_brain.file_gui import FileWorkspaceWindow
 from super_brain.personal_knowledge_gui import PersonalKnowledgeWindow
-from super_brain.personal_skill_templates_gui import PersonalSkillCenterWindow
+from super_brain.personal_skill_templates import PersonalSkillInvocationPreview
+from super_brain.personal_skill_templates_gui import (
+    PersonalSkillCenterWindow,
+    PersonalSkillInvocationDialog,
+)
 from super_brain.quick_commands import QuickCommand
 from super_brain.quick_commands_gui import QuickCommandCenter
 from super_brain.workflow_gui import WorkflowCenterWindow
@@ -301,3 +305,70 @@ def test_sensitive_page_windows_keep_shared_surfaces_and_native_scrollbars(tk_ro
         file_window.close()
         workflow_window.close()
         rules_window.close()
+
+
+@pytest.mark.parametrize("geometry", ["760x520", "650x480"])
+def test_personal_skill_invocation_preview_keeps_controls_visible_and_long_text_scrollable(
+    tk_root, geometry,
+):
+    class _InvocationService:
+        def workspace_choices(self):
+            return [], False
+
+        def prepare_invocation(self, card_id, version, *, output_name, selected_workspace_id=None):
+            return PersonalSkillInvocationPreview(
+                "synthetic-preview", card_id, version, "workflow", output_name,
+                "合成说明", selected_workspace_id,
+                tuple(
+                    f"合成步骤 {index:02d}：这是一段用于验证预览滚动与按钮可见性的中文长文本。"
+                    for index in range(24)
+                ),
+                ("后续仍须由工作流中心单独审核",),
+                self,
+            )
+
+        def discard_preview(self, _preview):
+            return None
+
+    dialog = PersonalSkillInvocationDialog(
+        tk_root,
+        _InvocationService(),
+        {
+            "card_id": "synthetic-card",
+            "name": "合成只读技能卡",
+            "description": "仅用于布局测试",
+            "kind": "workflow",
+            "version": 1,
+            "bindings": [],
+            "template": {"definition": {"steps": [{"type": "device_status"}]}},
+        },
+        on_materialized=lambda _result: (_ for _ in ()).throw(
+            AssertionError("layout test must not materialize a skill card")
+        ),
+    )
+    try:
+        dialog.window.geometry(geometry)
+        tk_root.update_idletasks()
+        tk_root.update()
+
+        button_frame = next(
+            child for child in dialog.window.winfo_children()[0].winfo_children()
+            if isinstance(child, ttk.Frame)
+            and any(isinstance(item, ttk.Button) for item in child.winfo_children())
+        )
+        buttons = {
+            button.cget("text"): button
+            for button in button_frame.winfo_children()
+            if isinstance(button, ttk.Button)
+        }
+        assert set(buttons) == {"确认生成配置", "取消"}
+        for button in buttons.values():
+            assert button.winfo_ismapped()
+            assert button.winfo_y() + button.winfo_height() <= button_frame.winfo_height()
+        assert dialog.preview_vscroll.winfo_ismapped()
+
+        dialog.preview_text.yview_moveto(1.0)
+        tk_root.update_idletasks()
+        assert float(dialog.preview_text.yview()[0]) > 0.0
+    finally:
+        dialog.close()

@@ -756,7 +756,7 @@ class PersonalSkillInvocationDialog:
         self.choice_by_label: dict[str, WorkspaceTargetChoice] = {}
         self.window = tk.Toplevel(parent)
         self.window.title("预览个人技能卡调用")
-        self.window.geometry("760x590")
+        self.window.geometry("760x520")
         self.window.minsize(640, 480)
         self.window.transient(parent)
         self.window.grab_set()
@@ -793,8 +793,15 @@ class PersonalSkillInvocationDialog:
 
         preview_frame = ttk.LabelFrame(frame, text="最终目标、步骤与权限依赖", padding=6)
         preview_frame.pack(fill="both", expand=True, pady=(8, 6))
-        self.preview_text = tk.Text(preview_frame, wrap="word", state="disabled")
-        self.preview_text.pack(fill="both", expand=True)
+        preview_body = ttk.Frame(preview_frame)
+        preview_body.pack(fill="both", expand=True)
+        self.preview_text = tk.Text(preview_body, wrap="word", state="disabled", height=6)
+        self.preview_vscroll = ttk.Scrollbar(
+            preview_body, orient="vertical", command=self.preview_text.yview,
+        )
+        self.preview_vscroll.pack(side="right", fill="y")
+        self.preview_text.pack(side="left", fill="both", expand=True)
+        self.preview_text.configure(yscrollcommand=self.preview_vscroll.set)
         self.status_var = tk.StringVar(value="")
         ttk.Label(frame, textvariable=self.status_var, wraplength=700).pack(fill="x", pady=(0, 6))
         buttons = ttk.Frame(frame)
