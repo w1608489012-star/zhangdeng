@@ -97,7 +97,14 @@ def test_quick_command_details_and_actions_remain_visible_at_compact_sizes(tk_ro
 
         assert view.window.winfo_ismapped()
         assert view.tree.winfo_height() > 0
-        assert view.tree_scrollbar.winfo_ismapped()
+        assert view.tree_scrollbar.winfo_ismapped(), (
+            "quick-command scrollbar mapping: "
+            f"mapped={view.tree_scrollbar.winfo_ismapped()} manager={view.tree_scrollbar.winfo_manager()} "
+            f"size={view.tree_scrollbar.winfo_width()}x{view.tree_scrollbar.winfo_height()} "
+            f"parent={view.tree_scrollbar.master.winfo_ismapped()}:{view.tree_scrollbar.master.winfo_width()}x{view.tree_scrollbar.master.winfo_height()} "
+            f"tree={view.tree.winfo_ismapped()}:{view.tree.winfo_width()}x{view.tree.winfo_height()} "
+            f"window={view.window.winfo_ismapped()}:{view.window.winfo_width()}x{view.window.winfo_height()}"
+        )
         first, last = map(float, view.tree.yview())
         assert first == 0.0 and last < 1.0
         view.tree.yview_moveto(1.0)
@@ -310,7 +317,15 @@ def test_sensitive_page_windows_keep_shared_surfaces_and_native_scrollbars(tk_ro
         assert workflow_window.approval_list_vscroll.winfo_ismapped()
         assert workflow_window.approval_detail_vscroll.winfo_ismapped()
         assert workflow_window.run_list_vscroll.winfo_ismapped()
-        assert workflow_window.run_detail_vscroll.winfo_ismapped()
+        assert workflow_window.run_detail_vscroll.winfo_ismapped(), (
+            "workflow run-detail scrollbar mapping: "
+            f"mapped={workflow_window.run_detail_vscroll.winfo_ismapped()} "
+            f"manager={workflow_window.run_detail_vscroll.winfo_manager()} "
+            f"size={workflow_window.run_detail_vscroll.winfo_width()}x{workflow_window.run_detail_vscroll.winfo_height()} "
+            f"parent={workflow_window.run_detail_vscroll.master.winfo_ismapped()}:{workflow_window.run_detail_vscroll.master.winfo_width()}x{workflow_window.run_detail_vscroll.master.winfo_height()} "
+            f"text={workflow_window.run_detail.winfo_ismapped()}:{workflow_window.run_detail.winfo_width()}x{workflow_window.run_detail.winfo_height()} "
+            f"window={workflow_window.window.winfo_ismapped()}:{workflow_window.window.winfo_width()}x{workflow_window.window.winfo_height()}"
+        )
         assert workflow_window.run_detail.winfo_height() > 0
         assert float(workflow_window.run_detail.yview()[1]) < 1.0
         rules_window.tabs.select(rules_window.rules_tab)

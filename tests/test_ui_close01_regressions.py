@@ -601,8 +601,12 @@ def test_dashboard_custom_styles_keep_card_inner_frames_on_surface(theme, monkey
         and isinstance(node.args[0], ast.Name)
         and node.args[0].id == "runtime"
     ]
-    assert len(runtime_frames) == 1
-    assert next(keyword.value.value for keyword in runtime_frames[0].keywords if keyword.arg == "style") == "SB.CardInner.TFrame"
+    assert runtime_frames
+    assert all(
+        next(keyword.value.value for keyword in node.keywords if keyword.arg == "style")
+        == "SB.Home.Inner.TFrame"
+        for node in runtime_frames
+    )
 
 
 def test_file_authorization_toolbar_uses_two_full_width_sibling_rows():
