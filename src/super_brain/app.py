@@ -38,7 +38,7 @@ from .resource_policy import DeviceHealthSnapshot, evaluate_resource_policy
 from .report import write_html_report
 from .sampler import create_system_sampler
 from .session import open_monitor_store
-from .s1_ui_theme import font_family_for
+from .s1_ui_theme import FONT_BODY_PT, font_family_for
 from .single_instance import SingleInstanceGuard
 from .storage import LocalStore
 from .ui_preferences import (
@@ -3524,6 +3524,22 @@ class SuperBrainApp:
             if self._simple_windows.get(key) is window:
                 self._simple_windows.pop(key, None)
 
+    def _style_device_native_widget(self, widget: tk.Widget) -> None:
+        """Keep native Text/Listbox controls aligned with the current S1 palette."""
+        palette = ui_palette(getattr(self, "ui_preferences", DEFAULT_PREFERENCES))
+        options = dict(
+            background=palette["surface"], foreground=palette["fg"],
+            font=(font_family_for(widget), FONT_BODY_PT),
+            selectbackground=palette["accent"], selectforeground=palette["accent_fg"],
+            highlightbackground=palette["border"], highlightcolor=palette["focus"],
+            highlightthickness=1, borderwidth=0, relief="flat",
+        )
+        if isinstance(widget, tk.Text):
+            options.update(
+                insertbackground=palette["fg"], padx=8, pady=5,
+            )
+        widget.configure(**options)
+
     def open_device_profile(self) -> None:
         window, created = self._open_simple_window("device_profile")
         if not created:
@@ -3531,18 +3547,60 @@ class SuperBrainApp:
         window.title("设备档案中心")
         window.geometry("900x700")
         window.transient(self.root)
-        content = ttk.Frame(window, padding=12)
-        content.pack(fill="both", expand=True)
+        page_shell = ttk.Frame(window, style="SB.TFrame")
+        page_shell.pack(fill="both", expand=True)
+        page_canvas = tk.Canvas(
+            page_shell, background=ui_palette(self.ui_preferences)["bg"],
+            borderwidth=0, highlightthickness=0,
+        )
+        page_scroll = ttk.Scrollbar(page_shell, orient="vertical", command=page_canvas.yview)
+        page_canvas.configure(yscrollcommand=page_scroll.set)
+        page_canvas.pack(side="left", fill="both", expand=True)
+        page_scroll.pack(side="right", fill="y")
+        content = ttk.Frame(page_canvas, padding=12, style="SB.TFrame")
+        content_item = page_canvas.create_window((0, 0), window=content, anchor="nw")
+        content.bind(
+            "<Configure>",
+            lambda _event: page_canvas.configure(scrollregion=page_canvas.bbox("all")),
+            add="+",
+        )
+        page_canvas.bind(
+            "<Configure>",
+            lambda event: page_canvas.itemconfigure(content_item, width=event.width),
+            add="+",
+        )
+
+        def scroll_page(event: tk.Event) -> str:
+            if event.delta:
+                units = int(-event.delta / 120) or (-1 if event.delta > 0 else 1)
+                page_canvas.yview_scroll(units, "units")
+            return "break"
+
+        def bind_page_scroll(widget: tk.Widget) -> None:
+            if not isinstance(widget, (tk.Text, tk.Listbox, ttk.Combobox)):
+                widget.bind("<MouseWheel>", scroll_page, add="+")
+            for child in widget.winfo_children():
+                bind_page_scroll(child)
         ttk.Label(
             content, text="设备档案中心", style="SB.PageTitle.TLabel",
         ).pack(anchor="w", pady=(0, 4))
         ttk.Label(
             content,
             text="自动采集值只在本机读取；人工补录会单独标记来源。档案记载的是检测时信息，不会改写实时采样。",
-            wraplength=850,
+            wraplength=850, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(0, 8))
-        display = tk.Text(content, height=17, wrap="word", state="disabled")
-        display.pack(fill="both", expand=True)
+        archive_panel = ttk.LabelFrame(
+            content, text="设备信息与历史", style="SB.Card.TLabelframe", padding=8,
+        )
+        archive_panel.pack(fill="both", expand=True, pady=(0, 8))
+        archive_body = ttk.Frame(archive_panel, style="SB.CardInner.TFrame")
+        archive_body.pack(fill="both", expand=True)
+        display = tk.Text(archive_body, height=8, wrap="word", state="disabled")
+        self._style_device_native_widget(display)
+        display.pack(side="left", fill="both", expand=True)
+        display_scroll = ttk.Scrollbar(archive_body, orient="vertical", command=display.yview)
+        display.configure(yscrollcommand=display_scroll.set)
+        display_scroll.pack(side="right", fill="y")
 
         def render() -> None:
             lines = ["当前设备档案（每项均显示来源与记录时间）"]
@@ -3603,24 +3661,30 @@ class SuperBrainApp:
             command=lambda: self._refresh_profile(render),
         ).pack(anchor="w", pady=(6, 10))
 
-        manual = ttk.LabelFrame(content, text="人工补录设备信息", padding=8)
+        manual = ttk.LabelFrame(
+            content, text="人工补录设备信息", style="SB.Card.TLabelframe", padding=8,
+        )
         manual.pack(fill="x", pady=(0, 8))
         manual_key = tk.StringVar()
         manual_value = tk.StringVar()
         manual_source = tk.StringVar(value="用户人工记录")
         manual_confidence = tk.StringVar()
         manual_note = tk.StringVar()
-        for column, (label, variable, width) in enumerate((
+        for field_index, (label, variable, width) in enumerate((
             ("项目名称", manual_key, 18), ("项目值", manual_value, 28),
             ("证据来源", manual_source, 22), ("可信程度 0–1（可留空）", manual_confidence, 12),
         )):
-            ttk.Label(manual, text=label).grid(row=0, column=column, sticky="w", padx=3)
+            row = (field_index // 2) * 2
+            column = (field_index % 2) * 2
+            ttk.Label(manual, text=label).grid(row=row, column=column, columnspan=2, sticky="w", padx=3)
             ttk.Entry(manual, textvariable=variable, width=width).grid(
-                row=1, column=column, sticky="ew", padx=3, pady=(0, 4)
+                row=row + 1, column=column, columnspan=2, sticky="ew", padx=3, pady=(0, 4)
             )
-        ttk.Label(manual, text="补充说明").grid(row=2, column=0, sticky="w", padx=3)
+        manual.grid_columnconfigure(1, weight=1)
+        manual.grid_columnconfigure(3, weight=1)
+        ttk.Label(manual, text="补充说明").grid(row=4, column=0, sticky="w", padx=3)
         ttk.Entry(manual, textvariable=manual_note).grid(
-            row=2, column=1, columnspan=3, sticky="ew", padx=3
+            row=5, column=0, columnspan=4, sticky="ew", padx=3
         )
 
         def save_manual_fact() -> None:
@@ -3643,10 +3707,12 @@ class SuperBrainApp:
             render()
 
         ttk.Button(manual, text="保存人工档案", command=save_manual_fact).grid(
-            row=3, column=0, sticky="w", padx=3, pady=(5, 0)
+            row=6, column=0, sticky="w", padx=3, pady=(5, 0)
         )
 
-        diagnostic = ttk.LabelFrame(content, text="补录第三方诊断结果", padding=8)
+        diagnostic = ttk.LabelFrame(
+            content, text="补录第三方诊断结果", style="SB.Card.TLabelframe", padding=8,
+        )
         diagnostic.pack(fill="x")
         provider = tk.StringVar()
         source = tk.StringVar()
@@ -3655,7 +3721,9 @@ class SuperBrainApp:
             f"{case['id']}｜{case['title']}" for case in self.store.health_cases()
         ]
         diagnostic_case = tk.StringVar(value=diagnostic_case_choices[0])
-        result_text = tk.Text(diagnostic, height=3, wrap="word")
+        result_body = ttk.Frame(diagnostic, style="SB.CardInner.TFrame")
+        result_text = tk.Text(result_body, height=3, wrap="word")
+        self._style_device_native_widget(result_text)
         for column, (label, variable, width) in enumerate((
             ("机构 / 工具", provider, 28), ("证据来源", source, 32),
             ("可信程度 0–1（可留空）", confidence_text, 16),
@@ -3670,7 +3738,12 @@ class SuperBrainApp:
             state="readonly", width=28,
         ).grid(row=1, column=3, sticky="ew", padx=3, pady=(0, 5))
         ttk.Label(diagnostic, text="诊断内容").grid(row=2, column=0, sticky="nw", padx=3)
-        result_text.grid(row=2, column=1, columnspan=3, sticky="ew", padx=3)
+        result_body.grid(row=2, column=1, columnspan=3, sticky="nsew", padx=3)
+        result_text.pack(side="left", fill="both", expand=True)
+        result_scroll = ttk.Scrollbar(result_body, orient="vertical", command=result_text.yview)
+        result_text.configure(yscrollcommand=result_scroll.set)
+        result_scroll.pack(side="right", fill="y")
+        diagnostic.grid_columnconfigure(1, weight=1)
 
         def save_diagnostic() -> None:
             try:
@@ -3696,6 +3769,7 @@ class SuperBrainApp:
             row=3, column=0, sticky="w", padx=3, pady=(5, 0)
         )
         render()
+        bind_page_scroll(content)
 
     def _refresh_profile(self, render: object) -> None:
         try:
@@ -3731,8 +3805,15 @@ class SuperBrainApp:
             status_card, textvariable=status_var, style="SB.Subtitle.TLabel",
             wraplength=820, justify="left",
         ).pack(anchor="w")
-        text = tk.Text(frame, wrap="word", state="disabled")
-        y_scroll = ttk.Scrollbar(frame, orient="vertical", command=text.yview)
+        text_panel = ttk.LabelFrame(
+            frame, text="历史趋势摘要", style="SB.Card.TLabelframe", padding=8,
+        )
+        text_panel.pack(fill="both", expand=True)
+        text_body = ttk.Frame(text_panel, style="SB.CardInner.TFrame")
+        text_body.pack(fill="both", expand=True)
+        text = tk.Text(text_body, wrap="word", state="disabled", height=12)
+        self._style_device_native_widget(text)
+        y_scroll = ttk.Scrollbar(text_body, orient="vertical", command=text.yview)
         text.configure(yscrollcommand=y_scroll.set)
         text.pack(side="left", fill="both", expand=True)
         y_scroll.pack(side="right", fill="y")
@@ -3763,7 +3844,9 @@ class SuperBrainApp:
             text.insert("1.0", content)
             text.configure(state="disabled")
 
-        ttk.Button(frame, text="刷新趋势", command=refresh).pack(anchor="w", pady=(8, 0))
+        ttk.Button(
+            frame, text="刷新趋势", style="SB.Primary.TButton", command=refresh,
+        ).pack(anchor="w", pady=(8, 0))
         refresh()
 
     def open_health_records(self) -> None:
@@ -3780,17 +3863,38 @@ class SuperBrainApp:
         ).pack(anchor="w", pady=(0, 4))
         ttk.Label(
             frame,
-            text="本地候选异常会按规则类别关联；人工记录可补充排查过程与待确认问题。"
+            text="本地候选异常会按规则类别关联；人工记录可补充排查过程与待确认问题。",
+            style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(0, 8))
         panes = ttk.Panedwindow(frame, orient="horizontal")
-        left = ttk.Frame(panes)
-        right = ttk.Frame(panes)
+        left = ttk.LabelFrame(
+            panes, text="记录列表", style="SB.Card.TLabelframe", padding=6,
+        )
+        right = ttk.LabelFrame(
+            panes, text="记录详情", style="SB.Card.TLabelframe", padding=6,
+        )
         panes.add(left, weight=1)
         panes.add(right, weight=3)
-        case_list = tk.Listbox(left, activestyle="none")
-        case_list.pack(fill="both", expand=True)
-        detail = tk.Text(right, wrap="word", state="disabled")
-        detail.pack(fill="both", expand=True)
+        list_body = ttk.Frame(left, style="SB.CardInner.TFrame")
+        list_body.pack(fill="both", expand=True)
+        case_list = tk.Listbox(list_body, activestyle="none", exportselection=False)
+        self._style_device_native_widget(case_list)
+        case_list.grid(row=0, column=0, sticky="nsew")
+        case_y_scroll = ttk.Scrollbar(list_body, orient="vertical", command=case_list.yview)
+        case_x_scroll = ttk.Scrollbar(list_body, orient="horizontal", command=case_list.xview)
+        case_list.configure(yscrollcommand=case_y_scroll.set, xscrollcommand=case_x_scroll.set)
+        case_y_scroll.grid(row=0, column=1, sticky="ns")
+        case_x_scroll.grid(row=1, column=0, sticky="ew")
+        list_body.grid_rowconfigure(0, weight=1)
+        list_body.grid_columnconfigure(0, weight=1)
+        detail_body = ttk.Frame(right, style="SB.CardInner.TFrame")
+        detail_body.pack(fill="both", expand=True)
+        detail = tk.Text(detail_body, wrap="word", state="disabled")
+        self._style_device_native_widget(detail)
+        detail.pack(side="left", fill="both", expand=True)
+        detail_scroll = ttk.Scrollbar(detail_body, orient="vertical", command=detail.yview)
+        detail.configure(yscrollcommand=detail_scroll.set)
+        detail_scroll.pack(side="right", fill="y")
         buttons = ttk.Frame(frame, style="SB.TFrame")
         buttons.pack(side="bottom", fill="x", pady=(8, 0))
         button_rows = [ttk.Frame(buttons, style="SB.TFrame") for _ in range(2)]
@@ -3798,11 +3902,15 @@ class SuperBrainApp:
             button_row.pack(fill="x", pady=(0, 4 if row_index == 0 else 0))
         case_ids: list[int] = []
 
+        rendered_case_id: int | None = None
+
         def render_detail() -> None:
+            nonlocal rendered_case_id
             selection = case_list.curselection()
             if not selection:
                 return
             case_id = case_ids[selection[0]]
+            detail_scroll_position = detail.yview()[0] if rendered_case_id == case_id else 0.0
             case = next((item for item in self.store.health_cases() if int(item["id"]) == case_id), None)
             if case is None:
                 return
@@ -3852,8 +3960,15 @@ class SuperBrainApp:
             detail.delete("1.0", tk.END)
             detail.insert("1.0", "\n".join(lines))
             detail.configure(state="disabled")
+            detail.yview_moveto(detail_scroll_position)
+            rendered_case_id = case_id
 
         def refresh_cases(select_id: int | None = None) -> None:
+            previous_selection = case_list.curselection()
+            previous_case_id = case_ids[previous_selection[0]] if previous_selection else None
+            previous_index = previous_selection[0] if previous_selection else 0
+            previous_y = case_list.yview()
+            previous_x = case_list.xview()
             case_list.delete(0, tk.END)
             case_ids.clear()
             for case in self.store.health_cases():
@@ -3866,9 +3981,15 @@ class SuperBrainApp:
                     f"{case['title']}｜{status}｜关联 {case['occurrence_count']} 次",
                 )
             if case_ids:
-                index = case_ids.index(select_id) if select_id in case_ids else 0
+                target_id = select_id if select_id is not None else previous_case_id
+                index = case_ids.index(target_id) if target_id in case_ids else min(previous_index, len(case_ids) - 1)
                 case_list.selection_set(index)
                 case_list.activate(index)
+                if select_id is not None:
+                    case_list.see(index)
+                else:
+                    case_list.yview_moveto(previous_y[0])
+                    case_list.xview_moveto(previous_x[0])
                 render_detail()
             else:
                 detail.configure(state="normal")
@@ -3986,7 +4107,8 @@ class SuperBrainApp:
             ("标记为已解决", resolve_case),
             ("刷新", refresh_cases),
         )):
-            ttk.Button(button_rows[index // 4], text=label, command=command).pack(
+            style = "SB.Primary.TButton" if label == "新建人工记录" else "SB.TButton"
+            ttk.Button(button_rows[index // 4], text=label, style=style, command=command).pack(
                 side="left", padx=(0, 6),
             )
         panes.pack(fill="both", expand=True)
