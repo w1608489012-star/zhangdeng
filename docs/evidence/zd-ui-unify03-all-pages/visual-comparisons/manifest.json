@@ -1,0 +1,85 @@
+{
+  "purpose": "representative true-Tk before/after references; historical image source SHAs remain explicit",
+  "comparisons": [
+    {
+      "name": "C-knowledge-before",
+      "note": "C｜私人资料，整改前",
+      "source_product_sha": "82bbebee5bd73bf4b64564a40f179a9c808464cc",
+      "original_file": "screenshots/batch-b/after/personal-knowledge-light.png",
+      "file": "visual-comparisons/C-knowledge-before.png",
+      "sha256": "2ac0b546ea4e67abd66d84673451c802fd0b79d4b45421aadb3165176d3e6d82"
+    },
+    {
+      "name": "C-knowledge-after",
+      "note": "C｜私人资料，整改后",
+      "source_product_sha": "efb02ae4c37620b8542c495a88ecbbf25a705ee3",
+      "original_file": "screenshots/batch-c/after/personal-knowledge-light.png",
+      "file": "visual-comparisons/C-knowledge-after.png",
+      "sha256": "4b63ae8d3507c172607937776878cf06c15d594d24c0d36040552de7fa66fa9a"
+    },
+    {
+      "name": "D-files-before",
+      "note": "D｜文件工具，整改前",
+      "source_product_sha": "82bbebee5bd73bf4b64564a40f179a9c808464cc",
+      "original_file": "screenshots/batch-b/after/files-light.png",
+      "file": "visual-comparisons/D-files-before.png",
+      "sha256": "e3da84b84f309c990aaa30bd22cdd073e286709304c59b7be1fd85e3f41de171"
+    },
+    {
+      "name": "D-files-after",
+      "note": "D｜文件工具，整改后",
+      "source_product_sha": "760a196dcd6d1cb1fa0fc300693cde720c23108f",
+      "original_file": "screenshots/batch-d/after/files-light.png",
+      "file": "visual-comparisons/D-files-after.png",
+      "sha256": "370367cd37f709a49320f2413ca5a415b2948e61c3dbdf4e9f085df95b90b88c"
+    },
+    {
+      "name": "FIX01-skill-preview-before",
+      "note": "FIX01｜技能卡预览，整改前",
+      "source_product_sha": "760a196dcd6d1cb1fa0fc300693cde720c23108f",
+      "original_file": "screenshots/batch-d-dialogs/after/personal-skill-invocation-preview-light.png",
+      "file": "visual-comparisons/FIX01-skill-preview-before.png",
+      "sha256": "c2d3fea27f04454351be6de3bebd128df6a4aea2a496678471fac20cbe87f4b3"
+    },
+    {
+      "name": "FIX01-skill-preview-after",
+      "note": "FIX01｜技能卡预览，整改后",
+      "source_product_sha": "9b911466dc233193dcc819c020838a2a91021dfa",
+      "original_file": "screenshots/batch-e-dialogs/after/personal-skill-invocation-preview-light.png",
+      "file": "visual-comparisons/FIX01-skill-preview-after.png",
+      "sha256": "0af228026302011cb6a7d6f2a7903a91c0fc5adfe98da3e3d577011c61c1c391"
+    },
+    {
+      "name": "A-quick-commands-before",
+      "note": "A｜快捷命令，整改前",
+      "source_product_sha": "029b11a06de757bf4e7c68e4dde7ca5b99703526",
+      "original_file": "screenshots/batch-a/before/quick-commands-light.png",
+      "file": "visual-comparisons/A-quick-commands-before.png",
+      "sha256": "55a4645c29cba08b80cf091a90dabbf435b6e4283d3ee62b5bdcae9872d28137"
+    },
+    {
+      "name": "A-quick-commands-after",
+      "note": "A｜快捷命令，整改后",
+      "source_product_sha": "9809f7c18621e3ec434c110bc02edab916ee2ada",
+      "original_file": "screenshots/batch-a/after/quick-commands-light.png",
+      "file": "visual-comparisons/A-quick-commands-after.png",
+      "sha256": "098cefbde193495f634c4b5c867a4e6005c20549fe9576d922568fd309600d6e"
+    },
+    {
+      "name": "B-coordination-before",
+      "note": "B｜任务协调，整改前",
+      "source_product_sha": "9809f7c18621e3ec434c110bc02edab916ee2ada",
+      "original_file": "screenshots/batch-b/before/coordination-light.png",
+      "file": "visual-comparisons/B-coordination-before.png",
+      "sha256": "3682af694c3c8b658be6ee0ecb811b12a1f0c64abda9c382ed0af2f691ae3cfe"
+    },
+    {
+      "name": "B-coordination-after",
+      "note": "B｜任务协调，整改后",
+      "source_product_sha": "82bbebee5bd73bf4b64564a40f179a9c808464cc",
+      "original_file": "screenshots/batch-b/after/coordination-light.png",
+      "file": "visual-comparisons/B-coordination-after.png",
+      "sha256": "9016a083a149db95e4cfbf78fa8f0d06cbf1acce7f7df19b89f0e5d98ec3fde9"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "product_source_sha": "9b911466dc233193dcc819c020838a2a91021dfa",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.4",
+  "tk": "8.6",
+  "display_size": [
+    1536,
+    864
+  ],
+  "window_dpi_values": [
+    96
+  ],
+  "tk_scaling_values": [
+    1.33464696
+  ],
+  "physical_display_scaling": "UNKNOWN; system display setting was not queried",
+  "capture": "actual Tk Toplevel HWND using GetWindowDC/BitBlt/GetDIBits; no desktop-wide capture",
+  "data": "fresh isolated LocalStore; synthetic or empty/pending states only; sampler disabled; no business execute/confirm callbacks invoked"
+}

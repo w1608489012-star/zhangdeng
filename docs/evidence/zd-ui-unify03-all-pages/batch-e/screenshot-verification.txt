@@ -1,0 +1,12 @@
+ZD-UI-UNIFY03 screenshot verification
+product_source_sha: 9b911466dc233193dcc819c020838a2a91021dfa
+current Tk screenshots verified: 86 / 86 PASS
+representative comparison PNGs verified: 10 / 10 PASS
+unique targets: 43 (1 home + 20 windows + 9 embedded tabs + 13 custom dialogs)
+manifests: 4 / 4 PASS
+environment: Windows-11-10.0.26300-SP0; Python 3.12.4; Tk 8.6; display 1536x864
+window DPI: [96]; Tk scaling: [1.33464696]
+physical Windows display scaling: UNKNOWN; system display setting was not queried
+capture: actual Tk Toplevel HWND using GetWindowDC/BitBlt/GetDIBits; no desktop-wide capture
+data boundary: fresh isolated LocalStore; synthetic or empty/pending states only; sampler disabled; no business execute/confirm callbacks invoked
+hash list: SCREENSHOT-SHA256SUMS.txt
