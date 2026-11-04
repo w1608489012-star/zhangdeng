@@ -85,7 +85,7 @@ def build_main_monitor_controls(parent, toggle_callback, close_callback):
     controls.pack(side="bottom", fill="x", pady=(8, 0))
     toggle_button = ttk.Button(
         controls, text="开始监测", command=toggle_callback,
-        style="SB.Primary.TButton", width=18,
+        style="SB.Home.Monitor.TButton", width=18,
     )
     toggle_button.pack(side="left")
     ttk.Button(controls, text="退出", command=close_callback, width=14).pack(
@@ -234,27 +234,41 @@ class SuperBrainApp:
         palette = ui_palette(self.ui_preferences)
         family = font_family_for(self.root)
         dark = self.ui_preferences.theme == "dark"
-        soft_border = "#38465B" if dark else "#DDE4EF"
-        action_surface = "#293648" if dark else "#F8FAFD"
+        home_blue = "#A9B8F5" if dark else "#5574DB"
+        home_blue_text = "#172033" if dark else "#FFFFFF"
+        link_blue = "#A9B8F5" if dark else "#4D69CC"
+        nav_selected_bg = "#34425A" if dark else "#EEF2FC"
+        nav_selected_hover = "#3B4B65" if dark else "#E3EAFB"
+        nav_selected_fg = "#D6DFFC" if dark else "#3657B7"
+        primary_bg = home_blue if dark else "#DDE6FC"
+        primary_hover = "#B9C6F8" if dark else "#CFDCFA"
+        primary_fg = home_blue_text if dark else "#253247"
+        soft_border = "#354155" if dark else "#E7ECF3"
+        action_surface = "#202B3B" if dark else "#F5F7FB"
+        metric_surface = "#1F2A3A" if dark else "#F6F8FB"
         accent_text = palette["warning"]
 
         style.configure("SB.Home.TFrame", background=palette["bg"])
         style.configure("SB.Home.Sidebar.TFrame", background=palette["bg"])
         style.configure(
             "SB.Home.Card.TFrame", background=palette["surface"],
-            bordercolor=soft_border, borderwidth=1, relief="solid",
+            bordercolor=soft_border, borderwidth=1, relief="flat",
         )
         style.configure(
             "SB.Home.Inner.TFrame", background=palette["surface"],
             borderwidth=0, relief="flat",
         )
         style.configure(
-            "SB.Home.Metric.TFrame", background=palette["field"],
-            bordercolor=soft_border, borderwidth=1, relief="solid",
+            "SB.Home.Metric.TFrame", background=metric_surface,
+            bordercolor=metric_surface, borderwidth=0, relief="flat",
         )
         style.configure(
             "SB.Home.Action.TFrame", background=action_surface,
-            bordercolor=soft_border, borderwidth=1, relief="solid",
+            bordercolor=action_surface, borderwidth=0, relief="flat",
+        )
+        style.configure(
+            "SB.Home.StatusTile.TFrame", background=metric_surface,
+            bordercolor=metric_surface, borderwidth=0, relief="flat",
         )
         style.configure(
             "SB.Home.PageTitle.TLabel", background=palette["bg"],
@@ -278,18 +292,22 @@ class SuperBrainApp:
         )
         style.configure(
             "SB.Home.ActionDescription.TLabel", background=action_surface,
-            foreground=palette["muted"], font=(family, 9),
-        )
-        style.configure(
-            "SB.Home.MetricLabel.TLabel", background=palette["field"],
             foreground=palette["muted"], font=(family, 10),
         )
         style.configure(
-            "SB.Home.MetricValue.TLabel", background=palette["field"],
+            "SB.Home.MetricLabel.TLabel", background=metric_surface,
+            foreground=palette["muted"], font=(family, 10),
+        )
+        style.configure(
+            "SB.Home.MetricValue.TLabel", background=metric_surface,
             foreground=palette["fg"], font=(family, 15, "bold"),
         )
         style.configure(
-            "SB.Home.Body.TLabel", background=palette["surface"],
+            "SB.Home.Body.TLabel", background=metric_surface,
+            foreground=palette["fg"], font=(family, 10),
+        )
+        style.configure(
+            "SB.Home.DeviceSummary.TLabel", background=palette["surface"],
             foreground=palette["fg"], font=(family, 10),
         )
         style.configure(
@@ -309,16 +327,16 @@ class SuperBrainApp:
             bordercolor=[("focus", palette["focus"])],
         )
         style.configure(
-            "SB.Home.NavActive.TButton", background=palette["accent"],
-            foreground=palette["accent_fg"], bordercolor=palette["accent"],
+            "SB.Home.NavActive.TButton", background=nav_selected_bg,
+            foreground=nav_selected_fg, bordercolor=nav_selected_bg,
             borderwidth=0, relief="flat", anchor="w", padding=(10, 9),
             focuscolor=palette["focus"], focusthickness=2,
             font=(family, 10, "bold"),
         )
         style.map(
             "SB.Home.NavActive.TButton",
-            background=[("active", palette["primary_hover"]), ("pressed", palette["primary_hover"])],
-            foreground=[("disabled", palette["accent_fg"])],
+            background=[("active", nav_selected_hover), ("pressed", nav_selected_hover)],
+            foreground=[("disabled", nav_selected_fg)],
             bordercolor=[("focus", palette["focus"])],
         )
         style.configure(
@@ -334,16 +352,16 @@ class SuperBrainApp:
             bordercolor=[("focus", palette["focus"])],
         )
         style.configure(
-            "SB.Home.Primary.TButton", background=palette["accent"],
-            foreground=palette["accent_fg"], bordercolor=palette["accent"],
+            "SB.Home.Primary.TButton", background=primary_bg,
+            foreground=primary_fg, bordercolor=primary_bg,
             focuscolor=palette["focus"], focusthickness=2,
-            borderwidth=0, relief="flat", anchor="w", padding=(12, 10),
+            borderwidth=0, relief="flat", anchor="w", padding=(12, 9),
             font=(family, 10, "bold"),
         )
         style.map(
             "SB.Home.Primary.TButton",
-            background=[("disabled", palette["border"]), ("pressed", palette["primary_hover"]),
-                        ("active", palette["primary_hover"])],
+            background=[("disabled", palette["border"]), ("pressed", primary_hover),
+                        ("active", primary_hover)],
             foreground=[("disabled", palette["muted"])],
             bordercolor=[("focus", palette["focus"])],
         )
@@ -361,7 +379,7 @@ class SuperBrainApp:
         )
         style.configure(
             "SB.Home.Link.TButton", background=palette["surface"],
-            foreground=palette["accent"], borderwidth=0, relief="flat",
+            foreground=link_blue, borderwidth=0, relief="flat",
             padding=(4, 2), focuscolor=palette["focus"],
             font=(family, 9, "bold"),
         )
@@ -372,7 +390,7 @@ class SuperBrainApp:
         )
         style.configure(
             "SB.Home.Status.TLabel", background=palette["surface"],
-            foreground=palette["warning"], font=(family, 9, "bold"),
+            foreground=palette["muted"], font=(family, 9, "bold"),
         )
         style.configure(
             "SB.Home.StatusAlert.TLabel", background=palette["surface"],
@@ -385,6 +403,22 @@ class SuperBrainApp:
         style.configure(
             "SB.Home.Accent.TLabel", background=palette["surface"],
             foreground=accent_text, font=(family, 9, "bold"),
+        )
+        style.configure(
+            "SB.Home.BrandRule.TFrame", background="#D9A052" if dark else "#E9AD62",
+        )
+        style.configure(
+            "SB.Home.Monitor.TButton", background=palette["surface"],
+            foreground=link_blue, bordercolor=soft_border, borderwidth=1,
+            relief="solid", focuscolor=palette["focus"], focusthickness=2,
+            padding=(12, 8), font=(family, 10, "bold"),
+        )
+        style.map(
+            "SB.Home.Monitor.TButton",
+            background=[("disabled", palette["surface"]), ("pressed", palette["hover"]),
+                        ("active", palette["hover"])],
+            foreground=[("disabled", palette["muted"])],
+            bordercolor=[("focus", palette["focus"])],
         )
 
     def _dashboard_action_specs(self):
@@ -434,6 +468,7 @@ class SuperBrainApp:
         self.proactive_attention_var = tk.StringVar(value="没有当前可提示事项；关注开关默认关闭。")
         self.preferences_note_var = tk.StringVar(value=self._ui_preferences_notice or "")
         self._dashboard_wrapped_labels = []
+        self.home_sample_summary_var = tk.StringVar(value=self.freshness_var.get())
 
         spacing = 8 if self.ui_preferences.density == "compact" else 12
         self._home_spacing = spacing
@@ -589,8 +624,12 @@ class SuperBrainApp:
             title_area, text="掌握设备状态，进入高效的工作节奏。",
             style="SB.Home.PageSubtitle.TLabel",
         ).pack(anchor="w", pady=(3, 0))
+        self.home_brand_rule = ttk.Frame(
+            title_area, style="SB.Home.BrandRule.TFrame", width=36, height=3,
+        )
+        self.home_brand_rule.pack(anchor="w", pady=(8, 0))
         self.home_brand_motif = tk.Canvas(
-            page_heading, width=192, height=68,
+            page_heading, width=176, height=58,
             background=palette["bg"], borderwidth=0,
             highlightthickness=0, takefocus=False,
         )
@@ -599,20 +638,23 @@ class SuperBrainApp:
             "<Configure>", lambda _event: self._draw_home_brand_motif(), add="+",
         )
 
-        device = ttk.Frame(main, padding=14, style="SB.Home.Card.TFrame")
+        card_padding = 10
+        device = ttk.Frame(main, padding=card_padding, style="SB.Home.Card.TFrame")
         self.home_device_card = device
         device.grid(row=1, column=0, sticky="nsew", pady=(0, spacing))
         device_header = ttk.Frame(device, style="SB.Home.Inner.TFrame")
-        device_header.pack(fill="x", pady=(0, 9))
+        device_header.pack(fill="x", pady=(0, 7))
         ttk.Label(device_header, text="设备状态", style="SB.Home.CardTitle.TLabel").pack(side="left")
         self.home_monitor_status_label = ttk.Label(
             device_header, textvariable=self.status_var, style="SB.Home.Status.TLabel",
         )
         self.home_monitor_status_label.pack(side="right")
         device_summary = ttk.Frame(device, style="SB.Home.Inner.TFrame")
-        device_summary.pack(fill="x", pady=(4, 0))
+        # Share the overview row's height with the illustration and truthful
+        # summary instead of leaving an empty block beneath the device card.
+        device_summary.pack(fill="x", expand=True, pady=(2, 0))
         self.home_device_mark = tk.Canvas(
-            device_summary, width=76, height=58,
+            device_summary, width=64, height=48,
             background=ui_palette(self.ui_preferences)["surface"],
             borderwidth=0, highlightthickness=0, takefocus=False,
         )
@@ -621,34 +663,45 @@ class SuperBrainApp:
             "<Configure>", lambda _event: self._draw_home_device_mark(), add="+",
         )
         computer = ttk.Label(
-            device_summary, textvariable=self.computer_var, style="SB.Home.Muted.TLabel",
+            device_summary, textvariable=self.computer_var, style="SB.Home.DeviceSummary.TLabel",
             justify="left", wraplength=420,
         )
         computer.pack(side="left", anchor="center", fill="x", expand=True, pady=(4, 0))
         self.home_device_summary_label = computer
+        self.home_device_summary_frame = device_summary
         meta = ttk.Frame(device, style="SB.Home.Inner.TFrame")
-        meta.pack(fill="x", pady=(7, 0))
+        meta.pack(fill="x", pady=(8, 0))
         self._dashboard_wrapped_labels.append(computer)
-        power_row = ttk.Frame(meta, style="SB.Home.Inner.TFrame")
-        power_row.pack(fill="x", pady=(7, 0))
-        self.home_power_row = power_row
-        ttk.Label(power_row, text="电源", style="SB.Home.MetricLabel.TLabel").pack(side="left")
-        ttk.Label(
-            power_row, textvariable=self.power_var, style="SB.Home.Body.TLabel",
-        ).pack(side="left", padx=(8, 0))
-        sample_row = ttk.Frame(meta, style="SB.Home.Inner.TFrame")
-        sample_row.pack(fill="x", pady=(4, 0))
-        freshness = ttk.Label(
-            sample_row, textvariable=self.freshness_var, style="SB.Home.Muted.TLabel",
-            wraplength=180, justify="right",
+        self.home_device_status_frame = ttk.Frame(meta, style="SB.Home.Inner.TFrame")
+        self.home_device_status_frame.pack(fill="x")
+        for column in range(2):
+            self.home_device_status_frame.grid_columnconfigure(
+                column, weight=1, uniform="home-device-status",
+            )
+        power_tile = ttk.Frame(
+            self.home_device_status_frame, padding=(8, 6),
+            style="SB.Home.StatusTile.TFrame",
         )
-        freshness.pack(side="right", anchor="e", padx=(8, 0))
-        sample = ttk.Label(
-            sample_row, textvariable=self.sample_time_var, style="SB.Home.Muted.TLabel",
-            wraplength=240,
+        power_tile.grid(row=0, column=0, sticky="nsew", padx=(0, 5))
+        self.home_power_row = power_tile
+        ttk.Label(power_tile, text="电源", style="SB.Home.MetricLabel.TLabel").pack(anchor="w")
+        ttk.Label(power_tile, textvariable=self.power_var, style="SB.Home.Body.TLabel").pack(
+            anchor="w", pady=(2, 0),
         )
-        sample.pack(side="left", anchor="w")
-        self._dashboard_wrapped_labels.extend((freshness, sample))
+        sample_tile = ttk.Frame(
+            self.home_device_status_frame, padding=(8, 6),
+            style="SB.Home.StatusTile.TFrame",
+        )
+        sample_tile.grid(row=0, column=1, sticky="nsew", padx=(5, 0))
+        self.home_sample_tile = sample_tile
+        ttk.Label(sample_tile, text="采样状态", style="SB.Home.MetricLabel.TLabel").pack(anchor="w")
+        sample_value = ttk.Label(
+            sample_tile, textvariable=self.home_sample_summary_var,
+            style="SB.Home.Body.TLabel", wraplength=190, justify="left",
+        )
+        sample_value.pack(anchor="w", fill="x", pady=(2, 0))
+        self.home_sample_value_label = sample_value
+        self._dashboard_wrapped_labels.append(sample_value)
         self.reason_label = ttk.Label(
             device, textvariable=self.reason_var, style="SB.Home.Muted.TLabel",
             wraplength=440, justify="left",
@@ -659,19 +712,24 @@ class SuperBrainApp:
             device, text="查看设备详情  ›", style="SB.Home.Link.TButton",
             command=self.open_device_profile,
         )
-        self.home_device_detail_button.pack(anchor="w", pady=(2, 0))
+        self.home_device_detail_button.pack(anchor="w", pady=(4, 0))
+        self.reason_var.trace_add("write", lambda *_args: self._sync_home_reason_visibility())
+        self.freshness_var.trace_add("write", lambda *_args: self._refresh_home_sample_summary())
+        self.sample_time_var.trace_add("write", lambda *_args: self._refresh_home_sample_summary())
+        self._refresh_home_sample_summary()
+        self._sync_home_reason_visibility()
 
-        runtime = ttk.Frame(main, padding=14, style="SB.Home.Card.TFrame")
+        runtime = ttk.Frame(main, padding=card_padding, style="SB.Home.Card.TFrame")
         self.home_runtime_card = runtime
         runtime.grid(row=1, column=1, sticky="nsew", pady=(0, spacing))
         runtime_heading = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
-        runtime_heading.pack(fill="x", pady=(0, 9))
+        runtime_heading.pack(fill="x", pady=(0, 5))
         ttk.Label(runtime_heading, text="运行概况", style="SB.Home.CardTitle.TLabel").pack(side="left")
         ttk.Label(
             runtime_heading, text="本地状态", style="SB.Home.Accent.TLabel",
         ).pack(side="right")
         self.dashboard_metric_frame = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
-        self.dashboard_metric_frame.pack(fill="x", pady=(0, 5))
+        self.dashboard_metric_frame.pack(fill="x", pady=(0, 6))
         self.dashboard_metric_tiles = []
         for label, variable in (
             ("CPU", self.cpu_var),
@@ -679,43 +737,47 @@ class SuperBrainApp:
             ("频率", self.freq_var),
         ):
             tile = ttk.Frame(
-                self.dashboard_metric_frame, padding=(8, 7),
+                self.dashboard_metric_frame, padding=(5, 4),
                 style="SB.Home.Metric.TFrame",
             )
             ttk.Label(tile, text=label, style="SB.Home.MetricLabel.TLabel").pack(anchor="w")
             ttk.Label(tile, textvariable=variable, style="SB.Home.MetricValue.TLabel").pack(
-                anchor="w", pady=(2, 0),
+                anchor="w", pady=(1, 0),
             )
             self.dashboard_metric_tiles.append(tile)
-        self.dashboard_runtime_labels = []
+        self.dashboard_runtime_status_frame = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
+        self.dashboard_runtime_status_frame.pack(fill="x", pady=(0, 1))
+        self.dashboard_runtime_status_tiles = []
+        self.dashboard_runtime_value_labels = []
         for label, variable in (
-            ("待确认操作", self.approvals_status_var),
+            ("待确认", self.approvals_status_var),
             ("主动建议", self.proactive_status_var),
             ("勿扰模式", self.dnd_status_var),
         ):
-            line = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
-            line.pack(fill="x", pady=3)
-            ttk.Label(
-                line, text=label, width=10, style="SB.Home.Muted.TLabel",
-            ).pack(side="left", anchor="nw")
-            value = ttk.Label(
-                line, textvariable=variable, style="SB.Home.Body.TLabel",
-                wraplength=230, justify="left",
+            tile = ttk.Frame(
+                self.dashboard_runtime_status_frame, padding=(4, 3),
+                style="SB.Home.StatusTile.TFrame",
             )
-            value.pack(side="left", fill="x", expand=True)
-            self.dashboard_runtime_labels.append(value)
+            self.dashboard_runtime_status_tiles.append(tile)
+            ttk.Label(tile, text=label, style="SB.Home.MetricLabel.TLabel").pack(anchor="w")
+            value = ttk.Label(
+                tile, textvariable=variable, style="SB.Home.Body.TLabel",
+                wraplength=180, justify="left",
+            )
+            value.pack(anchor="w", fill="x", expand=True, pady=(1, 0))
+            self.dashboard_runtime_value_labels.append(value)
         ttk.Label(
             runtime, textvariable=self.alert_var, style="SB.Home.Muted.TLabel",
             wraplength=320, justify="left",
-        ).pack(anchor="w", fill="x", pady=(5, 0))
+        ).pack(anchor="w", fill="x", pady=(2, 0))
         self._dashboard_wrapped_labels.append(runtime.winfo_children()[-1])
         ttk.Label(
             runtime, textvariable=self.proactive_attention_var,
             style="SB.Home.Muted.TLabel", wraplength=320, justify="left",
-        ).pack(anchor="w", fill="x", pady=(5, 0))
+        ).pack(anchor="w", fill="x", pady=(2, 0))
         self._dashboard_wrapped_labels.append(runtime.winfo_children()[-1])
         runtime_actions = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
-        runtime_actions.pack(fill="x", pady=(6, 0))
+        runtime_actions.pack(fill="x", pady=(2, 0))
         ttk.Button(
             runtime_actions, text="关注收件箱", style="SB.Home.Link.TButton",
             command=self.open_proactive_coordination,
@@ -726,27 +788,28 @@ class SuperBrainApp:
         )
         self.dashboard_scenario_button.pack(side="right")
 
-        actions = ttk.Frame(main, padding=14, style="SB.Home.Card.TFrame")
+        actions = ttk.Frame(main, padding=card_padding, style="SB.Home.Card.TFrame")
         self.home_actions_card = actions
         actions.grid(row=2, column=0, sticky="nsew", pady=(0, spacing))
         ttk.Label(actions, text="常用操作", style="SB.Home.CardTitle.TLabel").pack(
-            anchor="w", pady=(0, 9),
+            anchor="w", pady=(0, 7),
         )
         self.dashboard_actions = ttk.Frame(actions, style="SB.Home.Inner.TFrame")
         self.dashboard_actions.pack(fill="x")
         action_specs = self._dashboard_action_specs()
         descriptions = {
-            "启动工作空间": "选择已有工作空间；启动前逐项预览并确认。",
-            "管理应用权限": "查看已登记应用与权限状态。",
-            "查看设备监测": "查看本机采样与历史趋势。",
-            "打开设置": "调整界面偏好并查看功能状态。",
+            "启动工作空间": "预览并确认后启动已保存的工作空间。",
+            "管理应用权限": "查看已登记应用及其权限。",
+            "查看设备监测": "查看本机采样状态与历史趋势。",
+            "打开设置": "调整界面偏好，查看功能状态。",
         }
         icons = ("▤", "▦", "▣", "⚙")
         self.dashboard_action_buttons = []
         self.dashboard_action_tiles = []
+        self.dashboard_action_descriptions = []
         for index, (label, command) in enumerate(action_specs):
             tile = ttk.Frame(
-                self.dashboard_actions, padding=(8, 8),
+                self.dashboard_actions, padding=(6, 6),
                 style="SB.Home.Action.TFrame",
             )
             self.dashboard_action_tiles.append(tile)
@@ -761,12 +824,13 @@ class SuperBrainApp:
                 style="SB.Home.ActionDescription.TLabel",
                 wraplength=240, justify="left",
             )
-            description.pack(anchor="w", fill="x", pady=(5, 0))
+            description.pack(anchor="w", fill="x", pady=(4, 0))
             self._dashboard_wrapped_labels.append(description)
+            self.dashboard_action_descriptions.append(description)
             self.dashboard_action_buttons.append(button)
             tile.grid(row=0, column=index % 2, sticky="nsew", padx=(0 if index % 2 == 0 else 7, 0))
 
-        history_frame = ttk.Frame(main, padding=14, style="SB.Home.Card.TFrame")
+        history_frame = ttk.Frame(main, padding=card_padding, style="SB.Home.Card.TFrame")
         self.home_history_card = history_frame
         history_frame.grid(row=2, column=1, sticky="nsew", pady=(0, spacing))
         history_header = ttk.Frame(history_frame, style="SB.Home.Inner.TFrame")
@@ -795,6 +859,7 @@ class SuperBrainApp:
         self._dashboard_columns = None
         self._dashboard_action_columns = None
         self._dashboard_metric_columns = None
+        self._dashboard_status_columns = None
         main.bind("<Configure>", self._resize_dashboard_labels, add="+")
         self.dashboard_canvas.bind("<Configure>", self._layout_dashboard, add="+")
         self._bind_dashboard_scroll_support(main)
@@ -813,30 +878,74 @@ class SuperBrainApp:
         if canvas is None:
             return
         palette = ui_palette(self.ui_preferences)
+        dark = self.ui_preferences.theme == "dark"
         try:
-            width = max(76, int(canvas.winfo_width()))
-            height = max(58, int(canvas.winfo_height()))
+            width = max(64, int(canvas.winfo_width()))
+            height = max(48, int(canvas.winfo_height()))
             canvas.configure(background=palette["surface"])
             canvas.delete("all")
             left, right = 10, width - 10
             top, bottom = 6, height - 15
+            outline = "#46556B" if dark else "#AAB8D0"
+            screen = "#34425A" if dark else "#E6EDFA"
+            base = "#71819B" if dark else "#9AA9C0"
             canvas.create_rectangle(
-                left, top, right, bottom, fill=palette["field"],
-                outline=palette["border"], width=2,
+                left, top, right, bottom, fill=screen,
+                outline=outline, width=1,
             )
             canvas.create_rectangle(
                 left + 4, top + 4, right - 4, bottom - 4,
-                fill=palette["bg"], outline="",
+                fill=palette["surface"], outline="",
             )
             canvas.create_polygon(
                 left - 7, bottom + 1, right + 7, bottom + 1,
                 right + 12, height - 5, left - 12, height - 5,
-                fill=palette["border"], outline="",
+                fill=base, outline="",
             )
             canvas.create_line(
-                left - 9, height - 4, right + 9, height - 4,
-                fill=palette["accent"], width=2,
+                left - 7, height - 4, right + 7, height - 4,
+                fill="#5574DB" if not dark else "#A9B8F5", width=2,
             )
+        except tk.TclError:
+            pass
+
+    def _refresh_home_sample_summary(self) -> None:
+        """Present the existing freshness and timestamp without repeating the time."""
+        variable = getattr(self, "home_sample_summary_var", None)
+        if variable is None:
+            return
+        try:
+            freshness = str(self.freshness_var.get()).strip()
+            sample_time = str(self.sample_time_var.get()).strip()
+            if sample_time.startswith("最近样本："):
+                sample_time = sample_time.removeprefix("最近样本：").strip()
+            if sample_time:
+                if freshness.startswith("实时采样"):
+                    state = "实时"
+                elif "非实时" in freshness:
+                    state = "非实时"
+                else:
+                    state = freshness or "状态未知"
+                summary = f"{state} · {sample_time}"
+            else:
+                summary = freshness or "状态未知"
+            variable.set(summary)
+        except (AttributeError, tk.TclError):
+            pass
+
+    def _sync_home_reason_visibility(self) -> None:
+        """Hide an empty explanation row; restore it before device details when needed."""
+        label = getattr(self, "reason_label", None)
+        detail = getattr(self, "home_device_detail_button", None)
+        variable = getattr(self, "reason_var", None)
+        if label is None or detail is None or variable is None:
+            return
+        try:
+            if str(variable.get()).strip():
+                if not label.winfo_manager():
+                    label.pack(before=detail, anchor="w", pady=(4, 0))
+            elif label.winfo_manager():
+                label.pack_forget()
         except tk.TclError:
             pass
 
@@ -926,7 +1035,8 @@ class SuperBrainApp:
             width = max(1, width)
             columns = 2 if width >= 580 else 1
             action_columns = 2 if width >= 420 else 1
-            metric_columns = 3 if width >= 980 else 2 if width >= 420 else 1
+            metric_columns = 3 if width >= 560 else 2 if width >= 420 else 1
+            status_columns = 3 if width >= 560 else 2 if width >= 420 else 1
             if columns != self._dashboard_columns:
                 for column in range(2):
                     self.dashboard_main.grid_columnconfigure(
@@ -988,6 +1098,30 @@ class SuperBrainApp:
                         pady=(0 if index < metric_columns else 6, 0),
                     )
                 self._dashboard_metric_columns = metric_columns
+            if status_columns != self._dashboard_status_columns:
+                for column in range(3):
+                    self.dashboard_runtime_status_frame.grid_columnconfigure(
+                        column, weight=1 if column < status_columns else 0,
+                        uniform=(
+                            "dashboard-status"
+                            if status_columns > 1 and column < status_columns else ""
+                        ),
+                    )
+                if status_columns == 3:
+                    placements = ((0, 0, 1), (0, 1, 1), (0, 2, 1))
+                elif status_columns == 2:
+                    placements = ((0, 0, 2), (1, 0, 1), (1, 1, 1))
+                else:
+                    placements = ((0, 0, 1), (1, 0, 1), (2, 0, 1))
+                for tile, (row, column, span) in zip(
+                    self.dashboard_runtime_status_tiles, placements,
+                ):
+                    tile.grid_configure(
+                        row=row, column=column, columnspan=span, sticky="nsew",
+                        padx=(0 if column == 0 else 5, 0),
+                        pady=(0 if row == 0 else 5, 0),
+                    )
+                self._dashboard_status_columns = status_columns
             self._resize_dashboard_labels()
             self.dashboard_main.update_idletasks()
             self.dashboard_canvas.configure(scrollregion=self.dashboard_canvas.bbox("all"))
@@ -1072,6 +1206,24 @@ class SuperBrainApp:
                 label.configure(wraplength=width)
             except tk.TclError:
                 pass
+        try:
+            device_width = max(180, self.home_device_card.winfo_width() - 2 * 12)
+            sample_width = max(72, (device_width - 10) // 2 - 16)
+            self.home_sample_value_label.configure(wraplength=sample_width)
+
+            action_width = max(140, self.home_actions_card.winfo_width() - 2 * 12)
+            action_columns = max(1, getattr(self, "_dashboard_action_columns", 2) or 1)
+            tile_width = max(100, (action_width - 7 * (action_columns - 1)) // action_columns - 12)
+            for label in self.dashboard_action_descriptions:
+                label.configure(wraplength=tile_width)
+
+            runtime_width = max(180, self.home_runtime_card.winfo_width() - 2 * 12)
+            status_columns = max(1, getattr(self, "_dashboard_status_columns", 2) or 1)
+            status_width = max(72, (runtime_width - 5 * (status_columns - 1)) // status_columns - 14)
+            for label in self.dashboard_runtime_value_labels:
+                label.configure(wraplength=status_width)
+        except (AttributeError, tk.TclError, TypeError, ValueError):
+            pass
 
     def _track_future(self, future: Future) -> None:
         with self._pending_futures_lock:

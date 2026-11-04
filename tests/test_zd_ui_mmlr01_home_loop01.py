@@ -8,7 +8,7 @@ from tkinter import ttk
 import pytest
 
 from super_brain import app as app_module
-from super_brain.s1_ui_theme import tokens_for_theme
+from super_brain.s1_ui_theme import contrast_ratio, tokens_for_theme
 from super_brain.ui_preferences import UIPreferences, apply_preferences
 
 
@@ -70,6 +70,7 @@ def test_home_loop01_restores_original_two_row_composition_at_target_sizes():
             assert app._dashboard_action_columns == 2
             assert app.dashboard_metric_frame.master is app.home_runtime_card
             assert app._dashboard_metric_columns == 3
+            assert app._dashboard_status_columns == 3
             assert [tile.grid_info()["row"] for tile in app.dashboard_metric_tiles] == [0, 0, 0]
             assert [tile.grid_info()["column"] for tile in app.dashboard_metric_tiles] == [0, 1, 2]
             assert all(tile.winfo_width() >= 100 for tile in app.dashboard_metric_tiles)
@@ -84,18 +85,40 @@ def test_home_loop01_restores_original_two_row_composition_at_target_sizes():
         # to preserve the approved two-column overview even at 900x650.
         assert app.dashboard_sidebar.winfo_width() <= 260
         assert app._dashboard_columns == 2
-        assert app.home_power_row.winfo_width() >= 200
+        assert app.home_power_row.winfo_width() >= 100
+        assert app.home_sample_tile.winfo_width() >= 100
         assert [card.grid_info()["row"] for card in app._dashboard_cards] == [0, 1, 1, 2, 2]
         assert [card.grid_info()["column"] for card in app._dashboard_cards] == [0, 0, 1, 0, 1]
-        assert all(tile.winfo_width() >= 100 for tile in app.dashboard_metric_tiles)
-        expected_subcolumns = 2 if app.dashboard_canvas.winfo_width() >= 420 else 1
-        assert app._dashboard_action_columns == expected_subcolumns
-        assert app._dashboard_metric_columns == expected_subcolumns
-        if expected_subcolumns == 2:
+        assert all(tile.winfo_width() >= 72 for tile in app.dashboard_metric_tiles)
+        canvas_width = app.dashboard_canvas.winfo_width()
+        expected_action_columns = 2 if canvas_width >= 420 else 1
+        expected_metric_columns = 3 if canvas_width >= 560 else 2 if canvas_width >= 420 else 1
+        assert app._dashboard_action_columns == expected_action_columns
+        assert app._dashboard_metric_columns == expected_metric_columns
+        assert app._dashboard_status_columns == 3
+        if expected_action_columns == 2:
             assert [tile.grid_info()["row"] for tile in app.dashboard_action_tiles] == [0, 0, 1, 1]
             assert [tile.grid_info()["column"] for tile in app.dashboard_action_tiles] == [0, 1, 0, 1]
+        if expected_metric_columns == 3:
+            assert [tile.grid_info()["row"] for tile in app.dashboard_metric_tiles] == [0, 0, 0]
+            assert [tile.grid_info()["column"] for tile in app.dashboard_metric_tiles] == [0, 1, 2]
+        elif expected_metric_columns == 2:
             assert [tile.grid_info()["row"] for tile in app.dashboard_metric_tiles] == [0, 0, 1]
             assert [tile.grid_info()["column"] for tile in app.dashboard_metric_tiles] == [0, 1, 0]
+        else:
+            assert [tile.grid_info()["row"] for tile in app.dashboard_metric_tiles] == [0, 1, 2]
+            assert [tile.grid_info()["column"] for tile in app.dashboard_metric_tiles] == [0, 0, 0]
+        assert [tile.grid_info()["row"] for tile in app.dashboard_runtime_status_tiles] == [0, 0, 0]
+        assert [tile.grid_info()["column"] for tile in app.dashboard_runtime_status_tiles] == [0, 1, 2]
+        canvas_bottom = app.dashboard_canvas.winfo_rooty() + app.dashboard_canvas.winfo_height()
+        first_action_bottom = (
+            app.dashboard_action_buttons[0].winfo_rooty()
+            + app.dashboard_action_buttons[0].winfo_height()
+        )
+        assert first_action_bottom <= canvas_bottom + 1
+        assert app.dashboard_action_descriptions[0].winfo_rooty() + app.dashboard_action_descriptions[0].winfo_height() <= canvas_bottom + 1
+        assert app.home_device_summary_frame.winfo_height() >= 48
+        assert app.home_device_card.winfo_height() <= 270
 
         root.geometry("640x500+0+0")
         root.update_idletasks()
@@ -150,6 +173,16 @@ def test_home_loop01_unknown_values_and_theme_refresh_are_truthful_and_in_place(
         assert app.home_device_mark.cget("background") == tokens_for_theme("light").surface
         style = ttk.Style(root)
         assert str(style.lookup("SB.Home.Inner.TFrame", "relief")) == "flat"
+        assert style.lookup("SB.Home.Card.TFrame", "bordercolor") == "#E7ECF3"
+        assert style.lookup("SB.Home.NavActive.TButton", "background") == "#EEF2FC"
+        assert style.lookup("SB.Home.Primary.TButton", "background") == "#DDE6FC"
+        assert app.toggle_button.cget("style") == "SB.Home.Monitor.TButton"
+        assert contrast_ratio("#3657B7", "#EEF2FC") >= 4.5
+        assert contrast_ratio("#253247", "#DDE6FC") >= 4.5
+        assert not app.reason_label.winfo_manager()
+        app.reason_var.set("合成检查：部分采样信息暂不可用。")
+        root.update_idletasks()
+        assert app.reason_label.winfo_manager() == "pack"
         button_ids = tuple(button.winfo_id() for button in app.dashboard_nav_buttons.values())
         action_ids = tuple(button.winfo_id() for button in app.dashboard_action_buttons)
 
@@ -171,6 +204,9 @@ def test_home_loop01_unknown_values_and_theme_refresh_are_truthful_and_in_place(
         assert root.focus_get() == before_focus
         assert app.cpu_var.get() == app.memory_var.get() == app.freq_var.get() == "等待采样"
         assert app.power_var.get() == "未知"
+        app.sample_time_var.set("最近样本：10:32")
+        app.freshness_var.set("实时采样 · 10:32")
+        assert app.home_sample_summary_var.get() == "实时 · 10:32"
     finally:
         root.destroy()
 

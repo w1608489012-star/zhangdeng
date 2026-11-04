@@ -83,7 +83,7 @@ class MainWindowLayoutTests(unittest.TestCase):
             self.assertIs(bar.parent, outer)
             self.assertEqual(bar.pack_options, {"side": "bottom", "fill": "x", "pady": (8, 0)})
             self.assertEqual(monitor_button.kwargs["text"], "开始监测")
-            self.assertEqual(monitor_button.kwargs["style"], "SB.Primary.TButton")
+            self.assertEqual(monitor_button.kwargs["style"], "SB.Home.Monitor.TButton")
             self.assertEqual(monitor_button.kwargs["width"], 18)
             self.assertIs(monitor_button.kwargs["command"], toggle)
             self.assertEqual(monitor_button.pack_options, {"side": "left"})
