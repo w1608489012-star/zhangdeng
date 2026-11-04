@@ -55,7 +55,8 @@ def test_dmax_home_workspace_and_settings_hierarchy_with_real_tk():
         root.update_idletasks()
 
         assert [button.cget("style") for button in app.dashboard_action_buttons] == [
-            "SB.Home.Primary.TButton", "SB.TButton", "SB.TButton",
+            "SB.Home.Primary.TButton", "SB.Home.Action.TButton",
+            "SB.Home.Action.TButton", "SB.Home.Action.TButton",
         ]
         assert {app.cpu_var.get(), app.freq_var.get(), app.memory_var.get()} == {"等待采样"}
         assert app.power_var.get() == "未知"
@@ -187,7 +188,8 @@ def test_home_routes_unknown_states_and_theme_refresh_with_real_tk():
         root.update()
 
         assert tuple(button.cget("text") for button in app.dashboard_nav_buttons.values()) == (
-            "工作台", "设备监测", "工作空间", "应用与权限", "设置与状态",
+            "⌂   工作台", "▣   设备监测", "▤   工作空间",
+            "▦   应用与权限", "⚙   设置与状态",
         )
         assert all(button.winfo_ismapped() and button.winfo_width() > 0
                    for button in app.dashboard_nav_buttons.values())
@@ -211,21 +213,23 @@ def test_home_routes_unknown_states_and_theme_refresh_with_real_tk():
         app.dashboard_action_buttons[0].invoke()
         app.dashboard_action_buttons[1].invoke()
         app.dashboard_action_buttons[2].invoke()
+        app.dashboard_action_buttons[3].invoke()
         app.toggle_button.invoke()
 
-        app.open_trends.assert_called_once_with()
+        assert app.open_trends.call_count == 2
         assert app.open_automation_center.call_count == 2
         assert app.open_automation_center.call_args_list == [
             call(tab="workspace"), call(tab="workspace"),
         ]
-        app.open_skills_center.assert_called_once_with(tab="apps")
-        app.open_settings_center.assert_called_once_with()
+        assert app.open_skills_center.call_count == 2
+        assert app.open_skills_center.call_args_list == [call(tab="apps"), call(tab="apps")]
+        assert app.open_settings_center.call_count == 2
         app.open_quick_command_center.assert_called_once_with()
         app.open_quick_control_panel.assert_called_once_with()
         app.open_feature_navigation.assert_called_once_with()
         app.open_scenario_center.assert_called_once_with()
-        app.open_file_workspace.assert_called_once_with()
-        app.open_window_center.assert_called_once_with()
+        app.open_file_workspace.assert_not_called()
+        app.open_window_center.assert_not_called()
         app.toggle_monitoring.assert_called_once_with()
         app.open_quick_command_center.reset_mock()
         root.focus_force()

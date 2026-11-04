@@ -83,16 +83,17 @@ class FakeCanvas(FakeGridWidget):
 @pytest.mark.parametrize(
     ("method_name", "label"),
     (
-        ("open_window_center", "运行窗口"),
-        ("open_automation_center", "工作空间"),
-        ("open_file_workspace", "文件工具"),
+        ("open_automation_center", "启动工作空间"),
+        ("open_skills_center", "管理应用权限"),
+        ("open_trends", "查看设备监测"),
+        ("open_settings_center", "打开设置"),
     ),
 )
 def test_home_task_actions_route_to_existing_product_windows(method_name, label):
     app = app_module.SuperBrainApp.__new__(app_module.SuperBrainApp)
     for name in (
-        "open_quick_command_center", "open_window_center",
-        "open_automation_center", "open_file_workspace",
+        "open_automation_center", "open_skills_center",
+        "open_trends", "open_settings_center",
     ):
         setattr(app, name, Mock())
 
@@ -102,6 +103,8 @@ def test_home_task_actions_route_to_existing_product_windows(method_name, label)
 
     if method_name == "open_automation_center":
         app.open_automation_center.assert_called_once_with(tab="workspace")
+    elif method_name == "open_skills_center":
+        app.open_skills_center.assert_called_once_with(tab="apps")
     else:
         getattr(app, method_name).assert_called_once_with()
 
@@ -117,8 +120,9 @@ def test_home_header_and_sidebar_keep_existing_routes_distinct():
     app._show_monitor_home = Mock()
 
     header = dict(app._dashboard_header_action_specs())
-    assert set(header) == {"快捷命令  Ctrl+K", "快速控制"}
-    header["快捷命令  Ctrl+K"]()
+    search_label = "⌕  搜索功能、文件、设备…    Ctrl+K"
+    assert set(header) == {search_label, "快速控制"}
+    header[search_label]()
     header["快速控制"]()
     routes = {
         "home": app._show_monitor_home,
@@ -149,7 +153,7 @@ def test_home_layout_reflows_existing_widgets_for_narrow_view_without_recreation
     app.dashboard_scrollbar = FakeGridWidget()
     app.dashboard_main = FakeGridWidget(width=900, height=900)
     app.dashboard_actions = FakeGridWidget()
-    app.dashboard_action_tiles = [FakeGridWidget() for _ in range(3)]
+    app.dashboard_action_tiles = [FakeGridWidget() for _ in range(4)]
     app.dashboard_metric_frame = FakeGridWidget()
     app.dashboard_metric_tiles = [FakeGridWidget() for _ in range(4)]
     app._dashboard_cards = tuple(FakeGridWidget() for _ in range(5))
@@ -162,9 +166,9 @@ def test_home_layout_reflows_existing_widgets_for_narrow_view_without_recreation
     app._layout_dashboard(SimpleNamespace(width=900))
     original_widgets = (*app._dashboard_cards, *app.dashboard_action_tiles, *app.dashboard_metric_tiles)
     assert app._dashboard_columns == 2
-    assert app._dashboard_action_columns == 3
-    assert app._dashboard_metric_columns == 4
-    assert [card.grid_options["row"] for card in app._dashboard_cards] == [0, 1, 2, 3, 3]
+    assert app._dashboard_action_columns == 2
+    assert app._dashboard_metric_columns == 2
+    assert [card.grid_options["row"] for card in app._dashboard_cards] == [0, 1, 1, 2, 2]
     assert app.dashboard_scrollbar.mapped
 
     app._layout_dashboard(SimpleNamespace(width=500))
@@ -179,7 +183,7 @@ def test_home_layout_reflows_existing_widgets_for_narrow_view_without_recreation
 
     app._layout_dashboard(SimpleNamespace(width=380))
     assert app._dashboard_action_columns == 1
-    assert [tile.grid_options["column"] for tile in app.dashboard_action_tiles] == [0, 0, 0]
+    assert [tile.grid_options["column"] for tile in app.dashboard_action_tiles] == [0, 0, 0, 0]
 
 
 @pytest.mark.parametrize(
