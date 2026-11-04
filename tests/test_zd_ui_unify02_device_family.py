@@ -40,7 +40,7 @@ def _case(case_id: int, title: str, status: str = "monitoring") -> dict:
         "category": "display_adapter", "occurrence_count": 3,
         "provenance": "automatic", "evidence_source": "合成测试来源：device-family",
         "confidence": 0.72, "created_at_utc": "2026-11-04T01:20:00",
-        "updated_at_utc": "2026-11-04T02:40:00", "details": "合成长说明，用于测试可读与滚动。" * 10,
+        "updated_at_utc": "2026-11-04T02:40:00", "details": "合成长说明，用于测试可读与滚动。" * 50,
     }
 
 
@@ -171,13 +171,18 @@ def test_health_refresh_preserves_selected_record_and_detail_scroll(tk_root):
         listbox.event_generate("<<ListboxSelect>>")
         root.update()
         assert "第二条长记录" in detail.get("1.0", "end")
+        detail.yview_moveto(1.0)
+        root.update_idletasks()
+        detail_scroll = detail.yview()[0]
+        assert detail_scroll > 0.2
         listbox.xview_moveto(1.0)
         refresh.invoke()
-        root.update_idletasks()
+        root.update()
 
         assert listbox.curselection() == (1,)
         assert listbox.xview()[0] > 0.5
         assert "第二条长记录" in detail.get("1.0", "end")
+        assert abs(detail.yview()[0] - detail_scroll) < 0.25
         assert detail.cget("yscrollcommand")
         assert writes == []
     finally:
