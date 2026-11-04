@@ -215,6 +215,8 @@ def test_private_tool_windows_use_shared_surfaces_and_visible_native_scrollbars(
         assert templates.card_list_vscroll.winfo_ismapped()
         assert templates.detail_vscroll.winfo_ismapped()
         assert templates.window.winfo_children()[0].cget("style") == "SB.TFrame"
+        assert templates.card_list.winfo_width() > 200
+        assert templates.card_actions.winfo_y() >= templates.card_list_frame.winfo_y() + templates.card_list_frame.winfo_height()
     finally:
         knowledge.close()
         templates.close()

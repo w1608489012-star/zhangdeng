@@ -165,15 +165,24 @@ class PersonalKnowledgeWindow:
         self.preview.grid(row=5, column=1, sticky="nsew", padx=3, pady=3)
         self.preview_metrics_var = tk.StringVar(value="尚未预览")
         ttk.Label(right, textvariable=self.preview_metrics_var).grid(row=6, column=1, sticky="w", padx=3, pady=3)
-        controls = ttk.Frame(right)
+        controls = ttk.Frame(right, style="SB.TFrame")
         controls.grid(row=7, column=1, sticky="ew", padx=3, pady=4)
-        ttk.Button(controls, text="新建", command=self.new_note).pack(side="left")
-        ttk.Button(controls, text="预览", command=self.preview_note).pack(side="left", padx=4)
-        ttk.Button(controls, text="清除预览", command=self.clear_preview).pack(side="left", padx=4)
+        for column in range(3):
+            controls.columnconfigure(column, weight=1)
+        for column, (label, command) in enumerate((
+            ("新建", self.new_note), ("预览", self.preview_note), ("清除预览", self.clear_preview),
+        )):
+            ttk.Button(controls, text=label, command=command).grid(
+                row=0, column=column, sticky="ew", padx=2, pady=2,
+            )
         self.save_button = ttk.Button(controls, text="确认保存到本地", command=self.confirm_save, state="disabled")
-        self.save_button.pack(side="left", padx=4)
-        ttk.Button(controls, text="删除所选", command=self.delete_selected_note).pack(side="left", padx=4)
-        ttk.Button(controls, text="清空全部闪记", command=self.clear_all_notes).pack(side="left", padx=4)
+        self.save_button.grid(row=1, column=0, sticky="ew", padx=2, pady=2)
+        ttk.Button(controls, text="删除所选", command=self.delete_selected_note).grid(
+            row=1, column=1, sticky="ew", padx=2, pady=2,
+        )
+        ttk.Button(controls, text="清空全部闪记", command=self.clear_all_notes).grid(
+            row=1, column=2, sticky="ew", padx=2, pady=2,
+        )
         right.columnconfigure(1, weight=1)
         right.rowconfigure(3, weight=3)
         right.rowconfigure(5, weight=2)

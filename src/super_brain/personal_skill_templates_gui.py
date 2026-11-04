@@ -78,14 +78,18 @@ class PersonalSkillCenterWindow:
         left = ttk.LabelFrame(body, text="个人技能卡", padding=7, width=320, style="SB.Card.TLabelframe")
         left.pack(side="left", fill="y", padx=(0, 10))
         left.pack_propagate(False)
-        self.card_list = tk.Listbox(left, activestyle="none", exportselection=False)
+        list_frame = ttk.Frame(left, style="SB.CardInner.TFrame")
+        list_frame.pack(fill="both", expand=True)
+        self.card_list_frame = list_frame
+        self.card_list = tk.Listbox(list_frame, activestyle="none", exportselection=False)
         self.card_list.pack(side="left", fill="both", expand=True)
-        self.card_list_vscroll = ttk.Scrollbar(left, orient="vertical", command=self.card_list.yview)
+        self.card_list_vscroll = ttk.Scrollbar(list_frame, orient="vertical", command=self.card_list.yview)
         self.card_list.configure(yscrollcommand=self.card_list_vscroll.set)
         self.card_list_vscroll.pack(side="right", fill="y")
         self.card_list.bind("<<ListboxSelect>>", self._render_selected)
-        actions = ttk.Frame(left, style="SB.CardInner.TFrame")
+        actions = ttk.Frame(left, style="SB.TFrame")
         actions.pack(fill="x", pady=(8, 0))
+        self.card_actions = actions
         ttk.Button(actions, text="新建", command=self.create_card).grid(row=0, column=0, sticky="ew", padx=2, pady=2)
         ttk.Button(actions, text="查看 / 编辑", command=self.edit_card).grid(row=0, column=1, sticky="ew", padx=2, pady=2)
         ttk.Button(actions, text="复制", command=self.copy_card).grid(row=1, column=0, sticky="ew", padx=2, pady=2)
@@ -133,7 +137,7 @@ class PersonalSkillCenterWindow:
             if select_id == card["card_id"]:
                 selected_index = index
         if not self._cards:
-            self.card_list.insert(tk.END, "暂无个人技能卡；新建卡片不会自动执行")
+            self.card_list.insert(tk.END, "暂无个人技能卡")
         if selected_index is not None:
             self.card_list.selection_set(selected_index)
         elif self._cards:
@@ -152,6 +156,10 @@ class PersonalSkillCenterWindow:
         if card is None:
             if self._cards:
                 self._set_detail("选择一张卡片查看目标、步骤和确认要求。")
+            else:
+                self._set_detail(
+                    "暂无个人技能卡。新建或调用只会生成现有配置；后续启动仍须在原页面预览、授权与审批，不会自动执行。"
+                )
             return
         try:
             status = self.service.card_status(card)
