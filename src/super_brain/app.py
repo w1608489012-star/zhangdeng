@@ -4016,6 +4016,19 @@ class SuperBrainApp:
     def close(self) -> None:
         if self._closing:
             return
+        automation_window = getattr(self, "_automation_window", None)
+        confirm_workspace_close = getattr(automation_window, "confirm_close_for_app", None)
+        if callable(confirm_workspace_close):
+            try:
+                if not confirm_workspace_close():
+                    return
+            except Exception as exc:
+                messagebox.showerror(
+                    "工作空间尚未关闭",
+                    safe_error_message("关闭工作空间窗口", exc, uncertain=True),
+                    parent=self.root,
+                )
+                return
         pending_request = self._active_launch_request
         if pending_request is not None:
             queued_task = self.store.get_task(pending_request.authorization.task_id)

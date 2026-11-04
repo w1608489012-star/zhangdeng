@@ -39,13 +39,19 @@ class AutomationCenterWindow:
         self.clipboard_tasks = ClipboardTaskService(tasks)
         self.clipboard = WindowsClipboard(owner_handle=int(parent.winfo_id()))
         self.store = tasks.store
+        try:
+            self._return_focus_widget = parent.focus_get()
+        except (AttributeError, tk.TclError):
+            self._return_focus_widget = None
         self.window = tk.Toplevel(parent)
-        self.window.title("工作空间、常用入口与剪贴板文本")
+        self.window.title("掌灯 · 工作空间")
         self.window.geometry("1040x760")
         self.window.minsize(820, 620)
         self.window.protocol("WM_DELETE_WINDOW", self.close)
         self._workspace_ids: list[str] = []
         self._workspace_items: list[tuple[str, int]] = []
+        self._loaded_workspace_id: str | None = None
+        self._workspace_saved_snapshot: tuple[str, str, tuple[tuple[str, int], ...]] = ("", "", ())
         self._target_options: list[tuple[str, int, str]] = []
         self._favorite_rows: list[dict] = []
         self._current_workspace_run_id: str | None = None
@@ -70,16 +76,23 @@ class AutomationCenterWindow:
     def _build(self) -> None:
         outer = ttk.Frame(self.window, padding=10)
         outer.pack(fill="both", expand=True)
-        ttk.Label(outer, text="工作空间、常用入口与剪贴板文本", style="SB.PageTitle.TLabel").pack(anchor="w")
+        header = ttk.Frame(outer, style="SB.TFrame")
+        header.pack(fill="x")
+        ttk.Label(header, text="工作空间", style="SB.PageTitle.TLabel").pack(side="left", anchor="w")
+        ttk.Label(
+            header, text="1 选择　·　2 配置并保存　·　3 预览后按提示确认",
+            style="SB.Subdued.TLabel",
+        ).pack(side="right", anchor="e")
         ttk.Label(
             outer,
-            text="工作空间只保存目标顺序，不授予底层权限。收藏只是快捷入口。剪贴板不会自动监听或保存历史。",
+            text="整理已登记的应用与目录；实际权限仍由原服务逐项复核。",
             wraplength=980, style="SB.Subtitle.TLabel",
-        ).pack(anchor="w", pady=(0, 8))
-        ttk.Label(
-            outer, text="创建或选择 → 配置并保存 → 预览计划后按提示确认",
+        ).pack(anchor="w", pady=(2, 8))
+        self.status_label = ttk.Label(
+            outer, textvariable=self.status_var, wraplength=780,
             style="SB.Subtitle.TLabel",
-        ).pack(anchor="w", pady=(0, 8))
+        )
+        self.status_label.pack(side="bottom", anchor="w", fill="x", pady=(8, 0))
         self.tabs = ttk.Notebook(outer)
         self.tabs.pack(fill="both", expand=True)
         self.workspace_tab = ttk.Frame(self.tabs, padding=8)
@@ -91,7 +104,6 @@ class AutomationCenterWindow:
         self._build_workspace_tab()
         self._build_favorites_tab()
         self._build_clipboard_tab()
-        ttk.Label(outer, textvariable=self.status_var, wraplength=980).pack(anchor="w", pady=(8, 0))
 
     def select_tab(self, tab: str) -> None:
         """Select one of the existing, reviewed workspace-center pages."""
@@ -119,11 +131,15 @@ class AutomationCenterWindow:
             self.workspace_group, activestyle="none", height=10,
             relief="flat", borderwidth=0, highlightthickness=1,
         )
+        self.workspace_list.configure(xscrollcommand=lambda first, last: self.workspace_list_xscrollbar.set(first, last))
+        self.workspace_list_xscrollbar = ttk.Scrollbar(
+            self.workspace_group, orient="horizontal", command=self.workspace_list.xview,
+        )
         self.workspace_list.bind("<<ListboxSelect>>", self._on_workspace_selection)
         self.workspace_empty_label = ttk.Label(
             self.workspace_group,
             text="还没有已保存的工作空间。\n点“新建”开始；添加目标并保存后，再预览启动计划。",
-            style="SB.Subdued.TLabel", wraplength=280, justify="left",
+            style="SB.Subdued.TLabel", wraplength=220, justify="left",
         )
 
         manage_group = ttk.LabelFrame(
@@ -160,16 +176,18 @@ class AutomationCenterWindow:
         form.pack(fill="x", pady=(0, 8))
         self.workspace_name = tk.StringVar()
         self.workspace_description = tk.StringVar()
-        row = ttk.Frame(form, style="SB.CardInner.TFrame")
-        row.pack(fill="x")
-        ttk.Label(row, text="名称").pack(side="left")
-        ttk.Entry(row, textvariable=self.workspace_name, width=28).pack(
-            side="left", padx=(4, 12),
+        name_row = ttk.Frame(form, style="SB.CardInner.TFrame")
+        name_row.pack(fill="x")
+        ttk.Label(name_row, text="名称", width=8, anchor="w").pack(side="left")
+        self.workspace_name_entry = ttk.Entry(name_row, textvariable=self.workspace_name)
+        self.workspace_name_entry.pack(side="left", fill="x", expand=True)
+        description_row = ttk.Frame(form, style="SB.CardInner.TFrame")
+        description_row.pack(fill="x", pady=(5, 0))
+        ttk.Label(description_row, text="说明", width=8, anchor="w").pack(side="left")
+        self.workspace_description_entry = ttk.Entry(
+            description_row, textvariable=self.workspace_description,
         )
-        ttk.Label(row, text="说明").pack(side="left")
-        ttk.Entry(row, textvariable=self.workspace_description).pack(
-            side="left", fill="x", expand=True, padx=(4, 0),
-        )
+        self.workspace_description_entry.pack(side="left", fill="x", expand=True)
 
         ttk.Label(
             form, text="启动目标顺序", style="SB.Section.TLabel",
@@ -189,9 +207,15 @@ class AutomationCenterWindow:
             form, activestyle="none", height=5,
             relief="flat", borderwidth=0, highlightthickness=1,
         )
+        self.workspace_item_list.configure(
+            xscrollcommand=lambda first, last: self.workspace_item_xscrollbar.set(first, last),
+        )
+        self.workspace_item_xscrollbar = ttk.Scrollbar(
+            form, orient="horizontal", command=self.workspace_item_list.xview,
+        )
         self.workspace_items_empty_label = ttk.Label(
             form, text="尚未添加目标；请从上方选择已登记的应用或目录。",
-            style="SB.Subdued.TLabel", wraplength=700, justify="left",
+            style="SB.Subdued.TLabel", wraplength=430, justify="left",
         )
         self.workspace_items_empty_label.pack(fill="x", pady=(2, 4))
         item_actions = ttk.Frame(form, style="SB.CardInner.TFrame")
@@ -216,10 +240,16 @@ class AutomationCenterWindow:
         )
         self.workspace_preview_frame = preview_frame
         preview_frame.pack(fill="x")
+        self.run_content = ttk.Frame(preview_frame, style="SB.CardInner.TFrame")
+        self.run_content.pack(fill="both", expand=True)
         columns = ("order", "target", "status", "request", "ready", "details", "path")
         self.run_tree = ttk.Treeview(
-            preview_frame, columns=columns, show="headings", height=10,
+            self.run_content, columns=columns, show="headings", height=10,
         )
+        self.run_tree_xscrollbar = ttk.Scrollbar(
+            self.run_content, orient="horizontal", command=self.run_tree.xview,
+        )
+        self.run_tree.configure(xscrollcommand=self.run_tree_xscrollbar.set)
         headings = {
             "order": "顺序", "target": "目标", "status": "状态", "request": "启动请求",
             "ready": "运行确认", "details": "结果说明", "path": "目标路径",
@@ -229,11 +259,9 @@ class AutomationCenterWindow:
         for column in columns:
             self.run_tree.heading(column, text=headings[column])
             self.run_tree.column(column, width=widths[column], stretch=column in {"details", "path"})
-        self.run_content = ttk.Frame(preview_frame, style="SB.CardInner.TFrame")
-        self.run_content.pack(fill="both", expand=True)
         self.run_empty_label = ttk.Label(
-            self.run_content, text="暂无执行记录。选择一个工作空间，预览并确认后，逐项结果会显示在这里。",
-            style="SB.Subdued.TLabel", wraplength=720, justify="left",
+            self.run_content, text="暂无执行记录。选择工作空间并确认预览后，结果会显示在这里。",
+            style="SB.Subdued.TLabel", wraplength=460, justify="left",
         )
         self.run_actions = ttk.Frame(preview_frame, style="SB.CardInner.TFrame")
         self.run_actions.pack(fill="x", pady=(8, 0))
@@ -250,6 +278,44 @@ class AutomationCenterWindow:
     def _on_workspace_selection(self, _event=None) -> None:
         self._update_workspace_action_states()
         self.load_selected_workspace()
+
+    def _workspace_draft_snapshot(self) -> tuple[str, str, tuple[tuple[str, int], ...]]:
+        try:
+            name = str(self.workspace_name.get())
+            description = str(self.workspace_description.get())
+        except (AttributeError, tk.TclError):
+            name, description = "", ""
+        items = tuple(getattr(self, "_workspace_items", ()))
+        return name, description, items
+
+    def _workspace_draft_is_dirty(self) -> bool:
+        current = self._workspace_draft_snapshot()
+        saved = getattr(self, "_workspace_saved_snapshot", current)
+        return current != saved
+
+    def _confirm_discard_workspace_draft(self, action: str) -> bool:
+        if not self._workspace_draft_is_dirty():
+            return True
+        try:
+            return bool(messagebox.askyesno(
+                "未保存的工作空间更改",
+                f"当前编辑尚未保存；{action}会放弃这些编辑。是否继续？",
+                parent=self.window,
+            ))
+        except (AttributeError, tk.TclError):
+            return False
+
+    def _restore_workspace_list_selection(self) -> None:
+        try:
+            self.workspace_list.selection_clear(0, tk.END)
+            current = getattr(self, "_loaded_workspace_id", None)
+            if current in self._workspace_ids:
+                index = self._workspace_ids.index(current)
+                self.workspace_list.selection_set(index)
+                self.workspace_list.activate(index)
+            self._update_workspace_action_states()
+        except (AttributeError, tk.TclError):
+            pass
 
     def _update_workspace_action_states(self) -> None:
         buttons = getattr(self, "workspace_manage_buttons", None)
@@ -415,9 +481,15 @@ class AutomationCenterWindow:
                     self.workspace_group.pack_configure(fill="both", expand=True)
                 if not self.workspace_list.winfo_manager():
                     self.workspace_list.pack(fill="both", expand=True)
+                scrollbar = getattr(self, "workspace_list_xscrollbar", None)
+                if scrollbar is not None and not scrollbar.winfo_manager():
+                    scrollbar.pack(fill="x")
             else:
                 self.workspace_group.pack_configure(fill="x", expand=False)
                 self.workspace_list.pack_forget()
+                scrollbar = getattr(self, "workspace_list_xscrollbar", None)
+                if scrollbar is not None:
+                    scrollbar.pack_forget()
                 if not empty_label.winfo_manager():
                     empty_label.pack(fill="x", padx=10, pady=10)
         if not rows:
@@ -441,29 +513,46 @@ class AutomationCenterWindow:
             return None
         return self._workspace_ids[selection[0]]
 
-    def load_selected_workspace(self) -> None:
+    def load_selected_workspace(self, *, force: bool = False) -> bool:
         workspace_id = self.selected_workspace_id()
         self._update_workspace_action_states()
         if workspace_id is None:
-            return
+            return False
+        if (workspace_id == getattr(self, "_loaded_workspace_id", None)
+                and not force):
+            # Refreshing the list or clicking the selected row must not overwrite
+            # an in-progress edit with the same persisted workspace.
+            return True
+        if not force and not self._confirm_discard_workspace_draft(
+            "切换工作空间",
+        ):
+            self._restore_workspace_list_selection()
+            return False
         row = self.store.workspace(workspace_id)
         if row is None:
-            return
+            return False
         self.workspace_name.set(str(row["name"]))
         self.workspace_description.set(str(row["description"]))
         self._workspace_items = [
             (str(item["target_type"]), int(item["target_id"]))
             for item in self.store.workspace_items(workspace_id)
         ]
+        self._loaded_workspace_id = workspace_id
+        self._workspace_saved_snapshot = self._workspace_draft_snapshot()
         self._render_workspace_items()
         self.refresh_recent_run()
+        return True
 
-    def new_workspace(self) -> None:
+    def new_workspace(self, *, force: bool = False) -> None:
+        if not force and not self._confirm_discard_workspace_draft("新建工作空间"):
+            return
         self.workspace_list.selection_clear(0, tk.END)
         self._update_workspace_action_states()
         self.workspace_name.set("")
         self.workspace_description.set("")
         self._workspace_items = []
+        self._loaded_workspace_id = None
+        self._workspace_saved_snapshot = self._workspace_draft_snapshot()
         self._render_workspace_items()
         self.status_var.set("新建工作空间草稿已就绪；添加目标并保存后才会写入本机配置。")
 
@@ -481,8 +570,14 @@ class AutomationCenterWindow:
                 empty_label.pack_forget()
                 if not self.workspace_item_list.winfo_manager():
                     self.workspace_item_list.pack(fill="x")
+                scrollbar = getattr(self, "workspace_item_xscrollbar", None)
+                if scrollbar is not None and not scrollbar.winfo_manager():
+                    scrollbar.pack(fill="x")
             else:
                 self.workspace_item_list.pack_forget()
+                scrollbar = getattr(self, "workspace_item_xscrollbar", None)
+                if scrollbar is not None:
+                    scrollbar.pack_forget()
                 if not empty_label.winfo_manager():
                     empty_label.pack(fill="x", pady=(2, 4))
 
@@ -535,6 +630,8 @@ class AutomationCenterWindow:
         except Exception as exc:
             messagebox.showerror("工作空间未保存", safe_error_message("当前操作", exc), parent=self.window)
             return
+        self._loaded_workspace_id = workspace_id
+        self._workspace_saved_snapshot = self._workspace_draft_snapshot()
         self.refresh_workspaces(workspace_id)
         self.status_var.set("工作空间配置已保存；目标授权仍由各技能单独控制。")
 
@@ -542,6 +639,10 @@ class AutomationCenterWindow:
         selected = self.selected_workspace_id()
         if selected is None:
             return
+        if not self._confirm_discard_workspace_draft("复制工作空间"):
+            return
+        if self._workspace_draft_is_dirty():
+            self.load_selected_workspace(force=True)
         source = self.store.workspace(selected)
         name = simpledialog.askstring(
             "复制工作空间", "新名称：", initialvalue=f"{source['name']}（副本）", parent=self.window,
@@ -560,6 +661,10 @@ class AutomationCenterWindow:
         selected = self.selected_workspace_id()
         if selected is None:
             return
+        if not self._confirm_discard_workspace_draft("更改工作空间启用状态"):
+            return
+        if self._workspace_draft_is_dirty():
+            self.load_selected_workspace(force=True)
         row = self.store.workspace(selected)
         try:
             self.workspaces.set_workspace_enabled(selected, not bool(row["enabled"]))
@@ -573,12 +678,14 @@ class AutomationCenterWindow:
             return
         if not messagebox.askyesno("删除工作空间配置", "仅删除此工作空间及其收藏入口；已生成的执行记录保留。继续？", parent=self.window):
             return
+        if not self._confirm_discard_workspace_draft("删除工作空间配置"):
+            return
         try:
             self.workspaces.delete_workspace(selected)
         except Exception as exc:
             messagebox.showerror("删除失败", safe_error_message("当前操作", exc), parent=self.window)
             return
-        self.new_workspace()
+        self.new_workspace(force=True)
         self.refresh_workspaces()
         self.refresh_favorites()
 
@@ -682,7 +789,7 @@ class AutomationCenterWindow:
         self._workspace_preview_dialog = dialog
         self._workspace_preview = preview
         self._workspace_preview_resolving = False
-        dialog.title(f"确认工作空间：{preview.workspace_name}")
+        dialog.title("确认工作空间启动")
         dialog.geometry("820x580")
         dialog.transient(self.window)
 
@@ -695,8 +802,26 @@ class AutomationCenterWindow:
         frame = ttk.Frame(dialog, padding=10)
         frame.pack(fill="both", expand=True)
         ttk.Label(frame, text="以下为完整执行顺序。每项运行前仍会复核技能、授权和目标。", wraplength=780).pack(anchor="w")
-        text = tk.Text(frame, wrap="word", height=22)
-        text.pack(fill="both", expand=True, pady=6)
+        text_colors = {}
+        try:
+            style = ttk.Style(dialog)
+            foreground = style.lookup("TEntry", "foreground")
+            text_colors = {
+                "background": style.lookup("TEntry", "fieldbackground") or "white",
+                "foreground": foreground or "black",
+                "insertbackground": foreground or "black",
+                "selectbackground": style.lookup("TCombobox", "selectbackground") or "#4D68C8",
+            }
+        except (AttributeError, tk.TclError):
+            pass
+        preview_body = ttk.Frame(frame, style="SB.CardInner.TFrame")
+        preview_body.pack(fill="both", expand=True, pady=6)
+        text = tk.Text(preview_body, wrap="word", height=22, **text_colors)
+        text.pack(side="left", fill="both", expand=True)
+        if hasattr(text, "yview"):
+            text_scrollbar = ttk.Scrollbar(preview_body, orient="vertical", command=text.yview)
+            text.configure(yscrollcommand=text_scrollbar.set)
+            text_scrollbar.pack(side="right", fill="y")
         lines = [f"工作空间：{preview.workspace_name}", f"设备状态：{_device_state_label(preview.device_state)}"]
         if preview.device_warning:
             lines.append(f"设备提醒：{reason_label(preview.device_warning)}")
@@ -859,11 +984,14 @@ class AutomationCenterWindow:
                 (self.store.workspace_runs(selected, 1) if selected else self.store.workspace_runs(limit=1)))
         if not runs:
             self.run_tree.pack_forget()
+            run_scrollbar = getattr(self, "run_tree_xscrollbar", None)
+            if run_scrollbar is not None:
+                run_scrollbar.pack_forget()
             self.run_empty_label.configure(
                 text=(
-                    "此工作空间还没有执行记录。预览并确认后，逐项结果会显示在这里。"
+                    "此工作空间没有执行记录。预览确认后，结果会显示在这里。"
                     if selected else
-                    "暂无执行记录。创建或选择工作空间，预览并确认后，逐项结果会显示在这里。"
+                    "暂无执行记录。选择工作空间并确认预览后，结果会显示在这里。"
                 ),
             )
             self.workspace_preview_frame.pack_configure(fill="x", expand=False)
@@ -875,6 +1003,9 @@ class AutomationCenterWindow:
         self.run_empty_label.pack_forget()
         if not self.run_tree.winfo_manager():
             self.run_tree.pack(fill="both", expand=True)
+        run_scrollbar = getattr(self, "run_tree_xscrollbar", None)
+        if run_scrollbar is not None and not run_scrollbar.winfo_manager():
+            run_scrollbar.pack(fill="x")
         run_id = str(runs[0]["run_id"])
         for item in self.store.workspace_run_items(run_id):
             self.run_tree.insert("", "end", values=(
@@ -1395,8 +1526,38 @@ class AutomationCenterWindow:
             else:
                 self.status_var.set("目录打开未完成；请检查任务记录后再决定下一步。")
 
-    def close_from_app(self) -> None:
+    def close_from_app(self) -> bool:
         self.close(from_app=True)
+        return self._closed
+
+    def confirm_close_for_app(self) -> bool:
+        """Ask before the application begins shutdown when this editor is dirty."""
+        if not self._confirm_discard_workspace_draft("退出掌灯"):
+            return False
+        self._app_close_approved = True
+        return True
+
+    def _restore_parent_focus(self) -> None:
+        parent = getattr(self, "parent", None)
+        if parent is None:
+            return
+        original = getattr(self, "_return_focus_widget", None)
+
+        def restore() -> None:
+            for candidate in (original, parent):
+                if candidate is None:
+                    continue
+                try:
+                    if candidate.winfo_exists():
+                        candidate.focus_set()
+                        return
+                except (AttributeError, tk.TclError):
+                    continue
+
+        try:
+            parent.after_idle(restore)
+        except (AttributeError, tk.TclError):
+            restore()
 
     def _prepare_preview_for_parent_close(self, *, force: bool) -> bool:
         dialog = getattr(self, "_workspace_preview_dialog", None)
@@ -1429,6 +1590,12 @@ class AutomationCenterWindow:
 
     def close(self, from_app: bool = False) -> None:
         if self._closed:
+            return
+        if from_app:
+            if not getattr(self, "_app_close_approved", False):
+                if not self._confirm_discard_workspace_draft("退出掌灯"):
+                    return
+        elif not self._confirm_discard_workspace_draft("关闭工作空间窗口"):
             return
         if not self._prepare_preview_for_parent_close(force=from_app):
             return
@@ -1477,6 +1644,8 @@ class AutomationCenterWindow:
             self.window.destroy()
         except tk.TclError:
             pass
+        if not from_app:
+            self._restore_parent_focus()
 
 
 def _workspace_result_summary(state: object, category: object = None) -> str:
