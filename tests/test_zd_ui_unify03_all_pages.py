@@ -7,6 +7,8 @@ import pytest
 from tkinter import ttk
 
 from super_brain.navigation_gui import FeatureNavigationCenter
+from super_brain.personal_knowledge_gui import PersonalKnowledgeWindow
+from super_brain.personal_skill_templates_gui import PersonalSkillCenterWindow
 from super_brain.quick_commands import QuickCommand
 from super_brain.quick_commands_gui import QuickCommandCenter
 from super_brain.ui_preferences import (
@@ -169,3 +171,50 @@ def test_shared_treeview_keeps_native_scrollbars_visible_and_selection_stable(tk
     tree.yview_moveto(1.0)
     tk_root.update_idletasks()
     assert tree.selection() == (selection,)
+
+
+def test_private_tool_windows_use_shared_surfaces_and_visible_native_scrollbars(tk_root):
+    class _Skills:
+        def get(self, _skill_id):
+            return type("Skill", (), {"enabled": False})()
+
+    class _TaskService:
+        skills = _Skills()
+
+    class _Store:
+        def list_file_directories(self, *, limit):
+            assert limit == 512
+            return []
+
+    class _KnowledgeService:
+        def list_notes(self):
+            return []
+
+    class _TemplateService:
+        def list_cards(self):
+            return []
+
+    knowledge = PersonalKnowledgeWindow(
+        tk_root, _KnowledgeService(), _TaskService(), _Store(), _HoldExecutor(),
+    )
+    templates = PersonalSkillCenterWindow(
+        tk_root, _TemplateService(), on_workspace_created=lambda *_args: None,
+        on_workflow_created=lambda *_args: None,
+    )
+    try:
+        tk_root.update_idletasks()
+        tk_root.update()
+        assert knowledge.note_list_vscroll.winfo_ismapped()
+        assert knowledge.note_list_hscroll.winfo_ismapped()
+        assert knowledge.note_body_vscroll.winfo_ismapped()
+        knowledge.tabs.select(1)
+        tk_root.update_idletasks()
+        tk_root.update()
+        assert knowledge.index_results_vscroll.winfo_ismapped()
+        assert knowledge.index_results_hscroll.winfo_ismapped()
+        assert templates.card_list_vscroll.winfo_ismapped()
+        assert templates.detail_vscroll.winfo_ismapped()
+        assert templates.window.winfo_children()[0].cget("style") == "SB.TFrame"
+    finally:
+        knowledge.close()
+        templates.close()

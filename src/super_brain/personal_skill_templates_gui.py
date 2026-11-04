@@ -18,6 +18,7 @@ from .personal_skill_templates import (
     example_workflow_template,
     example_workspace_approval_template,
 )
+from .ui_preferences import create_scrolled_treeview
 
 def _unique_workspace_label(name: str, version: int, seen: dict[str, int]) -> str:
     base = f"{name}｜版本 {version}"
@@ -63,24 +64,27 @@ class PersonalSkillCenterWindow:
         self.refresh()
 
     def _build(self) -> None:
-        frame = ttk.Frame(self.window, padding=12)
+        frame = ttk.Frame(self.window, padding=12, style="SB.TFrame")
         frame.pack(fill="both", expand=True)
         ttk.Label(frame, text="个人技能模板", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             frame,
             text=("个人技能卡只保存经过校验的工作空间/工作流模板，不是脚本或权限。"
                   "调用后只生成现有配置；启动仍须进入原页面预览、授权与审批。"),
-            wraplength=980,
+            wraplength=980, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(0, 10))
-        body = ttk.Frame(frame)
+        body = ttk.Frame(frame, style="SB.TFrame")
         body.pack(fill="both", expand=True)
-        left = ttk.Frame(body, width=320)
+        left = ttk.LabelFrame(body, text="个人技能卡", padding=7, width=320, style="SB.Card.TLabelframe")
         left.pack(side="left", fill="y", padx=(0, 10))
         left.pack_propagate(False)
         self.card_list = tk.Listbox(left, activestyle="none", exportselection=False)
-        self.card_list.pack(fill="both", expand=True)
+        self.card_list.pack(side="left", fill="both", expand=True)
+        self.card_list_vscroll = ttk.Scrollbar(left, orient="vertical", command=self.card_list.yview)
+        self.card_list.configure(yscrollcommand=self.card_list_vscroll.set)
+        self.card_list_vscroll.pack(side="right", fill="y")
         self.card_list.bind("<<ListboxSelect>>", self._render_selected)
-        actions = ttk.Frame(left)
+        actions = ttk.Frame(left, style="SB.CardInner.TFrame")
         actions.pack(fill="x", pady=(8, 0))
         ttk.Button(actions, text="新建", command=self.create_card).grid(row=0, column=0, sticky="ew", padx=2, pady=2)
         ttk.Button(actions, text="查看 / 编辑", command=self.edit_card).grid(row=0, column=1, sticky="ew", padx=2, pady=2)
@@ -91,14 +95,19 @@ class PersonalSkillCenterWindow:
         for column in range(2):
             actions.columnconfigure(column, weight=1)
 
-        right = ttk.LabelFrame(body, text="技能卡说明与目标状态", padding=8)
+        right = ttk.LabelFrame(body, text="技能卡说明与目标状态", padding=8, style="SB.Card.TLabelframe")
         right.pack(side="left", fill="both", expand=True)
-        self.detail = tk.Text(right, wrap="word", height=20, state="disabled")
-        self.detail.pack(fill="both", expand=True)
+        detail_frame = ttk.Frame(right, style="SB.CardInner.TFrame")
+        detail_frame.pack(fill="both", expand=True)
+        self.detail = tk.Text(detail_frame, wrap="word", height=20, state="disabled")
+        self.detail_vscroll = ttk.Scrollbar(detail_frame, orient="vertical", command=self.detail.yview)
+        self.detail.configure(yscrollcommand=self.detail_vscroll.set)
+        self.detail_vscroll.pack(side="right", fill="y")
+        self.detail.pack(side="left", fill="both", expand=True)
         ttk.Label(
             frame,
             text="删除只移除技能卡；已经生成的工作空间、工作流配置及运行历史各自保留。",
-            wraplength=980,
+            wraplength=980, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(9, 0))
 
     def refresh(self, select_id: str | None = None) -> None:
