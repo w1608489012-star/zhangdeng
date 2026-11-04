@@ -506,9 +506,71 @@ class QuickCommandServiceTests(unittest.TestCase):
         self.assertEqual(len(service.commands()), MAX_COMMANDS)
         self.assertIn("收藏共 520 项", service.catalog_notice)
         self.assertIn("另有 8 项未进入快照", service.catalog_notice)
-        gui_source = (ROOT / "src" / "super_brain" / "quick_commands_gui.py").read_text(encoding="utf-8")
-        self.assertIn("self.catalog_notice_var.set(self.service.catalog_notice)", gui_source)
-        self.assertIn("catalog_notice_var", gui_source)
+        from super_brain.quick_commands_gui import QuickCommandCenter
+
+        class _Var:
+            def __init__(self, value="") -> None:
+                self.value = value
+
+            def get(self):
+                return self.value
+
+            def set(self, value):
+                self.value = value
+
+        class _NoticeLabel:
+            manager = ""
+
+            def winfo_manager(self):
+                return self.manager
+
+            def pack(self, **_kwargs):
+                self.manager = "pack"
+
+            def pack_forget(self):
+                self.manager = ""
+
+        class _Tree:
+            def __init__(self):
+                self.rows = []
+                self.selected = ()
+
+            def get_children(self):
+                return tuple(iid for iid, _values in self.rows)
+
+            def delete(self, *_iids):
+                self.rows.clear()
+                self.selected = ()
+
+            def insert(self, _parent, _index, *, iid, values):
+                self.rows.append((iid, values))
+
+            def selection(self):
+                return self.selected
+
+            def selection_set(self, iid):
+                self.selected = (iid,)
+
+            def selection_remove(self, *_iids):
+                self.selected = ()
+
+            def focus(self, _iid):
+                pass
+
+        view = object.__new__(QuickCommandCenter)
+        view._closed = False
+        view.service = service
+        view.catalog_notice_var = _Var()
+        view.catalog_notice_label = _NoticeLabel()
+        view.search_row = object()
+        view.query = _Var("")
+        view.tree = _Tree()
+        view.detail_var = _Var()
+        view.count_var = _Var()
+        view.render_results()
+        self.assertEqual(view.catalog_notice_var.get(), service.catalog_notice)
+        self.assertIn("收藏共 520 项", view.catalog_notice_var.get())
+        self.assertEqual(view.catalog_notice_label.winfo_manager(), "pack")
 
 
 class QuickCommandMigrationTests(unittest.TestCase):

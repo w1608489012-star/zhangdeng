@@ -118,9 +118,18 @@ class QuickCommandCenter:
         self.count_label.pack(fill="x", pady=(0, 4))
         action_row = ttk.Frame(footer)
         action_row.pack(fill="x")
-        ttk.Button(action_row, text="收藏 / 取消收藏", width=16, command=self.toggle_pin).pack(side="left", padx=3)
-        ttk.Button(action_row, text="上移", width=6, command=lambda: self.move_pin(-1)).pack(side="left", padx=3)
-        ttk.Button(action_row, text="下移", width=6, command=lambda: self.move_pin(1)).pack(side="left", padx=3)
+        self.favorite_button = ttk.Button(
+            action_row, text="收藏 / 取消收藏", width=16, command=self.toggle_pin,
+        )
+        self.favorite_button.pack(side="left", padx=3)
+        self.move_up_button = ttk.Button(
+            action_row, text="上移", width=6, command=lambda: self.move_pin(-1),
+        )
+        self.move_up_button.pack(side="left", padx=3)
+        self.move_down_button = ttk.Button(
+            action_row, text="下移", width=6, command=lambda: self.move_pin(1),
+        )
+        self.move_down_button.pack(side="left", padx=3)
         self.activate_button = ttk.Button(
             action_row, text="打开 / 进入预览", width=18, command=self.activate_selected,
             style="SB.Primary.TButton",
@@ -134,13 +143,25 @@ class QuickCommandCenter:
     def _on_window_configure(self, event: tk.Event) -> None:
         if event.widget is not self.window:
             return
-        compact = int(event.height) < 520
+        compact = int(event.height) < 520 or int(event.width) < 720
         if compact != self._compact_layout:
             self._compact_layout = compact
             self.outer.configure(padding=8 if compact else 12)
             self.tree.configure(height=3 if compact else 7)
             self.search_row.pack_configure(pady=(0, 4 if compact else 8))
             self.detail_label.pack_configure(pady=(4, 2) if compact else (8, 4))
+            if compact:
+                self.favorite_button.configure(text="收藏/取消", width=6)
+                self.move_up_button.configure(width=4)
+                self.move_down_button.configure(width=4)
+                self.activate_button.configure(text="打开/预览", width=10)
+                self.close_button.configure(width=4)
+            else:
+                self.favorite_button.configure(text="收藏 / 取消收藏", width=16)
+                self.move_up_button.configure(width=6)
+                self.move_down_button.configure(width=6)
+                self.activate_button.configure(text="打开 / 进入预览", width=18)
+                self.close_button.configure(width=6)
         wraplength = max(300, int(event.width) - 40)
         for label in (
             self.subtitle_label,
@@ -231,7 +252,7 @@ class QuickCommandCenter:
             return
         # The module is already visible in the results table; keep the detail
         # area focused on purpose and any authorization-relevant follow-up.
-        lines = [item.name, f"用途：{item.purpose}"]
+        lines = [item.name, f"所属功能：{_module_label(item.module)}", f"用途：{item.purpose}"]
         if item.required_skill:
             lines.append(f"关联功能：{skill_label(item.required_skill)}")
         if item.pinned:
