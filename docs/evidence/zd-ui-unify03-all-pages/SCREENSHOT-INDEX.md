@@ -70,8 +70,8 @@
 
 | 样例 | 前 | 后 | 备注 |
 |---|---|---|---|
-| A-quick-commands | [图](visual-comparisons/A-quick-commands-before.png) (029b11a0) | [图](visual-comparisons/A-quick-commands-after.png) (9809f7c1) | 哈希相同，无可见像素变化 |
-| B-coordination | [图](visual-comparisons/B-coordination-before.png) (9809f7c1) | [图](visual-comparisons/B-coordination-after.png) (82bbebee) | 哈希相同，无可见像素变化 |
+| A-quick-commands | [图](visual-comparisons/A-quick-commands-before.png) (029b11a0) | [图](visual-comparisons/A-quick-commands-after.png) (9809f7c1) | 哈希不同，按来源 SHA 审阅 |
+| B-coordination | [图](visual-comparisons/B-coordination-before.png) (9809f7c1) | [图](visual-comparisons/B-coordination-after.png) (82bbebee) | 哈希不同，按来源 SHA 审阅 |
 | C-knowledge | [图](visual-comparisons/C-knowledge-before.png) (82bbebee) | [图](visual-comparisons/C-knowledge-after.png) (efb02ae4) | 哈希不同，按来源 SHA 审阅 |
 | D-files | [图](visual-comparisons/D-files-before.png) (82bbebee) | [图](visual-comparisons/D-files-after.png) (760a196d) | 哈希不同，按来源 SHA 审阅 |
 | FIX01-skill-preview | [图](visual-comparisons/FIX01-skill-preview-before.png) (760a196d) | [图](visual-comparisons/FIX01-skill-preview-after.png) (9b911466) | 哈希不同，按来源 SHA 审阅 |
