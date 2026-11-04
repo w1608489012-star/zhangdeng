@@ -1,0 +1,5 @@
+Command: python -B -m compileall -q src tests
+Exit code: 0
+Environment: Python 3.12.4
+Result: 
+PASS
