@@ -1,8 +1,8 @@
 {
   "capture": "home-dark-1366x768.png",
-  "capture_sha256": "6040f69ab11bd7b67680c37468d9ac5fcb40b9e980bf5439cf8f30c00d159eb9",
-  "product_commit_sha": "788eb1aa9022f5a75f4e8190a34d45baee1bb8cb",
-  "product_app_py_blob_sha": "aa56879a6fb1e4a9d013f5afb6882e5461f29048",
+  "capture_sha256": "2ae595c3641d8ce832981a04aa2370975af7e7cd5c386608ca0be4caff4d4b45",
+  "product_commit_sha": "d8c4e3aa41bffeaab5663fa339b2e65b4265f01e",
+  "product_app_py_blob_sha": "401a3ccbd2887b16c487e26ea8582ee92c05aa61",
   "runtime_source": "SuperBrainApp._build_widgets actual Tk/ttk widget tree",
   "capture_source": "Win32 BitBlt from this Tk HWND client DC only",
   "title_bar": "Native Windows title bar excluded; capture is exact Tk client area",
