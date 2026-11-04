@@ -7,10 +7,13 @@ import pytest
 from tkinter import ttk
 
 from super_brain.navigation_gui import FeatureNavigationCenter
+from super_brain.automation_rules_gui import AutomationRulesWindow
+from super_brain.file_gui import FileWorkspaceWindow
 from super_brain.personal_knowledge_gui import PersonalKnowledgeWindow
 from super_brain.personal_skill_templates_gui import PersonalSkillCenterWindow
 from super_brain.quick_commands import QuickCommand
 from super_brain.quick_commands_gui import QuickCommandCenter
+from super_brain.workflow_gui import WorkflowCenterWindow
 from super_brain.ui_preferences import (
     UIPreferences,
     apply_preferences,
@@ -220,3 +223,81 @@ def test_private_tool_windows_use_shared_surfaces_and_visible_native_scrollbars(
     finally:
         knowledge.close()
         templates.close()
+
+
+def test_sensitive_page_windows_keep_shared_surfaces_and_native_scrollbars(tk_root):
+    class _EmptyStore:
+        def list_file_directories(self, *_args, **_kwargs):
+            return []
+
+        def list_file_operation_plans(self, *_args, **_kwargs):
+            return []
+
+    class _EmptyWorkflowService:
+        def list_workflows(self):
+            return []
+
+        def list_runs(self, *, limit):
+            assert limit == 100
+            return []
+
+        def pending_approvals(self):
+            return []
+
+    class _EmptyRules:
+        def global_enabled(self):
+            return False
+
+        def list_rules(self):
+            return []
+
+        def list_runs(self, *, limit):
+            assert limit == 100
+            return []
+
+        def activities(self, *, limit):
+            assert limit == 100
+            return []
+
+    class _Tasks:
+        store = _EmptyStore()
+
+    class _Runtime:
+        def refresh(self):
+            raise AssertionError("visual regression must not refresh or execute automation")
+
+    file_window = FileWorkspaceWindow(tk_root, object(), _EmptyStore(), _HoldExecutor())
+    workflow_window = WorkflowCenterWindow(tk_root, _EmptyWorkflowService(), _HoldExecutor())
+    rules_window = AutomationRulesWindow(
+        tk_root, _EmptyRules(), _Runtime(), _Tasks(), object(), _HoldExecutor(),
+    )
+    try:
+        tk_root.update_idletasks()
+        tk_root.update()
+        assert file_window.page_scrollbar.winfo_ismapped()
+        assert file_window.results_vscroll.winfo_ismapped()
+        assert workflow_window.workflow_list_vscroll.winfo_ismapped()
+        assert workflow_window.workflow_detail_vscroll.winfo_ismapped()
+        assert workflow_window.approval_list_vscroll.winfo_ismapped()
+        assert workflow_window.approval_detail_vscroll.winfo_ismapped()
+        assert workflow_window.run_list_vscroll.winfo_ismapped()
+        assert workflow_window.run_detail_vscroll.winfo_ismapped()
+        rules_window.tabs.select(rules_window.rules_tab)
+        tk_root.update_idletasks()
+        assert rules_window.rule_tree_vscroll.winfo_ismapped()
+        assert rules_window.rule_detail_vscroll.winfo_ismapped()
+        rules_window.tabs.select(rules_window.runs_tab)
+        tk_root.update_idletasks()
+        assert rules_window.run_tree_vscroll.winfo_ismapped()
+        assert rules_window.run_detail_vscroll.winfo_ismapped()
+        rules_window.tabs.select(rules_window.activity_tab)
+        tk_root.update_idletasks()
+        assert rules_window.activity_tree_vscroll.winfo_ismapped()
+        assert rules_window.activity_detail_vscroll.winfo_ismapped()
+        assert file_window.window.winfo_children()[0].cget("style") == "SB.TFrame"
+        assert workflow_window.window.winfo_children()[0].cget("style") == "SB.TFrame"
+        assert rules_window.window.winfo_children()[0].cget("style") == "SB.TFrame"
+    finally:
+        file_window.close()
+        workflow_window.close()
+        rules_window.close()

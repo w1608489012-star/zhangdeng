@@ -2831,7 +2831,7 @@ class SuperBrainApp:
         window.minsize(850, 580)
         window.transient(self.root)
         window.protocol("WM_DELETE_WINDOW", lambda: self._close_skills_window(window))
-        frame = ttk.Frame(window, padding=12)
+        frame = ttk.Frame(window, padding=12, style="SB.TFrame")
         frame.pack(fill="both", expand=True)
         ttk.Label(
             frame, text="技能中心与任务记录", style="SB.PageTitle.TLabel",
@@ -2839,29 +2839,39 @@ class SuperBrainApp:
         ttk.Label(
             frame,
             text="掌灯内置功能不具备联网权限。文件整理只作用于已授权目录；修改前会展示计划，并由你逐次确认。",
-            wraplength=1000,
+            wraplength=1000, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(0, 8))
 
         tabs = ttk.Notebook(frame)
         tabs.pack(fill="both", expand=True)
-        skills_tab = ttk.Frame(tabs, padding=8)
-        apps_tab = ttk.Frame(tabs, padding=8)
-        tasks_tab = ttk.Frame(tabs, padding=8)
+        skills_tab = ttk.Frame(tabs, padding=8, style="SB.TFrame")
+        apps_tab = ttk.Frame(tabs, padding=8, style="SB.TFrame")
+        tasks_tab = ttk.Frame(tabs, padding=8, style="SB.TFrame")
         tabs.add(skills_tab, text="技能清单")
         tabs.add(apps_tab, text="授权应用与执行")
         tabs.add(tasks_tab, text="任务日志与权限审计")
 
-        skill_list_frame = ttk.Frame(skills_tab)
+        skill_list_frame = ttk.Frame(skills_tab, style="SB.CardInner.TFrame")
         skill_list_frame.pack(fill="x", expand=False)
         skill_list = tk.Listbox(skill_list_frame, activestyle="none", height=8)
-        skill_list.pack(fill="x", expand=False)
+        skill_list_vscroll = ttk.Scrollbar(skill_list_frame, orient="vertical", command=skill_list.yview)
+        skill_list.configure(yscrollcommand=skill_list_vscroll.set)
+        skill_list_vscroll.pack(side="right", fill="y")
+        skill_list.pack(side="left", fill="x", expand=True)
         skill_empty_label = ttk.Label(
             skill_list_frame, text="暂无可用技能记录。", style="SB.Muted.TLabel",
         )
         skill_empty_label.place(relx=0.5, rely=0.5, anchor="center")
         skill_ids: list[str] = []
-        skill_details = tk.Text(skills_tab, height=8, wrap="word", state="disabled")
-        skill_details.pack(fill="both", expand=True, pady=(8, 4))
+        skill_details_frame = ttk.Frame(skills_tab, style="SB.CardInner.TFrame")
+        skill_details_frame.pack(fill="both", expand=True, pady=(8, 4))
+        skill_details = tk.Text(skill_details_frame, height=8, wrap="word", state="disabled")
+        skill_details_vscroll = ttk.Scrollbar(
+            skill_details_frame, orient="vertical", command=skill_details.yview,
+        )
+        skill_details.configure(yscrollcommand=skill_details_vscroll.set)
+        skill_details_vscroll.pack(side="right", fill="y")
+        skill_details.pack(side="left", fill="both", expand=True)
         skill_details_advanced = tk.BooleanVar(master=window, value=False)
         skill_toggle = ttk.Button(skills_tab, text="启用 / 停用选中技能")
         skill_toggle.pack(anchor="w")
@@ -2922,12 +2932,17 @@ class SuperBrainApp:
         ttk.Label(
             apps_tab,
             text="登记只保存你选定的 .exe 路径。停用会撤销启动授权但保留档案与历史；更换路径需重新登记。",
-            wraplength=980,
+            wraplength=980, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(0, 6))
-        app_list_frame = ttk.Frame(apps_tab)
+        app_list_frame = ttk.Frame(apps_tab, style="SB.CardInner.TFrame")
         app_list_frame.pack(fill="both", expand=True)
         app_list = tk.Listbox(app_list_frame, activestyle="none", height=8)
-        app_list.pack(fill="both", expand=True)
+        app_list_vscroll = ttk.Scrollbar(app_list_frame, orient="vertical", command=app_list.yview)
+        app_list_hscroll = ttk.Scrollbar(app_list_frame, orient="horizontal", command=app_list.xview)
+        app_list.configure(yscrollcommand=app_list_vscroll.set, xscrollcommand=app_list_hscroll.set)
+        app_list_vscroll.pack(side="right", fill="y")
+        app_list_hscroll.pack(side="bottom", fill="x")
+        app_list.pack(side="left", fill="both", expand=True)
         app_empty_label = ttk.Label(
             app_list_frame,
             text="还没有登记应用。选择“登记应用路径”后，授权状态会显示在这里。",
@@ -2990,12 +3005,12 @@ class SuperBrainApp:
             render_apps()
             render_task_logs()
 
-        app_buttons = ttk.Frame(apps_tab)
+        app_buttons = ttk.Frame(apps_tab, style="SB.TFrame")
         app_buttons.pack(fill="x", pady=(6, 8))
         ttk.Button(app_buttons, text="登记应用路径", command=register_app).pack(side="left", padx=(0, 6))
         ttk.Button(app_buttons, text="启用 / 停用授权", command=toggle_app).pack(side="left")
 
-        command_row = ttk.Frame(apps_tab)
+        command_row = ttk.Frame(apps_tab, style="SB.TFrame")
         command_row.pack(fill="x", pady=(2, 4))
         # Built-in application launch command remains fixed; users do not edit internal IDs.
         command_id = tk.StringVar(value="app.launch")
@@ -3006,30 +3021,38 @@ class SuperBrainApp:
         ttk.Label(
             apps_tab,
             text="关闭 / 取消确认不会启动。启动后只记录系统是否接受请求及初次观察到的进程状态；不会控制或结束已启动程序。",
-            wraplength=980,
+            wraplength=980, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(5, 0))
 
         ttk.Label(
             tasks_tab,
             text="任务记录保存状态变化、授权决定、时间、目标路径和结果；不记录密码、令牌或应用内容。",
-            wraplength=980,
+            wraplength=980, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(0, 6))
-        task_pane = ttk.Panedwindow(tasks_tab, orient="horizontal")
+        task_pane = ttk.Panedwindow(tasks_tab, orient="horizontal", style="SB.Paned.TPanedwindow")
         task_pane.pack(fill="both", expand=True)
-        task_list_frame = ttk.Frame(task_pane)
-        task_detail_frame = ttk.Frame(task_pane)
+        task_list_frame = ttk.Frame(task_pane, style="SB.CardInner.TFrame")
+        task_detail_frame = ttk.Frame(task_pane, style="SB.CardInner.TFrame")
         task_pane.add(task_list_frame, weight=1)
         task_pane.add(task_detail_frame, weight=2)
-        task_list_host = ttk.Frame(task_list_frame)
+        task_list_host = ttk.Frame(task_list_frame, style="SB.CardInner.TFrame")
         task_list_host.pack(fill="both", expand=True)
         task_list = tk.Listbox(task_list_host, activestyle="none")
-        task_list.pack(fill="both", expand=True)
+        task_list_vscroll = ttk.Scrollbar(task_list_host, orient="vertical", command=task_list.yview)
+        task_list.configure(yscrollcommand=task_list_vscroll.set)
+        task_list_vscroll.pack(side="right", fill="y")
+        task_list.pack(side="left", fill="both", expand=True)
         task_empty_label = ttk.Label(
             task_list_host, text="暂无任务执行记录。", style="SB.Muted.TLabel",
         )
         task_empty_label.place(relx=0.5, rely=0.5, anchor="center")
         task_details = tk.Text(task_detail_frame, wrap="word", state="disabled")
-        task_details.pack(fill="both", expand=True)
+        task_details_vscroll = ttk.Scrollbar(
+            task_detail_frame, orient="vertical", command=task_details.yview,
+        )
+        task_details.configure(yscrollcommand=task_details_vscroll.set)
+        task_details_vscroll.pack(side="right", fill="y")
+        task_details.pack(side="left", fill="both", expand=True)
         task_ids: list[str] = []
         task_details_advanced = tk.BooleanVar(value=False)
 
