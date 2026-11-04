@@ -918,7 +918,10 @@ class SuperBrainApp:
                 for column in range(4):
                     self.dashboard_metric_frame.grid_columnconfigure(
                         column, weight=1 if column < metric_columns else 0,
-                        uniform="dashboard-metrics" if metric_columns > 1 else "",
+                        uniform=(
+                            "dashboard-metrics"
+                            if metric_columns > 1 and column < metric_columns else ""
+                        ),
                     )
                 for index, tile in enumerate(self.dashboard_metric_tiles):
                     column = index % metric_columns
