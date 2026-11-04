@@ -56,20 +56,34 @@ class FeatureNavigationCenter:
         ttk.Label(
             outer,
             text="按需要查找并打开功能。打开页面不会直接执行操作；涉及实际操作时仍须确认。",
-            wraplength=850,
+            wraplength=850, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(4, 10))
 
         body = ttk.Panedwindow(outer, orient="horizontal")
         body.pack(fill="both", expand=True)
-        left = ttk.Frame(body, padding=(0, 0, 8, 0))
+        left = ttk.Frame(body, width=300, padding=(0, 0, 8, 0))
         right = ttk.Frame(body, padding=(8, 0, 0, 0))
-        body.add(left, weight=1)
-        body.add(right, weight=2)
+        body.add(left, weight=0)
+        body.add(right, weight=1)
+        sash_initialized = False
+
+        def place_initial_sash(_event: tk.Event | None = None) -> None:
+            nonlocal sash_initialized
+            width = body.winfo_width()
+            if sash_initialized or width <= 1:
+                return
+            body.sashpos(0, min(300, max(280, int(width * 0.42))))
+            sash_initialized = True
+
+        body.bind("<Configure>", place_initial_sash, add="+")
         self.tree = ttk.Treeview(left, columns=("state",), show="tree headings", selectmode="browse")
         self.tree.heading("#0", text="功能")
         self.tree.heading("state", text="当前状态")
-        self.tree.column("#0", width=245, anchor="w")
-        self.tree.column("state", width=95, anchor="w")
+        self.tree.column("#0", width=205, minwidth=190, anchor="w", stretch=True)
+        self.tree.column("state", width=75, minwidth=75, anchor="w", stretch=False)
+        self.tree_scrollbar = ttk.Scrollbar(left, orient="horizontal", command=self.tree.xview)
+        self.tree.configure(xscrollcommand=self.tree_scrollbar.set)
+        self.tree_scrollbar.pack(fill="x")
         self.tree.pack(fill="both", expand=True)
         self.tree.bind("<<TreeviewSelect>>", self._on_select)
         self._populate_catalog()
