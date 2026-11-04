@@ -562,7 +562,7 @@ def test_theme_callback_does_not_destroy_the_active_settings_window(monkeypatch)
 
 
 @pytest.mark.parametrize("theme", ["light", "dark"])
-def test_dashboard_custom_styles_keep_card_inner_frames_on_surface(theme):
+def test_dashboard_custom_styles_keep_card_inner_frames_on_surface(theme, monkeypatch):
     configured = {}
 
     class FakeStyle:
@@ -573,7 +573,9 @@ def test_dashboard_custom_styles_keep_card_inner_frames_on_surface(theme):
             pass
 
     app = app_module.SuperBrainApp.__new__(app_module.SuperBrainApp)
+    app.root = object()
     app.ui_preferences = UIPreferences(theme=theme, density="compact")
+    monkeypatch.setattr(app_module, "font_family_for", lambda _root: "Segoe UI")
 
     app._configure_dashboard_styles(FakeStyle())
 
@@ -922,6 +924,15 @@ class _FakePreviewWidget:
     def configure(self, **kwargs):
         self.configurations.append(kwargs)
 
+    def yview(self, *_args):
+        return (0.0, 1.0)
+
+    def xview(self, *_args):
+        return (0.0, 1.0)
+
+    def set(self, *_args):
+        pass
+
     def state(self, values=None):
         self.state_values = values
 
@@ -929,6 +940,12 @@ class _FakePreviewWidget:
         return list(self.children)
 
     def columnconfigure(self, *_args, **_kwargs):
+        pass
+
+    def grid_rowconfigure(self, *_args, **_kwargs):
+        pass
+
+    def grid_columnconfigure(self, *_args, **_kwargs):
         pass
 
     def heading(self, *_args, **_kwargs):
@@ -980,6 +997,7 @@ def _install_fake_preview_widgets(monkeypatch, module, parent=None):
     monkeypatch.setattr(module.ttk, "Frame", _FakePreviewWidget)
     monkeypatch.setattr(module.ttk, "Label", _FakePreviewWidget)
     monkeypatch.setattr(module.ttk, "Treeview", _FakePreviewWidget)
+    monkeypatch.setattr(module.ttk, "Scrollbar", _FakePreviewWidget)
     monkeypatch.setattr(module.ttk, "Button", _FakePreviewButton)
     return dialog
 

@@ -48,7 +48,7 @@ class UserFacingCopyTests(unittest.TestCase):
         self.assertIn('"保留当前步骤"', code)
         self.assertIn('return workflow["definition"]', code)
         self.assertIn('advanced_open = tk.BooleanVar(value=False)', code)
-        self.assertIn('definition_text.grid_remove()', code)
+        self.assertIn('definition_frame.grid_remove()', code)
         self.assertIn('else current_definition()', code)
 
 
@@ -61,6 +61,7 @@ class WorkflowEntryTkTests(unittest.TestCase):
             yield from WorkflowEntryTkTests._all_widgets(child)
 
     def _run_dialog(self, original):
+        import json
         import tkinter as tk
         from tkinter import ttk
         from super_brain.workflow_gui import WorkflowCenterWindow
@@ -69,7 +70,10 @@ class WorkflowEntryTkTests(unittest.TestCase):
             root = tk.Tk()
         except tk.TclError as exc:
             self.skipTest(f"Tk display is unavailable: {exc}")
-        root.withdraw()
+        root.geometry('900x760+0+0')
+        root.deiconify()
+        root.update_idletasks()
+        root.update()
 
         calls = []
 
@@ -89,13 +93,36 @@ class WorkflowEntryTkTests(unittest.TestCase):
             dialogs = [item for item in root.winfo_children() if isinstance(item, tk.Toplevel)]
             self.assertEqual(len(dialogs), 1)
             dialog = dialogs[0]
+            root.update_idletasks()
+            root.update()
+            self.assertTrue(dialog.winfo_ismapped())
             widgets = list(self._all_widgets(dialog))
             editors = [item for item in widgets if isinstance(item, tk.Text)]
             self.assertEqual(len(editors), 1)
-            self.assertEqual(editors[0].winfo_manager(), "")
+            definition_frame = editors[0].master
+            self.assertFalse(definition_frame.winfo_ismapped())
+            self.assertFalse(editors[0].winfo_ismapped())
             combos = [item for item in widgets if isinstance(item, ttk.Combobox)]
             self.assertEqual(len(combos), 1)
             self.assertEqual(str(combos[0].cget("state")), "readonly")
+            self.assertEqual(combos[0].get(), "保留当前步骤" if original else "设备健康巡查")
+            advanced = next(item for item in widgets if isinstance(item, ttk.Button)
+                            and str(item.cget("text")) == "高级编辑步骤…")
+            advanced.invoke()
+            root.update_idletasks()
+            root.update()
+            self.assertTrue(definition_frame.winfo_ismapped())
+            self.assertTrue(editors[0].winfo_ismapped())
+            parsed = json.loads(editors[0].get("1.0", "end-1c"))
+            if original:
+                self.assertEqual(parsed, original["definition"])
+            else:
+                self.assertTrue(parsed.get("steps"))
+            advanced.invoke()
+            root.update_idletasks()
+            root.update()
+            self.assertFalse(definition_frame.winfo_ismapped())
+            self.assertFalse(editors[0].winfo_ismapped())
             save = next(item for item in widgets if isinstance(item, ttk.Button)
                         and str(item.cget("text")).startswith("保存（"))
             save.invoke()

@@ -88,12 +88,23 @@ def test_quick_command_details_and_actions_remain_visible_at_compact_sizes(tk_ro
                 AssertionError("visual regression must not activate a command")
             ),
         )
+        root.geometry("260x120+10+10")
+        root.deiconify()
         view.window.geometry(geometry)
+        view.window.deiconify()
         root.update_idletasks()
         root.update()
 
+        assert view.window.winfo_ismapped()
         assert view.tree.winfo_height() > 0
         assert view.tree_scrollbar.winfo_ismapped()
+        first, last = map(float, view.tree.yview())
+        assert first == 0.0 and last < 1.0
+        view.tree.yview_moveto(1.0)
+        root.update_idletasks()
+        assert float(view.tree.yview()[0]) > 0.0
+        view.tree.yview_moveto(0.0)
+        root.update_idletasks()
         assert view.tree.winfo_height() >= min_rows * 18
         assert view.detail_label.winfo_ismapped()
         assert view.activate_button.winfo_ismapped()
@@ -276,6 +287,20 @@ def test_sensitive_page_windows_keep_shared_surfaces_and_native_scrollbars(tk_ro
         tk_root, _EmptyRules(), _Runtime(), _Tasks(), object(), _HoldExecutor(),
     )
     try:
+        tk_root.geometry("1200x900+0+0")
+        tk_root.deiconify()
+        for window in (file_window.window, workflow_window.window, rules_window.window):
+            window.geometry("1100x780+0+0")
+            window.deiconify()
+        workflow_window.run_detail.configure(state="normal")
+        workflow_window.run_detail.delete("1.0", "end")
+        workflow_window.run_detail.insert(
+            "1.0", "\n".join(
+                f"合成运行记录 {index:02d}：用于验证执行详情区域可见且能够纵向滚动。"
+                for index in range(24)
+            ),
+        )
+        workflow_window.run_detail.configure(state="disabled")
         tk_root.update_idletasks()
         tk_root.update()
         assert file_window.page_scrollbar.winfo_ismapped()
@@ -286,16 +311,21 @@ def test_sensitive_page_windows_keep_shared_surfaces_and_native_scrollbars(tk_ro
         assert workflow_window.approval_detail_vscroll.winfo_ismapped()
         assert workflow_window.run_list_vscroll.winfo_ismapped()
         assert workflow_window.run_detail_vscroll.winfo_ismapped()
+        assert workflow_window.run_detail.winfo_height() > 0
+        assert float(workflow_window.run_detail.yview()[1]) < 1.0
         rules_window.tabs.select(rules_window.rules_tab)
         tk_root.update_idletasks()
+        tk_root.update()
         assert rules_window.rule_tree_vscroll.winfo_ismapped()
         assert rules_window.rule_detail_vscroll.winfo_ismapped()
         rules_window.tabs.select(rules_window.runs_tab)
         tk_root.update_idletasks()
+        tk_root.update()
         assert rules_window.run_tree_vscroll.winfo_ismapped()
         assert rules_window.run_detail_vscroll.winfo_ismapped()
         rules_window.tabs.select(rules_window.activity_tab)
         tk_root.update_idletasks()
+        tk_root.update()
         assert rules_window.activity_tree_vscroll.winfo_ismapped()
         assert rules_window.activity_detail_vscroll.winfo_ismapped()
         assert file_window.window.winfo_children()[0].cget("style") == "SB.TFrame"

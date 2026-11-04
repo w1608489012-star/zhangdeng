@@ -167,7 +167,9 @@ def test_home_layout_reflows_existing_widgets_for_narrow_view_without_recreation
     original_widgets = (*app._dashboard_cards, *app.dashboard_action_tiles, *app.dashboard_metric_tiles)
     assert app._dashboard_columns == 2
     assert app._dashboard_action_columns == 2
-    assert app._dashboard_metric_columns == 2
+    assert app._dashboard_metric_columns == 3
+    assert [tile.grid_options["row"] for tile in app.dashboard_metric_tiles] == [0, 0, 0, 1]
+    assert [tile.grid_options["column"] for tile in app.dashboard_metric_tiles] == [0, 1, 2, 0]
     assert [card.grid_options["row"] for card in app._dashboard_cards] == [0, 1, 1, 2, 2]
     assert app.dashboard_scrollbar.mapped
 
@@ -175,6 +177,8 @@ def test_home_layout_reflows_existing_widgets_for_narrow_view_without_recreation
     assert app._dashboard_columns == 1
     assert app._dashboard_action_columns == 2
     assert app._dashboard_metric_columns == 2
+    assert [tile.grid_options["row"] for tile in app.dashboard_metric_tiles] == [0, 0, 1, 1]
+    assert [tile.grid_options["column"] for tile in app.dashboard_metric_tiles] == [0, 1, 0, 1]
     assert [card.grid_options["row"] for card in app._dashboard_cards] == [0, 1, 2, 3, 4]
     assert all(not widget.destroyed for widget in original_widgets)
     app.dashboard_canvas.width = 500
@@ -183,6 +187,8 @@ def test_home_layout_reflows_existing_widgets_for_narrow_view_without_recreation
 
     app._layout_dashboard(SimpleNamespace(width=380))
     assert app._dashboard_action_columns == 1
+    assert app._dashboard_metric_columns == 1
+    assert [tile.grid_options["column"] for tile in app.dashboard_metric_tiles] == [0, 0, 0, 0]
     assert [tile.grid_options["column"] for tile in app.dashboard_action_tiles] == [0, 0, 0, 0]
 
 

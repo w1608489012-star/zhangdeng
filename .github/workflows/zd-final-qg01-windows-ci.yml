@@ -6,6 +6,9 @@ on:
       - zd-ux-fix01
     paths:
       - ".github/workflows/zd-final-qg01-windows-ci.yml"
+      - "src/super_brain/**"
+      - "tests/**"
+      - "requirements-test.txt"
 
 permissions:
   contents: read
@@ -23,7 +26,7 @@ jobs:
       - name: Check out locked product source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 9b911466dc233193dcc819c020838a2a91021dfa
+          ref: ${{ github.sha }}
           path: product
           fetch-depth: 1
           persist-credentials: false
@@ -31,7 +34,7 @@ jobs:
       - name: Verify exact SHA and clean source
         shell: pwsh
         env:
-          EXPECTED_PRODUCT_SHA: 9b911466dc233193dcc819c020838a2a91021dfa
+          EXPECTED_PRODUCT_SHA: ${{ github.sha }}
         run: |
           $ErrorActionPreference = 'Stop'
           $productPath = Join-Path $env:GITHUB_WORKSPACE 'product'
@@ -46,6 +49,13 @@ jobs:
           $os = Get-CimInstance Win32_OperatingSystem
           $reportRoot = Join-Path $env:GITHUB_WORKSPACE 'qg01-report'
           $isolationRoot = Join-Path $env:RUNNER_TEMP "zd-final-qg01-isolation-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
+          $volumeRoot = [IO.Path]::GetPathRoot($isolationRoot)
+          $volumeId = $volumeRoot.TrimEnd('\\')
+          $testVolume = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$volumeId'"
+          $testFileSystem = [string]$testVolume.FileSystem
+          if ($testFileSystem -cne 'NTFS') {
+            throw "Synthetic file-safety tests require an NTFS runner temp volume; actual=$testFileSystem root=$volumeRoot"
+          }
           foreach ($path in @($reportRoot, $isolationRoot)) {
             if (Test-Path -LiteralPath $path) { throw "Refusing to reuse existing run directory: $path" }
           }
@@ -75,6 +85,7 @@ jobs:
             "OS caption: $($os.Caption)"
             "OS version: $($os.Version)"
             "OS build: $($os.BuildNumber)"
+            "Isolated test filesystem: $testFileSystem"
             "PowerShell: $($PSVersionTable.PSVersion)"
             "Architecture: $env:PROCESSOR_ARCHITECTURE"
             "Requirements SHA-256: $((Get-FileHash -LiteralPath (Join-Path $productPath 'requirements-test.txt') -Algorithm SHA256).Hash.ToLowerInvariant())"
@@ -149,6 +160,11 @@ jobs:
             'tests/test_g6b_win01_fix02_monitor_poll.py'
             'tests/test_shutdown.py'
             'tests/test_ui_close01_regressions.py'
+            'tests/test_ui_copy01.py'
+            'tests/test_ui_v21_integrate01.py'
+            'tests/test_zd_ui_unify03_all_pages.py'
+            'tests/test_zd_ux_fix01_visual_hierarchy.py'
+            'tests/test_noai_retirement.py'
             'tests/test_sb007a_g2.py'
             'tests/test_sb007b_g3_personal_knowledge.py'
             'tests/test_sb007c_g4_personal_skill_templates.py'

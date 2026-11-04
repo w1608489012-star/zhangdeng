@@ -249,8 +249,10 @@ def test_home_routes_unknown_states_and_theme_refresh_with_real_tk():
             assert app.dashboard_canvas.cget("background") == palette["bg"]
             assert ttk.Style(root).lookup("SB.Home.PageTitle.TLabel", "foreground") == palette["fg"]
             assert ttk.Style(root).lookup("SB.Home.Card.TFrame", "background") == palette["surface"]
-            assert ttk.Style(root).lookup("SB.Home.MetricLabel.TLabel", "background") == palette["field"]
-            assert ttk.Style(root).lookup("SB.Home.MetricValue.TLabel", "background") == palette["field"]
+            metric_surface = ttk.Style(root).lookup("SB.Home.Metric.TFrame", "background")
+            assert metric_surface
+            assert ttk.Style(root).lookup("SB.Home.MetricLabel.TLabel", "background") == metric_surface
+            assert ttk.Style(root).lookup("SB.Home.MetricValue.TLabel", "background") == metric_surface
 
         for geometry in ("900x650+0+0", "863x620+0+0"):
             root.geometry(geometry)
@@ -300,6 +302,7 @@ def test_inline_pages_use_shared_titles_and_permissions_tabs_show_empty_states()
     root = _new_root()
     app = app_module.SuperBrainApp.__new__(app_module.SuperBrainApp)
     app.root = root
+    app.ui_preferences = UIPreferences()
     app._simple_windows = {}
     app._skills_window = None
     app._skills_refresh_callback = None
