@@ -115,7 +115,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $requirementsHash = (Get-FileHash -LiteralPath 'requirements-test.txt' -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($requirementsHash -cne '4d4ce1ee2b066ecdf22c39b7b6a5501c6f280b00') {
+          if ($requirementsHash -cne '4e91af12910771599b3565ce5518d9ec6366a8aa8fb8545e6ed2e3c345291f90') {
             throw "Test dependency manifest changed unexpectedly: $requirementsHash"
           }
           python --version
