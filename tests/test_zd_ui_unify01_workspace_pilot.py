@@ -185,6 +185,35 @@ def test_closing_workspace_restores_the_original_focus_target():
     assert window._return_focus_widget.focused
 
 
+def test_real_tk_workspace_focus_returns_to_originating_entry():
+    root = _new_root()
+    try:
+        origin = ttk.Entry(root)
+        origin.pack(padx=12, pady=12)
+        root.update()
+        origin.focus_force()
+        root.update()
+        assert root.focus_get() is origin
+
+        workspace = tk.Toplevel(root)
+        workspace.transient(root)
+        workspace.geometry("360x180+20+20")
+        workspace.update()
+        workspace.focus_force()
+        root.update()
+        assert workspace.focus_get() is not origin
+
+        center = AutomationCenterWindow.__new__(AutomationCenterWindow)
+        center.parent = root
+        center._return_focus_widget = origin
+        center._restore_parent_focus()
+        root.update()
+
+        assert root.focus_get() is origin
+    finally:
+        root.destroy()
+
+
 def test_cancelled_close_keeps_unsaved_workspace_draft_and_window(monkeypatch):
     window = _close_stub()
     window.workspace_name = SimpleNamespace(get=lambda: "未保存编辑")
