@@ -50,7 +50,7 @@ def _build_isolated_home(theme="light"):
 def test_home_loop01_restores_original_two_row_composition_at_target_sizes():
     root, app = _build_isolated_home()
     try:
-        assert app.dashboard_sidebar.winfo_width() <= 220
+        assert app.dashboard_sidebar.winfo_width() <= 260
         for geometry in ("1366x768+0+0", "1450x800+0+0"):
             root.geometry(geometry)
             root.update_idletasks()
@@ -78,7 +78,7 @@ def test_home_loop01_restores_original_two_row_composition_at_target_sizes():
         root.update()
         # The corrected pack constraint keeps the left navigation narrow enough
         # to preserve the approved two-column overview even at 900x650.
-        assert app.dashboard_sidebar.winfo_width() <= 220
+        assert app.dashboard_sidebar.winfo_width() <= 260
         assert app._dashboard_columns == 2
         assert [card.grid_info()["row"] for card in app._dashboard_cards] == [0, 1, 1, 2, 2]
         assert [card.grid_info()["column"] for card in app._dashboard_cards] == [0, 0, 1, 0, 1]

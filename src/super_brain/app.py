@@ -446,7 +446,7 @@ class SuperBrainApp:
 
         sidebar = ttk.Frame(
             body, padding=(0, 0, 14, 0), style="SB.Home.Sidebar.TFrame",
-            width=208,
+            width=248,
         )
         sidebar.grid(row=0, column=0, sticky="ns")
         # The sidebar's children use pack; grid_propagate does not constrain
