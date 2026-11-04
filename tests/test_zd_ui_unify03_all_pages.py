@@ -9,7 +9,11 @@ from tkinter import ttk
 from super_brain.navigation_gui import FeatureNavigationCenter
 from super_brain.quick_commands import QuickCommand
 from super_brain.quick_commands_gui import QuickCommandCenter
-from super_brain.ui_preferences import UIPreferences, apply_preferences
+from super_brain.ui_preferences import (
+    UIPreferences,
+    apply_preferences,
+    create_scrolled_treeview,
+)
 
 
 class _HoldExecutor:
@@ -140,3 +144,28 @@ def test_feature_navigation_status_column_is_visible_without_losing_selection(tk
     finally:
         if view is not None:
             view.close()
+
+
+def test_shared_treeview_keeps_native_scrollbars_visible_and_selection_stable(tk_root):
+    host = ttk.Frame(tk_root)
+    host.pack(fill="both", expand=True)
+    tree, vertical, horizontal = create_scrolled_treeview(
+        host, columns=("name",), show="headings", height=4,
+    )
+    tree.heading("name", text="合成长中文名称")
+    tree.column("name", width=720, stretch=False)
+    for index in range(16):
+        tree.insert("", "end", iid=f"synthetic-{index}", values=(f"合成记录 {index:02d} · 仅用于显示测试",))
+    tk_root.geometry("320x180")
+    tk_root.update_idletasks()
+    tk_root.update()
+
+    assert tree.cget("style") == "Treeview"
+    assert vertical.winfo_ismapped()
+    assert horizontal.winfo_ismapped()
+    assert float(tree.yview()[1]) < 1.0
+    selection = "synthetic-0"
+    tree.selection_set(selection)
+    tree.yview_moveto(1.0)
+    tk_root.update_idletasks()
+    assert tree.selection() == (selection,)

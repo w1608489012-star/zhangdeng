@@ -85,7 +85,7 @@ class DiagnosticCenterWindow:
         self._poll_id: str | None = None
         self.window.protocol("WM_DELETE_WINDOW", self.close)
 
-        body = ttk.Frame(self.window, padding=14)
+        body = ttk.Frame(self.window, padding=14, style="SB.TFrame")
         body.pack(fill="both", expand=True)
         ttk.Label(
             body, text="本地自检与脱敏诊断", style="SB.PageTitle.TLabel",
@@ -93,13 +93,21 @@ class DiagnosticCenterWindow:
         ttk.Label(
             body,
             text="按需只读检查本地配置和数据库。不会修复、改写记录、访问私人文件正文或联网。",
-            wraplength=760,
+            wraplength=760, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(5, 10))
-        self.output = tk.Text(body, wrap="word", height=22, state="disabled")
-        self.output.pack(fill="both", expand=True)
-        row = ttk.Frame(body)
+        output_frame = ttk.Frame(body, style="SB.CardInner.TFrame")
+        output_frame.pack(fill="both", expand=True)
+        self.output = tk.Text(output_frame, wrap="word", height=22, state="disabled")
+        output_scrollbar = ttk.Scrollbar(output_frame, orient="vertical", command=self.output.yview)
+        self.output.configure(yscrollcommand=output_scrollbar.set)
+        self.output.pack(side="left", fill="both", expand=True)
+        output_scrollbar.pack(side="right", fill="y")
+        self.output_scrollbar = output_scrollbar
+        row = ttk.Frame(body, style="SB.TFrame")
         row.pack(fill="x", pady=(10, 0))
-        self.run_button = ttk.Button(row, text="开始本地自检", command=self.start_check)
+        self.run_button = ttk.Button(
+            row, text="开始本地自检", command=self.start_check, style="SB.Primary.TButton",
+        )
         self.run_button.pack(side="left")
         self.cancel_button = ttk.Button(row, text="取消检查", command=self.cancel_check, state="disabled")
         self.cancel_button.pack(side="left", padx=(8, 0))

@@ -328,6 +328,7 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
 
     style.configure("SB.TFrame", background=palette["bg"])
     style.configure("SB.CardInner.TFrame", background=palette["surface"])
+    style.configure("SB.Paned.TPanedwindow", background=palette["bg"], borderwidth=0, relief="flat")
     style.configure(
         "SB.Title.TLabel", background=palette["bg"], foreground=palette["fg"],
         font=(font_family, FONT_TITLE_PT, "bold"),
@@ -396,6 +397,25 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
         ("SB.Error.TLabel", palette["error"]),
     ):
         style.configure(style_name, background=palette["bg"], foreground=color, font=body_font)
+
+
+def create_scrolled_treeview(parent, *args, **kwargs):
+    """Create a Treeview with always-visible native vertical and horizontal scrollbars."""
+    from tkinter import ttk
+
+    container = ttk.Frame(parent, style="SB.CardInner.TFrame")
+    container.pack(fill="both", expand=True)
+    kwargs.setdefault("style", "Treeview")
+    tree = ttk.Treeview(container, *args, **kwargs)
+    vertical = ttk.Scrollbar(container, orient="vertical", command=tree.yview)
+    horizontal = ttk.Scrollbar(container, orient="horizontal", command=tree.xview)
+    tree.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
+    tree.grid(row=0, column=0, sticky="nsew")
+    vertical.grid(row=0, column=1, sticky="ns")
+    horizontal.grid(row=1, column=0, sticky="ew")
+    container.grid_rowconfigure(0, weight=1)
+    container.grid_columnconfigure(0, weight=1)
+    return tree, vertical, horizontal
 
 
 def apply_preferences(style, root, preferences: UIPreferences) -> None:

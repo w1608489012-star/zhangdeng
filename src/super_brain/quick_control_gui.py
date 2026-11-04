@@ -52,9 +52,9 @@ class QuickControlPanel:
         self.refresh()
 
     def _build(self) -> None:
-        outer = ttk.Frame(self.window, padding=14)
+        outer = ttk.Frame(self.window, padding=14, style="SB.TFrame")
         outer.pack(fill="both", expand=True)
-        header = ttk.Frame(outer)
+        header = ttk.Frame(outer, style="SB.TFrame")
         header.pack(fill="x")
         self._logo = apply_brand(
             self.window, theme=self.preferences_provider().theme, title="掌灯 · 快速控制",
@@ -69,20 +69,20 @@ class QuickControlPanel:
         self._title_label.pack(side="left")
         ttk.Button(header, text="刷新", command=self.refresh).pack(side="right")
 
-        status_frame = ttk.LabelFrame(outer, text="当前状态（来自本地服务）", padding=9)
+        status_frame = ttk.LabelFrame(outer, text="当前状态（来自本地服务）", padding=9, style="SB.Card.TLabelframe")
         status_frame.pack(fill="x", pady=(12, 8))
         for label, key in (
             ("主动建议", "proactive"), ("勿扰", "dnd"), ("待确认", "approvals"),
             ("设备样本", "sample"), ("最近读取", "read_at"),
         ):
-            line = ttk.Frame(status_frame)
+            line = ttk.Frame(status_frame, style="SB.CardInner.TFrame")
             line.pack(fill="x", pady=2)
             ttk.Label(line, text=label, width=11).pack(side="left")
             ttk.Label(line, textvariable=self.values[key], wraplength=410, justify="left").pack(
                 side="left", fill="x", expand=True,
             )
 
-        controls = ttk.LabelFrame(outer, text="设置控制", padding=9)
+        controls = ttk.LabelFrame(outer, text="设置控制", padding=9, style="SB.Card.TLabelframe")
         controls.pack(fill="x", pady=(0, 8))
         self.pause_check = ttk.Checkbutton(
             controls, text="暂停主动建议", variable=self.pause_var,
@@ -95,12 +95,12 @@ class QuickControlPanel:
         )
         self.dnd_check.pack(anchor="w", pady=2)
 
-        shortcuts = ttk.LabelFrame(outer, text="常用快捷入口", padding=9)
+        shortcuts = ttk.LabelFrame(outer, text="常用快捷入口", padding=9, style="SB.Card.TLabelframe")
         shortcuts.pack(fill="both", expand=True)
         ttk.Label(
             shortcuts, text="打开入口只显示原功能界面，不会自动执行技能。",
         ).pack(anchor="w", pady=(0, 5))
-        shortcut_view = ttk.Frame(shortcuts)
+        shortcut_view = ttk.Frame(shortcuts, style="SB.CardInner.TFrame")
         shortcut_view.pack(fill="both", expand=True)
         self.shortcut_canvas = tk.Canvas(shortcut_view, highlightthickness=0, borderwidth=0)
         self.shortcut_scrollbar = ttk.Scrollbar(
@@ -109,7 +109,7 @@ class QuickControlPanel:
         self.shortcut_canvas.configure(yscrollcommand=self.shortcut_scrollbar.set)
         self.shortcut_canvas.pack(side="left", fill="both", expand=True)
         self.shortcut_scrollbar.pack(side="right", fill="y")
-        self.shortcut_frame = ttk.Frame(self.shortcut_canvas)
+        self.shortcut_frame = ttk.Frame(self.shortcut_canvas, style="SB.CardInner.TFrame")
         self._shortcut_window = self.shortcut_canvas.create_window(
             (0, 0), window=self.shortcut_frame, anchor="nw",
         )

@@ -38,34 +38,37 @@ class LocalInsightWindow:
         self.refresh_brief()
 
     def _build(self) -> None:
-        outer = ttk.Frame(self.window, padding=12)
+        outer = ttk.Frame(self.window, padding=12, style="SB.TFrame")
         outer.pack(fill="both", expand=True)
         ttk.Label(outer, text="设备诊断说明与今日简报", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             outer,
             text=("只读读取本地采样、事件和状态数量。此窗口不会发出系统提醒、启动任务、"
                   "修改配置或保存摘要正文。"),
-            wraplength=800,
-        ).pack(anchor="w", pady=(0, 8))
-        controls = ttk.Frame(outer)
+            wraplength=800, style="SB.Subtitle.TLabel",
+        ).pack(anchor="w", pady=(3, 8))
+        controls = ttk.Frame(outer, style="SB.TFrame")
         controls.pack(fill="x", pady=(0, 8))
-        ttk.Button(controls, text="更新今日简报", command=self.refresh_brief).pack(side="left")
+        ttk.Button(
+            controls, text="更新今日简报", command=self.refresh_brief, style="SB.Primary.TButton",
+        ).pack(side="left")
         ttk.Button(controls, text="生成设备诊断说明", command=self.explain_device).pack(side="left", padx=6)
         ttk.Button(controls, text="历史趋势", command=self.open_trends).pack(side="left", padx=6)
         ttk.Button(controls, text="健康记录", command=self.open_health).pack(side="left", padx=6)
         ttk.Button(controls, text="任务协调", command=self.open_coordination).pack(side="left", padx=6)
         ttk.Button(controls, text="工作流审批", command=self.open_workflows).pack(side="left", padx=6)
         self.status_var = tk.StringVar(value="正在读取简报…")
-        ttk.Label(outer, textvariable=self.status_var).pack(anchor="w", pady=(0, 5))
-        self.entry_actions = ttk.Frame(outer)
+        ttk.Label(outer, textvariable=self.status_var, style="SB.Subtitle.TLabel").pack(anchor="w", pady=(0, 5))
+        self.entry_actions = ttk.Frame(outer, style="SB.TFrame")
         self.entry_actions.pack(fill="x", pady=(0, 5))
-        frame = ttk.Frame(outer)
+        frame = ttk.Frame(outer, style="SB.CardInner.TFrame")
         frame.pack(fill="both", expand=True)
         self.output = tk.Text(frame, wrap="word", state="disabled")
         scroll = ttk.Scrollbar(frame, orient="vertical", command=self.output.yview)
         self.output.configure(yscrollcommand=scroll.set)
         self.output.pack(side="left", fill="both", expand=True)
         scroll.pack(side="right", fill="y")
+        self._set_text("本地数据读取后会显示在这里；没有记录时会显示明确的空状态。")
 
     def refresh_brief(self) -> None:
         self._submit(self.service.today_brief, "正在读取本地状态与当前关注事项…")
