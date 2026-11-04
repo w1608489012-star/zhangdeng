@@ -64,8 +64,10 @@ class WorkflowCenterWindow:
         self._run_ids: list[str] = []
         self._approval_ids: list[str] = []
         self._closed = False
+        self._compact_layout: bool | None = None
         self._advanced_details = tk.BooleanVar(value=False)
         self._build()
+        self.window.bind("<Configure>", self._on_window_configure, add="+")
         self.refresh()
         self._poll_id = self.window.after(5000, self._poll)
 
@@ -217,6 +219,20 @@ class WorkflowCenterWindow:
         self.run_detail.configure(yscrollcommand=self.run_detail_vscroll.set)
         self.run_detail_vscroll.pack(side="right", fill="y")
         self.run_detail.pack(side="left", fill="x", expand=True)
+
+    def _on_window_configure(self, event: tk.Event) -> None:
+        if event.widget is not self.window:
+            return
+        compact = int(event.height) < 780
+        if compact == self._compact_layout:
+            return
+        self._compact_layout = compact
+        # Keep both the approval controls and execution details within the
+        # visible work area on shorter Windows desktops.
+        self.approval_list.configure(height=2 if compact else 3)
+        self.approval_detail.configure(height=2 if compact else 3)
+        self.run_list.configure(height=2 if compact else 4)
+        self.run_detail.configure(height=2 if compact else 5)
 
     def refresh(self) -> None:
         if self._closed:
