@@ -43,7 +43,7 @@ class QuickCommandCenter:
         self._closed = False
         self._activating = False
         self._compact_layout: bool | None = None
-        self._rows: tuple[QuickCommand, ...] =
+        self._rows: tuple[QuickCommand, ...] = ()
         self._row_by_id: dict[str, QuickCommand] = {}
         self._build()
         self.render_results()
