@@ -1,0 +1,25 @@
+HOME-LOOP01 validation record
+Product source SHA: 788eb1aa9022f5a75f4e8190a34d45baee1bb8cb
+Environment: Windows 11 build 26300; Python 3.12.4 x64; Tk 8.6.14
+
+Affected targeted suite command:
+  $env:PYTHONPATH='src'; python -m pytest -q -rs tests/test_ui_v21_integrate01.py tests/test_zd_ux_fix01_visual_hierarchy.py tests/test_g6b_win01_fix01_layout.py tests/test_zd_ui_mmlr01_home_loop01.py
+Result:
+  30 passed, 1 skipped, 0 failed (16.02 s)
+Skip:
+  tests/test_zd_ui_mmlr01_home_loop01.py:19 — Tk initialization in the combined pytest process could not locate `tk.tcl` under the configured Anaconda Tcl/Tk resource paths.
+
+Independent real-Tk homepage regression command:
+  $env:PYTHONPATH='src'; python -m pytest -vv -rs tests/test_zd_ui_mmlr01_home_loop01.py
+Result:
+  3 passed, 0 skipped, 0 failed (5.32 s)
+Covered: 1366×768 and 1450×800 two-column home structure; 900×650 responsive metric widths and placements; 640×500 scroll reachability; command and four existing route callbacks; monitor/exit callbacks; truthful unknown values; in-place light-to-dark update preserving widgets and focus.
+
+Syntax checks:
+  python -m py_compile src/super_brain/app.py tests/test_ui_v21_integrate01.py tests/test_zd_ui_mmlr01_home_loop01.py — PASS
+  python -m compileall -q src tests — PASS
+
+Real Tk capture helper:
+  python docs/evidence/zd-ui-mmlr01-home-loop01/capture_home.py --product-sha 788eb1aa9022f5a75f4e8190a34d45baee1bb8cb --app-blob-sha aa56879a6fb1e4a9d013f5afb6882e5461f29048 — 4/4 captures PASS; each PNG size matches its requested client area and metadata records the exact product/app blob identity.
+
+No Windows Server CI was started for this round. The prior Windows CI run on an earlier SHA is not evidence for this product SHA. Actions may run automatically after branch updates; their final status is not claimed here.
