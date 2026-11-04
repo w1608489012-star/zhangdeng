@@ -59,6 +59,21 @@ class _SyntheticCommands:
         return None
 
 
+def _tk_geometry_tree(widget, depth=2):
+    own = (
+        f"{widget.winfo_class()}[{widget.winfo_name()}] "
+        f"map={widget.winfo_ismapped()} manager={widget.winfo_manager()} "
+        f"size={widget.winfo_width()}x{widget.winfo_height()} "
+        f"request={widget.winfo_reqwidth()}x{widget.winfo_reqheight()}"
+    )
+    if depth <= 0:
+        return own
+    return own + " {" + " | ".join(
+        _tk_geometry_tree(child, depth - 1)
+        for child in widget.winfo_children()
+    ) + "}"
+
+
 def _make_root():
     try:
         root = tk.Tk()
@@ -111,6 +126,7 @@ def test_quick_command_details_and_actions_remain_visible_at_compact_sizes(tk_ro
         assert view.tree.winfo_height() > 0
         assert view.tree_scrollbar.winfo_ismapped(), (
             "quick-command mapping chain: " + _tk_map_chain(view.tree_scrollbar)
+            + " layout: " + _tk_geometry_tree(view.window.winfo_children()[0], 2)
         )
         first, last = map(float, view.tree.yview())
         assert first == 0.0 and last < 1.0
@@ -327,6 +343,7 @@ def test_sensitive_page_windows_keep_shared_surfaces_and_native_scrollbars(tk_ro
         assert workflow_window.run_detail_vscroll.winfo_ismapped(), (
             "workflow run-detail mapping chain: "
             + _tk_map_chain(workflow_window.run_detail_vscroll)
+            + " layout: " + _tk_geometry_tree(workflow_window.run_section, 2)
         )
         assert workflow_window.run_detail.winfo_height() > 0
         assert float(workflow_window.run_detail.yview()[1]) < 1.0
