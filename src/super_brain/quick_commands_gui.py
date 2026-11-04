@@ -52,16 +52,18 @@ class QuickCommandCenter:
         outer = ttk.Frame(self.window, padding=12)
         outer.pack(fill="both", expand=True)
         ttk.Label(outer, text="快速命令中心", style="SB.PageTitle.TLabel").pack(anchor="w")
-        ttk.Label(
+        self.subtitle_label = ttk.Label(
             outer,
             text="只检索本机已登记的技能、入口和收藏。文件搜索与窗口枚举只会在你明确进入对应功能后按需运行。",
-            wraplength=780,
-        ).pack(anchor="w", pady=(0, 8))
+            wraplength=780, style="SB.Subtitle.TLabel",
+        )
+        self.subtitle_label.pack(anchor="w", pady=(0, 8))
         self.catalog_notice_var = tk.StringVar(value="")
-        ttk.Label(
+        self.catalog_notice_label = ttk.Label(
             outer, textvariable=self.catalog_notice_var, wraplength=780,
             style="SB.Warning.TLabel",
-        ).pack(anchor="w", pady=(0, 6))
+        )
+        self.catalog_notice_label.pack(anchor="w", pady=(0, 6))
 
         search_row = ttk.Frame(outer)
         search_row.pack(fill="x", pady=(0, 8))
@@ -73,8 +75,9 @@ class QuickCommandCenter:
         ttk.Button(search_row, text="清除", command=self.clear_query).pack(side="left")
         ttk.Button(search_row, text="刷新清单", command=self.refresh_catalog).pack(side="left", padx=(6, 0))
 
+        tree_host = ttk.Frame(outer)
         self.tree = ttk.Treeview(
-            outer, columns=("name", "module", "state"), show="headings", height=13,
+            tree_host, columns=("name", "module", "state"), show="headings", height=7,
             selectmode="browse",
         )
         for key, title, width in (
@@ -82,7 +85,10 @@ class QuickCommandCenter:
         ):
             self.tree.heading(key, text=title)
             self.tree.column(key, width=width, anchor="w", stretch=key == "name")
-        self.tree.pack(fill="both", expand=True)
+        self.tree_scrollbar = ttk.Scrollbar(tree_host, orient="vertical", command=self.tree.yview)
+        self.tree.configure(yscrollcommand=self.tree_scrollbar.set)
+        self.tree_scrollbar.pack(side="right", fill="y")
+        self.tree.pack(side="left", fill="both", expand=True)
         self.tree.bind("<<TreeviewSelect>>", lambda _event: self.render_details())
         self.tree.bind("<Double-1>", lambda _event: self.activate_selected())
         self.tree.bind("<Return>", lambda _event: self.activate_selected())
@@ -91,20 +97,47 @@ class QuickCommandCenter:
         self.window.bind("<Escape>", lambda _event: self.close())
         self.query_entry.bind("<Return>", lambda _event: self.activate_selected())
         self.query_entry.bind("<Down>", self.focus_results)
+        self.window.bind("<Configure>", self._on_window_configure, add="+")
 
         self.detail_var = tk.StringVar(value="选择一项以查看用途、模块和可用状态。")
-        ttk.Label(outer, textvariable=self.detail_var, justify="left", wraplength=780).pack(
-            fill="x", anchor="w", pady=(8, 4),
+        self.detail_label = ttk.Label(
+            outer, textvariable=self.detail_var, justify="left", wraplength=780,
+            style="SB.Subtitle.TLabel",
         )
         self.count_var = tk.StringVar(value="")
         footer = ttk.Frame(outer)
-        footer.pack(fill="x", pady=(5, 0))
-        ttk.Label(footer, textvariable=self.count_var).pack(side="left", fill="x", expand=True)
-        ttk.Button(footer, text="收藏 / 取消收藏", command=self.toggle_pin).pack(side="left", padx=3)
-        ttk.Button(footer, text="上移", command=lambda: self.move_pin(-1)).pack(side="left", padx=3)
-        ttk.Button(footer, text="下移", command=lambda: self.move_pin(1)).pack(side="left", padx=3)
-        ttk.Button(footer, text="打开 / 进入预览", command=self.activate_selected).pack(side="left", padx=3)
-        ttk.Button(footer, text="关闭", command=self.close).pack(side="left", padx=(3, 0))
+        footer.pack(side="bottom", fill="x", pady=(5, 0))
+        self.count_label = ttk.Label(footer, textvariable=self.count_var, anchor="w")
+        self.count_label.pack(fill="x", pady=(0, 4))
+        action_row = ttk.Frame(footer)
+        action_row.pack(fill="x")
+        ttk.Button(action_row, text="收藏 / 取消收藏", command=self.toggle_pin).pack(side="left", padx=3)
+        ttk.Button(action_row, text="上移", command=lambda: self.move_pin(-1)).pack(side="left", padx=3)
+        ttk.Button(action_row, text="下移", command=lambda: self.move_pin(1)).pack(side="left", padx=3)
+        self.activate_button = ttk.Button(
+            action_row, text="打开 / 进入预览", command=self.activate_selected,
+            style="SB.Primary.TButton",
+        )
+        self.activate_button.pack(side="left", padx=3)
+        self.close_button = ttk.Button(action_row, text="关闭", command=self.close)
+        self.close_button.pack(side="left", padx=(3, 0))
+        self.detail_label.pack(side="bottom", fill="x", anchor="w", pady=(8, 4))
+        tree_host.pack(fill="both", expand=True)
+
+    def _on_window_configure(self, event: tk.Event) -> None:
+        if event.widget is not self.window:
+            return
+        wraplength = max(300, int(event.width) - 40)
+        for label in (
+            self.subtitle_label,
+            self.catalog_notice_label,
+            self.detail_label,
+            self.count_label,
+        ):
+            try:
+                label.configure(wraplength=wraplength)
+            except tk.TclError:
+                pass
 
     def clear_query(self) -> None:
         self.query.set("")
