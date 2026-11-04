@@ -145,6 +145,10 @@ def test_home_loop01_unknown_values_and_theme_refresh_are_truthful_and_in_place(
         assert app.sample_time_var.get() == ""
         assert app.freshness_var.get() == "等待首次采样"
         assert app.history_empty_label.cget("text") == "暂无已保存异常记录。"
+        assert app.home_device_mark.find_all()
+        assert app.home_device_mark.cget("background") == tokens_for_theme("light").surface
+        style = ttk.Style(root)
+        assert style.lookup("SB.Home.Inner.TFrame", "relief") == "flat"
         button_ids = tuple(button.winfo_id() for button in app.dashboard_nav_buttons.values())
         action_ids = tuple(button.winfo_id() for button in app.dashboard_action_buttons)
 
@@ -159,6 +163,8 @@ def test_home_loop01_unknown_values_and_theme_refresh_are_truthful_and_in_place(
 
         assert app.dashboard_canvas.cget("background") == tokens_for_theme("dark").window_bg
         assert ttk.Style(root).lookup("SB.Home.Card.TFrame", "background") == tokens_for_theme("dark").surface
+        assert app.home_device_mark.cget("background") == tokens_for_theme("dark").surface
+        assert app.home_device_mark.find_all()
         assert tuple(button.winfo_id() for button in app.dashboard_nav_buttons.values()) == button_ids
         assert tuple(button.winfo_id() for button in app.dashboard_action_buttons) == action_ids
         assert root.focus_get() == before_focus

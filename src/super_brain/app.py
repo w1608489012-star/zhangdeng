@@ -245,6 +245,10 @@ class SuperBrainApp:
             bordercolor=soft_border, borderwidth=1, relief="solid",
         )
         style.configure(
+            "SB.Home.Inner.TFrame", background=palette["surface"],
+            borderwidth=0, relief="flat",
+        )
+        style.configure(
             "SB.Home.Metric.TFrame", background=palette["field"],
             bordercolor=soft_border, borderwidth=1, relief="solid",
         )
@@ -598,29 +602,39 @@ class SuperBrainApp:
         device = ttk.Frame(main, padding=14, style="SB.Home.Card.TFrame")
         self.home_device_card = device
         device.grid(row=1, column=0, sticky="nsew", pady=(0, spacing))
-        device_header = ttk.Frame(device, style="SB.Home.Card.TFrame")
+        device_header = ttk.Frame(device, style="SB.Home.Inner.TFrame")
         device_header.pack(fill="x", pady=(0, 9))
         ttk.Label(device_header, text="设备状态", style="SB.Home.CardTitle.TLabel").pack(side="left")
         self.home_monitor_status_label = ttk.Label(
             device_header, textvariable=self.status_var, style="SB.Home.Status.TLabel",
         )
         self.home_monitor_status_label.pack(side="right")
-        meta = ttk.Frame(device, style="SB.Home.Card.TFrame")
-        meta.pack(fill="x", pady=(9, 0))
+        self.home_device_mark = tk.Canvas(
+            device, width=76, height=58,
+            background=ui_palette(self.ui_preferences)["surface"],
+            borderwidth=0, highlightthickness=0, takefocus=False,
+        )
+        self.home_device_mark.pack(side="left", padx=(0, 12), pady=(4, 0))
+        self.home_device_mark.bind(
+            "<Configure>", lambda _event: self._draw_home_device_mark(), add="+",
+        )
         computer = ttk.Label(
-            meta, textvariable=self.computer_var, style="SB.Home.Muted.TLabel",
+            device, textvariable=self.computer_var, style="SB.Home.Muted.TLabel",
             justify="left", wraplength=420,
         )
-        computer.pack(anchor="w", fill="x")
-        power_row = ttk.Frame(device, style="SB.Home.Card.TFrame")
+        computer.pack(side="left", anchor="center", fill="x", expand=True, pady=(4, 0))
+        self.home_device_summary_label = computer
+        meta = ttk.Frame(device, style="SB.Home.Inner.TFrame")
+        meta.pack(fill="x", pady=(7, 0))
+        self._dashboard_wrapped_labels.append(computer)
+        power_row = ttk.Frame(meta, style="SB.Home.Inner.TFrame")
         power_row.pack(fill="x", pady=(7, 0))
         ttk.Label(power_row, text="电源", style="SB.Home.MetricLabel.TLabel").pack(side="left")
         ttk.Label(
             power_row, textvariable=self.power_var, style="SB.Home.Body.TLabel",
         ).pack(side="left", padx=(8, 0))
-        sample_row = ttk.Frame(meta, style="SB.Home.Card.TFrame")
+        sample_row = ttk.Frame(meta, style="SB.Home.Inner.TFrame")
         sample_row.pack(fill="x", pady=(4, 0))
-        self._dashboard_wrapped_labels.extend((computer,))
         freshness = ttk.Label(
             sample_row, textvariable=self.freshness_var, style="SB.Home.Muted.TLabel",
             wraplength=180, justify="right",
@@ -647,13 +661,13 @@ class SuperBrainApp:
         runtime = ttk.Frame(main, padding=14, style="SB.Home.Card.TFrame")
         self.home_runtime_card = runtime
         runtime.grid(row=1, column=1, sticky="nsew", pady=(0, spacing))
-        runtime_heading = ttk.Frame(runtime, style="SB.Home.Card.TFrame")
+        runtime_heading = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
         runtime_heading.pack(fill="x", pady=(0, 9))
         ttk.Label(runtime_heading, text="运行概况", style="SB.Home.CardTitle.TLabel").pack(side="left")
         ttk.Label(
             runtime_heading, text="本地状态", style="SB.Home.Accent.TLabel",
         ).pack(side="right")
-        self.dashboard_metric_frame = ttk.Frame(runtime, style="SB.Home.Card.TFrame")
+        self.dashboard_metric_frame = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
         self.dashboard_metric_frame.pack(fill="x", pady=(0, 5))
         self.dashboard_metric_tiles = []
         for label, variable in (
@@ -676,7 +690,7 @@ class SuperBrainApp:
             ("主动建议", self.proactive_status_var),
             ("勿扰模式", self.dnd_status_var),
         ):
-            line = ttk.Frame(runtime, style="SB.Home.Card.TFrame")
+            line = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
             line.pack(fill="x", pady=3)
             ttk.Label(
                 line, text=label, width=10, style="SB.Home.Muted.TLabel",
@@ -697,7 +711,7 @@ class SuperBrainApp:
             style="SB.Home.Muted.TLabel", wraplength=320, justify="left",
         ).pack(anchor="w", fill="x", pady=(5, 0))
         self._dashboard_wrapped_labels.append(runtime.winfo_children()[-1])
-        runtime_actions = ttk.Frame(runtime, style="SB.Home.Card.TFrame")
+        runtime_actions = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
         runtime_actions.pack(fill="x", pady=(6, 0))
         ttk.Button(
             runtime_actions, text="关注收件箱", style="SB.Home.Link.TButton",
@@ -715,7 +729,7 @@ class SuperBrainApp:
         ttk.Label(actions, text="常用操作", style="SB.Home.CardTitle.TLabel").pack(
             anchor="w", pady=(0, 9),
         )
-        self.dashboard_actions = ttk.Frame(actions, style="SB.Home.Card.TFrame")
+        self.dashboard_actions = ttk.Frame(actions, style="SB.Home.Inner.TFrame")
         self.dashboard_actions.pack(fill="x")
         action_specs = self._dashboard_action_specs()
         descriptions = {
@@ -752,7 +766,7 @@ class SuperBrainApp:
         history_frame = ttk.Frame(main, padding=14, style="SB.Home.Card.TFrame")
         self.home_history_card = history_frame
         history_frame.grid(row=2, column=1, sticky="nsew", pady=(0, spacing))
-        history_header = ttk.Frame(history_frame, style="SB.Home.Card.TFrame")
+        history_header = ttk.Frame(history_frame, style="SB.Home.Inner.TFrame")
         history_header.pack(fill="x")
         ttk.Label(history_header, text="近期记录", style="SB.Home.CardTitle.TLabel").pack(side="left")
         ttk.Button(
@@ -787,7 +801,41 @@ class SuperBrainApp:
         self.root.bind("<Control-K>", lambda _event: self.open_quick_command_center())
         self.root.bind("<Control-Shift-space>", lambda _event: self.open_quick_control_panel())
         self._draw_home_brand_motif()
+        self._draw_home_device_mark()
         self._update_home_status_style()
+
+    def _draw_home_device_mark(self) -> None:
+        """Draw a neutral local-device silhouette without implying hardware data."""
+        canvas = getattr(self, "home_device_mark", None)
+        if canvas is None:
+            return
+        palette = ui_palette(self.ui_preferences)
+        try:
+            width = max(76, int(canvas.winfo_width()))
+            height = max(58, int(canvas.winfo_height()))
+            canvas.configure(background=palette["surface"])
+            canvas.delete("all")
+            left, right = 10, width - 10
+            top, bottom = 6, height - 15
+            canvas.create_rectangle(
+                left, top, right, bottom, fill=palette["field"],
+                outline=palette["border"], width=2,
+            )
+            canvas.create_rectangle(
+                left + 4, top + 4, right - 4, bottom - 4,
+                fill=palette["bg"], outline="",
+            )
+            canvas.create_polygon(
+                left - 7, bottom + 1, right + 7, bottom + 1,
+                right + 12, height - 5, left - 12, height - 5,
+                fill=palette["border"], outline="",
+            )
+            canvas.create_line(
+                left - 9, height - 4, right + 9, height - 4,
+                fill=palette["accent"], width=2,
+            )
+        except tk.TclError:
+            pass
 
     def _draw_home_brand_motif(self) -> None:
         """Draw a small, static brand landscape with native Canvas primitives."""
@@ -1394,6 +1442,7 @@ class SuperBrainApp:
             pass
         try:
             self._draw_home_brand_motif()
+            self._draw_home_device_mark()
         except (AttributeError, tk.TclError):
             pass
         if self._quick_control_panel is not None:
