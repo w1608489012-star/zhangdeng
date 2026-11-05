@@ -18,6 +18,7 @@ from .diagnostics import (
     export_preview,
 )
 from .skills import BUILTIN_SKILLS
+from .storage import SCHEMA_VERSION
 
 _SEVERITY_LABELS = {
     "normal": "正常", "attention": "需要注意", "unknown": "未知或无法检查", "error": "发现明确错误",
@@ -250,7 +251,7 @@ class DiagnosticCenterWindow:
                 f"{platform_label}；权限{permission}；执行状态{execution}"
             )
         lines.extend(("", "数据库与状态汇总（仅数量，不含私人内容）："))
-        lines.append(f"• 本地数据格式：{snapshot.schema_version if snapshot.schema_version is not None else '无法读取'} / 预期 10")
+        lines.append(f"• 本地数据格式：{snapshot.schema_version if snapshot.schema_version is not None else '无法读取'} / 预期 {SCHEMA_VERSION}")
         table_count = (
             f"{snapshot.table_count}/{snapshot.table_total}"
             if snapshot.table_count is not None else "未知"
