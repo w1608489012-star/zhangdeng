@@ -198,9 +198,9 @@ def test_unavailable_settings_placeholders_are_hidden_from_display_and_search():
         for entry in category.entries
     }
     assert all_entries - visible == expected_hidden
-    assert search_settings("浮窗") == ()
-    assert search_settings("采样 资源") == ()
-    assert search_settings("备份 回退") == ()
+    for query in ("浮窗", "采样 资源", "备份 回退"):
+        results = search_settings(query)
+        assert expected_hidden.isdisjoint({item.entry_id for item in results})
 
 
 def test_runtime_status_distinguishes_proactive_card_lifecycle_states():

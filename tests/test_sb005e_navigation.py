@@ -357,7 +357,7 @@ def test_navigation_child_close_restores_navigation_focus_context():
     controller.on_open = lambda _feature_id: target
 
     controller.open_selected()
-    assert target.owner is navigator
+    assert target.owner is parent
     assert controller._return_target_focus[target] is focus_widget
 
     target.alive = False

@@ -757,10 +757,10 @@ class SuperBrainApp:
         self.home_runtime_card = runtime
         runtime.grid(row=1, column=1, sticky="nsew", pady=(0, spacing))
         runtime_heading = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
-        runtime_heading.pack(fill="x", pady=(0, 5))
+        runtime_heading.pack(fill="x", pady=(0, 2))
         ttk.Label(runtime_heading, text="运行概况", style="SB.Home.CardTitle.TLabel").pack(side="left")
         ttk.Label(
-            runtime_heading, text="本地状态", style="SB.Home.Accent.TLabel",
+            runtime_heading, text="应用状态", style="SB.Home.Accent.TLabel",
         ).pack(side="right")
         self.dashboard_metric_frame = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
         self.dashboard_metric_frame.pack(fill="x")
@@ -783,12 +783,9 @@ class SuperBrainApp:
             runtime, background=self._home_divider_color, height=1,
             borderwidth=0, highlightthickness=0, takefocus=False,
         )
-        self.home_runtime_divider.pack(fill="x", padx=8, pady=(2, 3))
-        ttk.Label(
-            runtime, text="应用状态", style="SB.Home.MetricLabel.TLabel",
-        ).pack(anchor="w", padx=8, pady=(4, 2))
+        self.home_runtime_divider.pack(fill="x", padx=8, pady=(0, 1))
         self.dashboard_runtime_status_frame = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
-        self.dashboard_runtime_status_frame.pack(fill="x", pady=(0, 1))
+        self.dashboard_runtime_status_frame.pack(fill="x")
         self.dashboard_runtime_status_tiles = []
         self.dashboard_runtime_value_labels = []
         for label, variable in (
@@ -797,7 +794,7 @@ class SuperBrainApp:
             ("勿扰模式", self.dnd_status_var),
         ):
             tile = ttk.Frame(
-                self.dashboard_runtime_status_frame, padding=(4, 3),
+                self.dashboard_runtime_status_frame, padding=(4, 1),
                 style="SB.Home.StatusTile.TFrame",
             )
             self.dashboard_runtime_status_tiles.append(tile)
@@ -827,10 +824,10 @@ class SuperBrainApp:
         ttk.Label(
             runtime, textvariable=self.proactive_attention_var,
             style="SB.Home.Muted.TLabel", wraplength=320, justify="left",
-        ).pack(anchor="w", fill="x", pady=(2, 0))
+        ).pack(anchor="w", fill="x", pady=(0, 0))
         self._dashboard_wrapped_labels.append(runtime.winfo_children()[-1])
         runtime_actions = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
-        runtime_actions.pack(fill="x", pady=(2, 0))
+        runtime_actions.pack(fill="x")
         ttk.Button(
             runtime_actions, text="关注收件箱", style="SB.Home.Link.TButton",
             command=self.open_proactive_coordination,

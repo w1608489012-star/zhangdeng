@@ -142,8 +142,11 @@ class FeatureNavigationCenter:
                     group_iid, "end", iid=feature.feature_id,
                     text=feature.title, values=(feature_status(self.snapshot, feature),),
                 )
-        selected = previous if previous in self._visible_feature_ids else (
-            features[0].feature_id if features else None
+        query = self.query_var.get().strip()
+        selected = (
+            previous
+            if not query and previous in self._visible_feature_ids
+            else features[0].feature_id if features else None
         )
         if selected is None:
             self.open_button.configure(state="disabled")

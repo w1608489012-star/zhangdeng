@@ -373,7 +373,14 @@ def test_inline_pages_use_shared_titles_and_permissions_tabs_show_empty_states()
             "还没有登记应用。选择“登记应用路径”后，授权状态会显示在这里。",
             "暂无任务执行记录。",
         }
-        assert all(widget.winfo_manager() == "place" for widget in empty_states.values())
+        assert all(widget.winfo_manager() == "pack" for widget in empty_states.values())
+        for empty_label in empty_states.values():
+            list_siblings = [
+                sibling for sibling in empty_label.master.winfo_children()
+                if isinstance(sibling, tk.Listbox)
+            ]
+            assert len(list_siblings) == 1
+            assert list_siblings[0].winfo_manager() == ""
     finally:
         root.destroy()
 
