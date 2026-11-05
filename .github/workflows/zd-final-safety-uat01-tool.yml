@@ -44,7 +44,7 @@ jobs:
           python -m pip install --disable-pip-version-check --no-input --no-cache-dir --only-binary=:all: -r (Join-Path $env:GITHUB_WORKSPACE 'tool\tools\zd-final-safety-uat01\requirements-build.txt')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip freeze
-      - name: Build and self-check diagnostic only
+      - name: Build, self-check, and collect tests in packaged executable
         shell: pwsh
         env:
           PRODUCT_CHECKOUT: ${{ github.workspace }}\product
@@ -58,6 +58,7 @@ jobs:
             ${{ runner.temp }}\zd-final-safety-uat01-build-*\ZD-Final-Safety-UAT01-*.zip
             ${{ runner.temp }}\zd-final-safety-uat01-build-*\ZD-Final-Safety-UAT01-*.zip.sha256
             ${{ runner.temp }}\zd-final-safety-uat01-build-*\BUILD-RESULT.txt
+            ${{ runner.temp }}\zd-final-safety-uat01-build-*\PACKAGED-TEST-COLLECTION.txt
             ${{ runner.temp }}\zd-final-safety-uat01-build-*\build-dependencies.txt
           if-no-files-found: error
           retention-days: 7
@@ -77,5 +78,5 @@ jobs:
             "Artifact ID: $env:ARTIFACT_ID"
             "Artifact URL: $env:ARTIFACT_URL"
             "GitHub artifact digest: $env:ARTIFACT_DIGEST"
-            'Scope: diagnostic executable only; product EXE not built; self-check does not run the seven file tests.'
+            'Scope: diagnostic executable only; product EXE not built; packaged EXE collected the seven test cases with zero import errors; test bodies were not run.'
           ) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8
