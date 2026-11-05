@@ -1876,7 +1876,7 @@ class SuperBrainApp:
             "advanced.schema": schema_label,
             "appearance.theme": (
                 f"主题模式：{'跟随日出日落' if theme_mode_of(preferences) == 'sunrise_sunset' else ('深色' if preferences.theme == 'dark' else '浅色')}；"
-                f"当前实际生效：{'深色' if preferences.theme == 'dark' else '浅色'}。"
+                f"当前界面使用{'深色' if preferences.theme == 'dark' else '浅色'}主题（当前实际生效：{'深色' if preferences.theme == 'dark' else '浅色'}）。主题仅影响掌灯界面。"
             ),
             "appearance.density": f"当前为{'紧凑' if preferences.density == 'compact' else '标准'}控件间距。",
             "appearance.shortcuts": "可调整常用入口的顺序和显示状态；Ctrl+K 命令中心保持不变。",

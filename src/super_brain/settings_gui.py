@@ -436,7 +436,7 @@ class SettingsCenterWindow:
         self._update_solar_location_visibility(theme_mode_of(self._preferences))
 
     def _update_solar_location_visibility(self, theme_mode: str) -> None:
-        frame = self._theme_location_frame
+        frame = getattr(self, "_theme_location_frame", None)
         if frame is None:
             return
         if theme_mode == "sunrise_sunset":

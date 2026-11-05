@@ -244,6 +244,7 @@ def test_theme_change_updates_dashboard_canvas_and_history_list_in_place(monkeyp
 
     monkeypatch.setattr(app_module.ttk, "Style", lambda _root: FakeStyle())
     monkeypatch.setattr(app_module, "apply_preferences", lambda *_args: None)
+    monkeypatch.setattr(app_module, "apply_s1_styles", lambda *_args: None)
     monkeypatch.setattr(app, "_configure_dashboard_styles", lambda *_args: None)
     monkeypatch.setattr(app_module, "apply_brand", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(app_module, "load_brand_image", lambda *_args, **_kwargs: None)
