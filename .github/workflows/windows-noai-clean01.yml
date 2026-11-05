@@ -144,7 +144,7 @@ jobs:
 
           Write-Host '=== Shared non-AI test ID comparison ==='
           $summaryPath = $env:GITHUB_STEP_SUMMARY
-          & python (Join-Path $candidatePath 'tools\compare_noai_baseline.py') $baselineJunit $candidateJunit '7a2b3a65ca3356068c3436a48209ac055558ec97' $env:EXPECTED_CANDIDATE_SHA $summaryPath
+          & python (Join-Path $candidatePath 'tools\compare_noai_baseline.py') $baselineJunit $candidateJunit '7a2b3a65ca3356068c3436a48209ac055558ec97' $env:EXPECTED_CANDIDATE_SHA $summaryPath 'main' 'PR candidate' $baselineTestExit $candidateTestExit
           $comparisonExit = $LASTEXITCODE
 
           @"
@@ -158,7 +158,9 @@ jobs:
           Both test suites ran on this same Windows 2022 runner with Python 3.13.17 and one shared test dependency installation. JUnit reports and full console logs were written to the job's temporary test directory; the test output above remains available in this Actions run.
           "@ | Add-Content -Encoding utf8 $summaryPath
 
-          if ($baselineCompileExit -ne 0 -or $candidateCompileExit -ne 0 -or $baselineTestExit -ne 0 -or $candidateTestExit -ne 0 -or $comparisonExit -ne 0) {
+          # The comparator permits only a normally completed baseline exit 1 with valid JUnit assertion records.
+          # Candidate test failures and all invalid or incomplete evidence remain blocking.
+          if ($baselineCompileExit -ne 0 -or $candidateCompileExit -ne 0 -or $candidateTestExit -ne 0 -or $comparisonExit -ne 0) {
             Write-Host "Baseline compile=$baselineCompileExit pytest=$baselineTestExit; candidate compile=$candidateCompileExit pytest=$candidateTestExit; comparison=$comparisonExit"
             exit 1
           }
