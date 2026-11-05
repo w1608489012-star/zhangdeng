@@ -38,12 +38,13 @@ from .resource_policy import DeviceHealthSnapshot, evaluate_resource_policy
 from .report import write_html_report
 from .sampler import create_system_sampler
 from .session import open_monitor_store
-from .s1_ui_theme import FONT_BODY_PT, font_family_for
+from .s1_ui_theme import FONT_BODY_PT, apply_s1_styles, font_family_for
+from .theme_schedule import SunriseSunsetScheduler
 from .single_instance import SingleInstanceGuard
 from .storage import LocalStore
 from .ui_preferences import (
     DEFAULT_PREFERENCES, UIPreferences, apply_preferences, configure_ui_styles,
-    load_preferences, preferences_path, save_preferences, ui_palette,
+    load_preferences, preferences_path, replace_preferences, save_preferences, theme_mode_of, ui_palette,
 )
 from .tasking import (
     ApplicationLaunchRequest,
@@ -139,6 +140,8 @@ class SuperBrainApp:
         self.data_dir = data_dir
         self.ui_preferences_path = preferences_path(data_dir)
         self.ui_preferences, self._ui_preferences_notice = load_preferences(self.ui_preferences_path)
+        self._theme_schedule_status: str | None = None
+        self._theme_scheduler: SunriseSunsetScheduler | None = None
         self._brand_logo = None
         sampler = create_system_sampler()
         self.profile = DeviceProfileService(self.store, sampler)
@@ -242,6 +245,13 @@ class SuperBrainApp:
         self._render_coordination_alert()
         self.root.bind("<FocusIn>", self._on_scenario_focus_in, add="+")
         self.root.bind("<FocusOut>", self._on_scenario_focus_out, add="+")
+        self._theme_scheduler = SunriseSunsetScheduler(
+            self.root,
+            lambda: self.ui_preferences,
+            self._persist_scheduled_theme,
+            self._set_theme_schedule_status,
+        )
+        self._theme_scheduler.start()
         self._scenario_advice_debounce_id = self.root.after(
             500, self._initial_scenario_advice,
         )
@@ -1642,7 +1652,10 @@ class SuperBrainApp:
         return preferences, notice
 
     def _settings_preferences_provider(self) -> tuple[UIPreferences, str | None]:
-        return self._load_ui_preferences_from_disk()
+        preferences, notice = self._load_ui_preferences_from_disk()
+        if notice is None and theme_mode_of(preferences) == "sunrise_sunset":
+            notice = self._theme_schedule_status or "自动主题状态正在计算；当前主题保持不变。"
+        return preferences, notice
 
     def _save_ui_preferences(self, preferences: UIPreferences) -> bool:
         try:
@@ -1653,10 +1666,40 @@ class SuperBrainApp:
         self._ui_preferences_notice = None
         if getattr(self, "_dashboard_ready", False):
             self._apply_ui_preferences()
+        scheduler = getattr(self, "_theme_scheduler", None)
+        if scheduler is not None:
+            scheduler.preferences_changed()
         return True
 
+    def _persist_scheduled_theme(self, theme: str) -> bool:
+        if theme not in {"light", "dark"} or theme_mode_of(self.ui_preferences) != "sunrise_sunset":
+            return False
+        if self.ui_preferences.theme == theme:
+            return True
+        updated = replace_preferences(self.ui_preferences, theme=theme)
+        try:
+            save_preferences(self.ui_preferences_path, updated)
+        except (OSError, ValueError, TypeError):
+            return False
+        self.ui_preferences = updated
+        self._ui_preferences_notice = None
+        if getattr(self, "_dashboard_ready", False):
+            self._apply_ui_preferences()
+        return True
+
+    def _set_theme_schedule_status(self, status: str | None) -> None:
+        self._theme_schedule_status = status
+        window = getattr(self, "_settings_window", None)
+        if window is not None:
+            try:
+                window.status_var.set(status or "状态已从当前本地服务刷新。")
+            except (AttributeError, tk.TclError):
+                pass
+
     def _apply_ui_preferences(self) -> None:
-        apply_preferences(ttk.Style(self.root), self.root, self.ui_preferences)
+        style = ttk.Style(self.root)
+        apply_preferences(style, self.root, self.ui_preferences)
+        apply_s1_styles(style, self.ui_preferences.theme, font_family_for(self.root))
         self._configure_dashboard_styles(ttk.Style(self.root))
         try:
             palette = ui_palette(self.ui_preferences)
@@ -1688,8 +1731,20 @@ class SuperBrainApp:
                 self._quick_control_panel.refresh()
             except Exception:
                 pass
-        # SettingsCenterWindow applies the same preference event after this
-        # callback returns. Rebuilding it here destroys the active combobox.
+        settings_window = getattr(self, "_settings_window", None)
+        if settings_window is not None:
+            try:
+                settings_window.refresh_state(redraw=False)
+            except Exception:
+                pass
+        window_center = getattr(self, "_window_center", None)
+        if window_center is not None:
+            try:
+                window_center._apply_s1_theme(self.ui_preferences.theme)
+                window_center._applied_theme = self.ui_preferences.theme
+            except Exception:
+                pass
+        # Shared styles and in-place widget updates preserve active focus and selection.
 
     def _settings_control_values(self) -> dict[str, bool | None]:
         settings = self._ui_status_snapshot.get("advice_settings") if isinstance(self._ui_status_snapshot, dict) else None
@@ -1820,8 +1875,8 @@ class SuperBrainApp:
             ),
             "advanced.schema": schema_label,
             "appearance.theme": (
-                f"当前界面使用{'深色' if preferences.theme == 'dark' else '浅色'}主题；"
-                "主题仅影响掌灯界面。"
+                f"主题模式：{'跟随日出日落' if theme_mode_of(preferences) == 'sunrise_sunset' else ('深色' if preferences.theme == 'dark' else '浅色')}；"
+                f"当前实际生效：{'深色' if preferences.theme == 'dark' else '浅色'}。"
             ),
             "appearance.density": f"当前为{'紧凑' if preferences.density == 'compact' else '标准'}控件间距。",
             "appearance.shortcuts": "可调整常用入口的顺序和显示状态；Ctrl+K 命令中心保持不变。",
@@ -4296,6 +4351,9 @@ class SuperBrainApp:
                 except (ValueError, PermissionError, sqlite3.Error):
                     pass
         self._closing = True
+        theme_scheduler = getattr(self, "_theme_scheduler", None)
+        if theme_scheduler is not None:
+            theme_scheduler.close()
         unsubscribe = self._scenario_target_change_unsubscribe
         self._scenario_target_change_unsubscribe = None
         if unsubscribe is not None:

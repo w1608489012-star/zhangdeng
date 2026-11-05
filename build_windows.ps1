@@ -73,6 +73,7 @@ $brandIconPath = Join-Path $brandAssetPath "ico\zhangdeng_windows_adaptive_dark.
     --name SuperBrain `
     --icon $brandIconPath `
     --add-data "$($brandAssetPath);super_brain/assets/zhangdeng" `
+    --collect-all tzdata `
     --paths (Join-Path $PSScriptRoot "src") `
     (Join-Path $PSScriptRoot "run_super_brain.py")
 if ($LASTEXITCODE -ne 0) { throw "Windows onedir 构建失败。" }

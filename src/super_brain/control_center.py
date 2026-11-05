@@ -90,7 +90,7 @@ SETTINGS_CATEGORIES = (
         SettingEntry("device.resource_budget", "采样资源预算", "采样间隔和资源预算调整不在本批设置页中。", ("采样", "资源")),
     )),
     SettingCategory("appearance", "外观与操作", "外观、密度和有限的内置快捷入口保存在本机 UI 偏好文件。", (
-        SettingEntry("appearance.theme", "界面主题", "浅色或深色 Tk 界面主题；不会改变 Windows 系统主题。", ("外观", "主题", "暗色", "深色主题"), integrated=True, control_id="theme"),
+        SettingEntry("appearance.theme", "界面主题", "选择浅色、深色或按当地日出日落切换；自动模式需手动填写坐标和 IANA 时区，不定位、不联网。", ("外观", "主题", "日出", "日落", "暗色", "深色主题"), integrated=True, control_id="theme"),
         SettingEntry("appearance.density", "内容密度", "选择标准或紧凑控件间距，不修改系统显示缩放。", ("字号", "字体", "DPI", "密度", "无障碍"), integrated=True, control_id="density"),
         SettingEntry("appearance.shortcuts", "常用快捷入口", "仅调整固定的六个内置入口显示和顺序；打开入口不会执行技能。", ("快捷键", "Ctrl K", "命令", "快捷入口"), integrated=True, control_id="shortcuts"),
         SettingEntry("appearance.reset", "恢复界面默认设置", "仅恢复掌灯 UI 偏好；不改动数据库、授权、任务或业务配置。", ("恢复默认", "重置界面", "UI 偏好"), integrated=True, control_id="reset"),

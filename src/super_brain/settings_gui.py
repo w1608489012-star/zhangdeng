@@ -11,8 +11,12 @@ from .control_center import (
     SETTINGS_CATEGORIES, SettingCategory, SettingEntry, search_settings,
     visible_setting_entries,
 )
-from .ui_preferences import DEFAULT_PREFERENCES, SHORTCUT_IDS, SHORTCUT_LABELS, UIPreferences
+from .ui_preferences import (
+    DEFAULT_PREFERENCES, SHORTCUT_IDS, SHORTCUT_LABELS, UIPreferences,
+    replace_preferences, solar_location_of, theme_mode_of,
+)
 from .s1_ui_theme import apply_s1_styles, font_family_for, tokens_for_theme
+from .theme_schedule import timezone_for_name
 
 
 class SettingsCenterWindow:
@@ -46,6 +50,12 @@ class SettingsCenterWindow:
         self._preferences_notice: str | None = None
         self._shortcut_editor: ShortcutEditor | None = None
         self._logo = None
+        self.theme_mode_var: tk.StringVar | None = None
+        self._theme_mode_widget: ttk.Combobox | None = None
+        self._theme_location_frame: ttk.Frame | None = None
+        self.theme_latitude_var: tk.StringVar | None = None
+        self.theme_longitude_var: tk.StringVar | None = None
+        self.theme_timezone_var: tk.StringVar | None = None
 
         self.window = tk.Toplevel(master)
         self.window.title("掌灯 · 设置与功能状态")
@@ -238,6 +248,9 @@ class SettingsCenterWindow:
         except Exception:
             self._preferences, self._preferences_notice = DEFAULT_PREFERENCES, "界面偏好无法读取；使用默认设置。"
         self.status_var.set(self._preferences_notice or "状态已从当前本地服务刷新。")
+        editor = self._shortcut_editor
+        if editor is not None and editor.exists():
+            editor.base_preferences = self._preferences
         if self._applied_theme != self._preferences.theme:
             self._logo = apply_brand(self.window, theme=self._preferences.theme, title="掌灯 · 设置与功能状态")
             self._apply_s1_theme(self._preferences.theme)
@@ -282,13 +295,25 @@ class SettingsCenterWindow:
                 widget.state(["disabled"])
             widget.grid(row=2, column=1, sticky="e", padx=(8, 0))
         elif entry.control_id in {"theme", "density"}:
-            variable = tk.StringVar(value=("深色" if self._preferences.theme == "dark" else "浅色")
-                                    if entry.control_id == "theme" else
-                                    ("紧凑" if self._preferences.density == "compact" else "标准"))
-            values = ("浅色", "深色") if entry.control_id == "theme" else ("标准", "紧凑")
-            widget = ttk.Combobox(row, textvariable=variable, values=values, state="readonly", width=10, style="S1.TCombobox")
+            if entry.control_id == "theme":
+                labels = {"light": "浅色", "dark": "深色", "sunrise_sunset": "跟随日出日落"}
+                variable = tk.StringVar(value=labels[theme_mode_of(self._preferences)])
+                values = ("浅色", "深色", "跟随日出日落")
+                width = 16
+                self.theme_mode_var = variable
+            else:
+                variable = tk.StringVar(value="紧凑" if self._preferences.density == "compact" else "标准")
+                values = ("标准", "紧凑")
+                width = 10
+            widget = ttk.Combobox(
+                row, textvariable=variable, values=values, state="readonly",
+                width=width, style="S1.TCombobox",
+            )
             widget.bind("<<ComboboxSelected>>", lambda _e, control=entry.control_id, var=variable: self._change_preference(control, var))
             widget.grid(row=2, column=1, sticky="e", padx=(8, 0))
+            if entry.control_id == "theme":
+                self._theme_mode_widget = widget
+                self._build_solar_location_controls(row)
         elif entry.control_id == "shortcuts":
             ttk.Button(row, text="编辑显示与顺序", command=self.open_shortcut_editor, style="S1.TButton").grid(
                 row=2, column=1, sticky="e", padx=(8, 0),
@@ -325,14 +350,23 @@ class SettingsCenterWindow:
 
     def _change_preference(self, control_id: str, variable: tk.StringVar) -> None:
         if control_id == "theme":
-            updated = UIPreferences(
-                "dark" if variable.get() == "深色" else "light", self._preferences.density,
-                self._preferences.shortcut_order, self._preferences.hidden_shortcuts,
+            selected = {
+                "浅色": "light",
+                "深色": "dark",
+                "跟随日出日落": "sunrise_sunset",
+            }.get(variable.get())
+            if selected is None:
+                self.refresh_state(redraw=True)
+                return
+            updated = (
+                replace_preferences(self._preferences, theme=selected, theme_mode=selected)
+                if selected in {"light", "dark"}
+                else replace_preferences(self._preferences, theme_mode=selected)
             )
         else:
-            updated = UIPreferences(
-                self._preferences.theme, "compact" if variable.get() == "紧凑" else "standard",
-                self._preferences.shortcut_order, self._preferences.hidden_shortcuts,
+            updated = replace_preferences(
+                self._preferences,
+                density="compact" if variable.get() == "紧凑" else "standard",
             )
         try:
             saved = self.on_preferences_change(updated)
@@ -342,12 +376,125 @@ class SettingsCenterWindow:
         if not saved:
             messagebox.showwarning("界面设置", "设置保存失败；已保留当前主题和布局。", parent=self.window)
             return
-        label = "深色" if updated.theme == "dark" else "浅色"
-        if control_id == "density":
+        if control_id == "theme":
+            self._update_solar_location_visibility(theme_mode_of(updated))
+            latitude, longitude, timezone_name = solar_location_of(updated)
+            if theme_mode_of(updated) == "sunrise_sunset" and (
+                latitude is None or longitude is None or timezone_name is None
+            ):
+                self.status_var.set(
+                    self._preferences_notice
+                    or "已启用日出日落主题；请手动填写地区坐标和 IANA 时区。"
+                )
+            elif theme_mode_of(updated) == "sunrise_sunset":
+                self.status_var.set(
+                    self._preferences_notice
+                    or "已启用日出日落主题；将按已保存地区离线计算。"
+                )
+            else:
+                label = "深色" if updated.theme == "dark" else "浅色"
+                self.status_var.set(f"界面主题已保存为{label}。")
+        else:
             label = "紧凑" if updated.density == "compact" else "标准"
             self.status_var.set(f"内容密度已保存为{label}。")
+
+    def _build_solar_location_controls(self, row: ttk.Frame) -> None:
+        frame = ttk.Frame(row, style="S1.Surface.TFrame")
+        frame.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(10, 0))
+        frame.columnconfigure(2, weight=1)
+        self._theme_location_frame = frame
+        ttk.Label(
+            frame, text="自动切换地区（手动填写；不会定位或联网）",
+            style="S1.RowTitle.TLabel",
+        ).grid(row=0, column=0, columnspan=4, sticky="w", pady=(0, 5))
+        latitude, longitude, timezone_name = solar_location_of(self._preferences)
+        self.theme_latitude_var = tk.StringVar(
+            value="" if latitude is None else f"{latitude:g}"
+        )
+        self.theme_longitude_var = tk.StringVar(
+            value="" if longitude is None else f"{longitude:g}"
+        )
+        self.theme_timezone_var = tk.StringVar(value=timezone_name or "")
+        for column, label, variable, width in (
+            (0, "纬度", self.theme_latitude_var, 9),
+            (1, "经度", self.theme_longitude_var, 10),
+            (2, "IANA 时区", self.theme_timezone_var, 20),
+        ):
+            cell = ttk.Frame(frame, style="S1.Surface.TFrame")
+            cell.grid(row=1, column=column, sticky="ew", padx=(0, 8))
+            ttk.Label(cell, text=label, style="S1.SurfaceMuted.TLabel").pack(anchor="w")
+            entry = ttk.Entry(cell, textvariable=variable, width=width, style="S1.TEntry")
+            entry.pack(fill="x", pady=(2, 0))
+        ttk.Button(
+            frame, text="保存地区", command=self._save_solar_location,
+            style="S1.TButton",
+        ).grid(row=1, column=3, sticky="e", padx=(4, 0))
+        ttk.Label(
+            frame, text="示例：25.03、121.56、Asia/Taipei。支持南北纬及东/西经；不自动读取设备位置。",
+            style="S1.SurfaceMuted.TLabel", wraplength=510, justify="left",
+        ).grid(row=2, column=0, columnspan=4, sticky="w", pady=(5, 0))
+        self._update_solar_location_visibility(theme_mode_of(self._preferences))
+
+    def _update_solar_location_visibility(self, theme_mode: str) -> None:
+        frame = self._theme_location_frame
+        if frame is None:
+            return
+        if theme_mode == "sunrise_sunset":
+            frame.grid()
         else:
-            self.status_var.set(f"界面主题已保存为{label}。")
+            frame.grid_remove()
+
+    def _save_solar_location(self) -> None:
+        raw_values = (
+            (self.theme_latitude_var.get().strip() if self.theme_latitude_var else ""),
+            (self.theme_longitude_var.get().strip() if self.theme_longitude_var else ""),
+            (self.theme_timezone_var.get().strip() if self.theme_timezone_var else ""),
+        )
+        if not any(raw_values):
+            latitude = longitude = timezone_name = None
+        elif not all(raw_values):
+            messagebox.showwarning(
+                "自动主题地区",
+                "请同时填写纬度、经度和 IANA 时区；未保存不完整设置。",
+                parent=self.window,
+            )
+            return
+        else:
+            try:
+                latitude, longitude = float(raw_values[0]), float(raw_values[1])
+                timezone_name = raw_values[2]
+                timezone_for_name(timezone_name)
+                updated = replace_preferences(
+                    self._preferences, latitude=latitude, longitude=longitude,
+                    timezone=timezone_name,
+                )
+                updated.validate()
+            except (ValueError, TypeError, OverflowError):
+                messagebox.showwarning(
+                    "自动主题地区",
+                    "坐标或时区无效。请检查经纬度范围和 IANA 时区名称。",
+                    parent=self.window,
+                )
+                return
+        if not any(raw_values):
+            updated = replace_preferences(
+                self._preferences, latitude=None, longitude=None, timezone=None,
+            )
+        try:
+            saved = self.on_preferences_change(updated)
+        except Exception:
+            saved = False
+        self.refresh_state(redraw=not saved)
+        if not saved:
+            messagebox.showwarning(
+                "自动主题地区",
+                "地区设置保存失败；未应用新地区。",
+                parent=self.window,
+            )
+            return
+        self.status_var.set(
+            self._preferences_notice or "自动主题地区设置已保存，并在本机离线计算。"
+        )
 
     def open_shortcut_editor(self) -> None:
         if self._shortcut_editor is not None and self._shortcut_editor.exists():
@@ -495,7 +642,7 @@ class ShortcutEditor:
         except Exception:
             pass
         hidden = tuple(item for item in self.order if item in self.hidden)
-        return UIPreferences(base.theme, base.density, tuple(self.order), hidden), None
+        return replace_preferences(base, shortcut_order=tuple(self.order), hidden_shortcuts=hidden), None
 
     def close(self) -> None:
         if self._closed:
