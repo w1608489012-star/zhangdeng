@@ -460,3 +460,30 @@ def test_gui_check_is_submitted_without_waiting_and_close_requests_cancel():
     assert center.cancel_event.is_set()
     assert center.window.cancelled == ["poll"]
     assert center.window.destroyed
+
+def test_diagnostic_ui_renders_authoritative_schema_version_and_unknown(diagnostic_env):
+    _root, _database, _store, _tasks, service = diagnostic_env
+    snapshot = service.run()
+
+    class TextSink:
+        def __init__(self):
+            self.value = ""
+
+        def configure(self, **_kwargs):
+            pass
+
+        def delete(self, *_args):
+            self.value = ""
+
+        def insert(self, _index, value):
+            self.value = value
+
+    center = object.__new__(DiagnosticCenterWindow)
+    center.output = TextSink()
+    center._render_snapshot(snapshot)
+
+    assert snapshot.schema_version == SCHEMA_VERSION == 12
+    assert "• 本地数据格式：12 / 预期 12" in center.output.value
+
+    center._render_snapshot(replace(snapshot, schema_version=None))
+    assert "• 本地数据格式：无法读取 / 预期 12" in center.output.value
