@@ -291,6 +291,23 @@ class SuperBrainApp:
             "SB.Home.StatusTile.TFrame", background=metric_surface,
             bordercolor=metric_surface, borderwidth=0, relief="flat",
         )
+        style.configure(
+            "SB.Home.Dnd.TCheckbutton",
+            background=metric_surface, foreground=palette["fg"],
+            focuscolor=palette["focus"], focusthickness=2,
+            font=(family, FONT_BODY_PT), padding=(0, 0),
+        )
+        style.map(
+            "SB.Home.Dnd.TCheckbutton",
+            background=[
+                ("disabled", metric_surface), ("active", metric_surface),
+                ("pressed", metric_surface),
+            ],
+            foreground=[
+                ("disabled", palette["muted"]), ("focus", palette["fg"]),
+                ("active", palette["fg"]),
+            ],
+        )
         self._home_divider_color = soft_border
         for divider_name in ("home_device_divider", "home_runtime_divider"):
             divider = getattr(self, divider_name, None)
@@ -788,6 +805,8 @@ class SuperBrainApp:
         self.dashboard_runtime_status_frame.pack(fill="x")
         self.dashboard_runtime_status_tiles = []
         self.dashboard_runtime_value_labels = []
+        self.dashboard_approval_tile = None
+        self._dashboard_show_approvals = True
         for label, variable in (
             ("待确认", self.approvals_status_var),
             ("主动建议", self.proactive_status_var),
@@ -798,13 +817,15 @@ class SuperBrainApp:
                 style="SB.Home.StatusTile.TFrame",
             )
             self.dashboard_runtime_status_tiles.append(tile)
+            if label == "待确认":
+                self.dashboard_approval_tile = tile
             if label == "勿扰模式":
                 self.home_dnd_toggle_button = ttk.Checkbutton(
                     tile,
                     textvariable=self.home_dnd_label_var,
                     variable=self.home_dnd_var,
                     command=self._toggle_home_dnd,
-                    style="S1.Surface.TCheckbutton",
+                    style="SB.Home.Dnd.TCheckbutton",
                 )
                 self.home_dnd_toggle_button.state(["disabled"])
                 self.home_dnd_toggle_button.pack(anchor="w", fill="x", expand=True)
@@ -910,6 +931,7 @@ class SuperBrainApp:
         self._dashboard_action_columns = None
         self._dashboard_metric_columns = None
         self._dashboard_status_columns = None
+        self._dashboard_status_signature = None
         main.bind("<Configure>", self._resize_dashboard_labels, add="+")
         self.dashboard_canvas.bind("<Configure>", self._layout_dashboard, add="+")
         self._bind_dashboard_scroll_support(main)
@@ -1086,7 +1108,7 @@ class SuperBrainApp:
             columns = 2 if width >= 580 else 1
             action_columns = 2 if width >= 420 else 1
             metric_columns = 3 if width >= 560 else 2 if width >= 420 else 1
-            status_columns = 3 if width >= 560 else 2 if width >= 420 else 1
+            status_column_limit = 3 if width >= 560 else 2 if width >= 420 else 1
             if columns != self._dashboard_columns:
                 for column in range(2):
                     self.dashboard_main.grid_columnconfigure(
@@ -1148,7 +1170,14 @@ class SuperBrainApp:
                         pady=(0 if index < metric_columns else 6, 0),
                     )
                 self._dashboard_metric_columns = metric_columns
-            if status_columns != self._dashboard_status_columns:
+            approval_tile = getattr(self, "dashboard_approval_tile", None)
+            status_tiles = [
+                tile for tile in self.dashboard_runtime_status_tiles
+                if self._dashboard_show_approvals or tile is not approval_tile
+            ]
+            status_columns = min(status_column_limit, max(1, len(status_tiles)))
+            status_signature = (status_columns, tuple(id(tile) for tile in status_tiles))
+            if status_signature != getattr(self, "_dashboard_status_signature", None):
                 for column in range(3):
                     self.dashboard_runtime_status_frame.grid_columnconfigure(
                         column, weight=1 if column < status_columns else 0,
@@ -1157,21 +1186,25 @@ class SuperBrainApp:
                             if status_columns > 1 and column < status_columns else ""
                         ),
                     )
-                if status_columns == 3:
-                    placements = ((0, 0, 1), (0, 1, 1), (0, 2, 1))
-                elif status_columns == 2:
+                if status_columns == 2 and len(status_tiles) == 3:
                     placements = ((0, 0, 2), (1, 0, 1), (1, 1, 1))
                 else:
-                    placements = ((0, 0, 1), (1, 0, 1), (2, 0, 1))
-                for tile, (row, column, span) in zip(
-                    self.dashboard_runtime_status_tiles, placements,
-                ):
+                    placements = tuple(
+                        (index // status_columns, index % status_columns, 1)
+                        for index in range(len(status_tiles))
+                    )
+                visible_tiles = set(status_tiles)
+                for tile in self.dashboard_runtime_status_tiles:
+                    if tile not in visible_tiles:
+                        tile.grid_remove()
+                for tile, (row, column, span) in zip(status_tiles, placements):
                     tile.grid_configure(
                         row=row, column=column, columnspan=span, sticky="nsew",
                         padx=(0 if column == 0 else 5, 0),
                         pady=(0 if row == 0 else 5, 0),
                     )
                 self._dashboard_status_columns = status_columns
+                self._dashboard_status_signature = status_signature
             self._resize_dashboard_labels()
             self.dashboard_main.update_idletasks()
             self.dashboard_canvas.configure(scrollregion=self.dashboard_canvas.bbox("all"))
@@ -2815,6 +2848,13 @@ class SuperBrainApp:
                 self.home_dnd_label_var.set("勿扰模式：状态未知")
                 toggle.state(["disabled"])
         self.approvals_status_var.set(status.approvals)
+        pending_confirmations = snapshot.get("pending_confirmations")
+        show_approval_tile = not (
+            type(pending_confirmations) is int and pending_confirmations == 0
+        )
+        if show_approval_tile != getattr(self, "_dashboard_show_approvals", True):
+            self._dashboard_show_approvals = show_approval_tile
+            self._layout_dashboard()
         freshness = status.sample_freshness
         captured_at = status.captured_at
         if sample := getattr(self, "latest_sample", None):

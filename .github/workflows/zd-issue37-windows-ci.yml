@@ -55,6 +55,8 @@ jobs:
           Write-Host "ISOLATED_DATA_ROOT=$runRoot"
           python -m compileall -q src tests tools run_super_brain.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest -q tests/test_zd_ui_issue37_review_fix01.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $junitPath = Join-Path $runRoot 'junit.xml'
           python -m pytest -q -ra "--junitxml=$junitPath"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
