@@ -748,7 +748,7 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     exit_code = main()
-    if getattr(sys, "frozen", False) and "--self-check" not in sys.argv:
+    if getattr(sys, "frozen", False) and not any(arg in sys.argv for arg in ("--self-check", "--verify-test-collection")):
         try:
             input("按 Enter 关闭窗口（隔离证据已保留）")
         except EOFError:
