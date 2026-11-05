@@ -85,7 +85,9 @@ $entrypoint = Join-Path $projectRoot 'run_super_brain.py'
 $sourcePath = Join-Path $projectRoot 'src'
 $brandAssetPath = Join-Path $sourcePath 'super_brain\assets\zhangdeng'
 $brandIconPath = Join-Path $brandAssetPath 'ico\zhangdeng_windows_adaptive_dark.ico'
-foreach ($requiredPath in @($entrypoint, $brandAssetPath, $brandIconPath)) {
+$windowsManifestPath = Join-Path $projectRoot 'packaging\windows\superbrain.manifest'
+$manifestVerifierPath = Join-Path $projectRoot 'tools\verify_windows_manifest.py'
+foreach ($requiredPath in @($entrypoint, $brandAssetPath, $brandIconPath, $windowsManifestPath, $manifestVerifierPath)) {
     if (-not (Test-Path -LiteralPath $requiredPath)) {
         throw 'A required entrypoint or brand asset is missing.'
     }
@@ -99,6 +101,7 @@ $pyInstallerArgs = @(
     '--onedir',
     '--name', 'SuperBrain',
     '--icon', $brandIconPath,
+    '--manifest', $windowsManifestPath,
     '--add-data', "$($brandAssetPath);super_brain/assets/zhangdeng",
     '--paths', $sourcePath,
     '--distpath', $distRoot,
@@ -116,6 +119,10 @@ $internalPath = Join-Path $programRoot '_internal'
 $bundledBrandIcon = Join-Path $internalPath 'super_brain\assets\zhangdeng\ico\zhangdeng_windows_adaptive_dark.ico'
 if (-not (Test-Path -LiteralPath $executablePath -PathType Leaf) -or (Get-Item -LiteralPath $executablePath).Length -le 0) {
     throw 'The generated SuperBrain.exe is missing or empty.'
+}
+& python $manifestVerifierPath --exe $executablePath --manifest $windowsManifestPath
+if ($LASTEXITCODE -ne 0) {
+    throw 'The generated executable does not contain the reviewed DPI and security manifest.'
 }
 if (-not (Test-Path -LiteralPath $internalPath -PathType Container) -or
     $null -eq (Get-ChildItem -LiteralPath $internalPath -Force | Select-Object -First 1)) {
@@ -147,11 +154,17 @@ if ($forbiddenFound) {
 }
 
 $metadataPath = Join-Path $programRoot 'BUILD-METADATA.txt'
+$tkRuntimeVersion = (& python -c 'import tkinter; print("Tcl={}; Tk={}".format(tkinter.TclVersion, tkinter.TkVersion))')
+if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($tkRuntimeVersion)) {
+    throw 'The Python Tcl/Tk runtime versions could not be recorded.'
+}
 $metadata = @(
     "Source commit: $($env:EXPECTED_SOURCE_SHA)",
     "Source ref: $($env:GITHUB_REF)",
     "Python: $expectedPythonVersion",
     'PyInstaller: 6.22.3',
+    "Tcl/Tk: $($tkRuntimeVersion.Trim())",
+    'Embedded manifest: System DPI aware; asInvoker; longPathAware; Common Controls v6 (verified)',
     'Runner: windows-2022',
     "Workflow run: $($env:GITHUB_RUN_ID)",
     "Run attempt: $($env:GITHUB_RUN_ATTEMPT)",
@@ -173,3 +186,4 @@ $hashLines = foreach ($file in Get-ChildItem -LiteralPath $programRoot -File -Re
 Write-Host 'Verified onedir candidate in runner temporary output.'
 Write-Host "Source commit: $($env:EXPECTED_SOURCE_SHA)"
 Write-Host 'SHA256 manifest and build metadata are inside the candidate program directory.'
+
