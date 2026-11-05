@@ -230,3 +230,6 @@ def test_runtime_status_distinguishes_proactive_card_lifecycle_states():
     assert project_runtime_status(
         **base, total_advice_cards=0, active_advice_cards=1,
     ).proactive == "未知"
+    assert project_runtime_status(
+        **base, total_advice_cards=None, active_advice_cards=0,
+    ).proactive == "场景卡数量未知"

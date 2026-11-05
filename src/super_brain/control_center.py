@@ -206,7 +206,7 @@ def project_runtime_status(
         elif total_advice_cards is not None:
             proactive_label = "场景卡已创建，未启用"
         else:
-            proactive_label = "没有启用的场景卡"
+            proactive_label = "场景卡数量未知"
 
     if pending_confirmations is None or type(pending_confirmations) is not int or pending_confirmations < 0:
         approval_label = "待确认数量未知"

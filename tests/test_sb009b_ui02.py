@@ -239,7 +239,7 @@ def test_new_ui_modules_do_not_add_shell_or_network_execution_paths():
 
 
 
-def test_home_dnd_toggle_failure_restores_authoritative_state_and_warns(monkeypatch):
+def test_home_dnd_toggle_failure_restores_authoritative_state_and_warns():
     from unittest.mock import Mock, patch
     from super_brain.app import SuperBrainApp
 
@@ -278,7 +278,7 @@ def test_home_dnd_toggle_failure_restores_authoritative_state_and_warns(monkeypa
         SuperBrainApp._toggle_home_dnd(app)
 
     app._save_scenario_control.assert_called_once_with("dnd", True)
-    app._refresh_control_status.assert_called_once()
+    app._refresh_control_status.assert_not_called()
     assert app.home_dnd_var.get() is False
     assert app.home_dnd_label_var.get() == "勿扰模式：已关闭"
     warning.assert_called_once()

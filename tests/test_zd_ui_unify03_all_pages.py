@@ -450,6 +450,7 @@ def test_list_and_empty_state_never_overlap_in_real_tk(tk_root):
     from super_brain.app import _show_list_or_empty
 
     root = tk_root
+    root.deiconify()
     host = ttk.Frame(root)
     host.pack(fill="both", expand=True)
     listing = tk.Listbox(host)
@@ -505,7 +506,7 @@ def test_settings_window_does_not_render_unconnected_placeholder_entries(tk_root
             settings.query_var.set(query)
             root.update_idletasks()
             root.update()
-            text = "\\n".join(displayed_texts(settings.window))
+            text = "\n".join(displayed_texts(settings.window))
             assert "没有匹配的设置或功能。" in text
             assert "尚未接入" not in text
             assert "预算调整不在本批设置页中" not in text
@@ -516,7 +517,7 @@ def test_settings_window_does_not_render_unconnected_placeholder_entries(tk_root
         )
         root.update_idletasks()
         root.update()
-        text = "\\n".join(displayed_texts(settings.window))
+        text = "\n".join(displayed_texts(settings.window))
         assert "勿扰模式" in text
         assert "卡片顺序与浮窗" not in text
     finally:
