@@ -649,7 +649,7 @@ def verify_packaged_test_collection() -> int:
         captured = output.getvalue()
         errors = "\n".join(verifier.collection_errors)
         import_errors = re.findall(
-            r"(?m)^(?:E\\s+)?(?:ModuleNotFoundError|ImportError)(?::.*)?$",
+            r"(?m)^(?:E\s+)?(?:ModuleNotFoundError|ImportError)(?::.*)?$",
             errors + "\n" + captured,
         )
         succeeded = (
