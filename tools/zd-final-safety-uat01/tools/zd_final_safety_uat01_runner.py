@@ -592,11 +592,107 @@ def _run_seven(metadata: dict, root: Path, dirs: dict, token: dict, volume: dict
     return 0 if final == "PASS" else (3 if final == "BLOCKED" else 1)
 
 
+class _PackagedCollectionVerifier:
+    def __init__(self):
+        self.collected: list[str] = []
+        self.collection_errors: list[str] = []
+
+    def pytest_collection_finish(self, session):
+        self.collected = [item.name for item in session.items]
+
+    def pytest_collectreport(self, report):
+        if report.failed:
+            self.collection_errors.append(str(report.longrepr))
+
+    def pytest_internalerror(self, excrepr, excinfo):
+        self.collection_errors.append(str(excrepr))
+
+
+def verify_packaged_test_collection() -> int:
+    """Collect the seven bundled tests without running test bodies or safety preflight."""
+    try:
+        metadata = verify_bundle()
+        source_root = Path(getattr(sys, "_MEIPASS", "")) / "zd_source"
+        source_dir = source_root / "src"
+        test_file = source_root / "tests" / "test_v03b.py"
+        if not source_dir.is_dir() or not test_file.is_file():
+            raise PreflightBlocked("bundled_test_source_missing")
+
+        os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+        os.environ["PYTHONNOUSERSITE"] = "1"
+        os.environ["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
+        os.environ.pop("PYTEST_ADDOPTS", None)
+        sys.path.insert(0, str(source_dir))
+        sys.path.insert(0, str(source_root))
+
+        import importlib
+
+        pytest = importlib.import_module("pytest")
+        verifier = _PackagedCollectionVerifier()
+        node_ids = [
+            f"{test_file}::{TEST_CLASS}::{name}"
+            for name in TEST_NAMES
+        ]
+        args = [
+            "--collect-only",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "--rootdir",
+            str(source_root),
+            *node_ids,
+        ]
+        output = StringIO()
+        with redirect_stdout(output), redirect_stderr(output):
+            exit_code = int(pytest.main(args, plugins=[verifier]))
+
+        captured = output.getvalue()
+        errors = "\n".join(verifier.collection_errors)
+        import_errors = re.findall(
+            r"(?m)^(?:E\\s+)?(?:ModuleNotFoundError|ImportError)(?::.*)?$",
+            errors + "\n" + captured,
+        )
+        succeeded = (
+            exit_code == 0
+            and verifier.collected == list(TEST_NAMES)
+            and not verifier.collection_errors
+            and not import_errors
+        )
+
+        print(f"PRODUCT_SOURCE_SHA={PRODUCT_SOURCE_SHA}")
+        print(f"TESTER_SOURCE_SHA={metadata['tool_source_sha']}")
+        print(f"COLLECTED_TESTS={len(verifier.collected)}/{len(TEST_NAMES)}")
+        for name in verifier.collected:
+            print(f"COLLECTED={name}")
+        print(f"IMPORT_ERRORS={len(import_errors)}")
+        print("TESTS_EXECUTED=NO")
+        if captured:
+            print("PYTEST_OUTPUT_BEGIN")
+            print(captured, end="" if captured.endswith("\n") else "\n")
+            print("PYTEST_OUTPUT_END")
+        if succeeded:
+            print("PACKAGED_TEST_COLLECTION=PASS")
+            return 0
+
+        print(f"PACKAGED_TEST_COLLECTION=FAIL; PYTEST_EXIT={exit_code}")
+        if verifier.collection_errors:
+            print(f"COLLECTION_ERRORS={len(verifier.collection_errors)}")
+        return 1
+    except BaseException as exc:
+        print(f"PACKAGED_TEST_COLLECTION=FAIL; ERROR={type(exc).__name__}: {exc}")
+        print("COLLECTED_TESTS=0/7")
+        print("IMPORT_ERRORS=unknown")
+        print("TESTS_EXECUTED=NO")
+        return 1
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
-    if argv not in ([], ["--self-check"]):
-        print("用法：直接启动本工具运行七项隔离测试；仅构建检查可用 --self-check。")
+    if argv not in ([], ["--self-check"], ["--verify-test-collection"]):
+        print("用法：直接启动本工具运行七项隔离测试；构建检查可用 --self-check；仅收集测试可用 --verify-test-collection。")
         return 3
+    if argv == ["--verify-test-collection"]:
+        return verify_packaged_test_collection()
     try:
         metadata = verify_bundle()
     except Exception as exc:
