@@ -98,18 +98,79 @@ def _status_counts(cases: dict[str, dict[str, str]]) -> Counter[str]:
     return Counter(case["status"] for case in cases.values())
 
 
+
+def validate_pytest_junit_gate(path: Path, *, role: str, exit_code: int) -> dict[str, int]:
+    """Require completed, parseable pytest evidence before interpreting baseline failures."""
+    if role not in {"baseline", "candidate"}:
+        raise ValueError("role must be baseline or candidate")
+    root = ET.parse(path).getroot()
+    if root.tag not in {"testsuite", "testsuites"}:
+        raise ValueError("JUnit root must be testsuite or testsuites")
+    testcases = list(root.iter("testcase"))
+    if not testcases:
+        raise ValueError("JUnit report contains no testcase records")
+
+    for node in root.iter():
+        if node.tag == "error":
+            raise ValueError("JUnit contains a test or collection error")
+        error_count = node.attrib.get("errors")
+        if error_count is not None:
+            try:
+                parsed_error_count = int(error_count)
+            except ValueError as exc:
+                raise ValueError("JUnit has an invalid errors count") from exc
+            if parsed_error_count != 0:
+                raise ValueError("JUnit reports test or collection errors")
+
+    failures = sum(case.find("failure") is not None for case in testcases)
+    skipped = sum(case.find("skipped") is not None for case in testcases)
+    if role == "baseline":
+        if exit_code not in {0, 1}:
+            raise ValueError("baseline pytest did not complete normally")
+        if exit_code == 0 and failures:
+            raise ValueError("baseline exit code contradicts JUnit failures")
+        if exit_code == 1 and failures == 0:
+            raise ValueError("baseline exit code 1 has no recorded assertion failures")
+    else:
+        if exit_code != 0:
+            raise ValueError("candidate pytest must exit successfully")
+        if failures:
+            raise ValueError("candidate JUnit contains failed testcases")
+
+    return {"cases": len(testcases), "failures": failures, "skipped": skipped}
+
+
 def main() -> int:
-    if len(sys.argv) not in (6, 8):
+    if len(sys.argv) not in (6, 8, 10):
         raise SystemExit(
             "usage: compare_noai_baseline.py BASE_JUNIT CANDIDATE_JUNIT BASE_SHA "
-            "CANDIDATE_SHA SUMMARY_FILE [BASE_LABEL CANDIDATE_LABEL]"
+            "CANDIDATE_SHA SUMMARY_FILE [BASE_LABEL CANDIDATE_LABEL [BASE_EXIT CANDIDATE_EXIT]]"
         )
     base_path, candidate_path = Path(sys.argv[1]), Path(sys.argv[2])
     base_sha, candidate_sha = sys.argv[3], sys.argv[4]
     summary_path = Path(sys.argv[5])
-    base_label = sys.argv[6] if len(sys.argv) == 8 else "Baseline"
-    candidate_label = sys.argv[7] if len(sys.argv) == 8 else "Candidate"
-
+    base_label = sys.argv[6] if len(sys.argv) in (8, 10) else "Baseline"
+    candidate_label = sys.argv[7] if len(sys.argv) in (8, 10) else "Candidate"
+    baseline_gate = candidate_gate = None
+    if len(sys.argv) == 10:
+        try:
+            baseline_exit = int(sys.argv[8])
+            candidate_exit = int(sys.argv[9])
+            baseline_gate = validate_pytest_junit_gate(
+                base_path, role="baseline", exit_code=baseline_exit,
+            )
+            candidate_gate = validate_pytest_junit_gate(
+                candidate_path, role="candidate", exit_code=candidate_exit,
+            )
+        except (OSError, ET.ParseError, ValueError) as exc:
+            summary_path.parent.mkdir(parents=True, exist_ok=True)
+            with summary_path.open("a", encoding="utf-8") as stream:
+                stream.write(
+                    "# JUnit evidence gate rejected\n\n"
+                    "The baseline or candidate pytest run did not provide acceptable completed evidence.\n"
+                )
+            print(f"JUnit evidence gate rejected ({type(exc).__name__}).", file=sys.stderr)
+            return 2
     baseline, base_counts = _read_cases(base_path)
     candidate, candidate_counts = _read_cases(candidate_path)
     shared = sorted(
@@ -256,6 +317,18 @@ def main() -> int:
         "Platform notes are descriptive only; every candidate failed status whose baseline status was not failed is counted as a new failure. Baseline-only failures are not product acceptance.",
         "",
     ])
+    if baseline_gate is not None and candidate_gate is not None:
+        lines.extend([
+            "",
+            "## Pytest completion and evidence gate",
+            "",
+            f"- {base_label} pytest exit: {baseline_exit}; recorded cases: {baseline_gate['cases']}; "
+            f"assertion failures: {baseline_gate['failures']}; skipped: {baseline_gate['skipped']}.",
+            f"- {candidate_label} pytest exit: {candidate_exit}; recorded cases: {candidate_gate['cases']}; "
+            f"failures: {candidate_gate['failures']}; skipped: {candidate_gate['skipped']}.",
+            "- Baseline exit 1 is accepted only when its JUnit is complete, parseable, and records assertion failures without errors.",
+            "- Candidate failures, incomplete runs, missing or invalid JUnit evidence, and comparison deltas remain blocking.",
+        ])
     report = "\n".join(lines)
     summary_path.parent.mkdir(parents=True, exist_ok=True)
     with summary_path.open("a", encoding="utf-8") as stream:
