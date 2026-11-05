@@ -1,0 +1,655 @@
+{
+  "product_source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+  "pr_head": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd; exact GitHub blobs verified for modified files",
+  "source_verification": "The five changed production UI files and three changed regression test files were re-fetched from commit c5f1d41d60b110c3a2f350b399b91e76c68c03bd and compared with the local files after newline normalization; all eight matched.",
+  "environment": {
+    "os_platform": "Windows-11-10.0.26300-SP0",
+    "windows_build": 26300,
+    "python": "3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]",
+    "python_bits": 64,
+    "tk": "8.6.14",
+    "screen_pixels": [
+      1536,
+      864
+    ],
+    "root_tk_scaling": 1.334646962233169,
+    "system_scale_factor_percent": 125,
+    "captured_window_dpi_api": 96
+  },
+  "display_scope": "Windows 11 build 26300; monitor scale API read-only result 125%; captured Python/Tk windows report 96 DPI. No DPI settings were changed. Do not treat as certified 125% layout.",
+  "data_scope": "Synthetic LocalStore/config/preferences in unique temporary directories; hardware sampling, operating-system window enumeration and external launches disabled. Existing user data was not used.",
+  "data_root": "D:\\codex\\zd-final-integrate01-evidence-c5f1d41-20261103\\zd-final-uat-tbeeyudj\\data",
+  "default_user_data_access": "not used; SuperBrainApp received explicit isolated data_dir",
+  "capture_scope": "real Tk/ttk owned-window client pixels only; window IDs/PIDs not stored",
+  "captures": [
+    {
+      "file": "home-light-1366x768.png",
+      "title": "掌灯 V0.6.0",
+      "client_px": [
+        1366,
+        768
+      ],
+      "tk_geometry": "1366x768+35+25",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "home-dark-1366x768.png",
+      "title": "掌灯 V0.6.0",
+      "client_px": [
+        1366,
+        768
+      ],
+      "tk_geometry": "1366x768+35+25",
+      "window_dpi_api": 96,
+      "theme": "dark",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "navigation-light.png",
+      "title": "掌灯 · 功能导航",
+      "client_px": [
+        900,
+        620
+      ],
+      "tk_geometry": "900x620+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "quick-control-light.png",
+      "title": "掌灯 · 快速控制",
+      "client_px": [
+        590,
+        590
+      ],
+      "tk_geometry": "590x590+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "settings-light.png",
+      "title": "掌灯 · 设置与功能状态",
+      "client_px": [
+        940,
+        660
+      ],
+      "tk_geometry": "940x660+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "skills-light.png",
+      "title": "技能中心与任务记录",
+      "client_px": [
+        1050,
+        720
+      ],
+      "tk_geometry": "1050x720+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "apps-permissions-light.png",
+      "title": "技能中心与任务记录",
+      "client_px": [
+        1050,
+        720
+      ],
+      "tk_geometry": "1050x720+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "tasks-permissions-audit-light.png",
+      "title": "技能中心与任务记录",
+      "client_px": [
+        1050,
+        720
+      ],
+      "tk_geometry": "1050x720+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "workspace-light.png",
+      "title": "工作空间、常用入口与剪贴板文本",
+      "client_px": [
+        1040,
+        760
+      ],
+      "tk_geometry": "1040x760+78+65",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "favorites-light.png",
+      "title": "工作空间、常用入口与剪贴板文本",
+      "client_px": [
+        1040,
+        760
+      ],
+      "tk_geometry": "1040x760+104+65",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "clipboard-light.png",
+      "title": "工作空间、常用入口与剪贴板文本",
+      "client_px": [
+        1040,
+        760
+      ],
+      "tk_geometry": "1040x760+130+65",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "file-tools-light.png",
+      "title": "本地文件搜索与安全整理",
+      "client_px": [
+        1120,
+        820
+      ],
+      "tk_geometry": "1120x820+156+5",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "running-windows-light.png",
+      "title": "运行窗口与快速切换",
+      "client_px": [
+        1050,
+        650
+      ],
+      "tk_geometry": "1050x650+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "automation-rules-light.png",
+      "title": "自动化规则中心｜本地离线",
+      "client_px": [
+        1120,
+        790
+      ],
+      "tk_geometry": "1120x790+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "workflow-center-light.png",
+      "title": "本地工作流中心",
+      "client_px": [
+        1080,
+        760
+      ],
+      "tk_geometry": "1080x760+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "coordination-light.png",
+      "title": "任务与设备提醒",
+      "client_px": [
+        1040,
+        680
+      ],
+      "tk_geometry": "1040x680+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "diagnostics-light.png",
+      "title": "本地自检与脱敏诊断",
+      "client_px": [
+        820,
+        640
+      ],
+      "tk_geometry": "820x640+182+182",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "personal-knowledge-light.png",
+      "title": "掌灯 · 闪记与私人资料箱",
+      "client_px": [
+        1080,
+        760
+      ],
+      "tk_geometry": "1080x760+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "personal-skills-light.png",
+      "title": "个人技能模板",
+      "client_px": [
+        1040,
+        700
+      ],
+      "tk_geometry": "1040x700+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "insights-light.png",
+      "title": "设备诊断说明与今日简报",
+      "client_px": [
+        850,
+        650
+      ],
+      "tk_geometry": "850x650+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "scenario-suggestions-light.png",
+      "title": "掌灯 · 情境建议与场景卡",
+      "client_px": [
+        900,
+        650
+      ],
+      "tk_geometry": "900x650+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "proactive-coordination-light.png",
+      "title": "值得关注｜本地规则与证据",
+      "client_px": [
+        860,
+        620
+      ],
+      "tk_geometry": "860x620+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "device-profile-light.png",
+      "title": "设备档案中心",
+      "client_px": [
+        900,
+        700
+      ],
+      "tk_geometry": "900x700+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "device-trends-light.png",
+      "title": "历史趋势分析",
+      "client_px": [
+        900,
+        680
+      ],
+      "tk_geometry": "900x680+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "health-records-light.png",
+      "title": "故障与健康记录",
+      "client_px": [
+        900,
+        650
+      ],
+      "tk_geometry": "900x650+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "quick-commands-light.png",
+      "title": "掌灯 · 快速命令中心",
+      "client_px": [
+        820,
+        590
+      ],
+      "tk_geometry": "820x590+0+0",
+      "window_dpi_api": 96,
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "settings-dark.png",
+      "title": "掌灯 · 设置与功能状态",
+      "client_px": [
+        940,
+        660
+      ],
+      "tk_geometry": "940x660+0+0",
+      "window_dpi_api": 96,
+      "theme": "dark",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "workspace-dark.png",
+      "title": "工作空间、常用入口与剪贴板文本",
+      "client_px": [
+        1040,
+        760
+      ],
+      "tk_geometry": "1040x760+26+26",
+      "window_dpi_api": 96,
+      "theme": "dark",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "file-tools-dark.png",
+      "title": "本地文件搜索与安全整理",
+      "client_px": [
+        1120,
+        820
+      ],
+      "tk_geometry": "1120x820+26+5",
+      "window_dpi_api": 96,
+      "theme": "dark",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "workflow-center-dark.png",
+      "title": "本地工作流中心",
+      "client_px": [
+        1080,
+        760
+      ],
+      "tk_geometry": "1080x760+0+0",
+      "window_dpi_api": 96,
+      "theme": "dark",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    },
+    {
+      "file": "device-trends-dark.png",
+      "title": "历史趋势分析",
+      "client_px": [
+        900,
+        680
+      ],
+      "tk_geometry": "900x680+0+0",
+      "window_dpi_api": 96,
+      "theme": "dark",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client only; no desktop capture"
+    }
+  ],
+  "results": [
+    {
+      "file": "home-light-1366x768.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "home-dark-1366x768.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "navigation-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "quick-control-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "settings-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "skills-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "apps-permissions-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "tasks-permissions-audit-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "workspace-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "favorites-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "clipboard-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "file-tools-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "running-windows-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "automation-rules-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "workflow-center-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "coordination-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "diagnostics-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "personal-knowledge-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "personal-skills-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "insights-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "scenario-suggestions-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "proactive-coordination-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "device-profile-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "device-trends-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "health-records-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "quick-commands-light.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "settings-dark.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "workspace-dark.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "file-tools-dark.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "workflow-center-dark.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "device-trends-dark.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "home-900x650.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "settings-900x650.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "workspace-900x650.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "file-tools-900x650.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "file-tools-bottom-900x650.png",
+      "status": "CAPTURED"
+    },
+    {
+      "file": "dialog-reset-confirmation-cancelled.png",
+      "status": "CAPTURED"
+    }
+  ],
+  "pr_head_when_captured": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+  "display_dpi_readonly_check": {
+    "monitor_scale_percent": 125,
+    "window_dpi_api_reported_for_31_route_captures": 96,
+    "tk_scaling": 1.334646962233169,
+    "interpretation": "The monitor scale API reports 125%, but the captured Tk windows report 96 DPI. This mismatch means the capture does not certify correct 125% DPI layout."
+  },
+  "additional_captures": [
+    {
+      "file": "home-900x650.png",
+      "client_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client area; synthetic LocalStore; no desktop capture"
+    },
+    {
+      "file": "settings-900x650.png",
+      "client_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client area; synthetic LocalStore; no desktop capture"
+    },
+    {
+      "file": "workspace-900x650.png",
+      "client_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client area; synthetic LocalStore; no desktop capture"
+    },
+    {
+      "file": "file-tools-900x650.png",
+      "client_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client area; synthetic LocalStore; no desktop capture"
+    },
+    {
+      "file": "file-tools-bottom-900x650.png",
+      "client_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned Tk HWND client area; synthetic LocalStore; no desktop capture"
+    },
+    {
+      "file": "dialog-reset-confirmation-cancelled.png",
+      "client_px": [
+        478,
+        140
+      ],
+      "theme": "dark",
+      "source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+      "capture": "owned confirmation-window client area only; synthetic reset prompt; clicked No; preferences unchanged"
+    }
+  ],
+  "capture_summary": {
+    "route_and_theme_captures": "31/31",
+    "compact_window_captures": "5/5",
+    "representative_dialog_captures": "1/1",
+    "unique_png_files": 37
+  }
+}
+

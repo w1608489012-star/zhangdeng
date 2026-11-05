@@ -17,6 +17,7 @@ from .scenarios import (
     ScenarioService,
 )
 from .scenario_advice import ScenarioAdviceEvaluation, ScenarioAdviceService
+from .ui_preferences import create_scrolled_treeview
 from .scenario_explanation import assess_evidence_timing, explain_recommendation
 
 _STATE_LABELS = {
@@ -83,20 +84,23 @@ class ScenarioCenterWindow:
         self._new_candidate_ids: set[str] = set()
         self._pending_card_id: str | None = None
         self._build()
+        self._set_detail("正在读取本地场景状态；没有场景卡时会显示明确提示。")
         self.refresh()
 
     def _build(self) -> None:
-        outer = ttk.Frame(self.window, padding=12)
+        outer = ttk.Frame(self.window, padding=12, style="SB.TFrame")
         outer.pack(fill="both", expand=True)
         ttk.Label(outer, text="情境建议与场景卡", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             outer,
             text=("建议只在本应用既有事件发生时评估；主动提示默认关闭。"
                   "状态未知不视为符合条件；选择入口只打开原有模块，不会启动应用、工作空间或工作流。"),
-            wraplength=850,
+            wraplength=850, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(4, 10))
 
-        advice_settings = ttk.LabelFrame(outer, text="主动建议控制", padding=(8, 4))
+        advice_settings = ttk.LabelFrame(
+            outer, text="主动建议控制", padding=(8, 4), style="SB.Card.TLabelframe",
+        )
         advice_settings.pack(fill="x", pady=(0, 8))
         self.pause_all_var = tk.BooleanVar(value=False)
         self.do_not_disturb_var = tk.BooleanVar(value=False)
@@ -114,20 +118,22 @@ class ScenarioCenterWindow:
             advice_settings, text="清除提示状态…", command=self.clear_advice_state,
         ).pack(side="right")
 
-        body = ttk.Panedwindow(outer, orient="horizontal")
+        body = ttk.Panedwindow(outer, orient="horizontal", style="SB.Paned.TPanedwindow")
         body.pack(fill="both", expand=True)
-        left = ttk.Frame(body, padding=(0, 0, 8, 0))
-        right = ttk.Frame(body, padding=(8, 0, 0, 0))
+        left = ttk.Frame(body, padding=(0, 0, 8, 0), style="SB.TFrame")
+        right = ttk.Frame(body, padding=(8, 0, 0, 0), style="SB.TFrame")
         body.add(left, weight=1)
         body.add(right, weight=2)
-        self.card_list = ttk.Treeview(left, columns=("state", "enabled"), show="tree headings", selectmode="browse")
+        self.card_list, self.card_list_vscroll, self.card_list_hscroll = create_scrolled_treeview(
+            left, columns=("state", "enabled"), show="tree headings", selectmode="browse",
+            horizontal=True,
+        )
         self.card_list.heading("#0", text="场景卡")
         self.card_list.heading("state", text="建议状态")
         self.card_list.heading("enabled", text="配置")
         self.card_list.column("#0", width=200, anchor="w")
         self.card_list.column("state", width=105, anchor="w")
         self.card_list.column("enabled", width=70, anchor="w")
-        self.card_list.pack(fill="both", expand=True)
         self.card_list.bind("<<TreeviewSelect>>", self._render_selected)
         self.card_advice_var = tk.BooleanVar(value=False)
         ttk.Checkbutton(
@@ -135,7 +141,7 @@ class ScenarioCenterWindow:
             command=self._toggle_card_advice,
         ).pack(anchor="w", pady=(6, 0))
 
-        detail_frame = ttk.Frame(right)
+        detail_frame = ttk.Frame(right, style="SB.CardInner.TFrame")
         detail_frame.pack(fill="both", expand=True)
         self.detail = tk.Text(detail_frame, wrap="word", state="disabled", height=14)
         detail_scroll = ttk.Scrollbar(detail_frame, orient="vertical", command=self.detail.yview)
@@ -143,7 +149,7 @@ class ScenarioCenterWindow:
         self.detail.pack(side="left", fill="both", expand=True)
         detail_scroll.pack(side="right", fill="y")
         ttk.Label(right, text="卡片入口（双击或选中后点击“打开原模块”）").pack(anchor="w", pady=(8, 3))
-        self.items = ttk.Treeview(
+        self.items, self.items_vscroll, self.items_hscroll = create_scrolled_treeview(
             right, columns=("target", "state", "permission"), show="headings", height=7,
             selectmode="browse",
         )
@@ -152,13 +158,14 @@ class ScenarioCenterWindow:
         ):
             self.items.heading(key, text=title)
             self.items.column(key, width=width, anchor="w", stretch=key == "target")
-        self.items.pack(fill="both", expand=False)
         self.items.bind("<Double-1>", lambda _event: self.open_selected())
         self.items.bind("<<TreeviewSelect>>", lambda _event: self._render_prepare_button())
 
         self.status_var = tk.StringVar(value="正在读取本地状态…")
-        ttk.Label(outer, textvariable=self.status_var, wraplength=850).pack(anchor="w", pady=(8, 3))
-        advice_actions = ttk.Frame(outer)
+        ttk.Label(
+            outer, textvariable=self.status_var, wraplength=850, style="SB.Subtitle.TLabel",
+        ).pack(anchor="w", pady=(8, 3))
+        advice_actions = ttk.Frame(outer, style="SB.TFrame")
         advice_actions.pack(fill="x", pady=(4, 0))
         self.ignore_button = ttk.Button(
             advice_actions, text="忽略当前状态", command=self.ignore_current, state="disabled",
@@ -168,7 +175,7 @@ class ScenarioCenterWindow:
             advice_actions, text="稍后提醒…", command=self.snooze_current, state="disabled",
         )
         self.snooze_button.pack(side="left", padx=(6, 0))
-        controls = ttk.Frame(outer)
+        controls = ttk.Frame(outer, style="SB.TFrame")
         controls.pack(fill="x", pady=(7, 0))
         self.refresh_button = ttk.Button(controls, text="刷新建议", command=self.refresh)
         self.refresh_button.pack(side="left")
@@ -183,6 +190,7 @@ class ScenarioCenterWindow:
         self.open_button.pack(side="left", padx=(6, 0))
         self.prepare_button = ttk.Button(
             controls, text="准备 / 预览", command=self.prepare_selected, state="disabled",
+            style="SB.Primary.TButton",
         )
         self.prepare_button.pack(side="left", padx=(6, 0))
         ttk.Button(controls, text="关闭", command=self.close).pack(side="right")

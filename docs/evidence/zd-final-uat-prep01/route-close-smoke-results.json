@@ -1,0 +1,130 @@
+{
+  "source_sha": "642ce369793429629a29170f8dd5978396dc5760",
+  "runtime": "Python 3.12.4 x64 / Tk 8.6.14",
+  "data_scope": "synthetic isolated database/config only",
+  "opened_and_closed": 24,
+  "total": 24,
+  "root_closed": true,
+  "routes": [
+    {
+      "route": "navigation",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "quick_control",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "settings",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "skills",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "apps",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "tasks",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "workspace",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "favorites",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "clipboard",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "files",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "running_windows",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "automation_rules",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "workflow",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "coordination",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "diagnostics",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "personal_knowledge",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "personal_skills",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "insights",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "scenario",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "proactive",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "device_profile",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "trends",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "health",
+      "opened": true,
+      "closed": true
+    },
+    {
+      "route": "quick_commands",
+      "opened": true,
+      "closed": true
+    }
+  ]
+}

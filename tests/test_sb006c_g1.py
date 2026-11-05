@@ -168,6 +168,7 @@ def test_duplicate_workspace_name_requires_explicit_candidate_selection(tmp_path
         view.query = _Var("准备办公")
         view.service = service
         view.catalog_notice_var = _Var()
+        view.catalog_notice_label = Mock()
         view.tree = _Tree()
         view.detail_var = _Var()
         view.count_var = _Var()

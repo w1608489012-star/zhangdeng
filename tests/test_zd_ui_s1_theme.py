@@ -24,6 +24,7 @@ from super_brain.s1_ui_theme import (
     apply_s1_styles,
     choose_font_family,
     contrast_audit,
+    contrast_ratio,
     infer_manual_theme,
     tokens_for_theme,
 )
@@ -117,6 +118,22 @@ def test_s1_palette_has_complete_hex_tokens_and_required_contrast(theme):
     ]
 
 
+def test_light_theme_uses_approved_cloud_blue_direction_with_contrast_safe_interaction():
+    tokens = tokens_for_theme("light")
+    assert tokens.window_bg == "#F6F8FB"
+    assert tokens.surface == "#FFFFFF"
+    assert tokens.text == "#253247"
+    assert tokens.selection_bg == "#4D68C8"
+    assert tokens.border == "#8191A8"
+    palette = ui_palette(UIPreferences(theme="light"))
+    assert contrast_ratio(tokens.selection_fg, palette["primary_hover"]) >= 4.5
+
+    checks = contrast_audit("light")
+    assert all(item.passed for item in checks), [
+        (item.label, item.ratio, item.minimum) for item in checks if not item.passed
+    ]
+
+
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_shared_ui_palette_matches_s1_semantic_tokens(theme):
     palette = ui_palette(UIPreferences(theme=theme))
@@ -146,12 +163,28 @@ def test_shared_styles_apply_typography_density_and_focus_without_touching_s1(de
 
     configure_ui_styles(style, prefs, "Microsoft YaHei UI")
 
-    assert style.configured["TButton"]["focuscolor"] == ui_palette(prefs)["focus"]
-    assert style.configured["TEntry"]["font"] == ("Microsoft YaHei UI", 10)
+    palette = ui_palette(prefs)
+    assert style.configured["TButton"]["focuscolor"] == palette["focus"]
+    assert style.configured["TButton"]["relief"] == "flat"
+    assert style.configured["TLabelframe"]["borderwidth"] == 0
+    assert style.configured["SB.Card.TLabelframe"]["borderwidth"] == 0
+    assert style.configured["SB.Card.TLabelframe"]["relief"] == "flat"
+    assert style.configured["SB.Primary.TButton"]["background"] == palette["accent"]
+    assert style.configured["SB.Primary.TButton"]["foreground"] == palette["accent_fg"]
+    assert style.configured["SB.Primary.TButton"]["focuscolor"] == palette["focus"]
+    assert style.mapped["SB.Primary.TButton"]["background"] == [
+        ("disabled", palette["surface"]),
+        ("pressed", palette["primary_hover"]),
+        ("active", palette["accent"]),
+    ]
+    assert style.mapped["SB.Primary.TButton"]["foreground"][-1] == (
+        "active", palette["accent_fg"]
+    )
+    assert style.configured["TEntry"]["font"] == ("Microsoft YaHei UI", FONT_BODY_PT)
     assert style.configured["Treeview"]["rowheight"] == rowheight
-    assert style.configured["SB.Muted.TLabel"]["font"] == ("Microsoft YaHei UI", 10)
+    assert style.configured["SB.Muted.TLabel"]["font"] == ("Microsoft YaHei UI", FONT_DETAIL_PT)
     assert style.configured["S1.TFrame"] == s1_before
-    assert style.configured["."]["font"] == ("Microsoft YaHei UI", 10)
+    assert style.configured["."]["font"] == ("Microsoft YaHei UI", FONT_BODY_PT)
 
 
 def test_shared_style_refresh_does_not_reenter_ttk_theme_after_s1_pages_exist():
@@ -205,8 +238,75 @@ def test_apply_preferences_updates_root_palette_and_focus_options_in_place():
     assert root.options["*selectBackground"] == palette["accent"]
     assert root.options["*selectForeground"] == palette["accent_fg"]
     assert root.options["*highlightColor"] == palette["focus"]
-    assert root.options["*Font"][1] == 10
+    assert root.options["*Font"][1] == FONT_BODY_PT
+    assert root.options["*Text.relief"] == "flat"
+    assert root.options["*Listbox.relief"] == "flat"
+    assert root.options["*Text.highlightThickness"] == 1
     assert style.configured["Treeview"]["rowheight"] == 27
+    assert style.configured["Treeview"]["relief"] == "flat"
+    assert style.configured["Treeview.Heading"]["relief"] == "flat"
+    assert style.configured["TNotebook.Tab"]["focuscolor"] == palette["focus"]
+
+
+
+def test_real_ttk_styles_use_the_shared_s1_typography_tokens():
+    import tkinter as tk
+    import tkinter.font as tkfont
+    from tkinter import ttk
+
+    try:
+        root = tk.Tk()
+    except tk.TclError as exc:
+        pytest.skip(f"真实 Tk 窗口不可用：{exc}")
+    try:
+        root.withdraw()
+        style = ttk.Style(root)
+        configure_ui_styles(style, UIPreferences(), "TkDefaultFont")
+        expected = {
+            "TEntry": FONT_BODY_PT,
+            "TButton": FONT_BODY_PT,
+            "SB.Title.TLabel": FONT_TITLE_PT,
+            "SB.PageTitle.TLabel": FONT_TITLE_PT,
+            "SB.Section.TLabel": FONT_SECTION_PT,
+            "SB.Primary.TButton": FONT_BODY_PT,
+            "SB.Muted.TLabel": FONT_DETAIL_PT,
+        }
+        for style_name, point_size in expected.items():
+            resolved = style.lookup(style_name, "font")
+            assert tkfont.Font(root=root, font=resolved).actual("size") == point_size
+        tokens = tokens_for_theme("light")
+        assert style.lookup("TFrame", "background") == tokens.window_bg
+        assert style.lookup("SB.Primary.TButton", "background") == tokens.selection_bg
+        assert style.lookup("SB.Primary.TButton", "foreground") == tokens.selection_fg
+        assert style.lookup("Treeview", "relief") == "flat"
+        assert int(style.lookup("Treeview", "borderwidth")) == 0
+        assert style.lookup("Treeview.Heading", "relief") == "flat"
+        assert style.lookup("TNotebook.Tab", "focuscolor") == tokens.focus
+
+        existing_text = tk.Text(root)
+        existing_list = tk.Listbox(root)
+        apply_preferences(style, root, UIPreferences())
+        assert existing_text.cget("relief") == "flat"
+        assert int(existing_text.cget("borderwidth")) == 0
+        assert int(existing_text.cget("highlightthickness")) == 1
+        assert existing_list.cget("relief") == "flat"
+        assert int(existing_list.cget("borderwidth")) == 0
+        assert int(existing_list.cget("highlightthickness")) == 1
+
+        later_text = tk.Text(root)
+        later_list = tk.Listbox(root)
+        assert later_text.cget("relief") == "flat"
+        assert later_list.cget("relief") == "flat"
+        dark_palette = ui_palette(UIPreferences(theme="dark"))
+        configure_ui_styles(style, UIPreferences(theme="dark"), "TkDefaultFont")
+        dark_tokens = tokens_for_theme("dark")
+        assert style.lookup("TFrame", "background") == dark_tokens.window_bg
+        assert style.lookup("SB.Primary.TButton", "background") == dark_tokens.selection_bg
+        assert contrast_ratio(dark_tokens.selection_fg, dark_palette["primary_hover"]) >= 4.5
+        assert style.lookup("SB.Card.TLabelframe", "relief") == "flat"
+        assert int(style.lookup("SB.Card.TLabelframe", "borderwidth")) == 0
+    finally:
+        root.destroy()
 
 
 def test_s1_styles_expose_selected_and_keyboard_focus_states_for_controls():
@@ -491,3 +591,102 @@ def test_s1_typography_styles_keep_functional_copy_at_least_ten_points():
     assert FONT_DETAIL_PT >= 10
     assert FONT_SECTION_PT >= 10
     assert FONT_TITLE_PT >= 10
+
+def test_device_trends_page_uses_shared_title_and_wraps_report_text():
+    import tkinter as tk
+    from tkinter import ttk
+    from types import SimpleNamespace
+    from super_brain.app import SuperBrainApp
+
+    try:
+        root = tk.Tk()
+    except tk.TclError as exc:
+        pytest.skip(f"真实 Tk 窗口不可用：{exc}")
+    try:
+        root.withdraw()
+        configure_ui_styles(ttk.Style(root), UIPreferences(), "Microsoft YaHei UI")
+        app = object.__new__(SuperBrainApp)
+        app.root = root
+        app._simple_windows = {}
+        app.trends = SimpleNamespace(
+            summarize=lambda: {"sample_count": 2},
+            format_text=lambda _summary: "实际历史记录文本",
+        )
+        app.open_trends()
+        root.update_idletasks()
+
+        window = app._simple_windows["device_trends"]
+        descendants = []
+        pending = list(window.winfo_children())
+        while pending:
+            widget = pending.pop()
+            descendants.append(widget)
+            pending.extend(widget.winfo_children())
+
+        assert any(
+            isinstance(widget, ttk.Label)
+            and widget.cget("text") == "历史趋势分析"
+            and widget.cget("style") == "SB.PageTitle.TLabel"
+            for widget in descendants
+        )
+        report = next(widget for widget in descendants if isinstance(widget, tk.Text))
+        assert report.cget("wrap") == "word"
+        assert "已读取 2 条本机采样" in next(
+            widget for widget in descendants if isinstance(widget, ttk.LabelFrame)
+            and widget.cget("text") == "数据状态"
+        ).winfo_children()[0].cget("text")
+        assert report.get("1.0", tk.END).strip() == "实际历史记录文本"
+        assert not any(
+            isinstance(widget, ttk.Scrollbar) and widget.cget("orient") == "horizontal"
+            for widget in descendants
+        )
+    finally:
+        root.destroy()
+
+
+def test_device_trends_empty_state_does_not_render_zero_metrics():
+    import tkinter as tk
+    from tkinter import ttk
+    from types import SimpleNamespace
+    from super_brain.app import SuperBrainApp
+
+    try:
+        root = tk.Tk()
+    except tk.TclError as exc:
+        pytest.skip(f"真实 Tk 窗口不可用：{exc}")
+    try:
+        root.withdraw()
+        configure_ui_styles(ttk.Style(root), UIPreferences(), "Microsoft YaHei UI")
+        app = object.__new__(SuperBrainApp)
+        app.root = root
+        app._simple_windows = {}
+        app.trends = SimpleNamespace(summarize=lambda: {
+            "sample_count": 0, "event_count": 2, "unresolved_cases": [{}, {}],
+        })
+        app.open_trends()
+        root.update_idletasks()
+        window = app._simple_windows["device_trends"]
+        descendants = []
+        pending = list(window.winfo_children())
+        while pending:
+            widget = pending.pop()
+            descendants.append(widget)
+            pending.extend(widget.winfo_children())
+        status = next(
+            widget for widget in descendants if isinstance(widget, ttk.LabelFrame)
+            and widget.cget("text") == "数据状态"
+        ).winfo_children()[0].cget("text")
+        report = next(widget for widget in descendants if isinstance(widget, tk.Text))
+        content = report.get("1.0", tk.END)
+        assert status == "暂无有效采样；CPU、频率、内存和供电趋势暂不可计算。"
+        assert "暂无设备采样记录" in content
+        assert "不会用 0 代替缺失数据" in content
+        assert "已保存的本地候选异常事件：2 条" in content
+        assert "尚有待处理或观察的健康记录：2 条" in content
+        assert "CPU 使用率：" not in content
+        assert "0.0%" not in content
+    finally:
+        root.destroy()
+
+
+

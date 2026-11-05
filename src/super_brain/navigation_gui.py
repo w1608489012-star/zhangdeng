@@ -24,10 +24,11 @@ class FeatureNavigationCenter:
         parent: tk.Misc,
         diagnostics: DiagnosticsService,
         executor,
-        on_open: Callable[[str], None],
+        on_open: Callable[[str], tk.Misc | None],
         *,
         on_close: Callable[[], None] | None = None,
     ) -> None:
+        self.parent = parent
         self.diagnostics = diagnostics
         self.executor = executor
         self.on_open = on_open
@@ -38,6 +39,8 @@ class FeatureNavigationCenter:
         self.closed = False
         self._poll_id: str | None = None
         self._features = {item.feature_id: item for item in NAVIGATION_FEATURES}
+        self._return_target_bindings: dict[tk.Misc, str | None] = {}
+        self._return_target_focus: dict[tk.Misc, tk.Misc | None] = {}
 
         self.window = tk.Toplevel(parent)
         self.window.title("掌灯 · 功能导航")
@@ -45,6 +48,7 @@ class FeatureNavigationCenter:
         self.window.minsize(760, 500)
         self.window.transient(parent)
         self.window.protocol("WM_DELETE_WINDOW", self.close)
+        self.window.bind("<Escape>", self._close_on_escape, add="+")
 
         outer = ttk.Frame(self.window, padding=12)
         outer.pack(fill="both", expand=True)
@@ -52,20 +56,34 @@ class FeatureNavigationCenter:
         ttk.Label(
             outer,
             text="按需要查找并打开功能。打开页面不会直接执行操作；涉及实际操作时仍须确认。",
-            wraplength=850,
+            wraplength=850, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(4, 10))
 
         body = ttk.Panedwindow(outer, orient="horizontal")
         body.pack(fill="both", expand=True)
-        left = ttk.Frame(body, padding=(0, 0, 8, 0))
+        left = ttk.Frame(body, width=300, padding=(0, 0, 8, 0))
         right = ttk.Frame(body, padding=(8, 0, 0, 0))
-        body.add(left, weight=1)
-        body.add(right, weight=2)
+        body.add(left, weight=0)
+        body.add(right, weight=1)
+        sash_initialized = False
+
+        def place_initial_sash(_event: tk.Event | None = None) -> None:
+            nonlocal sash_initialized
+            width = body.winfo_width()
+            if sash_initialized or width <= 1:
+                return
+            body.sashpos(0, min(300, max(280, int(width * 0.42))))
+            sash_initialized = True
+
+        body.bind("<Configure>", place_initial_sash, add="+")
         self.tree = ttk.Treeview(left, columns=("state",), show="tree headings", selectmode="browse")
         self.tree.heading("#0", text="功能")
         self.tree.heading("state", text="当前状态")
-        self.tree.column("#0", width=245, anchor="w")
-        self.tree.column("state", width=95, anchor="w")
+        self.tree.column("#0", width=205, minwidth=190, anchor="w", stretch=True)
+        self.tree.column("state", width=75, minwidth=75, anchor="w", stretch=False)
+        self.tree_scrollbar = ttk.Scrollbar(left, orient="horizontal", command=self.tree.xview)
+        self.tree.configure(xscrollcommand=self.tree_scrollbar.set)
+        self.tree_scrollbar.pack(fill="x")
         self.tree.pack(fill="both", expand=True)
         self.tree.bind("<<TreeviewSelect>>", self._on_select)
         self._populate_catalog()
@@ -179,7 +197,73 @@ class FeatureNavigationCenter:
             return
         # The callback only opens the existing module interface. Execution,
         # approval, and authorization continue through that module's services.
-        self.on_open(feature.feature_id)
+        try:
+            previous_focus = self.window.focus_get()
+        except tk.TclError:
+            previous_focus = None
+        target = self.on_open(feature.feature_id)
+        self._track_return_target(target, previous_focus)
+
+    def _track_return_target(
+        self, target: tk.Misc | None, previous_focus: tk.Misc | None,
+    ) -> None:
+        if target is None or target is self.parent or target is self.window:
+            return
+        try:
+            if not target.winfo_exists():
+                return
+            target.transient(self.window)
+            if target not in self._return_target_bindings:
+                binding_id = target.bind(
+                    "<Destroy>",
+                    lambda event, item=target: self._on_return_target_destroy(item, event),
+                    add="+",
+                )
+                self._return_target_bindings[target] = binding_id
+            self._return_target_focus[target] = previous_focus
+        except (AttributeError, tk.TclError):
+            # A non-window route (such as a report dialog) keeps its own owner.
+            return
+
+    def _on_return_target_destroy(self, target: tk.Misc, event: tk.Event) -> None:
+        if event.widget is not target:
+            return
+        binding_id = self._return_target_bindings.pop(target, None)
+        focus_target = self._return_target_focus.pop(target, None)
+        if binding_id:
+            try:
+                target.unbind("<Destroy>", binding_id)
+            except tk.TclError:
+                pass
+        if not self.closed:
+            try:
+                self.window.after_idle(
+                    lambda target=focus_target: self._restore_navigation_focus(target)
+                )
+            except tk.TclError:
+                pass
+
+    def _restore_navigation_focus(self, focus_target: tk.Misc | None = None) -> None:
+        if self.closed:
+            return
+        try:
+            if not self.window.winfo_exists():
+                return
+            self.window.lift()
+            if focus_target is not None:
+                try:
+                    if focus_target.winfo_exists():
+                        focus_target.focus_set()
+                        return
+                except tk.TclError:
+                    pass
+            self.window.focus_set()
+        except tk.TclError:
+            pass
+
+    def _close_on_escape(self, _event: tk.Event | None = None) -> str:
+        self.close()
+        return "break"
 
     def close(self) -> None:
         if self.closed:
@@ -196,6 +280,16 @@ class FeatureNavigationCenter:
                 pass
             self._poll_id = None
         self.snapshot = None
+        for target, binding_id in tuple(self._return_target_bindings.items()):
+            try:
+                if target.winfo_exists():
+                    target.transient(self.parent)
+                    if binding_id:
+                        target.unbind("<Destroy>", binding_id)
+            except tk.TclError:
+                pass
+        self._return_target_bindings.clear()
+        self._return_target_focus.clear()
         try:
             self.window.destroy()
         except tk.TclError:

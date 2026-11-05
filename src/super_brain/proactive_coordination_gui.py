@@ -6,6 +6,7 @@ import tkinter as tk
 from tkinter import ttk
 from typing import Callable
 
+from .ui_preferences import create_scrolled_treeview
 from .proactive_coordination import (
     AttentionCandidate,
     CoordinationPreferences,
@@ -59,7 +60,7 @@ class ProactiveCoordinationWindow:
         self.status_var.set(str(text)[:300])
 
     def _build(self) -> None:
-        outer = ttk.Frame(self.window, padding=12)
+        outer = ttk.Frame(self.window, padding=12, style="SB.TFrame")
         outer.pack(fill="both", expand=True)
         ttk.Label(
             outer, text="值得关注", style="SB.PageTitle.TLabel",
@@ -67,9 +68,11 @@ class ProactiveCoordinationWindow:
         ttk.Label(
             outer,
             text="仅汇总现有本地规则和状态。这里不会弹系统通知、自动审批或执行电脑操作。",
-            wraplength=820,
+            wraplength=820, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(3, 8))
-        settings = ttk.LabelFrame(outer, text="关注来源（默认关闭）", padding=6)
+        settings = ttk.LabelFrame(
+            outer, text="关注来源（默认关闭）", padding=6, style="SB.Card.TLabelframe",
+        )
         settings.pack(fill="x", pady=(0, 8))
         self.workflow_check = ttk.Checkbutton(
             settings, text="关注工作流待确认、失败与待复核状态",
@@ -82,13 +85,17 @@ class ProactiveCoordinationWindow:
         )
         self.automation_check.pack(side="left")
 
-        body = ttk.Panedwindow(outer, orient="vertical")
+        body = ttk.Panedwindow(outer, orient="vertical", style="SB.Paned.TPanedwindow")
         body.pack(fill="both", expand=True)
-        current = ttk.LabelFrame(body, text="当前摘要（最多 10 条）", padding=6)
-        history = ttk.LabelFrame(body, text="已忽略、稍后或状态变化的摘要", padding=6)
+        current = ttk.LabelFrame(
+            body, text="当前摘要（最多 10 条）", padding=6, style="SB.Card.TLabelframe",
+        )
+        history = ttk.LabelFrame(
+            body, text="已忽略、稍后或状态变化的摘要", padding=6, style="SB.Card.TLabelframe",
+        )
         body.add(current, weight=3)
         body.add(history, weight=2)
-        self.candidate_tree = ttk.Treeview(
+        self.candidate_tree, self.candidate_vscroll, self.candidate_hscroll = create_scrolled_treeview(
             current, columns=("priority", "source", "freshness", "time"),
             show="headings", height=8,
         )
@@ -98,12 +105,15 @@ class ProactiveCoordinationWindow:
         ):
             self.candidate_tree.heading(key, text=title)
             self.candidate_tree.column(key, width=width, stretch=key == "time")
-        self.candidate_tree.pack(fill="both", expand=True)
         self.candidate_tree.bind("<<TreeviewSelect>>", self._show_candidate)
-        ttk.Label(current, textvariable=self.detail_var, wraplength=800).pack(anchor="w", pady=(5, 4))
-        actions = ttk.Frame(current)
+        ttk.Label(
+            current, textvariable=self.detail_var, wraplength=800, style="SB.Body.TLabel",
+        ).pack(anchor="w", pady=(5, 4))
+        actions = ttk.Frame(current, style="SB.CardInner.TFrame")
         actions.pack(fill="x")
-        self.open_button = ttk.Button(actions, text="进入原模块并选中", command=self._route)
+        self.open_button = ttk.Button(
+            actions, text="进入原模块并选中", command=self._route, style="SB.Primary.TButton",
+        )
         self.open_button.pack(side="left")
         self.snooze_button = ttk.Button(actions, text="稍后 1 小时", command=lambda: self._disposition("snoozed"))
         self.snooze_button.pack(side="left", padx=(6, 0))
@@ -111,7 +121,7 @@ class ProactiveCoordinationWindow:
         self.ignore_button.pack(side="left", padx=(6, 0))
         ttk.Button(actions, text="刷新", command=self.on_refresh).pack(side="right")
 
-        self.history_tree = ttk.Treeview(
+        self.history_tree, self.history_vscroll, self.history_hscroll = create_scrolled_treeview(
             history, columns=("source", "state", "disposition", "time"),
             show="headings", height=5,
         )
@@ -121,13 +131,14 @@ class ProactiveCoordinationWindow:
         ):
             self.history_tree.heading(key, text=title)
             self.history_tree.column(key, width=width, stretch=key == "state")
-        self.history_tree.pack(fill="both", expand=True)
         self.history_tree.bind("<<TreeviewSelect>>", self._show_history)
         self.restore_button = ttk.Button(
             history, text="撤销处理", command=lambda: self._restore(),
         )
         self.restore_button.pack(anchor="w", pady=(4, 0))
-        ttk.Label(outer, textvariable=self.status_var, wraplength=820).pack(anchor="w", pady=(8, 0))
+        ttk.Label(
+            outer, textvariable=self.status_var, wraplength=820, style="SB.Subtitle.TLabel",
+        ).pack(anchor="w", pady=(8, 0))
 
     def update_snapshot(self, snapshot: CoordinationSnapshot) -> None:
         if self._closed:

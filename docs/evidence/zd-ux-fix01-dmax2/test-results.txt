@@ -1,0 +1,41 @@
+Dmax 第二轮本机验证摘要
+日期：2026-11-03（Asia/Taipei）
+
+环境：
+- 原始 Windows 注册表 ProductName：`Windows 10 Pro`；显示版本 26H2，OS build `26300.9818`；据微软官方版本表（https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information）归类为 **Windows 11 26H2**。这不是用户目标 `Zhangdeng-UAT` 账户的正式 UAT。
+- Python 3.12.4
+- Tcl/Tk 8.6.14
+
+命令：
+$env:PYTHONPATH='src'
+python -m pytest tests/test_zd_ux_fix01_visual_hierarchy.py tests/test_ui_v21_integrate01.py tests/test_zd_ui_s1_theme.py tests/test_ui_close01_regressions.py -q
+结果：89 passed in 4.20s，0 failed
+
+python -m compileall -q src tests
+结果：PASS（exit code 0）
+
+Tk 缩放：
+- 在 863x620 Tk 客户区模拟 scaling 1.0 / 1.25 / 1.5，顶部入口和开始监测按钮布局检查通过。
+- 这是进程内 Tk scaling 模拟，不是 Windows 显示 DPI 测量。
+
+真实 Tk 截图：
+- 使用本轮产品源码；临时目录及合成 SQLite；一个零目标合成工作空间用于显示选中态。
+- 8 项窗口/返回/焦点/取消检查 PASS。
+- 不包含真实用户数据；未保存或上传真实设备画像；临时根目录采集后删除。
+- 完整 Windows Server 2022 CI：待最终 SHA 对应 Actions 运行结果，单独在 PR 评论交付。
+
+本机全量套件补充尝试（不是 Windows Server CI）：
+命令：python -m pytest -q -ra
+结果：250 passed / 6 failed / 4 skipped in 22.23s
+状态：UNKNOWN，验证目录 D:\\codex\\ZD-UX-FIX01-validation 不是完整 Git checkout，且 pytest 收集到另一个工作目录 D:\\codex\\ZD-CLOSEOUT-01-work 的测试文件。
+
+失败 ID 与可见原因：
+1. test_g6b_win01_fix01_layout.py::MainWindowLayoutTests::test_build_pin_and_offline_guard_use_pyinstaller_6223 — 缺少 requirements-build.txt。
+2. test_g6b_win01_fix01_layout.py::MainWindowLayoutTests::test_build_script_is_utf8_with_bom_for_windows_powershell_51 — 缺少 build_windows.ps1。
+3. test_sb005b_quick_commands.py::QuickCommandMigrationTests::test_real_v9_database_migrates_and_preserves_favorites_and_history — 缺少 sb005a-schema-v9.sqlite3。
+4. test_sb005b_quick_commands.py::QuickCommandMigrationTests::test_v10_migration_failure_rolls_back_original_v9_schema_and_rows — 同一 v9 SQLite fixture 缺失。
+5. test_sb009a_ui01.py::test_settings_projection_reports_real_skill_disable_and_schema_state — 收集路径来自外部 ZD-CLOSEOUT-01-work，不是当前验证镜像；不能归因本次 PR。
+6. test_v05a.py::WindowCompatibilityAndBoundaryTests::test_v8_database_migrates_to_v10_and_registers_new_skill — 缺少 sb004b-schema-v8.sqlite3。
+4 个 skip：POSIX FIFO、一个 Tk display 初始化失败、两个 Windows 原生 API 延后核验。
+
+该全量尝试未修改任何测试、产品代码或测试门槛；它不能替代最终 SHA 的 Windows Server 2022 CI。

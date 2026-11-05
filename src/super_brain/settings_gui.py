@@ -61,13 +61,21 @@ class SettingsCenterWindow:
 
     def _build(self) -> None:
         self._logo = apply_brand(self.window, theme=self._preferences.theme, title="掌灯 · 设置与功能状态")
-        outer = ttk.Frame(self.window, padding=14, style="S1.TFrame")
+        outer = ttk.Frame(self.window, padding=12, style="S1.TFrame")
         outer.pack(fill="both", expand=True)
         header = ttk.Frame(outer, style="S1.TFrame")
-        header.pack(fill="x", pady=(0, 10))
-        ttk.Label(header, text="掌灯 · 设置与功能状态", style="S1.Title.TLabel").pack(side="left")
-        ttk.Label(header, textvariable=self.status_var, style="S1.Muted.TLabel", wraplength=420).pack(side="right")
-        ttk.Button(header, text="刷新状态", command=self.refresh_state, style="S1.TButton").pack(side="right", padx=(8, 0))
+        header.pack(fill="x", pady=(0, 8))
+        header.grid_columnconfigure(0, weight=1)
+        ttk.Label(
+            header, text="掌灯 · 设置与功能状态", style="S1.Title.TLabel",
+        ).grid(row=0, column=0, sticky="w")
+        ttk.Button(
+            header, text="刷新状态", command=self.refresh_state, style="S1.TButton",
+        ).grid(row=0, column=1, sticky="e", padx=(8, 0))
+        ttk.Label(
+            header, textvariable=self.status_var, style="S1.Muted.TLabel",
+            wraplength=740, justify="left",
+        ).grid(row=1, column=0, columnspan=2, sticky="ew", pady=(4, 0))
 
         body = ttk.Frame(outer, style="S1.TFrame")
         body.pack(fill="both", expand=True)
@@ -81,18 +89,25 @@ class SettingsCenterWindow:
 
         content = ttk.Frame(body, style="S1.TFrame")
         content.pack(side="left", fill="both", expand=True)
-        search = ttk.LabelFrame(content, text="查找设置或功能", padding=8, style="S1.TLabelframe")
+        search = ttk.Frame(content, style="S1.TFrame")
         search.pack(fill="x", pady=(0, 10))
+        search.grid_columnconfigure(1, weight=1)
+        ttk.Label(
+            search, text="查找设置或功能", style="S1.RowTitle.TLabel",
+        ).grid(row=0, column=0, sticky="w", padx=(0, 10))
         self.search_entry = ttk.Entry(search, textvariable=self.query_var, style="S1.TEntry")
-        self.search_entry.pack(side="left", fill="x", expand=True)
-        ttk.Button(search, text="清除", command=self.clear_search, style="S1.TButton").pack(side="left", padx=(6, 0))
+        self.search_entry.grid(row=0, column=1, sticky="ew")
+        ttk.Button(
+            search, text="清除", command=self.clear_search, style="S1.TButton",
+        ).grid(row=0, column=2, sticky="e", padx=(8, 0))
         self.query_var.trace_add("write", self._search_changed)
         self.heading_var = tk.StringVar(value="")
         self.description_var = tk.StringVar(value="")
         ttk.Label(content, textvariable=self.heading_var, style="S1.Section.TLabel").pack(anchor="w")
-        ttk.Label(content, textvariable=self.description_var, style="S1.Muted.TLabel", wraplength=720).pack(
-            anchor="w", fill="x", pady=(2, 8),
-        )
+        ttk.Label(
+            content, textvariable=self.description_var, style="S1.Muted.TLabel",
+            wraplength=720, justify="left",
+        ).pack(anchor="w", fill="x", pady=(3, 10))
         self.results_canvas = tk.Canvas(content, highlightthickness=0, borderwidth=0)
         self.results_canvas.pack(side="left", fill="both", expand=True)
         scroll = ttk.Scrollbar(content, orient="vertical", command=self.results_canvas.yview)
@@ -239,13 +254,13 @@ class SettingsCenterWindow:
 
     def _render_entry(self, entry: SettingEntry, category_title: str) -> None:
         assert self._row_frame is not None
-        row = ttk.Frame(self._row_frame, padding=(10, 8), style="S1.Surface.TFrame")
-        row.pack(fill="x", pady=(0, 6))
+        row = ttk.Frame(self._row_frame, padding=(14, 12), style="S1.Surface.TFrame")
+        row.pack(fill="x", pady=(0, 10))
         row.columnconfigure(0, weight=1)
         ttk.Label(row, text=entry.title, style="S1.RowTitle.TLabel").grid(row=0, column=0, sticky="w")
         ttk.Label(row, text=category_title, style="S1.SurfaceMuted.TLabel").grid(row=0, column=1, sticky="e", padx=(8, 0))
-        ttk.Label(row, text=entry.description, style="S1.Surface.TLabel", wraplength=560, justify="left").grid(
-            row=1, column=0, columnspan=2, sticky="w", pady=(3, 4),
+        ttk.Label(row, text=entry.description, style="S1.SurfaceMuted.TLabel", wraplength=560, justify="left").grid(
+            row=1, column=0, columnspan=2, sticky="w", pady=(5, 7),
         )
         status = self._status_for(entry.entry_id, entry)
         ttk.Label(row, text=status, style="S1.SurfaceMuted.TLabel", wraplength=520).grid(row=2, column=0, sticky="w")
@@ -285,7 +300,6 @@ class SettingsCenterWindow:
             )
         else:
             ttk.Button(row, text="尚未接入", state="disabled", style="S1.TButton").grid(row=2, column=1, sticky="e", padx=(8, 0))
-        ttk.Separator(row, style="S1.TSeparator").grid(row=3, column=0, columnspan=2, sticky="ew", pady=(8, 0))
 
     def _status_for(self, entry_id: str, entry: SettingEntry) -> str:
         value = self._statuses.get(entry_id)
@@ -488,3 +502,4 @@ class ShortcutEditor:
             self.window.destroy()
         except tk.TclError:
             pass
+

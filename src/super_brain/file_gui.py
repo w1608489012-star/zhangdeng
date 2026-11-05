@@ -20,6 +20,7 @@ from .tasking import (
     execute_file_search_and_audit,
 )
 from .ui_copy import decision_label, event_label, reason_label, safe_error_message, skill_label, state_label, task_state_label
+from .ui_preferences import create_scrolled_treeview
 
 
 class FileWorkspaceWindow:
@@ -60,32 +61,52 @@ class FileWorkspaceWindow:
         self.refresh_plans()
 
     def _build(self) -> None:
-        outer = ttk.Frame(self.window, padding=10)
-        outer.pack(fill="both", expand=True)
+        page = ttk.Frame(self.window, style="SB.TFrame")
+        page.pack(fill="both", expand=True)
+        self.page_canvas = tk.Canvas(
+            page, background=ttk.Style(self.window).lookup("SB.TFrame", "background"),
+            borderwidth=0, highlightthickness=0, takefocus=False,
+        )
+        self.page_canvas.pack(side="left", fill="both", expand=True)
+        self.page_scrollbar = ttk.Scrollbar(
+            page, orient="vertical", command=self.page_canvas.yview,
+        )
+        self.page_scrollbar.pack(side="right", fill="y")
+        self.page_canvas.configure(yscrollcommand=self.page_scrollbar.set)
+        outer = ttk.Frame(self.page_canvas, padding=10, style="SB.TFrame")
+        self._page_canvas_window = self.page_canvas.create_window(
+            (0, 0), window=outer, anchor="nw",
+        )
+        outer.bind("<Configure>", self._update_page_scrollregion, add="+")
+        self.page_canvas.bind("<Configure>", self._resize_page_content, add="+")
+        for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            self.page_canvas.bind(sequence, self._scroll_page, add="+")
+        self._page_content = outer
         ttk.Label(outer, text="本地文件搜索与安全整理", style="SB.PageTitle.TLabel").pack(anchor="w")
-        ttk.Label(
+        self.page_intro_label = ttk.Label(
             outer,
             text="仅按需扫描你登记的本地目录；搜索读取文件名和元数据，不读取正文。重命名逐项预览、再次确认并记录结果。",
-            wraplength=1050,
-        ).pack(anchor="w", pady=(0, 8))
+            wraplength=1050, style="SB.Subtitle.TLabel",
+        )
+        self.page_intro_label.pack(anchor="w", pady=(0, 8))
 
-        roots = ttk.LabelFrame(outer, text="授权目录", padding=8)
+        roots = ttk.LabelFrame(outer, text="授权目录", padding=8, style="SB.Card.TLabelframe")
         roots.pack(fill="x", pady=(0, 8))
         self.directory_var = tk.StringVar()
-        directory_row = ttk.Frame(roots)
+        directory_row = ttk.Frame(roots, style="SB.CardInner.TFrame")
         directory_row.pack(fill="x")
         self.directory_combo = ttk.Combobox(directory_row, textvariable=self.directory_var, state="readonly")
         self.directory_combo.pack(side="left", fill="x", expand=True)
         self.directory_combo.bind("<<ComboboxSelected>>", self._on_directory_selection_changed)
         ttk.Button(directory_row, text="登记本地目录…", command=self.register_directory).pack(side="left", padx=(6, 0))
-        permission_actions = ttk.Frame(roots)
+        permission_actions = ttk.Frame(roots, style="SB.CardInner.TFrame")
         permission_actions.pack(fill="x", pady=(6, 0))
         ttk.Button(permission_actions, text="停用 / 恢复目录", command=self.toggle_directory).pack(side="left")
         ttk.Button(permission_actions, text="切换搜索授权", command=lambda: self.toggle_grant("file.search", "filesystem.search")).pack(side="left", padx=(6, 0))
         ttk.Button(permission_actions, text="切换重命名授权", command=lambda: self.toggle_grant("file.rename", "filesystem.rename")).pack(side="left", padx=(6, 0))
         ttk.Button(permission_actions, text="切换打开目录授权", command=lambda: self.toggle_grant("filesystem.open_directory", "filesystem.open_directory")).pack(side="left", padx=(6, 0))
 
-        search = ttk.LabelFrame(outer, text="只读搜索条件", padding=8)
+        search = ttk.LabelFrame(outer, text="只读搜索条件", padding=8, style="SB.Card.TLabelframe")
         search.pack(fill="x", pady=(0, 8))
         self.keyword_var = tk.StringVar()
         self.extensions_var = tk.StringVar()
@@ -94,45 +115,70 @@ class FileWorkspaceWindow:
         self.after_var = tk.StringVar()
         self.before_var = tk.StringVar()
         self.sort_var = tk.StringVar(value="name")
-        row1 = ttk.Frame(search)
+        row1 = ttk.Frame(search, style="SB.CardInner.TFrame")
         row1.pack(fill="x")
         for label, variable, width in (
             ("名称关键词", self.keyword_var, 20),
             ("扩展名（逗号分隔）", self.extensions_var, 18),
-            ("最小字节数", self.minimum_size_var, 12),
-            ("最大字节数", self.maximum_size_var, 12),
         ):
             ttk.Label(row1, text=label).pack(side="left", padx=(0, 3))
             ttk.Entry(row1, textvariable=variable, width=width).pack(side="left", padx=(0, 10))
-        row2 = ttk.Frame(search)
-        row2.pack(fill="x", pady=(6, 0))
-        ttk.Label(row2, text="修改时间起（ISO 8601）").pack(side="left")
-        ttk.Entry(row2, textvariable=self.after_var, width=24).pack(side="left", padx=(4, 10))
-        ttk.Label(row2, text="止（ISO 8601）").pack(side="left")
-        ttk.Entry(row2, textvariable=self.before_var, width=24).pack(side="left", padx=(4, 10))
-        ttk.Label(row2, text="排序").pack(side="left")
+        self.advanced_filters_var = tk.BooleanVar(value=False)
+        self.advanced_filters_toggle = ttk.Checkbutton(
+            search, text="更多筛选条件（文件大小、修改时间）",
+            variable=self.advanced_filters_var, command=self._toggle_advanced_filters,
+        )
+        self.advanced_filters_toggle.pack(anchor="w", pady=(5, 0))
+        self.advanced_filters_frame = ttk.Frame(search, style="SB.CardInner.TFrame")
+        row2 = ttk.Frame(self.advanced_filters_frame, style="SB.CardInner.TFrame")
+        row2.pack(fill="x")
+        for label, variable, width in (
+            ("最小字节数", self.minimum_size_var, 12),
+            ("最大字节数", self.maximum_size_var, 12),
+        ):
+            ttk.Label(row2, text=label).pack(side="left", padx=(0, 3))
+            ttk.Entry(row2, textvariable=variable, width=width).pack(side="left", padx=(0, 10))
+        row3 = ttk.Frame(self.advanced_filters_frame, style="SB.CardInner.TFrame")
+        row3.pack(fill="x", pady=(5, 0))
+        ttk.Label(row3, text="修改时间起（ISO 8601）").pack(side="left")
+        ttk.Entry(row3, textvariable=self.after_var, width=24).pack(side="left", padx=(4, 10))
+        ttk.Label(row3, text="止（ISO 8601）").pack(side="left")
+        ttk.Entry(row3, textvariable=self.before_var, width=24).pack(side="left", padx=(4, 10))
+        row4 = ttk.Frame(search, style="SB.CardInner.TFrame")
+        row4.pack(fill="x", pady=(6, 0))
+        # The common name/extension filters and search actions remain visible;
+        # less-used size/time constraints are available on demand above.
+        self.search_filter_rows = (row1, row4)
+        ttk.Label(row4, text="排序").pack(side="left")
         ttk.Combobox(
-            row2, textvariable=self.sort_var, values=("name", "path", "size", "modified"),
+            row4, textvariable=self.sort_var, values=("name", "path", "size", "modified"),
             state="readonly", width=11,
         ).pack(side="left", padx=(4, 10))
         self.page_var = tk.IntVar(value=1)
-        ttk.Label(row2, text="每页").pack(side="left")
+        ttk.Label(row4, text="每页").pack(side="left")
         self.page_size_var = tk.StringVar(value="50")
         ttk.Combobox(
-            row2, textvariable=self.page_size_var, values=("25", "50", "100", "200"),
+            row4, textvariable=self.page_size_var, values=("25", "50", "100", "200"),
             state="readonly", width=6,
         ).pack(side="left", padx=4)
-        self.search_button = ttk.Button(row2, text="搜索", command=self.start_search)
+        self.search_button = ttk.Button(
+            row4, text="搜索", command=self.start_search, style="SB.Primary.TButton",
+        )
         self.search_button.pack(side="left", padx=(4, 4))
-        self.cancel_button = ttk.Button(row2, text="取消当前任务", command=self.cancel_active, state="disabled")
+        self.cancel_button = ttk.Button(row4, text="取消当前任务", command=self.cancel_active, state="disabled")
         self.cancel_button.pack(side="left")
-        self.retry_button = ttk.Button(row2, text="重试等待任务", command=self.retry_waiting, state="disabled")
+        self.retry_button = ttk.Button(row4, text="重试等待任务", command=self.retry_waiting, state="disabled")
         self.retry_button.pack(side="left", padx=(5, 0))
 
-        results_frame = ttk.LabelFrame(outer, text="搜索结果（支持单项或多项选择）", padding=6)
+        results_frame = ttk.LabelFrame(
+            outer, text="搜索结果（支持单项或多项选择）", padding=6, style="SB.Card.TLabelframe",
+        )
         results_frame.pack(fill="both", expand=True)
         columns = ("name", "extension", "size", "modified", "path")
-        self.results = ttk.Treeview(results_frame, columns=columns, show="headings", selectmode="extended")
+        self.results, self.results_vscroll, self.results_hscroll = create_scrolled_treeview(
+            results_frame, columns=columns, show="headings", selectmode="extended", horizontal=True,
+        )
+        self.results_frame = results_frame
         for name, label, width in (
             ("name", "文件名", 230), ("extension", "扩展名", 90),
             ("size", "字节数", 100), ("modified", "修改时间 UTC", 180),
@@ -140,60 +186,165 @@ class FileWorkspaceWindow:
         ):
             self.results.heading(name, text=label)
             self.results.column(name, width=width, anchor="w")
-        self.results.pack(fill="both", expand=True)
+        results_frame.bind("<Configure>", self._resize_result_columns, add="+")
         self.results.bind("<Double-1>", lambda _event: self.open_containing_directory())
 
-        result_controls = ttk.Frame(results_frame)
+        result_controls = ttk.Frame(results_frame, style="SB.CardInner.TFrame")
         result_controls.pack(fill="x", pady=(6, 0))
         self.result_status = tk.StringVar(value="尚未搜索")
-        ttk.Label(result_controls, textvariable=self.result_status).pack(side="left", fill="x", expand=True)
+        ttk.Label(result_controls, textvariable=self.result_status, style="SB.Subtitle.TLabel").pack(side="left", fill="x", expand=True)
         ttk.Button(result_controls, text="上一页", command=lambda: self.change_page(-1)).pack(side="left", padx=2)
         ttk.Button(result_controls, text="下一页", command=lambda: self.change_page(1)).pack(side="left", padx=2)
         ttk.Button(result_controls, text="打开文件所在目录", command=self.open_containing_directory).pack(side="left", padx=(6, 2))
         ttk.Button(result_controls, text="按扩展名整理建议", command=self.show_organization_suggestions).pack(side="left", padx=2)
 
-        rename = ttk.LabelFrame(outer, text="批量重命名预览", padding=8)
+        rename = ttk.LabelFrame(outer, text="批量重命名预览", padding=8, style="SB.Card.TLabelframe")
         rename.pack(fill="x", pady=(8, 4))
         self.rule_var = tk.StringVar(value="添加前缀")
         self.rule_value_var = tk.StringVar()
         self.replacement_var = tk.StringVar()
         self.sequence_var = tk.StringVar(value="1")
         self.width_var = tk.StringVar(value="3")
-        ttk.Label(rename, text="规则").pack(side="left")
+        rule_row = ttk.Frame(rename, style="SB.CardInner.TFrame")
+        rule_row.pack(fill="x")
+        ttk.Label(rule_row, text="规则").pack(side="left")
         ttk.Combobox(
-            rename, textvariable=self.rule_var,
+            rule_row, textvariable=self.rule_var,
             values=("添加前缀", "添加后缀", "查找并替换", "连续编号"),
             state="readonly", width=14,
         ).pack(side="left", padx=(4, 8))
-        ttk.Label(rename, text="前缀 / 后缀 / 查找文本").pack(side="left")
-        ttk.Entry(rename, textvariable=self.rule_value_var, width=20).pack(side="left", padx=4)
-        ttk.Label(rename, text="替换文本 / 编号前缀").pack(side="left")
-        ttk.Entry(rename, textvariable=self.replacement_var, width=18).pack(side="left", padx=4)
-        ttk.Label(rename, text="起始编号").pack(side="left")
-        ttk.Entry(rename, textvariable=self.sequence_var, width=5).pack(side="left", padx=3)
-        ttk.Label(rename, text="位数").pack(side="left")
-        ttk.Entry(rename, textvariable=self.width_var, width=4).pack(side="left", padx=3)
-        ttk.Button(rename, text="生成计划预览", command=self.preview_rename).pack(side="left", padx=(8, 2))
+        ttk.Label(rule_row, text="前缀 / 后缀 / 查找文本").pack(side="left")
+        ttk.Entry(rule_row, textvariable=self.rule_value_var, width=20).pack(side="left", padx=4)
+        value_row = ttk.Frame(rename, style="SB.CardInner.TFrame")
+        value_row.pack(fill="x", pady=(6, 0))
+        self.rename_input_rows = (rule_row, value_row)
+        ttk.Label(value_row, text="替换文本 / 编号前缀").pack(side="left")
+        ttk.Entry(value_row, textvariable=self.replacement_var, width=18).pack(side="left", padx=4)
+        ttk.Label(value_row, text="起始编号").pack(side="left")
+        ttk.Entry(value_row, textvariable=self.sequence_var, width=5).pack(side="left", padx=3)
+        ttk.Label(value_row, text="位数").pack(side="left")
+        ttk.Entry(value_row, textvariable=self.width_var, width=4).pack(side="left", padx=3)
+        self.rename_preview_button = ttk.Button(rename, text="生成计划预览", command=self.preview_rename)
+        self.rename_preview_button.pack(anchor="e", pady=(6, 0))
         ttk.Label(
             outer,
             text="规则默认保留扩展名。系统目录、网络/云同步目录、链接和跨目录移动不支持；不覆盖已有文件。",
+            style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(0, 8))
 
-        history = ttk.LabelFrame(outer, text="最近文件任务与恢复检查", padding=6)
+        history = ttk.LabelFrame(outer, text="最近文件任务与恢复检查", padding=6, style="SB.Card.TLabelframe")
         history.pack(fill="x")
-        self.plans = ttk.Treeview(history, columns=("state", "created", "count"), show="headings", height=4)
+        self.plans, self.plans_vscroll, self.plans_hscroll = create_scrolled_treeview(
+            history, columns=("state", "created", "count"), show="headings", height=4,
+        )
         for key, label, width in (
             ("state", "当前状态", 180), ("created", "创建时间", 220), ("count", "项目数", 90),
         ):
             self.plans.heading(key, text=label)
             self.plans.column(key, width=width, anchor="w")
-        self.plans.pack(fill="x")
-        plan_buttons = ttk.Frame(history)
+        plan_buttons = ttk.Frame(history, style="SB.CardInner.TFrame")
         plan_buttons.pack(fill="x", pady=(4, 0))
         ttk.Button(plan_buttons, text="刷新任务", command=self.refresh_plans).pack(side="left")
         ttk.Button(plan_buttons, text="检查异常中断文件状态", command=self.inspect_selected_recovery).pack(side="left", padx=4)
         ttk.Button(plan_buttons, text="重新预览可安全继续项", command=self.prepare_selected_recovery).pack(side="left")
         ttk.Button(plan_buttons, text="查看详细记录（高级）", command=self.show_selected_plan_details).pack(side="left", padx=4)
+
+        self._bind_page_scroll_support(outer)
+        self._update_page_scrollregion()
+
+    def _toggle_advanced_filters(self) -> None:
+        if self.advanced_filters_var.get():
+            self.advanced_filters_frame.pack(fill="x", pady=(4, 0), before=self.search_filter_rows[1])
+        else:
+            self.advanced_filters_frame.pack_forget()
+        try:
+            self.window.after_idle(self._update_page_scrollregion)
+        except tk.TclError:
+            self._update_page_scrollregion()
+
+    def _resize_result_columns(self, _event=None) -> None:
+        try:
+            available = max(360, self.results.winfo_width() - 2)
+            widths = {
+                "name": max(100, int(available * 0.20)),
+                "extension": max(55, int(available * 0.08)),
+                "size": max(65, int(available * 0.10)),
+                "modified": max(110, int(available * 0.17)),
+            }
+            widths["path"] = max(100, available - sum(widths.values()))
+            for name, width in widths.items():
+                self.results.column(name, width=width)
+        except (AttributeError, tk.TclError, TypeError, ValueError):
+            pass
+
+    def _update_page_scrollregion(self, _event=None) -> None:
+        try:
+            self.page_canvas.configure(scrollregion=self.page_canvas.bbox("all"))
+        except tk.TclError:
+            pass
+
+    def _resize_page_content(self, event) -> None:
+        try:
+            self.page_canvas.itemconfigure(self._page_canvas_window, width=max(1, event.width))
+            self.page_intro_label.configure(wraplength=max(320, event.width - 24))
+            self._update_page_scrollregion()
+        except tk.TclError:
+            pass
+
+    def _bind_page_scroll_support(self, widget) -> None:
+        try:
+            if not isinstance(widget, (tk.Listbox, tk.Text, ttk.Treeview, ttk.Combobox, ttk.Spinbox)):
+                for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+                    widget.bind(sequence, self._scroll_page, add="+")
+            widget.bind("<FocusIn>", self._reveal_page_focus, add="+")
+            for child in widget.winfo_children():
+                self._bind_page_scroll_support(child)
+        except tk.TclError:
+            pass
+
+    def _scroll_page(self, event):
+        try:
+            if getattr(event, "num", None) == 4:
+                amount = -1
+            elif getattr(event, "num", None) == 5:
+                amount = 1
+            else:
+                delta = int(getattr(event, "delta", 0) or 0)
+                amount = -1 if delta > 0 else 1
+                if delta and abs(delta) >= 120:
+                    amount = -max(1, abs(delta) // 120) if delta > 0 else max(1, abs(delta) // 120)
+            self.page_canvas.yview_scroll(amount, "units")
+        except (tk.TclError, TypeError, ValueError):
+            pass
+        return "break"
+
+    def _reveal_page_focus(self, event) -> None:
+        try:
+            self.page_canvas.update_idletasks()
+            widget = event.widget
+            top = self.page_canvas.canvasy(
+                widget.winfo_rooty() - self.page_canvas.winfo_rooty(),
+            )
+            bottom = top + max(1, widget.winfo_height())
+            visible_top = self.page_canvas.canvasy(0)
+            visible_height = max(1, self.page_canvas.winfo_height())
+            visible_bottom = visible_top + visible_height
+            content_height = max(1, self._page_content.winfo_height())
+            if top < visible_top:
+                self.page_canvas.yview_moveto(max(0.0, top / content_height))
+            elif bottom > visible_bottom:
+                target = max(0.0, (bottom - visible_height) / content_height)
+                self.page_canvas.yview_moveto(min(1.0, target))
+        except (AttributeError, tk.TclError, TypeError, ValueError):
+            pass
+
+    def apply_theme_background(self, background: str) -> None:
+        """Keep the non-ttk scroll surface aligned with the shared UI theme."""
+        try:
+            self.page_canvas.configure(background=background)
+            self.window.configure(background=background)
+        except tk.TclError:
+            pass
 
     def _selected_directory(self) -> dict | None:
         index = self.directory_combo.current()
@@ -844,25 +995,32 @@ class FileWorkspaceWindow:
         ttk.Label(
             dialog,
             text=f"计划版本 {preview.plan_version}｜共 {len(preview.items)} 项。仅在再次确认后执行；每项写入前会重新检查权限、路径与文件身份。",
-            wraplength=860,
+            wraplength=860, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", padx=10, pady=8)
-        view = ttk.Treeview(dialog, columns=("source", "destination", "detail"), show="headings", height=16)
+        view, view_vscroll, view_hscroll = create_scrolled_treeview(
+            dialog, columns=("source", "destination", "detail"), show="headings", height=16,
+            horizontal=True,
+        )
         view.heading("source", text="原路径")
         view.heading("destination", text="目标路径")
         view.heading("detail", text="预检")
         view.column("source", width=340)
         view.column("destination", width=340)
         view.column("detail", width=180)
-        view.pack(fill="both", expand=True, padx=10, pady=4)
         for item in preview.items:
             view.insert("", "end", values=(item.source_path, item.destination_path, item.detail))
         if preview.conflicts:
-            notes = tk.Text(dialog, height=min(5, max(2, len(preview.conflicts))), wrap="word")
-            notes.pack(fill="x", padx=10, pady=4)
+            notes_frame = ttk.Frame(dialog, padding=(10, 4), style="SB.TFrame")
+            notes_frame.pack(fill="x")
+            notes = tk.Text(notes_frame, height=min(5, max(2, len(preview.conflicts))), wrap="word")
+            notes_vscroll = ttk.Scrollbar(notes_frame, orient="vertical", command=notes.yview)
+            notes.configure(yscrollcommand=notes_vscroll.set)
+            notes_vscroll.pack(side="right", fill="y")
+            notes.pack(side="left", fill="x", expand=True)
             notes.insert("1.0", "未纳入计划的冲突项：\n" + "\n".join(preview.conflicts[:20]))
             notes.configure(state="disabled")
 
-        buttons = ttk.Frame(dialog, padding=8)
+        buttons = ttk.Frame(dialog, padding=8, style="SB.TFrame")
         buttons.pack(fill="x")
 
         def cancel_plan() -> None:
@@ -1075,10 +1233,13 @@ class FileWorkspaceWindow:
         dialog.title("文件任务详细记录（高级）")
         dialog.transient(self.window)
         dialog.geometry("760x520")
-        body = ttk.Frame(dialog, padding=10)
+        body = ttk.Frame(dialog, padding=10, style="SB.TFrame")
         body.pack(fill="both", expand=True)
         view = tk.Text(body, wrap="word", height=20)
-        view.pack(fill="both", expand=True)
+        view_vscroll = ttk.Scrollbar(body, orient="vertical", command=view.yview)
+        view.configure(yscrollcommand=view_vscroll.set)
+        view_vscroll.pack(side="right", fill="y")
+        view.pack(side="left", fill="both", expand=True)
         view.insert("1.0", "\n".join(lines))
         view.configure(state="disabled")
         ttk.Button(body, text="关闭", command=dialog.destroy).pack(anchor="e", pady=(6, 0))
@@ -1206,4 +1367,5 @@ class FileWorkspaceWindow:
                 self.window.destroy()
         except tk.TclError:
             pass
+
 

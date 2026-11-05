@@ -1,0 +1,42 @@
+{
+  "capture": "home-light-1366x768.png",
+  "capture_sha256": "a036e1b5e6956898adb174926d7130878e0462753d3ec1d5e742e69376d65f28",
+  "product_commit_sha": "d8c4e3aa41bffeaab5663fa339b2e65b4265f01e",
+  "product_app_py_blob_sha": "401a3ccbd2887b16c487e26ea8582ee92c05aa61",
+  "runtime_source": "SuperBrainApp._build_widgets actual Tk/ttk widget tree",
+  "capture_source": "Win32 BitBlt from this Tk HWND client DC only",
+  "title_bar": "Native Windows title bar excluded; capture is exact Tk client area",
+  "synthetic_data": true,
+  "business_callbacks": "Inert; no route, monitor, file, app, database, or system action executed",
+  "data_state": {
+    "cpu": "等待采样",
+    "memory": "等待采样",
+    "frequency": "等待采样",
+    "power": "未知",
+    "monitor": "监测已暂停",
+    "history": "暂无已保存异常记录。"
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "windows_build": "10.0.26300",
+    "python": "3.12.4",
+    "python_architecture": "64bit",
+    "tk": "8.6.14",
+    "screen_tk_pixels": [
+      1536,
+      864
+    ],
+    "window_client_tk_pixels": [
+      1366,
+      768
+    ],
+    "capture_client_pixels": [
+      1366,
+      768
+    ],
+    "window_dpi": 96,
+    "tk_scaling": 1.334646962233169,
+    "theme": "light",
+    "density": "standard"
+  }
+}

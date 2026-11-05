@@ -9,7 +9,14 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from .s1_ui_theme import font_family_for, tokens_for_theme
+from .s1_ui_theme import (
+    FONT_BODY_PT,
+    FONT_DETAIL_PT,
+    FONT_SECTION_PT,
+    FONT_TITLE_PT,
+    font_family_for,
+    tokens_for_theme,
+)
 
 PREFERENCES_VERSION = 1
 MAX_PREFERENCES_BYTES = 4096
@@ -188,7 +195,8 @@ def ui_palette(preferences: UIPreferences) -> dict[str, str]:
         "muted": tokens.muted,
         "accent": tokens.selection_bg,
         "accent_fg": tokens.selection_fg,
-        "hover": "#324157" if preferences.theme == "dark" else "#E7ECF5",
+        "hover": "#324157" if preferences.theme == "dark" else "#E8EEF9",
+        "primary_hover": "#9BADEF" if preferences.theme == "dark" else "#415FC9",
         "field": tokens.field,
         "border": tokens.border,
         "focus": tokens.focus,
@@ -207,8 +215,8 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
             font_family = font_family_for(style.master)
         except Exception:
             font_family = "TkDefaultFont"
-    body_font = (font_family, 10)
-    detail_font = (font_family, 10)
+    body_font = (font_family, FONT_BODY_PT)
+    detail_font = (font_family, FONT_DETAIL_PT)
     pad = (5, 2) if preferences.density == "compact" else (9, 5)
     rowheight = 27 if preferences.density == "compact" else 33
     try:
@@ -223,7 +231,7 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
     style.configure(
         "TButton", background=palette["surface"], foreground=palette["fg"],
         bordercolor=palette["border"], focuscolor=palette["focus"],
-        focusthickness=2, padding=pad, font=detail_font,
+        focusthickness=2, borderwidth=1, relief="flat", padding=pad, font=body_font,
     )
     style.map(
         "TButton",
@@ -269,39 +277,49 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
     )
     style.configure(
         "TLabelframe", background=palette["bg"], foreground=palette["fg"],
-        bordercolor=palette["border"], padding=pad,
+        bordercolor=palette["border"], borderwidth=0, relief="flat", padding=pad,
     )
     style.configure(
         "TLabelframe.Label", background=palette["bg"], foreground=palette["fg"],
-        font=(font_family, 10, "bold"),
+        font=(font_family, FONT_DETAIL_PT, "bold"),
     )
     style.configure(
         "Treeview", background=palette["surface"], fieldbackground=palette["surface"],
         foreground=palette["fg"], rowheight=rowheight, font=body_font,
+        bordercolor=palette["border"], borderwidth=0, relief="flat",
+        focuscolor=palette["focus"], focusthickness=2,
     )
     style.map(
         "Treeview",
         background=[("selected", palette["accent"])],
         foreground=[("selected", palette["accent_fg"])],
+        bordercolor=[("focus", palette["focus"])],
     )
     style.configure(
         "Treeview.Heading", background=palette["bg"], foreground=palette["fg"],
-        font=(font_family, 10, "bold"), padding=pad,
+        font=(font_family, FONT_DETAIL_PT, "bold"), padding=(10, 7),
+        borderwidth=0, relief="flat", bordercolor=palette["border"],
     )
     style.map(
         "Treeview.Heading",
         background=[("active", palette["hover"])],
         foreground=[("active", palette["fg"])],
     )
-    style.configure("TNotebook", background=palette["bg"], bordercolor=palette["border"])
+    style.configure(
+        "TNotebook", background=palette["bg"], bordercolor=palette["border"],
+        borderwidth=0, relief="flat",
+    )
     style.configure(
         "TNotebook.Tab", background=palette["surface"], foreground=palette["fg"],
-        padding=pad, font=body_font,
+        padding=(10, 7) if preferences.density == "compact" else (14, 9),
+        font=body_font, borderwidth=0, relief="flat",
+        focuscolor=palette["focus"], focusthickness=2,
     )
     style.map(
         "TNotebook.Tab",
         background=[("selected", palette["bg"]), ("active", palette["hover"])],
         foreground=[("selected", palette["fg"]), ("active", palette["fg"])],
+        bordercolor=[("focus", palette["focus"])],
     )
     style.configure(
         "Horizontal.TProgressbar", background=palette["focus"],
@@ -310,17 +328,18 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
 
     style.configure("SB.TFrame", background=palette["bg"])
     style.configure("SB.CardInner.TFrame", background=palette["surface"])
+    style.configure("SB.Paned.TPanedwindow", background=palette["bg"], borderwidth=0, relief="flat")
     style.configure(
         "SB.Title.TLabel", background=palette["bg"], foreground=palette["fg"],
-        font=(font_family, 20, "bold"),
+        font=(font_family, FONT_TITLE_PT, "bold"),
     )
     style.configure(
         "SB.PageTitle.TLabel", background=palette["bg"], foreground=palette["fg"],
-        font=(font_family, 16, "bold"),
+        font=(font_family, FONT_TITLE_PT, "bold"),
     )
     style.configure(
         "SB.Section.TLabel", background=palette["bg"], foreground=palette["fg"],
-        font=(font_family, 13, "bold"),
+        font=(font_family, FONT_SECTION_PT, "bold"),
     )
     style.configure(
         "SB.Subtitle.TLabel", background=palette["bg"], foreground=palette["muted"],
@@ -328,23 +347,24 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
     )
     style.configure(
         "SB.Value.TLabel", background=palette["surface"], foreground=palette["fg"],
-        font=(font_family, 13, "bold"),
+        font=(font_family, FONT_SECTION_PT, "bold"),
     )
     style.configure("SB.Body.TLabel", background=palette["surface"], foreground=palette["fg"], font=body_font)
     style.configure("SB.Muted.TLabel", background=palette["surface"], foreground=palette["muted"], font=detail_font)
     style.configure("SB.Subdued.TLabel", background=palette["bg"], foreground=palette["muted"], font=detail_font)
     style.configure(
         "SB.Card.TLabelframe", background=palette["surface"], foreground=palette["fg"],
-        padding=pad, bordercolor=palette["border"], borderwidth=1, relief="solid",
+        padding=pad, bordercolor=palette["border"], borderwidth=0, relief="flat",
     )
     style.configure(
         "SB.Card.TLabelframe.Label", background=palette["surface"],
-        foreground=palette["fg"], font=(font_family, 10, "bold"),
+        foreground=palette["fg"], font=(font_family, FONT_DETAIL_PT, "bold"),
     )
     style.configure(
         "SB.Nav.TButton", anchor="w", background=palette["surface"],
         foreground=palette["fg"], bordercolor=palette["border"],
-        focuscolor=palette["focus"], focusthickness=2, padding=pad, font=body_font,
+        focuscolor=palette["focus"], focusthickness=2, borderwidth=1,
+        relief="flat", padding=pad, font=body_font,
     )
     style.map(
         "SB.Nav.TButton",
@@ -354,12 +374,51 @@ def configure_ui_styles(style, preferences: UIPreferences, font_family: str | No
                     ("active", palette["fg"])],
         bordercolor=[("focus", palette["focus"]), ("pressed", palette["focus"])],
     )
+    style.configure(
+        "SB.Primary.TButton", background=palette["accent"],
+        foreground=palette["accent_fg"], bordercolor=palette["accent"],
+        focuscolor=palette["focus"], focusthickness=2, borderwidth=1,
+        relief="flat", padding=pad, font=body_font,
+    )
+    style.map(
+        "SB.Primary.TButton",
+        background=[("disabled", palette["surface"]),
+                    ("pressed", palette["primary_hover"]),
+                    ("active", palette["accent"])],
+        foreground=[("disabled", palette["muted"]),
+                    ("pressed", palette["accent_fg"]),
+                    ("active", palette["accent_fg"])],
+        bordercolor=[("focus", palette["focus"]), ("pressed", palette["focus"])],
+    )
+
     for style_name, color in (
         ("SB.Success.TLabel", palette["success"]),
         ("SB.Warning.TLabel", palette["warning"]),
         ("SB.Error.TLabel", palette["error"]),
     ):
         style.configure(style_name, background=palette["bg"], foreground=color, font=body_font)
+
+
+def create_scrolled_treeview(parent, *args, horizontal: bool = False, **kwargs):
+    """Create a Treeview with a visible native vertical bar and optional horizontal bar."""
+    from tkinter import ttk
+
+    container = ttk.Frame(parent, style="SB.CardInner.TFrame")
+    container.pack(fill="both", expand=True)
+    kwargs.setdefault("style", "Treeview")
+    tree = ttk.Treeview(container, *args, **kwargs)
+    vertical = ttk.Scrollbar(container, orient="vertical", command=tree.yview)
+    tree.configure(yscrollcommand=vertical.set)
+    tree.grid(row=0, column=0, sticky="nsew")
+    vertical.grid(row=0, column=1, sticky="ns")
+    container.grid_rowconfigure(0, weight=1)
+    container.grid_columnconfigure(0, weight=1)
+    horizontal_scrollbar = None
+    if horizontal:
+        horizontal_scrollbar = ttk.Scrollbar(container, orient="horizontal", command=tree.xview)
+        tree.configure(xscrollcommand=horizontal_scrollbar.set)
+        horizontal_scrollbar.grid(row=1, column=0, sticky="ew")
+    return tree, vertical, horizontal_scrollbar
 
 
 def apply_preferences(style, root, preferences: UIPreferences) -> None:
@@ -379,9 +438,14 @@ def apply_preferences(style, root, preferences: UIPreferences) -> None:
             ("*selectBackground", palette["accent"]), ("*selectForeground", palette["accent_fg"]),
             ("*insertBackground", palette["fg"]), ("*highlightBackground", palette["border"]),
             ("*highlightColor", palette["focus"]),
+            ("*Text.relief", "flat"), ("*Text.borderWidth", 0),
+            ("*Text.highlightThickness", 1), ("*Text.padX", 7), ("*Text.padY", 5),
+            ("*Listbox.relief", "flat"), ("*Listbox.borderWidth", 0),
+            ("*Listbox.highlightThickness", 1),
+            ("*Listbox.selectBorderWidth", 0),
         ):
             root.option_add(pattern, color, "userDefault")
-        root.option_add("*Font", (font_family_for(root), 10), "userDefault")
+        root.option_add("*Font", (font_family_for(root), FONT_BODY_PT), "userDefault")
     except Exception:
         pass
     try:
@@ -406,6 +470,8 @@ def apply_preferences(style, root, preferences: UIPreferences) -> None:
                     widget.configure(background=background)
                 if widget_class in {"Label", "Button", "Entry", "Listbox", "Text"}:
                     widget.configure(foreground=palette["fg"])
+                if widget_class in {"Label", "Button", "Entry", "Listbox", "Text", "Checkbutton", "Radiobutton"}:
+                    widget.configure(font=(font_family_for(root), FONT_BODY_PT))
                 if widget_class in {"Entry", "Text"}:
                     widget.configure(insertbackground=palette["fg"])
                 if widget_class in {"Entry", "Text", "Listbox"}:
@@ -422,9 +488,19 @@ def apply_preferences(style, root, preferences: UIPreferences) -> None:
                     widget.configure(
                         highlightbackground=palette["border"],
                         highlightcolor=palette["focus"],
+                        highlightthickness=1, borderwidth=0, relief="flat",
+                        selectborderwidth=0,
+                    )
+                elif widget_class == "Text":
+                    widget.configure(
+                        highlightbackground=palette["border"],
+                        highlightcolor=palette["focus"],
+                        highlightthickness=1, borderwidth=0, relief="flat",
+                        padx=7, pady=5,
                     )
             except Exception:
                 pass
     except Exception:
         pass
+
 

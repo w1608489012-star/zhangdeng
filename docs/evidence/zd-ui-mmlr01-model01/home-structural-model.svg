@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1366" height="768" viewBox="0 0 1366 768" role="img" aria-labelledby="title desc">
+<title id="title">掌灯首页灰阶结构模型</title>
+<desc id="desc">依据已批准原稿重建：首页左侧品牌导航、顶部命令搜索、上排设备状态与运行概况、下排常用操作与近期记录。数据位置均为真实数据占位，不含演示数值。</desc>
+<defs><style>
+text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#202020}
+.small{font-size:13px}.body{font-size:15px}.section{font-size:18px;font-weight:700}.title{font-size:26px;font-weight:700}.muted{fill:#555}
+.outline{stroke:#333;stroke-width:2}.thin{stroke:#777;stroke-width:1.2}
+</style></defs>
+<rect width="1366" height="768" fill="#fff"/>
+<rect x="10" y="10" width="1346" height="748" rx="5" fill="#fff" class="outline"/>
+<rect x="11" y="11" width="1344" height="34" fill="#e5e5e5"/>
+<line x1="11" y1="45" x2="1355" y2="45" class="thin"/>
+<text x="30" y="34" class="small">掌灯</text>
+<line x1="1260" y1="28" x2="1272" y2="28" class="thin"/><rect x="1292" y="21" width="12" height="12" fill="none" class="thin"/><path d="M1324 21 L1336 33 M1336 21 L1324 33" class="thin"/>
+<!-- Original left brand/navigation column -->
+<rect x="11" y="45" width="267" height="712" fill="#ededed"/><line x1="278" y1="45" x2="278" y2="757" class="thin"/>
+<circle cx="56" cy="91" r="18" fill="#f7f7f7" class="outline"/><path d="M48 94 L56 76 L64 94 Z M52 95 L52 102 M60 95 L60 102" fill="none" class="thin"/>
+<text x="84" y="98" class="section">掌灯</text><text x="32" y="137" class="small muted">主导航 · 五项固定顺序</text>
+<rect x="24" y="153" width="240" height="44" rx="5" fill="#cfcfcf" stroke="#333" stroke-width="1.5"/>
+<text x="52" y="181" class="body" font-weight="700">⌂　工作台</text><text x="52" y="231" class="body">▣　设备监测</text><text x="52" y="281" class="body">▤　工作空间</text><text x="52" y="331" class="body">▦　应用与权限</text><text x="52" y="381" class="body">⚙　设置与状态</text>
+<line x1="27" y1="413" x2="261" y2="413" class="thin"/><text x="52" y="446" class="body">全部功能</text>
+<line x1="27" y1="646" x2="261" y2="646" class="thin"/>
+<path d="M15 720 Q75 666 128 719 Q186 668 278 715 L278 757 L11 757 Z" fill="#dcdcdc" stroke="#777" stroke-width="1.2"/>
+<path d="M64 711 L74 670 L86 711 M69 680 L81 680 M67 689 L83 689 M63 711 L87 711" fill="none" stroke="#333" stroke-width="1.5"/>
+<text x="99" y="737" class="small muted">原稿品牌插画区</text>
+<!-- Search in the global content header -->
+<rect x="278" y="45" width="1077" height="72" fill="#fafafa"/><line x1="278" y1="117" x2="1355" y2="117" class="thin"/>
+<rect x="315" y="62" width="610" height="39" rx="18" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<circle cx="339" cy="81" r="7" fill="none" class="thin"/><line x1="344" y1="86" x2="350" y2="92" class="thin"/>
+<text x="363" y="87" class="body muted">搜索功能、文件、设备…</text>
+<rect x="850" y="68" width="61" height="26" rx="12" fill="#e5e5e5" stroke="#777" stroke-width="1"/><text x="860" y="86" class="small">Ctrl+K</text>
+<!-- Page heading and reserved original brand motif -->
+<text x="315" y="161" class="title">本机工作台</text><text x="315" y="188" class="body muted">快速掌握本机状态，进入高效的工作节奏。</text>
+<rect x="955" y="128" width="347" height="104" rx="6" fill="#fafafa" stroke="#999" stroke-dasharray="6 5"/>
+<circle cx="1212" cy="163" r="20" fill="#e7e7e7" stroke="#777"/>
+<path d="M970 220 Q1035 189 1094 216 Q1154 181 1210 215 Q1260 188 1302 214" fill="none" stroke="#777" stroke-width="2"/>
+<text x="974" y="151" class="small muted">原稿右上品牌山形 / 日光留白</text>
+<!-- First row -->
+<rect x="315" y="248" width="493" height="174" rx="7" fill="#f7f7f7" class="outline"/>
+<text x="339" y="280" class="section">设备状态</text><rect x="650" y="260" width="139" height="30" rx="15" fill="#e5e5e5" stroke="#555"/><text x="662" y="280" class="small">监测状态 · 真实数据</text>
+<rect x="343" y="306" width="105" height="72" rx="4" fill="#ececec" class="thin"/><rect x="354" y="316" width="83" height="50" fill="#fff" class="thin"/><line x1="347" y1="383" x2="444" y2="383" class="thin"/>
+<text x="467" y="322" class="body" font-weight="700">本机信息（有效采样后）</text><text x="467" y="347" class="small muted">设备型号与规格：仅使用现有真实来源</text><text x="467" y="377" class="body">查看设备详情 →</text>
+<rect x="467" y="387" width="200" height="26" rx="4" fill="#e4e4e4" stroke="#555"/><text x="478" y="405" class="small">开始 / 停止监测</text>
+<rect x="824" y="248" width="493" height="174" rx="7" fill="#f7f7f7" class="outline"/>
+<text x="848" y="280" class="section">运行概况</text><text x="848" y="306" class="small muted">有效样本填值；无样本则显示等待/未知</text>
+<line x1="945" y1="320" x2="945" y2="404" class="thin"/><line x1="1042" y1="320" x2="1042" y2="404" class="thin"/><line x1="1139" y1="320" x2="1139" y2="404" class="thin"/>
+<text x="850" y="345" class="small">CPU</text><text x="850" y="376" class="body">真实值 / 未知</text><text x="949" y="345" class="small">内存</text><text x="949" y="376" class="body">真实值 / 未知</text><text x="1047" y="345" class="small">当前频率</text><text x="1047" y="376" class="body">真实值 / 未知</text><text x="1146" y="345" class="small">电源</text><text x="1146" y="376" class="body">真实值 / 未知</text>
+<!-- Second row -->
+<rect x="315" y="438" width="459" height="252" rx="7" fill="#f7f7f7" class="outline"/><text x="339" y="472" class="section">常用操作</text>
+<rect x="337" y="489" width="202" height="76" rx="5" fill="#d6d6d6" class="outline"/><text x="356" y="516" class="body" font-weight="700">打开工作空间 →</text><text x="356" y="542" class="small">仅进入现有编辑与预览流程</text>
+<rect x="550" y="489" width="202" height="76" rx="5" fill="#fff" class="thin"/><text x="569" y="516" class="body" font-weight="700">管理应用与权限 →</text><text x="569" y="542" class="small">进入现有登记与授权流程</text>
+<rect x="337" y="578" width="202" height="76" rx="5" fill="#fff" class="thin"/><text x="356" y="605" class="body" font-weight="700">查看设备监测 →</text><text x="356" y="631" class="small">进入现有趋势/监测页</text>
+<rect x="550" y="578" width="202" height="76" rx="5" fill="#fff" class="thin"/><text x="569" y="605" class="body" font-weight="700">打开设置 →</text><text x="569" y="631" class="small">进入现有设置窗口</text>
+<rect x="790" y="438" width="527" height="252" rx="7" fill="#f7f7f7" class="outline"/>
+<text x="814" y="472" class="section">近期记录</text><text x="814" y="496" class="small muted">仅显示已有本地记录</text><text x="1261" y="472" class="small">查看全部 →</text>
+<rect x="814" y="514" width="479" height="142" rx="4" fill="#fff" stroke="#888" stroke-dasharray="5 4"/>
+<text x="837" y="550" class="body">空状态：暂无已保存的设备事件</text><text x="837" y="578" class="small muted">有数据时仅呈现真实事件摘要与记录时间</text><text x="837" y="610" class="small muted">不展示草图中的示例活动或时间</text>
+<text x="1072" y="731" class="small muted">1366×768 结构画布｜灰阶模型｜非 Tk 截图</text>
+</svg>

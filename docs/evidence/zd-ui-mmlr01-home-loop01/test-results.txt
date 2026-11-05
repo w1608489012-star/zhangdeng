@@ -1,0 +1,31 @@
+ZD-UI-MMLR01-HOME-LOOP02 validation record
+Product source SHA: d8c4e3aa41bffeaab5663fa339b2e65b4265f01e
+Product file blob: src/super_brain/app.py 401a3ccbd2887b16c487e26ea8582ee92c05aa61
+Environment: Windows 11 build 26300; Python 3.12.4 x64; Tk 8.6.14
+
+Compilation:
+  python -m py_compile src/super_brain/app.py tests/test_zd_ui_mmlr01_home_loop01.py tests/test_g6b_win01_fix01_layout.py
+  Result: PASS
+  python -m compileall -q src tests
+  Result: PASS
+
+Targeted regression:
+  $env:PYTHONPATH='src'; python -m pytest -q -rs tests/test_zd_ui_mmlr01_home_loop01.py tests/test_g6b_win01_fix01_layout.py
+  Result: 10 passed, 0 skipped, 0 failed (5.43 s)
+  Coverage includes 1366×768 and 1450×800 two-column composition; 900×650 metric/status widths and placements; 640×500 scrolling; all four existing action callbacks; Ctrl+K and quick control; monitoring/exit callbacks; truthful unknown values; in-place light/dark refresh; primary action visibility and full first description visibility in the compact canvas; overview row height <=270 px.
+
+Real Tk capture:
+  python docs/evidence/zd-ui-mmlr01-home-loop01/capture_home.py --product-sha d8c4e3aa41bffeaab5663fa339b2e65b4265f01e --app-blob-sha 401a3ccbd2887b16c487e26ea8582ee92c05aa61
+  Result: 4/4 captures PASS at exact client sizes 1366×768 light, 1366×768 dark, 900×650 light, 1450×800 light. Each screenshot's SHA-256 is recorded in its JSON sidecar and the manifest. Capture source is the Tk HWND client DC only; callbacks are inert and data are synthetic empty/unknown state.
+
+Raw run summary:
+  platform win32; Python 3.12.4; pytest 7.4.4; 10 tests passed in 5.43 seconds.
+  The initial compact-layout run exposed a provisional <=250 px card-height assertion that did not represent user-visible clipping. Geometry inspection measured the row at 268 px and found the action description clipped by 7 px. The final implementation reduced the row from 289 to 268 px and the final test checks actual button/description viewport bounds, while retaining an explicit <=270 px regression bound.
+
+Full Windows Server CI:
+  NOT RUN. This bounded pass does not reuse or imply an older SHA's CI result. The current request did not require a new full CI run.
+
+Target Windows 11 standard-account UAT and physical DPI validation:
+  NOT VERIFIED. Captured-window DPI reported 96 while Tk scaling was 1.3346469622; the actual display-scale behavior remains unknown.
+
+No EXE was built. No real user database, files, hardware sample, or live service was used.

@@ -213,7 +213,8 @@ def test_stopped_monitor_marks_last_sample_as_historical():
         setattr(app, name, Var())
     status = SuperBrainApp._refresh_control_status(app)
     assert status.sample_freshness == "新鲜"
-    assert app.cpu_var.get().startswith("最近样本（非实时）")
+    assert app.freshness_var.get() == "最近样本 · 非实时"
+    assert app.cpu_var.get() == "10.0%"
 
 
 def test_brand_metadata_and_static_assets_are_present():

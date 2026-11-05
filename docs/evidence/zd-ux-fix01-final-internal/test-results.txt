@@ -1,0 +1,37 @@
+ZD-UX-FIX01｜精确候选内部回归记录
+被测产品代码 SHA：5ed9ab2ea1f173cd6ce1e2db099764628d6b2edc
+PR #35：Draft；base zd-ui-copy01@05757caca69c8e86ced627250c488fac116b4138
+环境：Windows Codex desktop；Python 3.12.4；Tk 8.6.14
+数据：候选验证副本、合成 SQLite/文件、新建 TEMP；未触碰正式用户数据。
+
+静态编译：
+python -m compileall -q src tests
+结果：PASS（exit code 0）。从 GitHub 精确取回的候选 app.py 语法编译也 PASS。前候选 a8fb2f80 的 app.py 在设备档案 Label 的 text 与 wraplength 参数间缺逗号，已在 5ed9ab2e 定点补回。
+
+候选定向回归：
+python -m pytest -q -ra tests/test_zd_ux_fix01_visual_hierarchy.py tests/test_zd_ui_s1_theme.py tests/test_sb005e_navigation.py tests/test_g6b_win01_fix01_layout.py tests/test_g6b_win01_fix02_monitor_poll.py tests/test_v04c.py tests/test_workflow.py tests/test_sb006c_g1.py tests/test_v04a.py tests/test_sb007b_g3_personal_knowledge.py tests/test_sb007c_g4_personal_skill_templates.py
+结果：218 passed, 5 skipped, 0 failed（35.89s）。
+
+全量本机候选回归：
+python -m pytest -q -ra tests
+结果：722 passed, 17 skipped, 7 failed（97.95s）。
+使用的是 PR base 05757caca69c8e86ced627250c488fac116b4138 加候选源/测试文件的隔离副本；精确从 5ed9ab2e 拉取的 app.py 覆盖到副本。文件操作核心源和 test_v03b 与 PR 分支 blob 核对相同。这是本机候选副本结果，不是 GitHub Actions CI。
+
+7 项失败（全部 tests/test_v03b.py）：
+- FileSkillsTests.test_concurrent_repeated_request_claims_only_once
+- FileSkillsTests.test_cross_service_revocation_timeout_does_not_claim_success
+- FileSkillsTests.test_duplicate_confirmed_request_is_rejected_and_written_once
+- FileSkillsTests.test_partial_failure_records_each_item_and_stops_after_permission_revoke
+- FileSkillsTests.test_permission_revoke_waits_until_current_file_operation_finishes
+- FileSkillsTests.test_recovery_requires_inspection_and_fresh_confirmation
+- FileSkillsTests.test_rename_rules_preserve_extensions_and_preview_matches_result
+
+失败现象：原生安全重命名路径返回 WinError 6（句柄无效）；每项服务结果 succeeded=0、failed=1。至少一个普通重命名复核可见：源文件仍存在，目标文件未创建。将测试 TEMP/TMP/TMPDIR 移到新建 D:\codex 临时目录后仍复现；所以不能仅归因于原 sandbox TEMP 路径。底层根因和目标用户环境兼容性 UNKNOWN。保持权限、路径及句柄校验不变，未修改安全实现。
+
+17 项跳过：测试卷 8.3 别名/目录大小写属性/符号链接/硬链接能力受限，POSIX/Linux 专属项和 time.tzset 项，以及一次 Tcl/Tk 初始化不稳定；skip 不计 PASS。
+
+GitHub Windows Actions：
+- 当前 SHA 5ed9ab2ea1f173cd6ce1e2db099764628d6b2edc：没有关联 Actions 运行；full Windows CI UNKNOWN。
+- 旧基线 Run 41589539009，SHA f1fc5d7aee43314b8b0d828af38efc68119308f2，737 passed / 6 skipped / 0 failed。该结果只属旧 SHA。
+
+本机真实 Tk 截图环境/尺寸见 capture-meta.json。新增页面截图的 capture source 是 f1fc5d7aee43314b8b0d828af38efc68119308f2 加本地 UI-only patch 的工作副本，不是最终候选 SHA。真实 DPI 96 API、Tk scaling 1.3346；用户 Zhangdeng-UAT 账户和系统 100%/125%/150% DPI 均 UNKNOWN。

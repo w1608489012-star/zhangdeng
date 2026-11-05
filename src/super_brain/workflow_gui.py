@@ -18,6 +18,7 @@ from .workflow_examples import (
     workspace_review_example,
 )
 from .ui_copy import reason_label, safe_error_message, state_label
+from .ui_preferences import create_scrolled_treeview
 
 RUN_LABELS = {
     "queued": "等待处理", "running": "正在处理", "awaiting_approval": "等待确认",
@@ -63,47 +64,127 @@ class WorkflowCenterWindow:
         self._run_ids: list[str] = []
         self._approval_ids: list[str] = []
         self._closed = False
+        self._compact_layout: bool | None = None
         self._advanced_details = tk.BooleanVar(value=False)
         self._build()
+        self.window.bind("<Configure>", self._on_window_configure, add="+")
         self.refresh()
         self._poll_id = self.window.after(5000, self._poll)
 
     def _build(self) -> None:
-        outer = ttk.Frame(self.window, padding=12)
+        outer = ttk.Frame(self.window, padding=12, style="SB.TFrame")
         outer.pack(fill="both", expand=True)
         ttk.Label(outer, text="本地工作流中心", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             outer,
             text="只运行掌灯支持的步骤。涉及打开工作空间时，会先展示完整计划并请你确认权限。",
-            wraplength=1000,
+            wraplength=1000, style="SB.Subtitle.TLabel",
+        ).pack(anchor="w", pady=(0, 4))
+        ttk.Label(
+            outer, text="配置并保存 → 预览计划 → 按需审批 → 查看执行记录",
+            style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(0, 8))
-        panes = ttk.Panedwindow(outer, orient="horizontal")
+        panes = ttk.Panedwindow(outer, orient="horizontal", style="SB.Paned.TPanedwindow")
         panes.pack(fill="both", expand=True)
 
-        left = ttk.Frame(panes, padding=(0, 0, 8, 0))
-        right = ttk.Frame(panes)
+        left = ttk.Frame(panes, padding=(0, 0, 8, 0), style="SB.TFrame")
+        right = ttk.Frame(panes, style="SB.TFrame")
         panes.add(left, weight=1)
         panes.add(right, weight=2)
-        ttk.Label(left, text="工作流定义", style="SB.Section.TLabel").pack(anchor="w")
-        self.workflow_list = tk.Listbox(left, activestyle="none", height=12)
-        self.workflow_list.pack(fill="both", expand=True, pady=(4, 6))
+        workflow_section = ttk.LabelFrame(
+            left, text="1 · 配置工作流", padding=8, style="SB.Card.TLabelframe",
+        )
+        workflow_section.pack(fill="both", expand=True)
+        workflow_list_host = ttk.Frame(workflow_section, style="SB.CardInner.TFrame")
+        workflow_list_host.pack(fill="both", expand=True, pady=(0, 5))
+        self.workflow_list = tk.Listbox(workflow_list_host, activestyle="none", height=5)
+        self.workflow_list_vscroll = ttk.Scrollbar(
+            workflow_list_host, orient="vertical", command=self.workflow_list.yview,
+        )
+        self.workflow_list.configure(yscrollcommand=self.workflow_list_vscroll.set)
+        self.workflow_list_vscroll.pack(side="right", fill="y")
+        self.workflow_list.pack(side="left", fill="both", expand=True)
+        self.workflow_empty_label = ttk.Label(
+            workflow_list_host,
+            text="暂无工作流。新建后可配置本地步骤。",
+            style="SB.Subdued.TLabel", wraplength=360, justify="center",
+        )
+        self.workflow_empty_label.place(relx=0.5, rely=0.5, anchor="center")
         self.workflow_list.bind("<<ListboxSelect>>", self._render_workflow)
-        self.workflow_detail = tk.Text(left, height=10, wrap="word", state="disabled")
-        self.workflow_detail.pack(fill="both", expand=True)
-        controls = ttk.Frame(left)
+        workflow_detail_frame = ttk.Frame(workflow_section, style="SB.CardInner.TFrame")
+        workflow_detail_frame.pack(fill="both", expand=True)
+        self.workflow_detail = tk.Text(workflow_detail_frame, height=7, wrap="word", state="disabled")
+        self.workflow_detail_vscroll = ttk.Scrollbar(
+            workflow_detail_frame, orient="vertical", command=self.workflow_detail.yview,
+        )
+        self.workflow_detail.configure(yscrollcommand=self.workflow_detail_vscroll.set)
+        self.workflow_detail_vscroll.pack(side="right", fill="y")
+        self.workflow_detail.pack(side="left", fill="both", expand=True)
+        controls = ttk.Frame(workflow_section, style="SB.CardInner.TFrame")
         controls.pack(fill="x", pady=(6, 0))
+        edit_row = ttk.Frame(controls, style="SB.CardInner.TFrame")
+        edit_row.pack(fill="x")
         for text, command in (
             ("新建", self.create), ("编辑", self.edit), ("复制", self.copy),
-            ("启用 / 停用", self.toggle_enabled), ("删除配置", self.delete),
+            ("启用 / 停用", self.toggle_enabled),
         ):
-            ttk.Button(controls, text=text, command=command).pack(side="left", padx=(0, 3))
-        ttk.Button(left, text="预览并运行", command=self.start).pack(anchor="w", pady=(6, 0))
-        ttk.Button(left, text="创建两个内置示例", command=self.create_demos).pack(anchor="w", pady=(4, 0))
+            ttk.Button(edit_row, text=text, command=command).pack(side="left", padx=(0, 3))
+        action_row = ttk.Frame(controls, style="SB.CardInner.TFrame")
+        action_row.pack(fill="x", pady=(4, 0))
+        ttk.Button(
+            action_row, text="预览并运行", command=self.start,
+            style="SB.Primary.TButton",
+        ).pack(side="left")
+        ttk.Button(action_row, text="创建两个内置示例", command=self.create_demos).pack(
+            side="left", padx=(6, 0),
+        )
+        ttk.Button(action_row, text="删除配置", command=self.delete).pack(side="right")
 
-        ttk.Label(right, text="运行历史与逐步状态", style="SB.Section.TLabel").pack(anchor="w")
-        self.run_list = ttk.Treeview(
-            right, columns=("created", "name", "version", "state", "progress"),
-            show="headings", height=9,
+        self.approval_section = ttk.LabelFrame(
+            right, text="2 · 待确认操作", padding=8, style="SB.Card.TLabelframe",
+        )
+        self.approval_section.pack(fill="x", expand=False)
+        approval_list_host = ttk.Frame(self.approval_section, style="SB.CardInner.TFrame")
+        approval_list_host.pack(fill="x", pady=(0, 3))
+        self.approval_list = tk.Listbox(approval_list_host, activestyle="none", height=3)
+        self.approval_list_vscroll = ttk.Scrollbar(
+            approval_list_host, orient="vertical", command=self.approval_list.yview,
+        )
+        self.approval_list.configure(yscrollcommand=self.approval_list_vscroll.set)
+        self.approval_list_vscroll.pack(side="right", fill="y")
+        self.approval_list.pack(side="left", fill="x", expand=True)
+        self.approval_empty_label = ttk.Label(
+            approval_list_host, text="暂无待审批操作计划。", style="SB.Subdued.TLabel",
+        )
+        self.approval_empty_label.place(relx=0.5, rely=0.5, anchor="center")
+        self.approval_list.bind("<<ListboxSelect>>", self._render_approval)
+        approval_buttons = ttk.Frame(self.approval_section, style="SB.CardInner.TFrame")
+        approval_buttons.pack(fill="x")
+        ttk.Button(approval_buttons, text="查看完整计划", command=self.show_approval).pack(side="left")
+        ttk.Button(
+            approval_buttons, text="批准并继续", command=lambda: self.decide(True),
+            style="SB.Primary.TButton",
+        ).pack(side="left", padx=6)
+        ttk.Button(approval_buttons, text="拒绝并停止", command=lambda: self.decide(False)).pack(side="left")
+        approval_detail_frame = ttk.Frame(self.approval_section, style="SB.CardInner.TFrame")
+        approval_detail_frame.pack(fill="x", expand=False, pady=(4, 0))
+        self.approval_detail = tk.Text(approval_detail_frame, height=3, wrap="word", state="disabled")
+        self.approval_detail_vscroll = ttk.Scrollbar(
+            approval_detail_frame, orient="vertical", command=self.approval_detail.yview,
+        )
+        self.approval_detail.configure(yscrollcommand=self.approval_detail_vscroll.set)
+        self.approval_detail_vscroll.pack(side="right", fill="y")
+        self.approval_detail.pack(side="left", fill="x", expand=True)
+
+        self.run_section = ttk.LabelFrame(
+            right, text="3 · 执行记录", padding=8, style="SB.Card.TLabelframe",
+        )
+        self.run_section.pack(fill="both", expand=True, pady=(8, 0))
+        run_list_host = ttk.Frame(self.run_section, style="SB.CardInner.TFrame")
+        run_list_host.pack(fill="x", expand=False, pady=(0, 3))
+        self.run_list, self.run_list_vscroll, self.run_list_hscroll = create_scrolled_treeview(
+            run_list_host, columns=("created", "name", "version", "state", "progress"),
+            show="headings", height=4, horizontal=True,
         )
         for key, title, width in (
             ("created", "开始时间", 140), ("name", "工作流", 180),
@@ -111,30 +192,47 @@ class WorkflowCenterWindow:
         ):
             self.run_list.heading(key, text=title)
             self.run_list.column(key, width=width, stretch=key in {"name", "progress"})
-        self.run_list.pack(fill="x", expand=False, pady=(4, 3))
+        self.run_empty_label = ttk.Label(
+            run_list_host,
+            text="暂无运行记录。完成审批并执行后，结果会保存在这里。",
+            style="SB.Subdued.TLabel", wraplength=720, justify="center",
+        )
+        self.run_empty_label.place(relx=0.5, rely=0.62, anchor="center")
         self.run_list.bind("<<TreeviewSelect>>", self._render_run)
-        run_buttons = ttk.Frame(right)
+        run_buttons = ttk.Frame(self.run_section, style="SB.CardInner.TFrame")
         run_buttons.pack(fill="x", pady=(0, 4))
         ttk.Button(run_buttons, text="刷新状态", command=self.refresh).pack(side="left")
         ttk.Button(run_buttons, text="取消后续步骤", command=self.cancel_run).pack(side="left", padx=6)
-        ttk.Checkbutton(
-            run_buttons, text="显示详细运行记录（高级）", variable=self._advanced_details,
+        advanced_row = ttk.Frame(self.run_section, style="SB.CardInner.TFrame")
+        advanced_row.pack(fill="x", pady=(0, 3))
+        self._advanced_details_check = ttk.Checkbutton(
+            advanced_row, text="显示详细运行记录（高级）", variable=self._advanced_details,
             command=lambda: (self._render_workflow(), self._render_run()),
-        ).pack(side="right")
-        self.run_detail = tk.Text(right, height=12, wrap="word", state="disabled")
-        self.run_detail.pack(fill="both", expand=True)
+        )
+        self._advanced_details_check.pack(side="right")
+        run_detail_frame = ttk.Frame(self.run_section, style="SB.CardInner.TFrame")
+        run_detail_frame.pack(fill="x", expand=False)
+        self.run_detail = tk.Text(run_detail_frame, height=5, wrap="word", state="disabled")
+        self.run_detail_vscroll = ttk.Scrollbar(
+            run_detail_frame, orient="vertical", command=self.run_detail.yview,
+        )
+        self.run_detail.configure(yscrollcommand=self.run_detail_vscroll.set)
+        self.run_detail_vscroll.pack(side="right", fill="y")
+        self.run_detail.pack(side="left", fill="x", expand=True)
 
-        ttk.Label(right, text="待审批操作计划", style="SB.Section.TLabel").pack(anchor="w", pady=(8, 0))
-        self.approval_list = tk.Listbox(right, activestyle="none", height=4)
-        self.approval_list.pack(fill="x", pady=(4, 4))
-        self.approval_list.bind("<<ListboxSelect>>", self._render_approval)
-        approval_buttons = ttk.Frame(right)
-        approval_buttons.pack(fill="x")
-        ttk.Button(approval_buttons, text="查看完整计划", command=self.show_approval).pack(side="left")
-        ttk.Button(approval_buttons, text="批准并继续", command=lambda: self.decide(True)).pack(side="left", padx=6)
-        ttk.Button(approval_buttons, text="拒绝并停止", command=lambda: self.decide(False)).pack(side="left")
-        self.approval_detail = tk.Text(right, height=10, wrap="word", state="disabled")
-        self.approval_detail.pack(fill="both", expand=True, pady=(4, 0))
+    def _on_window_configure(self, event: tk.Event) -> None:
+        if event.widget is not self.window:
+            return
+        compact = int(event.height) < 780
+        if compact == self._compact_layout:
+            return
+        self._compact_layout = compact
+        # Keep both the approval controls and execution details within the
+        # visible work area on shorter Windows desktops.
+        self.approval_list.configure(height=2 if compact else 3)
+        self.approval_detail.configure(height=2 if compact else 3)
+        self.run_list.configure(height=2 if compact else 4)
+        self.run_detail.configure(height=2 if compact else 5)
 
     def refresh(self) -> None:
         if self._closed:
@@ -148,6 +246,10 @@ class WorkflowCenterWindow:
             self.workflow_list.insert(
                 tk.END, f"{row['name']}｜v{row['version']}｜{state}｜{len(row['definition'].get('steps', []))} 步",
             )
+        if self._workflow_ids:
+            self.workflow_empty_label.place_forget()
+        else:
+            self.workflow_empty_label.place(relx=0.5, rely=0.5, anchor="center")
         if selected_workflow in self._workflow_ids:
             index = self._workflow_ids.index(selected_workflow)
         else:
@@ -156,6 +258,8 @@ class WorkflowCenterWindow:
             self.workflow_list.selection_clear(0, tk.END)
             self.workflow_list.selection_set(index)
             self._render_workflow()
+        else:
+            self._set_text(self.workflow_detail, "选择工作流后，这里显示步骤与当前启用状态。")
 
         selected_run = self._selected_run_id()
         self._run_ids = []
@@ -177,12 +281,18 @@ class WorkflowCenterWindow:
                 row["created_at_utc"], row["workflow_name"], f"v{row['workflow_version']}",
                 state_label(row["state"], RUN_LABELS), progress,
             ))
+        if self._run_ids:
+            self.run_empty_label.place_forget()
+        else:
+            self.run_empty_label.place(relx=0.5, rely=0.62, anchor="center")
         if selected_run in self._run_ids:
             self.run_list.selection_set(selected_run)
             self._render_run()
         elif self._run_ids:
             self.run_list.selection_set(self._run_ids[0])
             self._render_run()
+        else:
+            self._set_text(self.run_detail, "选择运行记录后，这里显示逐步状态和结果。")
 
         approvals = self.service.pending_approvals()
         selected_approval = self._selected_approval_id()
@@ -195,6 +305,10 @@ class WorkflowCenterWindow:
                 tk.END,
                 f"{approval['workflow_name']}｜{target.get('workspace_name', '目标未知')}｜到期 {approval['expires_at_utc']}",
             )
+        if self._approval_ids:
+            self.approval_empty_label.place_forget()
+        else:
+            self.approval_empty_label.place(relx=0.5, rely=0.5, anchor="center")
         if selected_approval in self._approval_ids:
             index = self._approval_ids.index(selected_approval)
         else:
@@ -203,7 +317,7 @@ class WorkflowCenterWindow:
             self.approval_list.selection_set(index)
             self._render_approval()
         else:
-            self._set_text(self.approval_detail, "当前没有待审批操作计划。")
+            self._set_text(self.approval_detail, "选择待确认计划后，核对目标与操作内容。")
 
     def select_workflow_id(self, workflow_id: str) -> bool:
         """Select an existing workflow without previewing or starting a run."""
@@ -250,7 +364,7 @@ class WorkflowCenterWindow:
         workflow_id = self._selected_workflow_id()
         row = self.service.get_workflow(workflow_id) if workflow_id else None
         if row is None:
-            self._set_text(self.workflow_detail, "请选择工作流。")
+            self._set_text(self.workflow_detail, "选择工作流后，这里显示步骤与当前启用状态。")
             return
         lines = [
             row["name"],
@@ -271,7 +385,7 @@ class WorkflowCenterWindow:
         run_id = self._selected_run_id()
         run = self.service.run(run_id) if run_id else None
         if run is None:
-            self._set_text(self.run_detail, "选择一条运行记录以查看逐步状态。")
+            self._set_text(self.run_detail, "选择运行记录后，这里显示逐步状态和结果。")
             return
         lines = [
             f"工作流：{run['workflow_name']}（版本 {run['workflow_version']}）",
@@ -305,7 +419,7 @@ class WorkflowCenterWindow:
         approval = next((item for item in self.service.pending_approvals()
                          if item["approval_id"] == approval_id), None)
         if approval is None:
-            self._set_text(self.approval_detail, "请选择待审批计划。")
+            self._set_text(self.approval_detail, "选择待确认计划后，核对目标与操作内容。")
             return
         self._set_text(self.approval_detail, _approval_text(approval))
 
@@ -319,8 +433,13 @@ class WorkflowCenterWindow:
         dialog = tk.Toplevel(self.window)
         dialog.title("完整工作流操作计划")
         dialog.geometry("760x600")
-        text = tk.Text(dialog, wrap="word")
-        text.pack(fill="both", expand=True, padx=10, pady=10)
+        body = ttk.Frame(dialog, padding=10, style="SB.TFrame")
+        body.pack(fill="both", expand=True)
+        text = tk.Text(body, wrap="word")
+        vertical = ttk.Scrollbar(body, orient="vertical", command=text.yview)
+        text.configure(yscrollcommand=vertical.set)
+        vertical.pack(side="right", fill="y")
+        text.pack(side="left", fill="both", expand=True)
         text.insert("1.0", _approval_text(approval))
         text.configure(state="disabled")
 
@@ -340,7 +459,7 @@ class WorkflowCenterWindow:
         dialog.title("新建工作流" if workflow is None else f"编辑工作流 v{workflow['version']}（生成新版本）")
         dialog.geometry("760x720")
         dialog.transient(self.window)
-        frame = ttk.Frame(dialog, padding=10)
+        frame = ttk.Frame(dialog, padding=10, style="SB.TFrame")
         frame.pack(fill="both", expand=True)
         frame.columnconfigure(1, weight=1)
         ttk.Label(frame, text="名称").grid(row=0, column=0, sticky="w", pady=3)
@@ -362,18 +481,33 @@ class WorkflowCenterWindow:
         template_combo = ttk.Combobox(frame, textvariable=selected, values=options, state="readonly")
         template_combo.grid(row=2, column=1, sticky="ew", pady=(8, 4))
         steps_summary = tk.StringVar()
-        ttk.Label(frame, textvariable=steps_summary, wraplength=700, justify="left").grid(
+        ttk.Label(frame, textvariable=steps_summary, wraplength=700, justify="left", style="SB.Subtitle.TLabel").grid(
             row=3, column=0, columnspan=2, sticky="w", pady=(6, 6),
         )
         technical_note = ttk.Label(
             frame, text="仅供需要自定义复杂步骤的人使用；保存前仍会检查步骤及权限。",
-            wraplength=700,
+            wraplength=700, style="SB.Subtitle.TLabel",
         )
         technical_note.grid(row=4, column=0, columnspan=2, sticky="w")
         technical_note.grid_remove()
-        definition_text = tk.Text(frame, wrap="none", height=21)
-        definition_text.grid(row=5, column=0, columnspan=2, sticky="nsew")
-        definition_text.grid_remove()
+        definition_frame = ttk.Frame(frame, style="SB.CardInner.TFrame")
+        definition_frame.grid(row=5, column=0, columnspan=2, sticky="nsew")
+        definition_text = tk.Text(definition_frame, wrap="none", height=21)
+        definition_vscroll = ttk.Scrollbar(
+            definition_frame, orient="vertical", command=definition_text.yview,
+        )
+        definition_hscroll = ttk.Scrollbar(
+            definition_frame, orient="horizontal", command=definition_text.xview,
+        )
+        definition_text.configure(
+            yscrollcommand=definition_vscroll.set, xscrollcommand=definition_hscroll.set,
+        )
+        definition_vscroll.grid(row=0, column=1, sticky="ns")
+        definition_hscroll.grid(row=1, column=0, sticky="ew")
+        definition_text.grid(row=0, column=0, sticky="nsew")
+        definition_frame.grid_rowconfigure(0, weight=1)
+        definition_frame.grid_columnconfigure(0, weight=1)
+        definition_frame.grid_remove()
         advanced_open = tk.BooleanVar(value=False)
 
         def current_definition() -> dict:
@@ -399,12 +533,12 @@ class WorkflowCenterWindow:
             advanced_open.set(not advanced_open.get())
             if advanced_open.get():
                 technical_note.grid()
-                definition_text.grid()
+                definition_frame.grid()
                 frame.rowconfigure(5, weight=1)
                 advanced_button.configure(text="收起高级编辑")
             else:
                 technical_note.grid_remove()
-                definition_text.grid_remove()
+                definition_frame.grid_remove()
                 frame.rowconfigure(5, weight=0)
                 advanced_button.configure(text="高级编辑步骤…")
 
@@ -690,3 +824,4 @@ def _approval_text(approval: dict) -> str:
 
 def _demo_definition() -> dict:
     return device_health_example()[2]
+

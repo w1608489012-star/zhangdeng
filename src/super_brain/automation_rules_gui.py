@@ -21,6 +21,7 @@ from .automation_rules import (
 from .launcher import ApplicationLauncher
 from .tasking import TaskService
 from .ui_copy import event_label, reason_label, safe_error_message, state_label
+from .ui_preferences import create_scrolled_treeview
 
 
 TRIGGER_LABELS = {"手动": "manual", "本机时间": "schedule", "设备状态事件": "device_event"}
@@ -80,10 +81,10 @@ class AutomationRulesWindow:
         self._schedule_refresh()
 
     def _build(self) -> None:
-        outer = ttk.Frame(self.window, padding=10)
+        outer = ttk.Frame(self.window, padding=10, style="SB.TFrame")
         outer.pack(fill="both", expand=True)
         ttk.Label(outer, text="自动化规则中心", style="SB.PageTitle.TLabel").pack(anchor="w")
-        header = ttk.Frame(outer)
+        header = ttk.Frame(outer, style="SB.TFrame")
         header.pack(fill="x", pady=(0, 8))
         self.global_button = ttk.Button(header, command=self.toggle_global)
         self.global_button.pack(side="left")
@@ -94,31 +95,35 @@ class AutomationRulesWindow:
         ttk.Label(
             header,
             text=f"时间使用本机时区：{local_timezone_label()}。程序关闭期间错过的日程只记录，不补执行。",
-            wraplength=850,
+            wraplength=850, style="SB.Subtitle.TLabel",
         ).pack(side="left", padx=(10, 0))
 
         self.tabs = ttk.Notebook(outer)
         self.tabs.pack(fill="both", expand=True)
-        self.rules_tab = ttk.Frame(self.tabs, padding=8)
-        self.runs_tab = ttk.Frame(self.tabs, padding=8)
-        self.activity_tab = ttk.Frame(self.tabs, padding=8)
+        self.rules_tab = ttk.Frame(self.tabs, padding=8, style="SB.TFrame")
+        self.runs_tab = ttk.Frame(self.tabs, padding=8, style="SB.TFrame")
+        self.activity_tab = ttk.Frame(self.tabs, padding=8, style="SB.TFrame")
         self.tabs.add(self.rules_tab, text="规则管理")
         self.tabs.add(self.runs_tab, text="执行历史")
         self.tabs.add(self.activity_tab, text="提醒与待确认请求")
         self._build_rules_tab()
         self._build_runs_tab()
         self._build_activity_tab()
-        ttk.Label(outer, textvariable=self.status_var, wraplength=1080).pack(anchor="w", pady=(8, 0))
+        ttk.Label(
+            outer, textvariable=self.status_var, wraplength=1080, style="SB.Subtitle.TLabel",
+        ).pack(anchor="w", pady=(8, 0))
 
     def _build_rules_tab(self) -> None:
-        pane = ttk.Panedwindow(self.rules_tab, orient="vertical")
+        pane = ttk.Panedwindow(self.rules_tab, orient="vertical", style="SB.Paned.TPanedwindow")
         pane.pack(fill="both", expand=True)
-        top = ttk.Frame(pane)
-        bottom = ttk.Frame(pane)
+        top = ttk.Frame(pane, style="SB.CardInner.TFrame")
+        bottom = ttk.Frame(pane, style="SB.CardInner.TFrame")
         pane.add(top, weight=3)
         pane.add(bottom, weight=2)
         columns = ("enabled", "version", "name", "trigger", "action", "authorization", "next")
-        self.rule_tree = ttk.Treeview(top, columns=columns, show="headings", height=10)
+        self.rule_tree, self.rule_tree_vscroll, self.rule_tree_hscroll = create_scrolled_treeview(
+            top, columns=columns, show="headings", height=10, horizontal=True,
+        )
         headers = {
             "enabled": ("状态", 72), "version": ("版本", 56), "name": ("规则名称", 160),
             "trigger": ("触发条件", 145), "action": ("动作", 150),
@@ -128,10 +133,9 @@ class AutomationRulesWindow:
             title, width = headers[column]
             self.rule_tree.heading(column, text=title)
             self.rule_tree.column(column, width=width, stretch=column in {"name", "next"})
-        self.rule_tree.pack(fill="both", expand=True)
         self.rule_tree.bind("<<TreeviewSelect>>", self._show_rule_detail)
 
-        buttons = ttk.Frame(top)
+        buttons = ttk.Frame(top, style="SB.CardInner.TFrame")
         buttons.pack(fill="x", pady=(5, 4))
         for label, command in (
             ("新建", self.create_rule), ("编辑", self.edit_rule),
@@ -141,16 +145,19 @@ class AutomationRulesWindow:
             ttk.Button(buttons, text=label, command=command).pack(side="left", padx=(0, 5))
 
         self.rule_detail = tk.Text(bottom, height=8, wrap="word", state="disabled")
-        self.rule_detail.pack(fill="both", expand=True)
+        self.rule_detail_vscroll = ttk.Scrollbar(bottom, orient="vertical", command=self.rule_detail.yview)
+        self.rule_detail.configure(yscrollcommand=self.rule_detail_vscroll.set)
+        self.rule_detail_vscroll.pack(side="right", fill="y")
+        self.rule_detail.pack(side="left", fill="both", expand=True)
 
     def _build_runs_tab(self) -> None:
-        pane = ttk.Panedwindow(self.runs_tab, orient="horizontal")
+        pane = ttk.Panedwindow(self.runs_tab, orient="horizontal", style="SB.Paned.TPanedwindow")
         pane.pack(fill="both", expand=True)
-        left = ttk.Frame(pane)
-        right = ttk.Frame(pane)
+        left = ttk.Frame(pane, style="SB.CardInner.TFrame")
+        right = ttk.Frame(pane, style="SB.CardInner.TFrame")
         pane.add(left, weight=2)
         pane.add(right, weight=3)
-        self.run_tree = ttk.Treeview(
+        self.run_tree, self.run_tree_vscroll, self.run_tree_hscroll = create_scrolled_treeview(
             left, columns=("time", "rule", "trigger", "state"), show="headings", height=18,
         )
         for key, title, width in (
@@ -159,19 +166,21 @@ class AutomationRulesWindow:
         ):
             self.run_tree.heading(key, text=title)
             self.run_tree.column(key, width=width, stretch=key == "rule")
-        self.run_tree.pack(fill="both", expand=True)
         self.run_tree.bind("<<TreeviewSelect>>", self._show_run_detail)
         self.run_detail = tk.Text(right, wrap="word", state="disabled")
-        self.run_detail.pack(fill="both", expand=True)
+        self.run_detail_vscroll = ttk.Scrollbar(right, orient="vertical", command=self.run_detail.yview)
+        self.run_detail.configure(yscrollcommand=self.run_detail_vscroll.set)
+        self.run_detail_vscroll.pack(side="right", fill="y")
+        self.run_detail.pack(side="left", fill="both", expand=True)
 
     def _build_activity_tab(self) -> None:
-        pane = ttk.Panedwindow(self.activity_tab, orient="horizontal")
+        pane = ttk.Panedwindow(self.activity_tab, orient="horizontal", style="SB.Paned.TPanedwindow")
         pane.pack(fill="both", expand=True)
-        left = ttk.Frame(pane)
-        right = ttk.Frame(pane)
+        left = ttk.Frame(pane, style="SB.CardInner.TFrame")
+        right = ttk.Frame(pane, style="SB.CardInner.TFrame")
         pane.add(left, weight=2)
         pane.add(right, weight=3)
-        self.activity_tree = ttk.Treeview(
+        self.activity_tree, self.activity_tree_vscroll, self.activity_tree_hscroll = create_scrolled_treeview(
             left, columns=("time", "type", "title", "state"), show="headings", height=18,
         )
         for key, title, width in (
@@ -180,11 +189,13 @@ class AutomationRulesWindow:
         ):
             self.activity_tree.heading(key, text=title)
             self.activity_tree.column(key, width=width, stretch=key == "title")
-        self.activity_tree.pack(fill="both", expand=True)
         self.activity_tree.bind("<<TreeviewSelect>>", self._show_activity_detail)
         self.activity_detail = tk.Text(right, wrap="word", state="disabled")
-        self.activity_detail.pack(fill="both", expand=True)
-        buttons = ttk.Frame(self.activity_tab)
+        self.activity_detail_vscroll = ttk.Scrollbar(right, orient="vertical", command=self.activity_detail.yview)
+        self.activity_detail.configure(yscrollcommand=self.activity_detail_vscroll.set)
+        self.activity_detail_vscroll.pack(side="right", fill="y")
+        self.activity_detail.pack(side="left", fill="both", expand=True)
+        buttons = ttk.Frame(self.activity_tab, style="SB.TFrame")
         buttons.pack(fill="x", pady=(6, 0))
         ttk.Button(buttons, text="审查并启动工作空间…", command=self.review_workspace_request).pack(side="left")
         ttk.Button(buttons, text="标记已读", command=self.acknowledge_activity).pack(side="left", padx=6)

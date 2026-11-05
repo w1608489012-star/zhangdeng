@@ -958,6 +958,11 @@ class WorkflowMigrationTests(unittest.TestCase):
                 ))
                 self.assertIsNotNone(migrated.get_file_directory(legacy["directory_id"]))
                 self.assertEqual(migrated.workspace(legacy["workspace_id"])["description"], "v7 workspace")
+                migrated_workspaces = WorkspaceService(TaskService(migrated, 10)).list_workspaces()
+                self.assertEqual(len(migrated_workspaces), 1)
+                self.assertEqual(migrated_workspaces[0]["workspace_id"], legacy["workspace_id"])
+                self.assertEqual(len(migrated_workspaces[0]["items"]), 1)
+                self.assertEqual(migrated_workspaces[0]["items"][0]["target_id"], legacy["app_id"])
                 self.assertEqual(
                     {int(row["favorite_id"]) for row in migrated.favorites()},
                     set(legacy["favorite_ids"]),

@@ -27,6 +27,7 @@ from .personal_knowledge import (
 from .permissions import PermissionDenied
 from .storage import LocalStore
 from .tasking import TaskService
+from .ui_preferences import create_scrolled_treeview
 
 
 def _index_state_label(value: object) -> str:
@@ -86,16 +87,18 @@ class PersonalKnowledgeWindow:
         self.window.transient(parent)
         self.window.protocol("WM_DELETE_WINDOW", self.close)
 
-        outer = ttk.Frame(self.window, padding=12)
+        outer = ttk.Frame(self.window, padding=12, style="SB.TFrame")
         outer.pack(fill="both", expand=True)
         ttk.Label(outer, text="闪记与私人资料箱", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             outer,
             text="内容只保存在独立本地资料库。不会进入任务日志、诊断包、云端或剪贴板历史；不会自动扫描目录。",
-            wraplength=1020,
+            wraplength=1020, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(4, 9))
         self.status_var = tk.StringVar(value="资料箱尚未创建；打开此页面不会自动建立资料库。")
-        ttk.Label(outer, textvariable=self.status_var, wraplength=1020).pack(anchor="w", pady=(0, 8))
+        ttk.Label(
+            outer, textvariable=self.status_var, wraplength=1020, style="SB.Subtitle.TLabel",
+        ).pack(anchor="w", pady=(0, 8))
         self.tabs = ttk.Notebook(outer)
         self.tabs.pack(fill="both", expand=True)
         self._build_notes_tab()
@@ -103,35 +106,39 @@ class PersonalKnowledgeWindow:
         ttk.Label(
             outer,
             text="删除会从应用资料库和搜索结果中清除内容；SSD 闪存磨损均衡、文件系统快照或备份中的物理副本不作安全擦除保证。",
-            wraplength=1020,
+            wraplength=1020, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(8, 0))
         self._submit("加载闪记列表", self.service.list_notes, self._render_notes)
         self.refresh_directories()
 
     def _build_notes_tab(self) -> None:
-        tab = ttk.Frame(self.tabs, padding=8)
+        tab = ttk.Frame(self.tabs, padding=8, style="SB.TFrame")
         self.tabs.add(tab, text="闪记")
-        search = ttk.LabelFrame(tab, text="查找闪记（标题、标签、正文）", padding=6)
+        search = ttk.LabelFrame(
+            tab, text="查找闪记（标题、标签、正文）", padding=6, style="SB.Card.TLabelframe",
+        )
         search.pack(fill="x")
         self.note_search_var = tk.StringVar()
         ttk.Entry(search, textvariable=self.note_search_var).pack(side="left", fill="x", expand=True)
         ttk.Button(search, text="搜索", command=self.search_notes).pack(side="left", padx=(5, 0))
         ttk.Button(search, text="全部闪记", command=self.refresh_notes).pack(side="left", padx=(5, 0))
 
-        body = ttk.Panedwindow(tab, orient="horizontal")
+        body = ttk.Panedwindow(tab, orient="horizontal", style="SB.Paned.TPanedwindow")
         body.pack(fill="both", expand=True, pady=(8, 0))
-        left = ttk.Frame(body, padding=(0, 0, 7, 0))
-        right = ttk.Frame(body, padding=(7, 0, 0, 0))
+        left = ttk.Frame(body, padding=(0, 0, 7, 0), style="SB.TFrame")
+        right = ttk.Frame(body, padding=(7, 0, 0, 0), style="SB.TFrame")
         body.add(left, weight=1)
         body.add(right, weight=3)
-        self.note_list = ttk.Treeview(left, columns=("tags", "updated"), show="tree headings", selectmode="browse")
+        self.note_list, self.note_list_vscroll, self.note_list_hscroll = create_scrolled_treeview(
+            left, columns=("tags", "updated"), show="tree headings", selectmode="browse",
+            horizontal=True,
+        )
         self.note_list.heading("#0", text="标题")
         self.note_list.heading("tags", text="标签")
         self.note_list.heading("updated", text="修改时间")
         self.note_list.column("#0", width=190, anchor="w")
         self.note_list.column("tags", width=110, anchor="w")
         self.note_list.column("updated", width=150, anchor="w")
-        self.note_list.pack(fill="both", expand=True)
         self.note_list.bind("<<TreeviewSelect>>", self._select_note)
         ttk.Label(right, text="标题").grid(row=0, column=0, sticky="w", padx=3, pady=3)
         self.note_title_var = tk.StringVar()
@@ -143,13 +150,13 @@ class PersonalKnowledgeWindow:
         self.note_source_var = tk.StringVar()
         ttk.Entry(right, textvariable=self.note_source_var).grid(row=2, column=1, sticky="ew", padx=3, pady=3)
         ttk.Label(right, text="正文（上限 64 KiB）").grid(row=3, column=0, sticky="nw", padx=3, pady=3)
-        editor_frame = ttk.Frame(right)
+        editor_frame = ttk.Frame(right, style="SB.CardInner.TFrame")
         editor_frame.grid(row=3, column=1, sticky="nsew", padx=3, pady=3)
         self.note_body = tk.Text(editor_frame, wrap="word", height=10, undo=True)
-        body_scroll = ttk.Scrollbar(editor_frame, orient="vertical", command=self.note_body.yview)
-        self.note_body.configure(yscrollcommand=body_scroll.set)
+        self.note_body_vscroll = ttk.Scrollbar(editor_frame, orient="vertical", command=self.note_body.yview)
+        self.note_body.configure(yscrollcommand=self.note_body_vscroll.set)
+        self.note_body_vscroll.pack(side="right", fill="y")
         self.note_body.pack(side="left", fill="both", expand=True)
-        body_scroll.pack(side="right", fill="y")
         ttk.Button(right, text="主动读取当前纯文本剪贴板", command=self.read_clipboard_once).grid(
             row=4, column=1, sticky="w", padx=3, pady=4,
         )
@@ -158,29 +165,38 @@ class PersonalKnowledgeWindow:
         self.preview.grid(row=5, column=1, sticky="nsew", padx=3, pady=3)
         self.preview_metrics_var = tk.StringVar(value="尚未预览")
         ttk.Label(right, textvariable=self.preview_metrics_var).grid(row=6, column=1, sticky="w", padx=3, pady=3)
-        controls = ttk.Frame(right)
+        controls = ttk.Frame(right, style="SB.TFrame")
         controls.grid(row=7, column=1, sticky="ew", padx=3, pady=4)
-        ttk.Button(controls, text="新建", command=self.new_note).pack(side="left")
-        ttk.Button(controls, text="预览", command=self.preview_note).pack(side="left", padx=4)
-        ttk.Button(controls, text="清除预览", command=self.clear_preview).pack(side="left", padx=4)
+        for column in range(3):
+            controls.columnconfigure(column, weight=1)
+        for column, (label, command) in enumerate((
+            ("新建", self.new_note), ("预览", self.preview_note), ("清除预览", self.clear_preview),
+        )):
+            ttk.Button(controls, text=label, command=command).grid(
+                row=0, column=column, sticky="ew", padx=2, pady=2,
+            )
         self.save_button = ttk.Button(controls, text="确认保存到本地", command=self.confirm_save, state="disabled")
-        self.save_button.pack(side="left", padx=4)
-        ttk.Button(controls, text="删除所选", command=self.delete_selected_note).pack(side="left", padx=4)
-        ttk.Button(controls, text="清空全部闪记", command=self.clear_all_notes).pack(side="left", padx=4)
+        self.save_button.grid(row=1, column=0, sticky="ew", padx=2, pady=2)
+        ttk.Button(controls, text="删除所选", command=self.delete_selected_note).grid(
+            row=1, column=1, sticky="ew", padx=2, pady=2,
+        )
+        ttk.Button(controls, text="清空全部闪记", command=self.clear_all_notes).grid(
+            row=1, column=2, sticky="ew", padx=2, pady=2,
+        )
         right.columnconfigure(1, weight=1)
         right.rowconfigure(3, weight=3)
         right.rowconfigure(5, weight=2)
 
     def _build_index_tab(self) -> None:
-        tab = ttk.Frame(self.tabs, padding=8)
+        tab = ttk.Frame(self.tabs, padding=8, style="SB.TFrame")
         self.tabs.add(tab, text="已授权目录的正文索引")
         ttk.Label(
             tab,
             text=("须先启用文件搜索并授权目录，再单独同意读取此目录正文。仅在你点击建立或更新时扫描；"
                   "只读 UTF-8 TXT、MD、CSV。单文件 ≤1 MiB，目录最多 1000 个普通文件、深度 4、正文总量 20 MiB。"),
-            wraplength=980,
+            wraplength=980, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(0, 8))
-        line = ttk.Frame(tab)
+        line = ttk.Frame(tab, style="SB.TFrame")
         line.pack(fill="x")
         ttk.Label(line, text="当前授权目录").pack(side="left")
         self.directory_var = tk.StringVar()
@@ -188,7 +204,7 @@ class PersonalKnowledgeWindow:
         self.directory_combo.pack(side="left", fill="x", expand=True, padx=5)
         self.directory_combo.bind("<<ComboboxSelected>>", lambda _event: self._render_index_status())
         ttk.Button(line, text="刷新授权目录", command=self.refresh_directories).pack(side="left")
-        actions = ttk.Frame(tab)
+        actions = ttk.Frame(tab, style="SB.TFrame")
         actions.pack(fill="x", pady=6)
         ttk.Button(actions, text="单独允许 / 重置正文索引授权", command=self.enable_indexing).pack(side="left")
         self.build_button = ttk.Button(actions, text="用户主动建立 / 更新索引", command=self.start_build)
@@ -197,14 +213,17 @@ class PersonalKnowledgeWindow:
         self.cancel_index_button.pack(side="left")
         ttk.Button(actions, text="撤销正文权限并清除索引", command=self.disable_indexing).pack(side="left", padx=5)
         self.index_status_var = tk.StringVar(value="尚未选择目录")
-        ttk.Label(tab, textvariable=self.index_status_var, wraplength=980).pack(anchor="w", pady=(0, 7))
-        query = ttk.Frame(tab)
+        ttk.Label(
+            tab, textvariable=self.index_status_var, wraplength=980, style="SB.Subtitle.TLabel",
+        ).pack(anchor="w", pady=(0, 7))
+        query = ttk.Frame(tab, style="SB.TFrame")
         query.pack(fill="x", pady=(0, 6))
         self.index_query_var = tk.StringVar()
         ttk.Entry(query, textvariable=self.index_query_var).pack(side="left", fill="x", expand=True)
         ttk.Button(query, text="搜索已索引正文", command=self.search_index).pack(side="left", padx=5)
-        self.index_results = ttk.Treeview(
+        self.index_results, self.index_results_vscroll, self.index_results_hscroll = create_scrolled_treeview(
             tab, columns=("path", "indexed"), show="tree headings", selectmode="browse",
+            horizontal=True,
         )
         self.index_results.heading("#0", text="文件名")
         self.index_results.heading("path", text="当前授权目录内的源路径")
@@ -212,12 +231,11 @@ class PersonalKnowledgeWindow:
         self.index_results.column("#0", width=230, anchor="w")
         self.index_results.column("path", width=580, anchor="w")
         self.index_results.column("indexed", width=180, anchor="w")
-        self.index_results.pack(fill="both", expand=True)
         self.index_results.bind("<<TreeviewSelect>>", self._select_index_hit)
         self.snippet = tk.Text(tab, wrap="word", height=6, state="disabled")
         self.snippet.pack(fill="x", pady=(6, 3))
         ttk.Label(tab, text=f"搜索摘要最多显示 {MAX_SNIPPET_CHARS} 个字符；源文件内容改变后旧索引结果会被跳过。").pack(anchor="w")
-        footer = ttk.Frame(tab)
+        footer = ttk.Frame(tab, style="SB.TFrame")
         footer.pack(fill="x", pady=(6, 0))
         ttk.Button(footer, text="打开所选原件（重新校验两层授权与身份）",
                    command=self.open_selected_source).pack(side="left")

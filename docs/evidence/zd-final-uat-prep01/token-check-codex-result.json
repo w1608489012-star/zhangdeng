@@ -1,0 +1,11 @@
+{
+  "source_sha": "642ce369793429629a29170f8dd5978396dc5760",
+  "observed_in_codex_session": {
+    "is_app_container": true,
+    "is_elevated": false,
+    "is_administrator_member": null,
+    "integrity_rid": "0x1000",
+    "eligible_process_token": false
+  },
+  "meaning": "Do not run target Windows 11 rename UAT from this process."
+}

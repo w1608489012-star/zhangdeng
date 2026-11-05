@@ -11,6 +11,7 @@ from typing import Any
 from .coordination import CoordinationService, execute_diagnostic_summary_job
 from .storage import LocalStore
 from .ui_copy import reason_label, safe_error_message, state_label
+from .ui_preferences import create_scrolled_treeview
 
 _PRIORITY = {0: "优先处理", 1: "自动化任务", 2: "本地维护"}
 _STATE = {
@@ -64,25 +65,28 @@ class CoordinationWindow:
         self.refresh()
 
     def _build(self) -> None:
-        outer = ttk.Frame(self.window, padding=12)
+        outer = ttk.Frame(self.window, padding=12, style="SB.TFrame")
         outer.pack(fill="both", expand=True)
         ttk.Label(outer, text="任务与设备提醒", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Checkbutton(
             outer, text="显示详细记录（高级）", variable=self._advanced_details,
             command=self.refresh,
         ).pack(anchor="e")
-        ttk.Label(outer, text="任务按优先级和进入顺序处理；正在处理的任务会继续完成。", wraplength=990).pack(anchor="w")
+        ttk.Label(
+            outer, text="任务按优先级和进入顺序处理；正在处理的任务会继续完成。",
+            wraplength=990, style="SB.Subtitle.TLabel",
+        ).pack(anchor="w", pady=(3, 0))
         self.status = tk.StringVar(value="正在读取本地任务…")
-        ttk.Label(outer, textvariable=self.status).pack(anchor="w", pady=(4, 8))
-        pane = ttk.Panedwindow(outer, orient="vertical")
+        ttk.Label(outer, textvariable=self.status, style="SB.Subtitle.TLabel").pack(anchor="w", pady=(4, 8))
+        pane = ttk.Panedwindow(outer, orient="vertical", style="SB.Paned.TPanedwindow")
         pane.pack(fill="both", expand=True)
-        jobs_frame = ttk.LabelFrame(pane, text="本地任务队列", padding=6)
-        alerts_frame = ttk.LabelFrame(pane, text="设备提醒历史", padding=6)
+        jobs_frame = ttk.LabelFrame(pane, text="本地任务队列", padding=6, style="SB.Card.TLabelframe")
+        alerts_frame = ttk.LabelFrame(pane, text="设备提醒历史", padding=6, style="SB.Card.TLabelframe")
         pane.add(jobs_frame, weight=3)
         pane.add(alerts_frame, weight=2)
-        self.jobs = ttk.Treeview(
+        self.jobs, self.jobs_vscroll, self.jobs_hscroll = create_scrolled_treeview(
             jobs_frame, columns=("priority", "source", "state", "load", "reason"),
-            show="headings", height=11,
+            show="headings", height=11, horizontal=True,
         )
         for col, title, width in (
             ("priority", "优先级", 92), ("source", "任务", 230), ("state", "状态", 95),
@@ -90,10 +94,9 @@ class CoordinationWindow:
         ):
             self.jobs.heading(col, text=title)
             self.jobs.column(col, width=width, anchor="w")
-        self.jobs.pack(fill="both", expand=True)
-        self.alerts = ttk.Treeview(
+        self.alerts, self.alerts_vscroll, self.alerts_hscroll = create_scrolled_treeview(
             alerts_frame, columns=("state", "title", "count", "last", "reason"),
-            show="headings", height=7,
+            show="headings", height=7, horizontal=True,
         )
         for col, title, width in (
             ("state", "状态", 90), ("title", "提醒", 210), ("count", "次数", 65),
@@ -101,8 +104,7 @@ class CoordinationWindow:
         ):
             self.alerts.heading(col, text=title)
             self.alerts.column(col, width=width, anchor="w")
-        self.alerts.pack(fill="both", expand=True)
-        controls = ttk.Frame(outer)
+        controls = ttk.Frame(outer, style="SB.TFrame")
         controls.pack(fill="x", pady=(8, 0))
         for label, command in (
             ("生成本地只读诊断摘要", self.create_summary),
@@ -114,11 +116,14 @@ class CoordinationWindow:
             ("自动安排任务：开启 / 暂停", self.toggle_enabled),
             ("刷新", self.refresh),
         ):
-            ttk.Button(controls, text=label, command=command).pack(side="left", padx=(0, 5))
+            ttk.Button(
+                controls, text=label, command=command,
+                style="SB.Primary.TButton" if label == "生成本地只读诊断摘要" else "TButton",
+            ).pack(side="left", padx=(0, 5))
         ttk.Label(
             outer,
             text="此处显示任务的大致资源占用，不会限制 Windows 或其他程序。仅使用已有本地记录；状态未知时不会按正常状态处理。",
-            wraplength=990,
+            wraplength=990, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(7, 0))
 
     def refresh(self) -> None:
