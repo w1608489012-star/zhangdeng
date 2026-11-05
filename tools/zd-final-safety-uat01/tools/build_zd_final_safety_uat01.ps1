@@ -72,7 +72,7 @@ $args = @(
     '--name', 'ZD-Final-Safety-UAT01', '--contents-directory', '_internal',
     '--distpath', $distRoot, '--workpath', $workRoot, '--specpath', $specRoot,
     '--paths', $toolRoot, '--paths', (Join-Path $toolRoot 'tools'), '--paths', $productSrc,
-    '--hidden-import', 'pytest', '--collect-all', '_pytest',
+    '--hidden-import', 'pytest', '--hidden-import', 'unittest.mock', '--collect-all', '_pytest',
     '--hidden-import', 'zd_final_safety_uat01_ntstatus',
     '--hidden-import', 'super_brain.file_operations',
     '--hidden-import', 'super_brain.authorization_lock',
@@ -123,6 +123,24 @@ $exePath = Join-Path $programRoot 'ZD-Final-Safety-UAT01.exe'
 & $exePath --self-check
 if ($LASTEXITCODE -ne 0) { throw "Packaged self-check failed with exit code $LASTEXITCODE" }
 
+$collectionLog = Join-Path $runRoot 'PACKAGED-TEST-COLLECTION.txt'
+& $exePath --verify-test-collection 2>&1 | Tee-Object -FilePath $collectionLog
+$collectionExitCode = $LASTEXITCODE
+if ($collectionExitCode -ne 0) {
+    throw "Packaged EXE test collection failed with exit code $collectionExitCode"
+}
+$collectionText = [IO.File]::ReadAllText($collectionLog)
+foreach ($requiredLine in @(
+    'COLLECTED_TESTS=7/7',
+    'IMPORT_ERRORS=0',
+    'TESTS_EXECUTED=NO',
+    'PACKAGED_TEST_COLLECTION=PASS'
+)) {
+    if (-not $collectionText.Contains($requiredLine)) {
+        throw "Packaged collection evidence is incomplete: $requiredLine"
+    }
+}
+
 $zipPath = Join-Path $runRoot "ZD-Final-Safety-UAT01-$toolSha.zip"
 if (Test-Path -LiteralPath $zipPath) { throw 'Refusing to overwrite a diagnostic ZIP.' }
 [IO.Compression.ZipFile]::CreateFromDirectory($programRoot, $zipPath, [IO.Compression.CompressionLevel]::Optimal, $false)
@@ -140,6 +158,7 @@ $report = @(
     "EXE_SHA256=$exeHash"
     "ZIP_SHA256=$zipHash"
     "SELF_CHECK=PASS; NO TESTS RUN"
+    "PACKAGED_EXE_COLLECTION=7/7 PASS; IMPORT_ERRORS=0; TESTS_EXECUTED=NO"
     'PRODUCT_EXE_INCLUDED=NO'
 )
 [IO.File]::WriteAllLines($reportPath, $report, [Text.Encoding]::UTF8)
@@ -147,3 +166,4 @@ Write-Output ($report -join "`n")
 Write-Output "ZIP_PATH=$zipPath"
 Write-Output "CHECKSUM_PATH=$checksumPath"
 Write-Output "BUILD_RESULT_PATH=$reportPath"
+Write-Output "COLLECTION_LOG_PATH=$collectionLog"
