@@ -1,0 +1,81 @@
+name: ZD-FINAL-SAFETY-UAT01 isolated tester
+
+on:
+  push:
+    branches:
+      - zd-final-safety-uat01-tool01
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zd-final-safety-uat01-tool
+  cancel-in-progress: false
+
+jobs:
+  build-isolated-tester:
+    if: contains(github.event.head_commit.message, '[ZD-FINAL-SAFETY-UAT01-BUILD-AUTHORIZED]')
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - name: Check out tool source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: tool
+          persist-credentials: false
+      - name: Check out exact product source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: f74aa2d29d97f8334e9f199aed30787d4922ccf6
+          path: product
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Set up fixed Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+          check-latest: false
+      - name: Install pinned tester build dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python --version
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir --only-binary=:all: -r (Join-Path $env:GITHUB_WORKSPACE 'tool\tools\zd-final-safety-uat01\requirements-build.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip freeze
+      - name: Build and self-check diagnostic only
+        shell: pwsh
+        env:
+          PRODUCT_CHECKOUT: ${{ github.workspace }}\product
+        run: .\tool\tools\zd-final-safety-uat01\tools\build_zd_final_safety_uat01.ps1
+      - name: Upload the diagnostic ZIP and evidence
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ZD-FINAL-SAFETY-UAT01-tool-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}\zd-final-safety-uat01-build-*\ZD-Final-Safety-UAT01-*.zip
+            ${{ runner.temp }}\zd-final-safety-uat01-build-*\ZD-Final-Safety-UAT01-*.zip.sha256
+            ${{ runner.temp }}\zd-final-safety-uat01-build-*\BUILD-RESULT.txt
+            ${{ runner.temp }}\zd-final-safety-uat01-build-*\build-dependencies.txt
+          if-no-files-found: error
+          retention-days: 7
+      - name: Summarize artifact identity
+        if: always()
+        shell: pwsh
+        env:
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          ARTIFACT_DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          @(
+            '# ZD-FINAL-SAFETY-UAT01 tool build'
+            "Tool source SHA: $env:GITHUB_SHA"
+            'Product source SHA: f74aa2d29d97f8334e9f199aed30787d4922ccf6'
+            "Artifact ID: $env:ARTIFACT_ID"
+            "Artifact URL: $env:ARTIFACT_URL"
+            "GitHub artifact digest: $env:ARTIFACT_DIGEST"
+            'Scope: diagnostic executable only; product EXE not built; self-check does not run the seven file tests.'
+          ) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8
