@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import math
 import os
+import re
 import stat
 import tempfile
 from dataclasses import dataclass
@@ -18,8 +20,11 @@ from .s1_ui_theme import (
     tokens_for_theme,
 )
 
-PREFERENCES_VERSION = 1
+PREFERENCES_VERSION = 2
+LEGACY_PREFERENCES_VERSION = 1
 MAX_PREFERENCES_BYTES = 4096
+THEME_MODES = ("light", "dark", "sunrise_sunset")
+_IANA_TIMEZONE_PATTERN = re.compile(r"^[A-Za-z0-9._+-]+(?:/[A-Za-z0-9._+-]+)*$")
 SHORTCUT_IDS = ("diagnostics", "files", "apps", "workspace", "windows", "automation")
 SHORTCUT_LABELS = {
     "diagnostics": "设备诊断",
@@ -33,6 +38,7 @@ SHORTCUT_LABELS = {
 
 @dataclass(frozen=True)
 class UIPreferences:
+    # This four-field structure is retained for existing callers and V1 data.
     theme: str = "light"
     density: str = "standard"
     shortcut_order: tuple[str, ...] = SHORTCUT_IDS
@@ -55,6 +61,71 @@ class UIPreferences:
             raise ValueError("隐藏入口必须来自内置清单且不能重复")
 
 
+@dataclass(frozen=True)
+class ScheduledUIPreferences(UIPreferences):
+    """V2 UI preferences; effective theme stays light/dark in the base type."""
+    theme_mode: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    timezone: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.theme_mode is None:
+            object.__setattr__(self, "theme_mode", self.theme)
+
+    def validate(self) -> None:
+        super().validate()
+        if type(self.theme_mode) is not str or self.theme_mode not in THEME_MODES:
+            raise ValueError("主题选择方式无效")
+        if self.theme_mode in {"light", "dark"} and self.theme_mode != self.theme:
+            raise ValueError("手动主题选择与当前生效主题不一致")
+        coordinates = (self.latitude, self.longitude, self.timezone)
+        if any(value is not None for value in coordinates) and not all(value is not None for value in coordinates):
+            raise ValueError("自动主题地区必须同时包含纬度、经度和时区")
+        if self.latitude is not None:
+            for value, minimum, maximum, label in (
+                (self.latitude, -90.0, 90.0, "纬度"),
+                (self.longitude, -180.0, 180.0, "经度"),
+            ):
+                if type(value) not in (int, float) or not math.isfinite(value) or not minimum <= value <= maximum:
+                    raise ValueError(f"{label}必须是有效坐标")
+            if (type(self.timezone) is not str or len(self.timezone) > 100
+                    or not _IANA_TIMEZONE_PATTERN.fullmatch(self.timezone)
+                    or any(part in {"", ".", ".."} for part in self.timezone.split("/"))):
+                raise ValueError("时区必须是有效的 IANA 名称")
+
+
+def theme_mode_of(preferences: UIPreferences) -> str:
+    return getattr(preferences, "theme_mode", preferences.theme)
+
+
+def solar_location_of(preferences: UIPreferences) -> tuple[float | None, float | None, str | None]:
+    return (
+        getattr(preferences, "latitude", None),
+        getattr(preferences, "longitude", None),
+        getattr(preferences, "timezone", None),
+    )
+
+
+def as_scheduled_preferences(preferences: UIPreferences) -> ScheduledUIPreferences:
+    if isinstance(preferences, ScheduledUIPreferences):
+        return preferences
+    return ScheduledUIPreferences(
+        theme=preferences.theme,
+        density=preferences.density,
+        shortcut_order=preferences.shortcut_order,
+        hidden_shortcuts=preferences.hidden_shortcuts,
+        theme_mode=preferences.theme,
+    )
+
+
+def replace_preferences(preferences: UIPreferences, **changes) -> ScheduledUIPreferences:
+    """Update UI preferences while preserving any V2 schedule fields."""
+    from dataclasses import replace
+
+    return replace(as_scheduled_preferences(preferences), **changes)
+
+
 DEFAULT_PREFERENCES = UIPreferences()
 
 
@@ -75,32 +146,80 @@ def _reject_duplicate_keys(pairs):
     return result
 
 
+def _reject_json_constant(value: str):
+    raise PreferenceFileError(f"偏好文件包含无效数值：{value}")
+
+
 def decode_preferences(raw: bytes) -> UIPreferences:
     if not isinstance(raw, bytes) or len(raw) > MAX_PREFERENCES_BYTES:
         raise PreferenceFileError("偏好文件超过大小上限")
     try:
-        value = json.loads(raw.decode("utf-8", errors="strict"), object_pairs_hook=_reject_duplicate_keys)
+        value = json.loads(
+            raw.decode("utf-8", errors="strict"),
+            object_pairs_hook=_reject_duplicate_keys,
+            parse_constant=_reject_json_constant,
+        )
     except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
         raise PreferenceFileError("偏好文件不是有效 UTF-8 JSON") from exc
-    if type(value) is not dict or set(value) != {
-        "version", "theme", "density", "shortcut_order", "hidden_shortcuts",
-    }:
+    if type(value) is not dict:
         raise PreferenceFileError("偏好文件字段不符合白名单")
-    if type(value["version"]) is not int or value["version"] != PREFERENCES_VERSION:
+    version = value.get("version")
+    if type(version) is not int:
         raise PreferenceFileError("偏好文件版本不受支持")
+    legacy_fields = {
+        "version", "theme", "density", "shortcut_order", "hidden_shortcuts",
+    }
+    current_fields = legacy_fields | {
+        "theme_mode", "latitude", "longitude", "timezone",
+    }
+    if version == LEGACY_PREFERENCES_VERSION:
+        if set(value) != legacy_fields:
+            raise PreferenceFileError("偏好文件字段不符合白名单")
+        theme_mode = value.get("theme")
+        latitude = longitude = timezone = None
+    elif version == PREFERENCES_VERSION:
+        if set(value) != current_fields:
+            raise PreferenceFileError("偏好文件字段不符合白名单")
+        theme_mode = value.get("theme_mode")
+        latitude = value.get("latitude")
+        longitude = value.get("longitude")
+        timezone = value.get("timezone")
+    else:
+        raise PreferenceFileError("偏好文件版本不受支持")
+
     if (type(value["theme"]) is not str or type(value["density"]) is not str
             or type(value["shortcut_order"]) is not list
             or type(value["hidden_shortcuts"]) is not list
             or any(type(item) is not str for item in value["shortcut_order"] + value["hidden_shortcuts"])):
         raise PreferenceFileError("偏好文件字段类型无效")
-    preferences = UIPreferences(
-        theme=value["theme"], density=value["density"],
-        shortcut_order=tuple(value["shortcut_order"]),
-        hidden_shortcuts=tuple(value["hidden_shortcuts"]),
-    )
+    if version == PREFERENCES_VERSION:
+        if (type(theme_mode) is not str
+                or any(item is not None and type(item) not in (int, float)
+                       for item in (latitude, longitude))
+                or type(latitude) is bool or type(longitude) is bool
+                or (timezone is not None and type(timezone) is not str)):
+            raise PreferenceFileError("偏好文件字段类型无效")
+
+    preference_type = UIPreferences if version == LEGACY_PREFERENCES_VERSION else ScheduledUIPreferences
+    if version == LEGACY_PREFERENCES_VERSION:
+        preferences = preference_type(
+            theme=value["theme"], density=value["density"],
+            shortcut_order=tuple(value["shortcut_order"]),
+            hidden_shortcuts=tuple(value["hidden_shortcuts"]),
+        )
+    else:
+        preferences = preference_type(
+            theme=value["theme"], density=value["density"],
+            shortcut_order=tuple(value["shortcut_order"]),
+            hidden_shortcuts=tuple(value["hidden_shortcuts"]),
+            theme_mode=theme_mode,
+            latitude=latitude,
+            longitude=longitude,
+            timezone=timezone,
+        )
     try:
         preferences.validate()
-    except ValueError as exc:
+    except (ValueError, TypeError) as exc:
         raise PreferenceFileError(str(exc)) from exc
     return preferences
 
@@ -135,13 +254,25 @@ def load_preferences(path: Path) -> tuple[UIPreferences, str | None]:
 
 def encode_preferences(preferences: UIPreferences) -> bytes:
     preferences.validate()
-    value = {
-        "version": PREFERENCES_VERSION,
+    common = {
         "theme": preferences.theme,
         "density": preferences.density,
         "shortcut_order": list(preferences.shortcut_order),
         "hidden_shortcuts": list(preferences.hidden_shortcuts),
     }
+    if not isinstance(preferences, ScheduledUIPreferences):
+        # Keep ordinary/manual preferences in the exact strict V1 shape.
+        value = {"version": LEGACY_PREFERENCES_VERSION, **common}
+    else:
+        latitude, longitude, timezone_name = solar_location_of(preferences)
+        value = {
+            "version": PREFERENCES_VERSION,
+            **common,
+            "theme_mode": theme_mode_of(preferences),
+            "latitude": latitude,
+            "longitude": longitude,
+            "timezone": timezone_name,
+        }
     raw = (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
     if len(raw) > MAX_PREFERENCES_BYTES:
         raise PreferenceFileError("偏好文件超过大小上限")

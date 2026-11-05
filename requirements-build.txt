@@ -1,2 +1,3 @@
-# Optional build-time dependency. This is not installed or imported at runtime.
+# Build environment includes pinned runtime data needed by the frozen application.
+-r requirements.txt
 pyinstaller==6.22.3

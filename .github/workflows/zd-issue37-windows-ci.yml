@@ -2,7 +2,7 @@ name: ZD Issue 37 Windows usability regression
 
 on:
   push:
-    branches: [zd-ui-issue37-usability01]
+    branches: [zd-ui-issue37-usability01, zd-theme-sun01]
 
 permissions:
   contents: read
@@ -33,7 +33,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           python --version
-          python -m pip install --disable-pip-version-check --no-input --no-cache-dir --only-binary=:all: -r requirements-test.txt
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir --only-binary=:all: -r requirements.txt -r requirements-test.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip freeze
 

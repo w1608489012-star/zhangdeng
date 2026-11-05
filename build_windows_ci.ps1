@@ -103,6 +103,7 @@ $pyInstallerArgs = @(
     '--icon', $brandIconPath,
     '--manifest', $windowsManifestPath,
     '--add-data', "$($brandAssetPath);super_brain/assets/zhangdeng",
+    '--collect-all', 'tzdata',
     '--paths', $sourcePath,
     '--distpath', $distRoot,
     '--workpath', $workRoot,
