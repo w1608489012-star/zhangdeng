@@ -7,7 +7,10 @@ from tkinter import messagebox, ttk
 from typing import Callable, Mapping
 
 from .brand_assets import apply_brand
-from .control_center import SETTINGS_CATEGORIES, SettingCategory, SettingEntry, search_settings
+from .control_center import (
+    SETTINGS_CATEGORIES, SettingCategory, SettingEntry, search_settings,
+    visible_setting_entries,
+)
 from .ui_preferences import DEFAULT_PREFERENCES, SHORTCUT_IDS, SHORTCUT_LABELS, UIPreferences
 from .s1_ui_theme import apply_s1_styles, font_family_for, tokens_for_theme
 
@@ -211,7 +214,7 @@ class SettingsCenterWindow:
         self._replace_rows()
         for category_id, button in self._category_buttons.items():
             button.state(["pressed"] if category_id == category.category_id else ["!pressed"])
-        for entry in category.entries:
+        for entry in visible_setting_entries(category):
             self._render_entry(entry, category.title)
 
     def refresh_state(self, *, redraw: bool = True) -> None:

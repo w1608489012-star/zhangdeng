@@ -236,3 +236,73 @@ def test_new_ui_modules_do_not_add_shell_or_network_execution_paths():
         assert not ({"Popen", "startfile", "urlopen"} & attrs)
         assert all(not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
                         and node.func.id in {"eval", "exec"}) for node in ast.walk(tree))
+
+
+
+def test_home_dnd_toggle_failure_restores_authoritative_state_and_warns(monkeypatch):
+    from unittest.mock import Mock, patch
+    from super_brain.app import SuperBrainApp
+
+    class Variable:
+        def __init__(self, value):
+            self.value = value
+        def get(self):
+            return self.value
+        def set(self, value):
+            self.value = value
+
+    class Toggle:
+        def __init__(self):
+            self.states = []
+        def state(self, values):
+            self.states.append(tuple(values))
+
+    app = object.__new__(SuperBrainApp)
+    app.home_dnd_var = Variable(True)
+    app.home_dnd_label_var = Variable("勿扰模式：已开启")
+    app.home_dnd_toggle_button = Toggle()
+    app.root = None
+    def refresh_from_stored_state():
+        app.home_dnd_var.set(False)
+        app.home_dnd_label_var.set("勿扰模式：已关闭")
+
+    def reject_and_restore(_control_id, _value):
+        refresh_from_stored_state()
+        return False
+
+    app._save_scenario_control = Mock(side_effect=reject_and_restore)
+    app._refresh_control_status = Mock(side_effect=AssertionError(
+        "toggle must not duplicate the service-owned rollback refresh"
+    ))
+    with patch("super_brain.app.messagebox.showwarning") as warning:
+        SuperBrainApp._toggle_home_dnd(app)
+
+    app._save_scenario_control.assert_called_once_with("dnd", True)
+    app._refresh_control_status.assert_called_once()
+    assert app.home_dnd_var.get() is False
+    assert app.home_dnd_label_var.get() == "勿扰模式：已关闭"
+    warning.assert_called_once()
+
+
+
+def test_home_dnd_toggle_uses_existing_service_and_refreshes_status_on_success():
+    from unittest.mock import Mock
+    from super_brain.app import SuperBrainApp
+
+    class Variable:
+        def __init__(self, value):
+            self.value = value
+        def get(self):
+            return self.value
+        def set(self, value):
+            self.value = value
+
+    app = object.__new__(SuperBrainApp)
+    app.home_dnd_var = Variable(True)
+    app._save_scenario_control = Mock(return_value=True)
+    app._refresh_control_status = Mock()
+
+    SuperBrainApp._toggle_home_dnd(app)
+
+    app._save_scenario_control.assert_called_once_with("dnd", True)
+    app._refresh_control_status.assert_called_once_with()

@@ -11,6 +11,7 @@ from super_brain.control_center import (
     normalize_search_text,
     project_runtime_status,
     search_settings,
+    visible_setting_entries,
 )
 from super_brain.models import Sample
 
@@ -179,3 +180,53 @@ def test_local_store_ui_snapshot_degrades_to_unknown_under_database_lock(tmp_pat
         locker.close()
         store.close()
 
+
+
+
+def test_unavailable_settings_placeholders_are_hidden_from_display_and_search():
+    expected_hidden = {
+        "notifications.layout", "device.resource_budget", "advanced.backup",
+    }
+    visible = {
+        entry.entry_id
+        for category in SETTINGS_CATEGORIES
+        for entry in visible_setting_entries(category)
+    }
+    all_entries = {
+        entry.entry_id
+        for category in SETTINGS_CATEGORIES
+        for entry in category.entries
+    }
+    assert all_entries - visible == expected_hidden
+    assert search_settings("浮窗") == ()
+    assert search_settings("采样 资源") == ()
+    assert search_settings("备份 回退") == ()
+
+
+def test_runtime_status_distinguishes_proactive_card_lifecycle_states():
+    fixed_time = datetime(2026, 11, 5, 12, 0, tzinfo=timezone.utc)
+    base = {
+        "advice_settings": {"paused": False, "do_not_disturb": False},
+        "pending_confirmations": 0,
+        "now": fixed_time,
+    }
+    assert project_runtime_status(
+        **base, total_advice_cards=0, active_advice_cards=0,
+    ).proactive == "尚未创建场景卡"
+    assert project_runtime_status(
+        **base, total_advice_cards=2, active_advice_cards=0,
+    ).proactive == "场景卡已创建，未启用"
+    assert project_runtime_status(
+        **base, total_advice_cards=2, active_advice_cards=1,
+    ).proactive == "已启用 · 1 张场景卡"
+    assert project_runtime_status(
+        **{**base, "advice_settings": {"paused": True, "do_not_disturb": False}},
+        total_advice_cards=2, active_advice_cards=0,
+    ).proactive == "主动建议已暂停"
+    assert project_runtime_status(
+        **{**base, "advice_settings": {"paused": False, "do_not_disturb": True}},
+        total_advice_cards=2, active_advice_cards=0,
+    ).proactive == "勿扰中"
+    assert project_runtime_status(
+        **base, total_advice_cards=0, active_advice_cards=1,
+    ).proactive == "未知"

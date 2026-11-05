@@ -15,6 +15,7 @@ from .navigation import (
     NavigationFeature,
     feature_detail_lines,
     feature_status,
+    filter_navigation_features,
 )
 
 
@@ -39,6 +40,7 @@ class FeatureNavigationCenter:
         self.closed = False
         self._poll_id: str | None = None
         self._features = {item.feature_id: item for item in NAVIGATION_FEATURES}
+        self._visible_feature_ids: set[str] = set()
         self._return_target_bindings: dict[tk.Misc, str | None] = {}
         self._return_target_focus: dict[tk.Misc, tk.Misc | None] = {}
 
@@ -76,18 +78,34 @@ class FeatureNavigationCenter:
             sash_initialized = True
 
         body.bind("<Configure>", place_initial_sash, add="+")
+        search_frame = ttk.Frame(left)
+        search_frame.pack(fill="x", pady=(0, 6))
+        ttk.Label(search_frame, text="查找功能").pack(anchor="w")
+        search_row = ttk.Frame(search_frame)
+        search_row.pack(fill="x", pady=(3, 0))
+        self.query_var = tk.StringVar(master=self.window, value="")
+        self.search_entry = ttk.Entry(search_row, textvariable=self.query_var)
+        self.search_entry.pack(side="left", fill="x", expand=True)
+        self.search_entry.bind("<Escape>", self._clear_search, add="+")
+        ttk.Button(search_row, text="清空", command=lambda: self.query_var.set("")).pack(
+            side="left", padx=(5, 0),
+        )
+
         self.tree = ttk.Treeview(left, columns=("state",), show="tree headings", selectmode="browse")
         self.tree.heading("#0", text="功能")
-        self.tree.heading("state", text="当前状态")
-        self.tree.column("#0", width=205, minwidth=190, anchor="w", stretch=True)
-        self.tree.column("state", width=75, minwidth=75, anchor="w", stretch=False)
+        self.tree.heading("state", text="状态")
+        self.tree.column("#0", width=185, minwidth=155, anchor="w", stretch=True)
+        self.tree.column("state", width=70, minwidth=64, anchor="w", stretch=False)
+        self.tree_vscrollbar = ttk.Scrollbar(left, orient="vertical", command=self.tree.yview)
         self.tree_scrollbar = ttk.Scrollbar(left, orient="horizontal", command=self.tree.xview)
-        self.tree.configure(xscrollcommand=self.tree_scrollbar.set)
-        self.tree_scrollbar.pack(fill="x")
-        self.tree.pack(fill="both", expand=True)
+        self.tree.configure(
+            yscrollcommand=self.tree_vscrollbar.set,
+            xscrollcommand=self.tree_scrollbar.set,
+        )
+        self.tree_vscrollbar.pack(side="right", fill="y")
+        self.tree_scrollbar.pack(side="bottom", fill="x")
+        self.tree.pack(side="left", fill="both", expand=True)
         self.tree.bind("<<TreeviewSelect>>", self._on_select)
-        self._populate_catalog()
-
         self.details = tk.Text(right, wrap="word", state="disabled", height=18)
         self.details.pack(fill="both", expand=True)
         self.status_var = tk.StringVar(value="尚未检查功能状态。")
@@ -100,20 +118,41 @@ class FeatureNavigationCenter:
         self.open_button = ttk.Button(controls, text="打开所选功能", command=self.open_selected, state="disabled")
         self.open_button.pack(side="left", padx=(7, 0))
         ttk.Button(controls, text="关闭导航", command=self.close).pack(side="right")
-        if NAVIGATION_FEATURES:
-            first = NAVIGATION_FEATURES[0]
-            self.tree.selection_set(first.feature_id)
-            self.tree.focus(first.feature_id)
-        self._render_selected()
+        self.query_var.trace_add("write", self._populate_catalog)
+        self._populate_catalog()
         self.refresh_status()
 
-    def _populate_catalog(self) -> None:
+    def _populate_catalog(self, *_args) -> None:
+        previous = next(
+            (iid for iid in self.tree.selection() if iid in self._features), None,
+        )
+        roots = self.tree.get_children("")
+        if roots:
+            self.tree.delete(*roots)
+        features = filter_navigation_features(self.query_var.get())
+        self._visible_feature_ids = {item.feature_id for item in features}
         for group in NAVIGATION_GROUPS:
+            group_features = tuple(item for item in features if item.group_id == group.group_id)
+            if not group_features:
+                continue
             group_iid = f"group:{group.group_id}"
             self.tree.insert("", "end", iid=group_iid, text=group.title, values=("",), open=True)
-            for feature in (item for item in NAVIGATION_FEATURES if item.group_id == group.group_id):
-                self.tree.insert(group_iid, "end", iid=feature.feature_id,
-                                 text=feature.title, values=("检查中",))
+            for feature in group_features:
+                self.tree.insert(
+                    group_iid, "end", iid=feature.feature_id,
+                    text=feature.title, values=(feature_status(self.snapshot, feature),),
+                )
+        selected = previous if previous in self._visible_feature_ids else (
+            features[0].feature_id if features else None
+        )
+        if selected is None:
+            self.open_button.configure(state="disabled")
+            self.status_var.set("没有匹配的功能。")
+            self._set_details(("没有匹配的功能。", "试试更短的关键词。"))
+            return
+        self.tree.selection_set(selected)
+        self.tree.focus(selected)
+        self._render_selected()
 
     def refresh_status(self) -> None:
         if self.closed or (self.future is not None and not self.future.done()):
@@ -160,10 +199,9 @@ class FeatureNavigationCenter:
 
     def _update_tree_status(self) -> None:
         for feature in NAVIGATION_FEATURES:
-            try:
-                self.tree.set(feature.feature_id, "state", feature_status(self.snapshot, feature))
-            except tk.TclError:
-                return
+            if not self.tree.exists(feature.feature_id):
+                continue
+            self.tree.set(feature.feature_id, "state", feature_status(self.snapshot, feature))
 
     def _on_select(self, _event: object = None) -> None:
         self._render_selected()
@@ -178,7 +216,8 @@ class FeatureNavigationCenter:
         feature = self._selected_feature()
         self.open_button.configure(state="normal" if feature is not None else "disabled")
         if feature is None:
-            self._set_details(("选择一个功能查看状态。",))
+            message = "没有匹配的功能。" if not self._visible_feature_ids else "选择一个功能查看状态。"
+            self._set_details((message,))
             return
         lines = list(feature_detail_lines(self.snapshot, feature))
         if self.snapshot is None and self.future is not None:
@@ -212,7 +251,7 @@ class FeatureNavigationCenter:
         try:
             if not target.winfo_exists():
                 return
-            target.transient(self.window)
+            target.transient(self.parent)
             if target not in self._return_target_bindings:
                 binding_id = target.bind(
                     "<Destroy>",
@@ -260,6 +299,13 @@ class FeatureNavigationCenter:
             self.window.focus_set()
         except tk.TclError:
             pass
+
+    def _clear_search(self, _event: tk.Event | None = None) -> str:
+        if self.query_var.get():
+            self.query_var.set("")
+            self.search_entry.focus_set()
+            return "break"
+        return self._close_on_escape(_event)
 
     def _close_on_escape(self, _event: tk.Event | None = None) -> str:
         self.close()

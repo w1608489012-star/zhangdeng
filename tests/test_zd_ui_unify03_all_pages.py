@@ -132,7 +132,7 @@ def test_quick_command_details_and_actions_remain_visible_at_compact_sizes(tk_ro
             view.close()
 
 
-@pytest.mark.parametrize(("geometry", "min_columns"), [("900x620", 280), ("760x500", 260)])
+@pytest.mark.parametrize(("geometry", "min_columns"), [("900x620", 255), ("760x500", 250)])
 def test_feature_navigation_status_column_is_visible_without_losing_selection(tk_root, geometry, min_columns):
     root = tk_root
     view = None
@@ -153,7 +153,7 @@ def test_feature_navigation_status_column_is_visible_without_losing_selection(tk
         )
         assert displayed_columns <= view.tree.winfo_width()
         assert displayed_columns >= min_columns - 5
-        assert view.tree.heading("state", "text") == "当前状态"
+        assert view.tree.heading("state", "text") == "状态"
 
         view.window.geometry("760x500")
         root.update_idletasks()
@@ -404,3 +404,120 @@ def test_personal_skill_invocation_preview_keeps_controls_visible_and_long_text_
         assert float(dialog.preview_text.yview()[0]) > 0.0
     finally:
         dialog.close()
+
+
+
+def test_feature_navigation_search_and_both_scrollbars_are_available_at_compact_size(tk_root):
+    root = tk_root
+    view = None
+    try:
+        view = FeatureNavigationCenter(
+            root, _NeverDiagnostics(), _HoldExecutor(),
+            on_open=lambda _feature_id: (_ for _ in ()).throw(
+                AssertionError("navigation search regression must not open a feature")
+            ),
+        )
+        root.deiconify()
+        view.window.geometry("760x500")
+        view.window.deiconify()
+        root.update_idletasks()
+        root.update()
+        assert view.tree_vscrollbar.winfo_ismapped()
+        assert view.tree_scrollbar.winfo_ismapped()
+        assert view.search_entry.winfo_ismapped()
+        view.query_var.set("诊断")
+        root.update_idletasks()
+        root.update()
+        assert view.tree.selection() == ("diagnostics.center",)
+        assert "diagnostics.center" in view._visible_feature_ids
+        assert all(view.tree.exists(item) for item in view._visible_feature_ids)
+        view.query_var.set("没有此功能")
+        root.update_idletasks()
+        root.update()
+        assert not view.open_button.instate(["!disabled"])
+        assert view.status_var.get() == "没有匹配的功能。"
+        view.query_var.set("")
+        root.update_idletasks()
+        root.update()
+        assert view.tree.selection()
+        assert view.open_button.instate(["!disabled"])
+    finally:
+        if view is not None:
+            view.close()
+
+
+def test_list_and_empty_state_never_overlap_in_real_tk(tk_root):
+    from super_brain.app import _show_list_or_empty
+
+    root = tk_root
+    host = ttk.Frame(root)
+    host.pack(fill="both", expand=True)
+    listing = tk.Listbox(host)
+    listing.insert(tk.END, "合成项目")
+    vertical = ttk.Scrollbar(host, orient="vertical", command=listing.yview)
+    listing.configure(yscrollcommand=vertical.set)
+    empty = ttk.Label(host, text="合成空状态")
+    options = ((vertical, {"side": "right", "fill": "y"}),)
+    _show_list_or_empty(
+        listing, empty, options, has_items=False,
+        list_pack={"side": "left", "fill": "both", "expand": True},
+    )
+    root.update_idletasks()
+    assert empty.winfo_ismapped()
+    assert listing.winfo_manager() == ""
+    assert vertical.winfo_manager() == ""
+    _show_list_or_empty(
+        listing, empty, options, has_items=True,
+        list_pack={"side": "left", "fill": "both", "expand": True},
+    )
+    root.update_idletasks()
+    assert listing.winfo_ismapped()
+    assert not empty.winfo_ismapped()
+    assert vertical.winfo_ismapped()
+    host.destroy()
+
+
+
+def test_settings_window_does_not_render_unconnected_placeholder_entries(tk_root):
+    from super_brain.settings_gui import SettingsCenterWindow
+    from super_brain.control_center import SETTINGS_CATEGORIES
+
+    root = tk_root
+    root.deiconify()
+    settings = SettingsCenterWindow(
+        root, on_navigate=lambda _route: None, status_provider=lambda: {},
+    )
+
+    def displayed_texts(widget):
+        values = []
+        try:
+            values.append(str(widget.cget("text")))
+        except tk.TclError:
+            pass
+        for child in widget.winfo_children():
+            values.extend(displayed_texts(child))
+        return values
+
+    try:
+        root.update_idletasks()
+        root.update()
+        for query in ("浮窗", "采样资源预算", "备份与回退"):
+            settings.query_var.set(query)
+            root.update_idletasks()
+            root.update()
+            text = "\\n".join(displayed_texts(settings.window))
+            assert "没有匹配的设置或功能。" in text
+            assert "尚未接入" not in text
+            assert "预算调整不在本批设置页中" not in text
+            assert "自动恢复尚未接入" not in text
+        settings.query_var.set("")
+        settings.show_category(
+            next(item for item in SETTINGS_CATEGORIES if item.category_id == "notifications")
+        )
+        root.update_idletasks()
+        root.update()
+        text = "\\n".join(displayed_texts(settings.window))
+        assert "勿扰模式" in text
+        assert "卡片顺序与浮窗" not in text
+    finally:
+        settings.close()

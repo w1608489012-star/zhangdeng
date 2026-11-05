@@ -454,7 +454,7 @@ def test_real_tk_navigation_returns_to_source_and_escape_keeps_parent_alive():
         controller.open_button.focus_set = lambda: restore_calls.append("focus")
 
         controller.open_selected()
-        assert str(target.transient()) == navigator._w
+        assert str(target.transient()) == root._w
         assert controller.tree.selection() == ("files.center",)
         assert controller.tree.focus() == "files.center"
 
@@ -567,3 +567,15 @@ def test_navigation_modules_add_no_network_shell_or_resident_worker():
         for node in gui_tree.body
     )
 
+
+
+
+def test_navigation_search_prioritizes_the_matching_diagnostic_destination():
+    from super_brain.navigation import filter_navigation_features
+
+    results = filter_navigation_features("诊断")
+    assert results
+    assert results[0].feature_id == "diagnostics.center"
+    assert any(item.feature_id == "device.home" for item in results)
+    assert filter_navigation_features("  ") == NAVIGATION_FEATURES
+    assert filter_navigation_features(None) == ()
