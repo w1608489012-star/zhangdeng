@@ -158,6 +158,9 @@ def test_home_layout_reflows_existing_widgets_for_narrow_view_without_recreation
     app.dashboard_metric_tiles = [FakeGridWidget() for _ in range(4)]
     app.dashboard_runtime_status_frame = FakeGridWidget()
     app.dashboard_runtime_status_tiles = [FakeGridWidget() for _ in range(3)]
+    app.dashboard_approval_tile = app.dashboard_runtime_status_tiles[0]
+    app._dashboard_show_approvals = True
+    app._dashboard_status_signature = None
     app._dashboard_cards = tuple(FakeGridWidget() for _ in range(5))
     app._dashboard_columns = None
     app._dashboard_action_columns = None
