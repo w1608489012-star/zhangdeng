@@ -216,7 +216,7 @@ class FeatureNavigationCenter:
         if needs_scrollbar == self._tree_hscroll_visible:
             return
         if needs_scrollbar:
-            self.tree_scrollbar.pack(side="bottom", fill="x")
+            self.tree_scrollbar.pack(side="bottom", fill="x", before=self.tree)
         else:
             self.tree_scrollbar.pack_forget()
         self._tree_hscroll_visible = needs_scrollbar
