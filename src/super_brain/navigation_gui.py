@@ -332,7 +332,6 @@ class FeatureNavigationCenter:
             if target_left != outer.left or target_top != outer.top:
                 _set_window_outer_position(self.window, target_left, target_top)
             self._work_area_initialized = True
-            self._schedule_tree_column_layout()
         except (AttributeError, OSError, tk.TclError, TypeError, ValueError):
             # Keep the ordinary Tk window usable if a platform cannot report
             # native work-area geometry.

@@ -702,7 +702,9 @@ def test_navigation_footer_and_scrollable_content_stay_inside_work_area(
             return future
 
     controller = None
+    original_tk_scaling = None
     try:
+        original_tk_scaling = float(root.tk.call("tk", "scaling"))
         root.tk.call("tk", "scaling", tk_scaling)
         screen_width = int(root.winfo_screenwidth())
         screen_height = int(root.winfo_screenheight())
@@ -804,6 +806,11 @@ def test_navigation_footer_and_scrollable_content_stay_inside_work_area(
     finally:
         if controller is not None:
             controller.close()
+        if original_tk_scaling is not None:
+            try:
+                root.tk.call("tk", "scaling", original_tk_scaling)
+            except tk.TclError:
+                pass
         try:
             root.destroy()
         except tk.TclError:
