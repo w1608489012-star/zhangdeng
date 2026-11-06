@@ -18,6 +18,7 @@ from super_brain.navigation import (
     feature_detail_lines,
     feature_status,
 )
+from super_brain import navigation_gui as navigation_gui_module
 from super_brain.navigation_gui import FeatureNavigationCenter
 from super_brain.storage import LocalStore, SCHEMA_VERSION
 from super_brain.tasking import TaskService
@@ -659,6 +660,207 @@ def test_navigation_layout_adapts_and_keeps_full_selected_name_and_status():
             controller.close()
         except (NameError, tk.TclError):
             pass
+        try:
+            root.destroy()
+        except tk.TclError:
+            pass
+
+
+@pytest.mark.parametrize(
+    ("tk_scaling", "requested_work_area"),
+    ((1.0, (760, 500)), (1.25, (900, 620)), (1.5, (640, 420)), (1.5, (1200, 800))),
+)
+def test_navigation_footer_and_scrollable_content_stay_inside_work_area(
+    monkeypatch, tk_scaling, requested_work_area,
+):
+    """Tk scaling is simulated; native screen/work-area geometry stays real."""
+    import tkinter as tk
+
+    try:
+        root = tk.Tk()
+    except tk.TclError as exc:
+        pytest.skip(f"真实 Tk 窗口不可用：{exc}")
+
+    diagnostic_calls = []
+    opened = []
+
+    class _Diagnostics:
+        def run(self, _cancel_event):
+            diagnostic_calls.append(True)
+            return None
+
+    class _Executor:
+        def submit(self, function, *args):
+            # The fixture is synchronous and operates only on synthetic
+            # status data, so each button invocation is observable without
+            # waiting for background timing.
+            future = Future()
+            try:
+                future.set_result(function(*args))
+            except Exception as exc:
+                future.set_exception(exc)
+            return future
+
+    controller = None
+    original_tk_scaling = None
+    try:
+        original_tk_scaling = float(root.tk.call("tk", "scaling"))
+        root.tk.call("tk", "scaling", tk_scaling)
+        screen_width = int(root.winfo_screenwidth())
+        screen_height = int(root.winfo_screenheight())
+        work_width = min(requested_work_area[0], screen_width - 40)
+        work_height = min(requested_work_area[1], screen_height - 48)
+        if work_width < 520 or work_height < 320:
+            pytest.skip("当前测试桌面不足以模拟导航窗口工作区")
+        work_area = navigation_gui_module._ScreenRect(
+            20, 24, 20 + work_width, 24 + work_height,
+        )
+        monkeypatch.setattr(
+            navigation_gui_module, "_get_window_work_area", lambda _window: work_area,
+        )
+        root.geometry("320x220+0+0")
+        root.deiconify()
+        controller = FeatureNavigationCenter(
+            root, _Diagnostics(), _Executor(), lambda feature_id: opened.append(feature_id),
+        )
+        controller.window.deiconify()
+        root.update_idletasks()
+        root.update()
+
+        # Exercise the requested default, compact, standard, and larger sizes.
+        # The window must clamp to the mocked monitor work area each time.
+        for requested in ((900, 620), (760, 500), (900, 620), (1200, 800)):
+            controller.window.geometry(f"{requested[0]}x{requested[1]}+20+24")
+            root.update_idletasks()
+            root.update()
+            root.update_idletasks()
+
+            outer = navigation_gui_module._get_window_outer_rect(controller.window)
+            assert outer.left >= work_area.left
+            assert outer.top >= work_area.top
+            assert outer.right <= work_area.right
+            assert outer.bottom <= work_area.bottom
+
+            buttons = (
+                controller.refresh_button, controller.open_button, controller.close_button,
+            )
+            boxes = []
+            for button in buttons:
+                assert button.winfo_ismapped()
+                x, y = button.winfo_rootx(), button.winfo_rooty()
+                box = (x, y, x + button.winfo_width(), y + button.winfo_height())
+                assert work_area.left <= box[0] < box[2] <= work_area.right
+                assert work_area.top <= box[1] < box[3] <= work_area.bottom
+                boxes.append(box)
+            assert boxes[0][2] <= boxes[1][0] or boxes[1][2] <= boxes[0][0]
+            assert boxes[2][0] >= boxes[1][2] or boxes[1][0] >= boxes[2][2]
+
+        last_feature_id = NAVIGATION_FEATURES[-1].feature_id
+        controller.tree.see(last_feature_id)
+        root.update()
+        controller.tree.yview_moveto(1.0)
+        root.update()
+        root.update_idletasks()
+        last_row = controller.tree.bbox(last_feature_id)
+        assert last_row
+        assert 0 <= last_row[1] < controller.tree.winfo_height()
+        assert last_row[1] + last_row[3] <= controller.tree.winfo_height()
+        first_visible, last_visible = map(float, controller.tree.yview())
+        assert first_visible >= 0.0 and last_visible <= 1.0
+        assert controller.tree_vscrollbar.winfo_ismapped() or last_visible == 1.0
+
+        controller._set_details([f"合成长说明第 {index:02d} 行" for index in range(80)])
+        root.update_idletasks()
+        root.update()
+        assert controller.details_vscrollbar.winfo_ismapped()
+        first, last = map(float, controller.details.yview())
+        assert first == 0.0 and last < 1.0
+        controller.details.yview_moveto(1.0)
+        root.update_idletasks()
+        details_first, details_last = map(float, controller.details.yview())
+        assert details_first > 0.0 and details_last == 1.0
+        assert controller.details.get("1.0", "end-1c").endswith("合成长说明第 79 行")
+
+        # Each footer control must remain inside the simulated physical
+        # work area and invoke its existing action.
+        controller.tree.selection_set(last_feature_id)
+        controller.tree.focus(last_feature_id)
+        controller._render_selected()
+        for button in (
+            controller.refresh_button, controller.open_button, controller.close_button,
+        ):
+            x, y = button.winfo_rootx(), button.winfo_rooty()
+            assert work_area.left <= x < x + button.winfo_width() <= work_area.right
+            assert work_area.top <= y < y + button.winfo_height() <= work_area.bottom
+
+        diagnostic_calls_before_button = len(diagnostic_calls)
+        controller.refresh_button.invoke()
+        assert controller.future is not None
+        assert len(diagnostic_calls) == diagnostic_calls_before_button + 1
+        controller.open_button.invoke()
+        assert opened == [last_feature_id]
+        controller.close_button.invoke()
+        assert controller.closed
+        assert not controller.window.winfo_exists()
+        assert root.winfo_exists()
+    finally:
+        if controller is not None:
+            controller.close()
+        if original_tk_scaling is not None:
+            try:
+                root.tk.call("tk", "scaling", original_tk_scaling)
+            except tk.TclError:
+                pass
+        try:
+            root.destroy()
+        except tk.TclError:
+            pass
+
+
+def test_navigation_native_window_and_footer_fit_reported_work_area():
+    """Use the host's real Tk/Win32 coordinates, without a mocked work area."""
+    import tkinter as tk
+
+    try:
+        root = tk.Tk()
+    except tk.TclError as exc:
+        pytest.skip(f"真实 Tk 窗口不可用：{exc}")
+
+    class _Diagnostics:
+        def run(self, _cancel_event):
+            return None
+
+    class _Executor:
+        def submit(self, function, *args):
+            future = Future()
+            future.set_result(function(*args))
+            return future
+
+    controller = None
+    try:
+        root.geometry("320x220+0+0")
+        root.deiconify()
+        controller = FeatureNavigationCenter(root, _Diagnostics(), _Executor(), lambda _id: None)
+        controller.window.deiconify()
+        root.update()
+        root.update_idletasks()
+
+        work_area = navigation_gui_module._get_window_work_area(controller.window)
+        outer = navigation_gui_module._get_window_outer_rect(controller.window)
+        assert work_area.width > 0 and work_area.height > 0
+        assert outer.left >= work_area.left
+        assert outer.top >= work_area.top
+        assert outer.right <= work_area.right
+        assert outer.bottom <= work_area.bottom
+
+        for button in (controller.refresh_button, controller.open_button, controller.close_button):
+            assert button.winfo_ismapped()
+            left, top = button.winfo_rootx(), button.winfo_rooty()
+            assert work_area.left <= left < left + button.winfo_width() <= work_area.right
+            assert work_area.top <= top < top + button.winfo_height() <= work_area.bottom
+    finally:
+        if controller is not None:
+            controller.close()
         try:
             root.destroy()
         except tk.TclError:

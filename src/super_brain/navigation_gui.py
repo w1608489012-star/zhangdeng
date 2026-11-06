@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import threading
+import ctypes
+import sys
 import tkinter as tk
 import tkinter.font as tkfont
 from concurrent.futures import Future
+from dataclasses import dataclass
 from tkinter import ttk
 from typing import Callable
 
@@ -18,6 +21,113 @@ from .navigation import (
     feature_status,
     filter_navigation_features,
 )
+
+
+@dataclass(frozen=True)
+class _ScreenRect:
+    left: int
+    top: int
+    right: int
+    bottom: int
+
+    @property
+    def width(self) -> int:
+        return max(0, self.right - self.left)
+
+    @property
+    def height(self) -> int:
+        return max(0, self.bottom - self.top)
+
+
+class _Win32Rect(ctypes.Structure):
+    _fields_ = (("left", ctypes.c_long), ("top", ctypes.c_long),
+                ("right", ctypes.c_long), ("bottom", ctypes.c_long))
+
+
+class _Win32MonitorInfo(ctypes.Structure):
+    _fields_ = (("cbSize", ctypes.c_ulong), ("rcMonitor", _Win32Rect),
+                ("rcWork", _Win32Rect), ("dwFlags", ctypes.c_ulong))
+
+
+def _win32_user32():
+    if sys.platform != "win32":
+        return None
+    return ctypes.WinDLL("user32", use_last_error=True)
+
+
+def _native_window_handle(window: tk.Misc) -> int:
+    """Return the native outer toplevel handle, rather than Tk's client HWND."""
+    try:
+        frame = window.tk.call("wm", "frame", window._w)
+        return int(str(frame), 0)
+    except (AttributeError, tk.TclError, TypeError, ValueError):
+        return int(window.winfo_id())
+
+
+def _get_window_work_area(window: tk.Misc) -> _ScreenRect:
+    """Return the monitor work area in the same coordinate space as this Tk window."""
+    try:
+        user32 = _win32_user32()
+        if user32 is not None:
+            user32.MonitorFromWindow.argtypes = (ctypes.c_void_p, ctypes.c_uint)
+            user32.MonitorFromWindow.restype = ctypes.c_void_p
+            user32.GetMonitorInfoW.argtypes = (ctypes.c_void_p, ctypes.POINTER(_Win32MonitorInfo))
+            user32.GetMonitorInfoW.restype = ctypes.c_int
+            monitor = user32.MonitorFromWindow(ctypes.c_void_p(_native_window_handle(window)), 2)
+            info = _Win32MonitorInfo()
+            info.cbSize = ctypes.sizeof(info)
+            if monitor and user32.GetMonitorInfoW(monitor, ctypes.byref(info)):
+                rect = info.rcWork
+                return _ScreenRect(rect.left, rect.top, rect.right, rect.bottom)
+            work_area = _Win32Rect()
+            user32.SystemParametersInfoW.argtypes = (
+                ctypes.c_uint, ctypes.c_uint, ctypes.POINTER(_Win32Rect), ctypes.c_uint,
+            )
+            user32.SystemParametersInfoW.restype = ctypes.c_int
+            if user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(work_area), 0):
+                return _ScreenRect(
+                    work_area.left, work_area.top, work_area.right, work_area.bottom,
+                )
+    except (AttributeError, OSError, tk.TclError, TypeError, ValueError):
+        pass
+    return _ScreenRect(0, 0, max(1, window.winfo_screenwidth()), max(1, window.winfo_screenheight()))
+
+
+def _get_window_outer_rect(window: tk.Misc) -> _ScreenRect:
+    try:
+        user32 = _win32_user32()
+        if user32 is not None:
+            user32.GetWindowRect.argtypes = (ctypes.c_void_p, ctypes.POINTER(_Win32Rect))
+            user32.GetWindowRect.restype = ctypes.c_int
+            rect = _Win32Rect()
+            if user32.GetWindowRect(ctypes.c_void_p(_native_window_handle(window)), ctypes.byref(rect)):
+                return _ScreenRect(rect.left, rect.top, rect.right, rect.bottom)
+    except (AttributeError, OSError, tk.TclError, TypeError, ValueError):
+        pass
+    x, y = window.winfo_rootx(), window.winfo_rooty()
+    return _ScreenRect(x, y, x + window.winfo_width(), y + window.winfo_height())
+
+
+def _set_window_outer_position(window: tk.Misc, left: int, top: int) -> None:
+    try:
+        user32 = _win32_user32()
+        if user32 is not None:
+            user32.SetWindowPos.argtypes = (
+                ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int,
+                ctypes.c_int, ctypes.c_int, ctypes.c_uint,
+            )
+            user32.SetWindowPos.restype = ctypes.c_int
+            if user32.SetWindowPos(
+                ctypes.c_void_p(_native_window_handle(window)), None,
+                left, top, 0, 0, 0x0001 | 0x0004 | 0x0010,
+            ):
+                return
+    except (AttributeError, OSError, tk.TclError, TypeError, ValueError):
+        pass
+    window.geometry(
+        f"{max(1, window.winfo_width())}x{max(1, window.winfo_height())}"
+        f"+{left}+{top}"
+    )
 
 
 class FeatureNavigationCenter:
@@ -48,14 +158,20 @@ class FeatureNavigationCenter:
         self._adjusting_pane = False
         self._tree_layout_after_id: str | None = None
         self._tree_hscroll_visible = False
+        self._work_area_fit_after_id: str | None = None
+        self._fitting_work_area = False
+        self._work_area_initialized = False
 
         self.window = tk.Toplevel(parent)
         self.window.title("掌灯 · 功能导航")
         self.window.geometry("900x620")
-        self.window.minsize(760, 500)
+        # The initial fit below sets a monitor-aware minimum. A fixed initial
+        # minimum can otherwise force the toplevel below a short work area.
+        self.window.minsize(1, 1)
         self.window.transient(parent)
         self.window.protocol("WM_DELETE_WINDOW", self.close)
         self.window.bind("<Escape>", self._close_on_escape, add="+")
+        self.window.bind("<Configure>", self._schedule_work_area_fit, add="+")
 
         outer = ttk.Frame(self.window, padding=12)
         outer.pack(fill="both", expand=True)
@@ -70,7 +186,6 @@ class FeatureNavigationCenter:
 
         body = ttk.Panedwindow(outer, orient="horizontal")
         self.body = body
-        body.pack(fill="both", expand=True)
         left = ttk.Frame(body, width=340, padding=(0, 0, 8, 0))
         right = ttk.Frame(body, padding=(8, 0, 0, 0))
         body.add(left, weight=1)
@@ -101,7 +216,9 @@ class FeatureNavigationCenter:
         self._tree_state_column_width = max(
             96, max(self._tree_font.measure(label) for label in state_labels) + 24,
         )
-        self.tree = ttk.Treeview(left, columns=("state",), show="tree headings", selectmode="browse")
+        self.tree = ttk.Treeview(
+            left, columns=("state",), show="tree headings", selectmode="browse", height=4,
+        )
         self.tree.heading("#0", text="功能")
         self.tree.heading("state", text="状态")
         self.tree.column("#0", width=240, minwidth=160, anchor="w", stretch=True)
@@ -119,15 +236,24 @@ class FeatureNavigationCenter:
         self.tree.pack(side="left", fill="both", expand=True)
         self.tree.bind("<Configure>", self._schedule_tree_column_layout, add="+")
         self.tree.bind("<<TreeviewSelect>>", self._on_select)
-        self.details = tk.Text(right, wrap="word", state="disabled", height=18)
-        self.details.pack(fill="both", expand=True)
+        details_frame = ttk.Frame(right)
+        details_frame.pack(fill="both", expand=True)
+        self.details = tk.Text(details_frame, wrap="word", state="disabled", height=3)
+        self.details_vscrollbar = ttk.Scrollbar(
+            details_frame, orient="vertical", command=self.details.yview,
+        )
+        self.details.configure(yscrollcommand=self.details_vscrollbar.set)
+        self.details.pack(side="left", fill="both", expand=True)
+        self.details_vscrollbar.pack(side="right", fill="y", before=self.details)
         self.status_var = tk.StringVar(value="尚未检查功能状态。")
         self.status_label = ttk.Label(right, textvariable=self.status_var, wraplength=540)
         self.status_label.pack(anchor="w", pady=(8, 0))
 
         controls = ttk.Frame(outer)
         self.controls = controls
-        controls.pack(fill="x", pady=(10, 0))
+        # Reserve the footer first so the expanding panes yield vertical space
+        # before the three actions can be clipped on short/high-DPI work areas.
+        controls.pack(side="bottom", fill="x", pady=(10, 0))
         self.refresh_button = ttk.Button(controls, text="刷新功能状态", command=self.refresh_status)
         self.refresh_button.pack(side="left")
         self.open_button = ttk.Button(
@@ -135,11 +261,83 @@ class FeatureNavigationCenter:
             state="disabled", style="SB.Primary.TButton",
         )
         self.open_button.pack(side="left", padx=(7, 0))
-        ttk.Button(controls, text="关闭导航", command=self.close).pack(side="right")
+        self.close_button = ttk.Button(controls, text="关闭导航", command=self.close)
+        self.close_button.pack(side="right")
+        body.pack(fill="both", expand=True)
         self.query_var.trace_add("write", self._populate_catalog)
         self._populate_catalog()
         self._schedule_tree_column_layout()
+        self._schedule_work_area_fit()
         self.refresh_status()
+
+    def _schedule_work_area_fit(self, _event: tk.Event | None = None) -> None:
+        if self.closed or self._fitting_work_area or self._work_area_fit_after_id is not None:
+            return
+        try:
+            self._work_area_fit_after_id = self.window.after_idle(self._fit_to_work_area)
+        except tk.TclError:
+            self._work_area_fit_after_id = None
+
+    def _fit_to_work_area(self) -> None:
+        self._work_area_fit_after_id = None
+        if self.closed:
+            return
+        self._fitting_work_area = True
+        try:
+            self.window.update_idletasks()
+            area = _get_window_work_area(self.window)
+            outer = _get_window_outer_rect(self.window)
+            client_x, client_y = self.window.winfo_rootx(), self.window.winfo_rooty()
+            client_width, client_height = self.window.winfo_width(), self.window.winfo_height()
+            inset_left = max(0, client_x - outer.left)
+            inset_top = max(0, client_y - outer.top)
+            inset_right = max(0, outer.right - client_x - client_width)
+            inset_bottom = max(0, outer.bottom - client_y - client_height)
+            margin = 12
+            max_client_width = max(1, area.width - margin * 2 - inset_left - inset_right)
+            max_client_height = max(1, area.height - margin * 2 - inset_top - inset_bottom)
+            current_width = client_width if client_width > 1 else 900
+            current_height = client_height if client_height > 1 else 620
+            target_width = min(current_width, max_client_width)
+            target_height = min(current_height, max_client_height)
+            self.window.minsize(min(480, max_client_width), min(300, max_client_height))
+            if target_width != current_width or target_height != current_height:
+                # Resize through Tk so its geometry manager relays out the
+                # footer and panes. Native positioning is used only for the
+                # final screen-coordinate move below.
+                self.window.geometry(f"{target_width}x{target_height}")
+                self.window.update_idletasks()
+                client_x, client_y = self.window.winfo_rootx(), self.window.winfo_rooty()
+                client_width, client_height = self.window.winfo_width(), self.window.winfo_height()
+                outer = _get_window_outer_rect(self.window)
+                inset_left = max(0, client_x - outer.left)
+                inset_top = max(0, client_y - outer.top)
+                inset_right = max(0, outer.right - client_x - client_width)
+                inset_bottom = max(0, outer.bottom - client_y - client_height)
+
+            outer_width = outer.width
+            outer_height = outer.height
+            if not self._work_area_initialized:
+                target_left = area.left + max(margin, (area.width - outer_width) // 2)
+                target_top = area.top + max(margin, (area.height - outer_height) // 2)
+            else:
+                target_left = min(
+                    max(outer.left, area.left + margin),
+                    max(area.left + margin, area.right - margin - outer_width),
+                )
+                target_top = min(
+                    max(outer.top, area.top + margin),
+                    max(area.top + margin, area.bottom - margin - outer_height),
+                )
+            if target_left != outer.left or target_top != outer.top:
+                _set_window_outer_position(self.window, target_left, target_top)
+            self._work_area_initialized = True
+        except (AttributeError, OSError, tk.TclError, TypeError, ValueError):
+            # Keep the ordinary Tk window usable if a platform cannot report
+            # native work-area geometry.
+            pass
+        finally:
+            self._fitting_work_area = False
 
     def _layout_navigation_panes(self, _event: tk.Event | None = None) -> None:
         width = self.body.winfo_width()
@@ -431,6 +629,13 @@ class FeatureNavigationCenter:
             except tk.TclError:
                 pass
             self._poll_id = None
+        work_area_fit_after_id = getattr(self, "_work_area_fit_after_id", None)
+        if work_area_fit_after_id is not None:
+            try:
+                self.window.after_cancel(work_area_fit_after_id)
+            except tk.TclError:
+                pass
+            self._work_area_fit_after_id = None
         tree_layout_after_id = getattr(self, "_tree_layout_after_id", None)
         if tree_layout_after_id is not None:
             try:
