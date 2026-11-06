@@ -579,3 +579,87 @@ def test_navigation_search_prioritizes_the_matching_diagnostic_destination():
     assert any(item.feature_id == "device.home" for item in results)
     assert filter_navigation_features("  ") == NAVIGATION_FEATURES
     assert filter_navigation_features(None) == ()
+
+
+def test_navigation_layout_adapts_and_keeps_full_selected_name_and_status():
+    import tkinter as tk
+
+    try:
+        root = tk.Tk()
+    except tk.TclError as exc:
+        pytest.skip(f"真实 Tk 窗口不可用：{exc}")
+
+    class _Diagnostics:
+        def run(self, _cancel_event):
+            return None
+
+    class _Executor:
+        def submit(self, _function, *_args):
+            future = Future()
+            future.set_result(None)
+            return future
+
+    opened: list[str] = []
+    controller = None
+    try:
+        root.geometry("320x220+0+0")
+        root.deiconify()
+        controller = FeatureNavigationCenter(
+            root, _Diagnostics(), _Executor(), lambda feature_id: opened.append(feature_id),
+        )
+        controller.window.deiconify()
+        root.update()
+        for width, height in ((760, 500), (900, 620), (1200, 700)):
+            controller.window.geometry(f"{width}x{height}+0+0")
+            root.update()
+            controller.window.update()
+            controller._layout_navigation_panes()
+            controller.window.update()
+
+            body_width = controller.body.winfo_width()
+            sash = controller.body.sashpos(0)
+            assert body_width >= 680
+            assert sash >= min(340, body_width - 320)
+            assert body_width - sash >= 320
+
+            longest_status = max(
+                "状态", "状态未知", "平台不支持", "需要注意", "使用前需检查", "使用前需确认", "可打开",
+                key=controller._tree_font.measure,
+            )
+            assert controller._tree_state_column_width >= controller._tree_font.measure(longest_status) + 24
+            longest_feature_title = max(
+                (item.title for item in NAVIGATION_FEATURES), key=controller._tree_font.measure,
+            )
+            assert int(controller.tree.column("#0", "width")) >= controller._tree_font.measure(longest_feature_title) + 24
+
+            feature_id = "files.center"
+            feature = next(item for item in NAVIGATION_FEATURES if item.feature_id == feature_id)
+            controller.tree.selection_set(feature_id)
+            controller.tree.focus(feature_id)
+            controller._render_selected()
+            details = controller.details.get("1.0", "end-1c")
+            assert f"功能：{feature.title}" in details
+            assert f"状态：{feature_status(None, feature)}" in details
+            assert "状态：状态未知" in details
+            assert str(controller.open_button.cget("state")) == "normal"
+            assert all(child.winfo_manager() == "pack" for child in controller.controls.winfo_children())
+            controls_bottom = controller.controls.winfo_rooty() + controller.controls.winfo_height()
+            window_bottom = controller.window.winfo_rooty() + controller.window.winfo_height()
+            assert controls_bottom <= window_bottom
+            assert all(child.winfo_ismapped() for child in controller.controls.winfo_children())
+
+            xview = tuple(map(float, controller.tree.xview()))
+            scrollbar_visible = controller.tree_scrollbar.winfo_manager() == "pack"
+            assert scrollbar_visible == (xview[0] > 0.001 or xview[1] < 0.999)
+            opened.clear()
+            controller.open_button.invoke()
+            assert opened == [feature_id]
+    finally:
+        try:
+            controller.close()
+        except (NameError, tk.TclError):
+            pass
+        try:
+            root.destroy()
+        except tk.TclError:
+            pass
