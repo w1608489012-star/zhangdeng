@@ -2,7 +2,7 @@ name: ZD Issue 37 Windows usability regression
 
 on:
   push:
-    branches: [zd-ui-issue37-usability01]
+    branches: [zd-ui-issue37-usability01, zd-ui-issue42-navigation-fix01]
 
 permissions:
   contents: read

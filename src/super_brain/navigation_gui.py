@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import threading
 import tkinter as tk
+import tkinter.font as tkfont
 from concurrent.futures import Future
 from tkinter import ttk
 from typing import Callable
@@ -43,6 +44,10 @@ class FeatureNavigationCenter:
         self._visible_feature_ids: set[str] = set()
         self._return_target_bindings: dict[tk.Misc, str | None] = {}
         self._return_target_focus: dict[tk.Misc, tk.Misc | None] = {}
+        self._pane_ratio = 0.5
+        self._adjusting_pane = False
+        self._tree_layout_after_id: str | None = None
+        self._tree_hscroll_visible = False
 
         self.window = tk.Toplevel(parent)
         self.window.title("掌灯 · 功能导航")
@@ -55,29 +60,26 @@ class FeatureNavigationCenter:
         outer = ttk.Frame(self.window, padding=12)
         outer.pack(fill="both", expand=True)
         ttk.Label(outer, text="功能导航", style="SB.PageTitle.TLabel").pack(anchor="w")
-        ttk.Label(
+        self.subtitle_label = ttk.Label(
             outer,
             text="按需要查找并打开功能。打开页面不会直接执行操作；涉及实际操作时仍须确认。",
             wraplength=850, style="SB.Subtitle.TLabel",
-        ).pack(anchor="w", pady=(4, 10))
+        )
+        self.subtitle_label.pack(anchor="w", pady=(4, 10))
+        outer.bind("<Configure>", self._update_subtitle_wraplength, add="+")
 
         body = ttk.Panedwindow(outer, orient="horizontal")
+        self.body = body
         body.pack(fill="both", expand=True)
-        left = ttk.Frame(body, width=300, padding=(0, 0, 8, 0))
+        left = ttk.Frame(body, width=340, padding=(0, 0, 8, 0))
         right = ttk.Frame(body, padding=(8, 0, 0, 0))
-        body.add(left, weight=0)
+        body.add(left, weight=1)
         body.add(right, weight=1)
-        sash_initialized = False
-
-        def place_initial_sash(_event: tk.Event | None = None) -> None:
-            nonlocal sash_initialized
-            width = body.winfo_width()
-            if sash_initialized or width <= 1:
-                return
-            body.sashpos(0, min(300, max(280, int(width * 0.42))))
-            sash_initialized = True
-
-        body.bind("<Configure>", place_initial_sash, add="+")
+        self.left_panel = left
+        self.right_panel = right
+        body.bind("<Configure>", self._layout_navigation_panes, add="+")
+        body.bind("<ButtonRelease-1>", self._remember_navigation_pane_ratio, add="+")
+        right.bind("<Configure>", self._update_status_wraplength, add="+")
         search_frame = ttk.Frame(left)
         search_frame.pack(fill="x", pady=(0, 6))
         ttk.Label(search_frame, text="查找功能").pack(anchor="w")
@@ -91,36 +93,133 @@ class FeatureNavigationCenter:
             side="left", padx=(5, 0),
         )
 
+        tree_font_name = ttk.Style(self.window).lookup("Treeview", "font") or "TkDefaultFont"
+        self._tree_font = tkfont.Font(root=self.window, font=tree_font_name)
+        state_labels = (
+            "状态", "状态未知", "平台不支持", "需要注意", "使用前需检查", "使用前需确认", "可打开",
+        )
+        self._tree_state_column_width = max(
+            96, max(self._tree_font.measure(label) for label in state_labels) + 24,
+        )
         self.tree = ttk.Treeview(left, columns=("state",), show="tree headings", selectmode="browse")
         self.tree.heading("#0", text="功能")
         self.tree.heading("state", text="状态")
-        self.tree.column("#0", width=185, minwidth=155, anchor="w", stretch=True)
-        self.tree.column("state", width=70, minwidth=64, anchor="w", stretch=False)
+        self.tree.column("#0", width=240, minwidth=160, anchor="w", stretch=True)
+        self.tree.column(
+            "state", width=self._tree_state_column_width,
+            minwidth=self._tree_state_column_width, anchor="w", stretch=False,
+        )
         self.tree_vscrollbar = ttk.Scrollbar(left, orient="vertical", command=self.tree.yview)
         self.tree_scrollbar = ttk.Scrollbar(left, orient="horizontal", command=self.tree.xview)
         self.tree.configure(
             yscrollcommand=self.tree_vscrollbar.set,
-            xscrollcommand=self.tree_scrollbar.set,
+            xscrollcommand=self._set_tree_hscroll,
         )
         self.tree_vscrollbar.pack(side="right", fill="y")
-        self.tree_scrollbar.pack(side="bottom", fill="x")
         self.tree.pack(side="left", fill="both", expand=True)
+        self.tree.bind("<Configure>", self._schedule_tree_column_layout, add="+")
         self.tree.bind("<<TreeviewSelect>>", self._on_select)
         self.details = tk.Text(right, wrap="word", state="disabled", height=18)
         self.details.pack(fill="both", expand=True)
         self.status_var = tk.StringVar(value="尚未检查功能状态。")
-        ttk.Label(right, textvariable=self.status_var, wraplength=540).pack(anchor="w", pady=(8, 0))
+        self.status_label = ttk.Label(right, textvariable=self.status_var, wraplength=540)
+        self.status_label.pack(anchor="w", pady=(8, 0))
 
         controls = ttk.Frame(outer)
+        self.controls = controls
         controls.pack(fill="x", pady=(10, 0))
         self.refresh_button = ttk.Button(controls, text="刷新功能状态", command=self.refresh_status)
         self.refresh_button.pack(side="left")
-        self.open_button = ttk.Button(controls, text="打开所选功能", command=self.open_selected, state="disabled")
+        self.open_button = ttk.Button(
+            controls, text="打开所选功能", command=self.open_selected,
+            state="disabled", style="SB.Primary.TButton",
+        )
         self.open_button.pack(side="left", padx=(7, 0))
         ttk.Button(controls, text="关闭导航", command=self.close).pack(side="right")
         self.query_var.trace_add("write", self._populate_catalog)
         self._populate_catalog()
+        self._schedule_tree_column_layout()
         self.refresh_status()
+
+    def _layout_navigation_panes(self, _event: tk.Event | None = None) -> None:
+        width = self.body.winfo_width()
+        if width <= 1 or self._adjusting_pane:
+            return
+        minimum_left = min(340, max(220, width - 320))
+        maximum_left = min(600, max(minimum_left, width - 320))
+        target = max(minimum_left, min(round(width * self._pane_ratio), maximum_left))
+        try:
+            current = self.body.sashpos(0)
+            if abs(current - target) > 2:
+                self._adjusting_pane = True
+                self.body.sashpos(0, target)
+        except tk.TclError:
+            return
+        finally:
+            self._adjusting_pane = False
+        self._schedule_tree_column_layout()
+
+    def _remember_navigation_pane_ratio(self, _event: tk.Event | None = None) -> None:
+        width = self.body.winfo_width()
+        if width <= 1 or self._adjusting_pane:
+            return
+        try:
+            position = self.body.sashpos(0)
+        except tk.TclError:
+            return
+        self._pane_ratio = max(0.35, min(0.68, position / width))
+
+    def _update_subtitle_wraplength(self, event: tk.Event | None = None) -> None:
+        width = getattr(event, "width", self.subtitle_label.master.winfo_width())
+        wraplength = max(240, int(width) - 28)
+        if int(self.subtitle_label.cget("wraplength") or 0) != wraplength:
+            self.subtitle_label.configure(wraplength=wraplength)
+
+    def _update_status_wraplength(self, event: tk.Event | None = None) -> None:
+        width = getattr(event, "width", self.right_panel.winfo_width())
+        wraplength = max(180, int(width) - 20)
+        if int(self.status_label.cget("wraplength") or 0) != wraplength:
+            self.status_label.configure(wraplength=wraplength)
+
+    def _schedule_tree_column_layout(self, _event: tk.Event | None = None) -> None:
+        if self._tree_layout_after_id is not None:
+            return
+        try:
+            self._tree_layout_after_id = self.tree.after_idle(self._configure_tree_columns)
+        except tk.TclError:
+            self._tree_layout_after_id = None
+
+    def _configure_tree_columns(self) -> None:
+        self._tree_layout_after_id = None
+        if self.closed:
+            return
+        available = self.tree.winfo_width()
+        if available <= 1:
+            return
+        title_width = max(160, available - self._tree_state_column_width - 8)
+        try:
+            self.tree.column("#0", width=title_width, minwidth=160, stretch=True)
+            self.tree.column(
+                "state", width=self._tree_state_column_width,
+                minwidth=self._tree_state_column_width, stretch=False,
+            )
+            self._set_tree_hscroll(*self.tree.xview())
+        except tk.TclError:
+            pass
+
+    def _set_tree_hscroll(self, first: str, last: str) -> None:
+        self.tree_scrollbar.set(first, last)
+        try:
+            needs_scrollbar = float(first) > 0.001 or float(last) < 0.999
+        except (TypeError, ValueError):
+            needs_scrollbar = False
+        if needs_scrollbar == self._tree_hscroll_visible:
+            return
+        if needs_scrollbar:
+            self.tree_scrollbar.pack(side="bottom", fill="x", before=self.tree)
+        else:
+            self.tree_scrollbar.pack_forget()
+        self._tree_hscroll_visible = needs_scrollbar
 
     def _populate_catalog(self, *_args) -> None:
         previous = next(
@@ -222,7 +321,11 @@ class FeatureNavigationCenter:
             message = "没有匹配的功能。" if not self._visible_feature_ids else "选择一个功能查看状态。"
             self._set_details((message,))
             return
-        lines = list(feature_detail_lines(self.snapshot, feature))
+        lines = [
+            f"功能：{feature.title}",
+            f"状态：{feature_status(self.snapshot, feature)}",
+            *feature_detail_lines(self.snapshot, feature),
+        ]
         if self.snapshot is None and self.future is not None:
             lines.append("状态检查正在后台运行；该等待不会阻塞界面。")
         self._set_details(lines)
@@ -230,7 +333,7 @@ class FeatureNavigationCenter:
     def _set_details(self, lines: tuple[str, ...] | list[str]) -> None:
         self.details.configure(state="normal")
         self.details.delete("1.0", tk.END)
-        self.details.insert("1.0", "\n\n".join(lines))
+        self.details.insert("1.0", "\n".join(lines))
         self.details.configure(state="disabled")
 
     def open_selected(self) -> None:
@@ -328,6 +431,13 @@ class FeatureNavigationCenter:
             except tk.TclError:
                 pass
             self._poll_id = None
+        tree_layout_after_id = getattr(self, "_tree_layout_after_id", None)
+        if tree_layout_after_id is not None:
+            try:
+                self.tree.after_cancel(tree_layout_after_id)
+            except tk.TclError:
+                pass
+            self._tree_layout_after_id = None
         self.snapshot = None
         for target, binding_id in tuple(self._return_target_bindings.items()):
             try:

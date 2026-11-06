@@ -423,7 +423,20 @@ def test_feature_navigation_search_and_both_scrollbars_are_available_at_compact_
         root.update_idletasks()
         root.update()
         assert view.tree_vscrollbar.winfo_ismapped()
+        xview = tuple(map(float, view.tree.xview()))
+        assert (view.tree_scrollbar.winfo_manager() == "pack") == (
+            xview[0] > 0.001 or xview[1] < 0.999
+        )
+        # The compact default layout should avoid an unnecessary horizontal
+        # scrollbar. Verify that the same native scrollbar appears and works
+        # when the Treeview is deliberately wider than its viewport.
+        view.tree.unbind("<Configure>")
+        view.tree.column("#0", width=900, minwidth=160, stretch=False)
+        root.update_idletasks()
+        root.update()
         assert view.tree_scrollbar.winfo_ismapped()
+        xview = tuple(map(float, view.tree.xview()))
+        assert xview[0] <= 0.001 and xview[1] < 0.999
         assert view.search_entry.winfo_ismapped()
         view.query_var.set("诊断")
         root.update_idletasks()
