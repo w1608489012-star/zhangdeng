@@ -2741,6 +2741,7 @@ class LocalStore:
             "schema_version": None,
             "advice_settings": None,
             "active_advice_cards": None,
+            "total_advice_cards": None,
             "pending_confirmations": None,
             "skills": None,
         }
@@ -2765,10 +2766,15 @@ class LocalStore:
                     return result
             try:
                 row = connection.execute(
-                    "SELECT COUNT(*) FROM scenario_cards WHERE enabled = 1 AND proactive_enabled = 1"
+                    """SELECT COUNT(*),
+                              COALESCE(SUM(CASE WHEN enabled = 1 AND proactive_enabled = 1
+                                                THEN 1 ELSE 0 END), 0)
+                       FROM scenario_cards"""
                 ).fetchone()
-                if row is not None and type(row[0]) is int and row[0] >= 0:
-                    result["active_advice_cards"] = row[0]
+                if (row is not None and type(row[0]) is int and row[0] >= 0
+                        and type(row[1]) is int and row[1] >= 0 and row[1] <= row[0]):
+                    result["total_advice_cards"] = row[0]
+                    result["active_advice_cards"] = row[1]
             except sqlite3.Error as exc:
                 if _is_sqlite_busy(exc):
                     return result

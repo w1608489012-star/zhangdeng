@@ -59,6 +59,9 @@ class QuickCommandServiceTests(unittest.TestCase):
         self.assertIn("quick.device.trends", {
             row.command_id for row in self.service.search("CPU 趋势")
         })
+        diagnostic_matches = {row.command_id for row in self.service.search("诊断")}
+        self.assertIn("quick.diagnostics", diagnostic_matches)
+        self.assertNotIn("quick.device.trends", diagnostic_matches)
         self.assertEqual(self.service.search("完全不存在的能力"), ())
 
     def test_registered_apps_directories_and_workspaces_are_searchable(self) -> None:
@@ -163,13 +166,14 @@ class QuickCommandServiceTests(unittest.TestCase):
         for name in (
             "open_device_profile", "open_trends", "open_health_records",
             "open_coordination_center", "open_automation_rules", "open_workflow_center",
-            "open_window_center", "open_skills_center",
+            "open_window_center", "open_skills_center", "open_diagnostic_center",
         ):
             setattr(app, name, Mock())
 
         routes = {
             "quick.device.profile": "open_device_profile",
             "quick.device.trends": "open_trends",
+            "quick.diagnostics": "open_diagnostic_center",
             "quick.device.records": "open_health_records",
             "quick.coordination": "open_coordination_center",
             "skill.automation.rules": "open_automation_rules",

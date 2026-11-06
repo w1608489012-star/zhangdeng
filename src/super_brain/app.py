@@ -94,6 +94,27 @@ def build_main_monitor_controls(parent, toggle_callback, close_callback):
     return toggle_button
 
 
+def _show_list_or_empty(
+    list_widget: tk.Widget,
+    empty_label: ttk.Label,
+    scrollbar_packs: tuple[tuple[ttk.Scrollbar, dict[str, object]], ...],
+    *,
+    has_items: bool,
+    list_pack: dict[str, object],
+) -> None:
+    """Show either a native list and its scrollbars or one non-overlapping empty state."""
+    list_widget.pack_forget()
+    for scrollbar, _options in scrollbar_packs:
+        scrollbar.pack_forget()
+    if has_items:
+        empty_label.pack_forget()
+        for scrollbar, options in scrollbar_packs:
+            scrollbar.pack(**options)
+        list_widget.pack(**list_pack)
+    else:
+        empty_label.pack(fill="both", expand=True, padx=12, pady=12)
+
+
 class _TrackedExecutor:
     """Executor facade that lets Tk shutdown poll outstanding work without waiting."""
 
@@ -269,6 +290,23 @@ class SuperBrainApp:
         style.configure(
             "SB.Home.StatusTile.TFrame", background=metric_surface,
             bordercolor=metric_surface, borderwidth=0, relief="flat",
+        )
+        style.configure(
+            "SB.Home.Dnd.TCheckbutton",
+            background=metric_surface, foreground=palette["fg"],
+            focuscolor=palette["focus"], focusthickness=2,
+            font=(family, FONT_BODY_PT), padding=(0, 0),
+        )
+        style.map(
+            "SB.Home.Dnd.TCheckbutton",
+            background=[
+                ("disabled", metric_surface), ("active", metric_surface),
+                ("pressed", metric_surface),
+            ],
+            foreground=[
+                ("disabled", palette["muted"]), ("focus", palette["fg"]),
+                ("active", palette["fg"]),
+            ],
         )
         self._home_divider_color = soft_border
         for divider_name in ("home_device_divider", "home_runtime_divider"):
@@ -467,6 +505,9 @@ class SuperBrainApp:
         self.scenario_advice_var = tk.StringVar(value="主动情境建议状态未知")
         self.proactive_status_var = tk.StringVar(value="未知")
         self.dnd_status_var = tk.StringVar(value="未知")
+        self.home_dnd_var = tk.BooleanVar(value=False)
+        self.home_dnd_label_var = tk.StringVar(value="勿扰模式：状态未知")
+        self.home_dnd_toggle_button: ttk.Checkbutton | None = None
         self.approvals_status_var = tk.StringVar(value="待确认数量未知")
         self.freshness_var = tk.StringVar(value="等待首次采样")
         self.control_status: ControlStatus | None = None
@@ -733,10 +774,10 @@ class SuperBrainApp:
         self.home_runtime_card = runtime
         runtime.grid(row=1, column=1, sticky="nsew", pady=(0, spacing))
         runtime_heading = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
-        runtime_heading.pack(fill="x", pady=(0, 5))
+        runtime_heading.pack(fill="x", pady=(0, 2))
         ttk.Label(runtime_heading, text="运行概况", style="SB.Home.CardTitle.TLabel").pack(side="left")
         ttk.Label(
-            runtime_heading, text="本地状态", style="SB.Home.Accent.TLabel",
+            runtime_heading, text="应用状态", style="SB.Home.Accent.TLabel",
         ).pack(side="right")
         self.dashboard_metric_frame = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
         self.dashboard_metric_frame.pack(fill="x")
@@ -759,21 +800,36 @@ class SuperBrainApp:
             runtime, background=self._home_divider_color, height=1,
             borderwidth=0, highlightthickness=0, takefocus=False,
         )
-        self.home_runtime_divider.pack(fill="x", padx=8, pady=(2, 3))
+        self.home_runtime_divider.pack(fill="x", padx=8, pady=(0, 1))
         self.dashboard_runtime_status_frame = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
-        self.dashboard_runtime_status_frame.pack(fill="x", pady=(0, 1))
+        self.dashboard_runtime_status_frame.pack(fill="x")
         self.dashboard_runtime_status_tiles = []
         self.dashboard_runtime_value_labels = []
+        self.dashboard_approval_tile = None
+        self._dashboard_show_approvals = True
         for label, variable in (
             ("待确认", self.approvals_status_var),
             ("主动建议", self.proactive_status_var),
             ("勿扰模式", self.dnd_status_var),
         ):
             tile = ttk.Frame(
-                self.dashboard_runtime_status_frame, padding=(4, 3),
+                self.dashboard_runtime_status_frame, padding=(4, 1),
                 style="SB.Home.StatusTile.TFrame",
             )
             self.dashboard_runtime_status_tiles.append(tile)
+            if label == "待确认":
+                self.dashboard_approval_tile = tile
+            if label == "勿扰模式":
+                self.home_dnd_toggle_button = ttk.Checkbutton(
+                    tile,
+                    textvariable=self.home_dnd_label_var,
+                    variable=self.home_dnd_var,
+                    command=self._toggle_home_dnd,
+                    style="SB.Home.Dnd.TCheckbutton",
+                )
+                self.home_dnd_toggle_button.state(["disabled"])
+                self.home_dnd_toggle_button.pack(anchor="w", fill="x", expand=True)
+                continue
             ttk.Label(tile, text=label, style="SB.Home.MetricLabel.TLabel").pack(anchor="w")
             value = ttk.Label(
                 tile, textvariable=variable, style="SB.Home.Body.TLabel",
@@ -789,10 +845,10 @@ class SuperBrainApp:
         ttk.Label(
             runtime, textvariable=self.proactive_attention_var,
             style="SB.Home.Muted.TLabel", wraplength=320, justify="left",
-        ).pack(anchor="w", fill="x", pady=(2, 0))
+        ).pack(anchor="w", fill="x", pady=(0, 0))
         self._dashboard_wrapped_labels.append(runtime.winfo_children()[-1])
         runtime_actions = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
-        runtime_actions.pack(fill="x", pady=(2, 0))
+        runtime_actions.pack(fill="x")
         ttk.Button(
             runtime_actions, text="关注收件箱", style="SB.Home.Link.TButton",
             command=self.open_proactive_coordination,
@@ -875,6 +931,7 @@ class SuperBrainApp:
         self._dashboard_action_columns = None
         self._dashboard_metric_columns = None
         self._dashboard_status_columns = None
+        self._dashboard_status_signature = None
         main.bind("<Configure>", self._resize_dashboard_labels, add="+")
         self.dashboard_canvas.bind("<Configure>", self._layout_dashboard, add="+")
         self._bind_dashboard_scroll_support(main)
@@ -1051,7 +1108,7 @@ class SuperBrainApp:
             columns = 2 if width >= 580 else 1
             action_columns = 2 if width >= 420 else 1
             metric_columns = 3 if width >= 560 else 2 if width >= 420 else 1
-            status_columns = 3 if width >= 560 else 2 if width >= 420 else 1
+            status_column_limit = 3 if width >= 560 else 2 if width >= 420 else 1
             if columns != self._dashboard_columns:
                 for column in range(2):
                     self.dashboard_main.grid_columnconfigure(
@@ -1113,7 +1170,14 @@ class SuperBrainApp:
                         pady=(0 if index < metric_columns else 6, 0),
                     )
                 self._dashboard_metric_columns = metric_columns
-            if status_columns != self._dashboard_status_columns:
+            approval_tile = getattr(self, "dashboard_approval_tile", None)
+            status_tiles = [
+                tile for tile in self.dashboard_runtime_status_tiles
+                if self._dashboard_show_approvals or tile is not approval_tile
+            ]
+            status_columns = min(status_column_limit, max(1, len(status_tiles)))
+            status_signature = (status_columns, tuple(id(tile) for tile in status_tiles))
+            if status_signature != getattr(self, "_dashboard_status_signature", None):
                 for column in range(3):
                     self.dashboard_runtime_status_frame.grid_columnconfigure(
                         column, weight=1 if column < status_columns else 0,
@@ -1122,21 +1186,25 @@ class SuperBrainApp:
                             if status_columns > 1 and column < status_columns else ""
                         ),
                     )
-                if status_columns == 3:
-                    placements = ((0, 0, 1), (0, 1, 1), (0, 2, 1))
-                elif status_columns == 2:
+                if status_columns == 2 and len(status_tiles) == 3:
                     placements = ((0, 0, 2), (1, 0, 1), (1, 1, 1))
                 else:
-                    placements = ((0, 0, 1), (1, 0, 1), (2, 0, 1))
-                for tile, (row, column, span) in zip(
-                    self.dashboard_runtime_status_tiles, placements,
-                ):
+                    placements = tuple(
+                        (index // status_columns, index % status_columns, 1)
+                        for index in range(len(status_tiles))
+                    )
+                visible_tiles = set(status_tiles)
+                for tile in self.dashboard_runtime_status_tiles:
+                    if tile not in visible_tiles:
+                        tile.grid_remove()
+                for tile, (row, column, span) in zip(status_tiles, placements):
                     tile.grid_configure(
                         row=row, column=column, columnspan=span, sticky="nsew",
                         padx=(0 if column == 0 else 5, 0),
                         pady=(0 if row == 0 else 5, 0),
                     )
                 self._dashboard_status_columns = status_columns
+                self._dashboard_status_signature = status_signature
             self._resize_dashboard_labels()
             self.dashboard_main.update_idletasks()
             self.dashboard_canvas.configure(scrollregion=self.dashboard_canvas.bbox("all"))
@@ -2478,6 +2546,8 @@ class SuperBrainApp:
             self.open_device_profile()
         elif command.action == "device_trends":
             self.open_trends()
+        elif command.action == "diagnostics":
+            self.open_diagnostic_center()
         elif command.action == "health_records":
             self.open_health_records()
         elif command.action == "coordination":
@@ -2730,6 +2800,19 @@ class SuperBrainApp:
         except (AttributeError, tk.TclError):
             pass
 
+    def _toggle_home_dnd(self) -> None:
+        value = bool(self.home_dnd_var.get())
+        if not self._save_scenario_control("dnd", value):
+            # The existing service path rereads and restores the authoritative
+            # value on failure; avoid a duplicate database read here.
+            messagebox.showwarning(
+                "勿扰模式未更改",
+                "设置未能确认保存；已恢复最近读取的状态。",
+                parent=self.root,
+            )
+            return
+        self._refresh_control_status()
+
     def _refresh_control_status(self) -> ControlStatus:
         """Project small read-only values already owned by existing services."""
         snapshot = {}
@@ -2745,13 +2828,33 @@ class SuperBrainApp:
             diagnosis=self.status_var.get(),
             advice_settings=snapshot.get("advice_settings"),
             active_advice_cards=snapshot.get("active_advice_cards"),
+            total_advice_cards=snapshot.get("total_advice_cards"),
             pending_confirmations=snapshot.get("pending_confirmations"),
             sample_interval_seconds=self.config.sample_interval_seconds,
         )
         self.control_status = status
         self.proactive_status_var.set(status.proactive)
         self.dnd_status_var.set(status.do_not_disturb)
+        toggle = getattr(self, "home_dnd_toggle_button", None)
+        if toggle is not None:
+            settings = snapshot.get("advice_settings")
+            value = settings.get("do_not_disturb") if isinstance(settings, dict) else None
+            if type(value) is bool:
+                self.home_dnd_var.set(value)
+                self.home_dnd_label_var.set(f"勿扰模式：{'已开启' if value else '已关闭'}")
+                toggle.state(["!disabled"])
+            else:
+                self.home_dnd_var.set(False)
+                self.home_dnd_label_var.set("勿扰模式：状态未知")
+                toggle.state(["disabled"])
         self.approvals_status_var.set(status.approvals)
+        pending_confirmations = snapshot.get("pending_confirmations")
+        show_approval_tile = not (
+            type(pending_confirmations) is int and pending_confirmations == 0
+        )
+        if show_approval_tile != getattr(self, "_dashboard_show_approvals", True):
+            self._dashboard_show_approvals = show_approval_tile
+            self._layout_dashboard()
         freshness = status.sample_freshness
         captured_at = status.captured_at
         if sample := getattr(self, "latest_sample", None):
@@ -2856,16 +2959,15 @@ class SuperBrainApp:
         skill_list = tk.Listbox(skill_list_frame, activestyle="none", height=8)
         skill_list_vscroll = ttk.Scrollbar(skill_list_frame, orient="vertical", command=skill_list.yview)
         skill_list.configure(yscrollcommand=skill_list_vscroll.set)
-        skill_list_vscroll.pack(side="right", fill="y")
-        skill_list.pack(side="left", fill="x", expand=True)
+        self._style_device_native_widget(skill_list)
         skill_empty_label = ttk.Label(
             skill_list_frame, text="暂无可用技能记录。", style="SB.Muted.TLabel",
         )
-        skill_empty_label.place(relx=0.5, rely=0.5, anchor="center")
         skill_ids: list[str] = []
         skill_details_frame = ttk.Frame(skills_tab, style="SB.CardInner.TFrame")
         skill_details_frame.pack(fill="both", expand=True, pady=(8, 4))
         skill_details = tk.Text(skill_details_frame, height=8, wrap="word", state="disabled")
+        self._style_device_native_widget(skill_details)
         skill_details_vscroll = ttk.Scrollbar(
             skill_details_frame, orient="vertical", command=skill_details.yview,
         )
@@ -2882,12 +2984,15 @@ class SuperBrainApp:
             for item in self.task_service.skills.list():
                 skill_ids.append(item.manifest.skill_id)
                 skill_list.insert(tk.END, _skill_list_label(item.manifest, item.enabled))
+            _show_list_or_empty(
+                skill_list, skill_empty_label,
+                ((skill_list_vscroll, {"side": "right", "fill": "y"}),),
+                has_items=bool(skill_ids),
+                list_pack={"side": "left", "fill": "x", "expand": True},
+            )
             if skill_ids:
-                skill_empty_label.place_forget()
                 skill_list.selection_set(0)
                 render_skill_detail()
-            else:
-                skill_empty_label.place(relx=0.5, rely=0.5, anchor="center")
 
         def render_skill_detail(_event: object = None) -> None:
             selection = skill_list.curselection()
@@ -2940,15 +3045,12 @@ class SuperBrainApp:
         app_list_vscroll = ttk.Scrollbar(app_list_frame, orient="vertical", command=app_list.yview)
         app_list_hscroll = ttk.Scrollbar(app_list_frame, orient="horizontal", command=app_list.xview)
         app_list.configure(yscrollcommand=app_list_vscroll.set, xscrollcommand=app_list_hscroll.set)
-        app_list_vscroll.pack(side="right", fill="y")
-        app_list_hscroll.pack(side="bottom", fill="x")
-        app_list.pack(side="left", fill="both", expand=True)
+        self._style_device_native_widget(app_list)
         app_empty_label = ttk.Label(
             app_list_frame,
             text="还没有登记应用。选择“登记应用路径”后，授权状态会显示在这里。",
             style="SB.Muted.TLabel", wraplength=820, justify="center",
         )
-        app_empty_label.place(relx=0.5, rely=0.5, anchor="center")
         app_ids: list[int] = []
 
         def render_apps() -> None:
@@ -2961,11 +3063,17 @@ class SuperBrainApp:
                     tk.END,
                     f"#{item['id']}｜{item['display_name']}｜{state}\n  {item['executable_path']}",
                 )
+            _show_list_or_empty(
+                app_list, app_empty_label,
+                (
+                    (app_list_vscroll, {"side": "right", "fill": "y"}),
+                    (app_list_hscroll, {"side": "bottom", "fill": "x"}),
+                ),
+                has_items=bool(app_ids),
+                list_pack={"side": "left", "fill": "both", "expand": True},
+            )
             if app_ids:
-                app_empty_label.place_forget()
                 app_list.selection_set(0)
-            else:
-                app_empty_label.place(relx=0.5, rely=0.5, anchor="center")
 
         def register_app() -> None:
             selected_path = filedialog.askopenfilename(
@@ -3040,13 +3148,12 @@ class SuperBrainApp:
         task_list = tk.Listbox(task_list_host, activestyle="none")
         task_list_vscroll = ttk.Scrollbar(task_list_host, orient="vertical", command=task_list.yview)
         task_list.configure(yscrollcommand=task_list_vscroll.set)
-        task_list_vscroll.pack(side="right", fill="y")
-        task_list.pack(side="left", fill="both", expand=True)
+        self._style_device_native_widget(task_list)
         task_empty_label = ttk.Label(
             task_list_host, text="暂无任务执行记录。", style="SB.Muted.TLabel",
         )
-        task_empty_label.place(relx=0.5, rely=0.5, anchor="center")
         task_details = tk.Text(task_detail_frame, wrap="word", state="disabled")
+        self._style_device_native_widget(task_details)
         task_details_vscroll = ttk.Scrollbar(
             task_detail_frame, orient="vertical", command=task_details.yview,
         )
@@ -3142,16 +3249,18 @@ class SuperBrainApp:
                     tk.END,
                     f"{task['created_at_utc']}｜{skill_label(task['skill_id'])}｜{_task_status_label(str(task['status']))}",
                 )
+            _show_list_or_empty(
+                task_list, task_empty_label,
+                ((task_list_vscroll, {"side": "right", "fill": "y"}),),
+                has_items=bool(task_ids),
+                list_pack={"side": "left", "fill": "both", "expand": True},
+            )
+            task_details.configure(state="normal")
+            task_details.delete("1.0", tk.END)
+            task_details.configure(state="disabled")
             if task_ids:
-                task_empty_label.place_forget()
                 task_list.selection_set(0)
                 render_task_detail()
-            else:
-                task_empty_label.place(relx=0.5, rely=0.5, anchor="center")
-                task_details.configure(state="normal")
-                task_details.delete("1.0", tk.END)
-                task_details.insert("1.0", "暂无任务执行记录")
-                task_details.configure(state="disabled")
 
         self._skills_refresh_callback = render_task_logs
 

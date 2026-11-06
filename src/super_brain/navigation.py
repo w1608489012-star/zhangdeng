@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import unicodedata
 
 from .diagnostics import DiagnosticSnapshot, ModuleStatus, SkillStatus
 
@@ -53,6 +54,42 @@ NAVIGATION_FEATURES = (
     NavigationFeature("personal.skills", "quick", "个人技能模板", "创建并复用受审核的工作空间或工作流配置模板；不执行模板中的动作。", "quick_commands"),
     NavigationFeature("diagnostics.center", "diagnostics", "本地自检与脱敏诊断", "按需只读检查应用状态，用户确认后生成本地诊断包。", "self_diagnostics"),
 )
+
+_NAVIGATION_SEARCH_ALIASES = {
+    "diagnostics.center": ("诊断", "自检", "本地自检"),
+}
+
+
+def _normalize_navigation_text(value: str) -> str:
+    return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+
+
+def filter_navigation_features(
+    query: str, features: tuple[NavigationFeature, ...] | None = None,
+) -> tuple[NavigationFeature, ...]:
+    """Filter only the fixed local feature catalog; never inspect user data."""
+    candidates = NAVIGATION_FEATURES if features is None else tuple(features)
+    if not isinstance(query, str):
+        return ()
+    terms = tuple(_normalize_navigation_text(query).split())
+    if not terms:
+        return candidates
+    ranked: list[tuple[int, int, NavigationFeature]] = []
+    for index, feature in enumerate(candidates):
+        primary = _normalize_navigation_text(" ".join((
+            feature.feature_id, feature.title,
+            *_NAVIGATION_SEARCH_ALIASES.get(feature.feature_id, ()),
+        )))
+        searchable = _normalize_navigation_text(" ".join((
+            primary, feature.group_id, feature.description,
+        )))
+        if all(term in primary for term in terms):
+            ranked.append((0, index, feature))
+        elif all(term in searchable for term in terms):
+            ranked.append((1, index, feature))
+    ranked.sort(key=lambda item: (item[0], item[1]))
+    return tuple(item[2] for item in ranked)
+
 
 _PLATFORM_LABELS = {
     "supported": "当前平台支持",

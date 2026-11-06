@@ -1,0 +1,62 @@
+name: ZD Issue 37 Windows usability regression
+
+on:
+  push:
+    branches: [zd-ui-issue37-usability01]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zd-issue37-windows-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    name: Windows 2022 usability and full regression
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - name: Check out the exact candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up fixed Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+          check-latest: false
+
+      - name: Install the locked test dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python --version
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir --only-binary=:all: -r requirements-test.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip freeze
+
+      - name: Compile and run the full suite with isolated app data
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $runRoot = Join-Path $env:RUNNER_TEMP 'zd-issue37'
+          $localAppData = Join-Path $runRoot 'LocalAppData'
+          $appData = Join-Path $runRoot 'AppData'
+          $tempPath = Join-Path $runRoot 'Temp'
+          New-Item -ItemType Directory -Force -Path @($localAppData, $appData, $tempPath) | Out-Null
+          $env:LOCALAPPDATA = $localAppData
+          $env:APPDATA = $appData
+          $env:TEMP = $tempPath
+          $env:TMP = $tempPath
+          $env:PYTHONPATH = Join-Path $env:GITHUB_WORKSPACE 'src'
+          Write-Host "CANDIDATE_SHA=$((git rev-parse HEAD).Trim())"
+          Write-Host "ISOLATED_DATA_ROOT=$runRoot"
+          python -m compileall -q src tests tools run_super_brain.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest -q tests/test_zd_ui_issue37_review_fix01.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $junitPath = Join-Path $runRoot 'junit.xml'
+          python -m pytest -q -ra "--junitxml=$junitPath"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

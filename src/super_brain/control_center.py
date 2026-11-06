@@ -113,6 +113,14 @@ def normalize_search_text(value: str) -> str:
     return " ".join(normalized.split())
 
 
+def visible_setting_entries(category: SettingCategory) -> tuple[SettingEntry, ...]:
+    """Return controls and routes that a user can actually open or change."""
+    return tuple(
+        entry for entry in category.entries
+        if entry.integrated or entry.route_id is not None or entry.control_id is not None
+    )
+
+
 def search_settings(query: str, *, limit: int = 30) -> tuple[SettingSearchResult, ...]:
     """Search only the static, local setting catalog; never inspect user data."""
     if not isinstance(query, str):
@@ -124,7 +132,7 @@ def search_settings(query: str, *, limit: int = 30) -> tuple[SettingSearchResult
         return ()
     results: list[SettingSearchResult] = []
     for category in SETTINGS_CATEGORIES:
-        for entry in category.entries:
+        for entry in visible_setting_entries(category):
             searchable = normalize_search_text(" ".join((
                 category.title, category.description, entry.title,
                 entry.description, *entry.keywords,
@@ -154,6 +162,7 @@ def project_runtime_status(
     diagnosis: str | None = None,
     advice_settings: dict[str, bool] | None = None,
     active_advice_cards: int | None = None,
+    total_advice_cards: int | None = None,
     pending_confirmations: int | None = None,
     sample_interval_seconds: int = 10,
     now: datetime | None = None,
@@ -168,7 +177,15 @@ def project_runtime_status(
         and type(advice_settings.get("paused")) is bool
         and type(advice_settings.get("do_not_disturb")) is bool
     )
-    if not settings_valid or (active_advice_cards is not None and active_advice_cards < 0):
+    counts_valid = (
+        (active_advice_cards is None or (type(active_advice_cards) is int and active_advice_cards >= 0))
+        and (total_advice_cards is None or (type(total_advice_cards) is int and total_advice_cards >= 0))
+        and (
+            active_advice_cards is None or total_advice_cards is None
+            or active_advice_cards <= total_advice_cards
+        )
+    )
+    if not settings_valid or not counts_valid:
         proactive_label = "未知"
         dnd_label = "未知"
     else:
@@ -177,15 +194,19 @@ def project_runtime_status(
         dnd = advice_settings["do_not_disturb"]
         dnd_label = "开启" if dnd else "关闭"
         if paused:
-            proactive_label = "已暂停"
+            proactive_label = "主动建议已暂停"
         elif dnd:
             proactive_label = "勿扰中"
         elif active_advice_cards is None:
             proactive_label = "状态未知"
-        elif active_advice_cards == 0:
-            proactive_label = "关闭（无启用场景卡）"
-        else:
+        elif active_advice_cards > 0:
             proactive_label = f"已启用 · {active_advice_cards} 张场景卡"
+        elif total_advice_cards == 0:
+            proactive_label = "尚未创建场景卡"
+        elif total_advice_cards is not None:
+            proactive_label = "场景卡已创建，未启用"
+        else:
+            proactive_label = "场景卡数量未知"
 
     if pending_confirmations is None or type(pending_confirmations) is not int or pending_confirmations < 0:
         approval_label = "待确认数量未知"
