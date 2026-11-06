@@ -1,0 +1,30 @@
+ZD-FINAL-INTEGRATE01｜测试与构建原始摘要
+产品源代码 SHA: c5f1d41d60b110c3a2f350b399b91e76c68c03bd
+PR #35: https://github.com/w1608489012-star/zhangdeng/pull/35 (Draft)
+
+Local synthetic regression (Windows 11 Codex environment, Python 3.12.4 x64, Tk 8.6.14)
+Command scope: ui_close01_regressions; new file window layout; hierarchy; S1 theme; monitor polling; UI preferences; workflow service; workspace/clipboard service; quick command; navigation; personal knowledge; personal skill templates.
+Result: 289 passed, 4 skipped, 0 failed; process exit 0; 51.51s.
+Skipped:
+- test_zd_ui_s1_theme.py:260 and :604: a second real Tk initialization could not find usable Anaconda tk.tcl/button.tcl; separate exact-SHA screenshot run successfully rendered 31 route/theme windows.
+- test_sb009b_ui02.py:61: FIFO safety test is POSIX-only.
+- test_sb007b_g3_personal_knowledge.py:637: synthetic environment does not permit symlink creation.
+No assertion was removed or weakened. Tests used temporary data.
+
+Exact-SHA Windows CI
+Run: https://github.com/w1608489012-star/zhangdeng/actions/runs/41627824066
+Workflow push commit: bdbd3620ea0e5da544a5a18bd8147c9c53582687 (QA branch only)
+Verified product source: PRODUCT_SHA=c5f1d41d60b110c3a2f350b399b91e76c68c03bd
+System: Windows Server 2022; Python 3.13.17 x64; Windows PowerShell 7 workflow shell.
+Compile: PASS
+File operations: tests/test_v03b.py — 38 passed; RENAME_TARGETED_EXIT=0
+Full suite: 744 passed, 6 skipped, 0 failed; FULL_PYTEST_EXIT=0
+Skipped: Linux-only preflight (1), POSIX FIFO (1), process timezone behavior on this platform (2), Windows 11 native APIs explicitly reserved for real-device SOP (2).
+Workflow job and all steps completed successfully. No EXE or artifact was built.
+
+Real Tk rendering evidence
+- 31 route/theme windows, 5 compact states, 1 confirmation dialog: all captured successfully.
+- Dialog cancellation result: preferences before and after were identical (dark/compact).
+- The monitor scale API reports 125%; captured Tk windows report 96 DPI; this is not proof of correct 125% high-DPI rendering.
+- Screenshot metadata and file SHA-256 values are in capture-manifest.json and SHA256SUMS.txt.
+

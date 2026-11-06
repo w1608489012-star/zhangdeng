@@ -20,8 +20,6 @@ class QuickControlPanel:
         settings_provider: Callable[[], Mapping[str, bool | None]],
         preferences_provider: Callable[[], UIPreferences],
         on_toggle: Callable[[str, bool], bool],
-        on_ai: Callable[[], None],
-        ai_active_provider: Callable[[], bool],
         routes: Mapping[str, Callable[[], None]],
         *, on_close: Callable[[], None] | None = None,
     ) -> None:
@@ -29,19 +27,18 @@ class QuickControlPanel:
         self.settings_provider = settings_provider
         self.preferences_provider = preferences_provider
         self.on_toggle = on_toggle
-        self.on_ai = on_ai
-        self.ai_active_provider = ai_active_provider
         self.routes = routes
         self.on_close = on_close
         self._closed = False
         self._logo = None
         self.values = {key: tk.StringVar(value="读取中") for key in (
-            "ai", "proactive", "dnd", "approvals", "sample", "read_at",
+            "proactive", "dnd", "approvals", "sample", "read_at",
         )}
         self.pause_var = tk.BooleanVar(value=False)
         self.dnd_var = tk.BooleanVar(value=False)
         self._applied_theme = None
         self._header_logo_label = None
+        self._rendered_shortcut_signature = None
 
         self.window = tk.Toplevel(master)
         self.window.title("掌灯 · 快速控制")
@@ -55,9 +52,9 @@ class QuickControlPanel:
         self.refresh()
 
     def _build(self) -> None:
-        outer = ttk.Frame(self.window, padding=14)
+        outer = ttk.Frame(self.window, padding=14, style="SB.TFrame")
         outer.pack(fill="both", expand=True)
-        header = ttk.Frame(outer)
+        header = ttk.Frame(outer, style="SB.TFrame")
         header.pack(fill="x")
         self._logo = apply_brand(
             self.window, theme=self.preferences_provider().theme, title="掌灯 · 快速控制",
@@ -68,24 +65,24 @@ class QuickControlPanel:
         if self._header_logo is not None:
             self._header_logo_label = ttk.Label(header, image=self._header_logo)
             self._header_logo_label.pack(side="left", padx=(0, 6))
-        self._title_label = ttk.Label(header, text="掌灯 · 快速控制", font=("Microsoft YaHei UI", 16, "bold"))
+        self._title_label = ttk.Label(header, text="掌灯 · 快速控制", style="SB.PageTitle.TLabel")
         self._title_label.pack(side="left")
         ttk.Button(header, text="刷新", command=self.refresh).pack(side="right")
 
-        status_frame = ttk.LabelFrame(outer, text="当前状态（来自本地服务）", padding=9)
+        status_frame = ttk.LabelFrame(outer, text="当前状态（来自本地服务）", padding=9, style="SB.Card.TLabelframe")
         status_frame.pack(fill="x", pady=(12, 8))
         for label, key in (
-            ("AI", "ai"), ("主动建议", "proactive"), ("勿扰", "dnd"),
-            ("待确认", "approvals"), ("设备样本", "sample"), ("最近读取", "read_at"),
+            ("主动建议", "proactive"), ("勿扰", "dnd"), ("待确认", "approvals"),
+            ("设备样本", "sample"), ("最近读取", "read_at"),
         ):
-            line = ttk.Frame(status_frame)
+            line = ttk.Frame(status_frame, style="SB.CardInner.TFrame")
             line.pack(fill="x", pady=2)
             ttk.Label(line, text=label, width=11).pack(side="left")
             ttk.Label(line, textvariable=self.values[key], wraplength=410, justify="left").pack(
                 side="left", fill="x", expand=True,
             )
 
-        controls = ttk.LabelFrame(outer, text="设置控制", padding=9)
+        controls = ttk.LabelFrame(outer, text="设置控制", padding=9, style="SB.Card.TLabelframe")
         controls.pack(fill="x", pady=(0, 8))
         self.pause_check = ttk.Checkbutton(
             controls, text="暂停主动建议", variable=self.pause_var,
@@ -97,20 +94,13 @@ class QuickControlPanel:
             command=lambda: self._toggle("dnd", self.dnd_var),
         )
         self.dnd_check.pack(anchor="w", pady=2)
-        self.ai_button = ttk.Button(controls, text="打开本机 AI 手动面板", command=self.on_ai)
-        self.ai_button.pack(anchor="w", pady=(5, 0))
-        ttk.Label(
-            controls,
-            text="AI 按需打开；此按钮不会启用模型、选择模型或发送内容。",
-            foreground="#64748b", wraplength=500,
-        ).pack(anchor="w", pady=(3, 0))
 
-        shortcuts = ttk.LabelFrame(outer, text="常用快捷入口", padding=9)
+        shortcuts = ttk.LabelFrame(outer, text="常用快捷入口", padding=9, style="SB.Card.TLabelframe")
         shortcuts.pack(fill="both", expand=True)
         ttk.Label(
-            shortcuts, text="打开入口只显示原功能界面，不会自动执行技能。", foreground="#64748b",
+            shortcuts, text="打开入口只显示原功能界面，不会自动执行技能。",
         ).pack(anchor="w", pady=(0, 5))
-        shortcut_view = ttk.Frame(shortcuts)
+        shortcut_view = ttk.Frame(shortcuts, style="SB.CardInner.TFrame")
         shortcut_view.pack(fill="both", expand=True)
         self.shortcut_canvas = tk.Canvas(shortcut_view, highlightthickness=0, borderwidth=0)
         self.shortcut_scrollbar = ttk.Scrollbar(
@@ -119,7 +109,7 @@ class QuickControlPanel:
         self.shortcut_canvas.configure(yscrollcommand=self.shortcut_scrollbar.set)
         self.shortcut_canvas.pack(side="left", fill="both", expand=True)
         self.shortcut_scrollbar.pack(side="right", fill="y")
-        self.shortcut_frame = ttk.Frame(self.shortcut_canvas)
+        self.shortcut_frame = ttk.Frame(self.shortcut_canvas, style="SB.CardInner.TFrame")
         self._shortcut_window = self.shortcut_canvas.create_window(
             (0, 0), window=self.shortcut_frame, anchor="nw",
         )
@@ -186,10 +176,17 @@ class QuickControlPanel:
             pass
 
     def _render_shortcuts(self) -> None:
-        for child in self.shortcut_frame.winfo_children():
-            child.destroy()
         preferences = self.preferences_provider()
         visible = [item for item in preferences.shortcut_order if item not in preferences.hidden_shortcuts]
+        signature = tuple(
+            (shortcut_id, SHORTCUT_LABELS[shortcut_id], id(self.routes.get(shortcut_id)))
+            for shortcut_id in visible
+        )
+        if signature == self._rendered_shortcut_signature:
+            return
+
+        for child in self.shortcut_frame.winfo_children():
+            child.destroy()
         for index, shortcut_id in enumerate(visible):
             route = self.routes.get(shortcut_id)
             button = ttk.Button(
@@ -209,15 +206,19 @@ class QuickControlPanel:
             ttk.Label(self.shortcut_frame, text="当前没有显示快捷入口；可在设置中恢复。").grid(
                 row=0, column=0, columnspan=2, sticky="w",
             )
+        self._rendered_shortcut_signature = signature
 
     def _on_focus(self, event=None) -> None:
         if self._closed:
             return
+        if event is None:
+            self.refresh()
+            return
         try:
-            in_window = event is None or event.widget.winfo_toplevel() == self.window
+            is_window_focus = event.widget == self.window
         except (AttributeError, tk.TclError):
-            in_window = event is None
-        if in_window:
+            is_window_focus = False
+        if is_window_focus:
             self.refresh()
 
     def refresh(self) -> None:
@@ -239,7 +240,6 @@ class QuickControlPanel:
                 else:
                     self._header_logo_label.configure(image=self._header_logo)
                 self._applied_theme = preferences.theme
-            self.values["ai"].set(status.ai)
             self.values["proactive"].set(status.proactive)
             self.values["dnd"].set(status.do_not_disturb)
             self.values["approvals"].set(status.approvals)
@@ -253,7 +253,6 @@ class QuickControlPanel:
             self.values["read_at"].set(datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %Z"))
             self._set_control(self.pause_check, self.pause_var, settings.get("paused"))
             self._set_control(self.dnd_check, self.dnd_var, settings.get("do_not_disturb"))
-            self.ai_button.configure(text="关闭 AI 手动面板" if self.ai_active_provider() else "打开本机 AI 手动面板")
             self._render_shortcuts()
         except tk.TclError:
             return

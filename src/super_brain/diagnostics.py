@@ -320,7 +320,6 @@ _MODULES = (
     _ModuleDefinition("skills_tasks", ("skills", "tasking"), "stdlib_sqlite_tk"),
     _ModuleDefinition("self_diagnostics", ("diagnostics", "diagnostics_gui"), "stdlib_sqlite_tk"),
     _ModuleDefinition("scenarios", ("scenarios", "scenarios_gui"), "stdlib_sqlite_tk"),
-    _ModuleDefinition("local_ai_experiment", ("local_ai", "local_ai_gui"), "stdlib_loopback_http_tk"),
 )
 
 
@@ -840,9 +839,6 @@ class DiagnosticsService:
                 can_execute = "unknown"
             elif definition.module_id == "device_monitoring":
                 can_execute = "runtime_check_required"
-            elif definition.module_id == "local_ai_experiment":
-                # The capability is present, but every window starts disabled.
-                can_execute = "blocked"
             elif definition.module_id == "task_coordination":
                 enabled = aggregates.get("coordination_enabled")
                 can_execute = "available" if enabled == 1 else "blocked" if enabled == 0 else "unknown"

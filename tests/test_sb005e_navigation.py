@@ -66,8 +66,9 @@ def test_navigation_status_uses_real_platform_skill_and_permission_state(tmp_pat
 
     assert feature_status(disabled_snapshot, file_feature) == "需要注意"
     lines = "\n".join(feature_detail_lines(disabled_snapshot, file_feature))
-    assert "file.rename 已停用" in lines
-    assert "功能模块：已安装" in lines
+    assert "相关功能已停用" in lines
+    assert "file.rename" not in lines
+    assert "功能准备情况：已就绪" in lines
     assert "授权：" in lines and "执行状态：" in lines
     if sys.platform != "win32":
         window = next(item for item in snapshot.modules if item.module_id == "window_center")
@@ -89,7 +90,8 @@ def test_navigation_reports_module_dependency_and_permission_failures(tmp_path):
     details = "\n".join(feature_detail_lines(altered, feature))
 
     assert feature_status(altered, feature) == "需要注意"
-    assert "模块依赖无法导入" in details
+    assert "功能所需条件不满足" in details
+    assert "模块依赖" not in details
     assert "当前不可用原因" in details
     no_permission = replace(
         next(item for item in altered.modules if item.module_id == feature.module_id),
@@ -127,7 +129,6 @@ def test_navigation_routes_only_to_existing_application_entry_methods():
         "open_workflow_center", "open_coordination_center", "open_quick_command_center",
         "open_diagnostic_center", "open_scenario_center", "open_personal_knowledge_center",
         "open_personal_skill_center",
-        "open_local_ai_center",
     )
     for name in methods:
         setattr(app, name, lambda *args, _name=name, **kwargs: calls.append((_name, args, kwargs)))
@@ -142,14 +143,13 @@ def test_navigation_routes_only_to_existing_application_entry_methods():
         "clipboard.center": "open_automation_center", "diagnostics.center": "open_diagnostic_center",
         "scenario.center": "open_scenario_center", "personal.center": "open_personal_knowledge_center",
         "personal.skills": "open_personal_skill_center",
-        "ai.local": "open_local_ai_center",
     }
     for feature_id, method_name in expected.items():
         calls.clear()
         app._open_navigation_feature(feature_id)
         assert len(calls) == 1 and calls[0][0] == method_name
     assert len(expected) == len(NAVIGATION_FEATURES)
-    assert calls == [("open_local_ai_center", (), {})]
+    assert calls == [("open_personal_skill_center", (), {})]
 
 
 class _FakeWindow:
@@ -258,6 +258,9 @@ def test_navigation_close_cancels_pending_check_and_releases_window():
     controller.future = future
     controller._poll_id = "poll-token"
     controller.window = Window()
+    controller.parent = object()
+    controller._return_target_bindings = {}
+    controller._return_target_focus = {}
     controller.snapshot = object()
     controller.on_close = lambda: released.append(True)
     controller.close()
@@ -268,6 +271,212 @@ def test_navigation_close_cancels_pending_check_and_releases_window():
     assert controller.window.destroyed
     assert controller.snapshot is None and controller.future is None
     assert released == [True]
+
+
+
+def test_navigation_route_returns_the_existing_feature_window_for_focus_restore():
+    app = object.__new__(SuperBrainApp)
+    app.root = object()
+    target = _FakeWindow()
+    app._simple_windows = {"device_profile": target}
+    app.open_device_profile = lambda: None
+
+    assert app._open_navigation_feature("device.profile") is target
+
+    app._show_monitor_home = lambda: None
+    assert app._open_navigation_feature("device.home") is None
+
+
+def test_app_navigation_returns_existing_controller_toplevel():
+    app = object.__new__(SuperBrainApp)
+    app.root = object()
+    target = _FakeWindow()
+    app._file_workspace = type("Controller", (), {"window": target})()
+    app.open_file_workspace = lambda: None
+
+    assert app._open_navigation_feature("files.center") is target
+
+
+def test_navigation_child_close_restores_navigation_focus_context():
+    class _FakeTopLevel(_FakeWindow):
+        def __init__(self):
+            super().__init__()
+            self.owner = None
+            self.bindings = {}
+            self.scheduled = []
+            self.focus_calls = 0
+            self.lift_calls = 0
+
+        def transient(self, owner=None):
+            if owner is not None:
+                self.owner = owner
+            return self.owner
+
+        def bind(self, sequence, callback, add=None):
+            self.bindings[sequence] = callback
+            return "destroy-binding"
+
+        def unbind(self, sequence, funcid=None):
+            self.bindings.pop(sequence, None)
+
+        def after_idle(self, callback):
+            self.scheduled.append(callback)
+
+        def focus_get(self):
+            return self.focus_widget
+
+        def focus_set(self):
+            self.focus_calls += 1
+
+        def lift(self):
+            self.lift_calls += 1
+
+    class _FocusWidget:
+        def __init__(self):
+            self.alive = True
+            self.focus_calls = 0
+
+        def winfo_exists(self):
+            return self.alive
+
+        def focus_set(self):
+            self.focus_calls += 1
+
+    parent = _FakeTopLevel()
+    navigator = _FakeTopLevel()
+    target = _FakeTopLevel()
+    focus_widget = _FocusWidget()
+    navigator.focus_widget = focus_widget
+    controller = object.__new__(FeatureNavigationCenter)
+    controller.parent = parent
+    controller.window = navigator
+    controller.closed = False
+    controller._return_target_bindings = {}
+    controller._return_target_focus = {}
+    controller._selected_feature = lambda: type("Feature", (), {"feature_id": "files.center"})()
+    controller.on_open = lambda _feature_id: target
+
+    controller.open_selected()
+    assert target.owner is navigator
+    assert controller._return_target_focus[target] is focus_widget
+
+    target.alive = False
+    callback = target.bindings["<Destroy>"]
+    callback(type("Event", (), {"widget": target})())
+    assert len(navigator.scheduled) == 1
+    navigator.scheduled.pop()()
+    assert navigator.lift_calls == 1
+    assert focus_widget.focus_calls == 1
+
+
+def test_navigation_close_detaches_open_feature_window_without_closing_it():
+    class _FakeTopLevel(_FakeWindow):
+        def __init__(self):
+            super().__init__()
+            self.owner = None
+            self.bindings = {}
+            self.destroyed = False
+
+        def transient(self, owner=None):
+            if owner is not None:
+                self.owner = owner
+            return self.owner
+
+        def bind(self, sequence, callback, add=None):
+            self.bindings[sequence] = callback
+            return "destroy-binding"
+
+        def unbind(self, sequence, funcid=None):
+            self.bindings.pop(sequence, None)
+
+        def after_cancel(self, _token):
+            pass
+
+        def destroy(self):
+            self.destroyed = True
+            self.alive = False
+
+    parent = _FakeTopLevel()
+    navigator = _FakeTopLevel()
+    target = _FakeTopLevel()
+    controller = object.__new__(FeatureNavigationCenter)
+    controller.parent = parent
+    controller.window = navigator
+    controller.closed = False
+    controller._return_target_bindings = {}
+    controller._return_target_focus = {target: None}
+    controller.future = None
+    controller.cancel_event = __import__("threading").Event()
+    controller._poll_id = None
+    controller.snapshot = None
+    controller.on_close = None
+    controller._track_return_target(target, None)
+
+    controller.close()
+
+    assert target.alive and target.owner is parent
+    assert navigator.destroyed
+    assert controller._return_target_bindings == {}
+
+
+def test_real_tk_navigation_returns_to_source_and_escape_keeps_parent_alive():
+    import tkinter as tk
+
+    try:
+        root = tk.Tk()
+    except tk.TclError as exc:
+        pytest.skip(f"真实 Tk 窗口不可用：{exc}")
+
+    class _Diagnostics:
+        def run(self, _cancel_event):
+            return None
+
+    class _Executor:
+        def submit(self, _function, *_args):
+            future = Future()
+            future.set_result(None)
+            return future
+
+    try:
+        root.withdraw()
+        target = tk.Toplevel(root)
+        controller = FeatureNavigationCenter(
+            root, _Diagnostics(), _Executor(), lambda _feature_id: target,
+        )
+        navigator = controller.window
+        root.update_idletasks()
+
+        controller.tree.selection_set("files.center")
+        controller.tree.focus("files.center")
+        navigator.focus_get = lambda: controller.open_button
+        restore_calls = []
+        navigator.lift = lambda: restore_calls.append("lift")
+        controller.open_button.focus_set = lambda: restore_calls.append("focus")
+
+        controller.open_selected()
+        assert str(target.transient()) == navigator._w
+        assert controller.tree.selection() == ("files.center",)
+        assert controller.tree.focus() == "files.center"
+
+        target.destroy()
+        root.update()
+        assert restore_calls == ["lift", "focus"]
+        assert navigator.winfo_exists()
+        assert controller.tree.selection() == ("files.center",)
+        assert controller.tree.focus() == "files.center"
+
+        # The real window registers Escape and the handler closes only this
+        # navigator; direct invocation avoids depending on desktop focus timing.
+        assert navigator.bind("<Escape>")
+        controller._close_on_escape()
+        root.update_idletasks()
+        assert not navigator.winfo_exists()
+        assert root.winfo_exists()
+    finally:
+        try:
+            root.destroy()
+        except tk.TclError:
+            pass
 
 
 def test_legacy_workspace_task_and_favorite_records_remain_readable(tmp_path):

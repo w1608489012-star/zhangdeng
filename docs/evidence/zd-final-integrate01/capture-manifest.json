@@ -1,0 +1,359 @@
+{
+  "product_source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+  "capture_counts": {
+    "routes_and_themes": 31,
+    "compact": 5,
+    "dialog": 1,
+    "total_png": 37
+  },
+  "environment": {
+    "os": "Windows 11 build 26300",
+    "screen_pixels": [
+      1536,
+      864
+    ],
+    "monitor_scale_factor_api_percent": 125,
+    "window_dpi_api_for_route_capture": 96,
+    "python": "3.12.4 x64",
+    "tk": "8.6.14",
+    "tk_scaling": 1.334646962233169
+  },
+  "data_isolation": "Synthetic isolated LocalStore/config/preferences in unique temporary directories; no real user database, file execution, hardware sampling, OS window enumeration or external process launch.",
+  "dpi_limit": "The monitor scale factor API reports 125%, while capture windows report 96 DPI. Therefore 125% rendering correctness is NOT VERIFIED. 100%, 150%, and 1920x1080 are NOT VERIFIED.",
+  "captures": [
+    {
+      "file": "apps-permissions-light.png",
+      "sha256": "e18c84a270d173871e62e3cad1ea977afc0c8570e22c619f3626681dbc4dc5a7",
+      "bytes": 40400,
+      "pixels": [
+        1050,
+        720
+      ]
+    },
+    {
+      "file": "automation-rules-light.png",
+      "sha256": "e3bbb6ac0b37aa019098329becc1029ad472d09a8768a1b8740f13ff7a8805e2",
+      "bytes": 28531,
+      "pixels": [
+        1120,
+        790
+      ]
+    },
+    {
+      "file": "clipboard-light.png",
+      "sha256": "52a65aef9e7886ef1b1a50e2e45b8bf8c50247e34220829432facdf2cd5fe350",
+      "bytes": 54036,
+      "pixels": [
+        1040,
+        760
+      ]
+    },
+    {
+      "file": "coordination-light.png",
+      "sha256": "3682af694c3c8b658be6ee0ecb811b12a1f0c64abda9c382ed0af2f691ae3cfe",
+      "bytes": 24726,
+      "pixels": [
+        1040,
+        680
+      ]
+    },
+    {
+      "file": "device-profile-light.png",
+      "sha256": "909714ec4975ae46661f9ac2cb0ef8f5bfdecd5e0dff7df48c38098d7f13717f",
+      "bytes": 37300,
+      "pixels": [
+        900,
+        700
+      ]
+    },
+    {
+      "file": "device-trends-dark.png",
+      "sha256": "1044bbeb681fc115f873a693da8f680727ec896879a690f28a16de1261fc5b5c",
+      "bytes": 24162,
+      "pixels": [
+        900,
+        680
+      ]
+    },
+    {
+      "file": "device-trends-light.png",
+      "sha256": "180f2c03b11f5f25e9d2c4be12dc704464933dfdf6e05ff620e48add240015ae",
+      "bytes": 23841,
+      "pixels": [
+        900,
+        680
+      ]
+    },
+    {
+      "file": "diagnostics-light.png",
+      "sha256": "fd6bbc17b6cf4caeb80cfa09eb6dc5fdff38135888f2ca99c687fb38347c0e15",
+      "bytes": 25956,
+      "pixels": [
+        820,
+        640
+      ]
+    },
+    {
+      "file": "dialog-reset-confirmation-cancelled.png",
+      "sha256": "0c748864446dba42313ac66b23b0481a9e13051be9cebbd482a5aa5a356d457d",
+      "bytes": 7507,
+      "pixels": [
+        478,
+        140
+      ]
+    },
+    {
+      "file": "favorites-light.png",
+      "sha256": "2fa6b5a26c8e44c4f0122dc6f2eed05c8401333f16b37e656dd2348a1230604d",
+      "bytes": 31172,
+      "pixels": [
+        1040,
+        760
+      ]
+    },
+    {
+      "file": "file-tools-900x650.png",
+      "sha256": "5cdc0439964a0031d1ce5a3b3a6f01dd5e03fec55562edcf5836e08c5154eccc",
+      "bytes": 35855,
+      "pixels": [
+        900,
+        650
+      ]
+    },
+    {
+      "file": "file-tools-bottom-900x650.png",
+      "sha256": "3814c226ff10d9b5dedd6baaecd1c2cfa00f1b1b0bc29fdd040bcc7df7893df4",
+      "bytes": 33307,
+      "pixels": [
+        900,
+        650
+      ]
+    },
+    {
+      "file": "file-tools-dark.png",
+      "sha256": "a750210514801cdcaee8030d6112b0e6da7955653a9eb7dd0532eda417221574",
+      "bytes": 41739,
+      "pixels": [
+        1120,
+        820
+      ]
+    },
+    {
+      "file": "file-tools-light.png",
+      "sha256": "715206f31b15a2c797956ec21943978b9c411dcd8380aa3317cd6b5caad0f508",
+      "bytes": 42053,
+      "pixels": [
+        1120,
+        820
+      ]
+    },
+    {
+      "file": "health-records-light.png",
+      "sha256": "a445ae326b4deb26e483b3f491e7623a27179f294b9eb726e6c1324dcc860301",
+      "bytes": 19743,
+      "pixels": [
+        900,
+        650
+      ]
+    },
+    {
+      "file": "home-900x650.png",
+      "sha256": "7d6acf3805c59091616558ba80d7c5115f3dfe6822fa4db2f23bb02884c18aa3",
+      "bytes": 61393,
+      "pixels": [
+        900,
+        650
+      ]
+    },
+    {
+      "file": "home-dark-1366x768.png",
+      "sha256": "fbb8b46dfabe996a288425605f2b6c1ad3f9e7fd162456baea4512d498f0a2af",
+      "bytes": 74103,
+      "pixels": [
+        1366,
+        768
+      ]
+    },
+    {
+      "file": "home-light-1366x768.png",
+      "sha256": "3f90de1a7db1040c660f6e7d5bf34417ab5248f47105a06ae8a31675b3c889eb",
+      "bytes": 76213,
+      "pixels": [
+        1366,
+        768
+      ]
+    },
+    {
+      "file": "insights-light.png",
+      "sha256": "9678dbc18dcc69d63486ef6b275cfd132ea3244f8bbc209ec18a9af3539dfc15",
+      "bytes": 21175,
+      "pixels": [
+        850,
+        650
+      ]
+    },
+    {
+      "file": "navigation-light.png",
+      "sha256": "bdada07c4a00741a9713b70d53049f1406597e766b3932ac47ecf14fc067f9f5",
+      "bytes": 53777,
+      "pixels": [
+        900,
+        620
+      ]
+    },
+    {
+      "file": "personal-knowledge-light.png",
+      "sha256": "33abe074f05947630482fd7ef3a623f907c934dceb297c5b498f09c966ff1a04",
+      "bytes": 37079,
+      "pixels": [
+        1080,
+        760
+      ]
+    },
+    {
+      "file": "personal-skills-light.png",
+      "sha256": "0e4c5deb97b39e6cd15cdb8fc6f866586d20729703756d2d055cac40d693ad9e",
+      "bytes": 28249,
+      "pixels": [
+        1040,
+        700
+      ]
+    },
+    {
+      "file": "proactive-coordination-light.png",
+      "sha256": "9205358f0d18532ad5359b74547f436ad74778db4242c3b0a6a55a523b4445a9",
+      "bytes": 23522,
+      "pixels": [
+        860,
+        620
+      ]
+    },
+    {
+      "file": "quick-commands-light.png",
+      "sha256": "9b974e80cb565c735652ab1ee700bdba88e6c8b2676a76ead841659778006d5c",
+      "bytes": 53157,
+      "pixels": [
+        820,
+        590
+      ]
+    },
+    {
+      "file": "quick-control-light.png",
+      "sha256": "43189172d9bce069039302537c777a183944e06056d8c474ae42a517d050c512",
+      "bytes": 31590,
+      "pixels": [
+        590,
+        590
+      ]
+    },
+    {
+      "file": "running-windows-light.png",
+      "sha256": "18c9474510a73753082a1d222e0c1750bc31811af523dcf72046abbede781a40",
+      "bytes": 32651,
+      "pixels": [
+        1050,
+        650
+      ]
+    },
+    {
+      "file": "scenario-suggestions-light.png",
+      "sha256": "74ad8c6f9f30f9dcd1bbc1f414890240459aca9954b00efc698fc2b35a7301d0",
+      "bytes": 29646,
+      "pixels": [
+        900,
+        650
+      ]
+    },
+    {
+      "file": "settings-900x650.png",
+      "sha256": "3b0ce608116c723e4cad981aae03a0cb26d637d23d50146c62d2334ac769026c",
+      "bytes": 55953,
+      "pixels": [
+        900,
+        650
+      ]
+    },
+    {
+      "file": "settings-dark.png",
+      "sha256": "e5646f0f09c942b7f8c925891c91d050e700e65158389c6c10338453d5468ffc",
+      "bytes": 54817,
+      "pixels": [
+        940,
+        660
+      ]
+    },
+    {
+      "file": "settings-light.png",
+      "sha256": "bedfaf303d2ec2c5b48b7c68b039db9f07d0e42035ffc06e98438ea99744bd1c",
+      "bytes": 55662,
+      "pixels": [
+        940,
+        660
+      ]
+    },
+    {
+      "file": "skills-light.png",
+      "sha256": "24bc514f88a09b08856ad23cb2e75dbad3f898e9c2c37cc7a78a1ed89ff101c3",
+      "bytes": 44421,
+      "pixels": [
+        1050,
+        720
+      ]
+    },
+    {
+      "file": "tasks-permissions-audit-light.png",
+      "sha256": "234523e9184b7baa8cf99140b9e14b738fb0ae7ea43917be3e8280ddfde7140e",
+      "bytes": 28420,
+      "pixels": [
+        1050,
+        720
+      ]
+    },
+    {
+      "file": "workflow-center-dark.png",
+      "sha256": "c5201a6b0cd8f49678c8ef27c97d28eaf568c2aae2ffb2673f757f19d20fe06c",
+      "bytes": 51663,
+      "pixels": [
+        1080,
+        760
+      ]
+    },
+    {
+      "file": "workflow-center-light.png",
+      "sha256": "aa9429cf6e0673c904a48cfdacde97407efe34e1d83ca8967730dd0f758c9607",
+      "bytes": 51722,
+      "pixels": [
+        1080,
+        760
+      ]
+    },
+    {
+      "file": "workspace-900x650.png",
+      "sha256": "eaa66e6049d30212b779bafd25802a8c268040ba67a434aaf90e097699990e44",
+      "bytes": 52160,
+      "pixels": [
+        900,
+        650
+      ]
+    },
+    {
+      "file": "workspace-dark.png",
+      "sha256": "a49b9a4ed71db4a7fe689911e3fd556c0f358f4e6443c877a9cd1f20b7fcac51",
+      "bytes": 53067,
+      "pixels": [
+        1040,
+        760
+      ]
+    },
+    {
+      "file": "workspace-light.png",
+      "sha256": "2f7da1efe9ddbb74254f714111eae475eddc08cf44e02529dad0bbf1425eeeba",
+      "bytes": 53828,
+      "pixels": [
+        1040,
+        760
+      ]
+    }
+  ]
+}
+

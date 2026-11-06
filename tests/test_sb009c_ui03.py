@@ -303,7 +303,8 @@ def test_unknown_scenario_state_does_not_submit_a_route_task():
 def test_home_contains_a_direct_view_why_route_and_quick_panel_has_bounded_scroll_access():
     app_source = (ROOT / "src/super_brain/app.py").read_text(encoding="utf-8")
     quick_source = (ROOT / "src/super_brain/quick_control_gui.py").read_text(encoding="utf-8")
-    assert 'text="查看判断依据", command=self.open_scenario_center' in app_source
+    assert 'text="情境建议", style="SB.Home.Link.TButton"' in app_source
+    assert "command=self.open_scenario_center" in app_source
     assert "tk.Canvas(shortcut_view" in quick_source
     assert "ttk.Scrollbar(" in quick_source
     assert 'button.bind("<FocusIn>", self._reveal_focused_shortcut' in quick_source
@@ -312,3 +313,4 @@ def test_home_contains_a_direct_view_why_route_and_quick_panel_has_bounded_scrol
     assert "bind_all(" not in quick_source
     ast.parse(quick_source)
     ast.parse(app_source)
+

@@ -42,7 +42,6 @@ class SettingSearchResult:
 
 @dataclass(frozen=True)
 class ControlStatus:
-    ai: str
     proactive: str
     do_not_disturb: str
     approvals: str
@@ -57,16 +56,10 @@ class ControlStatus:
 
 
 SETTINGS_CATEGORIES = (
-    SettingCategory("ai", "AI 与模型", "本机 AI 状态、模型入口与资源边界。", (
-        SettingEntry("ai.status", "本机 AI 状态", "AI 默认为关闭；状态来自当前手动 AI 面板。", ("AI", "模型", "关闭", "本地"), integrated=True),
-        SettingEntry("ai.manual", "打开本机 AI 手动面板", "只转入已有手动文本预览与逐次确认，不会自动发送。", ("对话", "推理", "文本", "手动"), "local_ai", True),
-        SettingEntry("ai.resources", "模型资源预算", "可配置持久化的资源预算尚未接入。", ("显存", "CPU", "内存", "并发")),
-    )),
     SettingCategory("proactive", "主动与判断", "显示已有情境建议控制，不新增主动触发源。", (
         SettingEntry("proactive.status", "主动建议状态", "读取现有暂停状态与已启用场景卡数量。", ("情境", "建议", "暂停"), integrated=True),
         SettingEntry("proactive.pause", "暂停主动建议", "立即保存到既有情境建议设置；保存后重新读取权威状态。", ("暂停", "恢复", "主动建议"), integrated=True, control_id="pause"),
         SettingEntry("proactive.manage", "管理情境建议", "在原情境建议面板查看、暂停或调整已有配置。", ("场景", "情境卡"), "scenarios", True),
-        SettingEntry("proactive.autonomy", "自主等级", "自主判断与授权内代办设置尚未接入本批。", ("自治", "自主", "权限")),
     )),
     SettingCategory("approvals", "行动审批", "继续沿用现有权限、任务和工作流审批链。", (
         SettingEntry("approvals.count", "待确认操作", "来自统一协调队列的待授权/待审批数量。", ("审批", "授权", "待确认", "队列"), integrated=True),
@@ -159,10 +152,6 @@ def project_runtime_status(
     sample: Any = None,
     monitoring: bool | None = None,
     diagnosis: str | None = None,
-    ai_enabled: bool | None = False,
-    ai_busy: bool = False,
-    ai_detail: str | None = None,
-    ai_panel_open: bool = False,
     advice_settings: dict[str, bool] | None = None,
     active_advice_cards: int | None = None,
     pending_confirmations: int | None = None,
@@ -173,18 +162,6 @@ def project_runtime_status(
     current = now or datetime.now(timezone.utc)
     if current.tzinfo is None:
         current = current.replace(tzinfo=timezone.utc)
-
-    if ai_enabled is None:
-        ai_label = "状态未知"
-    elif not ai_enabled:
-        ai_label = "手动面板已开 · AI OFF" if ai_panel_open else "关闭（默认）"
-    elif ai_busy:
-        ai_label = "本地处理中"
-    elif isinstance(ai_detail, str) and ai_detail.strip():
-        # LocalAIWindow exposes only generic status text, never its input or answer.
-        ai_label = " ".join(ai_detail.split())[:120]
-    else:
-        ai_label = "本机面板已启用；连接状态未知"
 
     settings_valid = (
         isinstance(advice_settings, dict)
@@ -225,7 +202,6 @@ def project_runtime_status(
         max(15, max(1, int(sample_interval_seconds)) * 3),
     )
     return ControlStatus(
-        ai=ai_label,
         proactive=proactive_label,
         do_not_disturb=dnd_label,
         approvals=approval_label,
@@ -289,3 +265,4 @@ def _sample_freshness(value: Any, now: datetime, max_age_seconds: int) -> tuple[
     if age < 60:
         return "新鲜", "刚刚采样"
     return "新鲜", f"{int(age // 60)} 分钟前"
+

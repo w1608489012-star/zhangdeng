@@ -20,6 +20,8 @@ from .automation_rules import (
 )
 from .launcher import ApplicationLauncher
 from .tasking import TaskService
+from .ui_copy import event_label, reason_label, safe_error_message, state_label
+from .ui_preferences import create_scrolled_treeview
 
 
 TRIGGER_LABELS = {"手动": "manual", "本机时间": "schedule", "设备状态事件": "device_event"}
@@ -37,10 +39,10 @@ ACTION_LABELS = {
     "启动指定工作流": "start_workflow",
 }
 RUN_LABELS = {
-    "queued": "待领取", "claimed": "已领取", "running": "动作进行中",
-    "awaiting_confirmation": "待用户确认", "completed": "已完成",
-    "failed": "失败", "cancelled": "已取消", "skipped": "已跳过",
-    "missed": "错过未补执行", "unknown": "结果未知 / 待复核",
+    "queued": "等待处理", "claimed": "已开始处理", "running": "正在处理",
+    "awaiting_confirmation": "等待你确认", "completed": "已完成",
+    "failed": "未完成", "cancelled": "已取消", "skipped": "已跳过",
+    "missed": "错过未补执行", "unknown": "结果未知",
 }
 
 
@@ -73,58 +75,67 @@ class AutomationRulesWindow:
         self._refresh_id: str | None = None
         self._closed = False
         self.status_var = tk.StringVar(value="规则默认停用；启用时会单独确认本规则范围。")
+        self._advanced_details = tk.BooleanVar(value=False)
         self._build()
         self.refresh()
         self._schedule_refresh()
 
     def _build(self) -> None:
-        outer = ttk.Frame(self.window, padding=10)
+        outer = ttk.Frame(self.window, padding=10, style="SB.TFrame")
         outer.pack(fill="both", expand=True)
-        header = ttk.Frame(outer)
+        ttk.Label(outer, text="自动化规则中心", style="SB.PageTitle.TLabel").pack(anchor="w")
+        header = ttk.Frame(outer, style="SB.TFrame")
         header.pack(fill="x", pady=(0, 8))
         self.global_button = ttk.Button(header, command=self.toggle_global)
         self.global_button.pack(side="left")
+        ttk.Checkbutton(
+            header, text="显示详细记录（高级）", variable=self._advanced_details,
+            command=self._refresh_selected_details,
+        ).pack(side="right")
         ttk.Label(
             header,
             text=f"时间使用本机时区：{local_timezone_label()}。程序关闭期间错过的日程只记录，不补执行。",
-            wraplength=850,
+            wraplength=850, style="SB.Subtitle.TLabel",
         ).pack(side="left", padx=(10, 0))
 
         self.tabs = ttk.Notebook(outer)
         self.tabs.pack(fill="both", expand=True)
-        self.rules_tab = ttk.Frame(self.tabs, padding=8)
-        self.runs_tab = ttk.Frame(self.tabs, padding=8)
-        self.activity_tab = ttk.Frame(self.tabs, padding=8)
+        self.rules_tab = ttk.Frame(self.tabs, padding=8, style="SB.TFrame")
+        self.runs_tab = ttk.Frame(self.tabs, padding=8, style="SB.TFrame")
+        self.activity_tab = ttk.Frame(self.tabs, padding=8, style="SB.TFrame")
         self.tabs.add(self.rules_tab, text="规则管理")
         self.tabs.add(self.runs_tab, text="执行历史")
         self.tabs.add(self.activity_tab, text="提醒与待确认请求")
         self._build_rules_tab()
         self._build_runs_tab()
         self._build_activity_tab()
-        ttk.Label(outer, textvariable=self.status_var, wraplength=1080).pack(anchor="w", pady=(8, 0))
+        ttk.Label(
+            outer, textvariable=self.status_var, wraplength=1080, style="SB.Subtitle.TLabel",
+        ).pack(anchor="w", pady=(8, 0))
 
     def _build_rules_tab(self) -> None:
-        pane = ttk.Panedwindow(self.rules_tab, orient="vertical")
+        pane = ttk.Panedwindow(self.rules_tab, orient="vertical", style="SB.Paned.TPanedwindow")
         pane.pack(fill="both", expand=True)
-        top = ttk.Frame(pane)
-        bottom = ttk.Frame(pane)
+        top = ttk.Frame(pane, style="SB.CardInner.TFrame")
+        bottom = ttk.Frame(pane, style="SB.CardInner.TFrame")
         pane.add(top, weight=3)
         pane.add(bottom, weight=2)
         columns = ("enabled", "version", "name", "trigger", "action", "authorization", "next")
-        self.rule_tree = ttk.Treeview(top, columns=columns, show="headings", height=10)
+        self.rule_tree, self.rule_tree_vscroll, self.rule_tree_hscroll = create_scrolled_treeview(
+            top, columns=columns, show="headings", height=10, horizontal=True,
+        )
         headers = {
             "enabled": ("状态", 72), "version": ("版本", 56), "name": ("规则名称", 160),
-            "trigger": ("触发器", 145), "action": ("动作", 150),
+            "trigger": ("触发条件", 145), "action": ("动作", 150),
             "authorization": ("授权", 110), "next": ("预计下次触发", 220),
         }
         for column in columns:
             title, width = headers[column]
             self.rule_tree.heading(column, text=title)
             self.rule_tree.column(column, width=width, stretch=column in {"name", "next"})
-        self.rule_tree.pack(fill="both", expand=True)
         self.rule_tree.bind("<<TreeviewSelect>>", self._show_rule_detail)
 
-        buttons = ttk.Frame(top)
+        buttons = ttk.Frame(top, style="SB.CardInner.TFrame")
         buttons.pack(fill="x", pady=(5, 4))
         for label, command in (
             ("新建", self.create_rule), ("编辑", self.edit_rule),
@@ -134,16 +145,19 @@ class AutomationRulesWindow:
             ttk.Button(buttons, text=label, command=command).pack(side="left", padx=(0, 5))
 
         self.rule_detail = tk.Text(bottom, height=8, wrap="word", state="disabled")
-        self.rule_detail.pack(fill="both", expand=True)
+        self.rule_detail_vscroll = ttk.Scrollbar(bottom, orient="vertical", command=self.rule_detail.yview)
+        self.rule_detail.configure(yscrollcommand=self.rule_detail_vscroll.set)
+        self.rule_detail_vscroll.pack(side="right", fill="y")
+        self.rule_detail.pack(side="left", fill="both", expand=True)
 
     def _build_runs_tab(self) -> None:
-        pane = ttk.Panedwindow(self.runs_tab, orient="horizontal")
+        pane = ttk.Panedwindow(self.runs_tab, orient="horizontal", style="SB.Paned.TPanedwindow")
         pane.pack(fill="both", expand=True)
-        left = ttk.Frame(pane)
-        right = ttk.Frame(pane)
+        left = ttk.Frame(pane, style="SB.CardInner.TFrame")
+        right = ttk.Frame(pane, style="SB.CardInner.TFrame")
         pane.add(left, weight=2)
         pane.add(right, weight=3)
-        self.run_tree = ttk.Treeview(
+        self.run_tree, self.run_tree_vscroll, self.run_tree_hscroll = create_scrolled_treeview(
             left, columns=("time", "rule", "trigger", "state"), show="headings", height=18,
         )
         for key, title, width in (
@@ -152,19 +166,21 @@ class AutomationRulesWindow:
         ):
             self.run_tree.heading(key, text=title)
             self.run_tree.column(key, width=width, stretch=key == "rule")
-        self.run_tree.pack(fill="both", expand=True)
         self.run_tree.bind("<<TreeviewSelect>>", self._show_run_detail)
         self.run_detail = tk.Text(right, wrap="word", state="disabled")
-        self.run_detail.pack(fill="both", expand=True)
+        self.run_detail_vscroll = ttk.Scrollbar(right, orient="vertical", command=self.run_detail.yview)
+        self.run_detail.configure(yscrollcommand=self.run_detail_vscroll.set)
+        self.run_detail_vscroll.pack(side="right", fill="y")
+        self.run_detail.pack(side="left", fill="both", expand=True)
 
     def _build_activity_tab(self) -> None:
-        pane = ttk.Panedwindow(self.activity_tab, orient="horizontal")
+        pane = ttk.Panedwindow(self.activity_tab, orient="horizontal", style="SB.Paned.TPanedwindow")
         pane.pack(fill="both", expand=True)
-        left = ttk.Frame(pane)
-        right = ttk.Frame(pane)
+        left = ttk.Frame(pane, style="SB.CardInner.TFrame")
+        right = ttk.Frame(pane, style="SB.CardInner.TFrame")
         pane.add(left, weight=2)
         pane.add(right, weight=3)
-        self.activity_tree = ttk.Treeview(
+        self.activity_tree, self.activity_tree_vscroll, self.activity_tree_hscroll = create_scrolled_treeview(
             left, columns=("time", "type", "title", "state"), show="headings", height=18,
         )
         for key, title, width in (
@@ -173,11 +189,13 @@ class AutomationRulesWindow:
         ):
             self.activity_tree.heading(key, text=title)
             self.activity_tree.column(key, width=width, stretch=key == "title")
-        self.activity_tree.pack(fill="both", expand=True)
         self.activity_tree.bind("<<TreeviewSelect>>", self._show_activity_detail)
         self.activity_detail = tk.Text(right, wrap="word", state="disabled")
-        self.activity_detail.pack(fill="both", expand=True)
-        buttons = ttk.Frame(self.activity_tab)
+        self.activity_detail_vscroll = ttk.Scrollbar(right, orient="vertical", command=self.activity_detail.yview)
+        self.activity_detail.configure(yscrollcommand=self.activity_detail_vscroll.set)
+        self.activity_detail_vscroll.pack(side="right", fill="y")
+        self.activity_detail.pack(side="left", fill="both", expand=True)
+        buttons = ttk.Frame(self.activity_tab, style="SB.TFrame")
         buttons.pack(fill="x", pady=(6, 0))
         ttk.Button(buttons, text="审查并启动工作空间…", command=self.review_workspace_request).pack(side="left")
         ttk.Button(buttons, text="标记已读", command=self.acknowledge_activity).pack(side="left", padx=6)
@@ -224,6 +242,11 @@ class AutomationRulesWindow:
         self._refresh_id = None
         self.refresh()
         self._schedule_refresh()
+
+    def _refresh_selected_details(self) -> None:
+        self._show_rule_detail()
+        self._show_run_detail()
+        self._show_activity_detail()
 
     def _selected_rule_id(self) -> str | None:
         selection = self.rule_tree.selection()
@@ -275,16 +298,22 @@ class AutomationRulesWindow:
         scope = rule.get("authorization_scope")
         action_text = _action_description(definition.get("action", {}))
         lines = [
-            f"规则：{rule['name']}（版本 {rule['version']}）",
+            rule["name"],
             f"说明：{rule['description'] or '无'}",
             f"触发条件：{_trigger_description(definition)}",
-            f"动作：{action_text}",
-            f"并发：{definition.get('concurrency', {}).get('policy', '未知')}；冷却 {rule['cooldown_seconds']} 秒",
-            f"规则授权：{'当前版本已授权' if rule['enabled'] and rule['authorized_version'] == rule['version'] else '未授权 / 已撤销'}",
-            f"授权范围：{json.dumps(scope, ensure_ascii=False) if scope else '尚无'}",
+            f"操作：{action_text}",
+            f"运行间隔：至少间隔 {rule['cooldown_seconds']} 秒",
+            f"规则授权：{'已授权' if rule['enabled'] and rule['authorized_version'] == rule['version'] else '未授权或已撤销'}",
+            "权限范围：仅限本地规则；不会直接授予应用或目录权限。",
             f"预计下次触发：{self._next_occurrence_text(rule)}",
-            "工作空间请求不会继承实际应用或目录权限；用户确认时仍走 workspace.launch 的完整预览和执行关口。",
+            "工作空间请求仍须逐次预览和确认；底层权限会再次核对。",
         ]
+        if self._advanced_details.get():
+            lines.extend((
+                f"规则编号：{rule['rule_id']}｜版本：{rule['version']}",
+                f"详细授权范围：{json.dumps(scope, ensure_ascii=False, sort_keys=True) if scope else '无记录'}",
+                f"并发处理设置：{definition.get('concurrency', {}).get('policy', 'unknown')}",
+            ))
         self._set_text(self.rule_detail, "\n".join(lines))
 
     def _refresh_runs(self) -> None:
@@ -294,8 +323,11 @@ class AutomationRulesWindow:
         for run in self.rules.list_runs(limit=100):
             self._run_ids.append(str(run["run_id"]))
             self.run_tree.insert("", "end", iid=run["run_id"], values=(
-                run["triggered_at_utc"], run["rule_name"], run["trigger_kind"],
-                RUN_LABELS.get(run["state"], run["state"]),
+                run["triggered_at_utc"], run["rule_name"],
+                {"manual": "手动", "schedule": "按计划", "device_event": "设备状态变化"}.get(
+                    str(run["trigger_kind"]), "其他来源",
+                ),
+                state_label(run["state"], RUN_LABELS),
             ))
 
     def select_run_id(self, run_id: str) -> bool:
@@ -333,17 +365,35 @@ class AutomationRulesWindow:
             return
         events = self.rules.run_events(run_id)
         lines = [
-            f"运行 ID：{run['run_id']}", f"规则：{run['rule_name']}（v{run['rule_version']}）",
-            f"来源：{run['trigger_kind']}｜状态：{RUN_LABELS.get(run['state'], run['state'])}",
-            f"动作：{run['action_type']}", f"计划时间：{run['scheduled_for_utc'] or '不适用'}",
-            f"触发证据：{json.dumps(run['trigger_evidence'], ensure_ascii=False, sort_keys=True)}",
-            f"失败类别：{run['failure_reason'] or '无'}",
-            "状态记录：",
+            f"规则：{run['rule_name']}",
+            f"触发时间：{run['triggered_at_utc']}",
+            f"触发方式：{'手动' if run['trigger_kind'] == 'manual' else '按计划' if run['trigger_kind'] == 'schedule' else '设备状态变化' if run['trigger_kind'] == 'device_event' else '其他来源'}",
+            f"当前状态：{state_label(run['state'], RUN_LABELS)}",
+            f"操作：{'界面提醒' if run['action_type'] == 'notification' else '保存本地记录' if run['action_type'] == 'record_event' else '查看设备情况摘要' if run['action_type'] == 'diagnostic_summary' else '工作空间待确认请求' if run['action_type'] == 'workspace_confirmation' else '启动工作流' if run['action_type'] == 'start_workflow' else '其他已保存操作'}",
+            f"计划时间：{run['scheduled_for_utc'] or '不适用'}",
         ]
-        lines.extend(
-            f"  {event['occurred_at_utc']}｜{event['event_name']}｜{event['state']}｜{event['details_json']}"
-            for event in events
-        )
+        if run.get("failure_reason"):
+            lines.append(
+                "本次操作未完成；请检查下方状态记录。" if not self._advanced_details.get()
+                else f"详细失败类别：{run['failure_reason']}"
+            )
+        if events:
+            lines.append("状态记录：")
+            lines.extend(
+                f"  {event['occurred_at_utc']}｜{event_label(event['event_name'])}｜"
+                f"{state_label(event['state'], RUN_LABELS)}"
+                for event in events
+            )
+        if self._advanced_details.get():
+            lines.extend((
+                f"运行编号：{run['run_id']}｜规则版本：{run['rule_version']}",
+                f"触发证据：{json.dumps(run['trigger_evidence'], ensure_ascii=False, sort_keys=True)}",
+                "详细状态记录：",
+            ))
+            lines.extend(
+                f"  {event['occurred_at_utc']}｜{event['event_name']}｜{event['state']}｜{event['details_json']}"
+                for event in events
+            )
         self._set_text(self.run_detail, "\n".join(lines))
 
     def _refresh_activities(self) -> None:
@@ -356,7 +406,7 @@ class AutomationRulesWindow:
             type_label = {
                 "notification": "界面提醒", "record_event": "本地事件",
                 "diagnostic_summary": "诊断摘要", "workspace_confirmation": "工作空间请求",
-            }.get(str(row["activity_type"]), str(row["activity_type"]))
+            }.get(str(row["activity_type"]), "其他本地提醒")
             self.activity_tree.insert("", "end", iid=str(row["activity_id"]), values=(
                 row["created_at_utc"], type_label, row["title"],
                 "待确认" if pending else "未读" if row["acknowledged_at_utc"] is None else "已读",
@@ -370,11 +420,11 @@ class AutomationRulesWindow:
         if row is None:
             return
         run = self.rules.run(str(row["run_id"]))
-        state = RUN_LABELS.get(run["state"], run["state"]) if run else "状态未知"
-        self._set_text(
-            self.activity_detail,
-            f"{row['title']}\n\n{row['content']}\n\n运行状态：{state}\n运行编号：{row['run_id']}",
-        )
+        state = state_label(run["state"], RUN_LABELS) if run else "状态未知"
+        detail = f"{row['title']}\n\n{row['content']}\n\n当前状态：{state}"
+        if self._advanced_details.get():
+            detail += f"\n运行编号：{row['run_id']}｜活动编号：{row['activity_id']}"
+        self._set_text(self.activity_detail, detail)
 
     def create_rule(self) -> None:
         self._rule_dialog(None)
@@ -415,7 +465,7 @@ class AutomationRulesWindow:
 
         definition = rule["definition"] if rule else {
             "trigger": {"type": "manual"},
-            "action": {"type": "notification", "title": "最强大脑提醒", "message": ""},
+            "action": {"type": "notification", "title": "掌灯提醒", "message": ""},
             "concurrency": {"policy": "skip", "cooldown_seconds": 0},
         }
         trigger = definition.get("trigger", {})
@@ -431,7 +481,7 @@ class AutomationRulesWindow:
         row("每周日期（0=周一…6=周日）", "weekdays", ",".join(map(str, trigger.get("weekdays", [0, 1, 2, 3, 4]))))
         choice("设备事件", "device_event", list(DEVICE_EVENT_LABELS), _reverse(DEVICE_EVENT_LABELS, trigger.get("event"), "持续严重异常开始"))
         choice("执行动作", "action_type", list(ACTION_LABELS), _reverse(ACTION_LABELS, action.get("type"), "界面提醒"))
-        row("动作标题", "action_title", str(action.get("title", "最强大脑提醒")))
+        row("动作标题", "action_title", str(action.get("title", "掌灯提醒")))
         row("提醒 / 记录内容", "action_content", str(action.get("message", action.get("note", ""))))
         workspace_rows = [row for row in self.tasks.store.workspaces() if bool(row["enabled"])]
         workspace_map = {f"{row['name']} · {row['workspace_id']}": str(row["workspace_id"]) for row in workspace_rows}
@@ -454,7 +504,7 @@ class AutomationRulesWindow:
             if workflow_id == action.get("workflow_id") and version == action.get("workflow_version")
         ), "")
         choice("已启用工作流", "workflow", list(workflow_map) or ["（没有可用的已授权工作流）"], workflow_label)
-        choice("并发策略", "concurrency", ["跳过重复", "最多排队一个"],
+        choice("重复任务处理", "concurrency", ["跳过重复", "最多等待一项"],
                "跳过重复" if concurrency.get("policy", "skip") == "skip" else "最多排队一个")
         row("冷却秒数（0 至 86400）", "cooldown", str(concurrency.get("cooldown_seconds", 0)))
         ttk.Label(
@@ -529,7 +579,7 @@ class AutomationRulesWindow:
                         parent=self.window,
                     )
             except (RuleValidationError, RuleAuthorizationError, ValueError, OSError) as exc:
-                messagebox.showerror("规则未保存", str(exc), parent=dialog)
+                messagebox.showerror("规则未保存", safe_error_message("规则", exc), parent=dialog)
 
         ttk.Button(buttons, text="保存（新建保持停用）", command=save).pack(side="left")
         ttk.Button(buttons, text="取消", command=dialog.destroy).pack(side="left", padx=6)
@@ -548,7 +598,7 @@ class AutomationRulesWindow:
             self.runtime.refresh()
             self.refresh()
         except Exception as exc:
-            messagebox.showerror("总开关未变更", str(exc), parent=self.window)
+            messagebox.showerror("总开关未变更", safe_error_message("自动化设置", exc), parent=self.window)
 
     def toggle_selected_rule(self) -> None:
         rule_id = self._selected_rule_id()
@@ -559,10 +609,10 @@ class AutomationRulesWindow:
         enabled = not bool(rule["enabled"])
         if enabled:
             scope = {
-                "技能": "automation.rules（本地规则执行）",
-                "触发器": _trigger_description(rule["definition"]),
+                "规则类型": "本地自动化规则",
+                "触发条件": _trigger_description(rule["definition"]),
                 "动作": _action_description(rule["definition"].get("action", {})),
-                "权限": "规则授权不等于底层技能授权；工作空间仍会逐次走原有 workspace.launch 预览和权限关口。",
+                "权限": "规则授权不等于应用或目录权限；每次工作空间操作仍会逐项预览并再次核对授权。",
             }
             prompt = "启用并授权此规则？\n\n" + "\n".join(f"{key}：{value}" for key, value in scope.items())
         else:
@@ -576,7 +626,7 @@ class AutomationRulesWindow:
             self.runtime.refresh()
             self.refresh()
         except Exception as exc:
-            messagebox.showerror("规则状态未变更", str(exc), parent=self.window)
+            messagebox.showerror("规则状态未变更", safe_error_message("规则状态", exc), parent=self.window)
 
     def delete_rule(self) -> None:
         rule_id = self._selected_rule_id()
@@ -594,7 +644,7 @@ class AutomationRulesWindow:
             self.runtime.refresh()
             self.refresh()
         except Exception as exc:
-            messagebox.showerror("规则未删除", str(exc), parent=self.window)
+            messagebox.showerror("规则未删除", safe_error_message("规则", exc), parent=self.window)
 
     def run_now(self) -> None:
         rule_id = self._selected_rule_id()
@@ -604,10 +654,10 @@ class AutomationRulesWindow:
         try:
             run_id = self.rules.request_manual_run(rule_id)
             self.runtime.refresh()
-            self.status_var.set(f"已建立本次手动运行请求：{run_id}。执行会在后台进行。")
+            self.status_var.set("本次请求已提交，正在处理；结果会保存在本机记录中。")
             self.refresh()
         except Exception as exc:
-            messagebox.showerror("规则未运行", str(exc), parent=self.window)
+            messagebox.showerror("规则未运行", safe_error_message("规则运行", exc), parent=self.window)
 
     def _show_workspace_plan(self, preview: WorkspaceLaunchPreview, automation_run_id: str) -> None:
         dialog = tk.Toplevel(self.window)
@@ -623,14 +673,15 @@ class AutomationRulesWindow:
         ).pack(anchor="w")
         text = tk.Text(frame, wrap="word", height=21)
         text.pack(fill="both", expand=True, pady=6)
-        lines = [f"工作空间：{preview.workspace_name}", f"设备状态：{preview.device_state}"]
+        device_state = {"normal": "正常", "healthy": "正常", "severe": "检测到严重异常", "unknown": "未知，无法判定"}.get(str(preview.device_state), "未知，无法判定")
+        lines = [f"工作空间：{preview.workspace_name}", f"设备状态：{device_state}"]
         if preview.device_warning:
-            lines.append(f"设备提醒：{preview.device_warning}")
+            lines.append(f"设备提醒：{reason_label(preview.device_warning)}")
         for item in preview.items:
             lines.extend((
                 f"\n{item.item_index + 1}. {'应用' if item.target_type == 'application' else '目录'}｜{item.display_name}",
                 f"目标：{item.target_path}",
-                f"状态：{'可执行，执行时仍会复核' if item.state == 'ready' else item.result_detail}",
+                f"状态：{'可执行，执行时仍会复核' if item.state == 'ready' else '未执行：' + reason_label(item.result_detail, fallback='目标状态或授权需要核实')}",
             ))
         text.insert("1.0", "\n".join(lines))
         text.configure(state="disabled")
@@ -685,7 +736,7 @@ class AutomationRulesWindow:
                 self._active_future = future
                 self._active_run_id = automation_run_id
                 self._schedule_future_poll()
-                self.status_var.set("本次工作空间计划已通过两层确认，后台逐项执行并记录结果。")
+                self.status_var.set("本次工作空间计划已完成两次确认，正在逐项处理并记录结果。")
             except Exception as exc:
                 if request is not None:
                     try:
@@ -696,7 +747,7 @@ class AutomationRulesWindow:
                     self.rules.fail_workspace_request(automation_run_id, "request_submission_failed")
                 except Exception:
                     pass
-                messagebox.showerror("工作空间未启动", str(exc), parent=dialog)
+                messagebox.showerror("工作空间未启动", safe_error_message("工作空间", exc, uncertain=request is not None), parent=dialog)
             dialog.destroy()
             self.refresh()
 
@@ -724,7 +775,7 @@ class AutomationRulesWindow:
         try:
             preview = self.workspaces.prepare_launch(workspace_id)
         except Exception as exc:
-            messagebox.showerror("不能生成工作空间计划", str(exc), parent=self.window)
+            messagebox.showerror("不能生成工作空间计划", safe_error_message("工作空间预览", exc), parent=self.window)
             return
         self._show_workspace_plan(preview, run_id)
 
@@ -756,9 +807,9 @@ class AutomationRulesWindow:
         self._active_run_id = None
         try:
             result = future.result()
-            self.status_var.set(f"工作空间后台任务已结束：{result.get('state', '结果未知')}；逐项记录已保存。")
+            self.status_var.set(f"工作空间任务已结束：{state_label(result.get('state'), RUN_LABELS)}；逐项记录已保存。")
         except Exception as exc:
-            self.status_var.set(f"工作空间任务结果需要查看原有任务记录：{type(exc).__name__}。")
+            self.status_var.set(safe_error_message("工作空间任务结果", exc, uncertain=True))
         self.refresh()
 
     @staticmethod
@@ -849,3 +900,4 @@ def _format_local_epoch(epoch: float | None) -> str:
     if epoch is None:
         return "—"
     return datetime.fromtimestamp(epoch).astimezone().strftime("%Y-%m-%d %H:%M %Z")
+

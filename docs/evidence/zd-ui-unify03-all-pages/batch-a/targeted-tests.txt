@@ -1,0 +1,35 @@
+.........................................s.............................. [ 94%]
+....                                                                     [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_zd_ui_unify01_workspace_pilot.py:20: Tk display initialization is unavailable: Can't find a usable tk.tcl in the following directories: 
+    C:/Users/16084/anaconda3/Library/lib/tcl8.6/tk8.6 C:/Users/16084/anaconda3/Library/lib/tk8.6 C:/Users/16084/lib/tk8.6 C:/Users/16084/lib/tk8.6 C:/Users/lib/tk8.6 C:/Users/16084/library
+
+C:/Users/16084/anaconda3/Library/lib/tk8.6/tk.tcl: couldn't read file "C:/Users/16084/anaconda3/Library/lib/tk8.6/button.tcl": no such file or directory
+couldn't read file "C:/Users/16084/anaconda3/Library/lib/tk8.6/button.tcl": no such file or directory
+    while executing
+"source -encoding utf-8 C:/Users/16084/anaconda3/Library/lib/tk8.6/button.tcl"
+    (in namespace eval "::" script line 1)
+    invoked from within
+"namespace eval :: [list source -encoding utf-8 [file join $::tk_library $file.tcl]]"
+    (procedure "SourceLibFile" line 2)
+    invoked from within
+"SourceLibFile button"
+    (in namespace eval "::tk" script line 3)
+    invoked from within
+"namespace eval ::tk {
+	SourceLibFile icons
+	SourceLibFile button
+	SourceLibFile entry
+	SourceLibFile listbox
+	SourceLibFile menu
+	SourceLibFile panedw..."
+    (file "C:/Users/16084/anaconda3/Library/lib/tk8.6/tk.tcl" line 506)
+    invoked from within
+"source C:/Users/16084/anaconda3/Library/lib/tk8.6/tk.tcl"
+    ("uplevel" body line 1)
+    invoked from within
+"uplevel #0 [list source $file]"
+
+
+This probably means that tk wasn't installed properly.
+75 passed, 1 skipped in 10.14s

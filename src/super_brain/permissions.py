@@ -18,6 +18,7 @@ from .file_operations import (
     FileSafetyError,
     validate_authorized_directory,
     validate_file_in_directory,
+    is_direct_file_in_directory,
 )
 from .skills import SkillRegistry
 from .storage import LocalStore
@@ -793,9 +794,12 @@ class PermissionService:
                 )
                 if error is None and str(task["target_path"]) != root_path:
                     error = "任务目标目录与当前授权目录不一致"
-                if error is None and not recursive and os.path.normcase(
-                    str(Path(item["source_path"]).parent)
-                ) != os.path.normcase(str(Path(root_path))):
+                if error is None and not recursive and (
+                    not is_direct_file_in_directory(root_path, item["source_path"])
+                    or not is_direct_file_in_directory(
+                        root_path, item["destination_path"], allow_missing_leaf=True,
+                    )
+                ):
                     error = "当前目录授权不包含子目录；该文件项已停止"
                 if error is None:
                     try:

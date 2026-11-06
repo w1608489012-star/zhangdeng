@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import shutil
 import sqlite3
+import sys
 import tempfile
 import unittest
 from contextlib import closing
@@ -179,10 +180,14 @@ class QuickCommandServiceTests(unittest.TestCase):
             self.assertTrue(app.activate_quick_command(command_id), command_id)
             getattr(app, method).assert_called()
 
-        # The Windows-only feature is explicitly unavailable on this Linux host.
-        with patch("super_brain.app.messagebox.showwarning"):
-            self.assertFalse(app.activate_quick_command("skill.desktop.window.switch"))
-        app.open_window_center.assert_not_called()
+        if sys.platform == "win32":
+            self.assertTrue(app.activate_quick_command("skill.desktop.window.switch"))
+            app.open_window_center.assert_called_once()
+        else:
+            # The Windows-only feature is unavailable on non-Windows hosts.
+            with patch("super_brain.app.messagebox.showwarning"):
+                self.assertFalse(app.activate_quick_command("skill.desktop.window.switch"))
+            app.open_window_center.assert_not_called()
 
     def test_gui_keyboard_controls_and_runtime_boundaries_are_explicit(self) -> None:
         gui_source = (ROOT / "src" / "super_brain" / "quick_commands_gui.py").read_text(encoding="utf-8")
@@ -195,7 +200,7 @@ class QuickCommandServiceTests(unittest.TestCase):
             "self.service.clear()",
         ):
             self.assertIn(expected, gui_source)
-        self.assertIn('text="快速命令…"', app_source)
+        self.assertIn('("⌕  搜索功能、文件、设备…    Ctrl+K", self.open_quick_command_center)', app_source)
         self.assertIn('"<Control-k>"', app_source)
         for source in (gui_source, quick_source):
             lowered = source.casefold()
@@ -462,6 +467,30 @@ class QuickCommandServiceTests(unittest.TestCase):
         self.assertTrue(pinned_skill.favorite_enabled)
         self.assertIn("已停用", pinned_skill.unavailable_reason)
 
+    def test_retired_ai_favorite_is_preserved_but_unavailable(self) -> None:
+        timestamp = "2026-10-29T00:00:00+00:00"
+        self.service.toggle_pin("quick.device.profile")
+        current_favorite = self.store.favorite_for_target("command", "quick.device.profile")
+        self.assertIsNotNone(current_favorite)
+        with self.store.connection:
+            cursor = self.store.connection.execute(
+                """INSERT INTO favorites
+                   (target_type, target_id, label, enabled, sort_order, created_at_utc, updated_at_utc)
+                   VALUES ('command', 'quick.local.ai', '旧本机模型入口', 1, 0, ?, ?)""",
+                (timestamp, timestamp),
+            )
+        retired_favorite_id = int(cursor.lastrowid)
+
+        commands = {row.command_id: row for row in self.service.refresh()}
+        retired = commands[f"favorite:{retired_favorite_id}"]
+        self.assertEqual(retired.action, "stale_favorite")
+        self.assertFalse(retired.enabled)
+        self.assertIn("已失效", retired.unavailable_reason)
+        self.assertIn("quick.local.ai", retired.target_id)
+        self.assertIsNotNone(self.store.favorite_for_target("command", "quick.local.ai"))
+        self.assertEqual(commands["quick.device.profile"].favorite_id, int(current_favorite["favorite_id"]))
+        self.assertNotIn("quick.local.ai", commands)
+
     def test_over_capacity_favorites_are_bounded_and_reported(self) -> None:
         timestamp = "2026-10-23T00:00:00+00:00"
         with self.store.connection:
@@ -477,9 +506,71 @@ class QuickCommandServiceTests(unittest.TestCase):
         self.assertEqual(len(service.commands()), MAX_COMMANDS)
         self.assertIn("收藏共 520 项", service.catalog_notice)
         self.assertIn("另有 8 项未进入快照", service.catalog_notice)
-        gui_source = (ROOT / "src" / "super_brain" / "quick_commands_gui.py").read_text(encoding="utf-8")
-        self.assertIn("self.catalog_notice_var.set(self.service.catalog_notice)", gui_source)
-        self.assertIn("catalog_notice_var", gui_source)
+        from super_brain.quick_commands_gui import QuickCommandCenter
+
+        class _Var:
+            def __init__(self, value="") -> None:
+                self.value = value
+
+            def get(self):
+                return self.value
+
+            def set(self, value):
+                self.value = value
+
+        class _NoticeLabel:
+            manager = ""
+
+            def winfo_manager(self):
+                return self.manager
+
+            def pack(self, **_kwargs):
+                self.manager = "pack"
+
+            def pack_forget(self):
+                self.manager = ""
+
+        class _Tree:
+            def __init__(self):
+                self.rows = []
+                self.selected = ()
+
+            def get_children(self):
+                return tuple(iid for iid, _values in self.rows)
+
+            def delete(self, *_iids):
+                self.rows.clear()
+                self.selected = ()
+
+            def insert(self, _parent, _index, *, iid, values):
+                self.rows.append((iid, values))
+
+            def selection(self):
+                return self.selected
+
+            def selection_set(self, iid):
+                self.selected = (iid,)
+
+            def selection_remove(self, *_iids):
+                self.selected = ()
+
+            def focus(self, _iid):
+                pass
+
+        view = object.__new__(QuickCommandCenter)
+        view._closed = False
+        view.service = service
+        view.catalog_notice_var = _Var()
+        view.catalog_notice_label = _NoticeLabel()
+        view.search_row = object()
+        view.query = _Var("")
+        view.tree = _Tree()
+        view.detail_var = _Var()
+        view.count_var = _Var()
+        view.render_results()
+        self.assertEqual(view.catalog_notice_var.get(), service.catalog_notice)
+        self.assertIn("收藏共 520 项", view.catalog_notice_var.get())
+        self.assertEqual(view.catalog_notice_label.winfo_manager(), "pack")
 
 
 class QuickCommandMigrationTests(unittest.TestCase):

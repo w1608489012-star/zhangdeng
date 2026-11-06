@@ -38,11 +38,12 @@ from .resource_policy import DeviceHealthSnapshot, evaluate_resource_policy
 from .report import write_html_report
 from .sampler import create_system_sampler
 from .session import open_monitor_store
+from .s1_ui_theme import FONT_BODY_PT, font_family_for
 from .single_instance import SingleInstanceGuard
 from .storage import LocalStore
 from .ui_preferences import (
-    DEFAULT_PREFERENCES, UIPreferences, apply_preferences, load_preferences,
-    preferences_path, save_preferences,
+    DEFAULT_PREFERENCES, UIPreferences, apply_preferences, configure_ui_styles,
+    load_preferences, preferences_path, save_preferences, ui_palette,
 )
 from .tasking import (
     ApplicationLaunchRequest,
@@ -52,6 +53,7 @@ from .tasking import (
 )
 from .trends import TrendAnalyzer
 from .window_lifecycle import raise_if_open, reuse_or_create_window
+from .ui_copy import decision_label, event_label, safe_error_message, skill_label, task_state_label
 
 INSTANCE_MUTEX_NAME = r"Local\SuperBrain.V01.SingleInstance"
 
@@ -62,8 +64,8 @@ def responsive_main_window_geometry(screen_width: int, screen_height: int) -> tu
     height_px = max(1, int(screen_height))
     width = min(1220, max(320, width_px - 48))
     height = min(790, max(320, height_px - 96))
-    min_width = min(820, width)
-    min_height = min(520, height)
+    min_width = min(640, width)
+    min_height = min(360, height)
     x = max(0, (width_px - width) // 2)
     y = max(0, (height_px - height) // 2)
     return f"{width}x{height}+{x}+{y}", (min_width, min_height)
@@ -81,10 +83,13 @@ def build_main_monitor_controls(parent, toggle_callback, close_callback):
     """Create the persistent bottom-row controls and return the monitor button."""
     controls = ttk.Frame(parent, style="SB.TFrame")
     controls.pack(side="bottom", fill="x", pady=(8, 0))
-    toggle_button = ttk.Button(controls, text="开始监测", command=toggle_callback)
-    toggle_button.pack(side="left", fill="x", expand=True)
-    ttk.Button(controls, text="退出", command=close_callback).pack(
-        side="left", fill="x", expand=True, padx=(6, 0),
+    toggle_button = ttk.Button(
+        controls, text="开始监测", command=toggle_callback,
+        style="SB.Home.Monitor.TButton", width=18,
+    )
+    toggle_button.pack(side="left")
+    ttk.Button(controls, text="退出", command=close_callback, width=14).pack(
+        side="right",
     )
     return toggle_button
 
@@ -165,12 +170,6 @@ class SuperBrainApp:
         self._diagnostics_window = None
         self._personal_knowledge_window = None
         self._personal_skill_window = None
-        self._local_ai_window = None
-        self._local_ai_service = None
-        self._ai_core_window = None
-        self._ai_core_service = None
-        self._ai_core_workers: set[threading.Thread] = set()
-        self._ai_core_workers_lock = threading.Lock()
         self._insight_window = None
         self._navigation_window = None
         self._settings_window = None
@@ -210,9 +209,8 @@ class SuperBrainApp:
         self._dashboard_ready = False
         self._build_widgets(data_dir)
         apply_preferences(ttk.Style(self.root), self.root, self.ui_preferences)
+        self._configure_dashboard_styles(ttk.Style(self.root))
         self._brand_logo = apply_brand(self.root, theme=self.ui_preferences.theme)
-        if self.ui_preferences.theme == "dark":
-            self.history_list.configure(background="#222e3e", foreground="#e7edf5", selectbackground="#35577a")
         self._dashboard_ready = True
         self._render_proactive_summary(self._proactive_snapshot)
         self._scenario_target_change_unsubscribe = self.store.subscribe_scenario_target_changes(
@@ -229,205 +227,1018 @@ class SuperBrainApp:
         for queued_run in self.workflow_service.pending_runs():
             self._submit_workflow(queued_run)
 
-    def _build_widgets(self, data_dir: Path) -> None:
-        # Retain all public StringVar names used by the existing monitor/render path.
-        style = ttk.Style(self.root)
-        try:
-            style.configure("SB.TFrame", background="#f4f7fb")
-            style.configure("SB.Card.TLabelframe", padding=10)
-            style.configure("SB.Card.TLabelframe.Label", font=("Microsoft YaHei UI", 10, "bold"))
-            style.configure("SB.Title.TLabel", font=("Microsoft YaHei UI", 19, "bold"), foreground="#14243a")
-            style.configure("SB.Subtitle.TLabel", foreground="#5e6d81")
-            style.configure("SB.Value.TLabel", font=("Microsoft YaHei UI", 12, "bold"), foreground="#14243a")
-        except tk.TclError:
-            pass
+    def _configure_dashboard_styles(self, style=None) -> None:
+        """Apply the approved home palette using the existing shared S1 tokens."""
+        style = style or ttk.Style(self.root)
+        configure_ui_styles(style, self.ui_preferences)
+        palette = ui_palette(self.ui_preferences)
+        family = font_family_for(self.root)
+        dark = self.ui_preferences.theme == "dark"
+        home_blue = "#A9B8F5" if dark else "#5574DB"
+        home_blue_text = "#172033" if dark else "#FFFFFF"
+        link_blue = "#A9B8F5" if dark else "#4D69CC"
+        nav_selected_bg = "#34425A" if dark else "#EEF2FC"
+        nav_selected_hover = "#3B4B65" if dark else "#E3EAFB"
+        nav_selected_fg = "#D6DFFC" if dark else "#3657B7"
+        primary_bg = home_blue if dark else "#DDE6FC"
+        primary_hover = "#B9C6F8" if dark else "#CFDCFA"
+        primary_fg = home_blue_text if dark else "#253247"
+        soft_border = "#354155" if dark else "#E7ECF3"
+        action_surface = "#202B3B" if dark else "#F5F7FB"
+        metric_surface = "#1F2A3A" if dark else "#F6F8FB"
+        accent_text = palette["warning"]
 
-        self.computer_var = tk.StringVar(
-            value=f"操作系统：Windows {platform.release()}（当前版本 {platform.version()}）\nCPU：等待采样\n物理内存：等待采样",
+        style.configure("SB.Home.TFrame", background=palette["bg"])
+        style.configure("SB.Home.Sidebar.TFrame", background=palette["bg"])
+        style.configure(
+            "SB.Home.Card.TFrame", background=palette["surface"],
+            bordercolor=soft_border, borderwidth=1, relief="flat",
         )
-        self.cpu_var = tk.StringVar(value="CPU 使用率：数据不可用")
-        self.freq_var = tk.StringVar(value="CPU 当前频率：数据不可用")
-        self.memory_var = tk.StringVar(value="物理内存使用率：数据不可用")
-        self.power_var = tk.StringVar(value="电源状态：未知")
+        style.configure(
+            "SB.Home.Inner.TFrame", background=palette["surface"],
+            borderwidth=0, relief="flat",
+        )
+        style.configure(
+            "SB.Home.Metric.TFrame", background=metric_surface,
+            bordercolor=metric_surface, borderwidth=0, relief="flat",
+        )
+        style.configure(
+            "SB.Home.Action.TFrame", background=action_surface,
+            bordercolor=action_surface, borderwidth=0, relief="flat",
+        )
+        style.configure(
+            "SB.Home.StatusTile.TFrame", background=metric_surface,
+            bordercolor=metric_surface, borderwidth=0, relief="flat",
+        )
+        self._home_divider_color = soft_border
+        for divider_name in ("home_device_divider", "home_runtime_divider"):
+            divider = getattr(self, divider_name, None)
+            if isinstance(divider, tk.Frame):
+                divider.configure(background=soft_border)
+        style.configure(
+            "SB.Home.PageTitle.TLabel", background=palette["bg"],
+            foreground=palette["fg"], font=(family, 20, "bold"),
+        )
+        style.configure(
+            "SB.Home.PageSubtitle.TLabel", background=palette["bg"],
+            foreground=palette["muted"], font=(family, 11),
+        )
+        style.configure(
+            "SB.Home.Brand.TLabel", background=palette["bg"],
+            foreground=palette["fg"], font=(family, 14, "bold"),
+        )
+        style.configure(
+            "SB.Home.BrandCaption.TLabel", background=palette["bg"],
+            foreground=palette["muted"], font=(family, 9),
+        )
+        style.configure(
+            "SB.Home.CardTitle.TLabel", background=palette["surface"],
+            foreground=palette["fg"], font=(family, 13, "bold"),
+        )
+        style.configure(
+            "SB.Home.ActionDescription.TLabel", background=action_surface,
+            foreground=palette["muted"], font=(family, 10),
+        )
+        style.configure(
+            "SB.Home.MetricLabel.TLabel", background=metric_surface,
+            foreground=palette["muted"], font=(family, 10),
+        )
+        style.configure(
+            "SB.Home.MetricValue.TLabel", background=metric_surface,
+            foreground=palette["fg"], font=(family, 15, "bold"),
+        )
+        style.configure(
+            "SB.Home.Body.TLabel", background=metric_surface,
+            foreground=palette["fg"], font=(family, 10),
+        )
+        style.configure(
+            "SB.Home.DeviceSummary.TLabel", background=palette["surface"],
+            foreground=palette["fg"], font=(family, 10),
+        )
+        style.configure(
+            "SB.Home.Muted.TLabel", background=palette["surface"],
+            foreground=palette["muted"], font=(family, 9),
+        )
+        style.configure(
+            "SB.Home.Nav.TButton", background=palette["bg"], foreground=palette["fg"],
+            bordercolor=palette["bg"], borderwidth=0, relief="flat",
+            anchor="w", padding=(10, 9), focuscolor=palette["focus"],
+            focusthickness=2, font=(family, 10),
+        )
+        style.map(
+            "SB.Home.Nav.TButton",
+            background=[("active", palette["hover"]), ("pressed", palette["hover"])],
+            foreground=[("disabled", palette["muted"])],
+            bordercolor=[("focus", palette["focus"])],
+        )
+        style.configure(
+            "SB.Home.NavActive.TButton", background=nav_selected_bg,
+            foreground=nav_selected_fg, bordercolor=nav_selected_bg,
+            borderwidth=0, relief="flat", anchor="w", padding=(10, 9),
+            focuscolor=palette["focus"], focusthickness=2,
+            font=(family, 10, "bold"),
+        )
+        style.map(
+            "SB.Home.NavActive.TButton",
+            background=[("active", nav_selected_hover), ("pressed", nav_selected_hover)],
+            foreground=[("disabled", nav_selected_fg)],
+            bordercolor=[("focus", palette["focus"])],
+        )
+        style.configure(
+            "SB.Home.Search.TButton", background=palette["surface"],
+            foreground=palette["muted"], bordercolor=soft_border,
+            borderwidth=1, relief="solid", anchor="w", padding=(14, 9),
+            focuscolor=palette["focus"], focusthickness=2, font=(family, 10),
+        )
+        style.map(
+            "SB.Home.Search.TButton",
+            background=[("active", palette["hover"]), ("pressed", palette["hover"])],
+            foreground=[("focus", palette["fg"]), ("active", palette["fg"])],
+            bordercolor=[("focus", palette["focus"])],
+        )
+        style.configure(
+            "SB.Home.Primary.TButton", background=primary_bg,
+            foreground=primary_fg, bordercolor=primary_bg,
+            focuscolor=palette["focus"], focusthickness=2,
+            borderwidth=0, relief="flat", anchor="w", padding=(12, 9),
+            font=(family, 10, "bold"),
+        )
+        style.map(
+            "SB.Home.Primary.TButton",
+            background=[("disabled", palette["border"]), ("pressed", primary_hover),
+                        ("active", primary_hover)],
+            foreground=[("disabled", palette["muted"])],
+            bordercolor=[("focus", palette["focus"])],
+        )
+        style.configure(
+            "SB.Home.Action.TButton", background=palette["surface"],
+            foreground=palette["fg"], bordercolor=soft_border,
+            focuscolor=palette["focus"], focusthickness=2,
+            borderwidth=0, relief="flat", anchor="w", padding=(12, 10),
+            font=(family, 10, "bold"),
+        )
+        style.map(
+            "SB.Home.Action.TButton",
+            background=[("active", palette["hover"]), ("pressed", palette["hover"])],
+            bordercolor=[("focus", palette["focus"])],
+        )
+        style.configure(
+            "SB.Home.Link.TButton", background=palette["surface"],
+            foreground=link_blue, borderwidth=0, relief="flat",
+            padding=(4, 2), focuscolor=palette["focus"],
+            font=(family, 9, "bold"),
+        )
+        style.map(
+            "SB.Home.Link.TButton",
+            background=[("active", palette["hover"]), ("pressed", palette["hover"])],
+            foreground=[("disabled", palette["muted"])],
+        )
+        style.configure(
+            "SB.Home.Status.TLabel", background=palette["surface"],
+            foreground=palette["muted"], font=(family, 9, "bold"),
+        )
+        style.configure(
+            "SB.Home.StatusAlert.TLabel", background=palette["surface"],
+            foreground=palette["error"], font=(family, 9, "bold"),
+        )
+        style.configure(
+            "SB.Home.StatusActive.TLabel", background=palette["surface"],
+            foreground=palette["success"], font=(family, 9, "bold"),
+        )
+        style.configure(
+            "SB.Home.Accent.TLabel", background=palette["surface"],
+            foreground=accent_text, font=(family, 9, "bold"),
+        )
+        style.configure(
+            "SB.Home.BrandRule.TFrame", background="#D9A052" if dark else "#E9AD62",
+        )
+        style.configure(
+            "SB.Home.Monitor.TButton", background=palette["surface"],
+            foreground=link_blue, bordercolor=soft_border, borderwidth=1,
+            relief="solid", focuscolor=palette["focus"], focusthickness=2,
+            padding=(12, 8), font=(family, 10, "bold"),
+        )
+        style.map(
+            "SB.Home.Monitor.TButton",
+            background=[("disabled", palette["surface"]), ("pressed", palette["hover"]),
+                        ("active", palette["hover"])],
+            foreground=[("disabled", palette["muted"])],
+            bordercolor=[("focus", palette["focus"])],
+        )
+
+    def _dashboard_action_specs(self):
+        """Return the four approved home shortcuts, each backed by an existing route."""
+        return (
+            ("启动工作空间", lambda: self.open_automation_center(tab="workspace")),
+            ("管理应用权限", lambda: self.open_skills_center(tab="apps")),
+            ("查看设备监测", self.open_trends),
+            ("打开设置", self.open_settings_center),
+        )
+
+    def _dashboard_header_action_specs(self):
+        """Expose the real command center and quick-control panel on the home header."""
+        return (
+            ("⌕  搜索功能、文件、设备…    Ctrl+K", self.open_quick_command_center),
+            ("快速控制", self.open_quick_control_panel),
+        )
+
+    def _history_list_theme_options(self) -> dict[str, str]:
+        palette = ui_palette(self.ui_preferences)
+        return {
+            "background": palette["surface"],
+            "foreground": palette["fg"],
+            "selectbackground": palette["accent"],
+            "selectforeground": palette["accent_fg"],
+            "highlightbackground": palette["border"],
+            "highlightcolor": palette["focus"],
+        }
+
+    def _build_widgets(self, data_dir: Path) -> None:
+        self._configure_dashboard_styles()
+        self.computer_var = tk.StringVar(value="硬件信息将在有效采样后显示")
+        self.cpu_var = tk.StringVar(value="等待采样")
+        self.freq_var = tk.StringVar(value="等待采样")
+        self.memory_var = tk.StringVar(value="等待采样")
+        self.power_var = tk.StringVar(value="未知")
         self.status_var = tk.StringVar(value="监测已暂停")
-        self.sample_time_var = tk.StringVar(value="最近采样时间：尚无")
+        self.sample_time_var = tk.StringVar(value="")
         self.reason_var = tk.StringVar(value="")
-        self.alert_var = tk.StringVar(value="设备提醒：暂无历史提醒")
+        self.alert_var = tk.StringVar(value="暂无设备提醒")
         self.scenario_advice_var = tk.StringVar(value="主动情境建议状态未知")
-        self.task_input_var = tk.StringVar(value="")
-        self.ai_status_var = tk.StringVar(value="未知")
         self.proactive_status_var = tk.StringVar(value="未知")
         self.dnd_status_var = tk.StringVar(value="未知")
         self.approvals_status_var = tk.StringVar(value="待确认数量未知")
-        self.freshness_var = tk.StringVar(value="尚无有效采样")
+        self.freshness_var = tk.StringVar(value="等待首次采样")
         self.control_status: ControlStatus | None = None
-
-        outer = ttk.Frame(self.root, padding=16, style="SB.TFrame")
-        outer.pack(fill="both", expand=True)
-
-        header = ttk.Frame(outer, style="SB.TFrame")
-        header.pack(fill="x", pady=(0, 14))
-        heading = ttk.Frame(header, style="SB.TFrame")
-        heading.pack(side="left", fill="x", expand=True)
-        self.header_logo_image = load_brand_image(
-            self.root, theme=self.ui_preferences.theme, role="A2",
-        )
-        self.header_logo_label = None
-        if self.header_logo_image is not None:
-            self.header_logo_label = ttk.Label(heading, image=self.header_logo_image)
-            self.header_logo_label.pack(side="left", padx=(0, 9))
-        heading_text = ttk.Frame(heading, style="SB.TFrame")
-        heading_text.pack(side="left", fill="x", expand=True)
-        ttk.Label(heading_text, text=BRAND_NAME, style="SB.Title.TLabel").pack(anchor="w")
-        ttk.Label(
-            heading_text,
-            text="本机工作台  ·  离线优先  ·  操作按原有授权流程进行",
-            style="SB.Subtitle.TLabel",
-        ).pack(anchor="w", pady=(2, 0))
-        ttk.Label(header, text=VERSION_LABEL, foreground="#60738a").pack(side="right", padx=(8, 0))
-        ttk.Button(header, text="快速控制", command=self.open_quick_control_panel).pack(side="right", padx=(6, 0))
-        ttk.Button(header, text="设置与状态", command=self.open_settings_center).pack(side="right")
+        self.proactive_attention_var = tk.StringVar(value="没有当前可提示事项；关注开关默认关闭。")
         self.preferences_note_var = tk.StringVar(value=self._ui_preferences_notice or "")
-        if self._ui_preferences_notice:
-            ttk.Label(header, textvariable=self.preferences_note_var, foreground="#9a6700").pack(side="right", padx=8)
+        self._dashboard_wrapped_labels = []
+        self.home_sample_summary_var = tk.StringVar(value=self.freshness_var.get())
 
+        spacing = 8 if self.ui_preferences.density == "compact" else 12
+        self._home_spacing = spacing
+        outer = ttk.Frame(self.root, padding=(14, 10), style="SB.TFrame")
+        outer.pack(fill="both", expand=True)
         self.toggle_button = build_main_monitor_controls(
             outer, self.toggle_monitoring, self.close,
         )
 
         body = ttk.Frame(outer, style="SB.TFrame")
         body.pack(fill="both", expand=True)
-        sidebar = ttk.Frame(body, padding=(0, 0, 12, 0), style="SB.TFrame")
-        sidebar.pack(side="left", fill="y")
-        ttk.Label(sidebar, text="工作台", font=("Microsoft YaHei UI", 10, "bold")).pack(anchor="w", pady=(0, 7))
-        for label, command in (
-            ("总览", self._show_monitor_home),
-            ("功能导航", self.open_feature_navigation),
-            ("AI 任务计划（实验）", self.open_ai_core_center),
-            ("本机 AI 手动面板", self.open_local_ai_center),
-            ("情境建议", self.open_scenario_center),
-        ):
-            ttk.Button(sidebar, text=label, command=command).pack(fill="x", pady=2)
-        ttk.Button(sidebar, text="快速命令…", command=self.open_quick_command_center).pack(fill="x", pady=2)
-        ttk.Label(sidebar, text="快捷键：Ctrl+K", foreground="#64748b").pack(anchor="w", pady=(1, 0))
-        ttk.Button(sidebar, text="快速控制…", command=self.open_quick_control_panel).pack(fill="x", pady=2)
-        ttk.Separator(sidebar).pack(fill="x", pady=10)
-        ttk.Label(sidebar, text="常用功能", font=("Microsoft YaHei UI", 10, "bold")).pack(anchor="w", pady=(0, 7))
-        for label, command in (
-            ("设备诊断", self.open_insight_center),
-            ("文件搜索", self.open_file_workspace),
-            ("应用与权限", lambda: self.open_skills_center(tab="apps")),
-            ("工作空间", lambda: self.open_automation_center(tab="workspace")),
-            ("自动化规则", self.open_automation_rules),
-            ("工作流", self.open_workflow_center),
-            ("任务协调", self.open_coordination_center),
-        ):
-            ttk.Button(sidebar, text=label, command=command).pack(fill="x", pady=2)
-        ttk.Label(
-            sidebar,
-            text="主界面只读取现有状态；不会新建采样器或后台服务。",
-            foreground="#64748b", wraplength=165, justify="left",
-        ).pack(anchor="w", pady=(14, 0))
+        body.grid_rowconfigure(0, weight=1)
+        body.grid_columnconfigure(1, weight=1)
 
-        center = ttk.Frame(body, style="SB.TFrame")
-        center.pack(side="left", fill="both", expand=True)
-        welcome = ttk.LabelFrame(center, text="今天想处理什么？", style="SB.Card.TLabelframe")
-        welcome.pack(fill="x", pady=(0, 10))
-        ttk.Label(
-            welcome,
-            text="输入框只保留在本次界面内存。当前版本不会自动理解或执行任务。",
-            foreground="#5e6d81", wraplength=530,
-        ).pack(anchor="w")
-        prompt_row = ttk.Frame(welcome)
-        prompt_row.pack(fill="x", pady=(8, 4))
-        self.task_entry = ttk.Entry(prompt_row, textvariable=self.task_input_var)
-        self.task_entry.pack(side="left", fill="x", expand=True)
-        self.task_entry.bind("<Return>", self._submit_home_prompt)
-        ttk.Button(prompt_row, text="转入手动面板", command=self._submit_home_prompt).pack(side="left", padx=(7, 0))
-        ttk.Label(
-            welcome,
-            text="转入现有本机 AI 面板后仍需用户启用、预览并逐次确认；本按钮不会发送文本。",
-            foreground="#64748b", wraplength=530,
-        ).pack(anchor="w", pady=(2, 0))
-
-        quick = ttk.LabelFrame(center, text="常用入口", style="SB.Card.TLabelframe")
-        quick.pack(fill="x", pady=(0, 10))
-        for row_items in (
-            (("设备诊断与简报", self.open_insight_center), ("本地文件工具", self.open_file_workspace)),
-            (("应用登记与启动", lambda: self.open_skills_center(tab="apps")),
-             ("工作空间管理", lambda: self.open_automation_center(tab="workspace"))),
-            (("运行窗口切换", self.open_window_center), ("自动化与工作流", self.open_workflow_center)),
-        ):
-            row = ttk.Frame(quick)
-            row.pack(fill="x", pady=3)
-            for label, command in row_items:
-                ttk.Button(row, text=label, command=command).pack(side="left", fill="x", expand=True, padx=(0, 6))
-        ttk.Label(
-            quick,
-            text="快捷入口只负责打开原模块；技能启停、目标权限和逐次确认仍由原服务复核。",
-            foreground="#64748b", wraplength=530,
-        ).pack(anchor="w", pady=(5, 0))
-
-        history_frame = ttk.LabelFrame(center, text="最近异常记录", style="SB.Card.TLabelframe")
-        history_frame.pack(fill="both", expand=True)
-        self.history_list = tk.Listbox(
-            history_frame, height=6, activestyle="none", relief="flat",
-            background="#ffffff", foreground="#26364a", selectbackground="#dceaff",
+        sidebar = ttk.Frame(
+            body, padding=(0, 0, 14, 0), style="SB.Home.Sidebar.TFrame",
+            width=248,
         )
-        self.history_list.pack(fill="both", expand=True)
+        sidebar.grid(row=0, column=0, sticky="ns")
+        # The sidebar's children use pack; grid_propagate does not constrain
+        # their requested width.  Keep the navigation at its intended width
+        # so the decorative Canvas cannot expand the entire sidebar column.
+        sidebar.pack_propagate(False)
+        self.dashboard_sidebar = sidebar
 
-        right = ttk.Frame(body, padding=(12, 0, 0, 0), style="SB.TFrame")
-        right.pack(side="left", fill="y")
-        device = ttk.LabelFrame(right, text="设备状态", style="SB.Card.TLabelframe")
-        device.pack(fill="x", pady=(0, 10))
-        ttk.Label(device, textvariable=self.cpu_var, style="SB.Value.TLabel").pack(anchor="w", pady=(0, 3))
-        ttk.Label(device, textvariable=self.freq_var).pack(anchor="w", pady=2)
-        ttk.Label(device, textvariable=self.memory_var).pack(anchor="w", pady=2)
-        ttk.Label(device, textvariable=self.power_var).pack(anchor="w", pady=2)
-        ttk.Separator(device).pack(fill="x", pady=6)
-        ttk.Label(device, textvariable=self.computer_var, justify="left", wraplength=255).pack(anchor="w")
-        ttk.Label(device, textvariable=self.sample_time_var, foreground="#64748b", wraplength=255).pack(anchor="w", pady=(4, 0))
-        ttk.Label(device, textvariable=self.freshness_var, foreground="#64748b").pack(anchor="w", pady=(2, 0))
-
-        health = ttk.LabelFrame(right, text="诊断与提醒", style="SB.Card.TLabelframe")
-        health.pack(fill="x", pady=(0, 10))
-        ttk.Label(health, textvariable=self.status_var, style="SB.Value.TLabel", wraplength=250).pack(anchor="w")
-        ttk.Label(health, textvariable=self.alert_var, wraplength=250).pack(anchor="w", pady=(5, 0))
-        ttk.Label(health, textvariable=self.reason_var, foreground="#64748b", wraplength=250).pack(anchor="w", pady=(4, 0))
-
-        proactive = ttk.LabelFrame(right, text="主动协调｜本地状态摘要", style="SB.Card.TLabelframe")
-        proactive.pack(fill="x", pady=(0, 10))
-        self.proactive_attention_var = tk.StringVar(value="没有当前可提示事项；关注开关默认关闭。")
+        brand = ttk.Frame(sidebar, style="SB.Home.Sidebar.TFrame")
+        brand.pack(fill="x", pady=(2, 18))
+        self.header_logo_image = load_brand_image(
+            self.root, theme=self.ui_preferences.theme, role="A3",
+        )
+        self.header_logo_label = None
+        if self.header_logo_image is not None:
+            self.header_logo_label = ttk.Label(
+                brand, image=self.header_logo_image, style="SB.Home.Brand.TLabel",
+            )
+            self.header_logo_label.pack(side="left", padx=(0, 8))
+        brand_text = ttk.Frame(brand, style="SB.Home.Sidebar.TFrame")
+        brand_text.pack(side="left", fill="x", expand=True)
+        ttk.Label(brand_text, text=BRAND_NAME, style="SB.Home.Brand.TLabel").pack(anchor="w")
         ttk.Label(
-            proactive, textvariable=self.proactive_attention_var,
-            wraplength=255, justify="left",
-        ).pack(anchor="w")
-        ttk.Button(
-            proactive, text="打开关注收件箱…", command=self.open_proactive_coordination,
-        ).pack(anchor="w", pady=(6, 0))
+            brand_text, text="本机工作台", style="SB.Home.BrandCaption.TLabel",
+        ).pack(anchor="w", pady=(1, 0))
 
-        status = ttk.LabelFrame(right, text="运行概况", style="SB.Card.TLabelframe")
-        status.pack(fill="x", pady=(0, 10))
-        for label, variable in (
-            ("本机 AI", self.ai_status_var),
-            ("主动建议", self.proactive_status_var),
-            ("勿扰", self.dnd_status_var),
-            ("审批", self.approvals_status_var),
+        nav = ttk.Frame(sidebar, style="SB.Home.Sidebar.TFrame")
+        nav.pack(fill="x")
+        self.dashboard_nav_buttons = {}
+        self.dashboard_nav_routes = {
+            "home": self._show_monitor_home,
+            "device": self.open_trends,
+            "workspace": lambda: self.open_automation_center(tab="workspace"),
+            "apps": lambda: self.open_skills_center(tab="apps"),
+            "settings": self.open_settings_center,
+        }
+        for key, label, icon in (
+            ("home", "工作台", "⌂"),
+            ("device", "设备监测", "▣"),
+            ("workspace", "工作空间", "▤"),
+            ("apps", "应用与权限", "▦"),
+            ("settings", "设置与状态", "⚙"),
         ):
-            line = ttk.Frame(status)
-            line.pack(fill="x", pady=2)
-            ttk.Label(line, text=label, width=9).pack(side="left")
-            ttk.Label(line, textvariable=variable, wraplength=170).pack(side="left", fill="x", expand=True)
+            button = ttk.Button(
+                nav, text=f"{icon}   {label}",
+                style="SB.Home.NavActive.TButton" if key == "home" else "SB.Home.Nav.TButton",
+                command=self.dashboard_nav_routes[key],
+            )
+            button.pack(fill="x", pady=2)
+            self.dashboard_nav_buttons[key] = button
 
-        self.scenario_advice_var.set("主动情境建议状态读取中")
-        ttk.Label(right, textvariable=self.scenario_advice_var, foreground="#64748b", wraplength=250).pack(
+        ttk.Separator(sidebar).pack(fill="x", pady=(14, 8))
+        self.dashboard_all_features_button = ttk.Button(
+            sidebar, text="全部功能", style="SB.Home.Nav.TButton",
+            command=self.open_feature_navigation,
+        )
+        self.dashboard_all_features_button.pack(fill="x", pady=2)
+        self.dashboard_scenario_button = None
+
+        sidebar_motif = tk.Canvas(
+            sidebar, height=78, background=ui_palette(self.ui_preferences)["bg"],
+            borderwidth=0, highlightthickness=0, takefocus=False,
+        )
+        sidebar_motif.pack(side="bottom", fill="x", pady=(8, 0))
+        self.sidebar_brand_motif = sidebar_motif
+        sidebar_motif.bind("<Configure>", lambda _event: self._draw_home_brand_motif(), add="+")
+
+        dashboard_view = ttk.Frame(body, style="SB.Home.TFrame")
+        dashboard_view.grid(row=0, column=1, sticky="nsew")
+        dashboard_view.grid_rowconfigure(1, weight=1)
+        dashboard_view.grid_columnconfigure(0, weight=1)
+
+        header = ttk.Frame(dashboard_view, style="SB.Home.TFrame")
+        header.grid(row=0, column=0, sticky="ew", pady=(0, spacing + 2))
+        header.grid_columnconfigure(0, weight=1)
+        self.dashboard_header_actions_frame = header
+        self.dashboard_header_buttons = []
+        search_label, search_command = self._dashboard_header_action_specs()[0]
+        self.command_search_button = ttk.Button(
+            header, text=search_label, command=search_command,
+            style="SB.Home.Search.TButton", takefocus=True,
+        )
+        self.command_search_button.grid(row=0, column=0, sticky="ew", padx=(0, 12))
+        self.dashboard_header_buttons.append(self.command_search_button)
+        self.header_version_label = ttk.Label(
+            header, text=VERSION_LABEL, style="SB.Home.BrandCaption.TLabel",
+        )
+        self.header_version_label.grid(row=0, column=1, padx=(0, 12))
+        quick_label, quick_command = self._dashboard_header_action_specs()[1]
+        quick_button = ttk.Button(
+            header, text=quick_label, command=quick_command, style="SB.TButton",
+        )
+        quick_button.grid(row=0, column=2, sticky="e")
+        self.dashboard_header_buttons.append(quick_button)
+        self.dashboard_quick_control_button = quick_button
+        if self._ui_preferences_notice:
+            ttk.Label(
+                dashboard_view, textvariable=self.preferences_note_var,
+                style="SB.Subdued.TLabel", wraplength=600, justify="left",
+            ).grid(row=1, column=0, sticky="ew", pady=(0, 6))
+            dashboard_view.grid_rowconfigure(1, weight=0)
+
+        palette = ui_palette(self.ui_preferences)
+        dashboard_row = 2 if self._ui_preferences_notice else 1
+        dashboard_view.grid_rowconfigure(dashboard_row, weight=1)
+        self.dashboard_canvas = tk.Canvas(
+            dashboard_view, background=palette["bg"], borderwidth=0,
+            highlightthickness=0, takefocus=False,
+        )
+        self.dashboard_canvas.grid(row=dashboard_row, column=0, sticky="nsew")
+        self.dashboard_scrollbar = ttk.Scrollbar(
+            dashboard_view, orient="vertical", command=self.dashboard_canvas.yview,
+        )
+        self.dashboard_scrollbar.grid(row=dashboard_row, column=1, sticky="ns")
+        self.dashboard_canvas.configure(yscrollcommand=self.dashboard_scrollbar.set)
+        main = ttk.Frame(
+            self.dashboard_canvas, style="SB.Home.TFrame",
+            padding=(0, 0, 8, 0),
+        )
+        self._dashboard_canvas_window = self.dashboard_canvas.create_window(
+            (0, 0), window=main, anchor="nw",
+        )
+        main.bind("<Configure>", self._update_dashboard_scrollregion, add="+")
+        self.dashboard_canvas.bind("<Configure>", self._resize_dashboard_content, add="+")
+        for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            self.dashboard_canvas.bind(sequence, self._scroll_dashboard, add="+")
+        self.dashboard_main = main
+
+        page_heading = ttk.Frame(main, style="SB.Home.TFrame")
+        page_heading.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, spacing))
+        page_heading.grid_columnconfigure(0, weight=1)
+        title_area = ttk.Frame(page_heading, style="SB.Home.TFrame")
+        title_area.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
+        ttk.Label(title_area, text="本机工作台", style="SB.Home.PageTitle.TLabel").pack(anchor="w")
+        ttk.Label(
+            title_area, text="掌握设备状态，进入高效的工作节奏。",
+            style="SB.Home.PageSubtitle.TLabel",
+        ).pack(anchor="w", pady=(3, 0))
+        self.home_brand_rule = ttk.Frame(
+            title_area, style="SB.Home.BrandRule.TFrame", width=36, height=3,
+        )
+        self.home_brand_rule.pack(anchor="w", pady=(8, 0))
+        self.home_brand_motif = tk.Canvas(
+            page_heading, width=176, height=58,
+            background=palette["bg"], borderwidth=0,
+            highlightthickness=0, takefocus=False,
+        )
+        self.home_brand_motif.grid(row=0, column=1, sticky="e")
+        self.home_brand_motif.bind(
+            "<Configure>", lambda _event: self._draw_home_brand_motif(), add="+",
+        )
+
+        card_padding = 10
+        device = ttk.Frame(main, padding=card_padding, style="SB.Home.Card.TFrame")
+        self.home_device_card = device
+        device.grid(row=1, column=0, sticky="nsew", pady=(0, spacing))
+        device_header = ttk.Frame(device, style="SB.Home.Inner.TFrame")
+        device_header.pack(fill="x", pady=(0, 7))
+        ttk.Label(device_header, text="设备状态", style="SB.Home.CardTitle.TLabel").pack(side="left")
+        self.home_monitor_status_label = ttk.Label(
+            device_header, textvariable=self.status_var, style="SB.Home.Status.TLabel",
+        )
+        self.home_monitor_status_label.pack(side="right")
+        device_summary = ttk.Frame(device, style="SB.Home.Inner.TFrame")
+        # Share the overview row's height with the illustration and truthful
+        # summary instead of leaving an empty block beneath the device card.
+        device_summary.pack(fill="x", expand=True, pady=(2, 0))
+        self.home_device_mark = tk.Canvas(
+            device_summary, width=64, height=48,
+            background=ui_palette(self.ui_preferences)["surface"],
+            borderwidth=0, highlightthickness=0, takefocus=False,
+        )
+        self.home_device_mark.pack(side="left", padx=(0, 12), pady=(4, 0))
+        self.home_device_mark.bind(
+            "<Configure>", lambda _event: self._draw_home_device_mark(), add="+",
+        )
+        computer = ttk.Label(
+            device_summary, textvariable=self.computer_var, style="SB.Home.DeviceSummary.TLabel",
+            justify="left", wraplength=420,
+        )
+        computer.pack(side="left", anchor="center", fill="x", expand=True, pady=(4, 0))
+        self.home_device_summary_label = computer
+        self.home_device_summary_frame = device_summary
+        self.home_device_divider = tk.Frame(
+            device, background=self._home_divider_color, height=1,
+            borderwidth=0, highlightthickness=0, takefocus=False,
+        )
+        self.home_device_divider.pack(fill="x", padx=8, pady=(4, 4))
+        meta = ttk.Frame(device, style="SB.Home.Inner.TFrame")
+        meta.pack(fill="x")
+        self._dashboard_wrapped_labels.append(computer)
+        self.home_device_status_frame = ttk.Frame(meta, style="SB.Home.Inner.TFrame")
+        self.home_device_status_frame.pack(fill="x")
+        for column in range(2):
+            self.home_device_status_frame.grid_columnconfigure(
+                column, weight=1, uniform="home-device-status",
+            )
+        power_tile = ttk.Frame(
+            self.home_device_status_frame, padding=(8, 6),
+            style="SB.Home.StatusTile.TFrame",
+        )
+        power_tile.grid(row=0, column=0, sticky="nsew", padx=(0, 5))
+        self.home_power_row = power_tile
+        ttk.Label(power_tile, text="电源", style="SB.Home.MetricLabel.TLabel").pack(anchor="w")
+        ttk.Label(power_tile, textvariable=self.power_var, style="SB.Home.Body.TLabel").pack(
+            anchor="w", pady=(2, 0),
+        )
+        sample_tile = ttk.Frame(
+            self.home_device_status_frame, padding=(8, 6),
+            style="SB.Home.StatusTile.TFrame",
+        )
+        sample_tile.grid(row=0, column=1, sticky="nsew", padx=(5, 0))
+        self.home_sample_tile = sample_tile
+        ttk.Label(sample_tile, text="采样状态", style="SB.Home.MetricLabel.TLabel").pack(anchor="w")
+        sample_value = ttk.Label(
+            sample_tile, textvariable=self.home_sample_summary_var,
+            style="SB.Home.Body.TLabel", wraplength=190, justify="left",
+        )
+        sample_value.pack(anchor="w", fill="x", pady=(2, 0))
+        self.home_sample_value_label = sample_value
+        self._dashboard_wrapped_labels.append(sample_value)
+        self.reason_label = ttk.Label(
+            device, textvariable=self.reason_var, style="SB.Home.Muted.TLabel",
+            wraplength=440, justify="left",
+        )
+        self.reason_label.pack(anchor="w", pady=(5, 0))
+        self._dashboard_wrapped_labels.append(self.reason_label)
+        self.home_device_detail_button = ttk.Button(
+            device, text="查看设备详情  ›", style="SB.Home.Link.TButton",
+            command=self.open_device_profile,
+        )
+        self.home_device_detail_button.pack(anchor="w", pady=(4, 0))
+        self.reason_var.trace_add("write", lambda *_args: self._sync_home_reason_visibility())
+        self.freshness_var.trace_add("write", lambda *_args: self._refresh_home_sample_summary())
+        self.sample_time_var.trace_add("write", lambda *_args: self._refresh_home_sample_summary())
+        self._refresh_home_sample_summary()
+        self._sync_home_reason_visibility()
+
+        runtime = ttk.Frame(main, padding=card_padding, style="SB.Home.Card.TFrame")
+        self.home_runtime_card = runtime
+        runtime.grid(row=1, column=1, sticky="nsew", pady=(0, spacing))
+        runtime_heading = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
+        runtime_heading.pack(fill="x", pady=(0, 5))
+        ttk.Label(runtime_heading, text="运行概况", style="SB.Home.CardTitle.TLabel").pack(side="left")
+        ttk.Label(
+            runtime_heading, text="本地状态", style="SB.Home.Accent.TLabel",
+        ).pack(side="right")
+        self.dashboard_metric_frame = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
+        self.dashboard_metric_frame.pack(fill="x")
+        self.dashboard_metric_tiles = []
+        for label, variable in (
+            ("CPU", self.cpu_var),
+            ("内存", self.memory_var),
+            ("频率", self.freq_var),
+        ):
+            tile = ttk.Frame(
+                self.dashboard_metric_frame, padding=(5, 4),
+                style="SB.Home.Metric.TFrame",
+            )
+            ttk.Label(tile, text=label, style="SB.Home.MetricLabel.TLabel").pack(anchor="w")
+            ttk.Label(tile, textvariable=variable, style="SB.Home.MetricValue.TLabel").pack(
+                anchor="w", pady=(1, 0),
+            )
+            self.dashboard_metric_tiles.append(tile)
+        self.home_runtime_divider = tk.Frame(
+            runtime, background=self._home_divider_color, height=1,
+            borderwidth=0, highlightthickness=0, takefocus=False,
+        )
+        self.home_runtime_divider.pack(fill="x", padx=8, pady=(2, 3))
+        self.dashboard_runtime_status_frame = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
+        self.dashboard_runtime_status_frame.pack(fill="x", pady=(0, 1))
+        self.dashboard_runtime_status_tiles = []
+        self.dashboard_runtime_value_labels = []
+        for label, variable in (
+            ("待确认", self.approvals_status_var),
+            ("主动建议", self.proactive_status_var),
+            ("勿扰模式", self.dnd_status_var),
+        ):
+            tile = ttk.Frame(
+                self.dashboard_runtime_status_frame, padding=(4, 3),
+                style="SB.Home.StatusTile.TFrame",
+            )
+            self.dashboard_runtime_status_tiles.append(tile)
+            ttk.Label(tile, text=label, style="SB.Home.MetricLabel.TLabel").pack(anchor="w")
+            value = ttk.Label(
+                tile, textvariable=variable, style="SB.Home.Body.TLabel",
+                wraplength=180, justify="left",
+            )
+            value.pack(anchor="w", fill="x", expand=True, pady=(1, 0))
+            self.dashboard_runtime_value_labels.append(value)
+        ttk.Label(
+            runtime, textvariable=self.alert_var, style="SB.Home.Muted.TLabel",
+            wraplength=320, justify="left",
+        ).pack(anchor="w", fill="x", pady=(2, 0))
+        self._dashboard_wrapped_labels.append(runtime.winfo_children()[-1])
+        ttk.Label(
+            runtime, textvariable=self.proactive_attention_var,
+            style="SB.Home.Muted.TLabel", wraplength=320, justify="left",
+        ).pack(anchor="w", fill="x", pady=(2, 0))
+        self._dashboard_wrapped_labels.append(runtime.winfo_children()[-1])
+        runtime_actions = ttk.Frame(runtime, style="SB.Home.Inner.TFrame")
+        runtime_actions.pack(fill="x", pady=(2, 0))
+        ttk.Button(
+            runtime_actions, text="关注收件箱", style="SB.Home.Link.TButton",
+            command=self.open_proactive_coordination,
+        ).pack(side="left")
+        self.dashboard_scenario_button = ttk.Button(
+            runtime_actions, text="情境建议", style="SB.Home.Link.TButton",
+            command=self.open_scenario_center,
+        )
+        self.dashboard_scenario_button.pack(side="right")
+
+        actions = ttk.Frame(main, padding=card_padding, style="SB.Home.Card.TFrame")
+        self.home_actions_card = actions
+        actions.grid(row=2, column=0, sticky="nsew", pady=(0, spacing))
+        ttk.Label(actions, text="常用操作", style="SB.Home.CardTitle.TLabel").pack(
             anchor="w", pady=(0, 7),
         )
-        ttk.Button(right, text="查看判断依据", command=self.open_scenario_center).pack(
-            anchor="w", pady=(0, 8),
+        self.dashboard_actions = ttk.Frame(actions, style="SB.Home.Inner.TFrame")
+        self.dashboard_actions.pack(fill="x")
+        action_specs = self._dashboard_action_specs()
+        descriptions = {
+            "启动工作空间": "预览并确认后启动已保存的工作空间。",
+            "管理应用权限": "查看已登记应用及其权限。",
+            "查看设备监测": "查看本机采样状态与历史趋势。",
+            "打开设置": "调整界面偏好，查看功能状态。",
+        }
+        icons = ("▤", "▦", "▣", "⚙")
+        self.dashboard_action_buttons = []
+        self.dashboard_action_tiles = []
+        self.dashboard_action_descriptions = []
+        for index, (label, command) in enumerate(action_specs):
+            tile = ttk.Frame(
+                self.dashboard_actions, padding=(6, 6),
+                style="SB.Home.Action.TFrame",
+            )
+            self.dashboard_action_tiles.append(tile)
+            button = ttk.Button(
+                tile, text=f"{icons[index]}  {label}",
+                style="SB.Home.Primary.TButton" if index == 0 else "SB.Home.Action.TButton",
+                command=command,
+            )
+            button.pack(fill="x")
+            description = ttk.Label(
+                tile, text=descriptions[label],
+                style="SB.Home.ActionDescription.TLabel",
+                wraplength=240, justify="left",
+            )
+            description.pack(anchor="w", fill="x", pady=(4, 0))
+            self._dashboard_wrapped_labels.append(description)
+            self.dashboard_action_descriptions.append(description)
+            self.dashboard_action_buttons.append(button)
+            tile.grid(row=0, column=index % 2, sticky="nsew", padx=(0 if index % 2 == 0 else 7, 0))
+
+        history_frame = ttk.Frame(main, padding=card_padding, style="SB.Home.Card.TFrame")
+        self.home_history_card = history_frame
+        history_frame.grid(row=2, column=1, sticky="nsew", pady=(0, spacing))
+        history_header = ttk.Frame(history_frame, style="SB.Home.Inner.TFrame")
+        history_header.pack(fill="x")
+        ttk.Label(history_header, text="近期记录", style="SB.Home.CardTitle.TLabel").pack(side="left")
+        ttk.Button(
+            history_header, text="查看全部", style="SB.Home.Link.TButton",
+            command=self.open_health_records,
+        ).pack(side="right")
+        ttk.Label(
+            history_frame, text="本地保存的设备异常记录",
+            style="SB.Home.Muted.TLabel",
+        ).pack(anchor="w", pady=(2, 7))
+        self.history_list = tk.Listbox(
+            history_frame, height=4, activestyle="none", relief="flat",
+            borderwidth=0, highlightthickness=1,
+            **self._history_list_theme_options(),
         )
+        self.history_empty_label = ttk.Label(
+            history_frame, text="暂无已保存异常记录。",
+            style="SB.Home.Muted.TLabel",
+        )
+        self.history_empty_label.pack(anchor="w", fill="x", pady=(8, 0))
+
+        self._dashboard_cards = (page_heading, device, runtime, actions, history_frame)
+        self._dashboard_columns = None
+        self._dashboard_action_columns = None
+        self._dashboard_metric_columns = None
+        self._dashboard_status_columns = None
+        main.bind("<Configure>", self._resize_dashboard_labels, add="+")
+        self.dashboard_canvas.bind("<Configure>", self._layout_dashboard, add="+")
+        self._bind_dashboard_scroll_support(main)
+        self.root.after_idle(self._layout_dashboard)
+        self.root.after_idle(self._resize_dashboard_labels)
         self.root.bind("<Control-k>", lambda _event: self.open_quick_command_center())
+        self.root.bind("<Control-K>", lambda _event: self.open_quick_command_center())
         self.root.bind("<Control-Shift-space>", lambda _event: self.open_quick_control_panel())
+        self._draw_home_brand_motif()
+        self._draw_home_device_mark()
+        self._update_home_status_style()
+
+    def _draw_home_device_mark(self) -> None:
+        """Draw a neutral local-device silhouette without implying hardware data."""
+        canvas = getattr(self, "home_device_mark", None)
+        if canvas is None:
+            return
+        palette = ui_palette(self.ui_preferences)
+        dark = self.ui_preferences.theme == "dark"
+        try:
+            width = max(64, int(canvas.winfo_width()))
+            height = max(48, int(canvas.winfo_height()))
+            canvas.configure(background=palette["surface"])
+            canvas.delete("all")
+            left, right = 10, width - 10
+            top, bottom = 6, height - 15
+            outline = "#46556B" if dark else "#AAB8D0"
+            screen = "#34425A" if dark else "#E6EDFA"
+            base = "#71819B" if dark else "#9AA9C0"
+            canvas.create_rectangle(
+                left, top, right, bottom, fill=screen,
+                outline=outline, width=1,
+            )
+            canvas.create_rectangle(
+                left + 4, top + 4, right - 4, bottom - 4,
+                fill=palette["surface"], outline="",
+            )
+            canvas.create_polygon(
+                left - 7, bottom + 1, right + 7, bottom + 1,
+                right + 12, height - 5, left - 12, height - 5,
+                fill=base, outline="",
+            )
+            canvas.create_line(
+                left - 7, height - 4, right + 7, height - 4,
+                fill="#5574DB" if not dark else "#A9B8F5", width=2,
+            )
+        except tk.TclError:
+            pass
+
+    def _refresh_home_sample_summary(self) -> None:
+        """Present the existing freshness and timestamp without repeating the time."""
+        variable = getattr(self, "home_sample_summary_var", None)
+        if variable is None:
+            return
+        try:
+            freshness = str(self.freshness_var.get()).strip()
+            sample_time = str(self.sample_time_var.get()).strip()
+            if sample_time.startswith("最近样本："):
+                sample_time = sample_time.removeprefix("最近样本：").strip()
+            if sample_time:
+                if freshness.startswith("实时采样"):
+                    state = "实时"
+                elif "非实时" in freshness:
+                    state = "非实时"
+                else:
+                    state = freshness or "状态未知"
+                summary = f"{state} · {sample_time}"
+            else:
+                summary = freshness or "状态未知"
+            variable.set(summary)
+        except (AttributeError, tk.TclError):
+            pass
+
+    def _sync_home_reason_visibility(self) -> None:
+        """Hide an empty explanation row; restore it before device details when needed."""
+        label = getattr(self, "reason_label", None)
+        detail = getattr(self, "home_device_detail_button", None)
+        variable = getattr(self, "reason_var", None)
+        if label is None or detail is None or variable is None:
+            return
+        try:
+            if str(variable.get()).strip():
+                if not label.winfo_manager():
+                    label.pack(before=detail, anchor="w", pady=(4, 0))
+            elif label.winfo_manager():
+                label.pack_forget()
+        except tk.TclError:
+            pass
+
+    def _draw_home_brand_motif(self) -> None:
+        """Draw a small, static brand landscape with native Canvas primitives."""
+        palette = ui_palette(self.ui_preferences)
+        dark = self.ui_preferences.theme == "dark"
+        amber = "#D9A052" if dark else "#E9AD62"
+        hill_back = "#303D52" if dark else "#EDF2FB"
+        hill_front = "#2A374B" if dark else "#E5EBF6"
+        canvases = (
+            getattr(self, "home_brand_motif", None),
+            getattr(self, "sidebar_brand_motif", None),
+        )
+        for canvas in canvases:
+            if canvas is None:
+                continue
+            try:
+                width = max(1, canvas.winfo_width())
+                height = max(1, canvas.winfo_height())
+                canvas.configure(background=palette["bg"])
+                canvas.delete("all")
+                if width < 20 or height < 20:
+                    continue
+                sun_x, sun_y = width * 0.78, height * 0.36
+                radius = min(17, max(9, height * 0.19))
+                canvas.create_oval(
+                    sun_x - radius, sun_y - radius, sun_x + radius, sun_y + radius,
+                    fill=amber, outline="", tags=("home-brand",),
+                )
+                canvas.create_polygon(
+                    0, height * 0.78, width * 0.25, height * 0.64,
+                    width * 0.47, height * 0.76, width * 0.73, height * 0.49,
+                    width, height * 0.68, width, height, 0, height,
+                    fill=hill_back, outline="", smooth=True, splinesteps=12,
+                    tags=("home-brand",),
+                )
+                canvas.create_polygon(
+                    0, height * 0.88, width * 0.29, height * 0.71,
+                    width * 0.57, height * 0.86, width * 0.8, height * 0.69,
+                    width, height * 0.82, width, height, 0, height,
+                    fill=hill_front, outline="", smooth=True, splinesteps=12,
+                    tags=("home-brand",),
+                )
+                if canvas is getattr(self, "sidebar_brand_motif", None):
+                    x = width * 0.22
+                    base = height * 0.82
+                    top = height * 0.47
+                    canvas.create_polygon(
+                        x - 5, base, x + 5, base, x + 3, top,
+                        x - 3, top, fill=amber, outline="", tags=("home-brand",),
+                    )
+                    canvas.create_rectangle(
+                        x - 7, top - 4, x + 7, top,
+                        fill=amber, outline="", tags=("home-brand",),
+                    )
+                    canvas.create_polygon(
+                        x - 5, top - 4, x, top - 10, x + 5, top - 4,
+                        fill=amber, outline="", tags=("home-brand",),
+                    )
+            except tk.TclError:
+                continue
+
+
+    def _update_dashboard_scrollregion(self, _event=None) -> None:
+        try:
+            self.dashboard_canvas.configure(scrollregion=self.dashboard_canvas.bbox("all"))
+            self._update_dashboard_scrollbar_visibility()
+        except tk.TclError:
+            pass
+
+    def _resize_dashboard_content(self, event) -> None:
+        try:
+            self.dashboard_canvas.itemconfigure(self._dashboard_canvas_window, width=max(1, event.width))
+            self._layout_dashboard(event)
+            self.dashboard_canvas.configure(scrollregion=self.dashboard_canvas.bbox("all"))
+        except tk.TclError:
+            pass
+
+    def _layout_dashboard(self, event=None) -> None:
+        """Reflow the home grid without replacing any focused or stateful controls."""
+        canvas = getattr(self, "dashboard_canvas", None)
+        if canvas is None:
+            return
+        try:
+            width = int(getattr(event, "width", 0) or canvas.winfo_width())
+            width = max(1, width)
+            columns = 2 if width >= 580 else 1
+            action_columns = 2 if width >= 420 else 1
+            metric_columns = 3 if width >= 560 else 2 if width >= 420 else 1
+            status_columns = 3 if width >= 560 else 2 if width >= 420 else 1
+            if columns != self._dashboard_columns:
+                for column in range(2):
+                    self.dashboard_main.grid_columnconfigure(
+                        column, weight=1 if column < columns else 0,
+                        uniform="dashboard" if columns == 2 else "",
+                    )
+                placements = (
+                    (0, 0, 0, 2),  # heading
+                    (1, 1, 0, 1),  # device
+                    (2, 1, 1, 1),  # runtime
+                    (3, 2, 0, 1),  # actions
+                    (4, 2, 1, 1),  # recent records
+                )
+                if columns == 1:
+                    placements = tuple((index, index, 0, 1) for index in range(5))
+                for card_index, row, column, span in placements:
+                    card = self._dashboard_cards[card_index]
+                    if columns == 2 and card_index in (1, 3):
+                        padx = (0, self._home_spacing // 2)
+                    elif columns == 2 and card_index in (2, 4):
+                        padx = (self._home_spacing // 2, 0)
+                    else:
+                        padx = 0
+                    card.grid_configure(
+                        row=row, column=column, columnspan=span,
+                        sticky="nsew", padx=padx, pady=(0, self._home_spacing),
+                    )
+                self._dashboard_columns = columns
+            if action_columns != self._dashboard_action_columns:
+                for column in range(2):
+                    self.dashboard_actions.grid_columnconfigure(
+                        column, weight=1 if column < action_columns else 0,
+                        uniform="dashboard-actions" if action_columns == 2 else "",
+                    )
+                for index, tile in enumerate(self.dashboard_action_tiles):
+                    column = index % action_columns
+                    tile.grid_configure(
+                        row=index // action_columns, column=column,
+                        sticky="nsew",
+                        padx=(0 if column == 0 else 7, 0),
+                        pady=(0 if index < action_columns else 7, 0),
+                    )
+                self._dashboard_action_columns = action_columns
+            if metric_columns != self._dashboard_metric_columns:
+                for column in range(4):
+                    self.dashboard_metric_frame.grid_columnconfigure(
+                        column, weight=1 if column < metric_columns else 0,
+                        uniform=(
+                            "dashboard-metrics"
+                            if metric_columns > 1 and column < metric_columns else ""
+                        ),
+                    )
+                for index, tile in enumerate(self.dashboard_metric_tiles):
+                    column = index % metric_columns
+                    tile.grid_configure(
+                        row=index // metric_columns, column=column,
+                        sticky="ew",
+                        padx=(0 if column == 0 else 6, 0),
+                        pady=(0 if index < metric_columns else 6, 0),
+                    )
+                self._dashboard_metric_columns = metric_columns
+            if status_columns != self._dashboard_status_columns:
+                for column in range(3):
+                    self.dashboard_runtime_status_frame.grid_columnconfigure(
+                        column, weight=1 if column < status_columns else 0,
+                        uniform=(
+                            "dashboard-status"
+                            if status_columns > 1 and column < status_columns else ""
+                        ),
+                    )
+                if status_columns == 3:
+                    placements = ((0, 0, 1), (0, 1, 1), (0, 2, 1))
+                elif status_columns == 2:
+                    placements = ((0, 0, 2), (1, 0, 1), (1, 1, 1))
+                else:
+                    placements = ((0, 0, 1), (1, 0, 1), (2, 0, 1))
+                for tile, (row, column, span) in zip(
+                    self.dashboard_runtime_status_tiles, placements,
+                ):
+                    tile.grid_configure(
+                        row=row, column=column, columnspan=span, sticky="nsew",
+                        padx=(0 if column == 0 else 5, 0),
+                        pady=(0 if row == 0 else 5, 0),
+                    )
+                self._dashboard_status_columns = status_columns
+            self._resize_dashboard_labels()
+            self.dashboard_main.update_idletasks()
+            self.dashboard_canvas.configure(scrollregion=self.dashboard_canvas.bbox("all"))
+            self._update_dashboard_scrollbar_visibility()
+        except (tk.TclError, AttributeError, TypeError, ValueError):
+            pass
+
+
+    def _update_dashboard_scrollbar_visibility(self) -> None:
+        try:
+            bounds = self.dashboard_canvas.bbox("all")
+            if not bounds or self.dashboard_canvas.winfo_height() <= 1:
+                return
+            content_height = bounds[3] - bounds[1]
+            if content_height > self.dashboard_canvas.winfo_height() + 1:
+                if not self.dashboard_scrollbar.winfo_ismapped():
+                    self.dashboard_scrollbar.grid()
+            elif self.dashboard_scrollbar.winfo_ismapped():
+                self.dashboard_scrollbar.grid_remove()
+        except tk.TclError:
+            pass
+
+    def _bind_dashboard_scroll_support(self, widget) -> None:
+        try:
+            # Native scrollable controls keep their class bindings; otherwise the
+            # dashboard callback would return "break" before they can scroll.
+            if not isinstance(widget, tk.Listbox):
+                widget.bind("<MouseWheel>", self._scroll_dashboard, add="+")
+                widget.bind("<Button-4>", self._scroll_dashboard, add="+")
+                widget.bind("<Button-5>", self._scroll_dashboard, add="+")
+            widget.bind("<FocusIn>", self._reveal_dashboard_focus, add="+")
+            for child in widget.winfo_children():
+                self._bind_dashboard_scroll_support(child)
+        except tk.TclError:
+            pass
+
+    def _scroll_dashboard(self, event):
+        try:
+            number = getattr(event, "num", None)
+            if number == 4:
+                amount = -1
+            elif number == 5:
+                amount = 1
+            else:
+                delta = int(getattr(event, "delta", 0) or 0)
+                amount = -1 if delta > 0 else 1
+                if delta and abs(delta) >= 120:
+                    amount = -max(1, abs(delta) // 120) if delta > 0 else max(1, abs(delta) // 120)
+            self.dashboard_canvas.yview_scroll(amount, "units")
+        except (tk.TclError, TypeError, ValueError):
+            pass
+        return "break"
+
+    def _reveal_dashboard_focus(self, event) -> None:
+        try:
+            widget = event.widget
+            top = self.dashboard_canvas.canvasy(
+                widget.winfo_rooty() - self.dashboard_canvas.winfo_rooty(),
+            )
+            bottom = top + max(1, widget.winfo_height())
+            visible_top = self.dashboard_canvas.canvasy(0)
+            visible_height = max(1, self.dashboard_canvas.winfo_height())
+            visible_bottom = visible_top + visible_height
+            content_height = max(1, self.dashboard_main.winfo_height())
+            if top < visible_top:
+                self.dashboard_canvas.yview_moveto(max(0.0, top / content_height))
+            elif bottom > visible_bottom:
+                target = max(0.0, (bottom - visible_height) / content_height)
+                self.dashboard_canvas.yview_moveto(min(1.0, target))
+        except (AttributeError, tk.TclError, TypeError, ValueError):
+            pass
+
+    def _resize_dashboard_labels(self, _event=None) -> None:
+        main = getattr(self, "dashboard_main", None)
+        labels = getattr(self, "_dashboard_wrapped_labels", ())
+        if main is None:
+            return
+        column_count = getattr(self, "_dashboard_columns", 2) or 1
+        width = max(180, main.winfo_width() - 36) if column_count == 1 else max(180, (main.winfo_width() - 72) // 2)
+        for label in labels:
+            try:
+                label.configure(wraplength=width)
+            except tk.TclError:
+                pass
+        try:
+            device_width = max(180, self.home_device_card.winfo_width() - 2 * 12)
+            sample_width = max(72, (device_width - 10) // 2 - 16)
+            self.home_sample_value_label.configure(wraplength=sample_width)
+
+            action_width = max(140, self.home_actions_card.winfo_width() - 2 * 12)
+            action_columns = max(1, getattr(self, "_dashboard_action_columns", 2) or 1)
+            tile_width = max(100, (action_width - 7 * (action_columns - 1)) // action_columns - 12)
+            for label in self.dashboard_action_descriptions:
+                label.configure(wraplength=tile_width)
+
+            runtime_width = max(180, self.home_runtime_card.winfo_width() - 2 * 12)
+            status_columns = max(1, getattr(self, "_dashboard_status_columns", 2) or 1)
+            status_width = max(72, (runtime_width - 5 * (status_columns - 1)) // status_columns - 14)
+            for label in self.dashboard_runtime_value_labels:
+                label.configure(wraplength=status_width)
+        except (AttributeError, tk.TclError, TypeError, ValueError):
+            pass
 
     def _track_future(self, future: Future) -> None:
         with self._pending_futures_lock:
@@ -726,322 +1537,6 @@ class SuperBrainApp:
     def _release_personal_skill_center(self) -> None:
         self._personal_skill_window = None
 
-    def _submit_home_prompt(self, _event=None):
-        """Move a volatile draft into the existing manual AI panel; never send it."""
-        text = self.task_input_var.get()
-        if not text.strip():
-            messagebox.showinfo("本地助手输入", "请先输入一段文本；尚未执行或发送任何内容。", parent=self.root)
-            return "break"
-        from .local_ai import MAX_PROMPT_BYTES
-        try:
-            size = len(text.encode("utf-8", errors="strict"))
-        except UnicodeEncodeError:
-            messagebox.showwarning("本地助手输入", "文本不能按 UTF-8 编码；没有转交内容。", parent=self.root)
-            return "break"
-        if size > MAX_PROMPT_BYTES:
-            messagebox.showwarning("本地助手输入", "文本超过 8 KiB 上限；没有转交内容。", parent=self.root)
-            return "break"
-        existing = self._local_ai_window
-        if existing is not None and hasattr(existing, "has_prompt_text"):
-            try:
-                if existing.has_prompt_text() and not messagebox.askyesno(
-                    "替换手动输入",
-                    "本机 AI 面板已有未清除文本。是否用当前草稿替换？文本不会自动发送。",
-                    parent=self.root,
-                ):
-                    return "break"
-            except (tk.TclError, AttributeError):
-                pass
-        self.open_local_ai_center(initial_prompt=text)
-        self.task_input_var.set("")
-        return "break"
-
-    def open_local_ai_center(self, *, initial_prompt: str | None = None):
-        if self._local_ai_window is not None:
-            try:
-                if self._local_ai_window.window.winfo_exists():
-                    self._local_ai_window.window.lift()
-                    if initial_prompt is not None and hasattr(self._local_ai_window, "set_prompt_text"):
-                        self._local_ai_window.set_prompt_text(initial_prompt)
-                    return self._local_ai_window
-            except tk.TclError:
-                self._local_ai_window = None
-        from .local_ai_gui import LocalAIWindow
-        service = self._get_local_ai_service()
-        self._local_ai_window = LocalAIWindow(
-            self.root, service, on_close=self._release_local_ai_center,
-        )
-        try:
-            self._local_ai_window.on_state_change = self._local_ai_state_changed
-        except (AttributeError, TypeError):
-            pass
-        if initial_prompt is not None and hasattr(self._local_ai_window, "set_prompt_text"):
-            self._local_ai_window.set_prompt_text(initial_prompt)
-        if getattr(self, "_dashboard_ready", False):
-            self._refresh_control_status()
-            self._refresh_control_views()
-        return self._local_ai_window
-
-    def _get_local_ai_service(self):
-        """Return the single G5 service shared by manual and AI-Core panels."""
-        if getattr(self, "_local_ai_service", None) is None:
-            from .local_ai import LocalAIService
-            self._local_ai_service = LocalAIService(
-                self.store.database_path, self.config.sample_interval_seconds,
-            )
-        return self._local_ai_service
-
-    def open_ai_core_center(self) -> None:
-        if self._ai_core_window is not None:
-            try:
-                if self._ai_core_window.window.winfo_exists():
-                    self._ai_core_window.window.lift()
-                    self._ai_core_window.window.focus_set()
-                    return
-            except tk.TclError:
-                self._ai_core_window = None
-                self._ai_core_service = None
-        from .ai_core import AICoreService
-        from .ai_core_gui import AICoreWindow
-        from .ai_personalization import (
-            CollaborationPreferencesStore, PersonalContextService,
-        )
-        from .personal_knowledge import PersonalKnowledgeService
-        from .personal_skill_templates import PersonalSkillTemplateService
-        task_service = getattr(self, "task_service", None)
-        workflow_service = getattr(self, "workflow_service", None)
-        personal_context = None
-        if task_service is not None and workflow_service is not None:
-            personal_context = PersonalContextService(
-                PersonalKnowledgeService(self.store.database_path, self.data_dir),
-                PersonalSkillTemplateService(
-                    self.store, task_service, self.data_dir, workflow_service,
-                ),
-            )
-        collaboration_preferences = CollaborationPreferencesStore(self.data_dir)
-        service = AICoreService(
-            self._get_local_ai_service(), self.store.database_path, self.data_dir,
-            self.config.sample_interval_seconds,
-            skill_registry=getattr(getattr(self, "task_service", None), "skills", None),
-            personal_context_service=personal_context,
-            collaboration_preferences_store=collaboration_preferences,
-        )
-        self._ai_core_service = service
-        self._ai_core_window = AICoreWindow(
-            self.root, service,
-            on_close=self._release_ai_core_center,
-            on_state_change=self._local_ai_state_changed,
-            on_worker_started=self._register_ai_core_worker,
-            on_worker_finished=self._forget_ai_core_worker,
-            workflow_options_provider=self._ai_core_workflow_options,
-            on_start_selected_workflow=self._start_ai_core_selected_workflow,
-            workflow_run_status_provider=self._ai_core_workflow_run_status,
-            on_open_workflow_run=self._open_ai_core_workflow_run,
-            personal_context_service=personal_context,
-            collaboration_preferences_store=collaboration_preferences,
-        )
-
-    def _ai_core_workflow_options(self):
-        """Build local workflow choices without exposing paths to the model."""
-        from .ai_core import (
-            WorkflowSelection, workflow_authorization_fingerprint,
-            workflow_target_authorization_fingerprint,
-        )
-
-        choices = []
-        try:
-            workflow_skill_enabled = bool(self.task_service.skills.get("workflow.engine").enabled)
-        except (ValueError, sqlite3.Error):
-            workflow_skill_enabled = False
-        for row in self.workflow_service.list_workflows(limit=100):
-            workflow_id = str(row["workflow_id"])
-            version = int(row["version"])
-            definition_json = str(row.get("definition_json", ""))
-            enabled = bool(row["enabled"])
-            authorized_version = (int(row["authorized_version"])
-                                  if row["authorized_version"] is not None else None)
-            deleted_at = row.get("deleted_at_utc")
-            skill_row = self.store.get_skill("workflow.engine")
-            event_row = self.store.connection.execute(
-                "SELECT COALESCE(MAX(event_id), 0) FROM workflow_config_events WHERE workflow_id = ?",
-                (workflow_id,),
-            ).fetchone()
-            target_fingerprint = workflow_target_authorization_fingerprint(
-                self.store.connection, definition_json,
-            )
-            fingerprint = workflow_authorization_fingerprint(
-                workflow_id=workflow_id, name=str(row["name"]), version=version,
-                authorized_version=authorized_version, enabled=enabled,
-                deleted_at_utc=str(deleted_at) if deleted_at is not None else None,
-                definition_json=definition_json, workflow_skill_enabled=workflow_skill_enabled,
-                workflow_skill_updated_at=(str(skill_row["updated_at_utc"]) if skill_row else ""),
-                latest_config_event_id=int(event_row[0]) if event_row else 0,
-                target_authorization_fingerprint=target_fingerprint,
-            )
-            definition = row.get("definition")
-            steps = definition.get("steps", []) if isinstance(definition, dict) else []
-            summary = tuple(
-                f"{str(step.get('id', '未知'))[:32]}：{str(step.get('type', '未知'))[:40]}"
-                for step in steps[:8] if isinstance(step, dict)
-            )
-            has_launch = any(
-                isinstance(step, dict) and step.get("type") == "workspace_launch" for step in steps
-            )
-            available = bool(
-                workflow_skill_enabled and enabled and authorized_version == version
-                and row.get("definition_error") is None
-            )
-            reason = ""
-            if not workflow_skill_enabled:
-                available, reason = False, "本地工作流技能已停用"
-            elif row.get("definition_error") is not None:
-                available, reason = False, "工作流定义无法验证"
-            elif not enabled or authorized_version != version:
-                available, reason = False, "工作流未启用或当前版本未授权"
-            elif has_launch and sys.platform != "win32":
-                available, reason = False, "当前平台不支持工作空间启动交接"
-            elif has_launch:
-                available, reason = self._ai_core_workspace_targets_authorized(steps)
-                if not available:
-                    reason = "工作空间目标授权或状态无法验证"
-            choices.append(WorkflowSelection(
-                workflow_id, str(row["name"]), version, fingerprint, target_fingerprint,
-                available, reason, summary, has_launch,
-            ))
-        return tuple(choices)
-
-    def _ai_core_workspace_targets_authorized(self, steps) -> tuple[bool, str]:
-        """Read-only preflight for a selected workflow's existing launch targets."""
-        try:
-            if not self.task_service.skills.get("workspace.launch").enabled:
-                return False, "workspace_skill_disabled"
-            workspaces = {
-                str(step.get("workspace_id")) for step in steps
-                if isinstance(step, dict) and step.get("type") == "workspace_launch"
-            }
-            if not workspaces:
-                return True, ""
-            for workspace_id in workspaces:
-                workspace = self.store.workspace(workspace_id)
-                if workspace is None or not bool(workspace["enabled"]):
-                    return False, "workspace_unavailable"
-                items = self.store.workspace_items(workspace_id)
-                if not items:
-                    return False, "workspace_empty"
-                for item in items:
-                    target_type, target_id = str(item["target_type"]), int(item["target_id"])
-                    if target_type == "application":
-                        self.task_service.permissions.check_application_launch("app.launch", target_id)
-                    elif target_type == "directory":
-                        self.task_service.permissions.check_file_directory(
-                            "filesystem.open_directory", target_id, "filesystem.open_directory",
-                        )
-                    else:
-                        return False, "workspace_target_type_unknown"
-            return True, ""
-        except Exception:
-            return False, "workspace_target_authorization_unknown"
-
-    def _start_ai_core_selected_workflow(self, selection) -> str | None:
-        current = next((item for item in self._ai_core_workflow_options()
-                        if item.workflow_id == selection.workflow_id), None)
-        if (current is None or not current.available or current.version != selection.version
-                or current.authorization_fingerprint != selection.authorization_fingerprint):
-            messagebox.showwarning(
-                "工作流不可用", "所选工作流的版本、权限或目标状态已变化。没有创建运行任务，请重新检查。",
-                parent=self.root,
-            )
-            return None
-        return self.open_workflow_center(
-            select_workflow_id=selection.workflow_id,
-            start_selected_workflow=True,
-            expected_workflow_version=selection.version,
-        )
-
-    def _ai_core_workflow_run_status(self, run_id: str):
-        connection = None
-        try:
-            uri = self.store.database_path.resolve().as_uri() + "?mode=ro"
-            connection = sqlite3.connect(uri, uri=True, timeout=0.15)
-            connection.row_factory = sqlite3.Row
-            connection.execute("PRAGMA query_only = ON")
-            connection.execute("PRAGMA busy_timeout = 150")
-            run = connection.execute(
-                "SELECT run_id, workflow_name, workflow_version, state FROM workflow_runs WHERE run_id = ?",
-                (run_id,),
-            ).fetchone()
-            if run is None:
-                return None
-            safe_steps = []
-            for item in connection.execute(
-                """SELECT step_id, step_type, state, verification_status
-                     FROM workflow_run_steps WHERE run_id = ? ORDER BY step_order LIMIT 8""",
-                (run_id,),
-            ):
-                safe_steps.append({
-                    "step_id": str(item["step_id"])[:40],
-                    "type": str(item["step_type"])[:40],
-                    "state": str(item["state"])[:40],
-                    "verification_status": str(item["verification_status"])[:40],
-                })
-            return {
-                "run_id": str(run["run_id"]), "state": str(run["state"]),
-                "workflow_name": str(run["workflow_name"])[:100],
-                "workflow_version": int(run["workflow_version"]),
-                "steps": tuple(safe_steps),
-            }
-        except (sqlite3.Error, OSError, TypeError, ValueError):
-            return None
-        finally:
-            if connection is not None:
-                try:
-                    connection.close()
-                except sqlite3.Error:
-                    pass
-
-    def _open_ai_core_workflow_run(self, run_id: str, workflow_id: str) -> None:
-        self.open_workflow_center(select_workflow_id=workflow_id, select_run_id=run_id)
-
-    def _register_ai_core_worker(self, worker: threading.Thread) -> None:
-        with self._ai_core_workers_lock:
-            self._ai_core_workers.add(worker)
-
-    def _forget_ai_core_worker(self, worker: threading.Thread) -> None:
-        with self._ai_core_workers_lock:
-            self._ai_core_workers.discard(worker)
-
-    def _release_ai_core_center(self) -> None:
-        self._ai_core_window = None
-        self._ai_core_service = None
-
-    def _local_ai_state_changed(self) -> None:
-        """Synchronize both panels around the shared G5 session generation."""
-        if getattr(self, "_local_ai_window", None) is not None:
-            try:
-                self._local_ai_window.sync_shared_state()
-            except (tk.TclError, AttributeError):
-                pass
-        if getattr(self, "_ai_core_window", None) is not None:
-            try:
-                self._ai_core_window.shared_local_ai_state_changed()
-            except (tk.TclError, AttributeError):
-                pass
-        if not getattr(self, "_closing", False) and getattr(self, "_dashboard_ready", False):
-            self._refresh_control_status()
-            try:
-                self.root.after_idle(self._refresh_control_views)
-            except tk.TclError:
-                pass
-
-    def _release_local_ai_center(self) -> None:
-        self._local_ai_window = None
-        if not getattr(self, "_closing", False) and getattr(self, "_dashboard_ready", False):
-            self._refresh_control_status()
-            try:
-                self.root.after_idle(self._refresh_control_views)
-            except tk.TclError:
-                pass
-
     def open_settings_center(self) -> None:
         existing = getattr(self, "_settings_window", None)
         if raise_if_open(existing):
@@ -1094,9 +1589,20 @@ class SuperBrainApp:
 
     def _apply_ui_preferences(self) -> None:
         apply_preferences(ttk.Style(self.root), self.root, self.ui_preferences)
+        self._configure_dashboard_styles(ttk.Style(self.root))
+        try:
+            palette = ui_palette(self.ui_preferences)
+            self.dashboard_canvas.configure(background=palette["bg"])
+            self.history_list.configure(**self._history_list_theme_options())
+            file_workspace = getattr(self, "_file_workspace", None)
+            refresh_file_theme = getattr(file_workspace, "apply_theme_background", None)
+            if callable(refresh_file_theme):
+                refresh_file_theme(palette["bg"])
+        except (AttributeError, tk.TclError):
+            pass
         self._brand_logo = apply_brand(self.root, theme=self.ui_preferences.theme)
         self.header_logo_image = load_brand_image(
-            self.root, theme=self.ui_preferences.theme, role="A2",
+            self.root, theme=self.ui_preferences.theme, role="A3",
         )
         try:
             self.preferences_note_var.set("")
@@ -1105,10 +1611,8 @@ class SuperBrainApp:
         except (tk.TclError, AttributeError):
             pass
         try:
-            if self.ui_preferences.theme == "dark":
-                self.history_list.configure(background="#222e3e", foreground="#e7edf5", selectbackground="#35577a")
-            else:
-                self.history_list.configure(background="#ffffff", foreground="#26364a", selectbackground="#dceaff")
+            self._draw_home_brand_motif()
+            self._draw_home_device_mark()
         except (AttributeError, tk.TclError):
             pass
         if self._quick_control_panel is not None:
@@ -1116,7 +1620,8 @@ class SuperBrainApp:
                 self._quick_control_panel.refresh()
             except Exception:
                 pass
-        self._refresh_settings_window()
+        # SettingsCenterWindow applies the same preference event after this
+        # callback returns. Rebuilding it here destroys the active combobox.
 
     def _settings_control_values(self) -> dict[str, bool | None]:
         settings = self._ui_status_snapshot.get("advice_settings") if isinstance(self._ui_status_snapshot, dict) else None
@@ -1198,11 +1703,6 @@ class SuperBrainApp:
             settings_provider=self._settings_control_values,
             preferences_provider=lambda: self._load_ui_preferences_from_disk()[0],
             on_toggle=self._save_scenario_control,
-            on_ai=self._quick_panel_ai_action,
-            ai_active_provider=lambda: bool(
-                self._local_ai_window is not None
-                and getattr(getattr(self._local_ai_window, "service", None), "enabled", False)
-            ),
             routes=routes,
             on_close=self._release_quick_control_panel,
         )
@@ -1210,43 +1710,8 @@ class SuperBrainApp:
     def _release_quick_control_panel(self) -> None:
         self._quick_control_panel = None
 
-    def _quick_panel_ai_action(self) -> None:
-        panel = self._local_ai_window
-        if panel is None:
-            self.open_local_ai_center()
-            return
-        try:
-            if not panel.window.winfo_exists():
-                self._local_ai_window = None
-                self.open_local_ai_center()
-                return
-        except tk.TclError:
-            self._local_ai_window = None
-            self.open_local_ai_center()
-            return
-        if not getattr(panel.service, "enabled", False):
-            panel.window.deiconify()
-            panel.window.lift()
-            panel.window.focus_set()
-            return
-        token = getattr(panel, "_active_token", None)
-        phase = getattr(token, "phase", "") if token is not None else ""
-        possibly_sent = phase in {"sending_prompt", "awaiting_model_response", "reading_prompt_response"}
-        if getattr(panel, "_busy", False) and not messagebox.askyesno(
-            "关闭本机 AI 面板", "请求正在处理中。关闭会走原取消路径；已发送请求的外部结果可能未知。仍要关闭吗？",
-            parent=panel.window,
-        ):
-            return
-        panel.close(confirm_busy=False)
-        if possibly_sent and not self._closing:
-            messagebox.showinfo(
-                "本机 AI 结果未知", "面板已关闭。已发送请求的外部服务可能仍在处理，结果状态未知；掌灯没有自动重试。",
-                parent=self.root,
-            )
-
     def _open_settings_route(self, route_id: str) -> None:
         routes = {
-            "local_ai": self.open_local_ai_center,
             "scenarios": self.open_scenario_center,
             "coordination": self.open_coordination_center,
             "workflow": self.open_workflow_center,
@@ -1271,16 +1736,14 @@ class SuperBrainApp:
     def _settings_status_projection(self) -> dict[str, str]:
         status = self._refresh_control_status()
         preferences = getattr(self, "ui_preferences", DEFAULT_PREFERENCES)
-        preferences_file = getattr(self, "ui_preferences_path", "本地 UI 偏好文件")
         schema_version = getattr(self, "_ui_status_snapshot", {}).get("schema_version")
         schema_label = (
-            f"SQLite schema v{schema_version}（只读检查）。"
-            if type(schema_version) is int else "数据库结构版本无法检查；未执行迁移。"
+            "已读取本地数据结构信息；没有修改任何数据。"
+            if type(schema_version) is int else "暂时无法检查本地数据结构；没有修改任何数据。"
         )
         result = {
-            "ai.status": f"{status.ai}；无自动连接或发送。",
             "proactive.status": status.proactive,
-            "proactive.pause": "从数据库读取暂停状态；切换后会回读验证。",
+            "proactive.pause": "暂停状态保存在本机；修改后会确认是否保存成功。",
             "notifications.dnd": status.do_not_disturb,
             "approvals.count": status.approvals,
             "device.sample": (
@@ -1289,27 +1752,26 @@ class SuperBrainApp:
             ),
             "advanced.schema": schema_label,
             "appearance.theme": (
-                f"当前为{'深色' if preferences.theme == 'dark' else '浅色'}主题；只影响掌灯界面。"
-                f"本地偏好文件：{preferences_file}。"
+                f"当前界面使用{'深色' if preferences.theme == 'dark' else '浅色'}主题；"
+                "主题仅影响掌灯界面。"
             ),
             "appearance.density": f"当前为{'紧凑' if preferences.density == 'compact' else '标准'}控件间距。",
-            "appearance.shortcuts": "快捷入口顺序与显示保存在本机偏好文件；Ctrl+K 命令中心保持不变。",
+            "appearance.shortcuts": "可调整常用入口的顺序和显示状态；Ctrl+K 命令中心保持不变。",
         }
         route_labels = {
-            "ai.manual": "复用本机 AI 手动面板；仍需手动启用、预览和逐次确认。",
-            "proactive.manage": "现有情境建议面板；配置状态由原服务读取。",
-            "approvals.queue": "已接入原任务协调服务；权限在执行时复核。",
-            "approvals.workflows": "已接入原工作流服务；审批绑定原运行版本。",
-            "privacy.personal": "已接入独立本地资料中心；本页不读取正文。",
-            "privacy.files": "已接入原本地文件服务；仅按授权目录操作。",
-            "privacy.clipboard": "已接入原主动剪贴板流程；预览与确认不绕过。",
-            "skills.center": "已接入原技能与应用登记；停用和权限由原服务检查。",
-            "skills.workflows": "已接入原工作流服务；使用原版本与审批检查。",
-            "skills.templates": "已接入原模板中心；不在此页执行模板。",
-            "skills.rules": "已接入原自动化规则中心；本页不会触发规则。",
-            "notifications.manage": "已接入原情境面板；不新增后台通知服务。",
-            "device.health": "已接入既有健康诊断与历史趋势。",
-            "advanced.diagnostics": "已接入现有只读自检；导出仍需用户确认。",
+            "proactive.manage": "可查看、暂停或调整已有情境建议；打开面板会显示当前状态。",
+            "approvals.queue": "可查看待处理事项；实际操作前会再次确认权限。",
+            "approvals.workflows": "可查看工作流；确认操作时会核对当前方案。",
+            "privacy.personal": "私人资料仅保存在本机；此页面不会读取正文。",
+            "privacy.files": "仅能操作你已经授权的文件夹。",
+            "privacy.clipboard": "剪贴板内容会先展示预览，由你确认后才写入。",
+            "skills.center": "可查看内置功能状态、应用登记和任务记录；启动应用前仍需单独确认。",
+            "skills.workflows": "可以使用已保存的工作流；执行前须确认当前方案。",
+            "skills.templates": "可以查看个人模板；此处不会运行任何操作。",
+            "skills.rules": "可以管理自动化规则；打开此页不会触发任务。",
+            "notifications.manage": "可以管理情境提醒；不会因此开启新的常驻提醒。",
+            "device.health": "可以查看设备状况及历史变化。",
+            "advanced.diagnostics": "可以检查本机状态；导出文件前会先征求确认。",
         }
         skill_for_entry = {
             "privacy.files": ("file.search", "file.rename"),
@@ -1323,20 +1785,22 @@ class SuperBrainApp:
         registered_skills = getattr(self, "_ui_status_snapshot", {}).get("skills")
         for entry_id, skill_ids in skill_for_entry.items():
             if not isinstance(registered_skills, dict):
-                route_labels[entry_id] = "功能已接入；技能启用状态未知，权限和目标仍由原服务核验。"
+                route_labels[entry_id] = "暂时无法确认该功能是否开启；操作前仍会检查权限和目标。"
                 continue
             missing = [skill_id for skill_id in skill_ids if skill_id not in registered_skills]
             disabled = [skill_id for skill_id in skill_ids if registered_skills.get(skill_id) is False]
             unknown = [skill_id for skill_id in skill_ids if registered_skills.get(skill_id) is None]
             if missing or unknown:
-                route_labels[entry_id] = "功能已接入；技能登记状态未知或配置缺失，没有执行操作。"
+                route_labels[entry_id] = "暂时无法确认该功能是否准备就绪；没有执行任何操作。"
             elif disabled:
-                route_labels[entry_id] = "功能已接入；技能已停用，原执行入口将拒绝调用。"
+                route_labels[entry_id] = "该功能当前已关闭，暂时不能使用。"
             else:
+                # Preserve action-specific plain-language guidance for enabled features.
+                detail = route_labels.get(entry_id, "")
                 route_labels[entry_id] = (
-                    "功能已接入，技能已启用；使用时仍由原权限服务检查目标并逐次确认。"
+                    f"{detail} 该功能已开启；使用前仍需核对目标和权限，并由你确认。"
                 )
-        platform_label = "当前平台：Windows" if platform.system() == "Windows" else "当前平台不支持主程序运行；此为开发环境状态"
+        platform_label = "当前平台：Windows" if platform.system() == "Windows" else "当前系统不支持运行掌灯"
         for entry_id in ("privacy.files", "privacy.clipboard", "skills.center", "skills.workspaces", "skills.windows"):
             route_labels[entry_id] = f"{route_labels.get(entry_id, '状态未知')} {platform_label}。"
         result.update(route_labels)
@@ -1796,7 +2260,7 @@ class SuperBrainApp:
     def _release_feature_navigation(self) -> None:
         self._navigation_window = None
 
-    def _open_navigation_feature(self, feature_id: str) -> None:
+    def _open_navigation_feature(self, feature_id: str) -> tk.Misc | None:
         routes = {
             "device.home": self._show_monitor_home,
             "device.profile": self.open_device_profile,
@@ -1816,14 +2280,43 @@ class SuperBrainApp:
             "clipboard.center": lambda: self.open_automation_center(tab="clipboard"),
             "personal.center": self.open_personal_knowledge_center,
             "personal.skills": self.open_personal_skill_center,
-            "ai.local": self.open_local_ai_center,
             "diagnostics.center": self.open_diagnostic_center,
         }
         route = routes.get(feature_id)
         if route is None:
             messagebox.showwarning("功能导航", "该功能入口已失效；没有执行任何操作。", parent=self.root)
-            return
+            return None
         route()
+
+        # Return the existing review window so the navigator can restore focus
+        # when that window closes. Report generation and the home route have no
+        # child review window and keep their existing behavior.
+        target_windows = {
+            "device.profile": lambda: getattr(self, "_simple_windows", {}).get("device_profile"),
+            "device.trends": lambda: getattr(self, "_simple_windows", {}).get("device_trends"),
+            "device.health": lambda: getattr(self, "_simple_windows", {}).get("health_records"),
+            "files.center": lambda: getattr(self, "_file_workspace", None),
+            "apps.center": lambda: getattr(self, "_skills_window", None),
+            "workspaces.center": lambda: getattr(self, "_automation_window", None),
+            "windows.center": lambda: getattr(self, "_window_center", None),
+            "skills.center": lambda: getattr(self, "_skills_window", None),
+            "rules.center": lambda: getattr(self, "_automation_rules_window", None),
+            "workflows.center": lambda: getattr(self, "_workflow_window", None),
+            "coordination.center": lambda: getattr(self, "_coordination_window", None),
+            "scenario.center": lambda: getattr(self, "_scenario_window", None),
+            "commands.center": lambda: getattr(self, "_quick_command_window", None),
+            "clipboard.center": lambda: getattr(self, "_automation_window", None),
+            "personal.center": lambda: getattr(self, "_personal_knowledge_window", None),
+            "personal.skills": lambda: getattr(self, "_personal_skill_window", None),
+            "diagnostics.center": lambda: getattr(self, "_diagnostics_window", None),
+        }
+        get_target = target_windows.get(feature_id)
+        candidate = get_target() if get_target is not None else None
+        target = getattr(candidate, "window", candidate)
+        try:
+            return target if target is not None and target.winfo_exists() else None
+        except (AttributeError, tk.TclError):
+            return None
 
     def _open_scenario_target(self, target_type: str, target_id: str) -> None:
         """Route a revalidated scenario reference to an existing review UI only."""
@@ -1930,7 +2423,7 @@ class SuperBrainApp:
             try:
                 current_skill = self.task_service.skills.get(command.required_skill)
             except ValueError as exc:
-                messagebox.showwarning("技能不可用", str(exc), parent=self.root)
+                messagebox.showwarning("技能不可用", safe_error_message("当前操作", exc), parent=self.root)
                 return False
             if not current_skill.enabled:
                 messagebox.showwarning(
@@ -1981,8 +2474,6 @@ class SuperBrainApp:
             self.open_personal_knowledge_center()
         elif command.action == "personal_skills":
             self.open_personal_skill_center()
-        elif command.action == "local_ai":
-            self.open_local_ai_center()
         elif command.action == "device_profile":
             self.open_device_profile()
         elif command.action == "device_trends":
@@ -2033,7 +2524,10 @@ class SuperBrainApp:
         if self._closing or not self.controller.running:
             return
         try:
-            previous_sample = self.store.latest_sample()
+            previous_sample_row = self.store.latest_sample()
+            previous_sample = (
+                dict(previous_sample_row) if previous_sample_row is not None else None
+            )
             result = self.controller.tick()
         except Exception as exc:
             self._pause_monitoring_after_error("本地采集或记录", exc)
@@ -2051,9 +2545,9 @@ class SuperBrainApp:
                     errors, "等待任务协调", self.coordination.recheck_waiting,
                 )
                 if (previous_sample is not None
-                        and previous_sample.power_state in {"plugged_in", "unplugged"}
+                        and previous_sample["power_state"] in {"plugged_in", "unplugged"}
                         and sample.power_state in {"plugged_in", "unplugged"}
-                        and previous_sample.power_state != sample.power_state):
+                        and previous_sample["power_state"] != sample.power_state):
                     occurred = sample.timestamp_utc.isoformat(timespec="seconds")
                     self._run_monitor_update(
                         errors,
@@ -2078,7 +2572,7 @@ class SuperBrainApp:
                 )
                 if (transition.started is not None or transition.ended_at is not None
                         or (previous_sample is not None
-                            and previous_sample.power_state != sample.power_state)):
+                            and previous_sample["power_state"] != sample.power_state)):
                     self._run_monitor_update(
                         errors, "情境建议触发", lambda: self._request_scenario_advice("device_state_changed"),
                     )
@@ -2100,12 +2594,29 @@ class SuperBrainApp:
             errors.append((name, exc))
 
     def _show_monitor_update_warning(self, errors: list[tuple[str, Exception]]) -> None:
-        details = "；".join(
-            f"{name}（{type(exc).__name__}）" for name, exc in errors[:4]
-        )
+        stage_labels = {
+            "样本界面更新": "设备信息显示",
+            "诊断状态更新": "设备状态检查",
+            "等待任务协调": "待处理事项检查",
+            "设备提醒更新": "设备提醒检查",
+            "提醒界面更新": "设备提醒显示",
+            "自动化设备观察": "自动化状态检查",
+            "情境建议触发": "情境建议检查",
+            "历史记录界面更新": "历史记录显示",
+        }
+        affected = [stage_labels.get(name, "其他设备信息") for name, _exc in errors[:4]]
+        if len(errors) > 4:
+            affected.append("其他信息")
         try:
-            self.status_var.set("监测仍在运行；部分状态更新失败")
-            self.reason_var.set(f"本次样本已记录；受影响步骤：{details}")
+            self.status_var.set("监测仍在运行；部分信息暂未更新。")
+            if affected:
+                self.reason_var.set(
+                    "本次样本已记录；以下信息暂时无法更新："
+                    + "、".join(affected)
+                    + "。其余监测会继续。"
+                )
+            else:
+                self.reason_var.set("本次样本已记录；其余监测会继续。")
         except Exception:
             # A broken Tk variable must not stop timer recovery.
             pass
@@ -2122,45 +2633,63 @@ class SuperBrainApp:
             self._pause_monitoring_after_error("采样定时器调度", exc)
 
     def _pause_monitoring_after_error(self, stage: str, exc: Exception) -> None:
+        stage_labels = {
+            "本地采集或记录": "设备信息采集",
+            "采样定时器调度": "下次检查安排",
+        }
+        operation = stage_labels.get(stage, "设备状态检查")
         pause_error = None
         try:
             self.controller.pause()
         except Exception as close_exc:
             pause_error = close_exc
         self.after_id = None
-        detail = f"{type(exc).__name__}: {exc}"
-        if pause_error is not None:
-            detail += f"\n关闭当前事件记录也失败：{pause_error}"
         try:
-            self.toggle_button.configure(text="开始监测")
-            self.status_var.set(f"{stage}失败，监测已暂停")
+            paused = not bool(self.controller.running)
+        except Exception:
+            paused = False
+        state_text = (
+            "监测已暂停"
+            if paused else "无法确认监测已暂停，请立即核对监测状态"
+        )
+        detail = (
+            f"{operation}未完成；{state_text}。\n"
+            f"{safe_error_message('监测更新', exc)}"
+        )
+        if pause_error is not None:
+            detail += "\n监测暂停状态需要核对；请重新查看当前状态。"
+        try:
+            self.toggle_button.configure(text="开始监测" if paused else "停止监测")
+            self.status_var.set(f"{operation}未完成；{state_text}。")
             self.reason_var.set(detail)
+            self._update_home_status_style()
         except Exception:
             pass
         try:
-            messagebox.showerror(
-                "最强大脑", f"{stage}失败，监测已暂停：\n{detail}", parent=self.root,
-            )
+            messagebox.showerror("掌灯", detail, parent=self.root)
         except Exception:
             pass
 
     def _render_sample(self, sample: Sample) -> None:
-        self.cpu_var.set(f"CPU 使用率：{_percent(sample.cpu_percent)}")
-        self.freq_var.set(f"CPU 当前频率：{_frequency(sample.cpu_frequency_ghz)}")
+        self.cpu_var.set(_percent(sample.cpu_percent))
+        self.freq_var.set(_frequency(sample.cpu_frequency_ghz))
         if sample.memory_total_bytes is None:
-            self.memory_var.set("物理内存使用率：数据不可用")
+            self.memory_var.set("不可用")
             memory_total = "数据不可用"
         else:
             memory_total = f"{sample.memory_total_bytes / (1024 ** 3):.1f} GiB"
-            self.memory_var.set(f"物理内存使用率：{_percent(sample.memory_percent)}")
-        self.power_var.set(f"电源状态：{_power_label(sample.power_state)}")
+            self.memory_var.set(_percent(sample.memory_percent))
+        self.power_var.set(_power_label(sample.power_state))
         self.computer_var.set(
             f"操作系统：Windows {platform.release()}（当前版本 {platform.version()}）\n"
             f"CPU：{sample.cpu_name or '数据不可用'}\n物理内存总量：{memory_total}"
         )
-        self.sample_time_var.set(f"最近采样时间：{_local_time(sample.timestamp_utc)}")
+        self.sample_time_var.set(f"最近样本：{_local_time(sample.timestamp_utc)}")
         reasons = list(sample.unavailable_reasons.values())
-        self.reason_var.set("数据说明：" + "；".join(dict.fromkeys(reasons[:3])) if reasons else "数据来源：Windows 只读系统 API")
+        self.reason_var.set(
+            "数据说明：" + "；".join(dict.fromkeys(reasons[:3]))
+            if reasons else "数据来自 Windows 设备状态；仅查看，不修改系统设置。"
+        )
 
     def _render_status(self) -> None:
         if not self.controller.running:
@@ -2181,8 +2710,25 @@ class SuperBrainApp:
                 self.status_var.set("当前频率未触发候选规则")
             else:
                 self.status_var.set("观察窗口尚未完成，继续采样")
+        self._update_home_status_style()
         if getattr(self, "_dashboard_ready", False):
             self._refresh_control_status()
+
+    def _update_home_status_style(self) -> None:
+        label = getattr(self, "home_monitor_status_label", None)
+        if label is None:
+            return
+        try:
+            message = str(self.status_var.get())
+            if "异常" in message or "无法确认" in message:
+                style = "SB.Home.StatusAlert.TLabel"
+            elif bool(getattr(getattr(self, "controller", None), "running", False)):
+                style = "SB.Home.StatusActive.TLabel"
+            else:
+                style = "SB.Home.Status.TLabel"
+            label.configure(style=style)
+        except (AttributeError, tk.TclError):
+            pass
 
     def _refresh_control_status(self) -> ControlStatus:
         """Project small read-only values already owned by existing services."""
@@ -2193,60 +2739,46 @@ class SuperBrainApp:
             pass
         self._ui_status_snapshot = snapshot
 
-        ai_enabled = False
-        ai_busy = False
-        ai_detail = None
-        panel = getattr(self, "_local_ai_window", None)
-        if panel is not None:
-            service = getattr(panel, "service", None)
-            value = getattr(service, "enabled", None)
-            ai_enabled = value if type(value) is bool else None
-            ai_busy = bool(getattr(panel, "_busy", False))
-            label = getattr(panel, "status_var", None)
-            if label is not None and hasattr(label, "get"):
-                try:
-                    ai_detail = label.get()
-                except tk.TclError:
-                    ai_detail = None
         status = project_runtime_status(
             sample=getattr(self, "latest_sample", None),
             monitoring=bool(self.controller.running),
             diagnosis=self.status_var.get(),
-            ai_enabled=ai_enabled,
-            ai_busy=ai_busy,
-            ai_detail=ai_detail,
-            ai_panel_open=panel is not None,
             advice_settings=snapshot.get("advice_settings"),
             active_advice_cards=snapshot.get("active_advice_cards"),
             pending_confirmations=snapshot.get("pending_confirmations"),
             sample_interval_seconds=self.config.sample_interval_seconds,
         )
         self.control_status = status
-        self.ai_status_var.set(status.ai)
         self.proactive_status_var.set(status.proactive)
         self.dnd_status_var.set(status.do_not_disturb)
         self.approvals_status_var.set(status.approvals)
-        self.freshness_var.set(f"采样时效：{status.sample_freshness} · {status.captured_at}")
-        sample = getattr(self, "latest_sample", None)
-        if sample is not None and (status.sample_freshness != "新鲜" or not bool(self.controller.running)):
-            prefix = "最近样本（非实时）"
-            self.cpu_var.set(f"{prefix} CPU 使用率：{_percent(sample.cpu_percent)}")
-            self.freq_var.set(f"{prefix} CPU 频率：{_frequency(sample.cpu_frequency_ghz)}")
-            if sample.memory_total_bytes is None:
-                self.memory_var.set(f"{prefix} 内存使用率：数据不可用")
+        freshness = status.sample_freshness
+        captured_at = status.captured_at
+        if sample := getattr(self, "latest_sample", None):
+            if freshness != "新鲜" or not bool(self.controller.running):
+                self.freshness_var.set("最近样本 · 非实时")
             else:
-                self.memory_var.set(f"{prefix} 内存使用率：{_percent(sample.memory_percent)}")
-            self.power_var.set(f"{prefix} 电源状态：{_power_label(sample.power_state)}")
+                self.freshness_var.set(f"实时采样 · {captured_at}")
+        else:
+            self.freshness_var.set("等待首次采样")
+        if sample is not None and (status.sample_freshness != "新鲜" or not bool(self.controller.running)):
+            self.cpu_var.set(_percent(sample.cpu_percent))
+            self.freq_var.set(_frequency(sample.cpu_frequency_ghz))
+            if sample.memory_total_bytes is None:
+                self.memory_var.set("不可用")
+            else:
+                self.memory_var.set(_percent(sample.memory_percent))
+            self.power_var.set(_power_label(sample.power_state))
         return status
 
     def _render_coordination_alert(self) -> None:
         try:
             rows = self.coordination.list_alerts(1)
         except sqlite3.Error:
-            self.alert_var.set("设备提醒：本地提醒记录暂时不可读取")
+            self.alert_var.set("本地提醒记录暂时不可读取")
             return
         if not rows:
-            self.alert_var.set("设备提醒：暂无历史提醒")
+            self.alert_var.set("暂无设备提醒")
             return
         alert = rows[0]
         translated = {
@@ -2254,13 +2786,12 @@ class SuperBrainApp:
             "silenced": "暂时静默（监测仍继续）", "resolved": "已解除",
             "unknown": "状态未知",
         }.get(str(alert["state"]), "状态待核实")
-        self.alert_var.set(
-            f"设备提醒：{translated}｜{alert['title']}｜{alert['reason_code']}"
-        )
+        self.alert_var.set(f"{translated}｜{alert['title']}")
 
     def _render_history(self) -> None:
         self.history_list.delete(0, tk.END)
-        for event in self.store.recent_events(5):
+        events = self.store.recent_events(5)
+        for event in events:
             start = _local_time(event["started_at_utc"])
             if event["status"] == "active":
                 end_text = "进行中"
@@ -2269,8 +2800,12 @@ class SuperBrainApp:
             else:
                 end_text = f"结束于 {_local_time(event['ended_at_utc'])}"
             self.history_list.insert(tk.END, f"疑似异常降频｜开始 {start}｜{end_text}")
-        if self.history_list.size() == 0:
-            self.history_list.insert(tk.END, "暂无异常记录")
+        if not events:
+            self.history_list.pack_forget()
+            self.history_empty_label.pack(anchor="w", fill="x", pady=(8, 0))
+        else:
+            self.history_empty_label.pack_forget()
+            self.history_list.pack(fill="both", expand=True, pady=(8, 0))
 
     def open_skills_center(
         self, *, skill_id: str | None = None, application_id: int | None = None,
@@ -2296,28 +2831,48 @@ class SuperBrainApp:
         window.minsize(850, 580)
         window.transient(self.root)
         window.protocol("WM_DELETE_WINDOW", lambda: self._close_skills_window(window))
-        frame = ttk.Frame(window, padding=12)
+        frame = ttk.Frame(window, padding=12, style="SB.TFrame")
         frame.pack(fill="both", expand=True)
         ttk.Label(
+            frame, text="技能中心与任务记录", style="SB.PageTitle.TLabel",
+        ).pack(anchor="w", pady=(0, 4))
+        ttk.Label(
             frame,
-            text="仅运行随程序审核的内置技能。命令 ID 精确匹配；文件写入需要授权目录、计划预览和逐次确认。",
-            wraplength=1000,
+            text="掌灯内置功能不具备联网权限。文件整理只作用于已授权目录；修改前会展示计划，并由你逐次确认。",
+            wraplength=1000, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(0, 8))
 
         tabs = ttk.Notebook(frame)
         tabs.pack(fill="both", expand=True)
-        skills_tab = ttk.Frame(tabs, padding=8)
-        apps_tab = ttk.Frame(tabs, padding=8)
-        tasks_tab = ttk.Frame(tabs, padding=8)
+        skills_tab = ttk.Frame(tabs, padding=8, style="SB.TFrame")
+        apps_tab = ttk.Frame(tabs, padding=8, style="SB.TFrame")
+        tasks_tab = ttk.Frame(tabs, padding=8, style="SB.TFrame")
         tabs.add(skills_tab, text="技能清单")
         tabs.add(apps_tab, text="授权应用与执行")
         tabs.add(tasks_tab, text="任务日志与权限审计")
 
-        skill_list = tk.Listbox(skills_tab, activestyle="none", height=8)
-        skill_list.pack(fill="x", expand=False)
+        skill_list_frame = ttk.Frame(skills_tab, style="SB.CardInner.TFrame")
+        skill_list_frame.pack(fill="x", expand=False)
+        skill_list = tk.Listbox(skill_list_frame, activestyle="none", height=8)
+        skill_list_vscroll = ttk.Scrollbar(skill_list_frame, orient="vertical", command=skill_list.yview)
+        skill_list.configure(yscrollcommand=skill_list_vscroll.set)
+        skill_list_vscroll.pack(side="right", fill="y")
+        skill_list.pack(side="left", fill="x", expand=True)
+        skill_empty_label = ttk.Label(
+            skill_list_frame, text="暂无可用技能记录。", style="SB.Muted.TLabel",
+        )
+        skill_empty_label.place(relx=0.5, rely=0.5, anchor="center")
         skill_ids: list[str] = []
-        skill_details = tk.Text(skills_tab, height=8, wrap="word", state="disabled")
-        skill_details.pack(fill="both", expand=True, pady=(8, 4))
+        skill_details_frame = ttk.Frame(skills_tab, style="SB.CardInner.TFrame")
+        skill_details_frame.pack(fill="both", expand=True, pady=(8, 4))
+        skill_details = tk.Text(skill_details_frame, height=8, wrap="word", state="disabled")
+        skill_details_vscroll = ttk.Scrollbar(
+            skill_details_frame, orient="vertical", command=skill_details.yview,
+        )
+        skill_details.configure(yscrollcommand=skill_details_vscroll.set)
+        skill_details_vscroll.pack(side="right", fill="y")
+        skill_details.pack(side="left", fill="both", expand=True)
+        skill_details_advanced = tk.BooleanVar(master=window, value=False)
         skill_toggle = ttk.Button(skills_tab, text="启用 / 停用选中技能")
         skill_toggle.pack(anchor="w")
 
@@ -2326,14 +2881,13 @@ class SuperBrainApp:
             skill_ids.clear()
             for item in self.task_service.skills.list():
                 skill_ids.append(item.manifest.skill_id)
-                state = "已启用" if item.enabled else "已停用"
-                skill_list.insert(
-                    tk.END,
-                    f"{item.manifest.name}｜{item.manifest.skill_id}｜{state}｜v{item.manifest.version}",
-                )
+                skill_list.insert(tk.END, _skill_list_label(item.manifest, item.enabled))
             if skill_ids:
+                skill_empty_label.place_forget()
                 skill_list.selection_set(0)
                 render_skill_detail()
+            else:
+                skill_empty_label.place(relx=0.5, rely=0.5, anchor="center")
 
         def render_skill_detail(_event: object = None) -> None:
             selection = skill_list.curselection()
@@ -2341,21 +2895,22 @@ class SuperBrainApp:
                 return
             skill = self.task_service.skills.get(skill_ids[selection[0]])
             manifest = skill.manifest
-            content = "\n".join((
-                f"技能：{manifest.name}（{manifest.skill_id}）",
-                f"版本：{manifest.version}",
-                f"用途：{manifest.purpose}",
-                f"声明权限：{', '.join(manifest.permissions) or '无'}",
-                f"运行状态：{'已启用' if skill.enabled else '已停用'}",
-                f"联网声明：{'是（当前执行关口会拒绝）' if manifest.requires_network else '否'}",
-                f"调度属性：{'必要' if manifest.essential else '非必要'}；"
-                f"{'高资源消耗' if manifest.high_resource else '未标记为高资源消耗'}",
-                "来源：程序内审核的内置实现；不会从外部目录导入或执行代码。",
-            ))
+            content = _skill_detail_text(
+                manifest,
+                skill.enabled,
+                advanced=bool(skill_details_advanced.get()),
+            )
             skill_details.configure(state="normal")
             skill_details.delete("1.0", tk.END)
             skill_details.insert("1.0", content)
             skill_details.configure(state="disabled")
+
+        ttk.Checkbutton(
+            skills_tab,
+            text="显示技术记录（高级）",
+            variable=skill_details_advanced,
+            command=render_skill_detail,
+        ).pack(anchor="e", pady=(4, 0))
 
         def toggle_skill() -> None:
             selection = skill_list.curselection()
@@ -2366,7 +2921,7 @@ class SuperBrainApp:
             try:
                 self.task_service.set_skill_enabled(skill_id, not current.enabled)
             except (ValueError, sqlite3.Error) as exc:
-                messagebox.showerror("技能中心", str(exc), parent=window)
+                messagebox.showerror("技能中心", safe_error_message("当前操作", exc), parent=window)
                 return
             render_skills()
             render_task_logs()
@@ -2377,10 +2932,23 @@ class SuperBrainApp:
         ttk.Label(
             apps_tab,
             text="登记只保存你选定的 .exe 路径。停用会撤销启动授权但保留档案与历史；更换路径需重新登记。",
-            wraplength=980,
+            wraplength=980, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(0, 6))
-        app_list = tk.Listbox(apps_tab, activestyle="none", height=8)
-        app_list.pack(fill="both", expand=True)
+        app_list_frame = ttk.Frame(apps_tab, style="SB.CardInner.TFrame")
+        app_list_frame.pack(fill="both", expand=True)
+        app_list = tk.Listbox(app_list_frame, activestyle="none", height=8)
+        app_list_vscroll = ttk.Scrollbar(app_list_frame, orient="vertical", command=app_list.yview)
+        app_list_hscroll = ttk.Scrollbar(app_list_frame, orient="horizontal", command=app_list.xview)
+        app_list.configure(yscrollcommand=app_list_vscroll.set, xscrollcommand=app_list_hscroll.set)
+        app_list_vscroll.pack(side="right", fill="y")
+        app_list_hscroll.pack(side="bottom", fill="x")
+        app_list.pack(side="left", fill="both", expand=True)
+        app_empty_label = ttk.Label(
+            app_list_frame,
+            text="还没有登记应用。选择“登记应用路径”后，授权状态会显示在这里。",
+            style="SB.Muted.TLabel", wraplength=820, justify="center",
+        )
+        app_empty_label.place(relx=0.5, rely=0.5, anchor="center")
         app_ids: list[int] = []
 
         def render_apps() -> None:
@@ -2394,7 +2962,10 @@ class SuperBrainApp:
                     f"#{item['id']}｜{item['display_name']}｜{state}\n  {item['executable_path']}",
                 )
             if app_ids:
+                app_empty_label.place_forget()
                 app_list.selection_set(0)
+            else:
+                app_empty_label.place(relx=0.5, rely=0.5, anchor="center")
 
         def register_app() -> None:
             selected_path = filedialog.askopenfilename(
@@ -2407,7 +2978,7 @@ class SuperBrainApp:
             try:
                 self.task_service.register_application(selected_path)
             except (ApplicationValidationError, sqlite3.Error, ValueError) as exc:
-                messagebox.showerror("授权应用", str(exc), parent=window)
+                messagebox.showerror("授权应用", safe_error_message("当前操作", exc), parent=window)
                 return
             render_apps()
             render_task_logs()
@@ -2429,21 +3000,20 @@ class SuperBrainApp:
             try:
                 self.task_service.set_application_enabled(target_id, enabled)
             except (ValueError, sqlite3.Error) as exc:
-                messagebox.showerror("授权应用", str(exc), parent=window)
+                messagebox.showerror("授权应用", safe_error_message("当前操作", exc), parent=window)
                 return
             render_apps()
             render_task_logs()
 
-        app_buttons = ttk.Frame(apps_tab)
+        app_buttons = ttk.Frame(apps_tab, style="SB.TFrame")
         app_buttons.pack(fill="x", pady=(6, 8))
         ttk.Button(app_buttons, text="登记应用路径", command=register_app).pack(side="left", padx=(0, 6))
         ttk.Button(app_buttons, text="启用 / 停用授权", command=toggle_app).pack(side="left")
 
-        command_row = ttk.Frame(apps_tab)
+        command_row = ttk.Frame(apps_tab, style="SB.TFrame")
         command_row.pack(fill="x", pady=(2, 4))
-        ttk.Label(command_row, text="确定性命令 ID：").pack(side="left")
+        # Built-in application launch command remains fixed; users do not edit internal IDs.
         command_id = tk.StringVar(value="app.launch")
-        ttk.Entry(command_row, textvariable=command_id, width=24).pack(side="left", padx=(4, 12))
         execute_button = ttk.Button(command_row, text="预览并启动选中应用")
         execute_button.pack(side="left")
         cancel_queued_button = ttk.Button(command_row, text="取消排队任务", state="disabled")
@@ -2451,26 +3021,40 @@ class SuperBrainApp:
         ttk.Label(
             apps_tab,
             text="关闭 / 取消确认不会启动。启动后只记录系统是否接受请求及初次观察到的进程状态；不会控制或结束已启动程序。",
-            wraplength=980,
-            foreground="#4b5563",
+            wraplength=980, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(5, 0))
 
         ttk.Label(
             tasks_tab,
             text="任务记录保存状态变化、授权决定、时间、目标路径和结果；不记录密码、令牌或应用内容。",
-            wraplength=980,
+            wraplength=980, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(0, 6))
-        task_pane = ttk.Panedwindow(tasks_tab, orient="horizontal")
+        task_pane = ttk.Panedwindow(tasks_tab, orient="horizontal", style="SB.Paned.TPanedwindow")
         task_pane.pack(fill="both", expand=True)
-        task_list_frame = ttk.Frame(task_pane)
-        task_detail_frame = ttk.Frame(task_pane)
+        task_list_frame = ttk.Frame(task_pane, style="SB.CardInner.TFrame")
+        task_detail_frame = ttk.Frame(task_pane, style="SB.CardInner.TFrame")
         task_pane.add(task_list_frame, weight=1)
         task_pane.add(task_detail_frame, weight=2)
-        task_list = tk.Listbox(task_list_frame, activestyle="none")
-        task_list.pack(fill="both", expand=True)
+        task_list_host = ttk.Frame(task_list_frame, style="SB.CardInner.TFrame")
+        task_list_host.pack(fill="both", expand=True)
+        task_list = tk.Listbox(task_list_host, activestyle="none")
+        task_list_vscroll = ttk.Scrollbar(task_list_host, orient="vertical", command=task_list.yview)
+        task_list.configure(yscrollcommand=task_list_vscroll.set)
+        task_list_vscroll.pack(side="right", fill="y")
+        task_list.pack(side="left", fill="both", expand=True)
+        task_empty_label = ttk.Label(
+            task_list_host, text="暂无任务执行记录。", style="SB.Muted.TLabel",
+        )
+        task_empty_label.place(relx=0.5, rely=0.5, anchor="center")
         task_details = tk.Text(task_detail_frame, wrap="word", state="disabled")
-        task_details.pack(fill="both", expand=True)
+        task_details_vscroll = ttk.Scrollbar(
+            task_detail_frame, orient="vertical", command=task_details.yview,
+        )
+        task_details.configure(yscrollcommand=task_details_vscroll.set)
+        task_details_vscroll.pack(side="right", fill="y")
+        task_details.pack(side="left", fill="both", expand=True)
         task_ids: list[str] = []
+        task_details_advanced = tk.BooleanVar(value=False)
 
         def render_task_detail(_event: object = None) -> None:
             selection = task_list.curselection()
@@ -2485,38 +3069,69 @@ class SuperBrainApp:
                 if task["skill_id"] == "desktop.window.switch"
                 else task["target_path"] or "无"
             )
-            lines = [
-                f"任务 ID：{task['task_id']}",
-                f"调用技能：{task['skill_id']}",
-                f"来源：{task['origin']}",
-                f"状态：{_task_status_label(str(task['status']))}",
-                f"授权决定：{task['authorization_decision']}",
-                f"目标：{target_display}",
-                f"创建：{task['created_at_utc']}",
-                f"开始：{task['started_at_utc'] or '尚未开始'}",
-                f"结束：{task['ended_at_utc'] or '尚未结束'}",
-                f"执行结果：{_pretty_task_result(task['result_json'])}",
-                f"失败原因：{task['failure_reason'] or '无'}",
-                "\n状态事件：",
-            ]
-            lines.extend(
-                f"  {event['occurred_at_utc']}｜{event['previous_status'] or '—'} → "
-                f"{event['status']}｜{event['event_name']}｜{event['details_json']}"
-                for event in self.store.task_events(task_id)
-            )
-            lines.append("\n授权审计：")
+            events = self.store.task_events(task_id)
             related_audit = [
                 item for item in self.store.permission_audit(200)
                 if item["task_id"] == task_id or item["target_id"] == task["target_id"]
             ]
-            lines.extend(
-                f"  {item['occurred_at_utc']}｜{item['action']}｜{item['decision']}｜{item['reason']}"
-                for item in related_audit
+            status = str(task["status"])
+            source_labels = {"user": "你发起", "automation": "自动化规则", "workflow": "工作流"}
+            result_summary = _task_result_summary(
+                status, str(task["skill_id"]), task["result_json"],
             )
+            lines = [
+                f"操作：{skill_label(task['skill_id'])}",
+                f"发起方式：{source_labels.get(str(task['origin']), '本地操作')}",
+                f"当前状态：{_task_status_label(status)}",
+                f"授权决定：{decision_label(task['authorization_decision'])}",
+                f"目标：{target_display}",
+                f"创建时间：{task['created_at_utc']}",
+                f"开始时间：{task['started_at_utc'] or '尚未开始'}",
+                f"结束时间：{task['ended_at_utc'] or '尚未结束'}",
+                f"执行情况：{result_summary}",
+            ]
+            if events:
+                lines.append("\n状态变化：")
+                lines.extend(
+                    f"  {event['occurred_at_utc']}｜"
+                    f"{_task_status_label(str(event['previous_status'])) if event['previous_status'] else '开始'} → "
+                    f"{_task_status_label(str(event['status']))}｜{event_label(event['event_name'])}"
+                    for event in events
+                )
+            if related_audit:
+                lines.append("\n授权记录：")
+                lines.extend(
+                    f"  {item['occurred_at_utc']}｜{decision_label(item['decision'])}"
+                    for item in related_audit
+                )
+            if task_details_advanced.get():
+                lines.extend((
+                    f"任务编号：{task['task_id']}",
+                    f"内部操作名称：{task['skill_id']}｜来源：{task['origin']}",
+                    f"原始授权决定：{task['authorization_decision']}",
+                    f"原始执行结果：{_pretty_task_result(task['result_json'])}",
+                    f"失败记录：{task['failure_reason'] or '无'}",
+                    "\n详细状态事件：",
+                ))
+                lines.extend(
+                    f"  {event['occurred_at_utc']}｜{event['previous_status'] or '—'} → "
+                    f"{event['status']}｜{event['event_name']}｜{event['details_json']}"
+                    for event in events
+                )
+                lines.append("\n详细授权记录：")
+                lines.extend(
+                    f"  {item['occurred_at_utc']}｜{item['action']}｜{item['decision']}｜{item['reason']}"
+                    for item in related_audit
+                )
             task_details.configure(state="normal")
             task_details.delete("1.0", tk.END)
             task_details.insert("1.0", "\n".join(lines))
             task_details.configure(state="disabled")
+
+        ttk.Checkbutton(
+            task_detail_frame, text="显示详细记录（高级）", variable=task_details_advanced,
+            command=render_task_detail,
+        ).pack(anchor="e", pady=(0, 4))
 
         def render_task_logs() -> None:
             task_list.delete(0, tk.END)
@@ -2525,12 +3140,14 @@ class SuperBrainApp:
                 task_ids.append(str(task["task_id"]))
                 task_list.insert(
                     tk.END,
-                    f"{task['created_at_utc']}｜{task['skill_id']}｜{_task_status_label(str(task['status']))}",
+                    f"{task['created_at_utc']}｜{skill_label(task['skill_id'])}｜{_task_status_label(str(task['status']))}",
                 )
             if task_ids:
+                task_empty_label.place_forget()
                 task_list.selection_set(0)
                 render_task_detail()
             else:
+                task_empty_label.place(relx=0.5, rely=0.5, anchor="center")
                 task_details.configure(state="normal")
                 task_details.delete("1.0", tk.END)
                 task_details.insert("1.0", "暂无任务执行记录")
@@ -2544,7 +3161,7 @@ class SuperBrainApp:
                 f"技能：{preview.skill.manifest.name}（{preview.skill.manifest.version}）",
                 "操作：启动此应用，不附加参数。",
                 f"真实可执行文件路径：\n{preview.application.executable_path}",
-                "权限：application.launch（该精确路径已登记；本次仍需单独确认）",
+                "启动权限：该应用路径已登记，本次仍须单独确认。",
                 f"设备状态：{_device_status_label(health)}",
             ]
             if preview.resource_decision.warn_user:
@@ -2573,7 +3190,7 @@ class SuperBrainApp:
                     except RuntimeError as exc:
                         self._active_task_id = None
                         cancel_queued_button.configure(state="normal")
-                        messagebox.showerror("任务未能重试", str(exc), parent=window)
+                        messagebox.showerror("任务未能重试", safe_error_message("当前操作", exc), parent=window)
                         return
                     self._watch_task_completion(execute_button, cancel_queued_button)
                     return
@@ -2587,7 +3204,7 @@ class SuperBrainApp:
             try:
                 preview = self.task_service.prepare_launch(command_id.get(), app_ids[selection[0]])
             except (ValueError, sqlite3.Error) as exc:
-                messagebox.showerror("任务未能准备", str(exc), parent=window)
+                messagebox.showerror("任务未能准备", safe_error_message("当前操作", exc), parent=window)
                 render_task_logs()
                 return
 
@@ -2648,7 +3265,7 @@ class SuperBrainApp:
                 render_task_logs()
                 self._watch_task_completion(execute_button, cancel_queued_button)
             except (ValueError, PermissionError, sqlite3.Error, RuntimeError) as exc:
-                messagebox.showerror("任务未能启动", str(exc), parent=window)
+                messagebox.showerror("任务未能启动", safe_error_message("当前操作", exc), parent=window)
                 render_task_logs()
 
         def cancel_waiting_launch() -> None:
@@ -2658,7 +3275,7 @@ class SuperBrainApp:
             try:
                 self.task_service.cancel_task(request.authorization.task_id)
             except (ValueError, PermissionError, sqlite3.Error) as exc:
-                messagebox.showwarning("不能取消排队任务", str(exc), parent=window)
+                messagebox.showwarning("不能取消排队任务", safe_error_message("当前操作", exc , uncertain=True), parent=window)
                 return
             self._active_launch_request = None
             cancel_queued_button.configure(state="disabled")
@@ -2824,7 +3441,8 @@ class SuperBrainApp:
                 if cancel_queued_button is not None:
                     cancel_queued_button.configure(state="normal")
                 messagebox.showinfo(
-                    "任务等待调度", f"任务尚未进入执行区间，也没有启动应用。\n\n{exc}\n\n"
+                    "任务等待调度",
+                    f"任务尚未进入执行区间，也没有启动应用。\n\n等待原因：{reason_label(getattr(exc, 'reason_code', None))}\n\n"
                     "队列状态和等待原因已保存。队列条件改变后，可再次点击同一按钮重试这次已确认的请求。",
                     parent=self.root,
                 )
@@ -2855,7 +3473,7 @@ class SuperBrainApp:
                     parent=self.root,
                 )
             else:
-                messagebox.showerror("应用启动失败", str(exc), parent=self.root)
+                messagebox.showerror("应用启动失败", safe_error_message("当前操作", exc), parent=self.root)
         else:
             self._active_launch_request = None
             if cancel_queued_button is not None:
@@ -2929,6 +3547,22 @@ class SuperBrainApp:
             if self._simple_windows.get(key) is window:
                 self._simple_windows.pop(key, None)
 
+    def _style_device_native_widget(self, widget: tk.Widget) -> None:
+        """Keep native Text/Listbox controls aligned with the current S1 palette."""
+        palette = ui_palette(getattr(self, "ui_preferences", DEFAULT_PREFERENCES))
+        options = dict(
+            background=palette["surface"], foreground=palette["fg"],
+            font=(font_family_for(widget), FONT_BODY_PT),
+            selectbackground=palette["accent"], selectforeground=palette["accent_fg"],
+            highlightbackground=palette["border"], highlightcolor=palette["focus"],
+            highlightthickness=1, borderwidth=0, relief="flat",
+        )
+        if isinstance(widget, tk.Text):
+            options.update(
+                insertbackground=palette["fg"], padx=8, pady=5,
+            )
+        widget.configure(**options)
+
     def open_device_profile(self) -> None:
         window, created = self._open_simple_window("device_profile")
         if not created:
@@ -2936,15 +3570,60 @@ class SuperBrainApp:
         window.title("设备档案中心")
         window.geometry("900x700")
         window.transient(self.root)
-        content = ttk.Frame(window, padding=12)
-        content.pack(fill="both", expand=True)
+        page_shell = ttk.Frame(window, style="SB.TFrame")
+        page_shell.pack(fill="both", expand=True)
+        page_canvas = tk.Canvas(
+            page_shell, background=ui_palette(self.ui_preferences)["bg"],
+            borderwidth=0, highlightthickness=0,
+        )
+        page_scroll = ttk.Scrollbar(page_shell, orient="vertical", command=page_canvas.yview)
+        page_canvas.configure(yscrollcommand=page_scroll.set)
+        page_canvas.pack(side="left", fill="both", expand=True)
+        page_scroll.pack(side="right", fill="y")
+        content = ttk.Frame(page_canvas, padding=12, style="SB.TFrame")
+        content_item = page_canvas.create_window((0, 0), window=content, anchor="nw")
+        content.bind(
+            "<Configure>",
+            lambda _event: page_canvas.configure(scrollregion=page_canvas.bbox("all")),
+            add="+",
+        )
+        page_canvas.bind(
+            "<Configure>",
+            lambda event: page_canvas.itemconfigure(content_item, width=event.width),
+            add="+",
+        )
+
+        def scroll_page(event: tk.Event) -> str:
+            if event.delta:
+                units = int(-event.delta / 120) or (-1 if event.delta > 0 else 1)
+                page_canvas.yview_scroll(units, "units")
+            return "break"
+
+        def bind_page_scroll(widget: tk.Widget) -> None:
+            if not isinstance(widget, (tk.Text, tk.Listbox, ttk.Combobox)):
+                widget.bind("<MouseWheel>", scroll_page, add="+")
+            for child in widget.winfo_children():
+                bind_page_scroll(child)
+        ttk.Label(
+            content, text="设备档案中心", style="SB.PageTitle.TLabel",
+        ).pack(anchor="w", pady=(0, 4))
         ttk.Label(
             content,
             text="自动采集值只在本机读取；人工补录会单独标记来源。档案记载的是检测时信息，不会改写实时采样。",
-            wraplength=850,
+            wraplength=850, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(0, 8))
-        display = tk.Text(content, height=17, wrap="word", state="disabled")
-        display.pack(fill="both", expand=True)
+        archive_panel = ttk.LabelFrame(
+            content, text="设备信息与历史", style="SB.Card.TLabelframe", padding=8,
+        )
+        archive_panel.pack(fill="both", expand=True, pady=(0, 8))
+        archive_body = ttk.Frame(archive_panel, style="SB.CardInner.TFrame")
+        archive_body.pack(fill="both", expand=True)
+        display = tk.Text(archive_body, height=8, wrap="word", state="disabled")
+        self._style_device_native_widget(display)
+        display.pack(side="left", fill="both", expand=True)
+        display_scroll = ttk.Scrollbar(archive_body, orient="vertical", command=display.yview)
+        display.configure(yscrollcommand=display_scroll.set)
+        display_scroll.pack(side="right", fill="y")
 
         def render() -> None:
             lines = ["当前设备档案（每项均显示来源与记录时间）"]
@@ -3005,24 +3684,30 @@ class SuperBrainApp:
             command=lambda: self._refresh_profile(render),
         ).pack(anchor="w", pady=(6, 10))
 
-        manual = ttk.LabelFrame(content, text="人工补录设备信息", padding=8)
+        manual = ttk.LabelFrame(
+            content, text="人工补录设备信息", style="SB.Card.TLabelframe", padding=8,
+        )
         manual.pack(fill="x", pady=(0, 8))
         manual_key = tk.StringVar()
         manual_value = tk.StringVar()
         manual_source = tk.StringVar(value="用户人工记录")
         manual_confidence = tk.StringVar()
         manual_note = tk.StringVar()
-        for column, (label, variable, width) in enumerate((
+        for field_index, (label, variable, width) in enumerate((
             ("项目名称", manual_key, 18), ("项目值", manual_value, 28),
             ("证据来源", manual_source, 22), ("可信程度 0–1（可留空）", manual_confidence, 12),
         )):
-            ttk.Label(manual, text=label).grid(row=0, column=column, sticky="w", padx=3)
+            row = (field_index // 2) * 2
+            column = (field_index % 2) * 2
+            ttk.Label(manual, text=label).grid(row=row, column=column, columnspan=2, sticky="w", padx=3)
             ttk.Entry(manual, textvariable=variable, width=width).grid(
-                row=1, column=column, sticky="ew", padx=3, pady=(0, 4)
+                row=row + 1, column=column, columnspan=2, sticky="ew", padx=3, pady=(0, 4)
             )
-        ttk.Label(manual, text="补充说明").grid(row=2, column=0, sticky="w", padx=3)
+        manual.grid_columnconfigure(1, weight=1)
+        manual.grid_columnconfigure(3, weight=1)
+        ttk.Label(manual, text="补充说明").grid(row=4, column=0, sticky="w", padx=3)
         ttk.Entry(manual, textvariable=manual_note).grid(
-            row=2, column=1, columnspan=3, sticky="ew", padx=3
+            row=5, column=0, columnspan=4, sticky="ew", padx=3
         )
 
         def save_manual_fact() -> None:
@@ -3037,7 +3722,7 @@ class SuperBrainApp:
                     manual_note.get(), confidence,
                 )
             except (ValueError, sqlite3.Error) as exc:
-                messagebox.showerror("设备档案", str(exc), parent=window)
+                messagebox.showerror("设备档案", safe_error_message("当前操作", exc), parent=window)
                 return
             manual_key.set("")
             manual_value.set("")
@@ -3045,10 +3730,12 @@ class SuperBrainApp:
             render()
 
         ttk.Button(manual, text="保存人工档案", command=save_manual_fact).grid(
-            row=3, column=0, sticky="w", padx=3, pady=(5, 0)
+            row=6, column=0, sticky="w", padx=3, pady=(5, 0)
         )
 
-        diagnostic = ttk.LabelFrame(content, text="补录第三方诊断结果", padding=8)
+        diagnostic = ttk.LabelFrame(
+            content, text="补录第三方诊断结果", style="SB.Card.TLabelframe", padding=8,
+        )
         diagnostic.pack(fill="x")
         provider = tk.StringVar()
         source = tk.StringVar()
@@ -3057,7 +3744,9 @@ class SuperBrainApp:
             f"{case['id']}｜{case['title']}" for case in self.store.health_cases()
         ]
         diagnostic_case = tk.StringVar(value=diagnostic_case_choices[0])
-        result_text = tk.Text(diagnostic, height=3, wrap="word")
+        result_body = ttk.Frame(diagnostic, style="SB.CardInner.TFrame")
+        result_text = tk.Text(result_body, height=3, wrap="word")
+        self._style_device_native_widget(result_text)
         for column, (label, variable, width) in enumerate((
             ("机构 / 工具", provider, 28), ("证据来源", source, 32),
             ("可信程度 0–1（可留空）", confidence_text, 16),
@@ -3072,7 +3761,12 @@ class SuperBrainApp:
             state="readonly", width=28,
         ).grid(row=1, column=3, sticky="ew", padx=3, pady=(0, 5))
         ttk.Label(diagnostic, text="诊断内容").grid(row=2, column=0, sticky="nw", padx=3)
-        result_text.grid(row=2, column=1, columnspan=3, sticky="ew", padx=3)
+        result_body.grid(row=2, column=1, columnspan=3, sticky="nsew", padx=3)
+        result_text.pack(side="left", fill="both", expand=True)
+        result_scroll = ttk.Scrollbar(result_body, orient="vertical", command=result_text.yview)
+        result_text.configure(yscrollcommand=result_scroll.set)
+        result_scroll.pack(side="right", fill="y")
+        diagnostic.grid_columnconfigure(1, weight=1)
 
         def save_diagnostic() -> None:
             try:
@@ -3089,7 +3783,7 @@ class SuperBrainApp:
                     health_case_id=health_case_id,
                 )
             except (ValueError, sqlite3.Error) as exc:
-                messagebox.showerror("第三方诊断记录", str(exc), parent=window)
+                messagebox.showerror("第三方诊断记录", safe_error_message("当前操作", exc), parent=window)
                 return
             result_text.delete("1.0", tk.END)
             render()
@@ -3098,12 +3792,13 @@ class SuperBrainApp:
             row=3, column=0, sticky="w", padx=3, pady=(5, 0)
         )
         render()
+        bind_page_scroll(content)
 
     def _refresh_profile(self, render: object) -> None:
         try:
             self.profile.refresh_automatic_facts()
         except (OSError, sqlite3.Error, ValueError) as exc:
-            messagebox.showerror("设备档案", f"当前设备信息读取失败：\n{exc}", parent=self.root)
+            messagebox.showerror("设备档案", safe_error_message("设备信息读取", exc), parent=self.root)
         if callable(render):
             render()
 
@@ -3117,26 +3812,64 @@ class SuperBrainApp:
         frame = ttk.Frame(window, padding=12)
         frame.pack(fill="both", expand=True)
         ttk.Label(
+            frame, text="历史趋势分析", style="SB.PageTitle.TLabel",
+        ).pack(anchor="w", pady=(0, 4))
+        ttk.Label(
             frame,
             text="汇总只描述数据库中实际记录的数据；缺失和采样空档会单独说明，不作预测。",
-            wraplength=850,
+            wraplength=850, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(0, 8))
-        text = tk.Text(frame, wrap="none", state="disabled")
-        y_scroll = ttk.Scrollbar(frame, orient="vertical", command=text.yview)
-        x_scroll = ttk.Scrollbar(frame, orient="horizontal", command=text.xview)
-        text.configure(yscrollcommand=y_scroll.set, xscrollcommand=x_scroll.set)
+        status_var = tk.StringVar(value="正在读取本机已保存的趋势记录…")
+        status_card = ttk.LabelFrame(
+            frame, text="数据状态", padding=8, style="SB.Card.TLabelframe",
+        )
+        status_card.pack(fill="x", pady=(0, 8))
+        ttk.Label(
+            status_card, textvariable=status_var, style="SB.Subtitle.TLabel",
+            wraplength=820, justify="left",
+        ).pack(anchor="w")
+        text_panel = ttk.LabelFrame(
+            frame, text="历史趋势摘要", style="SB.Card.TLabelframe", padding=8,
+        )
+        text_panel.pack(fill="both", expand=True)
+        text_body = ttk.Frame(text_panel, style="SB.CardInner.TFrame")
+        text_body.pack(fill="both", expand=True)
+        text = tk.Text(text_body, wrap="word", state="disabled", height=12)
+        self._style_device_native_widget(text)
+        y_scroll = ttk.Scrollbar(text_body, orient="vertical", command=text.yview)
+        text.configure(yscrollcommand=y_scroll.set)
         text.pack(side="left", fill="both", expand=True)
         y_scroll.pack(side="right", fill="y")
-        x_scroll.pack(side="bottom", fill="x")
 
         def refresh() -> None:
-            content = self.trends.format_text()
+            summary = self.trends.summarize()
+            sample_count = int(summary.get("sample_count", 0) or 0)
+            if sample_count <= 0:
+                status_var.set("暂无有效采样；CPU、频率、内存和供电趋势暂不可计算。")
+                lines = [
+                    "暂无设备采样记录。开始本机监测并保存样本后，才会显示指标趋势。",
+                    "本页不会用 0 代替缺失数据。",
+                ]
+                event_count = int(summary.get("event_count", 0) or 0)
+                unresolved_count = len(summary.get("unresolved_cases", ()) or ())
+                if event_count:
+                    lines.append(f"已保存的本地候选异常事件：{event_count} 条。")
+                if unresolved_count:
+                    lines.append(f"尚有待处理或观察的健康记录：{unresolved_count} 条。")
+                content = "\n\n".join(lines)
+            else:
+                status_var.set(
+                    f"已读取 {sample_count} 条本机采样；以下汇总仅基于有效历史记录。"
+                )
+                content = self.trends.format_text(summary)
             text.configure(state="normal")
             text.delete("1.0", tk.END)
             text.insert("1.0", content)
             text.configure(state="disabled")
 
-        ttk.Button(frame, text="刷新趋势", command=refresh).pack(anchor="w", pady=(8, 0))
+        ttk.Button(
+            frame, text="刷新趋势", style="SB.Primary.TButton", command=refresh,
+        ).pack(anchor="w", pady=(8, 0))
         refresh()
 
     def open_health_records(self) -> None:
@@ -3149,26 +3882,58 @@ class SuperBrainApp:
         frame = ttk.Frame(window, padding=12)
         frame.pack(fill="both", expand=True)
         ttk.Label(
+            frame, text="故障与健康记录", style="SB.PageTitle.TLabel",
+        ).pack(anchor="w", pady=(0, 4))
+        ttk.Label(
             frame,
             text="本地候选异常会按规则类别关联；人工记录可补充排查过程与待确认问题。",
+            style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(0, 8))
         panes = ttk.Panedwindow(frame, orient="horizontal")
-        panes.pack(fill="both", expand=True)
-        left = ttk.Frame(panes)
-        right = ttk.Frame(panes)
+        left = ttk.LabelFrame(
+            panes, text="记录列表", style="SB.Card.TLabelframe", padding=6,
+        )
+        right = ttk.LabelFrame(
+            panes, text="记录详情", style="SB.Card.TLabelframe", padding=6,
+        )
         panes.add(left, weight=1)
         panes.add(right, weight=3)
-        case_list = tk.Listbox(left, activestyle="none")
-        case_list.pack(fill="both", expand=True)
-        detail = tk.Text(right, wrap="word", state="disabled")
-        detail.pack(fill="both", expand=True)
+        list_body = ttk.Frame(left, style="SB.CardInner.TFrame")
+        list_body.pack(fill="both", expand=True)
+        case_list = tk.Listbox(list_body, activestyle="none", exportselection=False)
+        self._style_device_native_widget(case_list)
+        case_list.grid(row=0, column=0, sticky="nsew")
+        case_y_scroll = ttk.Scrollbar(list_body, orient="vertical", command=case_list.yview)
+        case_x_scroll = ttk.Scrollbar(list_body, orient="horizontal", command=case_list.xview)
+        case_list.configure(yscrollcommand=case_y_scroll.set, xscrollcommand=case_x_scroll.set)
+        case_y_scroll.grid(row=0, column=1, sticky="ns")
+        case_x_scroll.grid(row=1, column=0, sticky="ew")
+        list_body.grid_rowconfigure(0, weight=1)
+        list_body.grid_columnconfigure(0, weight=1)
+        detail_body = ttk.Frame(right, style="SB.CardInner.TFrame")
+        detail_body.pack(fill="both", expand=True)
+        detail = tk.Text(detail_body, wrap="word", state="disabled")
+        self._style_device_native_widget(detail)
+        detail.pack(side="left", fill="both", expand=True)
+        detail_scroll = ttk.Scrollbar(detail_body, orient="vertical", command=detail.yview)
+        detail.configure(yscrollcommand=detail_scroll.set)
+        detail_scroll.pack(side="right", fill="y")
+        buttons = ttk.Frame(frame, style="SB.TFrame")
+        buttons.pack(side="bottom", fill="x", pady=(8, 0))
+        button_rows = [ttk.Frame(buttons, style="SB.TFrame") for _ in range(2)]
+        for row_index, button_row in enumerate(button_rows):
+            button_row.pack(fill="x", pady=(0, 4 if row_index == 0 else 0))
         case_ids: list[int] = []
 
+        rendered_case_id: int | None = None
+
         def render_detail() -> None:
+            nonlocal rendered_case_id
             selection = case_list.curselection()
             if not selection:
                 return
             case_id = case_ids[selection[0]]
+            detail_scroll_position = detail.yview()[0] if rendered_case_id == case_id else 0.0
             case = next((item for item in self.store.health_cases() if int(item["id"]) == case_id), None)
             if case is None:
                 return
@@ -3218,8 +3983,15 @@ class SuperBrainApp:
             detail.delete("1.0", tk.END)
             detail.insert("1.0", "\n".join(lines))
             detail.configure(state="disabled")
+            detail.yview_moveto(detail_scroll_position)
+            rendered_case_id = case_id
 
         def refresh_cases(select_id: int | None = None) -> None:
+            previous_selection = case_list.curselection()
+            previous_case_id = case_ids[previous_selection[0]] if previous_selection else None
+            previous_index = previous_selection[0] if previous_selection else 0
+            previous_y = case_list.yview()
+            previous_x = case_list.xview()
             case_list.delete(0, tk.END)
             case_ids.clear()
             for case in self.store.health_cases():
@@ -3232,9 +4004,15 @@ class SuperBrainApp:
                     f"{case['title']}｜{status}｜关联 {case['occurrence_count']} 次",
                 )
             if case_ids:
-                index = case_ids.index(select_id) if select_id in case_ids else 0
+                target_id = select_id if select_id is not None else previous_case_id
+                index = case_ids.index(target_id) if target_id in case_ids else min(previous_index, len(case_ids) - 1)
                 case_list.selection_set(index)
                 case_list.activate(index)
+                if select_id is not None:
+                    case_list.see(index)
+                else:
+                    case_list.yview_moveto(previous_y[0])
+                    case_list.xview_moveto(previous_x[0])
                 render_detail()
             else:
                 detail.configure(state="normal")
@@ -3243,9 +4021,6 @@ class SuperBrainApp:
                 detail.configure(state="disabled")
 
         case_list.bind("<<ListboxSelect>>", lambda _event: render_detail())
-        buttons = ttk.Frame(frame)
-        buttons.pack(fill="x", pady=(8, 0))
-
         def new_case() -> None:
             title = simpledialog.askstring("新建健康记录", "记录标题：", parent=window)
             if not title or not title.strip():
@@ -3261,7 +4036,7 @@ class SuperBrainApp:
                     evidence_source="用户人工记录",
                 )
             except (ValueError, sqlite3.Error) as exc:
-                messagebox.showerror("故障记录", str(exc), parent=window)
+                messagebox.showerror("故障记录", safe_error_message("当前操作", exc), parent=window)
                 return
             refresh_cases(case_id)
 
@@ -3283,7 +4058,7 @@ class SuperBrainApp:
             try:
                 self.store.add_health_note(case_id, note_kind, content.strip())
             except (ValueError, sqlite3.Error) as exc:
-                messagebox.showerror("故障记录", str(exc), parent=window)
+                messagebox.showerror("故障记录", safe_error_message("当前操作", exc), parent=window)
                 return
             refresh_cases(case_id)
 
@@ -3295,7 +4070,7 @@ class SuperBrainApp:
             try:
                 self.store.resolve_health_case(case_id)
             except (ValueError, sqlite3.Error) as exc:
-                messagebox.showerror("故障记录", str(exc), parent=window)
+                messagebox.showerror("故障记录", safe_error_message("当前操作", exc), parent=window)
                 return
             refresh_cases(case_id)
 
@@ -3334,7 +4109,7 @@ class SuperBrainApp:
                 try:
                     self.store.resolve_health_note(pending_ids[chosen[0]])
                 except (ValueError, sqlite3.Error) as exc:
-                    messagebox.showerror("确认问题", str(exc), parent=dialog)
+                    messagebox.showerror("确认问题", safe_error_message("当前操作", exc), parent=dialog)
                     return
                 dialog.destroy()
                 refresh_cases(case_id)
@@ -3345,7 +4120,7 @@ class SuperBrainApp:
             ttk.Button(dialog_buttons, text="取消", command=dialog.destroy).pack(side="left", padx=(8, 0))
             dialog.grab_set()
 
-        for label, command in (
+        for index, (label, command) in enumerate((
             ("新建人工记录", new_case),
             ("添加处理动作", lambda: add_note("action")),
             ("添加观察记录", lambda: add_note("observation")),
@@ -3354,8 +4129,12 @@ class SuperBrainApp:
             ("确认单个问题", confirm_question),
             ("标记为已解决", resolve_case),
             ("刷新", refresh_cases),
-        ):
-            ttk.Button(buttons, text=label, command=command).pack(side="left", padx=(0, 6))
+        )):
+            style = "SB.Primary.TButton" if label == "新建人工记录" else "SB.TButton"
+            ttk.Button(button_rows[index // 4], text=label, style=style, command=command).pack(
+                side="left", padx=(0, 6),
+            )
+        panes.pack(fill="both", expand=True)
         refresh_cases()
 
     def generate_report(self) -> None:
@@ -3375,13 +4154,26 @@ class SuperBrainApp:
                 Path(path), self.store, sample_interval_seconds=self.config.sample_interval_seconds
             )
         except (OSError, sqlite3.Error, ValueError) as exc:
-            messagebox.showerror("健康报告", f"报告生成失败：\n{exc}", parent=self.root)
+            messagebox.showerror("健康报告", safe_error_message("报告生成", exc), parent=self.root)
             return
         messagebox.showinfo("健康报告", f"离线 HTML 报告已保存：\n{destination}", parent=self.root)
 
     def close(self) -> None:
         if self._closing:
             return
+        automation_window = getattr(self, "_automation_window", None)
+        confirm_workspace_close = getattr(automation_window, "confirm_close_for_app", None)
+        if callable(confirm_workspace_close):
+            try:
+                if not confirm_workspace_close():
+                    return
+            except Exception as exc:
+                messagebox.showerror(
+                    "工作空间尚未关闭",
+                    safe_error_message("关闭工作空间窗口", exc, uncertain=True),
+                    parent=self.root,
+                )
+                return
         pending_request = self._active_launch_request
         if pending_request is not None:
             queued_task = self.store.get_task(pending_request.authorization.task_id)
@@ -3476,19 +4268,6 @@ class SuperBrainApp:
             except Exception:
                 pass
             self._personal_skill_window = None
-        if self._ai_core_window is not None:
-            try:
-                self._ai_core_window.close(confirm_busy=False)
-            except Exception:
-                pass
-            self._ai_core_window = None
-            self._ai_core_service = None
-        if self._local_ai_window is not None:
-            try:
-                self._local_ai_window.close(confirm_busy=False)
-            except Exception:
-                pass
-            self._local_ai_window = None
         if self._insight_window is not None:
             try:
                 self._insight_window.close()
@@ -3505,25 +4284,25 @@ class SuperBrainApp:
             try:
                 self._automation_window.close_from_app()
             except Exception as exc:
-                messagebox.showerror("工作空间与剪贴板", f"关闭功能窗口时出错：\n{exc}", parent=self.root)
+                messagebox.showerror("工作空间与剪贴板", safe_error_message("关闭功能窗口", exc, uncertain=True), parent=self.root)
             self._automation_window = None
         if self._automation_rules_window is not None:
             try:
                 self._automation_rules_window.close_from_app()
             except Exception as exc:
-                messagebox.showerror("自动化规则", f"关闭规则窗口时出错：\n{exc}", parent=self.root)
+                messagebox.showerror("自动化规则", safe_error_message("关闭规则窗口", exc, uncertain=True), parent=self.root)
             self._automation_rules_window = None
         if self._workflow_window is not None:
             try:
                 self._workflow_window.close()
             except Exception as exc:
-                messagebox.showerror("本地工作流", f"关闭工作流窗口时出错：\n{exc}", parent=self.root)
+                messagebox.showerror("本地工作流", safe_error_message("关闭工作流窗口", exc, uncertain=True), parent=self.root)
             self._workflow_window = None
         if self._file_workspace is not None:
             try:
                 self._file_workspace.close_from_app()
             except Exception as exc:
-                messagebox.showerror("本地文件任务", f"关闭文件任务窗口时出错：\n{exc}", parent=self.root)
+                messagebox.showerror("本地文件任务", safe_error_message("关闭文件任务窗口", exc, uncertain=True), parent=self.root)
             self._file_workspace = None
         for key, window in tuple(self._simple_windows.items()):
             self._close_simple_window(key, window)
@@ -3546,7 +4325,7 @@ class SuperBrainApp:
         try:
             self.controller.pause()
         except Exception as exc:
-            messagebox.showerror("最强大脑", f"暂停监测时出错：\n{exc}", parent=self.root)
+            messagebox.showerror("掌灯", safe_error_message("暂停监测", exc, uncertain=True), parent=self.root)
         self.automation_runtime.stop()
         self.root.title(f"{WINDOW_TITLE}｜正在完成已授权任务并保存记录")
         self._disable_widget_tree(self.root)
@@ -3576,17 +4355,14 @@ class SuperBrainApp:
         self._shutdown_poll_id = None
         with self._pending_futures_lock:
             pending = bool(self._pending_futures)
-        with self._ai_core_workers_lock:
-            pending_ai_core = any(worker.is_alive() for worker in self._ai_core_workers)
-            self._ai_core_workers = {worker for worker in self._ai_core_workers if worker.is_alive()}
-        if pending or pending_ai_core or self.automation_runtime.is_alive:
+        if pending or self.automation_runtime.is_alive:
             self._schedule_shutdown_check()
             return
         try:
             self.controller.close()
         except Exception as exc:
             try:
-                messagebox.showerror("最强大脑", f"关闭本地数据库失败：\n{exc}", parent=self.root)
+                messagebox.showerror("掌灯", safe_error_message("保存本地记录", exc, uncertain=True), parent=self.root)
             except tk.TclError:
                 pass
         finally:
@@ -3630,16 +4406,111 @@ def _confidence_label(value: object) -> str:
     return "未量化 / 未校准" if value is None else f"{float(value):.2f}（人工填写）"
 
 
+_SKILL_PERMISSION_LABELS = {
+    "application.launch": "启动已登记的应用",
+    "filesystem.search": "在已授权目录搜索文件名和基础信息，不读取正文",
+    "filesystem.rename": "按已确认的计划重命名已授权目录中的文件",
+    "workspace.launch": "按已确认的计划启动工作空间",
+    "filesystem.open_directory": "打开单独授权的本地目录",
+    "clipboard.transform_text": "在预览和确认后处理当前剪贴板文本",
+    "automation.rules": "管理本地自动化规则",
+    "workflow.execute": "运行本地工作流；审批步骤仍需逐次确认",
+    "desktop.window.activate": "切换到本次确认的运行窗口",
+}
+
+
+_SKILL_USER_COPY = {
+    "app.launch": ("打开已登记应用", "启动你已登记并授权的 Windows 应用。"),
+    "file.search": (
+        "搜索本地文件",
+        "在你明确授权的文件夹中查找文件，不读取文件内容或建立常驻索引。",
+    ),
+    "file.rename": (
+        "调整文件名称",
+        "先查看改名计划，再逐项调整已授权文件夹中的普通文件名称。",
+    ),
+    "workspace.launch": (
+        "打开工作空间",
+        "按你预览并确认的顺序，打开所选应用和文件夹。",
+    ),
+    "filesystem.open_directory": (
+        "打开已授权文件夹",
+        "打开你单独授权的本地文件夹。",
+    ),
+    "clipboard.transform_text": (
+        "整理剪贴板文字",
+        "主动读取纯文本，先预览整理结果，经你确认后写回当前剪贴板。",
+    ),
+    "automation.rules": (
+        "管理自动化规则",
+        "按你明确设置的本地规则生成提醒、诊断摘要或待你确认的操作请求。",
+    ),
+    "workflow.engine": (
+        "我的工作流程",
+        "按保存的步骤使用内置功能；需要审批时会暂停，等你确认。",
+    ),
+    "desktop.window.switch": (
+        "切换已打开窗口",
+        "列出可切换的已打开窗口，并在你每次确认后切换到所选窗口。",
+    ),
+}
+
+
+def _skill_user_copy(manifest) -> tuple[str, str]:
+    return _SKILL_USER_COPY.get(
+        manifest.skill_id,
+        ("其他内置功能", "具体用途请查看高级技术记录。"),
+    )
+
+
+def _skill_list_label(manifest, enabled: bool) -> str:
+    name, _purpose = _skill_user_copy(manifest)
+    return f"{name}｜{'已启用' if enabled else '已停用'}"
+
+
+def _skill_detail_text(manifest, enabled: bool, *, advanced: bool = False) -> str:
+    permissions = tuple(str(item) for item in manifest.permissions)
+    permission_labels = [
+        _SKILL_PERMISSION_LABELS.get(item, "其他已登记权限（详见技术记录）")
+        for item in permissions
+    ]
+    permission_summary = (
+        "；".join(dict.fromkeys(permission_labels))
+        if permission_labels else "无需额外权限"
+    )
+    network_declared = bool(
+        manifest.requires_network
+        or any(item == "network" or item.startswith("network.") for item in permissions)
+    )
+    network_summary = (
+        "此功能声明包含联网能力；当前仅允许本机功能，联网操作会被拒绝。"
+        if network_declared else "掌灯不会通过此功能连接网络。"
+    )
+    display_name, display_purpose = _skill_user_copy(manifest)
+    lines = [
+        f"功能：{display_name}",
+        f"用途：{display_purpose}",
+        f"当前状态：{'已启用' if enabled else '已停用'}",
+        f"权限范围：{permission_summary}",
+        f"联网限制：{network_summary}",
+    ]
+    if advanced:
+        lines.extend((
+            f"原始功能名称：{manifest.name}",
+            f"原始用途说明：{manifest.purpose}",
+            f"技能编号：{manifest.skill_id}",
+            f"版本：{manifest.version}",
+            f"完整权限标识：{', '.join(permissions) or '无'}",
+            f"联网声明：{'需要联网' if network_declared else '不需要联网'}",
+            f"调度属性：{'必要' if manifest.essential else '非必要'}；"
+            f"{'高资源消耗' if manifest.high_resource else '未标记为高资源消耗'}",
+            "来源：随程序提供的固定功能；不会从外部目录导入或执行代码。",
+        ))
+    return "\n".join(lines)
+
+
 def _task_status_label(value: str) -> str:
-    return {
-        "pending": "待执行",
-        "awaiting_authorization": "待授权",
-        "running": "运行中",
-        "completed": "已完成",
-        "failed": "失败",
-        "cancelled": "已取消",
-        "deferred": "已暂缓",
-    }.get(value, value)
+    return task_state_label(value)
 
 
 def _device_status_label(snapshot: DeviceHealthSnapshot) -> str:
@@ -3649,6 +4520,29 @@ def _device_status_label(snapshot: DeviceHealthSnapshot) -> str:
         age = "未知" if snapshot.age_seconds is None else f"{snapshot.age_seconds:.1f} 秒前"
         return f"有效监测样本（{age}），没有进行中的严重异常规则"
     return f"未知 / 数据不可用；{snapshot.reason}"
+
+
+def _task_result_summary(status: str, skill_id: str, value: object) -> str:
+    if skill_id == "app.launch" and value:
+        try:
+            result = json.loads(str(value))
+        except (TypeError, json.JSONDecodeError):
+            result = {}
+        if isinstance(result, dict):
+            request_state = result.get("launch_request")
+            if request_state == "submitted":
+                if result.get("process_confirmed_running"):
+                    return "启动请求已提交；首次观察时进程仍在运行。"
+                return "启动请求已提交；尚未确认进程是否仍在运行。"
+            if request_state == "unknown":
+                return "启动结果未知；请检查目标应用，掌灯不会自动重试。"
+    if status == "completed":
+        return "任务处理已结束；请按记录中的目标核对具体结果。"
+    if status == "failed":
+        return "本次操作未能完成；具体原因可在详细记录中查看。"
+    if status in {"unknown", "needs_review"}:
+        return "结果尚未确认；请核对记录后再决定下一步。"
+    return "尚无完成结果。"
 
 
 def _pretty_task_result(value: object) -> str:
@@ -3698,9 +4592,9 @@ def main() -> None:
         root.mainloop()
     except (OSError, ValueError, RuntimeError, sqlite3.Error, tk.TclError) as exc:
         try:
-            messagebox.showerror("最强大脑无法启动", str(exc))
+            messagebox.showerror("掌灯无法启动", safe_error_message("程序启动", exc))
         except tk.TclError:
-            sys.stderr.write(f"最强大脑无法启动：{exc}\n")
+            sys.stderr.write(f"掌灯无法启动：{exc}\n")
         raise SystemExit(1) from exc
     finally:
         try:
@@ -3716,12 +4610,12 @@ def _show_instance_conflict() -> None:
         root = tk.Tk()
         root.withdraw()
         messagebox.showwarning(
-            "最强大脑已在运行",
-            "当前 Windows 会话中已有一个最强大脑实例。请切换到现有窗口。",
+            "掌灯已在运行",
+            "当前 Windows 会话中已有一个掌灯实例。请切换到现有窗口。",
             parent=root,
         )
     except tk.TclError:
-        sys.stderr.write("最强大脑已在当前 Windows 会话中运行。\n")
+        sys.stderr.write("掌灯已在当前 Windows 会话中运行。\n")
     finally:
         if root is not None:
             try:
@@ -3732,3 +4626,5 @@ def _show_instance_conflict() -> None:
 
 if __name__ == "__main__":
     main()
+
+

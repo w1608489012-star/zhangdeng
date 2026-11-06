@@ -6,6 +6,8 @@ import tkinter as tk
 from tkinter import messagebox, simpledialog, ttk
 from typing import Any, Callable
 
+from .ui_copy import reason_label, safe_error_message
+
 from .personal_skill_templates import (
     PersonalSkillInvocationPreview,
     PersonalSkillTemplateError,
@@ -16,6 +18,13 @@ from .personal_skill_templates import (
     example_workflow_template,
     example_workspace_approval_template,
 )
+from .ui_preferences import create_scrolled_treeview
+
+def _unique_workspace_label(name: str, version: int, seen: dict[str, int]) -> str:
+    base = f"{name}｜版本 {version}"
+    seen[base] = seen.get(base, 0) + 1
+    return base if seen[base] == 1 else f"{base}（同名项 {seen[base]}）"
+
 
 _WORKFLOW_STEP_LABELS = {
     "device_status": "读取现有设备状态",
@@ -55,24 +64,32 @@ class PersonalSkillCenterWindow:
         self.refresh()
 
     def _build(self) -> None:
-        frame = ttk.Frame(self.window, padding=12)
+        frame = ttk.Frame(self.window, padding=12, style="SB.TFrame")
         frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text="个人技能模板", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             frame,
             text=("个人技能卡只保存经过校验的工作空间/工作流模板，不是脚本或权限。"
                   "调用后只生成现有配置；启动仍须进入原页面预览、授权与审批。"),
-            wraplength=980,
+            wraplength=980, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(0, 10))
-        body = ttk.Frame(frame)
+        body = ttk.Frame(frame, style="SB.TFrame")
         body.pack(fill="both", expand=True)
-        left = ttk.Frame(body, width=320)
+        left = ttk.LabelFrame(body, text="个人技能卡", padding=7, width=320, style="SB.Card.TLabelframe")
         left.pack(side="left", fill="y", padx=(0, 10))
         left.pack_propagate(False)
-        self.card_list = tk.Listbox(left, activestyle="none", exportselection=False)
-        self.card_list.pack(fill="both", expand=True)
+        list_frame = ttk.Frame(left, style="SB.CardInner.TFrame")
+        list_frame.pack(fill="both", expand=True)
+        self.card_list_frame = list_frame
+        self.card_list = tk.Listbox(list_frame, activestyle="none", exportselection=False)
+        self.card_list.pack(side="left", fill="both", expand=True)
+        self.card_list_vscroll = ttk.Scrollbar(list_frame, orient="vertical", command=self.card_list.yview)
+        self.card_list.configure(yscrollcommand=self.card_list_vscroll.set)
+        self.card_list_vscroll.pack(side="right", fill="y")
         self.card_list.bind("<<ListboxSelect>>", self._render_selected)
-        actions = ttk.Frame(left)
+        actions = ttk.Frame(left, style="SB.TFrame")
         actions.pack(fill="x", pady=(8, 0))
+        self.card_actions = actions
         ttk.Button(actions, text="新建", command=self.create_card).grid(row=0, column=0, sticky="ew", padx=2, pady=2)
         ttk.Button(actions, text="查看 / 编辑", command=self.edit_card).grid(row=0, column=1, sticky="ew", padx=2, pady=2)
         ttk.Button(actions, text="复制", command=self.copy_card).grid(row=1, column=0, sticky="ew", padx=2, pady=2)
@@ -82,14 +99,19 @@ class PersonalSkillCenterWindow:
         for column in range(2):
             actions.columnconfigure(column, weight=1)
 
-        right = ttk.LabelFrame(body, text="技能卡说明与目标状态", padding=8)
+        right = ttk.LabelFrame(body, text="技能卡说明与目标状态", padding=8, style="SB.Card.TLabelframe")
         right.pack(side="left", fill="both", expand=True)
-        self.detail = tk.Text(right, wrap="word", height=20, state="disabled")
-        self.detail.pack(fill="both", expand=True)
+        detail_frame = ttk.Frame(right, style="SB.CardInner.TFrame")
+        detail_frame.pack(fill="both", expand=True)
+        self.detail = tk.Text(detail_frame, wrap="word", height=20, state="disabled")
+        self.detail_vscroll = ttk.Scrollbar(detail_frame, orient="vertical", command=self.detail.yview)
+        self.detail.configure(yscrollcommand=self.detail_vscroll.set)
+        self.detail_vscroll.pack(side="right", fill="y")
+        self.detail.pack(side="left", fill="both", expand=True)
         ttk.Label(
             frame,
             text="删除只移除技能卡；已经生成的工作空间、工作流配置及运行历史各自保留。",
-            wraplength=980,
+            wraplength=980, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(9, 0))
 
     def refresh(self, select_id: str | None = None) -> None:
@@ -99,7 +121,9 @@ class PersonalSkillCenterWindow:
             self._cards = []
             self.card_list.delete(0, tk.END)
             self.card_list.insert(tk.END, "配置不可读；原文件未修改")
-            self._set_detail(f"个人技能模板配置无法安全读取。\n\n原因：{exc}")
+            self._set_detail(
+                "个人技能卡当前无法读取。原有配置未修改；请刷新后再次核对。"
+            )
             return
         self.card_list.delete(0, tk.END)
         self._selected = None
@@ -113,7 +137,7 @@ class PersonalSkillCenterWindow:
             if select_id == card["card_id"]:
                 selected_index = index
         if not self._cards:
-            self.card_list.insert(tk.END, "暂无个人技能卡；新建卡片不会自动执行")
+            self.card_list.insert(tk.END, "暂无个人技能卡")
         if selected_index is not None:
             self.card_list.selection_set(selected_index)
         elif self._cards:
@@ -132,22 +156,26 @@ class PersonalSkillCenterWindow:
         if card is None:
             if self._cards:
                 self._set_detail("选择一张卡片查看目标、步骤和确认要求。")
+            else:
+                self._set_detail(
+                    "暂无个人技能卡。新建或调用只会生成现有配置；后续启动仍须在原页面预览、授权与审批，不会自动执行。"
+                )
             return
         try:
             status = self.service.card_status(card)
         except Exception as exc:
-            status = {"available": False, "reason": str(exc), "targets": [], "dependencies": []}
+            status = {"available": False, "reason": "当前目标状态暂时无法核实。", "targets": [], "dependencies": []}
         kind = "工作空间组合" if card["kind"] == "workspace" else "工作流步骤"
         lines = [
             f"名称：{card['name']}", f"类型：{kind}", f"说明：{card['description'] or '（无）'}",
             f"卡片版本：{card['version']}｜模板版本：{card['template_version']}",
             f"状态：{'启用' if card['enabled'] else '停用'}",
-            f"当前目标：{'可用' if status['available'] else status['reason'] or '不可用'}",
+            f"当前目标：{'可用' if status['available'] else reason_label(status['reason'], '目标状态需要核对')}",
             "", "目标 / 步骤：",
         ]
         if card["kind"] == "workspace":
             for index, item in enumerate(card["template"]["items"], 1):
-                label = status["targets"][index - 1] if index <= len(status["targets"]) else f"目标 ID {item['target_id']}（状态待复核）"
+                label = status["targets"][index - 1] if index <= len(status["targets"]) else "目标状态待复核"
                 lines.append(f"{index}. {label}")
         else:
             for index, step in enumerate(card["template"]["definition"]["steps"], 1):
@@ -199,7 +227,7 @@ class PersonalSkillCenterWindow:
             copied = self.service.copy_card(card["card_id"], name)
             self.refresh(copied["card_id"])
         except Exception as exc:
-            messagebox.showerror("复制失败", str(exc), parent=self.window)
+            messagebox.showerror("复制失败", safe_error_message("当前操作", exc), parent=self.window)
 
     def toggle_card(self) -> None:
         card = self._selected_card()
@@ -219,7 +247,7 @@ class PersonalSkillCenterWindow:
             )
             self.refresh(updated["card_id"])
         except Exception as exc:
-            messagebox.showerror(f"{action}失败", str(exc), parent=self.window)
+            messagebox.showerror(f"{action}失败", safe_error_message("当前操作", exc), parent=self.window)
             self.refresh(card["card_id"])
 
     def invoke_card(self) -> None:
@@ -255,7 +283,7 @@ class PersonalSkillCenterWindow:
             self.service.delete_card(card["card_id"], int(card["version"]), user_confirmed=True)
             self.refresh()
         except Exception as exc:
-            messagebox.showerror("删除失败", str(exc), parent=self.window)
+            messagebox.showerror("删除失败", safe_error_message("当前操作", exc), parent=self.window)
 
     def close(self) -> None:
         if self.on_close is not None:
@@ -373,7 +401,7 @@ class PersonalSkillEditorDialog:
         self.target_list.pack(fill="both", expand=True)
         self._target_display_options: list[WorkspaceTargetOption] = []
         for option in self.workspace_options:
-            state = "可选" if option.available else f"不可用：{option.reason}"
+            state = "可选" if option.available else f"不可用：{reason_label(option.reason)}"
             kind = "应用" if option.target_type == "application" else "目录"
             self.target_list.insert(tk.END, f"{kind}｜{option.label}｜{state}")
             self._target_display_options.append(option)
@@ -506,9 +534,10 @@ class PersonalSkillEditorDialog:
     def _render_workspace_choices(self) -> None:
         self._workspace_choice_by_label = {}
         labels = []
+        seen_labels: dict[str, int] = {}
         for item in self.workspace_choices:
-            state = "可用" if item.available else f"不可用：{item.reason}"
-            label = f"{item.name}｜v{item.version}｜{item.workspace_id}｜{state}"
+            state = "可用" if item.available else f"不可用：{reason_label(item.reason)}"
+            label = f"{_unique_workspace_label(item.name, item.version, seen_labels)}｜{state}"
             labels.append(label)
             self._workspace_choice_by_label[label] = item
         self.workspace_choice["values"] = tuple(labels)
@@ -518,9 +547,9 @@ class PersonalSkillEditorDialog:
         for workspace_id in self.workspace_binding_ids:
             choice = next((item for item in self.workspace_choices if item.workspace_id == workspace_id), None)
             if choice is None:
-                self.binding_list.insert(tk.END, f"工作空间 {workspace_id}｜已删除/不可读取")
+                self.binding_list.insert(tk.END, "工作空间已删除或无法读取；原模板绑定记录仍保留。")
             else:
-                state = "可用" if choice.available else f"需修复：{choice.reason}"
+                state = "可用" if choice.available else f"需核对：{reason_label(choice.reason)}"
                 self.binding_list.insert(tk.END, f"{choice.name}｜v{choice.version}｜{state}")
 
     def _add_workspace_binding(self) -> None:
@@ -607,7 +636,7 @@ class PersonalSkillEditorDialog:
             self.workspace_binding_ids = previous_bindings
             self._render_bindings()
             self._render_steps()
-            messagebox.showwarning("不能添加步骤", str(exc), parent=self.window)
+            messagebox.showwarning("不能添加步骤", safe_error_message("当前操作", exc), parent=self.window)
 
     def _next_step_id(self) -> str:
         index = 1
@@ -664,7 +693,7 @@ class PersonalSkillEditorDialog:
             self._render_bindings()
             self._render_steps()
         except Exception as exc:
-            messagebox.showwarning("需要工作空间目标", str(exc), parent=self.window)
+            messagebox.showwarning("需要工作空间目标", safe_error_message("当前操作", exc), parent=self.window)
 
     def _load_original(self, card: dict[str, Any]) -> None:
         if card["kind"] == "workspace":
@@ -712,8 +741,8 @@ class PersonalSkillEditorDialog:
             self.on_saved(card["card_id"])
             self.window.destroy()
         except Exception as exc:
-            self.status_var.set(str(exc))
-            messagebox.showerror("技能卡未保存", str(exc), parent=self.window)
+            self.status_var.set(safe_error_message("技能卡保存", exc))
+            messagebox.showerror("技能卡未保存", safe_error_message("技能卡保存", exc), parent=self.window)
 
 
 class PersonalSkillInvocationDialog:
@@ -727,7 +756,7 @@ class PersonalSkillInvocationDialog:
         self.choice_by_label: dict[str, WorkspaceTargetChoice] = {}
         self.window = tk.Toplevel(parent)
         self.window.title("预览个人技能卡调用")
-        self.window.geometry("760x590")
+        self.window.geometry("760x520")
         self.window.minsize(640, 480)
         self.window.transient(parent)
         self.window.grab_set()
@@ -764,8 +793,15 @@ class PersonalSkillInvocationDialog:
 
         preview_frame = ttk.LabelFrame(frame, text="最终目标、步骤与权限依赖", padding=6)
         preview_frame.pack(fill="both", expand=True, pady=(8, 6))
-        self.preview_text = tk.Text(preview_frame, wrap="word", state="disabled")
-        self.preview_text.pack(fill="both", expand=True)
+        preview_body = ttk.Frame(preview_frame)
+        preview_body.pack(fill="both", expand=True)
+        self.preview_text = tk.Text(preview_body, wrap="word", state="disabled", height=6)
+        self.preview_vscroll = ttk.Scrollbar(
+            preview_body, orient="vertical", command=self.preview_text.yview,
+        )
+        self.preview_vscroll.pack(side="right", fill="y")
+        self.preview_text.pack(side="left", fill="both", expand=True)
+        self.preview_text.configure(yscrollcommand=self.preview_vscroll.set)
         self.status_var = tk.StringVar(value="")
         ttk.Label(frame, textvariable=self.status_var, wraplength=700).pack(fill="x", pady=(0, 6))
         buttons = ttk.Frame(frame)
@@ -787,9 +823,10 @@ class PersonalSkillInvocationDialog:
         bound = {item["workspace_id"] for item in self.card["bindings"]}
         self.workspace_choices = [item for item in all_choices if item.workspace_id in bound]
         labels = []
+        seen_labels: dict[str, int] = {}
         for item in self.workspace_choices:
-            state = "可选" if item.available else f"不可用：{item.reason}"
-            label = f"{item.name}｜v{item.version}｜{item.workspace_id}｜{state}"
+            state = "可选" if item.available else f"不可用：{reason_label(item.reason)}"
+            label = f"{_unique_workspace_label(item.name, item.version, seen_labels)}｜{state}"
             labels.append(label)
             self.choice_by_label[label] = item
         self.workspace_combo["values"] = tuple(labels)
@@ -825,8 +862,9 @@ class PersonalSkillInvocationDialog:
             self.status_var.set("目标与卡片版本已复核；确认后仍会在写入前再次复核。")
             self.confirm_button.configure(state="normal")
         except Exception as exc:
-            self._set_preview_text("当前无法安全生成预览。\n\n" + str(exc))
-            self.status_var.set(str(exc))
+            message = safe_error_message("预览", exc)
+            self._set_preview_text("当前无法安全生成预览。\n\n" + message)
+            self.status_var.set(message)
             self.confirm_button.configure(state="disabled")
 
     def _set_preview_text(self, value: str) -> None:
@@ -849,8 +887,12 @@ class PersonalSkillInvocationDialog:
         try:
             result = self.service.materialize(preview, user_confirmed=True)
         except Exception as exc:
-            self.status_var.set(str(exc))
-            self._set_preview_text("预览已失效或目标发生变化。没有发起应用/目录启动，也没有创建工作流运行。\n\n" + str(exc))
+            message = safe_error_message("确认", exc, uncertain=True)
+            self.status_var.set(message)
+            self._set_preview_text(
+                "预览已失效或目标发生变化。没有发起应用/目录启动，也没有创建工作流运行。\n\n"
+                + message
+            )
             self.confirm_button.configure(state="disabled")
             return
         self.window.destroy()

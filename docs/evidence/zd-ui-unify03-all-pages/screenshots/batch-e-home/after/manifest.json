@@ -1,0 +1,52 @@
+{
+  "batch": "batch-e-home",
+  "product_sha": "9b911466dc233193dcc819c020838a2a91021dfa",
+  "screenshots": [
+    {
+      "window_width": 1220,
+      "window_height": 768,
+      "client_width": 1220,
+      "client_height": 768,
+      "window_dpi": 96,
+      "page": "home",
+      "theme": "light",
+      "product_sha": "9b911466dc233193dcc819c020838a2a91021dfa",
+      "python": "3.12.4",
+      "windows": "Windows-11-10.0.26300-SP0",
+      "tk": "8.6",
+      "tk_scaling": 1.334646962233169,
+      "display_size": [
+        1536,
+        864
+      ],
+      "physical_display_scaling": "UNKNOWN; no Windows display-setting query",
+      "data_source": "Fresh isolated LocalStore; no user data; synthetic sampler disabled; empty/pending views or explicit synthetic screenshot examples; no execution or confirmation callbacks invoked",
+      "capture_source": "actual Tk Toplevel HWND via GetWindowDC/BitBlt/GetDIBits; no desktop capture",
+      "png_sha256": "38d9479391b01944ab1849cc0e5d66a020149b95666a166f85395fc118fd4623",
+      "file": "docs/evidence/zd-ui-unify03-all-pages/screenshots/batch-e-home/after/home-light.png"
+    },
+    {
+      "window_width": 1220,
+      "window_height": 768,
+      "client_width": 1220,
+      "client_height": 768,
+      "window_dpi": 96,
+      "page": "home",
+      "theme": "dark",
+      "product_sha": "9b911466dc233193dcc819c020838a2a91021dfa",
+      "python": "3.12.4",
+      "windows": "Windows-11-10.0.26300-SP0",
+      "tk": "8.6",
+      "tk_scaling": 1.334646962233169,
+      "display_size": [
+        1536,
+        864
+      ],
+      "physical_display_scaling": "UNKNOWN; no Windows display-setting query",
+      "data_source": "Fresh isolated LocalStore; no user data; synthetic sampler disabled; empty/pending views or explicit synthetic screenshot examples; no execution or confirmation callbacks invoked",
+      "capture_source": "actual Tk Toplevel HWND via GetWindowDC/BitBlt/GetDIBits; no desktop capture",
+      "png_sha256": "6b3f5f9d8965d7df7328faa8750ff6654c87a6baf7c2d0bc874461f8361b4a6c",
+      "file": "docs/evidence/zd-ui-unify03-all-pages/screenshots/batch-e-home/after/home-dark.png"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import threading
 import tkinter as tk
 from concurrent.futures import Future
 from tkinter import messagebox, ttk
+from .ui_copy import safe_error_message
 from typing import Callable
 
 from .scenarios import (
@@ -16,6 +17,7 @@ from .scenarios import (
     ScenarioService,
 )
 from .scenario_advice import ScenarioAdviceEvaluation, ScenarioAdviceService
+from .ui_preferences import create_scrolled_treeview
 from .scenario_explanation import assess_evidence_timing, explain_recommendation
 
 _STATE_LABELS = {
@@ -82,20 +84,23 @@ class ScenarioCenterWindow:
         self._new_candidate_ids: set[str] = set()
         self._pending_card_id: str | None = None
         self._build()
+        self._set_detail("正在读取本地场景状态；没有场景卡时会显示明确提示。")
         self.refresh()
 
     def _build(self) -> None:
-        outer = ttk.Frame(self.window, padding=12)
+        outer = ttk.Frame(self.window, padding=12, style="SB.TFrame")
         outer.pack(fill="both", expand=True)
-        ttk.Label(outer, text="情境建议与场景卡", font=("Microsoft YaHei UI", 16, "bold")).pack(anchor="w")
+        ttk.Label(outer, text="情境建议与场景卡", style="SB.PageTitle.TLabel").pack(anchor="w")
         ttk.Label(
             outer,
             text=("建议只在本应用既有事件发生时评估；主动提示默认关闭。"
                   "状态未知不视为符合条件；选择入口只打开原有模块，不会启动应用、工作空间或工作流。"),
-            wraplength=850,
+            wraplength=850, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(4, 10))
 
-        advice_settings = ttk.LabelFrame(outer, text="主动建议控制", padding=(8, 4))
+        advice_settings = ttk.LabelFrame(
+            outer, text="主动建议控制", padding=(8, 4), style="SB.Card.TLabelframe",
+        )
         advice_settings.pack(fill="x", pady=(0, 8))
         self.pause_all_var = tk.BooleanVar(value=False)
         self.do_not_disturb_var = tk.BooleanVar(value=False)
@@ -113,20 +118,22 @@ class ScenarioCenterWindow:
             advice_settings, text="清除提示状态…", command=self.clear_advice_state,
         ).pack(side="right")
 
-        body = ttk.Panedwindow(outer, orient="horizontal")
+        body = ttk.Panedwindow(outer, orient="horizontal", style="SB.Paned.TPanedwindow")
         body.pack(fill="both", expand=True)
-        left = ttk.Frame(body, padding=(0, 0, 8, 0))
-        right = ttk.Frame(body, padding=(8, 0, 0, 0))
+        left = ttk.Frame(body, padding=(0, 0, 8, 0), style="SB.TFrame")
+        right = ttk.Frame(body, padding=(8, 0, 0, 0), style="SB.TFrame")
         body.add(left, weight=1)
         body.add(right, weight=2)
-        self.card_list = ttk.Treeview(left, columns=("state", "enabled"), show="tree headings", selectmode="browse")
+        self.card_list, self.card_list_vscroll, self.card_list_hscroll = create_scrolled_treeview(
+            left, columns=("state", "enabled"), show="tree headings", selectmode="browse",
+            horizontal=True,
+        )
         self.card_list.heading("#0", text="场景卡")
         self.card_list.heading("state", text="建议状态")
         self.card_list.heading("enabled", text="配置")
         self.card_list.column("#0", width=200, anchor="w")
         self.card_list.column("state", width=105, anchor="w")
         self.card_list.column("enabled", width=70, anchor="w")
-        self.card_list.pack(fill="both", expand=True)
         self.card_list.bind("<<TreeviewSelect>>", self._render_selected)
         self.card_advice_var = tk.BooleanVar(value=False)
         ttk.Checkbutton(
@@ -134,7 +141,7 @@ class ScenarioCenterWindow:
             command=self._toggle_card_advice,
         ).pack(anchor="w", pady=(6, 0))
 
-        detail_frame = ttk.Frame(right)
+        detail_frame = ttk.Frame(right, style="SB.CardInner.TFrame")
         detail_frame.pack(fill="both", expand=True)
         self.detail = tk.Text(detail_frame, wrap="word", state="disabled", height=14)
         detail_scroll = ttk.Scrollbar(detail_frame, orient="vertical", command=self.detail.yview)
@@ -142,7 +149,7 @@ class ScenarioCenterWindow:
         self.detail.pack(side="left", fill="both", expand=True)
         detail_scroll.pack(side="right", fill="y")
         ttk.Label(right, text="卡片入口（双击或选中后点击“打开原模块”）").pack(anchor="w", pady=(8, 3))
-        self.items = ttk.Treeview(
+        self.items, self.items_vscroll, self.items_hscroll = create_scrolled_treeview(
             right, columns=("target", "state", "permission"), show="headings", height=7,
             selectmode="browse",
         )
@@ -151,13 +158,14 @@ class ScenarioCenterWindow:
         ):
             self.items.heading(key, text=title)
             self.items.column(key, width=width, anchor="w", stretch=key == "target")
-        self.items.pack(fill="both", expand=False)
         self.items.bind("<Double-1>", lambda _event: self.open_selected())
         self.items.bind("<<TreeviewSelect>>", lambda _event: self._render_prepare_button())
 
         self.status_var = tk.StringVar(value="正在读取本地状态…")
-        ttk.Label(outer, textvariable=self.status_var, wraplength=850).pack(anchor="w", pady=(8, 3))
-        advice_actions = ttk.Frame(outer)
+        ttk.Label(
+            outer, textvariable=self.status_var, wraplength=850, style="SB.Subtitle.TLabel",
+        ).pack(anchor="w", pady=(8, 3))
+        advice_actions = ttk.Frame(outer, style="SB.TFrame")
         advice_actions.pack(fill="x", pady=(4, 0))
         self.ignore_button = ttk.Button(
             advice_actions, text="忽略当前状态", command=self.ignore_current, state="disabled",
@@ -167,7 +175,7 @@ class ScenarioCenterWindow:
             advice_actions, text="稍后提醒…", command=self.snooze_current, state="disabled",
         )
         self.snooze_button.pack(side="left", padx=(6, 0))
-        controls = ttk.Frame(outer)
+        controls = ttk.Frame(outer, style="SB.TFrame")
         controls.pack(fill="x", pady=(7, 0))
         self.refresh_button = ttk.Button(controls, text="刷新建议", command=self.refresh)
         self.refresh_button.pack(side="left")
@@ -182,6 +190,7 @@ class ScenarioCenterWindow:
         self.open_button.pack(side="left", padx=(6, 0))
         self.prepare_button = ttk.Button(
             controls, text="准备 / 预览", command=self.prepare_selected, state="disabled",
+            style="SB.Primary.TButton",
         )
         self.prepare_button.pack(side="left", padx=(6, 0))
         ttk.Button(controls, text="关闭", command=self.close).pack(side="right")
@@ -202,7 +211,7 @@ class ScenarioCenterWindow:
         except RuntimeError:
             self._refresh_future = None
             self.refresh_button.configure(state="normal")
-            self.status_var.set("状态读取未开始：后台执行器已关闭。")
+            self.status_var.set("当前无法读取设备状态；没有执行操作。请重新打开掌灯后再试。")
             return
         self._schedule_poll()
 
@@ -401,7 +410,7 @@ class ScenarioCenterWindow:
             settings = self.advice_service.set_global(paused=self.pause_all_var.get())
         except Exception as exc:
             self.pause_all_var.set(not self.pause_all_var.get())
-            self.status_var.set(f"全局设置未保存：{type(exc).__name__}")
+            self.status_var.set(safe_error_message("全局提示设置", exc))
             return
         self._notify_advice_controls_changed(_advice_control_message(settings))
         self.refresh()
@@ -411,7 +420,7 @@ class ScenarioCenterWindow:
             settings = self.advice_service.set_global(do_not_disturb=self.do_not_disturb_var.get())
         except Exception as exc:
             self.do_not_disturb_var.set(not self.do_not_disturb_var.get())
-            self.status_var.set(f"勿扰设置未保存：{type(exc).__name__}")
+            self.status_var.set(safe_error_message("勿扰设置", exc))
             return
         self._notify_advice_controls_changed(_advice_control_message(settings))
         self.refresh()
@@ -425,7 +434,7 @@ class ScenarioCenterWindow:
             self.advice_service.set_card_enabled(recommendation.scenario_id, self.card_advice_var.get())
         except Exception as exc:
             self.card_advice_var.set(recommendation.proactive_enabled)
-            self.status_var.set(f"卡片设置未保存：{type(exc).__name__}")
+            self.status_var.set(safe_error_message("卡片设置", exc))
             return
         self._notify_advice_controls_changed("主动提示设置已变更；旧提示已取消，正在重新检查。")
         self.refresh()
@@ -437,7 +446,7 @@ class ScenarioCenterWindow:
         try:
             self.advice_service.ignore(recommendation)
         except (ValueError, RuntimeError) as exc:
-            self.status_var.set(str(exc))
+            self.status_var.set(safe_error_message("情境提示", exc))
             return
         self._notify_advice_controls_changed("当前提示已忽略；旧提示已取消。")
         self.status_var.set("已忽略此状态签名；状态证据变化后仍可重新建议。")
@@ -458,7 +467,7 @@ class ScenarioCenterWindow:
         try:
             self.advice_service.snooze(recommendation, minutes)
         except (ValueError, RuntimeError) as exc:
-            self.status_var.set(str(exc))
+            self.status_var.set(safe_error_message("情境提示", exc))
             return
         self._notify_advice_controls_changed("稍后提醒设置已更新；旧提示已取消。")
         self.status_var.set("已暂缓当前状态；到期不会唤醒程序，到期后的下一次合格事件可重新提示。")
@@ -473,7 +482,7 @@ class ScenarioCenterWindow:
         try:
             self.advice_service.clear_state()
         except Exception as exc:
-            self.status_var.set(f"提示状态未清除：{type(exc).__name__}")
+            self.status_var.set(safe_error_message("提示状态清除", exc))
             return
         self._new_candidate_ids.clear()
         self._notify_advice_controls_changed("提示状态已清除；旧提示已取消。")
@@ -541,7 +550,7 @@ class ScenarioCenterWindow:
             self.open_button.configure(state="normal")
             self._render_prepare_button()
             self._route_action = "open"
-            self.status_var.set("入口复核未开始：后台执行器已关闭。")
+            self.status_var.set("当前无法核对入口状态；没有启动目标。请重新打开掌灯后再试。")
             return
         self._schedule_poll()
 
@@ -584,8 +593,10 @@ class ScenarioCenterWindow:
         chooser = ttk.Combobox(form, textvariable=target_var, values=display_values, state="readonly")
         chooser.pack(fill="x", pady=(2, 5))
         if self.service.target_catalog_notice:
-            ttk.Label(form, text=self.service.target_catalog_notice, wraplength=600,
-                      foreground="#9a3412").pack(anchor="w", pady=(0, 4))
+            ttk.Label(
+                form, text=self.service.target_catalog_notice, wraplength=600,
+                style="SB.Warning.TLabel",
+            ).pack(anchor="w", pady=(0, 4))
         reverse = {display: key for display, key in zip(display_values, by_key)}
         selected_keys: list[tuple[str, str]] = [
             (str(item["target_type"]), str(item["target_id"])) for item in (current["items"] if current else [])
@@ -664,7 +675,7 @@ class ScenarioCenterWindow:
                         name_var.get(), description_var.get(), selected_keys, conditions_value,
                     )
             except (ValueError, RuntimeError) as exc:
-                messagebox.showwarning("场景卡未保存", str(exc), parent=dialog)
+                messagebox.showwarning("场景卡未保存", safe_error_message("当前操作", exc), parent=dialog)
                 return
             self._notify_advice_controls_changed("场景卡已变更；基于旧版本的提示已取消。")
             dialog.destroy()
@@ -688,7 +699,7 @@ class ScenarioCenterWindow:
         try:
             self.service.set_enabled(recommendation.scenario_id, recommendation.version, enabled)
         except (ValueError, RuntimeError) as exc:
-            messagebox.showwarning("状态未改变", str(exc), parent=self.window)
+            messagebox.showwarning("状态未改变", safe_error_message("当前操作", exc), parent=self.window)
         else:
             self._notify_advice_controls_changed("场景卡状态已变更；旧提示已取消。")
         self.refresh()
@@ -707,7 +718,7 @@ class ScenarioCenterWindow:
                 recommendation.scenario_id, recommendation.version, user_confirmed=True,
             )
         except (ValueError, RuntimeError) as exc:
-            messagebox.showwarning("场景卡未删除", str(exc), parent=self.window)
+            messagebox.showwarning("场景卡未删除", safe_error_message("当前操作", exc), parent=self.window)
         else:
             self._notify_advice_controls_changed("场景卡已删除；旧提示已取消。")
         self.refresh()

@@ -1,0 +1,44 @@
+ZD-FINAL-UAT-PREP01｜测试记录
+日期：2026-11-03（Asia/Taipei）
+候选 PR：#35 Draft；base zd-ui-copy01@05757caca69c8e86ced627250c488fac116b4138
+产品代码提交：642ce369793429629a29170f8dd5978396dc5760
+父提交：9ace3afd27a652eae3cbe110e557f3fb97fb1de6；产品基线：5ed9ab2ea1f173cd6ce1e2db099764628d6b2edc
+
+环境与隔离
+- 当前 Codex Windows 会话：Python 3.12.4 x64、Tk 8.6.14、Windows build 26300.9818、显示 1536x864、系统缩放 125%、Tk scaling 1.334646962233169。
+- Token precheck 实测：IsAppContainer=true、Elevation=false、Integrity RID=0x1000。此环境不是目标 Zhangdeng-UAT 普通标准账户，重命名结果不能代表目标用户。
+- 所有实际界面捕获使用新建临时配置/SQLite；未访问用户数据库，采样器、窗口枚举和外部程序启动均禁用。真实实例锁若存在会停止，不绕过。
+
+当前候选源码检查
+- `python -m compileall -q src tests`：PASS，exit 0。
+- `python -m pytest tests/test_zd_final_uat_file_window_layout.py -q -ra`：2 passed / 0 failed。真实 Tk 在 900x650 验证筛选行、重命名输入行及结果列无横向裁切；滚轮可滚动页面；Treeview 保留自身滚动；焦点会将重命名预览按钮带入可视区；画布主题色刷新。
+- `python -m pytest tests/test_sb005e_navigation.py::test_real_tk_navigation_returns_to_source_and_escape_keeps_parent_alive -q -ra`：1 passed。
+- 真实 Tk 路由开关 Smoke：24/24 页面或窗口打开并通过原关闭回调关闭；主窗口也正常退出。全程合成数据库/空服务。
+- 实际 Tk 截图：37/37 成功，另附一张修复前历史对照图。当前截图包括主要保留窗口、浅/深主题、900x650紧凑窗口、文件工具滚动底部及取消设置确认框。
+
+当前精确候选的文件/权限定向回归
+命令：
+`python -m pytest tests/test_g6b_win01_fix02_monitor_poll.py tests/test_v03a.py tests/test_v03b.py tests/test_v03c.py tests/test_ui_close01_regressions.py tests/test_zd_ui_s1_theme.py tests/test_sb005e_navigation.py -q -ra`
+结果：186 passed / 6 skipped / 8 failed。
+
+8 个失败 ID：
+1. `test_concurrent_repeated_request_claims_only_once`
+2. `test_cross_service_revocation_timeout_does_not_claim_success`
+3. `test_duplicate_confirmed_request_is_rejected_and_written_once`
+4. `test_partial_failure_records_each_item_and_stops_after_permission_revoke`
+5. `test_permission_revoke_waits_until_current_file_operation_finishes`
+6. `test_recovery_requires_inspection_and_fresh_confirmation`
+7. `test_rename_rules_preserve_extensions_and_preview_matches_result`
+8. `test_windows_short_path_alias_keeps_rename_authorized_and_identity_checked`
+
+上述失败均处于 Windows Codex AppContainer 的原生安全重命名路径，出现 WinError 6 / invalid handle；权限操作没有被报告为成功，合成源文件未被错误声称已改名。前七项为总控原列的失败用例；第八项是短路径同一路径实现的附加回归。最新总控诊断将此环境限制判为高可信解释，但普通 Windows 11 标准账户仍未实测。未修改、跳过或放宽任何重命名安全断言。
+
+历史有效 Windows CI（只代表基线 SHA 5ed9ab2，不代表当前候选）
+- [Run 41609171057](https://github.com/w1608489012-star/zhangdeng/actions/runs/41609171057)：Windows Server 2022 / Python 3.13.17 x64；文件专项 38 passed / 0 failed；全量 740 passed / 6 skipped / 0 failed；compileall PASS。
+
+当前 SHA Windows CI
+- `642ce369...` 没有对应 Actions run 或 check-run。分支上的 `windows-noai-clean01.yml` 仅对 base=main 的 PR 触发，PR #35 base 是 `zd-ui-copy01`；其它可用候选流程要么不是测试流程，要么要求打包授权。本环境没有 `gh` CLI，GitHub 连接只提供读取/仓库内容写入，没有 workflow dispatch 能力。
+- 因此：当前 SHA Windows Server 全量回归 = NOT VERIFIED。没有改 workflow、安全门禁或 PR base 来制造触发。
+
+跳过项
+- 6 项来自目标测试的现有平台能力/测试环境限制（包括符号链接/硬链接或大小写敏感目录权限，以及一次 Tk 初始化资源错误）；skip 不计为通过。

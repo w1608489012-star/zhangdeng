@@ -1,0 +1,43 @@
+ZD-UI-MMLR01-HOME-LINE01 test record
+Date: 2026-11-04 (Asia/Taipei)
+Product source commit: b4c7967c029375d70e9ae0e9ebb55c77ff1775db
+app.py Git blob: 23369b1fd695c2657adebe39026c5a109d0b6415
+Test file Git blob: 0c0bf3ab5034dd6b3ffe67e1ecebd1193332b4ff
+Environment: Windows 11 build 26300; Python 3.12.4 x64; Tk 8.6.14.
+
+Command:
+  $env:PYTHONPATH='src'; python -m pytest -q -rs tests/test_zd_ui_mmlr01_home_loop01.py tests/test_g6b_win01_fix01_layout.py
+
+Result:
+  ........... [100%]
+  11 passed in 6.32s
+
+The real Tk cases cover:
+- Existing homepage regions, navigation/action callback mapping, and target/compact sizes.
+- Both separators in the intended groups, one client pixel high, with no keyboard focus.
+- Exact light/dark colors and in-place theme refresh.
+- No changes to the existing monitor/action callback routing or unknown/empty data state.
+
+Tk scaling simulation command:
+  $env:PYTHONPATH='src'; python -m pytest -q -rs tests/test_zd_ui_mmlr01_home_loop01.py::test_home_line01_dividers_stay_one_pixel_in_tk_scaling_simulation
+
+Result:
+  . [100%]
+  1 passed in 1.63s
+
+This test sets Tk scaling to 1.333333, 1.666667, and 2.0 (approximately 96/120/144 DPI-equivalent metrics). The Windows window DPI remained 96; this is a Tk scaling simulation, not a Windows display-setting change or physical DPI test.
+
+Compile checks:
+  python -m compileall -q src tests
+  PASS (exit code 0)
+  python -m py_compile src/super_brain/app.py tests/test_zd_ui_mmlr01_home_loop01.py
+  PASS (exit code 0)
+
+Initial test iteration note:
+  One new assertion compared Tk's string-valued takefocus option with integer 0 and failed. The assertion was corrected to compare the Tk-returned string "0"; the final targeted run above then passed. No production behavior or security assertion was weakened.
+
+Not run:
+- Full Windows CI (not required for this bounded homepage change; existing CI is not relabeled as current-SHA evidence).
+- Physical Windows 125%/150% DPI, Windows 11 standard-account UAT, EXE build, or live device sampling.
+
+No business callbacks were invoked, no services/database/hardware sampling were initialized, and no user files or data were accessed.

@@ -338,7 +338,7 @@ class WorkflowTests(unittest.TestCase):
     def test_recovery_does_not_requeue_a_run_revoked_while_its_owner_was_abandoned(self) -> None:
         workflow_id = self.create_workflow(_read_definition())
         run_id = self.start_run(workflow_id)
-        context = multiprocessing.get_context("fork")
+        context = multiprocessing.get_context("spawn")
         process = context.Process(target=_crash_active_step, args=(str(self.database), run_id, "device"))
         process.start()
         process.join(timeout=10)
@@ -517,7 +517,8 @@ class WorkflowTests(unittest.TestCase):
         finally:
             WorkspaceService.execute_launch_request = original
         self.assertEqual(result["state"], "skipped")
-        self.assertEqual(launcher.calls, [str(executable)])
+        self.assertEqual(len(launcher.calls), 1)
+        self.assertTrue(Path(launcher.calls[0]).samefile(executable))
         self.assertEqual([step["state"] for step in self.service.run_steps(run_id)],
                          ["completed", "completed", "completed", "cancelled"])
         self.assertTrue(any(
@@ -556,7 +557,7 @@ class WorkflowTests(unittest.TestCase):
             ],
         })
         run_id = self.start_run(workflow_id)
-        context = multiprocessing.get_context("fork")
+        context = multiprocessing.get_context("spawn")
         barrier = context.Barrier(3)
         results = context.Queue()
         processes = [
@@ -609,7 +610,7 @@ class WorkflowTests(unittest.TestCase):
         workspace_id, _app_id, _exe = self.create_workspace()
         workflow_id = self.create_workflow(_approval_definition(workspace_id))
         run_id = self.start_run(workflow_id)
-        context = multiprocessing.get_context("fork")
+        context = multiprocessing.get_context("spawn")
         process = context.Process(
             target=_crash_active_step, args=(str(self.database), run_id, "launch", ("check", "approve")),
         )
@@ -635,7 +636,7 @@ class WorkflowTests(unittest.TestCase):
             ],
         })
         run_id = self.start_run(workflow_id)
-        context = multiprocessing.get_context("fork")
+        context = multiprocessing.get_context("spawn")
         process = context.Process(
             target=_crash_active_step, args=(str(self.database), run_id, "device", ("event",)),
         )
@@ -662,7 +663,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(approval["run_id"], run_id)
         self.assertIn("workspace.launch", approval["required_permissions"])
         self.assertIn("application.launch", approval["required_permissions"])
-        self.assertEqual(approval["target"]["items"][0]["target_path"], str(executable))
+        self.assertTrue(Path(approval["target"]["items"][0]["target_path"]).samefile(executable))
         claim_event = next(event for event in self.service.events(run_id) if event["event_name"] == "run_claimed")
         owner_id = str(claim_event["executor_identity"])
         self.assertFalse(WorkerFileLock.owner_is_live(self.database, owner_id))
@@ -672,7 +673,8 @@ class WorkflowTests(unittest.TestCase):
             self.service.decide_approval(approval["approval_id"], approved=True)
         final = WorkflowRunner(self.database, launcher=launcher).run_to_checkpoint(run_id)
         self.assertEqual(final["state"], "completed")
-        self.assertEqual(launcher.calls, [str(executable)])
+        self.assertEqual(len(launcher.calls), 1)
+        self.assertTrue(Path(launcher.calls[0]).samefile(executable))
         self.assertTrue(self.store.connection.execute(
             "SELECT consumed_at_utc FROM workflow_approvals WHERE approval_id = ?",
             (approval["approval_id"],),
@@ -956,6 +958,11 @@ class WorkflowMigrationTests(unittest.TestCase):
                 ))
                 self.assertIsNotNone(migrated.get_file_directory(legacy["directory_id"]))
                 self.assertEqual(migrated.workspace(legacy["workspace_id"])["description"], "v7 workspace")
+                migrated_workspaces = WorkspaceService(TaskService(migrated, 10)).list_workspaces()
+                self.assertEqual(len(migrated_workspaces), 1)
+                self.assertEqual(migrated_workspaces[0]["workspace_id"], legacy["workspace_id"])
+                self.assertEqual(len(migrated_workspaces[0]["items"]), 1)
+                self.assertEqual(migrated_workspaces[0]["items"][0]["target_id"], legacy["app_id"])
                 self.assertEqual(
                     {int(row["favorite_id"]) for row in migrated.favorites()},
                     set(legacy["favorite_ids"]),

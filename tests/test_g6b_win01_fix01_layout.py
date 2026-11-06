@@ -11,10 +11,12 @@ PROJECT = Path(__file__).resolve().parents[1]
 
 
 class MainWindowLayoutTests(unittest.TestCase):
+    # V2.1 keeps the preferred launch size but permits a smaller scrollable
+    # window; minimum dimensions are not the original non-scrollable baseline.
     def test_large_display_keeps_existing_preferred_window_size(self):
         geometry, minimum = app_module.responsive_main_window_geometry(1920, 1080)
         self.assertEqual(geometry, "1220x790+350+145")
-        self.assertEqual(minimum, (820, 520))
+        self.assertEqual(minimum, (640, 360))
 
     def test_common_small_display_fits_tk_screen_coordinates(self):
         geometry, minimum = app_module.responsive_main_window_geometry(1366, 768)
@@ -29,7 +31,7 @@ class MainWindowLayoutTests(unittest.TestCase):
         # Synthetic example of smaller dimensions reported by Tk after scaling.
         geometry, minimum = app_module.responsive_main_window_geometry(910, 512)
         self.assertEqual(geometry, "862x416+24+48")
-        self.assertEqual(minimum, (820, 416))
+        self.assertEqual(minimum, (640, 360))
 
     def test_geometry_is_applied_using_tk_screen_dimensions(self):
         class FakeRoot:
@@ -52,7 +54,7 @@ class MainWindowLayoutTests(unittest.TestCase):
         app_module.apply_responsive_main_window_geometry(root)
         self.assertEqual(
             root.calls,
-            [("geometry", "862x416+24+48"), ("minsize", 820, 416)],
+            [("geometry", "862x416+24+48"), ("minsize", 640, 360)],
         )
 
     def test_core_monitor_controls_use_persistent_bottom_bar(self):
@@ -81,15 +83,16 @@ class MainWindowLayoutTests(unittest.TestCase):
             self.assertIs(bar.parent, outer)
             self.assertEqual(bar.pack_options, {"side": "bottom", "fill": "x", "pady": (8, 0)})
             self.assertEqual(monitor_button.kwargs["text"], "开始监测")
+            self.assertEqual(monitor_button.kwargs["style"], "SB.Home.Monitor.TButton")
+            self.assertEqual(monitor_button.kwargs["width"], 18)
             self.assertIs(monitor_button.kwargs["command"], toggle)
-            self.assertEqual(
-                monitor_button.pack_options,
-                {"side": "left", "fill": "x", "expand": True},
-            )
+            self.assertEqual(monitor_button.pack_options, {"side": "left"})
             exit_button = created[2]
             self.assertIs(exit_button.parent, bar)
             self.assertEqual(exit_button.kwargs["text"], "退出")
+            self.assertEqual(exit_button.kwargs["width"], 14)
             self.assertIs(exit_button.kwargs["command"], close)
+            self.assertEqual(exit_button.pack_options, {"side": "right"})
             source = inspect.getsource(app_module.SuperBrainApp._build_widgets)
             self.assertIn("build_main_monitor_controls(\n            outer,", source)
             toggle_source = inspect.getsource(app_module.SuperBrainApp.toggle_monitoring)

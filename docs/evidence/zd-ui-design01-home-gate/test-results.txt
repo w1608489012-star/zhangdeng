@@ -1,0 +1,36 @@
+ZD-UI-DESIGN01-HOME-GATE closeout evidence
+Product source: 0c1e736f00fea7986722716cd1e67be18eee28f5
+PR test-only HEAD at baseline: fc21be3c88c07fc83399a3b579318ca79f28de08
+Environment: Windows 11 build 26300; Python 3.12.4 x64; Tk 8.6.14
+
+Earlier targeted run (actual tool result recorded before this evidence-only helper edit):
+  58 passed / 0 failed in 11.14s
+  python -m compileall -q src tests: PASS
+
+Focused Ctrl+K regression, rerun in this closeout:
+  Command: python -m pytest tests/test_zd_ux_fix01_visual_hierarchy.py::test_home_routes_unknown_states_and_theme_refresh_with_real_tk -q
+  Output: 1 passed in 1.96s
+
+Combined targeted suite, rerun in this closeout:
+  Command: python -m pytest tests/test_zd_ux_fix01_visual_hierarchy.py tests/test_ui_v21_integrate01.py tests/test_ui_copy02.py tests/test_zd_ui_s1_theme.py -q -rs
+  Output: 56 passed, 2 skipped in 6.72s
+  The two skips were in tests/test_ui_v21_integrate01.py:254. Tk reported intermittent failure to source
+  ttk/menubutton.tcl and ttk/sizegrip.tcl from the Anaconda Tk library. The files were present on a
+  read-only post-check. The two affected tests passed when run separately: 2 passed in 1.20s.
+  Each skipped theme case was then run as its own fresh pytest process:
+    ...[light] -q -rs: 1 passed in 1.17s
+    ...[dark] -q -rs: 1 passed in 1.23s
+  This is recorded as a local Tcl/Tk initialization stability UNKNOWN, not a product PASS or failure.
+
+Compile check, same closeout run:
+  Command: python -m compileall -q src tests
+  Output: exit code 0; COMPILEALL=PASS
+
+Capture helper static audit:
+  Command: Python AST parse plus callback/data/process deny assertions
+  Output: CAPTURE_STATIC=PASS
+  Locked product SHA mismatch: exit 2 before Tk creation; PASS
+  Metadata output outside evidence/screenshots: exit 2; sentinel file not created; PASS
+  Final helper SHA-256: 2ccc2f92cbdeb5de6de71b0a0b43327d9206ee4c69835e48d298faf957514ecd
+
+No full Windows CI was rerun: only evidence files and the capture-only helper changed. No EXE was built.

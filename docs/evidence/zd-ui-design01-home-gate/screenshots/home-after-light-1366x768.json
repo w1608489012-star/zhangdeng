@@ -1,0 +1,36 @@
+{
+  "title": "掌灯 V0.6.0",
+  "version_label": "V0.6.0",
+  "product_source_sha": "0c1e736f00fea7986722716cd1e67be18eee28f5",
+  "theme": "light",
+  "requested_client_geometry": [
+    1366,
+    768
+  ],
+  "actual_client_geometry": [
+    1366,
+    768
+  ],
+  "tk_screen_coordinates": [
+    1536,
+    864
+  ],
+  "tk_scaling": 1.334646962233169,
+  "window_dpi": 96,
+  "monitor_scale_api_percent": 125,
+  "os_version": "10.0.26300",
+  "python": "3.12.4",
+  "tk": "8.6.14",
+  "data_scope": "synthetic empty state; no DB, sampler, app services, or user data",
+  "monitor_state": "监测已暂停（capture-only; no controller initialized）",
+  "sample_state": "等待首次采样 / 未知（no sample object or values injected）",
+  "capture_scope": "the Tk application window only; capture via the Computer Use window API",
+  "post_mainloop_layout": {
+    "state": "normal",
+    "client_geometry": [
+      1366,
+      768
+    ],
+    "window_geometry": "1366x768+0+0"
+  }
+}

@@ -15,13 +15,14 @@ from super_brain.control_center import (
 from super_brain.models import Sample
 
 
-def test_settings_catalog_has_nine_planned_categories_and_read_only_placeholders():
+def test_settings_catalog_has_eight_planned_categories_and_read_only_placeholders():
     assert [item.category_id for item in SETTINGS_CATEGORIES] == [
-        "ai", "proactive", "approvals", "privacy", "skills",
+        "proactive", "approvals", "privacy", "skills",
         "notifications", "device", "appearance", "advanced",
     ]
     entries = [entry for category in SETTINGS_CATEGORIES for entry in category.entries]
     assert len(entries) >= 25
+    assert all(entry.entry_id != "proactive.autonomy" for entry in entries)
     assert all(entry.title and entry.description for entry in entries)
     assert all(not entry.integrated or entry.route_id is not None or entry.control_id is not None
                or entry.entry_id.endswith(("status", "count", "dnd", "sample", "schema"))
@@ -49,11 +50,10 @@ def test_runtime_status_projects_only_current_fresh_sample_and_real_controls():
     )
     status = project_runtime_status(
         sample=sample, monitoring=True, diagnosis="当前正常",
-        ai_enabled=False, advice_settings={"paused": False, "do_not_disturb": True},
+        advice_settings={"paused": False, "do_not_disturb": True},
         active_advice_cards=2, pending_confirmations=3,
         sample_interval_seconds=10, now=now,
     )
-    assert status.ai == "关闭（默认）"
     assert status.proactive == "勿扰中"
     assert status.do_not_disturb == "开启"
     assert status.approvals == "3 项待确认"
@@ -80,105 +80,6 @@ def test_runtime_status_shows_unknown_or_expired_instead_of_guessing():
     assert status.cpu == status.frequency == status.memory == "未知"
     assert status.power == "未知"
     assert status.approvals == "待确认数量未知"
-    disconnected = project_runtime_status(
-        ai_enabled=True,
-        ai_detail="未连接：本机服务未运行、未安装或接口不兼容。",
-        now=now,
-    )
-    assert "未连接" in disconnected.ai
-
-
-def test_home_draft_routes_to_manual_panel_without_sending_or_persisting():
-    from super_brain.app import SuperBrainApp
-
-    class Var:
-        def __init__(self, value):
-            self.value = value
-
-        def get(self):
-            return self.value
-
-        def set(self, value):
-            self.value = value
-
-    app = object.__new__(SuperBrainApp)
-    app.task_input_var = Var("帮我总结这段文字")
-    app._local_ai_window = None
-    app.root = object()
-    transfers = []
-    app.open_local_ai_center = lambda **kwargs: transfers.append(kwargs["initial_prompt"])
-    result = SuperBrainApp._submit_home_prompt(app)
-    assert result == "break"
-    assert transfers == ["帮我总结这段文字"]
-    assert app.task_input_var.get() == ""
-
-
-def test_home_draft_rejects_oversize_input_without_transferring(monkeypatch):
-    from super_brain.app import SuperBrainApp
-    from super_brain.local_ai import MAX_PROMPT_BYTES
-    from tkinter import messagebox
-
-    class Var:
-        def __init__(self, value):
-            self.value = value
-
-        def get(self):
-            return self.value
-
-        def set(self, value):
-            self.value = value
-
-    app = object.__new__(SuperBrainApp)
-    app.task_input_var = Var("x" * (MAX_PROMPT_BYTES + 1))
-    app._local_ai_window = None
-    app.root = object()
-    app.open_local_ai_center = lambda **_kwargs: pytest.fail("oversize draft must not be transferred")
-    messages = []
-    monkeypatch.setattr(messagebox, "showwarning", lambda *args, **kwargs: messages.append(args[1]))
-    result = SuperBrainApp._submit_home_prompt(app)
-    assert result == "break"
-    assert messages and "8 KiB" in messages[0]
-    assert app.task_input_var.get() == "x" * (MAX_PROMPT_BYTES + 1)
-
-
-def test_local_ai_prefill_only_updates_volatile_input_widget():
-    from super_brain.local_ai_gui import LocalAIWindow
-
-    class Text:
-        def __init__(self):
-            self.value = ""
-            self.state = "disabled"
-
-        def configure(self, *, state):
-            self.state = state
-
-        def delete(self, *_args):
-            self.value = ""
-
-        def insert(self, _index, value):
-            self.value = value
-
-        def edit_modified(self, _value):
-            pass
-
-    class Status:
-        value = ""
-
-        def set(self, value):
-            self.value = value
-
-    panel = object.__new__(LocalAIWindow)
-    panel._closed = False
-    panel._busy = False
-    panel.prompt_text = Text()
-    panel.status_var = Status()
-    panel._discard_preview = lambda: None
-    panel._set_preview_text = lambda _value: None
-    panel._refresh_controls = lambda: None
-    panel._notify_state_change = lambda: None
-    panel.set_prompt_text("draft only")
-    assert panel.prompt_text.value == "draft only"
-    assert "尚未启用、预览或发送" in panel.status_var.value
 
 
 def test_settings_route_calls_existing_feature_method_and_ignores_unknown_route():
@@ -226,16 +127,17 @@ def test_settings_projection_reports_real_skill_disable_and_schema_state():
         "skills": entries,
     }
     app._refresh_control_status = lambda: ControlStatus(
-        ai="关闭（默认）", proactive="未知", do_not_disturb="未知",
+        proactive="未知", do_not_disturb="未知",
         approvals="0 项待确认", monitoring="已暂停", diagnosis="未知",
         sample_freshness="未知", cpu="未知", frequency="未知", memory="未知",
         power="未知", captured_at="尚无有效采样",
     )
     result = SuperBrainApp._settings_status_projection(app)
-    assert "功能已接入" in result["privacy.files"]
-    assert "技能已停用" in result["privacy.files"]
-    assert "逐次确认" in result["privacy.clipboard"]
-    assert "schema v12" in result["advanced.schema"]
+    assert "该功能当前已关闭" in result["privacy.files"]
+    assert "暂时不能使用" in result["privacy.files"]
+    assert "由你确认后才写入" in result["privacy.clipboard"]
+    assert "已读取本地数据结构信息" in result["advanced.schema"]
+    assert "SQLite" not in result["advanced.schema"]
 
 
 def test_local_store_ui_snapshot_is_bounded_read_only_and_aggregated(tmp_path):
@@ -276,3 +178,4 @@ def test_local_store_ui_snapshot_degrades_to_unknown_under_database_lock(tmp_pat
         locker.rollback()
         locker.close()
         store.close()
+

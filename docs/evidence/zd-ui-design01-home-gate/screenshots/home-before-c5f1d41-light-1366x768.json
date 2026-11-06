@@ -1,0 +1,15 @@
+{
+  "product_source_sha": "c5f1d41d60b110c3a2f350b399b91e76c68c03bd",
+  "theme": "light",
+  "client_geometry": [1366, 768],
+  "capture_pixels": [1366, 768],
+  "os": "Windows 11 build 26300",
+  "python": "3.12.4 x64",
+  "tk": "8.6.14",
+  "display_scale_api_percent": 125,
+  "window_dpi_api": 96,
+  "tk_scaling": 1.334646962233169,
+  "data_scope": "synthetic isolated LocalStore/config/preferences; sampler and external launches disabled",
+  "capture_scope": "real Tk/ttk owned window client pixels only",
+  "source_evidence": "capture-meta.json from the c5f1d41 internal acceptance run"
+}

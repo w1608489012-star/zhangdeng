@@ -30,6 +30,7 @@ from .file_operations import (
     _is_cloud_sync_directory,
     _is_cloud_placeholder_stat,
     _is_reparse_stat,
+    _stat_for_windows_handle,
     file_identity,
     search_directory,
     validate_authorized_directory,
@@ -1418,13 +1419,13 @@ def _read_windows_handle(root: Path, path: Path, expected: FileIdentity) -> byte
             raise PersonalKnowledgeError("file_open", "无法确认 Windows 文件身份。")
         if info.dwFileAttributes & 0x400 or info.dwFileAttributes & 0x10:
             raise PersonalKnowledgeError("reparse_or_directory", "链接、重解析点和目录均不建立正文索引。")
+        handle_stat = _stat_for_windows_handle(handle)
         identity = FileIdentity(
-            int(info.dwVolumeSerialNumber),
-            (int(info.nFileIndexHigh) << 32) | int(info.nFileIndexLow),
-            (int(info.nFileSizeHigh) << 32) | int(info.nFileSizeLow),
-            (int((int(info.ftLastWriteTimeHigh) << 32) | int(info.ftLastWriteTimeLow)) - 116444736000000000) * 100,
+            int(handle_stat.st_dev), int(handle_stat.st_ino),
+            int(handle_stat.st_size), int(handle_stat.st_mtime_ns),
         )
-        if identity != expected or info.nNumberOfLinks != 1:
+        if (not stat.S_ISREG(handle_stat.st_mode)
+                or identity != expected or info.nNumberOfLinks != 1):
             raise PersonalKnowledgeError("file_changed", "Windows 文件身份已变化或存在额外硬链接。")
         buffer = ctypes.create_unicode_buffer(32768)
         length = int(final_path(handle, buffer, len(buffer), 0))
@@ -1436,11 +1437,9 @@ def _read_windows_handle(root: Path, path: Path, expected: FileIdentity) -> byte
         if actual.startswith("\\\\?\\"):
             actual = actual[4:]
         actual_path = Path(actual)
-        canonical_root = root.resolve(strict=True)
         try:
-            if os.path.commonpath((os.path.normcase(str(canonical_root)), os.path.normcase(str(actual_path)))) != os.path.normcase(str(canonical_root)):
-                raise PersonalKnowledgeError("path_escape", "文件实际路径超出授权目录。")
-        except ValueError:
+            validate_file_in_directory(root, actual_path)
+        except (FileSafetyError, OSError, ValueError):
             raise PersonalKnowledgeError("path_escape", "文件实际路径超出授权目录。") from None
         descriptor = msvcrt.open_osfhandle(int(handle), os.O_RDONLY | getattr(os, "O_BINARY", 0))
         handle = None

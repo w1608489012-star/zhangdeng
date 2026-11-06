@@ -11,7 +11,10 @@ from typing import Any
 
 from .permissions import PermissionDenied
 from .window_service import WindowSwitchRequest, WindowSwitchService
-from .windowing import WindowInfo, WindowListing, filter_and_sort_windows
+from .windowing import (
+    WindowInfo, WindowListing, filter_and_sort_windows, match_workspace_windows,
+)
+from .s1_ui_theme import apply_s1_styles, font_family_for, infer_manual_theme, tokens_for_theme
 
 
 class WindowCenterWindow:
@@ -30,93 +33,145 @@ class WindowCenterWindow:
         self.window.protocol("WM_DELETE_WINDOW", self.close)
         self._closed = False
         self._listing: WindowListing | None = None
+        self._listing_generation = 0
         self._visible_windows: dict[str, WindowInfo] = {}
         self._workspace_windows: dict[str, WindowInfo] = {}
         self._enumeration_future: Future | None = None
+        self._workspace_check_future: Future | None = None
+        self._workspace_check_poll_id: str | None = None
+        self._workspace_check_generation = 0
+        self._workspace_check_listing_generation: int | None = None
+        self._workspace_check_listing: WindowListing | None = None
         self._switch_future: Future | None = None
         self._switch_request: WindowSwitchRequest | None = None
         self._cancel_if_waiting = threading.Event()
         self._poll_id: str | None = None
+        self._s1_style = ttk.Style(self.window)
+        self._font_family = font_family_for(self.window)
+        self._applied_theme = infer_manual_theme(self._s1_style)
+        self._apply_s1_theme(self._applied_theme)
+        # Settings can change the shared ttk palette while this Toplevel stays
+        # open. FocusIn is a cheap, event-driven point to synchronize its frame.
+        self.window.bind("<FocusIn>", self._on_focus, add="+")
         self._build()
         self.refresh_windows()
 
+    def _on_focus(self, event=None) -> None:
+        if self._closed:
+            return
+        if event is not None:
+            try:
+                # Toplevel bind tags also see FocusIn from descendant controls.
+                # Those events are safe here because this handler only applies
+                # theme tokens; it never refreshes or rebuilds window rows.
+                if event.widget.winfo_toplevel() is not self.window:
+                    return
+            except (AttributeError, tk.TclError):
+                return
+        theme = infer_manual_theme(self._s1_style)
+        if theme != self._applied_theme:
+            self._apply_s1_theme(theme)
+            self._applied_theme = theme
+            return
+        self._restore_s1_theme_if_overridden(theme)
+
+    def _restore_s1_theme_if_overridden(self, theme: str) -> bool:
+        try:
+            background = str(self.window.cget("background"))
+        except (AttributeError, tk.TclError):
+            return False
+        if background.casefold() == tokens_for_theme(theme).window_bg.casefold():
+            return False
+        self._apply_s1_theme(theme)
+        return True
+
+    def _apply_s1_theme(self, theme: str):
+        tokens = apply_s1_styles(self._s1_style, theme, self._font_family)
+        try:
+            self.window.configure(background=tokens.window_bg)
+        except tk.TclError:
+            pass
+        return tokens
+
     def _build(self) -> None:
-        outer = ttk.Frame(self.window, padding=10)
+        outer = ttk.Frame(self.window, padding=10, style="S1.TFrame")
         outer.pack(fill="both", expand=True)
         ttk.Label(
             outer,
             text="窗口仅在本面板打开时按需读取。窗口标题只用于当前筛选和选择，不保存到历史；不读取输入框、不截图、不关闭或重排窗口。",
-            wraplength=1010,
+            wraplength=1010, style="S1.TLabel",
         ).pack(anchor="w", pady=(0, 8))
         self.status = tk.StringVar(value="尚未读取窗口")
-        ttk.Label(outer, textvariable=self.status, foreground="#374151", wraplength=1010).pack(anchor="w", pady=(0, 6))
+        ttk.Label(outer, textvariable=self.status, style="S1.Muted.TLabel", wraplength=1010).pack(anchor="w", pady=(0, 6))
 
-        self.tabs = ttk.Notebook(outer)
+        self.tabs = ttk.Notebook(outer, style="S1.TNotebook")
         self.tabs.pack(fill="both", expand=True)
-        running = ttk.Frame(self.tabs, padding=7)
-        workspace = ttk.Frame(self.tabs, padding=7)
+        running = ttk.Frame(self.tabs, padding=7, style="S1.TFrame")
+        workspace = ttk.Frame(self.tabs, padding=7, style="S1.TFrame")
         self.tabs.add(running, text="运行窗口")
         self.tabs.add(workspace, text="工作空间窗口")
 
-        filter_row = ttk.Frame(running)
+        filter_row = ttk.Frame(running, style="S1.TFrame")
         filter_row.pack(fill="x", pady=(0, 6))
-        ttk.Label(filter_row, text="按应用或当前窗口标题筛选").pack(side="left")
+        ttk.Label(filter_row, text="按应用或当前窗口标题筛选", style="S1.TLabel").pack(side="left")
         self.filter_var = tk.StringVar()
-        entry = ttk.Entry(filter_row, textvariable=self.filter_var, width=34)
+        entry = ttk.Entry(filter_row, textvariable=self.filter_var, width=34, style="S1.TEntry")
         entry.pack(side="left", padx=6)
         entry.bind("<KeyRelease>", lambda _event: self._render_windows())
-        ttk.Button(filter_row, text="刷新窗口", command=self.refresh_windows).pack(side="left")
+        ttk.Button(filter_row, text="刷新窗口", command=self.refresh_windows, style="S1.TButton").pack(side="left")
         self.window_tree = ttk.Treeview(
             running, columns=("application", "title", "pid", "minimized", "operable"),
-            show="headings", selectmode="browse",
+            show="headings", selectmode="browse", style="S1.Treeview",
         )
         for key, label, width in (
             ("application", "应用", 180), ("title", "当前窗口标题", 420),
-            ("pid", "进程实例", 80), ("minimized", "最小化", 80),
+            ("pid", "程序编号", 80), ("minimized", "最小化", 80),
             ("operable", "可操作", 100),
         ):
             self.window_tree.heading(key, text=label)
             self.window_tree.column(key, width=width, anchor="w")
         self.window_tree.pack(fill="both", expand=True)
-        controls = ttk.Frame(running)
+        controls = ttk.Frame(running, style="S1.TFrame")
         controls.pack(fill="x", pady=(7, 0))
-        ttk.Button(controls, text="切换到选中窗口…", command=self.switch_selected_running).pack(side="left")
-        ttk.Label(controls, text="最小化窗口会在确认后尝试恢复；Windows 可拒绝前台切换。", foreground="#6b7280").pack(side="left", padx=10)
+        ttk.Button(controls, text="切换到选中窗口…", command=self.switch_selected_running, style="S1.TButton").pack(side="left")
+        ttk.Label(controls, text="最小化窗口会在确认后尝试恢复；Windows 可拒绝前台切换。", style="S1.Muted.TLabel").pack(side="left", padx=10)
 
         ttk.Label(
             workspace,
             text="仅按登记的完整可执行文件路径匹配现有应用窗口。目录项不会被匹配或打开；未能可靠匹配时显示未知，不会自动启动应用。",
-            wraplength=990,
+            wraplength=990, style="S1.TLabel",
         ).pack(anchor="w", pady=(0, 6))
-        workspace_controls = ttk.Frame(workspace)
+        workspace_controls = ttk.Frame(workspace, style="S1.TFrame")
         workspace_controls.pack(fill="x", pady=(0, 6))
-        ttk.Button(workspace_controls, text="检查工作空间窗口", command=self.check_workspaces).pack(side="left")
-        ttk.Button(workspace_controls, text="切换到选中窗口…", command=self.switch_selected_workspace).pack(side="left", padx=6)
+        ttk.Button(workspace_controls, text="检查工作空间窗口", command=self.check_workspaces, style="S1.TButton").pack(side="left")
+        ttk.Button(workspace_controls, text="切换到选中窗口…", command=self.switch_selected_workspace, style="S1.TButton").pack(side="left", padx=6)
         self.workspace_tree = ttk.Treeview(
             workspace, columns=("workspace", "application", "status", "title", "pid", "minimized", "operable"),
-            show="headings", selectmode="browse",
+            show="headings", selectmode="browse", style="S1.Treeview",
         )
         for key, label, width in (
             ("workspace", "工作空间", 150), ("application", "登记应用", 170),
             ("status", "匹配状态", 95), ("title", "当前窗口标题", 380),
-            ("pid", "进程实例", 80), ("minimized", "最小化", 80), ("operable", "可操作", 90),
+            ("pid", "程序编号", 80), ("minimized", "最小化", 80), ("operable", "可操作", 90),
         ):
             self.workspace_tree.heading(key, text=label)
             self.workspace_tree.column(key, width=width, anchor="w")
         self.workspace_tree.pack(fill="both", expand=True)
 
-        footer = ttk.Frame(outer)
+        footer = ttk.Frame(outer, style="S1.TFrame")
         footer.pack(fill="x", pady=(7, 0))
         ttk.Label(
             footer,
-            text="Snap Layouts 由 Windows 自身提供；本功能不实现窗口布局引擎。",
-            foreground="#6b7280",
+            text="需要排列窗口时，可使用 Windows 自带的贴靠布局功能。",
+            style="S1.Muted.TLabel",
         ).pack(side="left", fill="x", expand=True)
-        ttk.Button(footer, text="关闭面板", command=self.close).pack(side="right")
+        ttk.Button(footer, text="关闭面板", command=self.close, style="S1.TButton").pack(side="right")
 
     def refresh_windows(self) -> None:
         if self._closed:
             return
+        self._listing_generation += 1
+        self._invalidate_workspace_check(clear=True)
         if self._enumeration_future is not None and not self._enumeration_future.done():
             self.status.set("正在读取窗口；请稍候。")
             return
@@ -169,13 +224,74 @@ class WindowCenterWindow:
         if self._listing is None:
             self.status.set("先刷新运行窗口，再检查工作空间。")
             return
+        if self._enumeration_future is not None:
+            self.status.set("窗口刷新尚未完成；完成后再检查工作空间。")
+            return
+        if (self._workspace_check_future is not None
+                and not self._workspace_check_future.done()):
+            self.status.set("工作空间检查仍在进行；请稍候。")
+            return
         self.workspace_tree.delete(*self.workspace_tree.get_children())
         self._workspace_windows.clear()
         try:
-            statuses = self.service.workspace_window_statuses(self._listing)
+            # WorkspaceService uses the Tk-owned SQLite connection. Read a
+            # bounded immutable snapshot here; path/window matching is the
+            # potentially slow part and runs on the existing worker executor.
+            workspaces = self.service.workspaces.list_workspaces()
         except (sqlite3.Error, ValueError, OSError):
             self.status.set("工作空间配置读取失败；没有启动或切换任何应用。")
             return
+        listing = self._listing
+        self._workspace_check_generation += 1
+        generation = self._workspace_check_generation
+        self._workspace_check_listing_generation = self._listing_generation
+        self._workspace_check_listing = listing
+        try:
+            self._workspace_check_future = self.executor.submit(
+                match_workspace_windows, workspaces, listing,
+            )
+        except RuntimeError:
+            self._workspace_check_future = None
+            self.status.set("工作空间检查未能开始；应用正在关闭。")
+            return
+        self.status.set(
+            f"正在按完整路径检查 {sum(len(row.get('items', ())) for row in workspaces)} "
+            "个工作空间应用目标；不会自动启动或切换应用。"
+        )
+        self._watch_workspace_check(generation)
+
+    def _watch_workspace_check(self, generation: int) -> None:
+        if self._closed or generation != self._workspace_check_generation:
+            return
+        future = self._workspace_check_future
+        if future is None:
+            return
+        if not future.done():
+            try:
+                self._workspace_check_poll_id = self.window.after(
+                    80, lambda: self._watch_workspace_check(generation),
+                )
+            except tk.TclError:
+                self._workspace_check_poll_id = None
+            return
+        self._workspace_check_poll_id = None
+        self._workspace_check_future = None
+        listing = self._workspace_check_listing
+        listing_generation = self._workspace_check_listing_generation
+        self._workspace_check_listing = None
+        self._workspace_check_listing_generation = None
+        if (listing is None or listing is not self._listing
+                or listing_generation != self._listing_generation):
+            self.status.set("窗口列表已更新；工作空间检查结果已作废，请重新检查。")
+            return
+        try:
+            statuses = future.result()
+        except Exception:
+            self.status.set("工作空间窗口检查失败；没有启动或切换任何应用。")
+            return
+        self._render_workspace_statuses(statuses)
+
+    def _render_workspace_statuses(self, statuses) -> None:
         labels = {"present": "已找到", "not_found": "未发现", "unknown": "未知"}
         row_index = 0
         for status in statuses:
@@ -197,6 +313,24 @@ class WindowCenterWindow:
                 ))
                 row_index += 1
         self.status.set(f"已按完整路径检查 {len(statuses)} 个工作空间应用目标；不会自动启动未匹配的应用。")
+
+    def _invalidate_workspace_check(self, *, clear: bool) -> None:
+        self._workspace_check_generation += 1
+        future, self._workspace_check_future = self._workspace_check_future, None
+        self._workspace_check_listing = None
+        self._workspace_check_listing_generation = None
+        if future is not None:
+            future.cancel()
+        if self._workspace_check_poll_id is not None:
+            try:
+                self.window.after_cancel(self._workspace_check_poll_id)
+            except tk.TclError:
+                pass
+            self._workspace_check_poll_id = None
+        if clear:
+            for row_id in self.workspace_tree.get_children():
+                self.workspace_tree.delete(row_id)
+            self._workspace_windows.clear()
 
     def switch_selected_running(self) -> None:
         selection = self.window_tree.selection()
@@ -246,7 +380,7 @@ class WindowCenterWindow:
         except RuntimeError:
             self.service.cancel_request(request)
             self._switch_request = None
-            self.status.set("执行线程正在关闭；本次尚未开始的请求已取消。")
+            self.status.set("窗口正在关闭；本次尚未开始的操作已取消。")
             return
         self._watch_switch()
 
@@ -272,6 +406,7 @@ class WindowCenterWindow:
         if self._closed:
             return
         self._closed = True
+        self._invalidate_workspace_check(clear=True)
         enumeration = self._enumeration_future
         self._enumeration_future = None
         if enumeration is not None:

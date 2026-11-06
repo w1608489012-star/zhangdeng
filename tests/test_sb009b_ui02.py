@@ -8,13 +8,14 @@ from pathlib import Path
 import pytest
 
 from super_brain import BRAND_NAME, WINDOW_TITLE, VERSION_LABEL
-from super_brain.control_center import SETTINGS_CATEGORIES, project_runtime_status, search_settings
+from super_brain.control_center import SETTINGS_CATEGORIES, search_settings
 from super_brain.models import Sample
 from super_brain.ui_preferences import (
     DEFAULT_PREFERENCES, MAX_PREFERENCES_BYTES, SHORTCUT_IDS, UIPreferences,
     PreferenceFileError, apply_preferences, decode_preferences, encode_preferences,
     load_preferences, preferences_path, save_preferences,
 )
+from super_brain.s1_ui_theme import tokens_for_theme
 
 
 def test_ui_preferences_are_versioned_strict_and_bounded(tmp_path):
@@ -93,12 +94,17 @@ def test_theme_and_density_apply_through_existing_tk_style_api():
     class FakeStyle:
         def __init__(self):
             self.calls = []
+            self.active_theme = "default"
 
         def theme_names(self):
             return ("clam",)
 
-        def theme_use(self, value):
-            self.calls.append(("theme", value))
+        def theme_use(self, value=None):
+            if value is None:
+                return self.active_theme
+            if value != self.active_theme:
+                self.calls.append(("theme", value))
+                self.active_theme = value
 
         def configure(self, name, **kwargs):
             self.calls.append((name, kwargs))
@@ -116,7 +122,7 @@ def test_theme_and_density_apply_through_existing_tk_style_api():
     style, root = FakeStyle(), FakeRoot()
     apply_preferences(style, root, UIPreferences("dark", "compact"))
     assert ("theme", "clam") in style.calls
-    assert root.options["background"] == "#18212f"
+    assert root.options["background"] == tokens_for_theme("dark").window_bg
     assert any(name == "TButton" and kwargs.get("padding") == (5, 2) for name, kwargs in style.calls if isinstance(kwargs, dict))
 
 
@@ -133,12 +139,6 @@ def test_quick_control_settings_have_only_static_routes_and_real_controls():
     }
     assert any(result.control_id == "pause" for result in search_settings("暂停主动建议"))
     assert any(result.control_id == "theme" for result in search_settings("深色主题"))
-
-
-def test_ai_status_distinguishes_open_manual_panel_from_ai_off():
-    assert project_runtime_status(ai_enabled=False, ai_panel_open=False).ai == "关闭（默认）"
-    assert project_runtime_status(ai_enabled=False, ai_panel_open=True).ai == "手动面板已开 · AI OFF"
-    assert project_runtime_status(ai_enabled=None, ai_panel_open=True).ai == "状态未知"
 
 
 def test_app_scenario_control_write_is_read_back_before_success():
@@ -208,13 +208,13 @@ def test_stopped_monitor_marks_last_sample_as_historical():
     app.controller = type("Controller", (), {"running": False})()
     app.config = type("Config", (), {"sample_interval_seconds": 10})()
     app.status_var = Var("当前状态")
-    for name in ("ai_status_var", "proactive_status_var", "dnd_status_var", "approvals_status_var", "freshness_var",
+    for name in ("proactive_status_var", "dnd_status_var", "approvals_status_var", "freshness_var",
                  "cpu_var", "freq_var", "memory_var", "power_var"):
         setattr(app, name, Var())
-    app._local_ai_window = None
     status = SuperBrainApp._refresh_control_status(app)
     assert status.sample_freshness == "新鲜"
-    assert app.cpu_var.get().startswith("最近样本（非实时）")
+    assert app.freshness_var.get() == "最近样本 · 非实时"
+    assert app.cpu_var.get() == "10.0%"
 
 
 def test_brand_metadata_and_static_assets_are_present():

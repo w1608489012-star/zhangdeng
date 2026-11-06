@@ -18,6 +18,7 @@ from .diagnostics import (
     export_preview,
 )
 from .skills import BUILTIN_SKILLS
+from .storage import SCHEMA_VERSION
 
 _SEVERITY_LABELS = {
     "normal": "正常", "attention": "需要注意", "unknown": "未知或无法检查", "error": "发现明确错误",
@@ -25,10 +26,10 @@ _SEVERITY_LABELS = {
 _CHECK_LABELS = {
     "configuration": "本地配置",
     "database": "数据库只读访问",
-    "schema": "数据库结构版本",
-    "database_objects": "必要表、索引和字段",
+    "schema": "本地数据格式",
+    "database_objects": "本地数据完整性",
     "task_aggregates": "工作流、自动化与任务队列汇总",
-    "module_dependencies": "核心模块依赖",
+    "module_dependencies": "功能运行条件",
     "module_platform": "当前平台兼容性",
     "skills": "内置技能登记状态",
     "manual_review": "需要人工复核的记录",
@@ -51,14 +52,14 @@ _MODULE_LABELS = {
 }
 _SKILL_LABELS = {manifest.skill_id: manifest.name for manifest in BUILTIN_SKILLS}
 _DEPENDENCY_LABELS = {
-    "stdlib_windows_api": "Python 标准库 / Windows 系统 API",
-    "stdlib_filesystem_tk": "Python 标准库 / Tkinter / 本地文件系统",
-    "stdlib_process_tk": "Python 标准库 / Tkinter / 本地进程启动",
-    "stdlib_local_services_tk": "Python 标准库 / Tkinter / 现有本地服务",
-    "stdlib_sqlite_tk": "Python 标准库 / SQLite / Tkinter",
-    "stdlib_win32_tk": "Python 标准库 / Tkinter / Win32 窗口 API",
-    "stdlib_existing_services_tk": "Python 标准库 / Tkinter / 现有模块服务",
-    "stdlib_win32_clipboard_tk": "Python 标准库 / Tkinter / Win32 剪贴板 API",
+    "stdlib_windows_api": "Windows 系统支持",
+    "stdlib_filesystem_tk": "本地文件访问支持",
+    "stdlib_process_tk": "本地应用启动支持",
+    "stdlib_local_services_tk": "本机功能支持",
+    "stdlib_sqlite_tk": "本地数据存储支持",
+    "stdlib_win32_tk": "Windows 窗口操作支持",
+    "stdlib_existing_services_tk": "本机功能支持",
+    "stdlib_win32_clipboard_tk": "Windows 剪贴板支持",
 }
 
 
@@ -85,21 +86,29 @@ class DiagnosticCenterWindow:
         self._poll_id: str | None = None
         self.window.protocol("WM_DELETE_WINDOW", self.close)
 
-        body = ttk.Frame(self.window, padding=14)
+        body = ttk.Frame(self.window, padding=14, style="SB.TFrame")
         body.pack(fill="both", expand=True)
         ttk.Label(
-            body, text="本地自检与脱敏诊断", font=("Microsoft YaHei UI", 16, "bold"),
+            body, text="本地自检与脱敏诊断", style="SB.PageTitle.TLabel",
         ).pack(anchor="w")
         ttk.Label(
             body,
             text="按需只读检查本地配置和数据库。不会修复、改写记录、访问私人文件正文或联网。",
-            wraplength=760,
+            wraplength=760, style="SB.Subtitle.TLabel",
         ).pack(anchor="w", pady=(5, 10))
-        self.output = tk.Text(body, wrap="word", height=22, state="disabled")
-        self.output.pack(fill="both", expand=True)
-        row = ttk.Frame(body)
+        output_frame = ttk.Frame(body, style="SB.CardInner.TFrame")
+        output_frame.pack(fill="both", expand=True)
+        self.output = tk.Text(output_frame, wrap="word", height=22, state="disabled")
+        output_scrollbar = ttk.Scrollbar(output_frame, orient="vertical", command=self.output.yview)
+        self.output.configure(yscrollcommand=output_scrollbar.set)
+        self.output.pack(side="left", fill="both", expand=True)
+        output_scrollbar.pack(side="right", fill="y")
+        self.output_scrollbar = output_scrollbar
+        row = ttk.Frame(body, style="SB.TFrame")
         row.pack(fill="x", pady=(10, 0))
-        self.run_button = ttk.Button(row, text="开始本地自检", command=self.start_check)
+        self.run_button = ttk.Button(
+            row, text="开始本地自检", command=self.start_check, style="SB.Primary.TButton",
+        )
         self.run_button.pack(side="left")
         self.cancel_button = ttk.Button(row, text="取消检查", command=self.cancel_check, state="disabled")
         self.cancel_button.pack(side="left", padx=(8, 0))
@@ -120,12 +129,12 @@ class DiagnosticCenterWindow:
         try:
             self.future = self.executor.submit(self.service.run, self.cancel_event)
         except RuntimeError:
-            self._set_text("检查未启动：后台任务服务当前不可用。")
+            self._set_text("暂时无法开始检查，请稍后重试。")
             return
         self.run_button.configure(state="disabled")
         self.cancel_button.configure(state="normal")
         self.export_button.configure(state="disabled")
-        self._set_text("正在执行有界的本地只读检查…\n检查过程不阻塞主界面。")
+        self._set_text("正在检查本机状态…\n检查期间仍可使用其他功能。")
         self._schedule_poll()
 
     def cancel_check(self) -> None:
@@ -242,7 +251,7 @@ class DiagnosticCenterWindow:
                 f"{platform_label}；权限{permission}；执行状态{execution}"
             )
         lines.extend(("", "数据库与状态汇总（仅数量，不含私人内容）："))
-        lines.append(f"• Schema：{snapshot.schema_version if snapshot.schema_version is not None else '无法读取'} / 预期 10")
+        lines.append(f"• 本地数据格式：{snapshot.schema_version if snapshot.schema_version is not None else '无法读取'} / 预期 {SCHEMA_VERSION}")
         table_count = (
             f"{snapshot.table_count}/{snapshot.table_total}"
             if snapshot.table_count is not None else "未知"

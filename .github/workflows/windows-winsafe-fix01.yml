@@ -1,0 +1,181 @@
+name: Windows WINSAFE-FIX01 baseline comparison
+
+on:
+  pull_request:
+    branches: [main, zd-noai-integrate01]
+    paths:
+      - "src/super_brain/file_operations.py"
+      - "src/super_brain/personal_knowledge.py"
+      - "tests/test_v03b.py"
+      - "tests/test_sb007b_g3_personal_knowledge.py"
+      - "tests/test_compare_noai_baseline.py"
+      - "tools/compare_noai_baseline.py"
+      - ".github/workflows/windows-winsafe-fix01.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-winsafe-fix01-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    name: Windows PR #14 baseline regression comparison
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - name: Check out PR #14 original candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 732032e52fc6ddc8c5b4b11f75b7f5f84574174e
+          path: baseline
+          persist-credentials: false
+
+      - name: Check out WINSAFE candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate
+          persist-credentials: false
+
+      - name: Verify exact source and dependency parity
+        shell: pwsh
+        env:
+          EXPECTED_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $baselinePath = Join-Path $env:GITHUB_WORKSPACE 'baseline'
+          $candidatePath = Join-Path $env:GITHUB_WORKSPACE 'candidate'
+          $baselineSha = (& git -C $baselinePath rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $baselineSha -cne '732032e52fc6ddc8c5b4b11f75b7f5f84574174e') {
+            throw "PR #14 baseline checkout mismatch: $baselineSha"
+          }
+          $candidateSha = (& git -C $candidatePath rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $candidateSha -cne $env:EXPECTED_CANDIDATE_SHA) {
+            throw "WINSAFE candidate checkout mismatch: $candidateSha"
+          }
+          $baselineRequirements = (Get-FileHash (Join-Path $baselinePath 'requirements-test.txt') -Algorithm SHA256).Hash
+          $candidateRequirements = (Get-FileHash (Join-Path $candidatePath 'requirements-test.txt') -Algorithm SHA256).Hash
+          if ($baselineRequirements -cne $candidateRequirements) {
+            throw 'Test dependency manifests differ; comparison must use identical test dependencies.'
+          }
+          Write-Host "BASE_SHA=$baselineSha"
+          Write-Host "CANDIDATE_SHA=$candidateSha"
+          Write-Host "REQUIREMENTS_TEST_SHA256=$candidateRequirements"
+
+      - name: Set up fixed Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13.17'
+          check-latest: false
+
+      - name: Install the same test dependencies once
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python --version
+          python -m pip install --disable-pip-version-check --no-input --no-cache-dir --only-binary=:all: -r (Join-Path $env:GITHUB_WORKSPACE 'candidate\requirements-test.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip freeze
+
+      - name: Compile and compare targeted regressions in isolated data directories
+        shell: pwsh
+        env:
+          EXPECTED_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $baselinePath = Join-Path $env:GITHUB_WORKSPACE 'baseline'
+          $candidatePath = Join-Path $env:GITHUB_WORKSPACE 'candidate'
+          $reportRoot = Join-Path $env:RUNNER_TEMP 'zd-winsafe-fix01'
+          $originalTemp = $env:TEMP
+          New-Item -ItemType Directory -Force -Path $reportRoot | Out-Null
+          $baselineData = Join-Path $reportRoot 'baseline-data'
+          $candidateData = Join-Path $reportRoot 'candidate-data'
+          $baselineTemp = Join-Path $originalTemp 'zd-winsafe-fix01-baseline'
+          $candidateTemp = Join-Path $originalTemp 'zd-winsafe-fix01-candidate'
+          New-Item -ItemType Directory -Force -Path @(
+            (Join-Path $baselineData 'LocalAppData'),
+            (Join-Path $baselineData 'AppData'),
+            (Join-Path $candidateData 'LocalAppData'),
+            (Join-Path $candidateData 'AppData'),
+            $baselineTemp,
+            $candidateTemp
+          ) | Out-Null
+
+          $baselineCompileLog = Join-Path $reportRoot 'baseline-compile.log'
+          $candidateCompileLog = Join-Path $reportRoot 'candidate-compile.log'
+          $baselineLog = Join-Path $reportRoot 'baseline-pytest.log'
+          $candidateLog = Join-Path $reportRoot 'candidate-pytest.log'
+          $baselineJunit = Join-Path $reportRoot 'baseline-junit.xml'
+          $candidateJunit = Join-Path $reportRoot 'candidate-junit.xml'
+          $comparatorTestLog = Join-Path $reportRoot 'comparator-tests.log'
+          $tests = @(
+            'tests/test_v03b.py',
+            'tests/test_sb007b_g3_personal_knowledge.py',
+            'tests/test_g6b_win01_fix02_monitor_poll.py',
+            'tests/test_shutdown.py',
+            'tests/test_noai_retirement.py',
+            'tests/test_sb005b_quick_commands.py',
+            'tests/test_sb005e_navigation.py'
+          )
+
+          Set-Location $baselinePath
+          $env:PYTHONPATH = Join-Path $baselinePath 'src'
+          $env:LOCALAPPDATA = Join-Path $baselineData 'LocalAppData'
+          $env:APPDATA = Join-Path $baselineData 'AppData'
+          $env:TEMP = $baselineTemp
+          $env:TMP = $baselineTemp
+          Write-Host '=== PR #14 original: compile ==='
+          & python -m compileall -q src tests tools run_super_brain.py *> $baselineCompileLog
+          $baselineCompileExit = $LASTEXITCODE
+          Get-Content $baselineCompileLog
+          Write-Host '=== PR #14 original: targeted tests ==='
+          & python -m pytest -q -ra "--junitxml=$baselineJunit" @tests *> $baselineLog
+          $baselineTestExit = $LASTEXITCODE
+          Get-Content $baselineLog
+
+          Set-Location $candidatePath
+          $env:PYTHONPATH = Join-Path $candidatePath 'src'
+          $env:LOCALAPPDATA = Join-Path $candidateData 'LocalAppData'
+          $env:APPDATA = Join-Path $candidateData 'AppData'
+          $env:TEMP = $candidateTemp
+          $env:TMP = $candidateTemp
+          Write-Host '=== WINSAFE candidate: compile ==='
+          & python -m compileall -q src tests tools run_super_brain.py *> $candidateCompileLog
+          $candidateCompileExit = $LASTEXITCODE
+          Get-Content $candidateCompileLog
+          Write-Host '=== WINSAFE candidate: targeted tests ==='
+          & python -m pytest -q -ra "--junitxml=$candidateJunit" @tests *> $candidateLog
+          $candidateTestExit = $LASTEXITCODE
+          Get-Content $candidateLog
+
+          Write-Host '=== Comparator unit tests ==='
+          & python -m pytest -q --tb=short tests/test_compare_noai_baseline.py *> $comparatorTestLog
+          $comparatorTestExit = $LASTEXITCODE
+          Get-Content $comparatorTestLog
+
+          Write-Host '=== Raw test status delta and failing IDs ==='
+          $summaryPath = $env:GITHUB_STEP_SUMMARY
+          & python (Join-Path $candidatePath 'tools\compare_noai_baseline.py') $baselineJunit $candidateJunit '732032e52fc6ddc8c5b4b11f75b7f5f84574174e' $env:EXPECTED_CANDIDATE_SHA $summaryPath 'PR #14 original' 'WINSAFE candidate'
+          $comparisonExit = $LASTEXITCODE
+
+          @"
+          ## Windows candidate evidence
+
+          | Check | Result |
+          |---|---:|
+          | PR #14 original compile exit | $baselineCompileExit |
+          | Candidate compile exit | $candidateCompileExit |
+          | PR #14 targeted pytest exit | $baselineTestExit |
+          | Candidate targeted pytest exit | $candidateTestExit |
+          | Comparator unit tests exit | $comparatorTestExit |
+          | Raw test status comparison exit | $comparisonExit |
+
+          Both source revisions ran sequentially on this Windows 2022 runner with Python 3.13.17 and one shared test dependency installation. Test data, APPDATA, LOCALAPPDATA, TEMP, and TMP were isolated per revision. JUnit files and complete logs remain in the runner's temporary evidence directory and the output above.
+          "@ | Add-Content -Encoding utf8 $summaryPath
+
+          if ($baselineCompileExit -ne 0 -or $candidateCompileExit -ne 0 -or $comparatorTestExit -ne 0 -or $comparisonExit -ne 0) {
+            Write-Host "Compile baseline=$baselineCompileExit candidate=$candidateCompileExit; pytest baseline=$baselineTestExit candidate=$candidateTestExit; comparator tests=$comparatorTestExit; raw delta=$comparisonExit"
+            exit 1
+          }
