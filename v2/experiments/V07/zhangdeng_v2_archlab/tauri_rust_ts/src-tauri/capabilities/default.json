@@ -1,0 +1,1 @@
+{"identifier":"default","description":"Only core window permissions for synthetic archlab","windows":["main"],"permissions":["core:default"]}

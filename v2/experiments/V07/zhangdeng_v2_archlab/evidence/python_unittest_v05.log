@@ -1,0 +1,56 @@
+test_cancel_unknown_not_retried (test_contracts.ContractTests.test_cancel_unknown_not_retried) ... ok
+test_fixture_shared (test_contracts.ContractTests.test_fixture_shared) ... ok
+test_isolation_no_disk_operations (test_contracts.ContractTests.test_isolation_no_disk_operations) ... ok
+test_no_result_blocks_plan (test_contracts.ContractTests.test_no_result_blocks_plan) ... ok
+test_reset_preferences_only (test_contracts.ContractTests.test_reset_preferences_only) ... ok
+test_search_and_rename_preview_only (test_contracts.ContractTests.test_search_and_rename_preview_only) ... ok
+test_workspace_draft_distinct (test_contracts.ContractTests.test_workspace_draft_distinct) ... ok
+test_workspace_empty_draft_rejected (test_contracts.ContractTests.test_workspace_empty_draft_rejected) ... ok
+test_cancellation_keeps_completed_and_marks_pending_not_attempted (test_durable_journal_spike.DurableJournalSpikeTests.test_cancellation_keeps_completed_and_marks_pending_not_attempted) ... ok
+test_crash_before_side_effect_conservatively_unknown (test_durable_journal_spike.DurableJournalSpikeTests.test_crash_before_side_effect_conservatively_unknown) ... ok
+test_duplicate_item_outcome_does_not_corrupt_audit (test_durable_journal_spike.DurableJournalSpikeTests.test_duplicate_item_outcome_does_not_corrupt_audit) ... ok
+test_failed_terminal_state_and_no_auto_retry (test_durable_journal_spike.DurableJournalSpikeTests.test_failed_terminal_state_and_no_auto_retry) ... ok
+test_forged_approval_digest_rejected (test_durable_journal_spike.DurableJournalSpikeTests.test_forged_approval_digest_rejected) ... ok
+test_marker_rejection (test_durable_journal_spike.DurableJournalSpikeTests.test_marker_rejection) ... ok
+test_no_completion_when_item_is_unresolved (test_durable_journal_spike.DurableJournalSpikeTests.test_no_completion_when_item_is_unresolved) ... ok
+test_no_second_item_before_first_resolves (test_durable_journal_spike.DurableJournalSpikeTests.test_no_second_item_before_first_resolves) ... ok
+test_one_time_approval_cannot_replay (test_durable_journal_spike.DurableJournalSpikeTests.test_one_time_approval_cannot_replay) ... ok
+test_persistence_after_close_and_reopen (test_durable_journal_spike.DurableJournalSpikeTests.test_persistence_after_close_and_reopen) ... ok
+test_preapproved_but_never_started_must_not_autorun (test_durable_journal_spike.DurableJournalSpikeTests.test_preapproved_but_never_started_must_not_autorun) ... ok
+test_real_post_link_abrupt_process_exit_is_unknown (test_durable_journal_spike.DurableJournalSpikeTests.test_real_post_link_abrupt_process_exit_is_unknown) ... ok
+test_real_post_result_abrupt_process_exit_preserves_success (test_durable_journal_spike.DurableJournalSpikeTests.test_real_post_result_abrupt_process_exit_preserves_success) ... ok
+test_started_without_result_becomes_unknown_even_if_no_effect (test_durable_journal_spike.DurableJournalSpikeTests.test_started_without_result_becomes_unknown_even_if_no_effect) ... ok
+test_unauthorized_names_rejected (test_durable_journal_spike.DurableJournalSpikeTests.test_unauthorized_names_rejected) ... ok
+test_two_connections_cannot_both_start_same_approved_plan (test_durable_journal_spike.DurableJournalUnknownAndConcurrency.test_two_connections_cannot_both_start_same_approved_plan) ... ok
+test_unknown_freezes_next_item_and_terminalizes_pending (test_durable_journal_spike.DurableJournalUnknownAndConcurrency.test_unknown_freezes_next_item_and_terminalizes_pending) ... ok
+test_all_golden_cases (test_golden_contracts.GoldenContractTests.test_all_golden_cases) ... ok
+test_fixture_paths_are_synthetic (test_golden_contracts.GoldenContractTests.test_fixture_paths_are_synthetic) ... ok
+test_snapshots_contain_no_filesystem_paths (test_golden_contracts.GoldenContractTests.test_snapshots_contain_no_filesystem_paths) ... ok
+test_cancel_after_one_preserves_one_and_skips_rest (test_sandbox_file_spike.SandboxFileSpike.test_cancel_after_one_preserves_one_and_skips_rest) ... ok
+test_cancel_before_first_write_and_cleanup (test_sandbox_file_spike.SandboxFileSpike.test_cancel_before_first_write_and_cleanup) ... ok
+test_case_insensitive_conflict_added_after_preview (test_sandbox_file_spike.SandboxFileSpike.test_case_insensitive_conflict_added_after_preview) ... ok
+test_confirmation_is_required_and_preview_cannot_be_forged (test_sandbox_file_spike.SandboxFileSpike.test_confirmation_is_required_and_preview_cannot_be_forged) ... ok
+test_conflict_introduced_after_preview (test_sandbox_file_spike.SandboxFileSpike.test_conflict_introduced_after_preview) ... ok
+test_escape_names_and_symlinks_rejected (test_sandbox_file_spike.SandboxFileSpike.test_escape_names_and_symlinks_rejected) ... ok
+test_existing_target_never_overwritten (test_sandbox_file_spike.SandboxFileSpike.test_existing_target_never_overwritten) ... ok
+test_injected_unknown_does_not_retry_next (test_sandbox_file_spike.SandboxFileSpike.test_injected_unknown_does_not_retry_next) ... ok
+test_no_live_user_paths_accepted (test_sandbox_file_spike.SandboxFileSpike.test_no_live_user_paths_accepted) ... ok
+test_real_rename_no_clobber_and_one_time_approval (test_sandbox_file_spike.SandboxFileSpike.test_real_rename_no_clobber_and_one_time_approval) ... ok
+test_source_replaced_after_preview_rejected (test_sandbox_file_spike.SandboxFileSpike.test_source_replaced_after_preview_rejected) ... ok
+test_source_replaced_with_symlink_after_preview_rejected (test_sandbox_file_spike.SandboxFileSpike.test_source_replaced_with_symlink_after_preview_rejected) ... ok
+test_fixture_schema (test_source_structure.StaticStructure.test_fixture_schema) ... ok
+test_four_pages_all_prototypes (test_source_structure.StaticStructure.test_four_pages_all_prototypes) ... ok
+test_tauri_config (test_source_structure.StaticStructure.test_tauri_config) ... ok
+test_tauri_is_embedded_fixture_only (test_source_structure.StaticStructure.test_tauri_is_embedded_fixture_only) ... ok
+test_winui_events_all_declared (test_source_structure.StaticStructure.test_winui_events_all_declared) ... ok
+test_winui_no_filesystem_actions (test_source_structure.StaticStructure.test_winui_no_filesystem_actions) ... ok
+test_winui_xaml_xml_valid (test_source_structure.StaticStructure.test_winui_xaml_xml_valid) ... ok
+test_forbidden_names_and_paths (test_windows_v05_static.WindowsV05NonWindowsChecks.test_forbidden_names_and_paths) ... ok
+test_safe_single_component_names (test_windows_v05_static.WindowsV05NonWindowsChecks.test_safe_single_component_names) ... ok
+test_windows_probe_contains_no_user_path_cli (test_windows_v05_static.WindowsV05NonWindowsChecks.test_windows_probe_contains_no_user_path_cli) ... ok
+test_windows_probe_not_claimed_on_linux (test_windows_v05_static.WindowsV05NonWindowsChecks.test_windows_probe_not_claimed_on_linux) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 3.406s
+
+OK

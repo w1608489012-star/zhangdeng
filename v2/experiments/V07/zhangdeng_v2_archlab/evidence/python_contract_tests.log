@@ -1,0 +1,13 @@
+test_cancel_unknown_not_retried (test_contracts.ContractTests.test_cancel_unknown_not_retried) ... ok
+test_fixture_shared (test_contracts.ContractTests.test_fixture_shared) ... ok
+test_isolation_no_disk_operations (test_contracts.ContractTests.test_isolation_no_disk_operations) ... ok
+test_no_result_blocks_plan (test_contracts.ContractTests.test_no_result_blocks_plan) ... ok
+test_reset_preferences_only (test_contracts.ContractTests.test_reset_preferences_only) ... ok
+test_search_and_rename_preview_only (test_contracts.ContractTests.test_search_and_rename_preview_only) ... ok
+test_workspace_draft_distinct (test_contracts.ContractTests.test_workspace_draft_distinct) ... ok
+test_workspace_empty_draft_rejected (test_contracts.ContractTests.test_workspace_empty_draft_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK

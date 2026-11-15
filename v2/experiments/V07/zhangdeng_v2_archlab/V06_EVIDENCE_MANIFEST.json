@@ -1,0 +1,37 @@
+{
+  "name": "掌灯 V2 独立技术样机 V06",
+  "created_date": "2026-11-16",
+  "base": "V05 independent arch lab (not formal V2)",
+  "status": {
+    "python_tests": "59/59 PASS",
+    "python_ts_contract": "19/19 identical",
+    "browser_frontend": "PASS",
+    "csharp_compilation": "NOT_RUN",
+    "native_gui": "NOT_RUN",
+    "windows_11": "NOT_RUN"
+  },
+  "changed_files": {
+    "qt_quick_pyside6/model.py": "d7db8f28fe446fdd21d94caaace682aee0d0dbfbffc41afd6f835610111fc7b3",
+    "qt_quick_pyside6/main.py": "cb229b0705f2557dc6e5e6f6fa983db245798fe6858fcfb0a6ceaf3ddc678b77",
+    "tauri_rust_ts/src/state.ts": "7124274f85ef2075460063e873d0b87f8bf08518192b2d1e2ed30a1bfd03e0d2",
+    "winui3_net10/DemoState.cs": "3a4447d1e17de63573a02507308dcdfe5da73eefc062e09088edc309114d91e2",
+    "winui3_net10/ContractRunner/Program.cs": "19413a459cc4be5440fb59d56155b8f43a80926306684d99df49f3492a3db1a5",
+    "tools/run_python_contract.py": "4e98e65c4335a1446e1f742cf81cf8227451e363f0806fba4f81f6ce85620e6e",
+    "tools/run_typescript_contract.cjs": "672cf939089a7551de7ea74222af35479e606dfbe2b030976f9320b3b1634fd2",
+    "tools/run_local_validation_v06.sh": "9d1f4b32401cc66f4822de640482738b1689d3568c98b714bcc0bffc468b7167",
+    "common/contract_cases.json": "de66d2ac924afe14a9a926538d3d3f94f11468fed31ec02085d0701d5fa676b3",
+    "tests/test_preview_guard_v06.py": "e14c2c0e974c2515065237dbc2324ac790ad589c32d20b8eaf8c5f8633611535",
+    "VERIFICATION_REPORT_V06.md": "42cc0abe6fac61016949c63ef44314cb468adc30c351600fae249ac38499d6c1",
+    "V06_QUICK_START.md": "0e5d33d6b8fb6786ba7128024908e1b7ae57cecf4e72261ba91f629aa93dec4c",
+    "README.md": "c3d99a636414bc6f219d1289a2b6ae416f469e75cf8bcd91b2cdec3ec27384f3"
+  },
+  "v06_evidence": {
+    "python_unittest_v06.log": "e1dc7c1cc33cb53ebef56f52efa3456df01ebd4f1f9fe7410427323343adfdc0",
+    "python_contract_v06.log": "9e505deb8af5b5f55c0ac4a90dcd9ff5f32765e00e9a2a94ed81b213c4292066",
+    "typescript_contract_v06.log": "45cfa6d3e64d6afba5889ab89173d1db1d4e7f6ba9a37a1dbab5a5057f08a410",
+    "cross_language_parity_v06.log": "9c9a8ac622e5c7b9fc703921ecab9d726c30982df8eb988d75fbcfa5c8e67b8e",
+    "typescript_typecheck_stub_v06.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "browser_frontend_v06.log": "1fcd401dac198e27a1b0aa578a3d61b36150888b8f7ac7f0a69b054162e50618"
+  },
+  "warning": "Memory-only synthetic rename preview guard; NOT a production file operation security system."
+}
