@@ -1,0 +1,394 @@
+{
+  "schema_version": "1.0",
+  "description": "相同合成状态合同，无真实文件操作",
+  "cases": [
+    {
+      "id": "C01_clean_workspace_preview",
+      "steps": [
+        {
+          "op": "preview_workspace"
+        }
+      ],
+      "expect": {
+        "dirty": false,
+        "version": 1,
+        "saved": "演示｜研究与资料整理",
+        "result_contains": "预览已保存版本 v1"
+      }
+    },
+    {
+      "id": "C02_unsaved_draft_preview",
+      "steps": [
+        {
+          "op": "edit",
+          "value": "演示｜资料归档"
+        },
+        {
+          "op": "preview_workspace"
+        }
+      ],
+      "expect": {
+        "dirty": true,
+        "version": 1,
+        "saved": "演示｜研究与资料整理",
+        "result_contains": "未保存修改不在本次预览内"
+      }
+    },
+    {
+      "id": "C03_save_then_preview",
+      "steps": [
+        {
+          "op": "edit",
+          "value": "演示｜资料归档"
+        },
+        {
+          "op": "save"
+        },
+        {
+          "op": "preview_workspace"
+        }
+      ],
+      "expect": {
+        "dirty": false,
+        "version": 2,
+        "saved": "演示｜资料归档",
+        "result_contains": "预览已保存版本 v2"
+      }
+    },
+    {
+      "id": "C04_empty_name_rejected",
+      "steps": [
+        {
+          "op": "edit",
+          "value": "   "
+        },
+        {
+          "op": "save"
+        }
+      ],
+      "expect": {
+        "dirty": true,
+        "version": 1,
+        "saved": "演示｜研究与资料整理",
+        "status_contains": "名称不能为空"
+      }
+    },
+    {
+      "id": "C05_single_file_search",
+      "steps": [
+        {
+          "op": "search",
+          "value": "报告"
+        }
+      ],
+      "expect": {
+        "query": "报告",
+        "results": [
+          "季度报告.pdf"
+        ],
+        "plan": [],
+        "confirmed": false
+      }
+    },
+    {
+      "id": "C06_no_result_never_confirm",
+      "steps": [
+        {
+          "op": "search",
+          "value": "不存在"
+        },
+        {
+          "op": "preview_rename"
+        },
+        {
+          "op": "confirm_rename"
+        }
+      ],
+      "expect": {
+        "results": [],
+        "plan": [],
+        "confirmed": false,
+        "status_contains": "禁止模拟确认"
+      }
+    },
+    {
+      "id": "C07_preview_once_only",
+      "steps": [
+        {
+          "op": "search",
+          "value": "报告"
+        },
+        {
+          "op": "preview_rename"
+        },
+        {
+          "op": "confirm_rename"
+        },
+        {
+          "op": "confirm_rename"
+        }
+      ],
+      "expect": {
+        "plan": [
+          [
+            "季度报告.pdf",
+            "归档_季度报告.pdf"
+          ]
+        ],
+        "confirmed": true,
+        "status_contains": "拒绝重复提交"
+      }
+    },
+    {
+      "id": "C08_search_invalidate_old_plan",
+      "steps": [
+        {
+          "op": "search",
+          "value": "报告"
+        },
+        {
+          "op": "preview_rename"
+        },
+        {
+          "op": "search",
+          "value": "不存在"
+        },
+        {
+          "op": "confirm_rename"
+        }
+      ],
+      "expect": {
+        "query": "不存在",
+        "plan": [],
+        "confirmed": false,
+        "status_contains": "没有有效预览"
+      }
+    },
+    {
+      "id": "C09_new_preview_clears_prior_confirmation",
+      "steps": [
+        {
+          "op": "search",
+          "value": "报告"
+        },
+        {
+          "op": "preview_rename"
+        },
+        {
+          "op": "confirm_rename"
+        },
+        {
+          "op": "preview_rename"
+        }
+      ],
+      "expect": {
+        "confirmed": false,
+        "plan": [
+          [
+            "季度报告.pdf",
+            "归档_季度报告.pdf"
+          ]
+        ],
+        "status_contains": "仅预览"
+      }
+    },
+    {
+      "id": "C10_reset_settings_preserves_business",
+      "steps": [
+        {
+          "op": "edit",
+          "value": "待保存草稿"
+        },
+        {
+          "op": "set_theme",
+          "value": "dark"
+        },
+        {
+          "op": "set_density",
+          "value": "compact"
+        },
+        {
+          "op": "reset_settings"
+        }
+      ],
+      "expect": {
+        "dirty": true,
+        "draft": "待保存草稿",
+        "saved": "演示｜研究与资料整理",
+        "theme": "light",
+        "density": "standard"
+      }
+    },
+    {
+      "id": "C11_unknown_never_retried",
+      "steps": [
+        {
+          "op": "cancel"
+        }
+      ],
+      "expect": {
+        "result_contains": "3 成功、1 未知、6 未执行",
+        "status_contains": "未知项禁止自动重试"
+      }
+    },
+    {
+      "id": "C12_many_results_stable_order",
+      "steps": [
+        {
+          "op": "search",
+          "value": "."
+        },
+        {
+          "op": "preview_rename"
+        }
+      ],
+      "expect": {
+        "results": [
+          "季度报告.pdf",
+          "会议纪要.txt",
+          "学习笔记.md",
+          "照片.png"
+        ],
+        "confirmed": false,
+        "plan_length": 4
+      }
+    },
+    {
+      "id": "C13_trim_saved_name",
+      "steps": [
+        {
+          "op": "edit",
+          "value": "  整理方案  "
+        },
+        {
+          "op": "save"
+        }
+      ],
+      "expect": {
+        "saved": "整理方案",
+        "draft": "整理方案",
+        "version": 2,
+        "dirty": false
+      }
+    },
+    {
+      "id": "C14_whitespace_only_save_no_new_revision",
+      "steps": [
+        {
+          "op": "edit",
+          "value": "  演示｜研究与资料整理  "
+        },
+        {
+          "op": "save"
+        }
+      ],
+      "expect": {
+        "dirty": false,
+        "version": 1,
+        "saved": "演示｜研究与资料整理",
+        "draft": "演示｜研究与资料整理",
+        "status_contains": "已保存版本 v1"
+      }
+    },
+    {
+      "id": "C15_forbidden_prefix_path",
+      "steps": [
+        {
+          "op": "search",
+          "value": "报告"
+        },
+        {
+          "op": "preview_rename",
+          "value": "../"
+        }
+      ],
+      "expect": {
+        "plan": [],
+        "confirmed": false,
+        "status_contains": "重命名预览已拒绝",
+        "result": ""
+      }
+    },
+    {
+      "id": "C16_empty_prefix_rejected",
+      "steps": [
+        {
+          "op": "search",
+          "value": "报告"
+        },
+        {
+          "op": "preview_rename",
+          "value": ""
+        }
+      ],
+      "expect": {
+        "plan": [],
+        "confirmed": false,
+        "status_contains": "重命名预览已拒绝"
+      }
+    },
+    {
+      "id": "C17_prefix_too_long",
+      "steps": [
+        {
+          "op": "search",
+          "value": "报告"
+        },
+        {
+          "op": "preview_rename",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ],
+      "expect": {
+        "plan": [],
+        "confirmed": false,
+        "status_contains": "重命名预览已拒绝"
+      }
+    },
+    {
+      "id": "C18_rejected_plan_cannot_confirm",
+      "steps": [
+        {
+          "op": "search",
+          "value": "报告"
+        },
+        {
+          "op": "preview_rename",
+          "value": "..\\"
+        },
+        {
+          "op": "confirm_rename"
+        }
+      ],
+      "expect": {
+        "plan": [],
+        "confirmed": false,
+        "status_contains": "禁止模拟确认"
+      }
+    },
+    {
+      "id": "C19_bad_preview_invalidates_old_valid_preview",
+      "steps": [
+        {
+          "op": "search",
+          "value": "报告"
+        },
+        {
+          "op": "preview_rename"
+        },
+        {
+          "op": "preview_rename",
+          "value": "../"
+        },
+        {
+          "op": "confirm_rename"
+        }
+      ],
+      "expect": {
+        "plan": [],
+        "confirmed": false,
+        "status_contains": "禁止模拟确认"
+      }
+    }
+  ]
+}

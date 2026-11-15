@@ -1,0 +1,220 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>掌灯V2 Tauri前端（仅浏览器测试）</title><style>:root{font-family:'Microsoft YaHei','Segoe UI',sans-serif;color:#253247;background:#f6f8fb;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer;border:1px solid #c6d4e9;background:#f5f7ff;color:#29405f;border-radius:8px;padding:10px 14px}button:hover{background:#e9eeff}button:focus-visible,input:focus-visible{outline:3px solid #4d68c8;outline-offset:1px}
+.shell{display:grid;grid-template-columns:215px 1fr;min-height:100vh}aside{background:white;padding:23px;border-right:1px solid #d7e0eb;display:flex;flex-direction:column;gap:10px}aside h1{font-size:23px;margin:0}nav{display:flex;flex-direction:column;gap:9px;margin-top:18px}nav .selected{background:#4d68c8;color:white}aside small{margin-top:auto;color:#7d8a9b}main{padding:24px 32px;max-width:1050px}header{border-bottom:1px solid #dde4ef;margin-bottom:24px;padding-bottom:15px}header h2{font-size:26px;margin:0}h2{margin:0 0 10px}.muted{color:#7d8a9b;font-size:13px}section{background:white;border:1px solid #dbe4ef;padding:24px;border-radius:14px;min-height:250px}section p{line-height:1.6}label{display:block;margin:20px 0 12px}input{display:block;width:min(580px,100%);border:1px solid #bacce5;border-radius:8px;padding:11px;margin-top:8px}.controls{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.feedback{margin-top:20px;white-space:pre-wrap;min-height:100px;background:#fff;border:1px solid #dde4ef;padding:16px 20px;border-radius:12px}.feedback p{line-height:1.55}
+:root[data-density='compact'] main{padding:12px 18px}:root[data-density='compact'] section{padding:13px}:root[data-density='compact'] button{padding:7px 10px}
+:root[data-theme='dark']{color:#e8ecf4;background:#1b2230}:root[data-theme='dark'] aside,:root[data-theme='dark'] section,:root[data-theme='dark'] .feedback{background:#263143;color:#e8ecf4;border-color:#435168}:root[data-theme='dark'] button{background:#344057;color:#e8ecf4;border-color:#556683}:root[data-theme='dark'] input{background:#1f2c3e;color:#fff}
+</style></head><body><div id="app"></div><script>window.__fixture={
+  "fixture_version": "1.0",
+  "product": "掌灯V2 · 技术验证样机",
+  "notice": "仅合成数据与内存模拟，不访问用户文件、不启动程序、不修改数据库",
+  "workspace": {"id": "ws-demo", "name": "演示｜研究与资料整理", "targets": ["浏览器", "文档目录"]},
+  "files": [
+    {"name":"季度报告.pdf", "folder":"演示/资料", "size":"260 KB"},
+    {"name":"会议纪要.txt", "folder":"演示/资料", "size":"12 KB"},
+    {"name":"学习笔记.md", "folder":"演示/笔记", "size":"8 KB"},
+    {"name":"照片.png", "folder":"演示/图片", "size":"340 KB"}
+  ],
+  "rename_prefix": "归档_",
+  "cancel_case": {"succeeded": 3, "unknown": 1, "not_attempted": 6},
+  "settings": {"theme": "light", "density": "standard"}
+}
+;</script><script type="module">const invoke=async()=>JSON.stringify(window.__fixture);
+// V06 laboratory-only, conservative cross-model filename preview gate.
+// Checks all synthetic names because the demo does not yet bind folders.
+// This is NOT a production Windows path or authorization validator.
+const RESERVED = new Set(['CON', 'PRN', 'AUX', 'NUL', ...Array.from({ length: 9 }, (_, i) => `COM${i + 1}`),
+    ...Array.from({ length: 9 }, (_, i) => `LPT${i + 1}`)]);
+const INVALID = /[<>:"/\\|?*\x00-\x1f]/;
+function safeComponent(s) {
+    return !!s && s.length <= 200 && !/[. ]$/.test(s) && !INVALID.test(s)
+        && !RESERVED.has(s.split('.')[0].toUpperCase());
+}
+function validPreview(prefix, sources, occupied) {
+    if (!prefix.trim() || prefix.length > 40 || INVALID.test(prefix))
+        return false;
+    const sourceKeys = new Set();
+    const targetKeys = new Set();
+    const occupiedKeys = new Set(occupied.map(s => s.toUpperCase()));
+    for (const source of sources) {
+        const target = prefix + source;
+        if (!safeComponent(source) || !safeComponent(target))
+            return false;
+        const sk = source.toUpperCase(), tk = target.toUpperCase();
+        if (sk === tk || sourceKeys.has(sk) || targetKeys.has(tk) || occupiedKeys.has(tk))
+            return false;
+        sourceKeys.add(sk);
+        targetKeys.add(tk);
+    }
+    return true;
+}
+class DemoModel {
+    fixture;
+    saved;
+    draft;
+    version = 1;
+    query = '';
+    results = [];
+    plan = [];
+    confirmed = false;
+    theme;
+    density;
+    status = '准备就绪：全部操作仅为内存模拟。';
+    result = '';
+    constructor(fixture) {
+        this.fixture = fixture;
+        this.saved = fixture.workspace.name;
+        this.draft = this.saved;
+        this.theme = fixture.settings.theme;
+        this.density = fixture.settings.density;
+    }
+    get dirty() { return this.saved !== this.draft; }
+    edit(value) { this.draft = value; this.status = this.dirty ? '存在未保存草稿。' : '草稿与已保存版本一致。'; }
+    save() {
+        const value = this.draft.trim();
+        if (!value) {
+            this.status = '名称不能为空，未保存。';
+            return false;
+        }
+        // Increment only if the canonical saved value actually changes.
+        if (value !== this.saved)
+            this.version++;
+        this.saved = value;
+        this.draft = value;
+        this.status = `已保存版本 v${this.version}（仅内存）。`;
+        return true;
+    }
+    previewWorkspace() { this.result = `预览已保存版本 v${this.version}：${this.saved}｜目标：浏览器、文档目录${this.dirty ? '；注意：未保存修改不在本次预览内' : ''}。不执行。`; return this.result; }
+    search(query) {
+        this.query = query;
+        const q = query.trim();
+        this.results = this.fixture.files.filter(f => q && f.name.includes(q)).map(f => f.name);
+        this.plan = [];
+        this.confirmed = false;
+        this.status = this.results.length ? `找到 ${this.results.length} 个合成结果。` : '无匹配；不会生成重命名计划。';
+        this.result = this.results.length ? this.results.join('、') : '无匹配';
+        return this.results;
+    }
+    previewRename(prefix = this.fixture.rename_prefix) {
+        this.plan = [];
+        this.confirmed = false;
+        if (!this.results.length) {
+            this.status = '未选择任何结果，无法预览。';
+            return this.plan;
+        }
+        if (!validPreview(prefix, this.results, this.fixture.files.map(f => f.name))) {
+            this.status = '重命名预览已拒绝：名称不安全或目标冲突；未写入文件。';
+            this.result = '';
+            return this.plan;
+        }
+        this.plan = this.results.map(s => [s, prefix + s]);
+        this.status = `仅预览 ${this.plan.length} 条重命名计划；未写入文件。`;
+        this.result = this.plan.map(([a, b]) => `${a} → ${b}`).join('\n');
+        return this.plan;
+    }
+    confirmRename() {
+        if (!this.plan.length) {
+            this.status = '没有有效预览，禁止模拟确认。';
+            return false;
+        }
+        if (this.confirmed) {
+            this.status = '该模拟计划已经确认过，拒绝重复提交。';
+            return false;
+        }
+        this.confirmed = true;
+        this.status = '已记录一次模拟确认；未执行任何真实文件操作。';
+        return true;
+    }
+    cancelDemo() {
+        const c = this.fixture.cancel_case;
+        this.status = this.result = `停止后续项目（演示）：${c.succeeded} 成功、${c.unknown} 未知、${c.not_attempted} 未执行。未知项禁止自动重试。`;
+        return this.status;
+    }
+    setTheme(v) { this.theme = v; this.status = '主题演示设置已调整（仅内存）。'; }
+    setDensity(v) { this.density = v; this.status = '密度演示设置已调整（仅内存）。'; }
+    resetSettings() {
+        this.theme = this.fixture.settings.theme;
+        this.density = this.fixture.settings.density;
+        this.status = '界面偏好已恢复演示默认（仅内存），未触及业务数据。';
+    }
+    snapshot() {
+        return { saved: this.saved, draft: this.draft, dirty: this.dirty, version: this.version, query: this.query,
+            results: this.results, plan: this.plan, confirmed: this.confirmed, theme: this.theme, density: this.density,
+            status: this.status, result: this.result };
+    }
+}
+
+let model;
+let page = '首页';
+let fileQueryInput = '报告'; // UI-only text field value, even when blank
+function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] ?? c)); }
+function statePanel() { return `<div class="feedback"><strong>状态反馈</strong><p id="status-text">${escapeHtml(model.status)}</p><p id="result-text">${escapeHtml(model.result)}</p></div>`; }
+function setFeedback() { document.querySelector('#status-text').textContent = model.status; document.querySelector('#result-text').textContent = model.result; }
+function updateDirty() { const d = document.querySelector('#dirty'); if (d)
+    d.textContent = model.dirty ? '存在未保存草稿' : '草稿与已保存版一致'; }
+function render() {
+    document.documentElement.dataset.theme = model.theme;
+    document.documentElement.dataset.density = model.density;
+    const nav = ['首页', '工作空间', '文件工具', '设置中心'].map(n => `<button data-page="${n}" class="nav ${n === page ? 'selected' : ''}">${n}</button>`).join('');
+    let content = '';
+    if (page === '首页')
+        content = `<h2>研究基准 · B视觉秩序</h2><p>四页面与相同合成数据；本样机不执行真实文件操作或启动程序。</p><button data-action="cancel">查看任务停止演示</button>`;
+    if (page === '工作空间')
+        content = `<h2>工作空间</h2><p>已保存版本 v${model.version}：${escapeHtml(model.saved)}</p><p id="dirty">${model.dirty ? '存在未保存草稿' : '草稿与已保存版一致'}</p><label>工作空间名称<input id="draft-input" value="${escapeHtml(model.draft)}"/></label><div class="controls"><button data-action="save">保存配置</button><button data-action="preview-work">预览已保存版</button></div><p class="muted">不会启动浏览器或访问目录。</p>`;
+    if (page === '文件工具')
+        content = `<h2>文件工具</h2><p>合成目录：演示/资料（不是真实硬盘路径）</p><label>文件名关键词<input id="file-query" value="${escapeHtml(fileQueryInput)}" /></label><div class="controls"><button data-action="search">搜索演示数据</button><button data-action="rename-preview">重命名预览</button><button data-action="rename-confirm">模拟确认（不写文件）</button></div><button data-action="cancel">停止与部分完成结果演示</button>`;
+    if (page === '设置中心')
+        content = `<h2>设置中心</h2><p>主题（仅内存演示）</p><div class="controls"><button data-action="light">浅色</button><button data-action="dark">深色</button></div><p>布局密度</p><div class="controls"><button data-action="standard">标准</button><button data-action="compact">紧凑</button></div><button data-action="reset">恢复界面默认（模拟）</button>`;
+    document.querySelector('#app').innerHTML = `<div class="shell"><aside><h1>掌灯</h1><div class="muted">独立技术验证样机</div><nav>${nav}</nav><small>合成数据 · 不接真实业务</small></aside><main><header><h2>${page}</h2><p class="muted">A/B/C技术路线使用同一任务规则</p></header><section>${content}</section>${statePanel()}</main></div>`;
+    document.querySelector('#draft-input')?.addEventListener('input', e => { model.edit(e.target.value); updateDirty(); setFeedback(); });
+    document.querySelector('#file-query')?.addEventListener('input', e => { fileQueryInput = e.target.value; });
+    document.querySelectorAll('button[data-page]').forEach(b => b.addEventListener('click', () => { page = b.dataset.page; render(); }));
+    document.querySelectorAll('button[data-action]').forEach(b => b.addEventListener('click', () => { action(b.dataset.action); render(); }));
+}
+function action(id) {
+    switch (id) {
+        case 'save':
+            model.save();
+            break;
+        case 'preview-work':
+            model.previewWorkspace();
+            break;
+        case 'search':
+            model.search(fileQueryInput);
+            break;
+        case 'rename-preview':
+            model.previewRename();
+            break;
+        case 'rename-confirm':
+            model.confirmRename();
+            break;
+        case 'cancel':
+            model.cancelDemo();
+            break;
+        case 'light':
+            model.setTheme('light');
+            break;
+        case 'dark':
+            model.setTheme('dark');
+            break;
+        case 'standard':
+            model.setDensity('standard');
+            break;
+        case 'compact':
+            model.setDensity('compact');
+            break;
+        case 'reset':
+            model.resetSettings();
+            break;
+    }
+}
+(async () => {
+    try {
+        const json = await invoke('fixture');
+        model = new DemoModel(JSON.parse(json));
+        render();
+    }
+    catch (e) {
+        document.querySelector('#app').textContent = 'Tauri合成数据加载失败：' + String(e);
+    }
+})();
+</script></body></html>

@@ -1,0 +1,68 @@
+{
+  "metrics": {
+    "s1_A": {
+      "actions": 4,
+      "blocked": 0,
+      "complete": true
+    },
+    "s1_B": {
+      "actions": 3,
+      "blocked": 0,
+      "complete": true
+    },
+    "s1_C": {
+      "actions": 5,
+      "blocked": 0,
+      "complete": true
+    },
+    "s2_A": {
+      "actions": 3,
+      "blocked": 0,
+      "complete": true
+    },
+    "s2_B": {
+      "actions": 2,
+      "blocked": 0,
+      "complete": true
+    },
+    "s2_C": {
+      "actions": 4,
+      "blocked": 0,
+      "complete": true
+    },
+    "s3_A": {
+      "actions": 4,
+      "blocked": 0,
+      "complete": true
+    },
+    "s3_B": {
+      "actions": 4,
+      "blocked": 0,
+      "complete": true
+    },
+    "s3_C": {
+      "actions": 6,
+      "blocked": 0,
+      "complete": true
+    },
+    "s4_A": {
+      "actions": 4,
+      "blocked": 0,
+      "complete": true
+    },
+    "s4_B": {
+      "actions": 4,
+      "blocked": 0,
+      "complete": true
+    },
+    "s4_C": {
+      "actions": 3,
+      "blocked": 0,
+      "complete": true
+    }
+  },
+  "browser_errors": [],
+  "run_count": 12,
+  "assertions": "passed",
+  "warning": "Automated synthetic prototype checks; no real user test or genuine task operations."
+}

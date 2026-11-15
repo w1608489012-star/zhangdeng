@@ -1,0 +1,15 @@
+[package]
+name = "zhangdeng_archlab"
+version = "0.1.0"
+description = "Memory-only Zhangdeng V2 Tauri architecture lab"
+edition = "2021"
+
+[lib]
+name = "zhangdeng_archlab_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
