@@ -58,6 +58,9 @@ class DemoState:
     density: str = "standard"
     status: str = "准备就绪：全部操作仅为内存模拟。"
     result: str = ""
+    _preview_binding: tuple | None = None
+    _preview_data: dict | None = None
+    _preview_prefix: str = ""
 
     @classmethod
     def from_fixture(cls, data: dict):
@@ -99,6 +102,8 @@ class DemoState:
         self.results = tuple(f["name"] for f in data["files"] if query.strip() and query.strip() in f["name"])
         self.plan = ()
         self.confirmed = False
+        self._preview_binding = None
+        self._preview_data = None
         self.status = (f"找到 {len(self.results)} 个合成结果。" if self.results else "无匹配；不会生成重命名计划。")
         self.result = "、".join(self.results) if self.results else "无匹配"
         return self.results
@@ -106,15 +111,23 @@ class DemoState:
     def preview_rename(self, prefix: str, data: dict | None = None):
         self.plan = ()
         self.confirmed = False
+        self._preview_binding = None
+        self._preview_data = None
         if not self.results:
             self.status = "未选择任何结果，无法预览。"
             return ()
-        occupied = tuple(f["name"] for f in (data or fixture())["files"])
+        active_data = data if data is not None else fixture()
+        occupied = tuple(f["name"] for f in active_data["files"])
         if not _valid_preview(prefix, self.results, occupied):
             self.status = "重命名预览已拒绝：名称不安全或目标冲突；未写入文件。"
             self.result = ""
             return ()
         self.plan = tuple((name, prefix + name) for name in self.results)
+        # V07: bind this preview to the exact in-memory source set and directory
+        # snapshot. A later mutation must invalidate it before confirmation.
+        self._preview_binding = (tuple(self.results), self.plan, occupied)
+        self._preview_data = active_data
+        self._preview_prefix = prefix
         self.status = f"仅预览 {len(self.plan)} 条重命名计划；未写入文件。"
         self.result = "\n".join(a + " → " + b for a, b in self.plan)
         return self.plan
@@ -125,6 +138,16 @@ class DemoState:
             return False
         if self.confirmed:
             self.status = "该模拟计划已经确认过，拒绝重复提交。"
+            return False
+        occupied = tuple(f["name"] for f in self._preview_data["files"]) if self._preview_data is not None else ()
+        binding = (tuple(self.results), tuple(self.plan), occupied)
+        if (self._preview_binding != binding or
+                not _valid_preview(self._preview_prefix, self.results, occupied)):
+            self.plan = ()
+            self._preview_binding = None
+            self._preview_data = None
+            self.result = ""
+            self.status = "预览已失效：文件列表或计划发生变化，请重新预览。"
             return False
         self.confirmed = True
         self.status = "已记录一次模拟确认；未执行任何真实文件操作。"
