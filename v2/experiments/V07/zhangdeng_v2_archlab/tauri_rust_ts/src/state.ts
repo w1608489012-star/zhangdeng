@@ -41,6 +41,7 @@ export class DemoModel {
   density:Density;
   status='准备就绪：全部操作仅为内存模拟。';
   result='';
+  private previewBinding:{prefix:string;results:string[];plan:[string,string][];occupied:string[]}|null=null;
   constructor(public readonly fixture:Fixture){
     this.saved=fixture.workspace.name;
     this.draft=this.saved;
@@ -55,20 +56,31 @@ export class DemoModel {
     this.status=`已保存版本 v${this.version}（仅内存）。`;return true;}
   previewWorkspace(){this.result=`预览已保存版本 v${this.version}：${this.saved}｜目标：浏览器、文档目录${this.dirty?'；注意：未保存修改不在本次预览内':''}。不执行。`;return this.result;}
   search(query:string){this.query=query;const q=query.trim();
-    this.results=this.fixture.files.filter(f=>q&&f.name.includes(q)).map(f=>f.name);this.plan=[];this.confirmed=false;
+    this.results=this.fixture.files.filter(f=>q&&f.name.includes(q)).map(f=>f.name);this.plan=[];this.confirmed=false;this.previewBinding=null;
     this.status=this.results.length?`找到 ${this.results.length} 个合成结果。`:'无匹配；不会生成重命名计划。';
     this.result=this.results.length?this.results.join('、'):'无匹配';return this.results;}
-  previewRename(prefix:string=this.fixture.rename_prefix){this.plan=[];this.confirmed=false;
+  previewRename(prefix:string=this.fixture.rename_prefix){this.plan=[];this.confirmed=false;this.previewBinding=null;
     if(!this.results.length){this.status='未选择任何结果，无法预览。';return this.plan;}
     if(!validPreview(prefix,this.results,this.fixture.files.map(f=>f.name))){
       this.status='重命名预览已拒绝：名称不安全或目标冲突；未写入文件。';
       this.result='';return this.plan;
     }
     this.plan=this.results.map(s=>[s,prefix+s] as [string,string]);
+    // V07: confirmation only applies to the exact previewed fixture snapshot.
+    this.previewBinding={prefix,results:[...this.results],plan:this.plan.map(p=>[...p] as [string,string]),
+      occupied:this.fixture.files.map(f=>f.name)};
     this.status=`仅预览 ${this.plan.length} 条重命名计划；未写入文件。`;
     this.result=this.plan.map(([a,b])=>`${a} → ${b}`).join('\n');return this.plan;}
   confirmRename(){if(!this.plan.length){this.status='没有有效预览，禁止模拟确认。';return false;}
     if(this.confirmed){this.status='该模拟计划已经确认过，拒绝重复提交。';return false;}
+    const b=this.previewBinding;const occupied=this.fixture.files.map(f=>f.name);
+    if(!b || JSON.stringify(b.results)!==JSON.stringify(this.results) ||
+       JSON.stringify(b.plan)!==JSON.stringify(this.plan) ||
+       JSON.stringify(b.occupied)!==JSON.stringify(occupied) ||
+       !validPreview(b.prefix,this.results,occupied)){
+      this.plan=[];this.previewBinding=null;this.result='';
+      this.status='预览已失效：文件列表或计划发生变化，请重新预览。';return false;
+    }
     this.confirmed=true;this.status='已记录一次模拟确认；未执行任何真实文件操作。';return true;}
   cancelDemo(){const c=this.fixture.cancel_case;
     this.status=this.result=`停止后续项目（演示）：${c.succeeded} 成功、${c.unknown} 未知、${c.not_attempted} 未执行。未知项禁止自动重试。`;
