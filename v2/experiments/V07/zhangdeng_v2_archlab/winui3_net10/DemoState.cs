@@ -13,6 +13,8 @@ public sealed class DemoState
     private readonly List<string> _results = new();
     private readonly List<(string OldName, string NewName)> _plan = new();
     private bool _confirmed;
+    private string _previewBinding = "";
+    private string _previewPrefix = "";
     public string Saved { get; private set; }
     public string Draft { get; private set; }
     public int Version { get; private set; } = 1;
@@ -53,7 +55,7 @@ public sealed class DemoState
     public void Search(string query)
     {
         Query = query;
-        _results.Clear(); _plan.Clear(); _confirmed = false;
+        _results.Clear(); _plan.Clear(); _confirmed = false; _previewBinding = "";
         if (!string.IsNullOrWhiteSpace(query))
             foreach (var f in _fixture.RootElement.GetProperty("files").EnumerateArray())
             {
@@ -97,9 +99,15 @@ public sealed class DemoState
         }
         return true;
     }
+    private string CurrentPreviewBinding() => JsonSerializer.Serialize(new {
+        sources = _results.ToArray(),
+        plan = _plan.Select(p => new[] { p.OldName, p.NewName }).ToArray(),
+        occupied = _fixture.RootElement.GetProperty("files").EnumerateArray()
+            .Select(f => f.GetProperty("name").GetString() ?? "").ToArray()
+    });
     public void PreviewRename(string? customPrefix = null)
     {
-        _plan.Clear(); _confirmed = false;
+        _plan.Clear(); _confirmed = false; _previewBinding = "";
         if (_results.Count == 0) { Status = "未选择任何结果，无法预览。"; return; }
         var prefix = customPrefix ?? _fixture.RootElement.GetProperty("rename_prefix").GetString() ?? "归档_";
         if (!ValidPreview(prefix))
@@ -109,6 +117,8 @@ public sealed class DemoState
             return;
         }
         foreach (var name in _results) _plan.Add((name, prefix + name));
+        _previewBinding = CurrentPreviewBinding();
+        _previewPrefix = prefix;
         Status = $"仅预览 {_plan.Count} 条重命名计划；未写入文件。";
         Result = string.Join("\n", _plan.Select(p => p.OldName + " → " + p.NewName));
     }
@@ -116,6 +126,13 @@ public sealed class DemoState
     {
         if (_plan.Count == 0) { Status = "没有有效预览，禁止模拟确认。"; return; }
         if (_confirmed) { Status = "该模拟计划已经确认过，拒绝重复提交。"; return; }
+        if (string.IsNullOrEmpty(_previewBinding) ||
+            _previewBinding != CurrentPreviewBinding() || !ValidPreview(_previewPrefix))
+        {
+            _plan.Clear(); _previewBinding = ""; Result = "";
+            Status = "预览已失效：文件列表或计划发生变化，请重新预览。";
+            return;
+        }
         _confirmed = true;
         Status = "已记录一次模拟确认；未执行任何真实文件操作。";
     }
