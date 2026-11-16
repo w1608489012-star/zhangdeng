@@ -1,0 +1,4 @@
+Isolated virtual environment package versions
+PySide6=6.8.3
+Qt=6.8.3
+shiboken6=6.8.3

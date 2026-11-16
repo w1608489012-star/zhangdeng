@@ -1,0 +1,92 @@
+Command: python -m unittest discover -s tests -q
+Scope: isolated V09 lab; TEMP/TMP redirected to project-local synthetic scratch
+Exit code: 1
+
+======================================================================
+ERROR: test_isolation_no_disk_operations (test_contracts.ContractTests.test_isolation_no_disk_operations)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<LAB>\tests\test_contracts.py", line 47, in test_isolation_no_disk_operations
+    text=path.read_text()
+         ^^^^^^^^^^^^^^^^
+  File "<USERPROFILE>\anaconda3\Lib\pathlib.py", line 1028, in read_text
+    return f.read()
+           ^^^^^^^^
+UnicodeDecodeError: 'gbk' codec can't decode byte 0xa4 in position 2277: illegal multibyte sequence
+
+======================================================================
+ERROR: test_three_implementations_have_lab_preview_guards (test_preview_guard_v06.PreviewGuardV06.test_three_implementations_have_lab_preview_guards)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<LAB>\tests\test_preview_guard_v06.py", line 76, in test_three_implementations_have_lab_preview_guards
+    py=(ROOT/'qt_quick_pyside6/model.py').read_text()
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<USERPROFILE>\anaconda3\Lib\pathlib.py", line 1028, in read_text
+    return f.read()
+           ^^^^^^^^
+UnicodeDecodeError: 'gbk' codec can't decode byte 0xa4 in position 2277: illegal multibyte sequence
+
+======================================================================
+ERROR: test_fixture_schema (test_source_structure.StaticStructure.test_fixture_schema)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<LAB>\tests\test_source_structure.py", line 34, in test_fixture_schema
+    data=json.loads((P/'common'/'fixture.json').read_text())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<USERPROFILE>\anaconda3\Lib\pathlib.py", line 1028, in read_text
+    return f.read()
+           ^^^^^^^^
+UnicodeDecodeError: 'gbk' codec can't decode byte 0x80 in position 60: illegal multibyte sequence
+
+======================================================================
+ERROR: test_four_pages_all_prototypes (test_source_structure.StaticStructure.test_four_pages_all_prototypes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<LAB>\tests\test_source_structure.py", line 30, in test_four_pages_all_prototypes
+    s=path.read_text()
+      ^^^^^^^^^^^^^^^^
+  File "<USERPROFILE>\anaconda3\Lib\pathlib.py", line 1028, in read_text
+    return f.read()
+           ^^^^^^^^
+UnicodeDecodeError: 'gbk' codec can't decode byte 0x80 in position 268: illegal multibyte sequence
+
+======================================================================
+ERROR: test_tauri_config (test_source_structure.StaticStructure.test_tauri_config)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<LAB>\tests\test_source_structure.py", line 19, in test_tauri_config
+    c=json.loads((P/'tauri_rust_ts'/'src-tauri'/'tauri.conf.json').read_text())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<USERPROFILE>\anaconda3\Lib\pathlib.py", line 1028, in read_text
+    return f.read()
+           ^^^^^^^^
+UnicodeDecodeError: 'gbk' codec can't decode byte 0x80 in position 371: illegal multibyte sequence
+
+======================================================================
+ERROR: test_winui_events_all_declared (test_source_structure.StaticStructure.test_winui_events_all_declared)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<LAB>\tests\test_source_structure.py", line 8, in test_winui_events_all_declared
+    xml=(P/'winui3_net10'/'MainWindow.xaml').read_text()
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<USERPROFILE>\anaconda3\Lib\pathlib.py", line 1028, in read_text
+    return f.read()
+           ^^^^^^^^
+UnicodeDecodeError: 'gbk' codec can't decode byte 0x80 in position 217: illegal multibyte sequence
+
+======================================================================
+ERROR: test_winui_no_filesystem_actions (test_source_structure.StaticStructure.test_winui_no_filesystem_actions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<LAB>\tests\test_source_structure.py", line 15, in test_winui_no_filesystem_actions
+    s=(P/'winui3_net10'/'DemoState.cs').read_text()
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<USERPROFILE>\anaconda3\Lib\pathlib.py", line 1028, in read_text
+    return f.read()
+           ^^^^^^^^
+UnicodeDecodeError: 'gbk' codec can't decode byte 0xa4 in position 778: illegal multibyte sequence
+
+----------------------------------------------------------------------
+Ran 80 tests in 0.073s
+
+FAILED (errors=7, skipped=30)
