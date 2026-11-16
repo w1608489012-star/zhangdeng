@@ -1,0 +1,21 @@
+WIN11_CODEX_UAT01 local environment inventory
+Recorded: 2026-11-16 09:26:17 +08:00
+OS platform: Win32NT
+OS version: Microsoft Windows NT 10.0.26300.0
+OS build: 26300
+Architecture: X64
+PowerShell: 7.6.9
+python: FOUND
+dotnet: MISSING
+node: FOUND
+npm: MISSING
+cargo: MISSING
+rustc: MISSING
+tsc: MISSING
+Python version: Python 3.12.4
+Node version: v24.22.1
+PySide6 in system Python: MISSING (ModuleNotFoundError)
+CIM inventory: NOT_RUN (execution boundary returned client CIM access error; host name not collected)
+GitHub baseline branch SHA: f241be8140e6c90a4b7ec7af332c0e5a23b33093
+Local worktree branch: v2-win11-codex-uat01
+Local worktree clean at start: YES
