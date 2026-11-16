@@ -14,7 +14,7 @@
 
 ## 项目状态
 
-- V08 已增加 Windows GitHub Actions 独立 CI，Linux 本地 Python 76/76 测试通过。Windows 状态以本分支 Actions 当前运行结果为准，不将 pending 或失败误记为通过。
+- V08 已增加 Windows GitHub Actions 独立 CI，Linux 本地 Python 77/77 测试通过。Windows 状态以本分支 Actions 当前运行结果为准，不将 pending 或失败误记为通过。
 - **V07 已在隔离 Linux 环境测试：Python 68/68、TypeScript stale-preview 8/8、Python/TypeScript 19/19 场景一致、浏览器模拟回归通过。** Windows 11、C# 编译及三种原生 GUI 仍未验证；详见 `experiments/V07/zhangdeng_v2_archlab/VERIFICATION_REPORT_V07.md`。
 - V06 的 Python / TypeScript 实验合同测试与浏览器回归此前有通过记录；具体证据见 `experiments/V06/zhangdeng_v2_archlab/VERIFICATION_REPORT_V06.md`。
 - C# 编译、Qt/WinUI/Tauri 的完整 Windows 11 真机运行、安装与用户验收 **没有据此获得通过证明**。

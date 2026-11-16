@@ -7,11 +7,12 @@
 - 将三架构公共实验的 **Python/TypeScript/C# 合成业务合同** 和现有 **Windows/NTFS 临时目录文件操作检查** 串入 GitHub Actions 的 Windows 执行环境。
 - 新增 `tools/windows_ntfs_v08_gate.py`：以**实际每个测试案例**判定 Windows 报告；7 个必需案例必须全过，符号链接权限项允许且必须明确标记 `NOT_RUN`。拒绝报告缺项、重复项、虚假的“全部通过”、文件系统不是 NTFS、缺少安全边界标记等。
 - 新增 `tests/test_windows_ntfs_v08_gate.py`：8 项判定器单元测试。
+- Windows CI 第三次实跑确认三个语言 19/19 合同一致、8 个 NTFS 操作案例均 PASS，但临时数据库连接未释放导致目录清理失败；已修复 SQLite 显式关闭并新增 1 项回归。最终 CI 结论仍待重新验证。
 - CI 仅在 `v2-upload-20261116` 分支触发；**不合并、不发布、不改 V1**。
 
 ## 本地已执行
 
-Linux 环境，`python -m unittest discover -s tests -q`：**76/76 PASS**（V07 68 + V08 8）。Linux 不能运行 Windows NTFS 检查，亦不等价于 Win11 原生验收。
+Linux 环境，`python -m unittest discover -s tests -q`：**77/77 PASS**（V07 68 + V08 8 项结果门禁测试 + 1 项 SQLite 句柄清理回归）。Linux 不能运行 Windows NTFS 检查，亦不等价于 Win11 原生验收。
 
 ## GitHub 上的 Windows 验证
 
