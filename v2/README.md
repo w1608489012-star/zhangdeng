@@ -4,6 +4,8 @@
 
 ## 目录
 
+- `experiments/V09/zhangdeng_v2_archlab/`：最新 V09 Qt Quick QML 原生引擎烟测源码及 Windows CI 工作流；Windows Server offscreen QQuickWindow 12/12 通过，Tauri TypeScript 前端构建通过，但 Windows 11 真机 GUI 未验收。
+- [V09 Windows CI 原始结果](https://github.com/w1608489012-star/zhangdeng/actions/runs/43780607604)（具体证据见 V09 的 `VERIFICATION_REPORT_V09.md`）。
 - `experiments/V08/zhangdeng_v2_archlab/`：Windows NTFS 严格验收门禁与跨语言合同；使用 GitHub Windows Server 2025 验证，**Windows 11 原生 GUI 仍待检**。
 - `experiments/V07/zhangdeng_v2_archlab/`：2026-11-16 V07 历史实验源码、预览失效保护测试和回归脚本（合成数据，非正式 V2）。
 - `experiments/V06/zhangdeng_v2_archlab/`：2026-11-16 V06 实验源码、测试、运行说明及非二进制证据。
