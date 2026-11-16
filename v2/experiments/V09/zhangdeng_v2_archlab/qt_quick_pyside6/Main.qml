@@ -4,6 +4,7 @@ import QtQuick.Layouts
 
 ApplicationWindow {
     id: root
+    objectName: "v09_window"
     visible: true
     width: 1100
     height: 720
@@ -49,6 +50,7 @@ ApplicationWindow {
                 Label { text: "A/B/C 技术路线使用相同的四页面、合成数据与安全语义"; color: "#728299"; Layout.leftMargin: root.inset }
                 Rectangle { Layout.fillWidth: true; Layout.leftMargin: root.inset; Layout.rightMargin: root.inset; height: 1; color: "#DDE4EF" }
                 ColumnLayout {
+                    objectName: "v09_page_home"
                     visible: demoBridge.page === "首页"
                     Layout.leftMargin: root.inset; Layout.rightMargin: root.inset; Layout.fillWidth: true; spacing: 12
                     Label { text: "研究基准 · B视觉秩序"; color: root.ink; font.pixelSize: 18 }
@@ -56,15 +58,17 @@ ApplicationWindow {
                     Button { text: "查看任务停止演示"; onClicked: demoBridge.cancelDemo() }
                 }
                 ColumnLayout {
+                    objectName: "v09_page_workspace"
                     visible: demoBridge.page === "工作空间"
                     Layout.leftMargin: root.inset; Layout.rightMargin: root.inset; Layout.fillWidth: true; spacing: 12
                     Label { text: "已保存版本：" + demoBridge.saved; color: root.ink; wrapMode: Text.Wrap }
-                    Label { text: "编辑状态：" + (demoBridge.dirty ? "未保存草稿" : "与已保存版一致"); color: demoBridge.dirty ? "#BE7310" : root.ink }
+                    Label { objectName: "v09_dirty"; text: "编辑状态：" + (demoBridge.dirty ? "未保存草稿" : "与已保存版一致"); color: demoBridge.dirty ? "#BE7310" : root.ink }
                     TextField { id: workspaceName; Layout.fillWidth: true; text: demoBridge.draft; placeholderText: "工作空间名称"; onTextEdited: demoBridge.edit(text) }
                     RowLayout { Button { text: "保存配置"; onClicked: demoBridge.save() } Button { text: "预览已保存版"; onClicked: demoBridge.previewWorkspace() } }
                     Label { text: "不会启动浏览器或访问目录。"; color: "#7D8A9B" }
                 }
                 ColumnLayout {
+                    objectName: "v09_page_files"
                     visible: demoBridge.page === "文件工具"
                     Layout.leftMargin: root.inset; Layout.rightMargin: root.inset; Layout.fillWidth: true; spacing: 12
                     Label { text: "合成目录：演示/资料（不是真实硬盘路径）"; color: root.ink }
@@ -73,6 +77,7 @@ ApplicationWindow {
                     Button { text: "停止与部分完成结果演示"; onClicked: demoBridge.cancelDemo() }
                 }
                 ColumnLayout {
+                    objectName: "v09_page_settings"
                     visible: demoBridge.page === "设置中心"
                     Layout.leftMargin: root.inset; Layout.rightMargin: root.inset; Layout.fillWidth: true; spacing: 12
                     Label { text: "主题（仅内存演示）"; color: root.ink }
@@ -87,8 +92,8 @@ ApplicationWindow {
                     ColumnLayout {
                         id: statusColumn; anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 15
                         Label { text: "状态反馈"; font.bold: true; color: root.ink }
-                        Label { text: demoBridge.status; wrapMode: Text.Wrap; Layout.fillWidth: true; color: root.ink }
-                        Label { text: demoBridge.result; wrapMode: Text.Wrap; Layout.fillWidth: true; color: root.ink }
+                        Label { objectName: "v09_status"; text: demoBridge.status; wrapMode: Text.Wrap; Layout.fillWidth: true; color: root.ink }
+                        Label { objectName: "v09_result"; text: demoBridge.result; wrapMode: Text.Wrap; Layout.fillWidth: true; color: root.ink }
                     }
                 }
                 Item { height: 12 }
