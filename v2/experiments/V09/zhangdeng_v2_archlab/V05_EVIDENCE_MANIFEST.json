@@ -1,0 +1,17 @@
+{
+  "version": "V05",
+  "date": "2026-11-09",
+  "platform": "Linux",
+  "python_unittest_passed": 51,
+  "python_typescript_cases_equal": 14,
+  "browser_frontend_regression": "PASS",
+  "posix_temporary_fs_journal": "PASS",
+  "ntfs_windows_probe": "NOT_RUN",
+  "windows_powershell_script": "NOT_RUN",
+  "winui_csharp_compilation": "NOT_RUN",
+  "qt_native_gui": "NOT_RUN",
+  "tauri_rust_native": "NOT_RUN",
+  "v1_accessed": false,
+  "github_modified": false,
+  "notes": "Static/source and synthetic model testing cannot establish native Windows quality."
+}

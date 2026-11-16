@@ -1,0 +1,15 @@
+{
+  "fixture_version": "1.0",
+  "product": "掌灯V2 · 技术验证样机",
+  "notice": "仅合成数据与内存模拟，不访问用户文件、不启动程序、不修改数据库",
+  "workspace": {"id": "ws-demo", "name": "演示｜研究与资料整理", "targets": ["浏览器", "文档目录"]},
+  "files": [
+    {"name":"季度报告.pdf", "folder":"演示/资料", "size":"260 KB"},
+    {"name":"会议纪要.txt", "folder":"演示/资料", "size":"12 KB"},
+    {"name":"学习笔记.md", "folder":"演示/笔记", "size":"8 KB"},
+    {"name":"照片.png", "folder":"演示/图片", "size":"340 KB"}
+  ],
+  "rename_prefix": "归档_",
+  "cancel_case": {"succeeded": 3, "unknown": 1, "not_attempted": 6},
+  "settings": {"theme": "light", "density": "standard"}
+}

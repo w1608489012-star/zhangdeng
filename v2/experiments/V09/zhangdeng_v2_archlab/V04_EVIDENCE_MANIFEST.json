@@ -1,0 +1,30 @@
+{
+  "project": "掌灯 V2 三架构独立技术验证",
+  "version": "V04",
+  "date": "2026-11-09",
+  "scope": "POSIX disposable file journal and hard-exit replay prevention (independent research spike)",
+  "changes": [
+    "durable SQLite application audit",
+    "BEGIN IMMEDIATE writer serialization",
+    "started before external side effect",
+    "restart reconciles unknown vs not_attempted",
+    "freeze on unknown",
+    "interrupted distinguished from user cancellation"
+  ],
+  "runtime": "Linux/POSIX (NOT Windows)",
+  "test_count_passed": 47,
+  "contract_parity": "Python and TypeScript: 14/14",
+  "browser_frontend": "Chromium front-end harness pass, not Tauri-native",
+  "durable_journal_crash_cases": [
+    "before_link",
+    "post_link",
+    "after_result"
+  ],
+  "windows_ntfs": "NOT RUN",
+  "winui_csharp_compile": "NOT RUN",
+  "qt_quick_native": "NOT RUN",
+  "tauri_rust_native": "NOT RUN",
+  "v1_database_or_github_mutated": false,
+  "formal_v2_architecture_frozen": false,
+  "notes": "No production file executor; no auto replay or undo; all filesystem mutation inside self-created temporary directories."
+}
