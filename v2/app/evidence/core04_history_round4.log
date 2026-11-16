@@ -1,0 +1,39 @@
+test_audit_limit_overflow_is_marked_incomplete (tests.test_workspace_history.WorkspaceHistoryTests.test_audit_limit_overflow_is_marked_incomplete) ... ok
+test_cancelled_preview_is_reloaded_and_verified_from_task_run_items_and_audit (tests.test_workspace_history.WorkspaceHistoryTests.test_cancelled_preview_is_reloaded_and_verified_from_task_run_items_and_audit) ... ok
+test_empty_history_is_scoped_and_refresh_is_read_only (tests.test_workspace_history.WorkspaceHistoryTests.test_empty_history_is_scoped_and_refresh_is_read_only) ... ok
+test_history_never_exposes_paths_ids_raw_json_or_audit_reason (tests.test_workspace_history.WorkspaceHistoryTests.test_history_never_exposes_paths_ids_raw_json_or_audit_reason) ... ok
+test_incompatible_state_timestamps_and_execution_evidence_are_unknown (tests.test_workspace_history.WorkspaceHistoryTests.test_incompatible_state_timestamps_and_execution_evidence_are_unknown) ... FAIL
+test_invalid_timestamp_or_mismatched_preview_version_is_unknown (tests.test_workspace_history.WorkspaceHistoryTests.test_invalid_timestamp_or_mismatched_preview_version_is_unknown) ... ok
+test_malformed_event_details_or_item_order_are_unknown (tests.test_workspace_history.WorkspaceHistoryTests.test_malformed_event_details_or_item_order_are_unknown) ... ok
+test_missing_cancel_audit_does_not_claim_verified_cancellation (tests.test_workspace_history.WorkspaceHistoryTests.test_missing_cancel_audit_does_not_claim_verified_cancellation) ... ok
+test_missing_task_or_run_is_unknown_not_success (tests.test_workspace_history.WorkspaceHistoryTests.test_missing_task_or_run_is_unknown_not_success) ... ok
+test_read_only_history_preserves_workspace_editor_draft (tests.test_workspace_history.WorkspaceHistoryTests.test_read_only_history_preserves_workspace_editor_draft) ... ok
+test_repeated_read_and_refresh_never_calls_v1_mutators (tests.test_workspace_history.WorkspaceHistoryTests.test_repeated_read_and_refresh_never_calls_v1_mutators) ... ok
+test_same_name_workspaces_are_filtered_by_stable_id (tests.test_workspace_history.WorkspaceHistoryTests.test_same_name_workspaces_are_filtered_by_stable_id) ... ok
+test_selection_rechecks_current_workspace_id_not_short_code (tests.test_workspace_history.WorkspaceHistoryTests.test_selection_rechecks_current_workspace_id_not_short_code) ... ok
+test_task_run_conflict_and_unknown_state_remain_unknown (tests.test_workspace_history.WorkspaceHistoryTests.test_task_run_conflict_and_unknown_state_remain_unknown) ... ok
+test_unresolved_preview_is_waiting_authorization_not_authorized (tests.test_workspace_history.WorkspaceHistoryTests.test_unresolved_preview_is_waiting_authorization_not_authorized) ... ok
+test_900_by_650_scroll_view_contains_history_region (tests.test_workspace_history_qml.WorkspaceHistoryQmlTests.test_900_by_650_scroll_view_contains_history_region) ... ok
+test_history_refresh_and_detail_are_read_only_after_verified_cancel (tests.test_workspace_history_qml.WorkspaceHistoryQmlTests.test_history_refresh_and_detail_are_read_only_after_verified_cancel) ... ok
+test_pending_plan_appears_as_waiting_authorization_and_missing_audit_is_unknown (tests.test_workspace_history_qml.WorkspaceHistoryQmlTests.test_pending_plan_appears_as_waiting_authorization_and_missing_audit_is_unknown) ... ok
+test_dirty_draft_is_excluded_and_cancel_feedback_is_visible (tests.test_plan_preview_qml.PlanPreviewQmlSmokeTests.test_dirty_draft_is_excluded_and_cancel_feedback_is_visible) ... ok
+test_leaving_workspace_page_cancels_pending_plan (tests.test_plan_preview_qml.PlanPreviewQmlSmokeTests.test_leaving_workspace_page_cancels_pending_plan) ... ok
+test_page_does_not_generate_until_explicit_click_then_shows_v1_states (tests.test_plan_preview_qml.PlanPreviewQmlSmokeTests.test_page_does_not_generate_until_explicit_click_then_shows_v1_states) ... ok
+test_return_to_search_cancels_plan_and_preserves_query_source_and_draft (tests.test_plan_preview_qml.PlanPreviewQmlSmokeTests.test_return_to_search_cancels_plan_and_preserves_query_source_and_draft) ... ok
+
+======================================================================
+FAIL: test_incompatible_state_timestamps_and_execution_evidence_are_unknown (tests.test_workspace_history.WorkspaceHistoryTests.test_incompatible_state_timestamps_and_execution_evidence_are_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "%CORE04_WORKTREE%\v2\app\tests\test_workspace_history.py", line 286, in test_incompatible_state_timestamps_and_execution_evidence_are_unknown
+    self.assertEqual(self.history.runs[0].consistency, "unknown")
+AssertionError: 'consistent_pending' != 'unknown'
+- consistent_pending
++ unknown
+
+
+----------------------------------------------------------------------
+Ran 22 tests in 5.743s
+
+FAILED (failures=1)
+EXIT_CODE=1

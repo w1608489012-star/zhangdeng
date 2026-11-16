@@ -28,6 +28,7 @@ from super_brain.storage import LocalStore  # noqa: E402
 from super_brain.tasking import TaskService  # noqa: E402
 from command_nav_bridge import CommandNavigationBridge  # noqa: E402
 from plan_preview_bridge import PlanPreviewBridge  # noqa: E402
+from workspace_history_bridge import WorkspaceHistoryBridge  # noqa: E402
 from domain.command_navigation import CommandNavigation  # noqa: E402
 from domain.workspace_core import WorkspaceEditor, WorkspaceRepository  # noqa: E402
 from shell_bridge import ShellBridge  # noqa: E402
@@ -60,6 +61,7 @@ class CommandNavigationQmlSmokeTests(unittest.TestCase):
         )
         self.command_nav = CommandNavigationBridge(navigation, self.core, self.shell)
         self.plan_preview = PlanPreviewBridge()
+        self.workspace_history = WorkspaceHistoryBridge()
         self.engine = QQmlApplicationEngine()
         self.qml_warnings = []
         self.engine.warnings.connect(
@@ -70,6 +72,7 @@ class CommandNavigationQmlSmokeTests(unittest.TestCase):
         self.engine.rootContext().setContextProperty("workspaceCore", self.core)
         self.engine.rootContext().setContextProperty("commandNav", self.command_nav)
         self.engine.rootContext().setContextProperty("planPreview", self.plan_preview)
+        self.engine.rootContext().setContextProperty("workspaceHistory", self.workspace_history)
         self.engine.addImportPath(str(APP_ROOT / "qml"))
         self.engine.load((APP_ROOT / "qml" / "App.qml").as_uri())
         self.assertEqual(self.qml_warnings, [], "QML warnings: " + " | ".join(self.qml_warnings))

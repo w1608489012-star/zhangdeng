@@ -28,6 +28,8 @@ python .\main.py --dev-isolated-db --dev-plan-lab
 
 该实验只走配置预检与 V1 取消路径，没有可用的确认执行按钮，不创建 `WorkspaceLaunchRequest`，不调用授权令牌签发、执行请求、程序启动或文件打开。若进程异常崩溃，TemporaryDirectory 随进程退出回收，无法提供崩溃后的持久审计；请勿用于真实数据。
 
+CORE04 在同一个显式隔离实验模式下增加只读“最近任务记录”：只列出当前工作空间最近 20 条；详情通过 V1 `LocalStore` 的 `workspace_run(s)`、`workspace_run_items`、`get_task`、`task_events` 读取。任务审计使用固定参数化 `SELECT ... WHERE task_id = ? ... LIMIT 21`，只读取最多 20 条并检测超限；不调用全局 `permission_audit(limit)` 后再过滤，不向界面暴露审计原因、JSON、路径或完整 task/run ID。V1 审计表没有 task_id 索引，精确过滤查询仍可能扫描审计表，已作为实验性能限制记录。历史刷新与选择不调用 prepare/cancel/approve/execute；task/run 状态、事件版本、逐项、时间与 task 关联审计不能互相佐证时显示“需核查”。
+
 在隔离模式中，顶部搜索按钮或 `Ctrl+K` 打开 V1 `QuickCommandService` 的已审核本地目录。输入查询在内存快照中匹配；选择工作空间时先按当前目录和 CORE01 工作空间服务复核稳定 ID 与版本，再进入准确配置。Esc 关闭面板并恢复来源焦点；返回按钮保留本次会话的来源页、查询和所选 ID。搜索到的其它功能只显示目录状态，本批不路由或执行。默认合成模式的 Ctrl+K 面板会明确提示需要隔离模式，不会自行接入 V1 数据库。
 
 自动化检查：

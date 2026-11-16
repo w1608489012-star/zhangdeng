@@ -1,0 +1,21 @@
+test_workspace_history (unittest.loader._FailedTest.test_workspace_history) ... ERROR
+
+======================================================================
+ERROR: test_workspace_history (unittest.loader._FailedTest.test_workspace_history)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_workspace_history
+Traceback (most recent call last):
+  File "%PYTHON_BASE%\Lib\unittest\loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "%CORE04_WORKTREE%\v2\app\tests\test_workspace_history.py", line 22, in <module>
+    from domain.workspace_history import WorkspaceHistoryAdapter  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'domain.workspace_history'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+EXIT_CODE=1

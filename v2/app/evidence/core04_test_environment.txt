@@ -1,0 +1,12 @@
+CORE04 Windows test environment
+Date: 2026-11-16
+Branch: v2-core04-task-history
+Python: D:\codex\zhangdeng-v2-win11-uat01\.venv-win11-uat\Scripts\python.exe
+Python version: 3.12.4
+PySide6 version: 6.8.3
+Qt version: 6.8.3
+SQLite version: 3.45.3
+PYTHONUTF8: unset
+PYTHONIOENCODING: utf-8
+QT_QPA_PLATFORM: offscreen (Qt Quick programmatic checks only; no claim of visible GUI acceptance)
+Fixture/data scope: temporary or test-isolated SQLite and synthetic data only; no V1 formal database or user files.

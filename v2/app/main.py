@@ -14,6 +14,7 @@ from PySide6.QtQml import QQmlApplicationEngine
 from shell_bridge import ShellBridge
 from command_nav_bridge import CommandNavigationBridge
 from plan_preview_bridge import PlanPreviewBridge
+from workspace_history_bridge import WorkspaceHistoryBridge
 from workspace_core_bridge import WorkspaceCoreBridge, create_isolated_bridge
 
 
@@ -65,11 +66,18 @@ def main() -> int:
             )
     command_nav = CommandNavigationBridge(navigator, workspace_core, bridge)
     plan_preview = PlanPreviewBridge(plan_adapter)
+    history_adapter = None
+    if options.dev_isolated_db and options.dev_plan_lab:
+        from domain.workspace_history import WorkspaceHistoryAdapter
+
+        history_adapter = WorkspaceHistoryAdapter(workspace_core.tasks.store)
+    workspace_history = WorkspaceHistoryBridge(history_adapter)
     app.aboutToQuit.connect(plan_preview.shutdown)
     engine.rootContext().setContextProperty("shell", bridge)
     engine.rootContext().setContextProperty("workspaceCore", workspace_core)
     engine.rootContext().setContextProperty("commandNav", command_nav)
     engine.rootContext().setContextProperty("planPreview", plan_preview)
+    engine.rootContext().setContextProperty("workspaceHistory", workspace_history)
     qml_path = Path(__file__).resolve().parent / "qml" / "App.qml"
     try:
         engine.load(QUrl.fromLocalFile(str(qml_path)))

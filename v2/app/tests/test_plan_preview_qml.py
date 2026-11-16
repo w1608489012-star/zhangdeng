@@ -30,6 +30,8 @@ from command_nav_bridge import CommandNavigationBridge  # noqa: E402
 from domain.command_navigation import CommandNavigation  # noqa: E402
 from domain.plan_preview import PlanPreviewAdapter  # noqa: E402
 from plan_preview_bridge import PlanPreviewBridge  # noqa: E402
+from workspace_history_bridge import WorkspaceHistoryBridge  # noqa: E402
+from domain.workspace_history import WorkspaceHistoryAdapter  # noqa: E402
 from shell_bridge import ShellBridge  # noqa: E402
 from workspace_core_bridge import WorkspaceCoreBridge  # noqa: E402
 from domain.workspace_core import WorkspaceEditor, WorkspaceRepository  # noqa: E402
@@ -69,6 +71,8 @@ class PlanPreviewQmlSmokeTests(unittest.TestCase):
         self.command_nav = CommandNavigationBridge(self.navigator, self.core, self.shell)
         self.plan_adapter = PlanPreviewAdapter(self.service, repository, editor)
         self.plan_preview = PlanPreviewBridge(self.plan_adapter)
+        self.history_adapter = WorkspaceHistoryAdapter(self.store)
+        self.workspace_history = WorkspaceHistoryBridge(self.history_adapter)
         self.engine = QQmlApplicationEngine()
         self.qml_warnings = []
         self.engine.warnings.connect(
@@ -78,6 +82,7 @@ class PlanPreviewQmlSmokeTests(unittest.TestCase):
         self.engine.rootContext().setContextProperty("workspaceCore", self.core)
         self.engine.rootContext().setContextProperty("commandNav", self.command_nav)
         self.engine.rootContext().setContextProperty("planPreview", self.plan_preview)
+        self.engine.rootContext().setContextProperty("workspaceHistory", self.workspace_history)
         self.engine.addImportPath(str(APP_ROOT / "qml"))
         self.engine.load((APP_ROOT / "qml" / "App.qml").as_uri())
         self.assertEqual(self.qml_warnings, [], "QML warnings: " + " | ".join(self.qml_warnings))
@@ -177,6 +182,12 @@ class PlanPreviewQmlSmokeTests(unittest.TestCase):
         self.find("generateLaunchPlan").click()
         QCoreApplication.processEvents()
         self.assertTrue(self.plan_preview.draftExcluded)
+        self.find("refreshWorkspaceHistory").click()
+        QCoreApplication.processEvents()
+        self.find("selectHistoryRun_0").click()
+        QCoreApplication.processEvents()
+        self.assertTrue(self.workspace_history.hasSelection)
+        self.assertIn("等待授权", self.workspace_history.detailStatus)
 
         self.find("returnToCommandSearch").click()
         QCoreApplication.processEvents()
