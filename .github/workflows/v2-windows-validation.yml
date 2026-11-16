@@ -56,8 +56,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Python unit tests failed: $LASTEXITCODE" }
 
       - name: Install TypeScript compiler for contract tests only
+        working-directory: v2/experiments/V08/zhangdeng_v2_archlab/tauri_rust_ts
         run: |
-          npm --prefix tauri_rust_ts install --ignore-scripts --no-audit --no-fund --package-lock=false
+          npm install --ignore-scripts --no-audit --no-fund --package-lock=false
           if ($LASTEXITCODE -ne 0) { throw 'npm dependency installation failed' }
 
       - name: Validate Python and actual TypeScript state contracts
