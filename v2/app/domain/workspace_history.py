@@ -713,10 +713,15 @@ def _event_view(row: Any) -> HistoryEventView:
 
 def _audit_view(row: dict[str, Any]) -> HistoryAuditView:
     action, decision = str(row["action"]), str(row["decision"])
+    permission_valid = (
+        row.get("skill_id") == "workspace.launch"
+        and row.get("permission") == "workspace.launch"
+    )
     occurred_at, valid = _safe_time(row.get("occurred_at_utc"))
-    if action == "workspace_preview" and decision == "awaiting_user_confirmation":
+    if (permission_valid and action == "workspace_preview"
+            and decision == "awaiting_user_confirmation"):
         kind, label = "preview_recorded", "预检计划已记录；等待用户确认（未授权）。"
-    elif action == "workspace_cancel" and decision == "denied":
+    elif permission_valid and action == "workspace_cancel" and decision == "denied":
         kind, label = "authorization_denied", "预执行取消时由 V1 拒绝授权。"
     else:
         kind, label = "unknown", "存在未识别审计记录；需核查。"
@@ -732,11 +737,15 @@ def _audit_facts(rows: list[dict[str, Any]]) -> tuple[bool, int, int]:
     for row in rows:
         action, decision = str(row.get("action") or ""), str(row.get("decision") or "")
         if action == "workspace_preview":
-            if decision != "awaiting_user_confirmation" or row.get("skill_id") != "workspace.launch":
+            if (decision != "awaiting_user_confirmation"
+                    or row.get("skill_id") != "workspace.launch"
+                    or row.get("permission") != "workspace.launch"):
                 shape_ok = False
             preview_count += 1
         elif action == "workspace_cancel":
-            if decision != "denied" or row.get("skill_id") != "workspace.launch":
+            if (decision != "denied"
+                    or row.get("skill_id") != "workspace.launch"
+                    or row.get("permission") != "workspace.launch"):
                 shape_ok = False
             cancel_count += 1
         else:

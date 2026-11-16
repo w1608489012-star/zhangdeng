@@ -66,3 +66,11 @@ V2 全量由 81 项既有 CORE01—CORE03/SHELL01 回归与 19 项 CORE04 测试
 - `v2/app/tests/test_workspace_history.py`
 - `v2/app/tests/test_workspace_history_qml.py`
 - `v2/app/evidence/` 下的 CORE04 测试日志与环境记录
+
+## CORE04-FIX01 审查修复补记（2026-11-16）
+
+总控审查指出，仅校验审计的 `action`、`decision`、`skill_id` 会漏过 `permission` 不匹配。新增红灯复现分别将 `workspace_preview` 与 `workspace_cancel` 的 permission 改为 `unrelated.permission`，同时保持其余三个字段正确；修复前两种记录都错误返回 `verified_cancelled`（证据：`core04_fix01_permission_red.log`，退出码 1）。
+
+修复后，`_audit_facts()` 仅在 preview/cancel 的 permission 与 skill_id 都为 `workspace.launch` 且 action/decision 符合预期时接受审计事实；`_audit_view()` 对 permission 不匹配的单条审计也显示为未知。红灯场景在修复后确认降为 `unknown`，不报告“已核验取消”；恢复正确权限后，正常 CORE03 V1 预览与取消记录重新得到 `verified_cancelled`。为保持用户指定的 CORE04 定向组统计为 19 项，红灯复现通过后将两个 permission 子场景合入既有正常取消测试方法，不增加独立测试方法。
+
+最终回归日志：`core04_fix01_targeted_final.log` 为 19 项通过；`core04_fix01_v2_all.log` 为 V2 全量 100 项通过；`core04_fix01_v1_quick_commands.log` 为 19 项通过；`core04_fix01_v1_v03c.log` 为 32 项通过；`core04_fix01_v09.log` 为 80 项通过、30 项平台条件跳过。环境为原 Windows venv，`PYTHONUTF8` 未设置。真实可见窗口人工验收仍为 **NOT_RUN**。

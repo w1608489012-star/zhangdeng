@@ -144,6 +144,42 @@ class WorkspaceHistoryTests(unittest.TestCase):
         self.assertTrue(any(event.kind == "preview_created" for event in detail.events))
         self.assertTrue(any(event.kind == "cancelled_before_execution" for event in detail.events))
         self.assertEqual(self.store.connection.total_changes, before)
+        for action, expected_decision in (
+            ("workspace_preview", "awaiting_user_confirmation"),
+            ("workspace_cancel", "denied"),
+        ):
+            with self.subTest(action=action):
+                _, task_id = self._create_preview(cancel=True)
+                audit = self.store.connection.execute(
+                    "SELECT action, decision, skill_id, permission FROM permission_audit "
+                    "WHERE task_id = ? AND action = ?",
+                    (task_id, action),
+                ).fetchone()
+                self.assertEqual(audit["action"], action)
+                self.assertEqual(audit["decision"], expected_decision)
+                self.assertEqual(audit["skill_id"], "workspace.launch")
+                self.assertEqual(audit["permission"], "workspace.launch")
+                self.store.connection.execute(
+                    "UPDATE permission_audit SET permission = ? WHERE task_id = ? AND action = ?",
+                    ("unrelated.permission", task_id, action),
+                )
+
+                self.history.refresh()
+                self.assertTrue(self.history.select_run(0))
+                detail = self.history.detail
+                self.assertFalse(detail.cancellation_verified)
+                self.assertEqual(detail.consistency, "unknown")
+                self.assertNotIn("已核验取消", detail.status_text)
+                self.assertIn("审计", detail.status_text)
+                self.assertTrue(any(audit.kind == "unknown" for audit in detail.audits))
+                self.store.connection.execute(
+                    "UPDATE permission_audit SET permission = ? WHERE task_id = ? AND action = ?",
+                    ("workspace.launch", task_id, action),
+                )
+        self.history.refresh()
+        self.assertTrue(self.history.select_run(0))
+        self.assertEqual(self.history.detail.consistency, "verified_cancelled")
+        self.assertTrue(self.history.detail.cancellation_verified)
 
     def test_repeated_read_and_refresh_never_calls_v1_mutators(self):
         self._create_preview(cancel=True)

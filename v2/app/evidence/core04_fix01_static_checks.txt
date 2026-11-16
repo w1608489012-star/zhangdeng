@@ -1,0 +1,6 @@
+CORE04-FIX01 static checks
+Command: Windows venv Python 3.12.4 -m compileall -q v2/app
+Result: PASS (exit 0)
+Command: git diff --check
+Result: PASS (exit 0; no whitespace errors)
+PYTHONUTF8: unset.

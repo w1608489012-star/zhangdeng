@@ -1,0 +1,11 @@
+CORE04-FIX01 final evidence summary
+Branch: v2-core04-task-history
+Base commit: edc190944bf58108cc8dfc411628ad82aebf0755
+Failing regression (pre-fix): core04_fix01_permission_red.log; isolated preview permission mismatch and cancel permission mismatch; 2 subTest failures; expected exit 1.
+CORE04 targeted final: core04_fix01_targeted_final.log; 19 tests passed; exit 0 (16 adapter tests plus 3 Qt Quick offscreen tests).
+V2 full: core04_fix01_v2_all.log; 100 tests passed; exit 0.
+V1 QuickCommandService: core04_fix01_v1_quick_commands.log; 19 tests passed; exit 0.
+V1 test_v03c.py: core04_fix01_v1_v03c.log; 32 tests passed; exit 0.
+V09: core04_fix01_v09.log; 80 tests, 30 platform skips; exit 0.
+Python: 3.12.4; PySide6/Qt: 6.8.3; SQLite: 3.45.3; PYTHONUTF8 unset.
+Visible/manual GUI acceptance: NOT_RUN. Qt Quick checks are offscreen only.
