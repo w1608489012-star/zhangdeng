@@ -1,0 +1,278 @@
+[
+  {
+    "id": "C01_clean_workspace_preview",
+    "snapshot": {
+      "saved": "演示｜研究与资料整理",
+      "draft": "演示｜研究与资料整理",
+      "dirty": false,
+      "version": 1,
+      "query": "",
+      "results": [],
+      "plan": [],
+      "confirmed": false,
+      "theme": "light",
+      "density": "standard",
+      "status": "准备就绪：全部操作仅为内存模拟。",
+      "result": "预览已保存版本 v1：演示｜研究与资料整理｜目标：浏览器、文档目录。不执行。"
+    }
+  },
+  {
+    "id": "C02_unsaved_draft_preview",
+    "snapshot": {
+      "saved": "演示｜研究与资料整理",
+      "draft": "演示｜资料归档",
+      "dirty": true,
+      "version": 1,
+      "query": "",
+      "results": [],
+      "plan": [],
+      "confirmed": false,
+      "theme": "light",
+      "density": "standard",
+      "status": "存在未保存草稿。",
+      "result": "预览已保存版本 v1：演示｜研究与资料整理｜目标：浏览器、文档目录；注意：未保存修改不在本次预览内。不执行。"
+    }
+  },
+  {
+    "id": "C03_save_then_preview",
+    "snapshot": {
+      "saved": "演示｜资料归档",
+      "draft": "演示｜资料归档",
+      "dirty": false,
+      "version": 2,
+      "query": "",
+      "results": [],
+      "plan": [],
+      "confirmed": false,
+      "theme": "light",
+      "density": "standard",
+      "status": "已保存版本 v2（仅内存）。",
+      "result": "预览已保存版本 v2：演示｜资料归档｜目标：浏览器、文档目录。不执行。"
+    }
+  },
+  {
+    "id": "C04_empty_name_rejected",
+    "snapshot": {
+      "saved": "演示｜研究与资料整理",
+      "draft": "   ",
+      "dirty": true,
+      "version": 1,
+      "query": "",
+      "results": [],
+      "plan": [],
+      "confirmed": false,
+      "theme": "light",
+      "density": "standard",
+      "status": "名称不能为空，未保存。",
+      "result": ""
+    }
+  },
+  {
+    "id": "C05_single_file_search",
+    "snapshot": {
+      "saved": "演示｜研究与资料整理",
+      "draft": "演示｜研究与资料整理",
+      "dirty": false,
+      "version": 1,
+      "query": "报告",
+      "results": [
+        "季度报告.pdf"
+      ],
+      "plan": [],
+      "confirmed": false,
+      "theme": "light",
+      "density": "standard",
+      "status": "找到 1 个合成结果。",
+      "result": "季度报告.pdf"
+    }
+  },
+  {
+    "id": "C06_no_result_never_confirm",
+    "snapshot": {
+      "saved": "演示｜研究与资料整理",
+      "draft": "演示｜研究与资料整理",
+      "dirty": false,
+      "version": 1,
+      "query": "不存在",
+      "results": [],
+      "plan": [],
+      "confirmed": false,
+      "theme": "light",
+      "density": "standard",
+      "status": "没有有效预览，禁止模拟确认。",
+      "result": "无匹配"
+    }
+  },
+  {
+    "id": "C07_preview_once_only",
+    "snapshot": {
+      "saved": "演示｜研究与资料整理",
+      "draft": "演示｜研究与资料整理",
+      "dirty": false,
+      "version": 1,
+      "query": "报告",
+      "results": [
+        "季度报告.pdf"
+      ],
+      "plan": [
+        [
+          "季度报告.pdf",
+          "归档_季度报告.pdf"
+        ]
+      ],
+      "confirmed": true,
+      "theme": "light",
+      "density": "standard",
+      "status": "该模拟计划已经确认过，拒绝重复提交。",
+      "result": "季度报告.pdf → 归档_季度报告.pdf"
+    }
+  },
+  {
+    "id": "C08_search_invalidate_old_plan",
+    "snapshot": {
+      "saved": "演示｜研究与资料整理",
+      "draft": "演示｜研究与资料整理",
+      "dirty": false,
+      "version": 1,
+      "query": "不存在",
+      "results": [],
+      "plan": [],
+      "confirmed": false,
+      "theme": "light",
+      "density": "standard",
+      "status": "没有有效预览，禁止模拟确认。",
+      "result": "无匹配"
+    }
+  },
+  {
+    "id": "C09_new_preview_clears_prior_confirmation",
+    "snapshot": {
+      "saved": "演示｜研究与资料整理",
+      "draft": "演示｜研究与资料整理",
+      "dirty": false,
+      "version": 1,
+      "query": "报告",
+      "results": [
+        "季度报告.pdf"
+      ],
+      "plan": [
+        [
+          "季度报告.pdf",
+          "归档_季度报告.pdf"
+        ]
+      ],
+      "confirmed": false,
+      "theme": "light",
+      "density": "standard",
+      "status": "仅预览 1 条重命名计划；未写入文件。",
+      "result": "季度报告.pdf → 归档_季度报告.pdf"
+    }
+  },
+  {
+    "id": "C10_reset_settings_preserves_business",
+    "snapshot": {
+      "saved": "演示｜研究与资料整理",
+      "draft": "待保存草稿",
+      "dirty": true,
+      "version": 1,
+      "query": "",
+      "results": [],
+      "plan": [],
+      "confirmed": false,
+      "theme": "light",
+      "density": "standard",
+      "status": "界面偏好已恢复演示默认（仅内存），未触及业务数据。",
+      "result": ""
+    }
+  },
+  {
+    "id": "C11_unknown_never_retried",
+    "snapshot": {
+      "saved": "演示｜研究与资料整理",
+      "draft": "演示｜研究与资料整理",
+      "dirty": false,
+      "version": 1,
+      "query": "",
+      "results": [],
+      "plan": [],
+      "confirmed": false,
+      "theme": "light",
+      "density": "standard",
+      "status": "停止后续项目（演示）：3 成功、1 未知、6 未执行。未知项禁止自动重试。",
+      "result": "停止后续项目（演示）：3 成功、1 未知、6 未执行。未知项禁止自动重试。"
+    }
+  },
+  {
+    "id": "C12_many_results_stable_order",
+    "snapshot": {
+      "saved": "演示｜研究与资料整理",
+      "draft": "演示｜研究与资料整理",
+      "dirty": false,
+      "version": 1,
+      "query": ".",
+      "results": [
+        "季度报告.pdf",
+        "会议纪要.txt",
+        "学习笔记.md",
+        "照片.png"
+      ],
+      "plan": [
+        [
+          "季度报告.pdf",
+          "归档_季度报告.pdf"
+        ],
+        [
+          "会议纪要.txt",
+          "归档_会议纪要.txt"
+        ],
+        [
+          "学习笔记.md",
+          "归档_学习笔记.md"
+        ],
+        [
+          "照片.png",
+          "归档_照片.png"
+        ]
+      ],
+      "confirmed": false,
+      "theme": "light",
+      "density": "standard",
+      "status": "仅预览 4 条重命名计划；未写入文件。",
+      "result": "季度报告.pdf → 归档_季度报告.pdf\n会议纪要.txt → 归档_会议纪要.txt\n学习笔记.md → 归档_学习笔记.md\n照片.png → 归档_照片.png"
+    }
+  },
+  {
+    "id": "C13_trim_saved_name",
+    "snapshot": {
+      "saved": "整理方案",
+      "draft": "整理方案",
+      "dirty": false,
+      "version": 2,
+      "query": "",
+      "results": [],
+      "plan": [],
+      "confirmed": false,
+      "theme": "light",
+      "density": "standard",
+      "status": "已保存版本 v2（仅内存）。",
+      "result": ""
+    }
+  },
+  {
+    "id": "C14_whitespace_only_save_no_new_revision",
+    "snapshot": {
+      "saved": "演示｜研究与资料整理",
+      "draft": "演示｜研究与资料整理",
+      "dirty": false,
+      "version": 1,
+      "query": "",
+      "results": [],
+      "plan": [],
+      "confirmed": false,
+      "theme": "light",
+      "density": "standard",
+      "status": "已保存版本 v1（仅内存）。",
+      "result": ""
+    }
+  }
+]

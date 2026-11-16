@@ -1,0 +1,34 @@
+{
+  "environment": "POSIX disposable temp directory; never Windows NTFS",
+  "scenarios": [
+    {
+      "scenario": "cancel_after_first",
+      "outcomes": [
+        "succeeded",
+        "not_attempted"
+      ],
+      "remaining": [
+        "ARCHIVE_a.txt",
+        "b.txt"
+      ]
+    },
+    {
+      "scenario": "target_conflict_after_preview",
+      "outcomes": [
+        "failed"
+      ],
+      "existing_target_unchanged": true
+    },
+    {
+      "scenario": "post_link_unknown_stops_next",
+      "outcomes": [
+        "unknown",
+        "not_attempted"
+      ],
+      "source_and_target_both_present": true
+    }
+  ],
+  "audit_event_count_memory_only": 11,
+  "test_root_removed_after_run": true,
+  "not_production_safe": true
+}

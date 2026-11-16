@@ -1,0 +1,1 @@
+PASS: browser-only Tauri frontend harness: navigation, draft, preview, save, search, rename preview, idempotence, cancel/unknown, theme/reset; 0 pageerrors

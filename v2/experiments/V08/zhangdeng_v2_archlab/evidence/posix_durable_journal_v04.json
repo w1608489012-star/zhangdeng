@@ -1,0 +1,81 @@
+{
+  "purpose": "V04 POSIX disposable-root durable audit only",
+  "results": [
+    {
+      "case": "before_link",
+      "child_exit": 71,
+      "sqlite_integrity": "ok",
+      "file_observation": {
+        "source_exists": true,
+        "target_exists": false,
+        "next_source_untouched": true,
+        "next_target_absent": true
+      },
+      "recovered_plan_phase": "needs_manual_intervention",
+      "item_statuses": [
+        "unknown",
+        "not_attempted"
+      ],
+      "event_sequence": [
+        "preview_created",
+        "approved",
+        "run_started",
+        "item_started",
+        "recovered_without_replay"
+      ],
+      "automatic_file_retry": "PROHIBITED"
+    },
+    {
+      "case": "post_link",
+      "child_exit": 72,
+      "sqlite_integrity": "ok",
+      "file_observation": {
+        "source_exists": true,
+        "target_exists": true,
+        "next_source_untouched": true,
+        "next_target_absent": true
+      },
+      "recovered_plan_phase": "needs_manual_intervention",
+      "item_statuses": [
+        "unknown",
+        "not_attempted"
+      ],
+      "event_sequence": [
+        "preview_created",
+        "approved",
+        "run_started",
+        "item_started",
+        "recovered_without_replay"
+      ],
+      "automatic_file_retry": "PROHIBITED"
+    },
+    {
+      "case": "after_result",
+      "child_exit": 73,
+      "sqlite_integrity": "ok",
+      "file_observation": {
+        "source_exists": false,
+        "target_exists": true,
+        "next_source_untouched": true,
+        "next_target_absent": true
+      },
+      "recovered_plan_phase": "interrupted",
+      "item_statuses": [
+        "succeeded",
+        "not_attempted"
+      ],
+      "event_sequence": [
+        "preview_created",
+        "approved",
+        "run_started",
+        "item_started",
+        "item_succeeded",
+        "recovered_without_replay"
+      ],
+      "automatic_file_retry": "PROHIBITED"
+    }
+  ],
+  "windows_ntfs_tested": false,
+  "v1_accessed": false,
+  "native_gui_tested": false
+}
