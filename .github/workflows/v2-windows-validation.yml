@@ -1,0 +1,96 @@
+name: Zhangdeng V2 V08 Windows NTFS and contracts
+
+on:
+  push:
+    branches:
+      - v2-upload-20261116
+    paths:
+      - 'v2/experiments/V08/**'
+      - '.github/workflows/v2-windows-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zhangdeng-v2-v08-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-contract-ntfs:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: v2/experiments/V08/zhangdeng_v2_archlab
+    steps:
+      - name: Check out isolated V2 research branch
+        uses: actions/checkout@v4
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: .NET 10 SDK (contract runner only)
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Run cross-platform Python unit suite
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path evidence | Out-Null
+          python -m unittest discover -s tests -v *> evidence/python_unittest_windows_v08.log
+          if ($LASTEXITCODE -ne 0) { throw "Python unit tests failed: $LASTEXITCODE" }
+
+      - name: Install TypeScript compiler for contract tests only
+        run: |
+          npm --prefix tauri_rust_ts install --ignore-scripts --no-audit --no-fund --package-lock=false
+          if ($LASTEXITCODE -ne 0) { throw 'npm dependency installation failed' }
+
+      - name: Validate Python and actual TypeScript state contracts
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PYTHONIOENCODING = 'utf-8'
+          python tools/run_python_contract.py > evidence/python_contract_v08.json
+          if ($LASTEXITCODE -ne 0) { throw 'Python contract failed' }
+          node tools/run_typescript_contract.cjs > evidence/typescript_contract_v08.json
+          if ($LASTEXITCODE -ne 0) { throw 'TypeScript contract failed' }
+          node tools/test_preview_freshness_v07.cjs > evidence/typescript_preview_freshness_v08.log
+          if ($LASTEXITCODE -ne 0) { throw 'TypeScript freshness tests failed' }
+          python tools/compare_snapshots.py evidence/python_contract_v08.json evidence/typescript_contract_v08.json > evidence/two_language_parity_v08.log
+          if ($LASTEXITCODE -ne 0) { throw 'Python/TypeScript parity failed' }
+
+      - name: Compile and run package-free C# .NET 10 contract
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet run --project winui3_net10/ContractRunner/ContractRunner.csproj --configuration Release > evidence/csharp_contract_v08.json
+          if ($LASTEXITCODE -ne 0) { throw 'C# contract runner failed' }
+          python tools/compare_snapshots.py evidence/python_contract_v08.json evidence/typescript_contract_v08.json evidence/csharp_contract_v08.json > evidence/three_language_parity_v08.log
+          if ($LASTEXITCODE -ne 0) { throw 'Python/TypeScript/C# parity failed' }
+
+      - name: Verify disposable Windows NTFS operations
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_OS -ne 'Windows') { throw 'Not a Windows runner' }
+          python tools/windows_ntfs_probe_v05.py > evidence/windows_ntfs_probe_v08.json
+          $statusCode = $LASTEXITCODE
+          if ($statusCode -ne 0 -and $statusCode -ne 4) { throw "Windows NTFS probe failed or not executed: $statusCode" }
+          python tools/windows_ntfs_v08_gate.py evidence/windows_ntfs_probe_v08.json > evidence/windows_ntfs_gate_v08.json
+          if ($LASTEXITCODE -ne 0) { throw 'NTFS evidence gate failed' }
+
+      - name: Preserve Windows test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zhangdeng-v2-v08-windows-evidence
+          path: v2/experiments/V08/zhangdeng_v2_archlab/evidence/*v08*
+          if-no-files-found: warn
+          retention-days: 14
