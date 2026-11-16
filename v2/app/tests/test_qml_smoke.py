@@ -13,6 +13,7 @@ from PySide6.QtQuickControls2 import QQuickStyle
 from PySide6.QtTest import QTest
 
 from shell_bridge import ShellBridge
+from workspace_core_bridge import WorkspaceCoreBridge
 
 
 APP_ROOT = Path(__file__).resolve().parents[1]
@@ -32,7 +33,9 @@ class QmlShellSmokeTests(unittest.TestCase):
             lambda warnings: self.qml_warnings.extend(warning.toString() for warning in warnings)
         )
         self.bridge = ShellBridge()
+        self.workspace_core = WorkspaceCoreBridge()
         self.engine.rootContext().setContextProperty("shell", self.bridge)
+        self.engine.rootContext().setContextProperty("workspaceCore", self.workspace_core)
         self.engine.addImportPath(str(APP_ROOT / "qml"))
         self.engine.load(QML_FILE.as_uri())
         self.assertTrue(
@@ -48,6 +51,7 @@ class QmlShellSmokeTests(unittest.TestCase):
         self.window.close()
         self.engine.clearComponentCache()
         self.engine.deleteLater()
+        self.workspace_core.close()
         QCoreApplication.processEvents()
 
     def find(self, name):

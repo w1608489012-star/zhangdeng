@@ -51,7 +51,14 @@ ApplicationWindow {
     }
 
     Component { id: homeComponent; HomePage { onNavigate: function(route) { shell.navigate(route) } } }
-    Component { id: workspaceComponent; WorkspacePage {} }
+    Component {
+        id: workspaceComponent
+        Loader {
+            sourceComponent: workspaceCore.enabled ? coreWorkspacePage : syntheticWorkspacePage
+        }
+    }
+    Component { id: syntheticWorkspacePage; WorkspacePage {} }
+    Component { id: coreWorkspacePage; WorkspaceCorePage {} }
     Component { id: filesComponent; FilesPage {} }
     Component { id: settingsComponent; SettingsPage {} }
     Component { id: deviceComponent; PlaceholderPage { pageTitle: "设备监测"; description: "设备采样与趋势记录目前未接入。" } }
