@@ -1,0 +1,8 @@
+command: "D:\codex\zhangdeng-v2-win11-uat01\.venv-win11-uat\Scripts\python.exe" main.py
+cwd: D:\codex\zhangdeng-v2-shell01\v2\app
+env PYTHONUTF8=
+env QT_QPA_PLATFORM=
+env QT_QUICK_BACKEND=
+pid: 8004
+state after 3s: RUNNING
+time: 2026-11-16T03:54:12.6332069Z

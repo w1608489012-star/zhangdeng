@@ -1,0 +1,8 @@
+Repository branch: v2-ui-shell01
+Runtime: Windows 11; Python 3.12.4 (Anaconda build); PySide6 6.8.3
+Interpreter: D:\codex\zhangdeng-v2-win11-uat01\.venv-win11-uat\Scripts\python.exe
+New app test command: python -m unittest discover -s tests -v (cwd: v2/app)
+New app test environment: PYTHONUTF8 unset; QT_QUICK_BACKEND unset; QT_QPA_PLATFORM=offscreen for the QQuickWindow procedural suite
+V09 regression command: python -m unittest discover -s tests -v (cwd: v2/experiments/V09/zhangdeng_v2_archlab)
+V09 regression environment: PYTHONUTF8 unset; QT_QPA_PLATFORM unset; QT_QUICK_BACKEND unset
+Dependency installation: none

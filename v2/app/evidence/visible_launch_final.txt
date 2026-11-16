@@ -1,0 +1,9 @@
+command: "D:\codex\zhangdeng-v2-win11-uat01\.venv-win11-uat\Scripts\python.exe" .\main.py
+cwd: D:\codex\zhangdeng-v2-shell01\v2\app
+PYTHONUTF8: unset
+QT_QPA_PLATFORM: unset
+QT_QUICK_BACKEND: unset
+launch time UTC: 2026-11-16T04:06:27.6032747Z
+launch mode: foreground PowerShell; Windows Qt platform; offscreen disabled
+observation: command remained active after 10 seconds; no Qt or QML error output
+normal window-close exit code: NOT_RUN; session remains open
