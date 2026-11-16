@@ -10,9 +10,10 @@ from domain.workspace_core import WorkspaceEditor, WorkspaceRepository
 class WorkspaceCoreBridge(QObject):
     changed = Signal()
 
-    def __init__(self, editor: WorkspaceEditor | None = None, parent=None):
+    def __init__(self, editor: WorkspaceEditor | None = None, *, tasks=None, parent=None):
         super().__init__(parent)
         self.editor = editor
+        self.tasks = tasks
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
@@ -114,6 +115,11 @@ class WorkspaceCoreBridge(QObject):
             self.editor.discard_and_reload()
             self.changed.emit()
 
+    def set_navigation_status(self, message: str) -> None:
+        if self.editor is not None:
+            self.editor.status = message
+            self.changed.emit()
+
     def close(self) -> None:
         """Close resources attached by the isolated-mode factory, if any."""
         resource = getattr(self, "_isolated_resource", None)
@@ -123,8 +129,9 @@ class WorkspaceCoreBridge(QObject):
 
 
 class _IsolatedResource:
-    def __init__(self, store, temporary_directory):
+    def __init__(self, store, tasks, temporary_directory):
         self.store = store
+        self.tasks = tasks
         self.temporary_directory = temporary_directory
         self.closed = False
 
@@ -161,8 +168,8 @@ def create_isolated_bridge(repository_root) -> WorkspaceCoreBridge:
         service.create_workspace("合成研究工作空间", "仅用于 V2 隔离配置验收。", [])
         service.create_workspace("合成只读样例", "无可执行目标；名称与说明可编辑。", [])
         editor = WorkspaceEditor(WorkspaceRepository(store, service))
-        bridge = WorkspaceCoreBridge(editor)
-        bridge._isolated_resource = _IsolatedResource(store, temporary_directory)
+        bridge = WorkspaceCoreBridge(editor, tasks=tasks)
+        bridge._isolated_resource = _IsolatedResource(store, tasks, temporary_directory)
         return bridge
     except Exception:
         if store is not None:

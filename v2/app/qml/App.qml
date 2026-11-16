@@ -16,6 +16,24 @@ ApplicationWindow {
     title: "掌灯 V2 · UI施工候选"
     color: Theme.Palette.window
     font.family: "Microsoft YaHei"
+    property var focusBeforeCommandPalette: null
+
+    function openCommandPalette() {
+        if (commandNav.paletteOpen) {
+            commandNav.closePalette()
+            return
+        }
+        focusBeforeCommandPalette = activeFocusItem
+        commandNav.openPalette(shell.currentPage)
+    }
+
+    function restoreCommandPaletteFocus() {
+        if (commandNav.restoreFocus && focusBeforeCommandPalette
+                && focusBeforeCommandPalette.forceActiveFocus) {
+            focusBeforeCommandPalette.forceActiveFocus()
+        }
+        focusBeforeCommandPalette = null
+    }
 
     RowLayout {
         anchors.fill: parent
@@ -31,7 +49,10 @@ ApplicationWindow {
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 0
-            TopBar { Layout.fillWidth: true }
+            TopBar {
+                Layout.fillWidth: true
+                onOpenSearch: window.openCommandPalette()
+            }
             Loader {
                 id: pageLoader
                 objectName: "pageLoader"
@@ -64,4 +85,227 @@ ApplicationWindow {
     Component { id: deviceComponent; PlaceholderPage { pageTitle: "设备监测"; description: "设备采样与趋势记录目前未接入。" } }
     Component { id: appsComponent; PlaceholderPage { pageTitle: "应用与权限"; description: "应用登记与授权管理目前未接入。" } }
     Component { id: allComponent; PlaceholderPage { pageTitle: "全部功能"; description: "功能目录目前未接入。" } }
+
+    Shortcut {
+        objectName: "commandPaletteShortcut"
+        sequence: "Ctrl+K"
+        context: Qt.ApplicationShortcut
+        onActivated: window.openCommandPalette()
+    }
+    Shortcut {
+        objectName: "commandPaletteEscapeShortcut"
+        sequence: "Escape"
+        context: Qt.ApplicationShortcut
+        enabled: commandNav.paletteOpen
+        onActivated: commandNav.closePalette()
+    }
+
+    Popup {
+        id: commandPalette
+        objectName: "commandPalette"
+        parent: Overlay.overlay
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(window.width - 48, 760)
+        height: Math.min(window.height - 76, 570)
+        modal: true
+        focus: true
+        dim: true
+        visible: commandNav.paletteOpen
+        closePolicy: Popup.NoAutoClose
+        onOpened: {
+            if (commandNav.enabled) {
+                commandSearchInput.forceActiveFocus()
+                commandSearchInput.selectAll()
+            }
+        }
+        onClosed: window.restoreCommandPaletteFocus()
+        background: Rectangle {
+            radius: 16
+            color: Theme.Palette.surface
+            border.color: Theme.Palette.border
+            border.width: 1
+        }
+
+        contentItem: ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 20
+            spacing: 12
+
+            RowLayout {
+                Layout.fillWidth: true
+                Label {
+                    text: "本地命令与工作空间"
+                    color: Theme.Palette.textPrimary
+                    font.pixelSize: 19
+                    font.weight: Font.DemiBold
+                    Layout.fillWidth: true
+                }
+                Label { text: "Ctrl + K"; color: Theme.Palette.textSubtle; font.pixelSize: 10 }
+                Button {
+                    objectName: "closeCommandPalette"
+                    text: "关闭"
+                    onClicked: commandNav.closePalette()
+                }
+            }
+
+            TextField {
+                id: commandSearchInput
+                objectName: "commandSearchInput"
+                Layout.fillWidth: true
+                enabled: commandNav.enabled
+                text: commandNav.query
+                placeholderText: commandNav.enabled
+                    ? "搜索已审核命令或工作空间名称"
+                    : "默认合成模式未连接本地目录"
+                selectByMouse: true
+                onTextEdited: commandNav.updateQuery(text)
+                Keys.onPressed: function(event) {
+                    if (!commandNav.enabled)
+                        return
+                    if (event.key === Qt.Key_Down) {
+                        commandNav.moveSelection(1)
+                        event.accepted = true
+                    } else if (event.key === Qt.Key_Up) {
+                        commandNav.moveSelection(-1)
+                        event.accepted = true
+                    } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        commandNav.confirmSelection()
+                        event.accepted = true
+                    }
+                }
+            }
+
+            Label {
+                objectName: "commandResultSummary"
+                text: commandNav.status
+                color: Theme.Palette.textMuted
+                font.pixelSize: 11
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            Label {
+                objectName: "commandCatalogNotice"
+                visible: commandNav.catalogNotice.length > 0
+                text: commandNav.catalogNotice
+                color: Theme.Palette.warningMuted
+                font.pixelSize: 10
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+
+            Item {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                visible: commandNav.resultCount === 0
+                Label {
+                    anchors.centerIn: parent
+                    width: Math.min(parent.width - 24, 520)
+                    horizontalAlignment: Text.AlignHCenter
+                    text: commandNav.enabled
+                        ? (commandNav.query.trim().length === 0
+                            ? "输入关键词开始查找。空查询不会扫描文件或列出真实内容。"
+                            : "没有匹配结果；可以调整关键词后重试。")
+                        : commandNav.status
+                    color: Theme.Palette.textSubtle
+                    font.pixelSize: 12
+                    wrapMode: Text.Wrap
+                }
+            }
+
+            ListView {
+                id: commandResults
+                objectName: "commandResultList"
+                visible: commandNav.resultCount > 0
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                spacing: 7
+                model: commandNav.results
+                currentIndex: commandNav.selectedIndex
+                onCurrentIndexChanged: {
+                    if (currentIndex >= 0)
+                        positionViewAtIndex(currentIndex, ListView.Contain)
+                }
+                delegate: Button {
+                    required property var modelData
+                    required property int index
+                    objectName: "commandResult_" + index
+                    width: commandResults.width
+                    height: 90
+                    highlighted: index === commandNav.selectedIndex
+                    contentItem: RowLayout {
+                        spacing: 12
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 3
+                            Label {
+                                text: modelData.name
+                                color: Theme.Palette.textPrimary
+                                font.pixelSize: 12
+                                font.weight: Font.DemiBold
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                            }
+                            Label {
+                                text: modelData.module
+                                    + (modelData.is_workspace
+                                        ? " · ID " + modelData.workspace_id_short
+                                            + " · v" + modelData.version
+                                        : "")
+                                color: Theme.Palette.dataSecondary
+                                font.pixelSize: 10
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                            }
+                            Label {
+                                text: modelData.purpose
+                                color: Theme.Palette.textSubtle
+                                font.pixelSize: 9
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                            }
+                            Label {
+                                text: modelData.availability
+                                color: modelData.catalog_enabled
+                                    ? Theme.Palette.infoText : Theme.Palette.warningText
+                                font.pixelSize: 10
+                                wrapMode: Text.Wrap
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                            }
+                        }
+                        Label {
+                            text: modelData.selection_label
+                            color: modelData.is_workspace
+                                ? Theme.Palette.accentText : Theme.Palette.textSubtle
+                            font.pixelSize: 10
+                        }
+                    }
+                    background: Rectangle {
+                        radius: 10
+                        color: index === commandNav.selectedIndex
+                            ? Theme.Palette.surfaceAccentSoft
+                            : (parent.hovered ? Theme.Palette.surfaceHover : Theme.Palette.surfaceSoft)
+                        border.color: index === commandNav.selectedIndex
+                            ? Theme.Palette.borderAccent : Theme.Palette.borderSubtle
+                        border.width: 1
+                    }
+                    onClicked: {
+                        commandNav.selectResult(index)
+                        commandNav.confirmSelection()
+                    }
+                }
+            }
+
+            Label {
+                text: commandNav.enabled
+                    ? "方向键选择 · Enter 确认 · Esc 关闭。工作空间只打开配置；其它功能本批不执行。"
+                    : "Ctrl + K 搜索需要 --dev-isolated-db；当前默认模式未连接 V1 数据库。"
+                color: Theme.Palette.textSubtle
+                font.pixelSize: 10
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+        }
+    }
 }

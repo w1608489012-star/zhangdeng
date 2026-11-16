@@ -40,6 +40,12 @@ Item {
                         Layout.fillWidth: true
                     }
                 }
+                Button {
+                    objectName: "returnToCommandSearch"
+                    visible: commandNav.returnAvailable
+                    text: "返回搜索结果"
+                    onClicked: commandNav.returnToSearch()
+                }
                 Rectangle {
                     radius: 10
                     color: Theme.Palette.surfaceWarning

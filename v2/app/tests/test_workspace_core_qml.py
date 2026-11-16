@@ -23,10 +23,13 @@ if str(REPOSITORY_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT / "src"))
 
 from super_brain.automation import WorkspaceService  # noqa: E402
+from super_brain.quick_commands import QuickCommandService  # noqa: E402
 from super_brain.storage import LocalStore  # noqa: E402
 from super_brain.tasking import TaskService  # noqa: E402
 from domain.workspace_core import WorkspaceEditor, WorkspaceRepository  # noqa: E402
+from domain.command_navigation import CommandNavigation  # noqa: E402
 from shell_bridge import ShellBridge  # noqa: E402
+from command_nav_bridge import CommandNavigationBridge  # noqa: E402
 from workspace_core_bridge import WorkspaceCoreBridge  # noqa: E402
 
 
@@ -50,6 +53,15 @@ class WorkspaceCoreQmlSmokeTests(unittest.TestCase):
         )
         self.addCleanup(self.core.close)
         self.shell = ShellBridge()
+        self.command_nav = CommandNavigationBridge(
+            CommandNavigation(
+                QuickCommandService(self.tasks),
+                self.core.editor.repository,
+                self.core.editor,
+            ),
+            self.core,
+            self.shell,
+        )
         self.engine = QQmlApplicationEngine()
         self.addCleanup(self._cleanup_engine)
         self.qml_warnings = []
@@ -58,6 +70,7 @@ class WorkspaceCoreQmlSmokeTests(unittest.TestCase):
         )
         self.engine.rootContext().setContextProperty("shell", self.shell)
         self.engine.rootContext().setContextProperty("workspaceCore", self.core)
+        self.engine.rootContext().setContextProperty("commandNav", self.command_nav)
         self.engine.addImportPath(str(APP_ROOT / "qml"))
         self.engine.load((APP_ROOT / "qml" / "App.qml").as_uri())
         self.assertEqual(

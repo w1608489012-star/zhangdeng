@@ -12,6 +12,7 @@ from PySide6.QtQuickControls2 import QQuickStyle
 from PySide6.QtQml import QQmlApplicationEngine
 
 from shell_bridge import ShellBridge
+from command_nav_bridge import CommandNavigationBridge
 from workspace_core_bridge import WorkspaceCoreBridge, create_isolated_bridge
 
 
@@ -32,8 +33,20 @@ def main() -> int:
         if options.dev_isolated_db
         else WorkspaceCoreBridge()
     )
+    navigator = None
+    if options.dev_isolated_db:
+        from super_brain.quick_commands import QuickCommandService
+        from domain.command_navigation import CommandNavigation
+
+        navigator = CommandNavigation(
+            QuickCommandService(workspace_core.tasks),
+            workspace_core.editor.repository,
+            workspace_core.editor,
+        )
+    command_nav = CommandNavigationBridge(navigator, workspace_core, bridge)
     engine.rootContext().setContextProperty("shell", bridge)
     engine.rootContext().setContextProperty("workspaceCore", workspace_core)
+    engine.rootContext().setContextProperty("commandNav", command_nav)
     qml_path = Path(__file__).resolve().parent / "qml" / "App.qml"
     try:
         engine.load(QUrl.fromLocalFile(str(qml_path)))

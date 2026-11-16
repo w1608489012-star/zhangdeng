@@ -6,13 +6,14 @@ import unittest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import QObject, QCoreApplication
+from PySide6.QtCore import QObject, QCoreApplication, Qt
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
 from PySide6.QtTest import QTest
 
 from shell_bridge import ShellBridge
+from command_nav_bridge import CommandNavigationBridge
 from workspace_core_bridge import WorkspaceCoreBridge
 
 
@@ -34,8 +35,13 @@ class QmlShellSmokeTests(unittest.TestCase):
         )
         self.bridge = ShellBridge()
         self.workspace_core = WorkspaceCoreBridge()
+        self.command_nav = CommandNavigationBridge(
+            workspace_core=self.workspace_core,
+            shell=self.bridge,
+        )
         self.engine.rootContext().setContextProperty("shell", self.bridge)
         self.engine.rootContext().setContextProperty("workspaceCore", self.workspace_core)
+        self.engine.rootContext().setContextProperty("commandNav", self.command_nav)
         self.engine.addImportPath(str(APP_ROOT / "qml"))
         self.engine.load(QML_FILE.as_uri())
         self.assertTrue(
@@ -112,6 +118,18 @@ class QmlShellSmokeTests(unittest.TestCase):
         self.window.close()
         QCoreApplication.processEvents()
         self.assertFalse(self.window.isVisible())
+
+    def test_ctrl_k_in_default_mode_explains_isolation_requirement_without_catalog(self):
+        QTest.keyClick(self.window, Qt.Key_K, Qt.ControlModifier)
+        QCoreApplication.processEvents()
+        self.assertTrue(self.command_nav.paletteOpen)
+        self.assertFalse(self.command_nav.enabled)
+        self.assertIn("--dev-isolated-db", self.command_nav.status)
+        self.assertFalse(self.find("commandSearchInput").property("enabled"))
+        self.assertEqual(self.command_nav.results, [])
+        QTest.keyClick(self.window, Qt.Key_Escape)
+        QCoreApplication.processEvents()
+        self.assertFalse(self.command_nav.paletteOpen)
 
     def test_bridge_preserves_dirty_draft_across_navigation_and_saved_preview(self):
         state = self.bridge.workspace
