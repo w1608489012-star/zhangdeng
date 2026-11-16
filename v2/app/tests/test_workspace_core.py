@@ -82,6 +82,33 @@ class WorkspaceCoreTests(unittest.TestCase):
         self.assertEqual(self.editor.selected_workspace_id, self.first_id)
         self.assertEqual(self.editor.saved_description, "第一条合成记录")
 
+    def test_selecting_same_clean_id_reloads_external_version(self):
+        _other_store, _other_tasks, other_service = self.competitor()
+        other_service.update_workspace(self.first_id, "同一 ID 的新名称", "外部 v2", [])
+
+        self.assertTrue(self.editor.select_workspace(self.first_id))
+        self.assertEqual(self.editor.selected_workspace_id, self.first_id)
+        self.assertEqual(self.editor.version, 2)
+        self.assertEqual(self.editor.saved_name, "同一 ID 的新名称")
+        self.assertEqual(self.editor.saved_description, "外部 v2")
+        self.assertEqual(self.editor.draft_description, "外部 v2")
+        self.assertFalse(self.editor.dirty)
+
+    def test_same_id_external_update_rejects_selection_and_preserves_dirty_draft(self):
+        self.editor.edit_description("未保存本地草稿")
+        _other_store, _other_tasks, other_service = self.competitor()
+        other_service.update_workspace(self.first_id, "外部名称", "外部 v2", [])
+
+        self.assertFalse(self.editor.select_workspace(self.first_id))
+        self.assertEqual(self.editor.selected_workspace_id, self.first_id)
+        self.assertEqual(self.editor.version, 1)
+        self.assertEqual(self.editor.saved_description, "第一条合成记录")
+        self.assertEqual(self.editor.draft_description, "未保存本地草稿")
+        self.assertTrue(self.editor.dirty)
+        self.assertTrue(self.editor.stale)
+        self.assertIn("版本", self.editor.status)
+        self.assertIn("草稿仍保留", self.editor.status)
+
     def test_dirty_selection_refusal_preserves_the_draft(self):
         self.editor.edit_name("本地草稿")
         self.assertFalse(self.editor.select_workspace(self.second_id))

@@ -366,9 +366,10 @@ class WorkspaceEditor:
         return True
 
     def select_workspace(self, workspace_id: str) -> bool:
-        if self.selected_workspace_id == workspace_id and self.saved is not None:
-            return True
-        if self.dirty:
+        same_selection = (
+            self.selected_workspace_id == workspace_id and self.saved is not None
+        )
+        if self.dirty and not same_selection:
             self.status = "当前有未保存草稿；没有切换工作空间或丢弃草稿。"
             return False
         try:
@@ -377,10 +378,31 @@ class WorkspaceEditor:
             self.status = "读取所选工作空间失败；当前状态保持不变。"
             return False
         if snapshot is None:
+            if same_selection and self.dirty:
+                self.stale = True
+                self.status = "所选工作空间已删除；当前未保存草稿仍保留。"
+                return False
             self.status = "该工作空间已不存在；当前状态保持不变。"
             return False
+
+        if same_selection and self.dirty:
+            if snapshot != self.saved:
+                self.stale = True
+                self.status = "工作空间版本或目标状态已变化；当前未保存草稿仍保留。"
+                return False
+            self.status = "当前工作空间存在未保存草稿；草稿仍保留。"
+            return True
+
         self._load(snapshot)
-        self.status = f"已选择工作空间 v{snapshot.version}。"
+        self.workspaces = tuple(
+            snapshot if row.workspace_id == snapshot.workspace_id else row
+            for row in self.workspaces
+        )
+        self.status = (
+            f"已重新读取工作空间 v{snapshot.version}。"
+            if same_selection
+            else f"已选择工作空间 v{snapshot.version}。"
+        )
         return True
 
     def edit_name(self, value: str) -> None:

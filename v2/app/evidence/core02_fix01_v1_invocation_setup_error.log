@@ -1,0 +1,22 @@
+test_sb005b_quick_commands (unittest.loader._FailedTest.test_sb005b_quick_commands) ... ERROR
+
+======================================================================
+ERROR: test_sb005b_quick_commands (unittest.loader._FailedTest.test_sb005b_quick_commands)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_sb005b_quick_commands
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "D:\codex\zhangdeng-v2-core02-command-nav\tests\test_sb005b_quick_commands.py", line 13, in <module>
+    from super_brain.app import SuperBrainApp
+ModuleNotFoundError: No module named 'super_brain'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+EXIT_CODE=1

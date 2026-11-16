@@ -88,6 +88,11 @@ class CommandNavigationQmlSmokeTests(unittest.TestCase):
         QCoreApplication.processEvents()
 
     def find(self, name):
+        item = self.find_optional(name)
+        self.assertIsNotNone(item, f"QML object not found: {name}")
+        return item
+
+    def find_optional(self, name):
         item = self.window.findChild(QObject, name)
         if item is None:
             stack = [self.window.contentItem()]
@@ -97,7 +102,6 @@ class CommandNavigationQmlSmokeTests(unittest.TestCase):
                     item = candidate
                     break
                 stack.extend(candidate.childItems())
-        self.assertIsNotNone(item, f"QML object not found: {name}")
         return item
 
     def type_text(self, value):
@@ -175,10 +179,16 @@ class CommandNavigationQmlSmokeTests(unittest.TestCase):
     def test_mouse_click_on_a_result_opens_that_exact_workspace_configuration(self):
         self.command_nav.openPalette("home")
         self.command_nav.updateQuery("同名研究空间")
-        QCoreApplication.processEvents()
-        QTest.qWait(25)
+        self.assertEqual(self.command_nav.resultCount, 2)
+        result_button = None
+        for _ in range(40):
+            QCoreApplication.processEvents()
+            result_button = self.find_optional("commandResult_0")
+            if result_button is not None:
+                break
+            QTest.qWait(25)
         target = self.command_nav.navigator.results[0]
-        result_button = self.find("commandResult_0")
+        self.assertIsNotNone(result_button, "QML result delegate did not appear after 1 second")
         point = result_button.mapToScene(
             QPointF(result_button.width() / 2, result_button.height() / 2)
         )

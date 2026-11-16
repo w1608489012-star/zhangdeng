@@ -1,0 +1,21 @@
+test_mouse_click_on_a_result_opens_that_exact_workspace_configuration (tests.test_command_navigation_qml.CommandNavigationQmlSmokeTests.test_mouse_click_on_a_result_opens_that_exact_workspace_configuration) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.652s
+
+OK
+REPETITION_1_EXIT_CODE=0
+test_mouse_click_on_a_result_opens_that_exact_workspace_configuration (tests.test_command_navigation_qml.CommandNavigationQmlSmokeTests.test_mouse_click_on_a_result_opens_that_exact_workspace_configuration) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.688s
+
+OK
+REPETITION_2_EXIT_CODE=0
+test_mouse_click_on_a_result_opens_that_exact_workspace_configuration (tests.test_command_navigation_qml.CommandNavigationQmlSmokeTests.test_mouse_click_on_a_result_opens_that_exact_workspace_configuration) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.688s
+
+OK
+REPETITION_3_EXIT_CODE=0

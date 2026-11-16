@@ -1,0 +1,6 @@
+
+py_compile_EXIT_CODE=0
+warning: in the working copy of 'v2/app/domain/command_navigation.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v2/app/tests/test_command_navigation.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v2/app/tests/test_command_navigation_qml.py', LF will be replaced by CRLF the next time Git touches it
+git_diff_check_EXIT_CODE=0

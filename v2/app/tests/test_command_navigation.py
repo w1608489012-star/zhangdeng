@@ -217,6 +217,70 @@ class CommandNavigationTests(unittest.TestCase):
         self.assertEqual(refreshed.version, 2)
         self.assertEqual(self.navigation.selected_command_id, refreshed.command_id)
 
+    def test_navigation_to_same_selected_id_loads_confirmed_external_version(self):
+        _other_store, _other_tasks, other_service = self.make_competitor()
+        other_service.update_workspace(self.first_id, "同 ID 外部更新", "确认版本 v2", [])
+
+        self.navigation.open_palette("home")
+        self.navigation.search("同 ID 外部更新")
+        self.navigation.select_index(self.index_of(self.first_id))
+        selected_command_id = self.navigation.selected_command_id
+        decision = self.navigation.confirm_selection()
+
+        self.assertTrue(decision.navigated)
+        self.assertEqual(self.editor.selected_workspace_id, self.first_id)
+        self.assertEqual(self.editor.version, 2)
+        self.assertEqual(self.editor.saved_description, "确认版本 v2")
+        self.assertIn("v2", decision.message)
+        self.assertEqual(self.navigation.query, "同 ID 外部更新")
+        self.assertEqual(self.navigation.selected_command_id, selected_command_id)
+        self.assertEqual(self.navigation.source_route, "home")
+
+    def test_same_id_external_update_with_dirty_draft_is_conflict_not_success(self):
+        self.editor.edit_description("未保存草稿不得覆盖")
+        _other_store, _other_tasks, other_service = self.make_competitor()
+        other_service.update_workspace(self.first_id, "同 ID 外部更新", "外部 v2", [])
+
+        self.navigation.open_palette("home")
+        self.navigation.search("同 ID 外部更新")
+        self.navigation.select_index(self.index_of(self.first_id))
+        decision = self.navigation.confirm_selection()
+
+        self.assertFalse(decision.navigated)
+        self.assertEqual(self.editor.selected_workspace_id, self.first_id)
+        self.assertEqual(self.editor.version, 1)
+        self.assertEqual(self.editor.saved_description, "合成记录甲")
+        self.assertEqual(self.editor.draft_description, "未保存草稿不得覆盖")
+        self.assertTrue(self.editor.dirty)
+        self.assertTrue(self.editor.stale)
+        self.assertIn("版本", decision.message)
+        self.assertIn("草稿", decision.message)
+        self.assertEqual(self.navigation.query, "同 ID 外部更新")
+        self.assertEqual(self.navigation.source_route, "home")
+
+    def test_navigation_rejects_version_change_between_confirmation_and_editor_load(self):
+        self.results_for_both()
+        self.navigation.select_index(self.index_of(self.second_id))
+        _other_store, _other_tasks, other_service = self.make_competitor()
+        select_workspace = self.editor.select_workspace
+
+        def update_before_editor_reads(workspace_id):
+            other_service.update_workspace(
+                workspace_id, "选择期间又更新", "外部 v2", [],
+            )
+            return select_workspace(workspace_id)
+
+        with patch.object(self.editor, "select_workspace", side_effect=update_before_editor_reads):
+            decision = self.navigation.confirm_selection()
+
+        self.assertFalse(decision.navigated)
+        self.assertIn("版本", decision.message)
+        self.assertEqual(self.editor.selected_workspace_id, self.second_id)
+        self.assertEqual(self.editor.version, 2)
+        self.assertEqual(self.editor.saved_description, "外部 v2")
+        self.assertEqual(self.navigation.query, "同名工作空间")
+        self.assertEqual(self.navigation.selected_workspace_id, self.second_id)
+
     def test_deleted_result_is_rejected_and_not_navigated_to(self):
         self.results_for_both()
         self.navigation.select_index(self.index_of(self.second_id))

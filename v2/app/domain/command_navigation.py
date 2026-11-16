@@ -294,15 +294,22 @@ class CommandNavigation:
             self.status = self.editor.status
             return NavigationDecision(False, message=self.status)
 
-        # Selection reads the current repository again. If it changed just
-        # after the first recheck, the editor is now on the newest version and
-        # its next save remains protected by CORE01's compare-and-save check.
-        if self.editor.version != selected_version:
-            self.status = (
-                f"工作空间已重新读取到较新版本 v{self.editor.version}；"
-                "已打开最新配置，未覆盖旧版本。"
+        # The editor reads again during selection. Refuse success if that read
+        # no longer matches the snapshot confirmed above, including same-ID
+        # selections that were already loaded in the editor.
+        if (
+            self.editor.selected_workspace_id != workspace_id
+            or self.editor.version != current.version
+        ):
+            message = (
+                f"导航确认版本为 v{current.version}，编辑器读取为 "
+                f"v{self.editor.version}；版本不一致，未报告导航成功。请重新确认。"
             )
-        elif not current.enabled:
+            self._refresh_results_preserving_selection()
+            self.status = message
+            return NavigationDecision(False, message=message)
+
+        if not current.enabled:
             intent_note = (
                 "“准备”意图只定位配置，不申请授权或执行。"
                 if selected.route_intent == "prepare_workspace" else ""

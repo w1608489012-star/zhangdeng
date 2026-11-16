@@ -1,0 +1,8 @@
+python=3.12.4
+pyside6=6.8.3
+qt=6.8.3
+sqlite=3.45.3
+PYTHONUTF8=<unset>
+PYTHONIOENCODING=utf-8
+QT_QPA_PLATFORM=offscreen (Qt automated suites only)
+database=temporary isolated SQLite test fixtures only

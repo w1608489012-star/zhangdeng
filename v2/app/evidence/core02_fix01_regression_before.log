@@ -1,0 +1,51 @@
+test_selecting_same_clean_id_reloads_external_version (tests.test_workspace_core.WorkspaceCoreTests.test_selecting_same_clean_id_reloads_external_version) ... FAIL
+test_same_id_external_update_rejects_selection_and_preserves_dirty_draft (tests.test_workspace_core.WorkspaceCoreTests.test_same_id_external_update_rejects_selection_and_preserves_dirty_draft) ... FAIL
+test_navigation_to_same_selected_id_loads_confirmed_external_version (tests.test_command_navigation.CommandNavigationTests.test_navigation_to_same_selected_id_loads_confirmed_external_version) ... FAIL
+test_same_id_external_update_with_dirty_draft_is_conflict_not_success (tests.test_command_navigation.CommandNavigationTests.test_same_id_external_update_with_dirty_draft_is_conflict_not_success) ... FAIL
+test_navigation_rejects_version_change_between_confirmation_and_editor_load (tests.test_command_navigation.CommandNavigationTests.test_navigation_rejects_version_change_between_confirmation_and_editor_load) ... FAIL
+
+======================================================================
+FAIL: test_selecting_same_clean_id_reloads_external_version (tests.test_workspace_core.WorkspaceCoreTests.test_selecting_same_clean_id_reloads_external_version)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-core02-command-nav\v2\app\tests\test_workspace_core.py", line 91, in test_selecting_same_clean_id_reloads_external_version
+    self.assertEqual(self.editor.version, 2)
+AssertionError: 1 != 2
+
+======================================================================
+FAIL: test_same_id_external_update_rejects_selection_and_preserves_dirty_draft (tests.test_workspace_core.WorkspaceCoreTests.test_same_id_external_update_rejects_selection_and_preserves_dirty_draft)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-core02-command-nav\v2\app\tests\test_workspace_core.py", line 102, in test_same_id_external_update_rejects_selection_and_preserves_dirty_draft
+    self.assertFalse(self.editor.select_workspace(self.first_id))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_navigation_to_same_selected_id_loads_confirmed_external_version (tests.test_command_navigation.CommandNavigationTests.test_navigation_to_same_selected_id_loads_confirmed_external_version)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-core02-command-nav\v2\app\tests\test_command_navigation.py", line 232, in test_navigation_to_same_selected_id_loads_confirmed_external_version
+    self.assertEqual(self.editor.version, 2)
+AssertionError: 1 != 2
+
+======================================================================
+FAIL: test_same_id_external_update_with_dirty_draft_is_conflict_not_success (tests.test_command_navigation.CommandNavigationTests.test_same_id_external_update_with_dirty_draft_is_conflict_not_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-core02-command-nav\v2\app\tests\test_command_navigation.py", line 249, in test_same_id_external_update_with_dirty_draft_is_conflict_not_success
+    self.assertFalse(decision.navigated)
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_navigation_rejects_version_change_between_confirmation_and_editor_load (tests.test_command_navigation.CommandNavigationTests.test_navigation_rejects_version_change_between_confirmation_and_editor_load)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-core02-command-nav\v2\app\tests\test_command_navigation.py", line 276, in test_navigation_rejects_version_change_between_confirmation_and_editor_load
+    self.assertFalse(decision.navigated)
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.785s
+
+FAILED (failures=5)
+EXIT_CODE=1
