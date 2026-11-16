@@ -16,6 +16,7 @@ user files. No Qt/WinUI/Tauri GUI, V1 database, or formal permission service.
 """
 from __future__ import annotations
 import ctypes
+from contextlib import closing
 import json
 import os
 from pathlib import Path
@@ -189,15 +190,18 @@ def unicode_filename(c: OwnedCase) -> None:
 def sqlite_recovery_semantics(c: OwnedCase) -> None:
     """DB journal-only test: start recorded, missing result => unknown on reopen."""
     db = c.path("lab_only.sqlite3")
-    with sqlite3.connect(db) as cx:
-        cx.execute("PRAGMA synchronous=FULL")
-        cx.execute("CREATE TABLE items (id INTEGER PRIMARY KEY, status TEXT NOT NULL)")
-        cx.executemany("INSERT INTO items(id,status) VALUES (?,?)", [(1,"started"),(2,"pending")])
-    with sqlite3.connect(db) as cx:
-        cx.execute("BEGIN IMMEDIATE")
-        cx.execute("UPDATE items SET status='unknown' WHERE status='started'")
-        cx.execute("UPDATE items SET status='not_attempted' WHERE status='pending'")
-        cx.commit()
+    # sqlite3 Connection context managers COMMIT/ROLLBACK but DO NOT close
+    # handles. On NTFS an unclosed database blocks TemporaryDirectory.cleanup().
+    with closing(sqlite3.connect(db)) as cx:
+        with cx:
+            cx.execute("PRAGMA synchronous=FULL")
+            cx.execute("CREATE TABLE items (id INTEGER PRIMARY KEY, status TEXT NOT NULL)")
+            cx.executemany("INSERT INTO items(id,status) VALUES (?,?)", [(1,"started"),(2,"pending")])
+    with closing(sqlite3.connect(db)) as cx:
+        with cx:
+            cx.execute("BEGIN IMMEDIATE")
+            cx.execute("UPDATE items SET status='unknown' WHERE status='started'")
+            cx.execute("UPDATE items SET status='not_attempted' WHERE status='pending'")
         rows = cx.execute("SELECT status FROM items ORDER BY id").fetchall()
         integrity = cx.execute("PRAGMA integrity_check").fetchone()[0]
     expect([r[0] for r in rows] == ["unknown", "not_attempted"] and integrity == "ok", "SQLite recovery result differs")
