@@ -1,0 +1,23 @@
+test_bridge_preserves_dirty_draft_across_navigation_and_saved_preview (tests.test_qml_smoke.QmlShellSmokeTests.test_bridge_preserves_dirty_draft_across_navigation_and_saved_preview) ... ok
+test_ctrl_k_in_default_mode_explains_isolation_requirement_without_catalog (tests.test_qml_smoke.QmlShellSmokeTests.test_ctrl_k_in_default_mode_explains_isolation_requirement_without_catalog) ... ok
+test_only_one_navigation_item_is_selected (tests.test_qml_smoke.QmlShellSmokeTests.test_only_one_navigation_item_is_selected) ... ok
+test_real_qquick_window_and_all_research_pages_load (tests.test_qml_smoke.QmlShellSmokeTests.test_real_qquick_window_and_all_research_pages_load) ... ok
+test_window_close_hides_application_window (tests.test_qml_smoke.QmlShellSmokeTests.test_window_close_hides_application_window) ... ok
+test_workspace_controls_and_state_bindings (tests.test_qml_smoke.QmlShellSmokeTests.test_workspace_controls_and_state_bindings) ... ok
+test_workspace_grid_adapts_at_design_window_sizes (tests.test_qml_smoke.QmlShellSmokeTests.test_workspace_grid_adapts_at_design_window_sizes) ... ok
+test_edit_marks_dirty_and_save_advances_revision_once (tests.test_workspace_state.WorkspaceStateTests.test_edit_marks_dirty_and_save_advances_revision_once) ... ok
+test_empty_required_field_is_rejected_without_mutating_saved_version (tests.test_workspace_state.WorkspaceStateTests.test_empty_required_field_is_rejected_without_mutating_saved_version) ... ok
+test_empty_target_is_rejected_without_mutating_saved_version (tests.test_workspace_state.WorkspaceStateTests.test_empty_target_is_rejected_without_mutating_saved_version) ... ok
+test_fixture_is_utf8_and_contains_synthetic_data (tests.test_workspace_state.WorkspaceStateTests.test_fixture_is_utf8_and_contains_synthetic_data) ... ok
+test_fixture_reader_uses_explicit_utf8 (tests.test_workspace_state.WorkspaceStateTests.test_fixture_reader_uses_explicit_utf8) ... ok
+test_navigation_does_not_discard_draft (tests.test_workspace_state.WorkspaceStateTests.test_navigation_does_not_discard_draft) ... ok
+test_preview_after_save_reads_new_saved_snapshot (tests.test_workspace_state.WorkspaceStateTests.test_preview_after_save_reads_new_saved_snapshot) ... ok
+test_preview_reads_saved_snapshot_and_warns_about_draft (tests.test_workspace_state.WorkspaceStateTests.test_preview_reads_saved_snapshot_and_warns_about_draft) ... ok
+test_target_order_is_editable_and_saved (tests.test_workspace_state.WorkspaceStateTests.test_target_order_is_editable_and_saved) ... ok
+test_whitespace_only_name_change_does_not_create_new_revision (tests.test_workspace_state.WorkspaceStateTests.test_whitespace_only_name_change_does_not_create_new_revision) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 2.056s
+
+OK
+EXIT_CODE=0

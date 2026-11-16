@@ -1,0 +1,14 @@
+CORE03 test environment
+Windows: 11, 10.0.26300
+Python: 3.12.4
+PySide6: 6.8.3
+Qt: 6.8.3
+SQLite: 3.45.3
+Interpreter: D:\codex\zhangdeng-v2-win11-uat01\.venv-win11-uat\Scripts\python.exe
+PYTHONUTF8: unset
+PYTHONIOENCODING: utf-8 for V2 unittest runs; unset in final metadata probe
+Qt test platform: QT_QPA_PLATFORM=offscreen (programmatic only; no visible-window claim)
+Storage: fresh TemporaryDirectory SQLite databases and synthetic fixtures only
+V1 quick regression: PYTHONPATH=<repo>\src
+V1 v03c regression: PYTHONPATH=<repo>\src
+V09: v2\experiments\V09\zhangdeng_v2_archlab

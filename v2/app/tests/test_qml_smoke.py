@@ -14,6 +14,7 @@ from PySide6.QtTest import QTest
 
 from shell_bridge import ShellBridge
 from command_nav_bridge import CommandNavigationBridge
+from plan_preview_bridge import PlanPreviewBridge
 from workspace_core_bridge import WorkspaceCoreBridge
 
 
@@ -39,9 +40,11 @@ class QmlShellSmokeTests(unittest.TestCase):
             workspace_core=self.workspace_core,
             shell=self.bridge,
         )
+        self.plan_preview = PlanPreviewBridge()
         self.engine.rootContext().setContextProperty("shell", self.bridge)
         self.engine.rootContext().setContextProperty("workspaceCore", self.workspace_core)
         self.engine.rootContext().setContextProperty("commandNav", self.command_nav)
+        self.engine.rootContext().setContextProperty("planPreview", self.plan_preview)
         self.engine.addImportPath(str(APP_ROOT / "qml"))
         self.engine.load(QML_FILE.as_uri())
         self.assertTrue(

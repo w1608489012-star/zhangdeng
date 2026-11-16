@@ -1,0 +1,29 @@
+test_cancel_error_after_commit_is_verified_from_persisted_records (tests.test_plan_preview.PlanPreviewTests.test_cancel_error_after_commit_is_verified_from_persisted_records) ... ok
+test_default_main_import_does_not_load_v1_service_package (tests.test_plan_preview.PlanPreviewTests.test_default_main_import_does_not_load_v1_service_package) ... ok
+test_deleted_workspace_is_rejected_without_records (tests.test_plan_preview.PlanPreviewTests.test_deleted_workspace_is_rejected_without_records) ... ok
+test_dev_plan_lab_cli_requires_isolated_database_flag (tests.test_plan_preview.PlanPreviewTests.test_dev_plan_lab_cli_requires_isolated_database_flag) ... usage: main.py [--dev-isolated-db] [--dev-plan-lab]
+main.py: error: --dev-plan-lab requires --dev-isolated-db
+ok
+test_dirty_draft_previews_only_saved_version_and_marks_exclusion (tests.test_plan_preview.PlanPreviewTests.test_dirty_draft_previews_only_saved_version_and_marks_exclusion) ... ok
+test_disabled_workspace_is_rejected_without_records (tests.test_plan_preview.PlanPreviewTests.test_disabled_workspace_is_rejected_without_records) ... ok
+test_empty_workspace_is_rejected_before_any_plan_task_or_run (tests.test_plan_preview.PlanPreviewTests.test_empty_workspace_is_rejected_before_any_plan_task_or_run) ... ok
+test_explicit_plan_lab_factory_preserves_default_two_empty_workspaces (tests.test_plan_preview.PlanPreviewTests.test_explicit_plan_lab_factory_preserves_default_two_empty_workspaces) ... ok
+test_generation_is_explicit_idempotent_and_cancel_is_audited_without_execution (tests.test_plan_preview.PlanPreviewTests.test_generation_is_explicit_idempotent_and_cancel_is_audited_without_execution) ... ok
+test_page_leave_attempts_best_effort_cancel_for_unknown_not_yet_attempted (tests.test_plan_preview.PlanPreviewTests.test_page_leave_attempts_best_effort_cancel_for_unknown_not_yet_attempted) ... ok
+test_page_leave_cancels_an_unresolved_preview (tests.test_plan_preview.PlanPreviewTests.test_page_leave_cancels_an_unresolved_preview) ... ok
+test_partial_prepare_failure_is_inspected_and_safely_cancelled (tests.test_plan_preview.PlanPreviewTests.test_partial_prepare_failure_is_inspected_and_safely_cancelled) ... ok
+test_partial_prepare_failure_with_unverified_cleanup_locks_future_plans (tests.test_plan_preview.PlanPreviewTests.test_partial_prepare_failure_with_unverified_cleanup_locks_future_plans) ... ok
+test_path_and_raw_v1_details_are_never_in_display_dto (tests.test_plan_preview.PlanPreviewTests.test_path_and_raw_v1_details_are_never_in_display_dto) ... ok
+test_recheck_marks_plan_stale_after_version_or_permission_change (tests.test_plan_preview.PlanPreviewTests.test_recheck_marks_plan_stale_after_version_or_permission_change) ... ok
+test_unverified_cancel_becomes_unknown_and_is_not_retried (tests.test_plan_preview.PlanPreviewTests.test_unverified_cancel_becomes_unknown_and_is_not_retried) ... ok
+test_version_conflict_is_rejected_without_records_and_preserves_draft (tests.test_plan_preview.PlanPreviewTests.test_version_conflict_is_rejected_without_records_and_preserves_draft) ... ok
+test_dirty_draft_is_excluded_and_cancel_feedback_is_visible (tests.test_plan_preview_qml.PlanPreviewQmlSmokeTests.test_dirty_draft_is_excluded_and_cancel_feedback_is_visible) ... ok
+test_leaving_workspace_page_cancels_pending_plan (tests.test_plan_preview_qml.PlanPreviewQmlSmokeTests.test_leaving_workspace_page_cancels_pending_plan) ... ok
+test_page_does_not_generate_until_explicit_click_then_shows_v1_states (tests.test_plan_preview_qml.PlanPreviewQmlSmokeTests.test_page_does_not_generate_until_explicit_click_then_shows_v1_states) ... ok
+test_return_to_search_cancels_plan_and_preserves_query_source_and_draft (tests.test_plan_preview_qml.PlanPreviewQmlSmokeTests.test_return_to_search_cancels_plan_and_preserves_query_source_and_draft) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 4.987s
+
+OK
+EXIT_CODE=0

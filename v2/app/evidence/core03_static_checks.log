@@ -1,0 +1,4 @@
+COMMAND: & "D:\codex\zhangdeng-v2-win11-uat01\.venv-win11-uat\Scripts\python.exe" -m compileall -q domain\plan_preview.py plan_preview_bridge.py main.py workspace_core_bridge.py tests\test_plan_preview.py tests\test_plan_preview_qml.py
+PY_COMPILE_EXIT=0
+GIT_DIFF_CHECK_EXIT=0
+GIT_DIFF_CACHED_CHECK_EXIT=0

@@ -30,6 +30,7 @@ from domain.workspace_core import WorkspaceEditor, WorkspaceRepository  # noqa: 
 from domain.command_navigation import CommandNavigation  # noqa: E402
 from shell_bridge import ShellBridge  # noqa: E402
 from command_nav_bridge import CommandNavigationBridge  # noqa: E402
+from plan_preview_bridge import PlanPreviewBridge  # noqa: E402
 from workspace_core_bridge import WorkspaceCoreBridge  # noqa: E402
 
 
@@ -62,6 +63,7 @@ class WorkspaceCoreQmlSmokeTests(unittest.TestCase):
             self.core,
             self.shell,
         )
+        self.plan_preview = PlanPreviewBridge()
         self.engine = QQmlApplicationEngine()
         self.addCleanup(self._cleanup_engine)
         self.qml_warnings = []
@@ -71,6 +73,7 @@ class WorkspaceCoreQmlSmokeTests(unittest.TestCase):
         self.engine.rootContext().setContextProperty("shell", self.shell)
         self.engine.rootContext().setContextProperty("workspaceCore", self.core)
         self.engine.rootContext().setContextProperty("commandNav", self.command_nav)
+        self.engine.rootContext().setContextProperty("planPreview", self.plan_preview)
         self.engine.addImportPath(str(APP_ROOT / "qml"))
         self.engine.load((APP_ROOT / "qml" / "App.qml").as_uri())
         self.assertEqual(

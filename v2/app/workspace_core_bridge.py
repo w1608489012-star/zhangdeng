@@ -145,7 +145,7 @@ class _IsolatedResource:
             self.temporary_directory.cleanup()
 
 
-def create_isolated_bridge(repository_root) -> WorkspaceCoreBridge:
+def create_isolated_bridge(repository_root, *, include_plan_fixture: bool = False) -> WorkspaceCoreBridge:
     """Create a brand-new V1 LocalStore in a temporary folder with synthetic rows."""
     import sys
     import tempfile
@@ -167,7 +167,25 @@ def create_isolated_bridge(repository_root) -> WorkspaceCoreBridge:
         service = WorkspaceService(tasks)
         service.create_workspace("合成研究工作空间", "仅用于 V2 隔离配置验收。", [])
         service.create_workspace("合成只读样例", "无可执行目标；名称与说明可编辑。", [])
+        plan_workspace_id = None
+        if include_plan_fixture:
+            fixture_root = Path(temporary_directory.name) / "synthetic-plan-targets"
+            fixture_root.mkdir()
+            ready_path = fixture_root / "Synthetic Ready Target.exe"
+            blocked_path = fixture_root / "Synthetic Blocked Target.exe"
+            ready_path.write_bytes(b"synthetic non-runnable plan preview fixture\n")
+            blocked_path.write_bytes(b"synthetic blocked plan preview fixture\n")
+            ready_id = tasks.register_application(str(ready_path))
+            blocked_id = tasks.register_application(str(blocked_path))
+            tasks.set_application_enabled(blocked_id, False)
+            plan_workspace_id = service.create_workspace(
+                "合成启动前计划样例",
+                "两个合成目标；一个 V1 预检 ready，一个 disabled/blocked。",
+                [("application", ready_id), ("application", blocked_id)],
+            )
         editor = WorkspaceEditor(WorkspaceRepository(store, service))
+        if plan_workspace_id is not None:
+            editor.select_workspace(plan_workspace_id)
         bridge = WorkspaceCoreBridge(editor, tasks=tasks)
         bridge._isolated_resource = _IsolatedResource(store, tasks, temporary_directory)
         return bridge

@@ -7,6 +7,7 @@ import "../theme" as Theme
 Item {
     id: root
     objectName: "workspaceCorePage"
+    Component.onDestruction: planPreview.leavePage()
 
     ScrollView {
         anchors.fill: parent
@@ -253,6 +254,145 @@ Item {
                         Layout.fillWidth: true
                         warning: workspaceCore.dirty || workspaceCore.stale
                         text: workspaceCore.status
+                    }
+
+                    SectionCard {
+                        objectName: "workspacePlanCard"
+                        Layout.fillWidth: true
+                        title: "3 · 启动前计划预览"
+                        subtitle: planPreview.hasPreview
+                            ? planPreview.workspaceName + " · ID " + planPreview.workspaceIdShort
+                                + " · 已保存 v" + planPreview.workspaceVersion
+                            : "仅在用户显式点击后调用 V1 逐项预检。"
+
+                        StatusNotice {
+                            objectName: "planSideEffectNotice"
+                            Layout.fillWidth: true
+                            warning: true
+                            text: planPreview.enabled
+                                ? "生成预览会在隔离 SQLite 写入 task、run、逐项计划和权限审计；这不是无副作用查询。此处不会授权或执行。"
+                                : "计划预览需显式运行 --dev-isolated-db --dev-plan-lab；默认模式不加载 V1 数据库。"
+                        }
+
+                        StatusNotice {
+                            objectName: "planDraftExcludedNotice"
+                            visible: planPreview.draftExcluded
+                            Layout.fillWidth: true
+                            warning: true
+                            text: "未保存草稿不在计划中；本次预览只使用上方显示的已保存版本。"
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Button {
+                                objectName: "generateLaunchPlan"
+                                text: "生成启动前计划"
+                                highlighted: true
+                                enabled: planPreview.canGenerate
+                                    && workspaceCore.selectedId.length > 0
+                                    && workspaceCore.selectedEnabled
+                                    && workspaceCore.items.length > 0
+                                    && !workspaceCore.stale
+                                onClicked: planPreview.generate()
+                            }
+                            Button {
+                                objectName: "cancelLaunchPlan"
+                                text: "取消计划并核查"
+                                visible: planPreview.canCancel
+                                enabled: planPreview.canCancel
+                                onClicked: planPreview.cancelPlan()
+                            }
+                            Button {
+                                objectName: "recheckLaunchPlan"
+                                text: "复核计划状态"
+                                visible: planPreview.canRecheck
+                                enabled: planPreview.canRecheck
+                                onClicked: planPreview.recheck()
+                            }
+                            Item { Layout.fillWidth: true }
+                            Label {
+                                objectName: "planExecutionDisabledNotice"
+                                text: "CORE03 不接入执行"
+                                color: Theme.Palette.warningStatus
+                                font.pixelSize: 10
+                                font.weight: Font.DemiBold
+                            }
+                        }
+
+                        Label {
+                            objectName: "planDeviceNotice"
+                            visible: planPreview.hasPreview && planPreview.hasDeviceWarning
+                            Layout.fillWidth: true
+                            text: "V1 设备状态有提示；原始详情未显示。计划仍未授权、未执行。"
+                            color: Theme.Palette.warningMuted
+                            font.pixelSize: 10
+                            wrapMode: Text.Wrap
+                        }
+
+                        Repeater {
+                            model: planPreview.items
+                            delegate: Rectangle {
+                                required property var modelData
+                                objectName: "planItem_" + modelData.order
+                                Layout.fillWidth: true
+                                implicitHeight: 68
+                                radius: 9
+                                color: Theme.Palette.surfaceSoft
+                                border.color: modelData.state === "blocked" || modelData.state === "unknown"
+                                    ? Theme.Palette.borderWarning : Theme.Palette.borderSubtle
+
+                                ColumnLayout {
+                                    anchors.fill: parent
+                                    anchors.margins: 10
+                                    spacing: 4
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        Label {
+                                            text: modelData.order + " · " + modelData.display_name
+                                            color: Theme.Palette.textPrimary
+                                            font.pixelSize: 11
+                                            font.weight: Font.DemiBold
+                                            Layout.fillWidth: true
+                                            elide: Text.ElideRight
+                                        }
+                                        Label {
+                                            text: modelData.target_type
+                                            color: Theme.Palette.dataSecondary
+                                            font.pixelSize: 9
+                                        }
+                                        Label {
+                                            objectName: "planItemState_" + modelData.order
+                                            text: modelData.state
+                                                + (modelData.result_category.length > 0
+                                                    ? " · " + modelData.result_category : "")
+                                            color: modelData.state === "ready"
+                                                ? Theme.Palette.successText
+                                                : modelData.state === "not_attempted"
+                                                    ? Theme.Palette.textMuted
+                                                    : Theme.Palette.warningStatus
+                                            font.pixelSize: 9
+                                            font.weight: Font.DemiBold
+                                        }
+                                    }
+                                    Label {
+                                        text: modelData.status_text
+                                        color: Theme.Palette.textSubtle
+                                        font.pixelSize: 9
+                                        Layout.fillWidth: true
+                                        wrapMode: Text.Wrap
+                                    }
+                                }
+                            }
+                        }
+
+                        StatusNotice {
+                            objectName: "planPreviewStatus"
+                            Layout.fillWidth: true
+                            warning: planPreview.lifecycle === "unknown"
+                                || planPreview.lifecycle === "stale"
+                            text: planPreview.status
+                        }
                     }
                 }
             }

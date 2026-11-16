@@ -13,6 +13,7 @@ from PySide6.QtQml import QQmlApplicationEngine
 
 from shell_bridge import ShellBridge
 from command_nav_bridge import CommandNavigationBridge
+from plan_preview_bridge import PlanPreviewBridge
 from workspace_core_bridge import WorkspaceCoreBridge, create_isolated_bridge
 
 
@@ -23,17 +24,28 @@ def main() -> int:
         action="store_true",
         help="open the workspace page against a fresh temporary V1 LocalStore database",
     )
+    parser.add_argument(
+        "--dev-plan-lab",
+        action="store_true",
+        help="add synthetic ready/blocked plan targets; requires --dev-isolated-db",
+    )
     options, qt_args = parser.parse_known_args(sys.argv[1:])
+    if options.dev_plan_lab and not options.dev_isolated_db:
+        parser.error("--dev-plan-lab requires --dev-isolated-db")
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0], *qt_args])
     engine = QQmlApplicationEngine()
     bridge = ShellBridge()
     workspace_core = (
-        create_isolated_bridge(Path(__file__).resolve().parents[2])
+        create_isolated_bridge(
+            Path(__file__).resolve().parents[2],
+            include_plan_fixture=options.dev_plan_lab,
+        )
         if options.dev_isolated_db
         else WorkspaceCoreBridge()
     )
     navigator = None
+    plan_adapter = None
     if options.dev_isolated_db:
         from super_brain.quick_commands import QuickCommandService
         from domain.command_navigation import CommandNavigation
@@ -43,10 +55,21 @@ def main() -> int:
             workspace_core.editor.repository,
             workspace_core.editor,
         )
+        if options.dev_plan_lab:
+            from domain.plan_preview import PlanPreviewAdapter
+
+            plan_adapter = PlanPreviewAdapter(
+                workspace_core.editor.repository.workspace_service,
+                workspace_core.editor.repository,
+                workspace_core.editor,
+            )
     command_nav = CommandNavigationBridge(navigator, workspace_core, bridge)
+    plan_preview = PlanPreviewBridge(plan_adapter)
+    app.aboutToQuit.connect(plan_preview.shutdown)
     engine.rootContext().setContextProperty("shell", bridge)
     engine.rootContext().setContextProperty("workspaceCore", workspace_core)
     engine.rootContext().setContextProperty("commandNav", command_nav)
+    engine.rootContext().setContextProperty("planPreview", plan_preview)
     qml_path = Path(__file__).resolve().parent / "qml" / "App.qml"
     try:
         engine.load(QUrl.fromLocalFile(str(qml_path)))
@@ -55,6 +78,7 @@ def main() -> int:
             return 2
         return app.exec()
     finally:
+        plan_preview.shutdown()
         workspace_core.close()
 
 
