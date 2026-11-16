@@ -1,0 +1,93 @@
+name: Zhangdeng V2 V09 Qt Quick Windows native-engine smoke
+
+on:
+  push:
+    branches: [v2-upload-20261116]
+    paths:
+      - 'v2/experiments/V09/**'
+      - '.github/workflows/v2-native-smoke-v09.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zhangdeng-v2-v09-native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-qt-qml-smoke:
+    name: Windows Server Qt Quick native QML engine (offscreen)
+    runs-on: windows-2025
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: 'utf-8'
+      QT_QPA_PLATFORM: offscreen
+      QT_QUICK_BACKEND: software
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: v2/experiments/V09/zhangdeng_v2_archlab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run V09 cross-platform source tests
+        run: |
+          New-Item -ItemType Directory -Path evidence -Force | Out-Null
+          python -m unittest discover -s tests -q *> evidence/python_unit_windows_v09.log
+          if ($LASTEXITCODE -ne 0) { throw 'V09 Python test suite failed' }
+      - name: Install isolated PySide6 for real Qt Quick engine check
+        run: |
+          python -m pip install --disable-pip-version-check --no-input 'PySide6==6.8.3'
+          if ($LASTEXITCODE -ne 0) { throw 'PySide6 unavailable: no native GUI claim' }
+      - name: Instantiate actual QQuickWindow and validate QML page bindings
+        run: |
+          python -X utf8 qt_quick_pyside6/gui_smoke_v09.py > evidence/qt_qml_engine_v09.json
+          if ($LASTEXITCODE -ne 0) { throw 'Qt Quick QML smoke failed: see job log' }
+          python -c 'import json,pathlib; o=json.loads(pathlib.Path("evidence/qt_qml_engine_v09.json").read_text(encoding="utf-8-sig")); assert o["failed"]==0 and o["passed"]>=10 and o["window"]=="QQuickWindow" and o["interactive_windows11_uat"]=="NOT_RUN",o; print("Qt Quick engine smoke PASS",o["passed"])'
+          if ($LASTEXITCODE -ne 0) { throw 'Qt Quick evidence validation failed' }
+      - name: Preserve Qt Windows engine evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zhangdeng-v2-v09-windows-qt-engine-evidence
+          path: |
+            v2/experiments/V09/zhangdeng_v2_archlab/evidence/python_unit_windows_v09.log
+            v2/experiments/V09/zhangdeng_v2_archlab/evidence/qt_qml_engine_v09.json
+          retention-days: 14
+          if-no-files-found: warn
+
+  windows-tauri-frontend-only:
+    name: Windows TypeScript + Vite frontend build (NOT Tauri native app)
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: v2/experiments/V09/zhangdeng_v2_archlab/tauri_rust_ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install TypeScript and Vite (isolated lab only)
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund --package-lock=false
+          if ($LASTEXITCODE -ne 0) { throw 'npm install failed' }
+      - name: Compile Tauri candidate frontend (no Rust, no WebView2 GUI)
+        run: |
+          npm run build
+          if ($LASTEXITCODE -ne 0) { throw 'TS frontend build failed' }
+          if (-not (Test-Path dist/index.html)) { throw 'No frontend index.html emitted' }
+          'Tauri candidate V09 frontend compiled on Windows Server. NOT a native Tauri app build or GUI UAT.' | Set-Content -Path dist/BUILD_STATUS.txt -Encoding utf8
+      - name: Preserve frontend build evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zhangdeng-v2-v09-tauri-frontend-only
+          path: v2/experiments/V09/zhangdeng_v2_archlab/tauri_rust_ts/dist/
+          retention-days: 14
+          if-no-files-found: warn
