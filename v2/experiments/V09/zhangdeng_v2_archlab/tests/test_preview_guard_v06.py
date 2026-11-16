@@ -73,9 +73,9 @@ class PreviewGuardV06(unittest.TestCase):
         self.assertFalse(self.m.confirm_rename())
 
     def test_three_implementations_have_lab_preview_guards(self):
-        py=(ROOT/'qt_quick_pyside6/model.py').read_text()
-        ts=(ROOT/'tauri_rust_ts/src/state.ts').read_text()
-        cs=(ROOT/'winui3_net10/DemoState.cs').read_text()
+        py=(ROOT/'qt_quick_pyside6/model.py').read_text(encoding='utf-8')
+        ts=(ROOT/'tauri_rust_ts/src/state.ts').read_text(encoding='utf-8')
+        cs=(ROOT/'winui3_net10/DemoState.cs').read_text(encoding='utf-8')
         self.assertIn('def _valid_preview(',py)
         self.assertIn('function validPreview(',ts)
         self.assertIn('bool ValidPreview(',cs)

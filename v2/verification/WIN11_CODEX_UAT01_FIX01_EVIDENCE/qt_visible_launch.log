@@ -1,0 +1,12 @@
+{
+  "command": "existing .venv-win11-uat Python + qt_quick_pyside6/main.py",
+  "QT_QPA_PLATFORM_before": "unset",
+  "QT_QUICK_BACKEND_before": "unset",
+  "QT_QPA_PLATFORM_at_launch": "unset",
+  "QT_QUICK_BACKEND_at_launch": "unset",
+  "PYTHONUTF8_at_launch": "unset",
+  "PYTHONIOENCODING_at_launch": "unset",
+  "started": "2026-11-16 10:00:36 +08:00"
+}
+Working directory: V09 lab
+Launch: D:\codex\zhangdeng-v2-win11-uat01\.venv-win11-uat\Scripts\python.exe .\qt_quick_pyside6\main.py

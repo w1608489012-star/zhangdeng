@@ -44,7 +44,7 @@ class ContractTests(unittest.TestCase):
         self.assertTrue(self.m.dirty)
     def test_isolation_no_disk_operations(self):
         for path in [ROOT/'qt_quick_pyside6'/'model.py',ROOT/'qt_quick_pyside6'/'main.py']:
-            text=path.read_text()
+            text=path.read_text(encoding='utf-8')
             self.assertNotIn('os.rename(',text)
             self.assertNotIn('os.remove(',text)
             self.assertNotIn('subprocess.run(',text)

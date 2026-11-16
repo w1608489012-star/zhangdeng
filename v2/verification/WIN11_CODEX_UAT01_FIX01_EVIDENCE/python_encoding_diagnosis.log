@@ -1,0 +1,6 @@
+Python runtime: 3.12.4
+Default locale encoding: cp936
+UTF-8 mode: 0
+PYTHONUTF8: unset
+PYTHONIOENCODING: unset
+Source/config/fixture files are UTF-8; test reads must specify encoding=utf-8.
