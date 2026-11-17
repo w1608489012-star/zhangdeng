@@ -1,0 +1,9 @@
+V03B DIAGNOSTIC01 full read-only API trace run
+UTC=2026-11-17T10:07:13Z
+Remote source baseline=bcce4efd345c6da5f2679bf88eb43d7f9ee188bb; local source tree=e49ac96163fb89d6f39fc08f59030a301ccce94f
+V1 source blob=ede31e80300b7c4e62bc92016a5c2e67aee431c0; V03B test blob=ad7904a349e5156cd197039a69c3c3195646dbe5; pre/post blob IDs identical
+Python=3.12.4; 64-bit; Windows build=26300; token=AppContainer:true,elevated:false,admin_membership:UNKNOWN
+Command=python -B v2/construction/diagnostics/v03b_api_trace.py --all
+Trace=499 selected API events; instrumented run=38 run, 25 pass, 8 fail, 5 skip
+Wrapped native calls forward original arguments and returns; post-NTSTATUS handle metadata probes are read-only.
+{"errors": 0, "failures": 8, "run": 38, "skipped": 5, "successes": 25, "test": "all", "trace_events": 499}

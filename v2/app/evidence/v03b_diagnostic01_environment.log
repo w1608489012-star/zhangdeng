@@ -1,0 +1,11 @@
+V03B DIAGNOSTIC01 environment and helper compatibility
+UTC=2026-11-17T10:07:13Z
+Windows version=10.0.26300; Python=3.12.4; pointer_bits=64
+Token checker=PASS (read-only); is_app_container=true; is_elevated=false; is_administrator_member=UNKNOWN; eligible_process_token=false
+Windows account type in Settings=NOT_RUN; standard-user desktop session=NOT_RUN
+Synthetic test TEMP volume=NTFS; worktree volume=NTFS
+Legacy SOP target product SHA=642ce369793429629a29170f8dd5978396dc5760; not a current-source acceptance result.
+Legacy token-checker Git-content SHA-256=c804da3b6b4ba9338162c0b3635d236deb504963f2b625719e67f2a361673cd3; matches legacy manifest.
+Legacy NTSTATUS helper Git-content SHA-256=e927a8845bcc069bfbf66772549efc4e27eb9a68006e193b47de22ea1264a2b6; matches legacy manifest.
+Legacy helper CLI attempted but could not start because pytest is unavailable; no package installed. Current-source unittest observer recorded the API calls.
+Get-Volume/CIM=NOT_RUN (CIM unavailable); filesystem verified by read-only DriveInfo.
