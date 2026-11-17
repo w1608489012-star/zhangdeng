@@ -1,0 +1,17 @@
+test_cancel_audit_mismatch_is_not_verified_and_json_fields_stay_private (test_file_task_history.FileTaskHistoryAdapterTests.test_cancel_audit_mismatch_is_not_verified_and_json_fields_stay_private) ... FAIL
+
+======================================================================
+FAIL: test_cancel_audit_mismatch_is_not_verified_and_json_fields_stay_private (test_file_task_history.FileTaskHistoryAdapterTests.test_cancel_audit_mismatch_is_not_verified_and_json_fields_stay_private)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_file_task_history.py", line 302, in test_cancel_audit_mismatch_is_not_verified_and_json_fields_stay_private
+    self.assertEqual(self.history.selected_detail["verification"], "inconsistent")
+AssertionError: 'insufficient' != 'inconsistent'
+- insufficient
++ inconsistent
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.837s
+
+FAILED (failures=1)

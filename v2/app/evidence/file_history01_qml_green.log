@@ -1,0 +1,6 @@
+test_refresh_and_history_selection_are_reachable_at_both_target_sizes (test_file_task_history_qml.FileTaskHistoryQmlTests.test_refresh_and_history_selection_are_reachable_at_both_target_sizes) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.884s
+
+OK

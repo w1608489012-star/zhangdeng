@@ -490,6 +490,140 @@ Item {
                     }
                 }
             }
+
+            SectionCard {
+                objectName: "fileTaskHistoryCard"
+                visible: fileTaskHistory.enabled
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                Layout.bottomMargin: 24
+                title: "本次临时会话的文件历史"
+                subtitle: "只读取搜索、预览与取消记录；历史事实不代表当前授权，也不提供文件操作。"
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Button {
+                        objectName: "fileTaskHistoryRefreshButton"
+                        text: "刷新历史"
+                        enabled: fileTaskHistory.canRefresh
+                        onClicked: fileTaskHistory.refresh()
+                    }
+                    Item { Layout.fillWidth: true }
+                    Label {
+                        objectName: "fileTaskHistoryLimitNotice"
+                        visible: fileTaskHistory.hasMore
+                        text: "仅显示最近 20 条"
+                        color: Theme.Palette.dataSecondary
+                        font.pixelSize: 10
+                    }
+                }
+
+                Label {
+                    objectName: "fileTaskHistoryStatus"
+                    text: fileTaskHistory.status
+                    color: Theme.Palette.textMuted
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+
+                ListView {
+                    id: fileHistoryList
+                    objectName: "fileTaskHistoryEntries"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: contentHeight > 0 ? Math.min(260, contentHeight) : 0
+                    model: fileTaskHistory.entries
+                    clip: true
+                    spacing: 6
+                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+
+                    delegate: Button {
+                        required property var modelData
+                        required property int index
+                        objectName: "fileTaskHistoryEntry_" + index
+                        width: fileHistoryList.width
+                        implicitHeight: 68
+                        activeFocusOnTab: true
+                        onClicked: fileTaskHistory.selectEntry(modelData.selection_key)
+                        contentItem: ColumnLayout {
+                            spacing: 3
+                            Label {
+                                text: modelData.kind + " · " + modelData.occurred_at
+                                    + " · " + modelData.task_status
+                                color: Theme.Palette.textPrimary
+                                font.pixelSize: 10
+                                font.weight: Font.DemiBold
+                                wrapMode: Text.Wrap
+                                Layout.fillWidth: true
+                            }
+                            Label {
+                                text: modelData.directory_label + " · " + modelData.verification_label
+                                    + " · " + modelData.summary
+                                color: modelData.verification === "verified"
+                                    ? Theme.Palette.dataSecondary : Theme.Palette.warningText
+                                font.pixelSize: 9
+                                wrapMode: Text.Wrap
+                                Layout.fillWidth: true
+                            }
+                        }
+                    }
+                }
+
+                ColumnLayout {
+                    objectName: "fileTaskHistoryDetail"
+                    visible: Object.keys(fileTaskHistory.selectedDetail).length > 0
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Label {
+                        objectName: "fileTaskHistoryDetailHeading"
+                        text: fileTaskHistory.selectedDetail.kind + " · "
+                            + fileTaskHistory.selectedDetail.task_status + " · "
+                            + fileTaskHistory.selectedDetail.verification_label
+                        color: Theme.Palette.textPrimary
+                        font.pixelSize: 11
+                        font.weight: Font.DemiBold
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Label {
+                        objectName: "fileTaskHistoryDetailSummary"
+                        text: fileTaskHistory.selectedDetail.directory_label + " · "
+                            + fileTaskHistory.selectedDetail.summary
+                        color: Theme.Palette.dataSecondary
+                        font.pixelSize: 10
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Label {
+                        objectName: "fileTaskHistoryDetailCounts"
+                        text: (fileTaskHistory.selectedDetail.kind === "文件搜索"
+                            ? "匹配结果 " : "预览条目 ")
+                            + fileTaskHistory.selectedDetail.item_count
+                            + " · 计划 " + fileTaskHistory.selectedDetail.plan_status
+                            + " · 任务事件 " + fileTaskHistory.selectedDetail.event_count
+                            + " · 权限记录 " + fileTaskHistory.selectedDetail.audit_count
+                        color: Theme.Palette.textSubtle
+                        font.pixelSize: 9
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Label {
+                        objectName: "fileTaskHistoryDetailNotice"
+                        text: fileTaskHistory.selectedDetail.history_notice
+                        color: Theme.Palette.warningText
+                        font.pixelSize: 9
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Button {
+                        objectName: "fileTaskHistoryClearSelectionButton"
+                        text: "收起详情"
+                        activeFocusOnTab: true
+                        onClicked: fileTaskHistory.clearSelection()
+                    }
+                }
+            }
         }
     }
 

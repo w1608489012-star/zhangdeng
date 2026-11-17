@@ -1,0 +1,2 @@
+warning: in the working copy of 'v2/app/domain/file_task_history.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v2/app/tests/test_file_task_history.py', LF will be replaced by CRLF the next time Git touches it

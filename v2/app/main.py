@@ -18,6 +18,7 @@ from workspace_history_bridge import WorkspaceHistoryBridge
 from workspace_core_bridge import WorkspaceCoreBridge, create_isolated_bridge
 from file_search_bridge import FileSearchBridge
 from file_rename_preview_bridge import FileRenamePreviewBridge
+from file_task_history_bridge import FileTaskHistoryBridge
 
 
 def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = False) -> SessionMode:
@@ -120,9 +121,11 @@ def main() -> int:
     command_nav = CommandNavigationBridge(navigator, workspace_core, bridge)
     file_search_adapter = None
     file_rename_adapter = None
+    file_task_history_adapter = None
     if options.dev_file_lab:
         from domain.file_search import FileSearchAdapter
         from domain.file_rename_preview import FileRenamePreviewAdapter
+        from domain.file_task_history import FileTaskHistoryAdapter
 
         file_search_adapter = FileSearchAdapter(
             workspace_core.tasks,
@@ -136,11 +139,18 @@ def main() -> int:
             isolated_root=workspace_core.isolated_root,
         )
         workspace_core.register_resource_closer(file_rename_adapter.close)
+        file_task_history_adapter = FileTaskHistoryAdapter(
+            workspace_core.tasks.store, file_search_adapter,
+            isolated_root=workspace_core.isolated_root,
+        )
+        workspace_core.register_resource_closer(file_task_history_adapter.close)
     file_search = FileSearchBridge(file_search_adapter, bridge)
     file_rename_preview = FileRenamePreviewBridge(file_rename_adapter, file_search, bridge)
+    file_task_history = FileTaskHistoryBridge(file_task_history_adapter, file_search)
     app.aboutToQuit.connect(plan_preview.shutdown)
     app.aboutToQuit.connect(file_rename_preview.shutdown)
     app.aboutToQuit.connect(file_search.shutdown)
+    app.aboutToQuit.connect(file_task_history.shutdown)
     engine.rootContext().setContextProperty("shell", bridge)
     engine.rootContext().setContextProperty("workspaceCore", workspace_core)
     engine.rootContext().setContextProperty("commandNav", command_nav)
@@ -148,6 +158,7 @@ def main() -> int:
     engine.rootContext().setContextProperty("workspaceHistory", workspace_history)
     engine.rootContext().setContextProperty("fileSearch", file_search)
     engine.rootContext().setContextProperty("fileRenamePreview", file_rename_preview)
+    engine.rootContext().setContextProperty("fileTaskHistory", file_task_history)
     qml_path = Path(__file__).resolve().parent / "qml" / "App.qml"
     try:
         engine.load(QUrl.fromLocalFile(str(qml_path)))
@@ -158,6 +169,7 @@ def main() -> int:
     finally:
         file_rename_preview.shutdown()
         file_search.shutdown()
+        file_task_history.shutdown()
         plan_preview.shutdown()
         workspace_core.close()
 

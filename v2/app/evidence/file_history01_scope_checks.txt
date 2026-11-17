@@ -1,0 +1,7 @@
+V1 src/tests changes: none
+Forbidden task/rename mutator names in adapter/bridge: none
+FILE-HISTORY01 evidence absolute Windows paths: none
+Human visible GUI acceptance: NOT_RUN
+V03B eight failures: inherited UNRESOLVED; not rerun in read-only batch
+Python compileall: PASS
+git diff --check: PASS

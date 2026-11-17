@@ -30,6 +30,7 @@ from domain.file_rename_preview import FileRenamePreviewAdapter  # noqa: E402
 from command_nav_bridge import CommandNavigationBridge  # noqa: E402
 from file_search_bridge import FileSearchBridge  # noqa: E402
 from file_rename_preview_bridge import FileRenamePreviewBridge  # noqa: E402
+from file_task_history_bridge import FileTaskHistoryBridge  # noqa: E402
 from plan_preview_bridge import PlanPreviewBridge  # noqa: E402
 from shell_bridge import ShellBridge  # noqa: E402
 from workspace_history_bridge import WorkspaceHistoryBridge  # noqa: E402
@@ -81,10 +82,12 @@ class FileSearchQmlTests(unittest.TestCase):
         self.shell.navigate("files")
         self.bridge = FileSearchBridge(self.adapter, self.shell)
         self.rename_bridge = FileRenamePreviewBridge(self.rename_adapter, self.bridge, self.shell)
+        self.history_bridge = FileTaskHistoryBridge(None)
         self.engine = QQmlEngine()
         context = self.engine.rootContext()
         context.setContextProperty("fileSearch", self.bridge)
         context.setContextProperty("fileRenamePreview", self.rename_bridge)
+        context.setContextProperty("fileTaskHistory", self.history_bridge)
         component = QQmlComponent(
             self.engine,
             QUrl.fromLocalFile(str(APP_ROOT / "qml" / "pages" / "FilesPage.qml")),
@@ -399,6 +402,7 @@ class FileSearchQmlTests(unittest.TestCase):
         plan_preview = PlanPreviewBridge(None)
         workspace_history = WorkspaceHistoryBridge(None)
         file_rename_preview = FileRenamePreviewBridge(None)
+        file_task_history = FileTaskHistoryBridge(None)
         context.setContextProperty(
             "commandNav", command_nav,
         )
@@ -406,6 +410,7 @@ class FileSearchQmlTests(unittest.TestCase):
         context.setContextProperty("workspaceHistory", workspace_history)
         context.setContextProperty("fileSearch", self.bridge)
         context.setContextProperty("fileRenamePreview", file_rename_preview)
+        context.setContextProperty("fileTaskHistory", file_task_history)
         component = QQmlComponent(engine, QUrl.fromLocalFile(str(APP_ROOT / "qml" / "App.qml")))
         root = component.create(context)
         if root is None:
@@ -419,6 +424,7 @@ class FileSearchQmlTests(unittest.TestCase):
         self.assertIsNotNone(root.findChild(QQuickItem, "fileSearchResultsCard"))
         root.close()
         file_rename_preview.shutdown()
+        file_task_history.shutdown()
         root.deleteLater()
         engine.clearComponentCache()
         engine.deleteLater()
