@@ -37,11 +37,29 @@ FIX01 开始时 GitHub 远端 HEAD：`de1fe76d916fac7a84914492f223d0e30233d620`�
 
 完整日志见 `file_history01_fix01_v2_all.log`、`file_history01_fix01_v1_*.log`、`file_history01_fix01_v09.log`；环境、查询计划和静态边界检查见同前缀证据文件。
 
+## 远端树与干净 worktree 验证
+
+GitHub 远端源码提交为 `f7f3912a86b5f505e095d89010c2ba77d070b3f9`，父提交为本轮基线 `de1fe76d916fac7a84914492f223d0e30233d620`，tree SHA 为 `8e2b76e96efd8bdec1f5e4c54724ececbc630d55`。远端递归 tree 读回 1,657 条且 `truncated=false`；本批 22 个变更文件的 blob SHA 全部与本地提交一致。
+
+原生 Git fetch/clone 受当前 Git 凭据助手启动边界阻挡，故无法生成真正由 Git 原生远端 fetch/clone 得到的 checkout。为做等效源码验证，在新目录建立 detached clean worktree：本地提交 `b4b46228975f956cd830d67c2d53ed3f742afa9a` 的 tree SHA 与上述 GitHub 远端提交 tree 完全相同；验证前后工作树均 clean。此结果证明验证的是与远端相同的源码树，**不代表 Git 原生远端检出通过**。
+
+| 干净等效源码树验证 | 结果 | 日志 |
+|---|---:|---|
+| 导入 `FileTaskHistoryAdapter`、`FileSearchAdapter` | 通过，退出码 0 | `file_history01_fix01_clean_import.log` |
+| `--dev-isolated-db --dev-file-lab` 启动初始化与 QML 加载 | 通过，退出码 0；使用临时 SQLite，替换 Qt 事件循环为立即返回，不是可见 GUI 验收 | `file_history01_fix01_clean_filelab_init.log` |
+| V2 全量 | 195 项：194 通过、1 跳过，退出码 0 | `file_history01_fix01_clean_v2_all_final.log` |
+| V1 快捷命令 / V03C / V04C | 19 / 32 / 31 项通过，退出码均为 0 | `file_history01_fix01_clean_v1_*.log` |
+| V1 文件搜索定向 | 6 项：5 通过、1 项因 Windows 符号链接策略跳过，退出码 0 | `file_history01_fix01_clean_v1_file_search.log` |
+| V09 回归 | 80 项：50 通过、30 平台跳过，退出码 0 | `file_history01_fix01_clean_v09.log` |
+| `compileall` / 提交差异 `git diff HEAD^ HEAD --check` | 均通过，退出码 0 | `file_history01_fix01_clean_compileall.log`、`file_history01_fix01_clean_diff_check.log` |
+
+上述离屏 FILE-LAB 初始化和自动化/QML 测试不是人工可见 Qt GUI 测试；人工可见 GUI 验收仍为 **NOT_RUN**。
+
 ## Git 原生远端检出限制
 
 本轮先执行 Git 原生 `fetch`。网络权限获准前第一次因 DNS 无法解析 `github.com` 退出 128；获准本轮网络权限后再次执行，仍因打包 Git 的 `sh.exe` 无法启动 Git Credential Manager（`NtCreateDirectoryObject ... 0xC0000022`），随后终端提示被禁用而退出 128。现有配置 helper 为 `manager`，当前 PATH 没有独立 GCM 或 GitHub CLI。完整脱敏输出与命令见 [`file_history01_fix01_git_native_failure.txt`](../app/evidence/file_history01_fix01_git_native_failure.txt) 及 `file_history01_fix01_git_fetch_attempt.log`。未打印或写出任何凭据，未安装工具，也未提权。
 
-因此本批**不声称 Git 原生远端 fetch/clone 或其干净检出通过**。推送后将用 GitHub API 核对远端完整 tree 与本批 blob，并在 tree 完全一致的新 detached clean worktree 中运行功能初始化和全量回归；这属于等效源码验证，不冒称原生远端检出。该剩余限制会保留在最终交付报告中。
+因此本批**不声称 Git 原生远端 fetch/clone 或其干净检出通过**。源码提交通过已连接的 GitHub 仓库接口写入指定分支，并完成上述完整 tree、blob 与 clean worktree 的等效源码核验；原生 Git 凭据助手限制仍是本批未消除的环境限制。完整错误输出见 `file_history01_fix01_git_fetch_attempt.log`，脱敏摘要见 `file_history01_fix01_git_native_failure.txt`。
 
 ## 边界与风险
 
@@ -52,4 +70,4 @@ FIX01 开始时 GitHub 远端 HEAD：`de1fe76d916fac7a84914492f223d0e30233d620`�
 
 ## 推送记录
 
-源码、测试与证据已完成本地验证，正在推送指定分支。实际远端源码提交 SHA、最终分支 HEAD、tree/blob 读回和干净等效源码验证结果将在推送后补录；未获授权做任何合并或发布。
+源码与首批 RED/GREEN 证据已推送到指定分支。远端源码提交 SHA：`f7f3912a86b5f505e095d89010c2ba77d070b3f9`；等效源码 tree SHA：`8e2b76e96efd8bdec1f5e4c54724ececbc630d55`。本报告及远端干净验证日志作为后续证据提交；最终分支 HEAD 在完成该证据提交后读回并在交付回复中报告。未获授权做任何合并或发布。

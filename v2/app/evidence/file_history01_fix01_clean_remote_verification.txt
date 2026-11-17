@@ -1,0 +1,33 @@
+FILE-HISTORY01-FIX01 remote-source clean-worktree verification
+Repository: w1608489012-star/zhangdeng
+Branch: v2-file-history01-readonly-audit
+GitHub ref at verification: f7f3912a86b5f505e095d89010c2ba77d070b3f9
+Remote commit parent: de1fe76d916fac7a84914492f223d0e30233d620
+Remote commit tree SHA: 8e2b76e96efd8bdec1f5e4c54724ececbc630d55
+Remote recursive tree: 1657 entries; truncated=false
+Changed paths checked against local Git blob SHA: 22; mismatches=0
+
+Native Git fetch/clone: BLOCKED; see file_history01_fix01_git_native_failure.txt.
+Equivalent clean source worktree: created detached from local commit
+b4b46228975f956cd830d67c2d53ed3f742afa9a; worktree tree SHA exactly equals
+the GitHub remote tree above. This is not a native GitHub fetch/clone checkout.
+Git status before tests: clean (empty porcelain output).
+Git status after tests and static checks: clean (empty porcelain output).
+
+Adapter imports: FileTaskHistoryAdapter PASS; FileSearchAdapter PASS; exit=0.
+FILE-LAB initialization: --dev-isolated-db --dev-file-lab test PASS; QML loaded,
+temporary SQLite and synthetic fixtures only; Qt event loop patched to return;
+this was a programmatic/offscreen initialization, not a visible GUI test; exit=0.
+V2 full suite: 195 run; 194 passed; 1 skipped; 0 failed; exit=0.
+V1 quick commands: 19 passed; exit=0.
+V1 V03C: 32 passed; exit=0.
+V1 V04C: 31 passed; exit=0.
+V1 file-search focused: 6 run; 5 passed; 1 symlink-policy skip; exit=0.
+V09: 80 run; 50 passed; 30 platform skips; 0 failed; exit=0.
+Python compileall: PASS; exit=0.
+Committed change whitespace check (git diff HEAD^ HEAD --check): PASS; exit=0.
+
+V03B native rename execution failures: UNRESOLVED.
+Human-visible Windows Qt GUI acceptance: NOT_RUN.
+No V1 main/src/original tests changed. No user files, formal database, or real
+rename execution used. No system tool installed or elevated action performed.
