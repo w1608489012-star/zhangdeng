@@ -1,0 +1,29 @@
+FILE-CORE02-FIX01 targeted GREEN
+UTC=2026-11-17T08:35:47.632768+00:00
+Python=3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]
+QT_QPA_PLATFORM=offscreen
+[1] exit=0
+$ <ABSOLUTE_PATH> -m unittest test_file_rename_preview.FileRenamePreviewAdapterTests.test_v1_preview_is_persisted_verifies_cancel_and_never_changes_synthetic_files test_file_rename_preview.FileRenamePreviewAdapterTests.test_all_rejected_preview_creates_no_fabricated_task test_file_rename_preview.FileRenamePreviewAdapterTests.test_verified_cancel_clears_current_items_and_keeps_audited_history_summary test_file_rename_preview.FileRenamePreviewAdapterTests.test_reselecting_source_cancels_and_hides_current_plan_without_losing_history test_file_rename_preview.FileRenamePreviewAdapterTests.test_failed_new_plan_does_not_reuse_cancelled_preview_or_conflict_counts test_file_rename_preview.FileRenamePreviewAdapterTests.test_cancel_mismatch_keeps_plan_unknown_and_blocks_source_changes -v
+test_v1_preview_is_persisted_verifies_cancel_and_never_changes_synthetic_files (test_file_rename_preview.FileRenamePreviewAdapterTests.test_v1_preview_is_persisted_verifies_cancel_and_never_changes_synthetic_files) ... ok
+test_all_rejected_preview_creates_no_fabricated_task (test_file_rename_preview.FileRenamePreviewAdapterTests.test_all_rejected_preview_creates_no_fabricated_task) ... ok
+test_verified_cancel_clears_current_items_and_keeps_audited_history_summary (test_file_rename_preview.FileRenamePreviewAdapterTests.test_verified_cancel_clears_current_items_and_keeps_audited_history_summary) ... ok
+test_reselecting_source_cancels_and_hides_current_plan_without_losing_history (test_file_rename_preview.FileRenamePreviewAdapterTests.test_reselecting_source_cancels_and_hides_current_plan_without_losing_history) ... ok
+test_failed_new_plan_does_not_reuse_cancelled_preview_or_conflict_counts (test_file_rename_preview.FileRenamePreviewAdapterTests.test_failed_new_plan_does_not_reuse_cancelled_preview_or_conflict_counts) ... ok
+test_cancel_mismatch_keeps_plan_unknown_and_blocks_source_changes (test_file_rename_preview.FileRenamePreviewAdapterTests.test_cancel_mismatch_keeps_plan_unknown_and_blocks_source_changes) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 7.114s
+
+OK
+
+[2] exit=0
+$ <ABSOLUTE_PATH> -m unittest test_file_search_qml.FileSearchQmlTests.test_qml_mouse_preview_and_cancel_at_900x650 test_file_search_qml.FileSearchQmlTests.test_qml_mouse_shows_partial_conflict_then_cancels_at_900x650 test_file_search_qml.FileSearchQmlTests.test_qml_separates_cancelled_history_from_failed_current_preview test_file_search_qml.FileSearchQmlTests.test_qml_unverified_cancel_keeps_current_plan_evidence_visible -v
+test_qml_mouse_preview_and_cancel_at_900x650 (test_file_search_qml.FileSearchQmlTests.test_qml_mouse_preview_and_cancel_at_900x650) ... ok
+test_qml_mouse_shows_partial_conflict_then_cancels_at_900x650 (test_file_search_qml.FileSearchQmlTests.test_qml_mouse_shows_partial_conflict_then_cancels_at_900x650) ... ok
+test_qml_separates_cancelled_history_from_failed_current_preview (test_file_search_qml.FileSearchQmlTests.test_qml_separates_cancelled_history_from_failed_current_preview) ... ok
+test_qml_unverified_cancel_keeps_current_plan_evidence_visible (test_file_search_qml.FileSearchQmlTests.test_qml_unverified_cancel_keeps_current_plan_evidence_visible) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 12.542s
+
+OK

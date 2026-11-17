@@ -112,7 +112,12 @@ class FileRenamePreviewAdapterTests(unittest.TestCase):
         self.assertTrue(self.rename.cancel_preview())
         self.assertEqual(self.rename.lifecycle, "cancelled")
         self.assertTrue(self.rename.cancellation_verified)
-        self.assertEqual(self.rename.plan_version, 1)
+        self.assertEqual(self.rename.plan_version, 0)
+        self.assertEqual(self.rename.historical_plan_version, 1)
+        self.assertEqual(self.rename.items, ())
+        self.assertEqual(self.rename.conflict_count, 0)
+        self.assertEqual(self.rename.omitted_count, 0)
+        self.assertFalse(self.rename.conflict_count_known)
         self.assertEqual(self.store.get_task(task_id)["status"], "cancelled")
         self.assertEqual(self.store.file_operation_plan(task_id)["state"], "cancelled")
         self.assertEqual(
@@ -156,8 +161,59 @@ class FileRenamePreviewAdapterTests(unittest.TestCase):
         self.assertTrue(self.rename.set_rule("prefix", "", ""))
         self.assertFalse(self.rename.generate_preview())
         self.assertEqual(self.rename.lifecycle, "conflict")
+        self.assertFalse(self.rename.conflict_count_known)
         self.assertEqual(len(self._rename_tasks()), tasks_before)
         self.assertFalse(self.rename.has_unresolved_plan)
+
+    def test_verified_cancel_clears_current_items_and_keeps_audited_history_summary(self):
+        self._select("alpha.txt", "beta.md")
+        self.assertTrue(self.rename.set_rule("prefix", "new-", ""))
+        self.assertTrue(self.rename.generate_preview(), self.rename.status)
+        self.assertEqual(self.rename.conflict_count, 1)
+        self.assertEqual(self.rename.omitted_count, 1)
+        task_id = str(self._rename_tasks()[0][0])
+
+        self.assertTrue(self.rename.cancel_preview())
+        self.assertEqual(self.rename.items, ())
+        self.assertEqual(self.rename.plan_version, 0)
+        self.assertEqual(self.rename.conflict_count, 0)
+        self.assertEqual(self.rename.omitted_count, 0)
+        self.assertFalse(self.rename.conflict_count_known)
+        self.assertEqual(self.rename.historical_plan_version, 1)
+        self.assertEqual(self.rename.historical_conflict_count, 1)
+        self.assertEqual(self.rename.historical_omitted_count, 1)
+        self.assertTrue(self.rename.historical_conflict_count_known)
+        self.assertEqual(self.store.get_task(task_id)["status"], "cancelled")
+        self.assertEqual(self.store.file_operation_plan(task_id)["state"], "cancelled")
+
+    def test_reselecting_source_cancels_and_hides_current_plan_without_losing_history(self):
+        self._select("alpha.txt", "beta.md")
+        self.assertTrue(self.rename.generate_preview(), self.rename.status)
+        alpha = next(row for row in self.search.results if row["name"] == "alpha.txt")
+
+        self.assertTrue(self.search.toggle_result_selection(alpha["selection_key"], False))
+        self.assertEqual(self.rename.lifecycle, "cancelled")
+        self.assertEqual(self.rename.items, ())
+        self.assertEqual(self.rename.plan_version, 0)
+        self.assertEqual(self.rename.historical_plan_version, 1)
+        self.assertTrue(self.rename.cancellation_verified)
+
+    def test_failed_new_plan_does_not_reuse_cancelled_preview_or_conflict_counts(self):
+        self._select("alpha.txt")
+        self.assertTrue(self.rename.generate_preview(), self.rename.status)
+        task_id = str(self._rename_tasks()[0][0])
+        self.assertTrue(self.rename.cancel_preview())
+        self.assertTrue(self.rename.set_rule("prefix", "new-", ""))
+
+        self.assertFalse(self.rename.generate_preview())
+        self.assertEqual(self.rename.lifecycle, "conflict")
+        self.assertFalse(self.rename.has_current_plan)
+        self.assertEqual(self.rename.items, ())
+        self.assertFalse(self.rename.conflict_count_known)
+        self.assertEqual(self.rename.historical_plan_version, 1)
+        self.assertTrue(self.rename.historical_conflict_count_known)
+        self.assertEqual(self.store.get_task(task_id)["status"], "cancelled")
+        self.assertEqual(len(self._rename_tasks()), 1)
 
     def test_no_change_reserved_and_illegal_targets_are_rejected_without_plan(self):
         self._select("alpha.txt")
@@ -194,6 +250,8 @@ class FileRenamePreviewAdapterTests(unittest.TestCase):
             self.assertFalse(self.rename.cancel_preview())
             self.assertEqual(self.rename.lifecycle, "unknown")
             self.assertFalse(self.rename.cancellation_verified)
+            self.assertTrue(self.rename.items)
+            self.assertTrue(self.rename.has_current_plan)
             self.assertFalse(self.rename.guard_before_source_change())
             old_keyword = self.search.keyword
             self.search.update_keyword("blocked-change")

@@ -1,0 +1,14 @@
+FILE-CORE02-FIX01 static checks
+UTC=2026-11-17T08:45:35.010790+00:00
+Python=3.12.4
+$ python -m compileall -q v2/app
+exit=0
+$ git diff --check
+exit=0
+warning: in the working copy of 'v2/construction/FILE_CORE02_REPORT.md', LF will be replaced by CRLF the next time Git touches it
+$ git diff --cached --check
+exit=0
+$ git diff --name-only <BASE> -- src
+exit=0
+Absolute Windows paths remaining across current test logs=0
+RESULT=PASS

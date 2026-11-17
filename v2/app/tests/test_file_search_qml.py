@@ -6,6 +6,7 @@ import sys
 import threading
 import time
 import unittest
+from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("QT_QUICK_BACKEND", "software")
@@ -249,7 +250,10 @@ class FileSearchQmlTests(unittest.TestCase):
         self._click(cancel)
         self.assertEqual(self.rename_bridge.lifecycle, "cancelled")
         self.assertTrue(self.rename_bridge.cancellationVerified)
-        self.assertEqual(self.rename_bridge.planVersion, version)
+        self.assertEqual(self.rename_bridge.planVersion, 0)
+        self.assertEqual(self.rename_bridge.historicalPlanVersion, version)
+        self.assertFalse(self._item("fileRenamePreviewItems").property("visible"))
+        self.assertIn("历史计划", self._item("fileRenamePreviewHistory").property("text"))
         self.assertIn("已核验", self._item("fileRenamePreviewStatus").property("text"))
         self.assertEqual((self.window.width(), self.window.height()), (900, 650))
 
@@ -305,11 +309,77 @@ class FileSearchQmlTests(unittest.TestCase):
         self._click(cancel)
         self.assertEqual(self.rename_bridge.lifecycle, "cancelled")
         self.assertTrue(self.rename_bridge.cancellationVerified)
-        self.assertEqual(self.rename_bridge.planVersion, version)
+        self.assertEqual(self.rename_bridge.planVersion, 0)
+        self.assertEqual(self.rename_bridge.historicalPlanVersion, version)
+        self.assertFalse(self._item("fileRenamePreviewItems").property("visible"))
         self.assertEqual((self.window.width(), self.window.height()), (900, 650))
         self.assertTrue((rename_root / "alpha.txt").exists())
         self.assertTrue((rename_root / "beta.md").exists())
         self.assertTrue((rename_root / "new-alpha.txt").exists())
+
+    def test_qml_separates_cancelled_history_from_failed_current_preview(self):
+        rename_directory = next(
+            row for row in self.adapter._directories
+            if Path(row.canonical_path).name == "rename-preview"
+        )
+        self.bridge.selectDirectory(rename_directory.selection_index)
+        self.bridge.changed.emit()
+        self._click(self._item("fileSearchButton"))
+        self._wait_for("completed")
+        row = next(item for item in self.bridge.results if item["name"] == "alpha.txt")
+        self.bridge.toggleResultSelection(row["selection_key"], True)
+
+        self.rename_bridge.generatePreview()
+        self.assertEqual(self.rename_bridge.lifecycle, "awaiting_authorization")
+        version = self.rename_bridge.planVersion
+        self.assertGreater(version, 0)
+        self.assertTrue(self._item("fileRenamePreviewItems").property("visible"))
+        self.rename_bridge.cancelPreview()
+
+        self.assertEqual(self.rename_bridge.lifecycle, "cancelled")
+        self.assertEqual(self.rename_bridge.planVersion, 0)
+        self.assertEqual(self.rename_bridge.historicalPlanVersion, version)
+        self.assertFalse(self._item("fileRenamePreviewItems").property("visible"))
+        history = self._item("fileRenamePreviewHistory").property("text")
+        self.assertIn(f"历史计划版本 {version}", history)
+        self.assertIn("取消并核验", history)
+
+        self.rename_bridge.setRule("prefix", "new-", "")
+        self.rename_bridge.generatePreview()
+        self.assertEqual(self.rename_bridge.lifecycle, "conflict")
+        current = self._item("fileRenamePreviewSummary").property("text")
+        self.assertIn("本次未生成计划", current)
+        self.assertIn("冲突数量未核验", current)
+        self.assertNotIn("冲突 0 项", current)
+        self.assertFalse(self._item("fileRenamePreviewItems").property("visible"))
+        self.assertIn(f"历史计划版本 {version}", self._item("fileRenamePreviewHistory").property("text"))
+
+    def test_qml_unverified_cancel_keeps_current_plan_evidence_visible(self):
+        rename_directory = next(
+            row for row in self.adapter._directories
+            if Path(row.canonical_path).name == "rename-preview"
+        )
+        self.bridge.selectDirectory(rename_directory.selection_index)
+        self.bridge.changed.emit()
+        self._click(self._item("fileSearchButton"))
+        self._wait_for("completed")
+        row = next(item for item in self.bridge.results if item["name"] == "alpha.txt")
+        self.bridge.toggleResultSelection(row["selection_key"], True)
+        self.rename_bridge.generatePreview()
+        self.assertEqual(self.rename_bridge.lifecycle, "awaiting_authorization")
+        items_before = self.rename_bridge.items
+
+        with patch.object(self.core.tasks, "cancel_file_plan", return_value=None):
+            self.rename_bridge.cancelPreview()
+
+        self.assertEqual(self.rename_bridge.lifecycle, "unknown")
+        self.assertFalse(self.rename_bridge.cancellationVerified)
+        self.assertTrue(self.rename_bridge.hasCurrentPlan)
+        self.assertFalse(self.rename_bridge.canGenerate)
+        self.assertEqual(self.rename_bridge.items, items_before)
+        self.assertTrue(self._item("fileRenamePreviewItems").property("visible"))
+        self.assertIn("当前临时计划版本", self._item("fileRenamePreviewSummary").property("text"))
+        self.assertIn("未知", self._item("fileRenamePreviewStatus").property("text"))
 
     def _scroll_to_item(self, flickable, item, target_y):
         QTest.qWait(30)
