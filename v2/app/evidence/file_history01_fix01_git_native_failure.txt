@@ -1,0 +1,13 @@
+FILE-HISTORY01-FIX01 native Git fetch attempts
+Repository ref: origin/v2-file-history01-readonly-audit
+Command: git fetch origin refs/heads/v2-file-history01-readonly-audit:refs/remotes/origin/v2-file-history01-readonly-audit
+GIT_TERMINAL_PROMPT=0; no token or credential was printed.
+Attempt 1, before turn network permission was granted:
+fatal: unable to access 'https://github.com/w1608489012-star/zhangdeng.git/': Could not resolve host: github.com
+exit=128
+Attempt 2, after turn network permission was granted:
+1 [main] sh ... usr/bin/sh.exe: fatal NtCreateDirectoryObject(\BaseNamedObjects\msys-2.0S5-534e4dcf7692c70c): 0xC0000022
+error: waitpid for git credential-manager get failed: No child processes
+fatal: could not read Username for 'https://github.com': terminal prompts disabled
+exit=128
+Existing configured helper is `manager`; no standalone `git-credential-manager` command or `gh` CLI is available on PATH. Direct native fetch remains blocked by the environment's Windows Git helper process boundary.

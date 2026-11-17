@@ -84,9 +84,9 @@ class FileTaskHistoryAdapterTests(unittest.TestCase):
         self.assertTrue(self.rename.cancel_preview(), self.rename.status)
         return search_task_id, task_id
 
-    def _seed_completed_search(self, task_id, matches, *, created_at=None):
+    def _seed_completed_search(self, task_id, matches, *, created_at=None, target_path=None):
         directory_id = int(self.rename_scope.directory_id)
-        target_path = str(self.rename_root)
+        target_path = str(target_path or self.rename_root)
         self.store.create_task(
             task_id, "file.search", origin="user", target_path=target_path,
             created_at=created_at,
@@ -276,6 +276,60 @@ class FileTaskHistoryAdapterTests(unittest.TestCase):
         self.assertTrue(all(row["kind"] == "文件搜索" for row in self.history.entries))
         self.assertNotIn("workspace-history-excluded", repr(self.history.entries))
         self.assertNotIn("outside-synthetic-root", repr(self.history.entries))
+
+    def test_newer_unregistered_file_tasks_do_not_hide_older_scoped_history(self):
+        now = datetime.now(timezone.utc)
+        self._seed_completed_search("older-valid-file-search", 7, created_at=now)
+        unregistered = self.core.isolated_root / "not-a-registered-synthetic-directory"
+        for index in range(25):
+            self._seed_completed_search(
+                f"newer-unregistered-search-{index:02d}", 1,
+                created_at=now + timedelta(seconds=index + 1),
+                target_path=unregistered,
+            )
+
+        self.assertTrue(self.history.refresh())
+        self.assertEqual(len(self.history.entries), 1)
+        self.assertFalse(self.history.has_more)
+        self.assertIn("匹配 7 项", self.history.entries[0]["summary"])
+
+    def test_more_than_twenty_owned_records_sets_has_more_after_scope_filter(self):
+        now = datetime.now(timezone.utc)
+        for index in range(21):
+            self._seed_completed_search(
+                f"owned-search-over-limit-{index:02d}", index,
+                created_at=now + timedelta(seconds=index),
+            )
+
+        self.assertTrue(self.history.refresh())
+        self.assertEqual(len(self.history.entries), 20)
+        self.assertTrue(self.history.has_more)
+
+    def test_exactly_twenty_owned_records_do_not_set_has_more(self):
+        now = datetime.now(timezone.utc)
+        for index in range(20):
+            self._seed_completed_search(
+                f"owned-search-exact-limit-{index:02d}", index,
+                created_at=now + timedelta(seconds=index),
+            )
+
+        self.assertTrue(self.history.refresh())
+        self.assertEqual(len(self.history.entries), 20)
+        self.assertFalse(self.history.has_more)
+
+    def test_unregistered_file_tasks_are_not_counted_as_more_history(self):
+        now = datetime.now(timezone.utc)
+        unregistered = self.core.isolated_root / "another-unregistered-directory"
+        for index in range(25):
+            self._seed_completed_search(
+                f"unregistered-only-search-{index:02d}", 1,
+                created_at=now + timedelta(seconds=index),
+                target_path=unregistered,
+            )
+
+        self.assertTrue(self.history.refresh())
+        self.assertEqual(self.history.entries, ())
+        self.assertFalse(self.history.has_more)
 
     def test_cancel_audit_mismatch_is_not_verified_and_json_fields_stay_private(self):
         self._run_cancelled_preview()

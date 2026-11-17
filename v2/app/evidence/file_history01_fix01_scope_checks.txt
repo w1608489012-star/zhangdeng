@@ -1,0 +1,7 @@
+V1 src/tests changes: none
+SQL ownership filter uses registered directory id + canonical path bind parameters; result LIMIT=21
+Python compileall: PASS
+git diff --check: PASS
+V03B eight native failures: UNRESOLVED; not rerun
+Human visible GUI acceptance: NOT_RUN
+Git-native fetch after network grant: BLOCKED by bundled sh/Git Credential Manager process start error; no credential printed

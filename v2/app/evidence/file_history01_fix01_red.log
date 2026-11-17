@@ -1,0 +1,25 @@
+test_newer_unregistered_file_tasks_do_not_hide_older_scoped_history (test_file_task_history.FileTaskHistoryAdapterTests.test_newer_unregistered_file_tasks_do_not_hide_older_scoped_history) ... FAIL
+test_more_than_twenty_owned_records_sets_has_more_after_scope_filter (test_file_task_history.FileTaskHistoryAdapterTests.test_more_than_twenty_owned_records_sets_has_more_after_scope_filter) ... ok
+test_exactly_twenty_owned_records_do_not_set_has_more (test_file_task_history.FileTaskHistoryAdapterTests.test_exactly_twenty_owned_records_do_not_set_has_more) ... ok
+test_unregistered_file_tasks_are_not_counted_as_more_history (test_file_task_history.FileTaskHistoryAdapterTests.test_unregistered_file_tasks_are_not_counted_as_more_history) ... FAIL
+
+======================================================================
+FAIL: test_newer_unregistered_file_tasks_do_not_hide_older_scoped_history (test_file_task_history.FileTaskHistoryAdapterTests.test_newer_unregistered_file_tasks_do_not_hide_older_scoped_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_file_task_history.py", line 292, in test_newer_unregistered_file_tasks_do_not_hide_older_scoped_history
+    self.assertEqual(len(self.history.entries), 1)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_unregistered_file_tasks_are_not_counted_as_more_history (test_file_task_history.FileTaskHistoryAdapterTests.test_unregistered_file_tasks_are_not_counted_as_more_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_file_task_history.py", line 332, in test_unregistered_file_tasks_are_not_counted_as_more_history
+    self.assertFalse(self.history.has_more)
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.996s
+
+FAILED (failures=2)

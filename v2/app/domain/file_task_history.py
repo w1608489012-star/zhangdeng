@@ -39,9 +39,13 @@ _PLAN_STATUS_LABELS = {
     "completed": "已完成",
     "failed": "未完成",
 }
-_TASKS_SQL = """SELECT task_id, skill_id, status, target_path, created_at_utc, result_json
-                 FROM tasks WHERE skill_id IN (?, ?)
-                 ORDER BY created_at_utc DESC, task_id DESC LIMIT ?"""
+_TASKS_SQL = """SELECT task.task_id, task.skill_id, task.status, task.target_path,
+                        task.created_at_utc, task.result_json
+                 FROM tasks AS task
+                 JOIN file_directories AS directory
+                   ON directory.canonical_path = task.target_path
+                 WHERE task.skill_id IN (?, ?) AND ({scope_predicate})
+                 ORDER BY task.created_at_utc DESC, task.task_id DESC LIMIT ?"""
 _EVENTS_SQL = """SELECT previous_status, status, event_name, occurred_at_utc, details_json
                   FROM task_events WHERE task_id = ?
                   ORDER BY occurred_at_utc, id LIMIT ?"""
@@ -529,14 +533,37 @@ class FileTaskHistoryAdapter:
             return False
         connection = self.store.connection
         before = int(connection.total_changes)
-        rows = list(connection.execute(_TASKS_SQL, (*_ALLOWED_SKILLS, _PAGE_LIMIT + 1)))
-        has_more = len(rows) > _PAGE_LIMIT
+        scope_pairs = [
+            (directory_id, str(scope))
+            for directory_id, (scope, _label, _recursive) in self._scopes.items()
+            if not self._contains_reparse_component(scope)
+        ]
+        if scope_pairs:
+            scope_predicate = " OR ".join(
+                "(directory.id = ? AND directory.canonical_path = ?)"
+                for _ in scope_pairs
+            )
+            query = _TASKS_SQL.format(scope_predicate=scope_predicate)
+            scope_parameters = tuple(
+                value for directory_id, path in scope_pairs for value in (directory_id, path)
+            )
+            rows = list(connection.execute(
+                query, (*_ALLOWED_SKILLS, *scope_parameters, _PAGE_LIMIT + 1),
+            ))
+        else:
+            rows = []
         views: list[dict[str, object]] = []
         keys: dict[str, tuple[str, str]] = {}
-        for task in rows[:_PAGE_LIMIT]:
+        has_more = False
+        ownership_changed = False
+        for task in rows:
             built = self._build_entry(task)
             if built is None:
-                continue
+                ownership_changed = True
+                break
+            if len(views) == _PAGE_LIMIT:
+                has_more = True
+                break
             view, internal = built
             views.append(view)
             keys[str(view["selection_key"])] = internal
@@ -547,6 +574,13 @@ class FileTaskHistoryAdapter:
             self._selected = {}
             self._has_more = False
             self._status = "读取期间数据库发生变化；本次结果未展示，请稍后刷新。"
+            return False
+        if ownership_changed:
+            self._entries = ()
+            self._keys = {}
+            self._selected = {}
+            self._has_more = False
+            self._status = "合成目录归属在读取期间变化；本次列表未展示，请重新刷新。"
             return False
         self._entries = tuple(views)
         self._keys = keys
