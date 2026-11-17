@@ -4,6 +4,10 @@
 分支：`v2-file-core01-readonly-search`
 范围：V2 临时隔离实验；没有修改 V1 `main`、`src/` 或正式数据库。
 
+## 交付完整性更正（FILE-CORE01-FIX01）
+
+先前提交 `3b0e4af9bd098439855712d2c7aeac7d281ef60f` 中，`v2/app/domain/file_search.py` 实际只有一个换行符。该提交后的测试证据不足以证明远端提交包含适配器源码；本报告中的原始实现测试结果由干净远端检出重新验证，完整性修复与归因见 [`FILE_CORE01_FIX01_REPORT.md`](FILE_CORE01_FIX01_REPORT.md)。
+
 ## 已完成
 
 - 增加显式 `--dev-file-lab` 入口。它必须与 `--dev-isolated-db` 一起使用，并与 `--dev-plan-lab` 互斥。默认合成模式、普通隔离数据库模式和计划实验模式不会启用文件扫描或导入文件搜索适配器。

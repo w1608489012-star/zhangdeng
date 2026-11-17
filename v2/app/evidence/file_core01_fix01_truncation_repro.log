@@ -1,0 +1,9 @@
+COMMAND: reproduce the invalid pathlib newline write followed by the exact normalizer sequence on one synthetic TemporaryDirectory file
+ENV: Python 3.12.4; PYTHONUTF8=0 PYTHONIOENCODING=utf-8
+exception=ValueError:illegal newline value: \n
+bytes_before=43
+bytes_after_invalid_write=0
+lines_seen_by_normalizer=0
+bytes_after_normalizer=1
+final_bytes_repr=b'\n'
+EXIT_CODE=0

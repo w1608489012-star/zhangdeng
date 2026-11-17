@@ -1,0 +1,8 @@
+COMMAND: import FileSearchAdapter from clean detached worktree (PYTHONPATH=src;v2/app)
+ENV: PYTHONUTF8=0 PYTHONIOENCODING=utf-8
+SOURCE: clean detached worktree at 87b467708e1c9ee1d507fd1ad66fc0b68173258a
+adapter_import=PASS
+adapter_module=v2/app/domain/file_search.py
+adapter_class=FileSearchAdapter
+filelab_mode=isolated_filelab
+EXIT_CODE=0

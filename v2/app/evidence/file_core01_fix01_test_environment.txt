@@ -1,0 +1,12 @@
+Host registry ProductName: Windows 10 Pro
+Host registry CurrentBuild: 26300
+Python: 3.12.4
+PySide6: 6.8.3
+Qt: 6.8.3
+SQLite: 3.45.3
+PYTHONUTF8=0
+PYTHONIOENCODING=utf-8
+V2 QML/startup probes: QT_QPA_PLATFORM=offscreen; QT_QUICK_BACKEND=software
+Current clean worktree: D:\codex\zhangdeng-v2-file-core01-clean-verify-87b4677 at 87b467708e1c9ee1d507fd1ad66fc0b68173258a
+V03B baseline worktree: D:\codex\zhangdeng-v2-file-core01-v03b-baseline-ec8718b at ec8718b48a37a5927a90ac9f1e8a77a0f8abf111
+Both clean worktrees had empty git status before and after their tests.

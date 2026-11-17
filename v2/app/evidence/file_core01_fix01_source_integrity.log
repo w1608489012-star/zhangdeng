@@ -1,0 +1,15 @@
+Before correction:
+  branch commit: 3b0e4af9bd098439855712d2c7aeac7d281ef60f
+  file: v2/app/domain/file_search.py
+  blob: 8b137891791fe96927ad78e64b0aad7bded08bdc
+  byte count: 1 (single LF)
+
+Recovered implementation from local Git object storage, normalized only the final newline,
+and pushed as:
+  source correction commit: 87b467708e1c9ee1d507fd1ad66fc0b68173258a
+  file blob: c52f4799a737298bb61540e5fe80838334efcb89
+  byte count: 32677
+  adapter declaration: line 61
+  recovered source object: b47dcb59d1cfe32e001bb2bf2084875f165df52f (32678 bytes before terminal-newline normalization)
+
+The source index blob and working-tree hash in the independent clean checkout matched.

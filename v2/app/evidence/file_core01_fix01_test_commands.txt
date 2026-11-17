@@ -1,0 +1,50 @@
+PowerShell Python executable:
+  $python = 'D:\codex\zhangdeng-v2-win11-uat01\.venv-win11-uat\Scripts\python.exe'
+Common environment for all commands:
+  $env:PYTHONUTF8='0'; $env:PYTHONIOENCODING='utf-8'
+
+Clean current worktree: D:\codex\zhangdeng-v2-file-core01-clean-verify-87b4677
+Clean baseline worktree: D:\codex\zhangdeng-v2-file-core01-v03b-baseline-ec8718b
+
+1. Standalone import probe (cwd=current clean worktree):
+  $env:PYTHONPATH='src;v2/app'
+  & $python -c "from domain.file_search import FileSearchAdapter; print(FileSearchAdapter.__name__)"
+  The recorded probe also verifies the imported module path and resolve_session_mode(..., file_lab=True).
+
+2. App initialization probe (cwd=current clean worktree):
+  QT_QPA_PLATFORM=offscreen; QT_QUICK_BACKEND=software
+  Invoke main() with sys.argv=['main.py','--dev-isolated-db','--dev-file-lab'] and
+  unittest.mock.patch.object(QGuiApplication,'exec',return_value=0).
+  This loads the QML root and returns through normal cleanup without entering the event loop.
+
+3. V2 full suite (cwd=current clean worktree):
+  $env:QT_QPA_PLATFORM='offscreen'; $env:QT_QUICK_BACKEND='software'
+  & $python -m unittest discover -s v2/app/tests -v
+  Result: 152 tests; 151 pass, 1 skip; exit code 0.
+
+4. V03B baseline/current comparison (run once in each worktree, identical command):
+  $env:PYTHONPATH='src'
+  & $python -m unittest discover -s tests -p test_v03b.py -v
+  Result on both: 38 tests; 8 failures, 5 skips; exit code 1. Exact cases are in
+  file_core01_fix01_v03b_comparison.txt and the sanitized paired logs.
+
+5. Additional V1 regressions (cwd=current clean worktree; PYTHONPATH=src):
+  & $python -m unittest discover -s tests -p test_sb005b_quick_commands.py -v
+  & $python -m unittest discover -s tests -p test_v03c.py -v
+  & $python -m unittest discover -s tests -p test_v04c.py -v
+
+6. V1 file-search focused cases (cwd=current clean worktree; PYTHONPATH=src;tests):
+  & $python -m unittest test_v03b.FileSkillsTests.test_search_filters_metadata_sorts_and_paginates_without_reading_contents test_v03b.FileSkillsTests.test_search_cancellation_depth_entry_and_result_limits test_v03b.FileSkillsTests.test_search_skips_symbolic_links_and_rejects_directory_escape test_v03b.FileSkillsTests.test_search_skill_rechecks_directory_grant_after_queueing test_v03b.FileSkillsTests.test_search_uses_current_recursive_grant_after_queueing test_v03b.FileSkillsTests.test_search_request_is_one_shot_and_cancelled_result_is_recorded -v
+
+7. V09 regression (cwd=v2/experiments/V09/zhangdeng_v2_archlab; TEMP/TMP pointed to
+   a newly created child directory inside that V09 worktree, removed after the run):
+  & $python -m unittest discover -s tests -v
+
+8. Integrity reproduction (cwd=main evidence checkout):
+  In a new tempfile.TemporaryDirectory file, call Path.write_text(..., newline=r"\n"),
+  catch ValueError, then run the same splitlines/join/write_bytes normalizer. The log
+  records 43 bytes before, 0 after the invalid write, and 1 byte after normalization.
+
+9. Static checks (cwd=current clean worktree):
+  & $python -m compileall -q v2/app
+  git diff --check

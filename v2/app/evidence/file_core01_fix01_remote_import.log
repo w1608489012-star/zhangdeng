@@ -1,0 +1,8 @@
+SOURCE: clean detached worktree at 87b467708e1c9ee1d507fd1ad66fc0b68173258a
+ENV: PYTHONUTF8=0 PYTHONIOENCODING=utf-8
+Traceback (most recent call last):
+  File "<string>", line 5, in <module>
+  File "D:\codex\zhangdeng-v2-file-core01-clean-verify-87b4677\v2\app\domain\file_search.py", line 15, in <module>
+    from super_brain.coordination import SchedulingWait
+ModuleNotFoundError: No module named 'super_brain'
+EXIT_CODE=1

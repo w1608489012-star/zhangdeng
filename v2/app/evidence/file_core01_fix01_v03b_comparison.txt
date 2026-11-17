@@ -1,0 +1,26 @@
+V03B same-environment baseline comparison
+Environment: Python 3.12.4 / same PySide6 environment, PYTHONUTF8=0, PYTHONIOENCODING=utf-8, PYTHONPATH=src
+Command on both worktrees: python -m unittest discover -s tests -p test_v03b.py -v
+Baseline commit: ec8718b48a37a5927a90ac9f1e8a77a0f8abf111
+Current source-fix commit: 87b467708e1c9ee1d507fd1ad66fc0b68173258a
+Baseline: 38 tests; failures/skips=(8, 5); WinError6 references=1
+Current: 38 tests; failures/skips=(8, 5); WinError6 references=1
+Failing test names identical: True
+Failed tests:
+- test_concurrent_repeated_request_claims_only_once
+- test_cross_service_revocation_timeout_does_not_claim_success
+- test_duplicate_confirmed_request_is_rejected_and_written_once
+- test_partial_failure_records_each_item_and_stops_after_permission_revoke
+- test_permission_revoke_waits_until_current_file_operation_finishes
+- test_recovery_requires_inspection_and_fresh_confirmation
+- test_rename_rules_preserve_extensions_and_preview_matches_result
+- test_windows_short_path_alias_keeps_rename_authorized_and_identity_checked
+Skipped test names identical: True
+Skipped tests:
+- test_case_sensitive_directory_keeps_case_distinct_rename_targets
+- test_case_sensitive_sibling_is_outside_authorized_root
+- test_directory_registration_refuses_files_roots_unc_and_reparse_points
+- test_hard_linked_source_is_rejected_for_rename
+- test_search_skips_symbolic_links_and_rejects_directory_escape
+Classification: the same eight failures occur on the pre-FILE-CORE01 baseline, so they are not caused by the V2 FILE-CORE01 source change.
+The V03B failures are rename-oriented V1 tests. Test setup creates its workspace and files under tempfile.TemporaryDirectory. One failure records WinError 6 (invalid handle); common cause is not proven. The runner uses an AppContainer temporary path, so environment restrictions are plausible, but this evidence cannot separate those restrictions from a pre-existing V1 rename defect.
