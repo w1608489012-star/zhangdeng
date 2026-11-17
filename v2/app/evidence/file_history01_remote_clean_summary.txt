@@ -1,0 +1,10 @@
+Remote GitHub branch at source/evidence validation: faae3a0ef53106b21b0022c0e38705ecabd282d4
+Remote source tree SHA: 59a805c16a5d24ef965fda01f592b73f3576f9bd
+GitHub recursive tree: 1630 entries, not truncated; 24 changed blobs matched local Git blob SHAs
+Clean detached worktree local commit: 1061464d92eddae5ff2d5a5b24096257b049cb66
+Clean worktree source tree matched remote tree; clean before and after tests
+Clean worktree V2: 191 run, 190 pass, 1 skip; exit 0
+Clean worktree V1 quick/V03C/V04C: 19/32/31 pass
+Clean worktree V1 file search: 6 run, 5 pass, 1 symlink capability skip
+Clean worktree V09: 80 run, 50 pass, 30 platform skips; exit 0
+Git-native fetch/clone unavailable in prior attempt because Windows Git Credential Manager process could not start; verification used GitHub API tree/blob identity plus a detached clean checkout of identical tree

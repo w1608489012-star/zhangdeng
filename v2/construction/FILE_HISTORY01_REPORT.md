@@ -40,8 +40,14 @@ V03B 既有 8 项 Windows 原生重命名执行失败继续保持 **UNRESOLVED**
 - 未安装系统级工具，未提权，未访问正式数据库、个人文件或目录；未执行任何文件重命名。
 - V1 的真实预览与取消接口在合成隔离库中会写入 task/plan/event/audit，这是为验收历史关联而生成的测试事实；本历史浏览功能本身不写库。
 - 核验结论只代表本次隔离数据库中可读到的历史事实；未知、缺失或相互矛盾的记录不会被升级成成功或当前授权。
-- 远端推送、远端 tree/blob 读回及干净目录复核将在提交后补录；Windows Git 凭据助手在本执行环境的直接 fetch 曾无法启动，因此不得把 API 树核对冒称为 Git 原生 clone。
+- 远端 GitHub 分支上的文件已读回并校验。远端 GitHub API 的完整树未截断（1630 项）；本批 24 个修改路径的 blob SHA 与本地提交树全部一致。为做干净目录测试，使用了 detached clean worktree，工作树干净且 tree SHA 与远端相同；但它不是通过 Git 原生 `fetch/clone` 建立的远端提交检出，原因见下文。
 
 ## 交付
 
-源码、测试、脱敏日志与本报告将提交到 `v2-file-history01-readonly-audit`。远端实际提交 SHA 与远端干净源码验证结果在推送后追加记录；最终分支不合并、不发布，V2 技术路线不冻结。
+## 推送与干净源码复核
+
+- GitHub 分支 `v2-file-history01-readonly-audit` 起始 HEAD 为 `4cacaacf7680b74d1c9b75167cffc800c6789e32`。源码、测试与首份报告已推送，源码/证据提交 SHA：`faae3a0ef53106b21b0022c0e38705ecabd282d4`；该提交 tree 为 `59a805c16a5d24ef965fda01f592b73f3576f9bd`。
+- 推送后通过 GitHub API 读回分支 HEAD 和完整 tree；tree 包含 1630 个条目且未截断，24 个本批路径的远端 blob SHA 均与提交内容一致。逐项及树摘要见 [`file_history01_remote_clean_summary.txt`](../app/evidence/file_history01_remote_clean_summary.txt)。
+- 隔离的 detached clean worktree 位于该提交的本地镜像提交 `1061464d92eddae5ff2d5a5b24096257b049cb66`，其 tree SHA 与 GitHub 远端完全一致；测试前后工作树均干净。此目录执行了 adapter 导入、显式 FILE-LAB 初始化、V2 全量 191 项及 V1/V09 回归，详见 `file_history01_remote_clean_*.log`。其中 V2 191 项为 190 通过、1 跳过；V1 快捷命令/V03C/V04C 为 19/32/31 项全通过；V1 文件搜索 5 通过、1 项符号链接能力跳过；V09 为 50 通过、30 项平台跳过。
+- Windows Git 凭据助手在执行环境无法启动，直接 `git fetch/clone` 不可用；因此本次没有把 detached worktree 冒称为 Git 原生远端 clone。远端 branch/tree/blob 均以 GitHub API 读回确认，干净目录测试的源码与远端 tree/blob 完全一致。
+- 本报告随后单独追加上述真实远端 SHA 与复核结果；最终分支 HEAD 会由推送后的 GitHub ref 读回确认并在交付响应中报告。分支不合并、不发布，V2 技术路线不冻结。
