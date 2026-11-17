@@ -32,11 +32,11 @@ _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
     ),
     "isolated_filelab": (
         "临时文件搜索实验",
-        "当前使用专属临时数据库与合成目录；初始化会登记合成目录及其授权状态。显式搜索才会扫描文件名和元数据，"
-        "并在临时数据库写入搜索任务与审计；"
-        "不会读取正文、修改目标文件或授予重命名权限。正常退出后清理；崩溃时不保证清理，也不能作为持久审计。"
-        "正式用户目录与正式数据库未接入。",
-        "元数据只读扫描 · 搜索写临时审计",
+        "当前使用专属临时数据库与合成目录；初始化会登记合成目录及各自授权状态。显式搜索才会扫描文件名和元数据，"
+        "并写入临时任务与搜索审计；只有单独标明可预览的合成目录，才允许显式生成 V1 重命名预览，"
+        "其任务、计划和取消审计写入同一临时数据库。不会读取正文、确认执行或修改文件。"
+        "正常退出后清理；崩溃时不保证清理，也不能作为持久审计。正式用户目录与正式数据库未接入。",
+        "合成目录 · 搜索与预览写临时记录",
     ),
 }
 
@@ -52,6 +52,7 @@ class ShellBridge(QObject):
         self.fixture = load_fixture()
         self.workspace = WorkspaceState.from_fixture(self.fixture)
         self._current_page = "home"
+        self._navigation_guard = None
 
     @Property(str, notify=changed)
     def sessionMode(self) -> str:
@@ -145,11 +146,28 @@ class ShellBridge(QObject):
     def homeRecentStatus(self) -> str:
         return self.fixture["home"]["recent_status"]
 
-    @Slot(str)
-    def navigate(self, route: str) -> None:
-        if route in ROUTES:
-            self._current_page = route
-            self.changed.emit()
+    @Slot(str, result=bool)
+    def navigate(self, route: str) -> bool:
+        if route not in ROUTES:
+            return False
+        if route != self._current_page and self._navigation_guard is not None:
+            if not self._navigation_guard():
+                return False
+        self._current_page = route
+        self.changed.emit()
+        return True
+
+    def prepare_navigation(self, route: str) -> bool:
+        """Run the page-leave guard before a bridge performs its own state change."""
+        if route not in ROUTES:
+            return False
+        if route == self._current_page or self._navigation_guard is None:
+            return True
+        return bool(self._navigation_guard())
+
+    def set_navigation_guard(self, guard) -> None:
+        """Install a narrow owner-side check before leaving a stateful page."""
+        self._navigation_guard = guard
 
     @Slot(str)
     def editName(self, value: str) -> None:

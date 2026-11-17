@@ -56,6 +56,14 @@ class FileSearchBridge(QObject):
                          if item["selection_index"] == self.adapter.selected_directory_index), None)
         return str(selected["authorization_status"]) if selected is not None else "未选择目录"
 
+    @Property(bool, notify=changed)
+    def selectedRenameEnabled(self) -> bool:
+        return bool(self.adapter and self.adapter.selected_directory_rename_enabled)
+
+    @Property(int, notify=changed)
+    def selectedCount(self) -> int:
+        return self.adapter.selected_count if self.adapter is not None else 0
+
     @Property(str, notify=changed)
     def keyword(self) -> str:
         return self.adapter.keyword if self.adapter is not None else ""
@@ -136,6 +144,12 @@ class FileSearchBridge(QObject):
             self.adapter.select_directory(selection_index)
             self.changed.emit()
             self._start_polling_if_needed()
+
+    @Slot(str, bool)
+    def toggleResultSelection(self, selection_key: str, selected: bool) -> None:
+        if self.adapter is not None:
+            self.adapter.toggle_result_selection(selection_key, selected)
+            self.changed.emit()
 
     @Slot(str)
     def updateKeyword(self, value: str) -> None:

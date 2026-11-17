@@ -1,14 +1,20 @@
 """PRODUCT-INTEGRATION01 session-mode contract tests."""
 
 import io
+import os
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 from unittest.mock import patch
 
 APP_ROOT = Path(__file__).resolve().parents[1]
+REPOSITORY_ROOT = APP_ROOT.parents[1]
+V1_SOURCE = REPOSITORY_ROOT / "src"
 if str(APP_ROOT) not in sys.path:
     sys.path.insert(0, str(APP_ROOT))
+if str(V1_SOURCE) not in sys.path:
+    sys.path.insert(0, str(V1_SOURCE))
 
 import main  # noqa: E402
 from shell_bridge import ShellBridge  # noqa: E402
@@ -49,6 +55,42 @@ class ProductIntegrationModeTests(unittest.TestCase):
                 main.main()
         self.assertEqual(incompatible.exception.code, 2)
 
+    def test_explicit_file_lab_initializes_the_search_and_rename_adapters(self):
+        script = f'''\
+import sys
+sys.path.insert(0, {str(APP_ROOT)!r})
+sys.path.insert(0, {str(V1_SOURCE)!r})
+import main
+from PySide6.QtGui import QGuiApplication
+from unittest.mock import patch
+from domain.file_search import FileSearchAdapter
+from domain.file_rename_preview import FileRenamePreviewAdapter
+with (
+    patch.object(sys, "argv", ["main.py", "--dev-isolated-db", "--dev-file-lab"]),
+    patch.object(QGuiApplication, "exec", return_value=0),
+    patch("domain.file_search.FileSearchAdapter", wraps=FileSearchAdapter) as search_factory,
+    patch("domain.file_rename_preview.FileRenamePreviewAdapter", wraps=FileRenamePreviewAdapter) as rename_factory,
+):
+    result = main.main()
+    assert result == 0, result
+    search_factory.assert_called_once()
+    rename_factory.assert_called_once()
+print("isolated_file_lab_initialization=PASS")
+'''
+        environment = os.environ.copy()
+        environment["QT_QPA_PLATFORM"] = "offscreen"
+        result = subprocess.run(
+            [sys.executable, "-c", script],
+            cwd=REPOSITORY_ROOT,
+            env=environment,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("isolated_file_lab_initialization=PASS", result.stdout)
+
     def test_shell_bridge_discloses_mode_database_effects_and_execution_boundary(self):
         cases = (
             (
@@ -66,8 +108,8 @@ class ProductIntegrationModeTests(unittest.TestCase):
             ),
             (
                 "isolated_filelab", "临时文件搜索实验", "专属临时数据库与合成目录",
-                "显式搜索才会扫描文件名和元数据，并在临时数据库写入搜索任务与审计",
-                "正式用户目录与正式数据库未接入", "修改目标文件",
+                "显式搜索才会扫描文件名和元数据",
+                "正式用户目录与正式数据库未接入", "修改文件",
             ),
         )
         for mode, label, home_phrase, effect_phrase, privacy_phrase, safety_phrase in cases:

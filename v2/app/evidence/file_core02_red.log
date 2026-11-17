@@ -1,0 +1,22 @@
+test_file_rename_preview (unittest.loader._FailedTest.test_file_rename_preview) ... ERROR
+
+======================================================================
+ERROR: test_file_rename_preview (unittest.loader._FailedTest.test_file_rename_preview)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_file_rename_preview
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "D:\codex\zhangdeng-v2-file-core02-rename-preview\v2\app\tests\test_file_rename_preview.py", line 18, in <module>
+    from domain.file_rename_preview import FileRenamePreviewAdapter  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'domain.file_rename_preview'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

@@ -80,7 +80,7 @@ class FileSearchAdapterTests(unittest.TestCase):
     def test_directory_refresh_and_editing_search_conditions_do_not_create_tasks(self):
         initial_tasks = self._task_count()
         initial_changes = self.store.connection.total_changes
-        self.assertEqual(len(self.adapter.directories), 4)
+        self.assertEqual(len(self.adapter.directories), 5)
         self.assertTrue(self.adapter.refresh_directories())
         self.adapter.update_keyword("报告")
         self.adapter.update_extension_filter(".txt,.md")
@@ -89,7 +89,8 @@ class FileSearchAdapterTests(unittest.TestCase):
         for record in self.adapter.directories:
             self.assertEqual(
                 set(record),
-                {"selection_index", "label", "authorization_status", "search_enabled", "recursive", "scope_label"},
+                {"selection_index", "label", "authorization_status", "search_enabled", "recursive",
+                 "scope_label", "rename_preview_enabled"},
             )
             self.assertNotIn("path", record)
             self.assertNotIn("directory_id", record)

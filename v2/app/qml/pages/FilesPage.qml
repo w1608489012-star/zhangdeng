@@ -14,7 +14,10 @@ Item {
         anchors.fill: parent
         clip: true
         contentWidth: availableWidth
-        ScrollBar.vertical.policy: ScrollBar.AsNeeded
+        ScrollBar.vertical: ScrollBar {
+            objectName: "fileSearchVerticalScrollBar"
+            policy: ScrollBar.AsNeeded
+        }
 
         ColumnLayout {
             id: pageColumn
@@ -39,7 +42,7 @@ Item {
                     }
                     Label {
                         text: fileSearch.enabled
-                            ? "只读取已授权合成目录中的文件名与基本信息。"
+                            ? "仅读取合成目录中的文件名与基本信息；重命名预览权限与搜索授权分开核对。"
                             : "此模式尚未接入搜索；不会扫描任何目录。"
                         color: Theme.Palette.textMuted
                         font.pixelSize: 11
@@ -55,7 +58,7 @@ Item {
                     Label {
                         id: modeLabel
                         anchors.centerIn: parent
-                        text: fileSearch.enabled ? "临时文件搜索实验" : "功能演示"
+                        text: fileSearch.enabled ? "临时文件实验" : "功能演示"
                         color: Theme.Palette.warningMuted
                         font.pixelSize: 10
                     }
@@ -67,7 +70,7 @@ Item {
                 Layout.leftMargin: 24
                 Layout.rightMargin: 24
                 text: fileSearch.enabled
-                    ? "搜索只读取文件名和元数据，不读取正文，也不会修改文件。每次点击搜索或翻页都会在本次临时数据库中记录任务与权限审计。未开放重命名、打开文件或真实用户目录。"
+                    ? "搜索只读取文件名和元数据。只有标明可预览的合成目录，才能显式生成重命名预览；预览和取消会写入本次临时数据库。不会确认执行、读取正文或修改文件。"
                     : fileSearch.status
             }
 
@@ -99,6 +102,7 @@ Item {
                             width: directorySelector.width
                             text: modelData.label + " · " + modelData.scope_label
                                 + " · " + modelData.authorization_status
+                                + (modelData.rename_preview_enabled ? " · 可生成重命名预览" : " · 仅搜索")
                             highlighted: directorySelector.highlightedIndex === index
                         }
                         onActivated: function(index) {
@@ -270,41 +274,188 @@ Item {
                     ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
                     delegate: Rectangle {
                         required property var modelData
+                        required property int index
                         width: resultsView.width
                         implicitHeight: Math.max(58, resultColumn.implicitHeight + 18)
                         radius: 9
                         color: Theme.Palette.surfaceSoft
                         border.color: Theme.Palette.borderSubtle
-                        ColumnLayout {
-                            id: resultColumn
+                        RowLayout {
                             anchors.fill: parent
                             anchors.margins: 9
-                            spacing: 3
-                            Label {
-                                text: modelData.name
-                                color: Theme.Palette.textPrimary
-                                font.pixelSize: 11
-                                font.weight: Font.DemiBold
-                                wrapMode: Text.Wrap
+                            spacing: 10
+                            ColumnLayout {
+                                id: resultColumn
                                 Layout.fillWidth: true
+                                spacing: 3
+                                Label {
+                                    text: modelData.name
+                                    color: Theme.Palette.textPrimary
+                                    font.pixelSize: 11
+                                    font.weight: Font.DemiBold
+                                    wrapMode: Text.Wrap
+                                    Layout.fillWidth: true
+                                }
+                                Label {
+                                    text: modelData.relative_path + " · " + modelData.extension
+                                    color: Theme.Palette.dataSecondary
+                                    font.pixelSize: 10
+                                    wrapMode: Text.Wrap
+                                    Layout.fillWidth: true
+                                }
+                                Label {
+                                    text: modelData.size_bytes + " 字节 · " + modelData.modified_at
+                                    color: Theme.Palette.textSubtle
+                                    font.pixelSize: 9
+                                    Layout.fillWidth: true
+                                }
                             }
+                            CheckBox {
+                                objectName: "fileRenameSelection_" + index
+                                visible: fileSearch.selectedRenameEnabled && modelData.selectable
+                                enabled: fileRenamePreview.enabled
+                                checked: modelData.selected
+                                text: "选择预览"
+                                onToggled: fileRenamePreview.toggleResultSelection(modelData.selection_key, checked)
+                            }
+                        }
+                    }
+                }
+            }
+
+            SectionCard {
+                objectName: "fileRenamePreviewCard"
+                visible: fileSearch.enabled
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                Layout.bottomMargin: 24
+                title: "安全重命名预览"
+                subtitle: "只使用当前搜索页的合成文件结果。选择项目和修改规则不会创建任务。"
+
+                Label {
+                    text: "预览权限独立于搜索授权；每次生成前都会由 V1 复核目录和文件身份。"
+                    color: Theme.Palette.textMuted
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label { text: "规则"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    ComboBox {
+                        id: renameRuleSelector
+                        objectName: "fileRenameRuleSelector"
+                        model: ["前缀", "后缀", "替换"]
+                        currentIndex: fileRenamePreview.ruleMode === "suffix" ? 1
+                            : fileRenamePreview.ruleMode === "replace" ? 2 : 0
+                        onActivated: function(index) { root.applyRenameRule() }
+                    }
+                    TextField {
+                        id: renameValueInput
+                        objectName: "fileRenameRuleValue"
+                        Layout.fillWidth: true
+                        text: fileRenamePreview.ruleValue
+                        placeholderText: renameRuleSelector.currentIndex === 2 ? "查找内容" : "规则内容"
+                        maximumLength: 80
+                        selectByMouse: true
+                        onEditingFinished: root.applyRenameRule()
+                    }
+                    TextField {
+                        id: renameReplacementInput
+                        objectName: "fileRenameReplacementValue"
+                        visible: renameRuleSelector.currentIndex === 2
+                        Layout.fillWidth: true
+                        text: fileRenamePreview.replacementValue
+                        placeholderText: "替换为"
+                        maximumLength: 80
+                        selectByMouse: true
+                        onEditingFinished: root.applyRenameRule()
+                    }
+                }
+
+                Label {
+                    objectName: "fileRenameSelectionCount"
+                    text: "已选择 " + fileRenamePreview.selectedCount + " 项 · 最多 20 项"
+                    color: Theme.Palette.dataSecondary
+                    font.pixelSize: 10
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Button {
+                        objectName: "fileRenameGenerateButton"
+                        text: "生成重命名预览"
+                        highlighted: true
+                        enabled: fileRenamePreview.canGenerate
+                        onClicked: fileRenamePreview.generatePreview()
+                    }
+                    Button {
+                        objectName: "fileRenameCancelButton"
+                        text: "取消并核验"
+                        enabled: fileRenamePreview.canCancel
+                        onClicked: fileRenamePreview.cancelPreview()
+                    }
+                    Item { Layout.fillWidth: true }
+                    Label {
+                        text: fileRenamePreview.cancellationVerified ? "取消已核验" : ""
+                        color: Theme.Palette.successText
+                        font.pixelSize: 10
+                    }
+                }
+
+                Label {
+                    objectName: "fileRenamePreviewStatus"
+                    text: fileRenamePreview.status
+                    color: fileRenamePreview.lifecycle === "unknown"
+                        || fileRenamePreview.lifecycle === "permission_denied"
+                        || fileRenamePreview.lifecycle === "conflict"
+                        ? Theme.Palette.warningText : Theme.Palette.textMuted
+                    font.pixelSize: 11
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+
+                ListView {
+                    objectName: "fileRenamePreviewItems"
+                    visible: fileRenamePreview.items.length > 0
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Math.min(240, contentHeight)
+                    model: fileRenamePreview.items
+                    clip: true
+                    delegate: Rectangle {
+                        required property var modelData
+                        width: ListView.view.width
+                        implicitHeight: previewItemColumn.implicitHeight + 14
+                        color: Theme.Palette.surfaceSoft
+                        radius: 7
+                        ColumnLayout {
+                            id: previewItemColumn
+                            anchors.fill: parent
+                            anchors.margins: 7
                             Label {
-                                text: modelData.relative_path + " · " + modelData.extension
-                                color: Theme.Palette.dataSecondary
+                                text: modelData.source_name + "  →  " + modelData.destination_name
+                                color: Theme.Palette.textPrimary
                                 font.pixelSize: 10
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
                             Label {
-                                text: modelData.size_bytes + " 字节 · " + modelData.modified_at
-                                color: Theme.Palette.textSubtle
+                                text: modelData.precheck_status
+                                color: Theme.Palette.successText
                                 font.pixelSize: 9
-                                Layout.fillWidth: true
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    function applyRenameRule() {
+        var mode = renameRuleSelector.currentIndex === 1 ? "suffix"
+            : renameRuleSelector.currentIndex === 2 ? "replace" : "prefix"
+        fileRenamePreview.setRule(mode, renameValueInput.text, renameReplacementInput.text)
     }
 }
