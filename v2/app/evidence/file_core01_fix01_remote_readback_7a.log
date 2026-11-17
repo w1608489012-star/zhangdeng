@@ -1,0 +1,9 @@
+REMOTE_BRANCH=v2-file-core01-readonly-search
+REMOTE_HEAD=7a77b5e9f0d1c5fd252f1783333ca7c3b93105fc
+FETCHED_COMMIT=7a77b5e9f0d1c5fd252f1783333ca7c3b93105fc
+FILE=v2/app/domain/file_search.py
+FILE_BLOB=c52f4799a737298bb61540e5fe80838334efcb89
+FILE_BYTES=32677
+ADAPTER_CLASS=class FileSearchAdapter:
+MAIN_IMPORT=from domain.file_search import FileSearchAdapter
+GITHUB_READBACK=PASS
