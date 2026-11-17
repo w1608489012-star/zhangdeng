@@ -1,0 +1,18 @@
+test_file_home_entry_reflects_explicit_mode_and_enabled_service (test_product_integration_qml.ProductIntegrationQmlTests.test_file_home_entry_reflects_explicit_mode_and_enabled_service) ...
+  test_file_home_entry_reflects_explicit_mode_and_enabled_service (test_product_integration_qml.ProductIntegrationQmlTests.test_file_home_entry_reflects_explicit_mode_and_enabled_service) (mode='isolated_filelab', enabled=True) ... FAIL
+
+======================================================================
+FAIL: test_file_home_entry_reflects_explicit_mode_and_enabled_service (test_product_integration_qml.ProductIntegrationQmlTests.test_file_home_entry_reflects_explicit_mode_and_enabled_service) (mode='isolated_filelab', enabled=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-win11-visible-uat02\v2\app\tests\test_product_integration_qml.py", line 162, in test_file_home_entry_reflects_explicit_mode_and_enabled_service
+    self.assertEqual(self.find("quick_note_files").property("text"), expected)
+AssertionError: '尚未接入' != '本次临时实验可用'
+- 尚未接入
++ 本次临时实验可用
+
+
+----------------------------------------------------------------------
+Ran 1 test in 2.393s
+
+FAILED (failures=1)

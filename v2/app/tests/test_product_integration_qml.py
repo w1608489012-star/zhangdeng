@@ -24,6 +24,7 @@ if str(REPOSITORY_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT / "src"))
 
 from command_nav_bridge import CommandNavigationBridge  # noqa: E402
+from file_search_bridge import FileSearchBridge  # noqa: E402
 from plan_preview_bridge import PlanPreviewBridge  # noqa: E402
 from shell_bridge import ShellBridge  # noqa: E402
 from workspace_core_bridge import WorkspaceCoreBridge, create_isolated_bridge  # noqa: E402
@@ -59,7 +60,7 @@ class ProductIntegrationQmlTests(unittest.TestCase):
         if session["temporary"] is not None:
             session["temporary"].cleanup()
 
-    def start_session(self, mode, *, select_workspace=True):
+    def start_session(self, mode, *, select_workspace=True, file_enabled=False):
         self._close_session()
         temporary = None
         core = WorkspaceCoreBridge()
@@ -117,6 +118,7 @@ class ProductIntegrationQmlTests(unittest.TestCase):
             # while keeping the synthetic V1 store and QML harness alive.
             shell = ShellBridge()
         command_bridge = CommandNavigationBridge(navigator, core, shell)
+        file_bridge = FileSearchBridge(object() if file_enabled else None)
         engine = QQmlApplicationEngine()
         warnings = []
         engine.warnings.connect(
@@ -127,6 +129,7 @@ class ProductIntegrationQmlTests(unittest.TestCase):
         engine.rootContext().setContextProperty("commandNav", command_bridge)
         engine.rootContext().setContextProperty("planPreview", plan_bridge)
         engine.rootContext().setContextProperty("workspaceHistory", history_bridge)
+        engine.rootContext().setContextProperty("fileSearch", file_bridge)
         engine.addImportPath(str(APP_ROOT / "qml"))
         engine.load((APP_ROOT / "qml" / "App.qml").as_uri())
         self.assertEqual(warnings, [], "QML warnings: " + " | ".join(warnings))
@@ -141,8 +144,22 @@ class ProductIntegrationQmlTests(unittest.TestCase):
             "plan": plan_bridge, "shell": shell, "command": command_bridge,
             "navigator": navigator, "engine": engine, "window": window,
             "warnings": warnings,
+            "file_bridge": file_bridge,
         }
         return self.session
+
+    def test_file_home_entry_reflects_explicit_mode_and_enabled_service(self):
+        for mode, enabled, expected in (
+            ("demo", False, "尚未接入"),
+            ("isolated_workspace", False, "尚未接入"),
+            ("isolated_planlab", False, "尚未接入"),
+            ("isolated_filelab", False, "尚未接入"),
+            ("isolated_filelab", True, "本次临时实验可用"),
+            ("demo", True, "尚未接入"),
+        ):
+            with self.subTest(mode=mode, enabled=enabled):
+                self.start_session(mode, file_enabled=enabled)
+                self.assertEqual(self.find("quick_note_files").property("text"), expected)
 
     def find(self, name):
         item = self.session["window"].findChild(QObject, name)
