@@ -1,0 +1,8 @@
+INTEGRATION-FIX01 static checks
+Branch: v2-integration-fix01
+Python: 3.12.4 (.venv-win11-uat)
+PYTHONUTF8: unset
+
+python -m compileall -q v2/app: PASS (exit 0)
+git diff --check: PASS (exit 0)
+Scope review: changed paths are limited to v2/app and v2/construction; no V1 source changes.

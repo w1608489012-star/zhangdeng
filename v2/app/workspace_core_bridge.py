@@ -10,10 +10,14 @@ from domain.workspace_core import WorkspaceEditor, WorkspaceRepository
 class WorkspaceCoreBridge(QObject):
     changed = Signal()
 
-    def __init__(self, editor: WorkspaceEditor | None = None, *, tasks=None, parent=None):
+    def __init__(
+        self, editor: WorkspaceEditor | None = None, *, tasks=None,
+        coordinator=None, parent=None,
+    ):
         super().__init__(parent)
         self.editor = editor
         self.tasks = tasks
+        self.coordinator = coordinator
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
@@ -76,8 +80,16 @@ class WorkspaceCoreBridge(QObject):
     @Slot(str)
     def selectWorkspace(self, workspace_id: str) -> None:
         if self.editor is not None:
-            self.editor.select_workspace(workspace_id)
+            if self.coordinator is not None:
+                self.coordinator.select_workspace(workspace_id)
+            else:
+                self.editor.select_workspace(workspace_id)
             self.changed.emit()
+
+    def set_coordinator(self, coordinator) -> None:
+        if coordinator is not None and coordinator.editor is not self.editor:
+            raise ValueError("WorkspaceCoreBridge and WorkspaceCoordinator must share WorkspaceEditor")
+        self.coordinator = coordinator
 
     @Slot(str)
     def editName(self, value: str) -> None:

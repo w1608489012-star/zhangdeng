@@ -86,6 +86,7 @@ class CommandNavigation:
         commands: QuickCommandService,
         repository: WorkspaceRepository,
         editor: WorkspaceEditor,
+        workspace_coordinator=None,
     ):
         if commands.store is not repository.store:
             raise ValueError("QuickCommandService and WorkspaceRepository must share LocalStore")
@@ -93,9 +94,12 @@ class CommandNavigation:
             raise ValueError("QuickCommandService and WorkspaceService must share TaskService")
         if editor.repository is not repository:
             raise ValueError("WorkspaceEditor must use the same WorkspaceRepository")
+        if workspace_coordinator is not None and workspace_coordinator.editor is not editor:
+            raise ValueError("CommandNavigation and WorkspaceCoordinator must share WorkspaceEditor")
         self.commands = commands
         self.repository = repository
         self.editor = editor
+        self.workspace_coordinator = workspace_coordinator
         self._owner_thread = threading.get_ident()
         self.query = ""
         self.results: tuple[CommandSearchResult, ...] = ()
@@ -290,7 +294,12 @@ class CommandNavigation:
             self.status = message
             return NavigationDecision(False, message=message)
 
-        if not self.editor.select_workspace(workspace_id):
+        navigation_succeeded = (
+            self.workspace_coordinator.select_workspace(workspace_id)
+            if self.workspace_coordinator is not None
+            else self.editor.select_workspace(workspace_id)
+        )
+        if not navigation_succeeded:
             self.status = self.editor.status
             return NavigationDecision(False, message=self.status)
 

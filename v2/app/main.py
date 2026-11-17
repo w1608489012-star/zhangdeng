@@ -45,8 +45,34 @@ def main() -> int:
         if options.dev_isolated_db
         else WorkspaceCoreBridge()
     )
-    navigator = None
     plan_adapter = None
+    history_adapter = None
+    if options.dev_isolated_db and options.dev_plan_lab:
+        from domain.plan_preview import PlanPreviewAdapter
+        from domain.workspace_history import WorkspaceHistoryAdapter
+
+        plan_adapter = PlanPreviewAdapter(
+            workspace_core.editor.repository.workspace_service,
+            workspace_core.editor.repository,
+            workspace_core.editor,
+        )
+        history_adapter = WorkspaceHistoryAdapter(workspace_core.tasks.store)
+    workspace_history = WorkspaceHistoryBridge(history_adapter)
+    plan_preview = PlanPreviewBridge(plan_adapter)
+    workspace_coordinator = None
+    if plan_adapter is not None:
+        from domain.workspace_coordination import WorkspaceCoordinator
+
+        workspace_coordinator = WorkspaceCoordinator(
+            workspace_core.editor,
+            plan_adapter,
+            workspace_history,
+            plan_view_changed=plan_preview.notify_changed,
+        )
+        workspace_core.set_coordinator(workspace_coordinator)
+        plan_preview.set_coordinator(workspace_coordinator)
+
+    navigator = None
     if options.dev_isolated_db:
         from super_brain.quick_commands import QuickCommandService
         from domain.command_navigation import CommandNavigation
@@ -55,23 +81,9 @@ def main() -> int:
             QuickCommandService(workspace_core.tasks),
             workspace_core.editor.repository,
             workspace_core.editor,
+            workspace_coordinator=workspace_coordinator,
         )
-        if options.dev_plan_lab:
-            from domain.plan_preview import PlanPreviewAdapter
-
-            plan_adapter = PlanPreviewAdapter(
-                workspace_core.editor.repository.workspace_service,
-                workspace_core.editor.repository,
-                workspace_core.editor,
-            )
     command_nav = CommandNavigationBridge(navigator, workspace_core, bridge)
-    plan_preview = PlanPreviewBridge(plan_adapter)
-    history_adapter = None
-    if options.dev_isolated_db and options.dev_plan_lab:
-        from domain.workspace_history import WorkspaceHistoryAdapter
-
-        history_adapter = WorkspaceHistoryAdapter(workspace_core.tasks.store)
-    workspace_history = WorkspaceHistoryBridge(history_adapter)
     app.aboutToQuit.connect(plan_preview.shutdown)
     engine.rootContext().setContextProperty("shell", bridge)
     engine.rootContext().setContextProperty("workspaceCore", workspace_core)

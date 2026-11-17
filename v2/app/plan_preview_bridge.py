@@ -16,6 +16,7 @@ class PlanPreviewBridge(QObject):
     def __init__(self, adapter: PlanPreviewAdapter | None = None, parent=None):
         super().__init__(parent)
         self.adapter = adapter
+        self.coordinator = None
         self._disabled_status = (
             "启动前计划仅在 --dev-isolated-db --dev-plan-lab 显式启用。"
             "默认模式不加载 V1 服务或数据库。"
@@ -92,13 +93,13 @@ class PlanPreviewBridge(QObject):
     @Slot()
     def generate(self) -> None:
         if self.adapter is not None:
-            self.adapter.generate()
+            self._run_plan_action(self.adapter.generate)
             self.changed.emit()
 
     @Slot()
     def cancelPlan(self) -> None:
         if self.adapter is not None:
-            self.adapter.cancel()
+            self._run_plan_action(self.adapter.cancel)
             self.changed.emit()
 
     @Slot()
@@ -118,3 +119,17 @@ class PlanPreviewBridge(QObject):
         if self.adapter is not None:
             self.adapter.shutdown()
             self.changed.emit()
+
+    def set_coordinator(self, coordinator) -> None:
+        if coordinator is not None and coordinator.plan_adapter is not self.adapter:
+            raise ValueError("PlanPreviewBridge and WorkspaceCoordinator must share PlanPreviewAdapter")
+        self.coordinator = coordinator
+
+    def notify_changed(self) -> None:
+        self.changed.emit()
+
+    def _run_plan_action(self, operation) -> None:
+        if self.coordinator is None:
+            operation()
+        else:
+            self.coordinator.run_plan_action(operation)

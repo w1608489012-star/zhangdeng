@@ -101,6 +101,7 @@ class PlanPreviewAdapter:
         self._cancel_attempted = False
         self._draft_excluded = False
         self._verified_items: tuple[PlanItemView, ...] | None = None
+        self._owner_workspace_id: str | None = None
         self._status = "请先显式生成启动前计划；生成会写入隔离 SQLite。"
 
     def _assert_owner_thread(self) -> None:
@@ -118,6 +119,15 @@ class PlanPreviewAdapter:
     @property
     def has_preview(self) -> bool:
         return self._preview is not None
+
+    @property
+    def owner_workspace_id(self) -> str | None:
+        """Internal stable workspace ID owning the current in-memory plan state."""
+        return self._owner_workspace_id
+
+    @property
+    def has_unresolved_plan(self) -> bool:
+        return self._state in {"awaiting_authorization", "stale", "unknown"}
 
     @property
     def can_generate(self) -> bool:
@@ -171,6 +181,7 @@ class PlanPreviewAdapter:
         if saved is None or not workspace_id:
             self._status = "没有已选中的已保存工作空间；未生成计划。"
             return None
+        self._owner_workspace_id = workspace_id
         if self.editor.stale:
             self._status = "工作空间版本已标记冲突；请先重新读取并核对，未生成计划。"
             return None
@@ -352,6 +363,28 @@ class PlanPreviewAdapter:
     def shutdown(self) -> None:
         """Best effort on normal application shutdown; unknown states are not retried."""
         self.leave_page()
+
+    def clear_terminal_view_for_workspace_switch(self, workspace_id: str) -> bool:
+        """Drop only a safely terminal in-memory view; persisted history remains intact."""
+        self._assert_owner_thread()
+        if (
+            not workspace_id
+            or self._owner_workspace_id != workspace_id
+            or self._state not in {"cancelled", "partial_cancelled", "failed"}
+        ):
+            return False
+        self._preview = None
+        self._partial_ids = None
+        self._partial_summary = ""
+        self._owner_workspace_id = None
+        self._state = "idle"
+        self._locked = False
+        self._stale = False
+        self._cancel_attempted = False
+        self._draft_excluded = False
+        self._verified_items = None
+        self._status = "当前工作空间尚无启动前计划。"
+        return True
 
     def _check_target(self, target_type: str, target_id: int) -> None:
         if target_type == "application":

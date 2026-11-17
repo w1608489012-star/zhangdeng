@@ -1,0 +1,12 @@
+Branch: v2-integration-fix01
+Host process platform: Windows (Python sys.platform=win32); CIM OS edition query unavailable in this managed session
+Interpreter: Python 3.12.4 at .venv-win11-uat (existing venv)
+PySide6: 6.8.3
+Qt runtime: 6.8.3
+SQLite: 3.45.3
+PYTHONUTF8: unset
+PYTHONIOENCODING: utf-8
+QT_QPA_PLATFORM: offscreen for automated QQuickWindow/QML tests
+Database scope: isolated temporary SQLite databases with synthetic workspaces and targets
+Real data, real execution, filesystem actions, and V1 main edits: not used
+Manual visible GUI acceptance: NOT_RUN

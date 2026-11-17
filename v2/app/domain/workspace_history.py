@@ -209,7 +209,9 @@ class WorkspaceHistoryAdapter:
         """Reload at most 20 runs for the current workspace; SELECT-only."""
         self._assert_owner_thread()
         if expected_workspace_id is not None and str(expected_workspace_id) != self._workspace_id:
-            self.set_workspace_id(expected_workspace_id)
+            self._workspace_id = str(expected_workspace_id or "").strip()
+            self._selected_run_id = None
+            self._detail = None
         previous_id = self._selected_run_id
         self._selected_run_id = None
         self._detail = None

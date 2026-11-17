@@ -7,8 +7,10 @@ import "../theme" as Theme
 Item {
     id: root
     objectName: "workspaceCorePage"
+    property string historyWorkspaceId: ""
     Component.onCompleted: Qt.callLater(function() {
-        workspaceHistory.setWorkspaceId(workspaceCore.selectedId)
+        root.historyWorkspaceId = workspaceCore.selectedId
+        workspaceHistory.refreshForWorkspace(workspaceCore.selectedId)
     })
     Component.onDestruction: planPreview.leavePage()
 
@@ -16,7 +18,10 @@ Item {
         target: workspaceCore
         function onChanged() {
             Qt.callLater(function() {
-                workspaceHistory.setWorkspaceId(workspaceCore.selectedId)
+                if (root.historyWorkspaceId !== workspaceCore.selectedId) {
+                    root.historyWorkspaceId = workspaceCore.selectedId
+                    workspaceHistory.setWorkspaceId(workspaceCore.selectedId)
+                }
             })
         }
     }
