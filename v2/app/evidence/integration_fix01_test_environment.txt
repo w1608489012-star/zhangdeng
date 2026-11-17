@@ -8,5 +8,7 @@ PYTHONUTF8: unset
 PYTHONIOENCODING: utf-8
 QT_QPA_PLATFORM: offscreen for automated QQuickWindow/QML tests
 Database scope: isolated temporary SQLite databases with synthetic workspaces and targets
-Real data, real execution, filesystem actions, and V1 main edits: not used
+Real user data: not used; real execution: not invoked; user-file operations: not performed
+Synthetic target fixture only: created inside each test's temporary directory
+V1 source and V1 main: unchanged
 Manual visible GUI acceptance: NOT_RUN
