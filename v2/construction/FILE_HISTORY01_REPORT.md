@@ -1,53 +1,55 @@
-# 掌灯 V2｜FILE-HISTORY01 文件任务历史只读接入报告
+# 掌灯 V2｜FILE-HISTORY01 / FIX01 只读文件历史交付报告
 
 日期：2026-11-17
 仓库：`w1608489012-star/zhangdeng`
 施工分支：`v2-file-history01-readonly-audit`
-基线：V03B-DIAGNOSTIC01，任务书分支起始 HEAD `4cacaacf7680b74d1c9b75167cffc800c6789e32`，父基线 `e896493811ad116d59d0fa4d2e10839444d1aa35`。
+FIX01 开始时 GitHub 远端 HEAD：`de1fe76d916fac7a84914492f223d0e30233d620`，tree：`9375ba2304c8dd347d6d0c54ef60a2e31ca97a43`。
 
-## 完成范围
+## 本轮修复
 
-- 新增 `v2/app/domain/file_task_history.py`：仅在显式 `--dev-isolated-db --dev-file-lab` 会话中使用同一个 V1 `LocalStore` 和现有 FILE-LAB 合成目录。用参数化且有界的只读 SELECT 读取 `file.search`、`file.rename` 的 task、event、permission audit、plan 与 item 事实；列表最多 20 条，详情事件、审计和条目也有上限。
-- 搜索事实核对状态、请求/领取/终态事件、执行门审计、合成目录 ID 与结果白名单标量；重命名事实核对完整 task/plan 关系、合成目录、预览事件、条目路径范围、逐项状态与取消审计。缺记录标为不足或需核查，已知事实冲突标为不一致；搜索和计划的核验均不宣称当前授权有效。
-- 新增只读 Qt bridge；仅暴露 refresh、select、clear、shutdown 与安全 DTO getter，没有创建任务、预览、取消、审批、执行或删除历史的槽。默认模式、隔离工作空间和 plan-lab 不导入文件历史 domain adapter。
-- 在现有 `FilesPage.qml` 内增加本次临时会话历史列表与详情：显示安全合成目录标签、类型、时间、任务和计划状态、匹配/预览项目数、事件与权限记录数、核验结论；不向 QML 提供完整 ID、原始路径、文件路径、异常原因或审计 JSON。搜索上下文变化及离开文件页会清空旧详情。
-- 自动化夹具只使用隔离临时 SQLite 和合成文件。V1 搜索、预览、取消接口仅用于生成验收所需真实历史事实；浏览和详情重读前后 `connection.total_changes` 不变，目录文件名、内容和 mtime 不变。
+审核确认历史列表曾先按 `file.search` / `file.rename` 取最近 21 个任务，再在 Python 中排除不属于本次合成目录的任务。因此无关文件任务可占满窗口，且 `has_more` 使用过滤前计数。
 
-## 测试与证据
+`v2/app/domain/file_task_history.py` 的刷新查询现先将任务与 `file_directories` 按 `target_path = canonical_path` 关联，再以**已登记合成目录的 ID 与规范路径成对参数**筛选，之后按最新时间取最多 21 条。目录数由现有文件搜索适配器限制为最多 20 条；查询值全部通过绑定参数传递。SQLite 查询计划使用现有任务时间索引和目录规范路径唯一索引，结果集有明确 LIMIT，没有把任务表无界物化到 Python。
 
-Windows 11 build 26300，Python 3.12.4、PySide6 6.8.3；`PYTHONUTF8=0`、`PYTHONIOENCODING=utf-8`。QML 程序性检查使用 `QT_QPA_PLATFORM=offscreen` 与 `QT_QUICK_BACKEND=software`，不是可见窗口验收。
+每条候选仍经原有 Python 归属复核：检查隔离根、完整目录 ID/规范路径、重解析点和 V1 task/plan/event/item/audit 事实。若查询和 Python 复核之间目录归属发生变化，本次列表会清空并提示重试。最多复核 21 条有效归属记录；`has_more` 由经过归属复核的第 21 条有效记录决定，恰好 20 条时为 false。原有事实核验状态机未改动；DTO 未增加路径、完整 ID 或审计正文。
 
-| 范围 | 最终结果 |
+## RED / GREEN 证据
+
+新增四项边界回归。修复前实际结果为 4 项中 2 项失败：25 条较新的未登记目录任务使较早有效记录消失；无有效记录时错误显示 `has_more=true`。有效记录超过 20 条、恰好 20 条的基准用例通过。完整输出见 [`file_history01_fix01_red.log`](../app/evidence/file_history01_fix01_red.log)。修复后四项全部通过，见 [`file_history01_fix01_boundary_green.log`](../app/evidence/file_history01_fix01_boundary_green.log)。
+
+## 测试结果
+
+环境为 Windows 11 build 26300、Python 3.12.4、PySide6 6.8.3；`PYTHONUTF8=0`，QML 程序性检查使用 offscreen/software backend。
+
+| 范围 | 结果 |
 |---|---:|
-| V2 全量 `python -B -m unittest discover -s v2/app/tests -v` | 191 项：190 通过、1 跳过，退出码 0 |
-| FILE-HISTORY01 domain/bridge 定向测试 | 12 项通过 |
-| FILE-HISTORY01 QML 交互测试 | 1 项通过；offscreen 鼠标/键盘，在 900×650 与 1366×768 布局尺寸下覆盖 |
-| 既有 FILE 页面回归 | 10 项通过 |
+| V2 全量 `python -B -m unittest discover -s v2/app/tests -v` | 195 项：194 通过、1 跳过，退出码 0 |
+| FILE-HISTORY01 domain/bridge 定向测试 | 16 项通过 |
+| 历史 QML 交互测试 | 1 项通过（offscreen，不是可见 GUI） |
+| 既有文件页 QML 回归 | 10 项通过 |
+| 产品模式集成回归 | 5 项通过 |
 | V1 快捷命令 | 19 项通过 |
 | V1 V03C | 32 项通过 |
 | V1 V04C | 31 项通过 |
-| V1 文件搜索定向 | 6 项：5 通过，1 项因当前平台不能创建测试符号链接而跳过 |
-| V09 隔离实验回归 | 80 项：50 通过、30 项按 Windows/POSIX 平台条件跳过，退出码 0 |
-| Python compileall / `git diff --check` | 通过，退出码 0 |
+| V1 文件搜索定向 | 6 项：5 通过、1 项因平台不能创建测试符号链接而跳过 |
+| V09 | 80 项：50 通过、30 项平台跳过，退出码 0 |
+| `python -B -m compileall -q v2/app` / `git diff --check` | 通过，退出码 0 |
 
-起始 RED 合同测试记录：[`file_history01_red.log`](../app/evidence/file_history01_red.log)。实现阶段发现任务状态已变更而只保留相反终态事件时被误报为“信息不足”；回归 RED 见 [`file_history01_status_mismatch_red.log`](../app/evidence/file_history01_status_mismatch_red.log)，修正后定向与全量通过见 [`file_history01_adapter_green.log`](../app/evidence/file_history01_adapter_green.log) 与 [`file_history01_v2_all.log`](../app/evidence/file_history01_v2_all.log)。另一次测试断言把合成搜索的匹配数预期写成 3，实际夹具为 4；测试改为与真实搜索记录对照，证据保留于 [`file_history01_item_count_expected_3_red.log`](../app/evidence/file_history01_item_count_expected_3_red.log)，不是产品失败。
+完整日志见 `file_history01_fix01_v2_all.log`、`file_history01_fix01_v1_*.log`、`file_history01_fix01_v09.log`；环境、查询计划和静态边界检查见同前缀证据文件。
 
-V03B 既有 8 项 Windows 原生重命名执行失败继续保持 **UNRESOLVED**。本批未运行这 8 项，未修改 V1 源码或测试断言，也未把其写成通过；根因边界按 [`V03B_DIAGNOSTIC01_REPORT.md`](V03B_DIAGNOSTIC01_REPORT.md) 保留。
+## Git 原生远端检出限制
 
-## 状态边界与遗留风险
+本轮先执行 Git 原生 `fetch`。网络权限获准前第一次因 DNS 无法解析 `github.com` 退出 128；获准本轮网络权限后再次执行，仍因打包 Git 的 `sh.exe` 无法启动 Git Credential Manager（`NtCreateDirectoryObject ... 0xC0000022`），随后终端提示被禁用而退出 128。现有配置 helper 为 `manager`，当前 PATH 没有独立 GCM 或 GitHub CLI。完整脱敏输出与命令见 [`file_history01_fix01_git_native_failure.txt`](../app/evidence/file_history01_fix01_git_native_failure.txt) 及 `file_history01_fix01_git_fetch_attempt.log`。未打印或写出任何凭据，未安装工具，也未提权。
 
-- 人工可见 Qt GUI 验收：**NOT_RUN**。上述 QML 测试为 offscreen 程序性检查，不能代替 Windows 桌面可见窗口观察。
-- 未安装系统级工具，未提权，未访问正式数据库、个人文件或目录；未执行任何文件重命名。
-- V1 的真实预览与取消接口在合成隔离库中会写入 task/plan/event/audit，这是为验收历史关联而生成的测试事实；本历史浏览功能本身不写库。
-- 核验结论只代表本次隔离数据库中可读到的历史事实；未知、缺失或相互矛盾的记录不会被升级成成功或当前授权。
-- 远端 GitHub 分支上的文件已读回并校验。远端 GitHub API 的完整树未截断（1630 项）；本批 24 个修改路径的 blob SHA 与本地提交树全部一致。为做干净目录测试，使用了 detached clean worktree，工作树干净且 tree SHA 与远端相同；但它不是通过 Git 原生 `fetch/clone` 建立的远端提交检出，原因见下文。
+因此本批**不声称 Git 原生远端 fetch/clone 或其干净检出通过**。推送后将用 GitHub API 核对远端完整 tree 与本批 blob，并在 tree 完全一致的新 detached clean worktree 中运行功能初始化和全量回归；这属于等效源码验证，不冒称原生远端检出。该剩余限制会保留在最终交付报告中。
 
-## 交付
+## 边界与风险
 
-## 推送与干净源码复核
+- V1 `main`、`src/` 与原有测试均未修改；只修改 V2 历史适配器、回归测试、证据和本报告。
+- 查询和历史浏览只读隔离 SQLite。测试中 V1 搜索、预览、取消仍会在合成库中生成必要任务/审计事实；没有对合成文件执行重命名。
+- V03B 八项 Windows 原生重命名执行失败仍为 **UNRESOLVED**，本轮未重跑且未写为通过。人工可见 Qt GUI 验收仍为 **NOT_RUN**。
+- 未访问正式数据库、个人文件或目录；未安装系统级工具、未提权；未合并、未发布，未冻结 V2 架构。
 
-- GitHub 分支 `v2-file-history01-readonly-audit` 起始 HEAD 为 `4cacaacf7680b74d1c9b75167cffc800c6789e32`。源码、测试与首份报告已推送，源码/证据提交 SHA：`faae3a0ef53106b21b0022c0e38705ecabd282d4`；该提交 tree 为 `59a805c16a5d24ef965fda01f592b73f3576f9bd`。
-- 推送后通过 GitHub API 读回分支 HEAD 和完整 tree；tree 包含 1630 个条目且未截断，24 个本批路径的远端 blob SHA 均与提交内容一致。逐项及树摘要见 [`file_history01_remote_clean_summary.txt`](../app/evidence/file_history01_remote_clean_summary.txt)。
-- 隔离的 detached clean worktree 位于该提交的本地镜像提交 `1061464d92eddae5ff2d5a5b24096257b049cb66`，其 tree SHA 与 GitHub 远端完全一致；测试前后工作树均干净。此目录执行了 adapter 导入、显式 FILE-LAB 初始化、V2 全量 191 项及 V1/V09 回归，详见 `file_history01_remote_clean_*.log`。其中 V2 191 项为 190 通过、1 跳过；V1 快捷命令/V03C/V04C 为 19/32/31 项全通过；V1 文件搜索 5 通过、1 项符号链接能力跳过；V09 为 50 通过、30 项平台跳过。
-- Windows Git 凭据助手在执行环境无法启动，直接 `git fetch/clone` 不可用；因此本次没有把 detached worktree 冒称为 Git 原生远端 clone。远端 branch/tree/blob 均以 GitHub API 读回确认，干净目录测试的源码与远端 tree/blob 完全一致。
-- 本报告随后单独追加上述真实远端 SHA 与复核结果；最终分支 HEAD 会由推送后的 GitHub ref 读回确认并在交付响应中报告。分支不合并、不发布，V2 技术路线不冻结。
+## 推送记录
+
+源码、测试与证据已完成本地验证，正在推送指定分支。实际远端源码提交 SHA、最终分支 HEAD、tree/blob 读回和干净等效源码验证结果将在推送后补录；未获授权做任何合并或发布。

@@ -1,0 +1,2 @@
+SCAN task USING INDEX idx_tasks_time
+SEARCH directory USING COVERING INDEX sqlite_autoindex_file_directories_1 (canonical_path=?)
