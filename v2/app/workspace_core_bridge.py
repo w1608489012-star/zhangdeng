@@ -267,6 +267,10 @@ def create_isolated_bridge(
             (rename_root / "alpha.txt").write_bytes(b"synthetic rename preview fixture alpha\n")
             (rename_root / "beta.md").write_bytes(b"synthetic rename preview fixture beta\n")
             (rename_root / "collision-source.txt").write_bytes(b"synthetic rename collision fixture\n")
+            (rename_root / "new-alpha.txt").write_bytes(b"synthetic existing rename target\n")
+            rename_nested = rename_root / "nested-not-searched"
+            rename_nested.mkdir()
+            (rename_nested / "nested-fixture.txt").write_bytes(b"synthetic nonrecursive fixture\n")
             for directory_path, recursive in (
                 (recursive_root, True), (flat_root, False),
                 (disabled_root, True), (revoked_root, True),

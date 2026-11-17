@@ -1,6 +1,14 @@
-compileall_exit=0
-git_diff_check_exit=0
-environment=Python 3.12.4; PySide6 6.8.3
-branch=v2-file-core02-rename-preview
-base_head=458798bedbad4dab284d2aa10d5808c1b1c830ed
-V1_source_changes=
+FILE-CORE02 static checks
+UTC 2026-11-17T07:50:58.441026+00:00
+Python 3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]
+$ D:\codex\zhangdeng-v2-win11-uat01\.venv-win11-uat\Scripts\python.exe -m compileall -q v2/app
+exit=0
+$ git diff --check
+exit=0
+warning: in the working copy of 'v2/app/domain/file_rename_preview.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v2/app/file_rename_preview_bridge.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v2/app/tests/test_file_rename_preview.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v2/construction/FILE_CORE02_REPORT.md', LF will be replaced by CRLF the next time Git touches it
+$ git diff --name-only b64d2d18c02a56e92a2454fc60a959880f6ea67c -- src
+exit=0
+RESULT=PASS

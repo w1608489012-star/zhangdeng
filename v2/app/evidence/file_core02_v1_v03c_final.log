@@ -32,6 +32,6 @@ test_workspace_executes_sequentially_and_separates_request_from_running_confirma
 test_workspace_skill_revocation_is_rechecked_before_each_target (test_v03c.SB003CTests.test_workspace_skill_revocation_is_rechecked_before_each_target) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 5.056s
+Ran 32 tests in 5.184s
 
 OK

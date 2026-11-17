@@ -46,7 +46,7 @@ class FileRenamePreviewBridge(QObject):
 
     @Property(str, notify=changed)
     def ruleValue(self) -> str:
-        return self.adapter.rule.value if self.adapter is not None else "new-"
+        return self.adapter.rule.value if self.adapter is not None else "copy-"
 
     @Property(str, notify=changed)
     def replacementValue(self) -> str:
@@ -63,6 +63,10 @@ class FileRenamePreviewBridge(QObject):
     @Property(int, notify=changed)
     def omittedCount(self) -> int:
         return self.adapter.omitted_count if self.adapter is not None else 0
+
+    @Property(int, notify=changed)
+    def planVersion(self) -> int:
+        return self.adapter.plan_version if self.adapter is not None else 0
 
     @Property(bool, notify=changed)
     def cancellationVerified(self) -> bool:

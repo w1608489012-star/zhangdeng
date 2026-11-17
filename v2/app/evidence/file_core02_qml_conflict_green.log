@@ -1,6 +1,13 @@
+FILE-CORE02 focused regression
+UTC 2026-11-17T07:50:18.461833+00:00
+Python: 3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]
+PySide6: 6.8.3
+QT_QPA_PLATFORM=offscreen
+$ D:\codex\zhangdeng-v2-win11-uat01\.venv-win11-uat\Scripts\python.exe -m unittest test_file_search_qml.FileSearchQmlTests.test_qml_mouse_shows_partial_conflict_then_cancels_at_900x650 -v
+exit=0
 test_qml_mouse_shows_partial_conflict_then_cancels_at_900x650 (test_file_search_qml.FileSearchQmlTests.test_qml_mouse_shows_partial_conflict_then_cancels_at_900x650) ... ok
 
 ----------------------------------------------------------------------
-Ran 1 test in 2.845s
+Ran 1 test in 2.808s
 
 OK
