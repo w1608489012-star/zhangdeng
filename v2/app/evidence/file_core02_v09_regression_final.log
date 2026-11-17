@@ -80,6 +80,6 @@ test_windows_probe_contains_no_user_path_cli (test_windows_v05_static.WindowsV05
 test_windows_probe_not_claimed_on_linux (test_windows_v05_static.WindowsV05NonWindowsChecks.test_windows_probe_not_claimed_on_linux) ... skipped 'This negative-run check is only for non-Windows environments'
 
 ----------------------------------------------------------------------
-Ran 80 tests in 0.080s
+Ran 80 tests in 0.071s
 
 OK (skipped=30)

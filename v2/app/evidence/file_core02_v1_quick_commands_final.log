@@ -19,6 +19,6 @@ test_revoked_favorite_remains_visible_as_unavailable (test_sb005b_quick_commands
 test_static_navigation_commands_route_to_existing_modules (test_sb005b_quick_commands.QuickCommandServiceTests.test_static_navigation_commands_route_to_existing_modules) ... ok
 
 ----------------------------------------------------------------------
-Ran 19 tests in 2.629s
+Ran 19 tests in 2.587s
 
 OK

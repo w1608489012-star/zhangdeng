@@ -8,9 +8,9 @@
 ## 已完成
 
 - 新增 `FileRenamePreviewAdapter`，与 FILE-CORE01 搜索共用同一个 V1 `TaskService`、`LocalStore`、隔离数据库和临时根目录。适配器通过 V1 `prepare_file_rename(directory_id, source_paths, RenameRule)` 生成真实预览，并通过 V1 `cancel_file_plan(task_id)` 取消；V2 没有自建权限判定来替代 V1 授权。
-- 在 FILE-LAB 中添加独立合成重命名目录及文件。原四个搜索目录仍不可用于重命名；只有新合成目录具有 V1 重命名预览授权。支持经过校验的 prefix、suffix、replace 三种规则，最多选择 20 项。
+- 在 FILE-LAB 中添加独立合成重命名目录及文件，预置已有目标名和一个非递归子目录。原四个搜索目录仍不可用于重命名；只有新合成目录具有 V1 重命名预览授权。支持经过校验的 prefix、suffix、replace 三种规则，最多选择 20 项。
 - FILE-CORE01 的搜索结果由 Python 保留完整目录 ID、路径、文件身份和搜索代次。QML 只收到当次结果的短期不透明选择键、文件名和根内相对路径；任务 ID、目录 ID、文件身份及绝对路径不进入 QML。过时代次、重复项、已改变文件、越权目录和无效规则均拒绝生成。
-- `FilesPage.qml` 增加规则、勾选、预览和取消界面。搜索授权与重命名预览授权分别呈现；预览列出源文件名、拟改名、逐项预检、冲突及未纳入数量。界面不提供批准或执行入口，也不显示“已重命名”。
+- `FilesPage.qml` 增加规则、勾选、预览和取消界面。搜索授权与重命名预览授权分别呈现；预览列出临时计划版本、源文件名、拟改名、逐项预检、冲突及未纳入数量。界面不提供批准或执行入口，也不显示“已重命名”。
 - 显式预览及取消会在专属临时 SQLite 中形成 V1 任务、计划、项目状态、事件和审计记录。适配器会复读并核对完整 task/plan/item/event 关联；取消还要求 task 与 plan 均为 cancelled、项目均为 not_attempted，并匹配 `file.rename`、`filesystem.rename`、`user_cancel` 审计事实。任一部分不一致时标记未知并阻止新计划或切换，不自动重试。
 - 冲突项不作为可预览条目显示，且有排除计数。若全部条目均被拒绝，V1 会在创建 task/plan 前拒绝请求；V2 明确报告未生成计划，不伪造 SQLite 记录。部分有效时只核验 V1 实际保存的项目。
 - 页面离开、选择变化、搜索条件变化、刷新与导航都先走未解决计划的取消核验。取消不能验证时保留 UNKNOWN 并阻断可能丢失上下文的操作。
@@ -21,9 +21,10 @@
 |---|---|---|
 | 原分支文件页功能合同 RED | 从基线提交读取旧 `FilesPage.qml`，预期重命名预览控件不存在，测试失败 | `v2/app/evidence/file_core02_ui_contract_red.log` |
 | 适配器 RED | 实现前测试导入 `domain.file_rename_preview` 失败，模块不存在 | `v2/app/evidence/file_core02_red.log` |
-| V2 全量 GREEN | 172 项，171 通过、1 跳过，退出码 0 | `v2/app/evidence/file_core02_v2_all_final.log` |
+| V2 全量 GREEN | 173 项，172 通过、1 跳过，退出码 0 | `v2/app/evidence/file_core02_v2_all_final.log` |
+| 重命名适配器定向 GREEN | 18 项通过，包含预置冲突目标与非递归子目录检查 | `v2/app/evidence/file_core02_rename_adapter_green.log` |
 | 文件预览与取消自动化 | 已包含在 V2 全量；覆盖三种规则、冲突、授权撤销、文件身份变化、代次失效、取消审计错配、未知态阻断及源文件元数据不变 | `v2/app/tests/test_file_rename_preview.py` |
-| Qt 程序性鼠标验收 | offscreen 900×650；搜索并选择项目，显示部分冲突与未纳入项，生成并取消核验计划通过 | `v2/app/evidence/file_core02_qml_conflict_green.log` |
+| Qt 程序性鼠标验收 | offscreen 900×650；搜索并选择项目，显示计划版本、部分冲突与未纳入项，生成并取消核验计划通过；定向 1 项通过 | `v2/app/evidence/file_core02_qml_conflict_green.log` |
 | 实验模式初始化 | 在独立子进程以隔离数据库和 `--dev-file-lab` 初始化应用；确认搜索与重命名适配器均创建 | `v2/app/evidence/file_core02_filelab_init_final.log` |
 | V1 快捷命令 | 19 项通过 | `v2/app/evidence/file_core02_v1_quick_commands_final.log` |
 | V1 V03C | 32 项通过 | `v2/app/evidence/file_core02_v1_v03c_final.log` |

@@ -84,15 +84,16 @@ class FileRenamePreviewAdapterTests(unittest.TestCase):
         before = {
             path.name: (path.read_bytes(), path.stat().st_size, path.stat().st_mtime_ns,
                         hashlib.sha256(path.read_bytes()).hexdigest())
-            for path in self.root.iterdir()
+            for path in self.root.iterdir() if path.is_file()
         }
-        self.assertTrue(self.rename.set_rule("prefix", "new-", ""))
+        self.assertTrue(self.rename.set_rule("prefix", "copy-", ""))
         self.assertTrue(self.rename.generate_preview(), self.rename.status)
         self.assertEqual(self.rename.lifecycle, "awaiting_authorization")
+        self.assertEqual(self.rename.plan_version, 1)
         self.assertEqual(
             {(row["source_name"], row["destination_name"], row["precheck_status"])
              for row in self.rename.items},
-            {("alpha.txt", "new-alpha.txt", "预检通过"), ("beta.md", "new-beta.md", "预检通过")},
+            {("alpha.txt", "copy-alpha.txt", "预检通过"), ("beta.md", "copy-beta.md", "预检通过")},
         )
         tasks = self._rename_tasks()
         self.assertEqual(len(tasks), 1)
@@ -111,6 +112,7 @@ class FileRenamePreviewAdapterTests(unittest.TestCase):
         self.assertTrue(self.rename.cancel_preview())
         self.assertEqual(self.rename.lifecycle, "cancelled")
         self.assertTrue(self.rename.cancellation_verified)
+        self.assertEqual(self.rename.plan_version, 1)
         self.assertEqual(self.store.get_task(task_id)["status"], "cancelled")
         self.assertEqual(self.store.file_operation_plan(task_id)["state"], "cancelled")
         self.assertEqual(
@@ -125,7 +127,7 @@ class FileRenamePreviewAdapterTests(unittest.TestCase):
         after = {
             path.name: (path.read_bytes(), path.stat().st_size, path.stat().st_mtime_ns,
                         hashlib.sha256(path.read_bytes()).hexdigest())
-            for path in self.root.iterdir()
+            for path in self.root.iterdir() if path.is_file()
         }
         self.assertEqual(after, before)
         self.assertTrue(all(Path(path).exists() for path in (
@@ -378,6 +380,11 @@ class FileRenamePreviewAdapterTests(unittest.TestCase):
             )
             enabled_grant = bool(grant and grant["enabled"])
             self.assertEqual(enabled_grant, record.directory_id == enabled[0].directory_id)
+
+    def test_synthetic_rename_fixture_includes_existing_target_and_nonrecursive_child(self):
+        self.assertTrue((self.root / "new-alpha.txt").is_file())
+        self.assertTrue((self.root / "nested-not-searched" / "nested-fixture.txt").is_file())
+        self.assertFalse(self.search._selected_directory().recursive)
 
 
 if __name__ == "__main__":

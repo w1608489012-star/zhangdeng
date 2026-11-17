@@ -406,6 +406,22 @@ Item {
                 }
 
                 Label {
+                    objectName: "fileRenamePreviewSummary"
+                    visible: fileRenamePreview.planVersion > 0
+                        || fileRenamePreview.lifecycle === "conflict"
+                    text: fileRenamePreview.planVersion > 0
+                        ? "临时计划版本 " + fileRenamePreview.planVersion
+                            + " · 冲突 " + fileRenamePreview.conflictCount + " 项"
+                            + " · 未纳入 " + fileRenamePreview.omittedCount + " 项"
+                        : "未生成临时计划 · 冲突 " + fileRenamePreview.conflictCount + " 项"
+                    color: fileRenamePreview.lifecycle === "conflict"
+                        ? Theme.Palette.warningText : Theme.Palette.dataSecondary
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+
+                Label {
                     objectName: "fileRenamePreviewStatus"
                     text: fileRenamePreview.status
                     color: fileRenamePreview.lifecycle === "unknown"

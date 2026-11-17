@@ -128,14 +128,18 @@ class FileSearchQmlTests(unittest.TestCase):
         QTest.mouseClick(self.window, Qt.LeftButton, pos=point)
         QTest.qWait(20)
 
-    def _key(self, key, text=""):
-        QCoreApplication.sendEvent(self.window, QKeyEvent(QEvent.KeyPress, key, Qt.NoModifier, text))
-        QCoreApplication.sendEvent(self.window, QKeyEvent(QEvent.KeyRelease, key, Qt.NoModifier, text))
+    def _key(self, key, text="", modifiers=Qt.NoModifier):
+        QCoreApplication.sendEvent(self.window, QKeyEvent(QEvent.KeyPress, key, modifiers, text))
+        QCoreApplication.sendEvent(self.window, QKeyEvent(QEvent.KeyRelease, key, modifiers, text))
         QTest.qWait(10)
 
     def _type_ascii(self, text):
         for character in text:
-            key = Qt.Key_Period if character == "." else getattr(Qt, "Key_" + character.upper())
+            key = (
+                Qt.Key_Period if character == "."
+                else Qt.Key_Minus if character == "-"
+                else getattr(Qt, "Key_" + character.upper())
+            )
             self._key(key, character)
 
     def _wait_for(self, state, timeout=5):
@@ -233,6 +237,11 @@ class FileSearchQmlTests(unittest.TestCase):
         self._scroll_to_item(flickable, generate, 600.0)
         self._click(generate)
         self.assertEqual(self.rename_bridge.lifecycle, "awaiting_authorization")
+        version = self.rename_bridge.planVersion
+        self.assertGreater(version, 0)
+        summary = self._item("fileRenamePreviewSummary").property("text")
+        self.assertIn(f"临时计划版本 {version}", summary)
+        self.assertIn("冲突 0 项", summary)
         self.assertIn("尚未确认", self._item("fileRenamePreviewStatus").property("text"))
         self.assertEqual(self._task_count(), initial_tasks + 2)
         cancel = self._item("fileRenameCancelButton")
@@ -240,6 +249,7 @@ class FileSearchQmlTests(unittest.TestCase):
         self._click(cancel)
         self.assertEqual(self.rename_bridge.lifecycle, "cancelled")
         self.assertTrue(self.rename_bridge.cancellationVerified)
+        self.assertEqual(self.rename_bridge.planVersion, version)
         self.assertIn("已核验", self._item("fileRenamePreviewStatus").property("text"))
         self.assertEqual((self.window.width(), self.window.height()), (900, 650))
 
@@ -249,7 +259,7 @@ class FileSearchQmlTests(unittest.TestCase):
             if Path(row.canonical_path).name == "rename-preview"
         )
         rename_root = Path(rename_directory.canonical_path)
-        (rename_root / "new-alpha.txt").write_bytes(b"synthetic existing rename target\n")
+        self.assertTrue((rename_root / "new-alpha.txt").is_file())
         self.bridge.selectDirectory(rename_directory.selection_index)
         self.bridge.changed.emit()
 
@@ -272,10 +282,20 @@ class FileSearchQmlTests(unittest.TestCase):
 
         generate = self._item("fileRenameGenerateButton")
         self._scroll_to_item(flickable, generate, 570.0)
+        rule_value = self._item("fileRenameRuleValue")
+        self._click(rule_value)
+        self._key(Qt.Key_A, "a", Qt.ControlModifier)
+        self._type_ascii("new-")
         self._click(generate)
+        self.assertEqual(self.rename_bridge.ruleValue, "new-")
         self.assertEqual(self.rename_bridge.lifecycle, "awaiting_authorization")
+        version = self.rename_bridge.planVersion
+        self.assertGreater(version, 0)
         self.assertEqual(self.rename_bridge.conflictCount, 1)
         self.assertEqual(self.rename_bridge.omittedCount, 1)
+        summary = self._item("fileRenamePreviewSummary").property("text")
+        self.assertIn(f"临时计划版本 {version}", summary)
+        self.assertIn("冲突 1 项 · 未纳入 1 项", summary)
         self.assertIn("1 项因冲突未纳入", self._item("fileRenamePreviewStatus").property("text"))
         self.assertEqual([item["source_name"] for item in self.rename_bridge.items], ["beta.md"])
         self.assertEqual(self._task_count(), initial_tasks + 2)
@@ -285,6 +305,7 @@ class FileSearchQmlTests(unittest.TestCase):
         self._click(cancel)
         self.assertEqual(self.rename_bridge.lifecycle, "cancelled")
         self.assertTrue(self.rename_bridge.cancellationVerified)
+        self.assertEqual(self.rename_bridge.planVersion, version)
         self.assertEqual((self.window.width(), self.window.height()), (900, 650))
         self.assertTrue((rename_root / "alpha.txt").exists())
         self.assertTrue((rename_root / "beta.md").exists())

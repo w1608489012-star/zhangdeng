@@ -36,6 +36,7 @@ test_search_condition_change_cancels_and_verifies_existing_preview (test_file_re
 test_search_generation_invalidates_old_selection_keys (test_file_rename_preview.FileRenamePreviewAdapterTests.test_search_generation_invalidates_old_selection_keys) ... ok
 test_selection_change_cancels_and_verifies_existing_preview_first (test_file_rename_preview.FileRenamePreviewAdapterTests.test_selection_change_cancels_and_verifies_existing_preview_first) ... ok
 test_shell_navigation_is_blocked_when_cancellation_cannot_be_verified (test_file_rename_preview.FileRenamePreviewAdapterTests.test_shell_navigation_is_blocked_when_cancellation_cannot_be_verified) ... ok
+test_synthetic_rename_fixture_includes_existing_target_and_nonrecursive_child (test_file_rename_preview.FileRenamePreviewAdapterTests.test_synthetic_rename_fixture_includes_existing_target_and_nonrecursive_child) ... ok
 test_v1_preview_is_persisted_verifies_cancel_and_never_changes_synthetic_files (test_file_rename_preview.FileRenamePreviewAdapterTests.test_v1_preview_is_persisted_verifies_cancel_and_never_changes_synthetic_files) ... ok
 test_cancel_waits_for_v1_cancelled_terminal_state (test_file_search.FileSearchAdapterTests.test_cancel_waits_for_v1_cancelled_terminal_state) ... ok
 test_close_joins_worker_before_temporary_resources_are_removed (test_file_search.FileSearchAdapterTests.test_close_joins_worker_before_temporary_resources_are_removed) ... ok
@@ -174,6 +175,6 @@ test_target_order_is_editable_and_saved (test_workspace_state.WorkspaceStateTest
 test_whitespace_only_name_change_does_not_create_new_revision (test_workspace_state.WorkspaceStateTests.test_whitespace_only_name_change_does_not_create_new_revision) ... ok
 
 ----------------------------------------------------------------------
-Ran 172 tests in 62.032s
+Ran 173 tests in 63.740s
 
 OK (skipped=1)

@@ -6,6 +6,6 @@ test_search_uses_current_recursive_grant_after_queueing (test_v03b.FileSkillsTes
 test_search_request_is_one_shot_and_cancelled_result_is_recorded (test_v03b.FileSkillsTests.test_search_request_is_one_shot_and_cancelled_result_is_recorded) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 1.009s
+Ran 6 tests in 1.000s
 
 OK (skipped=1)

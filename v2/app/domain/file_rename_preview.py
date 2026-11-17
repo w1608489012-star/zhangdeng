@@ -56,11 +56,12 @@ class FileRenamePreviewAdapter:
         if not FileSearchAdapter._is_within_root(search.database_path, self.isolated_root):
             raise ValueError("file rename preview requires the same isolated SQLite root")
         self._owner_thread = threading.get_ident()
-        self._rule = RenameRule("prefix", "new-", "")
+        self._rule = RenameRule("prefix", "copy-", "")
         self._rule_valid = True
         self._active: _ActivePlan | None = None
         self._items: tuple[dict[str, str], ...] = ()
         self._lifecycle = "idle"
+        self._last_plan_version = 0
         self._status = "只对当前搜索结果生成临时重命名预览；不会执行文件操作。"
         self._conflict_count = 0
         self._omitted_count = 0
@@ -103,6 +104,10 @@ class FileRenamePreviewAdapter:
     @property
     def items(self) -> tuple[dict[str, str], ...]:
         return self._items
+
+    @property
+    def plan_version(self) -> int:
+        return self._active.plan_version if self._active is not None else self._last_plan_version
 
     @property
     def conflict_count(self) -> int:
@@ -168,6 +173,7 @@ class FileRenamePreviewAdapter:
 
     def generate_preview(self) -> bool:
         self._assert_owner_thread()
+        self._last_plan_version = 0
         if self._closed:
             self._set_status("permission_denied", "临时预览服务已关闭。")
             return False
@@ -265,6 +271,7 @@ class FileRenamePreviewAdapter:
             str(preview.task_id), str(preview.plan_id), directory_id,
             int(preview.plan_version), self.search.generation,
         )
+        self._last_plan_version = int(preview.plan_version)
         self._lifecycle = "awaiting_authorization"
         self._status = (
             f"V1 已记录 {len(self._items)} 项重命名预览；{self._omitted_count} 项因冲突未纳入。"
