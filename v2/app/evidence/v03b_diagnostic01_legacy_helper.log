@@ -1,0 +1,6 @@
+Legacy NTSTATUS helper compatibility check
+UTC=2026-11-17T10:07:13Z
+Helper source SHA-256 matches the legacy manifest.
+Attempt result=NOT_RUN: pytest is unavailable in the existing Python 3.12.4 environment.
+No dependency installation or environment change was performed.
+Replacement diagnosis used the current-source unittest observer; API arguments and return values were forwarded unchanged.
