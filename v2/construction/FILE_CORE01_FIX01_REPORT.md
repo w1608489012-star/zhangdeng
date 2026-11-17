@@ -58,4 +58,6 @@
 
 ## 后续边界
 
-远端源文件会在本批最终推送后再次读取并比对 blob hash 与分支 SHA。未修改 V1 `main`、正式数据库或用户文件；未安装系统工具、未执行真实任务。没有启动 FILE-CORE02，也没有进行可见 GUI 验收。
+在报告与证据提交 `04cc7fc4495d96672edf81280e5e62de4864cca7` 推送后，已从 GitHub 回读分支与文件：远端分支 SHA 为 `04cc7fc4495d96672edf81280e5e62de4864cca7`，`file_search.py` blob 为 `c52f4799a737298bb61540e5fe80838334efcb89`、32,677 字节，含 `class FileSearchAdapter`，且远端 `main.py` 仍导入该类。读回证据见 `file_core01_fix01_final_remote_verification.log`。本轮末次证据提交只增加报告与读回日志，不改变源码 blob；末次推送后会再次确认分支 SHA 和源码 blob。
+
+未修改 V1 `main`、正式数据库或用户文件；未安装系统工具、未执行真实任务。没有启动 FILE-CORE02，也没有进行可见 GUI 验收。
