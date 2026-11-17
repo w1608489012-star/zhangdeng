@@ -1,3 +1,13 @@
+FILE-CORE02-FIX01 V03B known baseline failures (redacted for review)
+UTC=2026-11-17T08:33:46.697589+00:00
+Python=3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]
+PYTHONUTF8=0
+PYTHONIOENCODING=utf-8
+Path redaction: 15 absolute Windows path tokens replaced with <ABSOLUTE_PATH>; test names, assertions, WinError and failure reasons retained.
+$ <PYTHON_ENV>/python.exe -m unittest test_v03b -v
+exit=1
+counts=(38, 8, 5)
+known_failure_set_matches=True
 test_cancel_after_approval_preserves_cancelled_state_and_blocks_worker (test_v03b.FileSkillsTests.test_cancel_after_approval_preserves_cancelled_state_and_blocks_worker) ... ok
 test_cancelled_rename_preview_never_writes (test_v03b.FileSkillsTests.test_cancelled_rename_preview_never_writes) ... ok
 test_case_sensitive_directory_keeps_case_distinct_rename_targets (test_v03b.FileSkillsTests.test_case_sensitive_directory_keeps_case_distinct_rename_targets) ... skipped '隔离卷不支持设置目录大小写属性：WinError 5'
@@ -11,7 +21,7 @@ test_directory_registration_refuses_files_roots_unc_and_reparse_points (test_v03
 test_disabled_file_skill_state_is_persisted (test_v03b.FileSkillsTests.test_disabled_file_skill_state_is_persisted) ... ok
 test_duplicate_confirmed_request_is_rejected_and_written_once (test_v03b.FileSkillsTests.test_duplicate_confirmed_request_is_rejected_and_written_once) ... FAIL
 test_file_worker_lock_timeout_records_no_write_attempt (test_v03b.FileSkillsTests.test_file_worker_lock_timeout_records_no_write_attempt) ... ok
-test_hard_linked_source_is_rejected_for_rename (test_v03b.FileSkillsTests.test_hard_linked_source_is_rejected_for_rename) ... skipped "此隔离卷无法创建硬链接：[WinError 5] 拒绝访问。: 'C:\\\\Users\\\\16084\\\\AppData\\\\Local\\\\Packages\\\\openai.codex_2p2nqsd0c76g0\\\\AC\\\\#!sandbox.{3bb5fb3b-c387-471a-8276-56283fdd63a4}\\\\Temp\\\\tmp6kzwsh_n\\\\authorized\\\\hard-linked-source.txt' -> 'C:\\\\Users\\\\16084\\\\AppData\\\\Local\\\\Packages\\\\openai.codex_2p2nqsd0c76g0\\\\AC\\\\#!sandbox.{3bb5fb3b-c387-471a-8276-56283fdd63a4}\\\\Temp\\\\tmp6kzwsh_n\\\\authorized\\\\hard-linked-alias.txt'"
+test_hard_linked_source_is_rejected_for_rename (test_v03b.FileSkillsTests.test_hard_linked_source_is_rejected_for_rename) ... skipped "此隔离卷无法创建硬链接：[WinError 5] 拒绝访问。: '<ABSOLUTE_PATH>' -> '<ABSOLUTE_PATH>'"
 test_nonrecursive_root_search_and_preview_remain_available (test_v03b.FileSkillsTests.test_nonrecursive_root_search_and_preview_remain_available) ... ok
 test_open_containing_directory_honors_nonrecursive_grant (test_v03b.FileSkillsTests.test_open_containing_directory_honors_nonrecursive_grant) ... ok
 test_organization_suggestions_are_preview_only_and_do_not_create_directories (test_v03b.FileSkillsTests.test_organization_suggestions_are_preview_only_and_do_not_create_directories) ... ok
@@ -41,7 +51,7 @@ test_windows_short_path_alias_keeps_rename_authorized_and_identity_checked (test
 FAIL: test_concurrent_repeated_request_claims_only_once (test_v03b.FileSkillsTests.test_concurrent_repeated_request_claims_only_once)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "D:\codex\zhangdeng-v2-file-core02-rename-preview\tests\test_v03b.py", line 478, in test_concurrent_repeated_request_claims_only_once
+  File "<ABSOLUTE_PATH>", line 478, in test_concurrent_repeated_request_claims_only_once
     self.assertTrue(Path(preview.items[0].destination_path).exists())
 AssertionError: False is not true
 
@@ -49,7 +59,7 @@ AssertionError: False is not true
 FAIL: test_cross_service_revocation_timeout_does_not_claim_success (test_v03b.FileSkillsTests.test_cross_service_revocation_timeout_does_not_claim_success)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "D:\codex\zhangdeng-v2-file-core02-rename-preview\tests\test_v03b.py", line 801, in test_cross_service_revocation_timeout_does_not_claim_success
+  File "<ABSOLUTE_PATH>", line 801, in test_cross_service_revocation_timeout_does_not_claim_success
     self.assertEqual(result["succeeded"], 1)
 AssertionError: 0 != 1
 
@@ -57,7 +67,7 @@ AssertionError: 0 != 1
 FAIL: test_duplicate_confirmed_request_is_rejected_and_written_once (test_v03b.FileSkillsTests.test_duplicate_confirmed_request_is_rejected_and_written_once)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "D:\codex\zhangdeng-v2-file-core02-rename-preview\tests\test_v03b.py", line 453, in test_duplicate_confirmed_request_is_rejected_and_written_once
+  File "<ABSOLUTE_PATH>", line 453, in test_duplicate_confirmed_request_is_rejected_and_written_once
     self.assertEqual(first["succeeded"], 1)
 AssertionError: 0 != 1
 
@@ -65,7 +75,7 @@ AssertionError: 0 != 1
 FAIL: test_partial_failure_records_each_item_and_stops_after_permission_revoke (test_v03b.FileSkillsTests.test_partial_failure_records_each_item_and_stops_after_permission_revoke)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "D:\codex\zhangdeng-v2-file-core02-rename-preview\tests\test_v03b.py", line 502, in test_partial_failure_records_each_item_and_stops_after_permission_revoke
+  File "<ABSOLUTE_PATH>", line 502, in test_partial_failure_records_each_item_and_stops_after_permission_revoke
     self.assertEqual(result["succeeded"], 1)
 AssertionError: 0 != 1
 
@@ -73,7 +83,7 @@ AssertionError: 0 != 1
 FAIL: test_permission_revoke_waits_until_current_file_operation_finishes (test_v03b.FileSkillsTests.test_permission_revoke_waits_until_current_file_operation_finishes)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "D:\codex\zhangdeng-v2-file-core02-rename-preview\tests\test_v03b.py", line 691, in test_permission_revoke_waits_until_current_file_operation_finishes
+  File "<ABSOLUTE_PATH>", line 691, in test_permission_revoke_waits_until_current_file_operation_finishes
     self.assertEqual(result["succeeded"], 1)
 AssertionError: 0 != 1
 
@@ -81,7 +91,7 @@ AssertionError: 0 != 1
 FAIL: test_recovery_requires_inspection_and_fresh_confirmation (test_v03b.FileSkillsTests.test_recovery_requires_inspection_and_fresh_confirmation)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "D:\codex\zhangdeng-v2-file-core02-rename-preview\tests\test_v03b.py", line 530, in test_recovery_requires_inspection_and_fresh_confirmation
+  File "<ABSOLUTE_PATH>", line 530, in test_recovery_requires_inspection_and_fresh_confirmation
     self.assertEqual(result["succeeded"], 1)
 AssertionError: 0 != 1
 
@@ -89,7 +99,7 @@ AssertionError: 0 != 1
 FAIL: test_rename_rules_preserve_extensions_and_preview_matches_result (test_v03b.FileSkillsTests.test_rename_rules_preserve_extensions_and_preview_matches_result)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "D:\codex\zhangdeng-v2-file-core02-rename-preview\tests\test_v03b.py", line 376, in test_rename_rules_preserve_extensions_and_preview_matches_result
+  File "<ABSOLUTE_PATH>", line 376, in test_rename_rules_preserve_extensions_and_preview_matches_result
     self.assertTrue(destination.exists())
 AssertionError: False is not true
 
@@ -97,11 +107,11 @@ AssertionError: False is not true
 FAIL: test_windows_short_path_alias_keeps_rename_authorized_and_identity_checked (test_v03b.FileSkillsTests.test_windows_short_path_alias_keeps_rename_authorized_and_identity_checked)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "D:\codex\zhangdeng-v2-file-core02-rename-preview\tests\test_v03b.py", line 992, in test_windows_short_path_alias_keeps_rename_authorized_and_identity_checked
+  File "<ABSOLUTE_PATH>", line 992, in test_windows_short_path_alias_keeps_rename_authorized_and_identity_checked
     self.assertEqual(result["succeeded"], 1, msg=f"{result!r}; items={item_details!r}")
-AssertionError: 0 != 1 : {'plan_id': '048aaffe-170d-4baa-bb36-4e32f605c38c', 'plan_version': 1, 'total': 1, 'succeeded': 0, 'failed': 1, 'unknown': 0, 'not_attempted': 0, 'cancelled': False, 'detail': None}; items=[{'task_id': '2bc6fdc8-7fef-41bc-8976-1bf06ceb589e', 'item_index': 0, 'source_path': 'C:\\Users\\16084\\AppData\\Local\\Packages\\OPENAI~1.COD\\AC\\#!SAND~1.{3B\\Temp\\TMPDT0~1\\AUTHOR~1\\MEETIN~1.TXT', 'destination_path': 'C:\\Users\\16084\\AppData\\Local\\Packages\\OPENAI~1.COD\\AC\\#!SAND~1.{3B\\Temp\\TMPDT0~1\\AUTHOR~1\\renamed-MEETIN~1.TXT', 'source_identity_json': '{"device": 8533820472464784357, "inode": 409264616137336523, "modified_ns": 1794901555007753100, "size": 16}', 'parent_identity_json': '{"device": 8533820472464784357, "inode": 276689902106617103}', 'preflight_state': 'ready', 'preflight_details_json': '{"detail": "预检通过"}', 'state': 'failed', 'result_json': '{"destination_path": "C:\\\\Users\\\\16084\\\\AppData\\\\Local\\\\Packages\\\\OPENAI~1.COD\\\\AC\\\\#!SAND~1.{3B\\\\Temp\\\\TMPDT0~1\\\\AUTHOR~1\\\\renamed-MEETIN~1.TXT", "reason": "源文件仍是预览时的同一文件且目标不存在；确认未发生重命名。 原因：[WinError 6] 句柄无效。", "source_path": "C:\\\\Users\\\\16084\\\\AppData\\\\Local\\\\Packages\\\\OPENAI~1.COD\\\\AC\\\\#!SAND~1.{3B\\\\Temp\\\\TMPDT0~1\\\\AUTHOR~1\\\\MEETIN~1.TXT", "verification": null}'}]
+AssertionError: 0 != 1 : {'plan_id': 'b4ff8dc3-16d0-4d62-bbd8-c73602d3247e', 'plan_version': 1, 'total': 1, 'succeeded': 0, 'failed': 1, 'unknown': 0, 'not_attempted': 0, 'cancelled': False, 'detail': None}; items=[{'task_id': '8d0cdc8c-0791-41a4-8db4-c8316dcc05a6', 'item_index': 0, 'source_path': '<ABSOLUTE_PATH>', 'destination_path': '<ABSOLUTE_PATH>', 'source_identity_json': '{"device": 8533820472464784357, "inode": 1156017729350706543, "modified_ns": 1794904426311915000, "size": 16}', 'parent_identity_json': '{"device": 8533820472464784357, "inode": 318911148613215396}', 'preflight_state': 'ready', 'preflight_details_json': '{"detail": "预检通过"}', 'state': 'failed', 'result_json': '{"destination_path": "<ABSOLUTE_PATH>", "reason": "源文件仍是预览时的同一文件且目标不存在；确认未发生重命名。 原因：[WinError 6] 句柄无效。", "source_path": "<ABSOLUTE_PATH>", "verification": null}'}]
 
 ----------------------------------------------------------------------
-Ran 38 tests in 15.397s
+Ran 38 tests in 15.245s
 
 FAILED (failures=8, skipped=5)

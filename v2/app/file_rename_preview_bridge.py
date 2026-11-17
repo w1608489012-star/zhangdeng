@@ -60,9 +60,37 @@ class FileRenamePreviewBridge(QObject):
     def conflictCount(self) -> int:
         return self.adapter.conflict_count if self.adapter is not None else 0
 
+    @Property(bool, notify=changed)
+    def conflictCountKnown(self) -> bool:
+        return bool(self.adapter and self.adapter.conflict_count_known)
+
     @Property(int, notify=changed)
     def omittedCount(self) -> int:
         return self.adapter.omitted_count if self.adapter is not None else 0
+
+    @Property(int, notify=changed)
+    def historicalPlanVersion(self) -> int:
+        return self.adapter.historical_plan_version if self.adapter is not None else 0
+
+    @Property(int, notify=changed)
+    def historicalConflictCount(self) -> int:
+        return self.adapter.historical_conflict_count if self.adapter is not None else 0
+
+    @Property(int, notify=changed)
+    def historicalOmittedCount(self) -> int:
+        return self.adapter.historical_omitted_count if self.adapter is not None else 0
+
+    @Property(bool, notify=changed)
+    def historicalConflictCountKnown(self) -> bool:
+        return bool(self.adapter and self.adapter.historical_conflict_count_known)
+
+    @Property(bool, notify=changed)
+    def hasCurrentPlan(self) -> bool:
+        return bool(self.adapter and self.adapter.has_current_plan)
+
+    @Property(bool, notify=changed)
+    def hasUnresolvedPlan(self) -> bool:
+        return bool(self.adapter and self.adapter.has_unresolved_plan)
 
     @Property(int, notify=changed)
     def planVersion(self) -> int:

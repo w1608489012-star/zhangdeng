@@ -1,0 +1,124 @@
+FILE-CORE02-FIX01 RED reproduction
+UTC=2026-11-17T08:26:08.794105+00:00
+Python=3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]
+QT_QPA_PLATFORM=offscreen
+[adapter] exit=1
+$ <ABSOLUTE_PATH> -m unittest test_file_rename_preview.FileRenamePreviewAdapterTests.test_v1_preview_is_persisted_verifies_cancel_and_never_changes_synthetic_files test_file_rename_preview.FileRenamePreviewAdapterTests.test_all_rejected_preview_creates_no_fabricated_task test_file_rename_preview.FileRenamePreviewAdapterTests.test_verified_cancel_clears_current_items_and_keeps_audited_history_summary test_file_rename_preview.FileRenamePreviewAdapterTests.test_reselecting_source_cancels_and_hides_current_plan_without_losing_history test_file_rename_preview.FileRenamePreviewAdapterTests.test_failed_new_plan_does_not_reuse_cancelled_preview_or_conflict_counts test_file_rename_preview.FileRenamePreviewAdapterTests.test_cancel_mismatch_keeps_plan_unknown_and_blocks_source_changes -v
+test_v1_preview_is_persisted_verifies_cancel_and_never_changes_synthetic_files (test_file_rename_preview.FileRenamePreviewAdapterTests.test_v1_preview_is_persisted_verifies_cancel_and_never_changes_synthetic_files) ... FAIL
+test_all_rejected_preview_creates_no_fabricated_task (test_file_rename_preview.FileRenamePreviewAdapterTests.test_all_rejected_preview_creates_no_fabricated_task) ... ERROR
+test_verified_cancel_clears_current_items_and_keeps_audited_history_summary (test_file_rename_preview.FileRenamePreviewAdapterTests.test_verified_cancel_clears_current_items_and_keeps_audited_history_summary) ... FAIL
+test_reselecting_source_cancels_and_hides_current_plan_without_losing_history (test_file_rename_preview.FileRenamePreviewAdapterTests.test_reselecting_source_cancels_and_hides_current_plan_without_losing_history) ... FAIL
+test_failed_new_plan_does_not_reuse_cancelled_preview_or_conflict_counts (test_file_rename_preview.FileRenamePreviewAdapterTests.test_failed_new_plan_does_not_reuse_cancelled_preview_or_conflict_counts) ... ERROR
+test_cancel_mismatch_keeps_plan_unknown_and_blocks_source_changes (test_file_rename_preview.FileRenamePreviewAdapterTests.test_cancel_mismatch_keeps_plan_unknown_and_blocks_source_changes) ... ERROR
+
+======================================================================
+ERROR: test_all_rejected_preview_creates_no_fabricated_task (test_file_rename_preview.FileRenamePreviewAdapterTests.test_all_rejected_preview_creates_no_fabricated_task)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<ABSOLUTE_PATH>", line 164, in test_all_rejected_preview_creates_no_fabricated_task
+    self.assertFalse(self.rename.conflict_count_known)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'FileRenamePreviewAdapter' object has no attribute 'conflict_count_known'. Did you mean: 'conflict_count'?
+
+======================================================================
+ERROR: test_failed_new_plan_does_not_reuse_cancelled_preview_or_conflict_counts (test_file_rename_preview.FileRenamePreviewAdapterTests.test_failed_new_plan_does_not_reuse_cancelled_preview_or_conflict_counts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<ABSOLUTE_PATH>", line 210, in test_failed_new_plan_does_not_reuse_cancelled_preview_or_conflict_counts
+    self.assertFalse(self.rename.has_current_plan)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'FileRenamePreviewAdapter' object has no attribute 'has_current_plan'
+
+======================================================================
+ERROR: test_cancel_mismatch_keeps_plan_unknown_and_blocks_source_changes (test_file_rename_preview.FileRenamePreviewAdapterTests.test_cancel_mismatch_keeps_plan_unknown_and_blocks_source_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<ABSOLUTE_PATH>", line 254, in test_cancel_mismatch_keeps_plan_unknown_and_blocks_source_changes
+    self.assertTrue(self.rename.has_current_plan)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'FileRenamePreviewAdapter' object has no attribute 'has_current_plan'
+
+======================================================================
+FAIL: test_v1_preview_is_persisted_verifies_cancel_and_never_changes_synthetic_files (test_file_rename_preview.FileRenamePreviewAdapterTests.test_v1_preview_is_persisted_verifies_cancel_and_never_changes_synthetic_files)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<ABSOLUTE_PATH>", line 115, in test_v1_preview_is_persisted_verifies_cancel_and_never_changes_synthetic_files
+    self.assertEqual(self.rename.plan_version, 0)
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_verified_cancel_clears_current_items_and_keeps_audited_history_summary (test_file_rename_preview.FileRenamePreviewAdapterTests.test_verified_cancel_clears_current_items_and_keeps_audited_history_summary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<ABSOLUTE_PATH>", line 177, in test_verified_cancel_clears_current_items_and_keeps_audited_history_summary
+    self.assertEqual(self.rename.items, ())
+AssertionError: Tuples differ: ({'source_name': 'beta.md', 'destination_n[44 chars]��'},) != ()
+
+First tuple contains 1 additional elements.
+First extra element 0:
+{'source_name': 'beta.md', 'destination_name': 'new-beta.md', 'precheck_status': 'Ԥ��ͨ��'}
+
++ ()
+- ({'destination_name': 'new-beta.md',
+-   'precheck_status': 'Ԥ��ͨ��',
+-   'source_name': 'beta.md'},)
+
+======================================================================
+FAIL: test_reselecting_source_cancels_and_hides_current_plan_without_losing_history (test_file_rename_preview.FileRenamePreviewAdapterTests.test_reselecting_source_cancels_and_hides_current_plan_without_losing_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<ABSOLUTE_PATH>", line 196, in test_reselecting_source_cancels_and_hides_current_plan_without_losing_history
+    self.assertEqual(self.rename.items, ())
+AssertionError: Tuples differ: ({'source_name': 'alpha.txt', 'destination[139 chars]ͨ��'}) != ()
+
+First tuple contains 2 additional elements.
+First extra element 0:
+{'source_name': 'alpha.txt', 'destination_name': 'copy-alpha.txt', 'precheck_status': 'Ԥ��ͨ��'}
+
++ ()
+- ({'destination_name': 'copy-alpha.txt',
+-   'precheck_status': 'Ԥ��ͨ��',
+-   'source_name': 'alpha.txt'},
+-  {'destination_name': 'copy-beta.md',
+-   'precheck_status': 'Ԥ��ͨ��',
+-   'source_name': 'beta.md'})
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.703s
+
+FAILED (failures=3, errors=3)
+
+[qml] exit=1
+$ <ABSOLUTE_PATH> -m unittest test_file_search_qml.FileSearchQmlTests.test_qml_mouse_preview_and_cancel_at_900x650 test_file_search_qml.FileSearchQmlTests.test_qml_mouse_shows_partial_conflict_then_cancels_at_900x650 test_file_search_qml.FileSearchQmlTests.test_qml_separates_cancelled_history_from_failed_current_preview -v
+test_qml_mouse_preview_and_cancel_at_900x650 (test_file_search_qml.FileSearchQmlTests.test_qml_mouse_preview_and_cancel_at_900x650) ... FAIL
+test_qml_mouse_shows_partial_conflict_then_cancels_at_900x650 (test_file_search_qml.FileSearchQmlTests.test_qml_mouse_shows_partial_conflict_then_cancels_at_900x650) ... FAIL
+test_qml_separates_cancelled_history_from_failed_current_preview (test_file_search_qml.FileSearchQmlTests.test_qml_separates_cancelled_history_from_failed_current_preview) ... FAIL
+
+======================================================================
+FAIL: test_qml_mouse_preview_and_cancel_at_900x650 (test_file_search_qml.FileSearchQmlTests.test_qml_mouse_preview_and_cancel_at_900x650)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<ABSOLUTE_PATH>", line 252, in test_qml_mouse_preview_and_cancel_at_900x650
+    self.assertEqual(self.rename_bridge.planVersion, 0)
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_qml_mouse_shows_partial_conflict_then_cancels_at_900x650 (test_file_search_qml.FileSearchQmlTests.test_qml_mouse_shows_partial_conflict_then_cancels_at_900x650)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<ABSOLUTE_PATH>", line 311, in test_qml_mouse_shows_partial_conflict_then_cancels_at_900x650
+    self.assertEqual(self.rename_bridge.planVersion, 0)
+AssertionError: 1 != 0
+
+======================================================================
+FAIL: test_qml_separates_cancelled_history_from_failed_current_preview (test_file_search_qml.FileSearchQmlTests.test_qml_separates_cancelled_history_from_failed_current_preview)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<ABSOLUTE_PATH>", line 339, in test_qml_separates_cancelled_history_from_failed_current_preview
+    self.assertEqual(self.rename_bridge.planVersion, 0)
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.704s
+
+FAILED (failures=3)

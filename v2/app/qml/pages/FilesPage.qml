@@ -399,7 +399,10 @@ Item {
                     }
                     Item { Layout.fillWidth: true }
                     Label {
-                        text: fileRenamePreview.cancellationVerified ? "取消已核验" : ""
+                        objectName: "fileRenameCancellationVerified"
+                        visible: fileRenamePreview.lifecycle === "cancelled"
+                            && fileRenamePreview.cancellationVerified
+                        text: fileRenamePreview.cancellationVerified ? "最近取消已核验" : ""
                         color: Theme.Palette.successText
                         font.pixelSize: 10
                     }
@@ -407,15 +410,36 @@ Item {
 
                 Label {
                     objectName: "fileRenamePreviewSummary"
-                    visible: fileRenamePreview.planVersion > 0
-                        || fileRenamePreview.lifecycle === "conflict"
-                    text: fileRenamePreview.planVersion > 0
-                        ? "临时计划版本 " + fileRenamePreview.planVersion
-                            + " · 冲突 " + fileRenamePreview.conflictCount + " 项"
-                            + " · 未纳入 " + fileRenamePreview.omittedCount + " 项"
-                        : "未生成临时计划 · 冲突 " + fileRenamePreview.conflictCount + " 项"
-                    color: fileRenamePreview.lifecycle === "conflict"
+                    visible: fileRenamePreview.hasCurrentPlan
+                        || fileRenamePreview.hasUnresolvedPlan
+                        || ["conflict", "failed", "permission_denied"].indexOf(fileRenamePreview.lifecycle) >= 0
+                    text: fileRenamePreview.hasCurrentPlan
+                        ? "当前临时计划版本 " + fileRenamePreview.planVersion
+                            + " · " + (fileRenamePreview.conflictCountKnown
+                                ? "冲突 " + fileRenamePreview.conflictCount + " 项"
+                                : "冲突数量未核验")
+                            + (fileRenamePreview.conflictCountKnown
+                                ? " · 未纳入 " + fileRenamePreview.omittedCount + " 项" : "")
+                        : fileRenamePreview.hasUnresolvedPlan
+                            ? "当前计划记录未核验 · 已阻止新预览"
+                            : "本次未生成计划 · 冲突数量未核验"
+                    color: fileRenamePreview.hasUnresolvedPlan
+                        || ["conflict", "failed", "permission_denied"].indexOf(fileRenamePreview.lifecycle) >= 0
                         ? Theme.Palette.warningText : Theme.Palette.dataSecondary
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+
+                Label {
+                    objectName: "fileRenamePreviewHistory"
+                    visible: fileRenamePreview.historicalPlanVersion > 0
+                    text: "历史计划版本 " + fileRenamePreview.historicalPlanVersion + " · 取消并核验"
+                        + (fileRenamePreview.historicalConflictCountKnown
+                            ? " · 冲突 " + fileRenamePreview.historicalConflictCount + " 项"
+                                + " · 未纳入 " + fileRenamePreview.historicalOmittedCount + " 项"
+                            : " · 逐项数量未核验")
+                    color: Theme.Palette.dataSecondary
                     font.pixelSize: 10
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
@@ -435,7 +459,7 @@ Item {
 
                 ListView {
                     objectName: "fileRenamePreviewItems"
-                    visible: fileRenamePreview.items.length > 0
+                    visible: fileRenamePreview.hasCurrentPlan && fileRenamePreview.items.length > 0
                     Layout.fillWidth: true
                     Layout.preferredHeight: Math.min(240, contentHeight)
                     model: fileRenamePreview.items

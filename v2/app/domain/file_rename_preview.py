@@ -61,10 +61,14 @@ class FileRenamePreviewAdapter:
         self._active: _ActivePlan | None = None
         self._items: tuple[dict[str, str], ...] = ()
         self._lifecycle = "idle"
-        self._last_plan_version = 0
         self._status = "只对当前搜索结果生成临时重命名预览；不会执行文件操作。"
         self._conflict_count = 0
         self._omitted_count = 0
+        self._conflict_count_known = False
+        self._historical_plan_version = 0
+        self._historical_conflict_count = 0
+        self._historical_omitted_count = 0
+        self._historical_conflict_count_known = False
         self._cancellation_verified = False
         self._closed = False
         self._locked_unknown = False
@@ -107,15 +111,35 @@ class FileRenamePreviewAdapter:
 
     @property
     def plan_version(self) -> int:
-        return self._active.plan_version if self._active is not None else self._last_plan_version
+        return self._active.plan_version if self._active is not None else 0
+
+    @property
+    def historical_plan_version(self) -> int:
+        return self._historical_plan_version
 
     @property
     def conflict_count(self) -> int:
         return self._conflict_count
 
     @property
+    def conflict_count_known(self) -> bool:
+        return self._conflict_count_known
+
+    @property
     def omitted_count(self) -> int:
         return self._omitted_count
+
+    @property
+    def historical_conflict_count(self) -> int:
+        return self._historical_conflict_count
+
+    @property
+    def historical_omitted_count(self) -> int:
+        return self._historical_omitted_count
+
+    @property
+    def historical_conflict_count_known(self) -> bool:
+        return self._historical_conflict_count_known
 
     @property
     def selected_count(self) -> int:
@@ -128,6 +152,10 @@ class FileRenamePreviewAdapter:
     @property
     def has_unresolved_plan(self) -> bool:
         return self._active is not None or self._locked_unknown
+
+    @property
+    def has_current_plan(self) -> bool:
+        return self._active is not None
 
     @property
     def can_cancel(self) -> bool:
@@ -168,18 +196,24 @@ class FileRenamePreviewAdapter:
         self._rule = RenameRule(mode, value, replacement)
         self._rule_valid = True
         self._lifecycle = "idle"
-        self._status = "规则已更新；文件名不会变化，点击生成预览后才写入临时计划。"
+        self._cancellation_verified = False
+        self._status = "规则已更新；当前没有待确认计划。点击生成预览后才写入临时计划。"
+        if self._historical_plan_version:
+            self._status += f"最近历史计划版本 {self._historical_plan_version} 已取消并核验。"
         return True
 
     def generate_preview(self) -> bool:
         self._assert_owner_thread()
-        self._last_plan_version = 0
         if self._closed:
             self._set_status("permission_denied", "临时预览服务已关闭。")
             return False
         if self._active is not None:
             self._set_status("unknown", "仍有未核验结束的预览；请先取消并核对计划。")
             return False
+        if self._locked_unknown:
+            self._set_status("unknown", "实验状态仍未核实；保留历史证据并阻止新预览。")
+            return False
+        self._clear_current_preview()
         if not self.search.selected_directory_rename_enabled:
             self._set_status("permission_denied", "当前合成目录未同时授予搜索和重命名预览权限。")
             return False
@@ -266,12 +300,12 @@ class FileRenamePreviewAdapter:
         self._items = tuple(safe_items)
         self._conflict_count = len(preview.conflicts)
         self._omitted_count = max(0, len(sources) - len(preview.items))
+        self._conflict_count_known = True
         self._cancellation_verified = False
         self._active = _ActivePlan(
             str(preview.task_id), str(preview.plan_id), directory_id,
             int(preview.plan_version), self.search.generation,
         )
-        self._last_plan_version = int(preview.plan_version)
         self._lifecycle = "awaiting_authorization"
         self._status = (
             f"V1 已记录 {len(self._items)} 项重命名预览；{self._omitted_count} 项因冲突未纳入。"
@@ -409,7 +443,12 @@ class FileRenamePreviewAdapter:
             self._cancellation_verified = False
             self._status = "取消返回后，任务、计划、逐项结果或审计不一致；保留锁定并标记未知。"
             return False
+        self._historical_plan_version = active.plan_version
+        self._historical_conflict_count = self._conflict_count
+        self._historical_omitted_count = self._omitted_count
+        self._historical_conflict_count_known = self._conflict_count_known
         self._active = None
+        self._clear_current_preview()
         self._lifecycle = "cancelled"
         self._cancellation_verified = True
         self._status = "V1 取消及临时任务、计划、逐项结果和权限审计均已核验；没有执行文件操作。"
@@ -442,6 +481,13 @@ class FileRenamePreviewAdapter:
     def _set_status(self, lifecycle: str, status: str) -> None:
         self._lifecycle = lifecycle
         self._status = status
+
+    def _clear_current_preview(self) -> None:
+        self._items = ()
+        self._conflict_count = 0
+        self._omitted_count = 0
+        self._conflict_count_known = False
+        self._cancellation_verified = False
 
     def close(self) -> None:
         if self._closed:
