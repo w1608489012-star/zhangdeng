@@ -1,0 +1,6 @@
+OS=Windows 10 Pro build 26300
+Python=3.12.4 PySide6=6.8.3 Qt=6.8.3 SQLite=3.45.3
+PYTHONUTF8=0
+PYTHONIOENCODING=utf-8
+Qt GUI automation: QT_QPA_PLATFORM=offscreen, QT_QUICK_BACKEND=software
+Visible-window and manual GUI acceptance: NOT_RUN

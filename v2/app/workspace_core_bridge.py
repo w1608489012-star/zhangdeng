@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
 from domain.workspace_core import WorkspaceEditor, WorkspaceRepository
@@ -136,20 +138,57 @@ class WorkspaceCoreBridge(QObject):
         """Close resources attached by the isolated-mode factory, if any."""
         resource = getattr(self, "_isolated_resource", None)
         if resource is not None:
-            self._isolated_resource = None
             resource.close()
+            self._isolated_resource = None
+
+    @property
+    def isolated_root(self):
+        """Python-only root shared by synthetic fixtures in the isolated session."""
+        resource = getattr(self, "_isolated_resource", None)
+        return resource.root if resource is not None else None
+
+    @property
+    def isolated_database_path(self):
+        """Python-only SQLite path; never exposed as a Qt/QML property."""
+        resource = getattr(self, "_isolated_resource", None)
+        return resource.database_path if resource is not None else None
+
+    @property
+    def isolated_file_fixture_root(self):
+        """Synthetic search fixture root, available only in explicit file-lab mode."""
+        resource = getattr(self, "_isolated_resource", None)
+        return resource.file_fixture_root if resource is not None else None
+
+    def register_resource_closer(self, callback) -> None:
+        resource = getattr(self, "_isolated_resource", None)
+        if resource is None:
+            raise RuntimeError("background resources require an isolated session owner")
+        resource.register_closer(callback)
 
 
 class _IsolatedResource:
-    def __init__(self, store, tasks, temporary_directory):
+    def __init__(self, store, tasks, temporary_directory, database_path, file_fixture_root=None):
         self.store = store
         self.tasks = tasks
         self.temporary_directory = temporary_directory
+        self.root = Path(temporary_directory.name)
+        self.database_path = Path(database_path)
+        self.file_fixture_root = Path(file_fixture_root) if file_fixture_root is not None else None
+        self._closers = []
         self.closed = False
+
+    def register_closer(self, callback) -> None:
+        if self.closed:
+            raise RuntimeError("isolated resources are already closed")
+        if callback not in self._closers:
+            self._closers.append(callback)
 
     def close(self) -> None:
         if self.closed:
             return
+        # Worker owners must finish before the store or temporary root can go away.
+        for callback in reversed(self._closers):
+            callback()
         self.closed = True
         try:
             self.store.close()
@@ -157,7 +196,9 @@ class _IsolatedResource:
             self.temporary_directory.cleanup()
 
 
-def create_isolated_bridge(repository_root, *, include_plan_fixture: bool = False) -> WorkspaceCoreBridge:
+def create_isolated_bridge(
+    repository_root, *, include_plan_fixture: bool = False, include_file_fixture: bool = False,
+) -> WorkspaceCoreBridge:
     """Create a brand-new V1 LocalStore in a temporary folder with synthetic rows."""
     import sys
     import tempfile
@@ -195,11 +236,54 @@ def create_isolated_bridge(repository_root, *, include_plan_fixture: bool = Fals
                 "两个合成目标；一个 V1 预检 ready，一个 disabled/blocked。",
                 [("application", ready_id), ("application", blocked_id)],
             )
+        file_fixture_root = None
+        if include_file_fixture:
+            file_fixture_root = Path(temporary_directory.name) / "synthetic-file-search"
+            recursive_root = file_fixture_root / "recursive-search"
+            nested_root = recursive_root / "子目录"
+            nested_root.mkdir(parents=True)
+            (recursive_root / "合成报告-00.txt").write_bytes(b"synthetic metadata only 00\n")
+            (recursive_root / "合成报告-01.md").write_bytes(b"synthetic metadata only 01\n")
+            (recursive_root / "report-fixture.txt").write_bytes(b"synthetic keyboard fixture\n")
+            (recursive_root / "unrelated-notes.csv").write_bytes(b"synthetic metadata only 02\n")
+            (nested_root / "深层报告-02.txt").write_bytes(b"synthetic metadata only 03\n")
+            for index in range(24):
+                (nested_root / f"分页样例-{index:02d}.txt").write_bytes(
+                    f"synthetic metadata only {index:02d}\n".encode("ascii")
+                )
+            flat_root = file_fixture_root / "flat-search"
+            flat_root.mkdir(parents=True)
+            (flat_root / "当前层报告.txt").write_bytes(b"synthetic flat fixture\n")
+            (flat_root / "子目录不可见").mkdir()
+            (flat_root / "子目录不可见" / "不应递归.txt").write_bytes(b"synthetic nested fixture\n")
+            disabled_root = file_fixture_root / "disabled-search"
+            disabled_root.mkdir(parents=True)
+            (disabled_root / "停用样例.txt").write_bytes(b"synthetic disabled fixture\n")
+            revoked_root = file_fixture_root / "revoked-search"
+            revoked_root.mkdir(parents=True)
+            (revoked_root / "撤权样例.txt").write_bytes(b"synthetic revoked fixture\n")
+            for directory_path, recursive in (
+                (recursive_root, True), (flat_root, False),
+                (disabled_root, True), (revoked_root, True),
+            ):
+                directory_id = tasks.register_file_directory(
+                    str(directory_path), allow_search=True, allow_rename=False,
+                    allow_open_directory=False, recursive=recursive,
+                )
+                if directory_path == disabled_root:
+                    tasks.set_file_directory_enabled(directory_id, False)
+                elif directory_path == revoked_root:
+                    tasks.set_file_directory_grant(
+                        directory_id, "file.search", "filesystem.search", False,
+                    )
         editor = WorkspaceEditor(WorkspaceRepository(store, service))
         if plan_workspace_id is not None:
             editor.select_workspace(plan_workspace_id)
         bridge = WorkspaceCoreBridge(editor, tasks=tasks)
-        bridge._isolated_resource = _IsolatedResource(store, tasks, temporary_directory)
+        database_path = Path(temporary_directory.name) / "isolated-test.sqlite3"
+        bridge._isolated_resource = _IsolatedResource(
+            store, tasks, temporary_directory, database_path, file_fixture_root,
+        )
         return bridge
     except Exception:
         if store is not None:

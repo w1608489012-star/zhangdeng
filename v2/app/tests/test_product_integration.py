@@ -1,8 +1,10 @@
 """PRODUCT-INTEGRATION01 session-mode contract tests."""
 
+import io
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 APP_ROOT = Path(__file__).resolve().parents[1]
 if str(APP_ROOT) not in sys.path:
@@ -25,8 +27,27 @@ class ProductIntegrationModeTests(unittest.TestCase):
         self.assertEqual(
             resolver(isolated_db=True, plan_lab=True), "isolated_planlab",
         )
+        self.assertEqual(
+            resolver(isolated_db=True, plan_lab=False, file_lab=True), "isolated_filelab",
+        )
         with self.assertRaises(ValueError):
             resolver(isolated_db=False, plan_lab=True)
+        with self.assertRaises(ValueError):
+            resolver(isolated_db=False, plan_lab=False, file_lab=True)
+        with self.assertRaises(ValueError):
+            resolver(isolated_db=True, plan_lab=True, file_lab=True)
+
+    def test_cli_rejects_file_lab_without_database_and_with_plan_lab(self):
+        with patch.object(sys, "argv", ["v2-app", "--dev-file-lab"]), patch("sys.stderr", io.StringIO()):
+            with self.assertRaises(SystemExit) as missing_db:
+                main.main()
+        self.assertEqual(missing_db.exception.code, 2)
+        with patch.object(
+            sys, "argv", ["v2-app", "--dev-isolated-db", "--dev-file-lab", "--dev-plan-lab"],
+        ), patch("sys.stderr", io.StringIO()):
+            with self.assertRaises(SystemExit) as incompatible:
+                main.main()
+        self.assertEqual(incompatible.exception.code, 2)
 
     def test_shell_bridge_discloses_mode_database_effects_and_execution_boundary(self):
         cases = (
@@ -42,6 +63,11 @@ class ProductIntegrationModeTests(unittest.TestCase):
                 "isolated_planlab", "启动前计划实验", "临时测试数据库",
                 "显式生成或取消计划会写入任务、计划和审计记录",
                 "未连接正式用户数据库", "不授权",
+            ),
+            (
+                "isolated_filelab", "临时文件搜索实验", "专属临时数据库与合成目录",
+                "显式搜索才会扫描文件名和元数据，并在临时数据库写入搜索任务与审计",
+                "正式用户目录与正式数据库未接入", "修改目标文件",
             ),
         )
         for mode, label, home_phrase, effect_phrase, privacy_phrase, safety_phrase in cases:

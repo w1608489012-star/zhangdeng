@@ -1,0 +1,49 @@
+Working directory for V2/V1 commands: D:\codex\zhangdeng-v2-file-core01-readonly-search
+Python: D:\codex\zhangdeng-v2-win11-uat01\.venv-win11-uat\Scripts\python.exe
+PowerShell setup: $python = 'D:\codex\zhangdeng-v2-win11-uat01\.venv-win11-uat\Scripts\python.exe'
+Common environment: PYTHONUTF8=0; PYTHONIOENCODING=utf-8
+V2 Qt test environment: QT_QPA_PLATFORM=offscreen; QT_QUICK_BACKEND=software
+
+V2 full suite:
+  & $python -m unittest discover -s v2/app/tests -v
+  Log: file_core01_v2_all_green.log (152 tests, OK, 1 skipped)
+
+V2 FILE-CORE01 focused tests (each command run separately):
+  & $python -m unittest discover -s v2/app/tests -p test_file_search.py -v
+  & $python -m unittest discover -s v2/app/tests -p test_file_search_qml.py -v
+  & $python -m unittest discover -s v2/app/tests -p test_product_integration.py -v
+  Log: file_core01_targeted_command_run.log (17 + 6 + 4 = 27 tests; OK, 1 skipped)
+
+V1 commands (working directory above; PowerShell: $env:PYTHONPATH='src'):
+  & $python -m unittest discover -s tests -p test_sb005b_quick_commands.py -v
+  & $python -m unittest discover -s tests -p test_v03c.py -v
+  & $python -m unittest discover -s tests -p test_v04c.py -v
+  & $python -m unittest discover -s tests -p test_v03b.py -v
+  Logs respectively: file_core01_v1_quick_commands.log; file_core01_v1_v03c.log;
+  file_core01_v1_v04c_file_scheduling.log; file_core01_v1_v03b_broader_regression_sanitized.log.
+
+V1 file-search focused cases (PowerShell: $env:PYTHONPATH='src;tests'):
+  & $python -m unittest test_v03b.FileSkillsTests.test_search_filters_metadata_sorts_and_paginates_without_reading_contents test_v03b.FileSkillsTests.test_search_cancellation_depth_entry_and_result_limits test_v03b.FileSkillsTests.test_search_skips_symbolic_links_and_rejects_directory_escape test_v03b.FileSkillsTests.test_search_skill_rechecks_directory_grant_after_queueing test_v03b.FileSkillsTests.test_search_uses_current_recursive_grant_after_queueing test_v03b.FileSkillsTests.test_search_request_is_one_shot_and_cancelled_result_is_recorded -v
+  Log: file_core01_v1_file_search.log (6 tests, 1 skipped)
+
+V09 command (working directory: v2/experiments/V09/zhangdeng_v2_archlab; TEMP and TMP
+pointed to a newly created temporary child of this V09 directory and removed afterward):
+  & $python -m unittest discover -s tests -v
+  Log: file_core01_v09_regression.log (80 tests, 30 skipped)
+
+Static checks (from V2/V1 working directory above):
+  & $python -m compileall -q v2/app
+  git diff --check
+  Log: file_core01_static_checks.log (both exit code 0)
+
+Recorded exit-code summary:
+  V2 focused suite: 0
+  V2 full suite: 0
+  V1 quick commands: 0
+  V1 V03C: 0
+  V1 V04C: 0
+  V1 file-search focused cases: 0
+  V1 broader V03B run: 1 (8 rename-oriented failures; 5 platform skips)
+  V09: 0
+  compileall: 0
+  git diff --check: 0

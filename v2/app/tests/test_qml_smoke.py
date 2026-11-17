@@ -56,6 +56,8 @@ class QmlShellSmokeTests(unittest.TestCase):
         )
         self.window = self.engine.rootObjects()[0]
         self.window.show()
+        self.window.requestActivate()
+        self.window.raise_()
         QCoreApplication.processEvents()
         QTest.qWait(30)
 

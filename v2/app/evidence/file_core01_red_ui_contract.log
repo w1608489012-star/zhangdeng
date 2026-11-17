@@ -1,0 +1,15 @@
+test_file_page_has_an_explicit_search_action_instead_of_placeholder (v2.app.tests.test_file_search_qml.FileSearchQmlSmokeTests.test_file_page_has_an_explicit_search_action_instead_of_placeholder) ... FAIL
+
+======================================================================
+FAIL: test_file_page_has_an_explicit_search_action_instead_of_placeholder (v2.app.tests.test_file_search_qml.FileSearchQmlSmokeTests.test_file_page_has_an_explicit_search_action_instead_of_placeholder)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-file-core01-readonly-search\v2\app\tests\test_file_search_qml.py", line 18, in test_file_page_has_an_explicit_search_action_instead_of_placeholder
+    self.assertIn('objectName: "fileSearchButton"', source)
+AssertionError: 'objectName: "fileSearchButton"' not found in 'import QtQuick\nimport "." as Pages\n\nPages.PlaceholderPage {\n    objectName: "filesPage"\n    pageTitle: "本地文件工具"\n    description: "文件搜索、批量改名、任务记录与恢复检查目前未接入。"\n}\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+EXPECTED_RED_EXIT_CODE=1

@@ -1,0 +1,107 @@
+test_cancel_after_approval_preserves_cancelled_state_and_blocks_worker (test_v03b.FileSkillsTests.test_cancel_after_approval_preserves_cancelled_state_and_blocks_worker) ... ok
+test_cancelled_rename_preview_never_writes (test_v03b.FileSkillsTests.test_cancelled_rename_preview_never_writes) ... ok
+test_case_sensitive_directory_keeps_case_distinct_rename_targets (test_v03b.FileSkillsTests.test_case_sensitive_directory_keeps_case_distinct_rename_targets) ... skipped '隔离卷不支持设置目录大小写属性：WinError 5'
+test_case_sensitive_sibling_is_outside_authorized_root (test_v03b.FileSkillsTests.test_case_sensitive_sibling_is_outside_authorized_root) ... skipped '隔离卷不支持设置目录大小写属性：WinError 5'
+test_changed_file_after_preview_is_not_renamed_and_requires_manual_check (test_v03b.FileSkillsTests.test_changed_file_after_preview_is_not_renamed_and_requires_manual_check) ... ok
+test_concurrent_repeated_request_claims_only_once (test_v03b.FileSkillsTests.test_concurrent_repeated_request_claims_only_once) ... FAIL
+test_cross_service_revocation_committed_before_item_gate_blocks_write (test_v03b.FileSkillsTests.test_cross_service_revocation_committed_before_item_gate_blocks_write) ... ok
+test_cross_service_revocation_timeout_does_not_claim_success (test_v03b.FileSkillsTests.test_cross_service_revocation_timeout_does_not_claim_success) ... FAIL
+test_cross_service_skill_disable_before_item_gate_blocks_write (test_v03b.FileSkillsTests.test_cross_service_skill_disable_before_item_gate_blocks_write) ... ok
+test_directory_registration_refuses_files_roots_unc_and_reparse_points (test_v03b.FileSkillsTests.test_directory_registration_refuses_files_roots_unc_and_reparse_points) ... skipped 'this platform cannot create test symlinks'
+test_disabled_file_skill_state_is_persisted (test_v03b.FileSkillsTests.test_disabled_file_skill_state_is_persisted) ... ok
+test_duplicate_confirmed_request_is_rejected_and_written_once (test_v03b.FileSkillsTests.test_duplicate_confirmed_request_is_rejected_and_written_once) ... FAIL
+test_file_worker_lock_timeout_records_no_write_attempt (test_v03b.FileSkillsTests.test_file_worker_lock_timeout_records_no_write_attempt) ... ok
+test_hard_linked_source_is_rejected_for_rename ... skipped "isolation policy denied hard-link creation; temporary path redacted"
+test_nonrecursive_root_search_and_preview_remain_available (test_v03b.FileSkillsTests.test_nonrecursive_root_search_and_preview_remain_available) ... ok
+test_open_containing_directory_honors_nonrecursive_grant (test_v03b.FileSkillsTests.test_open_containing_directory_honors_nonrecursive_grant) ... ok
+test_organization_suggestions_are_preview_only_and_do_not_create_directories (test_v03b.FileSkillsTests.test_organization_suggestions_are_preview_only_and_do_not_create_directories) ... ok
+test_partial_failure_records_each_item_and_stops_after_permission_revoke (test_v03b.FileSkillsTests.test_partial_failure_records_each_item_and_stops_after_permission_revoke) ... FAIL
+test_permission_revocation_and_skill_disable_stop_approved_plan (test_v03b.FileSkillsTests.test_permission_revocation_and_skill_disable_stop_approved_plan) ... ok
+test_permission_revoke_waits_until_current_file_operation_finishes (test_v03b.FileSkillsTests.test_permission_revoke_waits_until_current_file_operation_finishes) ... FAIL
+test_recovery_can_recheck_after_permission_is_restored (test_v03b.FileSkillsTests.test_recovery_can_recheck_after_permission_is_restored) ... ok
+test_recovery_confirms_a_completed_filesystem_rename_without_repeating_it (test_v03b.FileSkillsTests.test_recovery_confirms_a_completed_filesystem_rename_without_repeating_it) ... ok
+test_recovery_does_not_inspect_nested_item_after_scope_becomes_nonrecursive (test_v03b.FileSkillsTests.test_recovery_does_not_inspect_nested_item_after_scope_becomes_nonrecursive) ... ok
+test_recovery_marks_ambiguous_changes_for_manual_handling (test_v03b.FileSkillsTests.test_recovery_marks_ambiguous_changes_for_manual_handling) ... ok
+test_recovery_requires_inspection_and_fresh_confirmation (test_v03b.FileSkillsTests.test_recovery_requires_inspection_and_fresh_confirmation) ... FAIL
+test_rename_batch_has_a_hard_item_limit (test_v03b.FileSkillsTests.test_rename_batch_has_a_hard_item_limit) ... ok
+test_rename_conflict_created_after_preview_is_never_overwritten (test_v03b.FileSkillsTests.test_rename_conflict_created_after_preview_is_never_overwritten) ... ok
+test_rename_preview_detects_existing_casefolded_and_batch_conflicts (test_v03b.FileSkillsTests.test_rename_preview_detects_existing_casefolded_and_batch_conflicts) ... ok
+test_rename_rechecks_current_nonrecursive_scope_per_item (test_v03b.FileSkillsTests.test_rename_rechecks_current_nonrecursive_scope_per_item) ... ok
+test_rename_rules_preserve_extensions_and_preview_matches_result (test_v03b.FileSkillsTests.test_rename_rules_preserve_extensions_and_preview_matches_result) ... FAIL
+test_search_cancellation_depth_entry_and_result_limits (test_v03b.FileSkillsTests.test_search_cancellation_depth_entry_and_result_limits) ... ok
+test_search_filters_metadata_sorts_and_paginates_without_reading_contents (test_v03b.FileSkillsTests.test_search_filters_metadata_sorts_and_paginates_without_reading_contents) ... ok
+test_search_request_is_one_shot_and_cancelled_result_is_recorded (test_v03b.FileSkillsTests.test_search_request_is_one_shot_and_cancelled_result_is_recorded) ... ok
+test_search_skill_rechecks_directory_grant_after_queueing (test_v03b.FileSkillsTests.test_search_skill_rechecks_directory_grant_after_queueing) ... ok
+test_search_skips_symbolic_links_and_rejects_directory_escape (test_v03b.FileSkillsTests.test_search_skips_symbolic_links_and_rejects_directory_escape) ... skipped 'this platform cannot create test symlinks'
+test_search_uses_current_recursive_grant_after_queueing (test_v03b.FileSkillsTests.test_search_uses_current_recursive_grant_after_queueing) ... ok
+test_windows_invalid_reserved_and_trailing_names_are_rejected (test_v03b.FileSkillsTests.test_windows_invalid_reserved_and_trailing_names_are_rejected) ... ok
+test_windows_short_path_alias_keeps_rename_authorized_and_identity_checked (test_v03b.FileSkillsTests.test_windows_short_path_alias_keeps_rename_authorized_and_identity_checked) ... FAIL
+
+======================================================================
+FAIL: test_concurrent_repeated_request_claims_only_once (test_v03b.FileSkillsTests.test_concurrent_repeated_request_claims_only_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-file-core01-readonly-search\tests\test_v03b.py", line 478, in test_concurrent_repeated_request_claims_only_once
+    self.assertTrue(Path(preview.items[0].destination_path).exists())
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_cross_service_revocation_timeout_does_not_claim_success (test_v03b.FileSkillsTests.test_cross_service_revocation_timeout_does_not_claim_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-file-core01-readonly-search\tests\test_v03b.py", line 801, in test_cross_service_revocation_timeout_does_not_claim_success
+    self.assertEqual(result["succeeded"], 1)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_duplicate_confirmed_request_is_rejected_and_written_once (test_v03b.FileSkillsTests.test_duplicate_confirmed_request_is_rejected_and_written_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-file-core01-readonly-search\tests\test_v03b.py", line 453, in test_duplicate_confirmed_request_is_rejected_and_written_once
+    self.assertEqual(first["succeeded"], 1)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_partial_failure_records_each_item_and_stops_after_permission_revoke (test_v03b.FileSkillsTests.test_partial_failure_records_each_item_and_stops_after_permission_revoke)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-file-core01-readonly-search\tests\test_v03b.py", line 502, in test_partial_failure_records_each_item_and_stops_after_permission_revoke
+    self.assertEqual(result["succeeded"], 1)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_permission_revoke_waits_until_current_file_operation_finishes (test_v03b.FileSkillsTests.test_permission_revoke_waits_until_current_file_operation_finishes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-file-core01-readonly-search\tests\test_v03b.py", line 691, in test_permission_revoke_waits_until_current_file_operation_finishes
+    self.assertEqual(result["succeeded"], 1)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_recovery_requires_inspection_and_fresh_confirmation (test_v03b.FileSkillsTests.test_recovery_requires_inspection_and_fresh_confirmation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-file-core01-readonly-search\tests\test_v03b.py", line 530, in test_recovery_requires_inspection_and_fresh_confirmation
+    self.assertEqual(result["succeeded"], 1)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_rename_rules_preserve_extensions_and_preview_matches_result (test_v03b.FileSkillsTests.test_rename_rules_preserve_extensions_and_preview_matches_result)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-file-core01-readonly-search\tests\test_v03b.py", line 376, in test_rename_rules_preserve_extensions_and_preview_matches_result
+    self.assertTrue(destination.exists())
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_windows_short_path_alias_keeps_rename_authorized_and_identity_checked (test_v03b.FileSkillsTests.test_windows_short_path_alias_keeps_rename_authorized_and_identity_checked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-file-core01-readonly-search\tests\test_v03b.py", line 992, in test_windows_short_path_alias_keeps_rename_authorized_and_identity_checked
+    self.assertEqual(result["succeeded"], 1, msg=f"{result!r}; items={item_details!r}")
+AssertionError: 0 != 1; V1 isolated rename fixture failed with WindowsError 6 (invalid handle); path and payload redacted.
+
+----------------------------------------------------------------------
+Ran 38 tests in 18.088s
+
+FAILED (failures=8, skipped=5)

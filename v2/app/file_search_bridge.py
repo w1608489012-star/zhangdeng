@@ -1,0 +1,220 @@
+"""Narrow Qt bridge for FILE-CORE01; it never exposes paths, task IDs or permits."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
+
+if TYPE_CHECKING:
+    from domain.file_search import FileSearchAdapter
+
+
+class FileSearchBridge(QObject):
+    changed = Signal()
+
+    def __init__(self, adapter: FileSearchAdapter | None = None, shell=None, parent=None):
+        super().__init__(parent)
+        self.adapter = adapter
+        self.shell = shell
+        self._closed = False
+        self._disabled_status = (
+            "默认合成模式尚未接入文件搜索；当前没有读取任何目录。"
+            "仅在显式启用临时文件搜索实验时，才会扫描本次会话创建的合成目录。"
+        )
+        self._timer = QTimer(self)
+        self._timer.setInterval(80)
+        self._timer.timeout.connect(self._poll)
+        if self.shell is not None:
+            self.shell.changed.connect(self._on_shell_changed)
+
+    @Property(bool, notify=changed)
+    def enabled(self) -> bool:
+        return self.adapter is not None and not self._closed
+
+    @Property("QVariantList", notify=changed)
+    def directories(self) -> list[dict[str, object]]:
+        return list(self.adapter.directories) if self.adapter is not None else []
+
+    @Property(int, notify=changed)
+    def selectedDirectoryIndex(self) -> int:
+        return self.adapter.selected_directory_index if self.adapter is not None else 0
+
+    @Property(str, notify=changed)
+    def selectedScope(self) -> str:
+        if self.adapter is None:
+            return ""
+        selected = next((item for item in self.adapter.directories
+                         if item["selection_index"] == self.adapter.selected_directory_index), None)
+        return str(selected["scope_label"]) if selected is not None else ""
+
+    @Property(str, notify=changed)
+    def selectedAuthorizationStatus(self) -> str:
+        if self.adapter is None:
+            return "未接入"
+        selected = next((item for item in self.adapter.directories
+                         if item["selection_index"] == self.adapter.selected_directory_index), None)
+        return str(selected["authorization_status"]) if selected is not None else "未选择目录"
+
+    @Property(str, notify=changed)
+    def keyword(self) -> str:
+        return self.adapter.keyword if self.adapter is not None else ""
+
+    @Property(str, notify=changed)
+    def extensionFilter(self) -> str:
+        return self.adapter.extension_filter if self.adapter is not None else ""
+
+    @Property("QVariantList", notify=changed)
+    def results(self) -> list[dict[str, object]]:
+        return list(self.adapter.results) if self.adapter is not None else []
+
+    @Property(str, notify=changed)
+    def lifecycle(self) -> str:
+        return self.adapter.lifecycle if self.adapter is not None else "disabled"
+
+    @Property(str, notify=changed)
+    def status(self) -> str:
+        return self.adapter.status if self.adapter is not None else self._disabled_status
+
+    @Property(bool, notify=changed)
+    def canSearch(self) -> bool:
+        return bool(self.adapter and self.adapter.can_search)
+
+    @Property(bool, notify=changed)
+    def canCancel(self) -> bool:
+        return bool(self.adapter and self.adapter.can_cancel)
+
+    @Property(bool, notify=changed)
+    def busy(self) -> bool:
+        return bool(self.adapter and self.adapter.busy)
+
+    @Property(bool, notify=changed)
+    def canNextPage(self) -> bool:
+        return bool(self.adapter and self.adapter.can_next_page)
+
+    @Property(bool, notify=changed)
+    def canPreviousPage(self) -> bool:
+        return bool(self.adapter and self.adapter.can_previous_page)
+
+    @Property(int, notify=changed)
+    def page(self) -> int:
+        return self.adapter.page if self.adapter is not None else 1
+
+    @Property(int, notify=changed)
+    def pageSize(self) -> int:
+        return self.adapter.page_size if self.adapter is not None else 0
+
+    @Property(int, notify=changed)
+    def totalMatches(self) -> int:
+        return self.adapter.total_matches if self.adapter is not None else 0
+
+    @Property(int, notify=changed)
+    def scannedEntries(self) -> int:
+        return self.adapter.scanned_entries if self.adapter is not None else 0
+
+    @Property(int, notify=changed)
+    def skippedLinks(self) -> int:
+        return self.adapter.skipped_links if self.adapter is not None else 0
+
+    @Property(int, notify=changed)
+    def errorCount(self) -> int:
+        return self.adapter.error_count if self.adapter is not None else 0
+
+    @Property(bool, notify=changed)
+    def truncated(self) -> bool:
+        return bool(self.adapter and self.adapter.truncated)
+
+    @Slot()
+    def refreshDirectories(self) -> None:
+        if self.adapter is not None:
+            self.adapter.refresh_directories()
+            self.changed.emit()
+
+    @Slot(int)
+    def selectDirectory(self, selection_index: int) -> None:
+        if self.adapter is not None:
+            self.adapter.select_directory(selection_index)
+            self.changed.emit()
+            self._start_polling_if_needed()
+
+    @Slot(str)
+    def updateKeyword(self, value: str) -> None:
+        if self.adapter is not None:
+            self.adapter.update_keyword(value)
+            self.changed.emit()
+            self._start_polling_if_needed()
+
+    @Slot(str)
+    def updateExtensionFilter(self, value: str) -> None:
+        if self.adapter is not None:
+            self.adapter.update_extension_filter(value)
+            self.changed.emit()
+            self._start_polling_if_needed()
+
+    @Slot()
+    def search(self) -> None:
+        if self.adapter is not None:
+            self.adapter.start_search()
+            self.changed.emit()
+            self._start_polling_if_needed()
+
+    @Slot()
+    def nextPage(self) -> None:
+        if self.adapter is not None:
+            self.adapter.next_page()
+            self.changed.emit()
+            self._start_polling_if_needed()
+
+    @Slot()
+    def previousPage(self) -> None:
+        if self.adapter is not None:
+            self.adapter.previous_page()
+            self.changed.emit()
+            self._start_polling_if_needed()
+
+    @Slot()
+    def cancel(self) -> None:
+        if self.adapter is not None:
+            self.adapter.cancel()
+            self.changed.emit()
+            self._start_polling_if_needed()
+
+    @Slot()
+    def leavePage(self) -> None:
+        if self.adapter is not None and not self._closed:
+            self.adapter.leave_page()
+            self.changed.emit()
+            self._start_polling_if_needed()
+
+    @Slot()
+    def shutdown(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        self._timer.stop()
+        if self.adapter is not None:
+            self.adapter.close()
+        self.changed.emit()
+
+    @Slot()
+    def _poll(self) -> None:
+        if self.adapter is None or self._closed:
+            self._timer.stop()
+            return
+        self.adapter.poll()
+        self.changed.emit()
+        if not self.adapter.busy:
+            self._timer.stop()
+
+    @Slot()
+    def _on_shell_changed(self) -> None:
+        if self.adapter is None or self._closed or self.shell is None:
+            return
+        if self.shell.currentPage != "files":
+            self.adapter.leave_page()
+            self.changed.emit()
+            self._start_polling_if_needed()
+
+    def _start_polling_if_needed(self) -> None:
+        if self.adapter is not None and not self._closed and self.adapter.busy and not self._timer.isActive():
+            self._timer.start()

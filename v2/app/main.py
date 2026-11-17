@@ -16,12 +16,19 @@ from command_nav_bridge import CommandNavigationBridge
 from plan_preview_bridge import PlanPreviewBridge
 from workspace_history_bridge import WorkspaceHistoryBridge
 from workspace_core_bridge import WorkspaceCoreBridge, create_isolated_bridge
+from file_search_bridge import FileSearchBridge
 
 
-def resolve_session_mode(*, isolated_db: bool, plan_lab: bool) -> SessionMode:
+def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = False) -> SessionMode:
     """Describe the actual services selected by the application entry flags."""
     if plan_lab and not isolated_db:
         raise ValueError("plan-lab mode requires the isolated workspace database")
+    if file_lab and not isolated_db:
+        raise ValueError("file-lab mode requires the isolated workspace database")
+    if file_lab and plan_lab:
+        raise ValueError("file-lab and plan-lab are mutually exclusive")
+    if file_lab:
+        return "isolated_filelab"
     if plan_lab:
         return "isolated_planlab"
     if isolated_db:
@@ -41,12 +48,22 @@ def main() -> int:
         action="store_true",
         help="add synthetic ready/blocked plan targets; requires --dev-isolated-db",
     )
+    parser.add_argument(
+        "--dev-file-lab",
+        action="store_true",
+        help="enable synthetic isolated file search; requires --dev-isolated-db and excludes --dev-plan-lab",
+    )
     options, qt_args = parser.parse_known_args(sys.argv[1:])
     if options.dev_plan_lab and not options.dev_isolated_db:
         parser.error("--dev-plan-lab requires --dev-isolated-db")
+    if options.dev_file_lab and not options.dev_isolated_db:
+        parser.error("--dev-file-lab requires --dev-isolated-db")
+    if options.dev_file_lab and options.dev_plan_lab:
+        parser.error("--dev-file-lab and --dev-plan-lab are mutually exclusive")
     session_mode = resolve_session_mode(
         isolated_db=options.dev_isolated_db,
         plan_lab=options.dev_plan_lab,
+        file_lab=options.dev_file_lab,
     )
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0], *qt_args])
@@ -56,6 +73,7 @@ def main() -> int:
         create_isolated_bridge(
             Path(__file__).resolve().parents[2],
             include_plan_fixture=options.dev_plan_lab,
+            include_file_fixture=options.dev_file_lab,
         )
         if options.dev_isolated_db
         else WorkspaceCoreBridge()
@@ -99,12 +117,26 @@ def main() -> int:
             workspace_coordinator=workspace_coordinator,
         )
     command_nav = CommandNavigationBridge(navigator, workspace_core, bridge)
+    file_search_adapter = None
+    if options.dev_file_lab:
+        from domain.file_search import FileSearchAdapter
+
+        file_search_adapter = FileSearchAdapter(
+            workspace_core.tasks,
+            workspace_core.tasks.store,
+            isolated_root=workspace_core.isolated_root,
+            database_path=workspace_core.isolated_database_path,
+        )
+        workspace_core.register_resource_closer(file_search_adapter.close)
+    file_search = FileSearchBridge(file_search_adapter, bridge)
     app.aboutToQuit.connect(plan_preview.shutdown)
+    app.aboutToQuit.connect(file_search.shutdown)
     engine.rootContext().setContextProperty("shell", bridge)
     engine.rootContext().setContextProperty("workspaceCore", workspace_core)
     engine.rootContext().setContextProperty("commandNav", command_nav)
     engine.rootContext().setContextProperty("planPreview", plan_preview)
     engine.rootContext().setContextProperty("workspaceHistory", workspace_history)
+    engine.rootContext().setContextProperty("fileSearch", file_search)
     qml_path = Path(__file__).resolve().parent / "qml" / "App.qml"
     try:
         engine.load(QUrl.fromLocalFile(str(qml_path)))
@@ -113,6 +145,7 @@ def main() -> int:
             return 2
         return app.exec()
     finally:
+        file_search.shutdown()
         plan_preview.shutdown()
         workspace_core.close()
 
