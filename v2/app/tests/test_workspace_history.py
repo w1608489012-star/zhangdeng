@@ -1,10 +1,12 @@
 """Read-only workspace task-history adapter tests using isolated SQLite only."""
 
 import json
+from datetime import datetime, timedelta
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from uuid import UUID
 from unittest.mock import patch
 
 APP_ROOT = Path(__file__).resolve().parents[1]
@@ -144,6 +146,8 @@ class WorkspaceHistoryTests(unittest.TestCase):
         self.assertTrue(any(event.kind == "preview_created" for event in detail.events))
         self.assertTrue(any(event.kind == "cancelled_before_execution" for event in detail.events))
         self.assertEqual(self.store.connection.total_changes, before)
+
+    def test_cancel_audit_permission_mismatch_is_unknown(self):
         for action, expected_decision in (
             ("workspace_preview", "awaiting_user_confirmation"),
             ("workspace_cancel", "denied"),
@@ -163,7 +167,6 @@ class WorkspaceHistoryTests(unittest.TestCase):
                     "UPDATE permission_audit SET permission = ? WHERE task_id = ? AND action = ?",
                     ("unrelated.permission", task_id, action),
                 )
-
                 self.history.refresh()
                 self.assertTrue(self.history.select_run(0))
                 detail = self.history.detail
@@ -180,6 +183,65 @@ class WorkspaceHistoryTests(unittest.TestCase):
         self.assertTrue(self.history.select_run(0))
         self.assertEqual(self.history.detail.consistency, "verified_cancelled")
         self.assertTrue(self.history.detail.cancellation_verified)
+
+    def test_detail_latest_identity_rejects_distinct_full_run_ids_with_same_prefix(self):
+        run_b = "a11ce001-0000-4000-8000-000000000002"
+        task_b = "b11ce001-0000-4000-8000-000000000002"
+        run_a = "a11ce001-0000-4000-8000-000000000001"
+        task_a = "b11ce001-0000-4000-8000-000000000001"
+
+        with patch(
+            "super_brain.automation.uuid.uuid4",
+            side_effect=[UUID(run_b), UUID(task_b)],
+        ):
+            self.assertIsNotNone(self.plan.generate())
+            self.assertTrue(self.plan.cancel())
+        self.assertTrue(self.history.refresh())
+        self.assertTrue(self.history.select_run(0))
+        self.assertEqual(self.history.detail.consistency, "verified_cancelled")
+
+        with patch(
+            "super_brain.automation.uuid.uuid4",
+            side_effect=[UUID(run_a), UUID(task_a)],
+        ):
+            self.assertIsNotNone(self.plan.generate())
+            self.assertTrue(self.plan.cancel())
+        latest_timestamp = datetime.fromisoformat(
+            self.store.workspace_run(run_b)["created_at_utc"]
+        ) + timedelta(seconds=1)
+        self.store.connection.execute(
+            "UPDATE workspace_runs SET created_at_utc = ? WHERE run_id = ?",
+            (latest_timestamp.isoformat(), run_a),
+        )
+        before_reads = self.store.connection.total_changes
+        self.assertTrue(self.history.refresh())
+
+        self.assertNotEqual(run_a, run_b)
+        self.assertEqual(run_a[:8], run_b[:8])
+        self.assertEqual(self.history.runs[0].run_state, "cancelled")
+        self.assertEqual(self.history.runs[0].run_id_short, run_a[:8])
+        self.assertEqual(self.history._entries[0]["run_id"], run_a)
+        self.assertEqual(self.history._detail_run_id, run_b)
+        self.assertEqual(self.history.detail.consistency, "verified_cancelled")
+        self.assertEqual(self.history.detail.run_id_short, run_b[:8])
+        self.assertNotIn(run_a, repr(self.history.runs))
+        self.assertNotIn(task_a, repr(self.history.runs))
+        self.assertNotIn(run_b, repr(self.history.detail))
+        self.assertNotIn(task_b, repr(self.history.detail))
+        self.assertEqual(self.store.connection.total_changes, before_reads)
+
+        self.assertFalse(self.history.detail_is_latest_for_current_workspace)
+        self.assertTrue(self.history.select_run(0))
+        self.assertTrue(self.history.detail_is_latest_for_current_workspace)
+        self.assertFalse(self.history.select_run(-1))
+        self.assertFalse(self.history.detail_is_latest_for_current_workspace)
+
+        self.assertTrue(self.history.set_workspace_id(self.workspace_b))
+        self.assertFalse(self.history.detail_is_latest_for_current_workspace)
+        self.assertTrue(self.history.set_workspace_id(self.workspace_a))
+        with patch.object(self.store, "workspace_run", side_effect=RuntimeError("synthetic detail read failure")):
+            self.assertFalse(self.history.select_run(0))
+        self.assertFalse(self.history.detail_is_latest_for_current_workspace)
 
     def test_repeated_read_and_refresh_never_calls_v1_mutators(self):
         self._create_preview(cancel=True)

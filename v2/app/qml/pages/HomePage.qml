@@ -72,7 +72,7 @@ Item {
             return "暂无已读取记录；当前工作空间的历史尚未读取。"
 
         if (planPreview.enabled
-                && planPreview.workspaceIdShort === workspaceCore.selectedId.slice(0, 8)
+                && planPreview.belongsToSelectedWorkspace
                 && planPreview.lifecycle === "unknown")
             return "当前计划状态未知，需核查；取消结果未通过核验。"
 
@@ -91,7 +91,7 @@ Item {
             return "最近一条计划等待授权；当前未授权、未执行。"
         if (latest.run_state === "cancelled") {
             if (workspaceHistory.hasSelection
-                    && workspaceHistory.detailRunIdShort === latest.run_id_short) {
+                    && workspaceHistory.detailIsLatestForCurrentWorkspace) {
                 if (workspaceHistory.detailConsistency === "verified_cancelled")
                     return "最近一条计划已核验取消；只确认记录一致，不推断实际影响已撤销。"
                 if (workspaceHistory.detailConsistency === "unknown")

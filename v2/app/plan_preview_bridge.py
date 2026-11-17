@@ -39,6 +39,10 @@ class PlanPreviewBridge(QObject):
         return bool(self.adapter and self.adapter.has_preview)
 
     @Property(bool, notify=changed)
+    def belongsToSelectedWorkspace(self) -> bool:
+        return bool(self.adapter and self.adapter.belongs_to_selected_workspace)
+
+    @Property(bool, notify=changed)
     def canGenerate(self) -> bool:
         return bool(self.adapter and self.adapter.can_generate)
 

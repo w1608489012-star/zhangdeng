@@ -40,6 +40,10 @@ class WorkspaceHistoryBridge(QObject):
     def hasSelection(self) -> bool:
         return bool(self.adapter and self.adapter.has_selection)
 
+    @Property(bool, notify=changed)
+    def detailIsLatestForCurrentWorkspace(self) -> bool:
+        return bool(self.adapter and self.adapter.detail_is_latest_for_current_workspace)
+
     @Property(str, notify=changed)
     def detailStatus(self) -> str:
         detail = self.adapter.detail if self.adapter is not None else None

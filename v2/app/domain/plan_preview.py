@@ -126,6 +126,17 @@ class PlanPreviewAdapter:
         return self._owner_workspace_id
 
     @property
+    def belongs_to_selected_workspace(self) -> bool:
+        """Whether this preview state belongs to the editor's full selected ID."""
+        owner_id = self._owner_workspace_id
+        selected_id = self.editor.selected_workspace_id
+        if not owner_id or owner_id != selected_id:
+            return False
+        if self._preview is not None and self._preview.workspace_id != owner_id:
+            return False
+        return self._preview is not None or self._partial_ids is not None
+
+    @property
     def has_unresolved_plan(self) -> bool:
         return self._state in {"awaiting_authorization", "stale", "unknown"}
 

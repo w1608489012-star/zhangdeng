@@ -172,6 +172,7 @@ class WorkspaceHistoryAdapter:
         self._entries: list[dict[str, Any]] = []
         self._runs: tuple[HistoryRunView, ...] = ()
         self._selected_run_id: str | None = None
+        self._detail_run_id: str | None = None
         self._detail: HistoryDetailView | None = None
         self._status = "请先选择工作空间查看历史。"
 
@@ -192,6 +193,27 @@ class WorkspaceHistoryAdapter:
         return self._detail is not None
 
     @property
+    def detail_is_latest_for_current_workspace(self) -> bool:
+        """Whether the loaded detail belongs to this workspace's latest full run ID."""
+        if (
+            not self._workspace_id
+            or self._detail is None
+            or self._detail_run_id is None
+            or self._selected_run_id is None
+            or not self._entries
+        ):
+            return False
+        latest = self._entries[0]
+        latest_run_id = str(latest.get("run_id") or "")
+        latest_workspace_id = str(latest.get("run", {}).get("workspace_id") or "")
+        return bool(
+            latest_run_id
+            and latest_run_id == self._detail_run_id
+            and latest_run_id == self._selected_run_id
+            and latest_workspace_id == self._workspace_id
+        )
+
+    @property
     def status(self) -> str:
         return self._status
 
@@ -202,6 +224,7 @@ class WorkspaceHistoryAdapter:
             return False
         self._workspace_id = value
         self._selected_run_id = None
+        self._detail_run_id = None
         self._detail = None
         return self.refresh()
 
@@ -211,9 +234,11 @@ class WorkspaceHistoryAdapter:
         if expected_workspace_id is not None and str(expected_workspace_id) != self._workspace_id:
             self._workspace_id = str(expected_workspace_id or "").strip()
             self._selected_run_id = None
+            self._detail_run_id = None
             self._detail = None
         previous_id = self._selected_run_id
         self._selected_run_id = None
+        self._detail_run_id = None
         self._detail = None
         self._entries = []
         self._runs = ()
@@ -255,28 +280,30 @@ class WorkspaceHistoryAdapter:
             self._runs = ()
             self._detail = None
             self._selected_run_id = None
+            self._detail_run_id = None
             self._status = "历史读取失败；记录状态需核查。"
             return False
 
     def select_run(self, index: int, expected_workspace_id: str | None = None) -> bool:
         """Select by current list position; full run/task IDs remain Python-only."""
         self._assert_owner_thread()
+        self._detail_run_id = None
+        self._detail = None
         if expected_workspace_id is not None and str(expected_workspace_id) != self._workspace_id:
-            self._detail = None
             self._selected_run_id = None
             self._status = "当前工作空间已变化；拒绝显示旧来源的历史记录。"
             return False
         if type(index) is not int or index < 0 or index >= len(self._entries):
-            self._detail = None
             self._selected_run_id = None
+            self._detail_run_id = None
             self._status = "所选历史记录已变化或不属于当前工作空间；需核查。"
             return False
         entry = self._entries[index]
         run_id = entry["run_id"]
         task_id = entry["task_id"]
         if not run_id or not task_id or str(entry["run"].get("workspace_id")) != self._workspace_id:
-            self._detail = None
             self._selected_run_id = None
+            self._detail_run_id = None
             self._status = "历史记录与当前工作空间不匹配；需核查。"
             return False
         try:
@@ -312,6 +339,7 @@ class WorkspaceHistoryAdapter:
             self._status = self._detail.status_text
             return True
         self._selected_run_id = run_id
+        self._detail_run_id = run_id
         self._detail = self._build_detail(
             run_row, task_row, items, events, audits, audit_complete,
         )

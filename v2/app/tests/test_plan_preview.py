@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from uuid import UUID
 from unittest.mock import patch
 
 
@@ -23,6 +24,7 @@ from super_brain.storage import LocalStore  # noqa: E402
 from super_brain.tasking import TaskService  # noqa: E402
 from domain.plan_preview import PlanPreviewAdapter  # noqa: E402
 from domain.workspace_core import WorkspaceEditor, WorkspaceRepository  # noqa: E402
+from domain.workspace_coordination import WorkspaceCoordinator  # noqa: E402
 from workspace_core_bridge import create_isolated_bridge  # noqa: E402
 
 
@@ -113,6 +115,42 @@ class PlanPreviewTests(unittest.TestCase):
         audit = [row for row in self.store.permission_audit(100) if row["task_id"] == task["task_id"]]
         self.assertTrue(any(row["action"] == "workspace_preview" for row in audit))
         self.assertTrue(any(row["action"] == "workspace_cancel" and row["decision"] == "denied" for row in audit))
+
+    def test_unknown_plan_owner_is_compared_with_full_selected_workspace_id(self):
+        workspace_a = "c0ffee01-0000-4000-8000-000000000001"
+        workspace_b = "c0ffee01-0000-4000-8000-000000000002"
+        targets = [("application", self.ready_id), ("application", self.blocked_id)]
+        with patch(
+            "super_brain.automation.uuid.uuid4",
+            side_effect=[UUID(workspace_a), UUID(workspace_b)],
+        ):
+            self.service.create_workspace("合成空间 A", "Owner A", targets)
+            self.service.create_workspace("合成空间 B", "Selected B", targets)
+        self.assertNotEqual(workspace_a, workspace_b)
+        self.assertEqual(workspace_a[:8], workspace_b[:8])
+        self.assertTrue(self.editor.refresh_workspaces())
+        self.assertTrue(self.editor.select_workspace(workspace_a))
+
+        self.assertIsNotNone(self.adapter.generate())
+        self.assertEqual(self.adapter.owner_workspace_id, workspace_a)
+        self.assertTrue(self.adapter.belongs_to_selected_workspace)
+        self.assertEqual(self.adapter.view.workspace_id_short, workspace_a[:8])
+        with patch.object(self.service, "cancel", side_effect=RuntimeError("synthetic cancellation uncertainty")):
+            self.adapter.cancel()
+        self.assertEqual(self.adapter.lifecycle, "unknown")
+
+        coordinator = WorkspaceCoordinator(self.editor, self.adapter)
+        self.assertFalse(coordinator.select_workspace(workspace_b))
+        self.assertEqual(self.editor.selected_workspace_id, workspace_a)
+        self.assertTrue(self.adapter.belongs_to_selected_workspace)
+
+        # Model an already inconsistent in-memory view only after proving the
+        # real coordinator guard rejects this switch; production routing stays guarded.
+        self.assertTrue(self.editor.select_workspace(workspace_b))
+        self.assertEqual(self.adapter.view.workspace_id_short, workspace_b[:8])
+        before = self.store.connection.total_changes
+        self.assertFalse(self.adapter.belongs_to_selected_workspace)
+        self.assertEqual(self.store.connection.total_changes, before)
 
     def test_dirty_draft_previews_only_saved_version_and_marks_exclusion(self):
         self.editor.edit_name("未保存的合成草稿")

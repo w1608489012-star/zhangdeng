@@ -1,9 +1,11 @@
 """Offscreen cross-mode and home/workspace continuity checks; not visible GUI UAT."""
 
 import os
+from datetime import datetime, timedelta
 from pathlib import Path
 import sys
 import unittest
+from uuid import UUID
 from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -346,6 +348,133 @@ class ProductIntegrationQmlTests(unittest.TestCase):
         summary = self.find("homeTaskSummary").property("text")
         self.assertIn("需核查", summary)
         self.assertNotIn("已核验取消", summary)
+
+    def test_home_never_reuses_verified_detail_for_latest_run_with_same_short_id(self):
+        session = self.start_session("isolated_planlab")
+        core = session["core"]
+        self.navigate("workspace")
+        service = core.editor.repository.workspace_service
+        base_items = [
+            (item.target_type, item.target_id)
+            for item in core.editor.saved.items
+        ]
+        workspace_a = "d00d0001-0000-4000-8000-000000000001"
+        workspace_b = "d00d0001-0000-4000-8000-000000000002"
+        with patch(
+            "super_brain.automation.uuid.uuid4",
+            side_effect=[UUID(workspace_a), UUID(workspace_b)],
+        ):
+            service.create_workspace("同前缀空间 A", "Owner A", base_items)
+            service.create_workspace("同前缀空间 B", "Selected B", base_items)
+        core.refreshWorkspaces()
+        self.assertTrue(core.editor.select_workspace(workspace_a))
+        core.changed.emit()
+        QCoreApplication.processEvents()
+        QTest.qWait(40)
+
+        run_b = "e11ce001-0000-4000-8000-000000000002"
+        task_b = "f11ce001-0000-4000-8000-000000000002"
+        run_a = "e11ce001-0000-4000-8000-000000000001"
+        task_a = "f11ce001-0000-4000-8000-000000000001"
+        with patch(
+            "super_brain.automation.uuid.uuid4",
+            side_effect=[UUID(run_b), UUID(task_b)],
+        ):
+            self.find("generateLaunchPlan").click()
+        self.find("cancelLaunchPlan").click()
+        QCoreApplication.processEvents()
+        self.find("selectHistoryRun_0").click()
+        QCoreApplication.processEvents()
+        self.assertEqual(session["history"].detailConsistency, "verified_cancelled")
+        self.assertTrue(session["history"].detailIsLatestForCurrentWorkspace)
+
+        with patch(
+            "super_brain.automation.uuid.uuid4",
+            side_effect=[UUID(run_a), UUID(task_a)],
+        ):
+            self.find("generateLaunchPlan").click()
+        self.find("cancelLaunchPlan").click()
+        QCoreApplication.processEvents()
+        latest_timestamp = datetime.fromisoformat(
+            core.tasks.store.workspace_run(run_b)["created_at_utc"]
+        ) + timedelta(seconds=1)
+        core.tasks.store.connection.execute(
+            "UPDATE workspace_runs SET created_at_utc = ? WHERE run_id = ?",
+            (latest_timestamp.isoformat(), run_a),
+        )
+        session["history"].refresh()
+        QCoreApplication.processEvents()
+
+        self.assertNotEqual(run_a, run_b)
+        self.assertEqual(run_a[:8], run_b[:8])
+        self.assertEqual(session["history"].adapter._entries[0]["run_id"], run_a)
+        self.assertEqual(session["history"].adapter._detail_run_id, run_b)
+        self.assertFalse(session["history"].detailIsLatestForCurrentWorkspace)
+        self.assertEqual(session["history"].runs[0]["run_id_short"], run_a[:8])
+        self.assertEqual(session["history"].detailRunIdShort, run_b[:8])
+        self.assertEqual(session["history"].detailConsistency, "verified_cancelled")
+        self.assertNotIn(run_a, repr(session["history"].runs))
+        self.assertNotIn(task_a, repr(session["history"].runs))
+        self.assertNotIn(run_b, repr(session["history"].detailStatus))
+        self.assertEqual(session["plan"].workspaceIdShort, workspace_a[:8])
+        self.assertEqual(core.selectedId, workspace_a)
+        before_home = core.tasks.store.connection.total_changes
+        self.navigate("home")
+        summary = self.find("homeTaskSummary").property("text")
+
+        self.assertNotIn("已核验取消", summary)
+        self.assertIn("详情尚未完成核对", summary)
+        self.assertEqual(core.tasks.store.connection.total_changes, before_home)
+
+    def test_home_does_not_attribute_unknown_plan_to_workspace_with_same_short_id(self):
+        session = self.start_session("isolated_planlab")
+        core = session["core"]
+        self.navigate("workspace")
+        service = core.editor.repository.workspace_service
+        base_items = [
+            (item.target_type, item.target_id)
+            for item in core.editor.saved.items
+        ]
+        workspace_a = "d00d0002-0000-4000-8000-000000000001"
+        workspace_b = "d00d0002-0000-4000-8000-000000000002"
+        with patch(
+            "super_brain.automation.uuid.uuid4",
+            side_effect=[UUID(workspace_a), UUID(workspace_b)],
+        ):
+            service.create_workspace("未知计划所属 A", "Owner A", base_items)
+            service.create_workspace("当前空间 B", "Selected B", base_items)
+        core.refreshWorkspaces()
+        self.assertTrue(core.editor.select_workspace(workspace_a))
+        core.changed.emit()
+        QCoreApplication.processEvents()
+        QTest.qWait(40)
+
+        with patch.object(service, "cancel", side_effect=RuntimeError("synthetic cancellation uncertainty")):
+            self.find("generateLaunchPlan").click()
+            self.find("cancelLaunchPlan").click()
+            QCoreApplication.processEvents()
+        self.assertEqual(session["plan"].lifecycle, "unknown")
+        self.assertTrue(session["plan"].belongsToSelectedWorkspace)
+        self.assertFalse(core.coordinator.select_workspace(workspace_b))
+        self.assertEqual(core.selectedId, workspace_a)
+
+        # The coordinator rejection above remains in force; represent a stale
+        # view only to verify that QML never associates A's unknown state with B.
+        self.assertTrue(core.editor.select_workspace(workspace_b))
+        core.changed.emit()
+        self.assertFalse(session["plan"].belongsToSelectedWorkspace)
+        QCoreApplication.processEvents()
+        QTest.qWait(60)
+        self.assertEqual(workspace_a[:8], workspace_b[:8])
+        self.assertEqual(session["plan"].workspaceIdShort, workspace_b[:8])
+        self.assertEqual(core.selectedId, workspace_b)
+        before_home = core.tasks.store.connection.total_changes
+        self.navigate("home")
+        summary = self.find("homeTaskSummary").property("text")
+
+        self.assertNotIn("当前计划状态未知", summary)
+        self.assertNotIn("取消结果未通过核验", summary)
+        self.assertEqual(core.tasks.store.connection.total_changes, before_home)
 
     def test_page_navigation_does_not_prepare_cancel_or_write_sqlite(self):
         session = self.start_session("isolated_planlab")
