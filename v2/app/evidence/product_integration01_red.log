@@ -1,0 +1,181 @@
+test_command_line_flags_resolve_only_the_actual_session_mode (test_product_integration.ProductIntegrationModeTests.test_command_line_flags_resolve_only_the_actual_session_mode) ... FAIL
+test_shell_bridge_discloses_mode_database_effects_and_execution_boundary (test_product_integration.ProductIntegrationModeTests.test_shell_bridge_discloses_mode_database_effects_and_execution_boundary) ...
+  test_shell_bridge_discloses_mode_database_effects_and_execution_boundary (test_product_integration.ProductIntegrationModeTests.test_shell_bridge_discloses_mode_database_effects_and_execution_boundary) (mode='demo') ... FAIL
+  test_shell_bridge_discloses_mode_database_effects_and_execution_boundary (test_product_integration.ProductIntegrationModeTests.test_shell_bridge_discloses_mode_database_effects_and_execution_boundary) (mode='isolated_workspace') ... FAIL
+  test_shell_bridge_discloses_mode_database_effects_and_execution_boundary (test_product_integration.ProductIntegrationModeTests.test_shell_bridge_discloses_mode_database_effects_and_execution_boundary) (mode='isolated_planlab') ... FAIL
+test_unknown_session_mode_is_rejected_instead_of_mislabelled (test_product_integration.ProductIntegrationModeTests.test_unknown_session_mode_is_rejected_instead_of_mislabelled) ... FAIL
+test_all_three_modes_are_consistent_on_home_and_sidebar (test_product_integration_qml.ProductIntegrationQmlTests.test_all_three_modes_are_consistent_on_home_and_sidebar) ...
+  test_all_three_modes_are_consistent_on_home_and_sidebar (test_product_integration_qml.ProductIntegrationQmlTests.test_all_three_modes_are_consistent_on_home_and_sidebar) (mode='demo') ... FAIL
+  test_all_three_modes_are_consistent_on_home_and_sidebar (test_product_integration_qml.ProductIntegrationQmlTests.test_all_three_modes_are_consistent_on_home_and_sidebar) (mode='isolated_workspace') ... FAIL
+  test_all_three_modes_are_consistent_on_home_and_sidebar (test_product_integration_qml.ProductIntegrationQmlTests.test_all_three_modes_are_consistent_on_home_and_sidebar) (mode='isolated_planlab') ... FAIL
+test_home_handles_no_selection_disabled_and_path_like_name_without_invention (test_product_integration_qml.ProductIntegrationQmlTests.test_home_handles_no_selection_disabled_and_path_like_name_without_invention) ... FAIL
+test_home_uses_saved_version_draft_and_continue_without_database_writes (test_product_integration_qml.ProductIntegrationQmlTests.test_home_uses_saved_version_draft_and_continue_without_database_writes) ... FAIL
+test_page_navigation_does_not_prepare_cancel_or_write_sqlite (test_product_integration_qml.ProductIntegrationQmlTests.test_page_navigation_does_not_prepare_cancel_or_write_sqlite) ... FAIL
+test_planlab_home_shows_cached_verified_cancel_and_unknown_honestly (test_product_integration_qml.ProductIntegrationQmlTests.test_planlab_home_shows_cached_verified_cancel_and_unknown_honestly) ... FAIL
+test_workspace_page_uses_plain_language_and_keeps_safety_controls (test_product_integration_qml.ProductIntegrationQmlTests.test_workspace_page_uses_plain_language_and_keeps_safety_controls) ... FAIL
+
+======================================================================
+FAIL: test_command_line_flags_resolve_only_the_actual_session_mode (test_product_integration.ProductIntegrationModeTests.test_command_line_flags_resolve_only_the_actual_session_mode)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_product_integration.py", line 18, in test_command_line_flags_resolve_only_the_actual_session_mode
+    self.assertTrue(callable(resolver), "main must map actual flags to a typed session mode")
+AssertionError: False is not true : main must map actual flags to a typed session mode
+
+======================================================================
+FAIL: test_shell_bridge_discloses_mode_database_effects_and_execution_boundary (test_product_integration.ProductIntegrationModeTests.test_shell_bridge_discloses_mode_database_effects_and_execution_boundary) (mode='demo')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_product_integration.py", line 49, in test_shell_bridge_discloses_mode_database_effects_and_execution_boundary
+    shell = ShellBridge(session_mode=mode)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: ShellBridge.__init__() got an unexpected keyword argument 'session_mode'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_product_integration.py", line 51, in test_shell_bridge_discloses_mode_database_effects_and_execution_boundary
+    self.fail(f"ShellBridge does not yet accept actual session mode: {exc}")
+AssertionError: ShellBridge does not yet accept actual session mode: ShellBridge.__init__() got an unexpected keyword argument 'session_mode'
+
+======================================================================
+FAIL: test_shell_bridge_discloses_mode_database_effects_and_execution_boundary (test_product_integration.ProductIntegrationModeTests.test_shell_bridge_discloses_mode_database_effects_and_execution_boundary) (mode='isolated_workspace')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_product_integration.py", line 49, in test_shell_bridge_discloses_mode_database_effects_and_execution_boundary
+    shell = ShellBridge(session_mode=mode)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: ShellBridge.__init__() got an unexpected keyword argument 'session_mode'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_product_integration.py", line 51, in test_shell_bridge_discloses_mode_database_effects_and_execution_boundary
+    self.fail(f"ShellBridge does not yet accept actual session mode: {exc}")
+AssertionError: ShellBridge does not yet accept actual session mode: ShellBridge.__init__() got an unexpected keyword argument 'session_mode'
+
+======================================================================
+FAIL: test_shell_bridge_discloses_mode_database_effects_and_execution_boundary (test_product_integration.ProductIntegrationModeTests.test_shell_bridge_discloses_mode_database_effects_and_execution_boundary) (mode='isolated_planlab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_product_integration.py", line 49, in test_shell_bridge_discloses_mode_database_effects_and_execution_boundary
+    shell = ShellBridge(session_mode=mode)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: ShellBridge.__init__() got an unexpected keyword argument 'session_mode'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_product_integration.py", line 51, in test_shell_bridge_discloses_mode_database_effects_and_execution_boundary
+    self.fail(f"ShellBridge does not yet accept actual session mode: {exc}")
+AssertionError: ShellBridge does not yet accept actual session mode: ShellBridge.__init__() got an unexpected keyword argument 'session_mode'
+
+======================================================================
+FAIL: test_unknown_session_mode_is_rejected_instead_of_mislabelled (test_product_integration.ProductIntegrationModeTests.test_unknown_session_mode_is_rejected_instead_of_mislabelled)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_product_integration.py", line 62, in test_unknown_session_mode_is_rejected_instead_of_mislabelled
+    ShellBridge(session_mode="production")
+TypeError: ShellBridge.__init__() got an unexpected keyword argument 'session_mode'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_product_integration.py", line 66, in test_unknown_session_mode_is_rejected_instead_of_mislabelled
+    self.fail(f"ShellBridge has no session-mode validation yet: {exc}")
+AssertionError: ShellBridge has no session-mode validation yet: ShellBridge.__init__() got an unexpected keyword argument 'session_mode'
+
+======================================================================
+FAIL: test_all_three_modes_are_consistent_on_home_and_sidebar (test_product_integration_qml.ProductIntegrationQmlTests.test_all_three_modes_are_consistent_on_home_and_sidebar) (mode='demo')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_product_integration_qml.py", line 182, in test_all_three_modes_are_consistent_on_home_and_sidebar
+    self.assertEqual(self.find("homeSessionMode").property("text"), label)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKTREE>\v2\app\tests\test_product_integration_qml.py", line 155, in find
+    self.assertIsNotNone(item, f"QML object not found: {name}")
+AssertionError: unexpectedly None : QML object not found: homeSessionMode
+
+======================================================================
+FAIL: test_all_three_modes_are_consistent_on_home_and_sidebar (test_product_integration_qml.ProductIntegrationQmlTests.test_all_three_modes_are_consistent_on_home_and_sidebar) (mode='isolated_workspace')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_product_integration_qml.py", line 182, in test_all_three_modes_are_consistent_on_home_and_sidebar
+    self.assertEqual(self.find("homeSessionMode").property("text"), label)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKTREE>\v2\app\tests\test_product_integration_qml.py", line 155, in find
+    self.assertIsNotNone(item, f"QML object not found: {name}")
+AssertionError: unexpectedly None : QML object not found: homeSessionMode
+
+======================================================================
+FAIL: test_all_three_modes_are_consistent_on_home_and_sidebar (test_product_integration_qml.ProductIntegrationQmlTests.test_all_three_modes_are_consistent_on_home_and_sidebar) (mode='isolated_planlab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_product_integration_qml.py", line 182, in test_all_three_modes_are_consistent_on_home_and_sidebar
+    self.assertEqual(self.find("homeSessionMode").property("text"), label)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKTREE>\v2\app\tests\test_product_integration_qml.py", line 155, in find
+    self.assertIsNotNone(item, f"QML object not found: {name}")
+AssertionError: unexpectedly None : QML object not found: homeSessionMode
+
+======================================================================
+FAIL: test_home_handles_no_selection_disabled_and_path_like_name_without_invention (test_product_integration_qml.ProductIntegrationQmlTests.test_home_handles_no_selection_disabled_and_path_like_name_without_invention)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_product_integration_qml.py", line 214, in test_home_handles_no_selection_disabled_and_path_like_name_without_invention
+    self.assertEqual(core.selectedId, "")
+AssertionError: 'ab2794de-5d52-4d18-8b19-50b9d094cfc1' != ''
+- ab2794de-5d52-4d18-8b19-50b9d094cfc1
+
+
+======================================================================
+FAIL: test_home_uses_saved_version_draft_and_continue_without_database_writes (test_product_integration_qml.ProductIntegrationQmlTests.test_home_uses_saved_version_draft_and_continue_without_database_writes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_product_integration_qml.py", line 199, in test_home_uses_saved_version_draft_and_continue_without_database_writes
+    summary = self.find("homeWorkspaceSummary").property("text")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKTREE>\v2\app\tests\test_product_integration_qml.py", line 155, in find
+    self.assertIsNotNone(item, f"QML object not found: {name}")
+AssertionError: unexpectedly None : QML object not found: homeWorkspaceSummary
+
+======================================================================
+FAIL: test_page_navigation_does_not_prepare_cancel_or_write_sqlite (test_product_integration_qml.ProductIntegrationQmlTests.test_page_navigation_does_not_prepare_cancel_or_write_sqlite)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_product_integration_qml.py", line 269, in test_page_navigation_does_not_prepare_cancel_or_write_sqlite
+    self.click("homeContinueWorkspace")
+  File "<WORKTREE>\v2\app\tests\test_product_integration_qml.py", line 159, in click
+    item = self.find(name)
+           ^^^^^^^^^^^^^^^
+  File "<WORKTREE>\v2\app\tests\test_product_integration_qml.py", line 155, in find
+    self.assertIsNotNone(item, f"QML object not found: {name}")
+AssertionError: unexpectedly None : QML object not found: homeContinueWorkspace
+
+======================================================================
+FAIL: test_planlab_home_shows_cached_verified_cancel_and_unknown_honestly (test_product_integration_qml.ProductIntegrationQmlTests.test_planlab_home_shows_cached_verified_cancel_and_unknown_honestly)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_product_integration_qml.py", line 236, in test_planlab_home_shows_cached_verified_cancel_and_unknown_honestly
+    self.assertIn("暂无已读取记录", self.find("homeTaskSummary").property("text"))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKTREE>\v2\app\tests\test_product_integration_qml.py", line 155, in find
+    self.assertIsNotNone(item, f"QML object not found: {name}")
+AssertionError: unexpectedly None : QML object not found: homeTaskSummary
+
+======================================================================
+FAIL: test_workspace_page_uses_plain_language_and_keeps_safety_controls (test_product_integration_qml.ProductIntegrationQmlTests.test_workspace_page_uses_plain_language_and_keeps_safety_controls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKTREE>\v2\app\tests\test_product_integration_qml.py", line 280, in test_workspace_page_uses_plain_language_and_keeps_safety_controls
+    subtitle = self.find("coreWorkspaceSubtitle").property("text")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKTREE>\v2\app\tests\test_product_integration_qml.py", line 155, in find
+    self.assertIsNotNone(item, f"QML object not found: {name}")
+AssertionError: unexpectedly None : QML object not found: coreWorkspaceSubtitle
+
+----------------------------------------------------------------------
+Ran 9 tests in 3.206s
+
+FAILED (failures=13)
+EXIT_CODE=1

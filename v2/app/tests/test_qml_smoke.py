@@ -130,7 +130,7 @@ class QmlShellSmokeTests(unittest.TestCase):
         QCoreApplication.processEvents()
         self.assertTrue(self.command_nav.paletteOpen)
         self.assertFalse(self.command_nav.enabled)
-        self.assertIn("--dev-isolated-db", self.command_nav.status)
+        self.assertIn("演示模式", self.command_nav.status)
         self.assertFalse(self.find("commandSearchInput").property("enabled"))
         self.assertEqual(self.command_nav.results, [])
         QTest.keyClick(self.window, Qt.Key_Escape)

@@ -136,9 +136,9 @@ class PlanPreviewQmlSmokeTests(unittest.TestCase):
         self.assertEqual([row["state"] for row in self.plan_preview.items], ["ready", "blocked"])
         self.assertIsNotNone(self.find("planItem_1"))
         self.assertIsNotNone(self.find("planItem_2"))
-        self.assertEqual(self.find("planItemState_2").property("text"), "blocked · preflight_blocked")
-        self.assertIn("逐项计划和权限审计", self.find("planSideEffectNotice").property("text"))
-        self.assertEqual(self.find("planExecutionDisabledNotice").property("text"), "CORE03 不接入执行")
+        self.assertEqual(self.find("planItemState_2").property("text"), "预检受限")
+        self.assertIn("逐项检查和权限审计", self.find("planSideEffectNotice").property("text"))
+        self.assertEqual(self.find("planExecutionDisabledNotice").property("text"), "不会授权或启动程序")
         self.assertNotIn(str(Path(self.temporary.name)), repr(self.plan_preview.items))
 
     def test_dirty_draft_is_excluded_and_cancel_feedback_is_visible(self):
@@ -152,7 +152,7 @@ class PlanPreviewQmlSmokeTests(unittest.TestCase):
         QCoreApplication.processEvents()
         self.assertEqual(self.store.list_tasks(limit=1)[0]["status"], "cancelled")
         self.assertEqual(self.store.workspace_runs(limit=1)[0]["state"], "cancelled")
-        self.assertIn("已核验取消", self.find("planPreviewStatus").property("text"))
+        self.assertIn("取消已核验", self.find("planPreviewStatus").property("text"))
         self.assertEqual(self.core.draftName, "未保存界面草稿")
         self.assertTrue(self.core.dirty)
 

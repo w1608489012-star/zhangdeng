@@ -17,7 +17,7 @@ Item {
             width: scroll.availableWidth
             spacing: 18
             Label { text: root.pageTitle; color: Theme.Palette.textPrimary; font.pixelSize: 25; font.weight: Font.Bold; Layout.topMargin: 22; Layout.leftMargin: 28; Layout.rightMargin: 28 }
-            StatusNotice { Layout.fillWidth: true; Layout.leftMargin: 28; Layout.rightMargin: 28; warning: true; text: "本轮尚未接入此功能；当前页面仅标示 V1 模块入口身份。" }
+            StatusNotice { Layout.fillWidth: true; Layout.leftMargin: 28; Layout.rightMargin: 28; warning: true; text: "此功能尚未接入；当前页面不会读取设备、文件、授权或设置数据。" }
             SectionCard {
                 Layout.fillWidth: true
                 Layout.leftMargin: 28

@@ -43,6 +43,8 @@ ApplicationWindow {
             Layout.preferredWidth: window.width < 1050 ? 190 : 224
             Layout.fillHeight: true
             currentPage: shell.currentPage
+            modeLabel: shell.modeLabel
+            modeNotice: shell.sidebarModeNotice
             onNavigate: function(route) { shell.navigate(route) }
         }
         ColumnLayout {
@@ -298,9 +300,10 @@ ApplicationWindow {
             }
 
             Label {
+                objectName: "commandPaletteModeNotice"
                 text: commandNav.enabled
                     ? "方向键选择 · Enter 确认 · Esc 关闭。工作空间只打开配置；其它功能本批不执行。"
-                    : "Ctrl + K 搜索需要 --dev-isolated-db；当前默认模式未连接 V1 数据库。"
+                    : "当前演示模式未连接本地命令目录；没有读取或执行任何真实内容。"
                 color: Theme.Palette.textSubtle
                 font.pixelSize: 10
                 wrapMode: Text.Wrap

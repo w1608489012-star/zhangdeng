@@ -16,13 +16,15 @@ class WorkspaceHistoryBridge(QObject):
     def __init__(self, adapter: WorkspaceHistoryAdapter | None = None, parent=None):
         super().__init__(parent)
         self.adapter = adapter
-        self._disabled_status = (
-            "未接入任务历史。仅在 --dev-isolated-db --dev-plan-lab 下读取临时隔离库。"
-        )
+        self._disabled_status = "当前模式尚未接入任务历史；没有读取记录。"
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
         return self.adapter is not None
+
+    @Property(str, notify=changed)
+    def workspaceId(self) -> str:
+        return self.adapter.workspace_id if self.adapter is not None else ""
 
     @Property(str, notify=changed)
     def status(self) -> str:

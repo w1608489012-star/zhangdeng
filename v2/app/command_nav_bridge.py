@@ -33,7 +33,7 @@ class CommandNavigationBridge(QObject):
         self._status = (
             "输入关键词，在已审核的本地命令目录中查找。"
             if navigator is not None
-            else "命令目录需要 --dev-isolated-db 隔离模式；默认模式未读取 V1 数据库。"
+            else "当前演示模式未连接本地命令目录；没有读取或执行真实内容。"
         )
 
     @Property(bool, notify=changed)
@@ -96,8 +96,7 @@ class CommandNavigationBridge(QObject):
         self._restore_focus = True
         if self.navigator is None:
             self._status = (
-                "命令搜索仅在 --dev-isolated-db 隔离模式启用；"
-                "默认合成模式没有读取 V1 目录或用户数据库。"
+                "当前演示模式未连接本地命令目录；没有读取或执行真实内容。"
             )
         else:
             self.navigator.open_palette(source_route)

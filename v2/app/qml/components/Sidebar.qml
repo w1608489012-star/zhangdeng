@@ -6,6 +6,8 @@ import "../theme" as Theme
 Rectangle {
     id: root
     property string currentPage: "home"
+    property string modeLabel: "演示数据"
+    property string modeNotice: "内存中的合成示例"
     signal navigate(string route)
     color: Theme.Palette.surface
     border.color: Theme.Palette.borderSoft
@@ -122,9 +124,19 @@ Rectangle {
         Item { Layout.fillHeight: true }
         Rectangle { Layout.fillWidth: true; height: 1; color: Theme.Palette.divider }
         Label {
-            text: "V2 UI施工候选 · 合成数据\n未连接真实设备、文件或数据库"
-            color: Theme.Palette.textSubtle
+            objectName: "sidebarSessionMode"
+            text: root.modeLabel
+            color: Theme.Palette.textSecondary
             font.pixelSize: 10
+            font.weight: Font.DemiBold
+            wrapMode: Text.Wrap
+            Layout.fillWidth: true
+        }
+        Label {
+            objectName: "sidebarSessionNotice"
+            text: root.modeNotice
+            color: Theme.Palette.textSubtle
+            font.pixelSize: 9
             wrapMode: Text.Wrap
             Layout.fillWidth: true
         }

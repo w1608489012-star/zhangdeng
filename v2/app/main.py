@@ -11,11 +11,22 @@ from PySide6.QtGui import QGuiApplication
 from PySide6.QtQuickControls2 import QQuickStyle
 from PySide6.QtQml import QQmlApplicationEngine
 
-from shell_bridge import ShellBridge
+from shell_bridge import SessionMode, ShellBridge
 from command_nav_bridge import CommandNavigationBridge
 from plan_preview_bridge import PlanPreviewBridge
 from workspace_history_bridge import WorkspaceHistoryBridge
 from workspace_core_bridge import WorkspaceCoreBridge, create_isolated_bridge
+
+
+def resolve_session_mode(*, isolated_db: bool, plan_lab: bool) -> SessionMode:
+    """Describe the actual services selected by the application entry flags."""
+    if plan_lab and not isolated_db:
+        raise ValueError("plan-lab mode requires the isolated workspace database")
+    if plan_lab:
+        return "isolated_planlab"
+    if isolated_db:
+        return "isolated_workspace"
+    return "demo"
 
 
 def main() -> int:
@@ -33,10 +44,14 @@ def main() -> int:
     options, qt_args = parser.parse_known_args(sys.argv[1:])
     if options.dev_plan_lab and not options.dev_isolated_db:
         parser.error("--dev-plan-lab requires --dev-isolated-db")
+    session_mode = resolve_session_mode(
+        isolated_db=options.dev_isolated_db,
+        plan_lab=options.dev_plan_lab,
+    )
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0], *qt_args])
     engine = QQmlApplicationEngine()
-    bridge = ShellBridge()
+    bridge = ShellBridge(session_mode=session_mode)
     workspace_core = (
         create_isolated_bridge(
             Path(__file__).resolve().parents[2],

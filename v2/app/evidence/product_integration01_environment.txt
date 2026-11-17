@@ -1,0 +1,29 @@
+PRODUCT-INTEGRATION01 test environment
+Runtime Python path: D:\codex\zhangdeng-v2-win11-uat01\.venv-win11-uat\Scripts\python.exe
+Python=3.12.4
+PySide6=6.8.3
+Qt=6.8.3
+SQLite=3.45.3
+QT_QPA_PLATFORM=offscreen for automated Qt tests
+PYTHONIOENCODING=utf-8
+PYTHONUTF8=
+QT_QUICK_BACKEND=
+version_query_exit=0
+python -m compileall -q v2/app exit=0
+git diff --check exit=0
+Qt GUI tests loaded QQuickWindow under offscreen platform; they are not visible-window manual UAT.
+Database records and filesystem fixtures were synthetic and confined to temporary test directories.
+
+Executed commands (all with the Python path above):
+python -m unittest discover -s v2/app/tests -p 'test_product_integration*.py' -v  (13 passed)
+python -m unittest discover -s v2/app/tests -v  (123 passed)
+python -m unittest discover -s v2/app/tests -p 'test_workspace_core*.py' -v  (21 passed)
+python -m unittest discover -s v2/app/tests -p 'test_command_navigation*.py' -v  (22 passed)
+python -m unittest discover -s v2/app/tests -p 'test_plan_preview*.py' -v  (21 passed)
+python -m unittest discover -s v2/app/tests -p 'test_workspace_history*.py' -v  (19 passed)
+python -m unittest discover -s v2/app/tests -p 'test_workspace_integration*.py' -v  (10 passed)
+python -m unittest discover -s tests -p 'test_sb005b_quick_commands.py' -v  (19 passed; PYTHONPATH=src)
+python -m unittest discover -s tests -p 'test_v03c.py' -v  (32 passed; PYTHONPATH=src)
+python -m unittest discover -s tests -v  (V09 project working directory; 80 run, 50 passed, 30 skipped)
+python -m compileall -q v2/app  (exit 0)
+git diff --check  (exit 0)

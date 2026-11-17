@@ -8,6 +8,64 @@ Item {
     id: root
     objectName: "workspaceCorePage"
     property string historyWorkspaceId: ""
+
+    function stateLabel(state) {
+        switch (state) {
+        case "awaiting_authorization": return "等待授权"
+        case "pending": return "待处理"
+        case "running": return "运行中"
+        case "completed": return "已完成"
+        case "partial_failure": return "部分受限"
+        case "deferred": return "待继续"
+        case "failed": return "失败"
+        case "cancelled": return "已取消"
+        case "ready": return "可通过预检"
+        case "blocked": return "预检受限"
+        case "not_attempted": return "未尝试"
+        case "unknown": return "未知状态"
+        default: return "需核查"
+        }
+    }
+
+    function targetLabel(targetType) {
+        if (targetType === "application") return "应用"
+        if (targetType === "directory") return "文件夹"
+        return "未识别目标"
+    }
+
+    function safeStatus(value) {
+        return String(value || "")
+            .replace(/task\/run/gi, "任务与计划")
+            .replace(/task 与 run/gi, "任务与计划")
+            .replace(/SQLite/gi, "临时数据库")
+            .replace(/V1/gi, "本地服务")
+            .replace(/CORE03/gi, "计划预览")
+            .replace(/本地服务 预检 ready/gi, "检查通过")
+            .replace(/本地服务 预检 blocked/gi, "检查未通过")
+            .replace(/UNKNOWN \/ 需核查/gi, "状态未知，需核查")
+            .replace(/preflight_blocked/gi, "预检受限")
+            .replace(/not_attempted/gi, "未尝试")
+    }
+
+    function planStatusText() {
+        switch (planPreview.lifecycle) {
+        case "awaiting_authorization":
+            return "预检已生成，等待授权；本批没有授权或执行。"
+        case "stale":
+            return "计划可能已过期；请先取消并重新核对，草稿仍保留。"
+        case "unknown":
+            return "计划或取消状态未知，需核查；不会自动重试。"
+        case "cancelled":
+            return "取消已核验，关联记录与审计一致；本实验没有执行。"
+        case "partial_cancelled":
+            return "生成中断；已核验现有记录取消，本实验没有执行。"
+        case "failed":
+            return "未生成可核实的计划；请查看当前状态后再决定。"
+        default:
+            return "尚未生成计划。点击后会在临时数据库写入预检记录；不会授权或执行。"
+        }
+    }
+
     Component.onCompleted: Qt.callLater(function() {
         root.historyWorkspaceId = workspaceCore.selectedId
         workspaceHistory.refreshForWorkspace(workspaceCore.selectedId)
@@ -46,13 +104,15 @@ Item {
                     Layout.fillWidth: true
                     spacing: 4
                     Label {
+                        objectName: "coreWorkspaceTitle"
                         text: "工作空间配置"
                         color: Theme.Palette.textPrimary
                         font.pixelSize: 24
                         font.weight: Font.Bold
                     }
                     Label {
-                        text: "通过 V1 WorkspaceService 读取隔离 SQLite；仅编辑名称与说明。"
+                        objectName: "coreWorkspaceSubtitle"
+                        text: "查看和编辑当前空间；已登记目标保持只读。"
                         color: Theme.Palette.textMuted
                         font.pixelSize: 12
                         wrapMode: Text.Wrap
@@ -72,8 +132,9 @@ Item {
                     implicitHeight: 30
                     Label {
                         id: isolatedLabel
+                        objectName: "workspaceModeBadge"
                         anchors.centerIn: parent
-                        text: "隔离测试数据库 · 不执行"
+                        text: shell.modeLabel
                         color: Theme.Palette.warningMuted
                         font.pixelSize: 10
                     }
@@ -81,11 +142,14 @@ Item {
             }
 
             StatusNotice {
+                objectName: "workspaceSessionNotice"
                 Layout.fillWidth: true
                 Layout.leftMargin: 26
                 Layout.rightMargin: 26
                 warning: true
-                text: "此模式只使用本次启动创建的临时数据库和合成记录；应用关闭后临时库会删除。目标只读显示，不启动程序、不访问用户文件。"
+                text: shell.sessionMode === "isolated_planlab"
+                    ? "本次会话使用临时测试数据。保存配置会写入临时空间数据；显式生成或取消计划会写入任务、计划和审计记录。正常退出后清理，崩溃时不保证清理，也不能作为持久审计。目标保持只读，不会授权、启动程序或打开个人文件。"
+                    : "本次会话使用临时测试数据。保存只影响当前空间；正常退出后清理，崩溃时不保证清理。目标保持只读，不会启动程序或打开个人文件。"
             }
 
             GridLayout {
@@ -104,8 +168,8 @@ Item {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignTop
                     Layout.preferredWidth: coreGrid.columns === 2 ? 320 : coreGrid.width
-                    title: "1 · 工作空间列表"
-                    subtitle: workspaceCore.workspaces.length + " 条隔离记录；按稳定 ID 选择。"
+                    title: "选择工作空间"
+                    subtitle: workspaceCore.workspaces.length + " 个空间；按编号区分同名空间。"
 
                     Repeater {
                         model: workspaceCore.workspaces
@@ -127,7 +191,7 @@ Item {
                                     Layout.fillWidth: true
                                 }
                                 Label {
-                                    text: "v" + modelData.version + " · ID " + modelData.workspace_id
+                                    text: "v" + modelData.version + " · 编号 " + String(modelData.workspace_id).slice(0, 8)
                                     color: Theme.Palette.dataSecondary
                                     font.pixelSize: 9
                                     elide: Text.ElideMiddle
@@ -140,7 +204,7 @@ Item {
 
                     Label {
                         visible: workspaceCore.workspaces.length === 0
-                        text: "隔离数据库中没有工作空间。"
+                        text: "当前临时数据中没有工作空间。"
                         color: Theme.Palette.textMuted
                         font.pixelSize: 12
                         Layout.fillWidth: true
@@ -162,7 +226,7 @@ Item {
                     SectionCard {
                         objectName: "coreWorkspaceEditorCard"
                         Layout.fillWidth: true
-                        title: "2 · 编辑配置"
+                        title: "编辑当前空间"
                         subtitle: workspaceCore.selectedId.length > 0
                             ? "已保存版本 v" + workspaceCore.version + "；保存前会原子校验稳定 ID 与版本。"
                             : "请先从左侧选择工作空间。"
@@ -248,7 +312,7 @@ Item {
                             spacing: 8
                             Button {
                                 objectName: "saveCoreWorkspace"
-                                text: "保存并重新读取"
+                                text: "保存修改"
                                 highlighted: true
                                 enabled: workspaceCore.selectedEnabled && !workspaceCore.stale
                                 onClicked: workspaceCore.saveWorkspace()
@@ -271,25 +335,25 @@ Item {
                         objectName: "coreWorkspaceStatus"
                         Layout.fillWidth: true
                         warning: workspaceCore.dirty || workspaceCore.stale
-                        text: workspaceCore.status
+                        text: root.safeStatus(workspaceCore.status)
                     }
 
                     SectionCard {
                         objectName: "workspacePlanCard"
                         Layout.fillWidth: true
-                        title: "3 · 启动前计划预览"
+                        title: "启动前预检"
                         subtitle: planPreview.hasPreview
-                            ? planPreview.workspaceName + " · ID " + planPreview.workspaceIdShort
+                            ? planPreview.workspaceName + " · 编号 " + planPreview.workspaceIdShort
                                 + " · 已保存 v" + planPreview.workspaceVersion
-                            : "仅在用户显式点击后调用 V1 逐项预检。"
+                            : "只检查已保存版本；只有点击后才会生成计划。"
 
                         StatusNotice {
                             objectName: "planSideEffectNotice"
                             Layout.fillWidth: true
                             warning: true
                             text: planPreview.enabled
-                                ? "生成预览会在隔离 SQLite 写入 task、run、逐项计划和权限审计；这不是无副作用查询。此处不会授权或执行。"
-                                : "计划预览需显式运行 --dev-isolated-db --dev-plan-lab；默认模式不加载 V1 数据库。"
+                                ? "生成预览会在临时数据库写入任务、计划、逐项检查和权限审计；这不是只读查询。此处不会授权或执行。"
+                                : "计划预览仅在独立实验模式提供；当前不会生成计划、授权或执行。"
                         }
 
                         StatusNotice {
@@ -331,7 +395,7 @@ Item {
                             Item { Layout.fillWidth: true }
                             Label {
                                 objectName: "planExecutionDisabledNotice"
-                                text: "CORE03 不接入执行"
+                                text: "不会授权或启动程序"
                                 color: Theme.Palette.warningStatus
                                 font.pixelSize: 10
                                 font.weight: Font.DemiBold
@@ -342,7 +406,7 @@ Item {
                             objectName: "planDeviceNotice"
                             visible: planPreview.hasPreview && planPreview.hasDeviceWarning
                             Layout.fillWidth: true
-                            text: "V1 设备状态有提示；原始详情未显示。计划仍未授权、未执行。"
+                            text: "设备状态有提示；原始详情未显示。计划仍未授权、未执行。"
                             color: Theme.Palette.warningMuted
                             font.pixelSize: 10
                             wrapMode: Text.Wrap
@@ -375,15 +439,13 @@ Item {
                                             elide: Text.ElideRight
                                         }
                                         Label {
-                                            text: modelData.target_type
+                                            text: root.targetLabel(modelData.target_type)
                                             color: Theme.Palette.dataSecondary
                                             font.pixelSize: 9
                                         }
                                         Label {
                                             objectName: "planItemState_" + modelData.order
-                                            text: modelData.state
-                                                + (modelData.result_category.length > 0
-                                                    ? " · " + modelData.result_category : "")
+                                            text: root.stateLabel(modelData.state)
                                             color: modelData.state === "ready"
                                                 ? Theme.Palette.successText
                                                 : modelData.state === "not_attempted"
@@ -394,7 +456,7 @@ Item {
                                         }
                                     }
                                     Label {
-                                        text: modelData.status_text
+                                        text: root.safeStatus(modelData.status_text)
                                         color: Theme.Palette.textSubtle
                                         font.pixelSize: 9
                                         Layout.fillWidth: true
@@ -409,23 +471,23 @@ Item {
                             Layout.fillWidth: true
                             warning: planPreview.lifecycle === "unknown"
                                 || planPreview.lifecycle === "stale"
-                            text: planPreview.status
+                            text: root.planStatusText()
                         }
                     }
 
                     SectionCard {
                         objectName: "workspaceHistoryCard"
                         Layout.fillWidth: true
-                        title: "4 · 最近任务记录"
-                        subtitle: "仅筛选当前工作空间；选择时按完整运行 ID 在本地复核。"
+                        title: "最近任务记录"
+                        subtitle: "只显示当前空间；选择一条记录查看状态和核验详情。"
 
                         StatusNotice {
                             objectName: "historyReadOnlyNotice"
                             Layout.fillWidth: true
                             warning: true
                             text: workspaceHistory.enabled
-                                ? "只读历史：刷新和查看不会创建任务、授权、取消或执行。"
-                                : "未接入任务历史；仅在 --dev-isolated-db --dev-plan-lab 下读取临时隔离库。"
+                                ? "只读记录：刷新和查看不会创建任务、授权、取消或执行。"
+                                : "当前模式尚未接入任务历史；没有读取记录。"
                         }
 
                         RowLayout {
@@ -478,7 +540,7 @@ Item {
                                         Layout.fillWidth: true
                                         spacing: 2
                                         Label {
-                                            text: "运行 " + modelData.run_id_short + " · v" + modelData.workspace_version
+                                            text: "记录编号 " + modelData.run_id_short + " · v" + modelData.workspace_version
                                                 + " · " + modelData.created_at
                                             color: Theme.Palette.textPrimary
                                             font.pixelSize: 10
@@ -487,8 +549,9 @@ Item {
                                             elide: Text.ElideRight
                                         }
                                         Label {
-                                            text: "run " + modelData.run_state + " · task " + modelData.task_state
-                                                + " · " + modelData.status_text
+                                            text: "计划：" + root.stateLabel(modelData.run_state)
+                                                + " · 任务：" + root.stateLabel(modelData.task_state)
+                                                + " · " + root.safeStatus(modelData.status_text)
                                             color: modelData.consistency === "unknown"
                                                 ? Theme.Palette.warningStatus : Theme.Palette.textSubtle
                                             font.pixelSize: 9
@@ -534,8 +597,8 @@ Item {
 
                                 Label {
                                     objectName: "historyDetailHeading"
-                                    text: "记录详情 · run " + workspaceHistory.detailRunIdShort
-                                        + " · task " + workspaceHistory.detailTaskIdShort
+                                    text: "记录详情 · 计划编号 " + workspaceHistory.detailRunIdShort
+                                        + " · 任务编号 " + workspaceHistory.detailTaskIdShort
                                     color: Theme.Palette.textPrimary
                                     font.pixelSize: 11
                                     font.weight: Font.DemiBold
@@ -544,7 +607,8 @@ Item {
                                 }
                                 Label {
                                     text: "工作空间版本 v" + workspaceHistory.detailWorkspaceVersion
-                                        + " · " + workspaceHistory.detailRunState + " / " + workspaceHistory.detailTaskState
+                                        + " · 计划：" + root.stateLabel(workspaceHistory.detailRunState)
+                                        + " / 任务：" + root.stateLabel(workspaceHistory.detailTaskState)
                                         + " · 创建 " + workspaceHistory.detailCreatedAt
                                         + (workspaceHistory.detailEndedAt.length > 0
                                             ? " · 结束 " + workspaceHistory.detailEndedAt : "")
@@ -558,7 +622,7 @@ Item {
                                     Layout.fillWidth: true
                                     warning: workspaceHistory.detailConsistency === "unknown"
                                         || !workspaceHistory.cancellationVerified
-                                    text: workspaceHistory.detailStatus
+                                    text: root.safeStatus(workspaceHistory.detailStatus)
                                 }
 
                                 Label {
@@ -575,8 +639,9 @@ Item {
                                         objectName: "historyItem_" + modelData.order
                                         Layout.fillWidth: true
                                         text: modelData.order + " · " + modelData.display_name
-                                            + " · " + modelData.target_type + " · " + modelData.state
-                                            + " · " + modelData.status_text
+                                            + " · " + root.targetLabel(modelData.target_type)
+                                            + " · " + root.stateLabel(modelData.state)
+                                            + " · " + root.safeStatus(modelData.status_text)
                                         color: modelData.state === "blocked" || modelData.state === "unknown"
                                             ? Theme.Palette.warningStatus : Theme.Palette.textSubtle
                                         font.pixelSize: 9
@@ -619,7 +684,7 @@ Item {
                                         objectName: "historyEvent_" + modelData.kind
                                         Layout.fillWidth: true
                                         text: modelData.occurred_at + " · " + modelData.label
-                                            + " · " + modelData.status
+                                            + " · " + root.stateLabel(modelData.status)
                                         color: modelData.kind === "unknown"
                                             ? Theme.Palette.warningStatus : Theme.Palette.textSubtle
                                         font.pixelSize: 9
@@ -640,7 +705,7 @@ Item {
         title: "丢弃未保存草稿？"
         modal: true
         Label {
-            text: "重新读取会丢弃当前名称或说明草稿。确认后才会读取数据库版本。"
+            text: "重新读取会丢弃当前名称或说明草稿。只有确认后，才会读取已保存版本。"
             wrapMode: Text.Wrap
             width: 360
         }
