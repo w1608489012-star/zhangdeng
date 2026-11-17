@@ -1,0 +1,230 @@
+[
+  {
+    "Name": "synthetic-file-search\\disabled-search\\停用样例.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1281130Z",
+    "SHA256": "59870F69CE6479ADBD6E6FCA861DC38DDA3B37180AAA600FF9425CB119960347"
+  },
+  {
+    "Name": "synthetic-file-search\\flat-search\\当前层报告.txt",
+    "Size": 23,
+    "LastWriteUtc": "2026-11-17T23:46:48.1264681Z",
+    "SHA256": "E4435A2284475273E380CA19E20D6958BCD9C463FF673ADBA6CBD6F140BB8162"
+  },
+  {
+    "Name": "synthetic-file-search\\flat-search\\子目录不可见\\不应递归.txt",
+    "Size": 25,
+    "LastWriteUtc": "2026-11-17T23:46:48.1275657Z",
+    "SHA256": "52838DAE7AAAF4A46070DC47069879F6D4844C73E475E0F71AA91AA8C9786097"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\合成报告-00.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.0975568Z",
+    "SHA256": "2777485F1916B0E9E91743E09918CAAA3AD04DD633F8469135B361555A694F53"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\合成报告-01.md",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.0975568Z",
+    "SHA256": "7581C0D4B5F80EF650F683B3BE2120F9DA6F2C14A378146E202CC2F844B426E2"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\report-fixture.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.0975568Z",
+    "SHA256": "BDBFC6767A41371AEF4A57D059F9660A1AFFD7DD478EBDAA68432A3776D840C9"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\unrelated-notes.csv",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.0975568Z",
+    "SHA256": "B63AB22487C22A1BF5ED483E753B7AC51A054AC5C20A829A1E0C5FCCDA44DE63"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-00.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1129270Z",
+    "SHA256": "2777485F1916B0E9E91743E09918CAAA3AD04DD633F8469135B361555A694F53"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-01.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1129270Z",
+    "SHA256": "7581C0D4B5F80EF650F683B3BE2120F9DA6F2C14A378146E202CC2F844B426E2"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-02.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1135138Z",
+    "SHA256": "B63AB22487C22A1BF5ED483E753B7AC51A054AC5C20A829A1E0C5FCCDA44DE63"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-03.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1144929Z",
+    "SHA256": "5684CBC8D1605CE5699B5128A5789BD36F025054CBD46A51A9856E319757DBA0"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-04.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1144929Z",
+    "SHA256": "CBF4AEB0FD2BA5AC4CD6CF5CA5D4525D3B96594A0E0744291A9BC0A33EA069E2"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-05.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1144929Z",
+    "SHA256": "EC16B183CDE81CB15113E8B2C491C7781F12305A2D18C182A2A09C1F42B6FF71"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-06.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1165022Z",
+    "SHA256": "5F015262078EEEDE1AF83E96CA008D332293D89FF04772722608F53D21783F0A"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-07.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1171939Z",
+    "SHA256": "AFA60CFCA5DCD90DE3B8800B28004C4FFCDC18109BFB2A7ED401B743A358E1AF"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-08.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1177562Z",
+    "SHA256": "17047178A6A1B02A49B890CA044640696CA2A119E421A5AE2A7E95AFA4F36272"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-09.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1182888Z",
+    "SHA256": "2FFA0359DBAD7B4496684A374E122279892B4C685885312E451DBD5739FC919A"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-10.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1188358Z",
+    "SHA256": "70735F3395762D0D5F719AA50C346163F9AEDBF6943B463849BB2D3DC6F6068B"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-11.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1193901Z",
+    "SHA256": "A138A92942E79D269FB260B3CA6EE346B9513FFCFB4709D91A1ED030F28A771B"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-12.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1204779Z",
+    "SHA256": "C9A4349F58A7861BC9F14DF464F1026A9B164BC4E8337E8161019BC0DAC494F6"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-13.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1204779Z",
+    "SHA256": "DFFCAF5AFBA0FA73F6E6F4FD78DF37D1671F45508AB0CBDB00F6C8DBBFE94040"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-14.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1210215Z",
+    "SHA256": "5264807AF5A548B128CDD5BE8BEF1C98076654D91FE1AB57A2FA6075B03D7C53"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-15.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1215725Z",
+    "SHA256": "6B7CE2281AB0C16D26E91A0E8AB1144E23912326C0E0FE416CDE7E6B959F81BA"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-16.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1221115Z",
+    "SHA256": "E52341B850A799B0F94814BABF9DA28AC7E299798BA9831A2E3BA75381D39B1C"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-17.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1226493Z",
+    "SHA256": "117E9C4E31BEBE5BAE3312DA0BCFF5BD63316B54FF1345B8D9207DDFD692B613"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-18.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1231851Z",
+    "SHA256": "DEE3A734AF2C24A3B898F52F2AD448211FBC592E9BB7F957745D764B8FB55293"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-19.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1237207Z",
+    "SHA256": "CD0CAB476D4EA52FF793CD1ACF0A2DED77DA0BE4B653D20B17C1E941238BA4EB"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-20.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1242790Z",
+    "SHA256": "629092954CB4C27AA7297D15807B22EDF2C7DAA3B4111CA042E664784322C4AE"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-21.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1248254Z",
+    "SHA256": "4046EA5D567CBB79F7EB1992090245124A826D4EE518EAA5573AB3D55AB1E586"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-22.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1253713Z",
+    "SHA256": "1ED89EE4E074870DC2AE2CF2271F2C8B1F6F93FAAFA109AEC4C8B4E6213965DF"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\分页样例-23.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.1259227Z",
+    "SHA256": "087213A871D9C91BFA4E0EC3611B368DCE5504D6610DE428939C579A55DD37EB"
+  },
+  {
+    "Name": "synthetic-file-search\\recursive-search\\子目录\\深层报告-02.txt",
+    "Size": 27,
+    "LastWriteUtc": "2026-11-17T23:46:48.0975568Z",
+    "SHA256": "5684CBC8D1605CE5699B5128A5789BD36F025054CBD46A51A9856E319757DBA0"
+  },
+  {
+    "Name": "synthetic-file-search\\rename-preview\\alpha.txt",
+    "Size": 39,
+    "LastWriteUtc": "2026-11-17T23:46:48.1297087Z",
+    "SHA256": "FBA4AC9FC39624A7E8719BF206E80DC3948990BD2013C5C590C7D4A4671EF5B9"
+  },
+  {
+    "Name": "synthetic-file-search\\rename-preview\\beta.md",
+    "Size": 38,
+    "LastWriteUtc": "2026-11-17T23:46:48.1304097Z",
+    "SHA256": "AC5268376A26A0808327CE8357AFDBD107FE679F85DD77CB2E70846E8F88B4A2"
+  },
+  {
+    "Name": "synthetic-file-search\\rename-preview\\collision-source.txt",
+    "Size": 35,
+    "LastWriteUtc": "2026-11-17T23:46:48.1304097Z",
+    "SHA256": "C8B6C3E1A5E272DFC308F78528E1E4F7C8C380F7A7C96025AC3066654961C673"
+  },
+  {
+    "Name": "synthetic-file-search\\rename-preview\\new-alpha.txt",
+    "Size": 33,
+    "LastWriteUtc": "2026-11-17T23:46:48.1314957Z",
+    "SHA256": "BFA2FD7D6C6D41E875733DB1BADD61CA3E245F4421DBB2487D4A1F269682F8A9"
+  },
+  {
+    "Name": "synthetic-file-search\\rename-preview\\nested-not-searched\\nested-fixture.txt",
+    "Size": 31,
+    "LastWriteUtc": "2026-11-17T23:46:48.1314957Z",
+    "SHA256": "F095A0E029414D084116C14DBEFECC67ACF1458EF2D1CED866BEDA2684366B86"
+  },
+  {
+    "Name": "synthetic-file-search\\revoked-search\\撤权样例.txt",
+    "Size": 26,
+    "LastWriteUtc": "2026-11-17T23:46:48.1291805Z",
+    "SHA256": "FCA9387E008B16023F18CB7ED2B2005AFC430D878BCE291E6071ACD16E7298E2"
+  }
+]

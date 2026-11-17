@@ -1,0 +1,6 @@
+Read-only observer held one SQLite connection to the new FILE-LAB temporary database during GUI history refresh, cancelled-preview selection and detail close.
+before_history: data_version=1 observer_total_changes=0 task_count=2 all_table_rows_sha256=a0f15d8ecff5808b3970d56e69a190098c30a855c0468c9da1bd55d29ef89418
+after_history:  data_version=1 observer_total_changes=0 task_count=2 all_table_rows_sha256=a0f15d8ecff5808b3970d56e69a190098c30a855c0468c9da1bd55d29ef89418
+The observer connection's total_changes counts only its own writes; data_version and the independent logical table digest detect external commits and content changes. The application's own connection total_changes was not instrumented.
+File session process exit=0; its dedicated temporary parent contained 0 entries after exit.
+Plan session process exit=0; its dedicated temporary parent contained 0 entries after exit.

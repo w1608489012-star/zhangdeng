@@ -1,0 +1,66 @@
+test_file_home_entry_reflects_explicit_mode_and_enabled_service (test_product_integration_qml.ProductIntegrationQmlTests.test_file_home_entry_reflects_explicit_mode_and_enabled_service) ...
+  test_file_home_entry_reflects_explicit_mode_and_enabled_service (test_product_integration_qml.ProductIntegrationQmlTests.test_file_home_entry_reflects_explicit_mode_and_enabled_service) (mode='demo', enabled=False) ... ERROR
+  test_file_home_entry_reflects_explicit_mode_and_enabled_service (test_product_integration_qml.ProductIntegrationQmlTests.test_file_home_entry_reflects_explicit_mode_and_enabled_service) (mode='isolated_workspace', enabled=False) ... ERROR
+  test_file_home_entry_reflects_explicit_mode_and_enabled_service (test_product_integration_qml.ProductIntegrationQmlTests.test_file_home_entry_reflects_explicit_mode_and_enabled_service) (mode='isolated_planlab', enabled=False) ... ERROR
+  test_file_home_entry_reflects_explicit_mode_and_enabled_service (test_product_integration_qml.ProductIntegrationQmlTests.test_file_home_entry_reflects_explicit_mode_and_enabled_service) (mode='isolated_filelab', enabled=False) ... ERROR
+  test_file_home_entry_reflects_explicit_mode_and_enabled_service (test_product_integration_qml.ProductIntegrationQmlTests.test_file_home_entry_reflects_explicit_mode_and_enabled_service) (mode='isolated_filelab', enabled=True) ... ERROR
+  test_file_home_entry_reflects_explicit_mode_and_enabled_service (test_product_integration_qml.ProductIntegrationQmlTests.test_file_home_entry_reflects_explicit_mode_and_enabled_service) (mode='demo', enabled=True) ... ERROR
+
+======================================================================
+ERROR: test_file_home_entry_reflects_explicit_mode_and_enabled_service (test_product_integration_qml.ProductIntegrationQmlTests.test_file_home_entry_reflects_explicit_mode_and_enabled_service) (mode='demo', enabled=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-win11-visible-uat02\v2\app\tests\test_product_integration_qml.py", line 162, in test_file_home_entry_reflects_explicit_mode_and_enabled_service
+    labels = [child.property("text") for child in self.find("quick_files").findChildren(QObject)]
+              ^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.
+
+======================================================================
+ERROR: test_file_home_entry_reflects_explicit_mode_and_enabled_service (test_product_integration_qml.ProductIntegrationQmlTests.test_file_home_entry_reflects_explicit_mode_and_enabled_service) (mode='isolated_workspace', enabled=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-win11-visible-uat02\v2\app\tests\test_product_integration_qml.py", line 162, in test_file_home_entry_reflects_explicit_mode_and_enabled_service
+    labels = [child.property("text") for child in self.find("quick_files").findChildren(QObject)]
+              ^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.
+
+======================================================================
+ERROR: test_file_home_entry_reflects_explicit_mode_and_enabled_service (test_product_integration_qml.ProductIntegrationQmlTests.test_file_home_entry_reflects_explicit_mode_and_enabled_service) (mode='isolated_planlab', enabled=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-win11-visible-uat02\v2\app\tests\test_product_integration_qml.py", line 162, in test_file_home_entry_reflects_explicit_mode_and_enabled_service
+    labels = [child.property("text") for child in self.find("quick_files").findChildren(QObject)]
+              ^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.
+
+======================================================================
+ERROR: test_file_home_entry_reflects_explicit_mode_and_enabled_service (test_product_integration_qml.ProductIntegrationQmlTests.test_file_home_entry_reflects_explicit_mode_and_enabled_service) (mode='isolated_filelab', enabled=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-win11-visible-uat02\v2\app\tests\test_product_integration_qml.py", line 162, in test_file_home_entry_reflects_explicit_mode_and_enabled_service
+    labels = [child.property("text") for child in self.find("quick_files").findChildren(QObject)]
+              ^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.
+
+======================================================================
+ERROR: test_file_home_entry_reflects_explicit_mode_and_enabled_service (test_product_integration_qml.ProductIntegrationQmlTests.test_file_home_entry_reflects_explicit_mode_and_enabled_service) (mode='isolated_filelab', enabled=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-win11-visible-uat02\v2\app\tests\test_product_integration_qml.py", line 162, in test_file_home_entry_reflects_explicit_mode_and_enabled_service
+    labels = [child.property("text") for child in self.find("quick_files").findChildren(QObject)]
+              ^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.
+
+======================================================================
+ERROR: test_file_home_entry_reflects_explicit_mode_and_enabled_service (test_product_integration_qml.ProductIntegrationQmlTests.test_file_home_entry_reflects_explicit_mode_and_enabled_service) (mode='demo', enabled=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-win11-visible-uat02\v2\app\tests\test_product_integration_qml.py", line 162, in test_file_home_entry_reflects_explicit_mode_and_enabled_service
+    labels = [child.property("text") for child in self.find("quick_files").findChildren(QObject)]
+              ^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.
+
+----------------------------------------------------------------------
+Ran 1 test in 3.133s
+
+FAILED (errors=6)

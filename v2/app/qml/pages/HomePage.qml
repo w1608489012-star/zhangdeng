@@ -284,8 +284,11 @@ Item {
                                     font.weight: Font.DemiBold
                                 }
                                 Label {
+                                    objectName: "quick_note_" + entry.route
                                     text: entry.route === "workspace" && shell.sessionMode !== "demo"
-                                        ? "继续查看或编辑当前空间" : entry.note
+                                        ? "继续查看或编辑当前空间"
+                                        : entry.route === "files" && shell.sessionMode === "isolated_filelab" && fileSearch.enabled
+                                            ? "本次临时实验可用" : entry.note
                                     color: Theme.Palette.quickText
                                     font.pixelSize: 10
                                     wrapMode: Text.Wrap
