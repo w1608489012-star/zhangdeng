@@ -1,0 +1,23 @@
+# Python executable: existing .venv-win11-uat; Python 3.12.4 / PySide6 6.8.3
+
+# V2 full suite (cwd: v2/app; QT_QPA_PLATFORM=offscreen)
+python -m unittest discover -s tests -v
+
+# File preview adapter and UI tests are included in the V2 full suite.
+# Focused QML flow (cwd: v2/app/tests; QT_QPA_PLATFORM=offscreen)
+python -m unittest test_file_search_qml.FileSearchQmlTests.test_qml_mouse_shows_partial_conflict_then_cancels_at_900x650 -v
+
+# V1 regressions (cwd: repository/tests; PYTHONPATH=<repository>/src)
+python -m unittest test_sb005b_quick_commands -v
+python -m unittest test_v03c -v
+python -m unittest test_v04c -v
+python -m unittest test_v03b.FileSkillsTests.test_search_filters_metadata_sorts_and_paginates_without_reading_contents test_v03b.FileSkillsTests.test_search_cancellation_depth_entry_and_result_limits test_v03b.FileSkillsTests.test_search_skips_symbolic_links_and_rejects_directory_escape test_v03b.FileSkillsTests.test_search_skill_rechecks_directory_grant_after_queueing test_v03b.FileSkillsTests.test_search_uses_current_recursive_grant_after_queueing test_v03b.FileSkillsTests.test_search_request_is_one_shot_and_cancelled_result_is_recorded -v
+# Known V03B comparison (same env as FILE-CORE01-FIX01: PYTHONUTF8=0, PYTHONIOENCODING=utf-8, PYTHONPATH=src); exit 1 is expected and preserved.
+python -m unittest test_v03b -v
+
+# V09 regression (cwd: v2/experiments/V09/zhangdeng_v2_archlab; TEMP/TMP set to a temporary subdirectory within that worktree)
+python -m unittest discover -s tests -v
+
+# Static checks (cwd: repository root)
+python -m compileall -q v2/app
+git diff --check

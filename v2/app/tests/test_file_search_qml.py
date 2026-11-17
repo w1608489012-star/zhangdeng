@@ -25,8 +25,10 @@ from PySide6.QtQuick import QQuickItem, QQuickWindow  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 
 from domain.file_search import FileSearchAdapter  # noqa: E402
+from domain.file_rename_preview import FileRenamePreviewAdapter  # noqa: E402
 from command_nav_bridge import CommandNavigationBridge  # noqa: E402
 from file_search_bridge import FileSearchBridge  # noqa: E402
+from file_rename_preview_bridge import FileRenamePreviewBridge  # noqa: E402
 from plan_preview_bridge import PlanPreviewBridge  # noqa: E402
 from shell_bridge import ShellBridge  # noqa: E402
 from workspace_history_bridge import WorkspaceHistoryBridge  # noqa: E402
@@ -67,14 +69,21 @@ class FileSearchQmlTests(unittest.TestCase):
             database_path=self.core.isolated_database_path,
         )
         self.addCleanup(self.adapter.close)
+        self.rename_adapter = FileRenamePreviewAdapter(
+            self.core.tasks, self.core.tasks.store, self.adapter,
+            isolated_root=self.core.isolated_root,
+        )
+        self.addCleanup(self.rename_adapter.close)
         recursive = next(row for row in self.adapter._directories if Path(row.canonical_path).name == "recursive-search")
         self.adapter.select_directory(recursive.selection_index)
         self.shell = ShellBridge(session_mode="isolated_filelab")
         self.shell.navigate("files")
         self.bridge = FileSearchBridge(self.adapter, self.shell)
+        self.rename_bridge = FileRenamePreviewBridge(self.rename_adapter, self.bridge, self.shell)
         self.engine = QQmlEngine()
         context = self.engine.rootContext()
         context.setContextProperty("fileSearch", self.bridge)
+        context.setContextProperty("fileRenamePreview", self.rename_bridge)
         component = QQmlComponent(
             self.engine,
             QUrl.fromLocalFile(str(APP_ROOT / "qml" / "pages" / "FilesPage.qml")),
@@ -94,6 +103,7 @@ class FileSearchQmlTests(unittest.TestCase):
 
     def tearDown(self):
         self.window.close()
+        self.rename_bridge.shutdown()
         self.bridge.shutdown()
         self.core.close()
         self.engine.deleteLater()
@@ -103,6 +113,15 @@ class FileSearchQmlTests(unittest.TestCase):
         item = self.page.findChild(QQuickItem, object_name)
         self.assertIsNotNone(item, f"missing QML item {object_name}")
         return item
+
+    def _delegate_item(self, parent, object_name):
+        pending = list(parent.childItems())
+        while pending:
+            item = pending.pop()
+            if item.objectName() == object_name:
+                return item
+            pending.extend(item.childItems())
+        self.fail(f"missing delegate item {object_name}")
 
     def _click(self, item):
         point = item.mapToScene(QPointF(item.width() / 2, item.height() / 2)).toPoint()
@@ -135,7 +154,7 @@ class FileSearchQmlTests(unittest.TestCase):
         keyword = self._item("fileSearchKeywordInput")
         extension = self._item("fileSearchExtensionInput")
         directory_selector = self._item("fileSearchDirectorySelector")
-        self.assertEqual(directory_selector.property("count"), 4)
+        self.assertEqual(directory_selector.property("count"), 5)
         initial_tasks = self._task_count()
         self._click(self._item("fileSearchRefreshButton"))
         self.assertEqual(self._task_count(), initial_tasks, "refreshing authorization is read-only")
@@ -181,6 +200,105 @@ class FileSearchQmlTests(unittest.TestCase):
         self.assertEqual(self._task_count(), initial_tasks + 1)
         self.assertTrue(self.bridge.results)
 
+    def test_qml_mouse_preview_and_cancel_at_900x650(self):
+        rename_directory = next(
+            row for row in self.adapter._directories
+            if Path(row.canonical_path).name == "rename-preview"
+        )
+        self.bridge.selectDirectory(rename_directory.selection_index)
+        self.bridge.changed.emit()
+        self.assertTrue(self.bridge.selectedRenameEnabled)
+        initial_tasks = self._task_count()
+        self._click(self._item("fileSearchButton"))
+        self._wait_for("completed")
+        QTest.qWait(100)
+        self.assertEqual(self._task_count(), initial_tasks + 1)
+        self.assertNotIn(str(self.core.isolated_root), repr(self.bridge.results))
+        for row in self.bridge.results:
+            self.assertTrue(row.get("selectable"))
+            self.assertIn("selection_key", row)
+            self.assertNotIn("directory_id", row)
+            self.assertNotIn("task_id", row)
+            self.assertNotIn("source_path", row)
+        self.assertEqual(self.bridge.results[0]["name"], "alpha.txt")
+        result_list = self._item("fileSearchResults")
+        checkbox = self._delegate_item(result_list, "fileRenameSelection_0")
+        scroll = self._item("fileSearchScrollView")
+        flickable = next(item for item in scroll.childItems()
+                         if "Flickable" in item.metaObject().className())
+        self._scroll_to_item(flickable, checkbox, 600.0)
+        self._click(checkbox)
+        self.assertEqual(self.rename_bridge.selectedCount, 1)
+        generate = self._item("fileRenameGenerateButton")
+        self._scroll_to_item(flickable, generate, 600.0)
+        self._click(generate)
+        self.assertEqual(self.rename_bridge.lifecycle, "awaiting_authorization")
+        self.assertIn("尚未确认", self._item("fileRenamePreviewStatus").property("text"))
+        self.assertEqual(self._task_count(), initial_tasks + 2)
+        cancel = self._item("fileRenameCancelButton")
+        self._scroll_to_item(flickable, cancel, 600.0)
+        self._click(cancel)
+        self.assertEqual(self.rename_bridge.lifecycle, "cancelled")
+        self.assertTrue(self.rename_bridge.cancellationVerified)
+        self.assertIn("已核验", self._item("fileRenamePreviewStatus").property("text"))
+        self.assertEqual((self.window.width(), self.window.height()), (900, 650))
+
+    def test_qml_mouse_shows_partial_conflict_then_cancels_at_900x650(self):
+        rename_directory = next(
+            row for row in self.adapter._directories
+            if Path(row.canonical_path).name == "rename-preview"
+        )
+        rename_root = Path(rename_directory.canonical_path)
+        (rename_root / "new-alpha.txt").write_bytes(b"synthetic existing rename target\n")
+        self.bridge.selectDirectory(rename_directory.selection_index)
+        self.bridge.changed.emit()
+
+        initial_tasks = self._task_count()
+        self._click(self._item("fileSearchButton"))
+        self._wait_for("completed")
+        names = [row["name"] for row in self.bridge.results]
+        self.assertIn("alpha.txt", names)
+        self.assertIn("beta.md", names)
+        result_list = self._item("fileSearchResults")
+        scroll = self._item("fileSearchScrollView")
+        flickable = next(item for item in scroll.childItems()
+                         if "Flickable" in item.metaObject().className())
+        for name in ("alpha.txt", "beta.md"):
+            index = names.index(name)
+            checkbox = self._delegate_item(result_list, f"fileRenameSelection_{index}")
+            self._scroll_to_item(flickable, checkbox, 570.0)
+            self._click(checkbox)
+        self.assertEqual(self.rename_bridge.selectedCount, 2)
+
+        generate = self._item("fileRenameGenerateButton")
+        self._scroll_to_item(flickable, generate, 570.0)
+        self._click(generate)
+        self.assertEqual(self.rename_bridge.lifecycle, "awaiting_authorization")
+        self.assertEqual(self.rename_bridge.conflictCount, 1)
+        self.assertEqual(self.rename_bridge.omittedCount, 1)
+        self.assertIn("1 项因冲突未纳入", self._item("fileRenamePreviewStatus").property("text"))
+        self.assertEqual([item["source_name"] for item in self.rename_bridge.items], ["beta.md"])
+        self.assertEqual(self._task_count(), initial_tasks + 2)
+
+        cancel = self._item("fileRenameCancelButton")
+        self._scroll_to_item(flickable, cancel, 570.0)
+        self._click(cancel)
+        self.assertEqual(self.rename_bridge.lifecycle, "cancelled")
+        self.assertTrue(self.rename_bridge.cancellationVerified)
+        self.assertEqual((self.window.width(), self.window.height()), (900, 650))
+        self.assertTrue((rename_root / "alpha.txt").exists())
+        self.assertTrue((rename_root / "beta.md").exists())
+        self.assertTrue((rename_root / "new-alpha.txt").exists())
+
+    def _scroll_to_item(self, flickable, item, target_y):
+        QTest.qWait(30)
+        center = item.mapToScene(QPointF(item.width() / 2, item.height() / 2))
+        current = float(flickable.property("contentY"))
+        maximum = max(0.0, float(flickable.property("contentHeight")) - float(flickable.height()))
+        desired = max(0.0, min(maximum, current + center.y() - target_y))
+        flickable.setProperty("contentY", desired)
+        QTest.qWait(40)
+
     def test_application_loader_routes_to_the_file_search_page(self):
         engine = QQmlEngine()
         context = engine.rootContext()
@@ -189,12 +307,14 @@ class FileSearchQmlTests(unittest.TestCase):
         command_nav = CommandNavigationBridge(None, self.core, self.shell)
         plan_preview = PlanPreviewBridge(None)
         workspace_history = WorkspaceHistoryBridge(None)
+        file_rename_preview = FileRenamePreviewBridge(None)
         context.setContextProperty(
             "commandNav", command_nav,
         )
         context.setContextProperty("planPreview", plan_preview)
         context.setContextProperty("workspaceHistory", workspace_history)
         context.setContextProperty("fileSearch", self.bridge)
+        context.setContextProperty("fileRenamePreview", file_rename_preview)
         component = QQmlComponent(engine, QUrl.fromLocalFile(str(APP_ROOT / "qml" / "App.qml")))
         root = component.create(context)
         if root is None:
@@ -207,6 +327,7 @@ class FileSearchQmlTests(unittest.TestCase):
         self.assertIsNotNone(root.findChild(QQuickItem, "fileSearchButton"))
         self.assertIsNotNone(root.findChild(QQuickItem, "fileSearchResultsCard"))
         root.close()
+        file_rename_preview.shutdown()
         root.deleteLater()
         engine.clearComponentCache()
         engine.deleteLater()
@@ -233,10 +354,16 @@ class FileSearchQmlTests(unittest.TestCase):
             database_path=self.core.isolated_database_path,
             worker_fn=gated_worker,
         )
+        self.rename_adapter = FileRenamePreviewAdapter(
+            self.core.tasks, self.core.tasks.store, self.adapter,
+            isolated_root=self.core.isolated_root,
+        )
         recursive = next(row for row in self.adapter._directories if Path(row.canonical_path).name == "recursive-search")
         self.adapter.select_directory(recursive.selection_index)
         self.bridge = FileSearchBridge(self.adapter, self.shell)
+        self.rename_bridge = FileRenamePreviewBridge(self.rename_adapter, self.bridge, self.shell)
         self.engine.rootContext().setContextProperty("fileSearch", self.bridge)
+        self.engine.rootContext().setContextProperty("fileRenamePreview", self.rename_bridge)
         self.assertTrue(self.bridge.adapter.start_search())
         self.bridge.changed.emit()
         self.assertTrue(started.wait(2))

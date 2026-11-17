@@ -1,0 +1,9 @@
+Host: Windows 11 x64
+Branch: v2-file-core02-rename-preview
+Python: 3.12.4 from existing .venv-win11-uat
+PySide6: 6.8.3
+V2 Qt checks: QT_QPA_PLATFORM=offscreen; no visible-desktop or manual GUI claim
+V2/V1/V09 fixtures: synthetic files and temporary SQLite only
+V1 V03B comparison run: PYTHONUTF8=0; PYTHONIOENCODING=utf-8; PYTHONPATH=repository/src
+V09 TEMP/TMP: temporary subdirectory under the V09 isolated experiment worktree; removed after the test run
+Manual GUI acceptance: NOT_RUN

@@ -262,6 +262,11 @@ def create_isolated_bridge(
             revoked_root = file_fixture_root / "revoked-search"
             revoked_root.mkdir(parents=True)
             (revoked_root / "撤权样例.txt").write_bytes(b"synthetic revoked fixture\n")
+            rename_root = file_fixture_root / "rename-preview"
+            rename_root.mkdir(parents=True)
+            (rename_root / "alpha.txt").write_bytes(b"synthetic rename preview fixture alpha\n")
+            (rename_root / "beta.md").write_bytes(b"synthetic rename preview fixture beta\n")
+            (rename_root / "collision-source.txt").write_bytes(b"synthetic rename collision fixture\n")
             for directory_path, recursive in (
                 (recursive_root, True), (flat_root, False),
                 (disabled_root, True), (revoked_root, True),
@@ -276,6 +281,10 @@ def create_isolated_bridge(
                     tasks.set_file_directory_grant(
                         directory_id, "file.search", "filesystem.search", False,
                     )
+            tasks.register_file_directory(
+                str(rename_root), allow_search=True, allow_rename=True,
+                allow_open_directory=False, recursive=False,
+            )
         editor = WorkspaceEditor(WorkspaceRepository(store, service))
         if plan_workspace_id is not None:
             editor.select_workspace(plan_workspace_id)

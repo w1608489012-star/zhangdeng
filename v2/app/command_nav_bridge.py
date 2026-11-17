@@ -127,12 +127,20 @@ class CommandNavigationBridge(QObject):
         if self.navigator is None:
             self.changed.emit()
             return
+        selected = self.navigator.selected_result
+        if (
+            selected is not None and selected.is_workspace and self.shell is not None
+            and not self.shell.prepare_navigation("workspace")
+        ):
+            self.changed.emit()
+            return
         decision = self.navigator.confirm_selection()
         if decision.navigated:
             if self.workspace_core is not None:
                 self.workspace_core.set_navigation_status(decision.message)
-            if self.shell is not None:
-                self.shell.navigate("workspace")
+            if self.shell is not None and not self.shell.navigate("workspace"):
+                self.changed.emit()
+                return
             self._return_available = True
             self._palette_open = False
             self._restore_focus = False
@@ -149,8 +157,12 @@ class CommandNavigationBridge(QObject):
         if self.navigator is None or not self._return_available:
             return
         route = self.navigator.source_route
-        if self.shell is not None:
-            self.shell.navigate(route)
+        if self.shell is not None and not self.shell.prepare_navigation(route):
+            self.changed.emit()
+            return
+        if self.shell is not None and not self.shell.navigate(route):
+            self.changed.emit()
+            return
         self.navigator.open_palette(route)
         self._source_route = self.navigator.source_route
         self._palette_open = True

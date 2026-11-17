@@ -1,0 +1,6 @@
+compileall_exit=0
+git_diff_check_exit=0
+environment=Python 3.12.4; PySide6 6.8.3
+branch=v2-file-core02-rename-preview
+base_head=458798bedbad4dab284d2aa10d5808c1b1c830ed
+V1_source_changes=

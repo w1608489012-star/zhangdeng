@@ -7,13 +7,17 @@ from dataclasses import dataclass
 import json
 import os
 import re
+import secrets
 import threading
 import unicodedata
 from pathlib import Path
 from typing import Any, Callable
 
 from super_brain.coordination import SchedulingWait
-from super_brain.file_operations import FileSearchOptions
+from super_brain.file_operations import (
+    DirectoryIdentity, FileIdentity, FileSearchOptions, directory_identity,
+    file_identity, validate_file_in_directory,
+)
 from super_brain.permissions import PermissionDenied
 from super_brain.tasking import FileSearchRequest, TaskService, execute_file_search_and_audit
 from super_brain.storage import LocalStore
@@ -36,6 +40,7 @@ class _DirectoryRecord:
     recursive: bool
     enabled: bool
     grant_enabled: bool
+    rename_grant_enabled: bool
     identity_valid: bool
     label: str
 
@@ -55,7 +60,20 @@ class _DirectoryRecord:
             "search_enabled": bool(self.enabled and self.grant_enabled and self.identity_valid),
             "recursive": self.recursive,
             "scope_label": "包含子目录" if self.recursive else "仅当前目录",
+            "rename_preview_enabled": bool(
+                self.enabled and self.grant_enabled and self.rename_grant_enabled and self.identity_valid
+            ),
         }
+
+
+@dataclass(frozen=True)
+class _SelectedFile:
+    selection_key: str
+    generation: int
+    directory_id: int
+    source_path: Path
+    identity: FileIdentity
+    parent_identity: DirectoryIdentity
 
 
 class FileSearchAdapter:
@@ -87,6 +105,9 @@ class FileSearchAdapter:
         self._extension_filter = ""
         self._page = 1
         self._results: tuple[dict[str, object], ...] = ()
+        self._selected_files: dict[str, _SelectedFile] = {}
+        self._selected_keys: set[str] = set()
+        self._plan_guard: Callable[[], bool] | None = None
         self._total_matches = 0
         self._scanned_entries = 0
         self._skipped_links = 0
@@ -129,6 +150,48 @@ class FileSearchAdapter:
     @property
     def selected_directory_index(self) -> int:
         return self._selected_directory_index
+
+    @property
+    def selected_directory_id(self) -> int | None:
+        selected = self._selected_directory()
+        return selected.directory_id if selected is not None else None
+
+    @property
+    def selected_directory_path(self) -> str | None:
+        selected = self._selected_directory()
+        return selected.canonical_path if selected is not None else None
+
+    @property
+    def selected_directory_rename_enabled(self) -> bool:
+        selected = self._selected_directory()
+        return bool(selected and selected.to_dict()["rename_preview_enabled"])
+
+    @property
+    def selected_count(self) -> int:
+        return len(self._selected_keys)
+
+    @property
+    def generation(self) -> int:
+        return self._generation
+
+    def set_plan_guard(self, guard: Callable[[], bool] | None) -> None:
+        self._plan_guard = guard
+
+    def selected_source_records(self) -> tuple[_SelectedFile, ...]:
+        """Return Python-owned identities for the current result generation only."""
+        self._assert_owner_thread()
+        selected = self._selected_directory()
+        if selected is None or not selected.to_dict()["rename_preview_enabled"]:
+            return ()
+        records = []
+        for row in self._results:
+            key = str(row.get("selection_key", ""))
+            record = self._selected_files.get(key)
+            if key in self._selected_keys and record is not None:
+                if (record.generation == self._generation
+                        and record.directory_id == selected.directory_id):
+                    records.append(record)
+        return tuple(records)
 
     @property
     def keyword(self) -> str:
@@ -226,6 +289,8 @@ class FileSearchAdapter:
 
     def _clear_results(self) -> None:
         self._results = ()
+        self._selected_files.clear()
+        self._selected_keys.clear()
         self._total_matches = 0
         self._scanned_entries = 0
         self._skipped_links = 0
@@ -245,8 +310,10 @@ class FileSearchAdapter:
 
     def refresh_directories(self) -> bool:
         self._assert_owner_thread()
-        if self.busy:
-            self._invalidate("目录列表刷新使旧结果失效；", cancel_active=True)
+        if self._plan_guard is not None and not self._plan_guard():
+            self._set_status("unknown", "现有预览取消状态无法核实；目录列表未刷新。")
+            return False
+        self._invalidate("目录列表刷新使旧结果失效；", cancel_active=True)
         before_changes = int(self.store.connection.total_changes)
         try:
             rows = self.store.list_file_directories(limit=_MAX_DIRECTORIES)
@@ -262,6 +329,11 @@ class FileSearchAdapter:
                 )), None)
                 enabled = bool(row.get("enabled"))
                 grant_enabled = bool(grant and grant.get("enabled"))
+                rename_grant = next((item for item in grants if (
+                    item.get("skill_id") == "file.rename"
+                    and item.get("permission") == "filesystem.rename"
+                )), None)
+                rename_grant_enabled = bool(rename_grant and rename_grant.get("enabled"))
                 recursive = bool(grant and grant.get("recursive"))
                 identity_valid = scoped
                 if enabled and grant_enabled and scoped:
@@ -276,9 +348,21 @@ class FileSearchAdapter:
                         recursive = bool(checked_recursive)
                     except (PermissionDenied, OSError, ValueError, TypeError):
                         identity_valid = False
+                if enabled and rename_grant_enabled and scoped:
+                    try:
+                        rename_root, _ = self.tasks.permissions.check_file_directory(
+                            "file.rename", directory_id, "filesystem.rename",
+                        )
+                        identity_valid = identity_valid and (
+                            self._is_within_root(rename_root.resolve(strict=True), self.isolated_root)
+                            and os.path.normcase(str(rename_root)) == os.path.normcase(canonical)
+                        )
+                    except (PermissionDenied, OSError, ValueError, TypeError):
+                        rename_grant_enabled = False
                 records.append(_DirectoryRecord(
                     selection_index, directory_id, canonical, recursive, enabled,
-                    grant_enabled, identity_valid, f"合成目录 {selection_index}",
+                    grant_enabled, rename_grant_enabled, identity_valid,
+                    "合成重命名预览目录" if rename_grant_enabled else f"合成目录 {selection_index}",
                 ))
             after_changes = int(self.store.connection.total_changes)
         except Exception:
@@ -321,6 +405,9 @@ class FileSearchAdapter:
             return False
         if selection_index == self._selected_directory_index:
             return True
+        if self._plan_guard is not None and not self._plan_guard():
+            self._set_status("unknown", "现有预览取消状态无法核实；目录未切换。")
+            return False
         self._invalidate("目录已切换；旧结果已清除。", cancel_active=True)
         self._selected_directory_index = selection_index
         if not record.to_dict()["search_enabled"]:
@@ -334,6 +421,9 @@ class FileSearchAdapter:
         value = str(value or "")[:_MAX_KEYWORD_LENGTH]
         if value == self._keyword:
             return
+        if self._plan_guard is not None and not self._plan_guard():
+            self._set_status("unknown", "现有预览取消状态无法核实；搜索条件未更改。")
+            return
         self._keyword = value
         self._page = 1
         self._invalidate("搜索条件已更改；旧结果已清除。点击搜索才会提交新的临时任务。", cancel_active=True)
@@ -342,6 +432,9 @@ class FileSearchAdapter:
         self._assert_owner_thread()
         value = str(value or "")[:80]
         if value == self._extension_filter:
+            return
+        if self._plan_guard is not None and not self._plan_guard():
+            self._set_status("unknown", "现有预览取消状态无法核实；搜索条件未更改。")
             return
         self._extension_filter = value
         self._page = 1
@@ -365,6 +458,9 @@ class FileSearchAdapter:
 
     def start_search(self, page: int = 1) -> bool:
         self._assert_owner_thread()
+        if self._plan_guard is not None and not self._plan_guard():
+            self._set_status("unknown", "现有预览取消状态无法核实；没有开始新的搜索。")
+            return False
         if not self.can_search:
             if self.busy:
                 self._set_status("running", "已有一项搜索在运行；不会重复创建任务。")
@@ -471,6 +567,9 @@ class FileSearchAdapter:
 
     def leave_page(self) -> None:
         self._assert_owner_thread()
+        if self._plan_guard is not None and not self._plan_guard():
+            self._set_status("unknown", "现有预览取消状态无法核实；文件搜索状态保持锁定。")
+            return
         self._invalidate("已离开文件搜索页；上一代结果已清除。", cancel_active=True)
 
     def _task_facts(self, task_id: str) -> dict[str, Any] | None:
@@ -665,7 +764,10 @@ class FileSearchAdapter:
             self._set_status("permission_denied", "结果显示前目录授权或身份已变化；结果已丢弃。")
             return True
         try:
-            self._results = tuple(self._result_dto(hit, context["directory_id"]) for hit in report.hits)
+            self._results = tuple(
+                self._result_dto(hit, context["directory_id"], context["generation"])
+                for hit in report.hits
+            )
         except (OSError, ValueError, RuntimeError):
             self._clear_results()
             self._set_status("unknown", "结果路径无法限制在本次合成目录内；没有显示文件项。")
@@ -698,7 +800,7 @@ class FileSearchAdapter:
         self._set_status("completed", text + "目标文件未被修改；任务与审计写入临时数据库。")
         return True
 
-    def _result_dto(self, hit: Any, directory_id: int) -> dict[str, object]:
+    def _result_dto(self, hit: Any, directory_id: int, generation: int) -> dict[str, object]:
         selected = next((item for item in self._directories if item.directory_id == directory_id), None)
         if selected is None:
             raise ValueError("selected directory no longer exists")
@@ -710,13 +812,48 @@ class FileSearchAdapter:
         if any(part in {".", ".."} for part in relative.parts):
             raise ValueError("unsafe relative path")
         relative_name = "/".join(self._safe_text(part, 100) for part in relative.parts)
-        return {
+        result = {
             "name": self._safe_text(hit.name, 120),
             "relative_path": relative_name,
             "extension": self._safe_text(hit.extension or "（无扩展名）", 16),
             "size_bytes": max(0, int(hit.size)),
             "modified_at": hit.modified_at_utc.isoformat(timespec="seconds"),
+            "selectable": bool(selected.to_dict()["rename_preview_enabled"]),
+            "selected": False,
         }
+        if selected.to_dict()["rename_preview_enabled"]:
+            safe_source = validate_file_in_directory(root, candidate)
+            key = secrets.token_urlsafe(18)
+            self._selected_files[key] = _SelectedFile(
+                key, generation, directory_id, safe_source,
+                file_identity(safe_source), directory_identity(safe_source.parent),
+            )
+            result["selection_key"] = key
+        return result
+
+    def toggle_result_selection(self, selection_key: str, selected: bool) -> bool:
+        self._assert_owner_thread()
+        if type(selection_key) is not str or type(selected) is not bool:
+            return False
+        record = self._selected_files.get(selection_key)
+        if record is None or record.generation != self._generation:
+            self._set_status("permission_denied", "搜索结果已更新；请从当前结果重新选择文件。")
+            return False
+        if self._plan_guard is not None and not self._plan_guard():
+            self._set_status("unknown", "现有预览取消状态无法核实；选择未更改。")
+            return False
+        if selected and selection_key not in self._selected_keys and len(self._selected_keys) >= 20:
+            self._set_status("permission_denied", "单次最多选择 20 个当前搜索结果。")
+            return False
+        if selected:
+            self._selected_keys.add(selection_key)
+        else:
+            self._selected_keys.discard(selection_key)
+        self._results = tuple(
+            {**row, "selected": str(row.get("selection_key", "")) in self._selected_keys}
+            for row in self._results
+        )
+        return True
 
     def close(self) -> None:
         """Stop and join the worker before its owner removes the SQLite/temp root."""

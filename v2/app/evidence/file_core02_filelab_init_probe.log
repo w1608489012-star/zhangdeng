@@ -1,0 +1,16 @@
+test_explicit_file_lab_initializes_the_search_and_rename_adapters (tests.test_product_integration.ProductIntegrationModeTests.test_explicit_file_lab_initializes_the_search_and_rename_adapters) ... ERROR
+
+======================================================================
+ERROR: test_explicit_file_lab_initializes_the_search_and_rename_adapters (tests.test_product_integration.ProductIntegrationModeTests.test_explicit_file_lab_initializes_the_search_and_rename_adapters)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\zhangdeng-v2-file-core02-rename-preview\v2\app\tests\test_product_integration.py", line 54, in test_explicit_file_lab_initializes_the_search_and_rename_adapters
+    from domain.file_rename_preview import FileRenamePreviewAdapter
+  File "D:\codex\zhangdeng-v2-file-core02-rename-preview\v2\app\domain\file_rename_preview.py", line 13, in <module>
+    from super_brain.file_operations import (
+ModuleNotFoundError: No module named 'super_brain'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+FAILED (errors=1)
