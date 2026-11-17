@@ -26,6 +26,10 @@ V1 file-search focused: 6 run; 5 passed; 1 symlink-policy skip; exit=0.
 V09: 80 run; 50 passed; 30 platform skips; 0 failed; exit=0.
 Python compileall: PASS; exit=0.
 Committed change whitespace check (git diff HEAD^ HEAD --check): PASS; exit=0.
+Performance note: V1 has no tasks.target_path index; EXPLAIN uses idx_tasks_time
+and the file_directories canonical-path index. Result rows are capped at 21 and
+not materialized without limit, but sparse matching may require walking many
+time-index entries; V1 schema and read-only history refresh were not changed.
 
 V03B native rename execution failures: UNRESOLVED.
 Human-visible Windows Qt GUI acceptance: NOT_RUN.

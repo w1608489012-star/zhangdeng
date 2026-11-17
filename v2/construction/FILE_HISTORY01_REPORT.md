@@ -13,6 +13,8 @@ FIX01 开始时 GitHub 远端 HEAD：`de1fe76d916fac7a84914492f223d0e30233d620`�
 
 每条候选仍经原有 Python 归属复核：检查隔离根、完整目录 ID/规范路径、重解析点和 V1 task/plan/event/item/audit 事实。若查询和 Python 复核之间目录归属发生变化，本次列表会清空并提示重试。最多复核 21 条有效归属记录；`has_more` 由经过归属复核的第 21 条有效记录决定，恰好 20 条时为 false。原有事实核验状态机未改动；DTO 未增加路径、完整 ID 或审计正文。
 
+查询计划使用 `idx_tasks_time` 和目录规范路径唯一索引，SQL 参数化且返回候选数固定为 21，不会把任务表无界物化到 Python，也没有执行无索引的表扫描。V1 schema 未为 `tasks.target_path` 建索引，因此极稀疏匹配时 SQLite 可能沿任务时间索引检查较多条目后才找到 21 条归属记录；这是扫描成本上限未由现有 V1 索引保证的性能限制。本批未改 V1 schema 或业务代码，也未在只读刷新中创建索引。
+
 ## RED / GREEN 证据
 
 新增四项边界回归。修复前实际结果为 4 项中 2 项失败：25 条较新的未登记目录任务使较早有效记录消失；无有效记录时错误显示 `has_more=true`。有效记录超过 20 条、恰好 20 条的基准用例通过。完整输出见 [`file_history01_fix01_red.log`](../app/evidence/file_history01_fix01_red.log)。修复后四项全部通过，见 [`file_history01_fix01_boundary_green.log`](../app/evidence/file_history01_fix01_boundary_green.log)。
