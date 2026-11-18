@@ -1,9 +1,9 @@
 # V2-COVERAGE01｜跨模块功能与安全链总台账
 
-基线：v2-file-history01-fix02 @ 2ba056cf0fb28acd9453232a53b20ef39d1e5487
+原始盘点基线：v2-file-history01-fix02 @ 2ba056cf0fb28acd9453232a53b20ef39d1e5487；DEVICE-CORE01 施工基线：v2-device-core01 @ c41344a1b1b07a9156c205ff720867fea93f96c3
 参考分支均独立盘点，未合并。源分支 HEAD 与文档 blob SHA 集中列于 V2_COVERAGE01_REPORT.md；本表出现的源文件路径均可在指定 commit 固定读取。
 
-MMLR 代号承接 43 项矩阵：W=隔离工作空间链；N=快捷导航；F=合成文件实验；FH=文件历史；H=首页；S=独立设置分支；C=跨模块安全守卫；U=无对应 V2 实现。MMLR 每层意义与证据详见矩阵首节。程序性 PASS 不转换为可见 GUI PASS。
+MMLR 代号承接 43 项矩阵：W=隔离工作空间链；N=快捷导航；F=合成文件实验；FH=文件历史；H=首页；D=设备监测/档案首切片；S=独立设置分支；C=跨模块安全守卫；U=无对应 V2 实现。MMLR 每层意义与证据详见矩阵首节。程序性 PASS 不转换为可见 GUI PASS。
 
 | 功能链 | 场景与设计状态 | V1 对应服务/位置 | V2 分支/提交与当前真实范围 | 状态 | MMLR 四层证据 | 测试与 GUI | 依赖、风险、优先级 |
 |---|---|---|---|---|---|---|---|
@@ -17,7 +17,7 @@ MMLR 代号承接 43 项矩阵：W=隔离工作空间链；N=快捷导航；F=�
 | 文件任务历史只读列表/详情/矛盾事件核验 | 不创建新任务、不改事实；隐藏路径、完整 ID、审计正文 | V1 LocalStore task/event/audit；V1 文件服务仅提供任务事实 | v2-file-history01-fix02 @ 2ba056cf0fb28acd9453232a53b20ef39d1e5487；file_task_history.py、file_task_history_bridge.py、FilesPage.qml | 已实现且验证（隔离只读核验范围） | FH：Model=有效归属、有界查询、事件序列状态机 RED/GREEN；Material=详情与列表；Lighting=矛盾降级 insufficient/inconsistent；Rendering=可见查看搜索与取消历史子集，改筛选后详情清空 NOT_RUN | 30/30 领域；QML 1/1；V2 209 项 208 PASS/1 SKIP；文件历史操作前后连接只读观察有限 PASS | 需要持续保持查询有界和归属/权限核验；旧查询扫描成本限制仍报告为风险。P1 |
 | 权限、授权确认与安全执行门 | V1 授权事实继续由 V1 服务产生；仅显示和复核 | PermissionService/各 V1 prepare/approve/execute 接口；SB-005E-NAVIGATION.md | V2 在 plan/file adapters 复用预览/取消/审计核验；没有通用批准/执行中心 | 部分实现 | Model=具体实验链安全检查；Material=局部提示而无总览；Lighting=查看≠授权、未知阻断；Rendering=未做全产品权限交互 GUI | V1 相关回归通过；V2 只在临时 SQLite；通用审批窗口 NOT_RUN | 风险最高的跨域底座；不能把 QuickCommand enabled 或计划预览当授权。P0 安全前置 |
 | 通用任务/权限审计中心 | 普通历史与安全审计的范围需治理 | skills-apps-tasks center、permission_audit、task events | V2 仅有 workspace/file 独立只读历史 | 部分实现 | FH/W：局部 Model 与脱敏；局部 Material；状态审计测试；通用 Render NOT_RUN | 局部 history 测试通过，统一视图未施工/未验 | 先定义范围、保留期、关联和隐私；不能汇总为“全部任务历史”。P1 |
-| 设备监测、设备档案、健康记录和趋势 | V1 已有入口及本地状态模型；不得造样本 | app.py device_profile/device_trends/health_records | FIX02 基线没有 V2 device/health source/UI | 未施工 | U | 无 V2 设备采样/趋势测试或 GUI；V1 矩阵截图是旧 Tk，不是 V2 | 依赖设备采样时间、来源、过期/未知态；高频能力但先做可信数据链。P1 |
+| 设备监测与设备档案首切片；健康记录/趋势另列 | V1 已批准本机只读观测与档案来源 | sampler.py、monitor.py、device_profile.py、storage.py | v2-device-core01 @ c41344a1b1b07a9156c205ff720867fea93f96c3 任务基线；本轮增加 adapter/bridge/QML | 部分实现 | D：Model=隔离 LocalStore、V1 MonitorController 与 DeviceProfileService；Material=DevicePage/Home 摘要；Lighting=未知/不可用/来源/时间/开始暂停恢复；Rendering=真实 Windows 窗口默认尺寸证据，指定两尺寸 BLOCKED | 10 项定向测试、V2 222 PASS/1 SKIP、V1 107 PASS；实机采样 7 条、档案 6 项；主页摘要联动可见 | CPU 频率接口返回不可用 NTSTATUS，保留未知；健康趋势/记录/确认未施工；进程 CPU/RSS 因测试命令环境不可见未取得。P1 |
 | 应用登记与启动 | 登记、路径核验和用户授权是不同动作 | app.py skills/apps/tasks center、V1 app registration/launch services | FIX02 基线没有 V2 app catalog/launch UI/service | 未施工 | U | NOT_RUN；V1 功能状态只作为继承来源 | 真实启动本批禁止；必须有稳定应用 ID、签名/路径政策、授权与审计。P1 |
 | 运行窗口与快速切换 | 切换真实窗口且可撤销，不等于 workspace 配置 | window_gui.py / WindowService | FIX02 基线无 V2 WindowService 或 running-windows 页面 | 未施工 | U | NOT_RUN | 依赖 Win32 窗口身份生命周期、并发关闭和安全焦点。P1 |
 | 个人资料库与索引 | 本地隐私数据的浏览、索引、清除 | personal_knowledge_gui.py | FIX02 基线无 V2 资料模型/存储/UI | 未施工 | U | NOT_RUN | 用户真实个人资料接入被本盘点边界禁止；需隐私、导入、保留/删除裁决。P2 |

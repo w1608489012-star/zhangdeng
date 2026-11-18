@@ -1,13 +1,13 @@
 # V2-COVERAGE01｜缺口、重复建设与建议施工路线
 
-基线：v2-file-history01-fix02 @ 2ba056cf0fb28acd9453232a53b20ef39d1e5487
+原始盘点基线：v2-file-history01-fix02 @ 2ba056cf0fb28acd9453232a53b20ef39d1e5487；DEVICE-CORE01 施工基线：v2-device-core01 @ c41344a1b1b07a9156c205ff720867fea93f96c3
 依据：43 项矩阵、跨模块总台账、V1 UI/功能基线、round14 原型及 round15 候选评审、V2 MMLR standard。本文是盘点建议，不授权本轮后的施工。
 
 ## 未覆盖清单
 
 | 缺口组 | 当前覆盖 | 未覆盖/不应推断 | 证据与状态 |
 |---|---|---|---|
-| 设备档案、状态监测、健康记录、趋势、健康确认 | V1 旧 UI 入口与旧 Tk render 证据存在 | V2 无设备服务/UI/真实采样；旧截图不能算 V2，不能造 CPU/健康值 | 未施工；43 矩阵 7/8/13/14 |
+| 设备档案、状态监测、健康记录、趋势、健康确认 | V1 旧 UI 入口与旧 Tk render 证据存在；DEVICE-CORE01 新增真实 V1 只读采样与自动档案首切片 | 监测/档案在 DEVICE-CORE01 仅为部分实现；健康记录、健康确认、趋势仍未施工。指定两个可见尺寸未完成；CPU 频率未知；不能由采样推断健康结论 | 部分实现（仅矩阵 7/15 的设备状态摘要）；矩阵 8/13/14 未施工 |
 | 应用登记、应用启动、运行窗口与快速切换 | V1 页面/service 有映射 | V2 无应用目录/启动/WindowService；workspace 清单不是运行窗口 | 未施工；43 矩阵 26/27/32/33 |
 | 自动化规则、规则活动/运行、规则工作空间计划 | V1 automation_rules_gui.py 有对应目标 UI | V2 CORE03 是用户触发的工作空间计划，不是自动化规则系统 | 未施工；43 矩阵 1–5 |
 | 工作流编辑、审批、运行 | V1 workflow_gui.py 有目标 UI | V2 无 workflow engine/editor/approval preview | 未施工；43 矩阵 36–38 |

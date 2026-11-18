@@ -84,7 +84,7 @@ ApplicationWindow {
     Component { id: coreWorkspacePage; WorkspaceCorePage {} }
     Component { id: filesComponent; FilesPage {} }
     Component { id: settingsComponent; SettingsPage {} }
-    Component { id: deviceComponent; PlaceholderPage { pageTitle: "设备监测"; description: "设备采样与趋势记录目前未接入。" } }
+    Component { id: deviceComponent; DevicePage {} }
     Component { id: appsComponent; PlaceholderPage { pageTitle: "应用与权限"; description: "应用登记与授权管理目前未接入。" } }
     Component { id: allComponent; PlaceholderPage { pageTitle: "全部功能"; description: "功能目录目前未接入。" } }
 

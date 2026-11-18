@@ -21,14 +21,14 @@ from file_rename_preview_bridge import FileRenamePreviewBridge
 from file_task_history_bridge import FileTaskHistoryBridge
 
 
-def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = False) -> SessionMode:
+def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = False, device_lab: bool = False) -> SessionMode:
     """Describe the actual services selected by the application entry flags."""
-    if plan_lab and not isolated_db:
-        raise ValueError("plan-lab mode requires the isolated workspace database")
-    if file_lab and not isolated_db:
-        raise ValueError("file-lab mode requires the isolated workspace database")
-    if file_lab and plan_lab:
-        raise ValueError("file-lab and plan-lab are mutually exclusive")
+    if (plan_lab or file_lab or device_lab) and not isolated_db:
+        raise ValueError("lab modes require the isolated workspace database")
+    if sum((bool(plan_lab), bool(file_lab), bool(device_lab))) > 1:
+        raise ValueError("plan-lab, file-lab and device-lab modes are mutually exclusive")
+    if device_lab:
+        return "isolated_devicelab"
     if file_lab:
         return "isolated_filelab"
     if plan_lab:
@@ -55,17 +55,23 @@ def main() -> int:
         action="store_true",
         help="enable synthetic isolated file search; requires --dev-isolated-db and excludes --dev-plan-lab",
     )
+    parser.add_argument(
+        "--dev-device-lab",
+        action="store_true",
+        help="enable explicit local read-only device monitoring in a temporary database; requires --dev-isolated-db and excludes other labs",
+    )
     options, qt_args = parser.parse_known_args(sys.argv[1:])
     if options.dev_plan_lab and not options.dev_isolated_db:
         parser.error("--dev-plan-lab requires --dev-isolated-db")
     if options.dev_file_lab and not options.dev_isolated_db:
         parser.error("--dev-file-lab requires --dev-isolated-db")
-    if options.dev_file_lab and options.dev_plan_lab:
-        parser.error("--dev-file-lab and --dev-plan-lab are mutually exclusive")
+    if sum((bool(options.dev_file_lab), bool(options.dev_plan_lab), bool(options.dev_device_lab))) > 1:
+        parser.error("--dev-file-lab, --dev-plan-lab and --dev-device-lab are mutually exclusive")
     session_mode = resolve_session_mode(
         isolated_db=options.dev_isolated_db,
         plan_lab=options.dev_plan_lab,
         file_lab=options.dev_file_lab,
+        device_lab=options.dev_device_lab,
     )
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0], *qt_args])
@@ -80,6 +86,13 @@ def main() -> int:
         if options.dev_isolated_db
         else WorkspaceCoreBridge()
     )
+    from device_monitor_bridge import DeviceMonitorBridge
+
+    device_monitor = DeviceMonitorBridge(
+        enabled=options.dev_device_lab,
+        database_path=workspace_core.isolated_database_path if options.dev_device_lab else None,
+    )
+    bridge.attach_device_monitor(device_monitor)
     plan_adapter = None
     history_adapter = None
     if options.dev_isolated_db and options.dev_plan_lab:
@@ -148,6 +161,7 @@ def main() -> int:
     file_search = FileSearchBridge(file_search_adapter, bridge)
     file_rename_preview = FileRenamePreviewBridge(file_rename_adapter, file_search, bridge)
     file_task_history = FileTaskHistoryBridge(file_task_history_adapter, file_search)
+    app.aboutToQuit.connect(device_monitor.shutdown)
     app.aboutToQuit.connect(plan_preview.shutdown)
     app.aboutToQuit.connect(file_rename_preview.shutdown)
     app.aboutToQuit.connect(file_search.shutdown)
@@ -168,6 +182,7 @@ def main() -> int:
             return 2
         return app.exec()
     finally:
+        device_monitor.shutdown()
         file_rename_preview.shutdown()
         file_search.shutdown()
         file_task_history.shutdown()
@@ -177,4 +192,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

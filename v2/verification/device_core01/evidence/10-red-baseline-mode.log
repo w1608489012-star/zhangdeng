@@ -1,0 +1,24 @@
+test_default_and_existing_labs_are_unchanged (test_device_core01_mode.DeviceModeTests.test_default_and_existing_labs_are_unchanged) ... ok
+test_explicit_device_lab_is_an_isolated_exclusive_mode (test_device_core01_mode.DeviceModeTests.test_explicit_device_lab_is_an_isolated_exclusive_mode) ... ERROR
+test_lab_requires_isolated_database_and_other_labs_are_mutually_exclusive (test_device_core01_mode.DeviceModeTests.test_lab_requires_isolated_database_and_other_labs_are_mutually_exclusive) ... ERROR
+
+======================================================================
+ERROR: test_explicit_device_lab_is_an_isolated_exclusive_mode (test_device_core01_mode.DeviceModeTests.test_explicit_device_lab_is_an_isolated_exclusive_mode)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\device-core01-red-baseline-20261118\v2\app\tests\test_device_core01_mode.py", line 20, in test_explicit_device_lab_is_an_isolated_exclusive_mode
+    resolve_session_mode(
+TypeError: resolve_session_mode() got an unexpected keyword argument 'device_lab'
+
+======================================================================
+ERROR: test_lab_requires_isolated_database_and_other_labs_are_mutually_exclusive (test_device_core01_mode.DeviceModeTests.test_lab_requires_isolated_database_and_other_labs_are_mutually_exclusive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\codex\device-core01-red-baseline-20261118\v2\app\tests\test_device_core01_mode.py", line 28, in test_lab_requires_isolated_database_and_other_labs_are_mutually_exclusive
+    resolve_session_mode(isolated_db=False, plan_lab=False, device_lab=True)
+TypeError: resolve_session_mode() got an unexpected keyword argument 'device_lab'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.003s
+
+FAILED (errors=2)

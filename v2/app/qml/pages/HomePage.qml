@@ -212,23 +212,38 @@ Item {
                 SectionCard {
                     Layout.fillWidth: true
                     title: "设备状态"
-                    subtitle: "设备监测尚未接入"
+                    subtitle: shell.deviceEnabled
+                        ? "本次隔离实验 · 显式开始后读取本机指标"
+                        : "默认演示及其它实验不会自动采样"
                     Label {
                         objectName: "homeDeviceSummary"
-                        text: shell.sessionMode === "demo"
-                            ? "演示示例：" + shell.homeDeviceStatus
-                            : "尚未接入设备采样。"
-                        color: Theme.Palette.dataText
+                        text: shell.deviceEnabled
+                            ? shell.deviceStatusSummary
+                            : shell.sessionMode === "demo"
+                                ? "演示示例：" + shell.homeDeviceStatus
+                                : "当前模式未启用设备采样。"
+                        color: shell.deviceState === "failed"
+                            ? Theme.Palette.warningStatus : Theme.Palette.dataText
                         font.pixelSize: 13
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
                     Label {
-                        text: "CPU、内存与设备趋势：尚未采样"
+                        objectName: "homeDeviceMetrics"
+                        text: shell.deviceEnabled && shell.deviceSampleCount > 0
+                            ? "CPU " + shell.deviceCpuText + " · 内存 " + shell.deviceMemoryText
+                            : shell.deviceEnabled
+                                ? "CPU、内存与供电状态等待用户开始监测。"
+                                : "CPU、内存与设备趋势：尚未采样"
                         color: Theme.Palette.metricMuted
                         font.pixelSize: 11
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
+                    }
+                    Button {
+                        objectName: "homeOpenDevice"
+                        text: "查看设备与档案"
+                        onClicked: root.navigate("device")
                     }
                 }
                 SectionCard {
@@ -284,12 +299,14 @@ Item {
                                     font.weight: Font.DemiBold
                                 }
                                 Label {
-                                    text: entry.route === "files"
+                                    text: entry.route === "device" && shell.deviceEnabled
+                                            ? shell.deviceStatusSummary
+                                        : entry.route === "files"
                                             && shell.sessionMode === "isolated_filelab"
                                             && fileSearch.enabled
-                                        ? "临时实验可用"
-                                        : entry.route === "workspace" && shell.sessionMode !== "demo"
-                                            ? "继续查看或编辑当前空间" : entry.note
+                                            ? "临时实验可用"
+                                            : entry.route === "workspace" && shell.sessionMode !== "demo"
+                                                ? "继续查看或编辑当前空间" : entry.note
                                     color: Theme.Palette.quickText
                                     font.pixelSize: 10
                                     wrapMode: Text.Wrap

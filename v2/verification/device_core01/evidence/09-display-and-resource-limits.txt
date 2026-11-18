@@ -1,0 +1,9 @@
+Primary display: 1536x864 (System.Windows.Forms.Screen)
+System DPI: 96
+DPI scale: 100%
+Registry ProductName: Windows 10 Pro
+Registry DisplayVersion: 26H2
+Registry CurrentBuild.UBR: 26300.9818
+CIM query: failed; client cannot access CIM resources.
+Python tasklist filter result: 
+ERROR: The user name or password is incorrect. 
