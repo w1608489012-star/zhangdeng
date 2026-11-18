@@ -33,7 +33,7 @@
 | Esc 取消恢复对话框 | PASS | 对话框关闭且偏好不变。 |
 | 900×650 和 1366×768 精确尺寸下布局 | NOT_RUN | 未能将真机窗口精确设置并核验为指定尺寸；不能由自动化布局测试推断通过。 |
 | 显示器分辨率及 DPI | NOT_RUN | 未读取/记录；未改变系统 DPI。 |
-| 施工后可提交截图 | BLOCKED | 可见窗口截图曾在交互过程中展示检查，但未能导出为本地证据文件。本次仓库只保留施工前真实窗口截图 [settings-before.png](../verification/settings-ui01-evidence/settings-before.png)；没有把离屏图或合成图冒充施工后截图。 |
+| 施工后可提交截图 | BLOCKED | 可见窗口截图曾在交互过程中展示检查，但未能导出为本地证据文件。本次仓库只保留施工前真实窗口截图 [settings-before.jpg](../verification/settings-ui01-evidence/settings-before.jpg)；没有把离屏图或合成图冒充施工后截图。 |
 | 文件/计划实验窗口正常关闭 | PASS | 两个隔离实验窗口均正常关闭，进程退出码 0；未执行真实文件操作或实际启动。 |
 
 准确启动参数及逐模式观察记录见 [settings-ui01-visible-run.md](../verification/settings-ui01-evidence/settings-ui01-visible-run.md)。上述 PASS 仅覆盖对应项目，不代表 UAT02 其余验收项通过。
@@ -60,4 +60,5 @@ V2 使用 Python 3.12.4、PySide6 6.8.3、Qt 6.8.3、SQLite 3.45.3。全量及�
 - UAT02 的未完成项继续沿用原报告状态，本批没有用设置页测试将其改记为通过。
 - V03B 八项 Windows 原生重命名执行失败仍为 **UNRESOLVED**。本批未授权真实重命名、文件修改、正式数据库接入、程序启动或授权执行。
 - 未安装系统级工具、未提权、未合并或发布；V2 视觉路线未冻结。
+
 
