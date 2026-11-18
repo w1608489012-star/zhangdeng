@@ -1,0 +1,713 @@
+Warning: truncated output (original token count: 109923)
+Total output lines: 1669
+
+...................FFF.................................................. [ 30%]
+...........s............................................................ [ 60%]
+Exception ignored in: <finalize object at 0x24165251940; dead>
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\zhangdeng-v2-workspace-core01-y7_zw3l9\\isolated-test.sqlite3'
+Exception ignored in: <finalize object at 0x241665bfe60; dead>
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\zhangdeng-v2-workspace-core01-e9a4kvk8\\isolated-test.sqlite3'
+Exception ignored in: <finalize object at 0x241665ac720; dead>
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\zhangdeng-v2-workspace-core01-ty11_1zl\\isolated-test.sqlite3'
+Exception ignored in: <finalize object at 0x24166570120; dead>
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\zhangdeng-v2-workspace-core01-_yhusiot\\isolated-test.sqlite3'
+Exception ignored in: <finalize object at 0x24165251d80; dead>
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\zhangdeng-v2-workspace-core01-v7g862o1\\isolated-test.sqlite3'
+Exception ignored in: <finalize object at 0x241665bdd00; dead>
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\zhangdeng-v2-workspace-core01-amucopgd\\isolated-test.sqlite3'
+Traceback (most recent call last):
+  File "<REMOTE_SNAPSHOT>\v2\app\workspace_core_bridge.py", line 26, in enabled
+    return self.editor is not None
+           ^^^^^^^^^^^
+AttributeError: 'WorkspaceCoreBridge' object has no attribute 'editor'
+Traceback (most recent call last):
+  File "<REMOTE_SNAPSHOT>\v2\app\workspace_core_bridge.py", line 26, in enabled
+    return self.editor is not None
+           ^^^^^^^^^^^
+AttributeError: 'WorkspaceCoreBridge' object has no attribute 'editor'
+..FFFF.....FFFFFFFFFFFFF.F.........................F..................FF [ 90%]
+F.......FFFFF..........                                                  [100%]
+================================== FAILURES ===================================
+_ CommandNavigationQmlSmokeTests.test_ctrl_k_escape_and_focus_restore_with_real_qt_key_events _
+
+self = <test_command_navigation_qml.CommandNavigationQmlSmokeTests testMethod=test_ctrl_k_escape_and_focus_restore_with_real_qt_key_events>
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="core02-command-qml-")
+        self.addCleanup(self.temporary.cleanup)
+        self.store = LocalStore(Path(self.temporary.name) / "isolated.sqlite3")
+        self.addCleanup(self.store.close)
+        self.tasks = TaskService(self.store, sample_interval_seconds=10)
+        self.workspace_service = WorkspaceService(self.tasks)
+        self.first_id = self.workspace_service.create_workspace("ͬ���о��ռ�", "�ϳɼ�", [])
+        self.second_id = self.workspace_service.create_workspace("ͬ���о��ռ�", "�ϳ���", [])
+        repository = WorkspaceRepository(self.store, self.workspace_service)
+        editor = WorkspaceEditor(repository)
+        editor.select_workspace(self.first_id)
+        self.core = WorkspaceCoreBridge(editor, tasks=self.tasks)
+        self.addCleanup(self.core.close)
+        self.shell = ShellBridge()
+        navigation = CommandNavigation(
+            QuickCommandService(self.tasks), repository, editor,
+        )
+        self.command_nav = CommandNavigationBridge(navigation, self.core, self.shell)
+        self.plan_preview = PlanPreviewBridge()
+        self.workspace_history = WorkspaceHistoryBridge()
+        self.engine = QQmlApplicationEngine()
+        self.qml_warnings = []
+        self.engine.warnings.connect(
+            lambda warnings: self.qml_warnings.extend(warning.toString() for warning in warnings)
+        )
+        self.addCleanup(self._cleanup_engine)
+        self.engine.rootContext().setContextProperty("shell", self.shell)
+        self.engine.rootContext().setContextProperty("workspaceCore", self.core)
+        self.engine.rootContext().setContextProperty("commandNav", self.command_nav)
+        self.engine.rootContext().setContextProperty("planPreview", self.plan_preview)
+        self.engine.rootContext().setContextProperty("workspaceHistory", self.workspace_history)
+        self.engine.addImportPath(str(APP_ROOT / "qml"))
+        self.engine.load((APP_ROOT / "qml" / "App.qml").as_uri())
+>       self.assertEqual(self.qml_warnings, [], "QML warnings: " + " | ".join(self.qml_warnings))
+E       AssertionError: Lists differ: ['file:///D:/codex/device-core02-remote-st[11505 chars]lor'] != []
+E       
+E       First list contains 92 additional elements.
+E       First extra element 0:
+E       'file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor'
+E       
+E       Diff is 12385 characters long. Set self.maxDiff to None to see it. : QML warnings: file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:86:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:111:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:119:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:26:36: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:27:44: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:28:43: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:32:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:33:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:297:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:310:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:318:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:319:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:297:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:310:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:318:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:319:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:297:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:310:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:318:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:319:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:297:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:310:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:318:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:319:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:142:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:148:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:157:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:165:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/StatusNotice.qml:10:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/StatusNotice.qml:18:9: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/StatusNotice.qml:11:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:193:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:225:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:238:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:258:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:265:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:340:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:126:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:127:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:17:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:38:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:49:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:50:40: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:56:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:96:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:125:56: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:129:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:138:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:9:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:39:36: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:42:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:45:78: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:140:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:145:43: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:183:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:192:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:211:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:307:17: Unable to assign [undefined] to QColor
+
+tests\test_command_navigation_qml.py:78: AssertionError
+_ CommandNavigationQmlSmokeTests.test_key_search_select_enter_and_return_preserve_workspace_context _
+
+self = <test_command_navigation_qml.CommandNavigationQmlSmokeTests testMethod=test_key_search_select_enter_and_return_preserve_workspace_context>
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="core02-command-qml-")
+        self.addCleanup(self.temporary.cleanup)
+        self.store = LocalStore(Path(self.temporary.name) / "isolated.sqlite3")
+        self.addCleanup(self.store.close)
+        self.tasks = TaskService(self.store, sample_interval_seconds=10)
+        self.workspace_service = WorkspaceService(self.tasks)
+        self.first_id = self.workspace_service.create_workspace("ͬ���о��ռ�", "�ϳɼ�", [])
+        self.second_id = self.workspace_service.create_workspace("ͬ���о��ռ�", "�ϳ���", [])
+        repository = WorkspaceRepository(self.store, self.workspace_service)
+        editor = WorkspaceEditor(repository)
+        editor.select_workspace(self.first_id)
+        self.core = WorkspaceCoreBridge(editor, tasks=self.tasks)
+        self.addCleanup(self.core.close)
+        self.shell = ShellBridge()
+        navigation = CommandNavigation(
+            QuickCommandService(self.tasks), repository, editor,
+        )
+        self.command_nav = CommandNavigationBridge(navigation, self.core, self.shell)
+        self.plan_preview = PlanPreviewBridge()
+        self.workspace_history = WorkspaceHistoryBridge()
+        self.engine = QQmlApplicationEngine()
+        self.qml_warnings = []
+        self.engine.warnings.connect(
+            lambda warnings: self.qml_warnings.extend(warning.toString() for warning in warnings)
+        )
+        self.addCleanup(self._cleanup_engine)
+        self.engine.rootContext().setContextProperty("shell", self.shell)
+        self.engine.rootContext().setContextProperty("workspaceCore", self.core)
+        self.engine.rootContext().setContextProperty("commandNav", self.command_nav)
+        self.engine.rootContext().setContextProperty("planPreview", self.plan_preview)
+        self.engine.rootContext().setContextProperty("workspaceHistory", self.workspace_history)
+        self.engine.addImportPath(str(APP_ROOT / "qml"))
+        self.engine.load((APP_ROOT / "qml" / "App.qml").as_uri())
+>       self.assertEqual(self.qml_warnings, [], "QML warnings: " + " | ".join(self.qml_warnings))
+E       AssertionError: Lists differ: ['file:///D:/codex/device-core02-remote-st[11505 chars]lor'] != []
+E       
+E       First list contains 92 additional elements.
+E       First extra element 0:
+E       'file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor'
+E       
+E       Diff is 12385 characters long. Set self.maxDiff to None to see it. : QML warnings: file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:86:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:111:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:119:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:26:36: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:27:44: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:28:43: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:32:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:33:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:297:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:310:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:318:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:319:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:297:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:310:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:318:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:319:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:297:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:310:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:318:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:319:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:297:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:310:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:318:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:319:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:142:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:148:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:157:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:165:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/StatusNotice.qml:10:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/StatusNotice.qml:18:9: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/StatusNotice.qml:11:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:193:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:225:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:238:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:258:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:265:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:340:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:126:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:127:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:17:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:38:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:49:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:50:40: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:56:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:96:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:125:56: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:129:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:138:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:9:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:39:36: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:42:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:45:78: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:140:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:145:43: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:183:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:192:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:211:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:307:17: Unable to assign [undefined] to QColor
+
+tests\test_command_navigation_qml.py:78: AssertionError
+_ CommandNavigationQmlSmokeTests.test_mouse_click_on_a_result_opens_that_exact_workspace_configuration _
+
+self = <test_command_navigation_qml.CommandNavigationQmlSmokeTests testMethod=test_mouse_click_on_a_result_opens_that_exact_workspace_configuration>
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="core02-command-qml-")
+        self.addCleanup(self.temporary.cleanup)
+        self.store = LocalStore(Path(self.temporary.name) / "isolated.sqlite3")
+        self.addCleanup(self.store.close)
+        self.tasks = TaskService(self.store, sample_interval_seconds=10)
+        self.workspace_service = WorkspaceService(self.tasks)
+        self.first_id = self.workspace_service.create_workspace("ͬ���о��ռ�", "�ϳɼ�", [])
+        self.second_id = self.workspace_service.create_workspace("ͬ���о��ռ�", "�ϳ���", [])
+        repository = WorkspaceRepository(self.store, self.workspace_service)
+        editor = WorkspaceEditor(repository)
+        editor.select_workspace(self.first_id)
+        self.core = WorkspaceCoreBridge(editor, tasks=self.tasks)
+        self.addCleanup(self.core.close)
+        self.shell = ShellBridge()
+        navigation = CommandNavigation(
+            QuickCommandService(self.tasks), repository, editor,
+        )
+        self.command_nav = CommandNavigationBridge(navigation, self.core, self.shell)
+        self.plan_preview = PlanPreviewBridge()
+        self.workspace_history = WorkspaceHistoryBridge()
+        self.engine = QQmlApplicationEngine()
+        self.qml_warnings = []
+        self.engine.warnings.connect(
+            lambda warnings: self.qml_warnings.extend(warning.toString() for warning in warnings)
+        )
+        self.addCleanup(self._cleanup_engine)
+        self.engine.rootContext().setContextProperty("shell", self.shell)
+        self.engine.rootContext().setContextProperty("workspaceCore", self.core)
+        self.engine.rootContext().setContextProperty("commandNav", self.command_nav)
+        self.engine.rootContext().setContextProperty("planPreview", self.plan_preview)
+        self.engine.rootContext().setContextProperty("workspaceHistory", self.workspace_history)
+        self.engine.addImportPath(str(APP_ROOT / "qml"))
+        self.engine.load((APP_ROOT / "qml" / "App.qml").as_uri())
+>       self.assertEqual(self.qml_warnings, [], "QML warnings: " + " | ".join(self.qml_warnings))
+E       AssertionError: Lists differ: ['file:///D:/codex/device-core02-remote-st[11505 chars]lor'] != []
+E       
+E       First list contains 92 additional elements.
+E       First extra element 0:
+E       'file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor'
+E       
+E       Diff is 12385 characters long. Set self.maxDiff to None to see it. : QML warnings: file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:86:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:111:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:119:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:26:36: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:27:44: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:28:43: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:32:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:33:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:297:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:310:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:318:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:319:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:297:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:310:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:318:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:319:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:297:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:310:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:318:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:319:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:297:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:310:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:318:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:319:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:142:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:148:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:157:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:165:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/StatusNotice.qml:10:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/StatusNotice.qml:18:9: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/StatusNotice.qml:11:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:193:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:225:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:238:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:258:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:265:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:340:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:126:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:127:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:17:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:38:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:49:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:50:40: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:56:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:96:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:125:56: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:129:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/componen…84923 tokens truncated…/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:193:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:225:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:238:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:258:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:265:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:340:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:126:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:127:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:17:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:38:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:49:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:50:40: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:56:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:96:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:125:56: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:129:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:138:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:9:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:39:36: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:42:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:45:78: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:140:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:145:43: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:183:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:192:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:211:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:307:17: Unable to assign [undefined] to QColor
+
+tests\test_workspace_integration_qml.py:94: AssertionError
+_ WorkspaceIntegrationQmlTests.test_workspace_list_click_is_blocked_by_a_pending_plan _
+
+self = <test_workspace_integration_qml.WorkspaceIntegrationQmlTests testMethod=test_workspace_list_click_is_blocked_by_a_pending_plan>
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="integration-fix01-qml-")
+        root = Path(self.temporary.name)
+        self.store = LocalStore(root / "isolated.sqlite3")
+        self.tasks = TaskService(self.store, sample_interval_seconds=10)
+        self.service = WorkspaceService(self.tasks)
+        ready = root / "Synthetic Target.exe"
+        ready.write_bytes(b"synthetic non-runnable integration target\n")
+        target_id = self.tasks.register_application(str(ready))
+        targets = [("application", target_id)]
+        self.workspace_a = self.service.create_workspace("ͬ���ϳɿռ�", "�ռ� A", targets)
+        self.workspace_b = self.service.create_workspace("ͬ���ϳɿռ�", "�ռ� B", targets)
+        self.repository = WorkspaceRepository(self.store, self.service)
+        self.editor = WorkspaceEditor(self.repository)
+        self.assertTrue(self.editor.select_workspace(self.workspace_a))
+        self.core = WorkspaceCoreBridge(self.editor, tasks=self.tasks)
+        self.shell = ShellBridge()
+        self.plan_adapter = PlanPreviewAdapter(self.service, self.repository, self.editor)
+        self.plan_preview = PlanPreviewBridge(self.plan_adapter)
+        self.history_adapter = WorkspaceHistoryAdapter(self.store)
+        self.workspace_history = WorkspaceHistoryBridge(self.history_adapter)
+        self.coordinator = WorkspaceCoordinator(
+            self.editor,
+            self.plan_adapter,
+            self.workspace_history,
+            plan_view_changed=self.plan_preview.notify_changed,
+            workspace_status_changed=self.core.changed.emit,
+        )
+        self.core.set_coordinator(self.coordinator)
+        self.plan_preview.set_coordinator(self.coordinator)
+        self.navigator = CommandNavigation(
+            QuickCommandService(self.tasks), self.repository, self.editor,
+            workspace_coordinator=self.coordinator,
+        )
+        self.command_nav = CommandNavigationBridge(self.navigator, self.core, self.shell)
+        self.engine = QQmlApplicationEngine()
+        self.qml_warnings = []
+        self.engine.warnings.connect(
+            lambda warnings: self.qml_warnings.extend(warning.toString() for warning in warnings)
+        )
+        self.engine.rootContext().setContextProperty("shell", self.shell)
+        self.engine.rootContext().setContextProperty("workspaceCore", self.core)
+        self.engine.rootContext().setContextProperty("commandNav", self.command_nav)
+        self.engine.rootContext().setContextProperty("planPreview", self.plan_preview)
+        self.engine.rootContext().setContextProperty("workspaceHistory", self.workspace_history)
+        self.engine.addImportPath(str(APP_ROOT / "qml"))
+        self.engine.load((APP_ROOT / "qml" / "App.qml").as_uri())
+>       self.assertEqual(self.qml_warnings, [], "QML warnings: " + " | ".join(self.qml_warnings))
+E       AssertionError: Lists differ: ['file:///D:/codex/device-core02-remote-st[11505 chars]lor'] != []
+E       
+E       First list contains 92 additional elements.
+E       First extra element 0:
+E       'file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor'
+E       
+E       Diff is 12385 characters long. Set self.maxDiff to None to see it. : QML warnings: file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:79:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:86:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:88:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:111:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:119:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:26:36: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:27:44: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:28:43: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:32:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:33:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:297:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:310:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:318:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:319:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:297:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:310:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:318:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:319:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:297:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:310:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:318:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:319:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:297:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:310:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:318:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:319:33: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:142:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:148:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:157:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:165:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/StatusNotice.qml:10:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/StatusNotice.qml:18:9: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/StatusNotice.qml:11:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:193:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:225:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:238:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:258:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:265:25: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:25:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:34:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/SectionCard.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/pages/HomePage.qml:340:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:126:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:127:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:17:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:12:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:38:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:49:37: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:50:40: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:56:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:96:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:125:56: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:129:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:138:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/Sidebar.qml:13:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:9:5: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:39:36: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:42:13: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/components/TopBar.qml:45:78: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:140:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:145:43: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:183:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:192:17: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:211:21: Unable to assign [undefined] to QColor | file:///D:/codex/device-core02-remote-stage/v2/app/qml/App.qml:307:17: Unable to assign [undefined] to QColor
+
+tests\test_workspace_integration_qml.py:94: AssertionError
+============================== warnings summary ===============================
+tests/test_workspace_core.py::WorkspaceCoreTests::test_dirty_selection_refusal_preserves_the_draft
+  C:\Users\16084\anaconda3\Lib\site-packages\_pytest\unraisableexception.py:78: PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x24166573c40; dead>
+  
+  Traceback (most recent call last):
+    File "C:\Users\16084\anaconda3\Lib\shutil.py", line 633, in _rmtree_unsafe
+      os.unlink(fullname)
+  PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\zhangdeng-v2-workspace-core01-tbv5an1w\\isolated-test.sqlite3'
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+      return info.func(*info.args, **(info.kwargs or {}))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+      cls._rmtree(name, ignore_errors=ignore_errors)
+    File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+      _shutil.rmtree(name, onexc=onexc)
+    File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+      return _rmtree_unsafe(path, onexc)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+      onexc(os.unlink, fullname, err)
+    File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+      _os.unlink(path)
+  PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\zhangdeng-v2-workspace-core01-tbv5an1w\\isolated-test.sqlite3'
+  
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_command_navigation_qml.py::CommandNavigationQmlSmokeTests::test_ctrl_k_escape_and_focus_restore_with_real_qt_key_events
+FAILED tests/test_command_navigation_qml.py::CommandNavigationQmlSmokeTests::test_key_search_select_enter_and_return_preserve_workspace_context
+FAILED tests/test_command_navigation_qml.py::CommandNavigationQmlSmokeTests::test_mouse_click_on_a_result_opens_that_exact_workspace_configuration
+FAILED tests/test_plan_preview_qml.py::PlanPreviewQmlSmokeTests::test_dirty_draft_is_excluded_and_cancel_feedback_is_visible
+FAILED tests/test_plan_preview_qml.py::PlanPreviewQmlSmokeTests::test_leaving_workspace_page_cancels_pending_plan
+FAILED tests/test_plan_preview_qml.py::PlanPreviewQmlSmokeTests::test_page_does_not_generate_until_explicit_click_then_shows_v1_states
+FAILED tests/test_plan_preview_qml.py::PlanPreviewQmlSmokeTests::test_return_to_search_cancels_plan_and_preserves_query_source_and_draft
+FAILED tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_all_three_modes_are_consistent_on_home_and_sidebar
+FAILED tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_home_does_not_attribute_unknown_plan_to_workspace_with_same_short_id
+FAILED tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_home_file_entry_reflects_file_lab_mode_and_actual_bridge_state
+FAILED tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_home_handles_no_selection_disabled_and_path_like_name_without_invention
+FAILED tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_home_keeps_same_named_workspaces_distinct_by_stable_id
+FAILED tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_home_never_reuses_verified_detail_for_latest_run_with_same_short_id
+FAILED tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_home_preserves_a_conflict_with_an_external_saved_version
+FAILED tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_home_reports_deleted_workspace_and_keeps_its_draft
+FAILED tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_home_reports_workspace_read_failure_without_claiming_fresh_state
+FAILED tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_home_uses_saved_version_draft_and_continue_without_database_writes
+FAILED tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_page_navigation_does_not_prepare_cancel_or_write_sqlite
+FAILED tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_planlab_home_shows_cached_verified_cancel_and_unknown_honestly
+FAILED tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_workspace_page_uses_plain_language_and_keeps_safety_controls
+FAILED tests/test_qml_smoke.py::QmlShellSmokeTests::test_ctrl_k_in_default_mode_explains_isolation_requirement_without_catalog
+FAILED tests/test_workspace_core_qml.py::WorkspaceCoreQmlSmokeTests::test_qquick_window_binds_v1_list_stable_selection_and_versioned_save
+FAILED tests/test_workspace_history_qml.py::WorkspaceHistoryQmlTests::test_900_by_650_scroll_view_contains_history_region
+FAILED tests/test_workspace_history_qml.py::WorkspaceHistoryQmlTests::test_history_refresh_and_detail_are_read_only_after_verified_cancel
+FAILED tests/test_workspace_history_qml.py::WorkspaceHistoryQmlTests::test_pending_plan_appears_as_waiting_authorization_and_missing_audit_is_unknown
+FAILED tests/test_workspace_integration_qml.py::WorkspaceIntegrationQmlTests::test_ctrl_k_click_is_blocked_and_search_context_remains
+FAILED tests/test_workspace_integration_qml.py::WorkspaceIntegrationQmlTests::test_generate_and_cancel_clicks_refresh_history_without_refresh_button
+FAILED tests/test_workspace_integration_qml.py::WorkspaceIntegrationQmlTests::test_leaving_workspace_cancels_once_and_reentry_reads_history_by_id
+FAILED tests/test_workspace_integration_qml.py::WorkspaceIntegrationQmlTests::test_verified_cancel_clears_obsolete_switch_warning_in_visible_status_notice
+FAILED tests/test_workspace_integration_qml.py::WorkspaceIntegrationQmlTests::test_workspace_list_click_is_blocked_by_a_pending_plan
+30 failed, 208 passed, 1 skipped, 1 warning in 118.62s (0:01:58)
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\integration-fix01-qml-vcv4b7d4\\isolated.sqlite3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 666, in _exitfunc
+    f()
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\integration-fix01-qml-vcv4b7d4\\isolated.sqlite3'
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\integration-fix01-qml-7dm7qafa\\isolated.sqlite3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 666, in _exitfunc
+    f()
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\integration-fix01-qml-7dm7qafa\\isolated.sqlite3'
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\integration-fix01-qml-bjso5ymf\\isolated.sqlite3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 666, in _exitfunc
+    f()
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\integration-fix01-qml-bjso5ymf\\isolated.sqlite3'
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\integration-fix01-qml-sebivfgy\\isolated.sqlite3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 666, in _exitfunc
+    f()
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\integration-fix01-qml-sebivfgy\\isolated.sqlite3'
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\integration-fix01-qml-io4gkwhc\\isolated.sqlite3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 666, in _exitfunc
+    f()
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\integration-fix01-qml-io4gkwhc\\isolated.sqlite3'
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\core04-history-qml-ar94ia9e\\isolated.sqlite3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 666, in _exitfunc
+    f()
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\core04-history-qml-ar94ia9e\\isolated.sqlite3'
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\core04-history-qml-ecggu8z8\\isolated.sqlite3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 666, in _exitfunc
+    f()
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\core04-history-qml-ecggu8z8\\isolated.sqlite3'
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\core04-history-qml-iyqbyt5p\\isolated.sqlite3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 666, in _exitfunc
+    f()
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\core04-history-qml-iyqbyt5p\\isolated.sqlite3'
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\zhangdeng-v2-workspace-core01-wgwcxt_r\\isolated-test.sqlite3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 666, in _exitfunc
+    f()
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\zhangdeng-v2-workspace-core01-wgwcxt_r\\isolated-test.sqlite3'
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\core03-plan-qml-qbn70a_k\\isolated.sqlite3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 666, in _exitfunc
+    f()
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\core03-plan-qml-qbn70a_k\\isolated.sqlite3'
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\core03-plan-qml-wmrk9g8a\\isolated.sqlite3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 666, in _exitfunc
+    f()
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\core03-plan-qml-wmrk9g8a\\isolated.sqlite3'
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\core03-plan-qml-37ce9tkj\\isolated.sqlite3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 666, in _exitfunc
+    f()
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\core03-plan-qml-37ce9tkj\\isolated.sqlite3'
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\core03-plan-qml-fco_jtds\\isolated.sqlite3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 666, in _exitfunc
+    f()
+  File "C:\Users\16084\anaconda3\Lib\weakref.py", line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\16084\anaconda3\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Users\16084\anaconda3\Lib\tempfile.py", line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] ��һ����������ʹ�ô��ļ��������޷����ʡ�: 'C:\\Users\\16084\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7e5471ee-b29d-482d-86cd-b56cb4a686d8}\\Temp\\core03-plan-qml-fco_jtds\\isolated.sqlite3'

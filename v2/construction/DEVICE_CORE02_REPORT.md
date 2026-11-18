@@ -45,12 +45,12 @@
 | 档案新鲜度基线 RED | PASS（复现成立） | v2/verification/device_core02/01-red-device-profile-freshness.log：基线缺少 refresh_state，测试失败 |
 | DEVICE-CORE02 定向域/QML测试 | PASS | 16 项 unittest 全部通过；v2/verification/device_core02/22-unittest-targeted-retry.log |
 | 定向稳定性重复 | PASS | 3 次重复，每次 16 项通过；v2/verification/device_core02/11-device-core02-green-repeated.log |
-| V2 全量 | PASS | 238 passed，1 skipped，116.01 秒；设备 CORE01 基线为 222 PASS、1 SKIP；完整日志 v2/verification/device_core02/14-v2-full-final.log |
-| V1 设备/监测及指定相关回归 | PASS | 150 passed；命令清单对应日志 v2/verification/device_core02/20-v1-device-related-regressions.log |
-| 更广的额外 V1 回归 | PARTIAL | 344 passed、16 skipped、3 failed；三项在 tests/test_sb010c_aic03_proactive_coordination.py，均因工作流状态实际为 queued 而测试预期 awaiting_approval。与设备功能无关；未改 V1 源码/旧测试；该差异是否属于既有缺陷或运行环境影响仍 UNKNOWN。日志 v2/verification/device_core02/19-v1-regressions-final.log |
+| V2 全量（GitHub API 对齐快照） | PASS | 目标树 83a4e78bbc81e1727c3168aeb9a9e14c232ffbf3 + 源码提交 e82a128a805131e39d22a5ad0f3f9f92af2bdd62：238 passed，1 skipped，117.07 秒；日志 26-v2-remote-snapshot-final.log。首次快照缺少远端 qmldir，首轮失败记录 25；补齐原文件后通过。
+| V1 设备/监测及指定相关回归（API 对齐快照） | PASS | 指定 10 个文件：138 passed、12 skipped，20.94 秒；日志 28-v1-remote-snapshot-final.log。首次快照缺少根目录 pyproject.toml，首轮失败 27；补入远端文件后复跑通过。早先本地目录 150 passed 日志 20 单独保留，不作为本项最终结果。
+| 更广的额外 V1 回归（旧本地目录） | PARTIAL | 344 passed、16 skipped、3 failed；三项在 tests/test_sb010c_aic03_proactive_coordination.py，均因工作流状态实际为 queued 而测试预期 awaiting_approval。与设备功能无关；未改 V1 源码/旧测试；由于该额外测试来自旧本地目录，基线/环境归因仍 UNKNOWN。日志 19-v1-regressions-final.log |
 | V09 回归 | PARTIAL | unittest 共 80 项：50 passed、30 skipped；另有 12 项程序性 Qt/QML smoke 通过。此 smoke 使用 offscreen/software，不作为可见 GUI 证据。日志 15、17 |
-| pytest 定向复跑 | FAIL/环境异常 | 使用现有 Qt venv 并借用 Anaconda 的 pytest 模块时，Windows 进程发生原生访问冲突，退出码 -1073741819；保留于 21-targeted-device-final.log。随后在同一 PySide6 6.8.3 venv 以 unittest 运行相同 16 项，全部通过。未将崩溃归因于应用代码或测试环境。 |
-| compileall / diff | PASS | Python compileall 通过；授权文件 git diff --check 通过；14 个改动代码/QML/测试文件无尾空格和合并标记。日志 23 |
+| pytest 定向复跑 | FAIL/环境异常 | 使用现有 Qt venv 并借用 Anaconda 的 pytest 模块时，Windows 进程发生原生访问冲突，退出码 -1073741819；保留于 21-targeted-device-final.log。随后在同一 PySide6 6.8.3 venv 以 unittest 运行相同 16 项全部通过；之后 API 对齐快照的 V2 全量 pytest 也通过。该单次原生崩溃仍未定位，不归因于应用代码或测试环境。 |
+| compileall / diff | PASS | API 对齐快照的 v2/app compileall 通过（日志 30）；本地授权改动文件 git diff --check 通过，14 个改动代码/QML/测试文件无尾空格和合并标记（日志 23）。
 
 ## 历史压力与资源观察
 
@@ -88,7 +88,7 @@
 - 不修改 V1 main、src 或旧测试；V1 150 项相关测试通过。历史查询和健康记录读取不写正式数据库。所有人工观察测试使用临时 SQLite。
 - 未运行真实应用、文件操作、硬件诊断或系统修复；未引入后台驻留、重复采样器或新数据库。非设备实验模式无设备历史连接。
 - V03B 八项原生重命名失败继续 UNRESOLVED；FILE-CORE03 继续 LOCKED。UAT03/UAT04 与 DEVICE-CORE01 的窗口尺寸、资源测量、完整焦点链遗留仍保持原状态。
-- Git 原生 clone/fetch 曾受 DNS/网络限制；源码与提交通过获授权 GitHub API 写入和回读。没有声称 Git 原生远端检出通过。
+- 未使用 Git 原生 clone/fetch；本轮通过 GitHub API 读取目标树/blob，并组装独立测试快照。完整 V2 回归 238/1 与指定 V1 回归 138/12 在该快照内完成；本地 V1 src/tests 未作修改。读回记录见 v2/verification/device_core02/29-remote-tree-verification.txt。
 - 本批只更新 43 项矩阵中设备相关责任，不代表全产品覆盖；视觉 A/B/C/R 路线没有冻结。未开始 DEVICE-CORE03。
 - 报告与更新后的 43 项矩阵、功能台账、缺口路线一并提交；最终远端 HEAD 在交付回复中以 GitHub branch ref 实际回读值列示。
 
@@ -111,4 +111,4 @@
 - v2/app/tests/test_device_core02_qml.py
 - v2/construction/DEVICE_CORE02_TASK_20261118.md
 
-证据：v2/verification/device_core02/ 下列 RED、GREEN、全量回归、V1/V09、静态检查、性能和可见启动日志。
+证据：v2/verification/device_core02/ 下列 RED、GREEN、全量回归、V1/V09、静态检查、性能、API 快照与可见启动日志；新增首次装配失败和修正后通过日志 25–30。

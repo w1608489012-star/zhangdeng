@@ -1,0 +1,15 @@
+DEVICE-CORE02 remote source integrity receipt
+Branch: v2-device-core02
+Base product commit: 96f71aa989354966cec2b131104d7df230a82235
+Taskbook start commit: 36cc883735c93ef1cafac17b9215881a6044684c
+Implementation commit: e82a128a805131e39d22a5ad0f3f9f92af2bdd62
+Implementation tree: 677804c3bc772e40afaab74d5844929eadfc15de
+Documentation commit before this verification update: 2a844b41c1effdb1452ad092e99390cf3dad3a2a
+Documentation tree before this verification update: 4f0630d9a175d9062d66446a2838031eb5e08f6f
+Target branch ref was re-read at 2a844b41c1effdb1452ad092e99390cf3dad3a2a.
+GitHub API read-back confirmed exact contents for device_history.py, device_history_bridge.py, device_monitor.py, device_monitor_bridge.py, DevicePage.qml, DeviceTrendsPanel.qml, DeviceHealthPanel.qml, test_device_core02.py, DEVICE_CORE02_REPORT.md and the three coverage documents.
+The implementation commit contains 31 paths, all under v2/app, v2/construction, and v2/verification. No V1 main/src/tests path was included.
+V2 full suite was executed on an API-aligned isolated source snapshot assembled from the branch base tree and implementation commit; 238 passed, 1 skipped. The first attempt omitted remote QML module metadata qmldir and failed; the missing base file was fetched from GitHub and the full run then passed.
+Selected V1/device/monitor regressions on the same snapshot: 138 passed, 12 skipped after staging the exact remote root pyproject.toml. Initial missing-pyproject failure is preserved separately.
+Native Git clone/fetch was not used for this verification. GitHub API tree/blob/ref reads are the evidence source; do not claim native clone/fetch success.
+The final ref after this receipt commit is reported from a fresh GitHub branch read in the delivery message.
