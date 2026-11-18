@@ -8,7 +8,7 @@ import "theme" as Theme
 ApplicationWindow {
     id: window
     objectName: "appWindow"
-    visible: true
+    visible: false
     width: 1366
     height: 820
     minimumWidth: 900
@@ -28,6 +28,23 @@ ApplicationWindow {
     palette.mid: Theme.Palette.border
     font.family: "Microsoft YaHei"
     property var focusBeforeCommandPalette: null
+
+    Component.onCompleted: {
+        if (typeof preferences !== "undefined" && preferences) {
+            Theme.Palette.themeMode = preferences.theme
+            Theme.Palette.densityMode = preferences.density
+        } else {
+            Theme.Palette.themeMode = "light"
+            Theme.Palette.densityMode = "standard"
+        }
+        visible = true
+    }
+
+    Connections {
+        target: typeof preferences === "undefined" ? null : preferences
+        function onThemeChanged(value) { Theme.Palette.themeMode = value }
+        function onDensityChanged(value) { Theme.Palette.densityMode = value }
+    }
 
     function openCommandPalette() {
         if (commandNav.paletteOpen) {

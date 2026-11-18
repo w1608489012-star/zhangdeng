@@ -1,0 +1,22 @@
+test_settings_preferences (unittest.loader._FailedTest.test_settings_preferences) ... ERROR
+
+======================================================================
+ERROR: test_settings_preferences (unittest.loader._FailedTest.test_settings_preferences)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_settings_preferences
+Traceback (most recent call last):
+  File "<PYTHON_INSTALL>\Lib\unittest\loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<PYTHON_INSTALL>\Lib\unittest\loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "<REPO>\v2\app\tests\test_settings_preferences.py", line 13, in <module>
+    from domain.settings_preferences import PreferenceStore, SettingsPreferenceService
+ModuleNotFoundError: No module named 'domain.settings_preferences'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+EXPECTED_RED_EXIT_CODE=1

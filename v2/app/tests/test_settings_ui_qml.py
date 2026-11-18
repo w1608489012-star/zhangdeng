@@ -1,6 +1,7 @@
 """Settings UI state and interaction checks; offscreen checks are not GUI UAT."""
 
 import os
+import tempfile
 from pathlib import Path
 import sys
 import unittest
@@ -21,6 +22,7 @@ if str(REPOSITORY_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT / "src"))
 
 from shell_bridge import ShellBridge  # noqa: E402
+from domain.settings_preferences import PreferenceStore, SettingsPreferenceService  # noqa: E402
 
 
 class EnabledState(QObject):
@@ -47,6 +49,11 @@ class SettingsUiQmlTests(unittest.TestCase):
         cls.app = QGuiApplication.instance() or QGuiApplication([])
 
     def setUp(self):
+        self.preference_temp = tempfile.TemporaryDirectory()
+        self.preference_root = Path(self.preference_temp.name) / "preferences"
+        self.preferences = SettingsPreferenceService(
+            PreferenceStore(root_dir=self.preference_root)
+        )
         self.engine = QQmlApplicationEngine()
         self.shell = ShellBridge()
         self.workspace = EnabledState()
@@ -57,6 +64,7 @@ class SettingsUiQmlTests(unittest.TestCase):
         self.file_history = EnabledState()
         self.qml_warnings = []
         context = self.engine.rootContext()
+        context.setContextProperty("preferences", self.preferences)
         context.setContextProperty("shell", self.shell)
         context.setContextProperty("workspaceCore", self.workspace)
         context.setContextProperty("planPreview", self.plan)
@@ -73,15 +81,7 @@ class SettingsUiQmlTests(unittest.TestCase):
         self.window.show()
         QCoreApplication.processEvents()
         QTest.qWait(30)
-        # QML singleton state is process-scoped; restore a clean test-session
-        # baseline while production still keeps choices until app exit.
-        light = self.find("themeLightButton")
-        standard = self.find("densityStandardButton")
-        if light is not None:
-            light.click()
-        if standard is not None:
-            standard.click()
-        QCoreApplication.processEvents()
+
 
     def tearDown(self):
         self.window.close()
@@ -90,6 +90,7 @@ class SettingsUiQmlTests(unittest.TestCase):
         self.engine.deleteLater()
         QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
         QCoreApplication.processEvents()
+        self.preference_temp.cleanup()
 
     def find(self, name):
         item = self.window.findChild(QObject, name)
@@ -103,6 +104,14 @@ class SettingsUiQmlTests(unittest.TestCase):
                 stack.extend(candidate.childItems())
         return item
 
+    def test_theme_and_density_reload_from_disk_for_a_new_service(self):
+        self.find("themeDarkButton").click()
+        self.find("densityCompactButton").click()
+        QCoreApplication.processEvents()
+        reloaded = SettingsPreferenceService(PreferenceStore(root_dir=self.preference_root))
+        self.assertEqual((reloaded.theme, reloaded.density), ("dark", "compact"))
+        self.assertEqual(reloaded.statusCode, "loaded")
+
     def test_settings_page_has_categories_actual_values_and_full_risk_notice(self):
         self.assertEqual(self.find("settingsPage").property("categoryCount"), 6)
         self.assertIsNotNone(self.find("settingsAppearanceCategory"))
@@ -114,7 +123,8 @@ class SettingsUiQmlTests(unittest.TestCase):
         notice = self.find("settingsSafetyNotice")
         self.assertIsNotNone(notice)
         notice_text = notice.property("text")
-        self.assertIn("当前会话", notice_text)
+        self.assertIn("下次启动", notice_text)
+        self.assertIn("偏好文件", notice_text)
         self.assertIn("Windows", notice_text)
         self.assertIn("数据库", notice_text)
         self.assertIn("授权", notice_text)
@@ -176,6 +186,42 @@ class SettingsUiQmlTests(unittest.TestCase):
         self.assertLess(self.find("topBar").property("height"), topbar_before)
         self.assertEqual(self.find("settingsDensityValue").property("text"), "紧凑")
 
+    def test_failed_disk_save_keeps_visible_change_and_reports_next_launch_risk(self):
+        def fail_replace(_source, _destination):
+            raise OSError("simulated preference save failure")
+
+        self.preferences.store = PreferenceStore(
+            root_dir=self.preference_root, replace_func=fail_replace
+        )
+        self.find("themeDarkButton").click()
+        QCoreApplication.processEvents()
+        self.assertEqual(self.find("settingsPage").property("currentTheme"), "dark")
+        self.assertEqual(self.preferences.statusCode, "save_failed")
+        self.assertIn(
+            "本次已生效，未能保存到下次启动",
+            self.find("settingsPreferenceFeedback").property("text"),
+        )
+        self.assertIn(
+            "本次已生效，未能保存到下次启动",
+            self.find("settingsPreferenceNextLaunch").property("statusText"),
+        )
+        self.find("restoreSettingsButton").click()
+        self.find("confirmRestoreSettings").click()
+        QCoreApplication.processEvents()
+        self.assertEqual(
+            (self.preferences.theme, self.preferences.density),
+            ("light", "standard"),
+        )
+        self.assertEqual(self.preferences.statusCode, "save_failed")
+        self.assertIn(
+            "本次已生效，未能保存到下次启动",
+            self.find("settingsPreferenceFeedback").property("text"),
+        )
+        self.assertNotIn(
+            "已保存",
+            self.find("settingsPreferenceFeedback").property("text"),
+        )
+
     def test_restore_default_is_confirmed_and_limited_to_session_preferences(self):
         self.assertIsNotNone(self.find("restoreSettingsButton"))
         self.find("themeDarkButton").click()
@@ -185,11 +231,11 @@ class SettingsUiQmlTests(unittest.TestCase):
         self.assertIsNotNone(dialog)
         self.assertTrue(dialog.property("visible"))
         scope = self.find("restoreSettingsScope")
-        self.assertIn("仅会重置", scope.property("text"))
+        self.assertIn("确认后将主题", scope.property("text"))
         self.assertIn("工作空间", scope.property("text"))
         self.assertIn("任务", scope.property("text"))
         self.assertIn("授权", scope.property("text"))
-        self.assertIn("本次会话", scope.property("text"))
+        self.assertIn("下次启动", scope.property("text"))
 
         self.find("cancelRestoreSettings").click()
         self.assertEqual(self.find("settingsThemeValue").property("text"), "深色")
@@ -200,7 +246,12 @@ class SettingsUiQmlTests(unittest.TestCase):
         self.assertEqual(self.find("settingsThemeValue").property("text"), "浅色")
         self.assertEqual(self.find("settingsDensityValue").property("text"), "标准")
         self.assertFalse(self.find("restoreSettingsDialog").property("visible"))
+        reloaded = SettingsPreferenceService(PreferenceStore(root_dir=self.preference_root))
+        self.assertEqual((reloaded.theme, reloaded.density), ("light", "standard"))
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+

@@ -19,6 +19,7 @@ from workspace_core_bridge import WorkspaceCoreBridge, create_isolated_bridge
 from file_search_bridge import FileSearchBridge
 from file_rename_preview_bridge import FileRenamePreviewBridge
 from file_task_history_bridge import FileTaskHistoryBridge
+from domain.settings_preferences import SettingsPreferenceService
 
 
 def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = False) -> SessionMode:
@@ -69,6 +70,7 @@ def main() -> int:
     )
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0], *qt_args])
+    preferences = SettingsPreferenceService()
     engine = QQmlApplicationEngine()
     bridge = ShellBridge(session_mode=session_mode)
     workspace_core = (
@@ -151,6 +153,7 @@ def main() -> int:
     app.aboutToQuit.connect(file_rename_preview.shutdown)
     app.aboutToQuit.connect(file_search.shutdown)
     app.aboutToQuit.connect(file_task_history.shutdown)
+    engine.rootContext().setContextProperty("preferences", preferences)
     engine.rootContext().setContextProperty("shell", bridge)
     engine.rootContext().setContextProperty("workspaceCore", workspace_core)
     engine.rootContext().setContextProperty("commandNav", command_nav)

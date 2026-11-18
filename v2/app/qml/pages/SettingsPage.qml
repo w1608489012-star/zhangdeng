@@ -7,6 +7,13 @@ import "../theme" as Theme
 Item {
     id: root
     objectName: "settingsPage"
+    readonly property var preferenceService: typeof preferences === "undefined" ? null : preferences
+
+    Connections {
+        target: root.preferenceService
+        function onThemeChanged(value) { Theme.Palette.themeMode = value }
+        function onDensityChanged(value) { Theme.Palette.densityMode = value }
+    }
     property string selectedCategory: "appearance"
     property string statusMessage: ""
     readonly property string currentTheme: Theme.Palette.themeMode
@@ -142,7 +149,7 @@ Item {
                 }
                 Label {
                     objectName: "settingsSafetyNotice"
-                    text: "主题、密度和恢复默认只在当前会话内改变界面；关闭后回到默认值，不写入偏好文件、V1 配置或数据库，也不改变 Windows 显示缩放。它们不会触发搜索、创建任务、生成或取消计划、授权、启动程序或操作文件。其他实验页面仍按各自说明处理临时数据。"
+                    text: "主题和密度保存在 V2 专属的本机偏好文件中；如果保存失败，当前窗口仍立即生效并会明确提示下次启动无法恢复。本页不写入 V1 配置或业务数据库、不改变 Windows 显示缩放，也不会触发搜索、任务、计划、取消、授权、程序启动或文件操作。"
                     color: Theme.Palette.textMuted
                     font.pixelSize: 10
                     wrapMode: Text.Wrap
@@ -240,7 +247,7 @@ Item {
                             Layout.fillWidth: true
                         }
                         Label {
-                            text: "以下调整立即作用于当前 V2 窗口，仅保存在本次运行内存。"
+                            text: "外观调整立即作用于当前窗口；当前值、磁盘保存状态及下次启动行为分别显示如下。"
                             color: Theme.Palette.textMuted
                             font.pixelSize: 10
                             wrapMode: Text.Wrap
@@ -250,7 +257,7 @@ Item {
                         SettingsRow {
                             objectName: "settingsThemeRow"
                             title: "界面主题"
-                            description: "浅色或深色；不跟随 Windows 系统主题自动切换。"
+                            description: "浅色或深色，保存为 V2 专属界面偏好；不跟随 Windows 系统主题自动切换。"
                             statusText: "当前值：" + (Theme.Palette.themeMode === "dark" ? "深色" : "浅色")
                             statusColor: Theme.Palette.accentText
                             controlWidth: 208
@@ -263,7 +270,7 @@ Item {
                                     checkable: true
                                     checked: Theme.Palette.themeMode === "light"
                                     text: "浅色"
-                                    onClicked: Theme.Palette.themeMode = "light"
+                                    onClicked: { if (root.preferenceService) root.preferenceService.setTheme("light"); else Theme.Palette.themeMode = "light" }
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: Theme.Palette.compactDensity ? 28 : 32
                                     background: Rectangle {
@@ -286,7 +293,7 @@ Item {
                                     checkable: true
                                     checked: Theme.Palette.themeMode === "dark"
                                     text: "深色"
-                                    onClicked: Theme.Palette.themeMode = "dark"
+                                    onClicked: { if (root.preferenceService) root.preferenceService.setTheme("dark"); else Theme.Palette.themeMode = "dark" }
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: Theme.Palette.compactDensity ? 28 : 32
                                     background: Rectangle {
@@ -308,7 +315,7 @@ Item {
                         SettingsRow {
                             objectName: "settingsDensityRow"
                             title: "内容密度"
-                            description: "标准或紧凑控件间距；不会修改系统显示缩放。"
+                            description: "标准或紧凑控件间距，保存为 V2 专属界面偏好；不会修改系统显示缩放。"
                             statusText: "当前值：" + (Theme.Palette.densityMode === "compact" ? "紧凑" : "标准")
                             statusColor: Theme.Palette.accentText
                             controlWidth: 208
@@ -321,7 +328,7 @@ Item {
                                     checkable: true
                                     checked: Theme.Palette.densityMode === "standard"
                                     text: "标准"
-                                    onClicked: Theme.Palette.densityMode = "standard"
+                                    onClicked: { if (root.preferenceService) root.preferenceService.setDensity("standard"); else Theme.Palette.densityMode = "standard" }
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: Theme.Palette.compactDensity ? 28 : 32
                                     background: Rectangle {
@@ -344,7 +351,7 @@ Item {
                                     checkable: true
                                     checked: Theme.Palette.densityMode === "compact"
                                     text: "紧凑"
-                                    onClicked: Theme.Palette.densityMode = "compact"
+                                    onClicked: { if (root.preferenceService) root.preferenceService.setDensity("compact"); else Theme.Palette.densityMode = "compact" }
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: Theme.Palette.compactDensity ? 28 : 32
                                     background: Rectangle {
@@ -372,7 +379,7 @@ Item {
                         SettingsRow {
                             title: "恢复默认界面设置"
                             description: "仅恢复主题为浅色、密度为标准；会在确认前再次说明范围。"
-                            statusText: "只影响当前窗口会话"
+                            statusText: root.preferenceService ? root.preferenceService.diskStatus : "偏好服务未连接"
                             statusColor: Theme.Palette.infoText
                             controlWidth: 156
                             Button {
@@ -396,11 +403,41 @@ Item {
                                 }
                             }
                         }
+                        SettingsRow {
+                            objectName: "settingsPreferenceSession"
+                            title: "本次会话"
+                            description: "当前窗口实际使用的界面偏好。"
+                            statusText: root.preferenceService ? root.preferenceService.sessionStatus : "偏好服务未连接"
+                            statusColor: Theme.Palette.accentText
+                        }
+                        SettingsRow {
+                            objectName: "settingsPreferenceDiskStatus"
+                            title: "磁盘保存状态"
+                            description: "只保存版本、主题和内容密度，不包含业务或个人数据。"
+                            statusText: root.preferenceService ? root.preferenceService.diskStatus : "偏好服务未连接"
+                            statusColor: root.preferenceService && root.preferenceService.statusCode === "save_failed"
+                                ? Theme.Palette.warningText : Theme.Palette.infoText
+                        }
+                        SettingsRow {
+                            objectName: "settingsPreferenceNextLaunch"
+                            title: "下次启动"
+                            description: "读取失败时会安全回退，不会伪称已保存。"
+                            statusText: root.preferenceService ? root.preferenceService.nextLaunchStatus : "下次启动状态未知"
+                            statusColor: root.preferenceService && root.preferenceService.statusCode === "save_failed"
+                                ? Theme.Palette.warningText : Theme.Palette.infoText
+                        }
                         Label {
                             objectName: "settingsPreferenceFeedback"
-                            visible: root.statusMessage.length > 0
-                            text: root.statusMessage
-                            color: Theme.Palette.successText
+                            visible: root.preferenceService
+                                ? root.preferenceService.feedback.length > 0
+                                : root.statusMessage.length > 0
+                            text: root.preferenceService
+                                ? root.preferenceService.feedback : root.statusMessage
+                            color: root.preferenceService
+                                    && ["corrupt", "unsupported_version", "invalid_fields", "too_large",
+                                        "unreadable", "path_unavailable", "save_failed"].indexOf(
+                                        root.preferenceService.statusCode) >= 0
+                                ? Theme.Palette.warningText : Theme.Palette.successText
                             font.pixelSize: 10
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
@@ -561,8 +598,8 @@ Item {
                         }
                         SettingsRow {
                             title: "偏好保存"
-                            description: "跨重启保存尚未接入；重新打开应用时恢复浅色和标准密度。"
-                            statusText: "仅当前会话生效"
+                            description: "保存到 %LOCALAPPDATA%\\ZhangdengV2-Lab\\preferences.json；仅含版本号、主题和内容密度。演示、文件与计划模式共用界面偏好，业务数据仍彼此隔离。"
+                            statusText: root.preferenceService ? root.preferenceService.diskStatus : "偏好服务未连接"
                             statusColor: Theme.Palette.infoText
                         }
                         SettingsRow {
@@ -601,7 +638,7 @@ Item {
             spacing: 12
             Label {
                 objectName: "restoreSettingsScope"
-                text: "确认后仅会重置本次会话的主题为浅色、内容密度为标准。不会删除或修改工作空间、任务、历史记录、审计、授权、文件或任何数据库；不会写入偏好文件。"
+                text: "确认后将主题和内容密度恢复为浅色/标准，并保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、文件、数据库或其他配置。若保存失败，当前窗口仍恢复默认，但下次启动无法恢复该变更。"
                 color: Theme.Palette.textBody
                 font.pixelSize: 11
                 wrapMode: Text.Wrap
@@ -619,9 +656,13 @@ Item {
                     objectName: "confirmRestoreSettings"
                     text: "确认恢复默认"
                     onClicked: {
-                        Theme.Palette.themeMode = "light"
-                        Theme.Palette.densityMode = "standard"
-                        root.statusMessage = "界面偏好已恢复为浅色与标准，仅在本次会话生效。"
+                        if (root.preferenceService) {
+                            root.preferenceService.restoreDefaults()
+                        } else {
+                            Theme.Palette.themeMode = "light"
+                            Theme.Palette.densityMode = "standard"
+                            root.statusMessage = "本次窗口已恢复默认，但偏好服务未连接，未保存到下次启动。"
+                        }
                         restoreSettingsDialog.close()
                     }
                 }

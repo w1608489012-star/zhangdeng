@@ -1,0 +1,15 @@
+test_theme_and_density_survive_a_new_process (test_settings_ui_qml.SettingsUiQmlTests.test_theme_and_density_survive_a_new_process) ... FAIL
+
+======================================================================
+FAIL: test_theme_and_density_survive_a_new_process (test_settings_ui_qml.SettingsUiQmlTests.test_theme_and_density_survive_a_new_process)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<REPO>\v2\app\tests\test_settings_ui_qml.py", line 145, in test_theme_and_density_survive_a_new_process
+    self.assertTrue(
+AssertionError: False is not true : theme and density are currently session-only; a new process has nothing to restore
+
+----------------------------------------------------------------------
+Ran 1 test in 0.417s
+
+FAILED (failures=1)
+EXPECTED_RED_EXIT_CODE=1

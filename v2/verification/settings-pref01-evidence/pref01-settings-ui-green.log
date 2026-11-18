@@ -1,0 +1,12 @@
+test_failed_disk_save_keeps_visible_change_and_reports_next_launch_risk (test_settings_ui_qml.SettingsUiQmlTests.test_failed_disk_save_keeps_visible_change_and_reports_next_launch_risk) ... ok
+test_mode_and_bridge_statuses_are_truthful_and_reactive (test_settings_ui_qml.SettingsUiQmlTests.test_mode_and_bridge_statuses_are_truthful_and_reactive) ... ok
+test_restore_default_is_confirmed_and_limited_to_session_preferences (test_settings_ui_qml.SettingsUiQmlTests.test_restore_default_is_confirmed_and_limited_to_session_preferences) ... ok
+test_settings_page_has_categories_actual_values_and_full_risk_notice (test_settings_ui_qml.SettingsUiQmlTests.test_settings_page_has_categories_actual_values_and_full_risk_notice) ... ok
+test_theme_and_density_change_shared_window_and_layout (test_settings_ui_qml.SettingsUiQmlTests.test_theme_and_density_change_shared_window_and_layout) ... ok
+test_theme_and_density_reload_from_disk_for_a_new_service (test_settings_ui_qml.SettingsUiQmlTests.test_theme_and_density_reload_from_disk_for_a_new_service) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.464s
+
+OK
+EXIT_CODE=0

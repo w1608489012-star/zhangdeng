@@ -1,0 +1,16 @@
+test_default_location_is_v2_specific_and_requires_local_app_data (test_settings_preferences.SettingsPreferencePersistenceTests.test_default_location_is_v2_specific_and_requires_local_app_data) ... ok
+test_first_start_uses_defaults_without_creating_a_file (test_settings_preferences.SettingsPreferencePersistenceTests.test_first_start_uses_defaults_without_creating_a_file) ... ok
+test_interrupted_atomic_replace_preserves_last_good_file_and_cleans_temp (test_settings_preferences.SettingsPreferencePersistenceTests.test_interrupted_atomic_replace_preserves_last_good_file_and_cleans_temp) ... ok
+test_invalid_documents_fall_back_with_specific_status (test_settings_preferences.SettingsPreferencePersistenceTests.test_invalid_documents_fall_back_with_specific_status) ... ok
+test_oversized_document_is_bounded_and_rejected (test_settings_preferences.SettingsPreferencePersistenceTests.test_oversized_document_is_bounded_and_rejected) ... ok
+test_same_v2_store_is_shared_across_isolated_business_modes (test_settings_preferences.SettingsPreferencePersistenceTests.test_same_v2_store_is_shared_across_isolated_business_modes) ... ok
+test_unchanged_values_do_not_write_and_restore_defaults_does_write (test_settings_preferences.SettingsPreferencePersistenceTests.test_unchanged_values_do_not_write_and_restore_defaults_does_write) ... ok
+test_unreadable_location_falls_back_without_crashing (test_settings_preferences.SettingsPreferencePersistenceTests.test_unreadable_location_falls_back_without_crashing) ... ok
+test_user_choices_are_allowlisted_and_load_in_a_new_service (test_settings_preferences.SettingsPreferencePersistenceTests.test_user_choices_are_allowlisted_and_load_in_a_new_service) ... ok
+test_write_failure_keeps_session_value_and_reports_non_persistence (test_settings_preferences.SettingsPreferencePersistenceTests.test_write_failure_keeps_session_value_and_reports_non_persistence) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.087s
+
+OK
+EXIT_CODE=0

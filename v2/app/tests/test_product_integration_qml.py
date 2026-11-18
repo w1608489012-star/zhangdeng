@@ -4,6 +4,7 @@ import os
 from datetime import datetime, timedelta
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from uuid import UUID
 from unittest.mock import patch
@@ -31,6 +32,7 @@ from plan_preview_bridge import PlanPreviewBridge  # noqa: E402
 from shell_bridge import ShellBridge  # noqa: E402
 from workspace_core_bridge import WorkspaceCoreBridge, create_isolated_bridge  # noqa: E402
 from workspace_history_bridge import WorkspaceHistoryBridge  # noqa: E402
+from domain.settings_preferences import PreferenceStore, SettingsPreferenceService  # noqa: E402
 
 
 class ProductIntegrationQmlTests(unittest.TestCase):
@@ -41,9 +43,12 @@ class ProductIntegrationQmlTests(unittest.TestCase):
 
     def setUp(self):
         self.session = None
+        self.preference_temp = tempfile.TemporaryDirectory()
+        self.preference_root = Path(self.preference_temp.name) / "shared-preferences"
 
     def tearDown(self):
         self._close_session()
+        self.preference_temp.cleanup()
 
     def _close_session(self):
         if self.session is None:
@@ -120,6 +125,9 @@ class ProductIntegrationQmlTests(unittest.TestCase):
             # while keeping the synthetic V1 store and QML harness alive.
             shell = ShellBridge()
         command_bridge = CommandNavigationBridge(navigator, core, shell)
+        preferences = SettingsPreferenceService(
+            PreferenceStore(root_dir=self.preference_root)
+        )
         file_bridge = FileSearchBridge(object() if file_enabled else None)
         file_rename_bridge = FileRenamePreviewBridge(None, file_bridge, shell)
         file_history_bridge = FileTaskHistoryBridge(None, file_bridge)
@@ -128,6 +136,7 @@ class ProductIntegrationQmlTests(unittest.TestCase):
         engine.warnings.connect(
             lambda messages: warnings.extend(message.toString() for message in messages)
         )
+        engine.rootContext().setContextProperty("preferences", preferences)
         engine.rootContext().setContextProperty("shell", shell)
         engine.rootContext().setContextProperty("workspaceCore", core)
         engine.rootContext().setContextProperty("commandNav", command_bridge)
@@ -150,6 +159,7 @@ class ProductIntegrationQmlTests(unittest.TestCase):
             "plan": plan_bridge, "shell": shell, "command": command_bridge,
             "navigator": navigator, "engine": engine, "window": window,
             "warnings": warnings,
+            "preferences": preferences,
             "file_bridge": file_bridge,
             "file_rename_bridge": file_rename_bridge,
             "file_history_bridge": file_history_bridge,
@@ -215,6 +225,40 @@ class ProductIntegrationQmlTests(unittest.TestCase):
         self.assertEqual(
             session["core"].tasks.store.connection.total_changes, before_changes
         )
+
+    def test_interface_preferences_are_shared_across_modes_without_business_writes(self):
+        seed = SettingsPreferenceService(PreferenceStore(root_dir=self.preference_root))
+        self.assertTrue(seed.setTheme("dark"))
+        self.assertTrue(seed.setDensity("compact"))
+        database_paths = []
+
+        for mode, file_enabled in (
+            ("demo", False),
+            ("isolated_filelab", True),
+            ("isolated_planlab", False),
+        ):
+            with self.subTest(mode=mode):
+                session = self.start_session(mode, file_enabled=file_enabled)
+                self.assertEqual(
+                    (session["preferences"].theme, session["preferences"].density),
+                    ("dark", "compact"),
+                )
+                self.navigate("settings")
+                if mode != "demo":
+                    database_paths.append(session["core"].isolated_database_path)
+                    before_changes = session["core"].tasks.store.connection.total_changes
+                    self.click("themeLightButton")
+                    self.click("themeDarkButton")
+                    self.click("densityStandardButton")
+                    self.click("densityCompactButton")
+                    self.assertEqual(
+                        session["core"].tasks.store.connection.total_changes,
+                        before_changes,
+                    )
+
+        self.assertEqual(len(set(database_paths)), 2)
+        reloaded = SettingsPreferenceService(PreferenceStore(root_dir=self.preference_root))
+        self.assertEqual((reloaded.theme, reloaded.density), ("dark", "compact"))
 
     def test_settings_navigation_keeps_dirty_draft_and_safely_cancels_pending_plan(self):
         session = self.start_session("isolated_planlab")
