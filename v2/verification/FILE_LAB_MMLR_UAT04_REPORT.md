@@ -16,10 +16,10 @@
 ```powershell
 $env:UAT_LABEL = '900x650'
 $env:UAT_WINDOW_SIZE = '900x650'
-& '<existing .venv-win11-uat>\Scripts\python.exe' 'v2\verification\file-lab-mmlr-uat04-evidence\launch_file_lab_uat.py'
+& 'D:\codex\zhangdeng-v2-win11-uat01\.venv-win11-uat\Scripts\python.exe' 'v2\verification\file-lab-mmlr-uat04-evidence\launch_file_lab_uat.py'
 ```
 
-第二次运行将两个环境变量改为 `1366x768`。启动器为实际应用传入的参数是：
+第二次运行将两个环境变量改为 `1366x768`，使用同一解释器和启动器。启动器为实际应用传入的参数是：
 
 ```text
 v2/app/main.py --dev-isolated-db --dev-file-lab
