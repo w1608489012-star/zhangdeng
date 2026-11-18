@@ -8,6 +8,7 @@ Rectangle {
     property string currentPage: "home"
     property string modeLabel: "演示数据"
     property string modeNotice: "内存中的合成示例"
+    readonly property int navigationItemHeight: Theme.Palette.sidebarItemHeight
     signal navigate(string route)
     color: Theme.Palette.surface
     border.color: Theme.Palette.borderSoft
@@ -25,8 +26,8 @@ Rectangle {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 17
-        spacing: 8
+        anchors.margins: Theme.Palette.sidebarMargin
+        spacing: Theme.Palette.sidebarGap
 
         RowLayout {
             Layout.fillWidth: true
@@ -56,7 +57,7 @@ Rectangle {
             color: Theme.Palette.textFaint
             font.pixelSize: 10
             font.weight: Font.DemiBold
-            Layout.topMargin: 18
+            Layout.topMargin: Theme.Palette.compactDensity ? 10 : 18
             Layout.leftMargin: 8
         }
 
@@ -68,7 +69,7 @@ Rectangle {
                 required property string label
                 objectName: "nav_" + route
                 Layout.fillWidth: true
-                Layout.preferredHeight: 39
+                Layout.preferredHeight: root.navigationItemHeight
                 text: label
                 highlighted: root.currentPage === route
                 leftPadding: 12
@@ -96,13 +97,13 @@ Rectangle {
             color: Theme.Palette.textFaint
             font.pixelSize: 10
             font.weight: Font.DemiBold
-            Layout.topMargin: 14
+            Layout.topMargin: Theme.Palette.compactDensity ? 8 : 14
             Layout.leftMargin: 8
         }
         Button {
             objectName: "nav_all"
             Layout.fillWidth: true
-            Layout.preferredHeight: 39
+            Layout.preferredHeight: root.navigationItemHeight
             text: "▧  全部功能"
             highlighted: root.currentPage === "all"
             leftPadding: 12

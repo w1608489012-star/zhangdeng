@@ -5,20 +5,21 @@ import "../theme" as Theme
 
 Rectangle {
     id: root
+    objectName: "topBar"
     signal openSearch()
     color: Theme.Palette.window
-    implicitHeight: 72
+    implicitHeight: Theme.Palette.topBarHeight
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 25
-        anchors.rightMargin: 25
-        spacing: 16
+        anchors.leftMargin: Theme.Palette.compactDensity ? 16 : 25
+        anchors.rightMargin: Theme.Palette.compactDensity ? 16 : 25
+        spacing: Theme.Palette.compactDensity ? 10 : 16
         Button {
             id: searchButton
             objectName: "topSearchButton"
             Layout.fillWidth: true
             Layout.maximumWidth: 520
-            Layout.preferredHeight: 38
+            Layout.preferredHeight: Theme.Palette.compactDensity ? 34 : 38
             leftPadding: 12
             rightPadding: 12
             contentItem: RowLayout {

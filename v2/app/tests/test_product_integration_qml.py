@@ -25,6 +25,8 @@ if str(REPOSITORY_ROOT / "src") not in sys.path:
 
 from command_nav_bridge import CommandNavigationBridge  # noqa: E402
 from file_search_bridge import FileSearchBridge  # noqa: E402
+from file_rename_preview_bridge import FileRenamePreviewBridge  # noqa: E402
+from file_task_history_bridge import FileTaskHistoryBridge  # noqa: E402
 from plan_preview_bridge import PlanPreviewBridge  # noqa: E402
 from shell_bridge import ShellBridge  # noqa: E402
 from workspace_core_bridge import WorkspaceCoreBridge, create_isolated_bridge  # noqa: E402
@@ -119,6 +121,8 @@ class ProductIntegrationQmlTests(unittest.TestCase):
             shell = ShellBridge()
         command_bridge = CommandNavigationBridge(navigator, core, shell)
         file_bridge = FileSearchBridge(object() if file_enabled else None)
+        file_rename_bridge = FileRenamePreviewBridge(None, file_bridge, shell)
+        file_history_bridge = FileTaskHistoryBridge(None, file_bridge)
         engine = QQmlApplicationEngine()
         warnings = []
         engine.warnings.connect(
@@ -130,6 +134,8 @@ class ProductIntegrationQmlTests(unittest.TestCase):
         engine.rootContext().setContextProperty("planPreview", plan_bridge)
         engine.rootContext().setContextProperty("workspaceHistory", history_bridge)
         engine.rootContext().setContextProperty("fileSearch", file_bridge)
+        engine.rootContext().setContextProperty("fileRenamePreview", file_rename_bridge)
+        engine.rootContext().setContextProperty("fileTaskHistory", file_history_bridge)
         engine.addImportPath(str(APP_ROOT / "qml"))
         engine.load((APP_ROOT / "qml" / "App.qml").as_uri())
         self.assertEqual(warnings, [], "QML warnings: " + " | ".join(warnings))
@@ -145,8 +151,106 @@ class ProductIntegrationQmlTests(unittest.TestCase):
             "navigator": navigator, "engine": engine, "window": window,
             "warnings": warnings,
             "file_bridge": file_bridge,
+            "file_rename_bridge": file_rename_bridge,
+            "file_history_bridge": file_history_bridge,
         }
         return self.session
+
+    def test_settings_status_uses_mode_and_connected_service_state(self):
+        for mode, file_enabled in (
+            ("demo", False),
+            ("isolated_workspace", False),
+            ("isolated_planlab", False),
+            ("isolated_filelab", True),
+        ):
+            with self.subTest(mode=mode):
+                session = self.start_session(mode, file_enabled=file_enabled)
+                self.navigate("settings")
+                QCoreApplication.processEvents()
+                self.assertIn(mode, session["shell"].sessionMode)
+                self.assertEqual(
+                    self.find("settingsPage").property("categoryCount"), 6
+                )
+                workspace_status = self.find("settingsWorkspaceStatus").property("statusText")
+                plan_status = self.find("settingsPlanStatus").property("statusText")
+                file_status = self.find("settingsFileStatus").property("statusText")
+                if mode == "demo":
+                    self.assertIn("默认演示模式", workspace_status)
+                    self.assertIn("尚未接入", plan_status)
+                elif mode == "isolated_workspace":
+                    self.assertIn("当前隔离会话可用", workspace_status)
+                    self.assertIn("尚未接入", plan_status)
+                elif mode == "isolated_planlab":
+                    self.assertIn("当前启动前计划实验可用", plan_status)
+                elif mode == "isolated_filelab":
+                    self.assertIn("临时文件实验可用", file_status)
+
+    def test_appearance_changes_and_reset_only_change_window_preferences(self):
+        session = self.start_session("isolated_workspace")
+        self.navigate("settings")
+        QCoreApplication.processEvents()
+        before_changes = session["core"].tasks.store.connection.total_changes
+        color_before = session["window"].property("color")
+        topbar_before = self.find("topBar").property("height")
+
+        self.click("themeDarkButton")
+        self.click("densityCompactButton")
+        QCoreApplication.processEvents()
+        QTest.qWait(25)
+        self.assertNotEqual(session["window"].property("color"), color_before)
+        self.assertLess(self.find("topBar").property("height"), topbar_before)
+        self.assertEqual(
+            session["core"].tasks.store.connection.total_changes, before_changes
+        )
+
+        self.click("restoreSettingsButton")
+        self.click("cancelRestoreSettings")
+        self.assertEqual(self.find("settingsPage").property("currentTheme"), "dark")
+        self.assertEqual(self.find("settingsPage").property("currentDensity"), "compact")
+        self.click("restoreSettingsButton")
+        self.click("confirmRestoreSettings")
+        QCoreApplication.processEvents()
+        self.assertEqual(self.find("settingsPage").property("currentTheme"), "light")
+        self.assertEqual(self.find("settingsPage").property("currentDensity"), "standard")
+        self.assertEqual(
+            session["core"].tasks.store.connection.total_changes, before_changes
+        )
+
+    def test_settings_navigation_keeps_dirty_draft_and_safely_cancels_pending_plan(self):
+        session = self.start_session("isolated_planlab")
+        self.navigate("workspace")
+        original_id = session["core"].selectedId
+        session["core"].editName("留在当前会话的未保存草稿")
+        self.click("nav_settings")
+        QCoreApplication.processEvents()
+        self.assertEqual(session["shell"].currentPage, "settings")
+        self.assertTrue(session["core"].dirty)
+        self.assertEqual(session["core"].draftName, "留在当前会话的未保存草稿")
+        self.click("nav_workspace")
+        QCoreApplication.processEvents()
+        self.assertEqual(session["shell"].currentPage, "workspace")
+        self.assertEqual(session["core"].selectedId, original_id)
+        self.assertEqual(session["core"].draftName, "留在当前会话的未保存草稿")
+
+        session = self.start_session("isolated_planlab")
+        self.navigate("workspace")
+        plan_workspace_id = session["core"].selectedId
+        self.find("generateLaunchPlan").click()
+        QCoreApplication.processEvents()
+        QTest.qWait(25)
+        self.assertEqual(session["plan"].lifecycle, "awaiting_authorization")
+        self.click("nav_settings")
+        QCoreApplication.processEvents()
+        QTest.qWait(25)
+        self.assertEqual(session["shell"].currentPage, "settings")
+        self.assertEqual(session["plan"].lifecycle, "cancelled")
+        self.assertEqual(len(session["history"].runs), 1)
+        self.assertEqual(session["core"].selectedId, plan_workspace_id)
+        self.click("nav_workspace")
+        QTest.qWait(35)
+        self.assertEqual(session["shell"].currentPage, "workspace")
+        self.assertEqual(session["plan"].lifecycle, "cancelled")
+        self.assertEqual(session["history"].runs[0]["run_state"], "cancelled")
 
     def test_file_home_entry_reflects_explicit_mode_and_enabled_service(self):
         for mode, enabled, expected in (

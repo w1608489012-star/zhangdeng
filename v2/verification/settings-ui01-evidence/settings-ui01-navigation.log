@@ -1,0 +1,8 @@
+test_settings_navigation_keeps_dirty_draft_and_safely_cancels_pending_plan (test_product_integration_qml.ProductIntegrationQmlTests.test_settings_navigation_keeps_dirty_draft_and_safely_cancels_pending_plan) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.602s
+
+OK
+
+EXIT_CODE=0

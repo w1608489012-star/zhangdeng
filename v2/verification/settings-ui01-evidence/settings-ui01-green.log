@@ -1,0 +1,11 @@
+test_mode_and_bridge_statuses_are_truthful_and_reactive (test_settings_ui_qml.SettingsUiQmlTests.test_mode_and_bridge_statuses_are_truthful_and_reactive) ... ok
+test_restore_default_is_confirmed_and_limited_to_session_preferences (test_settings_ui_qml.SettingsUiQmlTests.test_restore_default_is_confirmed_and_limited_to_session_preferences) ... ok
+test_settings_page_has_categories_actual_values_and_full_risk_notice (test_settings_ui_qml.SettingsUiQmlTests.test_settings_page_has_categories_actual_values_and_full_risk_notice) ... ok
+test_theme_and_density_change_shared_window_and_layout (test_settings_ui_qml.SettingsUiQmlTests.test_theme_and_density_change_shared_window_and_layout) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.935s
+
+OK
+
+EXIT_CODE=0

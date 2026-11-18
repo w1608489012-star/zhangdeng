@@ -17,8 +17,8 @@ Rectangle {
     ColumnLayout {
         id: cardColumn
         anchors.fill: parent
-        anchors.margins: 20
-        spacing: 13
+        anchors.margins: Theme.Palette.cardMargin
+        spacing: Theme.Palette.cardSpacing
 
         Label {
             text: root.title
@@ -39,7 +39,7 @@ Rectangle {
         ColumnLayout {
             id: contentColumn
             Layout.fillWidth: true
-            spacing: 12
+            spacing: Theme.Palette.contentSpacing
         }
     }
 }

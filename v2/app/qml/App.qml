@@ -15,6 +15,17 @@ ApplicationWindow {
     minimumHeight: 650
     title: "掌灯 V2 · UI施工候选"
     color: Theme.Palette.window
+    palette.window: Theme.Palette.window
+    palette.windowText: Theme.Palette.textPrimary
+    palette.base: Theme.Palette.surface
+    palette.alternateBase: Theme.Palette.surfaceSoft
+    palette.text: Theme.Palette.textPrimary
+    palette.button: Theme.Palette.surface
+    palette.buttonText: Theme.Palette.textPrimary
+    palette.highlight: Theme.Palette.surfaceAccent
+    palette.highlightedText: Theme.Palette.accentText
+    palette.placeholderText: Theme.Palette.textPlaceholder
+    palette.mid: Theme.Palette.border
     font.family: "Microsoft YaHei"
     property var focusBeforeCommandPalette: null
 
@@ -53,6 +64,7 @@ ApplicationWindow {
             spacing: 0
             TopBar {
                 Layout.fillWidth: true
+                Layout.preferredHeight: Theme.Palette.topBarHeight
                 onOpenSearch: window.openCommandPalette()
             }
             Loader {

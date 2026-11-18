@@ -1,0 +1,6 @@
+Command: git diff --check
+warning: in the working copy of 'v2/app/qml/pages/SettingsPage.qml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v2/app/qml/theme/Palette.qml', LF will be replaced by CRLF the next time Git touches it
+
+Result: PASS
+EXIT_CODE=0

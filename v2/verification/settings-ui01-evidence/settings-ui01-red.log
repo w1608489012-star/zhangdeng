@@ -1,0 +1,43 @@
+test_mode_and_bridge_statuses_are_truthful_and_reactive (test_settings_ui_qml.SettingsUiQmlTests.test_mode_and_bridge_statuses_are_truthful_and_reactive) ... FAIL
+test_restore_default_is_confirmed_and_limited_to_session_preferences (test_settings_ui_qml.SettingsUiQmlTests.test_restore_default_is_confirmed_and_limited_to_session_preferences) ... FAIL
+test_settings_page_has_categories_actual_values_and_full_risk_notice (test_settings_ui_qml.SettingsUiQmlTests.test_settings_page_has_categories_actual_values_and_full_risk_notice) ... FAIL
+test_theme_and_density_change_shared_window_and_layout (test_settings_ui_qml.SettingsUiQmlTests.test_theme_and_density_change_shared_window_and_layout) ... FAIL
+
+======================================================================
+FAIL: test_mode_and_bridge_statuses_are_truthful_and_reactive (test_settings_ui_qml.SettingsUiQmlTests.test_mode_and_bridge_statuses_are_truthful_and_reactive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<REPO>\v2\app\tests\test_settings_ui_qml.py", line 94, in test_mode_and_bridge_statuses_are_truthful_and_reactive
+    self.assertIsNotNone(self.find("settingsWorkspaceStatus"))
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_restore_default_is_confirmed_and_limited_to_session_preferences (test_settings_ui_qml.SettingsUiQmlTests.test_restore_default_is_confirmed_and_limited_to_session_preferences)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<REPO>\v2\app\tests\test_settings_ui_qml.py", line 129, in test_restore_default_is_confirmed_and_limited_to_session_preferences
+    self.assertIsNotNone(self.find("restoreSettingsButton"))
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_settings_page_has_categories_actual_values_and_full_risk_notice (test_settings_ui_qml.SettingsUiQmlTests.test_settings_page_has_categories_actual_values_and_full_risk_notice)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<REPO>\v2\app\tests\test_settings_ui_qml.py", line 81, in test_settings_page_has_categories_actual_values_and_full_risk_notice
+    self.assertIsNotNone(self.find("settingsAppearanceCategory"))
+AssertionError: unexpectedly None
+
+======================================================================
+FAIL: test_theme_and_density_change_shared_window_and_layout (test_settings_ui_qml.SettingsUiQmlTests.test_theme_and_density_change_shared_window_and_layout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<REPO>\v2\app\tests\test_settings_ui_qml.py", line 111, in test_theme_and_density_change_shared_window_and_layout
+    self.assertIsNotNone(self.find("themeDarkButton"))
+AssertionError: unexpectedly None
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.805s
+
+FAILED (failures=4)
+
+EXPECTED_RED_EXIT_CODE=1
