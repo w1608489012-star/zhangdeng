@@ -65,6 +65,8 @@ GitHub tree/blob 回读与提交内容核对：
 - `v2/app/tests/test_file_task_history.py` blob：`b0f0d10ae905c4ecff1776bc6b415874084dd155`，tree 项匹配，远端读取文本与本地内容匹配。
 - 实现 tree API 返回完整、未截断；报告和证据日志均包含在该 tree 中。之后的报告修订为仅报告元数据的后续提交；最终分支 HEAD 与报告提交 SHA 由本次交付回读及最终答复列明。
 
+本地隔离工作树并非原生远端 clone；因 DNS 阻断，它保持在与源 tree 相同的本地合成基线。最后一次 git status --porcelain=v1 已写入 final_checks 日志，显示仅两个允许的源码/测试文件为修改状态、报告为未跟踪文件；证据日志被本地 ignore 规则忽略，但均已作为 blob 纳入远端提交。故本地工作树不宣称 clean；远端内容以已读取的 GitHub commit/tree/blob 为准。
+
 ## 安全边界与未完成项
 
 - 测试只使用隔离 SQLite 与合成 FILE-LAB 夹具；不访问正式数据库或真实个人文件，不执行真实重命名。预览/取消相关验证只作用于合成样本。

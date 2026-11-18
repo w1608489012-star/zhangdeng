@@ -8,3 +8,4 @@ TRACKED_SOURCE_PATHS=v2/app/domain/file_task_history.py, v2/app/tests/test_file_
 SOURCE_SCOPE_OK=True
 REMOTE_IMPLEMENTATION_COMMIT=097409da5ea6eb56e7c88b64af1891e224038202
 REMOTE_IMPLEMENTATION_TREE=83ff33707d53f890b6f32abc32f1dc792fef0b52
+GIT_STATUS_PORCELAIN= M v2/app/domain/file_task_history.py |  M v2/app/tests/test_file_task_history.py | ?? v2/construction/FILE_HISTORY01_FIX02_REPORT.md
