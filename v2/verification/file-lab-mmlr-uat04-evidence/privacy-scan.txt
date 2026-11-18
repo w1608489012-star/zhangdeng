@@ -1,0 +1,5 @@
+Evidence privacy review summary
+- Removed the local checkout root and user-profile Python installation paths from retained logs.
+- Screenshots show only the isolated synthetic FILE-LAB application session.
+- No original absolute file paths, full synthetic identifiers, or audit JSON are included in the screenshots or report.
+- Runtime/database evidence uses synthetic identifiers and counts only.

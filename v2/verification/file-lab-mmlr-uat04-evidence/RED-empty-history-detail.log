@@ -1,0 +1,24 @@
+test_empty_history_detail_does_not_assign_undefined_to_text (test_file_task_history_qml.FileTaskHistoryQmlTests.test_empty_history_detail_does_not_assign_undefined_to_text) ... FAIL
+
+======================================================================
+FAIL: test_empty_history_detail_does_not_assign_undefined_to_text (test_file_task_history_qml.FileTaskHistoryQmlTests.test_empty_history_detail_does_not_assign_undefined_to_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[WORKTREE]\v2\app\tests\test_file_task_history_qml.py", line 154, in test_empty_history_detail_does_not_assign_undefined_to_text
+    self.assertEqual(undefined_text_warnings, [])
+AssertionError: Lists differ: ['file:///[WORKTREE]/[REDACTED] chars]ing'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'file:///[WORKTREE]/v2/app/qml/pages/FilesPage.qml:613:25: Unable to assign [undefined] to QString'
+
++ []
+- ['file:///[WORKTREE]/v2/app/qml/pages/FilesPage.qml:613:25: '
+-  'Unable to assign [undefined] to QString']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.797s
+
+FAILED (failures=1)
+EXIT_CODE=1
+

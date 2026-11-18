@@ -64,6 +64,8 @@ class FileTaskHistoryQmlTests(unittest.TestCase):
         )
         self.history_bridge = FileTaskHistoryBridge(self.history_adapter)
         self.engine = QQmlEngine()
+        self.qml_warnings = []
+        self.engine.warnings.connect(self.qml_warnings.extend)
         context = self.engine.rootContext()
         context.setContextProperty("fileSearch", self.search_bridge)
         context.setContextProperty("fileRenamePreview", self.rename_bridge)
@@ -140,6 +142,17 @@ class FileTaskHistoryQmlTests(unittest.TestCase):
         self.assertTrue(self.rename_adapter.set_rule("prefix", "copy-", ""))
         self.assertTrue(self.rename_adapter.generate_preview(), self.rename_adapter.status)
         self.assertTrue(self.rename_adapter.cancel_preview(), self.rename_adapter.status)
+
+    def test_empty_history_detail_does_not_assign_undefined_to_text(self):
+        QTest.qWait(40)
+        warnings = [warning.toString() for warning in self.qml_warnings]
+        undefined_text_warnings = [
+            warning for warning in warnings
+            if "Unable to assign [undefined] to QString" in warning
+            and "FilesPage.qml" in warning
+        ]
+        self.assertEqual(undefined_text_warnings, [])
+        self.assertEqual(self._item("fileTaskHistoryDetailNotice").property("text"), "")
 
     def test_refresh_and_history_selection_are_reachable_at_both_target_sizes(self):
         self._make_history()

@@ -1,0 +1,21 @@
+F
+======================================================================
+FAIL: test_home_file_entry_reflects_file_lab_mode_and_actual_bridge_state (v2.app.tests.test_product_integration_qml.ProductIntegrationQmlTests.test_home_file_entry_reflects_file_lab_mode_and_actual_bridge_state) (mode='isolated_filelab', enabled=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "[WORKTREE]\v2\app\tests\test_product_integration_qml.py", line 222, in test_home_file_entry_reflects_file_lab_mode_and_actual_bridge_state
+    self.assertEqual(labels, [expected])
+AssertionError: Lists differ: ['��δ����'] != ['��ʱʵ�����']
+
+First differing element 0:
+'��δ����'
+'��ʱʵ�����'
+
+- ['��δ����']
++ ['��ʱʵ�����']
+
+----------------------------------------------------------------------
+Ran 1 test in 2.356s
+
+FAILED (failures=1)
+

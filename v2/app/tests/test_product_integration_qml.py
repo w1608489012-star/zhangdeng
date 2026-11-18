@@ -25,6 +25,7 @@ if str(REPOSITORY_ROOT / "src") not in sys.path:
 
 from command_nav_bridge import CommandNavigationBridge  # noqa: E402
 from plan_preview_bridge import PlanPreviewBridge  # noqa: E402
+from file_search_bridge import FileSearchBridge  # noqa: E402
 from shell_bridge import ShellBridge  # noqa: E402
 from workspace_core_bridge import WorkspaceCoreBridge, create_isolated_bridge  # noqa: E402
 from workspace_history_bridge import WorkspaceHistoryBridge  # noqa: E402
@@ -59,7 +60,7 @@ class ProductIntegrationQmlTests(unittest.TestCase):
         if session["temporary"] is not None:
             session["temporary"].cleanup()
 
-    def start_session(self, mode, *, select_workspace=True):
+    def start_session(self, mode, *, select_workspace=True, file_search_enabled=None):
         self._close_session()
         temporary = None
         core = WorkspaceCoreBridge()
@@ -117,6 +118,11 @@ class ProductIntegrationQmlTests(unittest.TestCase):
             # while keeping the synthetic V1 store and QML harness alive.
             shell = ShellBridge()
         command_bridge = CommandNavigationBridge(navigator, core, shell)
+        if file_search_enabled is None:
+            file_search_enabled = mode == "isolated_filelab"
+        file_search_bridge = FileSearchBridge(
+            object() if file_search_enabled else None, shell,
+        )
         engine = QQmlApplicationEngine()
         warnings = []
         engine.warnings.connect(
@@ -127,6 +133,7 @@ class ProductIntegrationQmlTests(unittest.TestCase):
         engine.rootContext().setContextProperty("commandNav", command_bridge)
         engine.rootContext().setContextProperty("planPreview", plan_bridge)
         engine.rootContext().setContextProperty("workspaceHistory", history_bridge)
+        engine.rootContext().setContextProperty("fileSearch", file_search_bridge)
         engine.addImportPath(str(APP_ROOT / "qml"))
         engine.load((APP_ROOT / "qml" / "App.qml").as_uri())
         self.assertEqual(warnings, [], "QML warnings: " + " | ".join(warnings))
@@ -139,6 +146,7 @@ class ProductIntegrationQmlTests(unittest.TestCase):
             "temporary": temporary, "core": core, "plan_adapter": plan_adapter,
             "history_adapter": history_adapter, "history": history_bridge,
             "plan": plan_bridge, "shell": shell, "command": command_bridge,
+            "file_search": file_search_bridge,
             "navigator": navigator, "engine": engine, "window": window,
             "warnings": warnings,
         }
@@ -191,6 +199,30 @@ class ProductIntegrationQmlTests(unittest.TestCase):
                 self.assertIn("执行", notice)
                 self.assertNotIn("--dev-", notice)
                 self.assertNotIn("--dev-", self.find("sidebarSessionNotice").property("text"))
+
+    def test_home_file_entry_reflects_file_lab_mode_and_actual_bridge_state(self):
+        cases = (
+            ("demo", False, "尚未接入"),
+            ("demo", True, "尚未接入"),
+            ("isolated_workspace", False, "尚未接入"),
+            ("isolated_workspace", True, "尚未接入"),
+            ("isolated_planlab", False, "尚未接入"),
+            ("isolated_planlab", True, "尚未接入"),
+            ("isolated_filelab", False, "尚未接入"),
+            ("isolated_filelab", True, "临时实验可用"),
+        )
+        for mode, enabled, expected in cases:
+            with self.subTest(mode=mode, enabled=enabled):
+                self.start_session(mode, file_search_enabled=enabled)
+                stack = [self.find("quick_files")]
+                labels = []
+                while stack:
+                    candidate = stack.pop()
+                    value = candidate.property("text")
+                    if value in {"尚未接入", "临时实验可用"}:
+                        labels.append(value)
+                    stack.extend(candidate.childItems())
+                self.assertEqual(labels, [expected])
 
     def test_home_uses_saved_version_draft_and_continue_without_database_writes(self):
         session = self.start_session("isolated_workspace")

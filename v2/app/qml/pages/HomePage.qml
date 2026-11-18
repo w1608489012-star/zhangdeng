@@ -284,8 +284,12 @@ Item {
                                     font.weight: Font.DemiBold
                                 }
                                 Label {
-                                    text: entry.route === "workspace" && shell.sessionMode !== "demo"
-                                        ? "继续查看或编辑当前空间" : entry.note
+                                    text: entry.route === "files"
+                                            && shell.sessionMode === "isolated_filelab"
+                                            && fileSearch.enabled
+                                        ? "临时实验可用"
+                                        : entry.route === "workspace" && shell.sessionMode !== "demo"
+                                            ? "继续查看或编辑当前空间" : entry.note
                                     color: Theme.Palette.quickText
                                     font.pixelSize: 10
                                     wrapMode: Text.Wrap

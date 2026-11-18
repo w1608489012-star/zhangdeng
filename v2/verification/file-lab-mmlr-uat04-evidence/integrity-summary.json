@@ -1,0 +1,66 @@
+[
+  {
+    "label": "900x650",
+    "synthetic_file_count_before": 38,
+    "synthetic_file_count_after": 38,
+    "file_manifest_identical": true,
+    "history_read_observations": 20,
+    "independent_db_snapshots_equal": 19,
+    "history_observations_overlapping_other_writes": 1,
+    "overlap_operation": "clear_selection",
+    "overlap_table_deltas": {
+      "task_events": "3→5",
+      "coordination_decisions": "0→1",
+      "permission_audit": "20→21"
+    },
+    "application_connection_total_changes_during_overlap": "68→68",
+    "final_tasks": 2,
+    "final_task_events": 9,
+    "final_file_plans": 1,
+    "final_file_plan_items": 1,
+    "final_permission_audits": 22,
+    "qt_logical_size": [
+      900,
+      650
+    ],
+    "win32_client_rect": [
+      1125,
+      813
+    ],
+    "window_dpi": 120,
+    "cleanup_confirmed": true,
+    "process_exit": 0
+  },
+  {
+    "label": "1366x768",
+    "synthetic_file_count_before": 38,
+    "synthetic_file_count_after": 38,
+    "file_manifest_identical": true,
+    "history_read_observations": 21,
+    "independent_db_snapshots_equal": 20,
+    "history_observations_overlapping_other_writes": 1,
+    "overlap_operation": "clear_selection",
+    "overlap_table_deltas": {
+      "task_events": "3→5",
+      "coordination_decisions": "0→1",
+      "permission_audit": "20→21"
+    },
+    "application_connection_total_changes_during_overlap": "68→68",
+    "final_tasks": 2,
+    "final_task_events": 9,
+    "final_file_plans": 1,
+    "final_file_plan_items": 1,
+    "final_permission_audits": 22,
+    "qt_logical_size": [
+      1366,
+      768
+    ],
+    "win32_client_rect": [
+      1708,
+      960
+    ],
+    "window_dpi": 120,
+    "cleanup_confirmed": true,
+    "process_exit": 0
+  }
+]
