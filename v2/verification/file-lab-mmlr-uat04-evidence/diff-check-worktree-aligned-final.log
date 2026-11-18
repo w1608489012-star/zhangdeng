@@ -1,0 +1,11 @@
+warning: in the working copy of 'v2/app/domain/file_task_history.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v2/app/domain/workspace_coordination.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v2/app/main.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v2/app/tests/test_file_task_history.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v2/app/tests/test_workspace_integration.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'v2/app/tests/test_workspace_integration_qml.py', LF will be replaced by CRLF the next time Git touches it
+v2/app/domain/workspace_coordination.py:86: new blank line at EOF.
+v2/app/main.py:180: new blank line at EOF.
+v2/app/tests/test_workspace_integration.py:219: new blank line at EOF.
+v2/app/tests/test_workspace_integration_qml.py:241: new blank line at EOF.
+EXIT_CODE=2

@@ -1,0 +1,17 @@
+FILE-LAB-MMLR-UAT04 source provenance check
+Remote branch: v2-file-lab-mmlr-uat04
+Remote starting commit: 324826dcf4e9024eda7e3e817ec925f5f3111c93
+Taskbook tree: 529ad96a0c415cfcde14240ea2fe8770961d482b
+Taskbook parent/product base: 57171a95779f7b779047dc07831b4af10d1df1f3
+Local Git checkout metadata: v2-file-history01-readonly-audit at 1cf5d46846ca796e2a7aa6460c2424f6bc408ab5; not a native checkout of the UAT04 branch.
+
+Source comparison scope: 51 v2/app Python, QML and JSON source/fixture files from the recursive taskbook tree, excluding evidence and generated pycache.
+After normalizing Windows line endings for comparison, 47 source files match the remote taskbook tree. The only four differing files are the authorized UAT04 edits:
+- v2/app/qml/pages/HomePage.qml (mode-specific FILE-LAB wording)
+- v2/app/qml/pages/FilesPage.qml (empty history-detail string fallback)
+- v2/app/tests/test_product_integration_qml.py (cross-mode wording tests)
+- v2/app/tests/test_file_task_history_qml.py (empty detail warning regression)
+
+Six worktree files had differed from the stale local Git index. Their normalized content was compared with the GitHub taskbook blobs and matched exactly; these are baseline content already present in the parent tree and are not part of this commit. No V1 files were changed.
+
+The visible runs and tests used this baseline-aligned application source with the four authorized UAT04 changes. Native Git fetch/clone was not available due the environment GitHub DNS resolution failure; remote refs/tree/blobs were verified through the connected GitHub API. This API/source-hash verification is not described as a native clean clone.

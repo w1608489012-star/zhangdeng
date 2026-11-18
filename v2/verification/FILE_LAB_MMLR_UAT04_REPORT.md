@@ -59,7 +59,7 @@ v2/app/main.py --dev-isolated-db --dev-file-lab
 1. 首页“文件工具”说明在 FILE-LAB 功能启用时原先仍说“尚未接入”。`HomePage.qml` 现只在 `isolated_filelab` 且 `fileSearch.enabled` 时显示“临时实验可用”；演示、工作空间、计划实验或 bridge 未启用时仍显示“尚未接入”。跨模式测试覆盖 8 组组合。`RED-home-entry.log`、`GREEN-home-entry-final.log` 保存修复前后结果。1366 首页截图为修复后，900 首页截图为修复前。
 2. 可见运行控制台发现文件历史空详情的 `Label.text` 将 `undefined` 赋给 `QString`。新增 Qt QML 警告回归测试复现，再把空详情绑定改为安全空字符串。`RED-empty-history-detail.log`、`GREEN-empty-history-detail.log` 保存 RED/GREEN。该修正后的完整可见窗口重跑 `NOT_RUN`；自动化 QML 测试通过，之前的可见控制台警告作为修复前证据保留。
 
-本轮未改变页面布局、配色路线或文件权限；未开放重命名执行。工作区里另有 6 个并非本批授权范围的旧 overlay 修改；本次远端提交树严格只包含上述两个 QML 文件、两个相应测试、报告及验收证据，未带入这些 overlay 文件，也未改 V1。
+本轮未改变页面布局、配色路线或文件权限；未开放重命名执行。本地 Git checkout 元数据仍停在 FILE-HISTORY01 分支，但通过远端 tree/blob 核对确认 51 个 V2 Python/QML/JSON 源文件中，除本批授权的 4 个改动外，其余 47 个内容与任务书远端树一致（按 GitHub 源码 blob 规范化 Windows 换行复核）。另 6 个工作树文件与旧本地索引不同，但其规范化内容逐一匹配任务书基线 blob，已经存在于远端父树，未作为本批文件重复提交。详见 `source-baseline-match.txt`。V1 未改。
 
 ## MMLR 四层验收
 
@@ -80,7 +80,7 @@ v2/app/main.py --dev-isolated-db --dev-file-lab
 | V09 回归 | 80 项：50 PASS，30 平台 SKIP，退出码 0 |
 | `compileall -q v2/app` | PASS，退出码 0 |
 | 本批四个授权文件 `git diff --check` | PASS，退出码 0 |
-| 整个旧工作区 `git diff --check` | FAIL（工作区里四个未提交 overlay 文件有 EOF 空行差异；不在本次提交中，详见 `diff-check-worktree-final.log`） |
+| 整个旧工作区 `git diff --check` | FAIL（本地索引仍基于旧分支；与远端基线内容比较时 4 个既有 V2 文件报告 EOF 空行，详见 `diff-check-worktree-aligned-final.log`。本批四文件检查 PASS，且远端对比仅有授权内容差异） |
 
 V1/V09 首次日志中存在模块路径配置错误的尝试，后续使用正确模块根目录重新运行并取得上表结果。原始失败日志保留，不能用其冒充产品缺陷或通过结果。自动化环境使用 `unittest`；未安装依赖。
 
@@ -94,7 +94,7 @@ V1/V09 首次日志中存在模块路径配置错误的尝试，后续使用正�
 - `file-facts-*`：合成目录前后文件事实；`database-facts-*` 与 `integrity-summary.json`：SQLite 独立观察及汇总。
 - `console-1366x768.log`、`console-keyboard.log`：空详情绑定修正前的真实可见窗口日志；`console-900x650.log` 为空日志。
 - `RED-*.log` / `GREEN-*.log`：两个最小修正的失败复现与修复后证据。
-- `v2-full-final.log`、`file-targeted-final.log`、`v1-final-*.log`、`v09-final.log`、`compileall-final.log`、`diff-check-intended-final.log`：最终回归记录。
+- `v2-full-aligned-final.log`、`file-targeted-final.log`、`v1-final-*.log`、`v09-final.log`、`compileall-aligned-final.log`、`diff-check-intended-aligned-final.log`、`diff-check-worktree-aligned-final.log`、`source-baseline-match.txt`：最终回归与源码基线证据。
 - 日志已脱敏本机工作目录与 Python 用户目录。隐私复核摘要在 `privacy-scan.txt`。
 
 ## 遗留状态与边界
