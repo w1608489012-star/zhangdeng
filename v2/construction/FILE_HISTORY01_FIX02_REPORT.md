@@ -83,7 +83,7 @@ GitHub tree/blob 回读与提交内容核对：
 
 - 本轮任务书来自分支 `v2-file-history01-fix02` 当前 HEAD `ef666b3c83ea730d94f27df805ee4ad3b6ddd3d4`，父 SHA 为上轮报告 HEAD `772f71711d884cf72a4926f7c49f982f7d7669d0`。两提交 compare 只有任务书文件新增；本轮开工前报告、领域源码和测试 blob 已从 GitHub 读回，并与隔离工作区内容匹配。
 - 当前 HEAD tree：`34067e302b5415a18343a468b32e3912a87f229e`，完整未截断。开工源码 blob `c88208a29f81814245bd1385956ba52140b8065f`，测试 blob `b0f0d10ae905c4ecff1776bc6b415874084dd155`，原报告 blob `92fc4ed28d87af8082e80356570529c55288bcba`。
-- 只改 `v2/app/domain/file_task_history.py`、`v2/app/tests/test_file_task_history.py`，另更新本报告及本批日志。未改 V1 `main/src/tests`、QML、桥、服务写路径、权限或数据库结构。相对当前远端 HEAD 的准确变更路径以推送后 GitHub compare 为准。
+- 只改 `v2/app/domain/file_task_history.py`、`v2/app/tests/test_file_task_history.py`，另更新本报告及本批日志。未改 V1 `main/src/tests`、QML、桥、服务写路径、权限或数据库结构。推送后 GitHub compare 从开工 HEAD 到实现提交实际显示 16 个路径：领域源码、历史测试、报告及 13 份本轮日志；没有其它路径改动。
 - 环境：Windows 11 build 10.0.26300，既有 `.venv-win11-uat`，Python 3.12.4，PySide6 6.8.3。没有安装依赖或系统工具。
 
 ### 核验修复与 RED → GREEN
@@ -139,4 +139,4 @@ V03B 八项原生重命名失败仍为 `UNRESOLVED`；Windows 人工可见 GUI/D
 
 截至本轮，FIX02 代码层的两个已授权矛盾事件缺口均有真实 RED→GREEN 与指定回归证据，且未发现本轮新增代码阻断；**FIX02 代码层可以结项，交由总控审查**。本批到此停止，不开始 V2-COVERAGE01 或任何新的文件功能施工。
 
-本轮实现提交、父 SHA、tree 与关键 blob SHA及最终远端完整 HEAD 将在推送后写入本节。
+本轮实现提交（代码与本轮证据）：`f2651a5ef12d4d7e7077a10741bcb49074e64873`；父 SHA：`ef666b3c83ea730d94f27df805ee4ad3b6ddd3d4`；tree SHA：`99d8409ee38b33241190c45a47cc813f5bf90603`。源码 blob：`0033ee6b8e8e6f250c6ba89fdfb33f19f91c738e`；测试 blob：`067d9de3e8ebb3a3ae45a38c933e20f03940040e`。远端 ref 与 commit 回读一致，tree 未截断，16 个变更路径的 blob SHA 均与 tree 匹配；源码与测试 blob 读回文本与本地相同。此实现提交为本轮代码最终 SHA。最终报告元数据随后另作报告提交；该报告提交的最终远端完整 HEAD 在最终交付答复中列明。
