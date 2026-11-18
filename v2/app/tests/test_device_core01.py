@@ -175,14 +175,19 @@ class DeviceMonitorTests(unittest.TestCase):
         self.assertIn("采样失败", bridge.statusSummary)
         bridge.shutdown()
 
-    def test_profile_refresh_keeps_automatic_provenance_and_omits_manual_target_note(self):
+    def test_profile_refresh_preserves_sources_and_marks_missing_facts_unknown(self):
         sampler = SyntheticSampler()
         bridge = self.make_bridge(lambda: sampler)
         self.assertEqual(bridge.profileFacts, [])
         bridge.refreshProfile()
         self.assertGreaterEqual(len(bridge.profileFacts), 1)
-        self.assertTrue(all(row["provenance"] == "automatic" for row in bridge.profileFacts))
-        self.assertTrue(all("source_label" in row for row in bridge.profileFacts))
+        self.assertTrue(any(row["provenance"] == "automatic" for row in bridge.profileFacts))
+        self.assertTrue(all(row["provenance"] in {"automatic", "unknown"} for row in bridge.profileFacts))
+        automatic = [row for row in bridge.profileFacts if row["provenance"] == "automatic"]
+        self.assertTrue(all("source_label" in row for row in automatic))
+        unavailable = [row for row in bridge.profileFacts if row["provenance"] == "unknown"]
+        self.assertTrue(unavailable)
+        self.assertTrue(all(row["refresh_state"] == "unavailable" for row in unavailable))
         self.assertNotIn(TARGET_MODEL_KEY, {row["key"] for row in bridge.profileFacts})
         self.assertEqual(sampler.calls, 0)
         bridge.shutdown()

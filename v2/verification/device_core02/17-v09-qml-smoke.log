@@ -1,0 +1,26 @@
+{
+  "schema": "zhangdeng_v2_v09_qt_smoke_1",
+  "platform": "win32",
+  "qt_platform": "offscreen",
+  "qt_backend": "software",
+  "window": "QQuickWindow",
+  "checks": [
+    "qml_engine_loaded",
+    "native_qquick_window_instantiated",
+    "four_pages_instantiated",
+    "navigate_v09_page_home",
+    "navigate_v09_page_workspace",
+    "navigate_v09_page_files",
+    "navigate_v09_page_settings",
+    "workspace_edit_save_preview_bindings",
+    "search_preview_confirm_bindings",
+    "theme_density_reset_bindings",
+    "cancel_status_binding",
+    "no_qml_engine_warnings"
+  ],
+  "passed": 12,
+  "failed": 0,
+  "real_file_operations": false,
+  "interactive_windows11_uat": "NOT_RUN"
+}
+EXIT_CODE=0

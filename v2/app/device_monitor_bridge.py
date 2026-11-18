@@ -47,6 +47,7 @@ class DeviceMonitorBridge(QObject):
         self._status = ""
         self._profile_status = "尚未刷新设备档案。"
         self._profile_facts: list[dict[str, str]] = []
+        self._health_operation_status = "本批只记录用户主动提交的观察，不诊断或确认故障。"
         self._last_sample_time = ""
         self._cpu_text = "等待采样"
         self._frequency_text = "等待采样"
@@ -167,6 +168,10 @@ class DeviceMonitorBridge(QObject):
     def profileFacts(self) -> list[dict[str, str]]:
         return list(self._profile_facts)
 
+    @Property(str, notify=changed)
+    def healthOperationStatus(self) -> str:
+        return self._health_operation_status
+
     def _ensure_session(self):
         if self._closed:
             raise RuntimeError("设备采样会话已关闭")
@@ -233,18 +238,88 @@ class DeviceMonitorBridge(QObject):
             session = self._ensure_session()
             facts, inserted = session.refresh_automatic_facts()
             self._profile_facts = [
-                {**fact, "source_label": self._source_label(fact["source"])}
+                {
+                    **fact,
+                    "source_label": self._source_label(fact.get("source", "")),
+                    "current_source_label": self._source_label(fact.get("current_source", "")),
+                    "refresh_label": self._freshness_label(fact.get("refresh_state", "")),
+                }
                 for fact in facts
             ]
-            if inserted:
-                self._profile_status = f"已读取并记录 {inserted} 项自动设备事实；来源与时间随记录保存。"
-            elif facts:
-                self._profile_status = "本次读取未发现变化；保留已记录的自动设备事实。"
-            else:
-                self._profile_status = "本次没有可保存的自动设备事实；未知项保持未知。"
+            counts = {state: sum(1 for fact in facts if fact.get("refresh_state") == state)
+                      for state in ("current_new", "current_changed", "current_unchanged",
+                                    "historical_unverified", "unavailable", "current_invalid")}
+            self._profile_status = (
+                f"本次读取 {counts['current_new'] + counts['current_changed'] + counts['current_unchanged']} 项成功；"
+                f"{counts['current_unchanged']} 项未变化，{inserted} 项新增记录；"
+                f"{counts['historical_unverified']} 项仅保留历史值，{counts['unavailable']} 项仍未知。"
+            )
         except Exception as exc:
-            self._profile_status = f"设备档案刷新失败：{type(exc).__name__}；已有记录保留。"
+            if self._session is not None and not self._closed:
+                try:
+                    stale_facts = self._session.latest_automatic_facts_unverified()
+                    self._profile_facts = [
+                        {
+                            **fact,
+                            "source_label": self._source_label(fact.get("source", "")),
+                            "current_source_label": "",
+                            "refresh_label": self._freshness_label("historical_unverified"),
+                        }
+                        for fact in stale_facts
+                    ]
+                except Exception:
+                    self._profile_facts = [
+                        {
+                            **fact,
+                            "refresh_state": "historical_unverified",
+                            "refresh_label": self._freshness_label("historical_unverified"),
+                            "current_source_label": "",
+                        }
+                        for fact in self._profile_facts
+                    ]
+            self._profile_status = (
+                f"设备档案刷新失败（{type(exc).__name__}）；显示的历史值未经本次确认。"
+            )
         self.changed.emit()
+
+    @Slot(str, str, str, str, result=int)
+    def createManualObservation(
+        self, title: str, category: str, details: str, observation_note: str
+    ) -> int:
+        if not self._enabled or self._closed:
+            self._health_operation_status = "当前会话未启用隔离设备实验；没有创建记录。"
+            self.changed.emit()
+            return 0
+        try:
+            case_id = self._ensure_session().create_manual_observation(
+                title, category, details, observation_note
+            )
+            self._health_operation_status = (
+                "人工观察与笔记已写入本次隔离数据库；记录状态为待观察，不代表确诊。"
+            )
+        except Exception as exc:
+            case_id = int(getattr(exc, "case_id", 0) or 0)
+            if case_id:
+                self._health_operation_status = (
+                    "人工观察已创建，但笔记保存失败；记录仍保留，可从列表查看。"
+                )
+            else:
+                self._health_operation_status = (
+                    f"观察记录未能保存（{type(exc).__name__}）；未确认或诊断设备问题。"
+                )
+        self.changed.emit()
+        return case_id
+
+    @staticmethod
+    def _freshness_label(state: str) -> str:
+        return {
+            "current_new": "本次读取成功 · 首次记录",
+            "current_changed": "本次读取成功 · 数值已变化",
+            "current_unchanged": "本次读取成功 · 数值未变化",
+            "historical_unverified": "历史值 · 本次未取得或刷新失败",
+            "unavailable": "本次未取得 · 暂无历史记录",
+            "current_invalid": "本次读取值无效",
+        }.get(str(state), "读取状态未知")
 
     @Slot()
     def shutdown(self) -> None:
@@ -271,7 +346,7 @@ class DeviceMonitorBridge(QObject):
             return "Windows 本机登记信息"
         if "synthetic" in value or "合成" in value:
             return "合成测试来源"
-        return "本机只读接口"
+        return "未归类来源"
 
     def _on_timeout(self) -> None:
         if self._sample_in_progress or self._closed or not self._timer.isActive():
@@ -334,3 +409,4 @@ class DeviceMonitorBridge(QObject):
         if value is None:
             return "不可用"
         return f"{int(value) / (1024 ** 3):.1f} GiB"
+

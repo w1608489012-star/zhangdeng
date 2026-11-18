@@ -1,0 +1,36 @@
+........................................................................ [ 19%]
+..............................................ss........................ [ 39%]
+..................................ssssssssssss.......................... [ 59%]
+.....................ss............FF.F................................. [ 79%]
+........................................................................ [ 99%]
+...                                                                      [100%]
+================================== FAILURES ===================================
+_ test_workflow_attention_reads_real_db_and_persists_no_names_paths_or_private_text _
+tests\test_sb010c_aic03_proactive_coordination.py:302: in test_workflow_attention_reads_real_db_and_persists_no_names_paths_or_private_text
+    _tasks, workflows, _workflow_id, run_id = _make_attention_workflow(tmp_path, store)
+tests\test_sb010c_aic03_proactive_coordination.py:73: in _make_attention_workflow
+    assert WorkflowRunner(store.database_path).run_to_checkpoint(run_id)["state"] == "awaiting_approval"
+E   AssertionError: assert 'queued' == 'awaiting_approval'
+E     - awaiting_approval
+E     + queued
+__ test_route_revalidation_rejects_changed_workflow_state_without_running_it __
+tests\test_sb010c_aic03_proactive_coordination.py:324: in test_route_revalidation_rejects_changed_workflow_state_without_running_it
+    _tasks, workflows, _workflow_id, run_id = _make_attention_workflow(tmp_path, store)
+tests\test_sb010c_aic03_proactive_coordination.py:73: in _make_attention_workflow
+    assert WorkflowRunner(store.database_path).run_to_checkpoint(run_id)["state"] == "awaiting_approval"
+E   AssertionError: assert 'queued' == 'awaiting_approval'
+E     - awaiting_approval
+E     + queued
+_ test_global_pause_and_dnd_suppress_new_candidates_but_show_only_historical_readonly_status _
+tests\test_sb010c_aic03_proactive_coordination.py:376: in test_global_pause_and_dnd_suppress_new_candidates_but_show_only_historical_readonly_status
+    _tasks, _workflows, _workflow_id, _run_id = _make_attention_workflow(tmp_path, store)
+tests\test_sb010c_aic03_proactive_coordination.py:73: in _make_attention_workflow
+    assert WorkflowRunner(store.database_path).run_to_checkpoint(run_id)["state"] == "awaiting_approval"
+E   AssertionError: assert 'queued' == 'awaiting_approval'
+E     - awaiting_approval
+E     + queued
+=========================== short test summary info ===========================
+FAILED tests/test_sb010c_aic03_proactive_coordination.py::test_workflow_attention_reads_real_db_and_persists_no_names_paths_or_private_text
+FAILED tests/test_sb010c_aic03_proactive_coordination.py::test_route_revalidation_rejects_changed_workflow_state_without_running_it
+FAILED tests/test_sb010c_aic03_proactive_coordination.py::test_global_pause_and_dnd_suppress_new_candidates_but_show_only_historical_readonly_status
+3 failed, 344 passed, 16 skipped in 60.43s (0:01:00)

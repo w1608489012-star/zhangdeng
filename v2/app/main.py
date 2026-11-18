@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 import argparse
+import re
 
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QGuiApplication
@@ -38,6 +39,17 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
     return "demo"
 
 
+def parse_window_size(value: str) -> tuple[int, int]:
+    """Parse an optional logical Qt window size for controlled visible checks."""
+    match = re.fullmatch(r"\s*(\d+)\s*[xX×]\s*(\d+)\s*", value)
+    if not match:
+        raise argparse.ArgumentTypeError("窗口尺寸格式应为 WIDTHxHEIGHT")
+    width, height = (int(part) for part in match.groups())
+    if width < 640 or height < 480:
+        raise argparse.ArgumentTypeError("窗口尺寸不能小于 640x480")
+    return width, height
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="掌灯 V2 Qt Quick shell", add_help=False)
     parser.add_argument(
@@ -59,6 +71,12 @@ def main() -> int:
         "--dev-device-lab",
         action="store_true",
         help="enable explicit local read-only device monitoring in a temporary database; requires --dev-isolated-db and excludes other labs",
+    )
+    parser.add_argument(
+        "--dev-window-size",
+        type=parse_window_size,
+        metavar="WIDTHxHEIGHT",
+        help="set the Qt logical window size for a visible isolated check (for example 900x650)",
     )
     options, qt_args = parser.parse_known_args(sys.argv[1:])
     if options.dev_plan_lab and not options.dev_isolated_db:
@@ -87,12 +105,18 @@ def main() -> int:
         else WorkspaceCoreBridge()
     )
     from device_monitor_bridge import DeviceMonitorBridge
+    from device_history_bridge import DeviceHistoryBridge
 
     device_monitor = DeviceMonitorBridge(
         enabled=options.dev_device_lab,
         database_path=workspace_core.isolated_database_path if options.dev_device_lab else None,
     )
     bridge.attach_device_monitor(device_monitor)
+    device_history = DeviceHistoryBridge(
+        enabled=options.dev_device_lab,
+        database_path=workspace_core.isolated_database_path if options.dev_device_lab else None,
+    )
+    bridge.attach_device_history(device_history)
     plan_adapter = None
     history_adapter = None
     if options.dev_isolated_db and options.dev_plan_lab:
@@ -161,6 +185,8 @@ def main() -> int:
     file_search = FileSearchBridge(file_search_adapter, bridge)
     file_rename_preview = FileRenamePreviewBridge(file_rename_adapter, file_search, bridge)
     file_task_history = FileTaskHistoryBridge(file_task_history_adapter, file_search)
+    app.aboutToQuit.connect(device_monitor.pauseMonitoring)
+    app.aboutToQuit.connect(device_history.shutdown)
     app.aboutToQuit.connect(device_monitor.shutdown)
     app.aboutToQuit.connect(plan_preview.shutdown)
     app.aboutToQuit.connect(file_rename_preview.shutdown)
@@ -180,8 +206,17 @@ def main() -> int:
         if not engine.rootObjects():
             print(f"QML load failed: {qml_path}", file=sys.stderr)
             return 2
+        if options.dev_window_size is not None:
+            root = engine.rootObjects()[0]
+            resize = getattr(root, "resize", None)
+            if resize is None:
+                print("QML root does not expose a resizable window", file=sys.stderr)
+                return 3
+            resize(*options.dev_window_size)
         return app.exec()
     finally:
+        device_monitor.pauseMonitoring()
+        device_history.shutdown()
         device_monitor.shutdown()
         file_rename_preview.shutdown()
         file_search.shutdown()

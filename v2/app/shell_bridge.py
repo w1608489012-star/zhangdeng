@@ -60,6 +60,7 @@ class ShellBridge(QObject):
         self._current_page = "home"
         self._navigation_guard = None
         self._device_monitor = None
+        self._device_history = None
 
     @Property(str, notify=changed)
     def sessionMode(self) -> str:
@@ -229,6 +230,94 @@ class ShellBridge(QObject):
     @Property("QVariantList", notify=changed)
     def deviceProfileFacts(self) -> list[dict[str, str]]:
         return self._device_monitor.profileFacts if self._device_monitor is not None else []
+
+    @Property(bool, notify=changed)
+    def deviceHistoryEnabled(self) -> bool:
+        return bool(self._device_history and self._device_history.enabled)
+
+    @Property(bool, notify=changed)
+    def deviceHistoryLoading(self) -> bool:
+        return bool(self._device_history and self._device_history.loading)
+
+    @Property(str, notify=changed)
+    def deviceHistoryStatus(self) -> str:
+        return self._device_history.status if self._device_history is not None else "当前会话未启用设备历史。"
+
+    @Property(str, notify=changed)
+    def deviceHistorySourceLabel(self) -> str:
+        return self._device_history.sourceLabel if self._device_history is not None else "当前模式未启用设备历史"
+
+    @Property("QVariantMap", notify=changed)
+    def deviceTrendSummary(self) -> dict:
+        return self._device_history.trendSummary if self._device_history is not None else {}
+
+    @Property("QVariantList", notify=changed)
+    def deviceHealthCases(self) -> list[dict]:
+        return self._device_history.healthCases if self._device_history is not None else []
+
+    @Property(bool, notify=changed)
+    def deviceHistorySummaryLimited(self) -> bool:
+        return bool(self._device_history and self._device_history.healthCasesLimited)
+
+    @Property(bool, notify=changed)
+    def deviceHistoryDataFresh(self) -> bool:
+        return bool(self._device_history and self._device_history.dataFresh)
+
+    @Property("QVariantMap", notify=changed)
+    def deviceHealthDetail(self) -> dict:
+        return self._device_history.selectedHealthDetail if self._device_history is not None else {}
+
+    @Property(str, notify=changed)
+    def deviceHealthSelectedToken(self) -> str:
+        return self._device_history.selectedHealthToken if self._device_history is not None else ""
+
+    @Property(str, notify=changed)
+    def deviceHealthOperationStatus(self) -> str:
+        return (
+            self._device_monitor.healthOperationStatus
+            if self._device_monitor is not None else
+            "当前会话未启用人工设备观察记录。"
+        )
+
+    def attach_device_history(self, history) -> None:
+        if self._device_history is not None and self._device_history is not history:
+            try:
+                self._device_history.changed.disconnect(self.changed.emit)
+            except (RuntimeError, TypeError):
+                pass
+        self._device_history = history
+        if history is not None:
+            history.changed.connect(self.changed.emit)
+        self.changed.emit()
+
+    @Slot()
+    def refreshDeviceHistory(self) -> None:
+        if self._device_history is not None:
+            self._device_history.refresh()
+
+    @Slot(str)
+    def selectDeviceHealthCase(self, token: str) -> None:
+        if self._device_history is not None:
+            self._device_history.selectHealthCase(token)
+
+    @Slot()
+    def clearDeviceHealthDetail(self) -> None:
+        if self._device_history is not None:
+            self._device_history.clearHealthDetail()
+
+    @Slot(str, str, str, str, result=int)
+    def saveDeviceObservation(
+        self, title: str, category: str, details: str, observation_note: str
+    ) -> int:
+        if self._device_monitor is None:
+            return 0
+        case_id = self._device_monitor.createManualObservation(
+            title, category, details, observation_note
+        )
+        if case_id > 0 and self._device_history is not None:
+            self._device_history.refresh_after_save(case_id)
+        self.changed.emit()
+        return case_id
 
     def attach_device_monitor(self, monitor) -> None:
         if self._device_monitor is not None and self._device_monitor is not monitor:
