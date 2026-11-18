@@ -17,6 +17,29 @@ from .file_search import FileSearchAdapter
 _PAGE_LIMIT = 20
 _FACT_LIMIT = 21
 _ALLOWED_SKILLS = ("file.search", "file.rename")
+_SEARCH_TERMINAL_EVENTS = frozenset({
+    "file_search_completed",
+    "file_search_cancelled",
+    "file_search_failed",
+    "file_execution_gate_rejected",
+})
+_SEARCH_TERMINALS_BY_STATUS = {
+    "completed": frozenset({"file_search_completed"}),
+    "cancelled": frozenset({"file_search_cancelled"}),
+    "failed": frozenset({"file_search_failed", "file_execution_gate_rejected"}),
+}
+_RENAME_TERMINAL_EVENTS = frozenset({
+    "file_plan_cancelled_before_execution",
+    "file_plan_declined",
+    "file_plan_failed_before_claim",
+    "file_plan_authorization_failed",
+    "file_plan_finished",
+    "file_plan_cancelled",
+    "file_plan_runner_failed",
+})
+_RENAME_ADVANCED_EVENTS = _RENAME_TERMINAL_EVENTS | frozenset({
+    "file_plan_approved_waiting",
+})
 _STATUS_LABELS = {
     "pending": "等待中",
     "awaiting_authorization": "等待确认",
@@ -247,6 +270,18 @@ class FileTaskHistoryAdapter:
         audits = facts["audits"]
         if facts["facts_capped"]:
             return "insufficient", "事件或审计超过核验上限，当前信息不足。", {}
+        terminal_events = [
+            event for event in events
+            if event["event_name"] in _SEARCH_TERMINAL_EVENTS
+        ]
+        if status in {"pending", "awaiting_authorization", "running"} and terminal_events:
+            return "inconsistent", "搜索任务仍处于非终态，但已出现终态事件。", {}
+        if len(terminal_events) > 1:
+            return "inconsistent", "搜索任务含有重复或互相矛盾的终态事件。", {}
+        allowed_terminals = _SEARCH_TERMINALS_BY_STATUS.get(status)
+        if (terminal_events and allowed_terminals is not None
+                and terminal_events[0]["event_name"] not in allowed_terminals):
+            return "inconsistent", "搜索任务终态与事件类型不一致。", {}
 
         request_events = [event for event in events if event["event_name"] == "file_search_requested"]
         queued_events = [event for event in events if event["event_name"] == "file_search_queued"]
@@ -418,13 +453,31 @@ class FileTaskHistoryAdapter:
             return "inconsistent", "预览条目索引无法核对。", len(items)
         if item_indices != list(range(len(items))):
             return "inconsistent", "预览条目索引不连续。", len(items)
+        advanced_events = [
+            event for event in events
+            if event["event_name"] in _RENAME_ADVANCED_EVENTS
+        ]
+        if len(advanced_events) > 1:
+            return "inconsistent", "预览任务包含重复或互相矛盾的后续事件。", len(items)
         if status == "awaiting_authorization" and plan["state"] == "awaiting_authorization":
-            if (audits or any(state != "pending" for state in item_states)
+            if (advanced_events
+                    or any(event["event_name"] == "file_plan_approved_waiting" for event in events)
+                    or audits or any(state != "pending" for state in item_states)
                     or any(value != "ready" for value in preflight)):
                 return "inconsistent", "待确认预览与条目或授权审计不一致。", len(items)
             return "verified", f"重命名预览待确认 · {len(items)} 项；没有修改文件。", len(items)
 
         if status == "cancelled" and plan["state"] == "cancelled":
+            if len(advanced_events) == 1:
+                terminal_name = str(advanced_events[0]["event_name"])
+                if terminal_name == "file_plan_declined":
+                    return "insufficient", "拒绝确认路径不在本次核验范围；记录状态未核验。", len(items)
+                if terminal_name == "file_plan_cancelled":
+                    return "insufficient", "记录来自已开始计划的取消路径；本页不核验执行结果。", len(items)
+                if terminal_name != "file_plan_cancelled_before_execution":
+                    return "inconsistent", "取消状态与计划后续事件类型不一致。", len(items)
+            elif len(advanced_events) > 1:
+                return "inconsistent", "取消任务包含多个互相矛盾的后续事件。", len(items)
             cancel_events = [event for event in events
                              if event["event_name"] == "file_plan_cancelled_before_execution"]
             item_cancel_events = [event for event in events if event["event_name"] == "file_item_cancelled"]

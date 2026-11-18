@@ -1,0 +1,15 @@
+Final local checks
+Python: existing Windows UAT virtual environment
+
+COMPILEALL_EXIT_CODE=0
+DIFF_CHECK_EXIT_CODE=0
+TRACKED_CHANGED_PATHS:
+v2/app/domain/file_task_history.py
+v2/app/tests/test_file_task_history.py
+SOURCE_SCOPE_OK=True
+LOG_REDACTION_SCAN_FILES=14
+LOG_REAL_PROFILE_PATH_MATCHES=0
+WORKTREE_STATUS:
+ M v2/app/domain/file_task_history.py
+ M v2/app/tests/test_file_task_history.py
+?? v2/construction/FILE_HISTORY01_FIX02_REPORT.md

@@ -22,6 +22,8 @@ if str(V1_SOURCE) not in sys.path:
 from domain.file_search import FileSearchAdapter  # noqa: E402
 from domain.file_rename_preview import FileRenamePreviewAdapter  # noqa: E402
 from domain.file_task_history import FileTaskHistoryAdapter  # noqa: E402
+from super_brain.file_operations import FileSearchOptions  # noqa: E402
+from super_brain.permissions import PermissionDenied  # noqa: E402
 from file_task_history_bridge import FileTaskHistoryBridge  # noqa: E402
 from file_search_bridge import FileSearchBridge  # noqa: E402
 from shell_bridge import ShellBridge  # noqa: E402
@@ -84,7 +86,10 @@ class FileTaskHistoryAdapterTests(unittest.TestCase):
         self.assertTrue(self.rename.cancel_preview(), self.rename.status)
         return search_task_id, task_id
 
-    def _seed_completed_search(self, task_id, matches, *, created_at=None, target_path=None):
+    def _seed_completed_search(
+        self, task_id, matches, *, created_at=None, target_path=None,
+        terminal_status="completed",
+    ):
         directory_id = int(self.rename_scope.directory_id)
         target_path = str(target_path or self.rename_root)
         self.store.create_task(
@@ -119,16 +124,34 @@ class FileTaskHistoryAdapterTests(unittest.TestCase):
             "scanned_entries": matches,
             "skipped_links": 0,
             "error_count": 0,
-            "cancelled": False,
+            "cancelled": terminal_status == "cancelled",
             "truncated": False,
             "page": 1,
             "page_size": 20,
         }
+        terminal_events = {
+            "completed": "file_search_completed",
+            "cancelled": "file_search_cancelled",
+            "failed": "file_search_failed",
+        }
         self.store.transition_task(
-            task_id, "completed", event_name="file_search_completed",
-            result=result, details=result,
+            task_id, terminal_status, event_name=terminal_events[terminal_status],
+            result=({"error": "synthetic failure"} if terminal_status == "failed" else result),
+            details=result if terminal_status != "failed" else {"error": "synthetic failure"},
         )
         return result
+
+    def _inject_task_event(self, task_id, event_name, *, status, previous_status=None, details=None):
+        self.store._insert_task_event(
+            task_id, previous_status, status, event_name,
+            datetime.now(timezone.utc).isoformat(), details or {},
+        )
+
+    def _entry_for_task(self, task_id):
+        return next(
+            entry for entry in self.history.entries
+            if self.history._keys[entry["selection_key"]][0] == task_id
+        )
 
     def _history_entry(self, skill):
         kind = "文件搜索" if skill == "file.search" else "重命名预览"
@@ -292,6 +315,218 @@ class FileTaskHistoryAdapterTests(unittest.TestCase):
         self.assertEqual(len(self.history.entries), 1)
         self.assertFalse(self.history.has_more)
         self.assertIn("匹配 7 项", self.history.entries[0]["summary"])
+
+    def test_search_completion_does_not_override_conflicting_terminal_events(self):
+        conflicts = (
+            "file_search_cancelled",
+            "file_search_failed",
+            "file_execution_gate_rejected",
+        )
+        for index, event_name in enumerate(conflicts):
+            with self.subTest(conflict=event_name):
+                task_id = f"search-terminal-conflict-{index}"
+                self._seed_completed_search(task_id, 4)
+                self._inject_task_event(
+                    task_id, event_name, status="cancelled" if event_name == "file_search_cancelled" else "failed",
+                    previous_status="running",
+                    details={
+                        "directory_id": int(self.rename_scope.directory_id),
+                        "absolute_path": "C:/synthetic/private/file.txt",
+                        "sensitive_note": "synthetic private event text",
+                        "task_id": task_id,
+                    },
+                )
+
+        self.assertTrue(self.history.refresh())
+        for index, event_name in enumerate(conflicts):
+            task_id = f"search-terminal-conflict-{index}"
+            entry = self._entry_for_task(task_id)
+            self.assertEqual(entry["verification"], "inconsistent", event_name)
+
+    def test_cancelled_search_with_completion_event_is_not_verified(self):
+        task_id = "cancelled-search-with-completion"
+        self._seed_completed_search(task_id, 2, terminal_status="cancelled")
+        self._inject_task_event(
+            task_id, "file_search_completed", status="completed",
+            previous_status="running", details={"directory_id": int(self.rename_scope.directory_id)},
+        )
+        self.assertTrue(self.history.refresh())
+        self.assertEqual(self._entry_for_task(task_id)["verification"], "inconsistent")
+
+    def test_duplicate_search_terminal_is_not_verified(self):
+        task_id = "search-duplicate-completion"
+        self._seed_completed_search(task_id, 2)
+        self._inject_task_event(
+            task_id, "file_search_completed", status="completed",
+            previous_status="running", details={"directory_id": int(self.rename_scope.directory_id)},
+        )
+        self.assertTrue(self.history.refresh())
+        self.assertEqual(self._entry_for_task(task_id)["verification"], "inconsistent")
+
+    def test_pending_and_running_searches_with_premature_terminal_events_are_not_verified(self):
+        directory_id = int(self.rename_scope.directory_id)
+        for task_id, target_status in (
+            ("pending-search-terminal-event", "pending"),
+            ("running-search-terminal-event", "running"),
+        ):
+            self.store.create_task(task_id, "file.search", origin="user", target_path=str(self.rename_root))
+            self.store.transition_task(
+                task_id, "awaiting_authorization", event_name="file_search_requested",
+                details={"directory_id": directory_id, "recursive": False},
+            )
+            self.store.record_permission_decision(
+                task_id=task_id, skill_id="file.search", permission="filesystem.search",
+                target_id=None, action="user_search_request", decision="approved",
+                reason="synthetic request", details={"directory_id": directory_id},
+            )
+            self.store.transition_task(
+                task_id, "pending", event_name="file_search_queued",
+                authorization_decision="approved", details={"directory_id": directory_id},
+            )
+            if target_status == "running":
+                self.store.transition_task(
+                    task_id, "running", event_name="file_search_claimed",
+                    details={"directory_id": directory_id},
+                )
+                self.store.record_permission_decision(
+                    task_id=task_id, skill_id="file.search", permission="filesystem.search",
+                    target_id=None, action="execution_gate", decision="approved",
+                    reason="synthetic gate", details={"directory_id": directory_id},
+                )
+            self._inject_task_event(
+                task_id, "file_search_completed", status="completed",
+                previous_status="running", details={"directory_id": directory_id},
+            )
+
+        self.assertTrue(self.history.refresh())
+        for task_id in ("pending-search-terminal-event", "running-search-terminal-event"):
+            self.assertNotEqual(self._entry_for_task(task_id)["verification"], "verified")
+
+    def test_legal_search_terminal_sequences_remain_verified(self):
+        for index, task_status in enumerate(("completed", "cancelled", "failed")):
+            task_id = f"legal-search-terminal-{index}"
+            self._seed_completed_search(task_id, 1, terminal_status=task_status)
+            self.assertTrue(self.history.refresh())
+            self.assertEqual(self._entry_for_task(task_id)["verification"], "verified")
+
+    def test_v1_execution_gate_rejection_remains_a_valid_failed_search_record(self):
+        request = self.core.tasks.prepare_file_search(
+            int(self.rename_scope.directory_id), FileSearchOptions(),
+        )
+        self.core.tasks.set_file_directory_grant(
+            int(self.rename_scope.directory_id), "file.search", "filesystem.search", False,
+        )
+        with self.assertRaises(PermissionDenied):
+            self.core.tasks.permissions.claim_file_search(request.authorization)
+
+        task_id = str(request.authorization.task_id)
+        self.assertEqual(self.store.get_task(task_id)["status"], "failed")
+        self.assertTrue(self.history.refresh())
+        entry = self._entry_for_task(task_id)
+        self.assertEqual(entry["verification"], "verified")
+        self.assertEqual(entry["task_status"], "未完成")
+
+    def test_select_rechecks_new_search_conflict_without_writing_or_leaking_event_details(self):
+        task_id = "search-conflict-after-list"
+        self._seed_completed_search(task_id, 5)
+        before_files = self._file_facts(self.rename_root)
+        self.assertTrue(self.history.refresh())
+        entry = self._entry_for_task(task_id)
+        self.assertEqual(entry["verification"], "verified")
+        self._inject_task_event(
+            task_id, "file_search_cancelled", status="cancelled",
+            previous_status="running",
+            details={
+                "directory_id": int(self.rename_scope.directory_id),
+                "absolute_path": "C:/synthetic/private/file.txt",
+                "sensitive_note": "synthetic private event text",
+                "task_id": task_id,
+            },
+        )
+        changes_before_read = self.store.connection.total_changes
+        tasks_before_read = self.store.connection.execute("SELECT count(*) FROM tasks").fetchone()[0]
+        events_before_read = self.store.connection.execute(
+            "SELECT count(*) FROM task_events WHERE task_id = ?", (task_id,),
+        ).fetchone()[0]
+
+        self.assertTrue(self.history.select_entry(entry["selection_key"]))
+        detail = self.history.selected_detail
+        self.assertEqual(detail["verification"], "inconsistent")
+        exposed = repr(self.history.entries) + repr(detail)
+        self.assertNotIn(task_id, exposed)
+        self.assertNotIn("C:/synthetic/private/file.txt", exposed)
+        self.assertNotIn("synthetic private event text", exposed)
+        self.assertEqual(self.store.connection.total_changes, changes_before_read)
+        self.assertEqual(self.store.connection.execute("SELECT count(*) FROM tasks").fetchone()[0], tasks_before_read)
+        self.assertEqual(
+            self.store.connection.execute(
+                "SELECT count(*) FROM task_events WHERE task_id = ?", (task_id,),
+            ).fetchone()[0],
+            events_before_read,
+        )
+        self.assertEqual(self._file_facts(self.rename_root), before_files)
+
+    def test_pending_rename_with_cancel_terminal_event_is_not_verified(self):
+        self._run_search()
+        rows = {row["name"]: row for row in self.search.results}
+        self.assertTrue(self.search.toggle_result_selection(rows["alpha.txt"]["selection_key"], True))
+        self.assertTrue(self.rename.set_rule("prefix", "copy-", ""))
+        self.assertTrue(self.rename.generate_preview(), self.rename.status)
+        task_id = str(self.rename._active.task_id)
+        plan_id = str(self.rename._active.plan_id)
+        self._inject_task_event(
+            task_id, "file_plan_cancelled_before_execution", status="cancelled",
+            previous_status="awaiting_authorization", details={"plan_id": plan_id},
+        )
+        self.assertTrue(self.history.refresh())
+        self.assertEqual(self._entry_for_task(task_id)["verification"], "inconsistent")
+        self.assertTrue(self.rename.cancel_preview(), self.rename.status)
+
+    def test_cancelled_rename_with_decline_terminal_event_is_not_verified(self):
+        _search_task, task_id = self._run_cancelled_preview()
+        plan_id = str(self.store.file_operation_plan(task_id)["plan_id"])
+        self._inject_task_event(
+            task_id, "file_plan_declined", status="cancelled",
+            previous_status="awaiting_authorization", details={"plan_id": plan_id},
+        )
+        self.assertTrue(self.history.refresh())
+        entry = self._entry_for_task(task_id)
+        self.assertNotEqual(entry["verification"], "verified")
+
+    def test_duplicate_rename_cancel_terminal_event_is_not_verified(self):
+        _search_task, task_id = self._run_cancelled_preview()
+        plan_id = str(self.store.file_operation_plan(task_id)["plan_id"])
+        self._inject_task_event(
+            task_id, "file_plan_cancelled_before_execution", status="cancelled",
+            previous_status="awaiting_authorization", details={"plan_id": plan_id},
+        )
+        self.assertTrue(self.history.refresh())
+        entry = self._entry_for_task(task_id)
+        self.assertEqual(entry["verification"], "inconsistent")
+
+    def test_v1_declined_confirmation_is_not_claimed_as_verified_cancel_history(self):
+        self._run_search()
+        row = next(row for row in self.search.results if row["name"] == "alpha.txt")
+        self.assertTrue(self.search.toggle_result_selection(row["selection_key"], True))
+        self.assertTrue(self.rename.set_rule("prefix", "copy-", ""))
+        self.assertTrue(self.rename.generate_preview(), self.rename.status)
+        task_id = str(self.rename._active.task_id)
+        self.assertIsNone(self.core.tasks.approve_file_rename(task_id, user_confirmed=False))
+        self.assertTrue(self.history.refresh())
+        entry = self._entry_for_task(task_id)
+        self.assertEqual(entry["verification"], "insufficient")
+        self.assertIn("不在本次核验范围", entry["summary"])
+
+    def test_failed_rename_preview_before_claim_remains_unverified(self):
+        self._run_search()
+        row = next(row for row in self.search.results if row["name"] == "alpha.txt")
+        self.assertTrue(self.search.toggle_result_selection(row["selection_key"], True))
+        self.assertTrue(self.rename.set_rule("prefix", "copy-", ""))
+        self.assertTrue(self.rename.generate_preview(), self.rename.status)
+        task_id = str(self.rename._active.task_id)
+        self.core.tasks.fail_file_plan_before_claim(task_id, "synthetic authorization recheck failure")
+        self.assertTrue(self.history.refresh())
+        self.assertNotEqual(self._entry_for_task(task_id)["verification"], "verified")
 
     def test_more_than_twenty_owned_records_sets_has_more_after_scope_filter(self):
         now = datetime.now(timezone.utc)

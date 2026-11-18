@@ -1,0 +1,23 @@
+test_cancel_waits_for_v1_cancelled_terminal_state (test_file_search.FileSearchAdapterTests.test_cancel_waits_for_v1_cancelled_terminal_state) ... ok
+test_close_joins_worker_before_temporary_resources_are_removed (test_file_search.FileSearchAdapterTests.test_close_joins_worker_before_temporary_resources_are_removed) ... ok
+test_directory_refresh_and_editing_search_conditions_do_not_create_tasks (test_file_search.FileSearchAdapterTests.test_directory_refresh_and_editing_search_conditions_do_not_create_tasks) ... ok
+test_directory_replacement_is_detected_before_request_preparation (test_file_search.FileSearchAdapterTests.test_directory_replacement_is_detected_before_request_preparation) ... ok
+test_disabled_and_revoked_directories_are_rejected_without_search_task (test_file_search.FileSearchAdapterTests.test_disabled_and_revoked_directories_are_rejected_without_search_task) ... ok
+test_duplicate_start_cannot_replace_an_uncollected_worker (test_file_search.FileSearchAdapterTests.test_duplicate_start_cannot_replace_an_uncollected_worker) ... ok
+test_empty_results_are_not_reported_as_global_absence (test_file_search.FileSearchAdapterTests.test_empty_results_are_not_reported_as_global_absence) ... ok
+test_execution_audit_mismatch_prevents_success_results (test_file_search.FileSearchAdapterTests.test_execution_audit_mismatch_prevents_success_results) ... ok
+test_leaving_page_invalidates_and_drops_the_previous_generation (test_file_search.FileSearchAdapterTests.test_leaving_page_invalidates_and_drops_the_previous_generation) ... ok
+test_nonrecursive_grant_does_not_return_child_items (test_file_search.FileSearchAdapterTests.test_nonrecursive_grant_does_not_return_child_items) ... ok
+test_paging_researches_and_creates_a_new_v1_task (test_file_search.FileSearchAdapterTests.test_paging_researches_and_creates_a_new_v1_task) ... ok
+test_real_v1_prepare_claim_finish_search_filters_and_keeps_fixture_metadata_unchanged (test_file_search.FileSearchAdapterTests.test_real_v1_prepare_claim_finish_search_filters_and_keeps_fixture_metadata_unchanged) ... ok
+test_revoke_between_prepare_and_v1_claim_fails_without_results (test_file_search.FileSearchAdapterTests.test_revoke_between_prepare_and_v1_claim_fails_without_results) ... ok
+test_scheduling_wait_stays_pending_and_does_not_auto_retry (test_file_search.FileSearchAdapterTests.test_scheduling_wait_stays_pending_and_does_not_auto_retry) ... ok
+test_symlink_entry_is_never_returned (test_file_search.FileSearchAdapterTests.test_symlink_entry_is_never_returned) ... skipped 'Windows policy does not allow creating a synthetic symlink here: OSError'
+test_truncated_scan_and_partial_errors_are_reported_as_counts (test_file_search.FileSearchAdapterTests.test_truncated_scan_and_partial_errors_are_reported_as_counts) ... ok
+test_v1_worker_failure_is_not_reported_as_empty_success_or_raw_error (test_file_search.FileSearchAdapterTests.test_v1_worker_failure_is_not_reported_as_empty_success_or_raw_error) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 7.003s
+
+OK (skipped=1)
+EXIT_CODE=0

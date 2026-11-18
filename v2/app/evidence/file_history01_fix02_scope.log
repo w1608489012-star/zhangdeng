@@ -1,0 +1,22 @@
+FILE_HISTORY01_FIX02 scope and baseline verification
+
+Remote task branch HEAD before work: 9e56905d570284368c9235d053a01a3beaef3e9c
+Remote task branch tree: 9bea97d5e4aa333935f8f477c22f91847480f8a5
+Specified source baseline: 685235acb210ed1155a7a34757a10959d26f17ef
+Specified source tree: 43b91c16f2508ed5806b3dbb1d3ba12a0d0248d0
+
+Tree comparison: the task branch tree differs from the source baseline only by the assigned task document. Source and test blobs therefore match the baseline.
+Local isolated worktree: initial tree 43b91c16f2508ed5806b3dbb1d3ba12a0d0248d0; clean before changes. Its local commit identity is synthetic and is not treated as the remote commit SHA.
+Baseline blobs:
+v2/app/domain/file_task_history.py df2e06cf15d1dda30b2e678f76251c891fffe1be
+v2/app/tests/test_file_task_history.py 3832f69a2db39db2470b3404ece7813b102419d8
+src/super_brain/tasking.py 90cfd8ab2158d5683dde5030ac4d72e812446816
+src/super_brain/file_operations.py ede31e80300b7c4e62bc92016a5c2e67aee431c0
+tests/test_sb005b_quick_commands.py 80865740fafb225ce6b0962bc2d831df908ff030
+tests/test_v03c.py a3796ac387032bd427bf8ef4db3cc6a85cc1854d
+tests/test_v04c.py 3e1a133da197fe4895b0eb5779116bdcf6d5b4fb
+
+Permitted source changes: v2/app/domain/file_task_history.py and v2/app/tests/test_file_task_history.py. V1 src/ and tests/ unchanged. V2 UI, search adapter, rename-preview adapter, bridge and database schema unchanged.
+Only tested data: the V2 test harness's disposable SQLite database and synthetic FILE-LAB directory. No real rename or Windows GUI was run.
+Log redaction scan: PASS; no repository or user-profile absolute paths remain in submitted logs.
+Compileall: PASS. git diff --check: PASS.
