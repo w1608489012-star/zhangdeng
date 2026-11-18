@@ -125,6 +125,18 @@ class WorkspaceIntegrationTests(unittest.TestCase):
         self.assertEqual(self.plan_adapter.lifecycle, "awaiting_authorization")
         self.assertEqual(self.store.connection.total_changes, before)
 
+    def test_verified_cancel_clears_obsolete_unresolved_plan_switch_warning(self):
+        self.plan_bridge.generate()
+        self.assertFalse(self.core.selectWorkspace(self.workspace_b))
+        self.assertIn("存在未解决的启动前计划", self.core.status)
+
+        self.plan_bridge.cancelPlan()
+
+        self.assertEqual(self.plan_adapter.lifecycle, "cancelled")
+        self.assertFalse(self.core.status.startswith("存在未解决的启动前计划"))
+        self.assertTrue(self.history_adapter.select_run(0, expected_workspace_id=self.workspace_a))
+        self.assertEqual(self.history_adapter.detail.consistency, "verified_cancelled")
+
     def test_unknown_cancel_remains_a_switch_blocker_without_retry(self):
         self.plan_adapter.generate()
         with patch.object(
@@ -204,3 +216,4 @@ class WorkspaceIntegrationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

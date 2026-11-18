@@ -1,0 +1,9 @@
+{"duplicate_id_sha256": "b254bbbe53879a8600c8b06756075a8ae60f0c50f8a503c681a7c6422cf20512", "duplicate_items": 0, "event": "seed", "same_display_name": true, "target_id_sha256": "5607699f4416fe21658f67e0555ac0942e5684393dfa730b87ab7f87898cf615", "target_items": 2, "temp_root_relative": "v2/verification/workspace-mmlr-uat03-evidence/isolated-temp"}
+{"event": "qt_window_size_requested", "qml_size": [900, 650], "requested": [900, 650]}
+{"accepted": true, "draft_dirty": false, "editor_id_matches_plan_target": true, "event": "workspace_select", "selected_matches_duplicate": false, "selected_matches_plan_target": true}
+{"detail_present": false, "event": "history_refresh", "read_only": true, "read_only_total_changes_after": 34, "read_only_total_changes_before": 34, "run_count": 0, "workspace_matches_plan_target": true}
+{"detail_present": false, "event": "history_refresh", "read_only": true, "read_only_total_changes_after": 50, "read_only_total_changes_before": 50, "run_count": 1, "workspace_matches_plan_target": true}
+{"detail_present": false, "event": "history_refresh", "read_only": true, "read_only_total_changes_after": 56, "read_only_total_changes_before": 56, "run_count": 1, "workspace_matches_plan_target": true}
+{"accepted": true, "detail_consistency": "verified_cancelled", "detail_present": true, "event": "history_detail", "read_only": true, "read_only_total_changes_after": 56, "read_only_total_changes_before": 56, "workspace_matches_plan_target": true}
+{"database_removed": true, "event": "cleanup", "table_counts_before_shutdown": {"permission_audit": 10, "task_events": 3, "tasks": 1, "workspace_runs": 1}, "temp_root_removed": true}
+

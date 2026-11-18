@@ -1,0 +1,5 @@
+compileall_exit=0
+git_diff_check_exit=0
+PYTHONUTF8=
+python=Python 3.12.4
+

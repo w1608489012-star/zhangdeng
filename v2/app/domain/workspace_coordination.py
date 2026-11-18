@@ -6,6 +6,10 @@ import threading
 from typing import Any, Callable
 
 
+_UNRESOLVED_SWITCH_NOTICE = "存在未解决的启动前计划；请先取消并核查该计划，不能直接切换工作空间。"
+_CANCELLED_SWITCH_NOTICE = "启动前计划已核验取消；现在可以安全切换工作空间。"
+
+
 class WorkspaceCoordinator:
     """Coordinate editor selection with a single plan and read-only history."""
 
@@ -16,6 +20,7 @@ class WorkspaceCoordinator:
         history_bridge: Any | None = None,
         *,
         plan_view_changed: Callable[[], None] | None = None,
+        workspace_status_changed: Callable[[], None] | None = None,
     ) -> None:
         if plan_adapter.editor is not editor:
             raise ValueError("WorkspaceCoordinator and PlanPreviewAdapter must share WorkspaceEditor")
@@ -26,6 +31,7 @@ class WorkspaceCoordinator:
         self.plan_adapter = plan_adapter
         self.history_bridge = history_bridge
         self._plan_view_changed = plan_view_changed
+        self._workspace_status_changed = workspace_status_changed
         self._owner_thread = threading.get_ident()
 
     def select_workspace(self, workspace_id: str) -> bool:
@@ -40,9 +46,7 @@ class WorkspaceCoordinator:
             return self.editor.select_workspace(target_id)
 
         if self.plan_adapter.has_unresolved_plan:
-            self.editor.status = (
-                "存在未解决的启动前计划；请先取消并核查该计划，不能直接切换工作空间。"
-            )
+            self.editor.status = _UNRESOLVED_SWITCH_NOTICE
             return False
 
         if not self.editor.select_workspace(target_id):
@@ -65,7 +69,18 @@ class WorkspaceCoordinator:
                 selected_id = self.editor.selected_workspace_id or ""
                 if selected_id:
                     self.history_bridge.refreshForWorkspace(selected_id)
+            self._clear_verified_cancel_switch_notice()
+
+    def _clear_verified_cancel_switch_notice(self) -> None:
+        if self.plan_adapter.lifecycle not in {"cancelled", "partial_cancelled"}:
+            return
+        if self.editor.status != _UNRESOLVED_SWITCH_NOTICE:
+            return
+        self.editor.status = _CANCELLED_SWITCH_NOTICE
+        if self._workspace_status_changed is not None:
+            self._workspace_status_changed()
 
     def _assert_owner_thread(self) -> None:
         if threading.get_ident() != self._owner_thread:
             raise RuntimeError("工作空间切换协调仅允许在创建它的界面线程运行。")
+

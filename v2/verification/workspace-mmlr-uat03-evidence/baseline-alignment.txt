@@ -1,0 +1,15 @@
+Remote branch at start: v2-workspace-mmlr-uat03 @ 0764676c4293a54ec663d6873beadaebf0e82176
+Taskbook commit parent: 43d92090f05ae52a2dc1ce6119620624475ef5dc
+Source baseline tree: e70e4a099c42af8f4587a08845ba0d083414146b
+Taskbook commit tree: daf998cdc7d77335bb294f07640489288e4352f0
+Initial local worktree HEAD: 1cf5d46846ca796e2a7aa6460c2424f6bc408ab5 (not the requested baseline); local tree: 43b91c16f2508ed5806b3dbb1d3ba12a0d0248d0
+Initial API tree vs local Git tree comparison:
+- V1 src: 71/71 blob SHA match.
+- V1 tests: 57/57 blob SHA match.
+- V2 app: 342 remote blobs; local had 314. Differences were exactly file_task_history.py, test_file_task_history.py, and 28 FILE-HISTORY01-FIX02 evidence logs absent locally.
+Baseline source/test fetched via GitHub blob API and raw blob SHA checked:
+- v2/app/domain/file_task_history.py: 0033ee6b8e8e6f250c6ba89fdfb33f19f91c738e
+- v2/app/tests/test_file_task_history.py: 067d9de3e8ebb3a3ae45a38c933e20f03940040e
+All other existing V2 app tree blobs matched the requested baseline before this task's four workspace changes. The 28 absent evidence files remain preserved in the remote base tree; they are not runtime source.
+Native git fetch/clone: BLOCKED by DNS resolution failure (Could not resolve host: github.com). No native clean clone is claimed; final remote update is based on the verified GitHub API tree/commit.
+

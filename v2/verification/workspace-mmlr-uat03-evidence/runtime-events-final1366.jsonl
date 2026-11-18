@@ -1,0 +1,11 @@
+{"duplicate_id_sha256": "e7f1f3495e3f8cfa916bae695f8761f27f702ec0416d53520e9d44d3b132cc6a", "duplicate_items": 0, "event": "seed", "same_display_name": true, "target_id_sha256": "016faab6589de86270143fd75c13ffc40fac51778356453fe7536f6f9b7a513d", "target_items": 2, "temp_root_relative": "v2/verification/workspace-mmlr-uat03-evidence/isolated-temp"}
+{"event": "qt_window_size_requested", "qml_size": [1366, 768], "requested": [1366, 768]}
+{"accepted": true, "draft_dirty": false, "editor_id_matches_plan_target": false, "event": "workspace_select", "selected_matches_duplicate": true, "selected_matches_plan_target": false}
+{"detail_present": false, "event": "history_refresh", "read_only": true, "read_only_total_changes_after": 34, "read_only_total_changes_before": 34, "run_count": 0, "workspace_matches_plan_target": false}
+{"accepted": true, "draft_dirty": false, "editor_id_matches_plan_target": true, "event": "workspace_select", "selected_matches_duplicate": false, "selected_matches_plan_target": true}
+{"detail_present": false, "event": "history_refresh", "read_only": true, "read_only_total_changes_after": 34, "read_only_total_changes_before": 34, "run_count": 0, "workspace_matches_plan_target": true}
+{"detail_present": false, "event": "history_refresh", "read_only": true, "read_only_total_changes_after": 50, "read_only_total_changes_before": 50, "run_count": 1, "workspace_matches_plan_target": true}
+{"detail_present": false, "event": "history_refresh", "read_only": true, "read_only_total_changes_after": 56, "read_only_total_changes_before": 56, "run_count": 1, "workspace_matches_plan_target": true}
+{"accepted": true, "detail_consistency": "verified_cancelled", "detail_present": true, "event": "history_detail", "read_only": true, "read_only_total_changes_after": 56, "read_only_total_changes_before": 56, "workspace_matches_plan_target": true}
+{"database_removed": true, "event": "cleanup", "table_counts_before_shutdown": {"permission_audit": 10, "task_events": 3, "tasks": 1, "workspace_runs": 1}, "temp_root_removed": true}
+

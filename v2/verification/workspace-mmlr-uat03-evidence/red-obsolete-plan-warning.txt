@@ -1,0 +1,12 @@
+test_verified_cancel_clears_obsolete_unresolved_plan_switch_warning ... FAIL
+
+Expected failure before fix:
+- Generated a preview plan.
+- Attempted a workspace switch; the common guard correctly blocked it and showed the unresolved-plan notice.
+- Cancelled the plan through the existing V1 cancellation bridge.
+- Cancellation lifecycle became "cancelled", but the editor status still contained the obsolete unresolved-plan notice.
+- Failing assertion: the status should no longer start with the unresolved-plan notice after verified cancellation.
+
+Result: 1 expected failure, 6 passed, exit code 1.
+Paths are redacted; synthetic SQLite only. No V1 source changes.
+

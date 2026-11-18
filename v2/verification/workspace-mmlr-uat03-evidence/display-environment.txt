@@ -1,0 +1,7 @@
+OS registry: ProductName=Windows 10 Pro; DisplayVersion=26H2; CurrentBuild=26300; UBR=9818.
+Microsoft Learn identifies Windows 11 version 26H2 as OS build 26300; the matching full build 26300.9818 is listed in its release table. See https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information
+Primary screen bounds observed via System.Windows.Forms.Screen.PrimaryScreen.Bounds: 1536x864.
+Window DPI observed with Win32 GetDpiForWindow: 120 DPI (125%). System DPI was not changed.
+Actual visible Qt customer/client sizes measured with Win32 GetClientRect: 900x650 and 1366x768. Captured screenshots include the outer titlebar/frame (respectively 902x682 and 1368x799).
+Native physical panel resolution: UNKNOWN; the available screen bounds do not prove the physical panel mode.
+
