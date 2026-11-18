@@ -40,6 +40,16 @@ _RENAME_TERMINAL_EVENTS = frozenset({
 _RENAME_ADVANCED_EVENTS = _RENAME_TERMINAL_EVENTS | frozenset({
     "file_plan_approved_waiting",
 })
+_RENAME_PENDING_EVENTS = frozenset({
+    "task_created",
+    "file_rename_preview_created",
+})
+_RENAME_PRE_EXECUTION_CANCEL_EVENTS = frozenset({
+    "task_created",
+    "file_rename_preview_created",
+    "file_item_cancelled",
+    "file_plan_cancelled_before_execution",
+})
 _STATUS_LABELS = {
     "pending": "等待中",
     "awaiting_authorization": "等待确认",
@@ -460,11 +470,12 @@ class FileTaskHistoryAdapter:
         if len(advanced_events) > 1:
             return "inconsistent", "预览任务包含重复或互相矛盾的后续事件。", len(items)
         if status == "awaiting_authorization" and plan["state"] == "awaiting_authorization":
-            if (advanced_events
+            if (any(str(event["event_name"]) not in _RENAME_PENDING_EVENTS for event in events)
+                    or advanced_events
                     or any(event["event_name"] == "file_plan_approved_waiting" for event in events)
                     or audits or any(state != "pending" for state in item_states)
                     or any(value != "ready" for value in preflight)):
-                return "inconsistent", "待确认预览与条目或授权审计不一致。", len(items)
+                return "inconsistent", "待确认预览含有非预览事件、条目或授权审计不一致。", len(items)
             return "verified", f"重命名预览待确认 · {len(items)} 项；没有修改文件。", len(items)
 
         if status == "cancelled" and plan["state"] == "cancelled":
@@ -478,6 +489,9 @@ class FileTaskHistoryAdapter:
                     return "inconsistent", "取消状态与计划后续事件类型不一致。", len(items)
             elif len(advanced_events) > 1:
                 return "inconsistent", "取消任务包含多个互相矛盾的后续事件。", len(items)
+            if any(str(event["event_name"]) not in _RENAME_PRE_EXECUTION_CANCEL_EVENTS
+                   for event in events):
+                return "inconsistent", "取消记录包含预览取消范围外的任务事件。", len(items)
             cancel_events = [event for event in events
                              if event["event_name"] == "file_plan_cancelled_before_execution"]
             item_cancel_events = [event for event in events if event["event_name"] == "file_item_cancelled"]

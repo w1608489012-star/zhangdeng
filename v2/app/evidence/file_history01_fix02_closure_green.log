@@ -1,0 +1,16 @@
+GREEN: two closure regressions after task_created allowlist correction
+Environment: 
+Windows 11 build 10.0.26300; Python 3.12.4; PySide6 6.8.3; existing .venv-win11-uat
+Command: 
+python -B -m unittest -v test_file_task_history.FileTaskHistoryAdapterTests.test_waiting_preview_rejects_item_cancel_event_without_writing_or_leaking test_file_task_history.FileTaskHistoryAdapterTests.test_cancelled_preview_rejects_execution_item_result_without_writing_or_leaking
+
+test_waiting_preview_rejects_item_cancel_event_without_writing_or_leaking (test_file_task_history.FileTaskHistoryAdapterTests.test_waiting_preview_rejects_item_cancel_event_without_writing_or_leaking) ... ok
+test_cancelled_preview_rejects_execution_item_result_without_writing_or_leaking (test_file_task_history.FileTaskHistoryAdapterTests.test_cancelled_preview_rejects_execution_item_result_without_writing_or_leaking) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.559s
+
+OK
+
+GREEN_EXIT_CODE=
+0

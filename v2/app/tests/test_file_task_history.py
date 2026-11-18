@@ -504,6 +504,113 @@ class FileTaskHistoryAdapterTests(unittest.TestCase):
         entry = self._entry_for_task(task_id)
         self.assertEqual(entry["verification"], "inconsistent")
 
+    def test_waiting_preview_rejects_item_cancel_event_without_writing_or_leaking(self):
+        self._run_search()
+        rows = {row["name"]: row for row in self.search.results}
+        self.assertTrue(self.search.toggle_result_selection(rows["alpha.txt"]["selection_key"], True))
+        self.assertTrue(self.rename.set_rule("prefix", "copy-", ""))
+        self.assertTrue(self.rename.generate_preview(), self.rename.status)
+        task_id = str(self.rename._active.task_id)
+
+        self.assertTrue(self.history.refresh())
+        entry = self._entry_for_task(task_id)
+        self.assertEqual(entry["verification"], "verified")
+        files_before = self._file_facts(self.rename_root)
+        self._inject_task_event(
+            task_id, "file_item_cancelled", status="awaiting_authorization",
+            previous_status="awaiting_authorization",
+            details={
+                "item_index": 0,
+                "previous_item_state": "pending",
+                "item_state": "not_attempted",
+                "task_id": task_id,
+                "absolute_path": "C:/synthetic/private/waiting.txt",
+                "reason": "synthetic private event detail",
+            },
+        )
+        changes_before_read = self.store.connection.total_changes
+        tasks_before_read = self.store.connection.execute("SELECT count(*) FROM tasks").fetchone()[0]
+        events_before_read = self.store.connection.execute(
+            "SELECT count(*) FROM task_events WHERE task_id = ?", (task_id,),
+        ).fetchone()[0]
+
+        self.assertTrue(self.history.refresh())
+        entry = self._entry_for_task(task_id)
+        self.assertEqual(entry["verification"], "inconsistent")
+        self.assertTrue(self.history.select_entry(entry["selection_key"]))
+        detail = self.history.selected_detail
+        self.assertEqual(detail["verification"], "inconsistent")
+        exposed = repr(self.history.entries) + repr(detail)
+        self.assertNotIn(task_id, exposed)
+        self.assertNotIn("C:/synthetic/private/waiting.txt", exposed)
+        self.assertNotIn("synthetic private event detail", exposed)
+        self.assertEqual(self.store.connection.total_changes, changes_before_read)
+        self.assertEqual(
+            self.store.connection.execute("SELECT count(*) FROM tasks").fetchone()[0],
+            tasks_before_read,
+        )
+        self.assertEqual(
+            self.store.connection.execute(
+                "SELECT count(*) FROM task_events WHERE task_id = ?", (task_id,),
+            ).fetchone()[0],
+            events_before_read,
+        )
+        self.assertEqual(self._file_facts(self.rename_root), files_before)
+
+    def test_cancelled_preview_rejects_execution_item_result_without_writing_or_leaking(self):
+        _search_task_id, task_id = self._run_cancelled_preview()
+        plan_id = str(self.store.file_operation_plan(task_id)["plan_id"])
+        self.assertTrue(self.history.refresh())
+        entry = self._entry_for_task(task_id)
+        self.assertEqual(entry["verification"], "verified")
+        files_before = self._file_facts(self.rename_root)
+        self._inject_task_event(
+            task_id, "file_item_outcome_uncertain", status="running",
+            previous_status="running",
+            details={
+                "item_index": 0,
+                "previous_item_state": "running",
+                "item_state": "unknown",
+                "task_id": task_id,
+                "plan_id": plan_id,
+                "result": {
+                    "source_path": "C:/synthetic/private/source.txt",
+                    "destination_path": "C:/synthetic/private/target.txt",
+                    "reason": "synthetic execution error body",
+                },
+            },
+        )
+        changes_before_read = self.store.connection.total_changes
+        tasks_before_read = self.store.connection.execute("SELECT count(*) FROM tasks").fetchone()[0]
+        events_before_read = self.store.connection.execute(
+            "SELECT count(*) FROM task_events WHERE task_id = ?", (task_id,),
+        ).fetchone()[0]
+
+        self.assertTrue(self.history.refresh())
+        entry = self._entry_for_task(task_id)
+        self.assertEqual(entry["verification"], "inconsistent")
+        self.assertTrue(self.history.select_entry(entry["selection_key"]))
+        detail = self.history.selected_detail
+        self.assertEqual(detail["verification"], "inconsistent")
+        exposed = repr(self.history.entries) + repr(detail)
+        self.assertNotIn(task_id, exposed)
+        self.assertNotIn(plan_id, exposed)
+        self.assertNotIn("C:/synthetic/private/source.txt", exposed)
+        self.assertNotIn("C:/synthetic/private/target.txt", exposed)
+        self.assertNotIn("synthetic execution error body", exposed)
+        self.assertEqual(self.store.connection.total_changes, changes_before_read)
+        self.assertEqual(
+            self.store.connection.execute("SELECT count(*) FROM tasks").fetchone()[0],
+            tasks_before_read,
+        )
+        self.assertEqual(
+            self.store.connection.execute(
+                "SELECT count(*) FROM task_events WHERE task_id = ?", (task_id,),
+            ).fetchone()[0],
+            events_before_read,
+        )
+        self.assertEqual(self._file_facts(self.rename_root), files_before)
+
     def test_v1_declined_confirmation_is_not_claimed_as_verified_cancel_history(self):
         self._run_search()
         row = next(row for row in self.search.results if row["name"] == "alpha.txt")

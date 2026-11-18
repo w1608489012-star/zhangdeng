@@ -76,3 +76,67 @@ GitHub tree/blob 回读与提交内容核对：
 - 原生 Git 远端干净检出为 `BLOCKED`，原因是当前执行环境 DNS 故障；API tree/blob 内容核对不能替代该检查。
 
 交付后由总控进行独立审查。本批未合并、发布或冻结 V2 架构。
+
+## 收口补验（2026-11-18）
+
+### 基线与本轮范围
+
+- 本轮任务书来自分支 `v2-file-history01-fix02` 当前 HEAD `ef666b3c83ea730d94f27df805ee4ad3b6ddd3d4`，父 SHA 为上轮报告 HEAD `772f71711d884cf72a4926f7c49f982f7d7669d0`。两提交 compare 只有任务书文件新增；本轮开工前报告、领域源码和测试 blob 已从 GitHub 读回，并与隔离工作区内容匹配。
+- 当前 HEAD tree：`34067e302b5415a18343a468b32e3912a87f229e`，完整未截断。开工源码 blob `c88208a29f81814245bd1385956ba52140b8065f`，测试 blob `b0f0d10ae905c4ecff1776bc6b415874084dd155`，原报告 blob `92fc4ed28d87af8082e80356570529c55288bcba`。
+- 只改 `v2/app/domain/file_task_history.py`、`v2/app/tests/test_file_task_history.py`，另更新本报告及本批日志。未改 V1 `main/src/tests`、QML、桥、服务写路径、权限或数据库结构。相对当前远端 HEAD 的准确变更路径以推送后 GitHub compare 为准。
+- 环境：Windows 11 build 10.0.26300，既有 `.venv-win11-uat`，Python 3.12.4，PySide6 6.8.3。没有安装依赖或系统工具。
+
+### 核验修复与 RED → GREEN
+
+V1 源码核对结果：`LocalStore.create_task()` 会为每个任务写入 `task_created`；`FileOperationService.prepare_rename()` 随后写 `file_rename_preview_created`。所以等待确认的合法基础序列是这两个事件。V1 未在预览等待确认阶段写逐项结果事件。V1 的安全取消序列写每项 `file_item_cancelled`（状态 `not_attempted`）、`file_plan_cancelled_before_execution` 及用户取消审计；执行阶段另有 `file_item_outcome_uncertain`、`file_item_permission_rejected`、`file_item_cancelled_before_attempt`、`file_item_not_attempted` 等结果事件。来源为本地基线中的 `src/super_brain/storage.py`、`tasking.py` 与 `file_operations.py`；这些 V1 文件未修改。
+
+本轮先加入两项独立合同测试，并在修改领域源码前真实运行：**2 项均失败**，两种矛盾组合原先都被显示为 `verified`。RED 输出在 `file_history01_fix02_closure_red.log`。首轮白名单修复过窄，合法 V1 `task_created` 使两条正常基线预览变为 `inconsistent`；该失败实现迭代保留在 `file_history01_fix02_closure_first_green_attempt.log`。核对事件生产者后将 `task_created` 作为有源码依据的非结果事件加入白名单，随后两项均通过，见 `file_history01_fix02_closure_green.log`。
+
+最小改动为：
+
+1. 等待确认状态只允许 `task_created` 与 `file_rename_preview_created`；额外逐项结果或未识别任务事件返回 `inconsistent`。
+2. 安全取消状态只允许 `task_created`、预览创建、恰好 N 项 `file_item_cancelled` 和单个 `file_plan_cancelled_before_execution`。沿用既有计划/任务/条目/权限审计核验，并拒绝额外的逐项执行结果和未识别事件。
+3. `file_plan_declined` 仍为 `insufficient`；已批准、执行中、失败或未知路径不被提升为“已安全取消”。不根据单条事件替代任务状态机，也不将未知事件解释为执行成功。
+
+两项新测试均使用 V1 真实合成预览/取消流程及临时 SQLite。注入事件后，刷新和打开详情均重新核验；断言只读查询的 `total_changes`、任务数、事件数保持不变，合成文件名、字节内容、哈希及 mtime 不变；DTO 不泄露路径、完整任务/计划 ID 或错误正文。
+
+### 本轮回归结果
+
+| 本轮实际执行项 | 结果 |
+|---|---:|
+| 两项新增合同测试 RED | 2/2 失败，真实复现旧状态错误 |
+| 两项新增合同测试 GREEN | 2/2 PASS |
+| 文件历史领域 | 30/30 PASS |
+| 文件搜索领域 | 17 项：16 PASS，1 SKIP |
+| 文件历史 QML 离屏 | 1/1 PASS |
+| 文件搜索 QML 离屏 | 10/10 PASS |
+| V2 全量 | 209 项：208 PASS，1 SKIP，0 FAIL |
+| V1 快捷命令 | 19/19 PASS |
+| V1 V03C | 32/32 PASS |
+| V1 V04C | 31/31 PASS |
+| `python -B -m compileall -q v2/app` | PASS，退出码 0 |
+| `git diff --check` | PASS，退出码 0 |
+| 本轮日志隐私扫描 | 13 份日志，0 个绝对用户/仓库路径或合成敏感详情命中 |
+
+唯一跳过项为 `test_symlink_entry_is_never_returned`：当前 Windows 策略不允许在测试夹具中创建合成符号链接（`OSError`）。逐项命令、环境和退出码保存在 `v2/app/evidence/file_history01_fix02_closure_*.log`。这些是本轮实际重跑结果，不以旧日志替代。
+
+### MMLR 四层影响
+
+| 层次 | 本批状态 | 依据 |
+|---|---|---|
+| Model / 模型 | PASS（限本次核验合同） | 只读事件白名单与两项 RED→GREEN；完整 V2、指定 V1 回归通过。 |
+| Material / 材质 | N/A | 未改页面、布局、主题令牌、组件或样式。 |
+| Lighting / 灯光 | N/A | 未改用户流程或视觉层级；矛盾记录只在既有核验状态中保守拒绝。 |
+| Rendering / 渲染 | 程序性 PASS；真实界面 NOT_RUN | QML 测试明确使用 `QT_QPA_PLATFORM=offscreen`；本轮没有启动 Windows 可见窗口、DPI/尺寸验收或截图，不把离屏结果冒充真机 GUI 验收。 |
+
+阅读了远端 `v2-construction-mmlr-standard01` 的 `V2_MMLR_CONSTRUCTION_STANDARD.md` 作为报告参考，没有合并该分支或扩大本批任务。43 UI 覆盖台账没有在本批开展，四页面样机也不作为全产品完成证据。
+
+### 远端交付、限制与结项判断
+
+本轮确实尝试了原生 Git fetch：`git fetch --no-tags origin refs/heads/v2-file-history01-fix02:refs/remotes/origin/v2-file-history01-fix02`，退出码 128，因无法解析 `github.com` 而 **BLOCKED**；证据在 `file_history01_fix02_closure_native_fetch.log`。不能声称原生远端干净检出通过。源码与测试通过 GitHub API 的 blob/tree 回读核验，报告会补记本轮实现提交及最终分支 HEAD。API 核验不替代原生 clone/fetch。
+
+V03B 八项原生重命名失败仍为 `UNRESOLVED`；Windows 人工可见 GUI/DPI 为 `NOT_RUN`；FILE-CORE03 真实执行继续 `LOCKED`。未访问正式数据库或个人文件，未执行真实重命名，未合并或发布。
+
+截至本轮，FIX02 代码层的两个已授权矛盾事件缺口均有真实 RED→GREEN 与指定回归证据，且未发现本轮新增代码阻断；**FIX02 代码层可以结项，交由总控审查**。本批到此停止，不开始 V2-COVERAGE01 或任何新的文件功能施工。
+
+本轮实现提交、父 SHA、tree 与关键 blob SHA及最终远端完整 HEAD 将在推送后写入本节。
