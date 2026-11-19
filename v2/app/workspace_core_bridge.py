@@ -198,6 +198,7 @@ class _IsolatedResource:
 
 def create_isolated_bridge(
     repository_root, *, include_plan_fixture: bool = False, include_file_fixture: bool = False,
+    include_window_fixture: bool = False,
 ) -> WorkspaceCoreBridge:
     """Create a brand-new V1 LocalStore in a temporary folder with synthetic rows."""
     import sys
@@ -236,6 +237,43 @@ def create_isolated_bridge(
                 "两个合成目标；一个 V1 预检 ready，一个 disabled/blocked。",
                 [("application", ready_id), ("application", blocked_id)],
             )
+        window_fixture = None
+        if include_window_fixture:
+            # The window lab owns only these non-runnable files and uses V1's
+            # ordinary registration/workspace services to seed its isolated rows.
+            window_root = Path(temporary_directory.name) / "synthetic-window-lab"
+            alpha_dir = window_root / "editor-a"
+            beta_dir = window_root / "editor-b"
+            alpha_dir.mkdir(parents=True)
+            beta_dir.mkdir(parents=True)
+            alpha_path = alpha_dir / "Editor.exe"
+            beta_path = beta_dir / "Editor.exe"
+            alpha_path.write_bytes(b"Zhangdeng V2 synthetic marker; not an executable.\n")
+            beta_path.write_bytes(b"Zhangdeng V2 synthetic marker; not an executable.\n")
+            alpha_id = tasks.register_application(str(alpha_path))
+            beta_id = tasks.register_application(str(beta_path))
+            alpha_workspace_id = service.create_workspace(
+                "合成研究工作空间 A", "运行窗口身份关联测试样例。",
+                [("application", alpha_id)],
+            )
+            beta_workspace_id = service.create_workspace(
+                "合成研究工作空间 B", "同名文件位于另一个合成应用身份。",
+                [("application", beta_id)],
+            )
+            service.set_workspace_enabled(beta_workspace_id, False)
+            window_fixture = {
+                "root": window_root,
+                "target_paths": {
+                    "editor_a": str(store.get_application_target(alpha_id)["canonical_path"]),
+                    "editor_b": str(store.get_application_target(beta_id)["canonical_path"]),
+                },
+                "target_ids": {"editor_a": alpha_id, "editor_b": beta_id},
+                "workspace_ids": (alpha_workspace_id, beta_workspace_id),
+                "workspace_target_ids": {
+                    alpha_workspace_id: alpha_id,
+                    beta_workspace_id: beta_id,
+                },
+            }
         file_fixture_root = None
         if include_file_fixture:
             file_fixture_root = Path(temporary_directory.name) / "synthetic-file-search"
@@ -297,6 +335,8 @@ def create_isolated_bridge(
         bridge._isolated_resource = _IsolatedResource(
             store, tasks, temporary_directory, database_path, file_fixture_root,
         )
+        # Python-only fixture metadata; this is deliberately not a Qt property.
+        bridge._window_fixture = window_fixture
         return bridge
     except Exception:
         if store is not None:

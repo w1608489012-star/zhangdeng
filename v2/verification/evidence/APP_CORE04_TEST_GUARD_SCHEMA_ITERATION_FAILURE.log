@@ -1,0 +1,63 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-7.4.4, pluggy-1.0.0 -- <ABS_PATH>
+cachedir: .pytest_cache
+rootdir: <WORKTREE>
+plugins: anyio-4.2.0
+collecting ... collected 36 items
+
+v2/app/tests/test_app_core04.py::test_window_lab_requires_an_isolated_database_and_excludes_other_labs PASSED [  2%]
+v2/app/tests/test_app_core04.py::test_window_preview_cancel_is_memory_only_and_never_calls_v1_prepare PASSED [  5%]
+v2/app/tests/test_app_core04.py::test_confirmed_switch_uses_v1_one_shot_task_and_fixed_substitute_once PASSED [  8%]
+v2/app/tests/test_app_core04.py::test_same_name_instances_keep_distinct_handles_and_workspace_paths_are_matched PASSED [ 11%]
+v2/app/tests/test_app_core04.py::test_workspace_target_binding_mismatch_is_unknown_not_a_cross_workspace_match FAILED [ 13%]
+v2/app/tests/test_app_core04.py::test_search_change_invalidates_selected_window_and_preview_without_writes PASSED [ 16%]
+v2/app/tests/test_app_core04.py::test_window_task_history_refresh_is_read_only PASSED [ 19%]
+v2/app/tests/test_app_core04.py::test_incomplete_or_failed_enumeration_blocks_switch_without_tasks[partial_listing] PASSED [ 22%]
+v2/app/tests/test_app_core04.py::test_incomplete_or_failed_enumeration_blocks_switch_without_tasks[enumeration_failed] PASSED [ 25%]
+v2/app/tests/test_app_core04.py::test_window_identity_change_after_preview_invalidates_confirmation PASSED [ 27%]
+v2/app/tests/test_app_core04.py::test_v1_denial_is_not_followed_by_fixed_substitute_call PASSED [ 30%]
+v2/app/tests/test_app_core04.py::test_unknown_result_blocks_navigation_until_explicit_abandon PASSED [ 33%]
+v2/app/tests/test_app_core04.py::test_fixed_substitute_result_scenarios_are_precisely_reconciled[foreground_activation_denied-\u88ab\u62d2\u7edd-False] PASSED [ 36%]
+v2/app/tests/test_app_core04.py::test_fixed_substitute_result_scenarios_are_precisely_reconciled[foreground_not_confirmed-\u672a\u786e\u8ba4-False] PASSED [ 38%]
+v2/app/tests/test_app_core04.py::test_fixed_substitute_result_scenarios_are_precisely_reconciled[window_restore_failed-\u6062\u590d\u5931\u8d25-True] PASSED [ 41%]
+v2/app/tests/test_app_core04.py::test_fixed_substitute_result_scenarios_are_precisely_reconciled[stale_during_activation-\u8eab\u4efd\u53d8\u5316-False] PASSED [ 44%]
+v2/app/tests/test_app_core04.py::test_fixed_substitute_result_scenarios_are_precisely_reconciled[window_target_binding_failed-\u7ed1\u5b9a\u5931\u8d25-False] PASSED [ 47%]
+v2/app/tests/test_app_core04.py::test_fixed_substitute_result_scenarios_are_precisely_reconciled[identity_recycled-\u5df2\u786e\u8ba4-False] PASSED [ 50%]
+v2/app/tests/test_app_core04.py::test_unconfirmed_request_can_be_cancelled_before_one_shot_claim PASSED [ 52%]
+v2/app/tests/test_app_core04.py::test_cancel_postcommit_false_is_resolved_by_exact_readback PASSED [ 55%]
+v2/app/tests/test_app_core04.py::test_close_retry_performs_read_only_reconciliation_and_keeps_unknown_locked PASSED [ 58%]
+v2/app/tests/test_window_switch_qml.py::WindowSwitchQmlTests::test_click_path_refreshes_fixed_window_rows_and_read_only_workspace_view PASSED [ 61%]
+v2/app/tests/test_window_switch_qml.py::WindowSwitchQmlTests::test_confirm_button_runs_only_fixed_substitute_then_audited_history PASSED [ 63%]
+v2/app/tests/test_window_switch_qml.py::WindowSwitchQmlTests::test_confirmation_dialog_requires_explicit_click_and_cancel_is_memory_only PASSED [ 66%]
+v2/app/tests/test_window_switch_qml.py::WindowSwitchQmlTests::test_escape_dismisses_confirmation_without_creating_database_facts PASSED [ 69%]
+v2/app/tests/test_window_switch_qml.py::WindowSwitchQmlTests::test_window_lab_geometry_at_two_logic_sizes_is_programmatic_only PASSED [ 72%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_apps_page_exposes_second_level_running_window_entry PASSED [ 75%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_bridge_preserves_dirty_draft_across_navigation_and_saved_preview PASSED [ 77%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_ctrl_k_in_default_mode_explains_isolation_requirement_without_catalog PASSED [ 80%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_device_self_check_panel_loads_but_stays_disabled_outside_device_lab PASSED [ 83%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_only_one_navigation_item_is_selected PASSED [ 86%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_real_qquick_window_and_all_research_pages_load PASSED [ 88%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_running_window_route_loads_disabled_without_an_explicit_lab_bridge PASSED [ 91%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_window_close_hides_application_window PASSED [ 94%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_workspace_controls_and_state_bindings PASSED [ 97%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_workspace_grid_adapts_at_design_window_sizes PASSED [100%]
+
+================================== FAILURES ===================================
+_ test_workspace_target_binding_mismatch_is_unknown_not_a_cross_workspace_match _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000021EF455F080>
+
+    def test_workspace_target_binding_mismatch_is_unknown_not_a_cross_workspace_match(monkeypatch):
+        core, adapter = _lab()
+        try:
+            _guard_v1_workspace_samefile(monkeypatch, core._window_fixture["target_paths"].values())
+            workspace_a, workspace_b = core._window_fixture["workspace_ids"]
+            target_b = core._window_fixture["target_ids"]["editor_b"]
+>           core.tasks.store.connection.execute(
+                "UPDATE workspace_items SET target_id=?, target_path=? WHERE workspace_id=?",
+                (target_b, r"<ABS_PATH>", workspace_a),
+            )
+E           sqlite3.OperationalError: no such column: target_path
+
+v2\app\tests\test_app_core04.py:139: OperationalError
+======================== 1 failed, 35 passed in 11.00s ========================

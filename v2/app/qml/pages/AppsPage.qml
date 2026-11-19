@@ -7,6 +7,7 @@ import "../theme" as Theme
 Item {
     id: root
     objectName: "appsPage"
+    signal navigate(string route)
     // App.qml is also loaded by narrow tests that exercise the existing approval drill.
     property var executionBridge: (typeof appExecution !== "undefined" && appExecution !== null)
         ? appExecution : ({
@@ -70,6 +71,11 @@ Item {
                         font.pixelSize: 10
                         anchors.centerIn: parent
                     }
+                }
+                Button {
+                    objectName: "openRunningWindows"
+                    text: "运行窗口"
+                    onClicked: root.navigate("running-windows")
                 }
             }
 

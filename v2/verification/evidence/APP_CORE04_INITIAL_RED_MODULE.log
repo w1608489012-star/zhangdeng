@@ -1,0 +1,18 @@
+
+=================================== ERRORS ====================================
+______________ ERROR collecting v2/app/tests/test_app_core04.py _______________
+ImportError while importing test module '<WORKTREE>\v2\app\tests\test_app_core04.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+<USER_PROFILE>\anaconda3\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+v2\app\tests\test_app_core04.py:17: in <module>
+    from domain.window_switch_lab import WindowSwitchLabAdapter
+E   ModuleNotFoundError: No module named 'domain.window_switch_lab'
+=========================== short test summary info ===========================
+ERROR v2/app/tests/test_app_core04.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.19s
+
+EXIT=2
+

@@ -1,0 +1,8 @@
+repository=w1608489012-star/zhangdeng
+branch=v2-app-core04
+initial_ref_head=ec81539e03dc034e09b0bd19ce4842978100de5d
+initial_commit_tree=126ca1b68bcb401f3967fe24797cdb971920e434
+product_baseline=fd50063873097d973289913eed2efda6fb055c31
+taskbook_path=v2/construction/APP_CORE04_TASK_20261119.md
+taskbook_blob=3cd3f8f04ed72a1aba0eacb799e1ac412a8f9bfc
+verification=GitHub API branch, commit, taskbook and recursive tree reads; no native Git checkout

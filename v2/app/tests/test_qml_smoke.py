@@ -108,6 +108,27 @@ class QmlShellSmokeTests(unittest.TestCase):
                 selected.append(route)
         self.assertEqual(selected, ["workspace"])
 
+    def test_running_window_route_loads_disabled_without_an_explicit_lab_bridge(self):
+        self.bridge.navigate("running-windows")
+        QCoreApplication.processEvents()
+        self.find("runningWindowsPage")
+        self.find("windowLabSafetyNotice")
+        refresh = self.find("refreshSyntheticWindows")
+        self.assertFalse(refresh.property("enabled"))
+        selected = []
+        for route in ("home", "device", "workspace", "files", "apps", "settings", "all"):
+            item = self.find("nav_" + route)
+            if item.property("highlighted"):
+                selected.append(route)
+        self.assertEqual(selected, ["apps"])
+
+    def test_apps_page_exposes_second_level_running_window_entry(self):
+        self.bridge.navigate("apps")
+        QCoreApplication.processEvents()
+        self.find("openRunningWindows").click()
+        QCoreApplication.processEvents()
+        self.find("runningWindowsPage")
+
     def test_device_self_check_panel_loads_but_stays_disabled_outside_device_lab(self):
         self.bridge.navigate("device")
         QCoreApplication.processEvents()

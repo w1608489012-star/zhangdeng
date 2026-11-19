@@ -26,18 +26,22 @@ from application_launch_preview_bridge import ApplicationLaunchPreviewBridge
 from application_execution_lab_bridge import ApplicationExecutionLabBridge
 
 
-def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = False, device_lab: bool = False, app_lab: bool = False, app_execution_lab: bool = False) -> SessionMode:
+def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = False,
+                         device_lab: bool = False, app_lab: bool = False,
+                         app_execution_lab: bool = False, window_lab: bool = False) -> SessionMode:
     """Describe the actual services selected by the application entry flags."""
-    if (plan_lab or file_lab or device_lab or app_lab) and not isolated_db:
+    if (plan_lab or file_lab or device_lab or app_lab or window_lab) and not isolated_db:
         raise ValueError("lab modes require the isolated workspace database")
     if app_execution_lab and not app_lab:
         raise ValueError("app-execution-lab requires --dev-app-lab")
-    if sum((bool(plan_lab), bool(file_lab), bool(device_lab), bool(app_lab))) > 1:
-        raise ValueError("plan-lab, file-lab, device-lab and app-lab modes are mutually exclusive")
+    if sum((bool(plan_lab), bool(file_lab), bool(device_lab), bool(app_lab), bool(window_lab))) > 1:
+        raise ValueError("plan-lab, file-lab, device-lab, app-lab and window-lab modes are mutually exclusive")
     if app_execution_lab:
         return "isolated_app_execution_lab"
     if app_lab:
         return "isolated_applab"
+    if window_lab:
+        return "isolated_windowlab"
     if device_lab:
         return "isolated_devicelab"
     if file_lab:
@@ -90,6 +94,7 @@ def main() -> int:
     )
     parser.add_argument("--dev-app-lab", action="store_true", help="enable synthetic isolated application registry and permission management; requires --dev-isolated-db and excludes other labs")
     parser.add_argument("--dev-app-execution-lab", action="store_true", help="enable fixed test-substitute execution; requires --dev-isolated-db and --dev-app-lab")
+    parser.add_argument("--dev-window-lab", action="store_true", help="enable fixed synthetic windows and simulated switching; requires --dev-isolated-db and excludes other labs")
     options, qt_args = parser.parse_known_args(sys.argv[1:])
     if options.dev_plan_lab and not options.dev_isolated_db:
         parser.error("--dev-plan-lab requires --dev-isolated-db")
@@ -101,8 +106,10 @@ def main() -> int:
         parser.error("--dev-app-lab requires --dev-isolated-db")
     if options.dev_app_execution_lab and not options.dev_app_lab:
         parser.error("--dev-app-execution-lab requires --dev-app-lab")
-    if sum((bool(options.dev_file_lab), bool(options.dev_plan_lab), bool(options.dev_device_lab), bool(options.dev_app_lab))) > 1:
-        parser.error("--dev-file-lab, --dev-plan-lab, --dev-device-lab and --dev-app-lab are mutually exclusive")
+    if options.dev_window_lab and not options.dev_isolated_db:
+        parser.error("--dev-window-lab requires --dev-isolated-db")
+    if sum((bool(options.dev_file_lab), bool(options.dev_plan_lab), bool(options.dev_device_lab), bool(options.dev_app_lab), bool(options.dev_window_lab))) > 1:
+        parser.error("--dev-file-lab, --dev-plan-lab, --dev-device-lab, --dev-app-lab and --dev-window-lab are mutually exclusive")
     session_mode = resolve_session_mode(
         isolated_db=options.dev_isolated_db,
         plan_lab=options.dev_plan_lab,
@@ -110,6 +117,7 @@ def main() -> int:
         device_lab=options.dev_device_lab,
         app_lab=options.dev_app_lab,
         app_execution_lab=options.dev_app_execution_lab,
+        window_lab=options.dev_window_lab,
     )
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0], *qt_args])
@@ -121,6 +129,7 @@ def main() -> int:
             Path(__file__).resolve().parents[2],
             include_plan_fixture=options.dev_plan_lab,
             include_file_fixture=options.dev_file_lab,
+            include_window_fixture=options.dev_window_lab,
         )
         if options.dev_isolated_db
         else WorkspaceCoreBridge()
@@ -157,6 +166,20 @@ def main() -> int:
         workspace_core.register_resource_closer(app_execution_adapter.close)
     app_launch_preview = ApplicationLaunchPreviewBridge(app_launch_adapter)
     app_execution_lab = ApplicationExecutionLabBridge(app_execution_adapter)
+    window_switch_lab = None
+    if options.dev_window_lab:
+        from domain.window_switch_lab import WindowSwitchLabAdapter
+        from window_switch_bridge import WindowSwitchLabBridge
+
+        window_adapter = WindowSwitchLabAdapter(
+            workspace_core.tasks, isolated_root=workspace_core.isolated_root,
+            fixture=workspace_core._window_fixture,
+        )
+        workspace_core.register_resource_closer(window_adapter.close)
+        window_switch_lab = WindowSwitchLabBridge(window_adapter, bridge)
+    else:
+        from window_switch_bridge import WindowSwitchLabBridge
+        window_switch_lab = WindowSwitchLabBridge(None, bridge)
     from device_monitor_bridge import DeviceMonitorBridge
     from device_history_bridge import DeviceHistoryBridge
 
@@ -261,12 +284,15 @@ def main() -> int:
     engine.rootContext().setContextProperty("appCatalog", app_catalog)
     engine.rootContext().setContextProperty("appLaunchPreview", app_launch_preview)
     engine.rootContext().setContextProperty("appExecution", app_execution_lab)
+    engine.rootContext().setContextProperty("windowSwitchLab", window_switch_lab)
     qml_path = Path(__file__).resolve().parent / "qml" / "App.qml"
     def close_resources() -> None:
         if not app_launch_preview.invalidateOnShutdown():
             raise RuntimeError("应用预览仍有未核验任务；临时数据库尚未关闭。")
         if not app_execution_lab.invalidateOnShutdown():
             raise RuntimeError("模拟执行仍有未核验任务；临时数据库尚未关闭。")
+        if not window_switch_lab.prepareClose():
+            raise RuntimeError("窗口实验仍有未核验任务；临时数据库尚未关闭。")
         app_catalog.invalidateOnShutdown()
         device_monitor.pauseMonitoring()
         device_monitor.shutdown()

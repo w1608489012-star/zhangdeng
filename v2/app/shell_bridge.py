@@ -8,7 +8,7 @@ from PySide6.QtCore import QObject, Property, Signal, Slot
 
 from domain.workspace_state import ROUTES, WorkspaceState, load_fixture
 
-SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_filelab", "isolated_devicelab", "isolated_applab", "isolated_app_execution_lab"]
+SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_filelab", "isolated_devicelab", "isolated_applab", "isolated_app_execution_lab", "isolated_windowlab"]
 
 _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
     "demo": (
@@ -49,6 +49,11 @@ _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
         "当前使用隔离临时数据库与不可运行的合成应用文件。明确确认后，V1 会消费一次性授权并记录固定测试替身的模拟结果；"
         "不会调用真实启动器、创建进程、激活窗口、扫描系统应用或接入正式数据。正常退出后临时记录清理；异常退出不保证清理。",
         "合成应用 · 固定替身 · 不启动程序",
+    ),
+    "isolated_windowlab": (
+        "运行窗口隔离实验",
+        "当前使用隔离临时数据库、合成工作空间和固定窗口替身；仅显式刷新合成窗口列表。确认后由 V1 一次性授权链记录任务，再由固定替身返回模拟结果。不会枚举真实桌面、恢复或激活真实窗口、启动进程或接入正式数据；正常退出后临时记录清理。",
+        "合成窗口 · 固定替身 · 不操作真实桌面",
     ),
     "isolated_devicelab": (
         "设备监测实验",
@@ -466,6 +471,22 @@ class ShellBridge(QObject):
     def set_navigation_guard(self, guard) -> None:
         """Install a narrow owner-side check before leaving a stateful page."""
         self._navigation_guard = guard
+
+    def add_navigation_guard(self, guard) -> None:
+        """Compose an additional owner guard without replacing an existing lab guard."""
+        if guard is None:
+            return
+        previous = self._navigation_guard
+        if previous is None:
+            self._navigation_guard = guard
+            return
+        if previous is guard:
+            return
+
+        def combined() -> bool:
+            return bool(previous()) and bool(guard())
+
+        self._navigation_guard = combined
 
     @Slot(str)
     def editName(self, value: str) -> None:

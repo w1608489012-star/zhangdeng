@@ -1,5 +1,5 @@
 # V2-COVERAGE01｜43 项旧版 UI 对照矩阵
-DEVICE-CORE04 更新：本批实现本地只读自检与受控诊断包、设备健康报告预览及隔离 HTML 输出；本地红测/绿测、V2 全量及 V1/V09 回归记录见 `v2/construction/DEVICE_CORE04_REPORT.md`。真实窗口未获授权，保持 BLOCKED/NOT_RUN。43 个稳定 UI ID 全部保留且唯一；自动化状态不抵扣 GUI 验收。
+APP-CORE04 更新：运行窗口列表、搜索筛选、隔离工作空间运行视图、切换前预览、明确确认、一次性授权消费、固定替身结果及任务/审计回读已接入。实际 Windows 桌面未获明确授权，真实窗口切换与可见 GUI 保持 NOT_RUN。43 个稳定 UI ID 全部保留且唯一；自动化状态不抵扣 GUI 验收。详见 `v2/construction/APP_CORE04_REPORT.md`。
 
 原始盘点基线：v2-file-history01-fix02 @ 2ba056cf0fb28acd9453232a53b20ef39d1e5487；DEVICE-CORE01 施工基线：v2-device-core01 @ c41344a1b1b07a9156c205ff720867fea93f96c3
 旧矩阵 blob：7a6e9764d5b827d3d029e264d8379f910b034196；矩阵标注的 V1 产品源码 SHA：9b911466dc233193dcc819c020838a2a91021dfa。
@@ -20,8 +20,9 @@ DEVICE-CORE04 更新：本批实现本地只读自检与受控诊断包、设备
 - FH — 文件历史：Model 为只读归属和矛盾事件 RED→GREEN；Material 为文件历史 QML 列表/详情；Lighting 有 UNKNOWN/INCONSISTENT 保守状态及脱敏测试；Rendering 只完成可见历史部分操作，修改搜索条件后的残留检查仍 NOT_RUN。
 - S — 设置分支（未并入本基线）：Model 为偏好存储/模式隔离测试；Material 为主题/密度令牌与设置 QML；Lighting 有恢复默认确认、保存失败与状态提示测试；Rendering 在独立设置分支上有真实跨进程/跨模式切换证据，截图导出 BLOCKED，尺寸/完整键盘链 NOT_RUN。
 - C — 工作空间协作安全守卫：Model 有跨模块安全守卫/同步测试；Material 未交付独立协调页面；Lighting 测试覆盖错误工作空间不得接管计划；Rendering NOT_RUN。
+- A4 — 运行窗口隔离实验：Model 复用 V1 WindowSwitchService/WorkspaceService/TaskService/PermissionService 与临时 SQLite，严格注入固定 Python 替身；Material 是应用页二级入口和运行窗口 QML 页；Lighting 以完整身份令牌、过期确认、UNKNOWN、拒绝/取消及部分枚举反馈程序验证；Rendering 仅离屏 QML 与替身交互，真实窗口、桌面扫描和激活 NOT_RUN。
 
-自动化历史基线：FIX02 基线曾为 V2 209 项（208 PASS/1 SKIP）；DEVICE-CORE01 为 V2 222 PASS/1 SKIP；DEVICE-CORE02 源码提交 e82a128a805131e39d22a5ad0f3f9f92af2bdd62 为 V2 238 PASS/1 SKIP。DEVICE-CORE03 及 DEVICE-CORE04 的本轮最新结果与日志见 `v2/construction/DEVICE_CORE04_REPORT.md`；本轮真实窗口未启动。历次首页/工作空间/文件等可见子集仅是旧证据，不抵扣当前设备自检、报告、趋势和健康页面验收。程序性测试不得抵扣真实可见 GUI 项。
+自动化历史基线：FIX02 基线曾为 V2 209 项（208 PASS/1 SKIP）；DEVICE-CORE01 为 V2 222 PASS/1 SKIP；DEVICE-CORE02 源码提交 e82a128a805131e39d22a5ad0f3f9f92af2bdd62 为 V2 238 PASS/1 SKIP。DEVICE-CORE03/04、APP-CORE04 的本轮结果分别见其施工报告。本批最终 V2 全量为 380 PASS/6 SKIP，APP01—03 定向 59 PASS/2 SKIP（APP03 单项 17/0）；Windows 可见窗口验收未获授权，保持 NOT_RUN。历次其它模块真实可见证据不能抵扣本批 Rendering。程序性测试不得抵扣真实可见 GUI 项。
 
 | # | 旧 UI 名称（稳定 ID；类型） | 场景 / 设计依据 | V1 对应位置（旧矩阵原文） | V2 分支 / 提交 / 实际映射 | 状态 | MMLR 证据（模型 / 材质 / 灯光 / 渲染） | 测试 / GUI 状态 | 依赖、风险与建议优先级 |
 |---:|---|---|---|---|---|---|---|---|
@@ -50,8 +51,8 @@ DEVICE-CORE04 更新：本批实现本地只读自检与受控诊断包、设备
 | 23 | 主动协调（proactive-coordination；页面） | 事件触发的建议或协调；继承 V1 只读/allowlist 约束 | proactive_coordination_gui.py | 无 V2 proactive event/model/UI（基线 2ba056cf0fb28acd9453232a53b20ef39d1e5487） | 未施工 | U | NOT_RUN | V1 SB-006B 是事件 allowlist 建议，不执行技能；不得增加自动触发副作用。P2 |
 | 24 | 快捷命令（quick-commands；页面） | 搜索常用命令，选择目标；继承 V1 命令目录/权限复核 | quick_commands_gui.py | v2-core02-command-nav @ 6407e735b6af2d943ab98747d90084349a29046d；command_navigation.py + command_nav_bridge.py 目前仅安全导航至 workspace | 部分实现 | N | 22 项定向测试与命令回归；实际 Ctrl+K 搜索、选择、返回的部分窗口路径有证据；来源焦点恢复完整链 NOT_RUN | 匹配命令不等于可执行；其他技能/应用命令点击仍未接执行。P1 |
 | 25 | 快速控制（quick-control；页面/面板） | 固定快捷入口与状态操作；继承 V1 六项入口约束 | quick_control_gui.py | 无 V2 quick control panel（基线 2ba056cf0fb28acd9453232a53b20ef39d1e5487） | 未施工 | U | NOT_RUN | 需验证与侧栏/Ctrl+K 是否重复；不能新增虚假监测开关。P2 |
-| 26 | 运行窗口与快速切换（running-windows；页面） | 在真实运行窗口间切换；继承 V1 窗口生命周期复用/取消 | window_gui.py | 无 V2 WindowService/窗口切换 UI（基线 2ba056cf0fb28acd9453232a53b20ef39d1e5487） | 未施工 | U | NOT_RUN | 需 Win32 身份、窗口变化、取消和权限行为验证；不可由 workspace list 代替。P1 |
-| 27 | 运行窗口／工作空间标签页（running-windows-workspaces；标签） | 运行窗口中按工作空间切换 | window_gui.py Notebook | 无 V2 对应 tab；WorkspaceCorePage 是配置列表，不是运行窗口页 | 未施工 | U | NOT_RUN | 依赖窗口与稳定 workspace ID 关联和并发保护。P1 |
+| 26 | 运行窗口与快速切换（running-windows；页面） | 在运行窗口中按身份筛选、预览和切换；继承 V1 窗口生命周期/取消/权限链，保持设计路线待裁决 | window_gui.py | `v2-app-core04`：`v2/app/domain/window_switch_lab.py`、`window_switch_bridge.py`、`qml/pages/WindowSwitchPage.qml`；只显式窗口实验接入固定替身和 V1 服务 | 已实现待验（仅隔离模拟范围） | A4 | 领域/Bridge/QML 离屏回归通过；真实 Windows 窗口、桌面接口和可见 GUI NOT_RUN | 不得由隔离模拟推断真实 HWND/前台/恢复行为；WindowsWindowBackend 不构造。任务与权限仅写临时 SQLite。P1 |
+| 27 | 运行窗口／工作空间标签页（running-windows-workspaces；标签） | 在运行窗口视图内按工作空间稳定身份关联当前运行窗口；设计依据同上 | window_gui.py Notebook | `v2-app-core04`：运行窗口页的工作空间运行视图（不是 WorkspaceCore 配置页）；通过白名单工作空间 ID、目标 ID 与路径三方绑定及 V1 `match_workspace_windows()` 关联 | 已实现待验（功能视图接入；旧版标签排布未作视觉裁决） | A4 | 同名合成窗口、工作空间路径匹配/错绑未知、停用目标阻断和同名多实例均由自动化覆盖；实际 GUI NOT_RUN | 不自动启动未运行应用；并发/真实窗口生命周期仍需独立获准的真实设备验收。P1 |
 | 28 | 情境卡编辑器（scenario-editor；编辑器） | 编辑本地情境条件卡；继承 V1 allowlist | scenarios_gui.py | 无 V2 scenario schema/editor（基线 2ba056cf0fb28acd9453232a53b20ef39d1e5487） | 未施工 | U | NOT_RUN | 需条件范围白名单、验证、草稿与审计；不支持任意代码/路径表达式。P2 |
 | 29 | 情境建议（scenarios；页面） | 展示情境建议并由用户决定下一步；继承 V1 非执行约束 | scenarios_gui.py | 无 V2 scenarios model/UI（基线 2ba056cf0fb28acd9453232a53b20ef39d1e5487） | 未施工 | U | NOT_RUN | 建议必须与批准/执行分离；V1 stale data 应显示 unknown。P2 |
 | 30 | 设置与状态（settings；页面） | 外观与功能状态；V1 偏好/状态分类继承，视觉路线待裁决 | settings_gui.py + ui_preferences.py | 仅独立 v2-settings-ui01 @ fd1aaf6472a1329288ad783c9f0da9fdd5ce149b 与 v2-settings-pref01 @ 09d07edc5750babc847a0b0cf7523176f565efbe；不在 2ba 基线 | 部分实现（独立分支） | S | 偏好存储与 UI 自动回归通过；独立分支真实 Windows 窗口跨进程/模式验证通过；截图 BLOCKED、精确尺寸和完整焦点链 NOT_RUN | 依赖偏好服务路径/白名单；目前主题/密度/默认值做成了，V1 全设置分类和其它候选未全部迁移。P1 |

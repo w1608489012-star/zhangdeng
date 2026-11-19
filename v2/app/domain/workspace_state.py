@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 FIXTURE_PATH = Path(__file__).resolve().parents[1] / "data" / "shell_fixture.json"
-ROUTES = ("home", "device", "workspace", "files", "apps", "settings", "all")
+ROUTES = ("home", "device", "workspace", "files", "apps", "running-windows", "settings", "all")
 
 
 def load_fixture(path: Path = FIXTURE_PATH) -> dict:

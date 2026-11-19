@@ -70,7 +70,7 @@ Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 39
                 text: label
-                highlighted: root.currentPage === route
+                highlighted: (root.currentPage === "running-windows" ? "apps" : root.currentPage) === route
                 leftPadding: 12
                 rightPadding: 10
                 font.pixelSize: 13

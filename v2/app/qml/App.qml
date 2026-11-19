@@ -20,6 +20,7 @@ ApplicationWindow {
     property bool closeAuthorizedByLab: false
     property var executionLabBridge: (typeof appExecution !== "undefined" && appExecution !== null) ? appExecution : null
     property var launchPreviewBridge: (typeof appLaunchPreview !== "undefined" && appLaunchPreview !== null) ? appLaunchPreview : null
+    property var windowSwitchBridge: (typeof windowSwitchLab !== "undefined" && windowSwitchLab !== null) ? windowSwitchLab : null
 
     Component.onCompleted: {
         if (typeof appCatalog !== "undefined")
@@ -28,6 +29,8 @@ ApplicationWindow {
             appLaunchPreview.setPageActive(shell.currentPage === "apps")
         if (typeof appExecution !== "undefined")
             appExecution.setPageActive(shell.currentPage === "apps")
+        if (windowSwitchBridge)
+            windowSwitchBridge.setPageActive(shell.currentPage === "running-windows")
         shell.setDeviceHistoryPageActive(false)
         if (typeof deviceCore04 !== "undefined")
             deviceCore04.setPageActive(false)
@@ -37,6 +40,7 @@ ApplicationWindow {
         target: shell
         function onCurrentPageChanged() {
             window.syncAppPageLifecycle()
+            window.syncWindowPageLifecycle()
             if (shell.currentPage !== "device") {
                 shell.setDeviceHistoryPageActive(false)
                 shell.clearDeviceHealthDetail()
@@ -80,6 +84,11 @@ ApplicationWindow {
         }
     }
 
+    function syncWindowPageLifecycle() {
+        if (windowSwitchBridge)
+            windowSwitchBridge.setPageActive(shell.currentPage === "running-windows")
+    }
+
     function openCommandPalette() {
         if (commandNav.paletteOpen) {
             commandNav.closePalette()
@@ -117,6 +126,8 @@ ApplicationWindow {
             allowed = executionLabBridge.prepareClose()
         else if (launchPreviewBridge && launchPreviewBridge.enabled)
             allowed = launchPreviewBridge.prepareClose()
+        else if (windowSwitchBridge && windowSwitchBridge.enabled)
+            allowed = windowSwitchBridge.prepareClose()
         if (!allowed) {
             closeEvent.accepted = false
             unresolvedLabClose.open()
@@ -139,7 +150,8 @@ ApplicationWindow {
             Label {
                 objectName: "unresolvedLabCloseNotice"
                 text: executionLabBridge && executionLabBridge.enabled ? executionLabBridge.closePrompt
-                      : (launchPreviewBridge ? launchPreviewBridge.closePrompt : "")
+                      : (launchPreviewBridge && launchPreviewBridge.enabled ? launchPreviewBridge.closePrompt
+                          : (windowSwitchBridge ? windowSwitchBridge.closePrompt : ""))
                 color: Theme.Palette.warningText
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
@@ -158,7 +170,8 @@ ApplicationWindow {
                 onClicked: {
                     const allowed = executionLabBridge && executionLabBridge.enabled
                         ? executionLabBridge.prepareClose()
-                        : (launchPreviewBridge ? launchPreviewBridge.prepareClose() : true)
+                        : (launchPreviewBridge && launchPreviewBridge.enabled ? launchPreviewBridge.prepareClose()
+                            : (windowSwitchBridge ? windowSwitchBridge.prepareClose() : true))
                     if (allowed) {
                         closeAuthorizedByLab = true
                         unresolvedLabClose.close()
@@ -174,7 +187,8 @@ ApplicationWindow {
                 onClicked: {
                     const accepted = executionLabBridge && executionLabBridge.enabled
                         ? executionLabBridge.confirmAbandonTemporaryRecord()
-                        : (launchPreviewBridge ? launchPreviewBridge.confirmAbandonTemporaryRecord() : false)
+                        : (launchPreviewBridge && launchPreviewBridge.enabled ? launchPreviewBridge.confirmAbandonTemporaryRecord()
+                            : (windowSwitchBridge ? windowSwitchBridge.confirmAbandonTemporaryRecord() : false))
                     if (accepted) {
                         closeAuthorizedByLab = true
                         unresolvedLabClose.close()
@@ -217,6 +231,7 @@ ApplicationWindow {
                     if (shell.currentPage === "settings") return settingsComponent
                     if (shell.currentPage === "device") return deviceComponent
                     if (shell.currentPage === "apps") return appsComponent
+                    if (shell.currentPage === "running-windows") return windowSwitchComponent
                     return allComponent
                 }
                 onLoaded: {
@@ -225,6 +240,7 @@ ApplicationWindow {
                         appCatalog.setPageActive(shell.currentPage === "apps")
                     if (typeof appLaunchPreview !== "undefined")
                         appLaunchPreview.setPageActive(shell.currentPage === "apps")
+                    window.syncWindowPageLifecycle()
                 }
             }
         }
@@ -242,7 +258,8 @@ ApplicationWindow {
     Component { id: filesComponent; FilesPage {} }
     Component { id: settingsComponent; SettingsPage {} }
     Component { id: deviceComponent; DevicePage {} }
-    Component { id: appsComponent; AppsPage {} }
+    Component { id: appsComponent; AppsPage { onNavigate: function(route) { shell.navigate(route) } } }
+    Component { id: windowSwitchComponent; WindowSwitchPage {} }
     Component { id: allComponent; PlaceholderPage { pageTitle: "全部功能"; description: "功能目录目前未接入。" } }
 
     Shortcut {

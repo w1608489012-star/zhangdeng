@@ -1,0 +1,7 @@
+APP-CORE04 offscreen entrypoint smoke
+Command: python -c wrapper calling main.main() with --dev-isolated-db --dev-window-lab
+Environment: QT_QPA_PLATFORM=offscreen; QGuiApplication.exec replaced to return immediately after QML load so no real/visible desktop interaction occurs.
+Exit: 0
+Stdout/stderr: empty (successful startup and QML load emitted no diagnostics).
+Scope: entrypoint initialization/cleanup only; NOT visible GUI acceptance, NOT real Windows window enumeration or activation.
+

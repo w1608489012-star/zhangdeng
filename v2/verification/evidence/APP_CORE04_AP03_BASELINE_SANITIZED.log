@@ -1,0 +1,26 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-7.4.4, pluggy-1.0.0 -- <UAT_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKTREE>
+plugins: anyio-4.2.0
+collecting ... collected 17 items
+
+v2/app/tests/test_app_core03.py::test_red_ap02_01_extra_execution_event_cannot_verify_waiting_task <- ..\app-core03-work-20261119\v2\app\tests\test_app_core03.py PASSED [  5%]
+v2/app/tests/test_app_core03.py::test_red_ap02_01_wrong_previous_status_cannot_verify_waiting_task <- ..\app-core03-work-20261119\v2\app\tests\test_app_core03.py PASSED [ 11%]
+v2/app/tests/test_app_core03.py::test_red_ap02_02_close_rechecks_and_safely_ends_unattempted_unresolved_task <- ..\app-core03-work-20261119\v2\app\tests\test_app_core03.py PASSED [ 17%]
+v2/app/tests/test_app_core03.py::test_red_ap02_02_running_unknown_task_blocks_close_without_cancel <- ..\app-core03-work-20261119\v2\app\tests\test_app_core03.py PASSED [ 23%]
+v2/app/tests/test_app_core03.py::test_red_ap02_03_second_connection_path_swap_is_blocked_before_v1_read <- ..\app-core03-work-20261119\v2\app\tests\test_app_core03.py PASSED [ 29%]
+v2/app/tests/test_app_core03.py::test_red_ap02_03_registration_wrong_return_id_is_not_guessed_from_latest_row <- ..\app-core03-work-20261119\v2\app\tests\test_app_core03.py PASSED [ 35%]
+v2/app/tests/test_app_core03.py::test_red_ap02_03_enable_write_checks_unchanged_identity_fields <- ..\app-core03-work-20261119\v2\app\tests\test_app_core03.py PASSED [ 41%]
+v2/app/tests/test_app_core03.py::test_fixed_substitute_consumes_one_time_authorization_and_records_exact_result[success-simulated_success] <- ..\app-core03-work-20261119\v2\app\tests\test_app_core03.py PASSED [ 47%]
+v2/app/tests/test_app_core03.py::test_fixed_substitute_consumes_one_time_authorization_and_records_exact_result[failure-simulated_failure] <- ..\app-core03-work-20261119\v2\app\tests\test_app_core03.py PASSED [ 52%]
+v2/app/tests/test_app_core03.py::test_fixed_substitute_consumes_one_time_authorization_and_records_exact_result[not_submitted-simulated_not_submitted] <- ..\app-core03-work-20261119\v2\app\tests\test_app_core03.py PASSED [ 58%]
+v2/app/tests/test_app_core03.py::test_fixed_substitute_consumes_one_time_authorization_and_records_exact_result[unconfirmed-simulated_unconfirmed] <- ..\app-core03-work-20261119\v2\app\tests\test_app_core03.py PASSED [ 64%]
+v2/app/tests/test_app_core03.py::test_fixed_substitute_consumes_one_time_authorization_and_records_exact_result[unknown-unknown] <- ..\app-core03-work-20261119\v2\app\tests\test_app_core03.py PASSED [ 70%]
+v2/app/tests/test_app_core03.py::test_execution_lab_requires_explicit_mode_and_cancel_never_consumes_authorization <- ..\app-core03-work-20261119\v2\app\tests\test_app_core03.py PASSED [ 76%]
+v2/app/tests/test_app_core03.py::test_expired_simulation_token_and_permission_drift_do_not_consume_execution_gate <- ..\app-core03-work-20261119\v2\app\tests\test_app_core03.py PASSED [ 82%]
+v2/app/tests/test_app_core03.py::test_admission_wait_is_not_retried_and_can_only_be_explicitly_cancelled <- ..\app-core03-work-20261119\v2\app\tests\test_app_core03.py PASSED [ 88%]
+v2/app/tests/test_app_core03.py::test_unverified_result_audit_keeps_execution_record_locked_until_explicit_abandon <- ..\app-core03-work-20261119\v2\app\tests\test_app_core03.py PASSED [ 94%]
+v2/app/tests/test_app_core03.py::test_execution_lab_qml_routes_show_token_bound_simulation_without_exposing_identity <- ..\app-core03-work-20261119\v2\app\tests\test_app_core03.py PASSED [100%]
+
+============================= 17 passed in 12.85s =============================

@@ -1,0 +1,37 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-7.4.4, pluggy-1.0.0 -- <ABS_PATH>
+cachedir: .pytest_cache
+rootdir: <WORKTREE>
+plugins: anyio-4.2.0
+collecting ... collected 1 item
+
+v2/app/tests/test_app_core04.py::test_unconfirmed_request_can_be_cancelled_before_one_shot_claim FAILED [100%]
+
+================================== FAILURES ===================================
+_______ test_unconfirmed_request_can_be_cancelled_before_one_shot_claim _______
+
+    def test_unconfirmed_request_can_be_cancelled_before_one_shot_claim():
+        core, adapter = _lab()
+        try:
+            adapter.refresh()
+            row = next(row for row in adapter.window_rows if row["operable"])
+            adapter.select_window(row["token"])
+            adapter.prepare_preview(row["token"])
+    
+            def wait_before_claim(_request):
+                raise SchedulingWait("synthetic wait; no claim occurred")
+    
+            adapter._service.execute_switch = wait_before_claim
+            assert not adapter.confirm_switch(adapter.preview["token"])
+            assert adapter.unresolved
+            assert adapter.backend_activation_count == 0
+>           assert adapter.cancel_unattempted(), adapter.status
+E           AssertionError: ȡ�����δ֪���������Ի���ù̶�������
+E           assert False
+E            +  where False = <bound method WindowSwitchLabAdapter.cancel_unattempted of <domain.window_switch_lab.WindowSwitchLabAdapter object at 0x0000028A1245B590>>()
+E            +    where <bound method WindowSwitchLabAdapter.cancel_unattempted of <domain.window_switch_lab.WindowSwitchLabAdapter object at 0x0000028A1245B590>> = <domain.window_switch_lab.WindowSwitchLabAdapter object at 0x0000028A1245B590>.cancel_unattempted
+
+v2\app\tests\test_app_core04.py:290: AssertionError
+============================== 1 failed in 0.73s ==============================
+
+
