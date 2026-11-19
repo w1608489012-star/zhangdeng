@@ -27,6 +27,10 @@
 
 RED 日志中的第三个初始失败是断言文案与新状态措辞不一致，属于测试期望调整，不作为独立产品缺陷。保留原始脱敏失败断言，没有改写成通过。关窗等待超过提示阈值时只提示仍在等待，不强杀线程、不提前删数据库、不以有限等待超时冒充完成。
 
+### 提交后取消路由复核
+
+交付后的 QML 复核确认两个确认框原本已分别连接 `createDiagnosticPackage(false)` 与 `createHealthReport(false)`，没有产品取消路由缺陷。原静态 QML 回归只断言了健康报告取消动作，未断言诊断包取消动作。本批补足两条分别唯一的取消断言；定向证据为 `DEVICE_CORE04_GREEN_cancel_binding_test.log`。这是测试覆盖补强，不增加功能范围，也不新增 RED 缺陷结论。
+
 ### DEVICE-CORE03 报告勘误
 
 上一批 `DEVICE_CORE03_REPORT.md` 的“有未确认问题时阻止解决记录”表述与代码及验收测试不符：V1 允许在某一条问题已确认后，将父健康记录单独标记为已解决，即使另有一条问题仍待确认；后者继续保持待确认。**问题确认与记录解决是两个独立状态**，解决记录不代表问题均已确认、硬件故障已确诊或设备已修复。本报告与更新后的功能台账采用实际行为；历史报告原文及原日志未改写。
@@ -64,6 +68,7 @@ RED 日志中的第三个初始失败是断言文案与新状态措辞不一致�
 | 验证 | 结果 | 证据 |
 |---|---:|---|
 | DEVICE-CORE04/CORE03/QML smoke 定向 | **38 passed** | `DEVICE_CORE04_GREEN_targeted.log` |
+| QML 双取消动作专测 | **1 passed** | `DEVICE_CORE04_GREEN_cancel_binding_test.log` |
 | V2 全量 | **271 passed, 1 skipped** | `DEVICE_CORE04_V2_full.log` |
 | 相关 V1 设备/监测/诊断/快捷命令回归 | **169 passed** | `DEVICE_CORE04_V1_relevant_regressions.log` |
 | V09 回归 | **80 项：50 passed, 30 skipped** | `DEVICE_CORE04_V09_regression.log` |

@@ -554,7 +554,10 @@ class DeviceCore04PreconditionRedTests(unittest.TestCase):
         ):
             self.assertIn(object_name, source)
         self.assertIn("onAccepted: deviceCore04.createDiagnosticPackage(true)", source)
+        self.assertEqual(source.count("onRejected: deviceCore04.createDiagnosticPackage(false)"), 1)
+        self.assertIn("onAccepted: deviceCore04.createHealthReport(true)", source)
         self.assertIn("onRejected: deviceCore04.createHealthReport(false)", source)
+        self.assertEqual(source.count("onRejected: deviceCore04.createHealthReport(false)"), 1)
         self.assertNotIn("FileDialog", source)
         device_page = (APP_ROOT / "qml" / "pages" / "DevicePage.qml").read_text(encoding="utf-8")
         self.assertIn("DeviceSelfCheckPanel {}", device_page)
