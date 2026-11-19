@@ -1,0 +1,117 @@
+# V2-COVERAGE01｜缺口、重复建设与建议施工路线
+DEVICE-CORE04 更新：实现只读本地自检、脱敏诊断包、设备健康报告预览与隔离离线 HTML 输出，并修复关闭期采样/读取生命周期和健康笔记提交核验。程序回归完成；真实可见窗口未获授权操作，仍保留 BLOCKED/NOT_RUN。矩阵仍保持 43 个稳定 ID，状态不以自动化测试抵扣 GUI 项。
+
+原始盘点基线：v2-file-history01-fix02 @ 2ba056cf0fb28acd9453232a53b20ef39d1e5487；DEVICE-CORE01 施工基线：v2-device-core01 @ c41344a1b1b07a9156c205ff720867fea93f96c3
+依据：43 项矩阵、跨模块总台账、V1 UI/功能基线、round14 原型及 round15 候选评审、V2 MMLR standard。本文是盘点建议，不授权本轮后的施工。
+
+## 未覆盖清单
+
+| 缺口组 | 当前覆盖 | 未覆盖/不应推断 | 证据与状态 |
+|---|---|---|---|
+| 设备档案、状态监测、历史趋势、健康观察、问题确认与报告 | DEVICE-CORE01—04：V1 sampler/monitor/device_profile/LocalStore/TrendAnalyzer/DiagnosticsService 已适配；新增隔离人工健康记录、问题确认/单独解决、只读自检、诊断包及健康报告 | 实时监测/档案为部分实现；趋势、记录、确认、自检及报告程序性已接入待验；本轮未获真实桌面操作授权，设备页、报告/诊断标签、900×650/1366×768、完整键盘、关闭/DPI与渲染资源测量 BLOCKED/NOT_RUN。确认不表示故障确诊/设备已修复；候选状态不冒充事实 | MMLR Model PASS（隔离程序范围），Material/Lighting PARTIAL，Rendering BLOCKED；矩阵 7 部分、8/9/13/14 已实现待验 |
+| 应用登记、应用启动、运行窗口与快速切换 | V1 页面/service 有映射 | V2 无应用目录/启动/WindowService；workspace 清单不是运行窗口 | 未施工；43 矩阵 26/27/32/33 |
+| 自动化规则、规则活动/运行、规则工作空间计划 | V1 automation_rules_gui.py 有对应目标 UI | V2 CORE03 是用户触发的工作空间计划，不是自动化规则系统 | 未施工；43 矩阵 1–5 |
+| 工作流编辑、审批、运行 | V1 workflow_gui.py 有目标 UI | V2 无 workflow engine/editor/approval preview | 未施工；43 矩阵 36–38 |
+| 剪贴板、常用入口/快速控制 | V1 automation_gui.py、quick_control_gui.py 有入口；V2 首页/侧栏/Ctrl+K 有一部分快捷入口 | V2 无 clipboard service、收藏持久化、快速控制；这些入口间职责还需裁决 | 未施工/候选待裁决；43 矩阵 25、39–42 |
+| 个人资料库、索引、个人技能模板/调用 | V1 有页面与模板流程 | V2 无个人资料或技能数据模型；不能将 QuickCommand 搜索冒充技能系统 | 未施工；43 矩阵 18–22 |
+| 情境建议、洞察、主动协调 | V1 SB-006A/B 有 allowlist、只读建议约束 | V2 无状态源、策略或 UI；不能引入自动执行 | 未施工；43 矩阵 16、23、28–29 |
+| V2 自检的正式配置范围与报告策略 | DEVICE-CORE04 只在设备隔离模式接入 V1 DiagnosticsService；配置路径指向当前临时实验根，本地报告也只使用当前临时数据库 | 正式用户配置、完整 V1 报告、可选目的地、用户文件保留期及生产模式尚未批准/接入 | 部分实现/待裁决；43 矩阵 9/14。当前只验证隔离程序路径 |
+| 通用任务/权限中心 | V2 workspace/file 两类历史有独立只读实现 | 仍缺统一任务身份、全局过滤范围、审计保留/脱敏规则 | 部分实现；43 矩阵 32、35 |
+| 246 个原生对话框调用点 | V1 旧矩阵静态计数：messagebox 236、simpledialog 6、filedialog 4 | 旧矩阵明确未逐一触发/截图。V2 无逐个 parent mapping、无逐项可见验收 | UNKNOWN / NOT_RUN；总控应保留逐项映射工作 |
+| 安装、更新、备份、升级/回退 | V1 有相关打包/安装资产；round15 有决策建议 | V2 无可交付安装器；更新/数据回退未批准，后台驻留暂缓 | 暂缓；不进近期 MMLR 施工 |
+| V2 全面 Windows 真实窗口验收 | 四页和 file/plan/settings 子集有可见运行证据 | 900×650/1366×768全面检查、全键盘/焦点、设置截图、多个历史详情更新等未完成 | NOT_RUN/BLOCKED，见 UAT02 与 settings PREF01 报告 |
+
+## 重复建设与语义冲突风险
+
+| 重叠点 | 现有对象/入口 | 风险 | 收敛建议（不构成视觉路线决定） |
+|---|---|---|---|
+| 首页常用入口、侧栏、Ctrl+K、Quick Control、收藏 | 首页 cards/links；Shell routes；命令目录导航；V1 六个快速控制/收藏 | 同一功能出现多个入口、状态颜色不一致、偏好/权限被误认为能力 | 所有入口解析到同一个稳定功能/对象 ID；先保留高频侧栏与 Ctrl+K，不先做收藏编辑或新 quick-control。 |
+| 工作空间列表与运行窗口内 workspace tab | WorkspaceCorePage 配置列表；V1 window_gui.py 运行窗口列表 | “配置了目标”与“窗口正在运行”可能混淆 | 先分别定义配置对象与运行窗口对象及关联，不合并两种列表。 |
+| 三种“计划/预览” | CORE03 workspace launch plan；V1 automation-workspace-plan；V1 workflow approval preview | 同名预览误导用户以为可批准/执行 | 每个预览明示对象类型、来源、状态、是否写入任务记录；不互相复用名义来充覆盖。 |
+| WorkspaceHistory、FileTaskHistory、通用 Task/Permission center | V2 两个局部 history；V1 skills-apps-tasks-task tab | 局部事件可能被误称为全局记录；filters/identity 不同 | 保持域内适配器为事实源，后续统一视图只组合，不复制/重写核验逻辑。 |
+| Settings 的状态说明与 Home/Sidebar 模式说明 | Product integration 首页和侧栏；Settings UI 的模式状态；UAT02 文案修复支线 | mode 各页若从不同 bridge 计算会互相矛盾 | 以同一只读 SessionMode DTO 作为唯一来源，检查基线和 settings 独立支线之间差异后再整合。 |
+| File preview 与实际 rename；Workspace preview 与启动 | V1 真实 prepare/cancel service 与 V2 页面按钮 | 容易把“预览通过/取消已核验”误表述为“已执行/撤销实际影响” | 永远分离预览、授权、执行、结果核验；V03B unresolved 之前不开放真实文件写。 |
+| 搜索结果命令 vs 授权执行 | QuickCommandService 目录与工作空间选择 | enabled/匹配/收藏可能被误认为有权限 | 继续由 V1 服务按 stable ID 和版本复核；非 workspace 只展示或明确限制。 |
+| Settings UI vs settings preferences | UI 页于 v2-settings-ui01，持久化于 v2-settings-pref01；两者不在 FIX02 基线 | 分支独立，集成时可能遗漏错误状态、跨模式路径和原子保存 | 先在台账记录独立实现；总控决定未来是否整合，不复制源码进本基线。 |
+| V1 43 UI 行 vs V2 四页面样机 | V1 21 页面/面板/中心、9 tabs、9 dialogs、4 editors；V2 四页壳 | 页面数量看似收敛但丢失对话框/编辑器/标签责任 | 保持行 ID 对应，任何后续合并/拆分需显式映射旧 ID；不以页数推算完成率。 |
+
+## 推荐的前三条完整用户任务链
+
+以下为排序建议，不是功能批准/开发授权；所有实验操作应限定隔离 SQLite、合成对象，实际执行仍受现有禁令控制。每条都要在真实 Windows 可见窗口实际走通，做同一任务的 Model→Material→Lighting→Rendering 闭环。
+
+### 1. 配置并安全核对一个工作空间
+
+用户链：从首页继续工作 → Ctrl+K 输入名称并区分同名 ID → 打开正确空间 → 修改草稿 → 不保存时预览仍指向旧保存版本并保护草稿 → 保存且回读版本 → 生成启动前逐项计划 → 明确取消并核验 → 工作空间历史详情能对应同一个完整 ID，返回后查询/焦点恢复。
+
+为什么优先：CORE01—CORE04、CORE02 FIX01 与集成安全守卫都已存在，差距主要在全链 GUI 证据与剩余焦点/历史检查；此链最接近完成，不需要开新后台模块。
+当前状态：业务和隔离测试完整度高；UAT02 的工作空间编辑/保存/计划/取消有真实窗口子集 PASS；Ctrl+K 完整焦点、历史详情跨对象复核仍 NOT_RUN。
+下一批建议准入条件：不得实际启动程序或批准；先补一轮可见任务验收和范围明确的缺陷修复授权。
+
+MMLR 顺序：
+1. Model：冻结本链临时任务、草稿版本、计划 owner、取消 audit 和历史关联合同；测试同 ID 升版/冲突/未知。
+2. Material：提交 A/B/C/R 参照对照，沿用现有语义令牌，不重新设计；确认单屏主动作、草稿与预览文案。
+3. Lighting：实际鼠标、Tab/Shift+Tab、Enter/Esc、Ctrl+K 回退焦点；特别观察未保存草稿/等待授权守卫。
+4. Rendering：Windows 真实可见窗口，在 900×650、1366×768 各走完整合成链；清晰截图、退出码及临时 SQLite/资源清理证据；运行 V2 全量与 V1/V09 回归。
+
+### 2. 在合成目录中查找并审查文件任务
+
+用户链：进入 FILE-LAB → 确认目录及授权范围 → 设置名称/扩展条件 → 搜索/选择合成文件 → 生成重命名预览 → 检查冲突/拒绝/未纳入计数 → 取消并核验未尝试状态 → 在历史中分别查看搜索和取消详情 → 修改搜索条件/切页/收起后确保旧详情不残留 → 独立核验所有合成文件内容/hash/name/mtime不变，并观察历史浏览前后 DB 事实不变。
+
+为什么优先：V2 搜索/预览/历史域真实复用 V1，且安全的只读/取消流程已有可见证据；仍需补历史重置、指定尺寸、焦点链。文件真实执行绝不由此链通过而自动开放。
+当前状态：可见搜索、预览、取消和部分历史查看 PASS；UAT02 补验中的文件事实与只读观察有限 PASS；历史筛选变化后的残留、全部窗口尺寸/键盘检查仍 NOT_RUN。
+准入门槛：V03B 八项 Windows 原生执行失败保持 UNRESOLVED；任何真实重命名需要另立任务、确认根因、产品/安全批准。
+
+MMLR 顺序：
+1. Model：复核授权目录 ID、权限/target binding、文件身份、搜索代次、预览条目与事件白名单；只测试合成临时目录。
+2. Material：保留授权区/搜索区/预览区；逐项名称、计数与状态可读，不用短 ID 判身份，不隐藏 UNKNOWN。
+3. Lighting：鼠标和键盘测试取消、未知、全拒绝、条件变化和历史收起状态；所有危险入口保持禁用。
+4. Rendering：两尺寸真实窗口操作，截图记录；搜索/预览/取消前后独立算 hash/name/mtime，并以独立只读连接做 DB 快照；关窗后验证临时目录清理；测试回归。
+
+### 3. 查看设备状态并理解健康趋势
+用户链：打开设备档案 → 查看来源、新鲜度与最后采样时间 → 浏览 CPU/内存/有效频率/供电趋势、缺失和空档 → 查看健康记录来源及候选事件 → 持续追加人工观察、处理动作、结果或待确认问题 → 对指定问题明确确认并重读状态 → 在独立确认后标记记录已解决，保留其他未确认问题 → 返回并确认旧详情不会覆盖新选择。动作只记入历史，不执行系统操作；确认不代表设备修复。
+当前状态：DEVICE-CORE02/03 的趋势、隔离健康记录及问题确认代码和自动化已接入；DEVICE-CORE04 增加自检/脱敏包/健康报告隔离链。本轮 V2、相关 V1 与 V09 实际结果见 `DEVICE_CORE04_REPORT.md`。真实窗口任务链未获桌面控制授权，设备/自检/报告页面、两种窗口尺寸、键盘与关闭仍 BLOCKED/NOT_RUN。先前 12,000 条合成 SQLite 趋势烟测约 256.51 ms/29.59 MB 仍为程序性观察，不代表窗口渲染或本轮产品性能。
+后续建议：先由总控审查本报告和 43 UI 台账，再单独决定可见验收是否继续；本路线不授权 DEVICE-CORE03。
+
+> 本轮恢复校准：长期施工顺序、第三条任务链细节、其他高价值链和固定参考提交来自完整路线版本 `v2/verification/V2_COVERAGE01_GAPS_AND_MMLR_ROADMAP.md` @ `96f71aa989354966cec2b131104d7df230a82235`（blob `23577474656c3d88689741d4a8034bc5bdcef25d`）。以上仅恢复未完成责任并更新设备进展，不构成下一批授权。
+
+其他高价值链：应用登记→启动前预览→授权/启动→运行窗口切换→任务审计，以及个人技能模板→调用预览→批准/执行/结果。由于它们会调用本机启动或个人模板，依赖明确授权与安全服务合同，暂列第二阶段之后，不将仅有入口作为覆盖。
+
+## 建议的分批施工顺序
+
+| 批次 | 用户可见目标 | MMLR 交付闭环 | 不满足时状态 |
+|---|---|---|---|
+| 0｜范围决策与来源映射（非功能施工） | 产品负责人确认允许继承的功能范围、候选/暂缓清单、路线裁决和每批边界 | Model：逐项需求/数据权限与 43 UI parent 映射；Material：记录设计候选不批准；Lighting：标记状态与风险；Rendering：只使用已存在真实窗口证据，不造图 | 未裁决内容仍候选/UNKNOWN，不作为已批准 backlog |
+| 1｜完成 workspace 可见任务验收 | 上述任务链 1；不执行程序 | Model→Material→Lighting→真实 Win11 Rendering；补精确窗口尺寸和焦点 | 未完成项保留 NOT_RUN，不扩到 app launch |
+| 2｜完成 FILE-LAB 可见历史闭环 | 上述任务链 2；只搜索/预览/取消 | Model→Material→Lighting→真实 Win11 Rendering；加文件和 SQLite 独立前后事实 | V03B 仍 unresolved 时禁止真实重命名 |
+| 3｜设备监测、趋势与健康记录闭环 | 已实现代码范围先做授权后真实窗口闭环；保持只读采样，人工健康记录仅隔离数据库 | Model：真实来源/状态合同→Material：设备/记录层级→Lighting：候选、未知、人工与确认区分→Rendering：获明确授权后实机两尺寸验收 | 桌面控制授权未到之前 Rendering 保持 BLOCKED/NOT_RUN；不宣称全链通过 |
+| 4｜应用登记/运行窗口关系 | 应用库、计划/权限、启动、窗口切换、审计一条链 | 先定义每个状态/授权和失败回滚；再主题与组件；再键盘/焦点；最后由独立授权确认 real startup GUI | 不自动启动、不扩大任务范围 |
+| 5｜个人资料/技能与调用预览 | 索引/模板编辑/调用前预览/审计 | 明确本地私密存储、版本、脱敏和调用授权；一个完整模板链 | 真实个人内容未授权时继续用合成 fixtures |
+| 6｜规则/工作流/协调 | 创建草稿→预览→审批→逐项任务状态/停止/历史 | 先状态机与幂等→统一组件→清晰阶段/未知→真实窗口纵向验证 | 审批和执行未批准前不构造可执行的虚假控件 |
+| 7｜情境/洞察/快速入口/剪贴板 | 事件来源说明、只读建议、按需快捷入口 | 先 allowlist/privacy→复用统一入口→焦点/主次→渲染与隐私测试 | 自动执行、未授权 clipboard 读取和已退役云/AI路线不纳入 |
+| 8｜生命周期与部署 | 安装/更新/升级/备份/回退 | 单独决定后才做，完整权限与数据恢复证据后再 Windows 安装验收 | 后台驻留与更新回退仍暂缓，不猜测产品批准 |
+
+## 参考文件与固定提交
+
+- V1 43 项覆盖矩阵：docs/evidence/zd-ui-unify03-all-pages/COVERAGE-MATRIX.md，blob 7a6e9764d5b827d3d029e264d8379f910b034196。
+- 第15轮候选评审：v2/docs/掌灯V2_第15轮最终产品方向评审稿_20261108.docx，blob fb420b0b457431253ce04c8f4a488eb300ec5c67。
+- 第14轮四页原型：v2/design/round14/02_四页面原型/掌灯V2_第14轮四页面三路线对照_20261106.html，blob 8b0acd8f620f6030ef385c4d94f9ad4575f0395b。
+- MMLR标准：v2/construction/V2_MMLR_CONSTRUCTION_STANDARD.md，blob e4367b216ea7667cfedf1a53b1fe693333b93967。
+- 文件历史最终核验：v2/construction/FILE_HISTORY01_FIX02_REPORT.md，blob 1f7be8aaee2f43e5ada923e0c45a822221c53856。
+- UAT02可见操作矩阵：v2/verification/V2_WIN11_VISIBLE_UAT02_REPORT.md，blob 7772b3bba12f94aa4b9744f3168b0d5ccc9bd9b9。
+- 设置持久化独立支线：v2/construction/SETTINGS_PREF01_REPORT.md，blob 9125c7f7c56c03d4062c4141798f4f928ad49cdd。
+- V03B诊断：v2/construction/V03B_DIAGNOSTIC01_REPORT.md，blob 5b4dff10bff2dbd664ef8afbe1e6931ce4fd9da0。
+
+本路线供总控审议，不是新施工任务，不冻结技术架构、视觉方向或产品范围。
+
+## DEVICE-CORE-CLOSURE01 收口结果与后续边界（2026-11-19）
+
+本批源于 `v2-device-core-closure01` @ `828f8f3aacb71221d0ab59bbf916dc866f942dec`（产品基线 `v2-device-core04` @ `9e765025119fcabcd1437372d8d1f968ba4d0060`）。只修复已有设备安全与交互问题，不授权启动下一模块。
+
+- 已用隔离程序证据收口：导出文件所有权和竞态清理、确认时健康报告快照新鲜度、健康记录事务/异常反馈、离页异步状态与弹窗失效、趋势截断提示绑定、CD-07 参数错误与 objectName。
+- 仍未完成：硬/符号链接测试夹具受当前 Windows 策略限制（SKIP）；真实可见设备窗口、尺寸、DPI、焦点、实际截图及进程资源观察 `BLOCKED / NOT_RUN`；原生 Git clone/fetch `BLOCKED`。
+- 长期责任原样保留：PR-01 长历史查询、PR-02 重复趋势扫描、PR-03 实验模式隔离/多连接、PR-04 GUI 同步采样、DG-01 ShellBridge 与实验资产/发行包治理；未实测前不宣称性能缺陷已证实或已修复。
+- CD-05 文件信号/重复导航守卫仍属集成治理。CD-06 历史描述勘误已在 CORE04 报告注明且保留原文。V03B `UNRESOLVED`、FILE-CORE03 `LOCKED`。
+- MMLR：Model `PASS`（隔离程序范围），Material `PARTIAL`，Lighting 程序性 `PASS`、人工体验 `PARTIAL`，Rendering `BLOCKED / NOT_RUN`。
+- 本批 V2 292 PASS / 4 SKIP；指定 V1 相关 168 PASS / 1 SKIP；V09 50 PASS / 30 SKIP。完整矩阵、报告和原有来源索引均保留；未立 APP-CORE01。
+
+总控与 Antigravity 复审前停止，不以本批结果解除其他 UAT 或执行锁定。

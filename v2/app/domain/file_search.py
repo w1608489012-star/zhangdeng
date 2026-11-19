@@ -1,0 +1,869 @@
+"""V2 adapter for the explicitly enabled, synthetic V1 file-search experiment."""
+
+from __future__ import annotations
+
+from concurrent.futures import Future, ThreadPoolExecutor
+from dataclasses import dataclass
+import json
+import os
+import re
+import secrets
+import threading
+import unicodedata
+from pathlib import Path
+from typing import Any, Callable
+
+from super_brain.coordination import SchedulingWait
+from super_brain.file_operations import (
+    DirectoryIdentity, FileIdentity, FileSearchOptions, directory_identity,
+    file_identity, validate_file_in_directory,
+)
+from super_brain.permissions import PermissionDenied
+from super_brain.tasking import FileSearchRequest, TaskService, execute_file_search_and_audit
+from super_brain.storage import LocalStore
+
+
+_MAX_DIRECTORIES = 20
+_MAX_KEYWORD_LENGTH = 100
+_MAX_EXTENSION_LENGTH = 12
+_PAGE_SIZE = 20
+_AUDIT_SQL = """SELECT skill_id, permission, action, decision
+                   FROM permission_audit WHERE task_id = ? ORDER BY id LIMIT 21"""
+_CONTROL = {"Cc", "Cf", "Cs", "Co", "Cn"}
+
+
+@dataclass(frozen=True)
+class _DirectoryRecord:
+    selection_index: int
+    directory_id: int
+    canonical_path: str
+    recursive: bool
+    enabled: bool
+    grant_enabled: bool
+    rename_grant_enabled: bool
+    identity_valid: bool
+    label: str
+
+    def to_dict(self) -> dict[str, object]:
+        if not self.enabled:
+            status = "目录已停用"
+        elif not self.grant_enabled:
+            status = "搜索授权未启用"
+        elif not self.identity_valid:
+            status = "目录身份需核查"
+        else:
+            status = "已授权，可搜索"
+        return {
+            "selection_index": self.selection_index,
+            "label": self.label,
+            "authorization_status": status,
+            "search_enabled": bool(self.enabled and self.grant_enabled and self.identity_valid),
+            "recursive": self.recursive,
+            "scope_label": "包含子目录" if self.recursive else "仅当前目录",
+            "rename_preview_enabled": bool(
+                self.enabled and self.grant_enabled and self.rename_grant_enabled and self.identity_valid
+            ),
+        }
+
+
+@dataclass(frozen=True)
+class _SelectedFile:
+    selection_key: str
+    generation: int
+    directory_id: int
+    source_path: Path
+    identity: FileIdentity
+    parent_identity: DirectoryIdentity
+
+
+class FileSearchAdapter:
+    """Keeps V1 IDs, requests, paths and errors inside Python; emits safe view DTOs."""
+
+    def __init__(
+        self,
+        tasks: TaskService,
+        store: LocalStore,
+        *,
+        isolated_root: str | Path,
+        database_path: str | Path,
+        worker_fn: Callable[..., Any] | None = None,
+    ) -> None:
+        if tasks.store is not store:
+            raise ValueError("FileSearchAdapter and TaskService must share LocalStore")
+        self.tasks = tasks
+        self.store = store
+        self.isolated_root = Path(isolated_root).resolve(strict=True)
+        self.database_path = Path(database_path).resolve(strict=True)
+        if not self._is_within_root(self.database_path, self.isolated_root):
+            raise ValueError("file search database must be inside the isolated root")
+        self._owner_thread = threading.get_ident()
+        self._worker_fn = worker_fn or execute_file_search_and_audit
+        self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="v2-file-search")
+        self._directories: tuple[_DirectoryRecord, ...] = ()
+        self._selected_directory_index = 0
+        self._keyword = ""
+        self._extension_filter = ""
+        self._page = 1
+        self._results: tuple[dict[str, object], ...] = ()
+        self._selected_files: dict[str, _SelectedFile] = {}
+        self._selected_keys: set[str] = set()
+        self._plan_guard: Callable[[], bool] | None = None
+        self._total_matches = 0
+        self._scanned_entries = 0
+        self._skipped_links = 0
+        self._error_count = 0
+        self._truncated = False
+        self._lifecycle = "idle"
+        self._status = "选择本次会话生成的合成目录；输入条件不会自动搜索。"
+        self._generation = 0
+        self._future: Future | None = None
+        self._cancel_event: threading.Event | None = None
+        self._context: dict[str, Any] | None = None
+        self._pending_task_id: str | None = None
+        self._closed = False
+        self.refresh_directories()
+
+    def _assert_owner_thread(self) -> None:
+        if threading.get_ident() != self._owner_thread:
+            raise RuntimeError("file search and its SQLite store must be accessed on the owner thread")
+
+    @staticmethod
+    def _safe_text(value: object, maximum: int = 180) -> str:
+        text = str(value or "")
+        cleaned = "".join("�" if unicodedata.category(character) in _CONTROL else character for character in text)
+        cleaned = cleaned.strip()
+        if len(cleaned) > maximum:
+            cleaned = cleaned[: maximum - 1] + "…"
+        return cleaned or "（未命名）"
+
+    @staticmethod
+    def _is_within_root(path: Path, root: Path) -> bool:
+        try:
+            return os.path.commonpath((os.path.normcase(str(path)), os.path.normcase(str(root)))) == os.path.normcase(str(root))
+        except (OSError, ValueError):
+            return False
+
+    @property
+    def directories(self) -> tuple[dict[str, object], ...]:
+        return tuple(directory.to_dict() for directory in self._directories)
+
+    @property
+    def selected_directory_index(self) -> int:
+        return self._selected_directory_index
+
+    @property
+    def selected_directory_id(self) -> int | None:
+        selected = self._selected_directory()
+        return selected.directory_id if selected is not None else None
+
+    @property
+    def selected_directory_path(self) -> str | None:
+        selected = self._selected_directory()
+        return selected.canonical_path if selected is not None else None
+
+    @property
+    def selected_directory_rename_enabled(self) -> bool:
+        selected = self._selected_directory()
+        return bool(selected and selected.to_dict()["rename_preview_enabled"])
+
+    @property
+    def selected_count(self) -> int:
+        return len(self._selected_keys)
+
+    @property
+    def generation(self) -> int:
+        return self._generation
+
+    def set_plan_guard(self, guard: Callable[[], bool] | None) -> None:
+        self._plan_guard = guard
+
+    def selected_source_records(self) -> tuple[_SelectedFile, ...]:
+        """Return Python-owned identities for the current result generation only."""
+        self._assert_owner_thread()
+        selected = self._selected_directory()
+        if selected is None or not selected.to_dict()["rename_preview_enabled"]:
+            return ()
+        records = []
+        for row in self._results:
+            key = str(row.get("selection_key", ""))
+            record = self._selected_files.get(key)
+            if key in self._selected_keys and record is not None:
+                if (record.generation == self._generation
+                        and record.directory_id == selected.directory_id):
+                    records.append(record)
+        return tuple(records)
+
+    @property
+    def keyword(self) -> str:
+        return self._keyword
+
+    @property
+    def extension_filter(self) -> str:
+        return self._extension_filter
+
+    @property
+    def results(self) -> tuple[dict[str, object], ...]:
+        return self._results
+
+    @property
+    def lifecycle(self) -> str:
+        return self._lifecycle
+
+    @property
+    def status(self) -> str:
+        return self._status
+
+    @property
+    def page(self) -> int:
+        return self._page
+
+    @property
+    def page_size(self) -> int:
+        return _PAGE_SIZE
+
+    @property
+    def total_matches(self) -> int:
+        return self._total_matches
+
+    @property
+    def scanned_entries(self) -> int:
+        return self._scanned_entries
+
+    @property
+    def skipped_links(self) -> int:
+        return self._skipped_links
+
+    @property
+    def error_count(self) -> int:
+        return self._error_count
+
+    @property
+    def truncated(self) -> bool:
+        return self._truncated
+
+    @property
+    def busy(self) -> bool:
+        # A completed future still owns the only result context until poll()
+        # verifies its task and audit. Do not let a second click replace it.
+        return self._future is not None
+
+    @property
+    def can_cancel(self) -> bool:
+        return self.busy and self._cancel_event is not None
+
+    @property
+    def can_search(self) -> bool:
+        return bool(
+            not self._closed
+            and not self.busy
+            and self._pending_task_id is None
+            and self._selected_directory() is not None
+            and self._selected_directory().to_dict()["search_enabled"]
+        )
+
+    @property
+    def can_previous_page(self) -> bool:
+        return self._page > 1 and not self.busy and self._pending_task_id is None
+
+    @property
+    def can_next_page(self) -> bool:
+        return (
+            self._total_matches > self._page * _PAGE_SIZE
+            and not self.busy
+            and self._pending_task_id is None
+        )
+
+    @property
+    def has_unresolved_pending_task(self) -> bool:
+        return self._pending_task_id is not None
+
+    def _selected_directory(self) -> _DirectoryRecord | None:
+        return next(
+            (item for item in self._directories if item.selection_index == self._selected_directory_index),
+            None,
+        )
+
+    def _set_status(self, lifecycle: str, text: str) -> None:
+        self._lifecycle = lifecycle
+        self._status = text
+
+    def _clear_results(self) -> None:
+        self._results = ()
+        self._selected_files.clear()
+        self._selected_keys.clear()
+        self._total_matches = 0
+        self._scanned_entries = 0
+        self._skipped_links = 0
+        self._error_count = 0
+        self._truncated = False
+
+    def _invalidate(self, text: str, *, cancel_active: bool = True) -> None:
+        self._generation += 1
+        self._clear_results()
+        if cancel_active and self.can_cancel:
+            self._cancel_event.set()
+            self._set_status("cancelling", text + "正在请求停止上一项搜索；尚未确认终态。")
+        elif self._pending_task_id is not None:
+            self._set_status("unknown", text + "上一次任务仍在队列中；V1 未提供安全的文件搜索排队取消接口。")
+        else:
+            self._set_status("idle", text)
+
+    def refresh_directories(self) -> bool:
+        self._assert_owner_thread()
+        if self._plan_guard is not None and not self._plan_guard():
+            self._set_status("unknown", "现有预览取消状态无法核实；目录列表未刷新。")
+            return False
+        self._invalidate("目录列表刷新使旧结果失效；", cancel_active=True)
+        before_changes = int(self.store.connection.total_changes)
+        try:
+            rows = self.store.list_file_directories(limit=_MAX_DIRECTORIES)
+            records: list[_DirectoryRecord] = []
+            for selection_index, row in enumerate(rows, start=1):
+                directory_id = int(row["id"])
+                canonical = str(row["canonical_path"])
+                scoped = self._is_within_root(Path(os.path.normcase(canonical)), self.isolated_root)
+                grants = row.get("grants", [])
+                grant = next((item for item in grants if (
+                    item.get("skill_id") == "file.search"
+                    and item.get("permission") == "filesystem.search"
+                )), None)
+                enabled = bool(row.get("enabled"))
+                grant_enabled = bool(grant and grant.get("enabled"))
+                rename_grant = next((item for item in grants if (
+                    item.get("skill_id") == "file.rename"
+                    and item.get("permission") == "filesystem.rename"
+                )), None)
+                rename_grant_enabled = bool(rename_grant and rename_grant.get("enabled"))
+                recursive = bool(grant and grant.get("recursive"))
+                identity_valid = scoped
+                if enabled and grant_enabled and scoped:
+                    try:
+                        checked_root, checked_recursive = self.tasks.permissions.check_file_directory(
+                            "file.search", directory_id, "filesystem.search",
+                        )
+                        identity_valid = (
+                            self._is_within_root(checked_root.resolve(strict=True), self.isolated_root)
+                            and os.path.normcase(str(checked_root)) == os.path.normcase(canonical)
+                        )
+                        recursive = bool(checked_recursive)
+                    except (PermissionDenied, OSError, ValueError, TypeError):
+                        identity_valid = False
+                if enabled and rename_grant_enabled and scoped:
+                    try:
+                        rename_root, _ = self.tasks.permissions.check_file_directory(
+                            "file.rename", directory_id, "filesystem.rename",
+                        )
+                        identity_valid = identity_valid and (
+                            self._is_within_root(rename_root.resolve(strict=True), self.isolated_root)
+                            and os.path.normcase(str(rename_root)) == os.path.normcase(canonical)
+                        )
+                    except (PermissionDenied, OSError, ValueError, TypeError):
+                        rename_grant_enabled = False
+                records.append(_DirectoryRecord(
+                    selection_index, directory_id, canonical, recursive, enabled,
+                    grant_enabled, rename_grant_enabled, identity_valid,
+                    "合成重命名预览目录" if rename_grant_enabled else f"合成目录 {selection_index}",
+                ))
+            after_changes = int(self.store.connection.total_changes)
+        except Exception:
+            self._directories = ()
+            self._selected_directory_index = 0
+            self._clear_results()
+            self._set_status("unknown", "目录授权状态读取失败；没有显示搜索结果。")
+            return False
+        if before_changes != after_changes:
+            self._directories = ()
+            self._selected_directory_index = 0
+            self._clear_results()
+            self._set_status("unknown", "目录列表读取期间数据库发生变化；状态需核查。")
+            return False
+        old_selected = self._selected_directory()
+        old_id = old_selected.directory_id if old_selected is not None else None
+        self._directories = tuple(records)
+        preserved = next((item for item in records if item.directory_id == old_id), None)
+        if preserved is not None:
+            self._selected_directory_index = preserved.selection_index
+        else:
+            available = next((item for item in records if item.to_dict()["search_enabled"]), None)
+            self._selected_directory_index = available.selection_index if available else 0
+        if not records:
+            self._set_status("idle", "本次隔离会话没有可用的合成目录。")
+        elif self._selected_directory_index == 0:
+            self._set_status("permission_denied", "没有当前有效的合成目录搜索授权；未提交任务。")
+        elif self._lifecycle in {"idle", "permission_denied"}:
+            self._set_status("idle", "目录授权已刷新；输入条件不会自动搜索。")
+        return True
+
+    def select_directory(self, selection_index: int) -> bool:
+        self._assert_owner_thread()
+        if type(selection_index) is not int:
+            return False
+        record = next((item for item in self._directories if item.selection_index == selection_index), None)
+        if record is None:
+            self._set_status("permission_denied", "所选合成目录已变化；请刷新目录授权。")
+            self._clear_results()
+            return False
+        if selection_index == self._selected_directory_index:
+            return True
+        if self._plan_guard is not None and not self._plan_guard():
+            self._set_status("unknown", "现有预览取消状态无法核实；目录未切换。")
+            return False
+        self._invalidate("目录已切换；旧结果已清除。", cancel_active=True)
+        self._selected_directory_index = selection_index
+        if not record.to_dict()["search_enabled"]:
+            self._set_status("permission_denied", record.to_dict()["authorization_status"] + "；未提交搜索任务。")
+        elif not self.busy:
+            self._set_status("idle", "已选择" + record.label + "（" + record.to_dict()["scope_label"] + "）；点击搜索后才会读取元数据。")
+        return True
+
+    def update_keyword(self, value: str) -> None:
+        self._assert_owner_thread()
+        value = str(value or "")[:_MAX_KEYWORD_LENGTH]
+        if value == self._keyword:
+            return
+        if self._plan_guard is not None and not self._plan_guard():
+            self._set_status("unknown", "现有预览取消状态无法核实；搜索条件未更改。")
+            return
+        self._keyword = value
+        self._page = 1
+        self._invalidate("搜索条件已更改；旧结果已清除。点击搜索才会提交新的临时任务。", cancel_active=True)
+
+    def update_extension_filter(self, value: str) -> None:
+        self._assert_owner_thread()
+        value = str(value or "")[:80]
+        if value == self._extension_filter:
+            return
+        if self._plan_guard is not None and not self._plan_guard():
+            self._set_status("unknown", "现有预览取消状态无法核实；搜索条件未更改。")
+            return
+        self._extension_filter = value
+        self._page = 1
+        self._invalidate("扩展名条件已更改；旧结果已清除。点击搜索才会提交新的临时任务。", cancel_active=True)
+
+    def _parse_extensions(self) -> tuple[str, ...] | None:
+        raw = self._extension_filter.strip()
+        if not raw:
+            return ()
+        values = []
+        for item in raw.split(","):
+            extension = item.strip().casefold()
+            if not extension:
+                continue
+            if not extension.startswith("."):
+                extension = "." + extension
+            if len(extension) > _MAX_EXTENSION_LENGTH or not re.fullmatch(r"\.[a-z0-9]{1,10}", extension):
+                return None
+            values.append(extension)
+        return tuple(dict.fromkeys(values))
+
+    def start_search(self, page: int = 1) -> bool:
+        self._assert_owner_thread()
+        if self._plan_guard is not None and not self._plan_guard():
+            self._set_status("unknown", "现有预览取消状态无法核实；没有开始新的搜索。")
+            return False
+        if not self.can_search:
+            if self.busy:
+                self._set_status("running", "已有一项搜索在运行；不会重复创建任务。")
+            elif self._pending_task_id is not None:
+                self._set_status("unknown", "上一次请求仍为排队状态；不会自动重试或重复提交。")
+            else:
+                self._set_status("permission_denied", "当前目录没有可核实的搜索授权；未提交任务。")
+            return False
+        if type(page) is not int or page < 1:
+            self._set_status("permission_denied", "页码无效；未提交搜索任务。")
+            return False
+        extensions = self._parse_extensions()
+        if extensions is None:
+            self._set_status("permission_denied", "扩展名格式无效；请使用 .txt 或 .txt,.md。未提交任务。")
+            return False
+        if any(unicodedata.category(character) in _CONTROL for character in self._keyword):
+            self._set_status("permission_denied", "关键词包含不可显示字符；未提交任务。")
+            return False
+        selected = self._selected_directory()
+        if selected is None:
+            self._set_status("permission_denied", "请先选择本次会话的合成目录。")
+            return False
+        try:
+            checked_root, recursive = self.tasks.permissions.check_file_directory(
+                "file.search", selected.directory_id, "filesystem.search",
+            )
+            current = self.store.get_file_directory(selected.directory_id)
+            if (
+                current is None
+                or not bool(current["enabled"])
+                or os.path.normcase(str(current["canonical_path"])) != os.path.normcase(selected.canonical_path)
+                or not self._is_within_root(checked_root.resolve(strict=True), self.isolated_root)
+            ):
+                raise PermissionDenied("授权目录身份已变化")
+        except (PermissionDenied, OSError, ValueError, TypeError):
+            self.refresh_directories()
+            self._clear_results()
+            self._set_status("permission_denied", "目录已停用、撤权或身份变化；V1 授权复核拒绝了新搜索。")
+            return False
+        options = FileSearchOptions(
+            keyword=self._keyword.strip(), extensions=extensions,
+            sort_by="name", page=page, page_size=_PAGE_SIZE,
+        )
+        self._generation += 1
+        self._clear_results()
+        try:
+            request = self.tasks.prepare_file_search(selected.directory_id, options)
+            if request.authorization.directory_id != selected.directory_id:
+                raise PermissionDenied("V1 返回了不同的授权目录")
+            cancel_event = threading.Event()
+            task_id = request.authorization.task_id
+            self._context = {
+                "generation": self._generation,
+                "directory_id": selected.directory_id,
+                "selection_index": selected.selection_index,
+                "task_id": task_id,
+                "request": request,
+                "options": options,
+                "cancel_event": cancel_event,
+            }
+            try:
+                future = self._executor.submit(
+                    self._worker_fn, self.database_path, self.tasks.sample_interval_seconds,
+                    request, cancel_event,
+                )
+            except Exception:
+                self.tasks.fail_file_search(task_id, "isolated_worker_unavailable")
+                self._context = None
+                self._set_status("failed", "临时搜索工作线程不可用；V1 任务已标记未完成。")
+                return False
+            self._future = future
+            self._cancel_event = cancel_event
+            self._page = page
+            self._set_status("pending", "搜索请求已写入临时任务与权限审计；正在由 V1 复核并扫描合成目录元数据。")
+            return True
+        except PermissionDenied:
+            self._context = None
+            self._set_status("permission_denied", "V1 拒绝了搜索授权；未显示文件结果。")
+            return False
+        except Exception:
+            self._context = None
+            self._set_status("unknown", "搜索请求准备状态无法确认；请核对临时任务记录。")
+            return False
+
+    def next_page(self) -> bool:
+        self._assert_owner_thread()
+        if not self.can_next_page:
+            return False
+        return self.start_search(self._page + 1)
+
+    def previous_page(self) -> bool:
+        self._assert_owner_thread()
+        if not self.can_previous_page:
+            return False
+        return self.start_search(self._page - 1)
+
+    def cancel(self) -> bool:
+        self._assert_owner_thread()
+        if not self.can_cancel:
+            return False
+        self._cancel_event.set()
+        self._set_status("cancelling", "已请求停止；正在等待 V1 搜索返回并核验任务终态。")
+        return True
+
+    def leave_page(self) -> None:
+        self._assert_owner_thread()
+        if self._plan_guard is not None and not self._plan_guard():
+            self._set_status("unknown", "现有预览取消状态无法核实；文件搜索状态保持锁定。")
+            return
+        self._invalidate("已离开文件搜索页；上一代结果已清除。", cancel_active=True)
+
+    def _task_facts(self, task_id: str) -> dict[str, Any] | None:
+        before = int(self.store.connection.total_changes)
+        task = self.store.get_task(task_id)
+        if task is None:
+            return None
+        events = self.store.task_events(task_id)
+        audits = self.store.connection.execute(_AUDIT_SQL, (task_id,)).fetchall()
+        after = int(self.store.connection.total_changes)
+        if before != after or len(audits) > 20:
+            return None
+        return {
+            "task": task,
+            "events": tuple(str(row["event_name"]) for row in events),
+            "audits": tuple((str(row["skill_id"]), str(row["permission"]), str(row["action"]), str(row["decision"])) for row in audits),
+        }
+
+    def _directory_still_matches(self, context: dict[str, Any]) -> bool:
+        selected = self._selected_directory()
+        if (
+            selected is None
+            or selected.selection_index != context["selection_index"]
+            or selected.directory_id != context["directory_id"]
+            or selected.selection_index != self._selected_directory_index
+        ):
+            return False
+        try:
+            current = self.store.get_file_directory(selected.directory_id)
+            if (
+                current is None
+                or not bool(current["enabled"])
+                or os.path.normcase(str(current["canonical_path"])) != os.path.normcase(selected.canonical_path)
+            ):
+                return False
+            root, _ = self.tasks.permissions.check_file_directory(
+                "file.search", selected.directory_id, "filesystem.search",
+            )
+            return self._is_within_root(root.resolve(strict=True), self.isolated_root)
+        except (PermissionDenied, OSError, ValueError, TypeError):
+            return False
+
+    @staticmethod
+    def _recorded_result_matches(task: Any, report: Any) -> bool:
+        try:
+            result = json.loads(str(task["result_json"]))
+        except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+            return False
+        if not isinstance(result, dict):
+            return False
+        expected = {
+            "directory_id": report.directory_id,
+            "total_matches": report.total_matches,
+            "scanned_entries": report.scanned_entries,
+            "skipped_links": report.skipped_links,
+            "error_count": len(report.errors),
+            "cancelled": report.cancelled,
+            "truncated": report.truncated,
+            "page": report.page,
+            "page_size": report.page_size,
+        }
+        return all(result.get(key) == value for key, value in expected.items())
+
+    def poll(self) -> bool:
+        """Read task state and collect a completed worker on the owner thread."""
+        self._assert_owner_thread()
+        future, context = self._future, self._context
+        if future is None or context is None:
+            return False
+        previous = (self._lifecycle, self._status, self._results)
+        facts = self._task_facts(context["task_id"])
+        if not future.done():
+            if facts is None:
+                self._set_status("unknown", "搜索任务状态暂时无法读取；不会伪造结果或终态。")
+            elif facts["task"]["status"] == "running":
+                self._set_status("running", "V1 已领取本次请求；正在扫描选定合成目录的文件名与元数据。")
+            elif facts["task"]["status"] == "pending":
+                self._set_status("pending", "请求仍在本地队列；尚未确认开始扫描。")
+            return previous != (self._lifecycle, self._status, self._results)
+
+        self._future = None
+        self._cancel_event = None
+        # Keep authorization failures distinct from stale UI generations. The
+        # worker's V1 claim is authoritative for revoke-between-prepare-and-run.
+        stale = (
+            context["generation"] != self._generation
+            or self._selected_directory_index != context["selection_index"]
+            or self._selected_directory() is None
+            or self._selected_directory().directory_id != context["directory_id"]
+        )
+        try:
+            report = future.result()
+            worker_error = None
+        except SchedulingWait:
+            report = None
+            worker_error = "scheduling_wait"
+        except Exception:
+            report = None
+            worker_error = "worker_error"
+        facts = self._task_facts(context["task_id"])
+        if facts is None:
+            self._clear_results()
+            self._context = None
+            self._pending_task_id = None
+            self._set_status("unknown", "worker 已结束，但临时任务记录或审计无法核实；没有显示结果。")
+            return True
+        task = facts["task"]
+        task_state = str(task["status"])
+        request_audits = tuple(audit for audit in facts["audits"] if audit[2] == "user_search_request")
+        execution_gates = tuple(audit for audit in facts["audits"] if audit[2] == "execution_gate")
+        request_audit_ok = request_audits == (
+            ("file.search", "filesystem.search", "user_search_request", "approved"),
+        )
+        execution_approved = execution_gates == (
+            ("file.search", "filesystem.search", "execution_gate", "approved"),
+        )
+        self._context = None
+        if stale:
+            self._clear_results()
+            self._pending_task_id = context["task_id"] if task_state == "pending" else None
+            if task_state == "pending":
+                self._set_status(
+                    "pending",
+                    "目录、条件或页面已变化；上一代结果已丢弃，但任务仍在队列中且没有安全取消接口。",
+                )
+            elif task_state in {"completed", "cancelled", "failed"}:
+                self._set_status(
+                    task_state,
+                    "目录、条件或页面已变化；上一代结果已丢弃。任务终态已从临时记录读取。",
+                )
+            else:
+                self._set_status(
+                    "unknown",
+                    "目录、条件或页面已变化；上一代结果已丢弃，但 worker 返回时任务状态未到终态。",
+                )
+            return True
+        if worker_error == "scheduling_wait":
+            self._clear_results()
+            if task_state == "pending" and task["execution_attempted_at_utc"] is None and request_audit_ok:
+                self._pending_task_id = context["task_id"]
+                self._set_status(
+                    "pending",
+                    "排队等待：任务仍为 pending，尚未开始扫描；V1 没有安全的文件搜索排队取消接口。"
+                    "不会自动重试或重复使用此授权，请先核对本地任务状态。",
+                )
+            else:
+                self._pending_task_id = None
+                self._set_status("unknown", "调度等待返回，但任务记录不一致；状态需核查。")
+            return True
+        if worker_error is not None:
+            self._clear_results()
+            self._pending_task_id = None
+            if task_state == "failed" and "file_execution_gate_rejected" in facts["events"]:
+                self._set_status(
+                    "failed",
+                    "V1 执行前二次授权或目录身份复核拒绝了搜索；未显示旧结果。",
+                )
+            elif task_state == "failed" and "file_search_failed" in facts["events"]:
+                self._set_status("failed", "搜索未完成；V1 已记录失败状态，原始错误内容未显示。")
+            else:
+                self._set_status("unknown", "worker 异常后任务终态无法确认；没有显示搜索结果。")
+            return True
+        if (
+            report is None
+            or not request_audit_ok
+            or not execution_approved
+            or report.directory_id != context["directory_id"]
+            or report.page != context["options"].page
+            or report.page_size != context["options"].page_size
+            or report.total_matches < len(report.hits)
+            or not self._recorded_result_matches(task, report)
+        ):
+            self._clear_results()
+            self._pending_task_id = None
+            self._set_status("unknown", "搜索结果、授权审计或请求范围不一致；没有显示文件项。")
+            return True
+        if report.cancelled:
+            if task_state == "cancelled" and "file_search_cancelled" in facts["events"]:
+                self._clear_results()
+                self._pending_task_id = None
+                self._set_status("cancelled", "搜索已取消并由 V1 任务记录核验；目标文件未被修改。")
+            else:
+                self._clear_results()
+                self._set_status("unknown", "worker 报告取消，但任务终态不匹配；需核查。")
+            return True
+        if task_state != "completed" or "file_search_completed" not in facts["events"]:
+            self._clear_results()
+            self._set_status("unknown", "worker 返回结果，但 V1 未记录匹配的完成终态；没有显示结果。")
+            return True
+        if not self._directory_still_matches(context):
+            self._clear_results()
+            self._set_status("permission_denied", "结果显示前目录授权或身份已变化；结果已丢弃。")
+            return True
+        try:
+            self._results = tuple(
+                self._result_dto(hit, context["directory_id"], context["generation"])
+                for hit in report.hits
+            )
+        except (OSError, ValueError, RuntimeError):
+            self._clear_results()
+            self._set_status("unknown", "结果路径无法限制在本次合成目录内；没有显示文件项。")
+            return True
+        self._page = int(report.page)
+        self._total_matches = int(report.total_matches)
+        self._scanned_entries = int(report.scanned_entries)
+        self._skipped_links = int(report.skipped_links)
+        self._error_count = len(report.errors)
+        self._truncated = bool(report.truncated)
+        self._pending_task_id = None
+        if self._total_matches == 0:
+            if self._error_count or self._truncated:
+                text = "扫描受限；目前没有显示匹配项，不能确认未检查范围的结果。"
+            else:
+                text = "此授权目录范围内没有匹配项；这不表示其它目录没有匹配。"
+        else:
+            text = (
+                f"此授权目录范围内匹配 {self._total_matches} 项；本页 {len(self._results)} 项，"
+                f"扫描 {self._scanned_entries} 项。"
+            )
+        if self._error_count:
+            text += f"有 {self._error_count} 项读取受限；原始错误路径未显示。"
+        if self._skipped_links:
+            text += f"跳过链接或重解析点 {self._skipped_links} 项。"
+        if self._truncated:
+            text += "结果达到 V1 资源上限；计数不是整个目录的精确总数。"
+        if context["cancel_event"].is_set():
+            text += "取消请求到达时，V1 已先记录搜索完成。"
+        self._set_status("completed", text + "目标文件未被修改；任务与审计写入临时数据库。")
+        return True
+
+    def _result_dto(self, hit: Any, directory_id: int, generation: int) -> dict[str, object]:
+        selected = next((item for item in self._directories if item.directory_id == directory_id), None)
+        if selected is None:
+            raise ValueError("selected directory no longer exists")
+        root = Path(selected.canonical_path).resolve(strict=True)
+        candidate = Path(str(hit.path)).resolve(strict=True)
+        if not self._is_within_root(candidate, root):
+            raise ValueError("search hit escaped its authorized root")
+        relative = candidate.relative_to(root)
+        if any(part in {".", ".."} for part in relative.parts):
+            raise ValueError("unsafe relative path")
+        relative_name = "/".join(self._safe_text(part, 100) for part in relative.parts)
+        result = {
+            "name": self._safe_text(hit.name, 120),
+            "relative_path": relative_name,
+            "extension": self._safe_text(hit.extension or "（无扩展名）", 16),
+            "size_bytes": max(0, int(hit.size)),
+            "modified_at": hit.modified_at_utc.isoformat(timespec="seconds"),
+            "selectable": bool(selected.to_dict()["rename_preview_enabled"]),
+            "selected": False,
+        }
+        if selected.to_dict()["rename_preview_enabled"]:
+            safe_source = validate_file_in_directory(root, candidate)
+            key = secrets.token_urlsafe(18)
+            self._selected_files[key] = _SelectedFile(
+                key, generation, directory_id, safe_source,
+                file_identity(safe_source), directory_identity(safe_source.parent),
+            )
+            result["selection_key"] = key
+        return result
+
+    def toggle_result_selection(self, selection_key: str, selected: bool) -> bool:
+        self._assert_owner_thread()
+        if type(selection_key) is not str or type(selected) is not bool:
+            return False
+        record = self._selected_files.get(selection_key)
+        if record is None or record.generation != self._generation:
+            self._set_status("permission_denied", "搜索结果已更新；请从当前结果重新选择文件。")
+            return False
+        if self._plan_guard is not None and not self._plan_guard():
+            self._set_status("unknown", "现有预览取消状态无法核实；选择未更改。")
+            return False
+        if selected and selection_key not in self._selected_keys and len(self._selected_keys) >= 20:
+            self._set_status("permission_denied", "单次最多选择 20 个当前搜索结果。")
+            return False
+        if selected:
+            self._selected_keys.add(selection_key)
+        else:
+            self._selected_keys.discard(selection_key)
+        self._results = tuple(
+            {**row, "selected": str(row.get("selection_key", "")) in self._selected_keys}
+            for row in self._results
+        )
+        return True
+
+    def close(self) -> None:
+        """Stop and join the worker before its owner removes the SQLite/temp root."""
+        if self._closed:
+            return
+        self._closed = True
+        self._generation += 1
+        if self._cancel_event is not None:
+            self._cancel_event.set()
+        self._executor.shutdown(wait=True, cancel_futures=False)
+        self._future = None
+        self._cancel_event = None
+        self._context = None

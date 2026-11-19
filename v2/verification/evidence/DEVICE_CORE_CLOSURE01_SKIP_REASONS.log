@@ -1,0 +1,6 @@
+.....s......................s..                                          [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] v2\app\tests\test_device_core_closure01.py:198: hard-link fixture unsupported: PermissionError
+SKIPPED [1] v2\app\tests\test_file_search.py:338: Windows policy does not allow creating a synthetic symlink here: OSError
+29 passed, 2 skipped in 10.61s
+EXIT_CODE=0

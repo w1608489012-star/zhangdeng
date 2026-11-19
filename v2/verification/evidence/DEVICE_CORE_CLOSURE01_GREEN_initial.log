@@ -1,0 +1,193 @@
+....s......F....F.F.F.F                                                  [100%]
+================================== FAILURES ===================================
+_ DeviceCoreClosure01RedTests.test_report_token_is_replaced_and_unchanged_snapshot_exports_confirmed_content _
+
+self = <test_device_core_closure01.DeviceCoreClosure01RedTests testMethod=test_report_token_is_replaced_and_unchanged_snapshot_exports_confirmed_content>
+
+    def test_report_token_is_replaced_and_unchanged_snapshot_exports_confirmed_content(self):
+        old_token, _old_preview = self.adapter.preview_health_report(threading.Event())
+        current_token, preview = self.adapter.preview_health_report(threading.Event())
+        with self.assertRaisesRegex(ValueError, "expired"):
+            self.adapter.export_health_report(old_token, confirmed=True)
+        self.assertFalse(self.adapter.output_dir.exists())
+>       result = self.adapter.export_health_report(current_token, confirmed=True)
+
+v2\app\tests\test_device_core_closure01.py:154: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.device_core04.DeviceCore04Adapter object at 0x00000150C3280500>
+preview_token = '2c7b41ce2d0f4fc0b2cf303664f07bf5'
+
+    def export_health_report(self, preview_token: str, *, confirmed: bool) -> dict[str, object] | None:
+        if not confirmed:
+            return None
+        if (not self._health_preview_token or preview_token != self._health_preview_token
+                or self._health_preview is None or self._health_preview_fingerprint is None
+                or self._health_preview_anchor is None):
+            raise ValueError("health_report_preview_expired")
+        cancel_event = threading.Event()
+        store = ReadOnlyLocalStore.open_existing(self.database_path, cancel_event)
+        try:
+            started = time.monotonic()
+            store.connection.set_progress_handler(
+                lambda: int(cancel_event.is_set() or time.monotonic() - started > 2.0), 1000
+            )
+            store.connection.execute("BEGIN")
+            current_preview = self._build_health_preview(
+                store.connection, cancel_event, self._health_preview_anchor,
+            )
+            current = _health_preview_fingerprint(current_preview)
+        except Exception:
+            self._clear_health_preview()
+            raise ValueError("health_report_preview_unverifiable") from None
+        finally:
+            try:
+                store.connection.rollback()
+            finally:
+                store.close()
+        if current != self._health_preview_fingerprint:
+            self._clear_health_preview()
+            raise ValueError("health_report_preview_stale")
+        self._ensure_output_dir()
+        filename = f"health-report-{uuid.uuid4().hex}.html"
+        destination = self._safe_output_path(filename)
+        payload = _health_report_html(self._health_preview).encode("utf-8")
+        if len(payload) > 512 * 1024:
+            raise ValueError("health_report_too_large")
+        owned = None
+        try:
+            owned = _ExclusiveOutputFile(destination)
+            owned.stream.write(payload)
+            owned.flush()
+            self._verify_html_report(destination)
+            owned.verify_path_identity()
+            size = owned.size_bytes()
+            digest = _sha256(destination)
+            owned.close_success()
+            self._clear_health_preview()
+            return {
+                "filename": filename,
+                "sizeBytes": size,
+                "sha256": digest,
+                "status": "���߽���������д�뱾�θ���ʵ��Ŀ¼������������ܣ������˹��ʼ����ġ�",
+            }
+        except Exception as exc:
+            if owned is not None and not owned.cleanup_if_owned():
+                raise OutputCleanupUnverified("health_output_cleanup_unverified") from None
+>           raise RuntimeError(type(exc).__name__) from None
+E           RuntimeError: PermissionError
+
+v2\app\domain\device_core04.py:259: RuntimeError
+_ DeviceCore02QmlTests.test_manual_record_visible_save_reread_detail_and_clear_on_tab_change _
+
+self = <test_device_core02_qml.DeviceCore02QmlTests testMethod=test_manual_record_visible_save_reread_detail_and_clear_on_tab_change>
+
+    def test_manual_record_visible_save_reread_detail_and_clear_on_tab_change(self):
+        self.shell.navigate("device")
+        sections = self.find("deviceSectionTabs")
+        sections.setProperty("currentIndex", 2)
+        QCoreApplication.processEvents()
+    
+        title = self.find("deviceObservationTitle")
+        title.setProperty("text", "���ȹ۲�")
+        self.find("deviceObservationDetails").setProperty("text", "����ʱ�����ϳɲ��Է�������")
+        self.find("deviceObservationNote").setProperty("text", "�ٴι۲�ʱ�����Դ��ڡ�")
+        QCoreApplication.processEvents()
+        save = self.find("deviceObservationSaveButton")
+        ancestors=[]; current=save
+        while current is not None:
+            ancestors.append((current.objectName(), current.isEnabled(), current.property("enabled")))
+            current=current.parentItem()
+>       self.assertTrue(save.property("enabled"), f"mode={self.shell.deviceHistoryEnabled} loading={self.shell.deviceHistoryLoading} title_len={len(title.property('text'))} details_len={len(self.find('deviceObservationDetails').property('text'))} note_len={len(self.find('deviceObservationNote').property('text'))} ancestors={ancestors} formValid={save.property('formValid')} modeAllowsSave={save.property('modeAllowsSave')}")
+E       AssertionError: False is not true : mode=True loading=True title_len=4 details_len=13 note_len=11 ancestors=[('deviceObservationSaveButton', False, False), ('', True, True), ('', True, True), ('', True, True), ('deviceObservationForm', True, True), ('', True, True), ('', True, True), ('', True, True), ('deviceHealthScrollView', True, True), ('deviceHealthPanel', True, True), ('deviceSectionPages', True, True), ('', True, True), ('devicePage', True, True), ('pageLoader', True, True), ('', True, True), ('', True, True), ('App', True, True), ('', True, True)] formValid=True modeAllowsSave=False
+
+v2\app\tests\test_device_core02_qml.py:199: AssertionError
+_ DeviceCore02QmlTests.test_route_leave_invalidates_inflight_health_detail_and_confirmation_dialog _
+
+self = <test_device_core02_qml.DeviceCore02QmlTests testMethod=test_route_leave_invalidates_inflight_health_detail_and_confirmation_dialog>
+
+    def test_route_leave_invalidates_inflight_health_detail_and_confirmation_dialog(self):
+        entered = threading.Event()
+        release = threading.Event()
+        service_module = __import__("domain.device_history", fromlist=["DeviceHistoryService"])
+        original = service_module.DeviceHistoryService.load_case_detail
+    
+        def delayed_detail(service, case_id):
+            entered.set()
+            release.wait(3)
+            return original(service, case_id)
+    
+        self.shell.navigate("device")
+        self.find("deviceSectionTabs").setProperty("currentIndex", 2)
+        QCoreApplication.processEvents()
+        self.assertTrue(self.shell.saveDeviceObservation(
+            "�ϳɼ�¼", "���ܹ۲�", "�ϳ�˵��", "�ϳɹ۲�ʼ�",
+        ))
+        self.wait_history()
+        store = ReadOnlyLocalStore.open_existing(self.database_path)
+        try:
+            numeric_id = int(store.connection.execute(
+                "SELECT id FROM health_cases ORDER BY id DESC LIMIT 1"
+            ).fetchone()[0])
+        finally:
+            store.close()
+        writable = LocalStore(self.database_path)
+        note_id = writable.add_health_note(
+            numeric_id, "question", "�ϳɴ�ȷ������", evidence_source="synthetic",
+        )
+        writable.close()
+        self.history.refresh()
+        self.wait_history()
+        token = self.history.healthCases[0]["token"]
+    
+>       with patch.object(service_module.DeviceHistoryService, "load_case_detail", delayed_detail):
+E       NameError: name 'patch' is not defined
+
+v2\app\tests\test_device_core02_qml.py:436: NameError
+_ DeviceCore02QmlTests.test_trend_panel_is_reachable_and_default_mode_never_enables_history _
+
+self = <test_device_core02_qml.DeviceCore02QmlTests testMethod=test_trend_panel_is_reachable_and_default_mode_never_enables_history>
+
+    def test_trend_panel_is_reachable_and_default_mode_never_enables_history(self):
+        self.shell.navigate("device")
+        self.find("deviceSectionTabs").setProperty("currentIndex", 1)
+        QCoreApplication.processEvents()
+        self.assertTrue(self.find("deviceTrendsPanel").isVisible())
+>       self.assertTrue(self.find("deviceHistoryRefreshButton").property("enabled"))
+E       AssertionError: False is not true
+
+v2\app\tests\test_device_core02_qml.py:231: AssertionError
+_ DeviceCore02QmlTests.test_trend_sample_limit_notice_tracks_sample_series_not_health_list _
+
+self = <test_device_core02_qml.DeviceCore02QmlTests testMethod=test_trend_sample_limit_notice_tracks_sample_series_not_health_list>
+
+    def test_trend_sample_limit_notice_tracks_sample_series_not_health_list(self):
+        self.shell.navigate("device")
+        self.find("deviceSectionTabs").setProperty("currentIndex", 1)
+        QCoreApplication.processEvents()
+        notice = self.find("deviceTrendSampleLimitNotice")
+        scenarios = (
+            (True, False, True),
+            (False, True, False),
+            (True, True, True),
+            (False, False, False),
+        )
+        for sample_limited, health_limited, expected in scenarios:
+            self.history._summary = {"sample_series_limited": sample_limited}
+            self.history._health_cases_limited = health_limited
+            self.history.changed.emit()
+            QCoreApplication.processEvents()
+>           self.assertEqual(
+                notice.isVisible(), expected,
+                f"sample_limited={sample_limited} health_limited={health_limited}",
+            )
+E           AssertionError: False != True : sample_limited=True health_limited=True
+
+v2\app\tests\test_device_core02_qml.py:390: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_report_token_is_replaced_and_unchanged_snapshot_exports_confirmed_content
+FAILED v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_manual_record_visible_save_reread_detail_and_clear_on_tab_change
+FAILED v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_route_leave_invalidates_inflight_health_detail_and_confirmation_dialog
+FAILED v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_trend_panel_is_reachable_and_default_mode_never_enables_history
+FAILED v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_trend_sample_limit_notice_tracks_sample_series_not_health_list
+5 failed, 17 passed, 1 skipped in 7.60s

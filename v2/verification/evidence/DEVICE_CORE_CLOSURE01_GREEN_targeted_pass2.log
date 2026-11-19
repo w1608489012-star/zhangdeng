@@ -1,0 +1,114 @@
+....s..........FF.......F                                                [100%]
+================================== FAILURES ===================================
+_ DeviceCore02QmlTests.test_device_page_leave_expires_health_report_confirmation_token _
+
+self = <test_device_core02_qml.DeviceCore02QmlTests testMethod=test_device_page_leave_expires_health_report_confirmation_token>
+
+    def test_device_page_leave_expires_health_report_confirmation_token(self):
+        self.shell.navigate("device")
+        self.find("deviceSectionTabs").setProperty("currentIndex", 3)
+        QCoreApplication.processEvents()
+        self.assertTrue(self.device_core04.pageActive)
+        self.assertTrue(self.device_core04.previewHealthReport())
+        deadline = time.monotonic() + 8
+        while self.device_core04.busy and time.monotonic() < deadline:
+            QTest.qWait(5)
+            QCoreApplication.processEvents()
+        self.assertFalse(self.device_core04.busy)
+        token = self.device_core04.healthReportPreviewToken
+        self.assertTrue(token)
+        self.find("confirmDeviceHealthReport").clicked.emit()
+        QCoreApplication.processEvents()
+        dialog = self.find("healthReportConfirm")
+        self.assertTrue(dialog.property("visible"))
+    
+        self.shell.navigate("home")
+        QCoreApplication.processEvents()
+        self.assertFalse(self.device_core04.pageActive)
+        self.assertEqual(self.device_core04.healthReportPreviewToken, "")
+        self.device_core04.createHealthReportForToken(token, True)
+        self.assertFalse(self.device_core04._adapter.output_dir.exists())
+>       self.assertFalse(dialog.property("visible"))
+E       AssertionError: True is not false
+
+v2\app\tests\test_device_core02_qml.py:546: AssertionError
+_ DeviceCore02QmlTests.test_health_note_drafts_stay_bound_to_each_case_across_selection_and_route _
+
+self = <test_device_core02_qml.DeviceCore02QmlTests testMethod=test_health_note_drafts_stay_bound_to_each_case_across_selection_and_route>
+
+    def test_health_note_drafts_stay_bound_to_each_case_across_selection_and_route(self):
+        self.shell.navigate("device")
+        self.find("deviceSectionTabs").setProperty("currentIndex", 2)
+        QCoreApplication.processEvents()
+        self.wait_history()
+        self.assertTrue(self.shell.saveDeviceObservation(
+            "�ϳɼ�¼ A", "����", "���� A", "�۲� A",
+        ))
+        self.wait_history()
+        self.assertTrue(self.shell.saveDeviceObservation(
+            "�ϳɼ�¼ B", "����", "���� B", "�۲� B",
+        ))
+        self.wait_history()
+        rows = {row["title"]: row["token"] for row in self.history.healthCases}
+        self.history.selectHealthCase(rows["�ϳɼ�¼ A"])
+        self.wait_history()
+        text = self.find("deviceHealthContinueNoteText")
+        text.setProperty("text", "A �ĺϳ��ݴ�ݸ�")
+        self.assertEqual(self.history.healthNoteDraft(rows["�ϳɼ�¼ A"]), "A �ĺϳ��ݴ�ݸ�")
+    
+        self.history.selectHealthCase(rows["�ϳɼ�¼ B"])
+        self.wait_history()
+        self.assertEqual(text.property("text"), "", "case B must not inherit case A draft")
+        text.setProperty("text", "B �ĺϳ��ݴ�ݸ�")
+        self.assertEqual(self.history.healthNoteDraft(rows["�ϳɼ�¼ B"]), "B �ĺϳ��ݴ�ݸ�")
+    
+        self.shell.navigate("home")
+        QCoreApplication.processEvents()
+        self.shell.navigate("device")
+        self.find("deviceSectionTabs").setProperty("currentIndex", 2)
+        QCoreApplication.processEvents()
+        self.wait_history()
+        token_a = next(row["token"] for row in self.history.healthCases
+                       if row["title"] == "�ϳɼ�¼ A")
+        self.history.selectHealthCase(token_a)
+        self.wait_history()
+>       self.assertEqual(self.find("deviceHealthContinueNoteText").property("text"), "A �ĺϳ��ݴ�ݸ�")
+E       AssertionError: 'B �ĺϳ��ݴ�ݸ�' != 'A �ĺϳ��ݴ�ݸ�'
+E       - B �ĺϳ��ݴ�ݸ�
+E       ? ^
+E       + A �ĺϳ��ݴ�ݸ�
+E       ? ^
+
+v2\app\tests\test_device_core02_qml.py:520: AssertionError
+_ DeviceCore02QmlTests.test_trend_sample_limit_notice_tracks_sample_series_not_health_list _
+
+self = <test_device_core02_qml.DeviceCore02QmlTests testMethod=test_trend_sample_limit_notice_tracks_sample_series_not_health_list>
+
+    def test_trend_sample_limit_notice_tracks_sample_series_not_health_list(self):
+        self.shell.navigate("device")
+        self.find("deviceSectionTabs").setProperty("currentIndex", 1)
+        QCoreApplication.processEvents()
+        notice = self.find("deviceTrendSampleLimitNotice")
+        scenarios = (
+            (True, False, True),
+            (False, True, False),
+            (True, True, True),
+            (False, False, False),
+        )
+        for sample_limited, health_limited, expected in scenarios:
+            self.history._summary = {"sample_series_limited": sample_limited}
+            self.history._health_cases_limited = health_limited
+            self.history.changed.emit()
+            QCoreApplication.processEvents()
+>           self.assertEqual(
+                notice.property("visible"), expected,
+                f"sample_limited={sample_limited} health_limited={health_limited}",
+            )
+E           AssertionError: False != True : sample_limited=True health_limited=True
+
+v2\app\tests\test_device_core02_qml.py:394: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_device_page_leave_expires_health_report_confirmation_token
+FAILED v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_health_note_drafts_stay_bound_to_each_case_across_selection_and_route
+FAILED v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_trend_sample_limit_notice_tracks_sample_series_not_health_list
+3 failed, 21 passed, 1 skipped in 8.89s

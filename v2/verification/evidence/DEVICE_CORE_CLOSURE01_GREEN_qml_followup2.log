@@ -1,0 +1,49 @@
+..F.                                                                     [100%]
+================================== FAILURES ===================================
+_ DeviceCore02QmlTests.test_health_note_drafts_stay_bound_to_each_case_across_selection_and_route _
+
+self = <test_device_core02_qml.DeviceCore02QmlTests testMethod=test_health_note_drafts_stay_bound_to_each_case_across_selection_and_route>
+
+    def test_health_note_drafts_stay_bound_to_each_case_across_selection_and_route(self):
+        self.shell.navigate("device")
+        self.find("deviceSectionTabs").setProperty("currentIndex", 2)
+        QCoreApplication.processEvents()
+        self.wait_history()
+        self.assertTrue(self.shell.saveDeviceObservation(
+            "�ϳɼ�¼ A", "����", "���� A", "�۲� A",
+        ))
+        self.wait_history()
+        self.assertTrue(self.shell.saveDeviceObservation(
+            "�ϳɼ�¼ B", "����", "���� B", "�۲� B",
+        ))
+        self.wait_history()
+        rows = {row["title"]: row["token"] for row in self.history.healthCases}
+        self.history.selectHealthCase(rows["�ϳɼ�¼ A"])
+        self.wait_history()
+        text = self.find("deviceHealthContinueNoteText")
+        text.setProperty("text", "A �ĺϳ��ݴ�ݸ�")
+        self.assertEqual(self.history.healthNoteDraft(rows["�ϳɼ�¼ A"]), "A �ĺϳ��ݴ�ݸ�")
+    
+        self.history.selectHealthCase(rows["�ϳɼ�¼ B"])
+        self.wait_history()
+        self.assertEqual(text.property("text"), "", "case B must not inherit case A draft")
+        text.setProperty("text", "B �ĺϳ��ݴ�ݸ�")
+        self.assertEqual(self.history.healthNoteDraft(rows["�ϳɼ�¼ A"]), "A �ĺϳ��ݴ�ݸ�")
+        self.assertEqual(self.history.healthNoteDraft(rows["�ϳɼ�¼ B"]), "B �ĺϳ��ݴ�ݸ�")
+    
+        self.shell.navigate("home")
+        QCoreApplication.processEvents()
+        self.shell.navigate("device")
+        self.find("deviceSectionTabs").setProperty("currentIndex", 2)
+        QCoreApplication.processEvents()
+        self.wait_history()
+        token_a = next(row["token"] for row in self.history.healthCases
+                       if row["title"] == "�ϳɼ�¼ A")
+>       self.assertEqual(self.history.healthNoteDraft(token_a), "A �ĺϳ��ݴ�ݸ�")
+E       AssertionError: '' != 'A �ĺϳ��ݴ�ݸ�'
+E       + A �ĺϳ��ݴ�ݸ�
+
+v2\app\tests\test_device_core02_qml.py:520: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_health_note_drafts_stay_bound_to_each_case_across_selection_and_route
+1 failed, 3 passed, 8 deselected in 3.55s

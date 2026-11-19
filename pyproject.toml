@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "super-brain"
+version = "0.6.0"
+description = "Offline-first local Windows monitoring, device memory, reviewed skills, automation, workflows, and scenario guidance"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+super-brain = "super_brain.app:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+super_brain = ["assets/zhangdeng/ico/*.ico", "assets/zhangdeng/png/*.png"]
