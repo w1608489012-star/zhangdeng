@@ -9,7 +9,7 @@ DEVICE-CORE04 更新：实现只读本地自检、脱敏诊断包、设备健康
 | 缺口组 | 当前覆盖 | 未覆盖/不应推断 | 证据与状态 |
 |---|---|---|---|
 | 设备档案、状态监测、历史趋势、健康观察、问题确认与报告 | DEVICE-CORE01—04：V1 sampler/monitor/device_profile/LocalStore/TrendAnalyzer/DiagnosticsService 已适配；新增隔离人工健康记录、问题确认/单独解决、只读自检、诊断包及健康报告 | 实时监测/档案为部分实现；趋势、记录、确认、自检及报告程序性已接入待验；本轮未获真实桌面操作授权，设备页、报告/诊断标签、900×650/1366×768、完整键盘、关闭/DPI与渲染资源测量 BLOCKED/NOT_RUN。确认不表示故障确诊/设备已修复；候选状态不冒充事实 | MMLR Model PASS（隔离程序范围），Material/Lighting PARTIAL，Rendering BLOCKED；矩阵 7 部分、8/9/13/14 已实现待验 |
-| 应用登记、应用启动、运行窗口与快速切换 | V1 页面/service 有映射 | V2 无应用目录/启动/WindowService；workspace 清单不是运行窗口 | 未施工；43 矩阵 26/27/32/33 |
+| 应用登记、应用授权、应用启动、运行窗口与快速切换 | APP-CORE01 接入隔离合成应用登记/身份/目标 grant/启停与有限审计；V1 页面/service 有映射 | V2 无真实应用目录扫描、启动资格/执行、WindowService 或运行窗口；workspace 清单不是运行窗口。技能目录/通用任务权限中心也未施工 | 应用登记与目标授权“已实现待验”；启动/窗口仍未施工；43 矩阵 26/27/32/33 |
 | 自动化规则、规则活动/运行、规则工作空间计划 | V1 automation_rules_gui.py 有对应目标 UI | V2 CORE03 是用户触发的工作空间计划，不是自动化规则系统 | 未施工；43 矩阵 1–5 |
 | 工作流编辑、审批、运行 | V1 workflow_gui.py 有目标 UI | V2 无 workflow engine/editor/approval preview | 未施工；43 矩阵 36–38 |
 | 剪贴板、常用入口/快速控制 | V1 automation_gui.py、quick_control_gui.py 有入口；V2 首页/侧栏/Ctrl+K 有一部分快捷入口 | V2 无 clipboard service、收藏持久化、快速控制；这些入口间职责还需裁决 | 未施工/候选待裁决；43 矩阵 25、39–42 |
@@ -73,6 +73,13 @@ MMLR 顺序：
 后续建议：先由总控审查本报告和 43 UI 台账，再单独决定可见验收是否继续；本路线不授权 DEVICE-CORE03。
 
 > 本轮恢复校准：长期施工顺序、第三条任务链细节、其他高价值链和固定参考提交来自完整路线版本 `v2/verification/V2_COVERAGE01_GAPS_AND_MMLR_ROADMAP.md` @ `96f71aa989354966cec2b131104d7df230a82235`（blob `23577474656c3d88689741d4a8034bc5bdcef25d`）。以上仅恢复未完成责任并更新设备进展，不构成下一批授权。
+
+## APP-CORE01 更新（2026-11-19）
+
+- 已在独立 `v2-app-core01` @ `d16c28f9b5a47c2b6fe8c1bfa71a83f78ec8d490` 接入 V1 应用登记和目标授权接口，但仅限临时隔离 SQLite 与固定、不可运行的合成 `.exe`。目标登记依 V1 契约同时授予目标 `application.launch`；界面先预览，再单独确认。取消/浏览无业务写入；停用和重新启用复用 V1 TaskService 并核验真实审计。
+- 安全维度彼此独立：目标登记状态、目标 grant、全局 `app.launch` 技能状态、文件身份与 V1 只读权限检查、实际执行锁。授权状态矛盾时登记/启停均阻断；应用启动、系统扫描、外部程序和窗口切换仍未施工。
+- MMLR：Model 隔离业务链程序验证 `PASS`（无链接夹具两项受 Windows 策略限制而 `SKIP`）；Material 页面和窄 Bridge 已实现，程序检查 `PASS`；Lighting 的确认/取消/错误/冲突反馈测试 `PASS`，真实人工交互 `NOT_RUN`；Rendering 离屏 App 装配与 900×650、1366×768 的 QML 逻辑尺寸属性仅程序验证，真实 Windows 可见窗口 `NOT_RUN`，不得视为渲染验收。
+- 本批不销账设备及 AUDIT-01/02 长期治理；UAT03/04 遗留分别保留。V03B 继续 `UNRESOLVED`，FILE-CORE03 继续 `LOCKED`。本更新只交叉标明新增覆盖，不授权下一功能批次。
 
 其他高价值链：应用登记→启动前预览→授权/启动→运行窗口切换→任务审计，以及个人技能模板→调用预览→批准/执行/结果。由于它们会调用本机启动或个人模板，依赖明确授权与安全服务合同，暂列第二阶段之后，不将仅有入口作为覆盖。
 
