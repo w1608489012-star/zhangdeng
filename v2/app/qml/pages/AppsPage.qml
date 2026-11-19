@@ -7,6 +7,18 @@ import "../theme" as Theme
 Item {
     id: root
     objectName: "appsPage"
+    // App.qml is also loaded by narrow tests that exercise the existing approval drill.
+    property var executionBridge: (typeof appExecution !== "undefined" && appExecution !== null)
+        ? appExecution : ({
+            enabled: false, available: false, scenarios: [], preview: {},
+            previewOpen: false, confirmationVisible: false, modeNotice: "",
+            status: "", history: [], historyTruncated: false, historyNotice: "",
+            recoveryAvailable: false,
+            prepareSimulation: function() {}, openConfirmation: function() {},
+            recoverReadOnly: function() {}, cancelUnattempted: function() {},
+            refreshHistory: function() {}, cancelPreview: function() {},
+            confirmSimulation: function() {}, setPageActive: function() {}
+        })
 
     ScrollView {
         id: pageScroll
@@ -281,6 +293,7 @@ Item {
 
             SectionCard {
                 objectName: "appLaunchPreviewCard"
+                visible: !root.executionBridge.enabled
                 Layout.fillWidth: true
                 Layout.leftMargin: 22
                 Layout.rightMargin: 22
@@ -430,6 +443,7 @@ Item {
 
             SectionCard {
                 objectName: "appLaunchHistoryCard"
+                visible: !root.executionBridge.enabled
                 Layout.fillWidth: true
                 Layout.leftMargin: 22
                 Layout.rightMargin: 22
@@ -490,6 +504,174 @@ Item {
                 Label {
                     visible: appLaunchPreview.history.length === 0
                     text: "当前合成目标尚无启动预览任务。"
+                    color: Theme.Palette.textSubtle
+                    font.pixelSize: 10
+                }
+            }
+
+            SectionCard {
+                objectName: "appExecutionLabCard"
+                visible: root.executionBridge.enabled
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                title: "固定测试替身模拟"
+                subtitle: "明确确认会消费 V1 一次性授权并记录模拟结果。只调用进程内固定替身，不启动真实应用。"
+
+                StatusNotice {
+                    objectName: "appExecutionSafetyNotice"
+                    Layout.fillWidth: true
+                    warning: true
+                    text: root.executionBridge.modeNotice
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    ComboBox {
+                        id: simulationScenario
+                        objectName: "appExecutionScenario"
+                        Layout.fillWidth: true
+                        model: root.executionBridge.scenarios
+                        textRole: "label"
+                        currentIndex: 0
+                    }
+                    Button {
+                        objectName: "appExecutionPrepareButton"
+                        text: "生成模拟预览"
+                        enabled: root.executionBridge.available && appCatalog.enabled
+                                 && Boolean(appCatalog.selected.can_launch_preview)
+                                 && !root.executionBridge.previewOpen && !root.executionBridge.recoveryAvailable
+                        onClicked: {
+                            const option = root.executionBridge.scenarios[simulationScenario.currentIndex]
+                            if (option)
+                                root.executionBridge.prepareSimulation(appCatalog.selected.token, option.key)
+                        }
+                    }
+                    Button {
+                        objectName: "appExecutionResumeButton"
+                        visible: root.executionBridge.previewOpen && !root.executionBridge.confirmationVisible
+                        text: "继续审阅"
+                        onClicked: root.executionBridge.openConfirmation()
+                    }
+                }
+                GridLayout {
+                    objectName: "appExecutionPreviewFacts"
+                    visible: root.executionBridge.previewOpen
+                    columns: 2
+                    Layout.fillWidth: true
+                    Label { text: "当前目标"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label {
+                        objectName: "appExecutionTargetLabel"
+                        text: (root.executionBridge.preview.target_name || "") + " · "
+                              + (root.executionBridge.preview.target_location || "")
+                        color: Theme.Palette.textBody
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Label { text: "固定场景"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label {
+                        text: root.executionBridge.preview.scenario_text || ""
+                        color: Theme.Palette.infoText
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Label { text: "授权与执行"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label {
+                        text: (root.executionBridge.preview.permission_text || "") + "\n"
+                              + (root.executionBridge.preview.execution_text || "")
+                        color: Theme.Palette.warningText
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Label { text: "资源状态"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label {
+                        text: root.executionBridge.preview.resource_text || "尚未读取"
+                        color: root.executionBridge.preview.warning_required
+                            ? Theme.Palette.warningText : Theme.Palette.textBody
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Button {
+                        objectName: "appExecutionRecoveryButton"
+                        visible: root.executionBridge.recoveryAvailable
+                        text: "只读核查结果"
+                        onClicked: root.executionBridge.recoverReadOnly()
+                    }
+                    Button {
+                        objectName: "appExecutionCancelUnattemptedButton"
+                        visible: root.executionBridge.recoveryAvailable
+                        text: "取消未尝试任务"
+                        onClicked: root.executionBridge.cancelUnattempted()
+                    }
+                    Item { Layout.fillWidth: true }
+                    Label {
+                        objectName: "appExecutionStatus"
+                        text: root.executionBridge.status
+                        color: root.executionBridge.status.startsWith("未知")
+                               || root.executionBridge.status.startsWith("执行结果")
+                            ? Theme.Palette.warningText : Theme.Palette.textMuted
+                        font.pixelSize: 10
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                }
+            }
+
+            SectionCard {
+                objectName: "appExecutionHistoryCard"
+                visible: root.executionBridge.enabled
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                Layout.bottomMargin: 20
+                title: "模拟任务与结果"
+                subtitle: "只读显示所选合成目标的 V1 任务、执行门和结果审计核验；浏览不会新增记录。"
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label {
+                        visible: root.executionBridge.historyTruncated
+                        text: root.executionBridge.historyNotice
+                        color: Theme.Palette.warningText
+                        font.pixelSize: 10
+                        Layout.fillWidth: true
+                    }
+                    Button {
+                        objectName: "appExecutionHistoryRefreshButton"
+                        text: "只读刷新"
+                        enabled: root.executionBridge.available
+                        onClicked: root.executionBridge.refreshHistory()
+                    }
+                }
+                ListView {
+                    id: executionHistoryList
+                    objectName: "appExecutionHistoryList"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Math.min(150, Math.max(34, contentHeight))
+                    clip: true
+                    spacing: 3
+                    model: root.executionBridge.history
+                    delegate: RowLayout {
+                        required property var modelData
+                        required property int index
+                        width: executionHistoryList.width
+                        height: 36
+                        Label { text: modelData.task_text; color: Theme.Palette.textBody; font.pixelSize: 9 }
+                        Label {
+                            text: modelData.status_text
+                            color: modelData.status_text.startsWith("未知")
+                                ? Theme.Palette.warningText : Theme.Palette.textMuted
+                            font.pixelSize: 9
+                            wrapMode: Text.Wrap
+                            Layout.fillWidth: true
+                        }
+                        Label { text: modelData.occurred_at; color: Theme.Palette.textSubtle; font.pixelSize: 8 }
+                    }
+                }
+                Label {
+                    visible: root.executionBridge.history.length === 0
+                    text: "当前合成目标暂无可核验应用任务。"
                     color: Theme.Palette.textSubtle
                     font.pixelSize: 10
                 }
@@ -584,6 +766,107 @@ Item {
                 text: openedPreview.action_label || "确认"
                 highlighted: true
                 onClicked: appCatalog.confirmAction(actionDialog.openedToken)
+            }
+        }
+    }
+
+    Dialog {
+        id: executionConfirmationDialog
+        objectName: "appExecutionConfirmationDialog"
+        property string openedToken: ""
+        property var openedPreview: ({})
+        property bool closingStalePreview: false
+        modal: true
+        focus: true
+        dim: true
+        visible: root.executionBridge.confirmationVisible
+        width: Math.min(root.width - 36, 560)
+        anchors.centerIn: Overlay.overlay
+        title: "仅确认固定测试替身模拟"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        onOpened: {
+            openedToken = root.executionBridge.preview.token || ""
+            openedPreview = Object.assign({}, root.executionBridge.preview)
+            executionWarningAcknowledgement.checked = false
+        }
+        onRejected: {
+            if (openedToken.length > 0)
+                root.executionBridge.cancelPreview(openedToken)
+        }
+        onClosed: {
+            if (openedToken.length > 0 && root.executionBridge.confirmationVisible
+                    && root.executionBridge.preview.token === openedToken)
+                root.executionBridge.cancelPreview(openedToken)
+            openedToken = ""
+            openedPreview = ({})
+        }
+        Connections {
+            target: root.executionBridge && root.executionBridge.changed ? root.executionBridge : null
+            function onChanged() {
+                if (!executionConfirmationDialog.closingStalePreview
+                        && executionConfirmationDialog.visible
+                        && executionConfirmationDialog.openedToken.length > 0
+                        && root.executionBridge.preview.token !== executionConfirmationDialog.openedToken) {
+                    executionConfirmationDialog.closingStalePreview = true
+                    executionConfirmationDialog.close()
+                    executionConfirmationDialog.closingStalePreview = false
+                }
+            }
+        }
+        contentItem: ColumnLayout {
+            spacing: 10
+            Label {
+                objectName: "appExecutionConfirmationSummary"
+                text: (openedPreview.target_name || "") + " · " + (openedPreview.target_location || "")
+                      + "\n场景：" + (openedPreview.scenario_text || "")
+                      + "\n\n" + (openedPreview.identity_text || "")
+                      + "\n" + (openedPreview.permission_text || "")
+                      + "\n" + (openedPreview.task_state_text || "")
+                      + "\n" + (openedPreview.execution_text || "")
+                color: Theme.Palette.textBody
+                font.pixelSize: 11
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            StatusNotice {
+                objectName: "appExecutionResourceNotice"
+                Layout.fillWidth: true
+                warning: Boolean(openedPreview.warning_required)
+                text: (openedPreview.resource_text || "")
+            }
+            CheckBox {
+                id: executionWarningAcknowledgement
+                objectName: "appExecutionWarningAcknowledgement"
+                visible: Boolean(openedPreview.warning_required)
+                text: "我已阅读资源说明，理解将消费一次性授权并写入模拟结果。"
+                checked: false
+            }
+            Label {
+                text: "确认只会调用进程内固定测试替身；不会启动程序、创建系统进程或激活窗口。"
+                color: Theme.Palette.warningText
+                font.pixelSize: 10
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+        }
+        footer: RowLayout {
+            Button {
+                objectName: "appExecutionCancelPreviewButton"
+                text: "取消并核验未尝试任务"
+                onClicked: root.executionBridge.cancelPreview(executionConfirmationDialog.openedToken)
+            }
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "appExecutionConfirmButton"
+                text: "确认并运行测试替身"
+                enabled: root.executionBridge.available
+                         && (!Boolean(executionConfirmationDialog.openedPreview.warning_required)
+                             || executionWarningAcknowledgement.checked)
+                highlighted: true
+                onClicked: root.executionBridge.confirmSimulation(
+                               executionConfirmationDialog.openedToken,
+                               executionWarningAcknowledgement.checked)
             }
         }
     }

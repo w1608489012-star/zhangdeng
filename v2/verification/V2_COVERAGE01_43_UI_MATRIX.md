@@ -109,3 +109,16 @@ DEVICE-CORE04 更新：本批实现本地只读自检与受控诊断包、设备
 - 真实应用启动、窗口激活、许可消费、真实用户数据仍未接入；通用技能/应用/任务中心和权限审计中心仍部分实现。V03B 仍 `UNRESOLVED`，FILE-CORE03 仍 `LOCKED`。
 
 详见 `v2/construction/APP_CORE02_REPORT.md`；最终远端完整 SHA 由完成交付时的 GitHub ref 回读提供。
+
+
+## APP-CORE03 补记（2026-11-19；独立分支，不合并其他支线）
+
+本次仅更新稳定 ID 32、33、35 的应用任务链状态；原 43 项编号、顺序与未施工责任保留。
+
+| 稳定 ID | APP-CORE03 实际增量 | 状态 / MMLR / 验收边界 |
+|---:|---|---|
+| 32 应用与任务总览 | `v2-app-core03` 新增显式隔离模拟执行模式、场景结果及有界任务事实回读 | 部分实现；Model 程序性 PASS，Material/Lighting PARTIAL，Rendering NOT_RUN；不是通用任务中心或真实运行面板 |
+| 33 应用登记 | 延续 APP01/02 登记、身份、预览与授权模式；APP03 加入固定替身一次性消费测试链 | 部分实现；自动化覆盖不等于人工可见验收；真实扫描/启动未施工 |
+| 35 任务与权限历史 | 新增本批任务事件、执行门、模拟回执和审计一致性核验 | 部分实现；仅所选合成目标与隔离任务，未建设全局任务/权限中心；窗口与长期恢复 GUI NOT_RUN |
+
+实现映射：`application_task_facts.py`、`application_execution_lab.py`、窄 Bridge、`AppsPage.qml`；测试与脱敏日志见 `v2/verification/evidence/APP_CORE03_*`。完整施工报告为 `v2/construction/APP_CORE03_REPORT.md`。本批不改变其他 40 项责任、候选裁决或视觉路线。

@@ -65,6 +65,14 @@ class ApplicationLaunchPreviewBridge(QObject):
     def recoveryAvailable(self) -> bool:
         return bool(self._adapter and self._adapter.recovery_available)
 
+    @Property(bool, notify=changed)
+    def closeDecisionRequired(self) -> bool:
+        return bool(self._adapter and self._adapter.close_decision_required)
+
+    @Property(str, notify=changed)
+    def closePrompt(self) -> str:
+        return self._adapter.close_prompt if self._adapter is not None else ""
+
     @Slot(str)
     def preparePreview(self, candidate_token: str) -> None:
         if self._adapter is not None:
@@ -122,8 +130,25 @@ class ApplicationLaunchPreviewBridge(QObject):
             self._adapter.set_page_active(bool(active))
         self.changed.emit()
 
-    @Slot()
-    def invalidateOnShutdown(self) -> None:
+    @Slot(result=bool)
+    def prepareClose(self) -> bool:
+        result = self._adapter.prepare_close() if self._adapter is not None else True
+        self.changed.emit()
+        return result
+
+    @Slot(result=bool)
+    def confirmAbandonTemporaryRecord(self) -> bool:
+        result = (self._adapter.confirm_abandon_temporary_record()
+                  if self._adapter is not None else False)
+        self.changed.emit()
+        return result
+
+    @Slot(result=bool)
+    def invalidateOnShutdown(self) -> bool:
         if self._adapter is not None:
             self._adapter.set_page_active(False)
+            result = self._adapter.prepare_close()
+        else:
+            result = True
         self.changed.emit()
+        return result

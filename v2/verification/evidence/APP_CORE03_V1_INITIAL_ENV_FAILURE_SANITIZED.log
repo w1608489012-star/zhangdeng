@@ -1,0 +1,323 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-7.4.4, pluggy-1.0.0 -- <ABS_PATH>
+cachedir: .pytest_cache
+rootdir: <ABS_PATH>
+plugins: anyio-4.2.0
+collecting ... collected 0 items / 13 errors
+
+=================================== ERRORS ====================================
+_____________________ ERROR collecting tests/test_v02.py ______________________
+ImportError while importing test module '<ABS_PATH>'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+<ABS_PATH> in _importtestmodule
+    mod = import_path(self.path, mode=importmode, root=self.config.rootpath)
+<ABS_PATH> in import_path
+    importlib.import_module(module_name)
+<ABS_PATH> in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<ABS_PATH> in exec_module
+    exec(co, module.__dict__)
+..\app-core02-work-20261119\tests\test_v02.py:12: in <module>
+    from super_brain.device_profile import DeviceProfileService, TARGET_MODEL_KEY
+E   ModuleNotFoundError: No module named 'super_brain'
+_____________________ ERROR collecting tests/test_v03a.py _____________________
+ImportError while importing test module '<ABS_PATH>'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+<ABS_PATH> in _importtestmodule
+    mod = import_path(self.path, mode=importmode, root=self.config.rootpath)
+<ABS_PATH> in import_path
+    importlib.import_module(module_name)
+<ABS_PATH> in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<ABS_PATH> in exec_module
+    exec(co, module.__dict__)
+..\app-core02-work-20261119\tests\test_v03a.py:16: in <module>
+    from super_brain.applications import ApplicationRegistry
+E   ModuleNotFoundError: No module named 'super_brain'
+_____________________ ERROR collecting tests/test_v03c.py _____________________
+ImportError while importing test module '<ABS_PATH>'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+<ABS_PATH> in _importtestmodule
+    mod = import_path(self.path, mode=importmode, root=self.config.rootpath)
+<ABS_PATH> in import_path
+    importlib.import_module(module_name)
+<ABS_PATH> in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<ABS_PATH> in exec_module
+    exec(co, module.__dict__)
+..\app-core02-work-20261119\tests\test_v03c.py:17: in <module>
+    from super_brain.automation import (
+E   ModuleNotFoundError: No module named 'super_brain'
+_____________________ ERROR collecting tests/test_v04a.py _____________________
+ImportError while importing test module '<ABS_PATH>'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+<ABS_PATH> in _importtestmodule
+    mod = import_path(self.path, mode=importmode, root=self.config.rootpath)
+<ABS_PATH> in import_path
+    importlib.import_module(module_name)
+<ABS_PATH> in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<ABS_PATH> in exec_module
+    exec(co, module.__dict__)
+..\app-core02-work-20261119\tests\test_v04a.py:16: in <module>
+    from super_brain.automation import WorkspaceService
+E   ModuleNotFoundError: No module named 'super_brain'
+_____________________ ERROR collecting tests/test_v04c.py _____________________
+ImportError while importing test module '<ABS_PATH>'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+<ABS_PATH> in _importtestmodule
+    mod = import_path(self.path, mode=importmode, root=self.config.rootpath)
+<ABS_PATH> in import_path
+    importlib.import_module(module_name)
+<ABS_PATH> in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<ABS_PATH> in exec_module
+    exec(co, module.__dict__)
+..\app-core02-work-20261119\tests\test_v04c.py:15: in <module>
+    from super_brain.coordination import (
+E   ModuleNotFoundError: No module named 'super_brain'
+_____________________ ERROR collecting tests/test_v05a.py _____________________
+ImportError while importing test module '<ABS_PATH>'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+<ABS_PATH> in _importtestmodule
+    mod = import_path(self.path, mode=importmode, root=self.config.rootpath)
+<ABS_PATH> in import_path
+    importlib.import_module(module_name)
+<ABS_PATH> in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<ABS_PATH> in exec_module
+    exec(co, module.__dict__)
+..\app-core02-work-20261119\tests\test_v05a.py:14: in <module>
+    from super_brain.automation import WorkspaceService
+E   ModuleNotFoundError: No module named 'super_brain'
+_____________ ERROR collecting tests/test_v05a_fix01_win32_abi.py _____________
+ImportError while importing test module '<ABS_PATH>'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+<ABS_PATH> in _importtestmodule
+    mod = import_path(self.path, mode=importmode, root=self.config.rootpath)
+<ABS_PATH> in import_path
+    importlib.import_module(module_name)
+<ABS_PATH> in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<ABS_PATH> in exec_module
+    exec(co, module.__dict__)
+..\app-core02-work-20261119\tests\test_v05a_fix01_win32_abi.py:8: in <module>
+    from super_brain.windowing import WindowsWindowBackend
+E   ModuleNotFoundError: No module named 'super_brain'
+_________ ERROR collecting tests/test_g6b_win01_fix02_monitor_poll.py _________
+ImportError while importing test module '<ABS_PATH>'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+<ABS_PATH> in _importtestmodule
+    mod = import_path(self.path, mode=importmode, root=self.config.rootpath)
+<ABS_PATH> in import_path
+    importlib.import_module(module_name)
+<ABS_PATH> in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<ABS_PATH> in exec_module
+    exec(co, module.__dict__)
+..\app-core02-work-20261119\tests\test_g6b_win01_fix02_monitor_poll.py:8: in <module>
+    import super_brain.app as app_module
+E   ModuleNotFoundError: No module named 'super_brain'
+____________ ERROR collecting tests/test_sb005b_quick_commands.py _____________
+ImportError while importing test module '<ABS_PATH>'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+<ABS_PATH> in _importtestmodule
+    mod = import_path(self.path, mode=importmode, root=self.config.rootpath)
+<ABS_PATH> in import_path
+    importlib.import_module(module_name)
+<ABS_PATH> in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<ABS_PATH> in exec_module
+    exec(co, module.__dict__)
+..\app-core02-work-20261119\tests\test_sb005b_quick_commands.py:13: in <module>
+    from super_brain.app import SuperBrainApp
+E   ModuleNotFoundError: No module named 'super_brain'
+_________________ ERROR collecting tests/test_sb005c_fix01.py _________________
+ImportError while importing test module '<ABS_PATH>'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+<ABS_PATH> in _importtestmodule
+    mod = import_path(self.path, mode=importmode, root=self.config.rootpath)
+<ABS_PATH> in import_path
+    importlib.import_module(module_name)
+<ABS_PATH> in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<ABS_PATH> in exec_module
+    exec(co, module.__dict__)
+..\app-core02-work-20261119\tests\test_sb005c_fix01.py:7: in <module>
+    from super_brain.automation_gui import AutomationCenterWindow
+E   ModuleNotFoundError: No module named 'super_brain'
+_________________ ERROR collecting tests/test_sb005c_text.py __________________
+ImportError while importing test module '<ABS_PATH>'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+<ABS_PATH> in _importtestmodule
+    mod = import_path(self.path, mode=importmode, root=self.config.rootpath)
+<ABS_PATH> in import_path
+    importlib.import_module(module_name)
+<ABS_PATH> in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<ABS_PATH> in exec_module
+    exec(co, module.__dict__)
+..\app-core02-work-20261119\tests\test_sb005c_text.py:8: in <module>
+    from super_brain.automation import ClipboardTaskService
+E   ModuleNotFoundError: No module named 'super_brain'
+______________ ERROR collecting tests/test_sb005d_diagnostics.py ______________
+ImportError while importing test module '<ABS_PATH>'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+<ABS_PATH> in _importtestmodule
+    mod = import_path(self.path, mode=importmode, root=self.config.rootpath)
+<ABS_PATH> in import_path
+    importlib.import_module(module_name)
+<ABS_PATH> in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<ABS_PATH> in exec_module
+    exec(co, module.__dict__)
+..\app-core02-work-20261119\tests\test_sb005d_diagnostics.py:18: in <module>
+    from super_brain.config import write_default_config
+E   ModuleNotFoundError: No module named 'super_brain'
+______________ ERROR collecting tests/test_sb005e_navigation.py _______________
+ImportError while importing test module '<ABS_PATH>'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+<ABS_PATH> in _importtestmodule
+    mod = import_path(self.path, mode=importmode, root=self.config.rootpath)
+<ABS_PATH> in import_path
+    importlib.import_module(module_name)
+<ABS_PATH> in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+<ABS_PATH> in exec_module
+    exec(co, module.__dict__)
+..\app-core02-work-20261119\tests\test_sb005e_navigation.py:11: in <module>
+    from super_brain import PRODUCT_NAME, VERSION_LABEL, WINDOW_TITLE, __version__
+E   ModuleNotFoundError: No module named 'super_brain'
+=========================== short test summary info ===========================
+ERROR tests/test_v02.py
+ERROR tests/test_v03a.py
+ERROR tests/test_v03c.py
+ERROR tests/test_v04a.py
+ERROR tests/test_v04c.py
+ERROR tests/test_v05a.py
+ERROR tests/test_v05a_fix01_win32_abi.py
+ERROR tests/test_g6b_win01_fix02_monitor_poll.py
+ERROR tests/test_sb005b_quick_commands.py
+ERROR tests/test_sb005c_fix01.py
+ERROR tests/test_sb005c_text.py
+ERROR tests/test_sb005d_diagnostics.py
+ERROR tests/test_sb005e_navigation.py
+!!!!!!!!!!!!!!!!!! Interrupted: 13 errors during collection !!!!!!!!!!!!!!!!!!!
+============================= 13 errors in 1.60s ==============================

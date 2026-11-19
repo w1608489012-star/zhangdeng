@@ -23,14 +23,19 @@ from file_task_history_bridge import FileTaskHistoryBridge
 from deferred_device_shutdown import DeferredDeviceShutdown
 from application_catalog_bridge import ApplicationCatalogBridge
 from application_launch_preview_bridge import ApplicationLaunchPreviewBridge
+from application_execution_lab_bridge import ApplicationExecutionLabBridge
 
 
-def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = False, device_lab: bool = False, app_lab: bool = False) -> SessionMode:
+def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = False, device_lab: bool = False, app_lab: bool = False, app_execution_lab: bool = False) -> SessionMode:
     """Describe the actual services selected by the application entry flags."""
     if (plan_lab or file_lab or device_lab or app_lab) and not isolated_db:
         raise ValueError("lab modes require the isolated workspace database")
+    if app_execution_lab and not app_lab:
+        raise ValueError("app-execution-lab requires --dev-app-lab")
     if sum((bool(plan_lab), bool(file_lab), bool(device_lab), bool(app_lab))) > 1:
         raise ValueError("plan-lab, file-lab, device-lab and app-lab modes are mutually exclusive")
+    if app_execution_lab:
+        return "isolated_app_execution_lab"
     if app_lab:
         return "isolated_applab"
     if device_lab:
@@ -84,6 +89,7 @@ def main() -> int:
         help="set the Qt logical window size for a visible isolated check (for example 900x650)",
     )
     parser.add_argument("--dev-app-lab", action="store_true", help="enable synthetic isolated application registry and permission management; requires --dev-isolated-db and excludes other labs")
+    parser.add_argument("--dev-app-execution-lab", action="store_true", help="enable fixed test-substitute execution; requires --dev-isolated-db and --dev-app-lab")
     options, qt_args = parser.parse_known_args(sys.argv[1:])
     if options.dev_plan_lab and not options.dev_isolated_db:
         parser.error("--dev-plan-lab requires --dev-isolated-db")
@@ -93,6 +99,8 @@ def main() -> int:
         parser.error("--dev-device-lab requires --dev-isolated-db")
     if options.dev_app_lab and not options.dev_isolated_db:
         parser.error("--dev-app-lab requires --dev-isolated-db")
+    if options.dev_app_execution_lab and not options.dev_app_lab:
+        parser.error("--dev-app-execution-lab requires --dev-app-lab")
     if sum((bool(options.dev_file_lab), bool(options.dev_plan_lab), bool(options.dev_device_lab), bool(options.dev_app_lab))) > 1:
         parser.error("--dev-file-lab, --dev-plan-lab, --dev-device-lab and --dev-app-lab are mutually exclusive")
     session_mode = resolve_session_mode(
@@ -101,6 +109,7 @@ def main() -> int:
         file_lab=options.dev_file_lab,
         device_lab=options.dev_device_lab,
         app_lab=options.dev_app_lab,
+        app_execution_lab=options.dev_app_execution_lab,
     )
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0], *qt_args])
@@ -129,15 +138,25 @@ def main() -> int:
             raise
     app_catalog = ApplicationCatalogBridge(app_adapter)
     app_launch_adapter = None
-    if options.dev_app_lab:
+    app_execution_adapter = None
+    if options.dev_app_lab and not options.dev_app_execution_lab:
         from domain.application_launch_preview import ApplicationLaunchPreviewAdapter
 
-        # The app-lab branch constructs no launcher, worker, dispatcher, or execution queue.
+        # The ordinary app lab retains its existing approve-then-cancel drill.
         app_launch_adapter = ApplicationLaunchPreviewAdapter(
             workspace_core.tasks, app_adapter, execution_consumers=(),
         )
         workspace_core.register_resource_closer(app_launch_adapter.close)
+    if options.dev_app_execution_lab:
+        from domain.application_execution_lab import ApplicationExecutionLabAdapter
+
+        # This dedicated mode owns the only app task flow and uses no launcher/worker/queue.
+        app_execution_adapter = ApplicationExecutionLabAdapter(
+            workspace_core.tasks, app_adapter, enabled=True, execution_consumers=(),
+        )
+        workspace_core.register_resource_closer(app_execution_adapter.close)
     app_launch_preview = ApplicationLaunchPreviewBridge(app_launch_adapter)
+    app_execution_lab = ApplicationExecutionLabBridge(app_execution_adapter)
     from device_monitor_bridge import DeviceMonitorBridge
     from device_history_bridge import DeviceHistoryBridge
 
@@ -241,9 +260,13 @@ def main() -> int:
     engine.rootContext().setContextProperty("deviceCore04", device_core04)
     engine.rootContext().setContextProperty("appCatalog", app_catalog)
     engine.rootContext().setContextProperty("appLaunchPreview", app_launch_preview)
+    engine.rootContext().setContextProperty("appExecution", app_execution_lab)
     qml_path = Path(__file__).resolve().parent / "qml" / "App.qml"
     def close_resources() -> None:
-        app_launch_preview.invalidateOnShutdown()
+        if not app_launch_preview.invalidateOnShutdown():
+            raise RuntimeError("应用预览仍有未核验任务；临时数据库尚未关闭。")
+        if not app_execution_lab.invalidateOnShutdown():
+            raise RuntimeError("模拟执行仍有未核验任务；临时数据库尚未关闭。")
         app_catalog.invalidateOnShutdown()
         device_monitor.pauseMonitoring()
         device_monitor.shutdown()

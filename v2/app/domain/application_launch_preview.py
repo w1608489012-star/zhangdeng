@@ -11,6 +11,8 @@ from typing import Mapping
 
 from super_brain import tasking as tasking_module
 
+from .application_task_facts import verify_application_task
+
 
 _SKILL = "app.launch"
 _PERMISSION = "application.launch"
@@ -35,6 +37,8 @@ class ApplicationLaunchPreviewAdapter:
         self._unresolved: dict[str, object] | None = None
         self._history: list[dict[str, str]] = []
         self._history_truncated = False
+        self._close_decision_required = False
+        self._abandon_temporary_on_close = False
         self._status = "启动前预览仅在显式隔离应用实验中接入。"
 
     @property
@@ -68,6 +72,15 @@ class ApplicationLaunchPreviewAdapter:
     @property
     def recovery_available(self) -> bool:
         return self._unresolved is not None
+
+    @property
+    def close_decision_required(self) -> bool:
+        return self._close_decision_required
+
+    @property
+    def close_prompt(self) -> str:
+        return ("仍有任务状态未知。可以再次只读核验；若确认退出，本次临时任务、事件与审计记录会随隔离数据库清理。"
+                if self._close_decision_required else "")
 
     @property
     def drill_available(self) -> bool:
@@ -114,97 +127,9 @@ class ApplicationLaunchPreviewAdapter:
     def _facts_for_task(
         self, task_id: str, target_id: int, canonical_path: str, executable_path: str,
     ) -> dict[str, object]:
-        task, events, audits = self._task_rows(task_id)
-        if task is None:
-            return {"verified": False, "reason": "任务记录不可读取"}
-        try:
-            event_names = [str(row["event_name"]) for row in events]
-            event_statuses = [str(row["status"]) for row in events]
-            all_context_matches = (
-                str(task["task_id"]) == task_id
-                and str(task["skill_id"]) == _SKILL
-                and task["target_id"] is not None and int(task["target_id"]) == target_id
-                and str(task["origin"]) == "user"
-                and str(task["target_path"]) == executable_path
-                and task["execution_attempted_at_utc"] is None
-                and len(events) < _READ_LIMIT and len(audits) < _READ_LIMIT
-            )
-        except (KeyError, TypeError, ValueError):
-            all_context_matches = False
-
-        audit_rows: list[dict[str, object]] = []
-        for row in audits:
-            try:
-                details = self._json_details(row["details_json"])
-                good = (
-                    str(row["task_id"]) == task_id
-                    and str(row["skill_id"]) == _SKILL
-                    and str(row["permission"]) == _PERMISSION
-                    and row["target_id"] is not None and int(row["target_id"]) == target_id
-                    and details is not None
-                )
-                if str(row["action"]) in {"preflight", "user_confirmation"}:
-                    good = bool(good and details.get("canonical_path") == canonical_path)
-                audit_rows.append({
-                    "action": str(row["action"]), "decision": str(row["decision"]),
-                    "occurred_at": str(row["occurred_at_utc"]), "valid": bool(good),
-                })
-            except (KeyError, TypeError, ValueError):
-                audit_rows.append({"action": "", "decision": "", "occurred_at": "", "valid": False})
-
-        preview_events = [row for row in events if str(row["event_name"]) == "preview_created"]
-        created_events = [row for row in events if str(row["event_name"]) == "task_created"]
-        approved_events = [row for row in events if str(row["event_name"]) == "execution_approved_waiting"]
-        cancelled_events = [row for row in events if str(row["event_name"]) == "task_cancelled"]
-        preflight_audits = [row for row in audit_rows if row["action"] == "preflight"]
-        approval_audits = [row for row in audit_rows if row["action"] == "user_confirmation"]
-        cancel_audits = [row for row in audit_rows if row["action"] == "user_cancel"]
-        statuses = set(event_statuses)
-        preflight_valid = bool(
-            len(preflight_audits) == 1
-            and preflight_audits[0]["decision"] in {"awaiting_user_confirmation", "denied"}
+        return verify_application_task(
+            self._store, task_id, target_id, canonical_path, executable_path,
         )
-        verified = bool(
-            all_context_matches and len(preview_events) == 1 and len(created_events) == 1
-            and all(row["valid"] for row in audit_rows)
-            and preflight_valid
-        )
-        if not verified:
-            label = "未知：任务、事件、审计或目标身份不一致"
-        elif str(task["status"]) == "awaiting_authorization":
-            label = ("等待授权；尚未确认" if str(task["authorization_decision"]) == "pending"
-                     and preflight_audits[0]["decision"] == "awaiting_user_confirmation"
-                     and len(approval_audits) == 0 and len(cancel_audits) == 0
-                     else "未知：等待状态与授权事实矛盾")
-        elif str(task["status"]) == "cancelled" and task["authorization_decision"] == "denied":
-            if (len(cancelled_events) != 1 or len(cancel_audits) != 1
-                    or cancel_audits[0]["decision"] != "denied"):
-                label = "未知：取消任务与权限审计不一致"
-                verified = False
-            elif (len(approval_audits) == 1 and approval_audits[0]["decision"] == "approved"
-                  and len(approved_events) == 1 and statuses >= {"pending", "awaiting_authorization", "cancelled"}):
-                label = "授权演练已记录；未尝试执行，任务已取消"
-            elif not approval_audits and not approved_events:
-                label = "已取消；未授权且未尝试执行"
-            else:
-                label = "未知：批准记录与任务状态矛盾"
-                verified = False
-        elif str(task["status"]) == "failed":
-            label = ("预检受限；V1 已记录失败事实"
-                     if preflight_audits[0]["decision"] == "denied" and not approval_audits
-                     else "未知：失败任务缺少一致的拒绝审计")
-            verified = bool(verified and label.startswith("预检受限"))
-        else:
-            label = "未知：任务尚未安全终止"
-            verified = False
-        return {
-            "verified": bool(verified), "label": label,
-            "status": str(task["status"]), "authorization_decision": str(task["authorization_decision"]),
-            "execution_attempted": task["execution_attempted_at_utc"] is not None,
-            "created_at": str(task["created_at_utc"]),
-            "events": event_names,
-            "audits": audit_rows,
-        }
 
     @staticmethod
     def _resource_public(state: str, reason: str, warn: bool) -> tuple[str, str]:
@@ -705,21 +630,57 @@ class ApplicationLaunchPreviewAdapter:
                 else:
                     self._status = "已离开应用页面；待授权任务已取消并回读核验。"
 
+    def prepare_close(self) -> bool:
+        """Recheck and end only a verified, unattempted task before temp cleanup."""
+        with self._lock:
+            if self._closed or self._abandon_temporary_on_close:
+                self._close_decision_required = False
+                return True
+            record = self._preview or self._unresolved
+            self._confirmation_open = False
+            self._preview, self._public = None, {}
+            if record is None:
+                self._close_decision_required = False
+                return True
+            try:
+                facts = self._facts_for_task(
+                    str(record["task_id"]), int(record["target_id"]),
+                    str(record["canonical_path"]), str(record["executable_path"]),
+                )
+                if (facts.get("verified") and facts.get("execution_attempted") is False
+                        and facts.get("status") in {"awaiting_authorization", "pending"}):
+                    facts = self._cancel_exact_task(record, explicit=True)
+                if (facts.get("verified") and facts.get("execution_attempted") is False
+                        and facts.get("status") in {"cancelled", "failed"}):
+                    self._unresolved = None
+                    self._close_decision_required = False
+                    self._status = str(facts.get("label", "准确任务已安全终止并回读"))
+                    return True
+            except Exception:
+                facts = {"verified": False, "label": "未知：关闭前只读核验或安全终止失败"}
+            self._unresolved = dict(record)
+            self._close_decision_required = True
+            self._status = str(facts.get("label", "未知：仍有任务待核查；未自动重试"))
+            return False
+
+    def confirm_abandon_temporary_record(self) -> bool:
+        with self._lock:
+            if not self._close_decision_required or self._closed:
+                return False
+            self._abandon_temporary_on_close = True
+            self._close_decision_required = False
+            self._status = "已明确确认放弃本次临时记录；关闭后隔离数据库将清理。"
+            return True
+
     def close(self) -> None:
         with self._lock:
             if self._closed:
                 return
-            preview = self._preview
-            self._preview, self._public, self._confirmation_open = None, {}, False
-            if preview is not None:
-                try:
-                    with self._tasks._execution_lock:
-                        facts = self._cancel_exact_task(preview, explicit=True)
-                    if not facts.get("verified"):
-                        self._unresolved = preview
-                except Exception:
-                    self._unresolved = preview
+            if not self.prepare_close():
+                return
             self._active = False
             self._history.clear()
             self._closed = True
-            self._status = "启动预览适配器已关闭。"
+            self._status = ("应用预览适配器已关闭；临时记录由隔离会话清理。"
+                            if self._abandon_temporary_on_close else "应用预览适配器已关闭。")
+

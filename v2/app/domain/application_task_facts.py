@@ -1,0 +1,289 @@
+"""Bounded, snapshot-consistent verification of V1 application task facts."""
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+from typing import Mapping
+
+_SKILL = "app.launch"
+_PERMISSION = "application.launch"
+_READ_LIMIT = 33
+
+
+def _details(value: object) -> dict[str, object] | None:
+    if not isinstance(value, str) or len(value) > 8192:
+        return None
+    try:
+        parsed = json.loads(value)
+    except (TypeError, ValueError, json.JSONDecodeError):
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
+def _snapshot(store, task_id: str):
+    path = Path(store.database_path).resolve(strict=True)
+    uri = path.as_uri() + "?mode=ro"
+    connection = sqlite3.connect(uri, uri=True, timeout=3.0)
+    connection.row_factory = sqlite3.Row
+    try:
+        connection.execute("PRAGMA query_only = ON")
+        connection.execute("PRAGMA busy_timeout = 3000")
+        connection.execute("BEGIN")
+        task = connection.execute("SELECT * FROM tasks WHERE task_id = ? LIMIT 1", (task_id,)).fetchone()
+        if task is None:
+            connection.rollback()
+            return None, [], []
+        events = connection.execute(
+            """SELECT id, previous_status, status, event_name, occurred_at_utc, details_json
+                 FROM task_events WHERE task_id = ? ORDER BY id LIMIT ?""",
+            (task_id, _READ_LIMIT),
+        ).fetchall()
+        audits = connection.execute(
+            """SELECT id, task_id, skill_id, permission, target_id, action, decision,
+                      occurred_at_utc, details_json
+                 FROM permission_audit WHERE task_id = ? ORDER BY id LIMIT ?""",
+            (task_id, _READ_LIMIT),
+        ).fetchall()
+        connection.commit()
+        return task, list(events), list(audits)
+    finally:
+        connection.close()
+
+
+def verify_application_task(
+    store,
+    task_id: str,
+    target_id: int,
+    canonical_path: str,
+    executable_path: str,
+    *,
+    allow_simulation: bool = False,
+) -> dict[str, object]:
+    """Verify exact V1 task, ordered event chain and ordered permission audit chain.
+
+    Event and audit order is checked independently by each table's integer ID. No
+    causal ordering is inferred by comparing IDs or wall-clock timestamps across
+    the two tables.
+    """
+    try:
+        task, events, audits = _snapshot(store, task_id)
+    except (OSError, sqlite3.Error, ValueError, RuntimeError):
+        return {"verified": False, "reason": "任务一致快照不可读取"}
+    if task is None:
+        return {"verified": False, "reason": "任务记录不可读取"}
+    if len(events) >= _READ_LIMIT or len(audits) >= _READ_LIMIT:
+        return {"verified": False, "reason": "任务事件或审计超出核验上限"}
+    try:
+        common = bool(
+            str(task["task_id"]) == task_id
+            and str(task["skill_id"]) == _SKILL
+            and task["target_id"] is not None and int(task["target_id"]) == target_id
+            and str(task["origin"]) == "user"
+            and str(task["target_path"]) == executable_path
+        )
+    except (KeyError, TypeError, ValueError):
+        common = False
+    if not common:
+        return {"verified": False, "reason": "任务身份或目标路径不一致"}
+
+    event_facts: list[tuple[str | None, str, str, dict[str, object] | None]] = []
+    for row in events:
+        detail = _details(row["details_json"])
+        event_facts.append((
+            None if row["previous_status"] is None else str(row["previous_status"]),
+            str(row["status"]), str(row["event_name"]), detail,
+        ))
+    audit_facts: list[tuple[str, str, dict[str, object] | None]] = []
+    for row in audits:
+        detail = _details(row["details_json"])
+        try:
+            valid = bool(
+                str(row["task_id"]) == task_id
+                and str(row["skill_id"]) == _SKILL
+                and str(row["permission"]) == _PERMISSION
+                and row["target_id"] is not None and int(row["target_id"]) == target_id
+                and detail is not None
+            )
+        except (KeyError, TypeError, ValueError):
+            valid = False
+        if not valid:
+            return {"verified": False, "reason": "权限审计身份或结构不一致"}
+        audit_facts.append((str(row["action"]), str(row["decision"]), detail))
+
+    if not event_facts or not audit_facts:
+        return {"verified": False, "reason": "任务事件或权限审计缺失"}
+    if any(fact[3] is None for fact in event_facts):
+        return {"verified": False, "reason": "任务事件详情损坏"}
+
+    def is_event_prefix(chain) -> bool:
+        if len(chain) > len(event_facts):
+            return False
+        for got, expected in zip(event_facts, chain):
+            prev, status, name, required_details = expected
+            if (got[0], got[1], got[2]) != (prev, status, name):
+                return False
+            if required_details is not None and any(got[3].get(k) != v for k, v in required_details.items()):
+                return False
+        return True
+
+    def is_event_chain(chain) -> bool:
+        return len(chain) == len(event_facts) and is_event_prefix(chain)
+
+    def is_audit_prefix(chain) -> bool:
+        if len(chain) > len(audit_facts):
+            return False
+        for got, expected in zip(audit_facts, chain):
+            action, decision, required_details = expected
+            if (got[0], got[1]) != (action, decision):
+                return False
+            if required_details is not None and any(got[2].get(k) != v for k, v in required_details.items()):
+                return False
+            if action in {"preflight", "user_confirmation"} and got[2].get("canonical_path") != canonical_path:
+                return False
+        return True
+
+    def is_audit_chain(chain) -> bool:
+        return len(chain) == len(audit_facts) and is_audit_prefix(chain)
+
+    task_status = str(task["status"])
+    authorization = str(task["authorization_decision"])
+    attempted = task["execution_attempted_at_utc"] is not None
+    base_events = [
+        (None, "pending", "task_created", {"skill_id": _SKILL, "origin": "user", "target_id": target_id}),
+        ("pending", "awaiting_authorization", "preview_created", {"command_id": _SKILL}),
+    ]
+    preflight = [("preflight", "awaiting_user_confirmation", None)]
+    base_audits = preflight
+
+    if is_event_chain(base_events) and is_audit_chain(base_audits):
+        if task_status == "awaiting_authorization" and authorization == "pending" and not attempted and task["result_json"] is None:
+            return {"verified": True, "label": "等待授权；尚未确认", "status": task_status,
+                    "authorization_decision": authorization, "execution_attempted": False,
+                    "created_at": str(task["created_at_utc"]), "events": [x[2] for x in event_facts],
+                    "result_category": ""}
+
+    denied_events = base_events + [
+        ("awaiting_authorization", "failed", "authorization_failed", None),
+    ]
+    denied_audits = [("execution_gate", "denied", None)]
+    if (is_event_chain(denied_events) and is_audit_chain(denied_audits)
+            and task_status == "failed" and authorization == "denied" and not attempted):
+        return {"verified": True, "label": "预检受限；V1 已记录失败事实", "status": task_status,
+                "authorization_decision": authorization, "execution_attempted": False,
+                "created_at": str(task["created_at_utc"]), "events": [x[2] for x in event_facts],
+                "result_category": ""}
+
+    approved_event = ("awaiting_authorization", "pending", "execution_approved_waiting", None)
+    approved_audit = ("user_confirmation", "approved", None)
+    approved_events = base_events + [approved_event]
+    approved_audits = base_audits + [approved_audit]
+    if is_event_chain(approved_events) and is_audit_chain(approved_audits):
+        if task_status == "pending" and authorization == "approved" and not attempted and task["result_json"] is None:
+            return {"verified": True, "label": "等待协调准入；未尝试执行", "status": task_status,
+                    "authorization_decision": authorization, "execution_attempted": False,
+                    "created_at": str(task["created_at_utc"]), "events": [x[2] for x in event_facts],
+                    "result_category": ""}
+
+    cancelled_waiting_events = approved_events + [("pending", "cancelled", "task_cancelled", None)]
+    cancelled_waiting_audits = approved_audits + [("user_cancel", "denied", None)]
+    if (is_event_chain(cancelled_waiting_events) and is_audit_chain(cancelled_waiting_audits)
+            and task_status == "cancelled" and authorization == "denied" and not attempted
+            and task["result_json"] is None):
+        return {"verified": True, "label": "授权演练已记录；未尝试执行，任务已取消",
+                "status": task_status, "authorization_decision": authorization,
+                "execution_attempted": False, "created_at": str(task["created_at_utc"]),
+                "events": [x[2] for x in event_facts], "result_category": ""}
+
+    cancelled_before_approval = base_events + [("awaiting_authorization", "cancelled", "task_cancelled", None)]
+    cancelled_before_audits = base_audits + [("user_cancel", "denied", None)]
+    if (is_event_chain(cancelled_before_approval) and is_audit_chain(cancelled_before_audits)
+            and task_status == "cancelled" and authorization == "denied" and not attempted):
+        return {"verified": True, "label": "已取消；未授权且未尝试执行", "status": task_status,
+                "authorization_decision": authorization, "execution_attempted": False,
+                "created_at": str(task["created_at_utc"]), "events": [x[2] for x in event_facts],
+                "result_category": ""}
+
+    user_cancelled = base_events + [("awaiting_authorization", "cancelled", "user_cancelled", None)]
+    user_cancelled_audits = base_audits + [("user_confirmation", "denied", None)]
+    if (is_event_chain(user_cancelled) and is_audit_chain(user_cancelled_audits)
+            and task_status == "cancelled" and authorization == "denied" and not attempted):
+        return {"verified": True, "label": "已取消；未授权且未尝试执行", "status": task_status,
+                "authorization_decision": authorization, "execution_attempted": False,
+                "created_at": str(task["created_at_utc"]), "events": [x[2] for x in event_facts],
+                "result_category": ""}
+
+    if allow_simulation:
+        claimed_event = ("pending", "running", "execution_attempt_claimed", {"target_id": target_id})
+        gate_ok_audit = ("execution_gate", "approved", None)
+        if is_event_prefix(approved_events + [claimed_event]) and is_audit_prefix(approved_audits + [gate_ok_audit]):
+            if not attempted or authorization != "approved":
+                return {"verified": False, "reason": "V1 执行门事件与任务消费标记矛盾"}
+            if (task_status == "running" and task["result_json"] is None
+                    and is_event_chain(approved_events + [claimed_event])
+                    and is_audit_chain(approved_audits + [gate_ok_audit])):
+                return {"verified": True, "label": "执行门已消费；模拟结果待核验", "status": task_status,
+                        "authorization_decision": authorization, "execution_attempted": True,
+                        "created_at": str(task["created_at_utc"]), "events": [x[2] for x in event_facts],
+                        "result_category": ""}
+
+            terminal_event = event_facts[-1]
+            event_name = terminal_event[2]
+            result = _details(task["result_json"])
+            if result is None:
+                return {"verified": False, "reason": "终止任务缺少结构化结果"}
+            if event_name == "launch_outcome_unknown" and task_status == "failed":
+                unknown_audits = approved_audits + [gate_ok_audit, ("simulation_result", "unknown", {
+                    "execution_mode": "fixed_test_substitute", "scenario": "unknown", "category": "unknown",
+                })]
+                if (is_event_chain(approved_events + [claimed_event, ("running", "failed", "launch_outcome_unknown", None)])
+                        and is_audit_chain(unknown_audits)
+                        and attempted and authorization == "approved"
+                        and result.get("outcome") == "unknown_needs_review"):
+                    return {"verified": True, "label": "执行结果未知；需要人工核查，不会重试", "status": task_status,
+                            "authorization_decision": authorization, "execution_attempted": True,
+                            "created_at": str(task["created_at_utc"]), "events": [x[2] for x in event_facts],
+                            "result_category": "unknown"}
+
+            if event_name in {"local_operation_completed", "local_operation_failed"} and task_status in {"completed", "failed"}:
+                category = result.get("category")
+                success = event_name == "local_operation_completed" and task_status == "completed"
+                expected_event_status = "completed" if success else "failed"
+                if ((success and category == "simulated_success")
+                        or (not success and category in {"simulated_failure", "simulated_not_submitted", "simulated_unconfirmed"})):
+                    category_audit = ("simulation_result", str(category), {
+                        "execution_mode": "fixed_test_substitute", "category": category,
+                    })
+                    final_event = ("running", expected_event_status, event_name, {"category": category})
+                    if (is_event_chain(approved_events + [claimed_event, final_event])
+                            and is_audit_chain(approved_audits + [gate_ok_audit, category_audit])
+                            and attempted and authorization == "approved"):
+                        expected_success = category == "simulated_success"
+                        if expected_success != success:
+                            return {"verified": False, "reason": "模拟结果类别与任务状态矛盾"}
+                        label_map = {
+                            "simulated_success": "模拟成功：固定测试替身已返回；没有真实程序运行",
+                            "simulated_failure": "模拟失败：固定测试替身已返回失败；没有真实程序运行",
+                            "simulated_not_submitted": "模拟请求未提交；没有真实程序运行",
+                            "simulated_unconfirmed": "模拟已提交但结果未确认；没有真实程序运行",
+                        }
+                        return {"verified": True, "label": label_map[str(category)], "status": task_status,
+                                "authorization_decision": authorization, "execution_attempted": True,
+                                "created_at": str(task["created_at_utc"]), "events": [x[2] for x in event_facts],
+                                "result_category": str(category)}
+
+        gate_denied_event = ("running", "failed", "execution_gate_rejected", None)
+        gate_denied_audit = ("execution_gate", "denied", None)
+        if (attempted and task_status == "failed"
+                and authorization == "denied"
+                and is_event_chain(approved_events + [claimed_event, gate_denied_event])
+                and is_audit_chain(approved_audits + [gate_denied_audit])):
+            return {"verified": True, "label": "消费后门槛拒绝；测试替身未调用", "status": task_status,
+                    "authorization_decision": authorization, "execution_attempted": True,
+                    "created_at": str(task["created_at_utc"]), "events": [x[2] for x in event_facts],
+                    "result_category": "gate_denied"}
+
+    return {"verified": False, "label": "未知：任务、事件、审计或结果事实存在矛盾",
+            "status": task_status, "authorization_decision": authorization,
+            "execution_attempted": attempted, "created_at": str(task["created_at_utc"]),
+            "events": [x[2] for x in event_facts], "result_category": ""}

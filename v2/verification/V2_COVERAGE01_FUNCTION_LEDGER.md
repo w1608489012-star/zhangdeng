@@ -57,3 +57,11 @@ MMLR 代号承接 43 项矩阵：W=隔离工作空间链；N=快捷导航；F=�
 - V03B 八项原生重命名失败 `UNRESOLVED`，FILE-CORE03 `LOCKED`；不合并独立设置分支，不冻结路线。
 
 逐项证据、路径和责任见 `v2/construction/DEVICE_CORE_CLOSURE01_REPORT.md`。
+
+
+## APP-CORE03 功能台账增量（2026-11-19）
+
+| 功能链 | V2 对应 | 状态 | Model / Material / Lighting / Rendering | 风险与边界 |
+|---|---|---|---|---|
+| 应用启动前授权后的固定替身模拟及结果核验 | `v2-app-core03`：`application_execution_lab.py`、`application_task_facts.py`、Bridge、AppsPage | 已实现待人工验 | 程序性 PASS / 程序性 PARTIAL / 程序性 PARTIAL / NOT_RUN | 必须显式 `--dev-isolated-db --dev-app-lab --dev-app-execution-lab`；仅合成目标、临时 SQLite、固定进程内替身；不启动真实应用。V03B UNRESOLVED，FILE-CORE03 LOCKED。报告 `APP_CORE03_REPORT.md`；定向 59 PASS/2 SKIP，V2 351/6，相关 V1 246/4，V09 50/30。 |
+| AP02-01/02/03 安全前置收口 | 同分支事件核验、恢复关闭保护、目标身份与提交因果核验 | 程序性已验证 | 隔离数据库回归 PASS / 复用微光组件 PARTIAL / 未见窗口 PARTIAL / NOT_RUN | 不把跨连接合成测试外推为正式 DB 或不受控外部竞争保证；外部 schema 修改、真实窗口和长期关窗恢复仍需后续审查。 |

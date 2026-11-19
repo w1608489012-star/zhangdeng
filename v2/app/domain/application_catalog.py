@@ -295,6 +295,74 @@ class ApplicationCatalogAdapter:
             self._tasks.set_application_enabled(target_id, False)
             self._expected_target_ids[seeded.key] = int(target_id)
 
+    def enable_execution_safety_guard(self) -> None:
+        """Install isolated-DB guards that pin rows to the fixed synthetic files.
+
+        The triggers apply to every SQLite connection while this temporary
+        database exists, unlike the process-local TaskService RLock. They never
+        broaden or rewrite V1 data and are only called in explicit app execution
+        lab mode.
+        """
+        with self._lock:
+            if self._closed:
+                raise ApplicationCatalogError("应用目录已关闭；执行实验保持锁定。")
+            candidate_facts: list[tuple[str, str, str]] = []
+            for key, candidate in self._candidates.items():
+                with self._guarded_candidate(key) as (canonical, identity):
+                    identity_json = json.dumps(dict(identity), sort_keys=True)
+                    candidate_facts.append((str(candidate.path), str(canonical), identity_json))
+            if not candidate_facts:
+                raise ApplicationCatalogError("固定合成目标清单为空；执行实验保持锁定。")
+            connection = self._store.connection
+            quote = lambda value: str(connection.execute("SELECT quote(?)", (value,)).fetchone()[0])
+            pairs = [
+                f"(NEW.executable_path = {quote(exe)} AND NEW.canonical_path = {quote(canonical)} "
+                f"AND NEW.file_identity_json = {quote(identity)})"
+                for exe, canonical, identity in candidate_facts
+            ]
+            executables = ", ".join(quote(exe) for exe, _canonical, _identity in candidate_facts)
+            canonicals = ", ".join(quote(canonical) for _exe, canonical, _identity in candidate_facts)
+            sql_statements = (
+                """CREATE TRIGGER IF NOT EXISTS app_core03_target_insert_guard
+                   BEFORE INSERT ON application_targets
+                   WHEN NOT (""" + " OR ".join(pairs) + ") "
+                "BEGIN SELECT RAISE(ABORT, 'APP-CORE03 synthetic application target is not allowlisted'); END",
+                """CREATE TRIGGER IF NOT EXISTS app_core03_target_identity_guard
+                   BEFORE UPDATE OF executable_path, canonical_path, file_identity_json ON application_targets
+                   WHEN (OLD.executable_path IN (""" + executables + ") OR OLD.canonical_path IN (" + canonicals + ")) "
+                "AND (NEW.executable_path IS NOT OLD.executable_path OR "
+                "NEW.canonical_path IS NOT OLD.canonical_path OR "
+                "NEW.file_identity_json IS NOT OLD.file_identity_json) "
+                "BEGIN SELECT RAISE(ABORT, 'APP-CORE03 synthetic application identity is immutable'); END",
+                """CREATE TRIGGER IF NOT EXISTS app_core03_target_delete_guard
+                   BEFORE DELETE ON application_targets
+                   WHEN OLD.executable_path IN (""" + executables + ") OR OLD.canonical_path IN (" + canonicals + ") "
+                "BEGIN SELECT RAISE(ABORT, 'APP-CORE03 synthetic application target cannot be deleted'); END",
+            )
+            with connection:
+                for statement in sql_statements:
+                    connection.execute(statement)
+            names = {str(row[0]) for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='trigger' AND name LIKE 'app_core03_target_%_guard' "
+                "OR type='trigger' AND name='app_core03_target_identity_guard'"
+            ).fetchall()}
+            expected = {
+                "app_core03_target_insert_guard",
+                "app_core03_target_identity_guard",
+                "app_core03_target_delete_guard",
+            }
+            if not expected.issubset(names):
+                raise ApplicationCatalogError("隔离数据库跨连接身份保护未完整安装；模拟消费保持锁定。")
+            # Existing rows must already be one of the pinned synthetic identities.
+            allowed = {(exe.casefold(), canonical.casefold(), identity) for exe, canonical, identity in candidate_facts}
+            for row in connection.execute(
+                "SELECT executable_path, canonical_path, file_identity_json FROM application_targets"
+            ).fetchall():
+                observed = (str(row["executable_path"]).casefold(), str(row["canonical_path"]).casefold(),
+                           str(row["file_identity_json"]))
+                if observed not in allowed:
+                    raise ApplicationCatalogError("隔离数据库存在范围外或身份不匹配的应用登记；模拟消费保持锁定。")
+
     def _assert_fixture_path(self, candidate: _Candidate) -> None:
         path = candidate.path
         try:
@@ -818,35 +886,89 @@ class ApplicationCatalogAdapter:
         tasks_count = int(self._store.connection.execute("SELECT COUNT(*) FROM tasks").fetchone()[0])
         return {"facts": facts, "tasks_count": tasks_count}
 
+    def _audit_target_from_operation(
+        self, before: dict, action: str, decision: str,
+    ) -> int | None:
+        watermark = int(before["facts"]["audit_max"])
+        rows = self._store.connection.execute(
+            """SELECT id, task_id, action, decision, skill_id, permission, target_id
+                 FROM permission_audit WHERE id > ? ORDER BY id LIMIT 2""",
+            (watermark,),
+        ).fetchall()
+        if len(rows) != 1:
+            return None
+        row = rows[0]
+        try:
+            if (row["task_id"] is None and str(row["action"]) == action
+                    and str(row["decision"]) == decision
+                    and str(row["skill_id"]) == _SKILL
+                    and str(row["permission"]) == _PERMISSION
+                    and int(row["target_id"] or 0) > 0):
+                return int(row["target_id"])
+        except (TypeError, ValueError):
+            return None
+        return None
+
     def _verify_written(
         self, key: str, action: str, before: dict, after: dict,
         *, expected_target_id: int | None,
     ) -> bool:
         facts = after["facts"]
         targets = facts["target_rows"]
-        if len(targets) != 1:
+        if len(targets) != 1 or expected_target_id is None:
             return False
         target = targets[0]
         target_id = int(target["id"])
+        before_targets = before["facts"]["target_rows"]
         grants = facts["grant_rows"]
         if (len(grants) != 1 or int(after["tasks_count"]) != int(before["tasks_count"])
-                or expected_target_id is None or target_id != expected_target_id):
+                or target_id != expected_target_id):
             return False
+        candidate = self._candidates[key]
+        current_identity = facts.get("file_identity")
+        paths_bound = bool(
+            self._path_matches_candidate(target["canonical_path"], candidate)
+            and self._path_matches_candidate(target["executable_path"], candidate)
+        )
+        if not paths_bound:
+            return False
+        if action != "disable" and (
+                not facts.get("target_path_bound")
+                or not isinstance(current_identity, dict)
+                or self._decode_identity(target["file_identity_json"]) != current_identity):
+            return False
+
         expected_enabled = action != "disable"
         if action == "register":
-            candidate = self._candidates[key]
             if (not bool(target["enabled"])
-                or self._decode_identity(target["file_identity_json"]) != facts["file_identity"]
-                or not self._path_matches_candidate(target["canonical_path"], candidate)
-                or not self._path_matches_candidate(target["executable_path"], candidate)
-                or str(target["display_name"]) != candidate.path.stem
-                or not bool(grants[0]["enabled"])):
+                    or str(target["display_name"]) != candidate.path.stem
+                    or not bool(grants[0]["enabled"])):
                 return False
-            expected_action = ("application_reauthorized"
-                               if before["facts"]["target_rows"] else "application_registered")
+            if before_targets:
+                if len(before_targets) != 1 or int(before_targets[0]["id"]) != target_id:
+                    return False
+                expected_action = "application_reauthorized"
+            else:
+                expected_action = "application_registered"
             expected_decision = "granted"
         else:
-            if bool(target["enabled"]) != expected_enabled or bool(grants[0]["enabled"]) != expected_enabled:
+            if len(before_targets) != 1:
+                return False
+            before_target = before_targets[0]
+            before_grants = before["facts"]["grant_rows"]
+            if len(before_grants) != 1 or int(before_target["id"]) != target_id:
+                return False
+            # Enabling/disabling may only change the target/grant enabled flags and update times.
+            for field in ("display_name", "executable_path", "canonical_path", "file_identity_json", "created_at_utc"):
+                if target[field] != before_target[field]:
+                    return False
+            previous_grant = before_grants[0]
+            for field in ("id", "skill_id", "permission", "target_id", "created_at_utc"):
+                if grants[0][field] != previous_grant[field]:
+                    return False
+            if (bool(target["enabled"]) != expected_enabled
+                    or bool(grants[0]["enabled"]) != expected_enabled
+                    or facts["skill_enabled"] != before["facts"]["skill_enabled"]):
                 return False
             expected_action = "application_grant_changed"
             expected_decision = "granted" if expected_enabled else "revoked"
@@ -855,17 +977,17 @@ class ApplicationCatalogAdapter:
         after_max = int(facts["audit_max"])
         if after_max <= before_watermark:
             return False
+        # Require one and only one new global audit row in the observed watermark
+        # interval. A concurrent unrelated or same-target writer makes the result unknown.
         audit = self._store.connection.execute(
             """SELECT id, task_id, action, decision, skill_id, permission, target_id
-                 FROM permission_audit WHERE id > ? AND id <= ?
-                   AND target_id = ? AND skill_id = ? AND permission = ?
-                   AND action IN (?, ?, ?)
-                 ORDER BY id LIMIT 2""",
-            (before_watermark, after_max, target_id, _SKILL, _PERMISSION, *_AUDIT_ACTIONS),
+                 FROM permission_audit WHERE id > ? AND id <= ? ORDER BY id LIMIT 2""",
+            (before_watermark, after_max),
         ).fetchall()
         return (
             len(audit) == 1
             and audit[0]["task_id"] is None
+            and int(audit[0]["target_id"] or 0) == target_id
             and str(audit[0]["action"]) == expected_action
             and str(audit[0]["decision"]) == expected_decision
             and str(audit[0]["skill_id"]) == _SKILL
@@ -907,12 +1029,26 @@ class ApplicationCatalogAdapter:
                             prior_targets = before["facts"]["target_rows"]
                             if len(prior_targets) == 1:
                                 expected_target_id = int(prior_targets[0]["id"])
-                            registered_id = self._tasks.register_application(str(self._candidates[key].path))
-                            returned_id = int(registered_id)
-                            if expected_target_id is not None and returned_id != expected_target_id:
-                                expected_target_id = None
+                            try:
+                                registered_id = self._tasks.register_application(str(self._candidates[key].path))
+                            except Exception:
+                                # A post-commit notification can fail after V1 wrote its
+                                # operation audit. Recover identity only from that exact
+                                # causal audit row, never from the newest target row.
+                                expected_action = (
+                                    "application_reauthorized" if prior_targets
+                                    else "application_registered"
+                                )
+                                expected_target_id = self._audit_target_from_operation(
+                                    before, expected_action, "granted",
+                                )
+                                raise
                             else:
-                                expected_target_id = returned_id
+                                returned_id = int(registered_id)
+                                if expected_target_id is not None and returned_id != expected_target_id:
+                                    expected_target_id = None
+                                else:
+                                    expected_target_id = returned_id
                         else:
                             target = before["facts"]["target_rows"][0]
                             expected_target_id = int(target["id"])
@@ -920,13 +1056,6 @@ class ApplicationCatalogAdapter:
                     except Exception as exc:
                         error = exc
                     after = self._operation_snapshot(key)
-                    if (expected_target_id is None and action == "register"
-                            and not before["facts"]["target_rows"]
-                            and len(after["facts"]["target_rows"]) == 1
-                            and bool(after["facts"].get("target_path_bound"))):
-                        # V1 may commit and then fail while notifying. Bind the exact new
-                        # row to the candidate before checking its audit, without retrying.
-                        expected_target_id = int(after["facts"]["target_rows"][0]["id"])
                     verified = self._verify_written(
                         key, action, before, after, expected_target_id=expected_target_id,
                     )

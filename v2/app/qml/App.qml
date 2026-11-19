@@ -17,12 +17,17 @@ ApplicationWindow {
     color: Theme.Palette.window
     font.family: "Microsoft YaHei"
     property var focusBeforeCommandPalette: null
+    property bool closeAuthorizedByLab: false
+    property var executionLabBridge: (typeof appExecution !== "undefined" && appExecution !== null) ? appExecution : null
+    property var launchPreviewBridge: (typeof appLaunchPreview !== "undefined" && appLaunchPreview !== null) ? appLaunchPreview : null
 
     Component.onCompleted: {
         if (typeof appCatalog !== "undefined")
             appCatalog.setPageActive(shell.currentPage === "apps")
         if (typeof appLaunchPreview !== "undefined")
             appLaunchPreview.setPageActive(shell.currentPage === "apps")
+        if (typeof appExecution !== "undefined")
+            appExecution.setPageActive(shell.currentPage === "apps")
         shell.setDeviceHistoryPageActive(false)
         if (typeof deviceCore04 !== "undefined")
             deviceCore04.setPageActive(false)
@@ -50,6 +55,8 @@ ApplicationWindow {
         function onChanged() {
             if (shell.currentPage === "apps" && typeof appLaunchPreview !== "undefined")
                 appLaunchPreview.refreshHistory()
+            if (shell.currentPage === "apps" && typeof appExecution !== "undefined")
+                appExecution.refreshHistory()
         }
     }
 
@@ -60,10 +67,14 @@ ApplicationWindow {
                 appCatalog.setPageActive(true)
             if (typeof appLaunchPreview !== "undefined")
                 appLaunchPreview.setPageActive(true)
+            if (typeof appExecution !== "undefined")
+                appExecution.setPageActive(true)
         } else {
             // Cancel the exact pending launch task before the catalog invalidates its path token.
             if (typeof appLaunchPreview !== "undefined")
                 appLaunchPreview.setPageActive(false)
+            if (typeof appExecution !== "undefined")
+                appExecution.setPageActive(false)
             if (typeof appCatalog !== "undefined")
                 appCatalog.setPageActive(false)
         }
@@ -96,6 +107,82 @@ ApplicationWindow {
             shell.refreshDeviceHistory()
         if (typeof deviceCore04 !== "undefined")
             deviceCore04.setPageActive(Boolean(page.selfCheckActive))
+    }
+
+    onClosing: function(closeEvent) {
+        if (closeAuthorizedByLab)
+            return
+        let allowed = true
+        if (executionLabBridge && executionLabBridge.enabled)
+            allowed = executionLabBridge.prepareClose()
+        else if (launchPreviewBridge && launchPreviewBridge.enabled)
+            allowed = launchPreviewBridge.prepareClose()
+        if (!allowed) {
+            closeEvent.accepted = false
+            unresolvedLabClose.open()
+        }
+    }
+
+    Dialog {
+        id: unresolvedLabClose
+        objectName: "unresolvedLabCloseDialog"
+        modal: true
+        focus: true
+        dim: true
+        title: "仍有任务需要核查"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.CloseOnEscape
+        width: Math.min(window.width - 40, 540)
+        anchors.centerIn: Overlay.overlay
+        contentItem: ColumnLayout {
+            spacing: 10
+            Label {
+                objectName: "unresolvedLabCloseNotice"
+                text: executionLabBridge && executionLabBridge.enabled ? executionLabBridge.closePrompt
+                      : (launchPreviewBridge ? launchPreviewBridge.closePrompt : "")
+                color: Theme.Palette.warningText
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            Label {
+                text: "确认放弃会在程序退出时清理本次隔离数据库；无法恢复该临时任务记录。"
+                color: Theme.Palette.textMuted
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+        }
+        footer: RowLayout {
+            Button {
+                objectName: "retryLabCloseVerification"
+                text: "再次只读核验"
+                onClicked: {
+                    const allowed = executionLabBridge && executionLabBridge.enabled
+                        ? executionLabBridge.prepareClose()
+                        : (launchPreviewBridge ? launchPreviewBridge.prepareClose() : true)
+                    if (allowed) {
+                        closeAuthorizedByLab = true
+                        unresolvedLabClose.close()
+                        Qt.callLater(function() { window.close() })
+                    }
+                }
+            }
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "abandonLabRecordAndClose"
+                text: "确认放弃并退出"
+                highlighted: true
+                onClicked: {
+                    const accepted = executionLabBridge && executionLabBridge.enabled
+                        ? executionLabBridge.confirmAbandonTemporaryRecord()
+                        : (launchPreviewBridge ? launchPreviewBridge.confirmAbandonTemporaryRecord() : false)
+                    if (accepted) {
+                        closeAuthorizedByLab = true
+                        unresolvedLabClose.close()
+                        Qt.callLater(function() { window.close() })
+                    }
+                }
+            }
+        }
     }
 
     RowLayout {
