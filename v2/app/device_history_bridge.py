@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import secrets
+import threading
 
 from PySide6.QtCore import QObject, Property, QRunnable, QThreadPool, QTimer, Qt, Signal, Slot
 
@@ -17,6 +18,7 @@ class _HistoryWorker(QRunnable):
     def __init__(
         self, request_id: int, generation: int, selection_epoch: int, kind: str,
         database_path: Path, case_id: int | None, signals: _HistoryWorkerSignals,
+        cancel_event: threading.Event,
     ):
         super().__init__()
         self.setAutoDelete(False)
@@ -27,11 +29,12 @@ class _HistoryWorker(QRunnable):
         self.database_path = Path(database_path)
         self.case_id = case_id
         self.signals = signals
+        self.cancel_event = cancel_event
 
     @Slot()
     def run(self) -> None:
         try:
-            service = DeviceHistoryService(self.database_path)
+            service = DeviceHistoryService(self.database_path, cancel_event=self.cancel_event)
             if self.kind == "snapshot":
                 result = service.load_snapshot()
                 if self.case_id is not None:
@@ -94,6 +97,8 @@ class DeviceHistoryBridge(QObject):
         self._pending_case_id: int | None = None
         self._pending_selection: tuple[int, str, int, int] | None = None
         self._closed = False
+        self._cancel_event = threading.Event()
+        self._shutdown_status = "设备历史只读服务仍可使用。"
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
@@ -136,6 +141,16 @@ class DeviceHistoryBridge(QObject):
     @Property(str, notify=changed)
     def selectedHealthToken(self) -> str:
         return self._selected_token
+
+    @Property(bool, notify=changed)
+    def shutdownComplete(self) -> bool:
+        if not self._closed:
+            return False
+        return self._finish_shutdown_if_idle()
+
+    @Property(str, notify=changed)
+    def shutdownStatus(self) -> str:
+        return self._shutdown_status
 
     @Slot()
     def refresh(self) -> None:
@@ -261,26 +276,46 @@ class DeviceHistoryBridge(QObject):
             return
         self._start_worker("snapshot", int(case_id))
 
-    @Slot()
-    def shutdown(self) -> None:
-        if self._closed:
-            return
+    @Slot(result=bool)
+    def shutdown(self) -> bool:
         self._closed = True
         self._view_active = False
+        self._cancel_event.set()
         self._generation += 1
         self._selection_epoch += 1
         self._pending_refresh = False
         self._pending_case_id = None
         self._pending_selection = None
         self._note_ids.clear()
-        thread = self._thread
-        if thread is not None and thread.isRunning():
-            thread.quit()
-            thread.wait()
-        if thread is not None:
-            self._thread = None
-            self._worker = None
-            thread.deleteLater()
+        complete = self._finish_shutdown_if_idle()
+        self._shutdown_status = (
+            "设备历史读取已退出；只读连接可以安全释放。" if complete else
+            "正在取消设备历史只读读取；保留临时数据库，等待读取连接退出。"
+        )
+        self.changed.emit()
+        return complete
+
+    def _finish_shutdown_if_idle(self) -> bool:
+        if self._thread_pool.activeThreadCount() != 0:
+            return False
+        if not self._thread_pool.waitForDone(0):
+            return False
+        self._worker = None
+        self._worker_signals = None
+        self._completed_payload = None
+        return True
+
+    @Slot(int, result=bool)
+    def waitForShutdown(self, timeout_ms: int = 250) -> bool:
+        """Bounded escape-path wait; normal window closing polls asynchronously."""
+        self.shutdown()
+        bounded = min(250, max(0, int(timeout_ms)))
+        self._thread_pool.waitForDone(bounded)
+        complete = self._finish_shutdown_if_idle()
+        if complete:
+            self._shutdown_status = "设备历史读取已退出；只读连接可以安全释放。"
+            self.changed.emit()
+        return complete
 
     def _start_worker(
         self, kind: str, case_id: int | None,
@@ -296,7 +331,7 @@ class DeviceHistoryBridge(QObject):
         signals = _HistoryWorkerSignals(self)
         worker = _HistoryWorker(
             request_id, self._generation, epoch, kind, self._database_path,
-            case_id, signals,
+            case_id, signals, self._cancel_event,
         )
         signals.finished.connect(self._queue_worker_result, Qt.ConnectionType.QueuedConnection)
         self._worker_signals = signals

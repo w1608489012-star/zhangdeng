@@ -332,33 +332,46 @@ class DeviceMonitorBridge(QObject):
             self._health_operation_status = "当前会话未启用隔离设备实验；没有添加记录。"
             self.changed.emit()
             return False
+        receipt = None
         try:
             session = self._ensure_session()
+            session.clear_append_receipt()
             session.append_health_note(case_id, note_kind, content)
             self._health_operation_status = "人工记录已写入并核验；未执行其中描述的系统操作。"
             success = True
         except Exception as exc:
             session = self._session
-            if session is None or session.closed:
-                self._health_operation_status = f"记录未能保存（{type(exc).__name__}）。"
-                success = False
-            else:
+            if session is not None and not session.closed:
                 try:
-                    row = session.store.connection.execute(
-                        "SELECT note_kind, content, provenance FROM health_notes "
-                        "WHERE health_case_id = ? ORDER BY id DESC LIMIT 1", (int(case_id),)
-                    ).fetchone()
-                    if (row is not None and str(row["note_kind"]) == str(note_kind)
+                    receipt = session.take_append_receipt()
+                    if (receipt is not None and receipt[:3] == (
+                            int(case_id), str(note_kind).strip(), str(content).strip())):
+                        note_id = receipt[3]
+                        row = session.store.connection.execute(
+                            "SELECT health_case_id, note_kind, content, provenance "
+                            "FROM health_notes WHERE id = ?", (note_id,)
+                        ).fetchone()
+                    else:
+                        row = None
+                    if (row is not None and int(row["health_case_id"]) == int(case_id)
+                            and str(row["note_kind"]) == str(note_kind).strip()
                             and str(row["content"]) == str(content).strip()
                             and str(row["provenance"]) == "manual"):
-                        self._health_operation_status = "记录写入后出现异常，但重新读取已核验目标内容。"
+                        self._health_operation_status = (
+                            "记录写入后出现异常；按精确新记录身份重新读取并核验成功。"
+                        )
                         success = True
                     else:
-                        self._health_operation_status = f"记录未能保存（{type(exc).__name__}）；未执行外部操作。"
+                        self._health_operation_status = (
+                            "没有本次写入的精确记录证据；保存状态未确认，请先刷新历史，不要重复提交。"
+                        )
                         success = False
                 except Exception:
                     self._health_operation_status = "记录写入结果未知；请先刷新历史核验，不要重复提交。"
                     success = False
+            else:
+                self._health_operation_status = f"记录未能保存（{type(exc).__name__}）。"
+                success = False
         self.changed.emit()
         return success
 

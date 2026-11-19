@@ -71,6 +71,7 @@ class DeviceMonitorSession:
         self.sample_count = 0
         self.last_sample = None
         self.last_sample_duration_ms = 0.0
+        self._last_append_receipt: tuple[int, str, str, int] | None = None
 
     def start(self) -> None:
         self._ensure_open()
@@ -251,6 +252,7 @@ class DeviceMonitorSession:
     def append_health_note(self, case_id: int, note_kind: str, content: str) -> int:
         """Append one explicit manual note through the inherited V1 LocalStore API."""
         self._ensure_open()
+        self._last_append_receipt = None
         case_id = _positive_internal_id(case_id, "健康记录")
         note_kind = str(note_kind).strip()
         content = str(content).strip()
@@ -277,6 +279,10 @@ class DeviceMonitorSession:
                 provenance="manual",
                 evidence_source="用户在 V2 隔离设备实验中的人工记录",
             )
+            # LocalStore's inherited context manager may commit before this
+            # method's verification completes. Preserve the exact new identity
+            # so the bridge can distinguish this operation from an older match.
+            self._last_append_receipt = (case_id, note_kind, content, int(note_id))
             saved = connection.execute(
                 "SELECT health_case_id, note_kind, content, provenance FROM health_notes WHERE id = ?",
                 (note_id,),
@@ -291,6 +297,15 @@ class DeviceMonitorSession:
             if connection.in_transaction:
                 connection.rollback()
             raise
+
+    def clear_append_receipt(self) -> None:
+        """Invalidate prior operation evidence before a new bridge attempt."""
+        self._last_append_receipt = None
+
+    def take_append_receipt(self) -> tuple[int, str, str, int] | None:
+        value = self._last_append_receipt
+        self._last_append_receipt = None
+        return value
 
     def confirm_health_question(self, case_id: int, note_id: int) -> str:
         """Confirm exactly one pending question; never changes the parent case state."""

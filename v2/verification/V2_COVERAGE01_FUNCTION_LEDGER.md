@@ -1,10 +1,10 @@
 # V2-COVERAGE01｜跨模块功能与安全链总台账
-DEVICE-CORE03 更新：本批源码提交见 `v2/construction/DEVICE_CORE03_REPORT.md`。V2 全量 254 PASS/1 SKIP；指定 V1 子集 144 PASS/1 SKIP；V09 50 PASS/30 SKIP。可见设备 GUI 未获授权操作，保持 BLOCKED/NOT_RUN，不抵扣既有 UAT 未完成项。
+DEVICE-CORE04 更新：增加 V1 只读自检接入、异步取消、脱敏诊断包与有界设备健康报告预览/离线 HTML；前置历史读取关闭和健康笔记精确提交复核均在隔离测试中回归。真实窗口未获授权操作，保持 BLOCKED/NOT_RUN，不抵扣既有 UAT 未完成项。
 
 原始盘点基线：v2-file-history01-fix02 @ 2ba056cf0fb28acd9453232a53b20ef39d1e5487；DEVICE-CORE01 施工基线：v2-device-core01 @ c41344a1b1b07a9156c205ff720867fea93f96c3
 参考分支均独立盘点，未合并。源分支 HEAD 与文档 blob SHA 集中列于 V2_COVERAGE01_REPORT.md；本表出现的源文件路径均可在指定 commit 固定读取。
 
-MMLR 代号承接 43 项矩阵：W=隔离工作空间链；N=快捷导航；F=合成文件实验；FH=文件历史；H=首页；D=设备监测/档案首切片；S=独立设置分支；C=跨模块安全守卫；U=无对应 V2 实现。MMLR 每层意义与证据详见矩阵首节。程序性 PASS 不转换为可见 GUI PASS。
+MMLR 代号承接 43 项矩阵：W=隔离工作空间链；N=快捷导航；F=合成文件实验；FH=文件历史；H=首页；D=设备监测/档案首切片；D2/D3=设备趋势与健康记录闭环；D4=本地自检与设备健康报告；S=独立设置分支；C=跨模块安全守卫；U=无对应 V2 实现。MMLR 每层意义与证据详见矩阵首节。程序性 PASS 不转换为可见 GUI PASS。
 
 | 功能链 | 场景与设计状态 | V1 对应服务/位置 | V2 分支/提交与当前真实范围 | 状态 | MMLR 四层证据 | 测试与 GUI | 依赖、风险、优先级 |
 |---|---|---|---|---|---|---|---|
@@ -27,7 +27,8 @@ MMLR 代号承接 43 项矩阵：W=隔离工作空间链；N=快捷导航；F=�
 | 个人技能模板与调用预览 | 复用 V1 模板，调用前预览/授权仍独立 | personal_skill_templates_gui.py | FIX02 基线没有 V2 skill/template adapter；QuickCommand 不是模板执行器 | 未施工 | U | NOT_RUN | 依赖版本、参数、权限与审计链；不得增加真实调用。P1 安全前置，功能 P2 |
 | 自动化规则、工作流与审批 | 继承规则/工作流状态和风险分级 | automation_rules_gui.py、workflow_gui.py | FIX02 基线无 V2 rule/workflow engine/editor/approval UI | 未施工 | U | NOT_RUN；CORE03 workspace plan 不是 workflow/rule plan | 需幂等、审批、停止/部分执行和恢复合同。P2；审批合同 P1 |
 | 场景卡、情境建议、本地洞察、主动协调 | 只读解释或 allowlist 建议；不自动执行 | scenarios_gui.py、insights_gui.py、proactive_coordination_gui.py、SB-006A/B | FIX02 基线无 V2 scenario/insight/proactive model | 未施工 | U | NOT_RUN | 依赖来源新鲜度、规则 allowlist、隐私和解释；先读-only。P2 |
-| 本地诊断 | 明确采集范围、状态和取消 | diagnostics_gui.py | FIX02 基线无 V2 diagnostics bridge/UI | 未施工 | U | NOT_RUN | 依赖权限/隐私分级、结果脱敏、取消和保留政策。P2 |
+| 本地诊断 | 明确范围、只读检查、异步取消、查看结果与脱敏导出预览 | diagnostics_gui.py、src/super_brain/diagnostics.py | v2-device-core04 @ 139e3435af5bf773faeaf33b536c783e58003f72 基线之上新增 `DeviceCore04Adapter`、`DeviceCore04Bridge`、`DeviceSelfCheckPanel.qml`；复用 V1 `DiagnosticsService` 与白名单 package export | 已实现待验（仅设备隔离实验） | D4：Model=只读数据库/隔离配置/不导入探测源码；Material=设备工具页独立区；Lighting=正常/留意/未知/错误/取消和导出确认；Rendering=隔离自动化及离屏 QML，真实窗口 BLOCKED/NOT_RUN | 缺配置、缺失 schema、损坏库、锁竞争、取消、无写读取、敏感标记不进入 ZIP 有覆盖；V2/V1/V09全量结果见 DEVICE-CORE04_REPORT.md | 仅 `--dev-isolated-db --dev-device-lab`；不访问真实用户配置/日志/硬件，不上传。P2 |
+| 设备健康报告预览与离线输出 | 查看历史范围、有效/缺测数量、空档、候选事件、事实来源时间及健康记录状态；用户确认后生成离线 HTML | V1 `TrendAnalyzer`、`device_profile` 标签与 `LocalStore` 既有表；原始 V1 report 会含非本批允许的私密字段，未直接调用 | DEVICE-CORE04 同分支/提交；有界只读适配器与独立离线模板，映射 43 UI #9 本地诊断、#14 故障与健康记录，无新增 UI ID | 已实现待验（临时隔离报告范围） | D4/D2/D3：Model=最多5,000样本/有界状态读取、快照前后指纹校验；Material=自检/健康报告独立区、临时输出提示；Lighting=缺测、空档、候选非诊断、记录来源和隐私说明；Rendering=隔离数据库和 HTML/ZIP 内容检查，真实窗口 BLOCKED/NOT_RUN | 自动测试包含预览零写、stale 预览拒绝、HTML 离线/无脚本/不泄漏人工文本/路径；输出校验与全量回归见本批报告 | 不含任意用户路径、原始笔记、设备型号值、序列号或日志；仅当前受控临时输出目录，不等价于完整 V1个人报告。P1 |
 | 设置中心全貌 | 展示分类/状态，并按真实 mode bridge 区分能力 | settings_gui.py、ui_preferences.py | v2-settings-ui01 @ fd1aaf6472a1329288ad783c9f0da9fdd5ce149b，分支独立；SettingsPage.qml | 部分实现 | S：四层均有工程证据，但不是全部 V1 设置项与 43 UI 迁移 | SETTING-UI01 实际窗口分类、主题/密度、模式状态部分通过；施工后截图 BLOCKED | 不在 FIX02 基线；其它状态/快捷键/生命周期设置仍未覆盖。P1 |
 | V2 主题/密度偏好持久化 | 仅三字段白名单，恢复默认只改偏好 | V1 ui_preferences.py 是旧实现参照；V2 不复用 V1 路径 | v2-settings-pref01 @ 09d07edc5750babc847a0b0cf7523176f565efbe；源码主体提交 90dc47c5ff36b6c516f2c735be915c412acb6d52；settings_preferences.py | 已实现且验证（独立分支/偏好范围） | S：PreferenceStore 安全白名单/原子写；公共令牌/UI；错误和恢复状态测试；真实三进程窗口观察 PASS，截图 BLOCKED | 216 项 215 PASS/1 SKIP；双进程跨模式窗口实测；未在 FIX02 branch 合并 | 范围仅 theme/density；真实用户数据和业务实验数据库隔离。P1 |
 | 剪贴板、收藏与快捷入口定制 | 系统剪贴板敏感；常用入口/排序未获裁决 | automation_gui.py workspace-clipboard/favorites；quick_control_gui.py | FIX02 基线没有 V2 ClipboardService/Favorites；Home links/Ctrl+K 不等价 | 未施工 | U | NOT_RUN | 有重复入口建设风险；先裁决快速入口的唯一对象和跨模式偏好。P2/P3 |

@@ -1,0 +1,2 @@
+Command: .venv-win11-uat Python 3.12 -m compileall -q v2/app
+Result: exit code 0; all V2 app Python sources compiled.

@@ -31,11 +31,16 @@ Item {
                 objectName: "deviceHealthTab"
                 text: "故障与健康记录"
             }
+            TabButton {
+                objectName: "deviceSelfCheckTab"
+                text: "本地自检与报告"
+            }
             onCurrentIndexChanged: {
-                shell.setDeviceHistoryPageActive(currentIndex > 0 && shell.currentPage === "device")
+                shell.setDeviceHistoryPageActive(currentIndex > 0 && currentIndex < 3
+                                                 && shell.currentPage === "device")
                 if (currentIndex !== 2)
                     shell.clearDeviceHealthDetail()
-                if (currentIndex > 0)
+                if (currentIndex > 0 && currentIndex < 3)
                     shell.refreshDeviceHistory()
             }
         }
@@ -50,6 +55,7 @@ Item {
             DeviceLivePanel {}
             DeviceTrendsPanel {}
             DeviceHealthPanel {}
+            DeviceSelfCheckPanel {}
         }
     }
 
@@ -58,11 +64,12 @@ Item {
     Connections {
         target: shell
         function onCurrentPageChanged() {
-            const active = shell.currentPage === "device" && sections.currentIndex > 0
+            const active = shell.currentPage === "device"
+                && sections.currentIndex > 0 && sections.currentIndex < 3
             shell.setDeviceHistoryPageActive(active)
             if (!active)
                 shell.clearDeviceHealthDetail()
-            else
+            else if (active)
                 shell.refreshDeviceHistory()
         }
     }

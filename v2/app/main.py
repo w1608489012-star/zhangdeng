@@ -20,6 +20,7 @@ from workspace_core_bridge import WorkspaceCoreBridge, create_isolated_bridge
 from file_search_bridge import FileSearchBridge
 from file_rename_preview_bridge import FileRenamePreviewBridge
 from file_task_history_bridge import FileTaskHistoryBridge
+from deferred_device_shutdown import DeferredDeviceShutdown
 
 
 def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = False, device_lab: bool = False) -> SessionMode:
@@ -93,6 +94,7 @@ def main() -> int:
     )
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0], *qt_args])
+    app.setQuitOnLastWindowClosed(False)
     engine = QQmlApplicationEngine()
     bridge = ShellBridge(session_mode=session_mode)
     workspace_core = (
@@ -117,6 +119,17 @@ def main() -> int:
         database_path=workspace_core.isolated_database_path if options.dev_device_lab else None,
     )
     bridge.attach_device_history(device_history)
+    if options.dev_device_lab:
+        from device_core04_bridge import DeviceCore04Bridge
+        from domain.device_core04 import DeviceCore04Adapter
+
+        device_core04 = DeviceCore04Bridge(DeviceCore04Adapter(
+            isolated_root=workspace_core.isolated_root,
+            database_path=workspace_core.isolated_database_path,
+        ))
+    else:
+        from device_core04_bridge import DeviceCore04Bridge
+        device_core04 = DeviceCore04Bridge(None)
     plan_adapter = None
     history_adapter = None
     if options.dev_isolated_db and options.dev_plan_lab:
@@ -185,13 +198,6 @@ def main() -> int:
     file_search = FileSearchBridge(file_search_adapter, bridge)
     file_rename_preview = FileRenamePreviewBridge(file_rename_adapter, file_search, bridge)
     file_task_history = FileTaskHistoryBridge(file_task_history_adapter, file_search)
-    app.aboutToQuit.connect(device_monitor.pauseMonitoring)
-    app.aboutToQuit.connect(device_history.shutdown)
-    app.aboutToQuit.connect(device_monitor.shutdown)
-    app.aboutToQuit.connect(plan_preview.shutdown)
-    app.aboutToQuit.connect(file_rename_preview.shutdown)
-    app.aboutToQuit.connect(file_search.shutdown)
-    app.aboutToQuit.connect(file_task_history.shutdown)
     engine.rootContext().setContextProperty("shell", bridge)
     engine.rootContext().setContextProperty("workspaceCore", workspace_core)
     engine.rootContext().setContextProperty("commandNav", command_nav)
@@ -200,7 +206,29 @@ def main() -> int:
     engine.rootContext().setContextProperty("fileSearch", file_search)
     engine.rootContext().setContextProperty("fileRenamePreview", file_rename_preview)
     engine.rootContext().setContextProperty("fileTaskHistory", file_task_history)
+    engine.rootContext().setContextProperty("deviceCore04", device_core04)
     qml_path = Path(__file__).resolve().parent / "qml" / "App.qml"
+    def close_resources() -> None:
+        device_monitor.pauseMonitoring()
+        device_monitor.shutdown()
+        plan_preview.shutdown()
+        file_rename_preview.shutdown()
+        file_search.shutdown()
+        file_task_history.shutdown()
+        workspace_core.close()
+
+    shutdown = DeferredDeviceShutdown(
+        app,
+        history_bridge=device_history,
+        device_core04_bridge=device_core04,
+        close_resources=close_resources,
+        pause_sampling=device_monitor.pauseMonitoring,
+        parent=app,
+    )
+    shutdown.waitingTooLong.connect(
+        lambda: print("V2 仍在等待只读任务退出；隔离数据库及临时目录保持打开。", file=sys.stderr)
+    )
+    app.lastWindowClosed.connect(shutdown.request_shutdown)
     try:
         engine.load(QUrl.fromLocalFile(str(qml_path)))
         if not engine.rootObjects():
@@ -215,14 +243,13 @@ def main() -> int:
             resize(*options.dev_window_size)
         return app.exec()
     finally:
-        device_monitor.pauseMonitoring()
-        device_history.shutdown()
-        device_monitor.shutdown()
-        file_rename_preview.shutdown()
-        file_search.shutdown()
-        file_task_history.shutdown()
-        plan_preview.shutdown()
-        workspace_core.close()
+        if not shutdown.complete:
+            device_monitor.pauseMonitoring()
+            if not shutdown.wait_bounded_and_close(250):
+                print(
+                    "V2 关闭等待超过有限收尾窗口；未关闭工作线程依赖的临时数据库或目录。",
+                    file=sys.stderr,
+                )
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sqlite3
 import time
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable
@@ -46,7 +47,9 @@ class ReadOnlyLocalStore(LocalStore):
     """Use inherited LocalStore query methods without migration or write capability."""
 
     @classmethod
-    def open_existing(cls, database_path: Path) -> "ReadOnlyLocalStore":
+    def open_existing(
+        cls, database_path: Path, cancel_event: threading.Event | None = None,
+    ) -> "ReadOnlyLocalStore":
         path = Path(database_path).resolve()
         if not path.is_file():
             raise FileNotFoundError("隔离历史数据库尚未创建")
@@ -58,6 +61,8 @@ class ReadOnlyLocalStore(LocalStore):
         )
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA query_only = ON")
+        if cancel_event is not None:
+            connection.set_progress_handler(lambda: int(cancel_event.is_set()), 1000)
         if int(connection.execute("PRAGMA query_only").fetchone()[0]) != 1:
             connection.close()
             raise RuntimeError("历史连接未进入只读状态")
@@ -120,17 +125,23 @@ class ReadOnlyLocalStore(LocalStore):
 class DeviceHistoryService:
     """Produce bounded, privacy-filtered snapshots through V1 analysis/query APIs."""
 
-    def __init__(self, database_path: Path, sample_interval_seconds: int = 10) -> None:
+    def __init__(
+        self, database_path: Path, sample_interval_seconds: int = 10,
+        *, cancel_event: threading.Event | None = None,
+    ) -> None:
         self.database_path = Path(database_path)
         self.sample_interval_seconds = max(1, int(sample_interval_seconds))
+        self.cancel_event = cancel_event
 
     def load_snapshot(self) -> dict:
         started = time.perf_counter()
-        store = ReadOnlyLocalStore.open_existing(self.database_path)
+        store = ReadOnlyLocalStore.open_existing(self.database_path, self.cancel_event)
         try:
+            self._check_cancelled()
             store.connection.execute("BEGIN")
             analyzer = TrendAnalyzer(store, self.sample_interval_seconds)
             raw = analyzer.summarize()
+            self._check_cancelled()
             event_total = int(raw["event_count"])
             event_days = dict(raw["event_distribution_by_day"])
             sample_series = _chart_series(
@@ -188,8 +199,9 @@ class DeviceHistoryService:
 
     def load_case_detail(self, case_id: int) -> dict:
         numeric_id = _validate_case_id(case_id)
-        store = ReadOnlyLocalStore.open_existing(self.database_path)
+        store = ReadOnlyLocalStore.open_existing(self.database_path, self.cancel_event)
         try:
+            self._check_cancelled()
             store.connection.execute("BEGIN")
             cases = store.health_cases()
             row = next((item for item in cases.rows if int(item["id"]) == numeric_id), None)
@@ -222,6 +234,10 @@ class DeviceHistoryService:
                 store.connection.rollback()
             finally:
                 store.close()
+
+    def _check_cancelled(self) -> None:
+        if self.cancel_event is not None and self.cancel_event.is_set():
+            raise InterruptedError("历史只读读取已取消")
 
 
 def _chart_series(rows: Iterable[sqlite3.Row], sample_count: int, interval: int) -> list[dict]:

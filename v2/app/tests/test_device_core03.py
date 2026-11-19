@@ -328,7 +328,8 @@ class DeviceCore03RedTests(unittest.TestCase):
         calls = []
 
         class CountingHistory:
-            def __init__(self, _path):
+            def __init__(self, _path, cancel_event=None):
+                self.cancel_event = cancel_event
                 calls.append("open")
 
             def load_snapshot(self):
