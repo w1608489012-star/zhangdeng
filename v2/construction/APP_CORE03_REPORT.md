@@ -73,11 +73,18 @@ RED 原始运行是 6 failed / 1 passed，其中 5 项为有效复现、1 项是
 |---|---:|---|
 | AP03 定向领域/Bridge/QML | 17 passed，11.49 秒 | PASS；`APP_CORE03_DOMAIN_SANITIZED.log` |
 | APP-CORE01/02/03 定向 | 59 passed / 2 skipped，38.07 秒，exit 0 | PASS；两项为 Windows 策略拒绝创建的合成 hard-link/symlink 夹具，未宣称通过；`APP_CORE03_TARGETED_DETAILED_SANITIZED.log` |
-| V2 全量 | 351 passed / 6 skipped，171.49 秒，exit 0 | PASS；6 项链接/重解析夹具受 Windows 策略限制，日志列出具体原因；`APP_CORE03_V2_FULL_GREEN_SANITIZED.log` |
-| 指定 V1 相关 13 模块 | 246 passed / 4 skipped，34.77 秒，exit 0 | PASS；V1 源码和测试未修改；4 项为 DST 与 Windows-only 条件跳过；`APP_CORE03_V1_RELATED_GREEN_SANITIZED.log` |
-| V09 隔离实验原测试 | 50 passed / 30 skipped，0.62 秒，exit 0 | PASS；运行于 V09 工程目录，skip 原因保留在完整日志；`APP_CORE03_V09_SCOPE_SANITIZED.log` |
+| V2 全量 | 351 passed / 6 skipped，171.49 秒，exit 0 | PASS；6 项链接/重解析夹具受 Windows 策略限制；逐项原因见 APP_CORE03_V2_SKIP_REASONS_SANITIZED.log；`APP_CORE03_V2_FULL_GREEN_SANITIZED.log` |
+| 指定 V1 相关 13 模块 | 246 passed / 4 skipped，34.77 秒，exit 0 | PASS；V1 源码和测试未修改；4 项为平台时区能力与 Windows-only 条件跳过；逐项原因见 APP_CORE03_V1_SKIP_REASONS_SANITIZED.log；`APP_CORE03_V1_RELATED_GREEN_SANITIZED.log` |
+| V09 隔离实验原测试 | 50 passed / 30 skipped，0.62 秒，exit 0 | PASS；运行于 V09 工程目录；逐项原因见 APP_CORE03_V09_SKIP_REASONS_SANITIZED.log；`APP_CORE03_V09_SCOPE_SANITIZED.log` |
 | `compileall -q v2/app` | exit 0 | PASS；`APP_CORE03_COMPILEALL.log` |
 | 空白检查 | 变更源码、测试、报告与台账未发现行尾空格 | PASS（因工作副本没有 Git 元数据，未声称运行原生 `git diff --check`）；`APP_CORE03_WHITESPACE_CHECK.log` |
+
+### 跳过原因补充记录
+
+- V2 6 项：两个 synthetic hard-link/symlink 夹具创建被 Windows 策略拒绝；设备闭环中的 symlink、hard-link、目录 symlink 夹具不受当前策略支持；文件搜索的 synthetic symlink 创建也被拒绝。未把这些路径称为已通过。
+- 指定 V1 4 项：两项 DST 用例无法在当前环境切换本地时区；两项 Windows native API 验收明确延期至真实 Windows 11 SOP。
+- V09 30 项：17 项 durable-journal 与 12 项 sandbox-file 用例为 POSIX-only 实验，另 1 项是仅供非 Windows 环境验证的负向探针。
+- 三个补充命令均为 exit 0，完整 -vv -rs 输出分别位于 APP_CORE03_V2_SKIP_REASONS_SANITIZED.log、APP_CORE03_V1_SKIP_REASONS_SANITIZED.log、APP_CORE03_V09_SKIP_REASONS_SANITIZED.log。首轮补充命令的相对重定向路径和 V09 pytest 环境曾设置错误，已改用绝对证据路径及现有 Anaconda pytest 路径后成功；这些是运行器设置问题，不计作产品测试失败。
 
 ### 非门禁的错误范围运行记录
 
