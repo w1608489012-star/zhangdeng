@@ -1,0 +1,10 @@
+remote_base_commit=86d85115f38455bff47fb25b00a0a1c50981409d
+remote_base_tree=f286364d629b8854dd338735009f80a2faa3a200
+v2_candidate_files_hashed=103
+final_additions_and_modifications=31 (all paths are under v2/)
+v1_src_and_tests_local_files_compared_to_remote_tree=128
+v1_src_and_tests_blob_mismatches=0
+changes_outside_v2=0
+deleted_remote_paths=0 (commit overlays only changed blobs on the verified base tree)
+source_boundary=PASS
+native_git_checkout=NOT_RUN (workspace has no .git metadata; GitHub API tree and blob identifiers used)

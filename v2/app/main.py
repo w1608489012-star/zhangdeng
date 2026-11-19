@@ -22,6 +22,7 @@ from file_rename_preview_bridge import FileRenamePreviewBridge
 from file_task_history_bridge import FileTaskHistoryBridge
 from deferred_device_shutdown import DeferredDeviceShutdown
 from application_catalog_bridge import ApplicationCatalogBridge
+from application_launch_preview_bridge import ApplicationLaunchPreviewBridge
 
 
 def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = False, device_lab: bool = False, app_lab: bool = False) -> SessionMode:
@@ -127,6 +128,16 @@ def main() -> int:
             workspace_core.close()
             raise
     app_catalog = ApplicationCatalogBridge(app_adapter)
+    app_launch_adapter = None
+    if options.dev_app_lab:
+        from domain.application_launch_preview import ApplicationLaunchPreviewAdapter
+
+        # The app-lab branch constructs no launcher, worker, dispatcher, or execution queue.
+        app_launch_adapter = ApplicationLaunchPreviewAdapter(
+            workspace_core.tasks, app_adapter, execution_consumers=(),
+        )
+        workspace_core.register_resource_closer(app_launch_adapter.close)
+    app_launch_preview = ApplicationLaunchPreviewBridge(app_launch_adapter)
     from device_monitor_bridge import DeviceMonitorBridge
     from device_history_bridge import DeviceHistoryBridge
 
@@ -229,8 +240,10 @@ def main() -> int:
     engine.rootContext().setContextProperty("fileTaskHistory", file_task_history)
     engine.rootContext().setContextProperty("deviceCore04", device_core04)
     engine.rootContext().setContextProperty("appCatalog", app_catalog)
+    engine.rootContext().setContextProperty("appLaunchPreview", app_launch_preview)
     qml_path = Path(__file__).resolve().parent / "qml" / "App.qml"
     def close_resources() -> None:
+        app_launch_preview.invalidateOnShutdown()
         app_catalog.invalidateOnShutdown()
         device_monitor.pauseMonitoring()
         device_monitor.shutdown()

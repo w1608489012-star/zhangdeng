@@ -56,10 +56,10 @@ DEVICE-CORE04 更新：本批实现本地只读自检与受控诊断包、设备
 | 29 | 情境建议（scenarios；页面） | 展示情境建议并由用户决定下一步；继承 V1 非执行约束 | scenarios_gui.py | 无 V2 scenarios model/UI（基线 2ba056cf0fb28acd9453232a53b20ef39d1e5487） | 未施工 | U | NOT_RUN | 建议必须与批准/执行分离；V1 stale data 应显示 unknown。P2 |
 | 30 | 设置与状态（settings；页面） | 外观与功能状态；V1 偏好/状态分类继承，视觉路线待裁决 | settings_gui.py + ui_preferences.py | 仅独立 v2-settings-ui01 @ fd1aaf6472a1329288ad783c9f0da9fdd5ce149b 与 v2-settings-pref01 @ 09d07edc5750babc847a0b0cf7523176f565efbe；不在 2ba 基线 | 部分实现（独立分支） | S | 偏好存储与 UI 自动回归通过；独立分支真实 Windows 窗口跨进程/模式验证通过；截图 BLOCKED、精确尺寸和完整焦点链 NOT_RUN | 依赖偏好服务路径/白名单；目前主题/密度/默认值做成了，V1 全设置分类和其它候选未全部迁移。P1 |
 | 31 | 快捷键编辑弹窗（settings-shortcut-editor；对话框/编辑器） | 配置快捷键；继承系统冲突/保存边界 | settings_gui.py | 无 V2 shortcut editor（基线和 settings-pref01 均无相应模块） | 未施工 | U | NOT_RUN | 全局热键还属可行性候选；优先保留局部 Ctrl+K，勿未经裁决新增全局注册。P2 |
-| 32 | 技能、应用与任务（skills-apps-tasks；页面/中心） | 统一登记/查看技能、应用、任务 | app.py / 现有中心路由 | v2-app-core01 @ d16c28f9b5a47c2b6fe8c1bfa71a83f78ec8d490：仅接入隔离应用目录；没有通用技能/应用/任务中心 | 部分实现 | APP：Model=V1 ApplicationRegistry/TaskService/PermissionService/SkillRegistry/LocalStore；Material=独立 AppsPage；Lighting=目标授权、全局技能与执行锁分开；Rendering=离屏 App 装配，真实窗口 NOT_RUN | 本批应用目录程序回归通过；可见 GUI NOT_RUN；不得把独立设置/实验模式视为完整通用中心 | 依赖统一 identity / authorization / task lifecycle；局部审计不是全局任务历史。P1 |
-| 33 | 应用登记标签页（skills-apps-tasks-apps；标签） | 登记与验证应用 | skills/apps/tasks 中心 Notebook | v2-app-core01 @ d16c28f9b5a47c2b6fe8c1bfa71a83f78ec8d490：application_catalog.py / application_catalog_bridge.py / AppsPage.qml；仅固定隔离合成目标，复用 V1 服务 | 已实现待验（隔离业务路径程序性通过） | APP：Model=V1目标/授权读回及明确副作用确认；Material=微光应用登记页；Lighting=目标授权/全局技能/身份检查/启动锁定分层；Rendering=离屏加载和两种逻辑尺寸程序检查，真实 GUI NOT_RUN | 新增 17 项通过、2 项链接夹具因 Windows 策略跳过（以最终报告为准）；无可见窗口验收 | 仅 --dev-isolated-db --dev-app-lab；不扫描真实应用、不启动目标。P1 |
+| 32 | 技能、应用与任务（skills-apps-tasks；页面/中心） | 统一登记/查看技能、应用、任务 | app.py / 现有中心路由 | v2-app-core01 @ d16c28f9b5a47c2b6fe8c1bfa71a83f78ec8d490 加登记；v2-app-core02 本批加隔离启动前预览/演练任务历史；仍没有通用技能/应用/任务中心 | 部分实现 | APP：Model=V1 应用目录、TaskService/PermissionService 与精确任务审计；Material=独立 AppsPage；Lighting=登记/授权/预览/执行锁分别呈现；Rendering=程序性 Qt 测试，真实窗口 NOT_RUN | V2 334 PASS/6 SKIP；V1 指定回归 245 PASS/5 SKIP；V09 50 PASS/30 SKIP；通用技能管理与统一任务中心仍未施工 | 依赖统一 identity / authorization / task lifecycle；应用实验模式仅隔离 DB 和固定合成目标，不能等同完整中心。P1 |
+| 33 | 应用登记标签页（skills-apps-tasks-apps；标签） | 登记与验证应用；启动前核对及授权演练 | skills/apps/tasks 中心 Notebook | v2-app-core01 @ d16c28f9b5a47c2b6fe8c1bfa71a83f78ec8d490 + 本批 v2-app-core02；application_catalog.py / application_launch_preview.py / 两个 Bridge / AppsPage.qml；只允许固定隔离合成目标 | 已实现待验（隔离业务链程序性通过） | APP：Model=V1 prepare/permission 与隔离 TaskService；token 绑定预览；精准回读任务/事件/审计；授权演练后立即取消且未尝试执行。Material=微光应用页和确认弹窗。Lighting=身份/权限/资源警告/过期/未知/取消反馈。Rendering=offscreen Qt 自动化，真实 GUI NOT_RUN | APP01/02 定向 42 PASS/2 SKIP；V2 全量 334 PASS/6 SKIP；V1 相关 245 PASS/5 SKIP；V09 50 PASS/30 SKIP | 仅 `--dev-isolated-db --dev-app-lab`；真实启动器、任务消费者、许可消费接口均未连接。P1 |
 | 34 | 技能标签页（skills-apps-tasks-skills；标签） | 技能目录与状态 | skills/apps/tasks 中心 Notebook | 无 V2 技能目录管理 | 未施工 | U | NOT_RUN | 与 QuickCommand 只读导航分开；运行需权限链。P2 |
-| 35 | 任务与权限记录标签页（skills-apps-tasks-tasks；标签） | 通用任务与权限审计 | skills/apps/tasks 中心 Notebook | V2 有 workspace/file 独立历史及 APP-CORE01 当前合成目标的有限权限审计；无统一中心 | 部分实现 | FH / W / APP：各域按自身 ID/权限范围核验和脱敏；Material 仍无统一历史页；Lighting 标出审计范围；Rendering 真实 GUI NOT_RUN | workspace/file/app 域测试；本批只核对应用登记/重新授权/启停审计，未实现一般任务、其他权限和技能审计 | 依赖统一事件/审计范围、脱敏、留存政策；不得宣传“全部任务与权限历史”。P1 |
+| 35 | 任务与权限记录标签页（skills-apps-tasks-tasks；标签） | 通用任务与权限审计 | skills/apps/tasks 中心 Notebook | V2 有 workspace/file 历史及 APP-CORE01 登记/启停审计、本批当前合成目标有限启动预览/取消/授权演练回读；仍无统一中心 | 部分实现 | FH / W / APP：各域按自身 ID/权限范围核验和脱敏；Material 无统一历史页；Lighting 将已取消/待授权/受限/未知分开；Rendering 真实 GUI NOT_RUN | 本批历史只读上限 20 条并按目标 ID 限定；浏览无写入；未实现一般任务、其他权限和技能审计 | 依赖统一事件/审计范围、脱敏、留存政策；不得宣传“全部任务与权限历史”。P1 |
 | 36 | 工作流中心（workflow；页面） | 工作流编辑、预览、审批、运行 | workflow_gui.py | 无 V2 workflow engine/model/UI（基线 2ba056cf0fb28acd9453232a53b20ef39d1e5487） | 未施工 | U | NOT_RUN | 依赖 DAG/步骤状态、幂等、权限和恢复合同；P2 |
 | 37 | 工作流审批预览（workflow-approval-preview；对话框/预览） | 审批前检查工作流差异 | workflow_gui.py | CORE03 workspace launch preview 不是 workflow approval；无等价 V2 功能 | 未施工 | U | NOT_RUN | 依赖 workflow 版本、权限和审核来源；高风险，先完善安全合同。P1 |
 | 38 | 工作流编辑器（workflow-editor；编辑器） | 编辑流程步骤和顺序 | workflow_gui.py | 无 V2 workflow editor | 未施工 | U | NOT_RUN | 依赖 schema/version/草稿保护；与 workspace 目标排序不同。P2 |
@@ -98,3 +98,14 @@ DEVICE-CORE04 更新：本批实现本地只读自检与受控诊断包、设备
 - 使用独立 AppCatalog domain/Bridge 和应用页面；固定不可运行合成目标写入本次临时 SQLite，实际调用 V1 ApplicationRegistry/TaskService/PermissionService/SkillRegistry/LocalStore。目标登记会同时建立 V1 目标授权，预览/取消零业务写入；停用/启用需显式确认并从库回读，不创建任务、不批准、不执行。
 - ID 33 为“已实现待验”：隔离业务/离屏装配程序测试通过，未获桌面操作许可，真实窗口、键鼠及截图 `NOT_RUN`。ID 32 与 35 仍为部分实现，通用中心、技能管理、通用任务/权限历史未施工。
 - V03B 继续 `UNRESOLVED`，FILE-CORE03 继续 `LOCKED`；设备收口及 AUDIT-01/02 长期责任、UAT03/04 未完成项继续保留。完整回归和最终远端 SHA 见 `v2/construction/APP_CORE01_REPORT.md`。
+
+## APP-CORE02 更新（2026-11-19）
+
+任务书：`v2/construction/APP_CORE02_TASK_20261119.md` @ `86d85115f38455bff47fb25b00a0a1c50981409d`；产品基线 `v2-app-core01` @ `ede225d510abb208f1d7978d776e40d8c6727da9`。APP-CORE02 仅扩展稳定 UI ID 33 的应用启动前预览/隔离授权演练，并在 ID 32/35 注明局部任务历史；43 个稳定 ID 保持不变。
+
+- 新增 V1 任务服务启动前计划、权限/目标/技能/资源复核、单次确认 token 和精确任务/事件/授权审计回读。仅当没有执行消费者时允许隔离确认演练；确认后任务被安全取消，验证 `execution_attempted_at_utc` 仍为空。取消/历史浏览不产生新任务或 DB 写入。
+- 前置安全 RED→GREEN：基线复现 3 项（合成哨兵不应被路径读取、确认预览必须含 token、未登记目标仍记录全局审计水位）；原确认对话框事件误关新预览的 6 项 RED→6 项 GREEN。另补足批准回写后异常恢复及文件身份替换拒绝确认。
+- V2 334 PASS/6 SKIP，APP01/02 定向 42 PASS/2 SKIP，相关 V1 13 模块 245 PASS/5 SKIP，V09 50 PASS/30 SKIP。程序性 Qt/offscreen 不代表可见窗口；本批真实 GUI `NOT_RUN`。
+- 真实应用启动、窗口激活、许可消费、真实用户数据仍未接入；通用技能/应用/任务中心和权限审计中心仍部分实现。V03B 仍 `UNRESOLVED`，FILE-CORE03 仍 `LOCKED`。
+
+详见 `v2/construction/APP_CORE02_REPORT.md`；最终远端完整 SHA 由完成交付时的 GitHub ref 回读提供。

@@ -31,6 +31,8 @@ _SHARE_READ = 1
 _GENERIC_READ = 0x80000000
 _OPEN_EXISTING = 3
 _OPEN_REPARSE_POINT = 0x00200000
+_BACKUP_SEMANTICS = 0x02000000
+_FILE_READ_ATTRIBUTES = 0x00000080
 
 
 class ApplicationCatalogError(ValueError):
@@ -61,8 +63,8 @@ class _FILE_INFO(ctypes.Structure):
 
 
 @contextmanager
-def _hold_read_only_file(path: Path) -> Iterator[None]:
-    """Prevent write/delete/replace while V1 performs its path-based identity check."""
+def _hold_read_only_file(path: Path, isolated_root: Path) -> Iterator[None]:
+    """Hold every isolated directory and the file while V1 reopens the path."""
     if os.name == "nt":
         kernel = ctypes.WinDLL("kernel32", use_last_error=True)
         create = kernel.CreateFileW
@@ -75,37 +77,109 @@ def _hold_read_only_file(path: Path) -> Iterator[None]:
         close = kernel.CloseHandle
         close.argtypes = [wintypes.HANDLE]
         close.restype = wintypes.BOOL
-        handle = create(str(path), _GENERIC_READ, _SHARE_READ, None, _OPEN_EXISTING,
-                        _OPEN_REPARSE_POINT, None)
-        if handle == ctypes.c_void_p(-1).value:
-            raise ApplicationCatalogError("无法锁定核对合成文件；未执行操作。")
+
+        get_final = kernel.GetFinalPathNameByHandleW
+        get_final.argtypes = [wintypes.HANDLE, wintypes.LPWSTR, wintypes.DWORD, wintypes.DWORD]
+        get_final.restype = wintypes.DWORD
+
+        def final_path(handle: int) -> str:
+            buffer = ctypes.create_unicode_buffer(32768)
+            length = get_final(handle, buffer, len(buffer), 0)
+            if length == 0 or length >= len(buffer):
+                raise ApplicationCatalogError("无法核对隔离目录最终路径；未执行操作。")
+            value = buffer.value
+            if value.startswith("\\\\?\\"):
+                value = value[4:]
+            return os.path.normcase(os.path.normpath(value))
 
         def info():
+            items = []
+            for directory, handle in directory_handles:
+                result = _FILE_INFO()
+                if not get_info(handle, ctypes.byref(result)):
+                    raise ApplicationCatalogError("无法核对隔离目录身份；未执行操作。")
+                if not (result.attributes & _DIRECTORY) or result.attributes & _REPARSE:
+                    raise ApplicationCatalogError("隔离目录存在链接或重解析变化；已拒绝操作。")
+                if final_path(handle) != os.path.normcase(os.path.normpath(str(directory))):
+                    raise ApplicationCatalogError("隔离目录最终路径发生变化；已拒绝操作。")
+                items.append((
+                    result.volume, result.index_high, result.index_low,
+                    result.attributes, result.links,
+                ))
             result = _FILE_INFO()
-            if not get_info(handle, ctypes.byref(result)):
+            if not get_info(file_handle, ctypes.byref(result)):
                 raise ApplicationCatalogError("无法核对合成文件身份；未执行操作。")
             if result.attributes & (_REPARSE | _DIRECTORY) or result.links != 1:
-                raise ApplicationCatalogError("目标存在链接或不是普通文件；为保护范围已拒绝操作。")
-            return result
+                raise ApplicationCatalogError("目标存在链接或不是无链接普通文件；为保护范围已拒绝操作。")
+            if final_path(file_handle) != os.path.normcase(os.path.normpath(str(path))):
+                raise ApplicationCatalogError("合成文件最终路径发生变化；已拒绝操作。")
+            items.append((
+                result.volume, result.index_high, result.index_low,
+                result.size_high, result.size_low, result.written.high,
+                result.written.low, result.attributes, result.links,
+            ))
+            return tuple(items)
 
-        def identity(item):
-            return (
-                item.volume, item.index_high, item.index_low, item.size_high, item.size_low,
-                item.written.high, item.written.low, item.attributes, item.links,
-            )
+        directory_handles: list[tuple[Path, int]] = []
+        file_handle = None
+        root = isolated_root.absolute()
+        current = path.absolute().parent
+        directories: list[Path] = []
+        while True:
+            directories.append(current)
+            if os.path.normcase(str(current)) == os.path.normcase(str(root)):
+                break
+            if root not in current.parents:
+                raise ApplicationCatalogError("目标父目录超出隔离根；未执行操作。")
+            current = current.parent
+        directories.reverse()
 
         try:
+            for directory in directories:
+                handle = create(
+                    str(directory), _FILE_READ_ATTRIBUTES, _SHARE_READ, None, _OPEN_EXISTING,
+                    _OPEN_REPARSE_POINT | _BACKUP_SEMANTICS, None,
+                )
+                if handle == ctypes.c_void_p(-1).value:
+                    raise ApplicationCatalogError("无法锁定核对合成目录；未执行操作。")
+                directory_handles.append((directory, handle))
+            file_handle = create(
+                str(path), _GENERIC_READ, _SHARE_READ, None, _OPEN_EXISTING,
+                _OPEN_REPARSE_POINT, None,
+            )
+            if file_handle == ctypes.c_void_p(-1).value:
+                file_handle = None
+                raise ApplicationCatalogError("无法锁定核对合成文件；未执行操作。")
             before = info()
             yield
-            if identity(before) != identity(info()):
-                raise ApplicationCatalogError("合成文件身份在操作期间变化；未确认结果。")
+            if before != info():
+                raise ApplicationCatalogError("合成路径或身份在 V1 核对期间变化；未确认结果。")
         finally:
-            close(handle)
+            if file_handle is not None:
+                close(file_handle)
+            for _directory, handle in reversed(directory_handles):
+                close(handle)
         return
 
+    directory_fds: list[int] = []
+    fd = None
     try:
+        current = path.absolute().parent
+        directories = []
+        root = isolated_root.absolute()
+        while True:
+            directories.append(current)
+            if current == root:
+                break
+            if root not in current.parents:
+                raise ApplicationCatalogError("目标父目录超出隔离根；未执行操作。")
+            current = current.parent
+        for directory in reversed(directories):
+            directory_fds.append(os.open(directory, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)))
         fd = os.open(path, os.O_RDONLY)
     except OSError as exc:
+        for directory_fd in reversed(directory_fds):
+            os.close(directory_fd)
         raise ApplicationCatalogError("无法核对合成文件身份；未执行操作。") from exc
     try:
         before = os.fstat(fd)
@@ -119,7 +193,10 @@ def _hold_read_only_file(path: Path) -> Iterator[None]:
             or stat.S_ISLNK(current.st_mode)):
             raise ApplicationCatalogError("合成文件身份在操作期间变化；未确认结果。")
     finally:
-        os.close(fd)
+        if fd is not None:
+            os.close(fd)
+        for directory_fd in reversed(directory_fds):
+            os.close(directory_fd)
 
 
 class ApplicationCatalogAdapter:
@@ -134,6 +211,7 @@ class ApplicationCatalogAdapter:
         self._generation = 0
         self._candidate_tokens: dict[str, str] = {}
         self._keys_by_token: dict[str, str] = {}
+        self._expected_target_ids: dict[str, int] = {}
         self._selected_key: str | None = None
         self._preview: dict[str, object] | None = None
         self._preview_public: dict[str, str] = {}
@@ -215,6 +293,7 @@ class ApplicationCatalogAdapter:
         with self._guarded_candidate(seeded.key):
             target_id = self._tasks.register_application(str(seeded.path))
             self._tasks.set_application_enabled(target_id, False)
+            self._expected_target_ids[seeded.key] = int(target_id)
 
     def _assert_fixture_path(self, candidate: _Candidate) -> None:
         path = candidate.path
@@ -258,7 +337,7 @@ class ApplicationCatalogAdapter:
         if candidate is None:
             raise ApplicationCatalogError("没有匹配的合成目标；未执行操作。")
         self._assert_fixture_path(candidate)
-        with _hold_read_only_file(candidate.path):
+        with _hold_read_only_file(candidate.path, self._root):
             self._assert_fixture_path(candidate)
             try:
                 resolved, canonical, identity = inspect_executable(candidate.path)
@@ -270,14 +349,125 @@ class ApplicationCatalogAdapter:
             self._assert_fixture_path(candidate)
             yield canonical, dict(identity)
 
-    def _target_rows(self, canonical: str) -> list[dict[str, object]]:
+    @contextmanager
+    def guarded_launch_target(self, token: str) -> Iterator[dict[str, object]]:
+        """Bind one listed synthetic target to its exact DB grant and held file path."""
+        with self._lock:
+            if self._closed or not self._active:
+                raise ApplicationCatalogError("应用页面未激活；未读取启动目标。")
+            key = self._keys_by_token.get(token)
+            if key is None:
+                raise ApplicationCatalogError("应用列表已变化；请刷新后重新选择目标。")
+            candidate = self._candidates[key]
+            with self._guarded_candidate(key) as (_canonical, current_identity):
+                facts = self._facts(key)
+                targets = facts["target_rows"]
+                target = targets[0] if len(targets) == 1 else None
+                grants = facts["grant_rows"] if target is not None else []
+                if target is None or len(grants) != 1:
+                    raise ApplicationCatalogError("目标或授权记录缺失、重复；启动预览已阻断。")
+                target_id = int(target["id"])
+                if (not bool(target["enabled"]) or not bool(grants[0]["enabled"])
+                        or bool(facts["skill_enabled"]) is not True):
+                    raise ApplicationCatalogError("目标授权或全局启动技能未启用；启动预览已阻断。")
+                if not self._target_path_bound(candidate, target, current_identity):
+                    raise ApplicationCatalogError("登记路径、完整目标身份与合成文件不匹配；V1 文件检查已阻断。")
+                if not isinstance(current_identity, dict):
+                    raise ApplicationCatalogError("合成文件身份未知；启动预览已阻断。")
+                checked = self._tasks.permissions.check_application_launch(_SKILL, target_id)
+                if (checked.target_id != target_id
+                        or not self._path_matches_candidate(checked.executable_path, candidate)
+                        or not self._path_matches_candidate(checked.canonical_path, candidate)
+                        or dict(checked.file_identity) != current_identity):
+                    raise ApplicationCatalogError("V1 权限门回读了其他目标身份；启动预览已阻断。")
+                fingerprint_facts = {
+                    "candidate_key": key,
+                    "canonical_path": candidate.canonical,
+                    "file_identity": current_identity,
+                    "target_rows": facts["target_rows"],
+                    "grant_rows": facts["grant_rows"],
+                    "skill_enabled": facts["skill_enabled"],
+                }
+                binding = {
+                    "candidate_token": token,
+                    "candidate_key": key,
+                    "display_name": candidate.name,
+                    "location_label": candidate.location,
+                    "target_id": target_id,
+                    "executable_path": str(candidate.path),
+                    "canonical_path": candidate.canonical,
+                    "file_identity": dict(current_identity),
+                    "fingerprint": self._fingerprint(fingerprint_facts),
+                    "facts": fingerprint_facts,
+                }
+                try:
+                    yield binding
+                finally:
+                    after = self._facts(key)
+                    after_target = after["target_rows"][0] if len(after["target_rows"]) == 1 else None
+                    after_facts = {
+                        "candidate_key": key,
+                        "canonical_path": candidate.canonical,
+                        "file_identity": after["file_identity"],
+                        "target_rows": after["target_rows"],
+                        "grant_rows": after["grant_rows"],
+                        "skill_enabled": after["skill_enabled"],
+                    }
+                    if (after_target is None or not after["target_path_bound"]
+                            or self._fingerprint(after_facts) != binding["fingerprint"]):
+                        raise ApplicationCatalogError("目标、文件身份或授权在启动操作期间变化；结果未核验。")
+
+    @staticmethod
+    def _path_matches_candidate(value: object, candidate: _Candidate) -> bool:
+        """Compare untrusted DB path text without resolving or opening it."""
+        if not isinstance(value, str) or not value or len(value) > 32767 or "\x00" in value:
+            return False
+        if os.name == "nt":
+            drive, tail = os.path.splitdrive(value)
+            if (not drive or len(drive) != 2 or drive[1] != ":" or not tail.startswith("\\")
+                    or value.startswith(("\\\\", "//")) or "\\\\?\\" in value
+                    or "\\\\.\\" in value or ":" in tail):
+                return False
+            if any(part.endswith((".", " ")) for part in Path(value).parts[1:]):
+                return False
+        elif not Path(value).is_absolute():
+            return False
+        try:
+            # Allow only Windows' case-insensitive spelling rule. Do not normalize
+            # separators, dot segments, device aliases, or trailing-dot spellings.
+            return (value.casefold() == candidate.canonical.casefold()
+                    if os.name == "nt" else value == candidate.canonical)
+        except (OSError, RuntimeError, ValueError):
+            return False
+
+    def _target_path_bound(
+        self, candidate: _Candidate, target: Mapping[str, object], identity: object,
+    ) -> bool:
+        stored_identity = self._decode_identity(target.get("file_identity_json"))
+        return bool(
+            self._path_matches_candidate(target.get("executable_path"), candidate)
+            and self._path_matches_candidate(target.get("canonical_path"), candidate)
+            and isinstance(identity, dict) and stored_identity == identity
+            and int(target.get("id") or 0) > 0
+        )
+
+    def _target_rows(self, canonical: str, expected_target_id: int | None = None) -> list[dict[str, object]]:
         rows = self._store.connection.execute(
             """SELECT id, display_name, executable_path, canonical_path, file_identity_json,
                       enabled, created_at_utc, updated_at_utc
                  FROM application_targets WHERE canonical_path = ? ORDER BY id LIMIT 2""",
             (canonical,),
         ).fetchall()
-        return [dict(row) for row in rows]
+        found = {int(row["id"]): dict(row) for row in rows}
+        if expected_target_id is not None:
+            expected = self._store.connection.execute(
+                """SELECT id, display_name, executable_path, canonical_path, file_identity_json,
+                          enabled, created_at_utc, updated_at_utc
+                     FROM application_targets WHERE id = ? LIMIT 2""",
+                (int(expected_target_id),),
+            ).fetchall()
+            found.update({int(row["id"]): dict(row) for row in expected})
+        return [found[target_id] for target_id in sorted(found)]
 
     def _grant_rows(self, target_id: int) -> list[dict[str, object]]:
         rows = self._store.connection.execute(
@@ -294,7 +484,7 @@ class ApplicationCatalogAdapter:
         except Exception:
             return None
 
-    def _audit_max(self, target_id: int) -> int:
+    def _audit_max(self) -> int:
         # Global primary-key watermark is cheap and conservatively invalidates a preview
         # if any newer audit fact appears while the user is confirming.
         row = self._store.connection.execute(
@@ -311,15 +501,20 @@ class ApplicationCatalogAdapter:
                 identity = current
         except ApplicationCatalogError as exc:
             file_error = str(exc)
-        targets = self._target_rows(candidate.canonical)
+        targets = self._target_rows(candidate.canonical, self._expected_target_ids.get(key))
         target = targets[0] if len(targets) == 1 else None
         grants = self._grant_rows(int(target["id"])) if target else []
+        target_path_bound = bool(
+            target is not None and self._target_path_bound(candidate, target, identity)
+        )
         return {
             "candidate_key": key, "canonical_path": candidate.canonical,
             "file_identity": identity, "file_error": file_error,
             "target_rows": targets, "grant_rows": grants,
+            "target_path_bound": target_path_bound,
             "skill_enabled": self._skill_enabled(),
-            "audit_max": self._audit_max(int(target["id"])) if target else 0,
+            # Always capture a real pre-operation watermark, even before target registration.
+            "audit_max": self._audit_max(),
         }
 
     @staticmethod
@@ -339,6 +534,7 @@ class ApplicationCatalogAdapter:
         grants = facts["grant_rows"] if target else []
         skill = facts["skill_enabled"]
         current_identity = facts["file_identity"]
+        path_bound = bool(facts.get("target_path_bound"))
         registered = target is not None
         conflict = len(targets) > 1
 
@@ -350,7 +546,8 @@ class ApplicationCatalogAdapter:
             target_enabled = bool(target["enabled"])
             stored_identity = self._decode_identity(target["file_identity_json"])
             identity_ok = current_identity is not None and stored_identity == current_identity
-            identity_text = ("身份一致" if identity_ok else
+            identity_text = ("登记路径与合成目标不一致" if identity_ok and not path_bound else
+                             "身份一致" if identity_ok else
                              "身份已变化，需重新登记" if current_identity is not None else "身份不可核验")
             if len(grants) == 1:
                 grant_enabled = bool(grants[0]["enabled"])
@@ -363,15 +560,28 @@ class ApplicationCatalogAdapter:
 
         check_ok = bool(
             registered and target_enabled and grant_enabled is True and skill is True
-            and current_identity is not None and identity_text == "身份一致" and not conflict
+            and current_identity is not None and identity_text == "身份一致"
+            and path_bound and not conflict
         )
         check_text = "未满足只读权限检查"
+        if registered and not path_bound and identity_text == "登记路径与合成目标不一致":
+            check_text = "登记路径与合成目标不一致；已阻断 V1 文件检查。"
         if check_ok and target is not None:
             try:
-                self._tasks.permissions.check_application_launch(_SKILL, int(target["id"]))
-                check_text = "V1 权限门只读检查通过"
+                with self._guarded_candidate(key) as (_canonical, locked_identity):
+                    if not self._target_path_bound(candidate, target, locked_identity):
+                        raise ApplicationCatalogError("登记路径或文件身份不匹配。")
+                    checked = self._tasks.permissions.check_application_launch(
+                        _SKILL, int(target["id"]),
+                    )
+                    if (not self._path_matches_candidate(checked.executable_path, candidate)
+                            or not self._path_matches_candidate(checked.canonical_path, candidate)
+                            or dict(checked.file_identity) != locked_identity):
+                        raise ApplicationCatalogError("V1 权限核验返回了不同目标身份。")
+                    check_text = ("V1 权限门只读检查通过" if os.name == "nt" else
+                                  "V1 权限门只读检查通过；非 Windows 路径锁保证未等同原生 Windows")
             except Exception:
-                check_text = "V1 权限门只读检查未通过"
+                check_text = "V1 权限门只读检查未通过；未创建启动任务。"
 
         return {
             "token": token,
@@ -390,15 +600,18 @@ class ApplicationCatalogAdapter:
             "identity_text": identity_text,
             "file_safe": current_identity is not None,
             "permission_check_text": check_text,
+            "can_launch_preview": bool(check_ok and check_text.startswith("V1 权限门只读检查通过")
+                                       and os.name == "nt"),
             "execution_text": "本批应用启动锁定",
             "status_text": ("授权记录需核查" if conflict else
+                            "登记路径与合成目标不一致；已阻断启动预览" if registered and not path_bound else
                             "目标身份需重新登记" if registered and identity_text != "身份一致" else
                             "文件范围无法核验" if current_identity is None else
                             "已登记；目标授权与全局技能状态分别显示" if registered else
                             "可预览登记；登记会同时授予目标启动权限"),
             "can_register": current_identity is not None and len(targets) <= 1 and not conflict,
-            "can_enable": bool(registered and not conflict and not target_enabled
-                              and grant_enabled is False and identity_text == "身份一致"),
+            "can_enable": bool(registered and not conflict and path_bound and not target_enabled
+                               and grant_enabled is False and identity_text == "身份一致"),
             # Revocation remains available for a stale/missing file if the exact DB target/grant agree.
             "can_disable": bool(registered and not conflict and target_enabled and grant_enabled is True),
             "has_conflict": conflict,
@@ -452,7 +665,10 @@ class ApplicationCatalogAdapter:
         ]
         target_id = None
         if self._selected_key:
-            rows = self._target_rows(self._candidates[self._selected_key].canonical)
+            rows = self._target_rows(
+                self._candidates[self._selected_key].canonical,
+                self._expected_target_ids.get(self._selected_key),
+            )
             if len(rows) == 1:
                 target_id = int(rows[0]["id"])
         self._read_history(target_id)
@@ -591,6 +807,7 @@ class ApplicationCatalogAdapter:
             self._preview_public = {
                 "title": title, "summary": summary, "action_label": label,
                 "token_hint": "确认只对当前所选合成目标及其当前状态有效。",
+                "token": str(self._preview["token"]),
             }
             self._status = "已生成只读确认预览；尚未登记、授权或变更记录。"
             self._refresh_rows_only()
@@ -601,7 +818,10 @@ class ApplicationCatalogAdapter:
         tasks_count = int(self._store.connection.execute("SELECT COUNT(*) FROM tasks").fetchone()[0])
         return {"facts": facts, "tasks_count": tasks_count}
 
-    def _verify_written(self, key: str, action: str, before: dict, after: dict) -> bool:
+    def _verify_written(
+        self, key: str, action: str, before: dict, after: dict,
+        *, expected_target_id: int | None,
+    ) -> bool:
         facts = after["facts"]
         targets = facts["target_rows"]
         if len(targets) != 1:
@@ -609,14 +829,16 @@ class ApplicationCatalogAdapter:
         target = targets[0]
         target_id = int(target["id"])
         grants = facts["grant_rows"]
-        if len(grants) != 1 or int(after["tasks_count"]) != int(before["tasks_count"]):
+        if (len(grants) != 1 or int(after["tasks_count"]) != int(before["tasks_count"])
+                or expected_target_id is None or target_id != expected_target_id):
             return False
         expected_enabled = action != "disable"
         if action == "register":
             candidate = self._candidates[key]
             if (not bool(target["enabled"])
                 or self._decode_identity(target["file_identity_json"]) != facts["file_identity"]
-                or str(target["canonical_path"]) != candidate.canonical
+                or not self._path_matches_candidate(target["canonical_path"], candidate)
+                or not self._path_matches_candidate(target["executable_path"], candidate)
                 or str(target["display_name"]) != candidate.path.stem
                 or not bool(grants[0]["enabled"])):
                 return False
@@ -629,36 +851,42 @@ class ApplicationCatalogAdapter:
             expected_action = "application_grant_changed"
             expected_decision = "granted" if expected_enabled else "revoked"
 
-        before_targets = before["facts"]["target_rows"]
+        before_watermark = int(before["facts"]["audit_max"])
         after_max = int(facts["audit_max"])
-        before_max = int(before["facts"]["audit_max"]) if before_targets else 0
-        if after_max <= before_max:
+        if after_max <= before_watermark:
             return False
         audit = self._store.connection.execute(
-            """SELECT action, decision, skill_id, permission, target_id
-                 FROM permission_audit WHERE id > ? AND id = ?
+            """SELECT id, task_id, action, decision, skill_id, permission, target_id
+                 FROM permission_audit WHERE id > ? AND id <= ?
                    AND target_id = ? AND skill_id = ? AND permission = ?
-                 LIMIT 2""",
-            (before_max, after_max, target_id, _SKILL, _PERMISSION),
+                   AND action IN (?, ?, ?)
+                 ORDER BY id LIMIT 2""",
+            (before_watermark, after_max, target_id, _SKILL, _PERMISSION, *_AUDIT_ACTIONS),
         ).fetchall()
         return (
             len(audit) == 1
+            and audit[0]["task_id"] is None
             and str(audit[0]["action"]) == expected_action
             and str(audit[0]["decision"]) == expected_decision
             and str(audit[0]["skill_id"]) == _SKILL
             and str(audit[0]["permission"]) == _PERMISSION
         )
 
-    def confirm_action(self) -> bool:
+    def confirm_action(self, token: str) -> bool:
         with self._lock:
             preview = self._preview
-            self._preview, self._preview_public = None, {}
             if self._closed or not self._active:
+                self._preview, self._preview_public = None, {}
                 self._refresh(status="应用页面未激活；确认已失效，未写入记录。")
                 return False
             if not preview:
                 self._refresh(status="没有有效操作确认；未写入记录。")
                 return False
+            if (not isinstance(token, str) or not token
+                    or not secrets.compare_digest(token, str(preview["token"]))):
+                self._status = "确认事件与当前预览不匹配；当前预览仍保留，未写入记录。"
+                return False
+            self._preview, self._preview_public = None, {}
             if (int(preview["generation"]) != self._generation
                 or time.monotonic() > float(preview["expires_at"])):
                 self._refresh(status="确认已过期或列表已变化；未写入记录，请重新核对。")
@@ -673,17 +901,38 @@ class ApplicationCatalogAdapter:
                         self._refresh(status="目标、权限或全局技能状态已变化；旧确认失效，未执行写入。")
                         return False
                     error = None
+                    expected_target_id = None
                     try:
                         if action == "register":
-                            self._tasks.register_application(str(self._candidates[key].path))
+                            prior_targets = before["facts"]["target_rows"]
+                            if len(prior_targets) == 1:
+                                expected_target_id = int(prior_targets[0]["id"])
+                            registered_id = self._tasks.register_application(str(self._candidates[key].path))
+                            returned_id = int(registered_id)
+                            if expected_target_id is not None and returned_id != expected_target_id:
+                                expected_target_id = None
+                            else:
+                                expected_target_id = returned_id
                         else:
                             target = before["facts"]["target_rows"][0]
+                            expected_target_id = int(target["id"])
                             self._tasks.set_application_enabled(int(target["id"]), action == "enable")
                     except Exception as exc:
                         error = exc
                     after = self._operation_snapshot(key)
-                    verified = self._verify_written(key, action, before, after)
+                    if (expected_target_id is None and action == "register"
+                            and not before["facts"]["target_rows"]
+                            and len(after["facts"]["target_rows"]) == 1
+                            and bool(after["facts"].get("target_path_bound"))):
+                        # V1 may commit and then fail while notifying. Bind the exact new
+                        # row to the candidate before checking its audit, without retrying.
+                        expected_target_id = int(after["facts"]["target_rows"][0]["id"])
+                    verified = self._verify_written(
+                        key, action, before, after, expected_target_id=expected_target_id,
+                    )
                     if verified:
+                        if action == "register":
+                            self._expected_target_ids[key] = int(after["facts"]["target_rows"][0]["id"])
                         status = ("操作已提交并回读核验；应用启动仍锁定。" if error is None else
                                   "授权记录已提交并回读核验，但后续通知异常；请刷新，不要重复操作。")
                         result = True
@@ -699,14 +948,29 @@ class ApplicationCatalogAdapter:
             self._refresh(status=status)
             return result
 
-    def cancel_preview(self) -> None:
+    def cancel_preview(self, token: str = "") -> bool:
         with self._lock:
             pending = self._preview is not None
+            if pending and (not isinstance(token, str) or not token
+                    or not secrets.compare_digest(token, str(self._preview["token"]))):
+                self._status = "取消事件与当前预览不匹配；当前预览仍保留，未写入记录。"
+                return False
             self._preview, self._preview_public = None, {}
             if not self._closed:
                 message = ("已取消确认预览；登记、授权与审计记录未因取消而写入。"
                            if pending else "没有待取消的确认预览；未写入记录。")
                 self._refresh(status=message)
+            return True
+
+    def open_confirmation(self) -> bool:
+        with self._lock:
+            if (self._closed or not self._active or self._preview is None
+                    or time.monotonic() > float(self._preview["expires_at"])
+                    or int(self._preview["generation"]) != self._generation):
+                self._preview, self._preview_public = None, {}
+                self._status = "没有仍有效的应用操作预览；请重新核对。"
+                return False
+            return True
 
     def set_page_active(self, active: bool) -> None:
         with self._lock:

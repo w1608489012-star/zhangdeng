@@ -1,0 +1,40 @@
+FFFFFF                                                                   [100%]
+================================== FAILURES ===================================
+_ test_stale_launch_dialog_event_cannot_change_replacement_confirmation[dismiss] _
+v2\app\tests\test_app_core02.py:329: in test_stale_launch_dialog_event_cannot_change_replacement_confirmation
+    assert bridge.confirmationVisible
+E   assert False
+E    +  where False = <application_launch_preview_bridge.ApplicationLaunchPreviewBridge(<ADDR>) at <ADDR>>.confirmationVisible
+_ test_stale_launch_dialog_event_cannot_change_replacement_confirmation[cancel] _
+v2\app\tests\test_app_core02.py:329: in test_stale_launch_dialog_event_cannot_change_replacement_confirmation
+    assert bridge.confirmationVisible
+E   assert False
+E    +  where False = <application_launch_preview_bridge.ApplicationLaunchPreviewBridge(<ADDR>) at <ADDR>>.confirmationVisible
+_ test_stale_launch_dialog_event_cannot_change_replacement_confirmation[confirm] _
+v2\app\tests\test_app_core02.py:329: in test_stale_launch_dialog_event_cannot_change_replacement_confirmation
+    assert bridge.confirmationVisible
+E   assert False
+E    +  where False = <application_launch_preview_bridge.ApplicationLaunchPreviewBridge(<ADDR>) at <ADDR>>.confirmationVisible
+_ test_stale_catalog_dialog_event_cannot_change_replacement_confirmation[dismiss] _
+v2\app\tests\test_app_core02.py:364: in test_stale_catalog_dialog_event_cannot_change_replacement_confirmation
+    assert bridge.confirmationVisible
+E   assert False
+E    +  where False = <application_catalog_bridge.ApplicationCatalogBridge(<ADDR>) at <ADDR>>.confirmationVisible
+_ test_stale_catalog_dialog_event_cannot_change_replacement_confirmation[cancel] _
+v2\app\tests\test_app_core02.py:364: in test_stale_catalog_dialog_event_cannot_change_replacement_confirmation
+    assert bridge.confirmationVisible
+E   assert False
+E    +  where False = <application_catalog_bridge.ApplicationCatalogBridge(<ADDR>) at <ADDR>>.confirmationVisible
+_ test_stale_catalog_dialog_event_cannot_change_replacement_confirmation[confirm] _
+v2\app\tests\test_app_core02.py:364: in test_stale_catalog_dialog_event_cannot_change_replacement_confirmation
+    assert bridge.confirmationVisible
+E   assert False
+E    +  where False = <application_catalog_bridge.ApplicationCatalogBridge(<ADDR>) at <ADDR>>.confirmationVisible
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_app_core02.py::test_stale_launch_dialog_event_cannot_change_replacement_confirmation[dismiss]
+FAILED v2/app/tests/test_app_core02.py::test_stale_launch_dialog_event_cannot_change_replacement_confirmation[cancel]
+FAILED v2/app/tests/test_app_core02.py::test_stale_launch_dialog_event_cannot_change_replacement_confirmation[confirm]
+FAILED v2/app/tests/test_app_core02.py::test_stale_catalog_dialog_event_cannot_change_replacement_confirmation[dismiss]
+FAILED v2/app/tests/test_app_core02.py::test_stale_catalog_dialog_event_cannot_change_replacement_confirmation[cancel]
+FAILED v2/app/tests/test_app_core02.py::test_stale_catalog_dialog_event_cannot_change_replacement_confirmation[confirm]
+6 failed, 8 deselected in 5.75s

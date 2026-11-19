@@ -270,6 +270,109 @@ Item {
                         onClicked: appCatalog.prepareAction(appCatalog.selected.token, "enable")
                     }
                 }
+
+                Button {
+                    objectName: "appResumeConfirmationButton"
+                    visible: appCatalog.previewOpen && !appCatalog.confirmationVisible
+                    text: "继续核对当前预览"
+                    onClicked: appCatalog.openConfirmation()
+                }
+            }
+
+            SectionCard {
+                objectName: "appLaunchPreviewCard"
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                title: "启动前检查与授权演练"
+                subtitle: "生成预览会创建真实临时任务与预检审计；授权演练只在确认执行通道隔离后开放，并立即取消未执行任务。"
+
+                StatusNotice {
+                    objectName: "appLaunchSafetyNotice"
+                    Layout.fillWidth: true
+                    warning: true
+                    text: appLaunchPreview.modeNotice
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Button {
+                        objectName: "appLaunchPrepareButton"
+                        text: "生成启动前预览（写入临时任务）"
+                        enabled: appCatalog.enabled && appLaunchPreview.enabled
+                                 && Boolean(appCatalog.selected.can_launch_preview)
+                                 && !appLaunchPreview.previewOpen
+                                 && !appLaunchPreview.recoveryAvailable
+                        onClicked: appLaunchPreview.preparePreview(appCatalog.selected.token)
+                    }
+                    Button {
+                        objectName: "appLaunchContinueConfirmationButton"
+                        visible: appLaunchPreview.previewOpen && !appLaunchPreview.confirmationVisible
+                        text: "继续核对当前确认"
+                        onClicked: appLaunchPreview.openConfirmation()
+                    }
+                    Item { Layout.fillWidth: true }
+                    Button {
+                        objectName: "appLaunchRecoveryButton"
+                        visible: appLaunchPreview.recoveryAvailable
+                        text: "核查并安全终止该任务"
+                        onClicked: appLaunchPreview.recoverCancellation()
+                    }
+                }
+
+                GridLayout {
+                    objectName: "appLaunchPreviewFacts"
+                    visible: appLaunchPreview.previewOpen
+                    columns: 2
+                    Layout.fillWidth: true
+                    Label { text: "当前目标"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label {
+                        objectName: "appLaunchTargetLabel"
+                        text: (appLaunchPreview.preview.target_name || "") + " · "
+                              + (appLaunchPreview.preview.target_location || "")
+                        color: Theme.Palette.textBody
+                        font.pixelSize: 10
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Label { text: "身份与目标授权"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label {
+                        text: (appLaunchPreview.preview.identity_text || "等待核验")
+                              + " · " + (appLaunchPreview.preview.permission_text || "")
+                        color: Theme.Palette.infoText
+                        font.pixelSize: 10
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Label { text: "资源状态"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label {
+                        objectName: "appLaunchResourceState"
+                        text: appLaunchPreview.preview.resource_text || "尚未检查"
+                        color: appLaunchPreview.preview.warning_required
+                            ? Theme.Palette.warningText : Theme.Palette.textBody
+                        font.pixelSize: 10
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Label { text: "实际执行"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label {
+                        text: appLaunchPreview.preview.execution_text || "真实启动已锁定"
+                        color: Theme.Palette.warningText
+                        font.pixelSize: 10
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                }
+
+                Label {
+                    objectName: "appLaunchPreviewStatus"
+                    text: appLaunchPreview.status
+                    color: appLaunchPreview.status.startsWith("未知")
+                        ? Theme.Palette.warningText : Theme.Palette.textMuted
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
             }
 
             SectionCard {
@@ -325,6 +428,73 @@ Item {
                 }
             }
 
+            SectionCard {
+                objectName: "appLaunchHistoryCard"
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                Layout.bottomMargin: 20
+                title: "启动预览任务历史"
+                subtitle: "按当前合成目标读取 V1 任务、任务事件与权限审计；仅浏览不会创建任务或写入数据库。"
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label {
+                        objectName: "appLaunchHistoryNotice"
+                        visible: appLaunchPreview.historyTruncated
+                        text: appLaunchPreview.historyNotice
+                        color: Theme.Palette.warningText
+                        font.pixelSize: 10
+                        Layout.fillWidth: true
+                    }
+                    Button {
+                        objectName: "appLaunchHistoryRefreshButton"
+                        text: "只读刷新"
+                        enabled: appLaunchPreview.enabled
+                        onClicked: appLaunchPreview.refreshHistory()
+                    }
+                }
+                ListView {
+                    id: launchHistoryList
+                    objectName: "appLaunchHistoryList"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Math.min(150, Math.max(34, contentHeight))
+                    clip: true
+                    spacing: 3
+                    model: appLaunchPreview.history
+                    delegate: RowLayout {
+                        required property var modelData
+                        required property int index
+                        width: launchHistoryList.width
+                        height: 36
+                        Label {
+                            text: modelData.task_text
+                            color: Theme.Palette.textBody
+                            font.pixelSize: 9
+                        }
+                        Label {
+                            text: modelData.status_text
+                            color: modelData.status_text.startsWith("未知")
+                                ? Theme.Palette.warningText : Theme.Palette.textMuted
+                            font.pixelSize: 9
+                            wrapMode: Text.Wrap
+                            Layout.fillWidth: true
+                        }
+                        Label {
+                            text: modelData.occurred_at
+                            color: Theme.Palette.textSubtle
+                            font.pixelSize: 8
+                        }
+                    }
+                }
+                Label {
+                    visible: appLaunchPreview.history.length === 0
+                    text: "当前合成目标尚无启动预览任务。"
+                    color: Theme.Palette.textSubtle
+                    font.pixelSize: 10
+                }
+            }
+
             Label {
                 objectName: "appCatalogStatus"
                 Layout.fillWidth: true
@@ -342,25 +512,51 @@ Item {
     Dialog {
         id: actionDialog
         objectName: "appActionConfirmation"
+        property string openedToken: ""
+        property var openedPreview: ({})
+        property bool closingStalePreview: false
         modal: true
         focus: true
         dim: true
-        visible: appCatalog.previewOpen
+        visible: appCatalog.confirmationVisible
         width: Math.min(root.width - 36, 500)
         anchors.centerIn: Overlay.overlay
-        title: appCatalog.preview.title || "应用权限确认"
+        title: openedPreview.title || "应用权限确认"
         standardButtons: Dialog.NoButton
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-        onRejected: appCatalog.cancelPreview()
+        onOpened: {
+            openedToken = appCatalog.preview.token || ""
+            openedPreview = Object.assign({}, appCatalog.preview)
+        }
+        onRejected: {
+            if (openedToken.length > 0)
+                appCatalog.cancelPreview(openedToken)
+        }
         onClosed: {
-            if (appCatalog.previewOpen)
-                appCatalog.cancelPreview()
+            if (openedToken.length > 0 && appCatalog.confirmationVisible
+                    && appCatalog.preview.token === openedToken)
+                appCatalog.cancelPreview(openedToken)
+            openedToken = ""
+            openedPreview = ({})
+        }
+        Connections {
+            target: appCatalog
+            function onChanged() {
+                if (!actionDialog.closingStalePreview && actionDialog.visible
+                        && actionDialog.openedToken.length > 0
+                        && appCatalog.preview.token !== actionDialog.openedToken) {
+                    actionDialog.closingStalePreview = true
+                    appCatalog.dismissConfirmation(actionDialog.openedToken)
+                    actionDialog.close()
+                    actionDialog.closingStalePreview = false
+                }
+            }
         }
         contentItem: ColumnLayout {
             spacing: 10
             Label {
                 objectName: "appActionConfirmationSummary"
-                text: (appCatalog.preview.summary || "")
+                text: (openedPreview.summary || "")
                     + "\n\n此处只修改本次隔离实验记录；应用启动仍锁定。"
                 color: Theme.Palette.textBody
                 font.pixelSize: 11
@@ -368,7 +564,7 @@ Item {
                 Layout.fillWidth: true
             }
             Label {
-                text: appCatalog.preview.token_hint || ""
+                text: openedPreview.token_hint || ""
                 color: Theme.Palette.textMuted
                 font.pixelSize: 10
                 wrapMode: Text.Wrap
@@ -380,14 +576,118 @@ Item {
             Button {
                 objectName: "appActionCancelButton"
                 text: "取消"
-                onClicked: appCatalog.cancelPreview()
+                onClicked: appCatalog.cancelPreview(actionDialog.openedToken)
             }
             Item { Layout.fillWidth: true }
             Button {
                 objectName: "appActionConfirmButton"
-                text: appCatalog.preview.action_label || "确认"
+                text: openedPreview.action_label || "确认"
                 highlighted: true
-                onClicked: appCatalog.confirmAction()
+                onClicked: appCatalog.confirmAction(actionDialog.openedToken)
+            }
+        }
+    }
+
+    Dialog {
+        id: launchConfirmationDialog
+        objectName: "appLaunchConfirmationDialog"
+        property string openedToken: ""
+        property var openedPreview: ({})
+        property bool closingStalePreview: false
+        modal: true
+        focus: true
+        dim: true
+        visible: appLaunchPreview.confirmationVisible
+        width: Math.min(root.width - 36, 540)
+        anchors.centerIn: Overlay.overlay
+        title: "启动前授权演练（不启动应用）"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        onOpened: {
+            openedToken = appLaunchPreview.preview.token || ""
+            openedPreview = Object.assign({}, appLaunchPreview.preview)
+            acknowledgeResourceWarning.checked = false
+        }
+        onRejected: {
+            if (openedToken.length > 0)
+                appLaunchPreview.cancelPreview(openedToken)
+        }
+        onClosed: {
+            if (openedToken.length > 0 && appLaunchPreview.confirmationVisible
+                    && appLaunchPreview.preview.token === openedToken)
+                appLaunchPreview.cancelPreview(openedToken)
+            openedToken = ""
+            openedPreview = ({})
+        }
+        Connections {
+            target: appLaunchPreview
+            function onChanged() {
+                if (!launchConfirmationDialog.closingStalePreview
+                        && launchConfirmationDialog.visible
+                        && launchConfirmationDialog.openedToken.length > 0
+                        && appLaunchPreview.preview.token !== launchConfirmationDialog.openedToken) {
+                    launchConfirmationDialog.closingStalePreview = true
+                    appLaunchPreview.dismissConfirmation(launchConfirmationDialog.openedToken)
+                    launchConfirmationDialog.close()
+                    launchConfirmationDialog.closingStalePreview = false
+                }
+            }
+        }
+        contentItem: ColumnLayout {
+            spacing: 10
+            Label {
+                objectName: "appLaunchConfirmationSummary"
+                text: (openedPreview.target_name || "") + " · " + (openedPreview.target_location || "")
+                      + "\n\n" + (openedPreview.identity_text || "")
+                      + "\n" + (openedPreview.permission_text || "")
+                      + "\n" + (openedPreview.task_state_text || "")
+                      + "\n" + (openedPreview.execution_text || "")
+                color: Theme.Palette.textBody
+                font.pixelSize: 11
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            StatusNotice {
+                objectName: "appLaunchResourceWarning"
+                Layout.fillWidth: true
+                warning: Boolean(openedPreview.warning_required)
+                text: (openedPreview.resource_text || "") + "\n" + (openedPreview.resource_warning || "")
+            }
+            CheckBox {
+                id: acknowledgeResourceWarning
+                objectName: "appLaunchResourceAcknowledgement"
+                visible: Boolean(openedPreview.warning_required)
+                text: "我已阅读资源状态说明；本次只验证授权记录，不启动应用。"
+                checked: false
+            }
+            Label {
+                text: appLaunchPreview.drillAvailable
+                    ? "确认后 V1 会写入批准审计，系统立即尝试取消准确任务；启动器与执行许可消费均未接线。"
+                    : "执行消费者隔离未能证明；本次仅可取消预览，肯定授权演练已锁定。"
+                color: Theme.Palette.warningText
+                font.pixelSize: 10
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+        }
+        footer: RowLayout {
+            spacing: 8
+            Button {
+                objectName: "appLaunchCancelButton"
+                text: "取消预览并核验"
+                onClicked: appLaunchPreview.cancelPreview(launchConfirmationDialog.openedToken)
+            }
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "appLaunchDrillConfirmButton"
+                text: "确认授权演练（不启动）"
+                enabled: appLaunchPreview.drillAvailable
+                         && (!Boolean(launchConfirmationDialog.openedPreview.warning_required)
+                             || acknowledgeResourceWarning.checked)
+                highlighted: true
+                onClicked: appLaunchPreview.confirmAuthorizationDrill(
+                               launchConfirmationDialog.openedToken,
+                               acknowledgeResourceWarning.checked)
             }
         }
     }

@@ -21,6 +21,8 @@ ApplicationWindow {
     Component.onCompleted: {
         if (typeof appCatalog !== "undefined")
             appCatalog.setPageActive(shell.currentPage === "apps")
+        if (typeof appLaunchPreview !== "undefined")
+            appLaunchPreview.setPageActive(shell.currentPage === "apps")
         shell.setDeviceHistoryPageActive(false)
         if (typeof deviceCore04 !== "undefined")
             deviceCore04.setPageActive(false)
@@ -29,8 +31,7 @@ ApplicationWindow {
     Connections {
         target: shell
         function onCurrentPageChanged() {
-            if (typeof appCatalog !== "undefined")
-                appCatalog.setPageActive(shell.currentPage === "apps")
+            window.syncAppPageLifecycle()
             if (shell.currentPage !== "device") {
                 shell.setDeviceHistoryPageActive(false)
                 shell.clearDeviceHealthDetail()
@@ -39,6 +40,32 @@ ApplicationWindow {
             } else {
                 Qt.callLater(window.syncDevicePageLifecycle)
             }
+        }
+    }
+
+    Connections {
+        // App.qml is also embedded by workspace-only tests which do not install
+        // the file-lab catalog context property.
+        target: typeof appCatalog !== "undefined" ? appCatalog : null
+        function onChanged() {
+            if (shell.currentPage === "apps" && typeof appLaunchPreview !== "undefined")
+                appLaunchPreview.refreshHistory()
+        }
+    }
+
+    function syncAppPageLifecycle() {
+        const active = shell.currentPage === "apps"
+        if (active) {
+            if (typeof appCatalog !== "undefined")
+                appCatalog.setPageActive(true)
+            if (typeof appLaunchPreview !== "undefined")
+                appLaunchPreview.setPageActive(true)
+        } else {
+            // Cancel the exact pending launch task before the catalog invalidates its path token.
+            if (typeof appLaunchPreview !== "undefined")
+                appLaunchPreview.setPageActive(false)
+            if (typeof appCatalog !== "undefined")
+                appCatalog.setPageActive(false)
         }
     }
 
@@ -109,6 +136,8 @@ ApplicationWindow {
                     window.syncDevicePageLifecycle()
                     if (typeof appCatalog !== "undefined")
                         appCatalog.setPageActive(shell.currentPage === "apps")
+                    if (typeof appLaunchPreview !== "undefined")
+                        appLaunchPreview.setPageActive(shell.currentPage === "apps")
                 }
             }
         }

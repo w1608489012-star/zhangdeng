@@ -1,6 +1,7 @@
 """Narrow Qt bridge for the isolated V2 application catalog."""
 from __future__ import annotations
 
+import secrets
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QObject, Property, Signal, Slot
@@ -16,6 +17,7 @@ class ApplicationCatalogBridge(QObject):
         super().__init__(parent)
         self._adapter = adapter
         self._page_active = False
+        self._confirmation_visible = False
         if adapter is not None:
             adapter.set_page_active(False)
 
@@ -59,45 +61,76 @@ class ApplicationCatalogBridge(QObject):
     def previewOpen(self) -> bool:
         return bool(self._adapter and self._adapter.preview_open)
 
+    @Property(bool, notify=changed)
+    def confirmationVisible(self) -> bool:
+        return self._confirmation_visible
+
     @Property("QVariantMap", notify=changed)
     def preview(self) -> dict[str, str]:
         return self._adapter.preview if self._adapter is not None else {}
 
     @Slot()
     def refresh(self) -> None:
+        self._confirmation_visible = False
         if self._adapter is not None and self._page_active:
             self._adapter.refresh()
         self.changed.emit()
 
     @Slot(str)
     def selectCandidate(self, token: str) -> None:
+        self._confirmation_visible = False
         if self._adapter is not None:
             self._adapter.select_candidate(token)
         self.changed.emit()
 
     @Slot(str, str)
     def prepareAction(self, token: str, action: str) -> None:
+        self._confirmation_visible = False
         if self._adapter is not None:
-            self._adapter.prepare_action(token, action)
+            self._confirmation_visible = self._adapter.prepare_action(token, action)
+        self.changed.emit()
+
+    @Slot(str)
+    def confirmAction(self, token: str) -> None:
+        if self._adapter is None or not self._matches_current_preview(token):
+            return
+        self._adapter.confirm_action(token)
+        self._confirmation_visible = False
+        self.changed.emit()
+
+    @Slot(str)
+    def cancelPreview(self, token: str) -> None:
+        if self._adapter is None or not self._matches_current_preview(token):
+            return
+        self._adapter.cancel_preview(token)
+        self._confirmation_visible = False
         self.changed.emit()
 
     @Slot()
-    def confirmAction(self) -> None:
-        if self._adapter is not None:
-            self._adapter.confirm_action()
+    def openConfirmation(self) -> None:
+        self._confirmation_visible = bool(self._adapter and self._adapter.open_confirmation())
         self.changed.emit()
 
-    @Slot()
-    def cancelPreview(self) -> None:
-        if self._adapter is not None:
-            self._adapter.cancel_preview()
+    @Slot(str)
+    def dismissConfirmation(self, token: str) -> None:
+        if not self._matches_current_preview(token):
+            return
+        self._confirmation_visible = False
         self.changed.emit()
+
+    def _matches_current_preview(self, token: str) -> bool:
+        if self._adapter is None or not isinstance(token, str) or not token:
+            return False
+        current = self._adapter.preview.get("token", "")
+        return bool(current and secrets.compare_digest(token, str(current)))
 
     @Slot(bool)
     def setPageActive(self, active: bool) -> None:
         active = bool(active)
         if self._adapter is not None and active != self._page_active:
             self._adapter.set_page_active(active)
+        if not active:
+            self._confirmation_visible = False
         self._page_active = active
         self.changed.emit()
 

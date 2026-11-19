@@ -81,6 +81,21 @@ MMLR 顺序：
 - MMLR：Model 隔离业务链程序验证 `PASS`（无链接夹具两项受 Windows 策略限制而 `SKIP`）；Material 页面和窄 Bridge 已实现，程序检查 `PASS`；Lighting 的确认/取消/错误/冲突反馈测试 `PASS`，真实人工交互 `NOT_RUN`；Rendering 离屏 App 装配与 900×650、1366×768 的 QML 逻辑尺寸属性仅程序验证，真实 Windows 可见窗口 `NOT_RUN`，不得视为渲染验收。
 - 本批不销账设备及 AUDIT-01/02 长期治理；UAT03/04 遗留分别保留。V03B 继续 `UNRESOLVED`，FILE-CORE03 继续 `LOCKED`。本更新只交叉标明新增覆盖，不授权下一功能批次。
 
+## APP-CORE02 更新（2026-11-19）
+
+施工分支 `v2-app-core02` 从产品基线 `ede225d510abb208f1d7978d776e40d8c6727da9` 开始；任务书提交 `86d85115f38455bff47fb25b00a0a1c50981409d`。UI 现代化方向文档 `v2/construction/V2_UI_REDESIGN_DIRECTION_20261119.md` @ `42a34eed1e79fe9edd1a0f346a9833753c6304df` 仅作为后期专项依据；本批保持既有微光组件，不裁决视觉路线。
+
+- 完成一条限定的应用任务链：已登记固定合成目标 → 显式启动前预览 → 复核身份、目标 grant、全局技能和资源状态 → 取消，或在确认 token 仍对应当前预览且没有执行消费者时作隔离授权演练 → 读回精确任务、事件和授权审计 → 立即取消并确认未尝试执行 → 查看脱敏、按目标限制的任务历史。
+- APP-CORE01 路径身份读取边界加强：先读取数据库事实与完整 target ID，再将登记路径绑定固定合成目标与当前文件身份；目标路径漂移/不匹配 fail-closed，禁止 V1 检查越界读取。确认 token 从 domain 经 Bridge 到 QML；旧弹窗 token 不能确认、取消或关闭新预览。后提交异常通过精确任务/审计回读决定恢复；未知时不重试、不报成功。
+- **Model｜程序性 PASS：** 使用真实 V1 TaskService/PermissionService/LocalStore 与隔离 SQLite；无独立业务表；正向演练测试证明没有 claim/execute/launcher/进程消费者被调用，生成的任务在 execution_attempted 为空时取消。合成越界哨兵、变更文件身份、错 token、资源状态改变、批准后异常等均有回归。
+- **Material｜程序性 PASS：** 保留现有 AppsPage/微光令牌和业务/界面分层，没有全站重画；预览、资源警告、确认和有限历史接入实际 Bridge。
+- **Lighting｜程序性 PASS，真实交互 NOT_RUN：** 旧/过期确认、权限漂移、未核验任务、UNKNOWN 及恢复取消状态明确；原始路径、完整 ID、审计 JSON和原始 provider 诊断文本不进入 QML。
+- **Rendering｜NOT_RUN：** 本批未获可见桌面操作授权，未启动应用窗口或截图。offscreen QML 测试只验证组件装配、token 交接和数据库副作用，不等同鼠标键盘或真实 Windows 渲染验收。
+- 测试：V2 全量 334 PASS / 6 SKIP；APP01/02 定向 42 PASS / 2 SKIP；指定 V1 13 模块 245 PASS / 5 SKIP；V09 50 PASS / 30 SKIP。额外 red/green 和执行日志位于本批 `v2/verification/evidence/APP_CORE02_*.log`。
+- 未施工范围：真实应用扫描/启动、窗口切换、执行许可消费、通用任务/权限中心、真实用户数据。V03B 八项失败仍 `UNRESOLVED`，FILE-CORE03 仍 `LOCKED`；AUDIT-01/02、UAT03/04 与设备长期治理责任保留。此更新不授权 APP-CORE03。
+
+交付报告：`v2/construction/APP_CORE02_REPORT.md`；分支最终完整 SHA 以最后一次 GitHub ref/blob 回读及交付消息为准。
+
 其他高价值链：应用登记→启动前预览→授权/启动→运行窗口切换→任务审计，以及个人技能模板→调用预览→批准/执行/结果。由于它们会调用本机启动或个人模板，依赖明确授权与安全服务合同，暂列第二阶段之后，不将仅有入口作为覆盖。
 
 ## 建议的分批施工顺序

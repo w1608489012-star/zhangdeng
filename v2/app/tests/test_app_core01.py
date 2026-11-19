@@ -21,6 +21,7 @@ if str(REPOSITORY_ROOT / "src") not in sys.path:
 
 import main
 from application_catalog_bridge import ApplicationCatalogBridge
+from application_launch_preview_bridge import ApplicationLaunchPreviewBridge
 from domain.application_catalog import ApplicationCatalogAdapter
 from shell_bridge import ShellBridge
 from workspace_core_bridge import create_isolated_bridge
@@ -86,7 +87,7 @@ def test_disabled_bridge_never_reads_or_modifies_application_state():
     assert bridge.history == []
     assert "没有扫描" in bridge.modeNotice
     bridge.refresh()
-    bridge.confirmAction()
+    bridge.confirmAction("")
     assert bridge.status.startswith("当前会话未连接")
 
 
@@ -116,7 +117,7 @@ def test_registration_preview_cancel_and_browsing_have_no_business_writes():
         assert adapter.prepare_action(candidate["token"], "register")
         assert "application.launch" in adapter.preview["summary"]
         assert _counts(core.tasks.store) == before
-        adapter.cancel_preview()
+        adapter.cancel_preview(adapter.preview["token"])
         assert not adapter.preview_open
         assert _counts(core.tasks.store) == before
         assert "未因取消而写入" in adapter.status
@@ -147,7 +148,7 @@ def test_register_disable_and_enable_use_v1_services_and_exact_audit_without_tas
 
         assert adapter.prepare_action(candidate["token"], "register")
         assert _counts(tasks.store) == before
-        assert adapter.confirm_action()
+        assert adapter.confirm_action(adapter.preview["token"])
         registered = _row(adapter, label="合成目录 A")
         assert registered["registered"] and registered["target_enabled"]
         assert registered["grant_enabled"] is True
@@ -160,13 +161,13 @@ def test_register_disable_and_enable_use_v1_services_and_exact_audit_without_tas
         assert adapter.history and adapter.history[0]["action_text"] == "登记合成应用并写入授权"
 
         assert adapter.prepare_action(registered["token"], "disable")
-        assert adapter.confirm_action()
+        assert adapter.confirm_action(adapter.preview["token"])
         disabled = _row(adapter, label="合成目录 A")
         assert disabled["target_enabled"] is False and disabled["grant_enabled"] is False
         assert adapter.history[0]["decision_text"] == "已撤权"
 
         assert adapter.prepare_action(disabled["token"], "enable")
-        assert adapter.confirm_action()
+        assert adapter.confirm_action(adapter.preview["token"])
         enabled = _row(adapter, label="合成目录 A")
         assert enabled["target_enabled"] is True and enabled["grant_enabled"] is True
         assert _counts(tasks.store)["tasks"] == before["tasks"]
@@ -180,11 +181,11 @@ def test_same_name_candidates_are_bound_to_distinct_targets():
     try:
         a = _row(adapter, label="合成目录 A")
         assert adapter.prepare_action(a["token"], "register")
-        assert adapter.confirm_action()
+        assert adapter.confirm_action(adapter.preview["token"])
         b = _row(adapter, label="合成目录 B")
         assert not b["registered"]
         assert adapter.prepare_action(b["token"], "register")
-        assert adapter.confirm_action()
+        assert adapter.confirm_action(adapter.preview["token"])
         same = [item for item in adapter.candidates if item["display_name"] == "同名样例.exe"]
         assert len(same) == 2 and all(item["registered"] for item in same)
         assert same[0]["token"] != same[1]["token"]
@@ -209,14 +210,14 @@ def test_identity_replacement_invalidates_confirmation_then_requires_explicit_re
         replacement = path.with_name("replacement.tmp")
         replacement.write_bytes(b"replacement synthetic marker with changed identity\n")
         os.replace(replacement, path)
-        assert not adapter.confirm_action()
+        assert not adapter.confirm_action(adapter.preview["token"])
         assert _counts(core.tasks.store) == before
         assert "旧确认失效" in adapter.status or "身份" in adapter.status
 
         current = _row(adapter, label="合成目录 A")
         assert current["file_safe"] and not current["registered"]
         assert adapter.prepare_action(current["token"], "register")
-        assert adapter.confirm_action()
+        assert adapter.confirm_action(adapter.preview["token"])
         assert _row(adapter, label="合成目录 A")["registered"]
     finally:
         adapter.close()
@@ -228,7 +229,7 @@ def test_external_permission_or_skill_change_invalidates_old_confirmation():
     try:
         candidate = _row(adapter, label="合成目录 A")
         assert adapter.prepare_action(candidate["token"], "register")
-        assert adapter.confirm_action()
+        assert adapter.confirm_action(adapter.preview["token"])
         current = _row(adapter, label="合成目录 A")
         assert adapter.prepare_action(current["token"], "disable")
         with core.tasks.store.connection:
@@ -236,7 +237,7 @@ def test_external_permission_or_skill_change_invalidates_old_confirmation():
                 "UPDATE skills SET enabled = 0 WHERE skill_id = 'app.launch'"
             )
         before = _counts(core.tasks.store)
-        assert not adapter.confirm_action()
+        assert not adapter.confirm_action(adapter.preview["token"])
         assert _counts(core.tasks.store) == before
         assert "旧确认失效" in adapter.status
         updated = _row(adapter, label="合成目录 A")
@@ -254,10 +255,10 @@ def test_expired_confirmation_is_consumed_without_writing():
         assert adapter.prepare_action(candidate["token"], "register")
         before = _counts(core.tasks.store)
         adapter._preview["expires_at"] = 0.0
-        assert not adapter.confirm_action()
+        assert not adapter.confirm_action(adapter.preview["token"])
         assert _counts(core.tasks.store) == before
         assert "过期" in adapter.status
-        assert not adapter.confirm_action()
+        assert not adapter.confirm_action("")
         assert _counts(core.tasks.store) == before
     finally:
         adapter.close()
@@ -303,7 +304,7 @@ def test_precommit_failure_is_reported_from_database_readback(monkeypatch):
             raise RuntimeError("synthetic precommit failure")
 
         monkeypatch.setattr(core.tasks, "register_application", fail_before_commit)
-        assert not adapter.confirm_action()
+        assert not adapter.confirm_action(adapter.preview["token"])
         assert _counts(core.tasks.store) == before
         assert "数据未变化" in adapter.status
     finally:
@@ -321,7 +322,7 @@ def test_postcommit_notification_failure_is_verified_without_retry(monkeypatch):
             raise RuntimeError("synthetic notification failure")
 
         monkeypatch.setattr(core.tasks.store, "notify_scenario_target_state_changed", fail_after_commit)
-        assert adapter.confirm_action()
+        assert adapter.confirm_action(adapter.preview["token"])
         assert "后续通知异常" in adapter.status
         assert _row(adapter, label="合成目录 C")["registered"]
         assert _counts(core.tasks.store)["application_targets"] == 2
@@ -381,6 +382,7 @@ def test_app_route_invalidates_preview_on_leave_in_offscreen_qml():
         context.setContextProperty("fileTaskHistory", FileTaskHistoryBridge(None, file_search))
         context.setContextProperty("deviceCore04", DeviceCore04Bridge(None))
         context.setContextProperty("appCatalog", app_bridge)
+        context.setContextProperty("appLaunchPreview", ApplicationLaunchPreviewBridge(None))
         engine.load((APP_ROOT / "qml" / "App.qml").as_uri())
         assert engine.rootObjects(), "App.qml must load the application route."
         window = engine.rootObjects()[0]
@@ -403,7 +405,7 @@ def test_app_route_invalidates_preview_on_leave_in_offscreen_qml():
         assert shell.navigate("home")
         QCoreApplication.processEvents()
         assert not app_bridge.previewOpen
-        app_bridge.confirmAction()
+        app_bridge.confirmAction("")
         assert _counts(core.tasks.store) == before
         window.close()
         QCoreApplication.processEvents()
@@ -421,12 +423,12 @@ def test_repeated_enable_and_repeated_confirmation_do_not_write(monkeypatch):
     try:
         candidate = _row(adapter, label="合成目录 B")
         assert adapter.prepare_action(candidate["token"], "register")
-        assert adapter.confirm_action()
+        assert adapter.confirm_action(adapter.preview["token"])
         enabled = _row(adapter, label="合成目录 B")
         before = _counts(core.tasks.store)
         assert not adapter.prepare_action(enabled["token"], "enable")
         assert _counts(core.tasks.store) == before
-        assert not adapter.confirm_action()
+        assert not adapter.confirm_action("")
         assert _counts(core.tasks.store) == before
     finally:
         adapter.close()
@@ -438,7 +440,7 @@ def test_stale_file_identity_can_still_be_revoked_without_reauthorizing_it():
     try:
         candidate = _row(adapter, label="合成目录 C")
         assert adapter.prepare_action(candidate["token"], "register")
-        assert adapter.confirm_action()
+        assert adapter.confirm_action(adapter.preview["token"])
         path = adapter._candidates["different"].path
         replacement = path.with_name("stale-replacement.tmp")
         replacement.write_bytes(b"changed synthetic identity\n")
@@ -448,7 +450,7 @@ def test_stale_file_identity_can_still_be_revoked_without_reauthorizing_it():
         assert stale["identity_text"] == "身份已变化，需重新登记"
         assert stale["can_disable"]
         assert adapter.prepare_action(stale["token"], "disable")
-        assert adapter.confirm_action()
+        assert adapter.confirm_action(adapter.preview["token"])
         revoked = _row(adapter, label="合成目录 C")
         assert revoked["target_enabled"] is False and revoked["grant_enabled"] is False
         assert "application_grant_changed" not in repr(adapter.history)
