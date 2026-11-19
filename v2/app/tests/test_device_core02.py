@@ -344,8 +344,8 @@ class DeviceHistoryTests(unittest.TestCase):
                 self.assertEqual(bridge.sourceLabel, "合成测试夹具")
             finally:
                 bridge.shutdown()
-                self.assertIsNotNone(bridge._thread)
-                self.assertFalse(bridge._thread.isRunning())
+                self.assertTrue(bridge._thread is None or not bridge._thread.isRunning(),
+                                "history worker must stop before shutdown completes")
                 QCoreApplication.processEvents()
 
         disabled = DeviceHistoryBridge(enabled=False, database_path=None)

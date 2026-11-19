@@ -32,6 +32,7 @@ Item {
                 text: "故障与健康记录"
             }
             onCurrentIndexChanged: {
+                shell.setDeviceHistoryPageActive(currentIndex > 0 && shell.currentPage === "device")
                 if (currentIndex !== 2)
                     shell.clearDeviceHealthDetail()
                 if (currentIndex > 0)
@@ -52,11 +53,17 @@ Item {
         }
     }
 
+    Component.onCompleted: shell.setDeviceHistoryPageActive(false)
+
     Connections {
         target: shell
         function onCurrentPageChanged() {
-            if (shell.currentPage !== "device")
+            const active = shell.currentPage === "device" && sections.currentIndex > 0
+            shell.setDeviceHistoryPageActive(active)
+            if (!active)
                 shell.clearDeviceHealthDetail()
+            else
+                shell.refreshDeviceHistory()
         }
     }
 }

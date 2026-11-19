@@ -248,6 +248,138 @@ class DeviceMonitorSession:
         return case_id
 
 
+    def append_health_note(self, case_id: int, note_kind: str, content: str) -> int:
+        """Append one explicit manual note through the inherited V1 LocalStore API."""
+        self._ensure_open()
+        case_id = _positive_internal_id(case_id, "健康记录")
+        note_kind = str(note_kind).strip()
+        content = str(content).strip()
+        if note_kind not in {"observation", "action", "result", "question"}:
+            raise ValueError("记录类型无效")
+        if not content:
+            raise ValueError("记录内容不能为空")
+        if len(content) > 4000:
+            raise ValueError("记录内容超过允许长度")
+        connection = self.store.connection
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            case = connection.execute(
+                "SELECT status FROM health_cases WHERE id = ?", (case_id,)
+            ).fetchone()
+            if case is None:
+                raise ValueError("所选健康记录已不存在")
+            if str(case["status"]) == "resolved":
+                raise ValueError("已解决的记录不能继续添加笔记")
+            note_id = self.store.add_health_note(
+                case_id,
+                note_kind,
+                content,
+                provenance="manual",
+                evidence_source="用户在 V2 隔离设备实验中的人工记录",
+            )
+            saved = connection.execute(
+                "SELECT health_case_id, note_kind, content, provenance FROM health_notes WHERE id = ?",
+                (note_id,),
+            ).fetchone()
+            if (saved is None or int(saved["health_case_id"]) != case_id
+                    or str(saved["note_kind"]) != note_kind
+                    or str(saved["content"]) != content
+                    or str(saved["provenance"]) != "manual"):
+                raise RuntimeError("笔记写入后未能核验目标记录")
+            return note_id
+        except Exception:
+            if connection.in_transaction:
+                connection.rollback()
+            raise
+
+    def confirm_health_question(self, case_id: int, note_id: int) -> str:
+        """Confirm exactly one pending question; never changes the parent case state."""
+        self._ensure_open()
+        case_id = _positive_internal_id(case_id, "健康记录")
+        note_id = _positive_internal_id(note_id, "问题")
+        connection = self.store.connection
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            case = connection.execute(
+                "SELECT status FROM health_cases WHERE id = ?", (case_id,)
+            ).fetchone()
+            note = connection.execute(
+                "SELECT health_case_id, note_kind, resolved_at_utc FROM health_notes WHERE id = ?",
+                (note_id,),
+            ).fetchone()
+            if case is None or note is None:
+                raise ValueError("健康记录或问题已不存在")
+            if int(note["health_case_id"]) != case_id:
+                raise ValueError("问题不属于当前健康记录")
+            if str(note["note_kind"]) != "question":
+                raise ValueError("只能确认待确认问题")
+            if note["resolved_at_utc"] is not None:
+                connection.rollback()
+                return "already_confirmed"
+            parent_status = str(case["status"])
+            self.store.resolve_health_note(note_id)
+            confirmed = connection.execute(
+                "SELECT health_case_id, note_kind, resolved_at_utc FROM health_notes WHERE id = ?",
+                (note_id,),
+            ).fetchone()
+            parent_after = connection.execute(
+                "SELECT status FROM health_cases WHERE id = ?", (case_id,)
+            ).fetchone()
+            if (confirmed is None or confirmed["resolved_at_utc"] is None
+                    or int(confirmed["health_case_id"]) != case_id
+                    or str(confirmed["note_kind"]) != "question"
+                    or parent_after is None or str(parent_after["status"]) != parent_status):
+                raise RuntimeError("问题确认写入后未能核验对象或父记录状态")
+            return "confirmed"
+        except Exception:
+            if connection.in_transaction:
+                connection.rollback()
+            raise
+
+    def resolve_health_case(self, case_id: int) -> str:
+        """Mark a selected record resolved without confirming its outstanding questions."""
+        self._ensure_open()
+        case_id = _positive_internal_id(case_id, "健康记录")
+        connection = self.store.connection
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            case = connection.execute(
+                "SELECT status, resolved_at_utc FROM health_cases WHERE id = ?", (case_id,)
+            ).fetchone()
+            if case is None:
+                raise ValueError("所选健康记录已不存在")
+            if str(case["status"]) == "resolved":
+                connection.rollback()
+                return "already_resolved"
+            question_states = [
+                (int(row["id"]), row["resolved_at_utc"])
+                for row in connection.execute(
+                    "SELECT id, resolved_at_utc FROM health_notes "
+                    "WHERE health_case_id = ? AND note_kind = 'question' ORDER BY id",
+                    (case_id,),
+                )
+            ]
+            self.store.resolve_health_case(case_id)
+            current = connection.execute(
+                "SELECT status, resolved_at_utc FROM health_cases WHERE id = ?", (case_id,)
+            ).fetchone()
+            questions_after = [
+                (int(row["id"]), row["resolved_at_utc"])
+                for row in connection.execute(
+                    "SELECT id, resolved_at_utc FROM health_notes "
+                    "WHERE health_case_id = ? AND note_kind = 'question' ORDER BY id",
+                    (case_id,),
+                )
+            ]
+            if (current is None or str(current["status"]) != "resolved"
+                    or current["resolved_at_utc"] is None or question_states != questions_after):
+                raise RuntimeError("记录状态写入后未能核验；待确认问题状态未被保证")
+            return "resolved"
+        except Exception:
+            if connection.in_transaction:
+                connection.rollback()
+            raise
+
     def close(self) -> None:
         if self.closed:
             return
@@ -259,3 +391,16 @@ class DeviceMonitorSession:
         if self.closed:
             raise RuntimeError("设备采样会话已关闭")
 
+
+
+
+def _positive_internal_id(value: int, label: str) -> int:
+    if isinstance(value, bool):
+        raise ValueError(f"{label}身份无效")
+    try:
+        result = int(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(f"{label}身份无效") from exc
+    if result <= 0:
+        raise ValueError(f"{label}身份无效")
+    return result

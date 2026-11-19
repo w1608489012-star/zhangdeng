@@ -47,7 +47,8 @@ class DeviceMonitorBridge(QObject):
         self._status = ""
         self._profile_status = "尚未刷新设备档案。"
         self._profile_facts: list[dict[str, str]] = []
-        self._health_operation_status = "本批只记录用户主动提交的观察，不诊断或确认故障。"
+        self._health_operation_status = "仅在设备隔离实验中记录用户明确提交的内容；不会诊断或操作系统。"
+        self._last_created_case_id: int | None = None
         self._last_sample_time = ""
         self._cpu_text = "等待采样"
         self._frequency_text = "等待采样"
@@ -282,33 +283,148 @@ class DeviceMonitorBridge(QObject):
             )
         self.changed.emit()
 
-    @Slot(str, str, str, str, result=int)
+    @Slot(str, str, str, str, result=bool)
     def createManualObservation(
         self, title: str, category: str, details: str, observation_note: str
-    ) -> int:
+    ) -> bool:
+        """Create a manual observation without returning its database ID to QML."""
+        self._last_created_case_id = None
         if not self._enabled or self._closed:
             self._health_operation_status = "当前会话未启用隔离设备实验；没有创建记录。"
             self.changed.emit()
-            return 0
+            return False
         try:
             case_id = self._ensure_session().create_manual_observation(
                 title, category, details, observation_note
             )
+            self._last_created_case_id = case_id
             self._health_operation_status = (
-                "人工观察与笔记已写入本次隔离数据库；记录状态为待观察，不代表确诊。"
+                "人工观察与笔记已写入并核验；记录状态为待观察，不代表确诊。"
             )
+            success = True
         except Exception as exc:
             case_id = int(getattr(exc, "case_id", 0) or 0)
+            self._last_created_case_id = case_id or None
             if case_id:
                 self._health_operation_status = (
-                    "人工观察已创建，但笔记保存失败；记录仍保留，可从列表查看。"
+                    "人工观察已创建，但初始笔记保存失败；记录仍保留，可从列表查看。"
                 )
             else:
                 self._health_operation_status = (
-                    f"观察记录未能保存（{type(exc).__name__}）；未确认或诊断设备问题。"
+                    f"观察记录未能保存（{type(exc).__name__}）；没有确认或诊断问题。"
                 )
+            success = False
         self.changed.emit()
-        return case_id
+        return success
+
+    def take_last_created_case_id(self) -> int | None:
+        """Internal bridge handoff; the numeric database ID never crosses to QML."""
+        value = self._last_created_case_id
+        self._last_created_case_id = None
+        return value
+
+    def report_health_operation_status(self, value: str) -> None:
+        self._health_operation_status = str(value)
+        self.changed.emit()
+
+    def append_health_note_internal(self, case_id: int, note_kind: str, content: str) -> bool:
+        if not self._enabled or self._closed:
+            self._health_operation_status = "当前会话未启用隔离设备实验；没有添加记录。"
+            self.changed.emit()
+            return False
+        try:
+            session = self._ensure_session()
+            session.append_health_note(case_id, note_kind, content)
+            self._health_operation_status = "人工记录已写入并核验；未执行其中描述的系统操作。"
+            success = True
+        except Exception as exc:
+            session = self._session
+            if session is None or session.closed:
+                self._health_operation_status = f"记录未能保存（{type(exc).__name__}）。"
+                success = False
+            else:
+                try:
+                    row = session.store.connection.execute(
+                        "SELECT note_kind, content, provenance FROM health_notes "
+                        "WHERE health_case_id = ? ORDER BY id DESC LIMIT 1", (int(case_id),)
+                    ).fetchone()
+                    if (row is not None and str(row["note_kind"]) == str(note_kind)
+                            and str(row["content"]) == str(content).strip()
+                            and str(row["provenance"]) == "manual"):
+                        self._health_operation_status = "记录写入后出现异常，但重新读取已核验目标内容。"
+                        success = True
+                    else:
+                        self._health_operation_status = f"记录未能保存（{type(exc).__name__}）；未执行外部操作。"
+                        success = False
+                except Exception:
+                    self._health_operation_status = "记录写入结果未知；请先刷新历史核验，不要重复提交。"
+                    success = False
+        self.changed.emit()
+        return success
+
+    def confirm_health_question_internal(self, case_id: int, note_id: int) -> bool:
+        if not self._enabled or self._closed:
+            self._health_operation_status = "当前会话未启用隔离设备实验；问题未确认。"
+            self.changed.emit()
+            return False
+        try:
+            result = self._ensure_session().confirm_health_question(case_id, note_id)
+            self._health_operation_status = (
+                "问题已确认并重新读取核验；这不表示设备已修复，也不会自动解决记录。"
+                if result == "confirmed" else
+                "该问题此前已确认；重新读取核验后未重复写入。"
+            )
+            success = True
+        except Exception as exc:
+            session = self._session
+            try:
+                row = session.store.connection.execute(
+                    "SELECT health_case_id, note_kind, resolved_at_utc FROM health_notes WHERE id = ?",
+                    (int(note_id),),
+                ).fetchone() if session is not None and not session.closed else None
+                if (row is not None and int(row["health_case_id"]) == int(case_id)
+                        and str(row["note_kind"]) == "question" and row["resolved_at_utc"]):
+                    self._health_operation_status = "确认操作后出现异常，但重新读取已核验问题状态。"
+                    success = True
+                else:
+                    self._health_operation_status = f"问题未能确认（{type(exc).__name__}）；记录状态未改变。"
+                    success = False
+            except Exception:
+                self._health_operation_status = "问题确认结果未知；请刷新核验，不要重复操作。"
+                success = False
+        self.changed.emit()
+        return success
+
+    def resolve_health_case_internal(self, case_id: int) -> bool:
+        if not self._enabled or self._closed:
+            self._health_operation_status = "当前会话未启用隔离设备实验；记录未解决。"
+            self.changed.emit()
+            return False
+        try:
+            result = self._ensure_session().resolve_health_case(case_id)
+            self._health_operation_status = (
+                "记录已标记为已解决并重新读取核验；未确认问题仍保留，设备未被诊断或修复。"
+                if result == "resolved" else
+                "该记录此前已解决；重新读取核验后未改写原解决时间。"
+            )
+            success = True
+        except Exception as exc:
+            session = self._session
+            try:
+                row = session.store.connection.execute(
+                    "SELECT status, resolved_at_utc FROM health_cases WHERE id = ?", (int(case_id),)
+                ).fetchone() if session is not None and not session.closed else None
+                if row is not None and str(row["status"]) == "resolved" and row["resolved_at_utc"]:
+                    self._health_operation_status = "操作后出现异常，但重新读取已核验记录已解决；未代表系统修复。"
+                    success = True
+                else:
+                    self._health_operation_status = f"记录未能标记为已解决（{type(exc).__name__}）。"
+                    success = False
+            except Exception:
+                self._health_operation_status = "记录解决结果未知；请刷新核验，不要重复操作。"
+                success = False
+        self.changed.emit()
+        return success
 
     @staticmethod
     def _freshness_label(state: str) -> str:
@@ -409,4 +525,3 @@ class DeviceMonitorBridge(QObject):
         if value is None:
             return "不可用"
         return f"{int(value) / (1024 ** 3):.1f} GiB"
-

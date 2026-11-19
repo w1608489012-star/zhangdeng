@@ -1,4 +1,5 @@
 import os
+import sqlite3
 from pathlib import Path
 import sys
 import tempfile
@@ -20,6 +21,7 @@ from PySide6.QtTest import QTest
 from command_nav_bridge import CommandNavigationBridge
 from device_history_bridge import DeviceHistoryBridge
 from device_monitor_bridge import DeviceMonitorBridge
+from domain.device_history import ReadOnlyLocalStore
 from file_rename_preview_bridge import FileRenamePreviewBridge
 from file_search_bridge import FileSearchBridge
 from file_task_history_bridge import FileTaskHistoryBridge
@@ -136,20 +138,38 @@ class DeviceCore02QmlTests(unittest.TestCase):
 
     def click_item(self, item):
         point = item.mapToScene(QPointF(item.width() / 2, item.height() / 2))
+        target_window = item.window() or self.window
         QTest.mouseClick(
-            self.window,
+            target_window,
             Qt.MouseButton.LeftButton,
             Qt.KeyboardModifier.NoModifier,
             QPoint(round(point.x()), round(point.y())),
         )
         QCoreApplication.processEvents()
 
+    def _health_database_snapshot(self):
+        store = ReadOnlyLocalStore.open_existing(self.database_path)
+        connection = store.connection
+        try:
+            cases = connection.execute(
+                "SELECT id, status, updated_at_utc, resolved_at_utc FROM health_cases ORDER BY id"
+            ).fetchall()
+            notes = connection.execute(
+                "SELECT id, health_case_id, note_kind, content, resolved_at_utc "
+                "FROM health_notes ORDER BY id"
+            ).fetchall()
+            return tuple(cases), tuple(notes)
+        finally:
+            store.close()
+
     def wait_history(self):
+        QCoreApplication.processEvents()
         deadline = time.monotonic() + 8
         while self.history.loading and time.monotonic() < deadline:
             QTest.qWait(5)
             QCoreApplication.processEvents()
-        self.assertFalse(self.history.loading, "history reader did not finish")
+        thread = self.history._thread
+        self.assertFalse(self.history.loading, f"history reader did not finish: status={self.history.status!r} pending_refresh={self.history._pending_refresh} pending_case={self.history._pending_case_id} thread_running={thread.isRunning() if thread else None}")
 
     def test_manual_record_visible_save_reread_detail_and_clear_on_tab_change(self):
         self.shell.navigate("device")
@@ -161,8 +181,13 @@ class DeviceCore02QmlTests(unittest.TestCase):
         title.setProperty("text", "风扇观察")
         self.find("deviceObservationDetails").setProperty("text", "空闲时听到合成测试风扇声。")
         self.find("deviceObservationNote").setProperty("text", "再次观察时声音仍存在。")
+        QCoreApplication.processEvents()
         save = self.find("deviceObservationSaveButton")
-        self.assertTrue(save.property("enabled"))
+        ancestors=[]; current=save
+        while current is not None:
+            ancestors.append((current.objectName(), current.isEnabled(), current.property("enabled")))
+            current=current.parentItem()
+        self.assertTrue(save.property("enabled"), f"mode={self.shell.deviceHistoryEnabled} loading={self.shell.deviceHistoryLoading} title_len={len(title.property('text'))} details_len={len(self.find('deviceObservationDetails').property('text'))} note_len={len(self.find('deviceObservationNote').property('text'))} ancestors={ancestors} formValid={save.property('formValid')} modeAllowsSave={save.property('modeAllowsSave')}")
         self.click_item(save)
 
         self.wait_history()
@@ -203,6 +228,104 @@ class DeviceCore02QmlTests(unittest.TestCase):
         self.assertFalse(default_history.loading)
         default_history.shutdown()
 
+    def test_trend_chart_positions_points_by_real_timestamps(self):
+        self.shell.navigate("device")
+        self.find("deviceSectionTabs").setProperty("currentIndex", 1)
+        QCoreApplication.processEvents()
+        chart = self.find("deviceCpuTrendChart")
+        chart.setProperty("renderEnabled", False)  # offscreen binding test, not rasterization
+        chart.setProperty("points", [
+            {"timestamp_epoch": 100.0, "timestamp_valid": True, "cpu_percent": 10.0,
+             "break_before_cpu_percent": False},
+            {"timestamp_epoch": 120.0, "timestamp_valid": True, "cpu_percent": 20.0,
+             "break_before_cpu_percent": False},
+            {"timestamp_epoch": 200.0, "timestamp_valid": True, "cpu_percent": 30.0,
+             "break_before_cpu_percent": False},
+        ])
+        QCoreApplication.processEvents()
+        positions = chart.property("normalizedTimePositions").toVariant()
+        self.assertEqual(len(positions), 3)
+        self.assertAlmostEqual(float(positions[0]), 0.0)
+        self.assertAlmostEqual(float(positions[1]), 0.2)
+        self.assertAlmostEqual(float(positions[2]), 1.0)
+        self.assertEqual(float(chart.property("timeRangeStart")), 100.0)
+        self.assertEqual(float(chart.property("timeRangeEnd")), 200.0)
+
+    def test_health_question_confirmation_cancel_and_resolution_are_separate(self):
+        self.shell.navigate("device")
+        self.find("deviceSectionTabs").setProperty("currentIndex", 2)
+        QCoreApplication.processEvents()
+        self.assertTrue(self.shell.saveDeviceObservation(
+            "合成问题记录", "性能观察", "观察到合成设备状态变化。", "初次人工观察。"
+        ))
+        self.wait_history()
+        detail = self.history.selectedHealthDetail
+        self.assertTrue(detail)
+        self.assertNotIn("id", detail["case"])
+
+        kind = self.find("deviceHealthNoteKind")
+        kind.setProperty("currentIndex", 3)
+        self.find("deviceHealthContinueNoteText").setProperty("text", "是否需要进一步观察？")
+        QCoreApplication.processEvents()
+        note_save = self.find("deviceHealthContinueNoteSaveButton")
+        self.assertTrue(note_save.property("enabled"),
+                        f"selected={self.history.selectedHealthToken!r} loading={self.history.loading} text_len={len(self.find('deviceHealthContinueNoteText').property('text'))}")
+        previous_status = self.shell.deviceHealthOperationStatus
+        note_save.clicked.emit()
+        QCoreApplication.processEvents()
+        self.assertNotEqual(self.shell.deviceHealthOperationStatus, previous_status,
+                            "QML note action did not reach the isolated write bridge")
+        self.wait_history()
+        detail = self.history.selectedHealthDetail
+        self.assertEqual(self.history.healthCases[0]["status"], "open")
+        self.assertIn("question", [note["note_kind"] for note in detail["notes"]],
+                      f"operation_status={self.shell.deviceHealthOperationStatus!r} history_status={self.history.status!r} notes={detail['notes']!r}")
+        question = next(note for note in detail["notes"] if note["note_kind"] == "question")
+        self.assertTrue(question["pending_confirmation"])
+        self.assertNotIn("id", question)
+        self.assertTrue(question["token"])
+
+        case_count_before = len(detail["notes"])
+        confirm_button = self.find("deviceHealthConfirmQuestionButton_" + question["token"])
+        before_cancel = self._health_database_snapshot()
+        confirm_button.clicked.emit()
+        QCoreApplication.processEvents()
+        confirm_dialog = self.find("deviceHealthConfirmQuestionDialog")
+        button_point = confirm_button.mapToScene(QPointF(confirm_button.width() / 2, confirm_button.height() / 2))
+        self.assertTrue(confirm_dialog.property("visible"),
+                        f"confirm button not activated y={button_point.y()} window={self.window.height()} scroll={self.find('deviceHealthVerticalScrollBar').property('position')} visible={confirm_button.isVisible()} enabled={confirm_button.isEnabled()}")
+        self.find("deviceHealthConfirmCancelButton").clicked.emit()
+        QCoreApplication.processEvents()
+        self.assertFalse(confirm_dialog.property("visible"))
+        self.assertEqual(self._health_database_snapshot(), before_cancel,
+                         "取消确认对话框不得改动 SQLite 事实")
+        self.assertEqual(len(self.history.selectedHealthDetail["notes"]), case_count_before)
+        pending = next(note for note in self.history.selectedHealthDetail["notes"]
+                       if note["note_kind"] == "question")
+        self.assertTrue(pending["pending_confirmation"])
+
+        self.find("deviceHealthConfirmQuestionButton_" + pending["token"]).clicked.emit()
+        QCoreApplication.processEvents()
+        self.find("deviceHealthConfirmAcceptButton").clicked.emit()
+        QCoreApplication.processEvents()
+        self.wait_history()
+        detail = self.history.selectedHealthDetail
+        confirmed = next(note for note in detail["notes"] if note["note_kind"] == "question")
+        self.assertFalse(confirmed["pending_confirmation"])
+        self.assertEqual(detail["case"]["status"], "open")
+
+        self.find("deviceHealthResolveCaseButton").clicked.emit()
+        QCoreApplication.processEvents()
+        self.assertTrue(self.find("deviceHealthResolveCaseDialog").property("visible"))
+        self.find("deviceHealthResolveAcceptButton").clicked.emit()
+        QCoreApplication.processEvents()
+        self.wait_history()
+        detail = self.history.selectedHealthDetail
+        self.assertEqual(detail["case"]["status"], "resolved")
+        self.assertFalse(next(note for note in detail["notes"] if note["note_kind"] == "question")
+                         ["pending_confirmation"])
+        self.assertIn("已解决", detail["case"]["status_label"])
+
     def test_trend_panel_renders_real_v1_summary_and_keeps_missing_values_as_gaps(self):
         base = datetime(2026, 11, 18, tzinfo=timezone.utc)
         store = LocalStore(self.database_path)
@@ -226,6 +349,9 @@ class DeviceCore02QmlTests(unittest.TestCase):
         )
         self.shell.attach_device_history(self.history)
         self.shell.navigate("device")
+        # Offscreen tests verify data/axis bindings, not Canvas rasterization.
+        for chart_name in ("deviceCpuTrendChart", "deviceMemoryTrendChart", "deviceFrequencyTrendChart"):
+            self.find(chart_name).setProperty("renderEnabled", False)
         self.find("deviceSectionTabs").setProperty("currentIndex", 1)
         self.wait_history()
 

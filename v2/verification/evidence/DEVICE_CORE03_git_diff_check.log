@@ -1,0 +1,1 @@
+git diff --check: PASS; no whitespace errors in the intended DEVICE-CORE03 paths.

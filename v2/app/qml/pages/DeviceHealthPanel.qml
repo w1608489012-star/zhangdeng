@@ -9,7 +9,9 @@ Item {
     objectName: "deviceHealthPanel"
 
     ScrollView {
+        objectName: "deviceHealthScrollView"
         anchors.fill: parent
+        ScrollBar.vertical: ScrollBar { objectName: "deviceHealthVerticalScrollBar" }
         clip: true
         contentWidth: availableWidth
 
@@ -111,18 +113,19 @@ Item {
                     Button {
                         objectName: "deviceObservationSaveButton"
                         text: "保存观察记录"
-                        enabled: shell.deviceHistoryEnabled && !shell.deviceHistoryLoading
-                            && titleField.text.trim().length > 0
+                        property bool formValid: titleField.text.trim().length > 0
                             && detailsField.text.trim().length > 0
                             && noteField.text.trim().length > 0
+                        property bool modeAllowsSave: shell.deviceHistoryEnabled && !shell.deviceHistoryLoading
+                        enabled: modeAllowsSave && formValid
                         onClicked: {
-                            const id = shell.saveDeviceObservation(
+                            const saved = shell.saveDeviceObservation(
                                 titleField.text,
                                 categoryBox.currentText,
                                 detailsField.text,
                                 noteField.text
                             )
-                            if (id > 0 && shell.deviceHealthOperationStatus.indexOf("人工观察与笔记已写入") === 0) {
+                            if (saved) {
                                 titleField.text = ""
                                 detailsField.text = ""
                                 noteField.text = ""
@@ -267,6 +270,14 @@ Item {
                             anchors.fill: parent
                             anchors.margins: 8
                             Label {
+                                text: modelData.kind_label + (modelData.pending_confirmation ? " · 待确认" : "")
+                                    + (modelData.note_kind === "question" && modelData.resolved_at_utc ? " · 已确认" : "")
+                                color: modelData.pending_confirmation ? Theme.Palette.warningText : Theme.Palette.cardInk
+                                font.pixelSize: 9
+                                font.weight: Font.DemiBold
+                                Layout.fillWidth: true
+                            }
+                            Label {
                                 text: modelData.content
                                 color: Theme.Palette.textPrimary
                                 font.pixelSize: 10
@@ -276,10 +287,22 @@ Item {
                             Label {
                                 text: _provenance(modelData.provenance) + " · " + modelData.evidence_source
                                     + " · " + modelData.created_at_utc + " UTC"
+                                    + (modelData.resolved_at_utc ? " · 确认时间 " + modelData.resolved_at_utc + " UTC" : "")
                                 color: Theme.Palette.textSubtle
                                 font.pixelSize: 9
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
+                            }
+                            Button {
+                                objectName: "deviceHealthConfirmQuestionButton_" + modelData.token
+                                visible: modelData.pending_confirmation === true
+                                text: "确认这条问题"
+                                onClicked: {
+                                    confirmQuestionDialog.caseToken = shell.deviceHealthSelectedToken
+                                    confirmQuestionDialog.noteToken = modelData.token
+                                    confirmQuestionDialog.questionText = modelData.content
+                                    confirmQuestionDialog.open()
+                                }
                             }
                         }
                     }
@@ -290,6 +313,64 @@ Item {
                     color: Theme.Palette.textSubtle
                     font.pixelSize: 10
                     Layout.fillWidth: true
+                }
+                SectionCard {
+                    objectName: "deviceHealthContinueNoteCard"
+                    visible: (shell.deviceHealthDetail.case || ({})).status !== "resolved"
+                    Layout.fillWidth: true
+                    title: "继续记录"
+                    subtitle: "记录人工观察、处理动作、结果或待确认问题；不会代你执行处理动作。"
+                    ComboBox {
+                        id: noteKindBox
+                        objectName: "deviceHealthNoteKind"
+                        Layout.fillWidth: true
+                        model: ["继续观察", "处理动作", "处理结果", "待确认问题"]
+                    }
+                    TextArea {
+                        id: continueNoteText
+                        objectName: "deviceHealthContinueNoteText"
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 72
+                        placeholderText: "填写本次人工记录"
+                        wrapMode: TextEdit.Wrap
+                        selectByMouse: true
+                        onTextChanged: if (text.length > 4000) text = text.slice(0, 4000)
+                    }
+                    Button {
+                        objectName: "deviceHealthContinueNoteSaveButton"
+                        text: "添加记录"
+                        enabled: shell.deviceHistoryEnabled && !shell.deviceHistoryLoading
+                            && shell.deviceHealthSelectedToken.length > 0
+                            && continueNoteText.text.trim().length > 0
+                        onClicked: {
+                            const kinds = ["observation", "action", "result", "question"]
+                            if (shell.addDeviceHealthNote(
+                                    shell.deviceHealthSelectedToken,
+                                    kinds[noteKindBox.currentIndex], continueNoteText.text))
+                                continueNoteText.text = ""
+                        }
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: (shell.deviceHealthDetail.case || ({})).status !== "resolved"
+                    Button {
+                        objectName: "deviceHealthResolveCaseButton"
+                        text: "标记记录已解决"
+                        onClicked: {
+                            resolveHealthCaseDialog.caseToken = shell.deviceHealthSelectedToken
+                            resolveHealthCaseDialog.pendingQuestions = (shell.deviceHealthDetail.notes || [])
+                                .filter(function(note) { return note.pending_confirmation }).length
+                            resolveHealthCaseDialog.open()
+                        }
+                    }
+                    Label {
+                        text: "此操作仅更新记录状态，不表示设备已修复。"
+                        color: Theme.Palette.textMuted
+                        font.pixelSize: 9
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
                 }
                 Label {
                     text: "关联监测记录"
@@ -312,11 +393,84 @@ Item {
                     }
                 }
                 Label {
-                    text: "本批未执行诊断或确认；如详情中出现已有诊断记录，只表示数据库中已有事实。"
+                    text: "问题确认只标记问题已确认，不代表设备已修复；解决记录也不等于设备健康已证实。"
                     color: Theme.Palette.warningText
                     font.pixelSize: 10
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: confirmQuestionDialog
+        objectName: "deviceHealthConfirmQuestionDialog"
+        title: "确认这条问题？"
+        modal: true
+        property string caseToken: ""
+        property string noteToken: ""
+        property string questionText: ""
+        width: Math.min(420, root.width - 32)
+        Label {
+            text: "问题：" + confirmQuestionDialog.questionText
+                + "\n\n确认只改变这条问题记录的确认状态，不代表设备已修复，也不会自动解决所属健康记录。"
+            wrapMode: Text.Wrap
+            width: parent ? parent.width : 360
+        }
+        footer: RowLayout {
+            spacing: 8
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "deviceHealthConfirmCancelButton"
+                text: "暂不确认"
+                onClicked: confirmQuestionDialog.close()
+            }
+            Button {
+                objectName: "deviceHealthConfirmAcceptButton"
+                text: "确认问题"
+                highlighted: true
+                onClicked: {
+                    shell.confirmDeviceHealthQuestion(
+                        confirmQuestionDialog.caseToken, confirmQuestionDialog.noteToken)
+                    confirmQuestionDialog.close()
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: resolveHealthCaseDialog
+        objectName: "deviceHealthResolveCaseDialog"
+        title: "标记这条记录已解决？"
+        modal: true
+        property string caseToken: ""
+        property int pendingQuestions: 0
+        width: Math.min(420, root.width - 32)
+        Label {
+            text: "这只会更新健康记录的历史状态，不会执行系统修复或证明设备健康。"
+                + (resolveHealthCaseDialog.pendingQuestions > 0
+                    ? "\n\n当前仍有 " + resolveHealthCaseDialog.pendingQuestions
+                        + " 条问题未确认，它们会继续保持待确认。"
+                    : "")
+            wrapMode: Text.Wrap
+            width: parent ? parent.width : 360
+        }
+        footer: RowLayout {
+            spacing: 8
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "deviceHealthResolveCancelButton"
+                text: "保留记录"
+                onClicked: resolveHealthCaseDialog.close()
+            }
+            Button {
+                objectName: "deviceHealthResolveAcceptButton"
+                text: "标记已解决"
+                highlighted: true
+                onClicked: {
+                    shell.resolveDeviceHealthCase(resolveHealthCaseDialog.caseToken)
+                    resolveHealthCaseDialog.close()
                 }
             }
         }
@@ -329,4 +483,3 @@ Item {
         return "来源未知"
     }
 }
-

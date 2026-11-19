@@ -49,6 +49,8 @@ _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
 
 class ShellBridge(QObject):
     changed = Signal()
+    currentPageChanged = Signal()
+    deviceHistoryChanged = Signal()
 
     def __init__(self, session_mode: SessionMode = "demo"):
         super().__init__()
@@ -78,7 +80,7 @@ class ShellBridge(QObject):
     def sidebarModeNotice(self) -> str:
         return _SESSION_MODE_COPY[self._session_mode][2]
 
-    @Property(str, notify=changed)
+    @Property(str, notify=currentPageChanged)
     def currentPage(self) -> str:
         return self._current_page
 
@@ -231,43 +233,43 @@ class ShellBridge(QObject):
     def deviceProfileFacts(self) -> list[dict[str, str]]:
         return self._device_monitor.profileFacts if self._device_monitor is not None else []
 
-    @Property(bool, notify=changed)
+    @Property(bool, notify=deviceHistoryChanged)
     def deviceHistoryEnabled(self) -> bool:
         return bool(self._device_history and self._device_history.enabled)
 
-    @Property(bool, notify=changed)
+    @Property(bool, notify=deviceHistoryChanged)
     def deviceHistoryLoading(self) -> bool:
         return bool(self._device_history and self._device_history.loading)
 
-    @Property(str, notify=changed)
+    @Property(str, notify=deviceHistoryChanged)
     def deviceHistoryStatus(self) -> str:
         return self._device_history.status if self._device_history is not None else "当前会话未启用设备历史。"
 
-    @Property(str, notify=changed)
+    @Property(str, notify=deviceHistoryChanged)
     def deviceHistorySourceLabel(self) -> str:
         return self._device_history.sourceLabel if self._device_history is not None else "当前模式未启用设备历史"
 
-    @Property("QVariantMap", notify=changed)
+    @Property("QVariantMap", notify=deviceHistoryChanged)
     def deviceTrendSummary(self) -> dict:
         return self._device_history.trendSummary if self._device_history is not None else {}
 
-    @Property("QVariantList", notify=changed)
+    @Property("QVariantList", notify=deviceHistoryChanged)
     def deviceHealthCases(self) -> list[dict]:
         return self._device_history.healthCases if self._device_history is not None else []
 
-    @Property(bool, notify=changed)
+    @Property(bool, notify=deviceHistoryChanged)
     def deviceHistorySummaryLimited(self) -> bool:
         return bool(self._device_history and self._device_history.healthCasesLimited)
 
-    @Property(bool, notify=changed)
+    @Property(bool, notify=deviceHistoryChanged)
     def deviceHistoryDataFresh(self) -> bool:
         return bool(self._device_history and self._device_history.dataFresh)
 
-    @Property("QVariantMap", notify=changed)
+    @Property("QVariantMap", notify=deviceHistoryChanged)
     def deviceHealthDetail(self) -> dict:
         return self._device_history.selectedHealthDetail if self._device_history is not None else {}
 
-    @Property(str, notify=changed)
+    @Property(str, notify=deviceHistoryChanged)
     def deviceHealthSelectedToken(self) -> str:
         return self._device_history.selectedHealthToken if self._device_history is not None else ""
 
@@ -282,18 +284,23 @@ class ShellBridge(QObject):
     def attach_device_history(self, history) -> None:
         if self._device_history is not None and self._device_history is not history:
             try:
-                self._device_history.changed.disconnect(self.changed.emit)
+                self._device_history.changed.disconnect(self.deviceHistoryChanged.emit)
             except (RuntimeError, TypeError):
                 pass
         self._device_history = history
         if history is not None:
-            history.changed.connect(self.changed.emit)
+            history.changed.connect(self.deviceHistoryChanged.emit)
         self.changed.emit()
 
     @Slot()
     def refreshDeviceHistory(self) -> None:
         if self._device_history is not None:
             self._device_history.refresh()
+
+    @Slot(bool)
+    def setDeviceHistoryPageActive(self, active: bool) -> None:
+        if self._device_history is not None:
+            self._device_history.setHistoryPageActive(active)
 
     @Slot(str)
     def selectDeviceHealthCase(self, token: str) -> None:
@@ -305,19 +312,78 @@ class ShellBridge(QObject):
         if self._device_history is not None:
             self._device_history.clearHealthDetail()
 
-    @Slot(str, str, str, str, result=int)
+    @Slot(str, str, str, str, result=bool)
     def saveDeviceObservation(
         self, title: str, category: str, details: str, observation_note: str
-    ) -> int:
+    ) -> bool:
         if self._device_monitor is None:
-            return 0
-        case_id = self._device_monitor.createManualObservation(
+            return False
+        success = self._device_monitor.createManualObservation(
             title, category, details, observation_note
         )
-        if case_id > 0 and self._device_history is not None:
+        case_id = self._device_monitor.take_last_created_case_id()
+        if case_id is not None and self._device_history is not None:
             self._device_history.refresh_after_save(case_id)
         self.changed.emit()
-        return case_id
+        return success
+
+    @Slot(str, str, str, result=bool)
+    def addDeviceHealthNote(self, case_token: str, note_kind: str, content: str) -> bool:
+        case_id = (
+            self._device_history.case_id_for_token(case_token)
+            if self._device_history is not None else None
+        )
+        if case_id is None or self._device_monitor is None:
+            if self._device_monitor is not None:
+                self._device_monitor.report_health_operation_status(
+                    "所选记录已过期或未读入详情；没有添加笔记，请重新选择后重试。"
+                )
+            self.changed.emit()
+            return False
+        success = self._device_monitor.append_health_note_internal(case_id, note_kind, content)
+        if success and self._device_history is not None:
+            self._device_history.refresh_after_save(case_id)
+        self.changed.emit()
+        return success
+
+    @Slot(str, str, result=bool)
+    def confirmDeviceHealthQuestion(self, case_token: str, note_token: str) -> bool:
+        identity = (
+            self._device_history.note_id_for_token(case_token, note_token)
+            if self._device_history is not None else None
+        )
+        if identity is None or self._device_monitor is None:
+            if self._device_monitor is not None:
+                self._device_monitor.report_health_operation_status(
+                    "问题或记录选择已过期；没有写入。请重新读取详情。"
+                )
+            self.changed.emit()
+            return False
+        note_id, case_id = identity
+        success = self._device_monitor.confirm_health_question_internal(case_id, note_id)
+        if success and self._device_history is not None:
+            self._device_history.refresh_after_save(case_id)
+        self.changed.emit()
+        return success
+
+    @Slot(str, result=bool)
+    def resolveDeviceHealthCase(self, case_token: str) -> bool:
+        case_id = (
+            self._device_history.case_id_for_token(case_token)
+            if self._device_history is not None else None
+        )
+        if case_id is None or self._device_monitor is None:
+            if self._device_monitor is not None:
+                self._device_monitor.report_health_operation_status(
+                    "所选记录已过期；没有修改状态。请重新读取详情。"
+                )
+            self.changed.emit()
+            return False
+        success = self._device_monitor.resolve_health_case_internal(case_id)
+        if success and self._device_history is not None:
+            self._device_history.refresh_after_save(case_id)
+        self.changed.emit()
+        return success
 
     def attach_device_monitor(self, monitor) -> None:
         if self._device_monitor is not None and self._device_monitor is not monitor:
@@ -361,6 +427,7 @@ class ShellBridge(QObject):
             if not self._navigation_guard():
                 return False
         self._current_page = route
+        self.currentPageChanged.emit()
         self.changed.emit()
         return True
 

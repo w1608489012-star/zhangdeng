@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sqlite3
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable
 from urllib.parse import quote
@@ -20,6 +21,8 @@ MAX_HEALTH_NOTES = 100
 MAX_CASE_OCCURRENCES = 100
 MAX_CANDIDATE_EVENTS = 50
 MAX_EVENT_DAYS = 90
+MAX_TREND_POINTS = 1000
+_TREND_METRICS = ("cpu_percent", "cpu_frequency_ghz", "memory_percent")
 
 
 class BoundedRows:
@@ -130,6 +133,11 @@ class DeviceHistoryService:
             raw = analyzer.summarize()
             event_total = int(raw["event_count"])
             event_days = dict(raw["event_distribution_by_day"])
+            sample_series = _chart_series(
+                store.iter_samples(),
+                int(raw["sample_count"]),
+                self.sample_interval_seconds,
+            )
             event_days_limited = len(event_days) >= MAX_EVENT_DAYS and event_total > sum(event_days.values())
             cases = store.health_cases()
             visible_cases = list(cases.rows)
@@ -141,10 +149,14 @@ class DeviceHistoryService:
                     "memory_percent", "missing_counts", "invalid_counts",
                     "missing_reasons", "gap_count", "largest_gap_seconds",
                     "power_counts", "power_change_count", "power_changes",
-                    "power_changes_limited", "sample_series", "sample_series_limited",
+                    "power_changes_limited", "sample_series_limited",
                     "event_count", "events_limited",
                 )
             }
+            summary["sample_series"] = sample_series
+            summary["sample_series_count"] = len(sample_series)
+            summary["time_axis_zone"] = "UTC"
+            summary["gap_threshold_seconds"] = self.sample_interval_seconds * 1.5
             summary["event_count"] = event_total
             summary["event_distribution_by_day"] = event_days
             summary["event_distribution_limited"] = event_days_limited
@@ -212,6 +224,74 @@ class DeviceHistoryService:
                 store.close()
 
 
+def _chart_series(rows: Iterable[sqlite3.Row], sample_count: int, interval: int) -> list[dict]:
+    """Build at most 1,000 real-time points with raw-stream discontinuities preserved."""
+    total = max(0, int(sample_count))
+    slots = min(total, MAX_TREND_POINTS)
+    if not slots:
+        return []
+    targets = {
+        (0 if slots == 1 else round(slot * (total - 1) / (slots - 1))): slot
+        for slot in range(slots)
+    }
+    selected: list[dict] = []
+    pending_break = {metric: False for metric in _TREND_METRICS}
+    previous_time: datetime | None = None
+    gap_limit = max(1, int(interval)) * 1.5
+
+    for index, row in enumerate(rows):
+        raw_time = str(row["collected_at_utc"] or "")
+        timestamp_epoch: float | None = None
+        try:
+            parsed = datetime.fromisoformat(raw_time)
+            if parsed.tzinfo is not None:
+                timestamp_epoch = parsed.astimezone(timezone.utc).timestamp()
+        except (TypeError, ValueError, OverflowError):
+            parsed = None
+
+        edge_break = timestamp_epoch is None
+        if parsed is not None and previous_time is not None:
+            delta = (parsed - previous_time).total_seconds()
+            edge_break = edge_break or delta <= 0 or delta > gap_limit
+        if previous_time is None and index > 0:
+            edge_break = True
+
+        values = {
+            "cpu_percent": _bounded_number(row["cpu_percent"], 0.0, 100.0),
+            "cpu_frequency_ghz": _bounded_number(row["cpu_frequency_ghz"], 0.1, 10.0),
+            "memory_percent": _bounded_number(row["memory_percent"], 0.0, 100.0),
+        }
+        for metric, value in values.items():
+            pending_break[metric] = pending_break[metric] or edge_break or value is None
+
+        if index in targets:
+            point = {
+                "time": raw_time,
+                "timestamp_epoch": timestamp_epoch,
+                "timestamp_valid": timestamp_epoch is not None,
+                "power_state": str(row["power_state"]),
+            }
+            for metric, value in values.items():
+                point[metric] = value
+                point[f"break_before_{metric}"] = bool(pending_break[metric])
+                # A selected missing value must also break the segment after itself.
+                pending_break[metric] = value is None
+            selected.append(point)
+        previous_time = parsed
+
+    return selected
+
+
+def _bounded_number(value: object, minimum: float, maximum: float) -> float | None:
+    if value is None:
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return number if minimum <= number <= maximum else None
+
+
 def _validate_case_id(value: int) -> int:
     if isinstance(value, bool):
         raise ValueError("健康记录身份无效")
@@ -250,6 +330,9 @@ def _case_detail_item(row: sqlite3.Row) -> dict:
 
 def _note_item(row: sqlite3.Row) -> dict:
     return {
+        # Internal identity; DeviceHistoryBridge must replace it with an opaque token
+        # before crossing into QML.
+        "id": int(row["id"]),
         "note_kind": str(row["note_kind"]),
         "content": str(row["content"]),
         "provenance": str(row["provenance"]),
