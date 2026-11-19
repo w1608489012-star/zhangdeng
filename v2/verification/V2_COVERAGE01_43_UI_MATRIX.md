@@ -78,3 +78,15 @@ DEVICE-CORE04 更新：本批实现本地只读自检与受控诊断包、设备
 - MMLR 分层定义：v2-construction-mmlr-standard01 @ 6c77e96a104cd29ed2f2178cbd5e1c947adfde02，v2/construction/V2_MMLR_CONSTRUCTION_STANDARD.md（blob e4367b216ea7667cfedf1a53b1fe693333b93967）。
 
 本表是覆盖审计，不是批准的最终导航/布局，不新增页面要求，也不宣布 V2 完成。
+
+## DEVICE-CORE-CLOSURE01 更新（2026-11-19）
+
+源：`v2-device-core-closure01` @ `828f8f3aacb71221d0ab59bbf916dc866f942dec`；产品基线 `v2-device-core04` @ `9e765025119fcabcd1437372d8d1f968ba4d0060`。本批仅收口已有设备功能。
+
+- 设备历史/健康、自检与报告的 Model 程序性安全复核已运行；隔离测试覆盖输出所有权、实际报告摘要指纹、健康记录完整对象提交核验和页面生命周期。
+- Material 沿用现有微光页面，未重新设计。Lighting 对过期预览、未知写入结果、离页旧确认及趋势采样截断均有真实程序状态反馈。
+- Rendering：未获可见桌面授权，本批无真实窗口、截图、尺寸/DPI或键盘验收；离屏 QML 仅作为程序性验证。设备页面人工渲染维持 `BLOCKED / NOT_RUN`。
+- 本批 V2 全量 292 PASS / 4 SKIP；相关 V1 168 PASS / 1 SKIP；V09 50 PASS / 30 SKIP。跳过原因和具体路径见 `v2/construction/DEVICE_CORE_CLOSURE01_REPORT.md` 及 evidence。43 个 UI 稳定 ID 不变。
+- CD-02/03/04 与 CD-07 已按隔离程序证据关闭；CD-05、PR-01/02/03/04、DG-01 仍保留治理责任。V03B 继续 `UNRESOLVED`，FILE-CORE03 继续 `LOCKED`。
+
+本批报告：`v2/construction/DEVICE_CORE_CLOSURE01_REPORT.md`。旧 43 行矩阵及原设计来源保留。

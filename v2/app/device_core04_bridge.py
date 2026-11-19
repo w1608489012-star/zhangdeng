@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import threading
+import secrets
 
 from PySide6.QtCore import QObject, Property, QRunnable, QThreadPool, QTimer, Qt, Signal, Slot
 
@@ -44,6 +45,7 @@ class DeviceCore04Bridge(QObject):
         self._adapter = adapter
         self._enabled = adapter is not None
         self._closed = False
+        self._page_active = True
         self._pool = QThreadPool(self)
         self._pool.setMaxThreadCount(1)
         self._cancel_event = threading.Event()
@@ -57,6 +59,7 @@ class DeviceCore04Bridge(QObject):
         self._state = "idle"
         self._status = self._mode_notice()
         self._diagnostic_snapshot = None
+        self._diagnostic_snapshot_token = ""
         self._diagnostic_checks: list[dict] = []
         self._diagnostic_summary: dict = {}
         self._diagnostic_package_status = "尚未生成诊断包。"
@@ -76,6 +79,18 @@ class DeviceCore04Bridge(QObject):
     @Property(bool, notify=changed)
     def enabled(self):
         return self._enabled
+
+    @Property(bool, notify=changed)
+    def pageActive(self):
+        return self._page_active
+
+    @Property(str, notify=changed)
+    def diagnosticSnapshotToken(self):
+        return self._diagnostic_snapshot_token
+
+    @Property(str, notify=changed)
+    def healthReportPreviewToken(self):
+        return self._health_preview_token
 
     @Property(bool, notify=changed)
     def busy(self):
@@ -143,6 +158,7 @@ class DeviceCore04Bridge(QObject):
         if not self._enabled or self._closed or self._busy:
             return False
         self._diagnostic_snapshot = None
+        self._diagnostic_snapshot_token = ""
         self._diagnostic_checks = []
         self._diagnostic_summary = {}
         self._diagnostic_package_status = "本次自检结果尚未生成诊断包。"
@@ -190,7 +206,13 @@ class DeviceCore04Bridge(QObject):
 
     @Slot(bool)
     def createDiagnosticPackage(self, confirmed):
-        if not self._enabled or self._closed or self._diagnostic_snapshot is None:
+        self.createDiagnosticPackageForToken(self._diagnostic_snapshot_token, confirmed)
+
+    @Slot(str, bool)
+    def createDiagnosticPackageForToken(self, token, confirmed):
+        if (not self._enabled or self._closed or not self._page_active
+                or not token or token != self._diagnostic_snapshot_token
+                or self._diagnostic_snapshot is None):
             self._diagnostic_package_status = "尚无可导出的自检结果。"
             self.changed.emit()
             return
@@ -202,17 +224,28 @@ class DeviceCore04Bridge(QObject):
             result = self._adapter.export_diagnostic_package(
                 self._diagnostic_snapshot, confirmed=True,
             )
+            self._diagnostic_snapshot_token = ""
             self._diagnostic_package_status = (
                 f"{result['status']} 文件 {result['filename']}，{result['sizeBytes']} 字节，"
                 f"SHA-256 {result['sha256']}。"
             )
         except Exception as exc:
-            self._diagnostic_package_status = f"诊断包未能生成（{type(exc).__name__}）；未上传文件。"
+            self._diagnostic_snapshot_token = ""
+            self._diagnostic_package_status = (
+                "输出清理状态未知；未能证明文件仍属于本次操作，请勿重复确认，保留本次隔离目录待检查。"
+                if type(exc).__name__ == "OutputCleanupUnverified" else
+                f"诊断包未能生成（{type(exc).__name__}）；未上传文件。"
+            )
         self.changed.emit()
 
     @Slot(bool)
     def createHealthReport(self, confirmed):
-        if not self._enabled or self._closed or not self._health_preview_token:
+        self.createHealthReportForToken(self._health_preview_token, confirmed)
+
+    @Slot(str, bool)
+    def createHealthReportForToken(self, token, confirmed):
+        if (not self._enabled or self._closed or not self._page_active
+                or not token or token != self._health_preview_token):
             self._health_report_status = "没有有效的健康报告预览；请重新预览。"
             self.changed.emit()
             return
@@ -222,7 +255,7 @@ class DeviceCore04Bridge(QObject):
             return
         try:
             result = self._adapter.export_health_report(
-                self._health_preview_token, confirmed=True,
+                token, confirmed=True,
             )
             self._health_preview_token = ""
             self._health_report_status = (
@@ -233,8 +266,10 @@ class DeviceCore04Bridge(QObject):
             self._health_preview_token = ""
             self._health_preview = {}
             self._health_report_status = (
-                "报告预览已过期或输出失败；没有覆盖文件，请重新预览后再试。"
+                "报告预览已过期或无法核验；没有写入输出，请重新预览。"
                 if isinstance(exc, ValueError) else
+                "输出清理状态未知；未能证明文件仍属于本次操作，请勿重复确认，保留本次隔离目录待检查。"
+                if type(exc).__name__ == "OutputCleanupUnverified" else
                 f"离线健康报告未能生成（{type(exc).__name__}）。"
             )
         self.changed.emit()
@@ -257,7 +292,19 @@ class DeviceCore04Bridge(QObject):
         self._signals = None
         self._queued_result = None
         self._busy = False
-        if payload is None:
+        if not self._page_active and payload is not None and not payload[4]:
+            _request, kind, result, _error_type, _cancelled = payload
+            if kind == "health_report" and isinstance(result, tuple) and self._adapter is not None:
+                invalidate = getattr(self._adapter, "invalidate_health_report_preview", None)
+                if invalidate is not None:
+                    invalidate(result[0])
+            self._health_preview_token = ""
+            self._health_preview = {}
+            self._diagnostic_snapshot = None
+            self._diagnostic_snapshot_token = ""
+            self._state = "cancelled"
+            self._status = "已离开设备自检页；本次只读结果未保留，对话框不会重新打开。"
+        elif payload is None:
             self._state = "unknown"
             self._status = "读取结束但未取得结果；请重新运行检查。"
         else:
@@ -286,6 +333,7 @@ class DeviceCore04Bridge(QObject):
             self._status = "自检没有返回可核验结果。"
             return
         self._diagnostic_snapshot = snapshot
+        self._diagnostic_snapshot_token = secrets.token_hex(16)
         document = snapshot.to_export_document()
         self._diagnostic_checks = [
             {
@@ -313,6 +361,25 @@ class DeviceCore04Bridge(QObject):
             "missingTables": database.get("missing_tables"),
             "deviceState": document.get("device_state", "unknown"),
         }
+
+    @Slot(bool)
+    def setPageActive(self, active):
+        active = bool(active)
+        if self._closed or active == self._page_active:
+            return
+        self._page_active = active
+        if not active:
+            if self._health_preview_token and self._adapter is not None:
+                self._adapter.invalidate_health_report_preview(self._health_preview_token)
+            self._health_preview_token = ""
+            self._health_preview = {}
+            self._diagnostic_snapshot = None
+            self._diagnostic_snapshot_token = ""
+            if self._busy:
+                self.cancel()
+            self._diagnostic_package_status = "已离开设备自检页；需重新自检后才能创建诊断包。"
+            self._health_report_status = "已离开设备自检页；报告预览已失效，请重新预览。"
+        self.changed.emit()
 
     @Slot(result=bool)
     def shutdown(self):

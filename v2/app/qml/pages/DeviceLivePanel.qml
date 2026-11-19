@@ -6,7 +6,7 @@ import "../theme" as Theme
 
 Item {
     id: root
-    objectName: "devicePage"
+    objectName: "deviceLivePanel"
 
     ScrollView {
         id: scroll

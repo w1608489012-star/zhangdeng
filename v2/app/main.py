@@ -84,6 +84,8 @@ def main() -> int:
         parser.error("--dev-plan-lab requires --dev-isolated-db")
     if options.dev_file_lab and not options.dev_isolated_db:
         parser.error("--dev-file-lab requires --dev-isolated-db")
+    if options.dev_device_lab and not options.dev_isolated_db:
+        parser.error("--dev-device-lab requires --dev-isolated-db")
     if sum((bool(options.dev_file_lab), bool(options.dev_plan_lab), bool(options.dev_device_lab))) > 1:
         parser.error("--dev-file-lab, --dev-plan-lab and --dev-device-lab are mutually exclusive")
     session_mode = resolve_session_mode(

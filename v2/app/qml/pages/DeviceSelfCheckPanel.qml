@@ -7,6 +7,8 @@ import "../theme" as Theme
 Item {
     id: root
     objectName: "deviceSelfCheckPanel"
+    property string diagnosticConfirmationToken: ""
+    property string healthConfirmationToken: ""
 
     function metricLine(name, valid, missing, average, minimum, maximum, unit) {
         const valueText = valid > 0 && average !== null && average !== undefined
@@ -22,8 +24,9 @@ Item {
         modal: true
         title: "创建脱敏诊断包？"
         standardButtons: Dialog.Ok | Dialog.Cancel
-        onAccepted: deviceCore04.createDiagnosticPackage(true)
-        onRejected: deviceCore04.createDiagnosticPackage(false)
+        onOpened: root.diagnosticConfirmationToken = deviceCore04.diagnosticSnapshotToken
+        onAccepted: deviceCore04.createDiagnosticPackageForToken(root.diagnosticConfirmationToken, true)
+        onRejected: deviceCore04.createDiagnosticPackageForToken(root.diagnosticConfirmationToken, false)
         contentItem: ColumnLayout {
             width: Math.min(root.width - 48, 520)
             Label {
@@ -55,8 +58,9 @@ Item {
         modal: true
         title: "生成离线设备健康报告？"
         standardButtons: Dialog.Ok | Dialog.Cancel
-        onAccepted: deviceCore04.createHealthReport(true)
-        onRejected: deviceCore04.createHealthReport(false)
+        onOpened: root.healthConfirmationToken = deviceCore04.healthReportPreviewToken
+        onAccepted: deviceCore04.createHealthReportForToken(root.healthConfirmationToken, true)
+        onRejected: deviceCore04.createHealthReportForToken(root.healthConfirmationToken, false)
         contentItem: Label {
             width: Math.min(root.width - 48, 520)
             text: "报告仅包含有界趋势、缺测与空档汇总、设备事实来源时间及健康记录状态。"
@@ -263,5 +267,22 @@ Item {
                 }
             }
         }
+    }
+
+    Connections {
+        target: deviceCore04
+        function onChanged() {
+            if (!deviceCore04.pageActive) {
+                packageConfirm.close()
+                healthConfirm.close()
+                root.diagnosticConfirmationToken = ""
+                root.healthConfirmationToken = ""
+            }
+        }
+    }
+
+    Component.onDestruction: {
+        packageConfirm.close()
+        healthConfirm.close()
     }
 }

@@ -110,7 +110,8 @@ Item {
                     Layout.fillWidth: true
                 }
                 Label {
-                    visible: shell.deviceHistorySummaryLimited
+                    objectName: "deviceTrendSampleLimitNotice"
+                    visible: Boolean(shell.deviceTrendSummary.sample_series_limited)
                     text: "图表仅展示均匀抽样的有限点；统计仍基于完整隔离会话历史。"
                     color: Theme.Palette.textSubtle
                     font.pixelSize: 10

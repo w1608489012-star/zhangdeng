@@ -1,0 +1,114 @@
+COMMAND=python -m pytest v2/app/tests -q (initial RED run before final fixes; local paths omitted)
+COMMAND=python -m pytest v2/app/tests -q (initial RED run; before final fixes)
+........................................................F............... [ 24%]
+....F.F...........s...........................................s......... [ 49%]
+........................................................................ [ 74%]
+........................................................................ [ 98%]
+...                                                                      [100%]
+================================== FAILURES ===================================
+_ DeviceCore03RedTests.test_bridge_rechecks_commit_after_errors_without_duplicate_write _
+
+self = <test_device_core03.DeviceCore03RedTests testMethod=test_bridge_rechecks_commit_after_errors_without_duplicate_write>
+
+    def test_bridge_rechecks_commit_after_errors_without_duplicate_write(self):
+        monitor = DeviceMonitorBridge(
+            enabled=True, database_path=self.database, sampler_factory=lambda: None
+        )
+        try:
+            self.assertTrue(monitor.createManualObservation("Synthetic", "Other", "details", "observation"))
+            case_id = monitor.take_last_created_case_id()
+            self.assertIsNotNone(case_id)
+            session = monitor._ensure_session()
+            original_append = session.append_health_note
+
+            def commit_then_raise(case, kind, content):
+                original_append(case, kind, content)
+                raise OSError("synthetic post-commit interruption")
+
+            with patch.object(session, "append_health_note", side_effect=commit_then_raise):
+>               self.assertTrue(monitor.append_health_note_internal(case_id, "question", "Synthetic question"))
+E               AssertionError: False is not true
+
+v2\app\tests\test_device_core03.py:234: AssertionError
+_ DeviceCore04PreconditionRedTests.test_health_report_preview_is_bounded_redacted_and_stale_safe _
+
+self = <test_device_core04.DeviceCore04PreconditionRedTests testMethod=test_health_report_preview_is_bounded_redacted_and_stale_safe>
+
+    def test_health_report_preview_is_bounded_redacted_and_stale_safe(self):
+        root = Path(self.temp.name)
+        session = DeviceMonitorSession(self.database, sampler_factory=lambda: None)
+        try:
+            now = datetime.now(timezone.utc)
+            session.store.record_sample(Sample(
+                collected_at=now, monotonic_seconds=1.0, cpu_name="SECRET CPU NAME",
+                cpu_percent=25.0, cpu_frequency_ghz=None, memory_total_bytes=1024,
+                memory_percent=40.0, power_state="plugged_in", unavailable_reasons={},
+            ))
+            case_id = session.store.create_health_case(
+                "SECRET CASE TITLE", "Synthetic", status="open", provenance="manual",
+                evidence_source="C:/private/source.txt", details="SECRET DETAIL",
+            )
+            session.store.add_health_note(
+                case_id, "observation", "SECRET NOTE BODY", provenance="manual",
+                evidence_source="C:/private/note.txt",
+            )
+            session.store.record_device_fact(
+                "system_model", "SECRET DEVICE MODEL", provenance="manual",
+                evidence_source="C:/private/device.ini",
+            )
+            before = _database_counts(self.database)
+            adapter = DeviceCore04Adapter(isolated_root=root, database_path=self.database)
+            token, preview = adapter.preview_health_report(threading.Event())
+            self.assertEqual(_database_counts(self.database), before)
+            serialized = repr(preview)
+            for secret in (str(root), "SECRET CASE TITLE", "SECRET DETAIL", "SECRET NOTE BODY",
+                           "SECRET DEVICE MODEL", "C:/private"):
+                self.assertNotIn(secret, serialized)
+            self.assertEqual(preview["sampleCount"], 1)
+            self.assertEqual(preview["frequencyMissing"], 1)
+            self.assertEqual(preview["healthCounts"]["statuses"]["open"], 1)
+            self.assertIsNone(adapter.export_health_report(token, confirmed=False))
+            self.assertFalse(adapter.output_dir.exists(), "cancelled report must not create a file")
+
+            stale_token, _stale_preview = adapter.preview_health_report(threading.Event())
+            session.store.add_health_note(
+                case_id, "action", "new action after preview", provenance="manual",
+                evidence_source="synthetic test only",
+            )
+>           with self.assertRaises(ValueError):
+E           AssertionError: ValueError not raised
+
+v2\app\tests\test_device_core04.py:328: AssertionError
+_ DeviceCore04PreconditionRedTests.test_post_commit_error_is_only_recovered_by_the_exact_new_note_identity _
+
+self = <test_device_core04.DeviceCore04PreconditionRedTests testMethod=test_post_commit_error_is_only_recovered_by_the_exact_new_note_identity>
+
+    def test_post_commit_error_is_only_recovered_by_the_exact_new_note_identity(self):
+        monitor = DeviceMonitorBridge(
+            enabled=True, database_path=self.database, sampler_factory=lambda: None
+        )
+        try:
+            self.assertTrue(monitor.createManualObservation("Synthetic", "Other", "details", "initial"))
+            case_id = monitor.take_last_created_case_id()
+            session = monitor._ensure_session()
+            old_note_id = session.store.add_health_note(
+                case_id, "question", "new exact note", provenance="manual",
+                evidence_source="synthetic pre-existing duplicate",
+            )
+            original = session.append_health_note
+
+            def commit_then_raise(case, kind, content):
+                original(case, kind, content)
+                raise OSError("reply interrupted after commit")
+
+            with patch.object(session, "append_health_note", side_effect=commit_then_raise):
+>               self.assertTrue(monitor.append_health_note_internal(case_id, "question", "new exact note"))
+E               AssertionError: False is not true
+
+v2\app\tests\test_device_core04.py:124: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_bridge_rechecks_commit_after_errors_without_duplicate_write
+FAILED v2/app/tests/test_device_core04.py::DeviceCore04PreconditionRedTests::test_health_report_preview_is_bounded_redacted_and_stale_safe
+FAILED v2/app/tests/test_device_core04.py::DeviceCore04PreconditionRedTests::test_post_commit_error_is_only_recovered_by_the_exact_new_note_identity
+3 failed, 286 passed, 2 skipped in 120.16s (0:02:00)
+EXIT_CODE=1

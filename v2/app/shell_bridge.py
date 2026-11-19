@@ -312,6 +312,17 @@ class ShellBridge(QObject):
         if self._device_history is not None:
             self._device_history.clearHealthDetail()
 
+    @Slot(str, str)
+    def setDeviceHealthNoteDraft(self, case_token: str, text: str) -> None:
+        if self._device_history is not None:
+            self._device_history.setHealthNoteDraft(case_token, text)
+
+    @Slot(str, result=str)
+    def deviceHealthNoteDraft(self, case_token: str) -> str:
+        if self._device_history is None:
+            return ""
+        return self._device_history.healthNoteDraft(case_token)
+
     @Slot(str, str, str, str, result=bool)
     def saveDeviceObservation(
         self, title: str, category: str, details: str, observation_note: str
@@ -342,6 +353,7 @@ class ShellBridge(QObject):
             return False
         success = self._device_monitor.append_health_note_internal(case_id, note_kind, content)
         if success and self._device_history is not None:
+            self._device_history.clearHealthNoteDraftForCase(case_id)
             self._device_history.refresh_after_save(case_id)
         self.changed.emit()
         return success

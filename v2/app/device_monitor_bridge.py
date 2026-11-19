@@ -8,6 +8,87 @@ from pathlib import Path
 from PySide6.QtCore import QObject, Property, QTimer, Signal, Slot
 
 
+def _health_case_state(session, case_id: int):
+    """Capture the scoped case and its notes for post-commit result verification."""
+    connection = session.store.connection
+    case = connection.execute(
+        "SELECT * FROM health_cases WHERE id = ?",
+        (int(case_id),),
+    ).fetchone()
+    if case is None:
+        return None
+    case_state = dict(case)
+    notes = connection.execute(
+        "SELECT id, health_case_id, note_kind, content, provenance, evidence_source, "
+        "confidence, created_at_utc, resolved_at_utc FROM health_notes "
+        "WHERE health_case_id = ? ORDER BY id", (int(case_id),),
+    ).fetchall()
+    return case_state, tuple(tuple(row) for row in notes)
+
+
+def _case_matches_except_update_time(before, after) -> bool:
+    if set(before) != set(after):
+        return False
+    return all(
+        before[key] == after[key]
+        for key in before
+        if key != "updated_at_utc"
+    )
+
+
+def _append_matches_exact_commit(before, after, note_id: int, note_kind: str, content: str) -> bool:
+    old_case, old_notes = before
+    new_case, new_notes = after
+    if (old_case.get("status") == "resolved"
+            or not _case_matches_except_update_time(old_case, new_case)):
+        return False
+    old_by_id = {int(row[0]): row for row in old_notes}
+    new_by_id = {int(row[0]): row for row in new_notes}
+    added = set(new_by_id) - set(old_by_id)
+    if added != {int(note_id)} or set(old_by_id) - set(new_by_id):
+        return False
+    if any(old_by_id[key] != new_by_id[key] for key in old_by_id):
+        return False
+    row = new_by_id[int(note_id)]
+    return (int(row[1]) > 0 and row[2] == note_kind and row[3] == content
+            and row[4] == "manual" and bool(row[5]))
+
+
+def _confirm_matches_exact_commit(before, after, note_id: int) -> bool:
+    old_case, old_notes = before
+    new_case, new_notes = after
+    if (old_case.get("status") == "resolved"
+            or not _case_matches_except_update_time(old_case, new_case)):
+        return False
+    old_by_id = {int(row[0]): row for row in old_notes}
+    new_by_id = {int(row[0]): row for row in new_notes}
+    if set(old_by_id) != set(new_by_id) or int(note_id) not in old_by_id:
+        return False
+    for key, old in old_by_id.items():
+        new = new_by_id[key]
+        if key == int(note_id):
+            if (old[2] != "question" or old[8] is not None or new[:8] != old[:8]
+                    or new[8] is None):
+                return False
+        elif new != old:
+            return False
+    return True
+
+
+def _resolve_matches_exact_commit(before, after) -> bool:
+    old_case, old_notes = before
+    new_case, new_notes = after
+    unchanged_fields = set(old_case) - {"status", "updated_at_utc", "resolved_at_utc"}
+    if (old_case.get("status") == "resolved" or new_case.get("status") != "resolved"
+            or new_case.get("resolved_at_utc") is None
+            or new_case.get("updated_at_utc") != new_case.get("resolved_at_utc")
+            or any(old_case.get(key) != new_case.get(key) for key in unchanged_fields)
+            or set(old_case) != set(new_case)
+            or tuple(old_notes) != tuple(new_notes)):
+        return False
+    return True
+
+
 def _default_sampler_factory():
     from super_brain.sampler import create_system_sampler
 
@@ -333,8 +414,10 @@ class DeviceMonitorBridge(QObject):
             self.changed.emit()
             return False
         receipt = None
+        before = None
         try:
             session = self._ensure_session()
+            before = _health_case_state(session, case_id)
             session.clear_append_receipt()
             session.append_health_note(case_id, note_kind, content)
             self._health_operation_status = "人工记录已写入并核验；未执行其中描述的系统操作。"
@@ -347,18 +430,15 @@ class DeviceMonitorBridge(QObject):
                     if (receipt is not None and receipt[:3] == (
                             int(case_id), str(note_kind).strip(), str(content).strip())):
                         note_id = receipt[3]
-                        row = session.store.connection.execute(
-                            "SELECT health_case_id, note_kind, content, provenance "
-                            "FROM health_notes WHERE id = ?", (note_id,)
-                        ).fetchone()
+                        after = _health_case_state(session, case_id)
                     else:
-                        row = None
-                    if (row is not None and int(row["health_case_id"]) == int(case_id)
-                            and str(row["note_kind"]) == str(note_kind).strip()
-                            and str(row["content"]) == str(content).strip()
-                            and str(row["provenance"]) == "manual"):
+                        note_id, after = None, None
+                    if (before is not None and after is not None and note_id is not None
+            and _append_matches_exact_commit(
+                                before, after, note_id, str(note_kind).strip(), str(content).strip(),
+                            )):
                         self._health_operation_status = (
-                            "记录写入后出现异常；按精确新记录身份重新读取并核验成功。"
+                            "记录写入后响应异常；已按精确的新记录身份及关联状态重新读取核验。"
                         )
                         success = True
                     else:
@@ -380,8 +460,12 @@ class DeviceMonitorBridge(QObject):
             self._health_operation_status = "当前会话未启用隔离设备实验；问题未确认。"
             self.changed.emit()
             return False
+        session = None
+        before = None
         try:
-            result = self._ensure_session().confirm_health_question(case_id, note_id)
+            session = self._ensure_session()
+            before = _health_case_state(session, case_id)
+            result = session.confirm_health_question(case_id, note_id)
             self._health_operation_status = (
                 "问题已确认并重新读取核验；这不表示设备已修复，也不会自动解决记录。"
                 if result == "confirmed" else
@@ -389,18 +473,18 @@ class DeviceMonitorBridge(QObject):
             )
             success = True
         except Exception as exc:
-            session = self._session
             try:
-                row = session.store.connection.execute(
-                    "SELECT health_case_id, note_kind, resolved_at_utc FROM health_notes WHERE id = ?",
-                    (int(note_id),),
-                ).fetchone() if session is not None and not session.closed else None
-                if (row is not None and int(row["health_case_id"]) == int(case_id)
-                        and str(row["note_kind"]) == "question" and row["resolved_at_utc"]):
-                    self._health_operation_status = "确认操作后出现异常，但重新读取已核验问题状态。"
+                after = _health_case_state(session, case_id) if session is not None and not session.closed else None
+                if before is not None and after is not None and _confirm_matches_exact_commit(
+                        before, after, int(note_id)):
+                    self._health_operation_status = (
+                        "确认响应中断；问题、父记录及同一记录的其他问题状态均已重新读取核验。"
+                    )
                     success = True
                 else:
-                    self._health_operation_status = f"问题未能确认（{type(exc).__name__}）；记录状态未改变。"
+                    self._health_operation_status = (
+                        f"确认操作结果未确认（{type(exc).__name__}）；请刷新后核验，不要重复操作。"
+                    )
                     success = False
             except Exception:
                 self._health_operation_status = "问题确认结果未知；请刷新核验，不要重复操作。"
@@ -413,8 +497,12 @@ class DeviceMonitorBridge(QObject):
             self._health_operation_status = "当前会话未启用隔离设备实验；记录未解决。"
             self.changed.emit()
             return False
+        session = None
+        before = None
         try:
-            result = self._ensure_session().resolve_health_case(case_id)
+            session = self._ensure_session()
+            before = _health_case_state(session, case_id)
+            result = session.resolve_health_case(case_id)
             self._health_operation_status = (
                 "记录已标记为已解决并重新读取核验；未确认问题仍保留，设备未被诊断或修复。"
                 if result == "resolved" else
@@ -422,16 +510,17 @@ class DeviceMonitorBridge(QObject):
             )
             success = True
         except Exception as exc:
-            session = self._session
             try:
-                row = session.store.connection.execute(
-                    "SELECT status, resolved_at_utc FROM health_cases WHERE id = ?", (int(case_id),)
-                ).fetchone() if session is not None and not session.closed else None
-                if row is not None and str(row["status"]) == "resolved" and row["resolved_at_utc"]:
-                    self._health_operation_status = "操作后出现异常，但重新读取已核验记录已解决；未代表系统修复。"
+                after = _health_case_state(session, case_id) if session is not None and not session.closed else None
+                if before is not None and after is not None and _resolve_matches_exact_commit(before, after):
+                    self._health_operation_status = (
+                        "解决响应中断；记录状态、解决时间及待确认问题状态均已重新读取核验；未代表系统修复。"
+                    )
                     success = True
                 else:
-                    self._health_operation_status = f"记录未能标记为已解决（{type(exc).__name__}）。"
+                    self._health_operation_status = (
+                        f"解决操作结果未确认（{type(exc).__name__}）；请刷新后核验，不要重复操作。"
+                    )
                     success = False
             except Exception:
                 self._health_operation_status = "记录解决结果未知；请刷新核验，不要重复操作。"

@@ -7,6 +7,17 @@ import "../theme" as Theme
 Item {
     id: root
     objectName: "deviceHealthPanel"
+    property bool restoringHealthNoteDraft: false
+    property string lastHealthNoteDraftToken: ""
+
+    function restoreHealthNoteDraft(token) {
+        if (!token || token === lastHealthNoteDraftToken)
+            return
+        restoringHealthNoteDraft = true
+        continueNoteText.text = shell.deviceHealthNoteDraft(token)
+        restoringHealthNoteDraft = false
+        lastHealthNoteDraftToken = token
+    }
 
     ScrollView {
         objectName: "deviceHealthScrollView"
@@ -319,7 +330,7 @@ Item {
                     visible: (shell.deviceHealthDetail.case || ({})).status !== "resolved"
                     Layout.fillWidth: true
                     title: "继续记录"
-                    subtitle: "记录人工观察、处理动作、结果或待确认问题；不会代你执行处理动作。"
+                    subtitle: "记录人工观察、处理动作、结果或待确认问题；不会代你执行处理动作。未保存草稿按记录分别暂存于本次运行，关闭应用后清空。"
                     ComboBox {
                         id: noteKindBox
                         objectName: "deviceHealthNoteKind"
@@ -334,20 +345,41 @@ Item {
                         placeholderText: "填写本次人工记录"
                         wrapMode: TextEdit.Wrap
                         selectByMouse: true
-                        onTextChanged: if (text.length > 4000) text = text.slice(0, 4000)
+                        onTextChanged: {
+                            if (text.length > 4000) {
+                                text = text.slice(0, 4000)
+                                return
+                            }
+                            if (!root.restoringHealthNoteDraft && shell.deviceHealthSelectedToken)
+                                shell.setDeviceHealthNoteDraft(shell.deviceHealthSelectedToken, text)
+                        }
+                    }
+                    Label {
+                        objectName: "deviceHealthDraftNotice"
+                        visible: continueNoteText.text.length > 0
+                        text: "草稿只关联当前记录；离开后仍保留在本次运行内存中，保存前不会写入数据库。"
+                        color: Theme.Palette.textSubtle
+                        font.pixelSize: 9
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
                     }
                     Button {
                         objectName: "deviceHealthContinueNoteSaveButton"
                         text: "添加记录"
                         enabled: shell.deviceHistoryEnabled && !shell.deviceHistoryLoading
                             && shell.deviceHealthSelectedToken.length > 0
+                            && (root.lastHealthNoteDraftToken.length === 0
+                                || root.lastHealthNoteDraftToken === shell.deviceHealthSelectedToken)
                             && continueNoteText.text.trim().length > 0
                         onClicked: {
                             const kinds = ["observation", "action", "result", "question"]
                             if (shell.addDeviceHealthNote(
                                     shell.deviceHealthSelectedToken,
                                     kinds[noteKindBox.currentIndex], continueNoteText.text))
+                            {
                                 continueNoteText.text = ""
+                                root.lastHealthNoteDraftToken = ""
+                            }
                         }
                     }
                 }
@@ -431,8 +463,14 @@ Item {
                 text: "确认问题"
                 highlighted: true
                 onClicked: {
-                    shell.confirmDeviceHealthQuestion(
-                        confirmQuestionDialog.caseToken, confirmQuestionDialog.noteToken)
+                    if (shell.currentPage === "device"
+                            && shell.deviceHealthSelectedToken === confirmQuestionDialog.caseToken
+                            && (shell.deviceHealthDetail.notes || []).some(function(note) {
+                                return note.token === confirmQuestionDialog.noteToken
+                                    && note.pending_confirmation === true
+                            }))
+                        shell.confirmDeviceHealthQuestion(
+                            confirmQuestionDialog.caseToken, confirmQuestionDialog.noteToken)
                     confirmQuestionDialog.close()
                 }
             }
@@ -469,11 +507,53 @@ Item {
                 text: "标记已解决"
                 highlighted: true
                 onClicked: {
-                    shell.resolveDeviceHealthCase(resolveHealthCaseDialog.caseToken)
+                    if (shell.currentPage === "device"
+                            && shell.deviceHealthSelectedToken === resolveHealthCaseDialog.caseToken
+                            && (shell.deviceHealthDetail.case || ({})).status !== "resolved")
+                        shell.resolveDeviceHealthCase(resolveHealthCaseDialog.caseToken)
                     resolveHealthCaseDialog.close()
                 }
             }
         }
+    }
+
+    Connections {
+        target: shell
+        function onDeviceHistoryChanged() {
+            const selected = shell.deviceHealthSelectedToken
+            if (selected && selected !== root.lastHealthNoteDraftToken)
+                root.restoreHealthNoteDraft(selected)
+            if (confirmQuestionDialog.visible) {
+                const currentQuestion = (shell.deviceHealthDetail.notes || []).some(function(note) {
+                    return note.token === confirmQuestionDialog.noteToken
+                        && note.pending_confirmation === true
+                })
+                if (shell.currentPage !== "device"
+                        || selected !== confirmQuestionDialog.caseToken || !currentQuestion)
+                    confirmQuestionDialog.close()
+            }
+            if (resolveHealthCaseDialog.visible) {
+                const pending = (shell.deviceHealthDetail.notes || []).filter(function(note) {
+                    return note.pending_confirmation === true
+                }).length
+                if (shell.currentPage !== "device"
+                        || selected !== resolveHealthCaseDialog.caseToken
+                        || !(shell.deviceHealthDetail.case || {}).status
+                        || pending !== resolveHealthCaseDialog.pendingQuestions)
+                    resolveHealthCaseDialog.close()
+            }
+        }
+        function onCurrentPageChanged() {
+            if (shell.currentPage !== "device") {
+                confirmQuestionDialog.close()
+                resolveHealthCaseDialog.close()
+            }
+        }
+    }
+
+    Component.onDestruction: {
+        confirmQuestionDialog.close()
+        resolveHealthCaseDialog.close()
     }
 
     function _provenance(value) {

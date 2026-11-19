@@ -102,3 +102,16 @@ MMLR 顺序：
 - V03B诊断：v2/construction/V03B_DIAGNOSTIC01_REPORT.md，blob 5b4dff10bff2dbd664ef8afbe1e6931ce4fd9da0。
 
 本路线供总控审议，不是新施工任务，不冻结技术架构、视觉方向或产品范围。
+
+## DEVICE-CORE-CLOSURE01 收口结果与后续边界（2026-11-19）
+
+本批源于 `v2-device-core-closure01` @ `828f8f3aacb71221d0ab59bbf916dc866f942dec`（产品基线 `v2-device-core04` @ `9e765025119fcabcd1437372d8d1f968ba4d0060`）。只修复已有设备安全与交互问题，不授权启动下一模块。
+
+- 已用隔离程序证据收口：导出文件所有权和竞态清理、确认时健康报告快照新鲜度、健康记录事务/异常反馈、离页异步状态与弹窗失效、趋势截断提示绑定、CD-07 参数错误与 objectName。
+- 仍未完成：硬/符号链接测试夹具受当前 Windows 策略限制（SKIP）；真实可见设备窗口、尺寸、DPI、焦点、实际截图及进程资源观察 `BLOCKED / NOT_RUN`；原生 Git clone/fetch `BLOCKED`。
+- 长期责任原样保留：PR-01 长历史查询、PR-02 重复趋势扫描、PR-03 实验模式隔离/多连接、PR-04 GUI 同步采样、DG-01 ShellBridge 与实验资产/发行包治理；未实测前不宣称性能缺陷已证实或已修复。
+- CD-05 文件信号/重复导航守卫仍属集成治理。CD-06 历史描述勘误已在 CORE04 报告注明且保留原文。V03B `UNRESOLVED`、FILE-CORE03 `LOCKED`。
+- MMLR：Model `PASS`（隔离程序范围），Material `PARTIAL`，Lighting 程序性 `PASS`、人工体验 `PARTIAL`，Rendering `BLOCKED / NOT_RUN`。
+- 本批 V2 292 PASS / 4 SKIP；指定 V1 相关 168 PASS / 1 SKIP；V09 50 PASS / 30 SKIP。完整矩阵、报告和原有来源索引均保留；未立 APP-CORE01。
+
+总控与 Antigravity 复审前停止，不以本批结果解除其他 UAT 或执行锁定。

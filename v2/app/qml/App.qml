@@ -18,6 +18,26 @@ ApplicationWindow {
     font.family: "Microsoft YaHei"
     property var focusBeforeCommandPalette: null
 
+    Component.onCompleted: {
+        shell.setDeviceHistoryPageActive(false)
+        if (typeof deviceCore04 !== "undefined")
+            deviceCore04.setPageActive(false)
+    }
+
+    Connections {
+        target: shell
+        function onCurrentPageChanged() {
+            if (shell.currentPage !== "device") {
+                shell.setDeviceHistoryPageActive(false)
+                shell.clearDeviceHealthDetail()
+                if (typeof deviceCore04 !== "undefined")
+                    deviceCore04.setPageActive(false)
+            } else {
+                Qt.callLater(window.syncDevicePageLifecycle)
+            }
+        }
+    }
+
     function openCommandPalette() {
         if (commandNav.paletteOpen) {
             commandNav.closePalette()
@@ -33,6 +53,18 @@ ApplicationWindow {
             focusBeforeCommandPalette.forceActiveFocus()
         }
         focusBeforeCommandPalette = null
+    }
+
+    function syncDevicePageLifecycle() {
+        const page = pageLoader.item
+        if (shell.currentPage !== "device" || !page || page.objectName !== "devicePage")
+            return
+        const historyActive = Boolean(page.historySectionActive)
+        shell.setDeviceHistoryPageActive(historyActive)
+        if (historyActive)
+            shell.refreshDeviceHistory()
+        if (typeof deviceCore04 !== "undefined")
+            deviceCore04.setPageActive(Boolean(page.selfCheckActive))
     }
 
     RowLayout {
@@ -69,6 +101,7 @@ ApplicationWindow {
                     if (shell.currentPage === "apps") return appsComponent
                     return allComponent
                 }
+                onLoaded: window.syncDevicePageLifecycle()
             }
         }
     }
