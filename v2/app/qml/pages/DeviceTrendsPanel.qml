@@ -1,0 +1,324 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import "../components"
+import "../theme" as Theme
+
+Item {
+    id: root
+    objectName: "deviceTrendsPanel"
+
+    ScrollView {
+        anchors.fill: parent
+        clip: true
+        contentWidth: availableWidth
+
+        ColumnLayout {
+            width: parent.width
+            spacing: 12
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                Layout.topMargin: 16
+                spacing: 10
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 3
+                    Label {
+                        text: "历史趋势"
+                        color: Theme.Palette.textPrimary
+                        font.pixelSize: 20
+                        font.weight: Font.Bold
+                    }
+                    Label {
+                        text: shell.deviceHistorySourceLabel
+                        color: Theme.Palette.textMuted
+                        font.pixelSize: 11
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                }
+                Button {
+                    objectName: "deviceHistoryRefreshButton"
+                    text: shell.deviceHistoryLoading ? "正在读取…" : "刷新历史"
+                    enabled: shell.deviceHistoryEnabled && !shell.deviceHistoryLoading
+                    onClicked: shell.refreshDeviceHistory()
+                }
+            }
+
+            StatusNotice {
+                objectName: "deviceHistoryStatusNotice"
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                warning: shell.deviceHistoryStatus.indexOf("失败") >= 0
+                    || shell.deviceHistoryStatus.indexOf("尚无") >= 0
+                text: shell.deviceHistoryStatus
+            }
+
+            SectionCard {
+                objectName: "deviceTrendSummaryCard"
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                title: "采样范围与数据质量"
+                subtitle: {
+                    const s = shell.deviceTrendSummary
+                    if (s.sample_count === undefined)
+                        return "尚未读取历史。刷新只读当前隔离会话，不会触发采样。"
+                    if (!s.sample_count)
+                        return "暂无样本；没有伪造趋势或用 0 填补缺失。"
+                    return s.first_sample + " UTC 至 " + s.last_sample
+                        + " UTC · " + s.sample_count + " 条原始样本"
+                }
+                Label {
+                    objectName: "deviceTrendDataCounts"
+                    text: {
+                        const s = shell.deviceTrendSummary
+                        if (s.sample_count === undefined || !s.sample_count) return "有效数据将在开始监测后按真实时间记录。"
+                        const m = s.missing_counts || ({})
+                        const invalid = s.invalid_counts || ({})
+                        return "CPU 有效 " + (s.cpu_percent ? s.cpu_percent.count : 0)
+                            + " / 缺失 " + (m.cpu_percent || 0) + " / 无效 " + (invalid.cpu_percent || 0)
+                            + "；内存有效 " + (s.memory_percent ? s.memory_percent.count : 0)
+                            + " / 缺失 " + (m.memory_percent || 0) + " / 无效 " + (invalid.memory_percent || 0)
+                            + "；频率有效 " + (s.cpu_frequency_ghz ? s.cpu_frequency_ghz.count : 0)
+                            + " / 缺失 " + (m.cpu_frequency_ghz || 0)
+                    }
+                    color: Theme.Palette.textMuted
+                    font.pixelSize: 11
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+                Label {
+                    objectName: "deviceTrendGapNotice"
+                    visible: shell.deviceTrendSummary.sample_count > 0
+                    text: {
+                        const s = shell.deviceTrendSummary
+                        const largest = s.largest_gap_seconds === null || s.largest_gap_seconds === undefined
+                            ? "—" : Number(s.largest_gap_seconds).toFixed(1) + " 秒"
+                        return "采样空档 " + (s.gap_count || 0) + " 处 · 最大空档 " + largest
+                            + "；空档时段不代表持续采样。读取耗时 "
+                            + Number(s.read_duration_ms || 0).toFixed(1) + " ms。"
+                    }
+                    color: Theme.Palette.textSubtle
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+                Label {
+                    visible: shell.deviceHistorySummaryLimited
+                    text: "图表仅展示均匀抽样的有限点；统计仍基于完整隔离会话历史。"
+                    color: Theme.Palette.textSubtle
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+            }
+
+            SectionCard {
+                objectName: "deviceCpuTrendCard"
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                title: "CPU 使用率"
+                subtitle: _statsText(shell.deviceTrendSummary.cpu_percent, "%")
+                TrendLineChart {
+                    objectName: "deviceCpuTrendChart"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 116
+                    points: shell.deviceTrendSummary.sample_series || []
+                    metricKey: "cpu_percent"
+                    lineColor: Theme.Palette.accent
+                }
+            }
+
+            SectionCard {
+                objectName: "deviceMemoryTrendCard"
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                title: "内存使用率"
+                subtitle: _statsText(shell.deviceTrendSummary.memory_percent, "%")
+                TrendLineChart {
+                    objectName: "deviceMemoryTrendChart"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 116
+                    points: shell.deviceTrendSummary.sample_series || []
+                    metricKey: "memory_percent"
+                    lineColor: Theme.Palette.infoText
+                }
+            }
+
+            SectionCard {
+                objectName: "deviceFrequencyTrendCard"
+                visible: Number((shell.deviceTrendSummary.cpu_frequency_ghz || ({})).count || 0) > 0
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                title: "CPU 频率"
+                subtitle: _statsText(shell.deviceTrendSummary.cpu_frequency_ghz, " GHz")
+                TrendLineChart {
+                    objectName: "deviceFrequencyTrendChart"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 116
+                    points: shell.deviceTrendSummary.sample_series || []
+                    metricKey: "cpu_frequency_ghz"
+                    lineColor: Theme.Palette.warningStatus
+                }
+            }
+
+            SectionCard {
+                objectName: "deviceFrequencyUnavailableCard"
+                visible: Number((shell.deviceTrendSummary.cpu_frequency_ghz || ({})).count || 0) === 0
+                    && shell.deviceTrendSummary.sample_count > 0
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                title: "CPU 频率"
+                subtitle: "没有有效频率读数；不把不可用值当作降频。"
+                Label {
+                    text: "缺失 " + Number((shell.deviceTrendSummary.missing_counts || ({})).cpu_frequency_ghz || 0)
+                        + " 条 · 无效 " + Number((shell.deviceTrendSummary.invalid_counts || ({})).cpu_frequency_ghz || 0)
+                    color: Theme.Palette.textMuted
+                    font.pixelSize: 11
+                    Layout.fillWidth: true
+                }
+            }
+
+            SectionCard {
+                objectName: "devicePowerHistoryCard"
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                title: "供电状态"
+                subtitle: {
+                    const counts = shell.deviceTrendSummary.power_counts || ({})
+                    const names = Object.keys(counts)
+                    return names.length ? names.map(k => _powerName(k) + " " + counts[k] + " 次").join(" · ")
+                        : "尚无供电状态记录"
+                }
+                Repeater {
+                    model: (shell.deviceTrendSummary.power_changes || []).slice(-10)
+                    delegate: Label {
+                        required property var modelData
+                        text: modelData.time + " UTC · " + modelData.from + " → " + modelData.to
+                        color: Theme.Palette.textMuted
+                        font.pixelSize: 10
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                }
+                Label {
+                    visible: Number(shell.deviceTrendSummary.power_change_count || 0) === 0
+                        && Number(shell.deviceTrendSummary.sample_count || 0) > 0
+                    text: "当前记录中未见状态变化；这不表示设备没有其他问题。"
+                    color: Theme.Palette.textSubtle
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+                Label {
+                    visible: Boolean(shell.deviceTrendSummary.power_changes_limited)
+                    text: "列表只显示最近状态变化；总次数基于完整历史。"
+                    color: Theme.Palette.textSubtle
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+            }
+
+            SectionCard {
+                objectName: "deviceTrendCandidatesCard"
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                title: "规则候选事件"
+                subtitle: Number(shell.deviceTrendSummary.event_count || 0) > 0
+                    ? "候选事件来自既有本地规则，不能作为已确诊硬件故障。"
+                    : "未记录候选异常；这不等于设备完全健康。"
+                Repeater {
+                    model: shell.deviceTrendSummary.candidate_events || []
+                    delegate: Rectangle {
+                        required property var modelData
+                        objectName: "deviceCandidateEvent_" + modelData.token
+                        Layout.fillWidth: true
+                        implicitHeight: candidateText.implicitHeight + 16
+                        radius: 8
+                        color: Theme.Palette.surfaceWarning
+                        ColumnLayout {
+                            id: candidateText
+                            anchors.fill: parent
+                            anchors.margins: 8
+                            Label {
+                                text: modelData.label
+                                color: Theme.Palette.warningText
+                                font.pixelSize: 10
+                                font.weight: Font.DemiBold
+                                Layout.fillWidth: true
+                            }
+                            Label {
+                                text: modelData.rule + " · " + modelData.started_at_utc + " UTC"
+                                    + (modelData.ended_at_utc ? " · " + modelData.status : " · 尚未结束")
+                                color: Theme.Palette.textMuted
+                                font.pixelSize: 10
+                                wrapMode: Text.Wrap
+                                Layout.fillWidth: true
+                            }
+                        }
+                    }
+                }
+                Label {
+                    visible: Number(shell.deviceTrendSummary.event_count || 0)
+                        > (shell.deviceTrendSummary.candidate_events || []).length
+                    text: "候选事件详情已截取；总次数覆盖完整历史。"
+                    color: Theme.Palette.textSubtle
+                    font.pixelSize: 10
+                    Layout.fillWidth: true
+                }
+            }
+
+            SectionCard {
+                objectName: "deviceTrendExplanationCard"
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                Layout.bottomMargin: 20
+                title: "解释与数据边界"
+                subtitle: "候选异常不等于硬件故障结论；空档不代表持续采样。"
+                Label {
+                    text: shell.deviceTrendSummary.formatted_text || "刷新历史后显示 V1 趋势分析说明。"
+                    color: Theme.Palette.textMuted
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    textFormat: Text.PlainText
+                    Layout.fillWidth: true
+                }
+                Label {
+                    visible: Boolean(shell.deviceTrendSummary.formatted_text_limited)
+                    text: "文字摘要为控制界面长度而截断；上方数量和图表范围保持明确。"
+                    color: Theme.Palette.textSubtle
+                    font.pixelSize: 10
+                    Layout.fillWidth: true
+                }
+            }
+        }
+    }
+
+    function _statsText(stats, suffix) {
+        if (!stats || !Number(stats.count || 0)) return "暂无有效数据"
+        return "有效 " + stats.count + " 条 · 平均 " + Number(stats.average).toFixed(2) + suffix
+            + " · 最低 " + Number(stats.minimum).toFixed(2) + suffix
+            + " · 最高 " + Number(stats.maximum).toFixed(2) + suffix
+    }
+
+    function _powerName(value) {
+        if (value === "plugged_in") return "已接电"
+        if (value === "unplugged") return "未接电"
+        if (value === "unknown") return "未知"
+        return "未识别状态"
+    }
+}
