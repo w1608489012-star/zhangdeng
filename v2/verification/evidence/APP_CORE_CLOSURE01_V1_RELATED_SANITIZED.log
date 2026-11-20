@@ -1,0 +1,443 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-7.4.4, pluggy-1.0.0 -- <PYTHON_ENV>\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: <CLEAN_CHECKOUT>
+plugins: anyio-4.2.0
+collecting ... collected 250 items
+
+tests/test_g6b_win01_fix02_monitor_poll.py::MonitorPollRecoveryTests::test_alert_error_does_not_interrupt_sampling_or_automation PASSED [  0%]
+tests/test_g6b_win01_fix02_monitor_poll.py::MonitorPollRecoveryTests::test_automation_error_does_not_interrupt_sampling_timer PASSED [  0%]
+tests/test_g6b_win01_fix02_monitor_poll.py::MonitorPollRecoveryTests::test_coordination_error_does_not_interrupt_sampling_timer PASSED [  1%]
+tests/test_g6b_win01_fix02_monitor_poll.py::MonitorPollRecoveryTests::test_existing_sqlite_row_is_normalized_before_power_checks_and_automation PASSED [  1%]
+tests/test_g6b_win01_fix02_monitor_poll.py::MonitorPollRecoveryTests::test_pause_and_resume_continue_sampling_with_existing_row PASSED [  2%]
+tests/test_g6b_win01_fix02_monitor_poll.py::MonitorPollRecoveryTests::test_power_change_is_recorded_once_across_consecutive_samples PASSED [  2%]
+tests/test_g6b_win01_fix02_monitor_poll.py::MonitorPollRecoveryTests::test_sample_render_error_is_visible_and_does_not_interrupt_sampling_timer PASSED [  2%]
+tests/test_g6b_win01_fix02_monitor_poll.py::MonitorPollRecoveryTests::test_tick_error_stops_monitoring_and_reports_instead_of_claiming_running PASSED [  3%]
+tests/test_g6b_win01_fix02_monitor_poll.py::MonitorPollRecoveryTests::test_timer_schedule_error_stops_monitoring_and_reports PASSED [  3%]
+tests/test_sb005b_quick_commands.py::QuickCommandServiceTests::test_app_route_does_not_execute_free_form_text PASSED [  4%]
+tests/test_sb005b_quick_commands.py::QuickCommandServiceTests::test_application_route_delegates_to_existing_per_launch_preview PASSED [  4%]
+tests/test_sb005b_quick_commands.py::QuickCommandServiceTests::test_chinese_keywords_and_aliases_search_registered_capabilities PASSED [  4%]
+tests/test_sb005b_quick_commands.py::QuickCommandServiceTests::test_command_favorites_are_allowlisted_and_do_not_grant_skill_permissions PASSED [  5%]
+tests/test_sb005b_quick_commands.py::QuickCommandServiceTests::test_directory_and_workspace_entries_recheck_current_authorization PASSED [  5%]
+tests/test_sb005b_quick_commands.py::QuickCommandServiceTests::test_directory_workspace_and_file_entries_open_existing_flows PASSED [  6%]
+tests/test_sb005b_quick_commands.py::QuickCommandServiceTests::test_disabled_skills_remain_visible_with_reason_and_cannot_route PASSED [  6%]
+tests/test_sb005b_quick_commands.py::QuickCommandServiceTests::test_gui_keyboard_controls_and_runtime_boundaries_are_explicit PASSED [  6%]
+tests/test_sb005b_quick_commands.py::QuickCommandServiceTests::test_late_favorites_across_categories_survive_database_caps PASSED [  7%]
+tests/test_sb005b_quick_commands.py::QuickCommandServiceTests::test_over_capacity_favorites_are_bounded_and_reported PASSED [  7%]
+tests/test_sb005b_quick_commands.py::QuickCommandServiceTests::test_pins_reuse_existing_favorites_and_keep_order_after_reopen PASSED [  8%]
+tests/test_sb005b_quick_commands.py::QuickCommandServiceTests::test_query_typing_is_memory_only_and_does_not_start_file_or_window_scan PASSED [  8%]
+tests/test_sb005b_quick_commands.py::QuickCommandServiceTests::test_registered_apps_directories_and_workspaces_are_searchable PASSED [  8%]
+tests/test_sb005b_quick_commands.py::QuickCommandServiceTests::test_result_ranking_deduplication_and_fixed_result_cap PASSED [  9%]
+tests/test_sb005b_quick_commands.py::QuickCommandServiceTests::test_retired_ai_favorite_is_preserved_but_unavailable PASSED [  9%]
+tests/test_sb005b_quick_commands.py::QuickCommandServiceTests::test_revoked_favorite_remains_visible_as_unavailable PASSED [ 10%]
+tests/test_sb005b_quick_commands.py::QuickCommandServiceTests::test_static_navigation_commands_route_to_existing_modules PASSED [ 10%]
+tests/test_sb005b_quick_commands.py::QuickCommandMigrationTests::test_real_v9_database_migrates_and_preserves_favorites_and_history PASSED [ 10%]
+tests/test_sb005b_quick_commands.py::QuickCommandMigrationTests::test_v10_migration_failure_rolls_back_original_v9_schema_and_rows PASSED [ 11%]
+tests/test_sb005c_fix01.py::SB005CFix01Tests::test_incompatible_selection_cannot_approve_or_schedule_old_preview PASSED [ 11%]
+tests/test_sb005c_fix01.py::SB005CFix01Tests::test_option_change_cancels_read_and_transform_and_discards_late_results PASSED [ 12%]
+tests/test_sb005c_fix01.py::SB005CFix01Tests::test_unchanged_preview_still_uses_existing_one_shot_write_flow PASSED [ 12%]
+tests/test_sb005c_fix01.py::SB005CFix01Tests::test_valid_option_change_clears_preview_text_and_approval PASSED [ 12%]
+tests/test_sb005c_fix01.py::SB005CFix01Tests::test_write_revalidates_plan_before_approval_even_without_callback PASSED [ 13%]
+tests/test_sb005c_text.py::SB005CTextTests::test_clear_cancels_pending_transform_and_stale_completion_is_ignored PASSED [ 13%]
+tests/test_sb005c_text.py::SB005CTextTests::test_collapse_consecutive_blank_lines_keeps_one_blank_line PASSED [ 14%]
+tests/test_sb005c_text.py::SB005CTextTests::test_duplicate_lines_keep_first_occurrence_order PASSED [ 14%]
+tests/test_sb005c_text.py::SB005CTextTests::test_gui_operation_order_is_explicit_and_incompatible_selection_fails PASSED [ 14%]
+tests/test_sb005c_text.py::SB005CTextTests::test_gui_transforms_off_thread_and_renders_bounded_chunks PASSED [ 15%]
+tests/test_sb005c_text.py::SB005CTextTests::test_input_and_expanded_output_are_bounded PASSED [ 15%]
+tests/test_sb005c_text.py::SB005CTextTests::test_json_parser_rejects_invalid_trailing_nan_and_duplicate_keys PASSED [ 16%]
+tests/test_sb005c_text.py::SB005CTextTests::test_json_preflight_limits_depth_and_output PASSED [ 16%]
+tests/test_sb005c_text.py::SB005CTextTests::test_line_trailing_whitespace_with_unicode_and_mixed_newlines PASSED [ 16%]
+tests/test_sb005c_text.py::SB005CTextTests::test_metrics_count_unicode_characters_bytes_and_physical_lines PASSED [ 17%]
+tests/test_sb005c_text.py::SB005CTextTests::test_operations_run_in_submitted_order_and_conflicts_are_rejected PASSED [ 17%]
+tests/test_sb005c_text.py::SB005CTextTests::test_preview_failure_audits_category_without_clipboard_body PASSED [ 18%]
+tests/test_sb005c_text.py::SB005CTextTests::test_preview_metrics_and_history_never_contain_text PASSED [ 18%]
+tests/test_sb005c_text.py::SB005CTextTests::test_preview_refuses_oversized_or_invalid_precomputed_result PASSED [ 18%]
+tests/test_sb005c_text.py::SB005CTextTests::test_strict_json_pretty_prints_nested_unicode PASSED [ 19%]
+tests/test_sb005c_text.py::SB005CTextTests::test_tabs_are_replaced_by_a_fixed_number_of_spaces PASSED [ 19%]
+tests/test_sb005c_text.py::SB005CTextTests::test_transform_result_is_bound_to_snapshot_and_ordered_plan PASSED [ 20%]
+tests/test_sb005d_diagnostics.py::test_read_only_schema_and_module_compatibility PASSED [ 20%]
+tests/test_sb005d_diagnostics.py::test_missing_module_invalid_configuration_and_schema_failure_are_classified PASSED [ 20%]
+tests/test_sb005d_diagnostics.py::test_empty_or_newer_database_does_not_claim_a_successful_check PASSED [ 21%]
+tests/test_sb005d_diagnostics.py::test_corrupt_database_falls_back_to_unknown_without_exposing_error PASSED [ 21%]
+tests/test_sb005d_diagnostics.py::test_locked_database_returns_unknown_without_waiting_unboundedly PASSED [ 22%]
+tests/test_sb005d_diagnostics.py::test_skill_and_task_aggregates_and_manual_review PASSED [ 22%]
+tests/test_sb005d_diagnostics.py::test_unknown_application_task_is_counted_for_manual_review PASSED [ 22%]
+tests/test_sb005d_diagnostics.py::test_export_is_fixed_field_whitelist_and_excludes_private_paths_and_text PASSED [ 23%]
+tests/test_sb005d_diagnostics.py::test_export_builder_drops_unapproved_field_values PASSED [ 23%]
+tests/test_sb005d_diagnostics.py::test_export_cancel_does_not_create_file_and_existing_file_is_not_overwritten PASSED [ 24%]
+tests/test_sb005d_diagnostics.py::test_export_failure_removes_only_new_partial_file PASSED [ 24%]
+tests/test_sb005d_diagnostics.py::test_row_and_archive_output_are_strictly_bounded PASSED [ 24%]
+tests/test_sb005d_diagnostics.py::test_cancellation_interrupts_readonly_service PASSED [ 25%]
+tests/test_sb005d_diagnostics.py::test_diagnostic_path_has_no_network_calls_or_external_command_execution PASSED [ 25%]
+tests/test_sb005d_diagnostics.py::test_gui_check_is_submitted_without_waiting_and_close_requests_cancel PASSED [ 26%]
+tests/test_sb005d_diagnostics.py::test_diagnostic_ui_renders_authoritative_schema_version_and_unknown PASSED [ 26%]
+tests/test_sb005e_navigation.py::test_navigation_catalog_covers_all_scenarios_and_diagnostic_modules PASSED [ 26%]
+tests/test_sb005e_navigation.py::test_navigation_status_uses_real_platform_skill_and_permission_state PASSED [ 27%]
+tests/test_sb005e_navigation.py::test_navigation_reports_module_dependency_and_permission_failures PASSED [ 27%]
+tests/test_sb005e_navigation.py::test_navigation_status_marks_unknown_instead_of_claiming_success PASSED [ 28%]
+tests/test_sb005e_navigation.py::test_navigation_routes_only_to_existing_application_entry_methods PASSED [ 28%]
+tests/test_sb005e_navigation.py::test_window_reuse_avoids_duplicate_creation_and_recreates_after_close PASSED [ 28%]
+tests/test_sb005e_navigation.py::test_app_feature_navigation_reuses_the_existing_window PASSED [ 29%]
+tests/test_sb005e_navigation.py::test_app_simple_panel_reuses_one_window_and_releases_registry PASSED [ 29%]
+tests/test_sb005e_navigation.py::test_navigation_close_cancels_pending_check_and_releases_window PASSED [ 30%]
+tests/test_sb005e_navigation.py::test_navigation_route_returns_the_existing_feature_window_for_focus_restore PASSED [ 30%]
+tests/test_sb005e_navigation.py::test_app_navigation_returns_existing_controller_toplevel PASSED [ 30%]
+tests/test_sb005e_navigation.py::test_navigation_child_close_restores_navigation_focus_context PASSED [ 31%]
+tests/test_sb005e_navigation.py::test_navigation_close_detaches_open_feature_window_without_closing_it PASSED [ 31%]
+tests/test_sb005e_navigation.py::test_real_tk_navigation_returns_to_source_and_escape_keeps_parent_alive PASSED [ 32%]
+tests/test_sb005e_navigation.py::test_legacy_workspace_task_and_favorite_records_remain_readable PASSED [ 32%]
+tests/test_sb005e_navigation.py::test_version_metadata_is_shared_by_cli_and_main_window PASSED [ 32%]
+tests/test_sb005e_navigation.py::test_application_import_defers_feature_gui_modules PASSED [ 33%]
+tests/test_sb005e_navigation.py::test_navigation_modules_add_no_network_shell_or_resident_worker PASSED [ 33%]
+tests/test_sb005e_navigation.py::test_navigation_search_prioritizes_the_matching_diagnostic_destination PASSED [ 34%]
+tests/test_sb005e_navigation.py::test_navigation_layout_adapts_and_keeps_full_selected_name_and_status PASSED [ 34%]
+tests/test_sb005e_navigation.py::test_navigation_footer_and_scrollable_content_stay_inside_work_area[1.0-requested_work_area0] PASSED [ 34%]
+tests/test_sb005e_navigation.py::test_navigation_footer_and_scrollable_content_stay_inside_work_area[1.25-requested_work_area1] PASSED [ 35%]
+tests/test_sb005e_navigation.py::test_navigation_footer_and_scrollable_content_stay_inside_work_area[1.5-requested_work_area2] PASSED [ 35%]
+tests/test_sb005e_navigation.py::test_navigation_footer_and_scrollable_content_stay_inside_work_area[1.5-requested_work_area3] SKIPPE<LOCAL_PATH>
+<LOCAL_PATH> <LOCAL_PATH>
+<LOCAL_PATH> <LOCAL_PATH> <LOCAL_PATH>
+<LOCAL_PATH> couldn't read file
+"<LOCAL_PATH>": no such
+file or directory
+couldn't read file
+"<LOCAL_PATH>": no such
+file or directory
+    while executing
+"source -encoding utf-8 [file join
+$::ttk::library combobox.tcl]        "
+    (file
+"<LOCAL_PATH>" line 108)
+invoked from within
+"source -encoding utf-8
+<LOCAL_PATH>"
+    ("uplevel"
+body line 1)
+    invoked from within
+"uplevel \#0 [list source -encoding
+utf-8 $::ttk::library/ttk.tcl]"
+    (file
+"<LOCAL_PATH>" line 702)
+invoked from within
+"source
+<LOCAL_PATH>"
+    ("uplevel" body
+line 1)
+    invoked from within
+"uplevel #0 [list source $file]"
+
+
+This
+probably means that tk wasn't installed properly.)                       [ 36%]
+tests/test_sb005e_navigation.py::test_navigation_native_window_and_footer_fit_reported_work_area SKIPPE<LOCAL_PATH>
+<LOCAL_PATH> <LOCAL_PATH>
+<LOCAL_PATH> <LOCAL_PATH> <LOCAL_PATH>
+<LOCAL_PATH> couldn't read file
+"<LOCAL_PATH>": no such
+file or directory
+couldn't read file
+"<LOCAL_PATH>": no such
+file or directory
+    while executing
+"source -encoding utf-8 [file join
+$::ttk::library button.tcl]"
+    (file
+"<LOCAL_PATH>" line 100)
+invoked from within
+"source -encoding utf-8
+<LOCAL_PATH>"
+    ("uplevel"
+body line 1)
+    invoked from within
+"uplevel \#0 [list source -encoding
+utf-8 $::ttk::library/ttk.tcl]"
+    (file
+"<LOCAL_PATH>" line 702)
+invoked from within
+"source
+<LOCAL_PATH>"
+    ("uplevel" body
+line 1)
+    invoked from within
+"uplevel #0 [list source $file]"
+
+
+This
+probably means that tk wasn't installed properly.)                       [ 36%]
+tests/test_v02.py::V02DatabaseMigrationTests::test_failed_migration_rolls_back_schema_and_preserves_v1_rows PASSED [ 36%]
+tests/test_v02.py::V02DatabaseMigrationTests::test_future_schema_is_refused_without_mutation PASSED [ 37%]
+tests/test_v02.py::V02DatabaseMigrationTests::test_v1_active_event_is_recovered_only_after_migration_under_lock PASSED [ 37%]
+tests/test_v02.py::V02DatabaseMigrationTests::test_v1_history_survives_upgrade_and_is_linked_to_health_case PASSED [ 38%]
+tests/test_v02.py::V02ProfileAndHealthTests::test_automatic_fact_changes_are_appended_and_model_note_is_not_live_reading PASSED [ 38%]
+tests/test_v02.py::V02ProfileAndHealthTests::test_latest_fact_uses_recorded_time_then_id_across_sources PASSED [ 38%]
+tests/test_v02.py::V02ProfileAndHealthTests::test_resolving_case_does_not_confirm_questions_and_report_tracks_each_state PASSED [ 39%]
+tests/test_v02.py::V02ProfileAndHealthTests::test_same_kind_anomalies_are_correlated_and_manual_notes_persist PASSED [ 39%]
+tests/test_v02.py::V02ProfileAndHealthTests::test_v2_records_reopen_intact_and_invalid_provenance_is_rejected PASSED [ 40%]
+tests/test_v02.py::V02TrendAndReportTests::test_empty_database_report_is_valid_offline_html PASSED [ 40%]
+tests/test_v02.py::V02TrendAndReportTests::test_invalid_persisted_metrics_are_excluded_and_reported PASSED [ 40%]
+tests/test_v02.py::V02TrendAndReportTests::test_long_history_summary_streams_and_limits_chart_detail PASSED [ 41%]
+tests/test_v02.py::V02TrendAndReportTests::test_report_escapes_manual_input_and_includes_pending_evidence PASSED [ 41%]
+tests/test_v02.py::V02TrendAndReportTests::test_sample_model_rejects_invalid_live_values PASSED [ 42%]
+tests/test_v02.py::V02TrendAndReportTests::test_trends_explain_gaps_missing_data_power_and_events PASSED [ 42%]
+tests/test_v03a.py::V03AMigrationTests::test_v2_migration_preserves_all_sample_and_health_history PASSED [ 42%]
+tests/test_v03a.py::V03AMigrationTests::test_v3_migration_failure_rolls_back_new_schema_and_preserves_v2_rows PASSED [ 43%]
+tests/test_v03a.py::V03AMigrationTests::test_v3_to_v4_migration_failure_rolls_back_column_and_preserves_rows PASSED [ 43%]
+tests/test_v03a.py::V03AMigrationTests::test_v3_to_v4_migration_preserves_task_and_monitor_history PASSED [ 44%]
+tests/test_v03a.py::V03AMigrationTests::test_v4_to_v5_migration_failure_rolls_back_and_preserves_history PASSED [ 44%]
+tests/test_v03a.py::V03AMigrationTests::test_v4_to_v5_migration_preserves_sb003a_database_history PASSED [ 44%]
+tests/test_v03a.py::TaskExecutionTests::test_builtin_registry_and_exact_command_route_have_no_dynamic_code PASSED [ 45%]
+tests/test_v03a.py::TaskExecutionTests::test_changed_executable_after_preview_is_rejected_and_logged PASSED [ 45%]
+tests/test_v03a.py::TaskExecutionTests::test_changed_task_state_after_approval_stops_before_launcher PASSED [ 46%]
+tests/test_v03a.py::TaskExecutionTests::test_concurrent_duplicate_submission_launches_at_most_once PASSED [ 46%]
+tests/test_v03a.py::TaskExecutionTests::test_confirmed_running_process_is_the_only_completed_launch PASSED [ 46%]
+tests/test_v03a.py::TaskExecutionTests::test_corrupt_event_evidence_does_not_interrupt_task_preview PASSED [ 47%]
+tests/test_v03a.py::TaskExecutionTests::test_declining_confirmation_cancels_without_starting PASSED [ 47%]
+tests/test_v03a.py::TaskExecutionTests::test_disabled_authorization_between_preview_and_execution_is_rejected PASSED [ 48%]
+tests/test_v03a.py::TaskExecutionTests::test_duplicate_launch_is_rejected_and_running_task_cannot_be_cancelled PASSED [ 48%]
+tests/test_v03a.py::TaskExecutionTests::test_executable_replaced_after_approval_stops_before_launcher PASSED [ 48%]
+tests/test_v03a.py::TaskExecutionTests::test_launch_failure_is_recorded_with_reason PASSED [ 49%]
+tests/test_v03a.py::TaskExecutionTests::test_launcher_rejects_raw_paths_and_unconfirmed_authorizations PASSED [ 49%]
+tests/test_v03a.py::TaskExecutionTests::test_permission_rechecks_skill_state_and_unknown_targets_are_not_launched PASSED [ 50%]
+tests/test_v03a.py::TaskExecutionTests::test_permission_revoked_after_approval_stops_before_launcher PASSED [ 50%]
+tests/test_v03a.py::TaskExecutionTests::test_preview_requires_this_run_confirmation_and_records_process_distinction PASSED [ 50%]
+tests/test_v03a.py::TaskExecutionTests::test_restart_recovers_pending_confirmation_and_running_task_without_guessing PASSED [ 51%]
+tests/test_v03a.py::TaskExecutionTests::test_runtime_contains_no_dynamic_evaluation_or_shell_command_execution PASSED [ 51%]
+tests/test_v03a.py::TaskExecutionTests::test_skill_disabled_after_approval_stops_before_launcher PASSED [ 52%]
+tests/test_v03a.py::TaskExecutionTests::test_windows_launcher_refuses_non_windows_without_starting_any_process PASSED [ 52%]
+tests/test_v03a.py::ResourceCoordinationTests::test_damaged_or_wrongly_typed_event_evidence_is_unknown PASSED [ 52%]
+tests/test_v03a.py::ResourceCoordinationTests::test_disabled_background_skill_cannot_be_scheduled_or_released PASSED [ 53%]
+tests/test_v03a.py::ResourceCoordinationTests::test_fresh_sample_and_existing_active_rule_confirm_severe_state PASSED [ 53%]
+tests/test_v03a.py::ResourceCoordinationTests::test_only_background_nonessential_high_resource_tasks_defer PASSED [ 54%]
+tests/test_v03a.py::ResourceCoordinationTests::test_stale_missing_and_invalid_samples_remain_unknown PASSED [ 54%]
+tests/test_v03a.py::ResourceCoordinationTests::test_unknown_state_never_auto_defers_and_deferred_task_can_be_released PASSED [ 54%]
+tests/test_v03c.py::SB003CTests::test_abandoned_workspace_run_becomes_unknown_without_retry PASSED [ 55%]
+tests/test_v03c.py::SB003CTests::test_application_worker_finishes_audit_before_future_completes PASSED [ 55%]
+tests/test_v03c.py::SB003CTests::test_application_worker_records_unknown_if_launcher_raises_after_claim PASSED [ 56%]
+tests/test_v03c.py::SB003CTests::test_clipboard_cancelled_preview_has_no_text_in_task_or_audit PASSED [ 56%]
+tests/test_v03c.py::SB003CTests::test_clipboard_changed_after_preview_is_not_overwritten PASSED [ 56%]
+tests/test_v03c.py::SB003CTests::test_clipboard_confirmation_is_single_use PASSED [ 57%]
+tests/test_v03c.py::SB003CTests::test_clipboard_limit_empty_unsupported_busy_and_skill_revocation PASSED [ 57%]
+tests/test_v03c.py::SB003CTests::test_clipboard_transform_is_deterministic_and_never_persisted PASSED [ 58%]
+tests/test_v03c.py::SB003CTests::test_closing_window_does_not_wait_for_clipboard_write_and_worker_audits PASSED [ 58%]
+tests/test_v03c.py::SB003CTests::test_concurrent_replay_of_same_workspace_confirmation_starts_only_once PASSED [ 58%]
+tests/test_v03c.py::SB003CTests::test_directory_open_revocation_blocks_shell_call PASSED [ 59%]
+tests/test_v03c.py::SB003CTests::test_favorite_is_not_authorization_and_directory_requires_open_grant PASSED [ 59%]
+tests/test_v03c.py::SB003CTests::test_favorites_filter_and_custom_order_are_persisted PASSED [ 60%]
+tests/test_v03c.py::SB003CTests::test_file_search_worker_finishes_audit_on_its_private_store PASSED [ 60%]
+tests/test_v03c.py::SB003CTests::test_gui_dispatches_work_off_thread_and_clipboard_is_manual_only PASSED [ 60%]
+tests/test_v03c.py::SB003CTests::test_revoked_target_or_disabled_workspace_stops_before_launch PASSED [ 61%]
+tests/test_v03c.py::SB003CTests::test_runtime_package_adds_no_dependency PASSED [ 61%]
+tests/test_v03c.py::SB003CTests::test_unexpected_clipboard_error_is_recorded_as_unknown PASSED [ 62%]
+tests/test_v03c.py::SB003CTests::test_v5_migration_preserves_monitor_permission_and_file_plan_history PASSED [ 62%]
+tests/test_v03c.py::SB003CTests::test_v5_to_v6_migration_failure_rolls_back_schema_and_history PASSED [ 62%]
+tests/test_v03c.py::SB003CTests::test_window_close_handlers_do_not_wait_for_futures PASSED [ 63%]
+tests/test_v03c.py::SB003CTests::test_windows_clipboard_failed_restore_reports_unknown_state PASSED [ 63%]
+tests/test_v03c.py::SB003CTests::test_windows_clipboard_failed_write_restores_original_text PASSED [ 64%]
+tests/test_v03c.py::SB003CTests::test_windows_clipboard_invalid_hwnd_is_rejected_before_empty PASSED [ 64%]
+tests/test_v03c.py::SB003CTests::test_windows_clipboard_missing_hwnd_is_rejected_before_open_or_empty PASSED [ 64%]
+tests/test_v03c.py::SB003CTests::test_windows_clipboard_rechecks_hwnd_at_empty_boundary PASSED [ 65%]
+tests/test_v03c.py::SB003CTests::test_windows_clipboard_valid_hwnd_writes_confirmed_text PASSED [ 65%]
+tests/test_v03c.py::SB003CTests::test_workspace_cancel_stops_later_items_without_interrupting_current_item PASSED [ 66%]
+tests/test_v03c.py::SB003CTests::test_workspace_crud_copy_order_and_delete_keep_execution_history PASSED [ 66%]
+tests/test_v03c.py::SB003CTests::test_workspace_directory_uses_explicit_grant_and_records_shell_request_boundary PASSED [ 66%]
+tests/test_v03c.py::SB003CTests::test_workspace_executes_sequentially_and_separates_request_from_running_confirmation PASSED [ 67%]
+tests/test_v03c.py::SB003CTests::test_workspace_skill_revocation_is_rechecked_before_each_target PASSED [ 67%]
+tests/test_v04a.py::AutomationRuleTests::test_action_is_claimed_started_and_confirmed_as_distinct_audited_states PASSED [ 68%]
+tests/test_v04a.py::AutomationRuleTests::test_anomaly_end_requires_matching_fresh_known_evidence PASSED [ 68%]
+tests/test_v04a.py::AutomationRuleTests::test_authentication_revocation_after_claim_blocks_action PASSED [ 68%]
+tests/test_v04a.py::AutomationRuleTests::test_crash_recovery_does_not_replay_side_effects_but_readonly_action_is_requeued PASSED [ 69%]
+tests/test_v04a.py::AutomationRuleTests::test_crud_defaults_disabled_and_edit_invalidates_old_version PASSED [ 69%]
+tests/test_v04a.py::AutomationRuleTests::test_daily_and_weekly_next_local_occurrence PASSED [ 70%]
+tests/test_v04a.py::AutomationRuleTests::test_deduplication_queue_one_and_cooldown_are_bounded PASSED [ 70%]
+tests/test_v04a.py::AutomationRuleTests::test_device_event_requires_fresh_valid_anomaly_evidence PASSED [ 70%]
+tests/test_v04a.py::AutomationRuleTests::test_device_evidence_unknown_power_and_power_change_requires_two_fresh_samples PASSED [ 71%]
+tests/test_v04a.py::AutomationRuleTests::test_dst_gap_is_not_normalized_and_fold_occurrence_is_stable SKIPPED [ 71%]
+tests/test_v04a.py::AutomationRuleTests::test_dst_gap_is_recorded_missed_and_fall_fold_is_deduplicated SKIPPED [ 72%]
+tests/test_v04a.py::AutomationRuleTests::test_global_disable_stops_queued_run_and_requires_explicit_reenable PASSED [ 72%]
+tests/test_v04a.py::AutomationRuleTests::test_notification_content_is_not_copied_to_execution_audit PASSED [ 72%]
+tests/test_v04a.py::AutomationRuleTests::test_process_restart_marks_late_once_schedule_missed_without_replay PASSED [ 73%]
+tests/test_v04a.py::AutomationRuleTests::test_rule_permission_and_builtin_skill_are_independent_gates PASSED [ 73%]
+tests/test_v04a.py::AutomationRuleTests::test_runtime_is_dormant_without_rules_and_stops_without_blocking PASSED [ 74%]
+tests/test_v04a.py::AutomationRuleTests::test_skill_disable_after_claim_blocks_at_final_action_gate PASSED [ 74%]
+tests/test_v04a.py::AutomationRuleTests::test_structured_vocabulary_rejects_shell_code_and_unknown_fields PASSED [ 74%]
+tests/test_v04a.py::AutomationRuleTests::test_two_store_instances_atomically_claim_one_run PASSED [ 75%]
+tests/test_v04a.py::AutomationRuleTests::test_workspace_rule_only_creates_confirmable_request_and_revocation_invalidates PASSED [ 75%]
+tests/test_v04a.py::AutomationMigrationTests::test_failed_v7_migration_rolls_back_tables_version_and_existing_history PASSED [ 76%]
+tests/test_v04a.py::AutomationMigrationTests::test_real_v6_database_upgrade_preserves_history_and_adds_v7_tables PASSED [ 76%]
+tests/test_v04a.py::AutomationSourceSafetyTests::test_authorization_preview_names_exact_schedule_and_action_effect PASSED [ 76%]
+tests/test_v04a.py::AutomationSourceSafetyTests::test_rule_window_close_has_no_future_wait_or_worker_join PASSED [ 77%]
+tests/test_v04a.py::AutomationSourceSafetyTests::test_runtime_uses_no_network_shell_or_dynamic_code_imports PASSED [ 77%]
+tests/test_v04c.py::SB004CTests::test_alerts_dedupe_silence_unknown_and_require_evidence_to_resolve PASSED [ 78%]
+tests/test_v04c.py::SB004CTests::test_cancel_unstarted_task_persists_status_and_audit_without_touching_processes PASSED [ 78%]
+tests/test_v04c.py::SB004CTests::test_concurrent_p0_admission_uses_bounded_reserve_without_raw_sql_error PASSED [ 78%]
+tests/test_v04c.py::SB004CTests::test_cross_process_claim_cleans_expired_user_head_atomically PASSED [ 79%]
+tests/test_v04c.py::SB004CTests::test_cross_process_claim_quarantines_invalid_queue_head_once PASSED [ 79%]
+tests/test_v04c.py::SB004CTests::test_cross_service_claim_race_has_exactly_one_winner PASSED [ 80%]
+tests/test_v04c.py::SB004CTests::test_cross_service_maintenance_claim_uses_atomic_admission PASSED [ 80%]
+tests/test_v04c.py::SB004CTests::test_deferred_background_work_rechecks_after_two_fresh_normal_samples PASSED [ 80%]
+tests/test_v04c.py::SB004CTests::test_disabled_coordinator_preserves_user_tasks_but_holds_assistant_work PASSED [ 81%]
+tests/test_v04c.py::SB004CTests::test_disabling_assistant_scheduling_does_not_bypass_active_limit_for_p0 PASSED [ 81%]
+tests/test_v04c.py::SB004CTests::test_expired_unstarted_task_is_failed_and_audited PASSED [ 82%]
+tests/test_v04c.py::SB004CTests::test_inconsistent_resource_metadata_cannot_claim_or_self_promote PASSED [ 82%]
+tests/test_v04c.py::SB004CTests::test_maintenance_owner_fencing_recovery_and_bounded_retry PASSED [ 82%]
+tests/test_v04c.py::SB004CTests::test_pending_queue_capacity_counts_deferred_and_authorization_waits PASSED [ 83%]
+tests/test_v04c.py::SB004CTests::test_priority_order_is_p0_then_p1_then_p2_with_stable_fifo PASSED [ 83%]
+tests/test_v04c.py::SB004CTests::test_queue_limit_and_active_capacity_are_enforced_atomically PASSED [ 84%]
+tests/test_v04c.py::SB004CTests::test_real_local_readonly_summary_job_is_claimed_executed_and_audited PASSED [ 84%]
+tests/test_v04c.py::SB004CTests::test_real_manual_workflow_obeys_user_queue_and_then_executes PASSED [ 84%]
+tests/test_v04c.py::SB004CTests::test_recheck_expires_queued_work_even_when_coordinator_is_disabled PASSED [ 85%]
+tests/test_v04c.py::SB004CTests::test_resource_declarations_cannot_self_promote_priority_or_network PASSED [ 85%]
+tests/test_v04c.py::SB004CTests::test_rules_and_workflows_link_the_same_device_event_into_one_alert_group PASSED [ 86%]
+tests/test_v04c.py::SB004CTests::test_scheduling_wait_does_not_fail_or_consume_user_file_request PASSED [ 86%]
+tests/test_v04c.py::SB004CTests::test_severe_evidence_defers_only_nonessential_high_resource_background PASSED [ 86%]
+tests/test_v04c.py::SB004CTests::test_two_processes_cannot_claim_same_coordinator_job PASSED [ 87%]
+tests/test_v04c.py::SB004CTests::test_unknown_device_state_is_not_promoted_to_severe_or_fake_normal PASSED [ 87%]
+tests/test_v04c.py::SB004CTests::test_user_requested_summary_is_p0_and_cannot_be_deferred_as_background PASSED [ 88%]
+tests/test_v04c.py::SB004CTests::test_verified_power_change_is_recorded_once_and_rule_sources_join_it PASSED [ 88%]
+tests/test_v04c.py::SB004CMigrationTests::test_existing_v11_reinstalls_bounded_p0_reserve_without_schema_bump PASSED [ 88%]
+tests/test_v04c.py::SB004CMigrationTests::test_new_runtime_module_has_no_network_or_os_process_control_imports PASSED [ 89%]
+tests/test_v04c.py::SB004CMigrationTests::test_real_v8_fixture_upgrades_to_v10_and_preserves_history PASSED [ 89%]
+tests/test_v04c.py::SB004CMigrationTests::test_v9_migration_failure_rolls_back_schema_version_and_tables PASSED [ 90%]
+tests/test_v05a_fix01_win32_abi.py::Win32RegistrationTests::test_all_required_win32_api_signatures_are_registered PASSED [ 90%]
+tests/test_v05a_fix01_win32_abi.py::Win32RegistrationTests::test_constructor_degrades_when_dwm_library_cannot_be_loaded PASSED [ 90%]
+tests/test_v05a_fix01_win32_abi.py::Win32RegistrationTests::test_constructor_initializes_all_apis_when_dwm_is_present PASSED [ 91%]
+tests/test_v05a_fix01_win32_abi.py::Win32RegistrationTests::test_dwm_hresult_uses_defined_signed_32_bit_type PASSED [ 91%]
+tests/test_v05a_fix01_win32_abi.py::Win32RegistrationTests::test_missing_optional_dwm_entry_point_degrades_safely PASSED [ 92%]
+tests/test_v05a_fix01_win32_abi.py::Win32RegistrationTests::test_pointer_and_process_api_declarations_match_win32_abi_widths PASSED [ 92%]
+tests/test_v05a.py::WindowingPureTests::test_enumeration_filter_sort_and_same_application_instances PASSED [ 92%]
+tests/test_v05a.py::WindowingPureTests::test_identity_token_binds_full_window_and_process_identity PASSED [ 93%]
+tests/test_v05a.py::WindowingPureTests::test_live_title_is_bounded_and_safe_for_gui_rendering PASSED [ 93%]
+tests/test_v05a.py::WindowingPureTests::test_native_backend_explicitly_reports_windows_only_on_non_windows SKIPPED [ 94%]
+tests/test_v05a.py::WindowingPureTests::test_recycled_or_changed_window_identity_is_not_the_same_target PASSED [ 94%]
+tests/test_v05a.py::WindowingPureTests::test_workspace_matches_only_full_executable_path_and_degrades_to_unknown PASSED [ 94%]
+tests/test_v05a.py::WindowServiceTests::test_cancel_before_claim_cancels_and_never_calls_backend PASSED [ 95%]
+tests/test_v05a.py::WindowServiceTests::test_concurrent_replay_of_same_confirmation_calls_backend_once PASSED [ 95%]
+tests/test_v05a.py::WindowServiceTests::test_duplicate_same_window_is_rejected_across_service_instances PASSED [ 96%]
+tests/test_v05a.py::WindowServiceTests::test_minimized_restore_and_stale_identity_results_are_distinct PASSED [ 96%]
+tests/test_v05a.py::WindowServiceTests::test_same_request_replay_is_rejected_without_second_activation PASSED [ 96%]
+tests/test_v05a.py::WindowServiceTests::test_skill_disabled_after_confirmation_blocks_native_activation PASSED [ 97%]
+tests/test_v05a.py::WindowServiceTests::test_switch_is_one_shot_audited_and_does_not_store_caption_or_path PASSED [ 97%]
+tests/test_v05a.py::WindowServiceTests::test_windows_foreground_denial_is_recorded_without_bypass PASSED [ 98%]
+tests/test_v05a.py::WindowServiceTests::test_windows_only_service_never_fabricates_a_success SKIPPED [ 98%]
+tests/test_v05a.py::WindowServiceTests::test_workspace_service_links_real_registered_target_without_launching PASSED [ 98%]
+tests/test_v05a.py::WindowCompatibilityAndBoundaryTests::test_gui_is_on_demand_nonblocking_and_closes_without_waiting PASSED [ 99%]
+tests/test_v05a.py::WindowCompatibilityAndBoundaryTests::test_runtime_and_gui_boundaries_have_no_network_or_process_control PASSED [ 99%]
+tests/test_v05a.py::WindowCompatibilityAndBoundaryTests::test_v8_database_migrates_to_v10_and_registers_new_skill PASSED [100%]PROVENANCE-BEGIN
+PROVENANCE CE2F8B877AB2E476BE1F78504A2314A19831A780DB8EBA6A41804C02F0970DF6 <CLEAN_CHECKOUT>\src\super_brain\__init__.py
+PROVENANCE 5555D59A4D95C828CB26B7EA1A0883DB549233E6BD31718C3446C82C2F9054BE <CLEAN_CHECKOUT>\src\super_brain\app.py
+PROVENANCE 7F0186A2178571B08DEB1F5E325FA0E67C29AB280F1E35923CA022A6A3816E4D <CLEAN_CHECKOUT>\src\super_brain\applications.py
+PROVENANCE AB8BFD1C94F1672978349F4B2DC01744BAC46B64858CAB21E2B198B644EAA762 <CLEAN_CHECKOUT>\src\super_brain\authorization_lock.py
+PROVENANCE 03002B59D53973E549216C5CC062D06B0A8F40AA40C53A55BA91B04B173F9349 <CLEAN_CHECKOUT>\src\super_brain\automation.py
+PROVENANCE F03375A5526B715C79ECB4F3397658E1F790966A97645B37B7F75B63C6196465 <CLEAN_CHECKOUT>\src\super_brain\automation_gui.py
+PROVENANCE ADE88BB7ACC88F78B8CEF8360D89ED44BF82DA157E78E93EB50036E6D378F86A <CLEAN_CHECKOUT>\src\super_brain\automation_rules.py
+PROVENANCE 838F27A233D9633B4B604B98F60918EF05AAB8FD787602F3BD1FFF49F52B16B5 <CLEAN_CHECKOUT>\src\super_brain\automation_rules_gui.py
+PROVENANCE 85A7118448FF0317F7ABD2C329645D7DE33A6A1EC08E615A3441FBC9932A071D <CLEAN_CHECKOUT>\src\super_brain\brand_assets.py
+PROVENANCE C65C156F3BCBB9B280EBE203B0CDF590E0394AB0BBBA7ED711AF0E23B6BA7B3B <CLEAN_CHECKOUT>\src\super_brain\clipboard.py
+PROVENANCE ABF63950166A7DAD3A9E4B8CF85A0A16F882F0AF755AA9595491411571B391D6 <CLEAN_CHECKOUT>\src\super_brain\config.py
+PROVENANCE C55C80A4479D2283EAE124E8E5A77287296A53CD446BDF0FD4C1FB49D3A6A914 <CLEAN_CHECKOUT>\src\super_brain\control_center.py
+PROVENANCE A4B3D2F2184C5C5AB7B8D125215E9BDE0E114BB6B8E5C2E0A74D797039210D5E <CLEAN_CHECKOUT>\src\super_brain\coordination.py
+PROVENANCE C2DE7379EE8FC5429E995E25D19BCBF19A205D7E6ACE6B71CAA1D0CAF9903270 <CLEAN_CHECKOUT>\src\super_brain\coordination_gui.py
+PROVENANCE 409E8F98E50D3E64E75A4B1775189270141C686A58CDF909623BB654BF5D70B3 <CLEAN_CHECKOUT>\src\super_brain\device_profile.py
+PROVENANCE A9761EB38A6C06987C63FFAF730AAFF46E4A2176F7895F5E38D793A0BA3E4C6C <CLEAN_CHECKOUT>\src\super_brain\diagnostics.py
+PROVENANCE 87CF55F1F9F25E9C910B44F705515BFF62A1CAB3924089D4DCDE6D14A408BC2D <CLEAN_CHECKOUT>\src\super_brain\diagnostics_gui.py
+PROVENANCE A210AE63465F48A45E7C5F6D78E6967F2FE1C4E8241B98A2DFB491FFFACDDA23 <CLEAN_CHECKOUT>\src\super_brain\file_gui.py
+PROVENANCE 8EFD4BF1CB26EE6F6B5F5F812A3E2114667A17D7CC11CB37A845863697C8FC82 <CLEAN_CHECKOUT>\src\super_brain\file_operations.py
+PROVENANCE 98C29C63DDE973EA0830CF29E4ABB1B0AE1277A2DEDA874A40EF47669E0C88EC <CLEAN_CHECKOUT>\src\super_brain\launcher.py
+PROVENANCE 6843EF65246A7D38BE4D9C019B66A438BA3E966F5F5CF489301D248CA8EEC0CE <CLEAN_CHECKOUT>\src\super_brain\models.py
+PROVENANCE 5F3011CD3E837232760374CFAFC59691045393ABA65A638DAB4F66809E996417 <CLEAN_CHECKOUT>\src\super_brain\monitor.py
+PROVENANCE 18CA2A53841EF524FFDEF22497786A494CA7470C1BE8D09D332E33EC07D9B500 <CLEAN_CHECKOUT>\src\super_brain\navigation.py
+PROVENANCE 94E5D5A3DF47996A74A7E834B0AD29D23F353F398ADF958449BA982F74110FFE <CLEAN_CHECKOUT>\src\super_brain\navigation_gui.py
+PROVENANCE F3116102C19646209FCA033B4D030622003CA54A9E707B266CDC33EC2DEA50A7 <CLEAN_CHECKOUT>\src\super_brain\permissions.py
+PROVENANCE B996847E2B333BAB91A0D284363F848120D0DFBC116E66405A8A07C441FD767F <CLEAN_CHECKOUT>\src\super_brain\proactive_coordination.py
+PROVENANCE 2694AA004B1CA8CCAC1E39CFADA00941F57E1651F940ED3DE2E1554ABABD2548 <CLEAN_CHECKOUT>\src\super_brain\quick_commands.py
+PROVENANCE F50F3F7AD355F41D4FB282DBD8B98E2746201B3809FE795EC03E528E05C5D4BE <CLEAN_CHECKOUT>\src\super_brain\quick_commands_gui.py
+PROVENANCE 4B9B045C198C4D048BEEF12792ACA74E0191642DE9715F59D2800CF1DD4D0824 <CLEAN_CHECKOUT>\src\super_brain\report.py
+PROVENANCE 3A4C0A3262A9AC86FA1748D5783DEC7CEE49F3DE83A0AB05699BA2B3831D1D5A <CLEAN_CHECKOUT>\src\super_brain\resource_policy.py
+PROVENANCE 4C5583EAFF31C745D3D21A9BFBA4CC54D7883C02DB65EBC115B1B1DA463F6D17 <CLEAN_CHECKOUT>\src\super_brain\rules.py
+PROVENANCE 8E825DCE4FD9494E514E4EE67E3781B9E07C855E244270FF561EE987EF675DB8 <CLEAN_CHECKOUT>\src\super_brain\s1_ui_theme.py
+PROVENANCE C92E3A76B589F85F0228F876057868C3B4681689F667CEC835AA7C5D9C207F92 <CLEAN_CHECKOUT>\src\super_brain\sampler.py
+PROVENANCE 565DA24771200AC194F656F4415D7FC377986648C02ED8E78D3C1624A614854D <CLEAN_CHECKOUT>\src\super_brain\scenario_advice.py
+PROVENANCE C9660894AE6914DDF1D72A8BDFA7E789A4C00D959B2555280C73B15D138B4646 <CLEAN_CHECKOUT>\src\super_brain\scenario_explanation.py
+PROVENANCE EB4F722779CDC090C774CABA30D1D2448D06690C0C02A3343B5937323D292391 <CLEAN_CHECKOUT>\src\super_brain\scenarios.py
+PROVENANCE 0E2D10822C779C76D859868A0B2EFF465C0741947D190CD5E19A401D36945E67 <CLEAN_CHECKOUT>\src\super_brain\scenarios_gui.py
+PROVENANCE FC8461B5F30868210DA175FEDADEF1E24E5BFAC8ED7AC6E0F99E13B7B2757525 <CLEAN_CHECKOUT>\src\super_brain\session.py
+PROVENANCE 4EC75B5CE985A27988F7B9ECE22303466168403B20B0D0EA37F161D32435CD8F <CLEAN_CHECKOUT>\src\super_brain\single_instance.py
+PROVENANCE D183C4F8449D47F72B762AEC01D80E53ED28FE568ABCD218EC05548C5CC6416D <CLEAN_CHECKOUT>\src\super_brain\skills.py
+PROVENANCE 048773FBB970445491241D04B72D33A4FFD39724536A8A37FB8975F524574B20 <CLEAN_CHECKOUT>\src\super_brain\storage.py
+PROVENANCE 39C148CFFFF24CCF8180A2442911DFCFE8FA57D52865D18EC8E43B3971E61D37 <CLEAN_CHECKOUT>\src\super_brain\tasking.py
+PROVENANCE 9121439EB606A2643386F3515E15478820A4175A7219197A9FD71FD96096C8C6 <CLEAN_CHECKOUT>\src\super_brain\trends.py
+PROVENANCE D36D90DAC6AA94DBC7B649D41536079324BDA5172AFD508C5D2CCE75BE08B884 <CLEAN_CHECKOUT>\src\super_brain\ui_copy.py
+PROVENANCE DCC3CC851DDAD0F0E9DF4975692DF0E656102DDDEEA67C8E0BC796D6B82AAC25 <CLEAN_CHECKOUT>\src\super_brain\ui_preferences.py
+PROVENANCE 670F8FEB5F2F8E83ED54658F3FD1542971A56A50510C303959E2A88759607049 <CLEAN_CHECKOUT>\src\super_brain\window_gui.py
+PROVENANCE 3B94AB5A2E9E565264127E55621C4E1B7F1D2159DB7441555FB71BD538DCAB18 <CLEAN_CHECKOUT>\src\super_brain\window_lifecycle.py
+PROVENANCE CD7AF1BDD662CAC970CA1A4828BF81DCE5C66D5C907B769463208B0D16EEF842 <CLEAN_CHECKOUT>\src\super_brain\window_service.py
+PROVENANCE A7B35FFCA726D66767682419BB51AFC45A96063A607A3A0681C7118791C1B11F <CLEAN_CHECKOUT>\src\super_brain\windowing.py
+PROVENANCE 63CF12392B625312385EFA1D9A27D280FF49CD2B4AE38DC614E7654F21DA866A <CLEAN_CHECKOUT>\src\super_brain\worker_lock.py
+PROVENANCE 7DF6207B07CF205EC4ED7ECF2DB3ED05226E2AAF868DA8AD562064EC15DC4325 <CLEAN_CHECKOUT>\src\super_brain\workflow.py
+PROVENANCE 30A83C5A290C8D75BB4A145EC18A24D07A5542DA3C66559E90C18A91C89F94F1 <CLEAN_CHECKOUT>\tests\test_g6b_win01_fix02_monitor_poll.py
+PROVENANCE 377BE570A2F187FDFFC2D9FB139EE966310D5C766F18D4A76B1A73D67ECC9FEC <CLEAN_CHECKOUT>\tests\test_sb005b_quick_commands.py
+PROVENANCE 3EDEB8F94DC186ADB527B61EA0D32F5924606103D881F81D437714045B208A78 <CLEAN_CHECKOUT>\tests\test_sb005c_fix01.py
+PROVENANCE 5E2B8C0CD5A8050FC654495EF6D26EA457D020FA9FA8E8AC4C7FC2FA3EBACF12 <CLEAN_CHECKOUT>\tests\test_sb005c_text.py
+PROVENANCE 8AB70A836CFF2A0B230B5ED56A5CBC655146519186BE700737C7F8FC86187E10 <CLEAN_CHECKOUT>\tests\test_sb005d_diagnostics.py
+PROVENANCE 377B6F42E5693FC69812F5036E0F65C9B4C193FAA163643717A0C313F1728F19 <CLEAN_CHECKOUT>\tests\test_sb005e_navigation.py
+PROVENANCE 06A2EF3E8525E09E742D21B1412427DB0B9B52F8B9625D23A20A5B4FF4044EBE <CLEAN_CHECKOUT>\tests\test_v02.py
+PROVENANCE 3793DB9A902AF8C8B7B58F3388092DE5A4EB651C6BC68CC2F521FBF0B35DEFA0 <CLEAN_CHECKOUT>\tests\test_v03a.py
+PROVENANCE E53EEA304D904722C065C0B20F047551E61B0983CFD23DE7A5B28CF5495D4E38 <CLEAN_CHECKOUT>\tests\test_v03c.py
+PROVENANCE 7D2D49C6B3FC9C7A198D9E97DA14445EF0D32A3791B3B300395AE6C3DF960C15 <CLEAN_CHECKOUT>\tests\test_v04a.py
+PROVENANCE 014E010E3F433FFB24AE2CA6B2C3B04387F6972D6EBC9B552348F5614D206AA9 <CLEAN_CHECKOUT>\tests\test_v04c.py
+PROVENANCE 3A585E1D846D080A5330A4FBEF507DFE252788BAD2E52F8A856722FF07734128 <CLEAN_CHECKOUT>\tests\test_v05a.py
+PROVENANCE AA094D4A67F274F84E5D68CB63B4EA13890DAE8D97C2D1EBAB6B344DE052628E <CLEAN_CHECKOUT>\tests\test_v05a_fix01_win32_abi.py
+PROVENANCE-MODULES 64
+PROVENANCE-END
+
+
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_sb005e_navigation.py:682: ��ʵ Tk ���ڲ����ã�Can't find a usable tk.tcl in the following directories: 
+    <LOCAL_PATH> <LOCAL_PATH> <LOCAL_PATH> <LOCAL_PATH> <LOCAL_PATH> <LOCAL_PATH>
+
+<LOCAL_PATH> couldn't read file "<LOCAL_PATH>": no such file or directory
+couldn't read file "<LOCAL_PATH>": no such file or directory
+    while executing
+"source -encoding utf-8 [file join $::ttk::library combobox.tcl]	"
+    (file "<LOCAL_PATH>" line 108)
+    invoked from within
+"source -encoding utf-8 <LOCAL_PATH>"
+    ("uplevel" body line 1)
+    invoked from within
+"uplevel \#0 [list source -encoding utf-8 $::ttk::library/ttk.tcl]"
+    (file "<LOCAL_PATH>" line 702)
+    invoked from within
+"source <LOCAL_PATH>"
+    ("uplevel" body line 1)
+    invoked from within
+"uplevel #0 [list source $file]"
+
+
+This probably means that tk wasn't installed properly.
+SKIPPED [1] tests\test_sb005e_navigation.py:827: ��ʵ Tk ���ڲ����ã�Can't find a usable tk.tcl in the following directories: 
+    <LOCAL_PATH> <LOCAL_PATH> <LOCAL_PATH> <LOCAL_PATH> <LOCAL_PATH> <LOCAL_PATH>
+
+<LOCAL_PATH> couldn't read file "<LOCAL_PATH>": no such file or directory
+couldn't read file "<LOCAL_PATH>": no such file or directory
+    while executing
+"source -encoding utf-8 [file join $::ttk::library button.tcl]"
+    (file "<LOCAL_PATH>" line 100)
+    invoked from within
+"source -encoding utf-8 <LOCAL_PATH>"
+    ("uplevel" body line 1)
+    invoked from within
+"uplevel \#0 [list source -encoding utf-8 $::ttk::library/ttk.tcl]"
+    (file "<LOCAL_PATH>" line 702)
+    invoked from within
+"source <LOCAL_PATH>"
+    ("uplevel" body line 1)
+    invoked from within
+"uplevel #0 [list source $file]"
+
+
+This probably means that tk wasn't installed properly.
+SKIPPED [1] tests\test_v04a.py:314: ��ǰƽ̨������ʱ���ý���ʱ��
+SKIPPED [1] tests\test_v04a.py:362: ��ǰƽ̨������ʱ���ý���ʱ��
+SKIPPED [1] tests\test_v05a.py:122: Windows API behavior is covered by the deferred Windows 11 SOP
+SKIPPED [1] tests\test_v05a.py:299: Windows native API behavior is deferred to final real-device testing
+======================= 244 passed, 6 skipped in 36.19s =======================

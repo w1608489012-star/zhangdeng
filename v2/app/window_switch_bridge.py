@@ -191,7 +191,9 @@ class WindowSwitchLabBridge(QObject):
 
     @Slot(result=bool)
     def prepareClose(self) -> bool:
-        return self.adapter.prepare_close() if self.adapter else True
+        result = self.adapter.prepare_close() if self.adapter else True
+        self.changed.emit()
+        return result
 
     @Slot(result=bool)
     def confirmAbandonTemporaryRecord(self) -> bool:

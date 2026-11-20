@@ -200,7 +200,7 @@ def test_same_name_candidates_are_bound_to_distinct_targets():
         core.close()
 
 
-def test_identity_replacement_invalidates_confirmation_then_requires_explicit_reregistration():
+def test_identity_replacement_fails_closed_until_a_fresh_synthetic_session():
     core, adapter, _bridge = _lab()
     try:
         candidate = _row(adapter, label="合成目录 A")
@@ -217,8 +217,11 @@ def test_identity_replacement_invalidates_confirmation_then_requires_explicit_re
         current = _row(adapter, label="合成目录 A")
         assert current["file_safe"] and not current["registered"]
         assert adapter.prepare_action(current["token"], "register")
-        assert adapter.confirm_action(adapter.preview["token"])
-        assert _row(adapter, label="合成目录 A")["registered"]
+        assert not adapter.confirm_action(adapter.preview["token"])
+        assert "范围" in adapter.status or "未完成" in adapter.status or "身份" in adapter.status
+        assert _counts(core.tasks.store) == before
+        # The per-session DB guard retains the identity allowlist captured at session start.
+        # Rebuild a new experiment session rather than weakening that fixed identity boundary.
     finally:
         adapter.close()
         core.close()

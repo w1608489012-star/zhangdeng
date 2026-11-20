@@ -9,6 +9,7 @@ from typing import Mapping
 _SKILL = "app.launch"
 _PERMISSION = "application.launch"
 _READ_LIMIT = 33
+_SIMULATION_SCENARIOS = {"success", "failure", "not_submitted", "unconfirmed", "unknown"}
 
 
 def _details(value: object) -> dict[str, object] | None:
@@ -59,6 +60,7 @@ def verify_application_task(
     executable_path: str,
     *,
     allow_simulation: bool = False,
+    scenario: str | None = None,
 ) -> dict[str, object]:
     """Verify exact V1 task, ordered event chain and ordered permission audit chain.
 
@@ -233,17 +235,25 @@ def verify_application_task(
             if result is None:
                 return {"verified": False, "reason": "终止任务缺少结构化结果"}
             if event_name == "launch_outcome_unknown" and task_status == "failed":
+                result_audit = audit_facts[-1] if len(audit_facts) > len(approved_audits) + 1 else None
+                audit_detail = result_audit[2] if result_audit else None
+                observed_scenario = scenario
+                if observed_scenario is None and isinstance(audit_detail, dict):
+                    observed_scenario = audit_detail.get("scenario")
+                if observed_scenario not in _SIMULATION_SCENARIOS:
+                    return {"verified": False, "reason": "未知结果缺少合法的原始模拟场景"}
                 unknown_audits = approved_audits + [gate_ok_audit, ("simulation_result", "unknown", {
-                    "execution_mode": "fixed_test_substitute", "scenario": "unknown", "category": "unknown",
+                    "execution_mode": "fixed_test_substitute", "scenario": observed_scenario, "category": "unknown",
                 })]
                 if (is_event_chain(approved_events + [claimed_event, ("running", "failed", "launch_outcome_unknown", None)])
                         and is_audit_chain(unknown_audits)
                         and attempted and authorization == "approved"
-                        and result.get("outcome") == "unknown_needs_review"):
+                        and result.get("outcome") == "unknown_needs_review"
+                        and result.get("category") == "fixed_test_substitute_unknown"):
                     return {"verified": True, "label": "执行结果未知；需要人工核查，不会重试", "status": task_status,
                             "authorization_decision": authorization, "execution_attempted": True,
                             "created_at": str(task["created_at_utc"]), "events": [x[2] for x in event_facts],
-                            "result_category": "unknown"}
+                            "result_category": "unknown", "scenario": str(observed_scenario)}
 
             if event_name in {"local_operation_completed", "local_operation_failed"} and task_status in {"completed", "failed"}:
                 category = result.get("category")
@@ -251,8 +261,23 @@ def verify_application_task(
                 expected_event_status = "completed" if success else "failed"
                 if ((success and category == "simulated_success")
                         or (not success and category in {"simulated_failure", "simulated_not_submitted", "simulated_unconfirmed"})):
+                    result_audit = audit_facts[-1] if len(audit_facts) > len(approved_audits) + 1 else None
+                    audit_detail = result_audit[2] if result_audit else None
+                    observed_scenario = scenario
+                    if observed_scenario is None and isinstance(audit_detail, dict):
+                        observed_scenario = audit_detail.get("scenario")
+                    scenario_category = {
+                        "success": "simulated_success",
+                        "failure": "simulated_failure",
+                        "not_submitted": "simulated_not_submitted",
+                        "unconfirmed": "simulated_unconfirmed",
+                    }
+                    if (observed_scenario not in scenario_category
+                            or scenario_category[observed_scenario] != category):
+                        return {"verified": False, "reason": "模拟场景与结果类别不一致"}
                     category_audit = ("simulation_result", str(category), {
-                        "execution_mode": "fixed_test_substitute", "category": category,
+                        "execution_mode": "fixed_test_substitute", "scenario": observed_scenario,
+                        "category": category,
                     })
                     final_event = ("running", expected_event_status, event_name, {"category": category})
                     if (is_event_chain(approved_events + [claimed_event, final_event])
@@ -270,7 +295,7 @@ def verify_application_task(
                         return {"verified": True, "label": label_map[str(category)], "status": task_status,
                                 "authorization_decision": authorization, "execution_attempted": True,
                                 "created_at": str(task["created_at_utc"]), "events": [x[2] for x in event_facts],
-                                "result_category": str(category)}
+                                "result_category": str(category), "scenario": str(observed_scenario)}
 
         gate_denied_event = ("running", "failed", "execution_gate_rejected", None)
         gate_denied_audit = ("execution_gate", "denied", None)

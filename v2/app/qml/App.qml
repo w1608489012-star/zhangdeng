@@ -240,6 +240,8 @@ ApplicationWindow {
                         appCatalog.setPageActive(shell.currentPage === "apps")
                     if (typeof appLaunchPreview !== "undefined")
                         appLaunchPreview.setPageActive(shell.currentPage === "apps")
+                    if (typeof appExecution !== "undefined")
+                        appExecution.setPageActive(shell.currentPage === "apps")
                     window.syncWindowPageLifecycle()
                 }
             }

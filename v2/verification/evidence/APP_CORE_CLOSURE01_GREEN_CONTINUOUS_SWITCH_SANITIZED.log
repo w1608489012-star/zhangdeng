@@ -1,0 +1,124 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-7.4.4, pluggy-1.0.0 -- <PYTHON_ENV>\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: <CLEAN_CHECKOUT>
+plugins: anyio-4.2.0
+collecting ... collected 21 items
+
+v2/app/tests/test_app_core_closure01.py::test_red_window_switches_support_success_denial_success_in_one_session PASSED [  4%]
+v2/app/tests/test_app_core_closure01.py::test_red_three_independent_successful_switches_use_per_operation_counts FAILED [  9%]
+v2/app/tests/test_app_core_closure01.py::test_red_first_v1_gate_denial_is_terminal_then_new_switch_can_succeed PASSED [ 14%]
+v2/app/tests/test_app_core_closure01.py::test_red_window_verification_is_bound_to_current_full_identity_and_request PASSED [ 19%]
+v2/app/tests/test_app_core_closure01.py::test_window_confirmation_token_replay_does_not_create_or_consume_another_task PASSED [ 23%]
+v2/app/tests/test_app_core_closure01.py::test_red_app_execution_gate_denial_is_verified_without_locking_or_substitute_call PASSED [ 28%]
+v2/app/tests/test_app_core_closure01.py::test_red_finish_exception_while_task_running_keeps_exact_recovery_lock PASSED [ 33%]
+v2/app/tests/test_app_core_closure01.py::test_red_finish_notification_exception_after_commit_requires_readonly_recovery PASSED [ 38%]
+v2/app/tests/test_app_core_closure01.py::test_red_prepare_exception_with_unverified_cancel_keeps_task_anchor PASSED [ 42%]
+v2/app/tests/test_app_core_closure01.py::test_red_prepare_exception_with_task_read_failure_keeps_preallocated_task_id PASSED [ 47%]
+v2/app/tests/test_app_core_closure01.py::test_red_prepare_exception_with_cancel_exception_keeps_task_anchor PASSED [ 52%]
+v2/app/tests/test_app_core_closure01.py::test_red_unknown_result_keeps_the_valid_original_simulation_scenario PASSED [ 57%]
+v2/app/tests/test_app_core_closure01.py::test_red_app_lab_second_connection_path_swap_is_blocked_before_v1_inspection PASSED [ 61%]
+v2/app/tests/test_app_core_closure01.py::test_red_execution_lab_second_connection_path_swap_is_blocked_before_v1_inspection PASSED [ 66%]
+v2/app/tests/test_app_core_closure01.py::test_red_app_target_guards_are_installed_before_first_v1_registration PASSED [ 71%]
+v2/app/tests/test_app_core_closure01.py::test_red_app_target_guard_rejects_wrong_existing_trigger_definition PASSED [ 76%]
+v2/app/tests/test_app_core_closure01.py::test_red_app_target_guard_blocks_primary_key_changes_from_second_connection PASSED [ 80%]
+v2/app/tests/test_app_core_closure01.py::test_same_identity_reregistration_remains_available_with_database_guard PASSED [ 85%]
+v2/app/tests/test_app_core_closure01.py::test_red_page_leave_requires_verified_cancel_result_not_status_only PASSED [ 90%]
+v2/app/tests/test_app_core_closure01.py::test_app_execution_route_and_rotated_confirmation_reopen_with_current_token PASSED [ 95%]
+v2/app/tests/test_app_core_closure01.py::test_window_prepare_close_emits_updated_bridge_state PASSED [100%]PROVENANCE-BEGIN
+PROVENANCE 7F0186A2178571B08DEB1F5E325FA0E67C29AB280F1E35923CA022A6A3816E4D <CLEAN_CHECKOUT>\src\super_brain\applications.py
+PROVENANCE AB8BFD1C94F1672978349F4B2DC01744BAC46B64858CAB21E2B198B644EAA762 <CLEAN_CHECKOUT>\src\super_brain\authorization_lock.py
+PROVENANCE 03002B59D53973E549216C5CC062D06B0A8F40AA40C53A55BA91B04B173F9349 <CLEAN_CHECKOUT>\src\super_brain\automation.py
+PROVENANCE C65C156F3BCBB9B280EBE203B0CDF590E0394AB0BBBA7ED711AF0E23B6BA7B3B <CLEAN_CHECKOUT>\src\super_brain\clipboard.py
+PROVENANCE A4B3D2F2184C5C5AB7B8D125215E9BDE0E114BB6B8E5C2E0A74D797039210D5E <CLEAN_CHECKOUT>\src\super_brain\coordination.py
+PROVENANCE 8EFD4BF1CB26EE6F6B5F5F812A3E2114667A17D7CC11CB37A845863697C8FC82 <CLEAN_CHECKOUT>\src\super_brain\file_operations.py
+PROVENANCE 98C29C63DDE973EA0830CF29E4ABB1B0AE1277A2DEDA874A40EF47669E0C88EC <CLEAN_CHECKOUT>\src\super_brain\launcher.py
+PROVENANCE 6843EF65246A7D38BE4D9C019B66A438BA3E966F5F5CF489301D248CA8EEC0CE <CLEAN_CHECKOUT>\src\super_brain\models.py
+PROVENANCE F3116102C19646209FCA033B4D030622003CA54A9E707B266CDC33EC2DEA50A7 <CLEAN_CHECKOUT>\src\super_brain\permissions.py
+PROVENANCE 3A4C0A3262A9AC86FA1748D5783DEC7CEE49F3DE83A0AB05699BA2B3831D1D5A <CLEAN_CHECKOUT>\src\super_brain\resource_policy.py
+PROVENANCE D183C4F8449D47F72B762AEC01D80E53ED28FE568ABCD218EC05548C5CC6416D <CLEAN_CHECKOUT>\src\super_brain\skills.py
+PROVENANCE 048773FBB970445491241D04B72D33A4FFD39724536A8A37FB8975F524574B20 <CLEAN_CHECKOUT>\src\super_brain\storage.py
+PROVENANCE 39C148CFFFF24CCF8180A2442911DFCFE8FA57D52865D18EC8E43B3971E61D37 <CLEAN_CHECKOUT>\src\super_brain\tasking.py
+PROVENANCE CD7AF1BDD662CAC970CA1A4828BF81DCE5C66D5C907B769463208B0D16EEF842 <CLEAN_CHECKOUT>\src\super_brain\window_service.py
+PROVENANCE A7B35FFCA726D66767682419BB51AFC45A96063A607A3A0681C7118791C1B11F <CLEAN_CHECKOUT>\src\super_brain\windowing.py
+PROVENANCE CACF9933B973AFDDE2BD7C1DCEF5EC2AECA63F67579ED96B5AD3CD2412AC1FC7 <CLEAN_CHECKOUT>\v2\app\application_catalog_bridge.py
+PROVENANCE 3B0FD1ABEC505B8CDBC9EE03FF4170D5EE9836C8AA8A6DFD467E499E7C73989D <CLEAN_CHECKOUT>\v2\app\application_execution_lab_bridge.py
+PROVENANCE 6575F18C09FC1824B2BE27CFD4BAAE9652EC01221BD379A0B5A460A27AD90251 <CLEAN_CHECKOUT>\v2\app\application_launch_preview_bridge.py
+PROVENANCE E63F8B5FAC883CB1866405BD85BF351FBA799B3854A38CA7783FCEAE52A46065 <CLEAN_CHECKOUT>\v2\app\command_nav_bridge.py
+PROVENANCE E3BE3DAB4CDC83C7BC075750C60F38F18CADECE9D1FF05DCD28E25315C2D1533 <CLEAN_CHECKOUT>\v2\app\device_core04_bridge.py
+PROVENANCE 545D3ED3B9D91257722B394B1DCCAAB146F4C1854E263D5A805843F7560CF9A9 <CLEAN_CHECKOUT>\v2\app\domain\__init__.py
+PROVENANCE F6D8A97B406A2AE2EC335EFF449EB0BE3D884701461967636AA797A7D2C7BC57 <CLEAN_CHECKOUT>\v2\app\domain\application_catalog.py
+PROVENANCE A42DF0C679064B4F48B2F5B260EF4B7119C011BE55D30C1B96F109029019D70F <CLEAN_CHECKOUT>\v2\app\domain\application_execution_lab.py
+PROVENANCE 01BA18A2B3F4A1ED258AFA0F724EE2C087882C83E134D66F94E60FC681F21149 <CLEAN_CHECKOUT>\v2\app\domain\application_task_facts.py
+PROVENANCE BD2C5AD1C14E523AE0945997929E0DDC2A21EB3BF964064743AAA8E9ECA3D85E <CLEAN_CHECKOUT>\v2\app\domain\window_switch_lab.py
+PROVENANCE C224F461B616EB90806C4BF6F8D091A66BF1BC33DE1055253A3F536E062121B5 <CLEAN_CHECKOUT>\v2\app\domain\workspace_core.py
+PROVENANCE A9151DAF5EA03C6E7D48D7157EA8786C8BCA178490F9DF02D77BCF68B2E09F83 <CLEAN_CHECKOUT>\v2\app\domain\workspace_state.py
+PROVENANCE 12F3B8967E23ADB689576463CCBE399431F9A63AF22A8CA11358E64A08FA2912 <CLEAN_CHECKOUT>\v2\app\file_rename_preview_bridge.py
+PROVENANCE 787A902B090DCC753A5732CE6114E6017CB3C0818D469D682ACCDBED1093F1B4 <CLEAN_CHECKOUT>\v2\app\file_search_bridge.py
+PROVENANCE 3201D15645B7902F69D9EF16B78D53046300B7EF2DC8277893CF5E2DC5BE378C <CLEAN_CHECKOUT>\v2\app\file_task_history_bridge.py
+PROVENANCE 5B7166635BE1F18818A9077DC73FDBA821A785E2B2E3BDFAD7E71765B5997A2E <CLEAN_CHECKOUT>\v2\app\plan_preview_bridge.py
+PROVENANCE 79D413B1B6756ED499CCFCAE812BA1E5D71B7F64A628E77AEFE572373D664BF4 <CLEAN_CHECKOUT>\v2\app\shell_bridge.py
+PROVENANCE 6E591D453C5144573EFD7E5A01CF59CFA616A127E7053B9FC1DCB67ECF6801AC <CLEAN_CHECKOUT>\v2\app\tests\test_app_core_closure01.py
+PROVENANCE 696A202C119E37ECAA9B7CC4918F2C0443124D210A507237D90297E8EDA50BF2 <CLEAN_CHECKOUT>\v2\app\window_switch_bridge.py
+PROVENANCE 8EC8C1C6F11F66318E9C3FD4F0024C933245CE26660C40290F0F23A522388E28 <CLEAN_CHECKOUT>\v2\app\workspace_core_bridge.py
+PROVENANCE EBA9EA0B694614513F0A62D6E50286C8CD337614C8C367BAD1B105FD96F91E45 <CLEAN_CHECKOUT>\v2\app\workspace_history_bridge.py
+PROVENANCE-MODULES 36
+PROVENANCE-END
+
+
+================================== FAILURES ===================================
+___ test_red_three_independent_successful_switches_use_per_operation_counts ___
+
+    def test_red_three_independent_successful_switches_use_per_operation_counts():
+        core, adapter = _window_lab()
+        try:
+            tokens = []
+            task_ids = []
+            deltas = []
+            activation_before = adapter.backend_activation_count
+    
+            def run(index):
+                nonlocal activation_before
+                assert adapter.refresh()
+                rows = [row for row in adapter.window_rows if row["operable"]]
+                row = rows[index]
+                assert adapter.select_window(row["token"])
+                assert adapter.prepare_preview(row["token"])
+                token = str(adapter.preview["token"])
+                result = adapter.confirm_switch(token)
+                assert result
+                assert adapter.last_result["state"] == "verified_simulated_result"
+                task = core.tasks.store.connection.execute(
+                    "SELECT task_id FROM tasks WHERE skill_id='desktop.window.switch' ORDER BY rowid DESC LIMIT 1"
+                ).fetchone()
+                assert task is not None
+                task_id = str(task["task_id"])
+                assert not adapter.unresolved
+                tokens.append(token)
+                task_ids.append(task_id)
+                delta = adapter.backend_activation_count - activation_before
+                deltas.append(delta)
+                activation_before = adapter.backend_activation_count
+                assert delta == 1
+    
+            run(0)
+            run(0)
+            run(1)
+    
+            assert len(set(task_ids)) == 3
+            assert len(set(tokens)) == 3
+            assert deltas == [1, 1, 1]
+            rows = core.tasks.store.connection.execute(
+                "SELECT task_id, status, authorization_decision, execution_attempted_at_utc "
+                "FROM tasks WHERE skill_id='desktop.window.switch' ORDER BY rowid"
+            ).fetchall()
+            assert [str(row["task_id"]) for row in rows] == task_ids
+            assert [row["status"] for row in rows] == ["completed"] * 3
+            assert [row["authorization_decision"] for row in rows] == ["approved"] * 3
+            assert all(row["execution_attempted_at_utc"] for row in rows)
+>           assert adapter.backend_activation_count == activation_before + 3
+E           assert 3 == (3 + 3)
+E            +  where 3 = <domain.window_switch_lab.WindowSwitchLabAdapter object at 0x000001DD74B9F290>.backend_activation_count
+
+v2\app\tests\test_app_core_closure01.py:157: AssertionError
+======================== 1 failed, 20 passed in 13.12s ========================

@@ -744,7 +744,7 @@ Item {
             spacing: 10
             Label {
                 objectName: "appActionConfirmationSummary"
-                text: (openedPreview.summary || "")
+                text: (actionDialog.openedPreview.summary || "")
                     + "\n\n此处只修改本次隔离实验记录；应用启动仍锁定。"
                 color: Theme.Palette.textBody
                 font.pixelSize: 11
@@ -752,7 +752,7 @@ Item {
                 Layout.fillWidth: true
             }
             Label {
-                text: openedPreview.token_hint || ""
+                text: actionDialog.openedPreview.token_hint || ""
                 color: Theme.Palette.textMuted
                 font.pixelSize: 10
                 wrapMode: Text.Wrap
@@ -769,7 +769,7 @@ Item {
             Item { Layout.fillWidth: true }
             Button {
                 objectName: "appActionConfirmButton"
-                text: openedPreview.action_label || "确认"
+                text: actionDialog.openedPreview.action_label || "确认"
                 highlighted: true
                 onClicked: appCatalog.confirmAction(actionDialog.openedToken)
             }
@@ -824,12 +824,12 @@ Item {
             spacing: 10
             Label {
                 objectName: "appExecutionConfirmationSummary"
-                text: (openedPreview.target_name || "") + " · " + (openedPreview.target_location || "")
-                      + "\n场景：" + (openedPreview.scenario_text || "")
-                      + "\n\n" + (openedPreview.identity_text || "")
-                      + "\n" + (openedPreview.permission_text || "")
-                      + "\n" + (openedPreview.task_state_text || "")
-                      + "\n" + (openedPreview.execution_text || "")
+                text: (executionConfirmationDialog.openedPreview.target_name || "") + " · " + (executionConfirmationDialog.openedPreview.target_location || "")
+                      + "\n场景：" + (executionConfirmationDialog.openedPreview.scenario_text || "")
+                      + "\n\n" + (executionConfirmationDialog.openedPreview.identity_text || "")
+                      + "\n" + (executionConfirmationDialog.openedPreview.permission_text || "")
+                      + "\n" + (executionConfirmationDialog.openedPreview.task_state_text || "")
+                      + "\n" + (executionConfirmationDialog.openedPreview.execution_text || "")
                 color: Theme.Palette.textBody
                 font.pixelSize: 11
                 wrapMode: Text.Wrap
@@ -838,13 +838,13 @@ Item {
             StatusNotice {
                 objectName: "appExecutionResourceNotice"
                 Layout.fillWidth: true
-                warning: Boolean(openedPreview.warning_required)
-                text: (openedPreview.resource_text || "")
+                warning: Boolean(executionConfirmationDialog.openedPreview.warning_required)
+                text: (executionConfirmationDialog.openedPreview.resource_text || "")
             }
             CheckBox {
                 id: executionWarningAcknowledgement
                 objectName: "appExecutionWarningAcknowledgement"
-                visible: Boolean(openedPreview.warning_required)
+                visible: Boolean(executionConfirmationDialog.openedPreview.warning_required)
                 text: "我已阅读资源说明，理解将消费一次性授权并写入模拟结果。"
                 checked: false
             }
@@ -926,11 +926,11 @@ Item {
             spacing: 10
             Label {
                 objectName: "appLaunchConfirmationSummary"
-                text: (openedPreview.target_name || "") + " · " + (openedPreview.target_location || "")
-                      + "\n\n" + (openedPreview.identity_text || "")
-                      + "\n" + (openedPreview.permission_text || "")
-                      + "\n" + (openedPreview.task_state_text || "")
-                      + "\n" + (openedPreview.execution_text || "")
+                text: (launchConfirmationDialog.openedPreview.target_name || "") + " · " + (launchConfirmationDialog.openedPreview.target_location || "")
+                      + "\n\n" + (launchConfirmationDialog.openedPreview.identity_text || "")
+                      + "\n" + (launchConfirmationDialog.openedPreview.permission_text || "")
+                      + "\n" + (launchConfirmationDialog.openedPreview.task_state_text || "")
+                      + "\n" + (launchConfirmationDialog.openedPreview.execution_text || "")
                 color: Theme.Palette.textBody
                 font.pixelSize: 11
                 wrapMode: Text.Wrap
@@ -939,13 +939,13 @@ Item {
             StatusNotice {
                 objectName: "appLaunchResourceWarning"
                 Layout.fillWidth: true
-                warning: Boolean(openedPreview.warning_required)
-                text: (openedPreview.resource_text || "") + "\n" + (openedPreview.resource_warning || "")
+                warning: Boolean(launchConfirmationDialog.openedPreview.warning_required)
+                text: (launchConfirmationDialog.openedPreview.resource_text || "") + "\n" + (launchConfirmationDialog.openedPreview.resource_warning || "")
             }
             CheckBox {
                 id: acknowledgeResourceWarning
                 objectName: "appLaunchResourceAcknowledgement"
-                visible: Boolean(openedPreview.warning_required)
+                visible: Boolean(launchConfirmationDialog.openedPreview.warning_required)
                 text: "我已阅读资源状态说明；本次只验证授权记录，不启动应用。"
                 checked: false
             }

@@ -12,6 +12,7 @@ import ntpath
 import os
 from pathlib import Path
 import re
+import sqlite3
 import stat
 import time
 from typing import Any
@@ -217,6 +218,7 @@ class WindowSwitchLabAdapter:
         self._selected_token = ""
         self._preview: dict[str, object] | None = None
         self._request: WindowSwitchRequest | None = None
+        self._last_task_id = ""
         self._last_result: dict[str, str] = {}
         self._unresolved_reason = ""
         self._abandon_confirmed = False
@@ -680,47 +682,98 @@ class WindowSwitchLabAdapter:
                 self._status = "工作空间版本或状态发生变化；旧确认失效。"
                 return False
 
-        # The only persistent task/authorization entry point is the real V1 service.
+        expected_digest = identity_token(preview["identity"])
+        try:
+            watermark = self._task_row_watermark()
+        except Exception:
+            watermark = None
         try:
             request = self._service.prepare_switch(preview["identity"], user_confirmed=True)
         except Exception:
             self._preview = None
+            task_id = None
+            if watermark is not None:
+                try:
+                    task_id = self._task_created_after(watermark, expected_digest)
+                except Exception:
+                    task_id = None
+            if task_id is not None:
+                self._last_task_id = task_id
+                facts = self._verify_task(task_id, expected_identity_token=expected_digest)
+                if facts["state"] == "verified_denied":
+                    self._last_result = {"state": facts["state"], "label": facts["label"]}
+                    self._status = facts["label"]
+                    self.refresh_history()
+                    return False
             self._unresolved_reason = (
-                "V1 确认阶段未返回可观察的精确任务回执；结果未知，已锁定后续操作。"
-                "可尝试显式只读核验，或确认放弃本次临时实验记录并退出。"
+                "V1 确认阶段无法绑定准确任务；结果未知，已锁定后续操作。"
+                "可只读核验或明确放弃本次临时实验记录。"
             )
-            self._status = "确认任务回执未知；没有重试，也没有调用窗口替身。"
+            self._status = "确认阶段任务归属未知；没有重试，也没有调用窗口替身。"
             self.refresh_history()
             return False
         if request is None:
             self._preview = None
-            self._status = "V1 未返回授权请求；没有调用窗口替身。"
+            task_id = None
+            if watermark is not None:
+                try:
+                    task_id = self._task_created_after(watermark, expected_digest)
+                except Exception:
+                    task_id = None
+            if task_id is not None:
+                self._last_task_id = task_id
+                facts = self._verify_task(task_id, expected_identity_token=expected_digest)
+                if facts["state"] == "verified_denied":
+                    self._last_result = {"state": facts["state"], "label": facts["label"]}
+                    self._status = facts["label"]
+                    self.refresh_history()
+                    return False
+            self._unresolved_reason = "V1 未返回请求且不能唯一绑定本次任务；后续切换保持锁定。"
+            self._status = "V1 未返回本次请求；任务归属未知，没有调用窗口替身。"
             return False
+
         self._request = request
-        task_id = request.authorization.task_id
-        prepared = self._verify_task(task_id)
-        if prepared["state"] != "awaiting_execution":
-            self._unresolved_reason = "V1 任务/确认审计事实不一致；结果未知，已阻止新切换。"
+        task_id = str(request.authorization.task_id)
+        self._last_task_id = task_id
+        if (identity_token(request.target) != expected_digest
+                or str(request.authorization.resource_id or "") != expected_digest
+                or request.authorization.skill_id != WINDOW_SKILL_ID
+                or request.authorization.permission != WINDOW_PERMISSION):
+            self._unresolved_reason = "V1 请求、授权资源与当前完整窗口身份不一致；后续切换保持锁定。"
             self._preview = None
-            self._status = "V1 任务确认未能通过精确回读；没有调用窗口替身。"
+            self._status = "V1 请求目标无法绑定当前选择；没有调用窗口替身。"
+            return False
+        prepared = self._verify_task(
+            task_id, expected_identity_token=expected_digest, request=request,
+        )
+        if prepared["state"] != "awaiting_execution":
+            self._unresolved_reason = "V1 任务、事件、审计与当前完整选择不一致；已阻止窗口切换。"
+            self._preview = None
+            self._status = "V1 请求确认未能通过精确回读；没有调用窗口替身。"
             self.refresh_history()
             return False
+
         self._preview = None
+        activation_before = self._backend.activation_count
         try:
             result = self._service.execute_switch(request)
         except Exception as exc:
-            facts = self._verify_task(task_id)
-            if facts["state"] == "verified_denied" and self._backend.activation_count == 0:
+            facts = self._verify_task(
+                task_id, expected_identity_token=expected_digest, request=request,
+            )
+            activation_delta = self._backend.activation_count - activation_before
+            if facts["state"] == "verified_execution_gate_denied" and activation_delta == 0:
                 self._request = None
+                self._unresolved_reason = ""
                 self._last_result = {"state": facts["state"], "label": facts["label"]}
                 self._status = facts["label"]
                 self.refresh_history()
                 return False
             try:
                 from super_brain.coordination import SchedulingWait
-            except ImportError:  # pragma: no cover - V1 package is part of this repository.
+            except ImportError:  # pragma: no cover
                 SchedulingWait = ()
-            if isinstance(exc, SchedulingWait) and facts["state"] == "awaiting_execution":
+            if isinstance(exc, SchedulingWait) and facts["state"] == "awaiting_execution" and activation_delta == 0:
                 self._unresolved_reason = (
                     "V1 协调门要求等待；没有自动重试或调用固定替身。"
                     "可明确取消未尝试请求，或确认放弃本次临时实验记录后退出。"
@@ -737,8 +790,12 @@ class WindowSwitchLabAdapter:
             self._last_result = {"state": "unknown", "label": "结果未知 · 操作已锁定"}
             self.refresh_history()
             return False
-        marker_ok = self._record_simulation_marker(task_id, result)
-        facts = self._verify_task(task_id)
+
+        marker_ok = self._record_simulation_marker(task_id, result, activation_before)
+        facts = self._verify_task(
+            task_id, expected_identity_token=expected_digest, request=request,
+            expected_activation_before=activation_before,
+        )
         if not marker_ok or facts["state"] not in {"verified_simulated_result", "verified_simulated_unknown"}:
             self._unresolved_reason = "模拟结果或任务/授权审计不能形成一致因果证据；后续操作已锁定。"
             state = "unknown"
@@ -754,7 +811,9 @@ class WindowSwitchLabAdapter:
         self.refresh_history()
         return state == "verified_simulated_result"
 
-    def _record_simulation_marker(self, task_id: str, result: WindowSwitchResult) -> bool:
+    def _record_simulation_marker(
+        self, task_id: str, result: WindowSwitchResult, activation_before: int,
+    ) -> bool:
         category = str(result.category)
         allowed = {
             "foreground_confirmed", "foreground_activation_denied", "foreground_not_confirmed",
@@ -763,12 +822,16 @@ class WindowSwitchLabAdapter:
         }
         if category not in allowed:
             category = "window_switch_result_unknown"
+        activation_after = self._backend.activation_count
+        activation_delta = activation_after - activation_before
         decision = "unknown" if category == "window_switch_result_unknown" else "simulated"
         details = {
             "provenance": "fixed_synthetic_window_substitute",
             "category": category,
             "scenario": self._backend.scenario,
-            "fake_backend_calls": self._backend.activation_count,
+            "fake_backend_calls": activation_delta,
+            "activation_count_before": activation_before,
+            "activation_count_after": activation_after,
             "succeeded": bool(result.succeeded),
             "foreground_confirmed": bool(result.foreground_confirmed),
             "restored": bool(result.restored),
@@ -777,14 +840,14 @@ class WindowSwitchLabAdapter:
             self._store.record_permission_decision(
                 task_id=task_id, skill_id=WINDOW_SKILL_ID, permission=WINDOW_PERMISSION,
                 target_id=None, action="v2_window_switch_simulation", decision=decision,
-                reason="V2 固定合成窗口替身结果；不代表真实 Windows 前台切换",
+                reason="V2 fixed synthetic window substitute; never changed the real desktop.",
                 details=details,
             )
             return True
         except Exception:
-            # A post-commit exception is resolved only by an exact task/action readback.
-            facts = self._read_audits(task_id)
-            matching = [row for row in facts if row["action"] == "v2_window_switch_simulation"]
+            facts = self._read_task_snapshot(task_id)
+            _task, _events, audits = facts
+            matching = [row for row in audits if row["action"] == "v2_window_switch_simulation"]
             return len(matching) == 1 and self._marker_matches(matching[0], details, decision)
 
     def _current_identity(self, identity: WindowIdentity) -> WindowInfo | None:
@@ -793,19 +856,52 @@ class WindowSwitchLabAdapter:
         self._verify_allowed_files()
         return self._backend.current_window(identity)
 
-    def _read_events(self, task_id: str) -> list[dict[str, object]]:
-        rows = self._store.connection.execute(
-            "SELECT id, previous_status, status, event_name, details_json FROM task_events "
-            "WHERE task_id=? ORDER BY id LIMIT 8", (task_id,),
-        ).fetchall()
-        return [dict(row) for row in rows]
+    def _task_row_watermark(self) -> int:
+        return int(self._store.connection.execute(
+            "SELECT COALESCE(MAX(rowid), 0) FROM tasks"
+        ).fetchone()[0])
 
-    def _read_audits(self, task_id: str) -> list[dict[str, object]]:
+    def _task_created_after(self, watermark: int, expected_digest: str) -> str | None:
         rows = self._store.connection.execute(
-            "SELECT id, task_id, skill_id, permission, target_id, action, decision, details_json "
-            "FROM permission_audit WHERE task_id=? ORDER BY id LIMIT 8", (task_id,),
+            """SELECT task_id, skill_id, origin, target_path FROM tasks
+                 WHERE rowid > ? ORDER BY rowid LIMIT 2""",
+            (int(watermark),),
         ).fetchall()
-        return [dict(row) for row in rows]
+        if (len(rows) != 1 or str(rows[0]["skill_id"]) != WINDOW_SKILL_ID
+                or str(rows[0]["origin"]) != "user"
+                or str(rows[0]["target_path"]) != f"window:{expected_digest}"):
+            return None
+        return str(rows[0]["task_id"])
+
+    def _read_task_snapshot(self, task_id: str):
+        path = Path(self._store.database_path).resolve(strict=True)
+        connection = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=3.0)
+        connection.row_factory = sqlite3.Row
+        try:
+            connection.execute("PRAGMA query_only = ON")
+            connection.execute("PRAGMA busy_timeout = 3000")
+            connection.execute("BEGIN")
+            task = connection.execute(
+                "SELECT * FROM tasks WHERE task_id = ? LIMIT 1", (task_id,),
+            ).fetchone()
+            if task is None:
+                connection.rollback()
+                return None, [], []
+            events = connection.execute(
+                """SELECT id, previous_status, status, event_name, occurred_at_utc, details_json
+                     FROM task_events WHERE task_id = ? ORDER BY id LIMIT 9""",
+                (task_id,),
+            ).fetchall()
+            audits = connection.execute(
+                """SELECT id, task_id, skill_id, permission, target_id, action, decision,
+                          occurred_at_utc, details_json
+                     FROM permission_audit WHERE task_id = ? ORDER BY id LIMIT 9""",
+                (task_id,),
+            ).fetchall()
+            connection.commit()
+            return dict(task), [dict(row) for row in events], [dict(row) for row in audits]
+        finally:
+            connection.close()
 
     @staticmethod
     def _decode_details(value: object) -> dict[str, object] | None:
@@ -815,82 +911,119 @@ class WindowSwitchLabAdapter:
             return None
         return result if isinstance(result, dict) else None
 
-    def _verify_task(self, task_id: str) -> dict[str, str]:
-        task_row = self._store.get_task(task_id)
-        if task_row is None:
+    def _verify_task(
+        self, task_id: str, *, expected_identity_token: str | None = None,
+        request: WindowSwitchRequest | None = None,
+        expected_activation_before: int | None = None,
+    ) -> dict[str, str]:
+        try:
+            task, events, audits = self._read_task_snapshot(task_id)
+        except (OSError, sqlite3.Error, ValueError, RuntimeError):
+            return {"state": "unknown", "label": "任务一致快照不可读取 · 未知"}
+        if task is None:
             return {"state": "unknown", "label": "任务记录缺失 · 未知"}
-        task = dict(task_row)
-        events = self._read_events(task_id)
-        audits = self._read_audits(task_id)
         target_path = str(task.get("target_path") or "")
         marker = target_path.removeprefix("window:")
-        if (task.get("skill_id") != WINDOW_SKILL_ID or task.get("origin") != "user"
-                or task.get("target_id") is not None or not _DIGEST.fullmatch(marker)):
-            return {"state": "unknown", "label": "任务目标绑定异常 · 未知"}
+        if (task.get("task_id") != task_id or task.get("skill_id") != WINDOW_SKILL_ID
+                or task.get("origin") != "user" or task.get("target_id") is not None
+                or not _DIGEST.fullmatch(marker)
+                or (expected_identity_token is not None and marker != expected_identity_token)):
+            return {"state": "unknown", "label": "任务目标或完整身份绑定异常 · 未知"}
+        if request is not None:
+            auth = request.authorization
+            if (str(auth.task_id) != task_id or str(auth.resource_id or "") != marker
+                    or auth.skill_id != WINDOW_SKILL_ID or auth.permission != WINDOW_PERMISSION
+                    or identity_token(request.target) != marker):
+                return {"state": "unknown", "label": "V1 请求、权限资源与完整窗口身份不一致 · 未知"}
         if not events or len(events) > 4 or len(audits) > 3:
             return {"state": "unknown", "label": "任务事件或授权审计数量异常 · 未知"}
-        if any(row.get("skill_id") != WINDOW_SKILL_ID or row.get("permission") != WINDOW_PERMISSION
-               or row.get("target_id") is not None for row in audits):
-            return {"state": "unknown", "label": "权限审计目标或权限不匹配 · 未知"}
-        names = [str(row.get("action")) for row in audits]
-        if names.count("window_switch_confirmation") != 1:
+        if any(row.get("task_id") != task_id or row.get("skill_id") != WINDOW_SKILL_ID
+               or row.get("permission") != WINDOW_PERMISSION or row.get("target_id") is not None
+               for row in audits):
+            return {"state": "unknown", "label": "权限审计身份或目标不匹配 · 未知"}
+
+        audit_names = [str(row.get("action")) for row in audits]
+        confirmation_rows = [row for row in audits if row["action"] == "window_switch_confirmation"]
+        if len(confirmation_rows) != 1:
             return {"state": "unknown", "label": "用户确认审计缺失或重复 · 未知"}
-        confirmation = next(row for row in audits if row["action"] == "window_switch_confirmation")
+        confirmation = confirmation_rows[0]
+        confirmation_details = self._decode_details(confirmation.get("details_json"))
+        if confirmation_details != {"operation": "activate_selected_window"}:
+            return {"state": "unknown", "label": "确认审计内容与窗口操作不一致 · 未知"}
         event_names = [str(row["event_name"]) for row in events]
         statuses = [(row.get("previous_status"), row.get("status")) for row in events]
+        first_details = self._decode_details(events[0].get("details_json"))
         if (events[0]["previous_status"] is not None
                 or events[0]["status"] != "awaiting_authorization"
-                or events[0]["event_name"] != "window_switch_confirmation_requested"):
+                or events[0]["event_name"] != "window_switch_confirmation_requested"
+                or not first_details or first_details.get("skill_id") != WINDOW_SKILL_ID
+                or first_details.get("origin") != "user"
+                or first_details.get("operation") != "activate_selected_window"):
             return {"state": "unknown", "label": "任务初始事件链异常 · 未知"}
 
         if task.get("status") == "failed" and confirmation.get("decision") == "denied":
+            details = self._decode_details(events[1].get("details_json")) if len(events) == 2 else None
             if (len(events) == 2 and event_names[1] == "window_switch_authorization_denied"
-                    and statuses[1] == ("awaiting_authorization", "failed") and len(audits) == 1):
+                    and statuses[1] == ("awaiting_authorization", "failed")
+                    and audit_names == ["window_switch_confirmation"]
+                    and details == {"category": "window_permission_denied"}
+                    and task.get("authorization_decision") == "denied"
+                    and not task.get("execution_attempted_at_utc")):
                 return {"state": "verified_denied", "label": "V1 授权拒绝 · 未调用固定替身"}
             return {"state": "unknown", "label": "授权拒绝记录矛盾 · 未知"}
 
         if task.get("status") == "cancelled":
             cancel_audits = [row for row in audits if row["action"] == "window_switch_cancel"]
+            cancel_details = self._decode_details(cancel_audits[0].get("details_json")) if len(cancel_audits) == 1 else None
             if (confirmation.get("decision") == "approved"
                     and task.get("authorization_decision") == "denied"
                     and len(events) == 3 and statuses[2] == ("pending", "cancelled")
                     and event_names[2] == "window_switch_cancelled_before_activation"
-                    and len(audits) == 2 and len(cancel_audits) == 1
-                    and cancel_audits[0]["decision"] == "denied"
+                    and audit_names == ["window_switch_confirmation", "window_switch_cancel"]
+                    and len(cancel_audits) == 1 and cancel_audits[0]["decision"] == "denied"
+                    and cancel_details == {"operation": "activate_selected_window"}
                     and not task.get("execution_attempted_at_utc")):
                 return {"state": "verified_cancelled_unattempted", "label": "已取消 · 未调用固定替身"}
             return {"state": "unknown", "label": "取消状态或审计矛盾 · 未知"}
 
-        if (confirmation.get("decision") != "approved" or task.get("authorization_decision") != "approved"
+        if (task.get("status") == "failed" and task.get("authorization_decision") == "denied"
+                and len(events) == 3 and event_names[2] == "local_operation_execution_denied"
+                and statuses[2] == ("pending", "failed") and len(audits) == 2
+                and task.get("execution_attempted_at_utc")):
+            denial_details = self._decode_details(events[2].get("details_json"))
+            gate_details = self._decode_details(audits[1].get("details_json"))
+            if (audit_names == ["window_switch_confirmation", "execution_gate"]
+                    and confirmation.get("decision") == "approved"
+                    and denial_details == {"category": "execution_gate_denied"}
+                    and audits[1].get("action") == "execution_gate"
+                    and audits[1].get("decision") == "denied" and gate_details == {}):
+                return {"state": "verified_execution_gate_denied",
+                        "label": "V1 执行门拒绝 · 已记录失败，未调用固定替身"}
+            return {"state": "unknown", "label": "执行门拒绝审计矛盾 · 未知"}
+
+        if (confirmation.get("decision") != "approved"
+                or task.get("authorization_decision") != "approved"
                 or len(events) < 2 or event_names[1] != "window_switch_approved"
                 or statuses[1] != ("awaiting_authorization", "pending")):
             return {"state": "unknown", "label": "批准事实与任务状态不一致 · 未知"}
-        if len(events) == 2 and task.get("status") == "pending" and not task.get("execution_attempted_at_utc"):
-            if len(audits) == 1:
+        if (len(events) == 2 and task.get("status") == "pending"
+                and not task.get("execution_attempted_at_utc")):
+            if audit_names == ["window_switch_confirmation"]:
                 return {"state": "awaiting_execution", "label": "V1 已批准 · 尚未尝试"}
             return {"state": "unknown", "label": "等待执行审计存在额外记录 · 未知"}
-
-        if (task.get("status") == "failed" and len(events) == 3
-                and event_names[2] == "execution_gate_rejected"
-                and statuses[2] == ("pending", "failed") and len(audits) == 2
-                and not task.get("execution_attempted_at_utc")):
-            gate = next((row for row in audits if row["action"] == "execution_gate"), None)
-            if gate is not None and gate["decision"] == "denied":
-                return {"state": "verified_denied", "label": "V1 执行门拒绝 · 未调用固定替身"}
-            return {"state": "unknown", "label": "执行门拒绝审计矛盾 · 未知"}
 
         if (len(events) != 4 or statuses[2] != ("pending", "running")
                 or event_names[2] != "local_operation_claimed"
                 or task.get("execution_attempted_at_utc") is None or len(audits) != 3):
             return {"state": "unknown", "label": "一次性领取或结果事件缺失 · 未知"}
-        claim_details = self._decode_details(events[2]["details_json"])
-        if not claim_details or claim_details.get("permission") != WINDOW_PERMISSION:
+        claim_details = self._decode_details(events[2].get("details_json"))
+        if not claim_details or claim_details != {"permission": WINDOW_PERMISSION}:
             return {"state": "unknown", "label": "领取事件权限不匹配 · 未知"}
-        gate = next((row for row in audits if row["action"] == "execution_gate"), None)
-        marker_rows = [row for row in audits if row["action"] == "v2_window_switch_simulation"]
-        if (gate is None or gate["decision"] != "approved" or len(marker_rows) != 1
-                or set(names) != {"window_switch_confirmation", "execution_gate", "v2_window_switch_simulation"}):
-            return {"state": "unknown", "label": "执行门或模拟来源记录缺失 · 未知"}
+        gate, marker_row = audits[1], audits[2]
+        gate_details = self._decode_details(gate.get("details_json"))
+        if (audit_names != ["window_switch_confirmation", "execution_gate", "v2_window_switch_simulation"]
+                or gate.get("decision") != "approved" or gate_details != {"operation": "activate_selected_window"}):
+            return {"state": "unknown", "label": "执行门或模拟审计顺序/内容异常 · 未知"}
         try:
             result = json.loads(str(task.get("result_json") or ""))
         except (ValueError, TypeError, json.JSONDecodeError):
@@ -898,21 +1031,31 @@ class WindowSwitchLabAdapter:
         if not isinstance(result, dict) or not isinstance(result.get("category"), str):
             return {"state": "unknown", "label": "任务结果无法读取 · 未知"}
         category = result["category"]
-        marker_ok = self._marker_matches(marker_rows[0], {
+        marker_ok = self._marker_matches(marker_row, {
             "provenance": "fixed_synthetic_window_substitute",
             "category": category,
         }, "unknown" if category == "window_switch_result_unknown" else "simulated", partial=True)
         terminal_expected = "completed" if category == "foreground_confirmed" else "failed"
         event_expected = "local_operation_completed" if terminal_expected == "completed" else "local_operation_failed"
+        terminal_details = self._decode_details(events[3].get("details_json"))
         if (task.get("status") != terminal_expected or events[3]["status"] != terminal_expected
                 or events[3]["previous_status"] != "running" or event_names[3] != event_expected
-                or not marker_ok):
+                or terminal_details != {"category": category} or not marker_ok):
             return {"state": "unknown", "label": "任务终态与模拟结果不一致 · 未知"}
-        marker_details = self._decode_details(marker_rows[0]["details_json"])
-        assert marker_details is not None
-        if (marker_details.get("fake_backend_calls") != 1
+        marker_details = self._decode_details(marker_row.get("details_json"))
+        if marker_details is None:
+            return {"state": "unknown", "label": "替身回执缺失 · 未知"}
+        try:
+            activation_before = int(marker_details.get("activation_count_before"))
+            activation_after = int(marker_details.get("activation_count_after"))
+            activation_delta = activation_after - activation_before
+        except (TypeError, ValueError):
+            return {"state": "unknown", "label": "替身调用计数无法核验 · 未知"}
+        if ((expected_activation_before is not None and activation_before != expected_activation_before)
+                or marker_details.get("fake_backend_calls") != 1 or activation_delta != 1
                 or marker_details.get("succeeded") is not (category == "foreground_confirmed")
-                or marker_details.get("foreground_confirmed") is not (category == "foreground_confirmed")):
+                or marker_details.get("foreground_confirmed") is not (category == "foreground_confirmed")
+                or not isinstance(marker_details.get("restored"), bool)):
             return {"state": "unknown", "label": "替身回执与任务结果矛盾 · 未知"}
         if category == "window_switch_result_unknown":
             return {"state": "verified_simulated_unknown", "label": "固定替身结果未知 · 已阻止重试"}

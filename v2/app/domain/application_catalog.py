@@ -222,6 +222,10 @@ class ApplicationCatalogAdapter:
         self._history_truncated = False
         self._history_scope_limited = False
         self._create_fixtures()
+        # Install database-wide path/identity guards before V1 registers or reads
+        # any application target supplied by SQLite.
+        self.enable_execution_safety_guard()
+        self._seed_disabled_candidate()
         self.refresh()
 
     @property
@@ -288,6 +292,7 @@ class ApplicationCatalogAdapter:
                 key, name, label, path, os.path.normcase(str(path.resolve(strict=True))), kind,
             )
 
+    def _seed_disabled_candidate(self) -> None:
         # Fixture setup uses V1's real registration and grant path, then leaves the sample revoked.
         seeded = self._candidates["disabled"]
         with self._guarded_candidate(seeded.key):
@@ -296,23 +301,18 @@ class ApplicationCatalogAdapter:
             self._expected_target_ids[seeded.key] = int(target_id)
 
     def enable_execution_safety_guard(self) -> None:
-        """Install isolated-DB guards that pin rows to the fixed synthetic files.
-
-        The triggers apply to every SQLite connection while this temporary
-        database exists, unlike the process-local TaskService RLock. They never
-        broaden or rewrite V1 data and are only called in explicit app execution
-        lab mode.
-        """
+        """Pin isolated application rows to fixed synthetic identities across connections."""
         with self._lock:
             if self._closed:
-                raise ApplicationCatalogError("应用目录已关闭；执行实验保持锁定。")
+                raise ApplicationCatalogError("应用目录已关闭；目标读取保持锁定。")
             candidate_facts: list[tuple[str, str, str]] = []
             for key, candidate in self._candidates.items():
                 with self._guarded_candidate(key) as (canonical, identity):
                     identity_json = json.dumps(dict(identity), sort_keys=True)
                     candidate_facts.append((str(candidate.path), str(canonical), identity_json))
             if not candidate_facts:
-                raise ApplicationCatalogError("固定合成目标清单为空；执行实验保持锁定。")
+                raise ApplicationCatalogError("固定合成目标清单为空；相关功能保持锁定。")
+
             connection = self._store.connection
             quote = lambda value: str(connection.execute("SELECT quote(?)", (value,)).fetchone()[0])
             pairs = [
@@ -322,46 +322,90 @@ class ApplicationCatalogAdapter:
             ]
             executables = ", ".join(quote(exe) for exe, _canonical, _identity in candidate_facts)
             canonicals = ", ".join(quote(canonical) for _exe, canonical, _identity in candidate_facts)
-            sql_statements = (
-                """CREATE TRIGGER IF NOT EXISTS app_core03_target_insert_guard
-                   BEFORE INSERT ON application_targets
-                   WHEN NOT (""" + " OR ".join(pairs) + ") "
-                "BEGIN SELECT RAISE(ABORT, 'APP-CORE03 synthetic application target is not allowlisted'); END",
-                """CREATE TRIGGER IF NOT EXISTS app_core03_target_identity_guard
-                   BEFORE UPDATE OF executable_path, canonical_path, file_identity_json ON application_targets
-                   WHEN (OLD.executable_path IN (""" + executables + ") OR OLD.canonical_path IN (" + canonicals + ")) "
-                "AND (NEW.executable_path IS NOT OLD.executable_path OR "
-                "NEW.canonical_path IS NOT OLD.canonical_path OR "
-                "NEW.file_identity_json IS NOT OLD.file_identity_json) "
-                "BEGIN SELECT RAISE(ABORT, 'APP-CORE03 synthetic application identity is immutable'); END",
-                """CREATE TRIGGER IF NOT EXISTS app_core03_target_delete_guard
-                   BEFORE DELETE ON application_targets
-                   WHEN OLD.executable_path IN (""" + executables + ") OR OLD.canonical_path IN (" + canonicals + ") "
-                "BEGIN SELECT RAISE(ABORT, 'APP-CORE03 synthetic application target cannot be deleted'); END",
-            )
-            with connection:
-                for statement in sql_statements:
-                    connection.execute(statement)
-            names = {str(row[0]) for row in connection.execute(
-                "SELECT name FROM sqlite_master WHERE type='trigger' AND name LIKE 'app_core03_target_%_guard' "
-                "OR type='trigger' AND name='app_core03_target_identity_guard'"
-            ).fetchall()}
-            expected = {
-                "app_core03_target_insert_guard",
-                "app_core03_target_identity_guard",
-                "app_core03_target_delete_guard",
+            statements = {
+                "app_core03_target_insert_guard":
+                    """CREATE TRIGGER app_core03_target_insert_guard
+                       BEFORE INSERT ON application_targets
+                       WHEN NOT (""" + " OR ".join(pairs) + """)
+                       BEGIN SELECT RAISE(ABORT, 'isolated synthetic target is not allowlisted'); END""",
+                "app_core03_target_identity_guard":
+                    """CREATE TRIGGER app_core03_target_identity_guard
+                       BEFORE UPDATE OF id, executable_path, canonical_path, file_identity_json ON application_targets
+                       WHEN (OLD.executable_path IN (""" + executables + """) OR OLD.canonical_path IN (""" + canonicals + """))
+                       AND (NEW.id IS NOT OLD.id OR NEW.executable_path IS NOT OLD.executable_path OR
+                            NEW.canonical_path IS NOT OLD.canonical_path OR
+                            NEW.file_identity_json IS NOT OLD.file_identity_json)
+                       BEGIN SELECT RAISE(ABORT, 'isolated synthetic target identity is immutable'); END""",
+                "app_core03_target_delete_guard":
+                    """CREATE TRIGGER app_core03_target_delete_guard
+                       BEFORE DELETE ON application_targets
+                       WHEN OLD.executable_path IN (""" + executables + """) OR OLD.canonical_path IN (""" + canonicals + """)
+                       BEGIN SELECT RAISE(ABORT, 'isolated synthetic target cannot be deleted'); END""",
             }
-            if not expected.issubset(names):
-                raise ApplicationCatalogError("隔离数据库跨连接身份保护未完整安装；模拟消费保持锁定。")
-            # Existing rows must already be one of the pinned synthetic identities.
-            allowed = {(exe.casefold(), canonical.casefold(), identity) for exe, canonical, identity in candidate_facts}
-            for row in connection.execute(
-                "SELECT executable_path, canonical_path, file_identity_json FROM application_targets"
-            ).fetchall():
-                observed = (str(row["executable_path"]).casefold(), str(row["canonical_path"]).casefold(),
-                           str(row["file_identity_json"]))
-                if observed not in allowed:
-                    raise ApplicationCatalogError("隔离数据库存在范围外或身份不匹配的应用登记；模拟消费保持锁定。")
+            expected_paths = {
+                (os.path.normcase(os.path.normpath(exe)),
+                 os.path.normcase(os.path.normpath(canonical)), identity)
+                for exe, canonical, identity in candidate_facts
+            }
+            try:
+                if connection.in_transaction:
+                    raise ApplicationCatalogError("隔离数据库已有未完成事务；路径保护无法原子核验。")
+                connection.execute("BEGIN IMMEDIATE")
+                rows = connection.execute(
+                    """SELECT id, executable_path, canonical_path, file_identity_json
+                         FROM application_targets ORDER BY id LIMIT 1001"""
+                ).fetchall()
+                if len(rows) > 1000:
+                    raise ApplicationCatalogError("隔离应用目录记录超出安全核验上限。")
+                for row in rows:
+                    observed = (
+                        os.path.normcase(os.path.normpath(str(row["executable_path"]))),
+                        os.path.normcase(os.path.normpath(str(row["canonical_path"]))),
+                        str(row["file_identity_json"]),
+                    )
+                    if observed not in expected_paths or int(row["id"]) <= 0:
+                        raise ApplicationCatalogError(
+                            "隔离数据库存在范围外或身份不匹配的应用登记；目标读取保持锁定。"
+                        )
+
+                existing = {
+                    str(row["name"]): str(row["sql"] or "")
+                    for row in connection.execute(
+                        "SELECT name, sql FROM sqlite_master WHERE type='trigger' "
+                        "AND name IN (?, ?, ?)",
+                        tuple(statements),
+                    ).fetchall()
+                }
+                normalize_sql = lambda value: " ".join(str(value).split()).casefold()
+                for name, sql in statements.items():
+                    if name in existing:
+                        if normalize_sql(existing[name]) != normalize_sql(sql):
+                            raise ApplicationCatalogError(
+                                "隔离数据库路径保护定义与预期不一致；目标读取保持锁定。"
+                            )
+                    else:
+                        connection.execute(sql)
+
+                verified = {
+                    str(row["name"]): str(row["sql"] or "")
+                    for row in connection.execute(
+                        "SELECT name, sql FROM sqlite_master WHERE type='trigger' "
+                        "AND name IN (?, ?, ?)",
+                        tuple(statements),
+                    ).fetchall()
+                }
+                if set(verified) != set(statements) or any(
+                    normalize_sql(verified[name]) != normalize_sql(sql)
+                    for name, sql in statements.items()
+                ):
+                    raise ApplicationCatalogError(
+                        "隔离数据库跨连接路径保护未完整核实；目标读取保持锁定。"
+                    )
+                connection.commit()
+            except Exception:
+                if connection.in_transaction:
+                    connection.rollback()
+                raise
 
     def _assert_fixture_path(self, candidate: _Candidate) -> None:
         path = candidate.path
@@ -713,14 +757,6 @@ class ApplicationCatalogAdapter:
                 "occurred_at": str(row["occurred_at_utc"]),
                 "source_text": "本次隔离实验记录",
             })
-
-    @property
-    def history_notice(self) -> str:
-        if self._history_truncated:
-            return "仅显示该合成目标最近 20 条相关记录。"
-        if self._history_scope_limited:
-            return "历史查询以最近 1000 个记录序号为边界，目标可能还有更早记录未显示。"
-        return ""
 
     @staticmethod
     def _fingerprint(value: object) -> str:

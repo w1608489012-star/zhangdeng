@@ -1,0 +1,5 @@
+Baseline ref: d7cece711980e1c08ad717b8f2d90d59bbe75af0
+Remote compare (base=taskbook SHA, head=v2-app-core-closure01): identical, ahead_by=0, behind_by=0 before delivery.
+Stable ID extraction: 43 rows; 43 unique; sequential IDs 1-43.
+Remote baseline matrix at the taskbook SHA: 43 rows, exact ordered ID equality with current edited matrix.
+Result: PASS — no stable UI ID added, removed, reordered, or renamed.

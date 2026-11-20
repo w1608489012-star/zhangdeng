@@ -1,0 +1,518 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-7.4.4, pluggy-1.0.0 -- <PYTHON_ENV>\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: <CLEAN_CHECKOUT>
+plugins: anyio-4.2.0
+collecting ... collected 407 items
+
+v2/app/tests/test_app_core01.py::test_app_lab_has_a_separate_explicit_isolated_session_mode PASSED [  0%]
+v2/app/tests/test_app_core01.py::test_app_lab_cli_requires_isolation_and_rejects_other_labs PASSED [  0%]
+v2/app/tests/test_app_core01.py::test_disabled_bridge_never_reads_or_modifies_application_state PASSED [  0%]
+v2/app/tests/test_app_core01.py::test_synthetic_catalog_distinguishes_duplicate_names_and_never_exposes_paths_or_ids PASSED [  0%]
+v2/app/tests/test_app_core01.py::test_registration_preview_cancel_and_browsing_have_no_business_writes PASSED [  1%]
+v2/app/tests/test_app_core01.py::test_register_disable_and_enable_use_v1_services_and_exact_audit_without_tasks PASSED [  1%]
+v2/app/tests/test_app_core01.py::test_same_name_candidates_are_bound_to_distinct_targets PASSED [  1%]
+v2/app/tests/test_app_core01.py::test_identity_replacement_fails_closed_until_a_fresh_synthetic_session PASSED [  1%]
+v2/app/tests/test_app_core01.py::test_external_permission_or_skill_change_invalidates_old_confirmation PASSED [  2%]
+v2/app/tests/test_app_core01.py::test_expired_confirmation_is_consumed_without_writing PASSED [  2%]
+v2/app/tests/test_app_core01.py::test_inconsistent_target_and_grant_are_reported_and_not_silently_repaired PASSED [  2%]
+v2/app/tests/test_app_core01.py::test_precommit_failure_is_reported_from_database_readback PASSED [  2%]
+v2/app/tests/test_app_core01.py::test_postcommit_notification_failure_is_verified_without_retry PASSED [  3%]
+v2/app/tests/test_app_core01.py::test_hard_link_candidate_is_rejected_when_fixture_can_create_one SKIPPED [  3%]
+v2/app/tests/test_app_core01.py::test_app_route_invalidates_preview_on_leave_in_offscreen_qml PASSED [  3%]
+v2/app/tests/test_app_core01.py::test_repeated_enable_and_repeated_confirmation_do_not_write PASSED [  3%]
+v2/app/tests/test_app_core01.py::test_stale_file_identity_can_still_be_revoked_without_reauthorizing_it PASSED [  4%]
+v2/app/tests/test_app_core01.py::test_symlink_candidate_is_rejected_when_windows_allows_fixture_creation SKIPPED [  4%]
+v2/app/tests/test_app_core01.py::test_actual_main_app_lab_wires_route_and_cleans_isolated_resources PASSED [  4%]
+v2/app/tests/test_app_core02.py::test_red_database_path_drift_never_reaches_v1_identity_inspection PASSED [  4%]
+v2/app/tests/test_app_core02.py::test_red_app_confirmation_requires_opaque_preview_token PASSED [  5%]
+v2/app/tests/test_app_core02.py::test_red_unregistered_target_snapshot_keeps_real_global_audit_watermark PASSED [  5%]
+v2/app/tests/test_app_core02.py::test_registered_target_drift_is_blocked_by_database_guard_before_v1[executable] PASSED [  5%]
+v2/app/tests/test_app_core02.py::test_registered_target_drift_is_blocked_by_database_guard_before_v1[canonical] PASSED [  5%]
+v2/app/tests/test_app_core02.py::test_registered_target_drift_is_blocked_by_database_guard_before_v1[alias] PASSED [  6%]
+v2/app/tests/test_app_core02.py::test_registered_target_drift_is_blocked_by_database_guard_before_v1[identity] PASSED [  6%]
+v2/app/tests/test_app_core02.py::test_registration_requires_the_returned_target_id_and_matching_new_audit PASSED [  6%]
+v2/app/tests/test_app_core02.py::test_v1_preview_creates_exact_isolated_task_and_cancel_is_readable_without_history_writes PASSED [  6%]
+v2/app/tests/test_app_core02.py::test_v1_prepare_exception_after_commit_cancels_only_preallocated_task PASSED [  7%]
+v2/app/tests/test_app_core02.py::test_affirmative_isolated_drill_uses_v1_approval_then_cancels_without_execution PASSED [  7%]
+v2/app/tests/test_app_core02.py::test_expired_launch_confirmation_cancels_without_approval_or_retry PASSED [  7%]
+v2/app/tests/test_app_core02.py::test_approval_postcommit_exception_requires_exact_recovery_and_never_executes PASSED [  7%]
+v2/app/tests/test_app_core02.py::test_target_file_identity_change_invalidates_confirmation_and_cancels_without_approval PASSED [  8%]
+v2/app/tests/test_app_core02.py::test_authorization_drift_before_confirmation_terminates_exact_unattempted_task PASSED [  8%]
+v2/app/tests/test_app_core02.py::test_resource_state_change_rotates_confirmation_without_silent_approval PASSED [  8%]
+v2/app/tests/test_app_core02.py::test_old_launch_preview_token_cannot_confirm_or_cancel_a_new_target_task PASSED [  8%]
+v2/app/tests/test_app_core02.py::test_stale_launch_dialog_event_cannot_change_replacement_confirmation[dismiss] PASSED [  9%]
+v2/app/tests/test_app_core02.py::test_stale_launch_dialog_event_cannot_change_replacement_confirmation[cancel] PASSED [  9%]
+v2/app/tests/test_app_core02.py::test_stale_launch_dialog_event_cannot_change_replacement_confirmation[confirm] PASSED [  9%]
+v2/app/tests/test_app_core02.py::test_stale_catalog_dialog_event_cannot_change_replacement_confirmation[dismiss] PASSED [  9%]
+v2/app/tests/test_app_core02.py::test_stale_catalog_dialog_event_cannot_change_replacement_confirmation[cancel] PASSED [ 10%]
+v2/app/tests/test_app_core02.py::test_stale_catalog_dialog_event_cannot_change_replacement_confirmation[confirm] PASSED [ 10%]
+v2/app/tests/test_app_core02.py::test_history_marks_wrong_target_audit_unknown_and_does_not_write PASSED [ 10%]
+v2/app/tests/test_app_core02.py::test_real_app_route_binds_preview_dialog_to_its_captured_target_token PASSED [ 10%]
+v2/app/tests/test_app_core03.py::test_red_ap02_01_extra_execution_event_cannot_verify_waiting_task PASSED [ 11%]
+v2/app/tests/test_app_core03.py::test_red_ap02_01_wrong_previous_status_cannot_verify_waiting_task PASSED [ 11%]
+v2/app/tests/test_app_core03.py::test_red_ap02_02_close_rechecks_and_safely_ends_unattempted_unresolved_task PASSED [ 11%]
+v2/app/tests/test_app_core03.py::test_red_ap02_02_running_unknown_task_blocks_close_without_cancel PASSED [ 11%]
+v2/app/tests/test_app_core03.py::test_red_ap02_03_second_connection_path_swap_is_blocked_before_v1_read PASSED [ 12%]
+v2/app/tests/test_app_core03.py::test_red_ap02_03_registration_wrong_return_id_is_not_guessed_from_latest_row PASSED [ 12%]
+v2/app/tests/test_app_core03.py::test_red_ap02_03_enable_write_checks_unchanged_identity_fields PASSED [ 12%]
+v2/app/tests/test_app_core03.py::test_fixed_substitute_consumes_one_time_authorization_and_records_exact_result[success-simulated_success] PASSED [ 12%]
+v2/app/tests/test_app_core03.py::test_fixed_substitute_consumes_one_time_authorization_and_records_exact_result[failure-simulated_failure] PASSED [ 13%]
+v2/app/tests/test_app_core03.py::test_fixed_substitute_consumes_one_time_authorization_and_records_exact_result[not_submitted-simulated_not_submitted] PASSED [ 13%]
+v2/app/tests/test_app_core03.py::test_fixed_substitute_consumes_one_time_authorization_and_records_exact_result[unconfirmed-simulated_unconfirmed] PASSED [ 13%]
+v2/app/tests/test_app_core03.py::test_fixed_substitute_consumes_one_time_authorization_and_records_exact_result[unknown-unknown] PASSED [ 13%]
+v2/app/tests/test_app_core03.py::test_execution_lab_requires_explicit_mode_and_cancel_never_consumes_authorization PASSED [ 14%]
+v2/app/tests/test_app_core03.py::test_expired_simulation_token_and_permission_drift_do_not_consume_execution_gate PASSED [ 14%]
+v2/app/tests/test_app_core03.py::test_admission_wait_is_not_retried_and_can_only_be_explicitly_cancelled PASSED [ 14%]
+v2/app/tests/test_app_core03.py::test_unverified_result_audit_keeps_execution_record_locked_until_explicit_abandon PASSED [ 14%]
+v2/app/tests/test_app_core03.py::test_execution_lab_qml_routes_show_token_bound_simulation_without_exposing_identity PASSED [ 14%]
+v2/app/tests/test_app_core04.py::test_window_lab_runtime_imports_come_from_this_v2_source_tree PASSED [ 15%]
+v2/app/tests/test_app_core04.py::test_window_lab_requires_an_isolated_database_and_excludes_other_labs PASSED [ 15%]
+v2/app/tests/test_app_core04.py::test_window_preview_cancel_is_memory_only_and_never_calls_v1_prepare PASSED [ 15%]
+v2/app/tests/test_app_core04.py::test_confirmed_switch_uses_v1_one_shot_task_and_fixed_substitute_once PASSED [ 15%]
+v2/app/tests/test_app_core04.py::test_same_name_instances_keep_distinct_handles_and_workspace_paths_are_matched PASSED [ 16%]
+v2/app/tests/test_app_core04.py::test_workspace_untrusted_registered_path_is_unknown_and_never_reaches_matcher PASSED [ 16%]
+v2/app/tests/test_app_core04.py::test_search_change_invalidates_selected_window_and_preview_without_writes PASSED [ 16%]
+v2/app/tests/test_app_core04.py::test_window_task_history_refresh_is_read_only PASSED [ 16%]
+v2/app/tests/test_app_core04.py::test_incomplete_or_failed_enumeration_blocks_switch_without_tasks[partial_listing] PASSED [ 17%]
+v2/app/tests/test_app_core04.py::test_incomplete_or_failed_enumeration_blocks_switch_without_tasks[enumeration_failed] PASSED [ 17%]
+v2/app/tests/test_app_core04.py::test_window_identity_change_after_preview_invalidates_confirmation PASSED [ 17%]
+v2/app/tests/test_app_core04.py::test_v1_denial_is_not_followed_by_fixed_substitute_call PASSED [ 17%]
+v2/app/tests/test_app_core04.py::test_unknown_result_blocks_navigation_until_explicit_abandon PASSED [ 18%]
+v2/app/tests/test_app_core04.py::test_fixed_substitute_result_scenarios_are_precisely_reconciled[foreground_activation_denied-\u88ab\u62d2\u7edd-False] PASSED [ 18%]
+v2/app/tests/test_app_core04.py::test_fixed_substitute_result_scenarios_are_precisely_reconciled[foreground_not_confirmed-\u672a\u786e\u8ba4-False] PASSED [ 18%]
+v2/app/tests/test_app_core04.py::test_fixed_substitute_result_scenarios_are_precisely_reconciled[window_restore_failed-\u6062\u590d\u5931\u8d25-True] PASSED [ 18%]
+v2/app/tests/test_app_core04.py::test_fixed_substitute_result_scenarios_are_precisely_reconciled[stale_during_activation-\u8eab\u4efd\u53d8\u5316-False] PASSED [ 19%]
+v2/app/tests/test_app_core04.py::test_fixed_substitute_result_scenarios_are_precisely_reconciled[window_target_binding_failed-\u7ed1\u5b9a\u5931\u8d25-False] PASSED [ 19%]
+v2/app/tests/test_app_core04.py::test_fixed_substitute_result_scenarios_are_precisely_reconciled[identity_recycled-\u5df2\u786e\u8ba4-False] PASSED [ 19%]
+v2/app/tests/test_app_core04.py::test_unconfirmed_request_can_be_cancelled_before_one_shot_claim PASSED [ 19%]
+v2/app/tests/test_app_core04.py::test_cancel_postcommit_false_is_resolved_by_exact_readback PASSED [ 20%]
+v2/app/tests/test_app_core04.py::test_close_retry_performs_read_only_reconciliation_and_keeps_unknown_locked PASSED [ 20%]
+v2/app/tests/test_app_core_closure01.py::test_red_window_switches_support_success_denial_success_in_one_session PASSED [ 20%]
+v2/app/tests/test_app_core_closure01.py::test_red_three_independent_successful_switches_use_per_operation_counts PASSED [ 20%]
+v2/app/tests/test_app_core_closure01.py::test_red_first_v1_gate_denial_is_terminal_then_new_switch_can_succeed PASSED [ 21%]
+v2/app/tests/test_app_core_closure01.py::test_red_window_verification_is_bound_to_current_full_identity_and_request PASSED [ 21%]
+v2/app/tests/test_app_core_closure01.py::test_window_confirmation_token_replay_does_not_create_or_consume_another_task PASSED [ 21%]
+v2/app/tests/test_app_core_closure01.py::test_red_app_execution_gate_denial_is_verified_without_locking_or_substitute_call PASSED [ 21%]
+v2/app/tests/test_app_core_closure01.py::test_red_finish_exception_while_task_running_keeps_exact_recovery_lock PASSED [ 22%]
+v2/app/tests/test_app_core_closure01.py::test_red_finish_notification_exception_after_commit_requires_readonly_recovery PASSED [ 22%]
+v2/app/tests/test_app_core_closure01.py::test_red_prepare_exception_with_unverified_cancel_keeps_task_anchor PASSED [ 22%]
+v2/app/tests/test_app_core_closure01.py::test_red_prepare_exception_with_task_read_failure_keeps_preallocated_task_id PASSED [ 22%]
+v2/app/tests/test_app_core_closure01.py::test_red_prepare_exception_with_cancel_exception_keeps_task_anchor PASSED [ 23%]
+v2/app/tests/test_app_core_closure01.py::test_red_unknown_result_keeps_the_valid_original_simulation_scenario PASSED [ 23%]
+v2/app/tests/test_app_core_closure01.py::test_red_app_lab_second_connection_path_swap_is_blocked_before_v1_inspection PASSED [ 23%]
+v2/app/tests/test_app_core_closure01.py::test_red_execution_lab_second_connection_path_swap_is_blocked_before_v1_inspection PASSED [ 23%]
+v2/app/tests/test_app_core_closure01.py::test_red_app_target_guards_are_installed_before_first_v1_registration PASSED [ 24%]
+v2/app/tests/test_app_core_closure01.py::test_red_app_target_guard_rejects_wrong_existing_trigger_definition PASSED [ 24%]
+v2/app/tests/test_app_core_closure01.py::test_red_app_target_guard_blocks_primary_key_changes_from_second_connection PASSED [ 24%]
+v2/app/tests/test_app_core_closure01.py::test_same_identity_reregistration_remains_available_with_database_guard PASSED [ 24%]
+v2/app/tests/test_app_core_closure01.py::test_red_page_leave_requires_verified_cancel_result_not_status_only PASSED [ 25%]
+v2/app/tests/test_app_core_closure01.py::test_app_execution_route_and_rotated_confirmation_reopen_with_current_token PASSED [ 25%]
+v2/app/tests/test_app_core_closure01.py::test_window_prepare_close_emits_updated_bridge_state PASSED [ 25%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_adapter_rejects_a_separate_task_service_even_when_store_is_shared PASSED [ 25%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_confirm_without_explicit_selection_does_not_choose_first_result PASSED [ 26%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_cross_thread_search_is_rejected_before_using_core_services PASSED [ 26%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_currently_disabled_workspace_can_only_be_opened_read_only PASSED [ 26%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_deleted_result_is_rejected_and_not_navigated_to PASSED [ 26%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_dirty_workspace_draft_blocks_navigation_to_a_different_id PASSED [ 27%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_disabled_or_changed_target_after_search_requires_fresh_selection PASSED [ 27%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_empty_query_has_explicit_state_and_chinese_alias_uses_v1_search PASSED [ 27%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_empty_target_workspace_is_viewable_but_never_executable PASSED [ 27%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_navigation_rejects_version_change_between_confirmation_and_editor_load PASSED [ 28%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_navigation_to_same_selected_id_loads_confirmed_external_version PASSED [ 28%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_non_workspace_commands_are_never_routed_or_executed PASSED [ 28%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_path_like_catalog_labels_are_sanitized_before_qml_dto PASSED [ 28%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_prepare_intent_only_locates_workspace_configuration PASSED [ 28%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_same_id_external_update_with_dirty_draft_is_conflict_not_success PASSED [ 29%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_same_named_workspaces_keep_distinct_ids_versions_and_non_executable_state PASSED [ 29%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_selection_rechecks_version_and_refuses_old_result PASSED [ 29%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_v1_catalog_search_is_in_memory_and_does_not_write_sqlite PASSED [ 29%]
+v2/app/tests/test_command_navigation.py::CommandNavigationTests::test_v1_search_result_cap_is_reported_without_reimplementing_matching PASSED [ 30%]
+v2/app/tests/test_command_navigation_qml.py::CommandNavigationQmlSmokeTests::test_ctrl_k_escape_and_focus_restore_with_real_qt_key_events PASSED [ 30%]
+v2/app/tests/test_command_navigation_qml.py::CommandNavigationQmlSmokeTests::test_key_search_select_enter_and_return_preserve_workspace_context PASSED [ 30%]
+v2/app/tests/test_command_navigation_qml.py::CommandNavigationQmlSmokeTests::test_mouse_click_on_a_result_opens_that_exact_workspace_configuration PASSED [ 30%]
+v2/app/tests/test_device_core01.py::DeviceMonitorTests::test_missing_metrics_remain_unavailable_instead_of_zero PASSED [ 31%]
+v2/app/tests/test_device_core01.py::DeviceMonitorTests::test_no_hardware_or_database_open_until_explicit_user_action PASSED [ 31%]
+v2/app/tests/test_device_core01.py::DeviceMonitorTests::test_profile_refresh_preserves_sources_and_marks_missing_facts_unknown PASSED [ 31%]
+v2/app/tests/test_device_core01.py::DeviceMonitorTests::test_sampler_exception_stops_timer_and_preserves_unknown_status PASSED [ 31%]
+v2/app/tests/test_device_core01.py::DeviceMonitorTests::test_start_pause_resume_uses_one_timer_and_pause_adds_no_samples PASSED [ 32%]
+v2/app/tests/test_device_core01_mode.py::DeviceModeTests::test_default_and_existing_labs_are_unchanged PASSED [ 32%]
+v2/app/tests/test_device_core01_mode.py::DeviceModeTests::test_explicit_device_lab_is_an_isolated_exclusive_mode PASSED [ 32%]
+v2/app/tests/test_device_core01_mode.py::DeviceModeTests::test_lab_requires_isolated_database_and_other_labs_are_mutually_exclusive PASSED [ 32%]
+v2/app/tests/test_device_core01_qml.py::DevicePageQmlTests::test_device_page_controls_and_metrics_follow_shared_status_source PASSED [ 33%]
+v2/app/tests/test_device_core01_qml.py::DevicePageQmlTests::test_device_page_minimum_window_retains_core_controls_and_scroll_container PASSED [ 33%]
+v2/app/tests/test_device_core02.py::VisibleWindowSizeTests::test_controlled_window_sizes_are_parsed_as_logical_dimensions PASSED [ 33%]
+v2/app/tests/test_device_core02.py::VisibleWindowSizeTests::test_invalid_or_too_small_window_size_is_rejected PASSED [ 33%]
+v2/app/tests/test_device_core02.py::DeviceProfileFreshnessTests::test_partial_missing_same_changed_failure_and_recovery_are_distinguished PASSED [ 34%]
+v2/app/tests/test_device_core02.py::DeviceProfileFreshnessTests::test_refresh_error_bridge_marks_previous_values_unverified PASSED [ 34%]
+v2/app/tests/test_device_core02.py::HealthRecordTests::test_invalid_manual_record_does_not_write PASSED [ 34%]
+v2/app/tests/test_device_core02.py::HealthRecordTests::test_manual_observation_and_note_save_then_reread_with_source_and_time PASSED [ 34%]
+v2/app/tests/test_device_core02.py::HealthRecordTests::test_note_failure_preserves_case_and_reports_partial_save PASSED [ 35%]
+v2/app/tests/test_device_core02.py::DeviceHistoryTests::test_disabled_device_bridge_does_not_instantiate_sampler_or_write PASSED [ 35%]
+v2/app/tests/test_device_core02.py::DeviceHistoryTests::test_history_bridge_reads_in_worker_and_non_lab_mode_does_not_read PASSED [ 35%]
+v2/app/tests/test_device_core02.py::DeviceHistoryTests::test_long_history_is_streamed_and_presented_with_bounded_points PASSED [ 35%]
+v2/app/tests/test_device_core02.py::DeviceHistoryTests::test_read_only_history_does_not_change_sqlite_and_connection_cannot_write PASSED [ 36%]
+v2/app/tests/test_device_core02.py::DeviceHistoryTests::test_trend_summary_covers_gaps_missing_invalid_and_candidate_events PASSED [ 36%]
+v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_confirmation_dialog_closes_when_selected_identity_is_cleared PASSED [ 36%]
+v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_device_page_and_live_panel_object_names_are_unique PASSED [ 36%]
+v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_device_page_leave_expires_health_report_confirmation_token PASSED [ 37%]
+v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_health_note_drafts_stay_bound_to_each_case_across_selection_and_route PASSED [ 37%]
+v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_health_question_confirmation_cancel_and_resolution_are_separate PASSED [ 37%]
+v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_manual_record_visible_save_reread_detail_and_clear_on_tab_change PASSED [ 37%]
+v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_qml_profile_marks_stored_fact_unverified_when_next_read_is_missing PASSED [ 38%]
+v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_route_leave_invalidates_inflight_health_detail_and_confirmation_dialog PASSED [ 38%]
+v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_trend_chart_positions_points_by_real_timestamps PASSED [ 38%]
+v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_trend_panel_is_reachable_and_default_mode_never_enables_history PASSED [ 38%]
+v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_trend_panel_renders_real_v1_summary_and_keeps_missing_values_as_gaps PASSED [ 39%]
+v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_trend_sample_limit_notice_tracks_sample_series_not_health_list PASSED [ 39%]
+v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_bridge_rechecks_commit_after_errors_without_duplicate_write PASSED [ 39%]
+v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_chart_series_breaks_repeated_and_invalid_timestamps PASSED [ 39%]
+v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_clearing_inflight_detail_must_invalidate_late_result PASSED [ 40%]
+v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_expired_opaque_tokens_cannot_resolve_to_another_record PASSED [ 40%]
+v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_health_note_append_confirmation_and_resolution_are_distinct PASSED [ 40%]
+v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_history_completion_is_not_published_before_worker_thread_stops PASSED [ 40%]
+v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_history_updates_use_dedicated_shell_notification PASSED [ 41%]
+v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_history_worker_starter_exists_and_closes_without_restarting PASSED [ 41%]
+v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_invalid_notes_and_resolved_cases_do_not_write PASSED [ 41%]
+v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_new_refresh_generation_discards_old_snapshot_and_restarts_latest PASSED [ 41%]
+v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_non_lab_bridge_rejects_health_writes_without_creating_database PASSED [ 42%]
+v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_old_case_detail_must_not_replace_new_selection PASSED [ 42%]
+v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_repeated_history_refreshes_dispatch_once_and_finish_cleanly PASSED [ 42%]
+v2/app/tests/test_device_core03.py::DeviceCore03RedTests::test_trend_series_keeps_real_time_coordinates_and_gap_after_downsampling PASSED [ 42%]
+v2/app/tests/test_device_core04.py::DeviceCore04PreconditionRedTests::test_application_shutdown_defers_isolated_database_cleanup_until_reader_exit PASSED [ 42%]
+v2/app/tests/test_device_core04.py::DeviceCore04PreconditionRedTests::test_application_shutdown_waits_for_history_and_self_check_workers PASSED [ 43%]
+v2/app/tests/test_device_core04.py::DeviceCore04PreconditionRedTests::test_cancellation_and_database_binding_are_explicit PASSED [ 43%]
+v2/app/tests/test_device_core04.py::DeviceCore04PreconditionRedTests::test_diagnostics_are_read_only_scoped_and_package_requires_confirmation PASSED [ 43%]
+v2/app/tests/test_device_core04.py::DeviceCore04PreconditionRedTests::test_diagnostics_refuses_a_non_directory_config_scope_before_reading PASSED [ 43%]
+v2/app/tests/test_device_core04.py::DeviceCore04PreconditionRedTests::test_enabled_bridge_connects_both_real_services_and_keeps_lab_mode_gate PASSED [ 44%]
+v2/app/tests/test_device_core04.py::DeviceCore04PreconditionRedTests::test_health_report_preview_is_bounded_redacted_and_stale_safe PASSED [ 44%]
+v2/app/tests/test_device_core04.py::DeviceCore04PreconditionRedTests::test_old_identical_note_is_not_misreported_as_a_new_success PASSED [ 44%]
+v2/app/tests/test_device_core04.py::DeviceCore04PreconditionRedTests::test_post_commit_error_is_only_recovered_by_the_exact_new_note_identity PASSED [ 44%]
+v2/app/tests/test_device_core04.py::DeviceCore04PreconditionRedTests::test_qml_self_check_and_health_report_are_explicit_and_path_free PASSED [ 45%]
+v2/app/tests/test_device_core04.py::DeviceCore04PreconditionRedTests::test_qt_bridge_runs_async_cancellable_jobs_and_waits_before_close PASSED [ 45%]
+v2/app/tests/test_device_core04.py::DeviceCore04PreconditionRedTests::test_shutdown_keeps_isolated_database_until_inflight_history_reader_exits PASSED [ 45%]
+v2/app/tests/test_device_core04.py::DeviceCore04PreconditionRedTests::test_v1_diagnostics_cancellation_during_a_bounded_read_does_not_publish_result PASSED [ 45%]
+v2/app/tests/test_device_core04.py::DeviceCore04PreconditionRedTests::test_v1_diagnostics_progress_timeout_is_unknown_not_success PASSED [ 46%]
+v2/app/tests/test_device_core04.py::DeviceCore04PreconditionRedTests::test_v1_diagnostics_reports_missing_config_and_schema_objects_without_writes PASSED [ 46%]
+v2/app/tests/test_device_core04.py::DeviceCore04PreconditionRedTests::test_v1_diagnostics_reports_read_failure_and_lock_contention_as_unknown PASSED [ 46%]
+v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_append_commit_does_not_claim_success_if_an_unrelated_case_field_changes PASSED [ 46%]
+v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_confirm_exception_does_not_claim_success_if_parent_state_also_changed PASSED [ 47%]
+v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_device_lab_missing_isolated_database_is_an_argparse_error PASSED [ 47%]
+v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_diagnostic_creation_race_does_not_delete_preexisting_sentinel PASSED [ 47%]
+v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_existing_output_name_is_never_overwritten_or_removed PASSED [ 47%]
+v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_file_symlink_race_is_not_removed_or_followed SKIPPED [ 48%]
+v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_hard_link_outside_output_name_is_not_deleted_during_cleanup SKIPPED [ 48%]
+v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_health_report_creation_race_does_not_delete_preexisting_sentinel PASSED [ 48%]
+v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_health_report_expires_when_a_sample_is_added_after_preview PASSED [ 48%]
+v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_health_report_expires_when_candidate_event_status_changes PASSED [ 49%]
+v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_health_report_expires_when_existing_case_status_changes_at_same_timestamp PASSED [ 49%]
+v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_health_report_expires_when_existing_question_state_changes PASSED [ 49%]
+v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_open_output_handle_blocks_path_replacement_until_verified_close PASSED [ 49%]
+v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_output_created_by_this_call_is_cleaned_after_verification_failure PASSED [ 50%]
+v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_output_directory_symlink_is_rejected_and_target_is_untouched SKIPPED [ 50%]
+v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_report_token_is_replaced_and_unchanged_snapshot_exports_confirmed_content PASSED [ 50%]
+v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_resolve_exception_does_not_claim_success_if_question_was_also_changed PASSED [ 50%]
+v2/app/tests/test_device_core_closure01.py::DeviceCoreClosure01RedTests::test_unverified_output_identity_is_retained_for_manual_review PASSED [ 51%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_all_rejected_preview_creates_no_fabricated_task PASSED [ 51%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_cancel_mismatch_keeps_plan_unknown_and_blocks_source_changes PASSED [ 51%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_changed_file_identity_is_rejected_before_plan_creation PASSED [ 51%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_command_palette_confirm_checks_file_plan_before_editor_navigation PASSED [ 52%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_failed_new_plan_does_not_reuse_cancelled_preview_or_conflict_counts PASSED [ 52%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_file_changed_during_v1_preview_is_cancelled_before_display PASSED [ 52%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_invalid_rule_cannot_fall_back_to_previous_rule_for_preview PASSED [ 52%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_no_change_reserved_and_illegal_targets_are_rejected_without_plan PASSED [ 53%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_partial_collision_preview_omits_conflict_without_disclosing_paths PASSED [ 53%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_prefix_suffix_and_replace_rules_use_v1_preview_and_are_cancellable PASSED [ 53%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_qt_route_contains_no_execute_slot_or_absolute_path_fields PASSED [ 53%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_rename_grant_is_limited_to_the_synthetic_preview_directory PASSED [ 54%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_reselecting_source_cancels_and_hides_current_plan_without_losing_history PASSED [ 54%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_revoked_rename_grant_is_rechecked_before_v1_preview PASSED [ 54%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_search_condition_change_cancels_and_verifies_existing_preview PASSED [ 54%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_search_generation_invalidates_old_selection_keys PASSED [ 55%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_selection_change_cancels_and_verifies_existing_preview_first PASSED [ 55%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_shell_navigation_is_blocked_when_cancellation_cannot_be_verified PASSED [ 55%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_synthetic_rename_fixture_includes_existing_target_and_nonrecursive_child PASSED [ 55%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_v1_preview_is_persisted_verifies_cancel_and_never_changes_synthetic_files PASSED [ 56%]
+v2/app/tests/test_file_rename_preview.py::FileRenamePreviewAdapterTests::test_verified_cancel_clears_current_items_and_keeps_audited_history_summary PASSED [ 56%]
+v2/app/tests/test_file_search.py::FileSearchAdapterTests::test_cancel_waits_for_v1_cancelled_terminal_state PASSED [ 56%]
+v2/app/tests/test_file_search.py::FileSearchAdapterTests::test_close_joins_worker_before_temporary_resources_are_removed PASSED [ 56%]
+v2/app/tests/test_file_search.py::FileSearchAdapterTests::test_directory_refresh_and_editing_search_conditions_do_not_create_tasks PASSED [ 57%]
+v2/app/tests/test_file_search.py::FileSearchAdapterTests::test_directory_replacement_is_detected_before_request_preparation PASSED [ 57%]
+v2/app/tests/test_file_search.py::FileSearchAdapterTests::test_disabled_and_revoked_directories_are_rejected_without_search_task PASSED [ 57%]
+v2/app/tests/test_file_search.py::FileSearchAdapterTests::test_duplicate_start_cannot_replace_an_uncollected_worker PASSED [ 57%]
+v2/app/tests/test_file_search.py::FileSearchAdapterTests::test_empty_results_are_not_reported_as_global_absence PASSED [ 57%]
+v2/app/tests/test_file_search.py::FileSearchAdapterTests::test_execution_audit_mismatch_prevents_success_results PASSED [ 58%]
+v2/app/tests/test_file_search.py::FileSearchAdapterTests::test_leaving_page_invalidates_and_drops_the_previous_generation PASSED [ 58%]
+v2/app/tests/test_file_search.py::FileSearchAdapterTests::test_nonrecursive_grant_does_not_return_child_items PASSED [ 58%]
+v2/app/tests/test_file_search.py::FileSearchAdapterTests::test_paging_researches_and_creates_a_new_v1_task PASSED [ 58%]
+v2/app/tests/test_file_search.py::FileSearchAdapterTests::test_real_v1_prepare_claim_finish_search_filters_and_keeps_fixture_metadata_unchanged PASSED [ 59%]
+v2/app/tests/test_file_search.py::FileSearchAdapterTests::test_revoke_between_prepare_and_v1_claim_fails_without_results PASSED [ 59%]
+v2/app/tests/test_file_search.py::FileSearchAdapterTests::test_scheduling_wait_stays_pending_and_does_not_auto_retry PASSED [ 59%]
+v2/app/tests/test_file_search.py::FileSearchAdapterTests::test_symlink_entry_is_never_returned SKIPPEDor) [ 59%]
+v2/app/tests/test_file_search.py::FileSearchAdapterTests::test_truncated_scan_and_partial_errors_are_reported_as_counts PASSED [ 60%]
+v2/app/tests/test_file_search.py::FileSearchAdapterTests::test_v1_worker_failure_is_not_reported_as_empty_success_or_raw_error PASSED [ 60%]
+v2/app/tests/test_file_search_qml.py::FileSearchModeIsolationTests::test_default_demo_bridge_has_no_directory_service_or_search_action PASSED [ 60%]
+v2/app/tests/test_file_search_qml.py::FileSearchModeIsolationTests::test_file_page_has_an_explicit_search_action_instead_of_placeholder PASSED [ 60%]
+v2/app/tests/test_file_search_qml.py::FileSearchQmlTests::test_application_loader_routes_to_the_file_search_page PASSED [ 61%]
+v2/app/tests/test_file_search_qml.py::FileSearchQmlTests::test_qml_cancel_button_shows_request_then_verified_terminal_state PASSED [ 61%]
+v2/app/tests/test_file_search_qml.py::FileSearchQmlTests::test_qml_keyboard_enter_submits_only_after_explicit_keypress PASSED [ 61%]
+v2/app/tests/test_file_search_qml.py::FileSearchQmlTests::test_qml_mouse_preview_and_cancel_at_900x650 PASSED [ 61%]
+v2/app/tests/test_file_search_qml.py::FileSearchQmlTests::test_qml_mouse_search_displays_safe_result_at_900_and_1366_widths PASSED [ 62%]
+v2/app/tests/test_file_search_qml.py::FileSearchQmlTests::test_qml_mouse_shows_partial_conflict_then_cancels_at_900x650 PASSED [ 62%]
+v2/app/tests/test_file_search_qml.py::FileSearchQmlTests::test_qml_separates_cancelled_history_from_failed_current_preview PASSED [ 62%]
+v2/app/tests/test_file_search_qml.py::FileSearchQmlTests::test_qml_unverified_cancel_keeps_current_plan_evidence_visible PASSED [ 62%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_bridge_exposes_only_read_only_history_slots_and_disabled_modes_are_empty PASSED [ 63%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_browsing_never_calls_prepare_cancel_or_execute_apis PASSED [ 63%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_cancel_audit_mismatch_is_not_verified_and_json_fields_stay_private PASSED [ 63%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_cancelled_preview_rejects_execution_item_result_without_writing_or_leaking PASSED [ 63%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_cancelled_rename_with_decline_terminal_event_is_not_verified PASSED [ 64%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_cancelled_search_with_completion_event_is_not_verified PASSED [ 64%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_complete_ids_with_the_same_first_eight_characters_do_not_cross_select PASSED [ 64%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_duplicate_rename_cancel_terminal_event_is_not_verified PASSED [ 64%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_duplicate_search_terminal_is_not_verified PASSED [ 65%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_exactly_twenty_owned_records_do_not_set_has_more PASSED [ 65%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_explicit_file_lab_initializes_history_bridge_without_execution_slots PASSED [ 65%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_failed_rename_preview_before_claim_remains_unverified PASSED [ 65%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_legal_search_terminal_sequences_remain_verified PASSED [ 66%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_more_than_twenty_owned_records_sets_has_more_after_scope_filter PASSED [ 66%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_newer_unregistered_file_tasks_do_not_hide_older_scoped_history PASSED [ 66%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_non_file_modes_do_not_import_the_file_history_adapter PASSED [ 66%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_only_file_skills_and_registered_synthetic_directories_are_shown_with_limit PASSED [ 67%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_pending_and_running_searches_with_premature_terminal_events_are_not_verified PASSED [ 67%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_pending_rename_preview_history_reports_plan_state_and_item_count PASSED [ 67%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_pending_rename_with_cancel_terminal_event_is_not_verified PASSED [ 67%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_real_search_and_cancelled_preview_are_correlated_without_path_disclosure PASSED [ 68%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_rename_plan_from_another_synthetic_directory_is_inconsistent PASSED [ 68%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_revoke_does_not_rewrite_verified_past_cancel_and_refresh_clears_selection PASSED [ 68%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_search_completion_does_not_override_conflicting_terminal_events PASSED [ 68%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_search_context_changes_clear_history_detail_without_touching_preview_or_store PASSED [ 69%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_select_rechecks_new_search_conflict_without_writing_or_leaking_event_details PASSED [ 69%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_unregistered_file_tasks_are_not_counted_as_more_history PASSED [ 69%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_v1_declined_confirmation_is_not_claimed_as_verified_cancel_history PASSED [ 69%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_v1_execution_gate_rejection_remains_a_valid_failed_search_record PASSED [ 70%]
+v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_waiting_preview_rejects_item_cancel_event_without_writing_or_leaking PASSED [ 70%]
+v2/app/tests/test_file_task_history_qml.py::FileTaskHistoryQmlTests::test_empty_history_detail_does_not_assign_undefined_to_text PASSED [ 70%]
+v2/app/tests/test_file_task_history_qml.py::FileTaskHistoryQmlTests::test_refresh_and_history_selection_are_reachable_at_both_target_sizes PASSED [ 70%]
+v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_cancel_error_after_commit_is_verified_from_persisted_records PASSED [ 71%]
+v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_default_main_import_does_not_load_v1_service_package PASSED [ 71%]
+v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_deleted_workspace_is_rejected_without_records PASSED [ 71%]
+v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_dev_plan_lab_cli_requires_isolated_database_flag PASSED [ 71%]
+v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_dirty_draft_previews_only_saved_version_and_marks_exclusion PASSED [ 71%]
+v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_disabled_workspace_is_rejected_without_records PASSED [ 72%]
+v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_empty_workspace_is_rejected_before_any_plan_task_or_run PASSED [ 72%]
+v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_explicit_plan_lab_factory_preserves_default_two_empty_workspaces PASSED [ 72%]
+v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_generation_is_explicit_idempotent_and_cancel_is_audited_without_execution PASSED [ 72%]
+v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_page_leave_attempts_best_effort_cancel_for_unknown_not_yet_attempted PASSED [ 73%]
+v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_page_leave_cancels_an_unresolved_preview PASSED [ 73%]
+v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_partial_prepare_failure_is_inspected_and_safely_cancelled PASSED [ 73%]
+v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_partial_prepare_failure_with_unverified_cleanup_locks_future_plans PASSED [ 73%]
+v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_path_and_raw_v1_details_are_never_in_display_dto PASSED [ 74%]
+v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_recheck_marks_plan_stale_after_version_or_permission_change PASSED [ 74%]
+v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_unknown_plan_owner_is_compared_with_full_selected_workspace_id PASSED [ 74%]
+v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_unverified_cancel_becomes_unknown_and_is_not_retried PASSED [ 74%]
+v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_version_conflict_is_rejected_without_records_and_preserves_draft PASSED [ 75%]
+v2/app/tests/test_plan_preview_qml.py::PlanPreviewQmlSmokeTests::test_dirty_draft_is_excluded_and_cancel_feedback_is_visible PASSED [ 75%]
+v2/app/tests/test_plan_preview_qml.py::PlanPreviewQmlSmokeTests::test_leaving_workspace_page_cancels_pending_plan PASSED [ 75%]
+v2/app/tests/test_plan_preview_qml.py::PlanPreviewQmlSmokeTests::test_page_does_not_generate_until_explicit_click_then_shows_v1_states PASSED [ 75%]
+v2/app/tests/test_plan_preview_qml.py::PlanPreviewQmlSmokeTests::test_return_to_search_cancels_plan_and_preserves_query_source_and_draft PASSED [ 76%]
+v2/app/tests/test_product_integration.py::ProductIntegrationModeTests::test_cli_rejects_file_lab_without_database_and_with_plan_lab PASSED [ 76%]
+v2/app/tests/test_product_integration.py::ProductIntegrationModeTests::test_command_line_flags_resolve_only_the_actual_session_mode PASSED [ 76%]
+v2/app/tests/test_product_integration.py::ProductIntegrationModeTests::test_explicit_file_lab_initializes_the_search_and_rename_adapters PASSED [ 76%]
+v2/app/tests/test_product_integration.py::ProductIntegrationModeTests::test_shell_bridge_discloses_mode_database_effects_and_execution_boundary PASSED [ 77%]
+v2/app/tests/test_product_integration.py::ProductIntegrationModeTests::test_unknown_session_mode_is_rejected_instead_of_mislabelled PASSED [ 77%]
+v2/app/tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_all_three_modes_are_consistent_on_home_and_sidebar PASSED [ 77%]
+v2/app/tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_home_does_not_attribute_unknown_plan_to_workspace_with_same_short_id PASSED [ 77%]
+v2/app/tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_home_file_entry_reflects_file_lab_mode_and_actual_bridge_state PASSED [ 78%]
+v2/app/tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_home_handles_no_selection_disabled_and_path_like_name_without_invention PASSED [ 78%]
+v2/app/tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_home_keeps_same_named_workspaces_distinct_by_stable_id PASSED [ 78%]
+v2/app/tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_home_never_reuses_verified_detail_for_latest_run_with_same_short_id PASSED [ 78%]
+v2/app/tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_home_preserves_a_conflict_with_an_external_saved_version PASSED [ 79%]
+v2/app/tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_home_reports_deleted_workspace_and_keeps_its_draft PASSED [ 79%]
+v2/app/tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_home_reports_workspace_read_failure_without_claiming_fresh_state PASSED [ 79%]
+v2/app/tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_home_uses_saved_version_draft_and_continue_without_database_writes PASSED [ 79%]
+v2/app/tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_page_navigation_does_not_prepare_cancel_or_write_sqlite PASSED [ 80%]
+v2/app/tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_planlab_home_shows_cached_verified_cancel_and_unknown_honestly PASSED [ 80%]
+v2/app/tests/test_product_integration_qml.py::ProductIntegrationQmlTests::test_workspace_page_uses_plain_language_and_keeps_safety_controls PASSED [ 80%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_apps_page_exposes_second_level_running_window_entry PASSED [ 80%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_bridge_preserves_dirty_draft_across_navigation_and_saved_preview PASSED [ 81%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_ctrl_k_in_default_mode_explains_isolation_requirement_without_catalog PASSED [ 81%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_device_self_check_panel_loads_but_stays_disabled_outside_device_lab PASSED [ 81%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_only_one_navigation_item_is_selected PASSED [ 81%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_real_qquick_window_and_all_research_pages_load PASSED [ 82%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_running_window_route_loads_disabled_without_an_explicit_lab_bridge PASSED [ 82%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_window_close_hides_application_window PASSED [ 82%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_workspace_controls_and_state_bindings PASSED [ 82%]
+v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_workspace_grid_adapts_at_design_window_sizes PASSED [ 83%]
+v2/app/tests/test_window_switch_qml.py::WindowSwitchQmlTests::test_click_path_refreshes_fixed_window_rows_and_read_only_workspace_view PASSED [ 83%]
+v2/app/tests/test_window_switch_qml.py::WindowSwitchQmlTests::test_confirm_button_runs_only_fixed_substitute_then_audited_history PASSED [ 83%]
+v2/app/tests/test_window_switch_qml.py::WindowSwitchQmlTests::test_confirmation_dialog_requires_explicit_click_and_cancel_is_memory_only PASSED [ 83%]
+v2/app/tests/test_window_switch_qml.py::WindowSwitchQmlTests::test_escape_dismisses_confirmation_without_creating_database_facts PASSED [ 84%]
+v2/app/tests/test_window_switch_qml.py::WindowSwitchQmlTests::test_window_lab_geometry_at_two_logic_sizes_is_programmatic_only PASSED [ 84%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_adapter_rejects_cross_thread_store_access PASSED [ 84%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_commit_reopens_with_saved_name_and_version PASSED [ 84%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_deleted_workspace_conflict_preserves_draft PASSED [ 85%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_dirty_selection_refusal_preserves_the_draft PASSED [ 85%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_disabled_workspace_conflict_preserves_draft PASSED [ 85%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_empty_list_has_no_selection_and_does_not_create_data PASSED [ 85%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_empty_name_is_rejected_without_touching_database_or_draft PASSED [ 85%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_error_after_v1_commit_keeps_draft_and_requires_reload PASSED [ 86%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_explicit_discard_and_reload_is_required_before_draft_is_dropped PASSED [ 86%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_external_version_change_rejects_stale_save_and_keeps_draft PASSED [ 86%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_isolated_bridge_factory_creates_only_temporary_synthetic_rows PASSED [ 86%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_persistence_failure_is_sanitized_and_preserves_draft PASSED [ 87%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_repository_holds_sqlite_write_transaction_through_v1_service_call PASSED [ 87%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_same_id_external_update_rejects_selection_and_preserves_dirty_draft PASSED [ 87%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_save_updates_v1_service_and_reloads_new_version PASSED [ 87%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_select_and_reselect_loads_current_service_snapshot PASSED [ 88%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_selecting_same_clean_id_reloads_external_version PASSED [ 88%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_service_target_path_is_never_exposed_in_snapshot_or_error PASSED [ 88%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_two_same_named_workspaces_keep_distinct_stable_ids PASSED [ 88%]
+v2/app/tests/test_workspace_core.py::WorkspaceCoreTests::test_unchanged_save_does_not_call_v1_update_or_increment_version PASSED [ 89%]
+v2/app/tests/test_workspace_core_qml.py::WorkspaceCoreQmlSmokeTests::test_qquick_window_binds_v1_list_stable_selection_and_versioned_save PASSED [ 89%]
+v2/app/tests/test_workspace_history.py::WorkspaceHistoryTests::test_audit_limit_overflow_is_marked_incomplete PASSED [ 89%]
+v2/app/tests/test_workspace_history.py::WorkspaceHistoryTests::test_cancel_audit_permission_mismatch_is_unknown PASSED [ 89%]
+v2/app/tests/test_workspace_history.py::WorkspaceHistoryTests::test_cancelled_preview_is_reloaded_and_verified_from_task_run_items_and_audit PASSED [ 90%]
+v2/app/tests/test_workspace_history.py::WorkspaceHistoryTests::test_detail_latest_identity_rejects_distinct_full_run_ids_with_same_prefix PASSED [ 90%]
+v2/app/tests/test_workspace_history.py::WorkspaceHistoryTests::test_empty_history_is_scoped_and_refresh_is_read_only PASSED [ 90%]
+v2/app/tests/test_workspace_history.py::WorkspaceHistoryTests::test_history_never_exposes_paths_ids_raw_json_or_audit_reason PASSED [ 90%]
+v2/app/tests/test_workspace_history.py::WorkspaceHistoryTests::test_incompatible_state_timestamps_and_execution_evidence_are_unknown PASSED [ 91%]
+v2/app/tests/test_workspace_history.py::WorkspaceHistoryTests::test_invalid_timestamp_or_mismatched_preview_version_is_unknown PASSED [ 91%]
+v2/app/tests/test_workspace_history.py::WorkspaceHistoryTests::test_malformed_event_details_or_item_order_are_unknown PASSED [ 91%]
+v2/app/tests/test_workspace_history.py::WorkspaceHistoryTests::test_missing_cancel_audit_does_not_claim_verified_cancellation PASSED [ 91%]
+v2/app/tests/test_workspace_history.py::WorkspaceHistoryTests::test_missing_task_or_run_is_unknown_not_success PASSED [ 92%]
+v2/app/tests/test_workspace_history.py::WorkspaceHistoryTests::test_partial_prepare_failure_with_unverifiable_cancel_stays_unknown_in_history PASSED [ 92%]
+v2/app/tests/test_workspace_history.py::WorkspaceHistoryTests::test_read_only_history_preserves_workspace_editor_draft PASSED [ 92%]
+v2/app/tests/test_workspace_history.py::WorkspaceHistoryTests::test_repeated_read_and_refresh_never_calls_v1_mutators PASSED [ 92%]
+v2/app/tests/test_workspace_history.py::WorkspaceHistoryTests::test_same_name_workspaces_are_filtered_by_stable_id PASSED [ 93%]
+v2/app/tests/test_workspace_history.py::WorkspaceHistoryTests::test_selection_rechecks_current_workspace_id_not_short_code PASSED [ 93%]
+v2/app/tests/test_workspace_history.py::WorkspaceHistoryTests::test_task_run_conflict_and_unknown_state_remain_unknown PASSED [ 93%]
+v2/app/tests/test_workspace_history.py::WorkspaceHistoryTests::test_unresolved_preview_is_waiting_authorization_not_authorized PASSED [ 93%]
+v2/app/tests/test_workspace_history_qml.py::WorkspaceHistoryQmlTests::test_900_by_650_scroll_view_contains_history_region PASSED [ 94%]
+v2/app/tests/test_workspace_history_qml.py::WorkspaceHistoryQmlTests::test_history_refresh_and_detail_are_read_only_after_verified_cancel PASSED [ 94%]
+v2/app/tests/test_workspace_history_qml.py::WorkspaceHistoryQmlTests::test_pending_plan_appears_as_waiting_authorization_and_missing_audit_is_unknown PASSED [ 94%]
+v2/app/tests/test_workspace_integration.py::WorkspaceIntegrationTests::test_ctrl_k_uses_same_guard_and_preserves_search_context PASSED [ 94%]
+v2/app/tests/test_workspace_integration.py::WorkspaceIntegrationTests::test_explicit_generate_and_cancel_synchronize_history_without_manual_refresh PASSED [ 95%]
+v2/app/tests/test_workspace_integration.py::WorkspaceIntegrationTests::test_partial_preview_write_with_uncertain_cancel_syncs_unknown_history PASSED [ 95%]
+v2/app/tests/test_workspace_integration.py::WorkspaceIntegrationTests::test_unknown_cancel_remains_a_switch_blocker_without_retry PASSED [ 95%]
+v2/app/tests/test_workspace_integration.py::WorkspaceIntegrationTests::test_verified_cancel_allows_switch_clears_current_plan_but_keeps_history PASSED [ 95%]
+v2/app/tests/test_workspace_integration.py::WorkspaceIntegrationTests::test_verified_cancel_clears_obsolete_unresolved_plan_switch_warning PASSED [ 96%]
+v2/app/tests/test_workspace_integration.py::WorkspaceIntegrationTests::test_workspace_list_cannot_switch_away_from_unresolved_plan_and_draft PASSED [ 96%]
+v2/app/tests/test_workspace_integration_qml.py::WorkspaceIntegrationQmlTests::test_ctrl_k_click_is_blocked_and_search_context_remains PASSED [ 96%]
+v2/app/tests/test_workspace_integration_qml.py::WorkspaceIntegrationQmlTests::test_generate_and_cancel_clicks_refresh_history_without_refresh_button PASSED [ 96%]
+v2/app/tests/test_workspace_integration_qml.py::WorkspaceIntegrationQmlTests::test_leaving_workspace_cancels_once_and_reentry_reads_history_by_id PASSED [ 97%]
+v2/app/tests/test_workspace_integration_qml.py::WorkspaceIntegrationQmlTests::test_verified_cancel_clears_obsolete_switch_warning_in_visible_status_notice PASSED [ 97%]
+v2/app/tests/test_workspace_integration_qml.py::WorkspaceIntegrationQmlTests::test_workspace_list_click_is_blocked_by_a_pending_plan PASSED [ 97%]
+v2/app/tests/test_workspace_state.py::WorkspaceStateTests::test_edit_marks_dirty_and_save_advances_revision_once PASSED [ 97%]
+v2/app/tests/test_workspace_state.py::WorkspaceStateTests::test_empty_required_field_is_rejected_without_mutating_saved_version PASSED [ 98%]
+v2/app/tests/test_workspace_state.py::WorkspaceStateTests::test_empty_target_is_rejected_without_mutating_saved_version PASSED [ 98%]
+v2/app/tests/test_workspace_state.py::WorkspaceStateTests::test_fixture_is_utf8_and_contains_synthetic_data PASSED [ 98%]
+v2/app/tests/test_workspace_state.py::WorkspaceStateTests::test_fixture_reader_uses_explicit_utf8 PASSED [ 98%]
+v2/app/tests/test_workspace_state.py::WorkspaceStateTests::test_navigation_does_not_discard_draft PASSED [ 99%]
+v2/app/tests/test_workspace_state.py::WorkspaceStateTests::test_preview_after_save_reads_new_saved_snapshot PASSED [ 99%]
+v2/app/tests/test_workspace_state.py::WorkspaceStateTests::test_preview_reads_saved_snapshot_and_warns_about_draft PASSED [ 99%]
+v2/app/tests/test_workspace_state.py::WorkspaceStateTests::test_target_order_is_editable_and_saved PASSED [ 99%]
+v2/app/tests/test_workspace_state.py::WorkspaceStateTests::test_whitespace_only_name_change_does_not_create_new_revision PASSED [100%]PROVENANCE-BEGIN
+PROVENANCE CE2F8B877AB2E476BE1F78504A2314A19831A780DB8EBA6A41804C02F0970DF6 <CLEAN_CHECKOUT>\src\super_brain\__init__.py
+PROVENANCE 7F0186A2178571B08DEB1F5E325FA0E67C29AB280F1E35923CA022A6A3816E4D <CLEAN_CHECKOUT>\src\super_brain\applications.py
+PROVENANCE AB8BFD1C94F1672978349F4B2DC01744BAC46B64858CAB21E2B198B644EAA762 <CLEAN_CHECKOUT>\src\super_brain\authorization_lock.py
+PROVENANCE 03002B59D53973E549216C5CC062D06B0A8F40AA40C53A55BA91B04B173F9349 <CLEAN_CHECKOUT>\src\super_brain\automation.py
+PROVENANCE C65C156F3BCBB9B280EBE203B0CDF590E0394AB0BBBA7ED711AF0E23B6BA7B3B <CLEAN_CHECKOUT>\src\super_brain\clipboard.py
+PROVENANCE ABF63950166A7DAD3A9E4B8CF85A0A16F882F0AF755AA9595491411571B391D6 <CLEAN_CHECKOUT>\src\super_brain\config.py
+PROVENANCE A4B3D2F2184C5C5AB7B8D125215E9BDE0E114BB6B8E5C2E0A74D797039210D5E <CLEAN_CHECKOUT>\src\super_brain\coordination.py
+PROVENANCE 409E8F98E50D3E64E75A4B1775189270141C686A58CDF909623BB654BF5D70B3 <CLEAN_CHECKOUT>\src\super_brain\device_profile.py
+PROVENANCE A9761EB38A6C06987C63FFAF730AAFF46E4A2176F7895F5E38D793A0BA3E4C6C <CLEAN_CHECKOUT>\src\super_brain\diagnostics.py
+PROVENANCE 8EFD4BF1CB26EE6F6B5F5F812A3E2114667A17D7CC11CB37A845863697C8FC82 <CLEAN_CHECKOUT>\src\super_brain\file_operations.py
+PROVENANCE 98C29C63DDE973EA0830CF29E4ABB1B0AE1277A2DEDA874A40EF47669E0C88EC <CLEAN_CHECKOUT>\src\super_brain\launcher.py
+PROVENANCE 6843EF65246A7D38BE4D9C019B66A438BA3E966F5F5CF489301D248CA8EEC0CE <CLEAN_CHECKOUT>\src\super_brain\models.py
+PROVENANCE 5F3011CD3E837232760374CFAFC59691045393ABA65A638DAB4F66809E996417 <CLEAN_CHECKOUT>\src\super_brain\monitor.py
+PROVENANCE F3116102C19646209FCA033B4D030622003CA54A9E707B266CDC33EC2DEA50A7 <CLEAN_CHECKOUT>\src\super_brain\permissions.py
+PROVENANCE 2694AA004B1CA8CCAC1E39CFADA00941F57E1651F940ED3DE2E1554ABABD2548 <CLEAN_CHECKOUT>\src\super_brain\quick_commands.py
+PROVENANCE 3A4C0A3262A9AC86FA1748D5783DEC7CEE49F3DE83A0AB05699BA2B3831D1D5A <CLEAN_CHECKOUT>\src\super_brain\resource_policy.py
+PROVENANCE 4C5583EAFF31C745D3D21A9BFBA4CC54D7883C02DB65EBC115B1B1DA463F6D17 <CLEAN_CHECKOUT>\src\super_brain\rules.py
+PROVENANCE C92E3A76B589F85F0228F876057868C3B4681689F667CEC835AA7C5D9C207F92 <CLEAN_CHECKOUT>\src\super_brain\sampler.py
+PROVENANCE D183C4F8449D47F72B762AEC01D80E53ED28FE568ABCD218EC05548C5CC6416D <CLEAN_CHECKOUT>\src\super_brain\skills.py
+PROVENANCE 048773FBB970445491241D04B72D33A4FFD39724536A8A37FB8975F524574B20 <CLEAN_CHECKOUT>\src\super_brain\storage.py
+PROVENANCE 39C148CFFFF24CCF8180A2442911DFCFE8FA57D52865D18EC8E43B3971E61D37 <CLEAN_CHECKOUT>\src\super_brain\tasking.py
+PROVENANCE 9121439EB606A2643386F3515E15478820A4175A7219197A9FD71FD96096C8C6 <CLEAN_CHECKOUT>\src\super_brain\trends.py
+PROVENANCE CD7AF1BDD662CAC970CA1A4828BF81DCE5C66D5C907B769463208B0D16EEF842 <CLEAN_CHECKOUT>\src\super_brain\window_service.py
+PROVENANCE A7B35FFCA726D66767682419BB51AFC45A96063A607A3A0681C7118791C1B11F <CLEAN_CHECKOUT>\src\super_brain\windowing.py
+PROVENANCE CACF9933B973AFDDE2BD7C1DCEF5EC2AECA63F67579ED96B5AD3CD2412AC1FC7 <CLEAN_CHECKOUT>\v2\app\application_catalog_bridge.py
+PROVENANCE 3B0FD1ABEC505B8CDBC9EE03FF4170D5EE9836C8AA8A6DFD467E499E7C73989D <CLEAN_CHECKOUT>\v2\app\application_execution_lab_bridge.py
+PROVENANCE 6575F18C09FC1824B2BE27CFD4BAAE9652EC01221BD379A0B5A460A27AD90251 <CLEAN_CHECKOUT>\v2\app\application_launch_preview_bridge.py
+PROVENANCE E63F8B5FAC883CB1866405BD85BF351FBA799B3854A38CA7783FCEAE52A46065 <CLEAN_CHECKOUT>\v2\app\command_nav_bridge.py
+PROVENANCE C0D6D83CF8486AE442799766FB142BE47E0ED0A949E68AC19000A8C86329588D <CLEAN_CHECKOUT>\v2\app\deferred_device_shutdown.py
+PROVENANCE E3BE3DAB4CDC83C7BC075750C60F38F18CADECE9D1FF05DCD28E25315C2D1533 <CLEAN_CHECKOUT>\v2\app\device_core04_bridge.py
+PROVENANCE 10CC5ECD84BA349369210BCCC19A7091719DD15274007170AFB5AC5DCB479288 <CLEAN_CHECKOUT>\v2\app\device_history_bridge.py
+PROVENANCE C1CADD171F5B5FAAD625FF5E928246475F059AC873E7BE9E66A7BA24CBB4F397 <CLEAN_CHECKOUT>\v2\app\device_monitor_bridge.py
+PROVENANCE 545D3ED3B9D91257722B394B1DCCAAB146F4C1854E263D5A805843F7560CF9A9 <CLEAN_CHECKOUT>\v2\app\domain\__init__.py
+PROVENANCE F6D8A97B406A2AE2EC335EFF449EB0BE3D884701461967636AA797A7D2C7BC57 <CLEAN_CHECKOUT>\v2\app\domain\application_catalog.py
+PROVENANCE A42DF0C679064B4F48B2F5B260EF4B7119C011BE55D30C1B96F109029019D70F <CLEAN_CHECKOUT>\v2\app\domain\application_execution_lab.py
+PROVENANCE 338E30B3C8418427D9963FA7220181D899C33734C755C3EF39CF364EA7D319ED <CLEAN_CHECKOUT>\v2\app\domain\application_launch_preview.py
+PROVENANCE 01BA18A2B3F4A1ED258AFA0F724EE2C087882C83E134D66F94E60FC681F21149 <CLEAN_CHECKOUT>\v2\app\domain\application_task_facts.py
+PROVENANCE 5F94A4C1F44FFF305021A95C127762BCF2D64F36F8B2D8EF4A46DB70BE09C9BC <CLEAN_CHECKOUT>\v2\app\domain\command_navigation.py
+PROVENANCE 8472609C5A63CC71E9B413AD0CEEC22EF90BE2EA724892FFF3F7FE714FAED227 <CLEAN_CHECKOUT>\v2\app\domain\device_core04.py
+PROVENANCE 963049DAB0EA558D60DF9CD776B125855BF8F8C7A5A9B61F53CAE622C0EA9B70 <CLEAN_CHECKOUT>\v2\app\domain\device_history.py
+PROVENANCE 0F00F94D6ADAEF896C96E668233C035615189E9C5E60C0FD35EC5EEE7490400E <CLEAN_CHECKOUT>\v2\app\domain\device_monitor.py
+PROVENANCE 560B2E65A37B4D0EED226ABAB36B3625D65D6664A685E0217519E441D18AF32B <CLEAN_CHECKOUT>\v2\app\domain\file_rename_preview.py
+PROVENANCE B4597E8189B3932915337FEA5F2CFBBAE59231AF35074759B6EC46326AC7719F <CLEAN_CHECKOUT>\v2\app\domain\file_search.py
+PROVENANCE 589431A3202123F1FA4F0939627D8F5760B9FA188352CA42D15B43191B59C06E <CLEAN_CHECKOUT>\v2\app\domain\file_task_history.py
+PROVENANCE A0F7FEF993173255C9E5B94464A09677E5C9E252378118A0F3BB6ADB660F68A4 <CLEAN_CHECKOUT>\v2\app\domain\plan_preview.py
+PROVENANCE BD2C5AD1C14E523AE0945997929E0DDC2A21EB3BF964064743AAA8E9ECA3D85E <CLEAN_CHECKOUT>\v2\app\domain\window_switch_lab.py
+PROVENANCE 518823582DC2378BE8790BF994F07A15A220B16ECE420BB76F3E7C01EEDEBBE8 <CLEAN_CHECKOUT>\v2\app\domain\workspace_coordination.py
+PROVENANCE C224F461B616EB90806C4BF6F8D091A66BF1BC33DE1055253A3F536E062121B5 <CLEAN_CHECKOUT>\v2\app\domain\workspace_core.py
+PROVENANCE 53B3730FEE6397E046A9B06F421BC9B8FBF07FDB778595116F18423DE6F227EA <CLEAN_CHECKOUT>\v2\app\domain\workspace_history.py
+PROVENANCE A9151DAF5EA03C6E7D48D7157EA8786C8BCA178490F9DF02D77BCF68B2E09F83 <CLEAN_CHECKOUT>\v2\app\domain\workspace_state.py
+PROVENANCE 12F3B8967E23ADB689576463CCBE399431F9A63AF22A8CA11358E64A08FA2912 <CLEAN_CHECKOUT>\v2\app\file_rename_preview_bridge.py
+PROVENANCE 787A902B090DCC753A5732CE6114E6017CB3C0818D469D682ACCDBED1093F1B4 <CLEAN_CHECKOUT>\v2\app\file_search_bridge.py
+PROVENANCE 3201D15645B7902F69D9EF16B78D53046300B7EF2DC8277893CF5E2DC5BE378C <CLEAN_CHECKOUT>\v2\app\file_task_history_bridge.py
+PROVENANCE 2AAAEA3E8ABAA13512DFCD4802FF702AD7D2B1C9D5CADE5E2EA03A80CA7A2777 <CLEAN_CHECKOUT>\v2\app\main.py
+PROVENANCE 5B7166635BE1F18818A9077DC73FDBA821A785E2B2E3BDFAD7E71765B5997A2E <CLEAN_CHECKOUT>\v2\app\plan_preview_bridge.py
+PROVENANCE 79D413B1B6756ED499CCFCAE812BA1E5D71B7F64A628E77AEFE572373D664BF4 <CLEAN_CHECKOUT>\v2\app\shell_bridge.py
+PROVENANCE A1DF22C2DBFBE181C379BFFF55C5539D941D20885763D8EEBA709718FFFAE979 <CLEAN_CHECKOUT>\v2\app\tests\test_app_core01.py
+PROVENANCE E25EA0578FD2902C77603B1040B112437473D2FFBD1B4D5E998F93DB074F2655 <CLEAN_CHECKOUT>\v2\app\tests\test_app_core02.py
+PROVENANCE A8D0963BC245DB433F9D8637745425E853CBBB21F376596C81A5B8A1480994A7 <CLEAN_CHECKOUT>\v2\app\tests\test_app_core03.py
+PROVENANCE 7F8225B95B7B086AC0CAE05D1E8933418618EAE3895F028CD080494E6C7586A9 <CLEAN_CHECKOUT>\v2\app\tests\test_app_core04.py
+PROVENANCE 34C1498B2B8D7B0C7AEDDD7C74D9CB2E5FF25200190BF86DBA57B6CEA1A883CC <CLEAN_CHECKOUT>\v2\app\tests\test_app_core_closure01.py
+PROVENANCE B0D3F909F382BE7C3AAD74651EB67DF7038CA9B4B7D7388C3D9D702FD32DE712 <CLEAN_CHECKOUT>\v2\app\tests\test_command_navigation.py
+PROVENANCE 485C653F5782D807D4382E703258D441187D4738385B8F66A0461C5DBC73BA90 <CLEAN_CHECKOUT>\v2\app\tests\test_command_navigation_qml.py
+PROVENANCE 516034C3ECAEA63F4C4F48DA0C54D955DFC0EFFA45064745E04A6BE3D8AC474E <CLEAN_CHECKOUT>\v2\app\tests\test_device_core01.py
+PROVENANCE 113042DBD9EA33776E5DECCB6C8F5296A736D94B4D374874327910985C64E5DC <CLEAN_CHECKOUT>\v2\app\tests\test_device_core01_mode.py
+PROVENANCE DB527D7976ABC2C7FF02007E4DD50786A5D6662166F75CD7CEF371DE47ADBC9B <CLEAN_CHECKOUT>\v2\app\tests\test_device_core01_qml.py
+PROVENANCE CCE646E672D8C6B6ECDED890B02F9F143229A7E39085000FF76BCC4FADABAB9D <CLEAN_CHECKOUT>\v2\app\tests\test_device_core02.py
+PROVENANCE FC9A27BF8F4389C4537D050514150BFC3225E085E8184E5A15BAA584F5839A0F <CLEAN_CHECKOUT>\v2\app\tests\test_device_core02_qml.py
+PROVENANCE 46243C34F8A961113D96409B83722C4310BC65ADEFE63D2BB1D98F67CD76C52A <CLEAN_CHECKOUT>\v2\app\tests\test_device_core03.py
+PROVENANCE FED2868687BC609F2C97734F95D4557B9EFE24590186E8F26E34C78BDA919F3C <CLEAN_CHECKOUT>\v2\app\tests\test_device_core04.py
+PROVENANCE 734C123322CE0DA7F5337D1DAA49BF03A2841627FF47A5CB5073B80824F0CADE <CLEAN_CHECKOUT>\v2\app\tests\test_device_core_closure01.py
+PROVENANCE FC49A5F84380A4D3855634DC24284BCDA2A47CB73DC868F0F8CBC232D6436C1A <CLEAN_CHECKOUT>\v2\app\tests\test_file_rename_preview.py
+PROVENANCE 0EB94E4DC4F1F5A8ABDFF1990D7FD516576C3F89E2383515E515AB5BACB9E689 <CLEAN_CHECKOUT>\v2\app\tests\test_file_search.py
+PROVENANCE B762E1354BF1E7720DC067669759BF32E59527353DE2CE50B219D2493B07E19D <CLEAN_CHECKOUT>\v2\app\tests\test_file_search_qml.py
+PROVENANCE 0DD3B69257D232B7C8B88AF05D6199B4457231AB45350D4BD999CA2892195C5D <CLEAN_CHECKOUT>\v2\app\tests\test_file_task_history.py
+PROVENANCE D82780995298C44B20DBAAAAB21EDF0D0EC6045178C47EDC5EECB9152F7F1FAA <CLEAN_CHECKOUT>\v2\app\tests\test_file_task_history_qml.py
+PROVENANCE EE9B1D08A817DA9B49F7A6721BA0F5BAD510870FC64DCA6146F79E0BACE85201 <CLEAN_CHECKOUT>\v2\app\tests\test_plan_preview.py
+PROVENANCE C534F7CF4C686DEB62CC248A7FCC99BC4E6C4F301F966B332907889BCD66AF60 <CLEAN_CHECKOUT>\v2\app\tests\test_plan_preview_qml.py
+PROVENANCE 342BFF296673D30E7E814FDB83A8AAA3FEBA4C95D6E4A83A587ADA8DF12FC8AB <CLEAN_CHECKOUT>\v2\app\tests\test_product_integration.py
+PROVENANCE 9FD635713A7F88888FDEA20104BCB0BCCBFE40B101FF9F9AA4AA9C266D29868D <CLEAN_CHECKOUT>\v2\app\tests\test_product_integration_qml.py
+PROVENANCE A923915F576BE958F06341D1643745A663E959084779A0A2AFFE95747EE0662A <CLEAN_CHECKOUT>\v2\app\tests\test_qml_smoke.py
+PROVENANCE C1FA91011EB424E7E1D78C510CC1E9D917E39FEEC3868E8A26069B9003052206 <CLEAN_CHECKOUT>\v2\app\tests\test_window_switch_qml.py
+PROVENANCE C75C6200081CF107BFDF2015C9C48CC315C2E1B07BBE787171D3176B63673F24 <CLEAN_CHECKOUT>\v2\app\tests\test_workspace_core.py
+PROVENANCE F69AA6F332F7A350FF2C00652ECBE6EB5F20A1A291920219E2FC255D9F8379CF <CLEAN_CHECKOUT>\v2\app\tests\test_workspace_core_qml.py
+PROVENANCE C8794608B7BE4D1BAA7EA76C5A92056A980194752080876FB0C878CF0B7CF3DF <CLEAN_CHECKOUT>\v2\app\tests\test_workspace_history.py
+PROVENANCE 74F053EC5D60A40E2AD36BCC7BEDBD7C4533F32FCFFAC34FBF7583315D4AE808 <CLEAN_CHECKOUT>\v2\app\tests\test_workspace_history_qml.py
+PROVENANCE B628909DCA47D1448054F83F8B6AA0885A8312BCA5FA99CEC55807DB661571C5 <CLEAN_CHECKOUT>\v2\app\tests\test_workspace_integration.py
+PROVENANCE 585A0951EE25A45A2C11D779129829FEF33D571EADB504A4B807C86E9D7ADEDE <CLEAN_CHECKOUT>\v2\app\tests\test_workspace_integration_qml.py
+PROVENANCE DDAFA11B104AEBB5FC9E19C6742C0720782A9971004018EC2A0FB5046787BDBE <CLEAN_CHECKOUT>\v2\app\tests\test_workspace_state.py
+PROVENANCE 696A202C119E37ECAA9B7CC4918F2C0443124D210A507237D90297E8EDA50BF2 <CLEAN_CHECKOUT>\v2\app\window_switch_bridge.py
+PROVENANCE 8EC8C1C6F11F66318E9C3FD4F0024C933245CE26660C40290F0F23A522388E28 <CLEAN_CHECKOUT>\v2\app\workspace_core_bridge.py
+PROVENANCE EBA9EA0B694614513F0A62D6E50286C8CD337614C8C367BAD1B105FD96F91E45 <CLEAN_CHECKOUT>\v2\app\workspace_history_bridge.py
+PROVENANCE-MODULES 92
+PROVENANCE-END
+
+
+=========================== short test summary info ===========================
+SKIPPED [1] v2\app\tests\test_app_core01.py:346: Windows policy rejected synthetic hard-link fixture: PermissionError
+SKIPPED [1] v2\app\tests\test_app_core01.py:477: Windows policy rejected synthetic symlink fixture: OSError
+SKIPPED [1] v2\app\tests\test_device_core_closure01.py:283: file symlink fixture unsupported: OSError
+SKIPPED [1] v2\app\tests\test_device_core_closure01.py:245: hard-link fixture unsupported: PermissionError
+SKIPPED [1] v2\app\tests\test_device_core_closure01.py:265: directory symlink fixture unsupported: OSError
+SKIPPED [1] v2\app\tests\test_file_search.py:338: Windows policy does not allow creating a synthetic symlink here: OSError
+================= 401 passed, 6 skipped in 191.46s (0:03:11) ==================

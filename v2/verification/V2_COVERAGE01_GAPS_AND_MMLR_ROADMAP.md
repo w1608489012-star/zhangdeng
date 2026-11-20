@@ -150,7 +150,15 @@ MMLR 顺序：
 ## APP-CORE04 更新（2026-11-19）
 
 - 已实现范围只限 `--dev-isolated-db --dev-window-lab`：临时 SQLite、合成应用/工作空间、有限固定窗口列表、搜索/筛选、完整身份选择、切换预览/确认、V1 一次性授权消费、固定替身结果和任务/审计只读回读。工作空间页仍是配置编辑器；新增运行窗口内工作空间匹配视图，不自动启动应用。
-- 自动化：APP-CORE04 定向/QML 37 PASS；APP01—03 定向 59 PASS / 2 SKIP（APP03 17 PASS / 0 SKIP）；V2 全量 380 PASS / 6 SKIP；指定 V1 相关 245 PASS / 5 SKIP（新增 skip 是当前受限运行时无法创建 Tk 窗口，无失败），另有 workspace/navigation 子集 3 PASS；正确 V09 目录 50 PASS / 30 SKIP。另有一次错误目录根级诊断 22 FAIL / 767 PASS / 15 SKIP，作为非门禁记录保留，不能当作 V09 结果或归因本批。
+- 自动化：APP-CORE04 定向/QML 36 PASS；APP01—03 定向 59 PASS / 2 SKIP（APP03 17 PASS / 0 SKIP）；V2 全量 380 PASS / 6 SKIP；指定 V1 相关 245 PASS / 5 SKIP（新增 skip 是当前受限运行时无法创建 Tk 窗口，无失败），另有 workspace/navigation 子集 3 PASS；正确 V09 目录 50 PASS / 30 SKIP。另有一次错误目录根级诊断 22 FAIL / 767 PASS / 15 SKIP，作为非门禁记录保留，不能当作 V09 结果或归因本批。
 - MMLR：Model 隔离程序路径 PASS；Material / Lighting 只有程序性 PARTIAL；Rendering NOT_RUN。未运行真实可见窗口、真实窗口扫描、前台激活或尺寸/DPI/性能检查。V03B 仍 `UNRESOLVED`，FILE-CORE03 仍 `LOCKED`；V1 冻结，未合并或发布。
 - 下一步推荐仍交总控确定；本报告不授权真实桌面或另一个施工批次，也不冻结视觉路线。
 - APP04 最终定向与全量日志均加入源码来源核验；APP01—03 pytest 输出标有早先工作目录的测试模块，经 SHA-256 证明与当前 APP01—03 测试文件字节一致。额外 900×650 / 1366×768 检查只通过离屏 Qt 逻辑尺寸属性断言，不能销账可见 GUI、焦点、遮挡或实际操作。
+
+
+## APP-CORE-CLOSURE01 更新（2026-11-20）
+
+- APP-CORE01—04 的隔离应用目录/预览/替身执行/固定窗口任务链进行了有限收口。BUG-01/02/03a/03b/05、BUG-04/06/07、UI-01 与 HYG-01 的逐项状态及证据见 `v2/construction/APP_CORE_CLOSURE01_REPORT.md`。不增加功能模块或改变视觉路线。
+- V2 全量 401 PASS/6 SKIP；APP01—04+收口定向 107 PASS/2 SKIP；V1 指定回归 244 PASS/6 SKIP；V09 50 PASS/30 SKIP。可见 GUI、真实程序启动、真实窗口扫描/切换均 NOT_RUN。
+- 指定 V1 回归比前次记载多 1 个 skip，当前环境缺少 Tk `ttk/button.tcl`；不安装系统依赖。APP04 定向报告计数 37 应校正为 36。
+- APP03/04 非门禁 804 项历史结果（22 FAIL/767 PASS/15 SKIP）仍为未归因责任；不纳入本次 V2 回归计数。V03B 保持 UNRESOLVED，FILE-CORE03 保持 LOCKED；PERF-01、RISK-01 继续延期。

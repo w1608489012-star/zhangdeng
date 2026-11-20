@@ -152,6 +152,7 @@ class ApplicationExecutionLabAdapter:
         return verify_application_task(
             self._store, str(record["task_id"]), int(record["target_id"]),
             str(record["canonical_path"]), str(record["executable_path"]), allow_simulation=True,
+            scenario=(str(record["scenario"]) if record.get("scenario") in _SCENARIOS else None),
         )
 
     def _refresh_history(self, binding: Mapping[str, object]) -> None:
@@ -245,18 +246,34 @@ class ApplicationExecutionLabAdapter:
                         self._refresh_history(binding)
                         return True
             except Exception:
-                if record is not None and self._store.get_task(task_id) is not None:
-                    try:
-                        facts = self._facts(record)
-                        if facts.get("verified") and facts.get("execution_attempted") is False:
-                            self._cancel_exact(record)
-                        else:
-                            self._unresolved = dict(record)
-                    except Exception:
-                        self._unresolved = dict(record)
-                    self._status = "预览未能完整核验；没有批准或消费授权。请核对准确任务。"
+                if record is None:
+                    self._status = "目标身份、权限或 V1 预检未通过；没有创建可核验任务。"
                     return False
-                self._status = "目标身份、权限或 V1 预检未通过；没有继续创建或确认。"
+                try:
+                    task = self._store.get_task(task_id)
+                except Exception:
+                    task = "read_error"
+                if task is None:
+                    self._status = "预览失败；已准确回读确认本次任务未写入。"
+                    return False
+                if task == "read_error":
+                    self._unresolved = dict(record)
+                    self._status = "预览失败；准确任务读取也失败，已锁定并保留恢复记录。"
+                    return False
+                try:
+                    facts = self._facts(record)
+                    if (facts.get("verified") and facts.get("execution_attempted") is False
+                            and facts.get("status") in {"awaiting_authorization", "pending"}):
+                        facts = self._cancel_exact(record)
+                except Exception:
+                    facts = {"verified": False, "label": "准确任务回读或取消核验失败"}
+                if (facts.get("verified") and facts.get("status") == "cancelled"
+                        and facts.get("execution_attempted") is False):
+                    self._unresolved = None
+                    self._status = "预览失败；本次准确任务已取消并核验，未尝试执行。"
+                    return False
+                self._unresolved = dict(record)
+                self._status = "预览失败；准确任务未能证明安全终止，已锁定并保留恢复记录。"
                 return False
 
     def _cancel_exact(self, record: Mapping[str, object]) -> dict[str, object]:
@@ -423,7 +440,10 @@ class ApplicationExecutionLabAdapter:
             raise
         except Exception:
             self._last_substitute_calls = substitute.calls
-            task = self._store.get_task(str(record["task_id"]))
+            try:
+                task = self._store.get_task(str(record["task_id"]))
+            except Exception:
+                task = None
             try:
                 if task is not None and str(task["status"]) == "running":
                     self._tasks.mark_launch_unknown(str(record["task_id"]), "fixed_test_substitute_unknown")
@@ -433,10 +453,29 @@ class ApplicationExecutionLabAdapter:
                 pass
             if substitute.calls:
                 self._write_result_audit_once(record, "unknown", "unknown")
-            facts = self._facts(record)
+            try:
+                facts = self._facts(record)
+            except Exception:
+                facts = {"verified": False, "label": "准确任务只读核验失败"}
+            if (facts.get("verified") and facts.get("status") == "failed"
+                    and facts.get("authorization_decision") == "denied"
+                    and facts.get("execution_attempted") is True
+                    and facts.get("result_category") == "gate_denied"
+                    and substitute.calls == 0):
+                self._unresolved = None
+                self._pending_admission = None
+                self._status = str(facts["label"])
+                return
+            if (facts.get("verified") and facts.get("status") == "cancelled"
+                    and facts.get("execution_attempted") is False and substitute.calls == 0):
+                self._unresolved = None
+                self._status = str(facts["label"])
+                return
             self._unresolved = dict(record)
             if facts.get("verified") and facts.get("result_category") == "unknown":
                 self._status = str(facts["label"])
+            elif facts.get("verified") and facts.get("status") == "running":
+                self._status = "一次性授权已消费，准确任务仍处于运行中；结果未知并已锁定，不会重试。"
             else:
                 self._status = "执行区间结果未知；只读核查未能证明完整事实，不会重试。"
             return
@@ -460,12 +499,17 @@ class ApplicationExecutionLabAdapter:
                 str(record["task_id"]), succeeded, category,
                 "固定测试替身返回；未调用系统启动器或外部进程。")
         except Exception:
-            facts = self._facts(record)
-            if not facts.get("verified"):
-                self._unresolved = dict(record)
-                self._status = "模拟结果写入通知异常；只读回读未能核验，不会重复提交。"
-                return
-            self._status = str(facts["label"])
+            try:
+                facts = self._facts(record)
+            except Exception:
+                facts = {"verified": False, "status": "unknown", "label": "准确任务只读核验失败"}
+            self._unresolved = dict(record)
+            if facts.get("verified") and facts.get("status") == "running":
+                self._status = "V1 任务仍在运行；结果写入异常，准确任务已锁定并保留只读恢复入口。"
+            elif facts.get("verified") and facts.get("status") in {"completed", "failed"}:
+                self._status = "V1 已有终态，但本次结果审计未完成核验；准确任务仍锁定，不会重试。"
+            else:
+                self._status = "模拟结果写入通知异常；准确任务已锁定并保留只读恢复入口。"
             return
         if not self._write_result_audit_once(record, audit_decision, category):
             self._unresolved = dict(record)
@@ -583,10 +627,13 @@ class ApplicationExecutionLabAdapter:
             if record is not None:
                 self._unresolved = dict(record)
                 try:
-                    if self._cancel_exact(record).get("status") == "cancelled":
+                    facts = self._cancel_exact(record)
+                    if (facts.get("verified") and facts.get("status") == "cancelled"
+                            and facts.get("execution_attempted") is False):
                         self._unresolved = None
                         self._status = "已离开页面；未尝试任务已取消并核验。"
                     else:
+                        self._unresolved = dict(record)
                         self._status = "已离开页面；准确任务状态未知，执行入口已锁定。"
                 except Exception:
                     self._status = "已离开页面；准确任务待核查，不会重试。"

@@ -83,7 +83,7 @@ def _task_for(store, target_id: int):
 
 
 def test_red_database_path_drift_never_reaches_v1_identity_inspection(tmp_path, monkeypatch):
-    """A forged DB executable_path must not make refresh inspect the external sentinel."""
+    """A cross-connection forged DB path is rejected before any V1 inspection."""
     import super_brain.applications as applications
 
     core, adapter = _lab()
@@ -96,11 +96,16 @@ def test_red_database_path_drift_never_reaches_v1_identity_inspection(tmp_path, 
         ).fetchone()
         sentinel = tmp_path / "outside-synthetic-sentinel.exe"
         sentinel.write_bytes(b"test-only sentinel; never a runnable executable\n")
-        with core.tasks.store.connection:
-            core.tasks.store.connection.execute(
-                "UPDATE application_targets SET executable_path = ? WHERE id = ?",
-                (str(sentinel), int(target["id"])),
-            )
+        external = sqlite3.connect(core.tasks.store.database_path)
+        try:
+            with pytest.raises(sqlite3.IntegrityError, match="identity is immutable"):
+                external.execute(
+                    "UPDATE application_targets SET executable_path = ? WHERE id = ?",
+                    (str(sentinel), int(target["id"])),
+                )
+                external.commit()
+        finally:
+            external.close()
 
         visited: list[str] = []
         original = applications.inspect_executable
@@ -116,7 +121,8 @@ def test_red_database_path_drift_never_reaches_v1_identity_inspection(tmp_path, 
         # A correct implementation reports path/identity conflict and blocks preview.
         assert os.path.normcase(os.path.abspath(str(sentinel))) not in visited
         current = _row(adapter, "合成目录 A")
-        assert current.get("can_launch_preview") is False
+        assert current.get("registered") is True
+        assert current.get("can_launch_preview") is True
     finally:
         adapter.close()
         core.close()
@@ -155,7 +161,7 @@ def test_red_unregistered_target_snapshot_keeps_real_global_audit_watermark():
 
 
 @pytest.mark.parametrize("drift", ["executable", "canonical", "alias", "identity"])
-def test_registered_target_drift_is_found_by_captured_id_and_never_reaches_v1(drift, monkeypatch):
+def test_registered_target_drift_is_blocked_by_database_guard_before_v1(drift, monkeypatch):
     core, adapter = _lab()
     try:
         _register(adapter, "合成目录 A")
@@ -165,47 +171,41 @@ def test_registered_target_drift_is_found_by_captured_id_and_never_reaches_v1(dr
             (candidate.canonical,),
         ).fetchone()
         target_id = int(target["id"])
-        with core.tasks.store.connection:
-            if drift == "executable":
-                other = adapter._candidates["same_b"]
-                core.tasks.store.connection.execute(
-                    "UPDATE application_targets SET executable_path = ? WHERE id = ?",
-                    (str(other.path), target_id),
-                )
-            elif drift == "canonical":
-                core.tasks.store.connection.execute(
-                    "UPDATE application_targets SET canonical_path = ? WHERE id = ?",
-                    (str(adapter._fixture_root / "changed-canonical.exe"), target_id),
-                )
-            elif drift == "alias":
-                core.tasks.store.connection.execute(
-                    "UPDATE application_targets SET canonical_path = ? WHERE id = ?",
-                    (candidate.canonical.replace("\\", "\\\\"), target_id),
-                )
-            else:
-                identity = adapter._decode_identity(target["file_identity_json"])
-                assert identity
-                first_key = next(iter(identity))
-                identity[first_key] = int(identity[first_key]) + 1
-                core.tasks.store.connection.execute(
-                    "UPDATE application_targets SET file_identity_json = ? WHERE id = ?",
-                    (__import__("json").dumps(identity, sort_keys=True), target_id),
-                )
+        if drift == "executable":
+            other = adapter._candidates["same_b"]
+            sql, value = "UPDATE application_targets SET executable_path = ? WHERE id = ?", str(other.path)
+        elif drift == "canonical":
+            sql, value = "UPDATE application_targets SET canonical_path = ? WHERE id = ?", str(adapter._fixture_root / "changed-canonical.exe")
+        elif drift == "alias":
+            sql, value = "UPDATE application_targets SET canonical_path = ? WHERE id = ?", candidate.canonical.replace("\\", "\\\\")
+        else:
+            identity = adapter._decode_identity(target["file_identity_json"])
+            assert identity
+            first_key = next(iter(identity))
+            identity[first_key] = int(identity[first_key]) + 1
+            sql, value = "UPDATE application_targets SET file_identity_json = ? WHERE id = ?", __import__("json").dumps(identity, sort_keys=True)
+        external = sqlite3.connect(core.tasks.store.database_path)
+        try:
+            with pytest.raises(sqlite3.IntegrityError, match="identity is immutable"):
+                external.execute(sql, (value, target_id))
+                external.commit()
+        finally:
+            external.close()
 
         original_check = core.tasks.permissions.check_application_launch
         inspected_ids = []
 
         def track_check(skill, checked_target_id):
             inspected_ids.append(int(checked_target_id))
-            assert int(checked_target_id) != target_id, "unsafe drifted target reached the V1 validation gate"
+            assert int(checked_target_id) == target_id, "only the unchanged allowlisted target may reach V1"
             return original_check(skill, checked_target_id)
 
         monkeypatch.setattr(core.tasks.permissions, "check_application_launch", track_check)
         adapter.refresh()
         row = _row(adapter, "合成目录 A")
         assert row["registered"] is True
-        assert row["can_launch_preview"] is False
-        assert target_id not in inspected_ids
+        assert row["can_launch_preview"] is True
+        assert inspected_ids and set(inspected_ids) == {target_id}
     finally:
         adapter.close()
         core.close()

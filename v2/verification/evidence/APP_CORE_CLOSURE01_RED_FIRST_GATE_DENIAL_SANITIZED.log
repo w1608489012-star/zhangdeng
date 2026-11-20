@@ -1,0 +1,66 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-7.4.4, pluggy-1.0.0 -- <PYTHON_ENV>\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: <BASELINE_CHECKOUT>
+plugins: anyio-4.2.0
+collecting ... collected 1 item
+
+v2/app/tests/test_app_core_closure01.py::test_red_first_v1_gate_denial_is_terminal_then_new_switch_can_succeed FAILED [100%]PROVENANCE-BEGIN
+PROVENANCE 7F0186A2178571B08DEB1F5E325FA0E67C29AB280F1E35923CA022A6A3816E4D <BASELINE_CHECKOUT>\src\super_brain\applications.py
+PROVENANCE AB8BFD1C94F1672978349F4B2DC01744BAC46B64858CAB21E2B198B644EAA762 <BASELINE_CHECKOUT>\src\super_brain\authorization_lock.py
+PROVENANCE 03002B59D53973E549216C5CC062D06B0A8F40AA40C53A55BA91B04B173F9349 <BASELINE_CHECKOUT>\src\super_brain\automation.py
+PROVENANCE C65C156F3BCBB9B280EBE203B0CDF590E0394AB0BBBA7ED711AF0E23B6BA7B3B <BASELINE_CHECKOUT>\src\super_brain\clipboard.py
+PROVENANCE A4B3D2F2184C5C5AB7B8D125215E9BDE0E114BB6B8E5C2E0A74D797039210D5E <BASELINE_CHECKOUT>\src\super_brain\coordination.py
+PROVENANCE 8EFD4BF1CB26EE6F6B5F5F812A3E2114667A17D7CC11CB37A845863697C8FC82 <BASELINE_CHECKOUT>\src\super_brain\file_operations.py
+PROVENANCE 98C29C63DDE973EA0830CF29E4ABB1B0AE1277A2DEDA874A40EF47669E0C88EC <BASELINE_CHECKOUT>\src\super_brain\launcher.py
+PROVENANCE 6843EF65246A7D38BE4D9C019B66A438BA3E966F5F5CF489301D248CA8EEC0CE <BASELINE_CHECKOUT>\src\super_brain\models.py
+PROVENANCE F3116102C19646209FCA033B4D030622003CA54A9E707B266CDC33EC2DEA50A7 <BASELINE_CHECKOUT>\src\super_brain\permissions.py
+PROVENANCE 3A4C0A3262A9AC86FA1748D5783DEC7CEE49F3DE83A0AB05699BA2B3831D1D5A <BASELINE_CHECKOUT>\src\super_brain\resource_policy.py
+PROVENANCE D183C4F8449D47F72B762AEC01D80E53ED28FE568ABCD218EC05548C5CC6416D <BASELINE_CHECKOUT>\src\super_brain\skills.py
+PROVENANCE 048773FBB970445491241D04B72D33A4FFD39724536A8A37FB8975F524574B20 <BASELINE_CHECKOUT>\src\super_brain\storage.py
+PROVENANCE 39C148CFFFF24CCF8180A2442911DFCFE8FA57D52865D18EC8E43B3971E61D37 <BASELINE_CHECKOUT>\src\super_brain\tasking.py
+PROVENANCE CD7AF1BDD662CAC970CA1A4828BF81DCE5C66D5C907B769463208B0D16EEF842 <BASELINE_CHECKOUT>\src\super_brain\window_service.py
+PROVENANCE A7B35FFCA726D66767682419BB51AFC45A96063A607A3A0681C7118791C1B11F <BASELINE_CHECKOUT>\src\super_brain\windowing.py
+PROVENANCE 545D3ED3B9D91257722B394B1DCCAAB146F4C1854E263D5A805843F7560CF9A9 <BASELINE_CHECKOUT>\v2\app\domain\__init__.py
+PROVENANCE 35C54098C8E569BD511B005B6E29FEED5F5FCE5E8D34DA1AB10BB16BB3E8291E <BASELINE_CHECKOUT>\v2\app\domain\application_catalog.py
+PROVENANCE C7CEB9B45B3CC36694D200AA30154569365047069CA912D1328DA39C927F2434 <BASELINE_CHECKOUT>\v2\app\domain\application_execution_lab.py
+PROVENANCE A3A565CF554B083DAEA8292848012371552019AE283663B6F982C7678C5ECF5F <BASELINE_CHECKOUT>\v2\app\domain\application_task_facts.py
+PROVENANCE 726D6CFBDFFA3264D495CD8FC88DF052EC6518A75B541B1DF7B5E94FE6235CF1 <BASELINE_CHECKOUT>\v2\app\domain\window_switch_lab.py
+PROVENANCE C224F461B616EB90806C4BF6F8D091A66BF1BC33DE1055253A3F536E062121B5 <BASELINE_CHECKOUT>\v2\app\domain\workspace_core.py
+PROVENANCE 6E591D453C5144573EFD7E5A01CF59CFA616A127E7053B9FC1DCB67ECF6801AC <BASELINE_CHECKOUT>\v2\app\tests\test_app_core_closure01.py
+PROVENANCE 8EC8C1C6F11F66318E9C3FD4F0024C933245CE26660C40290F0F23A522388E28 <BASELINE_CHECKOUT>\v2\app\workspace_core_bridge.py
+PROVENANCE-MODULES 23
+PROVENANCE-END
+
+
+================================== FAILURES ===================================
+____ test_red_first_v1_gate_denial_is_terminal_then_new_switch_can_succeed ____
+
+    def test_red_first_v1_gate_denial_is_terminal_then_new_switch_can_succeed():
+        core, adapter = _window_lab()
+        try:
+            original_execute = adapter._service.execute_switch
+    
+            def reject_at_v1_claim(request):
+                with core.tasks.store.connection:
+                    core.tasks.store.connection.execute(
+                        "UPDATE skills SET enabled=0 WHERE skill_id='desktop.window.switch'"
+                    )
+                return original_execute(request)
+    
+            adapter._service.execute_switch = reject_at_v1_claim
+            assert not _switch(adapter, 0)
+            first = core.tasks.store.connection.execute(
+                "SELECT task_id, status, authorization_decision, execution_attempted_at_utc "
+                "FROM tasks WHERE skill_id='desktop.window.switch' ORDER BY rowid"
+            ).fetchall()
+            assert len(first) == 1
+            assert (first[0]["status"], first[0]["authorization_decision"]) == ("failed", "denied")
+            assert first[0]["execution_attempted_at_utc"]
+>           assert adapter._verify_task(str(first[0]["task_id"]))["state"] == "verified_execution_gate_denied"
+E           AssertionError: assert 'unknown' == 'verified_execution_gate_denied'
+E             - verified_execution_gate_denied
+E             + unknown
+
+v2\app\tests\test_app_core_closure01.py:184: AssertionError
+============================== 1 failed in 0.81s ==============================
