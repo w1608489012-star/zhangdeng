@@ -44,6 +44,14 @@ ApplicationWindow {
 
     function requestNavigate(route) {
         if (shell.currentPage === "personal-knowledge" && knowledgeBridge
+                && knowledgeBridge.unresolved)
+            return
+        if (shell.currentPage === "personal-knowledge" && knowledgeBridge
+                && knowledgeBridge.busy) {
+            knowledgeBridge.cancelIndexBuild()
+            return
+        }
+        if (shell.currentPage === "personal-knowledge" && knowledgeBridge
                 && knowledgeBridge.enabled && knowledgeBridge.dirty) {
             pendingKnowledgeRoute = route
             pendingKnowledgeClose = false
@@ -263,7 +271,9 @@ ApplicationWindow {
         footer: RowLayout {
             Button {
                 objectName: "retryLabCloseVerification"
-                text: "再次只读核验"
+                text: window.knowledgeBridge && window.knowledgeBridge.busy
+                    ? "等待资料操作结束" : "再次只读核验"
+                enabled: !(window.knowledgeBridge && window.knowledgeBridge.busy)
                 onClicked: {
                     const allowed = window.prepareAllLabClose()
                     if (allowed) {
@@ -276,8 +286,10 @@ ApplicationWindow {
             Item { Layout.fillWidth: true }
             Button {
                 objectName: "abandonLabRecordAndClose"
-                text: "确认放弃并退出"
+                text: window.knowledgeBridge && window.knowledgeBridge.busy
+                    ? "等待资料操作结束" : "确认放弃并退出"
                 highlighted: true
+                enabled: !(window.knowledgeBridge && window.knowledgeBridge.busy)
                 onClicked: {
                     const accepted = window.confirmAllLabAbandon()
                     if (accepted) {

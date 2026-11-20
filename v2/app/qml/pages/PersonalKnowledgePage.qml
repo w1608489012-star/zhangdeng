@@ -9,6 +9,11 @@ Item {
     objectName: "personalKnowledgePage"
     property string pendingSelectionToken: ""
 
+    Component.onCompleted: {
+        if (personalKnowledge.indexEnabled)
+            personalKnowledge.selectIndexDirectory("research")
+    }
+
     function requestSelection(token) {
         if (personalKnowledge.selectNote(token, false))
             return
@@ -60,8 +65,17 @@ Item {
         anchors.margins: 22
         spacing: 12
 
+        TabBar {
+            id: knowledgeTabs
+            objectName: "knowledgeModeTabs"
+            Layout.fillWidth: true
+            TabButton { objectName: "flashNotesTab"; text: "闪记" }
+            TabButton { objectName: "textIndexTab"; text: "本地资料索引" }
+        }
+
         RowLayout {
             Layout.fillWidth: true
+            visible: knowledgeTabs.currentIndex === 0
             Label {
                 text: "私人闪记"
                 color: Theme.Palette.textPrimary
@@ -86,6 +100,7 @@ Item {
         StatusNotice {
             objectName: "knowledgePrivacyNotice"
             Layout.fillWidth: true
+            visible: knowledgeTabs.currentIndex === 0
             warning: true
             text: "仅限本次隔离实验和合成文本；不要录入真实私人信息。内容保存在独立临时资料库，正常退出后清理，异常退出不保证清理。这里不会读取剪贴板、扫描文件或联网。"
         }
@@ -93,6 +108,7 @@ Item {
         StatusNotice {
             objectName: "knowledgeStatus"
             Layout.fillWidth: true
+            visible: knowledgeTabs.currentIndex === 0
             warning: personalKnowledge.state === "error"
                 || personalKnowledge.state === "conflict"
                 || personalKnowledge.state === "stale"
@@ -104,6 +120,7 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
+            visible: knowledgeTabs.currentIndex === 0
             spacing: 12
 
             SectionCard {
@@ -314,6 +331,269 @@ Item {
                         enabled: personalKnowledge.state === "unknown"
                         onClicked: personalKnowledge.verifyUncertain()
                     }
+                }
+            }
+        }
+
+        ColumnLayout {
+            objectName: "knowledgeIndexPanel"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: knowledgeTabs.currentIndex === 1 && personalKnowledge.indexEnabled
+            spacing: 10
+
+            Label {
+                text: "本地文本索引"
+                color: Theme.Palette.textPrimary
+                font.pixelSize: 21
+                font.weight: Font.Bold
+            }
+            StatusNotice {
+                objectName: "knowledgeIndexPrivacyNotice"
+                Layout.fillWidth: true
+                warning: true
+                text: "仅对本次实验内的固定合成目录有效。目录搜索授权与读取文件正文是两次独立授权。建立或更新索引会在本地读取 TXT、MD、CSV；索引与闪记共用本次隔离私人资料库。撤权会清除对应缓存，不修改来源文件。"
+            }
+            StatusNotice {
+                objectName: "knowledgeIndexStatus"
+                Layout.fillWidth: true
+                warning: personalKnowledge.indexStatus.state === "blocked"
+                    || personalKnowledge.indexStatus.state === "unknown"
+                    || personalKnowledge.indexStatus.state === "incomplete"
+                text: personalKnowledge.status + "\n" + (personalKnowledge.indexStatus.reason || "")
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Label { text: "固定实验目录"; color: Theme.Palette.textLabel }
+                ComboBox {
+                    id: indexDirectoryChoice
+                    objectName: "knowledgeIndexDirectoryChoice"
+                    Layout.fillWidth: true
+                    model: personalKnowledge.indexDirectories
+                    textRole: "label"
+                    valueRole: "key"
+                    onActivated: personalKnowledge.selectIndexDirectory(currentValue)
+                }
+                CheckBox {
+                    id: recursiveScope
+                    objectName: "knowledgeIndexRecursiveScope"
+                    text: "包含子目录"
+                    checked: false
+                    enabled: indexDirectoryChoice.currentValue === "research"
+                }
+                Button {
+                    objectName: "authorizeKnowledgeSearchDirectory"
+                    text: "预览目录授权"
+                    enabled: !personalKnowledge.busy
+                    onClicked: {
+                        const preview = personalKnowledge.previewIndexDirectoryAuthorization(
+                            indexDirectoryChoice.currentValue, recursiveScope.checked)
+                        if (preview && preview.token) {
+                            indexAuthorizationDialog.capturedToken = preview.token
+                            indexAuthorizationDialog.capturedKind = "directory"
+                            indexAuthorizationDialog.open()
+                        }
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Button {
+                    objectName: "authorizeKnowledgeIndexBody"
+                    text: "单独授权正文"
+                    enabled: !personalKnowledge.busy && personalKnowledge.indexStatus.state !== "not_authorized"
+                    onClicked: {
+                        const preview = personalKnowledge.previewIndexBodyConsent()
+                        if (preview && preview.token) {
+                            indexAuthorizationDialog.capturedToken = preview.token
+                            indexAuthorizationDialog.capturedKind = "body"
+                            indexAuthorizationDialog.open()
+                        }
+                    }
+                }
+                Button {
+                    objectName: "buildKnowledgeIndex"
+                    text: "主动建立 / 更新索引"
+                    highlighted: true
+                    enabled: !personalKnowledge.busy && personalKnowledge.indexStatus.bodyAuthorized
+                    onClicked: personalKnowledge.startIndexBuild()
+                }
+                Button {
+                    objectName: "cancelKnowledgeIndexBuild"
+                    text: "取消索引"
+                    visible: personalKnowledge.indexBusy
+                    enabled: personalKnowledge.indexBusy
+                    onClicked: personalKnowledge.cancelIndexBuild()
+                }
+                Button {
+                    objectName: "refreshKnowledgeIndexStatus"
+                    text: "复核状态"
+                    enabled: !personalKnowledge.busy && indexDirectoryChoice.currentValue !== ""
+                    onClicked: personalKnowledge.refreshIndexStatus()
+                }
+                Item { Layout.fillWidth: true }
+                Button {
+                    objectName: "revokeKnowledgeIndexBody"
+                    text: "撤回正文授权并清缓存"
+                    enabled: !personalKnowledge.busy && personalKnowledge.indexStatus.bodyAuthorized
+                    onClicked: personalKnowledge.revokeIndexBodyConsent()
+                }
+                Button {
+                    objectName: "revokeKnowledgeSearchDirectory"
+                    text: "撤回目录搜索授权"
+                    enabled: !personalKnowledge.busy && indexDirectoryChoice.currentValue !== ""
+                        && personalKnowledge.indexDirectories.some(function(row) {
+                            return row.key === indexDirectoryChoice.currentValue && row.authorized
+                        })
+                    onClicked: personalKnowledge.revokeIndexDirectorySearch()
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                TextField {
+                    id: indexQuery
+                    objectName: "knowledgeIndexQuery"
+                    Layout.fillWidth: true
+                    enabled: !personalKnowledge.busy && personalKnowledge.indexStatus.bodyAuthorized
+                    placeholderText: "在已授权正文中搜索（最多 120 字）"
+                    maximumLength: 120
+                    selectByMouse: true
+                    onAccepted: personalKnowledge.searchIndex(text)
+                }
+                Button {
+                    objectName: "searchKnowledgeIndex"
+                    text: "搜索正文"
+                    enabled: !personalKnowledge.busy && personalKnowledge.indexStatus.bodyAuthorized
+                    onClicked: personalKnowledge.searchIndex(indexQuery.text)
+                }
+                Label {
+                    text: "文件 " + (personalKnowledge.indexStatus.fileCount || 0)
+                        + " · 正文 " + (personalKnowledge.indexStatus.textBytes || 0) + " 字节"
+                    color: Theme.Palette.textMuted
+                }
+            }
+
+            Label {
+                objectName: "knowledgeIndexEmptyState"
+                Layout.fillWidth: true
+                visible: personalKnowledge.indexResults.length === 0
+                text: personalKnowledge.indexStatus.state === "not_authorized"
+                    ? "先选择固定合成目录并确认第一层目录搜索授权。"
+                    : (personalKnowledge.indexStatus.state === "never"
+                        ? "目录已授权；读取正文前还需单独确认，然后主动建立索引。"
+                        : (personalKnowledge.indexStatus.state === "incomplete"
+                            ? "索引范围不完整；原因见上方状态。"
+                            : "没有匹配结果，或尚未执行本地搜索。"))
+                color: Theme.Palette.textSubtle
+                wrapMode: Text.Wrap
+            }
+
+            ScrollView {
+                objectName: "knowledgeIndexResultsScroll"
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                contentWidth: availableWidth
+                ListView {
+                    id: indexResultList
+                    objectName: "knowledgeIndexResultList"
+                    width: parent.width
+                    model: personalKnowledge.indexResults
+                    spacing: 8
+                    delegate: SectionCard {
+                        required property var modelData
+                        width: indexResultList.width
+                        title: modelData.fileName
+                        subtitle: modelData.relativePath
+                        Label {
+                            text: modelData.snippet
+                            textFormat: Text.PlainText
+                            color: Theme.Palette.textBody
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 4
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+                    }
+                }
+            }
+        }
+
+        Label {
+            objectName: "knowledgeIndexUnavailable"
+            Layout.fillWidth: true
+            visible: knowledgeTabs.currentIndex === 1 && !personalKnowledge.indexEnabled
+            text: "本地资料索引只在显式隔离知识实验中可用；当前模式不会登记目录或读取文件。"
+            color: Theme.Palette.textMuted
+            wrapMode: Text.Wrap
+        }
+    }
+
+    Dialog {
+        id: indexAuthorizationDialog
+        objectName: "knowledgeIndexAuthorizationDialog"
+        property string capturedToken: ""
+        property string capturedKind: ""
+        modal: true
+        focus: true
+        title: capturedKind === "directory" ? "确认目录搜索授权" : "确认正文索引授权"
+        width: Math.min(root.width - 40, 520)
+        anchors.centerIn: Overlay.overlay
+        closePolicy: Popup.CloseOnEscape
+        onClosed: {
+            if (capturedToken.length > 0) {
+                personalKnowledge.cancelIndexConfirmation(capturedToken)
+                capturedToken = ""
+            }
+        }
+        contentItem: ColumnLayout {
+            Label {
+                text: indexAuthorizationDialog.capturedKind === "directory"
+                    ? "将为“" + (personalKnowledge.indexConfirmation.label || "")
+                        + "”登记 V1 第一层 file.search 权限；不允许重命名或打开文件。范围："
+                        + (personalKnowledge.indexConfirmation.recursive ? "包含子目录" : "仅当前目录") + "。"
+                    : "将通过 V1 PersonalKnowledgeService 单独同意读取“"
+                        + (personalKnowledge.indexConfirmation.label || "")
+                        + "”正文。此确认不会开始索引。重新确认会先清除该目录现有缓存。"
+                color: Theme.Palette.warningText
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            Label {
+                text: "后续索引和搜索只访问应用创建的固定合成目录；不接受任意路径。"
+                color: Theme.Palette.textBody
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+        }
+        footer: RowLayout {
+            Button {
+                objectName: "cancelKnowledgeIndexAuthorization"
+                text: "取消"
+                onClicked: {
+                    const token = indexAuthorizationDialog.capturedToken
+                    indexAuthorizationDialog.capturedToken = ""
+                    personalKnowledge.cancelIndexConfirmation(token)
+                    indexAuthorizationDialog.close()
+                }
+            }
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "confirmKnowledgeIndexAuthorization"
+                text: "确认授权"
+                highlighted: true
+                onClicked: {
+                    const token = indexAuthorizationDialog.capturedToken
+                    const kind = indexAuthorizationDialog.capturedKind
+                    indexAuthorizationDialog.capturedToken = ""
+                    if (kind === "directory")
+                        personalKnowledge.confirmIndexDirectoryAuthorization(token)
+                    else
+                        personalKnowledge.confirmIndexBodyConsent(token)
+                    indexAuthorizationDialog.close()
                 }
             }
         }

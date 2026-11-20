@@ -1,0 +1,28 @@
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+_____ test_red_postcommit_readback_failure_keeps_mutation_locked[delete] ______
+<ISOLATED_WORKSPACE>\v2\app\tests\test_personal_knowledge_lab.py:662: in test_red_postcommit_readback_failure_keeps_mutation_locked
+    assert lab.unresolved
+E   assert False
+E    +  where False = <domain.personal_knowledge_lab.PersonalKnowledgeLabAdapter object at 0x00000160EA8D7EC0>.unresolved
+______ test_red_postcommit_readback_failure_keeps_mutation_locked[clear] ______
+<ISOLATED_WORKSPACE>\v2\app\tests\test_personal_knowledge_lab.py:641: in test_red_postcommit_readback_failure_keeps_mutation_locked
+    preview = lab.preview_clear()
+E   AttributeError: 'PersonalKnowledgeLabAdapter' object has no attribute 'preview_clear'. Did you mean: 'prepare_clear'?
+______ test_red_prepare_close_blocks_and_cancels_inflight_private_worker ______
+<ISOLATED_WORKSPACE>\v2\app\tests\test_personal_knowledge_lab.py:689: in test_red_prepare_close_blocks_and_cancels_inflight_private_worker
+    assert not lab.prepare_close()
+E   assert not True
+E    +  where True = <bound method PersonalKnowledgeLabAdapter.prepare_close of <domain.personal_knowledge_lab.PersonalKnowledgeLabAdapter object at 0x00000160E9AE6F90>>()
+E    +    where <bound method PersonalKnowledgeLabAdapter.prepare_close of <domain.personal_knowledge_lab.PersonalKnowledgeLabAdapter object at 0x00000160E9AE6F90>> = <domain.personal_knowledge_lab.PersonalKnowledgeLabAdapter object at 0x00000160E9AE6F90>.prepare_close
+______ test_red_close_cannot_discard_an_unresolved_private_write_anchor _______
+<ISOLATED_WORKSPACE>\v2\app\tests\test_personal_knowledge_lab.py:703: in test_red_close_cannot_discard_an_unresolved_private_write_anchor
+    preview = lab.preview_clear()
+E   AttributeError: 'PersonalKnowledgeLabAdapter' object has no attribute 'preview_clear'. Did you mean: 'prepare_clear'?
+=========================== short test summary info ===========================
+FAILED <ISOLATED_WORKSPACE>\v2\app\tests\test_personal_knowledge_lab.py::test_red_postcommit_readback_failure_keeps_mutation_locked[delete]
+FAILED <ISOLATED_WORKSPACE>\v2\app\tests\test_personal_knowledge_lab.py::test_red_postcommit_readback_failure_keeps_mutation_locked[clear]
+FAILED <ISOLATED_WORKSPACE>\v2\app\tests\test_personal_knowledge_lab.py::test_red_prepare_close_blocks_and_cancels_inflight_private_worker
+FAILED <ISOLATED_WORKSPACE>\v2\app\tests\test_personal_knowledge_lab.py::test_red_close_cannot_discard_an_unresolved_private_write_anchor
+4 failed, 25 deselected in 1.20s
+EXIT_CODE=1

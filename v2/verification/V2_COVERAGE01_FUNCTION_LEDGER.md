@@ -88,3 +88,16 @@ MMLR 代号承接 43 项矩阵：W=隔离工作空间链；N=快捷导航；F=�
 - 仅显式 `--dev-isolated-db --dev-knowledge-lab` 开启，且与所有实验模式互斥；默认与其他模式不创建/读取私人库。私人正文/查询不写入主任务、权限审计、诊断或普通日志。
 - Model/Material/Lighting 有隔离程序证据；Rendering 只通过 offscreen QML/自动化测试，真实可见窗口 `NOT_RUN`。
 - #18 仍为部分实现；#19 资料索引、剪贴板导入、个人技能模板和资料迁移未施工。V03B 继续 `UNRESOLVED`，FILE-CORE03 继续 `LOCKED`，既有设备/应用/UI 验收责任保留。
+
+## KNOWLEDGE-CORE02 更新（2026-11-20）
+
+| 功能链 | V2 实现证据 | 状态 | MMLR / 测试 / 边界 |
+|---|---|---|---|
+| PK01-01 删除/清空提交后回读异常的恢复锁 | `v2/app/domain/personal_knowledge_lab.py`；`test_personal_knowledge_lab.py` 提交后异常 RED→GREEN 节点 | 已实现且验证（隔离 SQLite） | Model=准确意图与恢复锚点；Lighting=未知结果锁定后续写，真实 UI 未验；Rendering=NOT_RUN |
+| PK01-02 私人库关闭与在途线程保护 | `personal_knowledge_lab.py`、`personal_knowledge_bridge.py`、`main.py`、`deferred_device_shutdown.py`、`App.qml` | 已实现待验 | 覆盖草稿/未决操作保护、单 worker 排空、延后资源关闭；真实异常退出及可见关闭流程未验 |
+| PK01-03 最大规模清空性能 | `test_personal_knowledge_lab.py::test_pk01_03_maximum_note_clear_measures_size_and_owner_thread_delay` | 已实测，保留线程开销风险 | 合成 500 条 × 65,536 字节=32,768,000 字节；预览约 131.014 ms，确认提交约 19.301 ms，异步清空加读回约 439.837 ms；该数字仅为当前测试环境程序测量 |
+| #19 固定合成资料正文索引与双层授权 | `personal_knowledge_lab.py`、`personal_knowledge_bridge.py`、`qml/pages/PersonalKnowledgePage.qml`；复用 V1 PersonalKnowledgeService | 已实现待验（合成目录范围） | 第一层目录搜索授权与第二层正文索引同意分离；覆盖 scope 收窄/恢复、撤权/缓存清理、路径替换、取消/部分结果与陈旧异步响应。真实资料、GUI、正式数据均 NOT_RUN |
+| 白名单回归与 TK-INCIDENT-01 边界 | `v2/app/evidence/KNOWLEDGE_CORE02_TEST_SAFETY_MANIFEST.md`、`knowledge_core02_test_safety.py` 及回归日志 | 已执行明示范围 | 33 个 V2 模块：437 PASS/7 SKIP；V1 白名单：272 PASS/5 SKIP；V09：50 PASS/30 SKIP。4 个 Tk 测试函数/7 参数实例显式排除；未运行可见 GUI |
+
+- #18 继续为部分实现：闪记及固定合成索引子链已接入，不包含剪贴板、真实资料迁移或个人技能模板。#19 的 `已实现待验` 只表示固定合成资料功能，不代表生产资料索引。
+- 本批 Rendering、真实 Windows 键鼠/DPI/截图均 `NOT_RUN`；V03B 继续 `UNRESOLVED`，FILE-CORE03 继续 `LOCKED`。既有设备、应用和 UI 遗留责任不销账。

@@ -13,7 +13,8 @@ class DeferredDeviceShutdown(QObject):
     def __init__(
         self, application, *, history_bridge, device_core04_bridge,
         close_resources, pause_sampling=None, parent=None, poll_interval_ms: int = 25,
-        warn_after_seconds: float = 5.0,
+        warn_after_seconds: float = 5.0, begin_resource_shutdown=None,
+        resources_ready=None,
     ) -> None:
         super().__init__(parent)
         self.application = application
@@ -21,6 +22,8 @@ class DeferredDeviceShutdown(QObject):
         self.device_core04_bridge = device_core04_bridge
         self.close_resources = close_resources
         self.pause_sampling = pause_sampling or (lambda: None)
+        self.begin_resource_shutdown = begin_resource_shutdown or (lambda: None)
+        self.resources_ready = resources_ready or (lambda: True)
         self.poll_interval_ms = max(10, int(poll_interval_ms))
         self.warn_after_seconds = max(0.1, float(warn_after_seconds))
         self._requested = False
@@ -54,13 +57,15 @@ class DeferredDeviceShutdown(QObject):
         self.pause_sampling()
         self.history_bridge.shutdown()
         self.device_core04_bridge.shutdown()
+        self.begin_resource_shutdown()
         self._timer.start()
         self.changed.emit()
 
     def _poll(self) -> None:
         if not self._requested or self._complete or self._failed:
             return
-        if self.history_bridge.shutdownComplete and self.device_core04_bridge.shutdownComplete:
+        if (self.history_bridge.shutdownComplete and self.device_core04_bridge.shutdownComplete
+                and self.resources_ready()):
             self._timer.stop()
             try:
                 self.close_resources()
@@ -86,7 +91,7 @@ class DeferredDeviceShutdown(QObject):
             return True
         history_stopped = self.history_bridge.waitForShutdown(timeout_ms)
         core04_stopped = self.device_core04_bridge.waitForShutdown(timeout_ms)
-        if not (history_stopped and core04_stopped):
+        if not (history_stopped and core04_stopped and self.resources_ready()):
             return False
         try:
             self.close_resources()

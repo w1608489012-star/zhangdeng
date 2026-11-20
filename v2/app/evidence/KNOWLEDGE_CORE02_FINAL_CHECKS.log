@@ -1,0 +1,8 @@
+KNOWLEDGE-CORE02 FINAL SOURCE CHECK
+compileall_exit_code=0
+stable_ui_id_rows=43
+stable_ui_id_unique=43
+stable_ui_ids_are_1_to_43=True
+manual_whitespace_scope_files=15
+manual_whitespace_violations=0
+git_diff_check=BLOCKED: working snapshot contains no .git metadata; not represented as passed.

@@ -22,6 +22,7 @@ for candidate in (APP_ROOT, REPOSITORY_ROOT / "src"):
         sys.path.insert(0, str(candidate))
 
 from super_brain.storage import LocalStore  # noqa: E402
+from super_brain.tasking import TaskService  # noqa: E402
 from domain.personal_knowledge_lab import (  # noqa: E402
     KnowledgeLabError,
     PersonalKnowledgeLabAdapter,
@@ -33,6 +34,43 @@ def _lab(root: Path) -> PersonalKnowledgeLabAdapter:
     store = LocalStore(main_path)
     store.close()
     return PersonalKnowledgeLabAdapter.from_isolated_paths(root, main_path)
+
+
+def _index_lab(root: Path):
+    main_path = root / "isolated-main.sqlite3"
+    store = LocalStore(main_path)
+    tasks = TaskService(store, sample_interval_seconds=5)
+    lab = PersonalKnowledgeLabAdapter.from_isolated_paths(root, main_path, tasks=tasks)
+    lab.attach_fixed_index_lab(tasks)
+    return lab, store, tasks
+
+
+def _wait_index_job(lab: PersonalKnowledgeLabAdapter, timeout: float = 20.0) -> bool:
+    future = lab._index_future
+    assert future is not None
+    generation = lab._index_job_generation
+    future.result(timeout=timeout)
+    return lab.finish_index_job(generation, future)
+
+
+def _wait_clear_job(lab: PersonalKnowledgeLabAdapter, timeout: float = 20.0) -> bool:
+    future = lab._clear_future
+    assert future is not None
+    future.result(timeout=timeout)
+    return lab.finish_clear(future)
+
+
+def _authorize_index_directory(lab: PersonalKnowledgeLabAdapter, alias="research", recursive=True):
+    assert lab.select_index_directory(alias)
+    preview = lab.preview_index_directory_authorization(alias, recursive)
+    assert preview and preview["token"]
+    return lab.confirm_index_directory_authorization(str(preview["token"]))
+
+
+def _authorize_index_body(lab: PersonalKnowledgeLabAdapter):
+    preview = lab.preview_index_body_consent()
+    assert preview and preview["token"]
+    return lab.confirm_index_body_consent(str(preview["token"]))
 
 
 def _save(lab: PersonalKnowledgeLabAdapter, *, title="合成闪记", body="合成正文",
@@ -51,6 +89,14 @@ def _private_count(lab: PersonalKnowledgeLabAdapter) -> int:
 
 def _file_hash(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _source_facts(root: Path):
+    return tuple(sorted(
+        (path.relative_to(root).as_posix(), path.stat().st_size,
+         path.stat().st_mtime_ns, _file_hash(path))
+        for path in root.rglob("*") if path.is_file()
+    ))
 
 
 def test_read_preview_cancel_and_search_are_lazy_and_do_not_write_main_database():
@@ -395,9 +441,38 @@ def test_clear_snapshot_drift_cancel_and_confirmed_clear_are_verified():
             assert _private_count(lab) == 3
             p = lab.prepare_clear()
             assert lab.confirm_clear(str(p["token"]))
+            assert lab.busy
+            assert _wait_clear_job(lab)
             assert _private_count(lab) == 0
             assert lab.state == "empty"
             assert id1
+        finally:
+            lab.close()
+
+
+def test_clear_worker_preflight_catches_same_summary_body_change_without_delete():
+    with tempfile.TemporaryDirectory(prefix="knowledge-clear-content-race-") as tmp:
+        lab = _lab(Path(tmp))
+        try:
+            note_id = _save(lab, body="before")
+            preview = lab.prepare_clear()
+            connection = sqlite3.connect(lab._database_path)
+            try:
+                connection.execute(
+                    "UPDATE flash_notes SET body=? WHERE note_id=?", ("after", note_id),
+                )
+                connection.commit()
+            finally:
+                connection.close()
+            assert lab.confirm_clear(str(preview["token"]))
+            future = lab._clear_future
+            assert future is not None
+            future.result(timeout=10)
+            assert not lab.finish_clear(future)
+            current = lab._service.get_note(note_id)
+            assert current is not None and current.body == "after"
+            assert lab.state == "conflict"
+            assert not lab.unresolved
         finally:
             lab.close()
 
@@ -491,8 +566,8 @@ def test_mode_route_and_qml_privacy_contract_are_explicit():
     assert "personalKnowledge.confirmClear(token)" in page_qml
     assert "note_id" not in page_qml
     domain_source = (APP_ROOT / "domain" / "personal_knowledge_lab.py").read_text(encoding="utf-8")
-    assert "enable_indexing" not in domain_source
-    assert "build_index" not in domain_source
+    assert "enable_indexing" in domain_source
+    assert "build_index" in domain_source
     assert "clipboard" not in domain_source.lower()
     assert "subprocess" not in domain_source
 
@@ -576,7 +651,7 @@ def test_search_worker_discards_stale_result_and_close_waits_for_connection_owne
             lab.close()
 
 
-def test_close_waits_for_inflight_v1_search_before_owner_cleanup():
+def test_close_refuses_while_inflight_v1_search_owns_connection_without_blocking():
     with tempfile.TemporaryDirectory(prefix="knowledge-close-owner-") as tmp:
         lab = _lab(Path(tmp))
         _save(lab)
@@ -593,18 +668,457 @@ def test_close_waits_for_inflight_v1_search_before_owner_cleanup():
         lab._service.search_notes = delayed
         _, future = lab.begin_search("合成")
         assert future is not None and entered.wait(2)
-        close_thread = threading.Thread(target=lab.close, daemon=True)
-        close_thread.start()
+        started = time.monotonic()
         try:
-            time.sleep(0.05)
-            assert close_thread.is_alive(), "close must wait while V1 search owns its connection"
+            assert not lab.close(), "close must refuse rather than block the GUI owner"
+            assert time.monotonic() - started < 0.25
+            assert lab.shutdown_ready is False
             assert future.running()
         finally:
             release.set()
-        close_thread.join(5)
-        assert not close_thread.is_alive()
+        future.result(timeout=5)
+        lab.finish_search(lab._generation, future)
+        assert lab.close()
         assert future.done()
         assert lab._closed
+
+
+@pytest.mark.parametrize("kind", ["delete", "clear"])
+def test_red_postcommit_readback_failure_keeps_mutation_locked(kind, monkeypatch):
+    """RED: V1 commit succeeds, then the first result readback fails."""
+    with tempfile.TemporaryDirectory(prefix="knowledge-pk01-01-red-") as tmp:
+        lab = _lab(Path(tmp))
+        try:
+            note_id = _save(lab)
+            if kind == "delete":
+                assert lab.select_note(lab.rows[0]["token"])
+                preview = lab.prepare_delete()
+                token = str(preview["token"])
+                mutator_name = "delete_note"
+                original_mutator = lab._service.delete_note
+                original_summaries = lab._summaries
+                committed = {"value": False}
+
+                def commit_then_read_fails(target):
+                    result = original_mutator(target)
+                    committed["value"] = True
+                    return result
+
+                def fail_after_commit():
+                    if committed["value"]:
+                        raise OSError("synthetic post-commit readback failure")
+                    return original_summaries()
+
+                monkeypatch.setattr(lab._service, mutator_name, commit_then_read_fails)
+                monkeypatch.setattr(lab, "_summaries", fail_after_commit)
+                assert not lab.confirm_delete(token)
+                assert lab._service.get_note(note_id) is None  # independent fact
+            else:
+                preview = lab.prepare_clear()
+                token = str(preview["token"])
+                original_mutator = lab._service.clear_notes
+                original_summaries = lab._summaries
+                committed = {"value": False}
+
+                def commit_then_read_fails():
+                    result = original_mutator()
+                    committed["value"] = True
+                    return result
+
+                def fail_after_commit():
+                    if committed["value"]:
+                        raise OSError("synthetic post-commit readback failure")
+                    return original_summaries()
+
+                monkeypatch.setattr(lab._service, "clear_notes", commit_then_read_fails)
+                monkeypatch.setattr(lab, "_summaries", fail_after_commit)
+                assert lab.confirm_clear(token)
+                assert not _wait_clear_job(lab)
+                assert lab._service.list_notes() == ()  # independent fact
+            assert committed["value"]
+            assert lab.unresolved
+            assert lab._unknown_intent is not None
+            assert lab.state == "unknown"
+            with pytest.raises(KnowledgeLabError):
+                lab.preview_save()
+            monkeypatch.setattr(lab, "_summaries", original_summaries)
+            assert lab.verify_uncertain()
+            assert not lab.unresolved
+        finally:
+            lab.close()
+
+
+def test_red_prepare_close_blocks_and_cancels_inflight_private_worker():
+    """RED: close protection currently ignores an in-flight private read."""
+    with tempfile.TemporaryDirectory(prefix="knowledge-pk01-02-red-") as tmp:
+        lab = _lab(Path(tmp))
+        entered = threading.Event()
+        release = threading.Event()
+        try:
+            _save(lab)
+            lab.activate()
+            original = lab._service.search_notes
+
+            def delayed(query, limit=500):
+                entered.set()
+                assert release.wait(5)
+                return original(query, limit)
+
+            lab._service.search_notes = delayed
+            _, future = lab.begin_search("合成")
+            assert future is not None and entered.wait(2)
+            assert not lab.prepare_close()
+            assert lab.busy
+            assert not lab._closed
+        finally:
+            release.set()
+            if lab._future is not None:
+                lab._future.result(timeout=5)
+                lab.finish_search(lab._generation, lab._future)
+            lab.close()
+
+
+def test_red_close_cannot_discard_an_unresolved_private_write_anchor():
+    """RED: direct owner close currently clears unknown evidence silently."""
+    with tempfile.TemporaryDirectory(prefix="knowledge-pk01-02-anchor-red-") as tmp:
+        lab = _lab(Path(tmp))
+        try:
+            _save(lab)
+            preview = lab.prepare_clear()
+            intent = lab._intent
+            assert intent is not None and preview
+            lab._uncertain = True
+            lab._unknown_intent = intent
+            lab._state = "unknown"
+            assert not lab.close()
+            assert lab.unresolved
+            assert lab._unknown_intent is intent
+        finally:
+            # Test cleanup models the user's explicitly confirmed temporary discard.
+            if not lab._closed:
+                lab.confirm_abandon_temporary_record()
+                lab.close()
+
+
+def test_confirmed_clear_worker_is_drained_before_private_store_close(monkeypatch):
+    with tempfile.TemporaryDirectory(prefix="knowledge-clear-close-") as tmp:
+        lab = _lab(Path(tmp))
+        _save(lab)
+        preview = lab.prepare_clear()
+        entered = threading.Event()
+        release = threading.Event()
+        original = lab._service.clear_notes
+
+        def delayed_clear():
+            entered.set()
+            assert release.wait(5)
+            return original()
+
+        monkeypatch.setattr(lab._service, "clear_notes", delayed_clear)
+        try:
+            started = time.perf_counter()
+            assert lab.confirm_clear(str(preview["token"]))
+            submit_ms = (time.perf_counter() - started) * 1000
+            future = lab._clear_future
+            assert future is not None and entered.wait(2)
+            close_started = time.perf_counter()
+            assert not lab.prepare_close()
+            close_guard_ms = (time.perf_counter() - close_started) * 1000
+            assert lab.shutdown_ready is False
+            assert not lab.close()
+            release.set()
+            future.result(timeout=10)
+            assert lab.finish_clear(future)
+            assert lab.prepare_close()
+            final_close_started = time.perf_counter()
+            assert lab.close()
+            final_close_ms = (time.perf_counter() - final_close_started) * 1000
+            print(
+                "PK01_02 clear lifecycle: "
+                f"confirm_submit_ms={submit_ms:.3f} close_guard_ms={close_guard_ms:.3f} "
+                f"final_close_ms={final_close_ms:.3f} worker_drained=True store_closed=True"
+            )
+        finally:
+            release.set()
+            if lab._clear_future is not None:
+                future = lab._clear_future
+                future.result(timeout=10)
+                lab.finish_clear(future)
+            if not lab._closed:
+                lab._abandoned_for_close = True
+                lab.close()
+
+
+def test_bridge_polls_clear_and_displays_verified_completion():
+    with tempfile.TemporaryDirectory(prefix="knowledge-clear-bridge-") as tmp:
+        from PySide6.QtGui import QGuiApplication
+        from personal_knowledge_bridge import PersonalKnowledgeBridge
+
+        app = QGuiApplication.instance() or QGuiApplication([])
+        lab = _lab(Path(tmp))
+        _save(lab)
+        bridge = PersonalKnowledgeBridge(lab)
+        try:
+            assert bridge.prepareClear()
+            token = str(lab.preview["token"])
+            assert bridge.confirmClear(token)
+            deadline = time.monotonic() + 10
+            while bridge.busy and time.monotonic() < deadline:
+                app.processEvents()
+                time.sleep(0.001)
+            app.processEvents()
+            assert not bridge.busy
+            assert bridge.state == "empty"
+            assert "回读核验" in bridge.status
+            assert lab.count == 0
+        finally:
+            bridge.close()
+            app.processEvents()
+
+
+def test_two_layer_index_build_search_privacy_revoke_and_source_immutability():
+    with tempfile.TemporaryDirectory(prefix="knowledge-index-layers-") as tmp:
+        root = Path(tmp)
+        lab, store, tasks = _index_lab(root)
+        sources = root / "knowledge-synthetic-sources"
+        before = _source_facts(sources)
+        try:
+            assert len(lab.index_directories) == 3
+            assert not lab.initialized
+            assert tasks.store.list_file_directories(limit=10) == []
+            assert lab.select_index_directory("research")
+            before_audit = int(tasks.store.connection.execute(
+                "SELECT COUNT(*) FROM permission_audit",
+            ).fetchone()[0])
+            preview = lab.preview_index_directory_authorization("research", True)
+            assert preview["kind"] == "directory"
+            assert lab.cancel_index_confirmation(str(preview["token"]))
+            assert int(tasks.store.connection.execute(
+                "SELECT COUNT(*) FROM permission_audit",
+            ).fetchone()[0]) == before_audit
+            assert not lab.initialized
+
+            assert _authorize_index_directory(lab, "research", recursive=True)
+            rows = tasks.store.list_file_directories(limit=10)
+            assert len(rows) == 1
+            directory_id = int(rows[0]["id"])
+            grant = tasks.store.file_directory_grant(
+                directory_id, "file.search", "filesystem.search",
+            )
+            rename_grant = tasks.store.file_directory_grant(
+                directory_id, "file.rename", "filesystem.rename",
+            )
+            assert grant is not None and grant["enabled"] and grant["recursive"]
+            assert rename_grant is not None and not rename_grant["enabled"]
+            assert not lab.initialized  # first layer never opens the private index DB
+
+            # First-layer directory permission alone never submits a body query.
+            assert not lab.search_index("纸灯")
+            assert "尚未发送" in lab.status
+            assert not lab.index_busy
+            assert not lab.initialized
+
+            body_preview = lab.preview_index_body_consent()
+            assert body_preview["kind"] == "body"
+            assert lab.cancel_index_confirmation(str(body_preview["token"]))
+            assert not lab.initialized
+            assert _authorize_index_body(lab)
+            assert lab.initialized
+            assert lab.index_status["state"] == "never"
+            source_bytes = sum(
+                item.stat().st_size for item in lab._index_roots["research"].rglob("*")
+                if item.is_file()
+            )
+            build_started = time.perf_counter()
+            assert lab.start_index_build()
+            assert _wait_index_job(lab)
+            build_ms = (time.perf_counter() - build_started) * 1000
+            assert lab.index_status["state"] == "incomplete"  # invalid/oversize fixture is explicit
+            assert lab.index_status["fileCount"] >= 3
+            search_started = time.perf_counter()
+            assert lab.search_index("纸灯")
+            assert _wait_index_job(lab)
+            search_ms = (time.perf_counter() - search_started) * 1000
+            assert lab.index_results
+            assert all(set(hit) == {"fileName", "relativePath", "snippet"} for hit in lab.index_results)
+            assert all(len(hit["snippet"]) <= 240 for hit in lab.index_results)
+            assert all(":" not in hit["relativePath"] and "\\" not in hit["relativePath"]
+                       for hit in lab.index_results)
+            assert str(lab._index_roots["research"]) not in json.dumps(lab.index_results, ensure_ascii=False)
+            assert "纸灯".encode("utf-8") not in Path(lab._main_path).read_bytes()
+
+            audit_json = json.dumps([
+                tuple(row) for row in tasks.store.connection.execute("SELECT * FROM permission_audit")
+            ], ensure_ascii=False)
+            task_json = json.dumps([
+                tuple(row) for row in tasks.store.connection.execute("SELECT * FROM tasks")
+            ], ensure_ascii=False)
+            assert "纸灯" not in audit_json and "纸灯" not in task_json
+            print(
+                f"PERF file_index synthetic_files=6 source_bytes={source_bytes} "
+                f"build_ms={build_ms:.3f} search_ms={search_ms:.3f} "
+                f"indexed_count={lab.index_status['fileCount']} state={lab.index_status['state']}"
+            )
+            assert lab.revoke_index_body_consent()
+            assert _wait_index_job(lab)
+            assert lab.index_status["state"] == "not_authorized"
+            connection = sqlite3.connect(lab._database_path)
+            try:
+                assert connection.execute("SELECT COUNT(*) FROM indexed_text_files").fetchone()[0] == 0
+            finally:
+                connection.close()
+            assert not lab.search_index("纸灯")
+            assert _source_facts(sources) == before
+        finally:
+            if lab._index_future is not None:
+                lab._index_future.result(timeout=20)
+                lab.finish_index_job(lab._index_job_generation, lab._index_future)
+            lab.close()
+            store.close()
+
+
+def test_fixed_root_path_swap_blocked_and_first_layer_revoke_clears_cache():
+    with tempfile.TemporaryDirectory(prefix="knowledge-index-scope-") as tmp:
+        root = Path(tmp)
+        lab, store, tasks = _index_lab(root)
+        try:
+            assert _authorize_index_directory(lab, recursive=True)
+            directory_id = lab._index_directory_ids["research"]
+            connection = sqlite3.connect(lab._main_path, timeout=1.0)
+            try:
+                with pytest.raises(sqlite3.IntegrityError):
+                    connection.execute(
+                        "UPDATE file_directories SET canonical_path=?,display_path=? WHERE id=?",
+                        (str(root / "outside-synthetic-sentinel"), "synthetic tamper", directory_id),
+                    )
+            finally:
+                connection.close()
+            assert str(lab._index_roots["research"]).casefold() == str(
+                tasks.store.get_file_directory(directory_id)["canonical_path"],
+            ).casefold()
+            assert _authorize_index_body(lab)
+            assert lab.start_index_build() and _wait_index_job(lab)
+            assert lab.search_index("夜航") and _wait_index_job(lab)
+            assert any("子目录" in hit["relativePath"] for hit in lab.index_results)
+
+            assert lab.revoke_index_directory_search()
+            assert _wait_index_job(lab)
+            assert not lab.index_status["bodyAuthorized"]
+            conn = sqlite3.connect(lab._database_path)
+            try:
+                assert conn.execute("SELECT COUNT(*) FROM indexed_text_files").fetchone()[0] == 0
+            finally:
+                conn.close()
+            assert not lab.search_index("夜航")
+
+            # Reinstating layer one does not restore layer two or old cache.
+            assert _authorize_index_directory(lab, recursive=False)
+            assert not lab.index_status["bodyAuthorized"]
+            assert _authorize_index_body(lab)
+            assert lab.start_index_build() and _wait_index_job(lab)
+            assert lab.search_index("夜航") and _wait_index_job(lab)
+            assert not lab.index_results
+        finally:
+            if lab._index_future is not None:
+                lab._index_future.result(timeout=20)
+                lab.finish_index_job(lab._index_job_generation, lab._index_future)
+            lab.close()
+            store.close()
+
+
+def test_empty_and_oversize_fixed_roots_keep_distinct_bounded_states():
+    with tempfile.TemporaryDirectory(prefix="knowledge-index-boundaries-") as tmp:
+        lab, store, tasks = _index_lab(Path(tmp))
+        try:
+            assert lab.select_index_directory("empty")
+            assert _authorize_index_directory(lab, "empty", recursive=False)
+            assert _authorize_index_body(lab)
+            assert lab.start_index_build() and _wait_index_job(lab)
+            assert lab.index_status["state"] == "complete"
+            assert lab.index_status["fileCount"] == 0
+            assert lab.search_index("不存在") and _wait_index_job(lab)
+            assert not lab.index_results
+
+            assert lab.select_index_directory("briefs")
+            assert _authorize_index_directory(lab, "briefs", recursive=False)
+            assert _authorize_index_body(lab)
+            assert lab.start_index_build() and _wait_index_job(lab)
+            assert lab.index_status["state"] == "incomplete"
+            assert lab.index_status["fileCount"] == 1
+            assert lab.index_status["skippedCount"] >= 1
+            assert "超过" in str(lab.index_status["reason"])
+            assert tasks.store.list_file_directories(limit=10)
+        finally:
+            if lab._index_future is not None:
+                lab._index_future.result(timeout=20)
+                lab.finish_index_job(lab._index_job_generation, lab._index_future)
+            lab.close()
+            store.close()
+
+
+def test_index_cancellation_is_partial_and_stale_async_search_is_discarded():
+    with tempfile.TemporaryDirectory(prefix="knowledge-index-cancel-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        entered = threading.Event()
+        release = threading.Event()
+        try:
+            assert _authorize_index_directory(lab, recursive=True)
+            assert _authorize_index_body(lab)
+            original_build = lab._service.build_index
+
+            def delayed_build(directory_id, *, user_requested=False, cancel_event=None):
+                entered.set()
+                assert release.wait(5)
+                return original_build(directory_id, user_requested=user_requested, cancel_event=cancel_event)
+
+            lab._service.build_index = delayed_build
+            assert lab.start_index_build()
+            assert entered.wait(2)
+            generation, queued_search = lab.begin_search("合成查询不入日志")
+            assert queued_search is None and not lab._search_busy
+            cancel_started = time.perf_counter()
+            assert lab.cancel_index_build()
+            cancel_request_ms = (time.perf_counter() - cancel_started) * 1000
+            assert lab.index_busy  # cancellation is a request, not a claim of completion
+            release.set()
+            drain_started = time.perf_counter()
+            assert _wait_index_job(lab)
+            cancel_drain_ms = (time.perf_counter() - drain_started) * 1000
+            assert lab.index_status["state"] == "incomplete"
+            assert "取消" in str(lab.index_status["reason"])
+            print(
+                "PERF file_index_cancel synthetic_files=6 "
+                f"request_ms={cancel_request_ms:.3f} worker_drain_after_release_ms={cancel_drain_ms:.3f} "
+                "result=incomplete"
+            )
+
+            original_search = lab._service.search_index
+            entered.clear()
+            release.clear()
+
+            def delayed_search(directory_id, query, limit=100):
+                entered.set()
+                assert release.wait(5)
+                return original_search(directory_id, query, limit)
+
+            lab._service.search_index = delayed_search
+            assert lab.search_index("纸灯")
+            old_generation = lab._index_job_generation
+            future = lab._index_future
+            assert entered.wait(2)
+            assert not lab.leave_page()
+            assert lab.index_results == ()
+            release.set()
+            future.result(timeout=10)
+            assert not lab.finish_index_job(old_generation, future)
+            assert lab.index_results == ()
+        finally:
+            release.set()
+            if lab._index_future is not None:
+                lab._index_future.result(timeout=20)
+                lab.finish_index_job(lab._index_job_generation, lab._index_future)
+            lab.close()
+            store.close()
 
 
 def test_real_v1_bounded_maximum_search_uses_worker_and_leaves_rows_unchanged():
@@ -663,6 +1177,82 @@ def test_real_v1_bounded_maximum_search_uses_worker_and_leaves_rows_unchanged():
                 "PERF synthetic_rows=500 body_bytes_per_row=65536 "
                 f"total_body_bytes={500 * 65536} worker_search_ms={elapsed * 1000:.2f} "
                 f"python_tracemalloc_peak_bytes={peak_memory}"
+            )
+        finally:
+            lab.close()
+
+
+def test_pk01_03_maximum_note_clear_measures_size_and_owner_thread_delay():
+    with tempfile.TemporaryDirectory(prefix="knowledge-pk01-03-clear-") as tmp:
+        lab = _lab(Path(tmp))
+        try:
+            _save(lab, title="seed", body="x" * MAX_BODY_BYTES)
+            body = "x" * MAX_BODY_BYTES
+            stamp = "2026-11-20T00:00:00+00:00"
+            connection = sqlite3.connect(lab._database_path)
+            try:
+                connection.executemany(
+                    "INSERT INTO flash_notes(note_id,title,tags_json,source_note,body,created_at_utc,updated_at_utc) "
+                    "VALUES (?,?,?,?,?,?,?)",
+                    [
+                        (f"synthetic-clear-{index:03d}", f"Synthetic {index:03d}", "[]",
+                         "synthetic fixture", body, stamp, stamp)
+                        for index in range(499)
+                    ],
+                )
+                connection.commit()
+                assert connection.execute("SELECT COUNT(*) FROM flash_notes").fetchone()[0] == 500
+                total_bytes = int(connection.execute(
+                    "SELECT SUM(length(CAST(body AS BLOB))) FROM flash_notes",
+                ).fetchone()[0])
+                assert total_bytes == 500 * MAX_BODY_BYTES
+            finally:
+                connection.close()
+
+            from PySide6.QtCore import QTimer
+            from PySide6.QtGui import QGuiApplication
+            app = QGuiApplication.instance() or QGuiApplication([])
+            owner_thread = threading.get_ident()
+            preview_heartbeat = []
+            preview_start = time.perf_counter()
+            QTimer.singleShot(0, lambda: preview_heartbeat.append(time.perf_counter()))
+            preview = lab.prepare_clear()
+            preview_end = time.perf_counter()
+            app.processEvents()
+            assert preview and preview["count"] == 500
+
+            confirm_heartbeat = []
+            confirm_start = time.perf_counter()
+            QTimer.singleShot(0, lambda: confirm_heartbeat.append(time.perf_counter()))
+            assert lab.confirm_clear(str(preview["token"]))
+            confirm_end = time.perf_counter()
+            app.processEvents()
+            future = lab._clear_future
+            assert future is not None
+            deadline = time.monotonic() + 30
+            while future is not None and not future.done():
+                app.processEvents()
+                assert time.monotonic() < deadline
+                time.sleep(0.001)
+            finished = lab.finish_clear(future)
+            total_clear_ms = (time.perf_counter() - confirm_start) * 1000
+            preview_ms = (preview_end - preview_start) * 1000
+            confirm_ms = (confirm_end - confirm_start) * 1000
+            preview_heartbeat_ms = (preview_heartbeat[0] - preview_start) * 1000 if preview_heartbeat else -1.0
+            confirm_heartbeat_ms = (confirm_heartbeat[0] - confirm_start) * 1000 if confirm_heartbeat else -1.0
+            assert finished
+            assert preview_heartbeat and confirm_heartbeat
+            assert confirm_ms < 100  # the large DELETE runs on the private worker
+            connection = sqlite3.connect(lab._database_path)
+            try:
+                assert connection.execute("SELECT COUNT(*) FROM flash_notes").fetchone()[0] == 0
+            finally:
+                connection.close()
+            print(
+                "PK01_03 measurement: notes=500 body_bytes=32768000 "
+                f"prepare_ms={preview_ms:.3f} prepare_heartbeat_delay_ms={preview_heartbeat_ms:.3f} "
+                f"confirm_submit_ms={confirm_ms:.3f} confirm_heartbeat_delay_ms={confirm_heartbeat_ms:.3f} "
+                f"worker_total_clear_ms={total_clear_ms:.3f} owner_thread={owner_thread} returned=500"
             )
         finally:
             lab.close()

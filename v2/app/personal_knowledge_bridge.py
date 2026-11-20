@@ -15,6 +15,8 @@ class PersonalKnowledgeBridge(QObject):
         super().__init__(parent)
         self._adapter = adapter
         self._pending: tuple[int, Future] | None = None
+        self._clear_pending: Future | None = None
+        self._index_pending: tuple[int, Future] | None = None
         self._timer = QTimer(self)
         self._timer.setInterval(25)
         self._timer.timeout.connect(self._poll_search)
@@ -42,6 +44,42 @@ class PersonalKnowledgeBridge(QObject):
     @Property(str, notify=changed)
     def closePrompt(self) -> str:
         return self._adapter.close_prompt if self._adapter else ""
+
+    @Property(bool, notify=changed)
+    def indexEnabled(self) -> bool:
+        return bool(self._adapter and self._adapter.index_enabled)
+
+    @Property("QVariantList", notify=changed)
+    def indexDirectories(self) -> list[dict[str, object]]:
+        return list(self._adapter.index_directories) if self._adapter else []
+
+    @Property(str, notify=changed)
+    def indexSelectedAlias(self) -> str:
+        return self._adapter.index_selected_alias if self._adapter else ""
+
+    @Property("QVariantMap", notify=changed)
+    def indexStatus(self) -> dict[str, object]:
+        return self._adapter.index_status if self._adapter else {
+            "state": "disabled", "bodyAuthorized": False,
+            "fileCount": 0, "textBytes": 0,
+            "reason": "当前模式没有接入隔离资料索引。",
+        }
+
+    @Property("QVariantList", notify=changed)
+    def indexResults(self) -> list[dict[str, str]]:
+        return list(self._adapter.index_results) if self._adapter else []
+
+    @Property("QVariantMap", notify=changed)
+    def indexConfirmation(self) -> dict[str, object]:
+        return self._adapter.index_confirmation if self._adapter else {}
+
+    @Property(bool, notify=changed)
+    def indexBusy(self) -> bool:
+        return bool(self._adapter and self._adapter.index_busy)
+
+    @Property(str, notify=changed)
+    def indexQuery(self) -> str:
+        return self._adapter.index_query if self._adapter else ""
 
     @Property(int, notify=changed)
     def count(self) -> int:
@@ -109,17 +147,127 @@ class PersonalKnowledgeBridge(QObject):
 
     @Slot()
     def _poll_search(self) -> None:
-        if self._pending is None:
+        changed = False
+        if self._pending is not None:
+            generation, future = self._pending
+            if future.done():
+                self._pending = None
+                if self._adapter:
+                    self._safe_call(lambda: self._adapter.finish_search(generation, future))
+                changed = True
+        if self._clear_pending is not None and self._clear_pending.done():
+            future = self._clear_pending
+            self._clear_pending = None
+            if self._adapter:
+                self._safe_call(lambda: self._adapter.finish_clear(future))
+            changed = True
+        if self._index_pending is not None:
+            generation, future = self._index_pending
+            if future.done():
+                self._index_pending = None
+                if self._adapter:
+                    self._safe_call(lambda: self._adapter.finish_index_job(generation, future))
+                changed = True
+        if self._pending is None and self._clear_pending is None and self._index_pending is None:
             self._timer.stop()
+        if changed:
+            self.changed.emit()
+
+    def _start_index_poll(self) -> None:
+        if self._adapter is None:
+            self.changed.emit()
             return
-        generation, future = self._pending
-        if not future.done():
-            return
-        self._pending = None
-        self._timer.stop()
-        if self._adapter:
-            self._safe_call(lambda: self._adapter.finish_search(generation, future))
+        future = self._adapter._index_future
+        if future is not None:
+            self._index_pending = (self._adapter._index_job_generation, future)
+            self._timer.start()
         self.changed.emit()
+
+    @Slot(str)
+    def selectIndexDirectory(self, alias: str) -> bool:
+        result = self._safe_call(lambda: self._adapter.select_index_directory(alias)) if self._adapter else False
+        self._start_index_poll()
+        return bool(result)
+
+    @Slot(str, bool, result="QVariantMap")
+    def previewIndexDirectoryAuthorization(self, alias: str, recursive: bool = False) -> dict[str, object]:
+        result = self._safe_call(
+            lambda: self._adapter.preview_index_directory_authorization(alias, recursive),
+        ) if self._adapter else {}
+        self.changed.emit()
+        return dict(result or {})
+
+    @Slot(str, result=bool)
+    def confirmIndexDirectoryAuthorization(self, token: str) -> bool:
+        result = self._safe_call(
+            lambda: self._adapter.confirm_index_directory_authorization(token),
+        ) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(result="QVariantMap")
+    def previewIndexBodyConsent(self) -> dict[str, object]:
+        result = self._safe_call(self._adapter.preview_index_body_consent) if self._adapter else {}
+        self.changed.emit()
+        return dict(result or {})
+
+    @Slot(str, result=bool)
+    def confirmIndexBodyConsent(self, token: str) -> bool:
+        result = self._safe_call(
+            lambda: self._adapter.confirm_index_body_consent(token),
+        ) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(str, result=bool)
+    def cancelIndexConfirmation(self, token: str) -> bool:
+        result = self._safe_call(
+            lambda: self._adapter.cancel_index_confirmation(token),
+        ) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(result=bool)
+    def refreshIndexStatus(self) -> bool:
+        result = self._safe_call(self._adapter.refresh_index_status) if self._adapter else False
+        self._start_index_poll()
+        return bool(result)
+
+    @Slot(result=bool)
+    def startIndexBuild(self) -> bool:
+        result = self._safe_call(self._adapter.start_index_build) if self._adapter else False
+        self._start_index_poll()
+        return bool(result)
+
+    @Slot(result=bool)
+    def cancelIndexBuild(self) -> bool:
+        result = self._safe_call(self._adapter.cancel_index_build) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(str, result=bool)
+    def searchIndex(self, query: str) -> bool:
+        result = self._safe_call(lambda: self._adapter.search_index(query)) if self._adapter else False
+        self._start_index_poll()
+        return bool(result)
+
+    @Slot(result=bool)
+    def revokeIndexBodyConsent(self) -> bool:
+        result = self._safe_call(self._adapter.revoke_index_body_consent) if self._adapter else False
+        self._start_index_poll()
+        return bool(result)
+
+    @Slot(result=bool)
+    def revokeIndexDirectorySearch(self) -> bool:
+        result = self._safe_call(self._adapter.revoke_index_directory_search) if self._adapter else False
+        self._start_index_poll()
+        return bool(result)
+
+    @Slot(result=bool)
+    def verifyIndexState(self) -> bool:
+        result = self._safe_call(self._adapter.verify_index_state) if self._adapter else False
+        self._start_index_poll()
+        return bool(result)
 
     @Slot(str, bool)
     def selectNote(self, token: str, discardDirty: bool = False) -> bool:
@@ -191,6 +339,9 @@ class PersonalKnowledgeBridge(QObject):
     @Slot(str, result=bool)
     def confirmClear(self, token: str) -> bool:
         result = self._safe_call(lambda: self._adapter.confirm_clear(token)) if self._adapter else False
+        if result and self._adapter and self._adapter._clear_future is not None:
+            self._clear_pending = self._adapter._clear_future
+            self._timer.start()
         self.changed.emit()
         return bool(result)
 
@@ -218,6 +369,16 @@ class PersonalKnowledgeBridge(QObject):
         self.changed.emit()
         return bool(result)
 
+    @Slot()
+    def beginShutdown(self) -> None:
+        if self._adapter:
+            self._safe_call(self._adapter.begin_shutdown)
+        self.changed.emit()
+
+    @Property(bool, notify=changed)
+    def shutdownReady(self) -> bool:
+        return self._adapter.shutdown_ready if self._adapter else True
+
     @Slot(result=bool)
     def confirmAbandonTemporaryRecord(self) -> bool:
         result = self._safe_call(self._adapter.confirm_abandon_temporary_record) if self._adapter else False
@@ -242,12 +403,15 @@ class PersonalKnowledgeBridge(QObject):
             return bool(result)
         return True
 
-    def close(self) -> None:
+    def close(self) -> bool:
         self._timer.stop()
         if self._adapter:
-            self._adapter.close()
+            if not self._adapter.close():
+                self.changed.emit()
+                return False
             self._adapter = None
         self.changed.emit()
+        return True
 
     @staticmethod
     def _safe_call(callback):

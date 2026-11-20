@@ -1,0 +1,39 @@
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+_____ test_red_postcommit_readback_failure_keeps_mutation_locked[delete] ______
+<ISOLATED_WORKSPACE>\v2\app\tests\test_personal_knowledge_lab.py:662: in test_red_postcommit_readback_failure_keeps_mutation_locked
+    assert lab.unresolved
+E   assert False
+E    +  where False = <domain.personal_knowledge_lab.PersonalKnowledgeLabAdapter object at 0x00000216AA569CA0>.unresolved
+______ test_red_postcommit_readback_failure_keeps_mutation_locked[clear] ______
+<ISOLATED_WORKSPACE>\v2\app\tests\test_personal_knowledge_lab.py:662: in test_red_postcommit_readback_failure_keeps_mutation_locked
+    assert lab.unresolved
+E   assert False
+E    +  where False = <domain.personal_knowledge_lab.PersonalKnowledgeLabAdapter object at 0x00000216AD15CEC0>.unresolved
+______ test_red_prepare_close_blocks_and_cancels_inflight_private_worker ______
+<ISOLATED_WORKSPACE>\v2\app\tests\test_personal_knowledge_lab.py:689: in test_red_prepare_close_blocks_and_cancels_inflight_private_worker
+    assert not lab.prepare_close()
+E   assert not True
+E    +  where True = <bound method PersonalKnowledgeLabAdapter.prepare_close of <domain.personal_knowledge_lab.PersonalKnowledgeLabAdapter object at 0x00000216ACBCCE60>>()
+E    +    where <bound method PersonalKnowledgeLabAdapter.prepare_close of <domain.personal_knowledge_lab.PersonalKnowledgeLabAdapter object at 0x00000216ACBCCE60>> = <domain.personal_knowledge_lab.PersonalKnowledgeLabAdapter object at 0x00000216ACBCCE60>.prepare_close
+______ test_red_close_cannot_discard_an_unresolved_private_write_anchor _______
+<ISOLATED_WORKSPACE>\v2\app\tests\test_personal_knowledge_lab.py:711: in test_red_close_cannot_discard_an_unresolved_private_write_anchor
+    assert lab._unknown_intent is intent
+E   AssertionError: assert None is _Intent(token='BxsT2DAbfxAHyFTW0HTk5svK0icsvFtqvLtpEbb69Q8', kind='clear', generation=4, target_id=None, baseline=None...����', created_at_utc='2026-11-20T05:15:43+00:00', updated_at_utc='2026-11-20T05:15:43+00:00'),), expires_at=1138320.953)
+E    +  where None = <domain.personal_knowledge_lab.PersonalKnowledgeLabAdapter object at 0x00000216AD15DA30>._unknown_intent
+
+During handling of the above exception, another exception occurred:
+<ISOLATED_WORKSPACE>\v2\app\tests\test_personal_knowledge_lab.py:714: in test_red_close_cannot_discard_an_unresolved_private_write_anchor
+    lab.confirm_abandon_temporary_record()
+<ISOLATED_WORKSPACE>\v2\app\domain\personal_knowledge_lab.py:1046: in confirm_abandon_temporary_record
+    self._assert_owner()
+<ISOLATED_WORKSPACE>\v2\app\domain\personal_knowledge_lab.py:297: in _assert_owner
+    raise KnowledgeLabError("closed", "���ǻỰ�ѹرա�")
+E   domain.personal_knowledge_lab.KnowledgeLabError: ���ǻỰ�ѹرա�
+=========================== short test summary info ===========================
+FAILED <ISOLATED_WORKSPACE>\v2\app\tests\test_personal_knowledge_lab.py::test_red_postcommit_readback_failure_keeps_mutation_locked[delete]
+FAILED <ISOLATED_WORKSPACE>\v2\app\tests\test_personal_knowledge_lab.py::test_red_postcommit_readback_failure_keeps_mutation_locked[clear]
+FAILED <ISOLATED_WORKSPACE>\v2\app\tests\test_personal_knowledge_lab.py::test_red_prepare_close_blocks_and_cancels_inflight_private_worker
+FAILED <ISOLATED_WORKSPACE>\v2\app\tests\test_personal_knowledge_lab.py::test_red_close_cannot_discard_an_unresolved_private_write_anchor
+4 failed, 25 deselected in 1.16s
+EXIT_CODE=1

@@ -153,7 +153,8 @@ def main() -> int:
     personal_knowledge = PersonalKnowledgeBridge(knowledge_adapter)
     bridge.add_navigation_guard(
         lambda: not (
-            bridge.currentPage == "personal-knowledge" and personal_knowledge.dirty
+            bridge.currentPage == "personal-knowledge"
+            and (personal_knowledge.dirty or personal_knowledge.busy or personal_knowledge.unresolved)
         )
     )
     app_adapter = None
@@ -323,7 +324,8 @@ def main() -> int:
         file_rename_preview.shutdown()
         file_search.shutdown()
         file_task_history.shutdown()
-        personal_knowledge.close()
+        if not personal_knowledge.close():
+            raise RuntimeError("私人资料仍有未解决状态或工作线程；隔离资源尚未关闭。")
         workspace_core.close()
 
     shutdown = DeferredDeviceShutdown(
@@ -332,6 +334,8 @@ def main() -> int:
         device_core04_bridge=device_core04,
         close_resources=close_resources,
         pause_sampling=device_monitor.pauseMonitoring,
+        begin_resource_shutdown=personal_knowledge.beginShutdown,
+        resources_ready=lambda: personal_knowledge.shutdownReady,
         parent=app,
     )
     shutdown.waitingTooLong.connect(
