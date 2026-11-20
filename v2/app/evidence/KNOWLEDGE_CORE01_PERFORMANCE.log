@@ -1,0 +1,4 @@
+PERF synthetic_rows=500 body_bytes_per_row=65536 total_body_bytes=32768000 worker_search_ms=81.43 python_tracemalloc_peak_bytes=32977415
+.
+1 passed in 0.54s
+EXIT_CODE: 0

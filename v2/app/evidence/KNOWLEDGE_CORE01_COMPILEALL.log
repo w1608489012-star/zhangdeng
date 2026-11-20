@@ -1,0 +1,4 @@
+COMMAND: existing Python 3.12.4 venv python -m compileall -q v2/app
+EXIT_CODE: 0
+COMMAND: existing Python 3.12.4 venv python -m compileall -q v2/app
+EXIT_CODE: 0

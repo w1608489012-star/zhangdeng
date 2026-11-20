@@ -11,6 +11,7 @@ APP-CORE-CLOSURE01 更新：APP01—04 隔离链有限收口；V2 全量 401 PAS
 每行都给出 MMLR 证据。下列代号仅压缩重复信息，不改变证据含义：
 
 - U — V2 无对应功能：Model 无 V2 业务结构；Material 无 V2 页面；Lighting 无状态/交互证据；Rendering NOT_RUN。
+- PK — 私人闪记子链：Model 为隔离临时 SQLite 中真实 V1 PersonalKnowledgeService 与版本/确认保护；Material 为 AllFeaturesPage 入口和 PersonalKnowledgePage；Lighting 有草稿、冲突、异常、UNKNOWN 与明确确认状态；Rendering 仅离屏程序测试，真实可见窗口 NOT_RUN。
 - H — 首页：Model 为首页会话状态及集成测试；Material 为 QML HomePage；Lighting 有模式/摘要绑定与 ID 一致性测试，完整焦点链未证；Rendering 有 UAT02 真实窗口首页截图和有限导航，不代表四页全验。
 - N — 导航/快捷命令：Model 为稳定 ID、版本复核及返回上下文自动测试；Material 为命令面板 QML；Lighting 有键盘动作与查询上下文测试；Rendering 曾实际打开 Ctrl+K、查询并选择工作空间，但完整焦点恢复仍 NOT_RUN。
 - W — 工作空间：Model 为隔离 SQLite 列表/草稿/版本/保存/预览/取消/历史适配器测试；Material 为 WorkspaceCorePage/QML；Lighting 有未保存草稿保护、冲突、计划守卫和未知态测试；Rendering 在真实窗口完成工作空间选择、草稿保护、保存、启动前计划/取消的子集，键盘/精确尺寸及历史详情完整检查未全完成。
@@ -44,7 +45,7 @@ APP-CORE-CLOSURE01 更新：APP01—04 隔离链有限收口；V2 全量 401 PAS
 | 15 | 主工作台（home；页面） | 概览、继续上次工作；继承 V1 基线，R 仍待裁决 | app.py / 内嵌首页 | v2-ui-shell01 @ a8e5660edb315783170c17a90dc941b3c0ed1bab；v2-product-integration01-fix01 @ e369297096d7e848a0e0e925e22d415b912a6117；DEVICE-CORE01 监测摘要与 DEVICE-CORE02 档案状态接线 | 部分实现 | H / D1 | 本轮真实窗口打开首页并进入设备页；设备显示采样状态和 6 条本机样本；首页全摘要与历史入口完整联动未逐项验收 | 继续依赖各模块可信状态摘要与安全入口；不代表全部首页任务通过。P1 |
 | 16 | 本地洞察（insights；页面） | 基于本地状态给出可解释只读洞察；继承 V1 基线 | insights_gui.py | 无 V2 insight model/UI（基线 2ba056cf0fb28acd9453232a53b20ef39d1e5487） | 未施工 | U | NOT_RUN | 应先确定来源、陈旧、隐私和解释规则；不自动行动。P2 |
 | 17 | 功能导航（navigation；页面） | 找到模块/入口；继承 V1 入口组织，V2 路线待裁决 | navigation_gui.py | v2-ui-shell01 @ a8e5660edb315783170c17a90dc941b3c0ed1bab；仅 Home/Workspace/Files/Settings 路由和占位入口 | 部分实现 | N | 路由状态有离屏 QML 测试；UAT02 部分可见导航通过；完整页面集/焦点与窄窗 NOT_RUN | 与 Ctrl+K、首页常用入口有重复导航风险；需统一稳定 ID 和来源返回。P1 |
-| 18 | 私人资料库（personal-knowledge；页面） | 用户资料浏览/管理；继承 V1 基线 | personal_knowledge_gui.py | 无 V2 数据模型/UI（基线 2ba056cf0fb28acd9453232a53b20ef39d1e5487） | 未施工 | U | NOT_RUN | 真实个人资料被禁止接入；需本地隐私、数据最小化和迁移决策。P2 |
+| 18 | 私人资料库（personal-knowledge；页面） | 本地闪记新建、浏览、编辑、搜索、预览确认与删除；继承 V1 基线 | PersonalKnowledgeService / personal_knowledge_gui.py | v2-knowledge-core01：`v2/app/domain/personal_knowledge_lab.py`、窄 Bridge、AllFeaturesPage / PersonalKnowledgePage；只在 `--dev-isolated-db --dev-knowledge-lab` 使用隔离私人库 | 部分实现（仅闪记子链） | PK | V2 定向及全量隔离测试通过；offscreen QML 装配通过；真实可见窗口 NOT_RUN | 不包括资料索引、目录导入、剪贴板、个人技能模板、真实私人数据迁移或持久化；临时单 owner 边界不构成多进程 CAS。P1（闪记验收），其余 P2 |
 | 19 | 资料索引标签页（personal-knowledge-index；标签） | 索引与检索；继承 V1 基线 | personal_knowledge_gui.py Notebook | 无 V2 索引 tab（基线 2ba056cf0fb28acd9453232a53b20ef39d1e5487） | 未施工 | U | NOT_RUN | 依赖资料目录、索引更新/重建、清理和隐私期；不能与技能模板混同。P2 |
 | 20 | 个人技能模板编辑器（personal-skill-editor；编辑器） | 编辑用户创建的技能模板；继承 V1 基线 | personal_skill_templates_gui.py | 无 V2 技能模板 model/editor（基线 2ba056cf0fb28acd9453232a53b20ef39d1e5487） | 未施工 | U | NOT_RUN | 依赖模板 schema、验证、版本和保存保护；不接入真实个人模板。P2 |
 | 21 | 个人技能调用预览（personal-skill-invocation-preview；对话框/预览） | 调用前目标/参数/授权核对；继承 V1 安全门 | personal_skill_templates_gui.py | 无 V2 skill invocation preview；CORE03 只预览 workspace，不等价 | 未施工 | U | NOT_RUN | 依赖技能目录、参数校验、授权和真实执行禁区；高风险。P1（安全门先行） |

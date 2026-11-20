@@ -1,0 +1,2 @@
+Initial V09 runner path attempt: pytest exited 4 before collecting tests because tests/test_contracts.py was absent from that runner directory; no tests ran.
+Correct V09 experiment directory was then used. KNOWLEDGE_CORE01_V09_SAFE.log records 50 passed, 30 skipped, exit 0.

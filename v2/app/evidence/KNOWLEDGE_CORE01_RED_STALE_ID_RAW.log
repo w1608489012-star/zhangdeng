@@ -1,0 +1,2 @@
+RED: V1 upsert re-created a deleted note ID; V2 adapter must reject stale edits.
+EXIT_CODE: 1

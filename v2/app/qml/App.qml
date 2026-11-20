@@ -21,8 +21,14 @@ ApplicationWindow {
     property var executionLabBridge: (typeof appExecution !== "undefined" && appExecution !== null) ? appExecution : null
     property var launchPreviewBridge: (typeof appLaunchPreview !== "undefined" && appLaunchPreview !== null) ? appLaunchPreview : null
     property var windowSwitchBridge: (typeof windowSwitchLab !== "undefined" && windowSwitchLab !== null) ? windowSwitchLab : null
+    property var knowledgeBridge: (typeof personalKnowledge !== "undefined" && personalKnowledge !== null) ? personalKnowledge : null
+    property string lastPageSeen: ""
+    property string pendingKnowledgeRoute: ""
+    property bool pendingKnowledgeClose: false
 
     Component.onCompleted: {
+        lastPageSeen = shell.currentPage
+        syncKnowledgeLifecycle()
         if (typeof appCatalog !== "undefined")
             appCatalog.setPageActive(shell.currentPage === "apps")
         if (typeof appLaunchPreview !== "undefined")
@@ -36,9 +42,58 @@ ApplicationWindow {
             deviceCore04.setPageActive(false)
     }
 
+    function requestNavigate(route) {
+        if (shell.currentPage === "personal-knowledge" && knowledgeBridge
+                && knowledgeBridge.enabled && knowledgeBridge.dirty) {
+            pendingKnowledgeRoute = route
+            pendingKnowledgeClose = false
+            unsavedKnowledgeLeave.open()
+            return
+        }
+        shell.navigate(route)
+    }
+
+    function syncKnowledgeLifecycle() {
+        const current = shell.currentPage
+        if (lastPageSeen === "personal-knowledge" && current !== "personal-knowledge"
+                && knowledgeBridge && knowledgeBridge.enabled)
+            knowledgeBridge.setPageActive(false)
+        if (current === "personal-knowledge" && lastPageSeen !== "personal-knowledge"
+                && knowledgeBridge && knowledgeBridge.enabled)
+            knowledgeBridge.setPageActive(true)
+        lastPageSeen = current
+    }
+
+    function prepareAllLabClose() {
+        let allowed = true
+        if (executionLabBridge && executionLabBridge.enabled)
+            allowed = executionLabBridge.prepareClose() && allowed
+        if (launchPreviewBridge && launchPreviewBridge.enabled)
+            allowed = launchPreviewBridge.prepareClose() && allowed
+        if (windowSwitchBridge && windowSwitchBridge.enabled)
+            allowed = windowSwitchBridge.prepareClose() && allowed
+        if (knowledgeBridge && knowledgeBridge.enabled)
+            allowed = knowledgeBridge.prepareClose() && allowed
+        return allowed
+    }
+
+    function confirmAllLabAbandon() {
+        let accepted = false
+        if (executionLabBridge && executionLabBridge.enabled)
+            accepted = executionLabBridge.confirmAbandonTemporaryRecord() || accepted
+        if (launchPreviewBridge && launchPreviewBridge.enabled)
+            accepted = launchPreviewBridge.confirmAbandonTemporaryRecord() || accepted
+        if (windowSwitchBridge && windowSwitchBridge.enabled)
+            accepted = windowSwitchBridge.confirmAbandonTemporaryRecord() || accepted
+        if (knowledgeBridge && knowledgeBridge.enabled)
+            accepted = knowledgeBridge.confirmAbandonTemporaryRecord() || accepted
+        return accepted
+    }
+
     Connections {
         target: shell
         function onCurrentPageChanged() {
+            window.syncKnowledgeLifecycle()
             window.syncAppPageLifecycle()
             window.syncWindowPageLifecycle()
             if (shell.currentPage !== "device") {
@@ -121,16 +176,55 @@ ApplicationWindow {
     onClosing: function(closeEvent) {
         if (closeAuthorizedByLab)
             return
-        let allowed = true
-        if (executionLabBridge && executionLabBridge.enabled)
-            allowed = executionLabBridge.prepareClose()
-        else if (launchPreviewBridge && launchPreviewBridge.enabled)
-            allowed = launchPreviewBridge.prepareClose()
-        else if (windowSwitchBridge && windowSwitchBridge.enabled)
-            allowed = windowSwitchBridge.prepareClose()
+        if (knowledgeBridge && knowledgeBridge.enabled && knowledgeBridge.dirty) {
+            closeEvent.accepted = false
+            pendingKnowledgeClose = true
+            pendingKnowledgeRoute = ""
+            unsavedKnowledgeLeave.open()
+            return
+        }
+        const allowed = window.prepareAllLabClose()
         if (!allowed) {
             closeEvent.accepted = false
             unresolvedLabClose.open()
+        }
+    }
+
+    Dialog {
+        id: unsavedKnowledgeLeave
+        objectName: "unsavedKnowledgeLeaveDialog"
+        modal: true
+        focus: true
+        title: "草稿尚未保存"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.NoAutoClose
+        width: Math.min(window.width - 40, 500)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            text: "离开页面或关闭应用会放弃当前草稿。草稿不会自动保存；确认后只影响当前页面内存。"
+            color: Theme.Palette.textBody
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Button { text: "继续编辑"; onClicked: unsavedKnowledgeLeave.close() }
+            Item { Layout.fillWidth: true }
+            Button {
+                text: pendingKnowledgeClose ? "放弃草稿并关闭" : "放弃并离开"
+                highlighted: true
+                onClicked: {
+                    const route = window.pendingKnowledgeRoute
+                    const shouldClose = window.pendingKnowledgeClose
+                    if (knowledgeBridge)
+                        knowledgeBridge.discardDraft()
+                    window.pendingKnowledgeRoute = ""
+                    window.pendingKnowledgeClose = false
+                    unsavedKnowledgeLeave.close()
+                    if (shouldClose)
+                        Qt.callLater(function() { window.close() })
+                    else if (route.length > 0)
+                        Qt.callLater(function() { window.requestNavigate(route) })
+                }
+            }
         }
     }
 
@@ -151,13 +245,16 @@ ApplicationWindow {
                 objectName: "unresolvedLabCloseNotice"
                 text: executionLabBridge && executionLabBridge.enabled ? executionLabBridge.closePrompt
                       : (launchPreviewBridge && launchPreviewBridge.enabled ? launchPreviewBridge.closePrompt
-                          : (windowSwitchBridge ? windowSwitchBridge.closePrompt : ""))
+                          : (windowSwitchBridge && windowSwitchBridge.enabled ? windowSwitchBridge.closePrompt
+                              : (window.knowledgeBridge && window.knowledgeBridge.enabled ? window.knowledgeBridge.closePrompt : "")))
                 color: Theme.Palette.warningText
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
             Label {
-                text: "确认放弃会在程序退出时清理本次隔离数据库；无法恢复该临时任务记录。"
+                text: window.knowledgeBridge && window.knowledgeBridge.unresolved
+                    ? "确认放弃后会清理本次隔离数据库和未核验的临时闪记结果；无法恢复。"
+                    : "确认放弃会在程序退出时清理本次隔离数据库；无法恢复其中的临时记录。"
                 color: Theme.Palette.textMuted
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
@@ -168,10 +265,7 @@ ApplicationWindow {
                 objectName: "retryLabCloseVerification"
                 text: "再次只读核验"
                 onClicked: {
-                    const allowed = executionLabBridge && executionLabBridge.enabled
-                        ? executionLabBridge.prepareClose()
-                        : (launchPreviewBridge && launchPreviewBridge.enabled ? launchPreviewBridge.prepareClose()
-                            : (windowSwitchBridge ? windowSwitchBridge.prepareClose() : true))
+                    const allowed = window.prepareAllLabClose()
                     if (allowed) {
                         closeAuthorizedByLab = true
                         unresolvedLabClose.close()
@@ -185,10 +279,7 @@ ApplicationWindow {
                 text: "确认放弃并退出"
                 highlighted: true
                 onClicked: {
-                    const accepted = executionLabBridge && executionLabBridge.enabled
-                        ? executionLabBridge.confirmAbandonTemporaryRecord()
-                        : (launchPreviewBridge && launchPreviewBridge.enabled ? launchPreviewBridge.confirmAbandonTemporaryRecord()
-                            : (windowSwitchBridge ? windowSwitchBridge.confirmAbandonTemporaryRecord() : false))
+                    const accepted = window.confirmAllLabAbandon()
                     if (accepted) {
                         closeAuthorizedByLab = true
                         unresolvedLabClose.close()
@@ -206,10 +297,10 @@ ApplicationWindow {
             objectName: "appSidebar"
             Layout.preferredWidth: window.width < 1050 ? 190 : 224
             Layout.fillHeight: true
-            currentPage: shell.currentPage
+            currentPage: shell.currentPage === "personal-knowledge" ? "all" : shell.currentPage
             modeLabel: shell.modeLabel
             modeNotice: shell.sidebarModeNotice
-            onNavigate: function(route) { shell.navigate(route) }
+            onNavigate: function(route) { window.requestNavigate(route) }
         }
         ColumnLayout {
             Layout.fillWidth: true
@@ -232,6 +323,7 @@ ApplicationWindow {
                     if (shell.currentPage === "device") return deviceComponent
                     if (shell.currentPage === "apps") return appsComponent
                     if (shell.currentPage === "running-windows") return windowSwitchComponent
+                    if (shell.currentPage === "personal-knowledge") return knowledgeComponent
                     return allComponent
                 }
                 onLoaded: {
@@ -248,7 +340,7 @@ ApplicationWindow {
         }
     }
 
-    Component { id: homeComponent; HomePage { onNavigate: function(route) { shell.navigate(route) } } }
+    Component { id: homeComponent; HomePage { onNavigate: function(route) { window.requestNavigate(route) } } }
     Component {
         id: workspaceComponent
         Loader {
@@ -260,9 +352,10 @@ ApplicationWindow {
     Component { id: filesComponent; FilesPage {} }
     Component { id: settingsComponent; SettingsPage {} }
     Component { id: deviceComponent; DevicePage {} }
-    Component { id: appsComponent; AppsPage { onNavigate: function(route) { shell.navigate(route) } } }
+    Component { id: appsComponent; AppsPage { onNavigate: function(route) { window.requestNavigate(route) } } }
     Component { id: windowSwitchComponent; WindowSwitchPage {} }
-    Component { id: allComponent; PlaceholderPage { pageTitle: "全部功能"; description: "功能目录目前未接入。" } }
+    Component { id: knowledgeComponent; PersonalKnowledgePage {} }
+    Component { id: allComponent; AllFeaturesPage { onOpenKnowledge: window.requestNavigate("personal-knowledge") } }
 
     Shortcut {
         objectName: "commandPaletteShortcut"

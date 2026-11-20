@@ -1,0 +1,5 @@
+......................s...........                                       [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_sb007b_g3_personal_knowledge.py:637: 当前测试环境不允许创建符号链接
+33 passed, 1 skipped in 16.91s
+EXIT_CODE: 0

@@ -24,24 +24,28 @@ from deferred_device_shutdown import DeferredDeviceShutdown
 from application_catalog_bridge import ApplicationCatalogBridge
 from application_launch_preview_bridge import ApplicationLaunchPreviewBridge
 from application_execution_lab_bridge import ApplicationExecutionLabBridge
+from personal_knowledge_bridge import PersonalKnowledgeBridge
 
 
 def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = False,
                          device_lab: bool = False, app_lab: bool = False,
-                         app_execution_lab: bool = False, window_lab: bool = False) -> SessionMode:
+                         app_execution_lab: bool = False, window_lab: bool = False,
+                         knowledge_lab: bool = False) -> SessionMode:
     """Describe the actual services selected by the application entry flags."""
-    if (plan_lab or file_lab or device_lab or app_lab or window_lab) and not isolated_db:
+    if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab) and not isolated_db:
         raise ValueError("lab modes require the isolated workspace database")
     if app_execution_lab and not app_lab:
         raise ValueError("app-execution-lab requires --dev-app-lab")
-    if sum((bool(plan_lab), bool(file_lab), bool(device_lab), bool(app_lab), bool(window_lab))) > 1:
-        raise ValueError("plan-lab, file-lab, device-lab, app-lab and window-lab modes are mutually exclusive")
+    if sum((bool(plan_lab), bool(file_lab), bool(device_lab), bool(app_lab), bool(window_lab), bool(knowledge_lab))) > 1:
+        raise ValueError("plan-lab, file-lab, device-lab, app-lab, window-lab and knowledge-lab modes are mutually exclusive")
     if app_execution_lab:
         return "isolated_app_execution_lab"
     if app_lab:
         return "isolated_applab"
     if window_lab:
         return "isolated_windowlab"
+    if knowledge_lab:
+        return "isolated_knowledgelab"
     if device_lab:
         return "isolated_devicelab"
     if file_lab:
@@ -95,6 +99,7 @@ def main() -> int:
     parser.add_argument("--dev-app-lab", action="store_true", help="enable synthetic isolated application registry and permission management; requires --dev-isolated-db and excludes other labs")
     parser.add_argument("--dev-app-execution-lab", action="store_true", help="enable fixed test-substitute execution; requires --dev-isolated-db and --dev-app-lab")
     parser.add_argument("--dev-window-lab", action="store_true", help="enable fixed synthetic windows and simulated switching; requires --dev-isolated-db and excludes other labs")
+    parser.add_argument("--dev-knowledge-lab", action="store_true", help="enable isolated private flash notes; requires --dev-isolated-db and excludes every other lab")
     options, qt_args = parser.parse_known_args(sys.argv[1:])
     if options.dev_plan_lab and not options.dev_isolated_db:
         parser.error("--dev-plan-lab requires --dev-isolated-db")
@@ -108,8 +113,10 @@ def main() -> int:
         parser.error("--dev-app-execution-lab requires --dev-app-lab")
     if options.dev_window_lab and not options.dev_isolated_db:
         parser.error("--dev-window-lab requires --dev-isolated-db")
-    if sum((bool(options.dev_file_lab), bool(options.dev_plan_lab), bool(options.dev_device_lab), bool(options.dev_app_lab), bool(options.dev_window_lab))) > 1:
-        parser.error("--dev-file-lab, --dev-plan-lab, --dev-device-lab, --dev-app-lab and --dev-window-lab are mutually exclusive")
+    if options.dev_knowledge_lab and not options.dev_isolated_db:
+        parser.error("--dev-knowledge-lab requires --dev-isolated-db")
+    if sum((bool(options.dev_file_lab), bool(options.dev_plan_lab), bool(options.dev_device_lab), bool(options.dev_app_lab), bool(options.dev_window_lab), bool(options.dev_knowledge_lab))) > 1:
+        parser.error("--dev-file-lab, --dev-plan-lab, --dev-device-lab, --dev-app-lab, --dev-window-lab and --dev-knowledge-lab are mutually exclusive")
     session_mode = resolve_session_mode(
         isolated_db=options.dev_isolated_db,
         plan_lab=options.dev_plan_lab,
@@ -118,6 +125,7 @@ def main() -> int:
         app_lab=options.dev_app_lab,
         app_execution_lab=options.dev_app_execution_lab,
         window_lab=options.dev_window_lab,
+        knowledge_lab=options.dev_knowledge_lab,
     )
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0], *qt_args])
@@ -133,6 +141,20 @@ def main() -> int:
         )
         if options.dev_isolated_db
         else WorkspaceCoreBridge()
+    )
+    knowledge_adapter = None
+    if options.dev_knowledge_lab:
+        try:
+            from domain.personal_knowledge_lab import create_isolated_knowledge_adapter
+            knowledge_adapter = create_isolated_knowledge_adapter(workspace_core)
+        except BaseException:
+            workspace_core.close()
+            raise
+    personal_knowledge = PersonalKnowledgeBridge(knowledge_adapter)
+    bridge.add_navigation_guard(
+        lambda: not (
+            bridge.currentPage == "personal-knowledge" and personal_knowledge.dirty
+        )
     )
     app_adapter = None
     if options.dev_app_lab:
@@ -285,6 +307,7 @@ def main() -> int:
     engine.rootContext().setContextProperty("appLaunchPreview", app_launch_preview)
     engine.rootContext().setContextProperty("appExecution", app_execution_lab)
     engine.rootContext().setContextProperty("windowSwitchLab", window_switch_lab)
+    engine.rootContext().setContextProperty("personalKnowledge", personal_knowledge)
     qml_path = Path(__file__).resolve().parent / "qml" / "App.qml"
     def close_resources() -> None:
         if not app_launch_preview.invalidateOnShutdown():
@@ -300,6 +323,7 @@ def main() -> int:
         file_rename_preview.shutdown()
         file_search.shutdown()
         file_task_history.shutdown()
+        personal_knowledge.close()
         workspace_core.close()
 
     shutdown = DeferredDeviceShutdown(

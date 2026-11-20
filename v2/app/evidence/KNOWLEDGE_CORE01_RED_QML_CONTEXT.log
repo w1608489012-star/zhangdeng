@@ -1,0 +1,3 @@
+KNOWLEDGE-CORE01 RED/GREEN context evidence
+Initial pre-fix full diagnostic evidence was recorded during the environment-mixed attempt; App.qml reported missing optional `personalKnowledge` context in other-mode QML tests. The run was not counted. After guarded bridge fix, QML regression passed and final full V2 evidence is in KNOWLEDGE_CORE01_V2_FULL.log.
+The earlier environment-mixed full log was not treated as product acceptance.

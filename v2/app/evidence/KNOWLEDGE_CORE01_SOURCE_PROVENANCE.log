@@ -1,0 +1,13 @@
+KNOWLEDGE-CORE01 SOURCE PROVENANCE
+Hash algorithm: SHA-256
+Hashes identify the exact source snapshot used for the final V2 full run; paths are repository-relative.
+9eec8cb1cf3263cf9451fcd8fdc3f395ee55493669fdea2e0975ba6471865d55  v2/app/domain/personal_knowledge_lab.py
+a7f6753f1cdea18eaef757df3409e604e3e3f17e892bc2502ac0b3f4c430e146  v2/app/personal_knowledge_bridge.py
+af3d69dfcf1937f3140da92541c55437efbde80f84a117c1072956da828e9f62  v2/app/domain/workspace_state.py
+e8de8235f249576d26f5ad81774da4c3601eaafcd374414f2c122a5955ee73b3  v2/app/shell_bridge.py
+f367a18315f2e62415ae0ab15193efd2cf140105e6bfb7968e3dea48940fdc59  v2/app/main.py
+e4d3cc3947c97feec0b60a57f5001de3d3cc89a9f689342fcf420da9e4149514  v2/app/qml/App.qml
+a212285756e2a8220ee679052a0f1a4d55edd8c50464532ca15e0893f6fcb89d  v2/app/qml/pages/AllFeaturesPage.qml
+ab69d8008aee6a29a62921a5a9166713620ea3813b7d6c71be139f5e2891a17c  v2/app/qml/pages/PersonalKnowledgePage.qml
+7a62e3b8c8fec801d334ad362188ed6b419c5fb20aa291776a92f63f62d31127  v2/app/tests/test_personal_knowledge_lab.py
+b00079a5802e98b347175f062cd076e2fcded1be0a606ffbe5b516e47106b54f  src/super_brain/personal_knowledge.py

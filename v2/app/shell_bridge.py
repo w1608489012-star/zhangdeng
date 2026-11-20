@@ -8,7 +8,7 @@ from PySide6.QtCore import QObject, Property, Signal, Slot
 
 from domain.workspace_state import ROUTES, WorkspaceState, load_fixture
 
-SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_filelab", "isolated_devicelab", "isolated_applab", "isolated_app_execution_lab", "isolated_windowlab"]
+SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_filelab", "isolated_devicelab", "isolated_applab", "isolated_app_execution_lab", "isolated_windowlab", "isolated_knowledgelab"]
 
 _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
     "demo": (
@@ -60,6 +60,13 @@ _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
         "当前使用临时隔离数据库；默认不采集。只有显式开始监测或刷新档案后，才读取 V1 本机只读指标与设备事实，"
         "并写入本次临时数据库。正常退出后清理；不访问个人文件、不联网、不执行诊断、程序启动或文件操作。",
         "本机只读采样 · 写入临时数据",
+    ),
+    "isolated_knowledgelab": (
+        "私人闪记隔离实验",
+        "当前使用与主业务数据库分离的临时私人资料库；只有进入闪记页或显式操作时才读取与写入。"
+        "内容仅保留在本次隔离私库和当前页面内存；正常退出后清理，异常退出不保证清理。"
+        "请勿录入真实私人信息；不读取剪贴板、不扫描文件、不联网、不写任务或授权记录。",
+        "本次临时私人库 · 不接入个人资料",
     ),
 }
 
