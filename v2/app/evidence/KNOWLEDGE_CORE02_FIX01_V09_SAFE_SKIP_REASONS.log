@@ -1,0 +1,37 @@
+........sssssssssssssssss....................ssssssssssss............... [ 90%]
+.......s                                                                 [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_durable_journal_spike.py:66: V04 file and crash experiments are POSIX only
+SKIPPED [1] tests\test_durable_journal_spike.py:131: V04 file and crash experiments are POSIX only
+SKIPPED [1] tests\test_durable_journal_spike.py:51: V04 file and crash experiments are POSIX only
+SKIPPED [1] tests\test_durable_journal_spike.py:102: V04 file and crash experiments are POSIX only
+SKIPPED [1] tests\test_durable_journal_spike.py:45: V04 file and crash experiments are POSIX only
+SKIPPED [1] tests\test_durable_journal_spike.py:119: V04 file and crash experiments are POSIX only
+SKIPPED [1] tests\test_durable_journal_spike.py:75: V04 file and crash experiments are POSIX only
+SKIPPED [1] tests\test_durable_journal_spike.py:58: V04 file and crash experiments are POSIX only
+SKIPPED [1] tests\test_durable_journal_spike.py:39: V04 file and crash experiments are POSIX only
+SKIPPED [1] tests\test_durable_journal_spike.py:23: V04 file and crash experiments are POSIX only
+SKIPPED [1] tests\test_durable_journal_spike.py:93: V04 file and crash experiments are POSIX only
+SKIPPED [1] tests\test_durable_journal_spike.py:125: V04 file and crash experiments are POSIX only
+SKIPPED [1] tests\test_durable_journal_spike.py:128: V04 file and crash experiments are POSIX only
+SKIPPED [1] tests\test_durable_journal_spike.py:81: V04 file and crash experiments are POSIX only
+SKIPPED [1] tests\test_durable_journal_spike.py:112: V04 file and crash experiments are POSIX only
+SKIPPED [1] tests\test_durable_journal_spike.py:191: POSIX-only lab
+SKIPPED [1] tests\test_durable_journal_spike.py:179: POSIX-only lab
+SKIPPED [1] tests\test_sandbox_file_spike.py:52: Linux/POSIX disposable-root experiment; Windows executor untested
+SKIPPED [1] tests\test_sandbox_file_spike.py:104: Linux/POSIX disposable-root experiment; Windows executor untested
+SKIPPED [1] tests\test_sandbox_file_spike.py:82: Linux/POSIX disposable-root experiment; Windows executor untested
+SKIPPED [1] tests\test_sandbox_file_spike.py:20: Linux/POSIX disposable-root experiment; Windows executor untested
+SKIPPED [1] tests\test_sandbox_file_spike.py:34: Linux/POSIX disposable-root experiment; Windows executor untested
+SKIPPED [1] tests\test_sandbox_file_spike.py:73: Linux/POSIX disposable-root experiment; Windows executor untested
+SKIPPED [1] tests\test_sandbox_file_spike.py:27: Linux/POSIX disposable-root experiment; Windows executor untested
+SKIPPED [1] tests\test_sandbox_file_spike.py:62: Linux/POSIX disposable-root experiment; Windows executor untested
+SKIPPED [1] tests\test_sandbox_file_spike.py:115: Linux/POSIX disposable-root experiment; Windows executor untested
+SKIPPED [1] tests\test_sandbox_file_spike.py:9: Linux/POSIX disposable-root experiment; Windows executor untested
+SKIPPED [1] tests\test_sandbox_file_spike.py:44: Linux/POSIX disposable-root experiment; Windows executor untested
+SKIPPED [1] tests\test_sandbox_file_spike.py:92: Linux/POSIX disposable-root experiment; Windows executor untested
+SKIPPED [1] tests\test_windows_v05_static.py:20: This negative-run check is only for non-Windows environments
+50 passed, 30 skipped in 0.29s
+
+
+

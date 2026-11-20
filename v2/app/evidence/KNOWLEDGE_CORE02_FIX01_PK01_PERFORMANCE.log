@@ -1,0 +1,4 @@
+PK01_03 measurement: notes=500 body_bytes=32768000 prepare_ms=103.976 prepare_heartbeat_delay_ms=104.026 confirm_submit_ms=98.588 confirm_heartbeat_delay_ms=98.730 worker_total_clear_ms=474.005 owner_thread_matches=True returned=500
+.
+1 passed in 1.11s
+EXIT_CODE=0

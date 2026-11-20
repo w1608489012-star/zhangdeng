@@ -1,0 +1,11 @@
+FIX01 PK02-01 identity replacement RED; taskbook baseline git blob=3ea47fed6d1871941bbc404addacded9b064787e
+F                                                                        [100%]
+================================== FAILURES ===================================
+___ test_pk02_01_private_database_replacement_after_index_use_fails_closed ____
+v2\app\tests\test_personal_knowledge_lab.py:1684: in test_pk02_01_private_database_replacement_after_index_use_fails_closed
+    assert original_identity is not None
+E   assert None is not None
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_personal_knowledge_lab.py::test_pk02_01_private_database_replacement_after_index_use_fails_closed
+1 failed in 0.81s
+EXIT_CODE=1

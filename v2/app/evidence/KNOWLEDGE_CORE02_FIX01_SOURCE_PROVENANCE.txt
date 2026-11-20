@@ -1,0 +1,31 @@
+Runtime: Python 3.12.4 from the existing isolated V2 virtual environment
+Qt runtime: PySide6 6.8.3
+Test runner: pytest 7.4.4 from the existing Python runtime packages
+Hashes are SHA-256 of exact repository-relative files present during the final tests.
+v2/app/domain/personal_knowledge_lab.py sha256=8ce31d2eed506855de3ca84ca144fd040127c68649c5d1680fe8f0db13fbf184
+v2/app/workspace_core_bridge.py sha256=dff3116a22d730fd8663499d219038607f43ba2252d60d4aa81563859ec5cf8a
+v2/app/deferred_device_shutdown.py sha256=3a54c7de57839652585f20a697537c71cdde0067a16afcaabbb065f5eda13616
+v2/app/evidence/knowledge_core02_test_safety.py sha256=bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86
+v2/app/tests/test_personal_knowledge_lab.py sha256=18bc088b0cf1077ef06c04afae279d8d2bb68a49a6905d7b9980f37871669f4b
+v2/app/tests/test_knowledge_core02_safety.py sha256=b0eb964856132b68231a7daae84e92642a7a075a5ac09d3dbdc7281379a8c858
+v2/app/qml/pages/PersonalKnowledgePage.qml sha256=12e3a71697bf8ff61ab508efa425a78100862a8ade6cab5c837c5df54388c4e4
+v2/app/personal_knowledge_bridge.py sha256=11d4f34d77cfdcbcd807363e1cf6ac274c41011e23d0ac65b3c0b9972bd97dc2
+src/super_brain/personal_knowledge.py sha256=b00079a5802e98b347175f062cd076e2fcded1be0a606ffbe5b516e47106b54f
+src/super_brain/storage.py sha256=048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20
+src/super_brain/tasking.py sha256=39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37
+
+V1 frozen-source verification at taskbook baseline 7f58a3003c5bddb1d17203fa2530feed83cb8a87: local git hash-object matched GitHub blob SHA for src/super_brain/personal_knowledge.py (a9b897943f7c4699488f6b73b3b0540796e7a756), storage.py (f2059fb42f237fe77f6dd24306159af946e91c25), and tasking.py (90cfd8ab2158d5683dde5030ac4d72e812446816).
+
+Additional files exercised or changed in the FIX01 final whitelist; SHA-256:
+v2/app/personal_knowledge_bridge.py sha256=11d4f34d77cfdcbcd807363e1cf6ac274c41011e23d0ac65b3c0b9972bd97dc2
+v2/app/qml/pages/PersonalKnowledgePage.qml sha256=12e3a71697bf8ff61ab508efa425a78100862a8ade6cab5c837c5df54388c4e4
+v2/app/tests/test_file_task_history.py sha256=eca59341f6fd08c26a3fe289b164443a07d3cd73ff2a34491bf4f53cd3737dea
+v2/app/tests/test_plan_preview.py sha256=a5f717bc50199a4b4b9e0fd67b7174f08f06d6810aa8dfaba680ab432be58261
+v2/app/tests/test_product_integration.py sha256=975a9a51e78999a9cd8a01e6ee4c3f68ee447f890ee3634f2ff6b9d08435c665
+v2/app/tests/test_qml_smoke.py sha256=81bceafe11d5dc8e7449d936e5f11098f64f84f6ede340cc6e2f7b2ecad633ea
+v2/app/tests/test_knowledge_core02_qml_contract.py sha256=be3444d2f62ef7a8b61ff8230ce104578ac7d0c02084caffe2c27d1fcff291bd
+v2/app/evidence/knowledge_core02_children/non_file_mode_import.py sha256=3e2f9076133e1525f6a01b4299c3e46537cf8ab441370caed326c59f3202ce60
+v2/app/evidence/knowledge_core02_children/file_lab_history_bridge.py sha256=bf748561ea528de12745ac3514d0b8d105685274324edaeaeb2f88b26e23a650
+v2/app/evidence/knowledge_core02_children/file_lab_adapter_init.py sha256=7fb9413f95d1b34f607aed4272345cbfee91df266b49d39194a4d1a697978f0f
+
+Execution note: the actual interpreter was the existing V2 virtual-environment Python 3.12.4; PySide6 6.8.3 resolved from that environment. Pytest 7.4.4 was imported from the already-installed test package path. No dependency installation or system-level change occurred.

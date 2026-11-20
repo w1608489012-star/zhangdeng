@@ -23,7 +23,7 @@ temporary synthetic roots; no actual user files are test inputs.
 
 ## V2 module whitelist
 
-Only these 33 modules under `v2/app/tests` are permitted for the full V2 run:
+Only these 34 modules under `v2/app/tests` are permitted for the full V2 run:
 
 `test_app_core_closure01.py`, `test_app_core01.py`, `test_app_core02.py`,
 `test_app_core03.py`, `test_app_core04.py`, `test_command_navigation_qml.py`,

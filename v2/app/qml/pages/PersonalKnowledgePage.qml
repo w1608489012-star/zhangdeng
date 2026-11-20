@@ -9,10 +9,26 @@ Item {
     objectName: "personalKnowledgePage"
     property string pendingSelectionToken: ""
 
-    Component.onCompleted: {
-        if (personalKnowledge.indexEnabled)
+    function syncIndexTab() {
+        const active = root.visible && knowledgeTabs.currentIndex === 1
+        personalKnowledge.setIndexViewActive(active)
+        if (!active && indexAuthorizationDialog.visible)
+            indexAuthorizationDialog.close()
+        if (active && personalKnowledge.indexEnabled && personalKnowledge.indexSelectedAlias === "")
             personalKnowledge.selectIndexDirectory("research")
     }
+
+    function openIndexConfirmation(preview, kind) {
+        if (!preview || !preview.token)
+            return
+        indexAuthorizationDialog.capturedPreview = JSON.parse(JSON.stringify(preview))
+        indexAuthorizationDialog.capturedToken = String(preview.token)
+        indexAuthorizationDialog.capturedKind = kind
+        indexAuthorizationDialog.open()
+    }
+
+    Component.onCompleted: Qt.callLater(syncIndexTab)
+    onVisibleChanged: syncIndexTab()
 
     function requestSelection(token) {
         if (personalKnowledge.selectNote(token, false))
@@ -69,6 +85,7 @@ Item {
             id: knowledgeTabs
             objectName: "knowledgeModeTabs"
             Layout.fillWidth: true
+            onCurrentIndexChanged: root.syncIndexTab()
             TabButton { objectName: "flashNotesTab"; text: "闪记" }
             TabButton { objectName: "textIndexTab"; text: "本地资料索引" }
         }
@@ -373,7 +390,10 @@ Item {
                     model: personalKnowledge.indexDirectories
                     textRole: "label"
                     valueRole: "key"
-                    onActivated: personalKnowledge.selectIndexDirectory(currentValue)
+                    onActivated: {
+                        if (!personalKnowledge.selectIndexDirectory(currentValue))
+                            currentIndex = Math.max(0, indexOfValue(personalKnowledge.indexSelectedAlias))
+                    }
                 }
                 CheckBox {
                     id: recursiveScope
@@ -385,15 +405,12 @@ Item {
                 Button {
                     objectName: "authorizeKnowledgeSearchDirectory"
                     text: "预览目录授权"
-                    enabled: !personalKnowledge.busy
+                    enabled: !personalKnowledge.busy && !personalKnowledge.indexUnresolved
+                        && personalKnowledge.indexStatus.state !== "stale"
                     onClicked: {
                         const preview = personalKnowledge.previewIndexDirectoryAuthorization(
                             indexDirectoryChoice.currentValue, recursiveScope.checked)
-                        if (preview && preview.token) {
-                            indexAuthorizationDialog.capturedToken = preview.token
-                            indexAuthorizationDialog.capturedKind = "directory"
-                            indexAuthorizationDialog.open()
-                        }
+                        root.openIndexConfirmation(preview, "directory")
                     }
                 }
             }
@@ -403,22 +420,21 @@ Item {
                 Button {
                     objectName: "authorizeKnowledgeIndexBody"
                     text: "单独授权正文"
-                    enabled: !personalKnowledge.busy && personalKnowledge.indexStatus.state !== "not_authorized"
+                    enabled: !personalKnowledge.busy && !personalKnowledge.indexUnresolved
+                        && personalKnowledge.indexStatus.state !== "not_authorized"
+                        && personalKnowledge.indexStatus.state !== "stale"
                     onClicked: {
                         const preview = personalKnowledge.previewIndexBodyConsent()
-                        if (preview && preview.token) {
-                            indexAuthorizationDialog.capturedToken = preview.token
-                            indexAuthorizationDialog.capturedKind = "body"
-                            indexAuthorizationDialog.open()
-                        }
+                        root.openIndexConfirmation(preview, "body")
                     }
                 }
                 Button {
                     objectName: "buildKnowledgeIndex"
                     text: "主动建立 / 更新索引"
                     highlighted: true
-                    enabled: !personalKnowledge.busy && personalKnowledge.indexStatus.bodyAuthorized
-                    onClicked: personalKnowledge.startIndexBuild()
+                    enabled: !personalKnowledge.busy && !personalKnowledge.indexUnresolved
+                        && personalKnowledge.indexStatus.bodyAuthorized
+                    onClicked: root.openIndexConfirmation(personalKnowledge.previewIndexBuild(), "build")
                 }
                 Button {
                     objectName: "cancelKnowledgeIndexBuild"
@@ -437,17 +453,26 @@ Item {
                 Button {
                     objectName: "revokeKnowledgeIndexBody"
                     text: "撤回正文授权并清缓存"
-                    enabled: !personalKnowledge.busy && personalKnowledge.indexStatus.bodyAuthorized
-                    onClicked: personalKnowledge.revokeIndexBodyConsent()
+                    enabled: !personalKnowledge.busy && !personalKnowledge.indexUnresolved
+                        && personalKnowledge.indexStatus.bodyAuthorized
+                    onClicked: root.openIndexConfirmation(personalKnowledge.previewIndexBodyRevoke(), "revoke_body")
                 }
                 Button {
                     objectName: "revokeKnowledgeSearchDirectory"
                     text: "撤回目录搜索授权"
-                    enabled: !personalKnowledge.busy && indexDirectoryChoice.currentValue !== ""
+                    enabled: !personalKnowledge.busy && !personalKnowledge.indexUnresolved
+                        && personalKnowledge.indexStatus.state !== "stale" && indexDirectoryChoice.currentValue !== ""
                         && personalKnowledge.indexDirectories.some(function(row) {
                             return row.key === indexDirectoryChoice.currentValue && row.authorized
                         })
-                    onClicked: personalKnowledge.revokeIndexDirectorySearch()
+                    onClicked: root.openIndexConfirmation(personalKnowledge.previewIndexDirectoryRevoke(), "revoke_directory")
+                }
+                Button {
+                    objectName: "retryKnowledgeIndexCacheCleanup"
+                    text: "重试清理旧缓存"
+                    visible: personalKnowledge.indexCleanupRetryAvailable
+                    enabled: visible && !personalKnowledge.busy && personalKnowledge.indexUnresolved
+                    onClicked: root.openIndexConfirmation(personalKnowledge.previewIndexCleanupRetry(), "cleanup_retry")
                 }
             }
 
@@ -457,10 +482,12 @@ Item {
                     id: indexQuery
                     objectName: "knowledgeIndexQuery"
                     Layout.fillWidth: true
+                    text: personalKnowledge.indexQuery
                     enabled: !personalKnowledge.busy && personalKnowledge.indexStatus.bodyAuthorized
                     placeholderText: "在已授权正文中搜索（最多 120 字）"
                     maximumLength: 120
                     selectByMouse: true
+                    onTextEdited: personalKnowledge.setIndexQuery(text)
                     onAccepted: personalKnowledge.searchIndex(text)
                 }
                 Button {
@@ -482,11 +509,13 @@ Item {
                 visible: personalKnowledge.indexResults.length === 0
                 text: personalKnowledge.indexStatus.state === "not_authorized"
                     ? "先选择固定合成目录并确认第一层目录搜索授权。"
+                    : (personalKnowledge.indexStatus.state === "stale"
+                        ? "索引页重新打开后，请先主动复核授权状态。"
                     : (personalKnowledge.indexStatus.state === "never"
                         ? "目录已授权；读取正文前还需单独确认，然后主动建立索引。"
                         : (personalKnowledge.indexStatus.state === "incomplete"
                             ? "索引范围不完整；原因见上方状态。"
-                            : "没有匹配结果，或尚未执行本地搜索。"))
+                            : "没有匹配结果，或尚未执行本地搜索。")))
                 color: Theme.Palette.textSubtle
                 wrapMode: Text.Wrap
             }
@@ -537,9 +566,17 @@ Item {
         objectName: "knowledgeIndexAuthorizationDialog"
         property string capturedToken: ""
         property string capturedKind: ""
+        property var capturedPreview: ({})
         modal: true
         focus: true
-        title: capturedKind === "directory" ? "确认目录搜索授权" : "确认正文索引授权"
+        title: {
+            if (capturedKind === "directory") return "确认目录搜索授权"
+            if (capturedKind === "body") return "确认正文索引授权"
+            if (capturedKind === "build") return "确认建立或更新索引"
+            if (capturedKind === "revoke_body" || capturedKind === "revoke_directory") return "确认撤回授权并清理缓存"
+            if (capturedKind === "cleanup_retry") return "确认重试清理旧缓存"
+            return "确认本地资料操作"
+        }
         width: Math.min(root.width - 40, 520)
         anchors.centerIn: Overlay.overlay
         closePolicy: Popup.CloseOnEscape
@@ -548,22 +585,29 @@ Item {
                 personalKnowledge.cancelIndexConfirmation(capturedToken)
                 capturedToken = ""
             }
+            capturedPreview = ({})
+            capturedKind = ""
         }
         contentItem: ColumnLayout {
             Label {
-                text: indexAuthorizationDialog.capturedKind === "directory"
-                    ? "将为“" + (personalKnowledge.indexConfirmation.label || "")
-                        + "”登记 V1 第一层 file.search 权限；不允许重命名或打开文件。范围："
-                        + (personalKnowledge.indexConfirmation.recursive ? "包含子目录" : "仅当前目录") + "。"
-                    : "将通过 V1 PersonalKnowledgeService 单独同意读取“"
-                        + (personalKnowledge.indexConfirmation.label || "")
-                        + "”正文。此确认不会开始索引。重新确认会先清除该目录现有缓存。"
+                text: "操作：" + (indexAuthorizationDialog.capturedPreview.operation || "")
+                    + (indexAuthorizationDialog.capturedPreview.label
+                        ? "\n目标：" + indexAuthorizationDialog.capturedPreview.label : "")
+                    + (indexAuthorizationDialog.capturedKind === "directory"
+                        ? "\n范围：" + (indexAuthorizationDialog.capturedPreview.recursive ? "包含子目录" : "仅当前目录")
+                            + "。不允许重命名或打开文件。" : "")
+                    + (indexAuthorizationDialog.capturedPreview.clearsCache
+                        ? "\n确认后会清理该目录已有索引缓存（当前约 "
+                            + (indexAuthorizationDialog.capturedPreview.cacheRows || 0) + " 项）。"
+                        : "\n预览显示不会清除现有索引缓存。")
                 color: Theme.Palette.warningText
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
             Label {
-                text: "后续索引和搜索只访问应用创建的固定合成目录；不接受任意路径。"
+                text: indexAuthorizationDialog.capturedKind === "cleanup_retry"
+                    ? "当前访问已阻止。此操作只重试 V1 缓存清理；不会重新开放授权，也不修改来源文件。"
+                    : "后续索引和搜索只访问应用创建的固定合成目录；不接受任意路径。正文授权与目录授权彼此独立。"
                 color: Theme.Palette.textBody
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
@@ -583,7 +627,9 @@ Item {
             Item { Layout.fillWidth: true }
             Button {
                 objectName: "confirmKnowledgeIndexAuthorization"
-                text: "确认授权"
+                text: indexAuthorizationDialog.capturedKind === "build" ? "确认建立 / 更新索引"
+                    : (indexAuthorizationDialog.capturedKind.indexOf("revoke") === 0
+                        || indexAuthorizationDialog.capturedKind === "cleanup_retry" ? "确认撤权与缓存清理" : "确认授权")
                 highlighted: true
                 onClicked: {
                     const token = indexAuthorizationDialog.capturedToken
@@ -591,8 +637,16 @@ Item {
                     indexAuthorizationDialog.capturedToken = ""
                     if (kind === "directory")
                         personalKnowledge.confirmIndexDirectoryAuthorization(token)
-                    else
+                    else if (kind === "body")
                         personalKnowledge.confirmIndexBodyConsent(token)
+                    else if (kind === "build")
+                        personalKnowledge.confirmIndexBuild(token)
+                    else if (kind === "revoke_body")
+                        personalKnowledge.confirmIndexBodyRevoke(token)
+                    else if (kind === "revoke_directory")
+                        personalKnowledge.confirmIndexDirectoryRevoke(token)
+                    else if (kind === "cleanup_retry")
+                        personalKnowledge.confirmIndexCleanupRetry(token)
                     indexAuthorizationDialog.close()
                 }
             }

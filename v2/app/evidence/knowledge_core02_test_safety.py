@@ -1,47 +1,194 @@
-"""Fail-fast safety guard for the reviewed KNOWLEDGE-CORE02 test whitelist."""
+"""Fail-closed safety guard for the reviewed KNOWLEDGE-CORE02-FIX01 tests."""
 from __future__ import annotations
 
+import hashlib
 import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
+import threading
 
 import pytest
 
 
+REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
+APP_ROOT = REPOSITORY_ROOT / "v2" / "app"
+V09_ROOT = Path(
+    r"D:\codex\zhangdeng-v2-workspace-core01\v2\experiments\V09\zhangdeng_v2_archlab"
+)
+CHILD_ROOT = APP_ROOT / "evidence" / "knowledge_core02_children"
+HELPER_HASHES = {
+    "non_file_mode_import.py": "3e2f9076133e1525f6a01b4299c3e46537cf8ab441370caed326c59f3202ce60",
+    "file_lab_history_bridge.py": "bf748561ea528de12745ac3514d0b8d105685274324edaeaeb2f88b26e23a650",
+    "file_lab_adapter_init.py": "7fb9413f95d1b34f607aed4272345cbfee91df266b49d39194a4d1a697978f0f",
+}
+PLAN_IMPORT_CODE_SHA256 = "6a5a2b528467659b77d0432f168bccee130e790ec6b13d5bc323adb92785d044"
+V09_CRASH_WORKER_SHA256 = "a6e33d2a0f170f9b1fb3f34f2c6b3ff091e4837d8bab563f9b33d1b19c22bf96"
+V09_NTFS_PROBE_SHA256 = "d114dc7efdc8d629917e4a4b2d799ba978d83f94a1ab8ddaa4d7262ffdc417d2"
+_NON_FILE_ARGS = {
+    (),
+    ("--dev-isolated-db",),
+    ("--dev-isolated-db", "--dev-plan-lab"),
+}
+
+
 def _blocked(action: str):
     def fail(*_args, **_kwargs):
-        raise RuntimeError(f"KNOWLEDGE-CORE02 test safety guard blocked {action}")
+        raise RuntimeError(f"KNOWLEDGE-CORE02-FIX01 test safety guard blocked {action}")
     return fail
 
 
+def _sha256(path: Path) -> str | None:
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
+def _normalized(path: object) -> str:
+    return os.path.normcase(os.path.abspath(str(path)))
+
+
+def _environment_matches(env: object, delta: dict[str, str | None]) -> bool:
+    if env is None:
+        actual = dict(os.environ)
+    elif isinstance(env, dict) and all(isinstance(k, str) for k in env):
+        actual = dict(env)
+    else:
+        return False
+    expected = dict(os.environ)
+    for key, value in delta.items():
+        if value is None:
+            expected.pop(key, None)
+        else:
+            expected[key] = value
+    return actual == expected and str(actual.get("QT_QPA_PLATFORM", "")).casefold() == "offscreen"
+
+
+def _safe_kwargs(kwargs: dict, *, timeout: int, env_delta: dict[str, str | None] | None) -> bool:
+    allowed = {"cwd", "env", "capture_output", "text", "encoding", "timeout", "shell"}
+    if set(kwargs) - allowed:
+        return False
+    if kwargs.get("shell", False) is not False:
+        return False
+    if kwargs.get("capture_output") is not True or kwargs.get("text") is not True:
+        return False
+    if kwargs.get("timeout") != timeout:
+        return False
+    if "encoding" in kwargs and kwargs["encoding"] != "utf-8":
+        return False
+    if env_delta is None:
+        return kwargs.get("env") is None and str(os.environ.get("QT_QPA_PLATFORM", "")).casefold() == "offscreen"
+    return _environment_matches(kwargs.get("env"), env_delta)
+
+
 def _safe_child(command, kwargs) -> bool:
-    if kwargs.get("shell", False):
-        return False
-    env = kwargs.get("env") or os.environ
-    if str(env.get("QT_QPA_PLATFORM", "")).casefold() != "offscreen":
-        return False
+    """Match a small command allowlist by executable, path/hash, args, cwd and env."""
     if not isinstance(command, (list, tuple)) or not command:
         return False
-    exe = os.path.normcase(os.path.abspath(str(command[0])))
-    if exe != os.path.normcase(os.path.abspath(sys.executable)):
+    if _normalized(command[0]) != _normalized(sys.executable):
         return False
-    if len(command) >= 3 and command[1] == "-c":
-        code = command[2]
-        return isinstance(code, str) and len(code) <= 12000
-    # V09 has one statically reviewed, pathless probe. It writes only a fresh
-    # random TemporaryDirectory and is NOT_RUN on platforms without Windows.
-    if len(command) == 2 and str(command[1]).replace("\\", "/").endswith(
-        "/tools/windows_ntfs_probe_v05.py"
-    ):
-        return True
+
+    # Reviewed bounded inline import check. Any code or argument change fails closed.
+    if (len(command) == 3 and command[1] == "-c"
+            and hashlib.sha256(str(command[2]).encode("utf-8")).hexdigest() == PLAN_IMPORT_CODE_SHA256):
+        return (
+            _normalized(kwargs.get("cwd", "")) == _normalized(APP_ROOT)
+            and _safe_kwargs(kwargs, timeout=15, env_delta={
+                "PYTHONUTF8": None,
+                "PYTHONPATH": str(APP_ROOT),
+            })
+        )
+
+    # Reviewed V09 process-crash fixture; only a random test-owned temp root,
+    # its secret marker and one enumerated crash point are passed to the worker.
+    if (len(command) == 7 and command[1] == "-c"
+            and hashlib.sha256(str(command[2]).encode("utf-8")).hexdigest() == V09_CRASH_WORKER_SHA256
+            and command[6] in {"before_link", "post_link", "after_result"}
+            and _normalized(kwargs.get("cwd", "")) == _normalized(V09_ROOT)
+            and _safe_kwargs(kwargs, timeout=10, env_delta=None)):
+        try:
+            root = Path(str(command[3])).resolve(strict=True)
+            expected_parent = Path(tempfile.gettempdir()).resolve(strict=True)
+            marker = root / ".zhangdeng-v04-disposable-marker"
+            return (
+                root.parent == expected_parent
+                and root.name.startswith("zhangdeng-v2-v04-disposable-")
+                and marker.is_file()
+                and marker.read_text(encoding="ascii") == str(command[4])
+                and len(str(command[4])) == 48
+                and len(str(command[5])) == 32
+            )
+        except (OSError, ValueError):
+            return False
+
+    # V09 probe accepts no CLI path, creates only its own random temporary root,
+    # and is pinned by both its trusted absolute path and checked-in source hash.
+    probe = V09_ROOT / "tools" / "windows_ntfs_probe_v05.py"
+    if (len(command) == 2 and _normalized(command[1]) == _normalized(probe)
+            and _sha256(probe) == V09_NTFS_PROBE_SHA256):
+        return _safe_kwargs(kwargs, timeout=15, env_delta=None)
+
+    # Reviewed V2 helper scripts; only these exact source blobs and documented
+    # flag tuples may be run. The child inherits the selected isolated test roots.
+    if len(command) >= 2:
+        script = Path(str(command[1]))
+        for name, digest in HELPER_HASHES.items():
+            trusted = CHILD_ROOT / name
+            if _normalized(script) != _normalized(trusted) or _sha256(trusted) != digest:
+                continue
+            extra = tuple(str(x) for x in command[2:])
+            if name == "non_file_mode_import.py" and extra not in _NON_FILE_ARGS:
+                return False
+            if name != "non_file_mode_import.py" and extra:
+                return False
+            expected = {
+                "QT_QPA_PLATFORM": "offscreen",
+                "QT_QUICK_BACKEND": "software",
+                "PYTHONUTF8": "0",
+                "PYTHONIOENCODING": "utf-8",
+            }
+            return (
+                _normalized(kwargs.get("cwd", "")) == _normalized(REPOSITORY_ROOT)
+                and _safe_kwargs(kwargs, timeout=30, env_delta=expected)
+            )
     return False
 
 
+def _reviewed_run_ticket(command, kwargs):
+    """Authorize only an exact reviewed subprocess.run shape and timeout."""
+    if not _safe_child(command, kwargs):
+        return None
+    popen_kwargs = {
+        key: kwargs[key]
+        for key in ("cwd", "env", "shell", "text", "encoding")
+        if key in kwargs
+    }
+    if kwargs.get("capture_output") is True:
+        popen_kwargs["stdout"] = subprocess.PIPE
+        popen_kwargs["stderr"] = subprocess.PIPE
+    return {
+        "command": tuple(str(value) for value in command),
+        "popen_kwargs": popen_kwargs,
+        "consumed": False,
+    }
+
+
+def _safe_popen_from_run(command, kwargs, ticket):
+    """Consume one exact Popen call created by an already reviewed run call."""
+    if not isinstance(ticket, dict) or ticket.get("consumed"):
+        return False
+    if tuple(str(value) for value in command) != ticket.get("command"):
+        return False
+    if kwargs != ticket.get("popen_kwargs"):
+        return False
+    ticket["consumed"] = True
+    return True
 def pytest_configure(config):
     if str(os.environ.get("QT_QPA_PLATFORM", "")).casefold() != "offscreen":
         raise pytest.UsageError(
-            "Set QT_QPA_PLATFORM=offscreen before collecting this reviewed test whitelist."
+            "Set QT_QPA_PLATFORM=offscreen before collecting the reviewed test whitelist."
         )
     # Importing tkinter is safe; creating a native Tk/Toplevel window is not.
     try:
@@ -51,11 +198,11 @@ def pytest_configure(config):
 
         class BlockedTk(original_tk):
             def __init__(self, *_args, **_kwargs):
-                raise RuntimeError("KNOWLEDGE-CORE02 test safety guard blocked tkinter.Tk visible window")
+                raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked tkinter.Tk visible window")
 
         class BlockedToplevel(original_toplevel):
             def __init__(self, *_args, **_kwargs):
-                raise RuntimeError("KNOWLEDGE-CORE02 test safety guard blocked tkinter.Toplevel visible window")
+                raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked tkinter.Toplevel visible window")
 
         tkinter.Tk = BlockedTk
         tkinter.Toplevel = BlockedToplevel
@@ -67,9 +214,6 @@ def pytest_configure(config):
     except ImportError:
         pass
 
-    # platform.win32_ver() shells out to `ver` on this Python build. Resolve
-    # the actual Windows version from Python's native version tuple instead,
-    # keeping every reviewed diagnostic test off the system shell.
     if os.name == "nt" and hasattr(sys, "getwindowsversion"):
         import platform
         windows_version = sys.getwindowsversion()
@@ -88,35 +232,36 @@ def pytest_configure(config):
     if hasattr(os, "startfile"):
         os.startfile = _blocked("file association / program launch")
 
-    # No network access in this test suite.
     import socket
     socket.create_connection = _blocked("network connection")
     original_socket = socket.socket
 
     class GuardedSocket(original_socket):
         def connect(self, *_args, **_kwargs):
-            raise RuntimeError("KNOWLEDGE-CORE02 test safety guard blocked network socket connect")
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked network socket connect")
 
         def connect_ex(self, *_args, **_kwargs):
-            raise RuntimeError("KNOWLEDGE-CORE02 test safety guard blocked network socket connect")
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked network socket connect")
 
     socket.socket = GuardedSocket
-
+    original_run = subprocess.run
     original_popen = subprocess.Popen
+    run_authorization = threading.local()
 
     class GuardedPopen(original_popen):
         def __init__(self, args, *positional, **kwargs):
-            if not _safe_child(args, kwargs):
-                raise RuntimeError(
-                    "KNOWLEDGE-CORE02 test safety guard blocked an unreviewed child process"
-                )
+            if positional or not _safe_popen_from_run(args, kwargs, getattr(run_authorization, "ticket", None)):
+                raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
             child_kwargs = dict(kwargs)
-            child_env = dict(child_kwargs.get("env") or os.environ)
-            if isinstance(args, (list, tuple)) and len(args) >= 3 and args[1] == "-c":
-                pyside_paths = [
-                    item for item in sys.path
-                    if (Path(item) / "PySide6").is_dir()
-                ]
+            if child_kwargs.get("env") is None:
+                child_kwargs["env"] = dict(os.environ)
+            child_env = dict(child_kwargs["env"])
+            trusted_helpers = {
+                _normalized(CHILD_ROOT / name) for name in HELPER_HASHES
+            }
+            if (isinstance(args, (list, tuple)) and len(args) >= 2
+                    and _normalized(args[1]) in trusted_helpers):
+                pyside_paths = [item for item in sys.path if (Path(item) / "PySide6").is_dir()]
                 if pyside_paths:
                     inherited = str(child_env.get("PYTHONPATH", ""))
                     child_env["PYTHONPATH"] = os.pathsep.join(
@@ -125,5 +270,20 @@ def pytest_configure(config):
             child_kwargs["env"] = child_env
             super().__init__(args, *positional, **child_kwargs)
 
-    subprocess.Popen = GuardedPopen
+    def guarded_run(*popenargs, **kwargs):
+        if len(popenargs) != 1 or getattr(run_authorization, "ticket", None) is not None:
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+        ticket = _reviewed_run_ticket(popenargs[0], kwargs)
+        if ticket is None:
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+        run_authorization.ticket = ticket
+        try:
+            result = original_run(*popenargs, **kwargs)
+        finally:
+            run_authorization.ticket = None
+        if not ticket["consumed"]:
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unverified run process")
+        return result
 
+    subprocess.Popen = GuardedPopen
+    subprocess.run = guarded_run

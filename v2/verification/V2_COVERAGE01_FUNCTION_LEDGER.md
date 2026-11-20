@@ -97,7 +97,17 @@ MMLR 代号承接 43 项矩阵：W=隔离工作空间链；N=快捷导航；F=�
 | PK01-02 私人库关闭与在途线程保护 | `personal_knowledge_lab.py`、`personal_knowledge_bridge.py`、`main.py`、`deferred_device_shutdown.py`、`App.qml` | 已实现待验 | 覆盖草稿/未决操作保护、单 worker 排空、延后资源关闭；真实异常退出及可见关闭流程未验 |
 | PK01-03 最大规模清空性能 | `test_personal_knowledge_lab.py::test_pk01_03_maximum_note_clear_measures_size_and_owner_thread_delay` | 已实测，保留线程开销风险 | 合成 500 条 × 65,536 字节=32,768,000 字节；预览约 131.014 ms，确认提交约 19.301 ms，异步清空加读回约 439.837 ms；该数字仅为当前测试环境程序测量 |
 | #19 固定合成资料正文索引与双层授权 | `personal_knowledge_lab.py`、`personal_knowledge_bridge.py`、`qml/pages/PersonalKnowledgePage.qml`；复用 V1 PersonalKnowledgeService | 已实现待验（合成目录范围） | 第一层目录搜索授权与第二层正文索引同意分离；覆盖 scope 收窄/恢复、撤权/缓存清理、路径替换、取消/部分结果与陈旧异步响应。真实资料、GUI、正式数据均 NOT_RUN |
-| 白名单回归与 TK-INCIDENT-01 边界 | `v2/app/evidence/KNOWLEDGE_CORE02_TEST_SAFETY_MANIFEST.md`、`knowledge_core02_test_safety.py` 及回归日志 | 已执行明示范围 | 33 个 V2 模块：437 PASS/7 SKIP；V1 白名单：272 PASS/5 SKIP；V09：50 PASS/30 SKIP。4 个 Tk 测试函数/7 参数实例显式排除；未运行可见 GUI |
+| 白名单回归与 TK-INCIDENT-01 边界 | `v2/app/evidence/KNOWLEDGE_CORE02_FIX01_TEST_SAFETY_MANIFEST.md`、`knowledge_core02_test_safety.py` 及回归日志 | 已执行明示范围 | FIX01 显式白名单 V2 472 collected：465 PASS/7 SKIP；应用安全 102 PASS/2 SKIP；V1 272 PASS/5 SKIP；V09 50 PASS/30 SKIP。4 个 Tk 测试函数/7 参数实例显式排除；真实可见 GUI NOT_RUN |
 
 - #18 继续为部分实现：闪记及固定合成索引子链已接入，不包含剪贴板、真实资料迁移或个人技能模板。#19 的 `已实现待验` 只表示固定合成资料功能，不代表生产资料索引。
 - 本批 Rendering、真实 Windows 键鼠/DPI/截图均 `NOT_RUN`；V03B 继续 `UNRESOLVED`，FILE-CORE03 继续 `LOCKED`。既有设备、应用和 UI 遗留责任不销账。
+
+## KNOWLEDGE-CORE02-FIX01 更新（2026-11-20）
+
+| 整改项 | 本批证据与状态 | MMLR/剩余边界 |
+|---|---|---|
+| PK02-01 共享私库身份 | `personal_knowledge_lab.py`、真实 V1 服务与隔离 SQLite 顺序/交替及替换身份测试；RED→GREEN | Model=闪记、索引共享同一受控 owner；不扩展为跨进程原子 CAS |
+| PK02-02 授权与异步结果 | worker 返回后、UI 发布前复核权限/同意/身份/代次；撤权或变化拒绝展示旧正文 | Model/Lighting 有程序性保护；真实窗口和任意外部进程持续监控未验 |
+| PK02-03 确认机制 | 目录授权、正文同意、索引构建/更新、撤权与缓存清理均有准确操作 token/确认链和重放/过期阻断 | Material/Lighting 有 QML 合约和离页上下文测试；人工交互观感未验 |
+| PK02-04 未知状态与恢复 | 未决操作保留准确对象；状态切换不能解除旧对象锁；worker/关闭及资源拒绝关闭保护回归 | 错误回读、异常进程终止及任意多进程边界仍有未验证风险 |
+| 回归结果 | 知识模块 57 PASS/1 SKIP；V2 472 collected (465 PASS/7 SKIP)；应用安全 102 PASS/2 SKIP；V1 白名单 272 PASS/5 SKIP；V09 50 PASS/30 SKIP；compileall PASS | SKIP 原因、白名单及日志见 FIX01 报告；git-native diff/status 因导出目录无 `.git` 为 BLOCKED；可见 GUI NOT_RUN |

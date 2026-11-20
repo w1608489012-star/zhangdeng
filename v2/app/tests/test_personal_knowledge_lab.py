@@ -23,6 +23,9 @@ for candidate in (APP_ROOT, REPOSITORY_ROOT / "src"):
 
 from super_brain.storage import LocalStore  # noqa: E402
 from super_brain.tasking import TaskService  # noqa: E402
+from workspace_core_bridge import _IsolatedResource  # noqa: E402
+from deferred_device_shutdown import DeferredDeviceShutdown  # noqa: E402
+from PySide6.QtGui import QGuiApplication  # noqa: E402
 from domain.personal_knowledge_lab import (  # noqa: E402
     KnowledgeLabError,
     PersonalKnowledgeLabAdapter,
@@ -42,6 +45,8 @@ def _index_lab(root: Path):
     tasks = TaskService(store, sample_interval_seconds=5)
     lab = PersonalKnowledgeLabAdapter.from_isolated_paths(root, main_path, tasks=tasks)
     lab.attach_fixed_index_lab(tasks)
+    if hasattr(lab, "set_index_view_active"):
+        assert lab.set_index_view_active(True)
     return lab, store, tasks
 
 
@@ -60,11 +65,57 @@ def _wait_clear_job(lab: PersonalKnowledgeLabAdapter, timeout: float = 20.0) -> 
     return lab.finish_clear(future)
 
 
+def _drain_index_future(lab: PersonalKnowledgeLabAdapter) -> None:
+    future = lab._index_future
+    if future is None:
+        return
+    try:
+        future.result(timeout=20)
+    except BaseException:
+        pass
+    if lab._index_busy:
+        try:
+            lab.finish_index_job(lab._index_job_generation, future)
+        except BaseException:
+            pass
+
+
 def _authorize_index_directory(lab: PersonalKnowledgeLabAdapter, alias="research", recursive=True):
     assert lab.select_index_directory(alias)
     preview = lab.preview_index_directory_authorization(alias, recursive)
     assert preview and preview["token"]
-    return lab.confirm_index_directory_authorization(str(preview["token"]))
+    confirmed = lab.confirm_index_directory_authorization(str(preview["token"]))
+    assert confirmed, lab.status
+    return confirmed
+
+def _start_index_build(lab: PersonalKnowledgeLabAdapter) -> bool:
+    if not hasattr(lab, "preview_index_build"):
+        return lab.start_index_build()
+    preview = lab.preview_index_build()
+    assert preview and preview["token"]
+    return lab.confirm_index_build(str(preview["token"]))
+
+
+def _revoke_index_body(lab: PersonalKnowledgeLabAdapter) -> bool:
+    if not hasattr(lab, "preview_index_body_revoke"):
+        return lab.revoke_index_body_consent()
+    preview = lab.preview_index_body_revoke()
+    assert preview and preview["token"]
+    return lab.confirm_index_body_revoke(str(preview["token"]))
+
+
+def _revoke_index_directory(lab: PersonalKnowledgeLabAdapter) -> bool:
+    if not hasattr(lab, "preview_index_directory_revoke"):
+        return lab.revoke_index_directory_search()
+    preview = lab.preview_index_directory_revoke()
+    assert preview and preview["token"]
+    return lab.confirm_index_directory_revoke(str(preview["token"]))
+
+
+def _set_index_view_active(lab: PersonalKnowledgeLabAdapter, active: bool) -> bool:
+    if not hasattr(lab, "set_index_view_active"):
+        return True
+    return lab.set_index_view_active(active)
 
 
 def _authorize_index_body(lab: PersonalKnowledgeLabAdapter):
@@ -89,6 +140,58 @@ def _private_count(lab: PersonalKnowledgeLabAdapter) -> int:
 
 def _file_hash(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_red_pk02_04_isolated_resource_owner_preserves_database_when_closer_refuses():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-resource-close-refusal-") as tmp:
+        temporary = tempfile.TemporaryDirectory(prefix="knowledge-fix01-resource-root-", dir=tmp)
+        root = Path(temporary.name)
+        database = root / "owner.sqlite3"
+        store = LocalStore(database)
+        resource = _IsolatedResource(store, None, temporary, database)
+        resource.register_closer(lambda: False)
+        try:
+            with pytest.raises(RuntimeError):
+                resource.close()
+            assert not resource.closed
+            assert root.exists()
+            assert database.exists()
+            assert store.connection.execute("SELECT 1").fetchone()[0] == 1
+        finally:
+            store.close()
+            temporary.cleanup()
+
+
+def test_red_pk02_04_deferred_shutdown_rejects_false_resource_close_in_both_paths():
+    app = QGuiApplication.instance() or QGuiApplication([])
+
+    class IdleBridge:
+        shutdownComplete = True
+
+        @staticmethod
+        def shutdown():
+            return None
+
+        @staticmethod
+        def waitForShutdown(_timeout_ms):
+            return True
+
+    normal = DeferredDeviceShutdown(
+        app, history_bridge=IdleBridge(), device_core04_bridge=IdleBridge(),
+        close_resources=lambda: False,
+    )
+    normal._requested = True
+    normal._poll()
+    assert not normal.complete
+    assert normal.state == "cleanup_failed"
+
+    unexpected = DeferredDeviceShutdown(
+        app, history_bridge=IdleBridge(), device_core04_bridge=IdleBridge(),
+        close_resources=lambda: False,
+    )
+    assert not unexpected.wait_bounded_and_close(1)
+    assert not unexpected.complete
+    assert unexpected.state == "cleanup_failed"
 
 
 def _source_facts(root: Path):
@@ -450,7 +553,7 @@ def test_clear_snapshot_drift_cancel_and_confirmed_clear_are_verified():
             lab.close()
 
 
-def test_clear_worker_preflight_catches_same_summary_body_change_without_delete():
+def test_clear_confirmation_preflight_catches_same_summary_body_change_without_delete():
     with tempfile.TemporaryDirectory(prefix="knowledge-clear-content-race-") as tmp:
         lab = _lab(Path(tmp))
         try:
@@ -464,15 +567,37 @@ def test_clear_worker_preflight_catches_same_summary_body_change_without_delete(
                 connection.commit()
             finally:
                 connection.close()
-            assert lab.confirm_clear(str(preview["token"]))
-            future = lab._clear_future
-            assert future is not None
-            future.result(timeout=10)
-            assert not lab.finish_clear(future)
+            assert not lab.confirm_clear(str(preview["token"]))
+            assert lab._clear_future is None
             current = lab._service.get_note(note_id)
             assert current is not None and current.body == "after"
             assert lab.state == "conflict"
             assert not lab.unresolved
+        finally:
+            lab.close()
+
+
+def test_clear_worker_preflight_catches_note_added_after_confirm_before_worker_runs():
+    with tempfile.TemporaryDirectory(prefix="knowledge-clear-add-race-") as tmp:
+        lab = _lab(Path(tmp))
+        try:
+            _save(lab, title="已确认集合", body="合成正文")
+            preview = lab.prepare_clear()
+            original_submit = lab._executor.submit
+
+            def insert_then_submit(callback, *args, **kwargs):
+                lab._service.save_note("确认后新增", "合成内容", note_id="synthetic-added-after-confirm")
+                return original_submit(callback, *args, **kwargs)
+
+            lab._executor.submit = insert_then_submit
+            assert lab.confirm_clear(str(preview["token"]))
+            future = lab._clear_future
+            assert future is not None
+            assert future.result(timeout=10)["outcome"] == "changed_before_write"
+            assert not lab.finish_clear(future)
+            assert _private_count(lab) == 2
+            assert not lab.unresolved
+            assert "变化" in lab.status
         finally:
             lab.close()
 
@@ -930,7 +1055,7 @@ def test_two_layer_index_build_search_privacy_revoke_and_source_immutability():
                 if item.is_file()
             )
             build_started = time.perf_counter()
-            assert lab.start_index_build()
+            assert _start_index_build(lab)
             assert _wait_index_job(lab)
             build_ms = (time.perf_counter() - build_started) * 1000
             assert lab.index_status["state"] == "incomplete"  # invalid/oversize fixture is explicit
@@ -959,7 +1084,7 @@ def test_two_layer_index_build_search_privacy_revoke_and_source_immutability():
                 f"build_ms={build_ms:.3f} search_ms={search_ms:.3f} "
                 f"indexed_count={lab.index_status['fileCount']} state={lab.index_status['state']}"
             )
-            assert lab.revoke_index_body_consent()
+            assert _revoke_index_body(lab)
             assert _wait_index_job(lab)
             assert lab.index_status["state"] == "not_authorized"
             connection = sqlite3.connect(lab._database_path)
@@ -997,11 +1122,11 @@ def test_fixed_root_path_swap_blocked_and_first_layer_revoke_clears_cache():
                 tasks.store.get_file_directory(directory_id)["canonical_path"],
             ).casefold()
             assert _authorize_index_body(lab)
-            assert lab.start_index_build() and _wait_index_job(lab)
+            assert _start_index_build(lab) and _wait_index_job(lab)
             assert lab.search_index("夜航") and _wait_index_job(lab)
             assert any("子目录" in hit["relativePath"] for hit in lab.index_results)
 
-            assert lab.revoke_index_directory_search()
+            assert _revoke_index_directory(lab)
             assert _wait_index_job(lab)
             assert not lab.index_status["bodyAuthorized"]
             conn = sqlite3.connect(lab._database_path)
@@ -1015,7 +1140,7 @@ def test_fixed_root_path_swap_blocked_and_first_layer_revoke_clears_cache():
             assert _authorize_index_directory(lab, recursive=False)
             assert not lab.index_status["bodyAuthorized"]
             assert _authorize_index_body(lab)
-            assert lab.start_index_build() and _wait_index_job(lab)
+            assert _start_index_build(lab) and _wait_index_job(lab)
             assert lab.search_index("夜航") and _wait_index_job(lab)
             assert not lab.index_results
         finally:
@@ -1033,7 +1158,7 @@ def test_empty_and_oversize_fixed_roots_keep_distinct_bounded_states():
             assert lab.select_index_directory("empty")
             assert _authorize_index_directory(lab, "empty", recursive=False)
             assert _authorize_index_body(lab)
-            assert lab.start_index_build() and _wait_index_job(lab)
+            assert _start_index_build(lab) and _wait_index_job(lab)
             assert lab.index_status["state"] == "complete"
             assert lab.index_status["fileCount"] == 0
             assert lab.search_index("不存在") and _wait_index_job(lab)
@@ -1042,7 +1167,7 @@ def test_empty_and_oversize_fixed_roots_keep_distinct_bounded_states():
             assert lab.select_index_directory("briefs")
             assert _authorize_index_directory(lab, "briefs", recursive=False)
             assert _authorize_index_body(lab)
-            assert lab.start_index_build() and _wait_index_job(lab)
+            assert _start_index_build(lab) and _wait_index_job(lab)
             assert lab.index_status["state"] == "incomplete"
             assert lab.index_status["fileCount"] == 1
             assert lab.index_status["skippedCount"] >= 1
@@ -1072,7 +1197,7 @@ def test_index_cancellation_is_partial_and_stale_async_search_is_discarded():
                 return original_build(directory_id, user_requested=user_requested, cancel_event=cancel_event)
 
             lab._service.build_index = delayed_build
-            assert lab.start_index_build()
+            assert _start_index_build(lab)
             assert entered.wait(2)
             generation, queued_search = lab.begin_search("合成查询不入日志")
             assert queued_search is None and not lab._search_busy
@@ -1242,20 +1367,585 @@ def test_pk01_03_maximum_note_clear_measures_size_and_owner_thread_delay():
             confirm_heartbeat_ms = (confirm_heartbeat[0] - confirm_start) * 1000 if confirm_heartbeat else -1.0
             assert finished
             assert preview_heartbeat and confirm_heartbeat
+            owner_thread_matches = owner_thread == threading.get_ident()
+            print(
+                "PK01_03 measurement: notes=500 body_bytes=32768000 "
+                f"prepare_ms={preview_ms:.3f} prepare_heartbeat_delay_ms={preview_heartbeat_ms:.3f} "
+                f"confirm_submit_ms={confirm_ms:.3f} confirm_heartbeat_delay_ms={confirm_heartbeat_ms:.3f} "
+                f"worker_total_clear_ms={total_clear_ms:.3f} owner_thread_matches={owner_thread_matches} returned=500"
+            )
             assert confirm_ms < 100  # the large DELETE runs on the private worker
             connection = sqlite3.connect(lab._database_path)
             try:
                 assert connection.execute("SELECT COUNT(*) FROM flash_notes").fetchone()[0] == 0
             finally:
                 connection.close()
-            print(
-                "PK01_03 measurement: notes=500 body_bytes=32768000 "
-                f"prepare_ms={preview_ms:.3f} prepare_heartbeat_delay_ms={preview_heartbeat_ms:.3f} "
-                f"confirm_submit_ms={confirm_ms:.3f} confirm_heartbeat_delay_ms={confirm_heartbeat_ms:.3f} "
-                f"worker_total_clear_ms={total_clear_ms:.3f} owner_thread={owner_thread} returned=500"
-            )
         finally:
             lab.close()
 
 
 MAX_BODY_BYTES = 64 * 1024
+
+
+def _confirm_index_operation(lab: PersonalKnowledgeLabAdapter, preview_method: str,
+                             confirm_method: str) -> bool:
+    preview = getattr(lab, preview_method)()
+    assert preview and preview.get("token")
+    return bool(getattr(lab, confirm_method)(str(preview["token"])))
+
+
+def test_red_pk02_01_index_first_then_flash_uses_one_verified_private_database():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-index-first-") as tmp:
+        lab, store, tasks = _index_lab(Path(tmp))
+        try:
+            assert _authorize_index_directory(lab, recursive=True)
+            assert _authorize_index_body(lab)
+            assert lab.initialized
+            assert _start_index_build(lab) and _wait_index_job(lab)
+            assert lab.search_index("夜航") and _wait_index_job(lab)
+            assert lab.index_results
+            # The index service is used first. Flash notes must share only this
+            # explicitly initialized, path-protected private database.
+            assert _set_index_view_active(lab, False)
+            assert lab.activate()
+            note_id = _save(lab, title="索引后闪记", body="共享资料库记录")
+            assert _private_count(lab) == 1
+            assert lab._db_identity is not None
+            token = str(lab.rows[0]["token"])
+            assert lab.select_note(token)
+            lab.edit_draft(title="索引后闪记已编辑", body="编辑后的合成内容", tags=("索引后",))
+            edit_preview = lab.preview_save()
+            assert edit_preview and lab.confirm_save(str(edit_preview["token"]))
+            edited = lab._service.get_note(note_id)
+            assert edited and edited.title == "索引后闪记已编辑"
+            assert edited.body == "编辑后的合成内容"
+            token = str(lab.rows[0]["token"])
+            assert lab.select_note(token)
+            delete_preview = lab.prepare_delete()
+            assert delete_preview and lab.confirm_delete(str(delete_preview["token"]))
+            assert _private_count(lab) == 0
+            assert _set_index_view_active(lab, True)
+            assert lab.select_index_directory("research")
+            if lab.index_busy:
+                assert _wait_index_job(lab)
+            assert lab.index_status["bodyAuthorized"]
+            assert lab.search_index("夜航") and _wait_index_job(lab)
+            assert lab.index_results
+            directory_id = lab._index_directory_ids["research"]
+            connection = sqlite3.connect(lab._database_path)
+            try:
+                assert connection.execute("SELECT COUNT(*) FROM flash_notes").fetchone()[0] == 0
+                assert connection.execute(
+                    "SELECT COUNT(*) FROM directory_index_consents WHERE directory_id=?", (directory_id,),
+                ).fetchone()[0] == 1
+                assert connection.execute(
+                    "SELECT COUNT(*) FROM indexed_text_files WHERE directory_id=?", (directory_id,),
+                ).fetchone()[0] > 0
+            finally:
+                connection.close()
+        finally:
+            if lab._index_future is not None:
+                lab._index_future.result(timeout=20)
+                if lab._index_busy:
+                    lab.finish_index_job(lab._index_job_generation, lab._index_future)
+            lab._abandoned_for_close = True
+            lab.close()
+            store.close()
+
+
+def test_pk02_01_flash_first_and_repeated_alternation_keeps_shared_db_identity():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-flash-first-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        try:
+            assert lab.activate()
+            _save(lab, title="先有闪记", body="合成正文")
+            original_identity = lab._db_identity
+            assert original_identity is not None
+            assert _authorize_index_directory(lab, recursive=True)
+            assert _authorize_index_body(lab)
+            for index in range(3):
+                _save(lab, title=f"交替 {index}", body="共同私人数据库")
+                assert lab.select_index_directory("research")
+                if lab.index_busy:
+                    assert _wait_index_job(lab)
+                assert _start_index_build(lab) and _wait_index_job(lab)
+                assert lab._db_identity == original_identity
+            assert _private_count(lab) == 4
+        finally:
+            if lab._index_future is not None:
+                lab._index_future.result(timeout=20)
+                if lab._index_busy:
+                    lab.finish_index_job(lab._index_job_generation, lab._index_future)
+            if lab.unresolved:
+                lab.confirm_abandon_temporary_record()
+            lab.close()
+            store.close()
+
+
+def test_red_pk02_02_permission_revocation_after_worker_result_blocks_publication():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-publish-permission-") as tmp:
+        lab, store, tasks = _index_lab(Path(tmp))
+        try:
+            assert _authorize_index_directory(lab, recursive=True)
+            assert _authorize_index_body(lab)
+            assert _start_index_build(lab) and _wait_index_job(lab)
+            assert lab.search_index("夜航")
+            future = lab._index_future
+            generation = lab._index_job_generation
+            assert future is not None
+            future.result(timeout=20)  # worker has results; UI has not published them
+            directory_id = lab._index_directory_ids["research"]
+            tasks.set_file_directory_grant(
+                directory_id, "file.search", "filesystem.search", False,
+            )
+            assert not lab.finish_index_job(generation, future)
+            assert lab.index_results == ()
+            assert lab.index_status["state"] in {"blocked", "not_authorized", "unknown"}
+            connection = sqlite3.connect(lab._database_path)
+            try:
+                remaining_cache = int(connection.execute(
+                    "SELECT COUNT(*) FROM indexed_text_files WHERE directory_id=?", (directory_id,),
+                ).fetchone()[0])
+            finally:
+                connection.close()
+            assert remaining_cache > 0  # blocked access must not be mislabeled cache-cleared
+            assert "尚未清除" in str(lab.index_status["reason"])
+        finally:
+            if lab._index_future is not None:
+                lab._index_future.result(timeout=20)
+                if lab._index_busy:
+                    lab.finish_index_job(lab._index_job_generation, lab._index_future)
+            lab._abandoned_for_close = True
+            lab.close()
+            store.close()
+
+
+def test_red_pk02_02_body_consent_revocation_after_result_blocks_publication():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-publish-consent-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        try:
+            assert _authorize_index_directory(lab, recursive=True)
+            assert _authorize_index_body(lab)
+            assert _start_index_build(lab) and _wait_index_job(lab)
+            assert lab.search_index("夜航")
+            future = lab._index_future
+            generation = lab._index_job_generation
+            assert future is not None
+            future.result(timeout=20)  # worker has results; owner thread has not published
+            directory_id = lab._index_directory_ids["research"]
+            assert lab._service.disable_indexing(directory_id)
+            assert not lab.finish_index_job(generation, future)
+            assert lab.index_results == ()
+            assert lab.index_status["bodyAuthorized"] is False
+            assert "授权" in str(lab.status) or "阻止" in str(lab.status)
+        finally:
+            if lab._index_future is not None:
+                lab._index_future.result(timeout=20)
+                if lab._index_busy:
+                    lab.finish_index_job(lab._index_job_generation, lab._index_future)
+            lab._abandoned_for_close = True
+            lab.close()
+            store.close()
+
+
+def test_red_pk02_03_build_and_revoke_cannot_bypass_confirmation_tokens():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-token-gate-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        try:
+            assert _authorize_index_directory(lab, recursive=True)
+            assert _authorize_index_body(lab)
+            assert not lab.start_index_build()
+            assert not lab.index_busy
+            assert not lab.revoke_index_body_consent()
+            assert not lab.revoke_index_directory_search()
+            assert lab.index_status["bodyAuthorized"]
+        finally:
+            if lab._index_future is not None:
+                lab._index_future.result(timeout=20)
+                if lab._index_busy:
+                    lab.finish_index_job(lab._index_job_generation, lab._index_future)
+            if lab.unresolved:
+                lab.confirm_abandon_temporary_record()
+            lab.close()
+            store.close()
+
+
+def test_red_pk02_03_authorization_intent_expires_and_permission_change_invalidates_it():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-token-expiry-") as tmp:
+        lab, store, tasks = _index_lab(Path(tmp))
+        try:
+            assert _authorize_index_directory(lab, recursive=True)
+            preview = lab.preview_index_body_consent()
+            assert preview and preview["token"]
+            lab._index_intent["expiresAt"] = time.monotonic() - 1
+            assert not lab.confirm_index_body_consent(str(preview["token"]))
+            assert lab.index_status["bodyAuthorized"] is False
+
+            preview = lab.preview_index_body_consent()
+            assert preview and preview["token"]
+            directory_id = lab._index_directory_ids["research"]
+            connection = sqlite3.connect(lab._main_path)
+            try:
+                connection.execute(
+                    "UPDATE file_directory_grants SET recursive=0 WHERE directory_id=? AND permission='filesystem.search'",
+                    (directory_id,),
+                )
+                connection.commit()
+            finally:
+                connection.close()
+            assert not lab.confirm_index_body_consent(str(preview["token"]))
+            assert not lab.index_status["bodyAuthorized"]
+        finally:
+            lab._abandoned_for_close = True
+            lab.close()
+            store.close()
+
+
+def test_pk02_03_confirmation_is_invalid_after_leaving_and_reopening_index_tab():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-tab-token-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        try:
+            assert _authorize_index_directory(lab, recursive=True)
+            preview = lab.preview_index_body_consent()
+            assert preview and preview["token"]
+            assert lab.set_index_view_active(False)
+            assert lab.set_index_view_active(True)
+            assert not lab.confirm_index_body_consent(str(preview["token"]))
+            assert not lab.initialized
+            assert not lab.index_status["bodyAuthorized"]
+        finally:
+            if lab.unresolved:
+                lab.confirm_abandon_temporary_record()
+            lab.close()
+            store.close()
+
+
+def test_pk02_04_blocked_access_allows_only_confirmed_cache_cleanup_retry():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-cleanup-retry-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        try:
+            assert _authorize_index_directory(lab, recursive=True)
+            assert _authorize_index_body(lab)
+            assert _start_index_build(lab) and _wait_index_job(lab)
+            directory_id = lab._index_directory_ids["research"]
+            original_disable = lab._service.disable_indexing
+
+            def fail_cache_cleanup(_directory_id):
+                raise RuntimeError("synthetic cache cleanup failure")
+
+            lab._service.disable_indexing = fail_cache_cleanup
+            assert _revoke_index_directory(lab)
+            failed_future = lab._index_future
+            assert failed_future is not None
+            with pytest.raises(RuntimeError, match="synthetic cache cleanup failure"):
+                failed_future.result(timeout=20)
+            assert not lab.finish_index_job(lab._index_job_generation, failed_future)
+            assert lab.unresolved
+            assert lab.index_cleanup_retry_available
+            assert not lab.index_status["bodyAuthorized"]
+            assert "访问已阻止" in lab.index_status["reason"]
+            assert "仍存在" in lab.index_status["reason"]
+            connection = sqlite3.connect(lab._database_path)
+            try:
+                assert connection.execute(
+                    "SELECT COUNT(*) FROM indexed_text_files WHERE directory_id=?", (directory_id,),
+                ).fetchone()[0] > 0
+            finally:
+                connection.close()
+
+            lab._service.disable_indexing = original_disable
+            preview = lab.preview_index_cleanup_retry()
+            assert preview and preview["token"] and preview["clearsCache"]
+            assert lab.confirm_index_cleanup_retry(str(preview["token"]))
+            assert _wait_index_job(lab)
+            assert not lab.unresolved
+            connection = sqlite3.connect(lab._database_path)
+            try:
+                assert connection.execute(
+                    "SELECT COUNT(*) FROM indexed_text_files WHERE directory_id=?", (directory_id,),
+                ).fetchone()[0] == 0
+            finally:
+                connection.close()
+        finally:
+            if lab._index_future is not None:
+                _drain_index_future(lab)
+            if lab.unresolved:
+                lab.confirm_abandon_temporary_record()
+            lab.close()
+            store.close()
+
+
+def test_pk02_01_private_database_replacement_after_index_use_fails_closed():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-db-identity-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        try:
+            assert _authorize_index_directory(lab, recursive=True)
+            assert _authorize_index_body(lab)
+            original_identity = lab._db_identity
+            assert original_identity is not None
+            database = lab._database_path
+            replacement = Path(tmp) / "synthetic-replacement.sqlite3"
+            replacement.write_bytes(database.read_bytes())
+            os.replace(replacement, database)
+            assert not lab.activate()
+            assert lab._db_identity == original_identity
+            assert lab.state == "blocked", f"state={lab.state}; status={lab.status}"
+            assert "身份" in lab.status or "不安全" in lab.status
+        finally:
+            if lab.unresolved:
+                lab.confirm_abandon_temporary_record()
+            lab.close()
+            store.close()
+
+
+def test_red_pk02_01_directory_guard_rejects_preexisting_heterogeneous_rows():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-heterogeneous-directory-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        try:
+            connection = sqlite3.connect(lab._main_path)
+            try:
+                connection.execute("DROP TRIGGER v2_kc02_index_insert_guard")
+                connection.execute("DROP TRIGGER v2_kc02_index_path_guard")
+                connection.execute("DROP TRIGGER v2_kc02_index_delete_guard")
+                connection.execute(
+                    """INSERT INTO file_directories(
+                         display_path,canonical_path,directory_identity_json,enabled,created_at_utc,updated_at_utc
+                       ) VALUES(?,?,?,?,?,?)""",
+                    ("synthetic outsider", str(Path(tmp) / "outside"), "{}", 1, "t", "t"),
+                )
+                connection.commit()
+            finally:
+                connection.close()
+            with pytest.raises(KnowledgeLabError):
+                lab._install_fixed_directory_guards()
+            assert lab._index_directory_ids == {}
+        finally:
+            lab._abandoned_for_close = True
+            lab.close()
+            store.close()
+
+
+def test_red_pk02_01_directory_guard_rejects_spoofed_existing_trigger_definition():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-trigger-spoof-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        try:
+            connection = sqlite3.connect(lab._main_path)
+            try:
+                connection.execute("DROP TRIGGER v2_kc02_index_insert_guard")
+                connection.execute(
+                    """CREATE TRIGGER v2_kc02_index_insert_guard
+                       BEFORE INSERT ON file_directories
+                       BEGIN SELECT RAISE(IGNORE); END"""
+                )
+                connection.commit()
+            finally:
+                connection.close()
+            with pytest.raises(KnowledgeLabError):
+                lab._install_fixed_directory_guards()
+        finally:
+            lab._abandoned_for_close = True
+            lab.close()
+            store.close()
+
+
+def test_red_pk02_01_directory_guard_blocks_cross_connection_identity_id():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-trigger-cross-connection-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        try:
+            assert _authorize_index_directory(lab, recursive=True)
+            alias = "research"
+            directory_id = lab._index_directory_ids[alias]
+            connection = sqlite3.connect(lab._main_path)
+            try:
+                row = connection.execute(
+                    "SELECT display_path,canonical_path,directory_identity_json FROM file_directories WHERE id=?",
+                    (directory_id,),
+                ).fetchone()
+                assert row is not None
+                with pytest.raises(sqlite3.IntegrityError):
+                    connection.execute(
+                        "UPDATE file_directories SET id=id+1000 WHERE id=?", (directory_id,),
+                    )
+                    connection.commit()
+            finally:
+                connection.close()
+        finally:
+            lab._abandoned_for_close = True
+            lab.close()
+            store.close()
+
+
+def test_red_pk02_01_directory_guard_blocks_cross_connection_replace():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-trigger-replace-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        try:
+            assert _authorize_index_directory(lab, recursive=True)
+            directory_id = lab._index_directory_ids["research"]
+            connection = sqlite3.connect(lab._main_path)
+            try:
+                row = connection.execute(
+                    "SELECT display_path,canonical_path,directory_identity_json FROM file_directories WHERE id=?",
+                    (directory_id,),
+                ).fetchone()
+                assert row is not None
+                with pytest.raises(sqlite3.IntegrityError):
+                    connection.execute(
+                        "REPLACE INTO file_directories(id,display_path,canonical_path,directory_identity_json,enabled,created_at_utc,updated_at_utc) "
+                        "VALUES(?,?,?,?,1,'t','t')",
+                        (directory_id + 1000, *row),
+                    )
+                    connection.commit()
+            finally:
+                connection.close()
+        finally:
+            lab._abandoned_for_close = True
+            lab.close()
+            store.close()
+
+
+def test_red_pk02_01_directory_guard_blocks_cross_connection_wrong_identity_insert():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-trigger-identity-insert-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        try:
+                # A valid fixed path paired with a false identity must also be rejected.
+                other_root = lab._index_roots["empty"]
+                connection = sqlite3.connect(lab._main_path)
+                try:
+                    with pytest.raises(sqlite3.IntegrityError):
+                        connection.execute(
+                            """INSERT INTO file_directories(display_path,canonical_path,directory_identity_json,enabled,created_at_utc,updated_at_utc)
+                               VALUES(?,?,?,1,'t','t')""",
+                            (str(other_root), str(other_root), "{\"device\":-1,\"inode\":-1}"),
+                        )
+                        connection.commit()
+                finally:
+                    connection.close()
+        finally:
+            lab._abandoned_for_close = True
+            lab.close()
+            store.close()
+
+
+def test_red_pk02_01_directory_authorization_rejects_stored_root_identity_mismatch():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-root-identity-mismatch-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        try:
+            assert _authorize_index_directory(lab, recursive=True)
+            directory_id = lab._index_directory_ids["research"]
+            connection = sqlite3.connect(lab._main_path)
+            try:
+                connection.execute(
+                    "DROP TRIGGER v2_kc02_index_path_guard"
+                )
+                connection.execute(
+                    "UPDATE file_directories SET directory_identity_json=? WHERE id=?",
+                    ('{"device":-1,"inode":-1}', directory_id),
+                )
+                connection.commit()
+            finally:
+                connection.close()
+            with pytest.raises(KnowledgeLabError):
+                lab._authorized_directory_id("research")
+        finally:
+            lab._abandoned_for_close = True
+            lab.close()
+            store.close()
+
+
+def test_red_pk02_04_unknown_index_operation_cannot_switch_target_or_be_cleared_by_other_target():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-unknown-target-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        try:
+            assert _authorize_index_directory(lab, recursive=True)
+            assert _authorize_index_body(lab)
+            original = lab._service.build_index
+
+            def commit_then_raise(directory_id, *, user_requested=False, cancel_event=None):
+                original(directory_id, user_requested=user_requested, cancel_event=cancel_event)
+                raise RuntimeError("synthetic post-commit readback failure")
+
+            lab._service.build_index = commit_then_raise
+            assert _start_index_build(lab)
+            future = lab._index_future
+            generation = lab._index_job_generation
+            assert future is not None
+            try:
+                future.result(timeout=20)
+            except RuntimeError:
+                pass  # The synthetic V1 wrapper committed, then failed its readback receipt.
+            assert not lab.finish_index_job(generation, future)
+            assert lab.unresolved
+            unresolved = getattr(lab, "_index_unknown_operation", None)
+            assert unresolved and unresolved["alias"] == "research"
+            assert not lab.select_index_directory("empty")
+            assert lab.index_selected_alias == "research"
+            assert not lab.verify_index_state()
+            assert lab.unresolved
+            assert getattr(lab, "_index_unknown_operation", None) == unresolved
+        finally:
+            _drain_index_future(lab)
+            if lab.unresolved:
+                lab.confirm_abandon_temporary_record()
+            lab.close()
+            store.close()
+
+
+def test_red_pk02_04_completed_but_unverified_worker_blocks_close_and_temp_cleanup():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-close-unverified-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        database = lab._database_path
+        try:
+            assert _authorize_index_directory(lab, recursive=True)
+            assert _authorize_index_body(lab)
+            assert _start_index_build(lab)
+            future = lab._index_future
+            assert future is not None
+            future.result(timeout=20)
+            assert not lab.shutdown_ready
+            assert not lab.close()
+            assert not lab._closed
+            assert database.exists()
+            assert lab.unresolved
+        finally:
+            if lab._index_future is not None:
+                lab._index_future.result(timeout=20)
+                if lab._index_busy:
+                    lab.finish_index_job(lab._index_job_generation, lab._index_future)
+            if lab.unresolved:
+                lab.confirm_abandon_temporary_record()
+            if not lab._closed:
+                lab.close()
+            store.close()
+
+
+def test_red_pk01_delete_noop_does_not_hide_same_summary_body_change():
+    with tempfile.TemporaryDirectory(prefix="knowledge-fix01-delete-facts-") as tmp:
+        lab = _lab(Path(tmp))
+        try:
+            assert lab.activate()
+            _save(lab, title="身份不变", body="原始合成正文")
+            token = str(lab.rows[0]["token"])
+            assert lab.select_note(token)
+            preview = lab.prepare_delete()
+            assert preview and preview["token"]
+            original_delete = lab._service.delete_note
+
+            def mutate_body_then_noop(note_id):
+                connection = sqlite3.connect(lab._database_path)
+                try:
+                    connection.execute("UPDATE flash_notes SET body='外部合成变化' WHERE note_id=?", (note_id,))
+                    connection.commit()
+                finally:
+                    connection.close()
+                return False
+
+            lab._service.delete_note = mutate_body_then_noop
+            assert not lab.confirm_delete(str(preview["token"]))
+            assert lab.unresolved
+            assert lab._unknown_intent is not None
+            assert lab._uncertain_receipt == {"kind": "delete", "outcome": "returned_false"}
+            assert original_delete is not None
+        finally:
+            if lab.unresolved:
+                lab.confirm_abandon_temporary_record()
+            lab.close()

@@ -180,3 +180,12 @@ MMLR 顺序：
 - V1 应用回归 107 与 102 项对照：107 基线比 102 基线多五项 `test_window_switch_qml.py`，完整列表见 `v2/app/evidence/KNOWLEDGE_CORE02_APP_SCOPE_RECONCILIATION.md`；本批采用闭合的 33 模块 V2 与明确安全 V1 白名单，既有 APP 历史结果不冲销。
 - MMLR：Model=隔离 SQLite、V1 服务及授权/身份/恢复状态程序验证 PASS（限此范围）；Material=索引标签和状态/确认接线有 QML 自动测试，人工观感 PARTIAL；Lighting=授权缺失、拒绝/撤回、取消、部分、陈旧、未知状态有程序证据；Rendering=真实可见窗口/鼠标键盘/DPI/截图 `NOT_RUN`。
 - V03B 继续 `UNRESOLVED`，FILE-CORE03 继续 `LOCKED`；其余长期产品责任和个人技能阶段均未开始。
+
+## KNOWLEDGE-CORE02-FIX01 更新（2026-11-20）
+
+- 仅收口现有私人闪记/固定合成目录索引：修复授权字段与 V1 搜索权限事实的对应、共享私库首次身份登记和安全读取；搜索结果在发布前重新核对授权、正文同意、目录身份与操作代次；索引/授权/撤权/清缓存走针对当前对象的一次性确认；未决操作锚点不能通过切换目录解除，并阻止不安全关闭及提前清资源。
+- 四项 PK02 疑点均先在固定合成目录/隔离 SQLite、真实 V1 `PersonalKnowledgeService` 链路中加入回归复现；15 项失败、2 项既有安全行为通过。最终知识模块 57 PASS/1 SKIP；完整 V2 显式清单 472 项（465 PASS/7 SKIP）。变更和 RED/GREEN 见 `v2/construction/KNOWLEDGE_CORE02_FIX01_REPORT.md` 与本批脱敏证据。
+- 测试安全清单复核纠正：旧标题误报 33 模块，文件实际逐项列出 34；FIX01 另加入 QML 合约与子进程 guard 测试，最终显式清单 36 个模块。TK-INCIDENT-01 的 4 个 Tk 测试函数/7 个参数用例继续排除；V1 白名单逐模块测试并只运行 18 个非 Tk 导航节点。
+- 回归：应用安全 102 PASS/2 SKIP；V1 272 PASS/5 SKIP；V09 50 PASS/30 SKIP；`compileall` PASS。跳过限 Windows 对合成硬链接/符号链接夹具的策略拒绝和 V09 已有 Windows 原生探针契约，逐项日志在报告中引用。
+- MMLR：Model 在受控隔离 DB、真实 V1 服务与任务令牌/未知恢复状态上有自动证据；Material/Lighting 有 QML 合约和程序反馈证据，人工观感仍未验；Rendering 与真实窗口、鼠标键盘、截图/DPI 均 `NOT_RUN`。稳定 43 个 UI ID 完整且唯一，未新增责任。
+- 遗留：不声称任意外部进程/多进程 CAS、正式私人数据、真实 GUI、异常强杀后持久恢复或正式产品长期运行已验证。V1 冻结；V03B 仍 `UNRESOLVED`，FILE-CORE03 仍 `LOCKED`；不进入 FIX02/下一模块。

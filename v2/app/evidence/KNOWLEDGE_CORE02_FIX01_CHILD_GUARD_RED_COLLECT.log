@@ -1,0 +1,4 @@
+v2/app/tests/test_knowledge_core02_safety.py::test_reviewed_subprocess_run_shape_allows_only_one_matching_popen
+
+1 test collected in 0.04s
+EXIT_CODE=0

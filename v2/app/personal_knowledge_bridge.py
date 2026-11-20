@@ -77,6 +77,14 @@ class PersonalKnowledgeBridge(QObject):
     def indexBusy(self) -> bool:
         return bool(self._adapter and self._adapter.index_busy)
 
+    @Property(bool, notify=changed)
+    def indexUnresolved(self) -> bool:
+        return bool(self._adapter and self._adapter.index_unresolved)
+
+    @Property(bool, notify=changed)
+    def indexCleanupRetryAvailable(self) -> bool:
+        return bool(self._adapter and self._adapter.index_cleanup_retry_available)
+
     @Property(str, notify=changed)
     def indexQuery(self) -> str:
         return self._adapter.index_query if self._adapter else ""
@@ -239,6 +247,18 @@ class PersonalKnowledgeBridge(QObject):
         self._start_index_poll()
         return bool(result)
 
+    @Slot(result="QVariantMap")
+    def previewIndexBuild(self) -> dict[str, object]:
+        result = self._safe_call(self._adapter.preview_index_build) if self._adapter else {}
+        self.changed.emit()
+        return dict(result or {})
+
+    @Slot(str, result=bool)
+    def confirmIndexBuild(self, token: str) -> bool:
+        result = self._safe_call(lambda: self._adapter.confirm_index_build(token)) if self._adapter else False
+        self._start_index_poll()
+        return bool(result)
+
     @Slot(result=bool)
     def cancelIndexBuild(self) -> bool:
         result = self._safe_call(self._adapter.cancel_index_build) if self._adapter else False
@@ -251,9 +271,27 @@ class PersonalKnowledgeBridge(QObject):
         self._start_index_poll()
         return bool(result)
 
+    @Slot(str, result=bool)
+    def setIndexQuery(self, query: str) -> bool:
+        result = self._safe_call(lambda: self._adapter.set_index_query(query)) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
     @Slot(result=bool)
     def revokeIndexBodyConsent(self) -> bool:
         result = self._safe_call(self._adapter.revoke_index_body_consent) if self._adapter else False
+        self._start_index_poll()
+        return bool(result)
+
+    @Slot(result="QVariantMap")
+    def previewIndexBodyRevoke(self) -> dict[str, object]:
+        result = self._safe_call(self._adapter.preview_index_body_revoke) if self._adapter else {}
+        self.changed.emit()
+        return dict(result or {})
+
+    @Slot(str, result=bool)
+    def confirmIndexBodyRevoke(self, token: str) -> bool:
+        result = self._safe_call(lambda: self._adapter.confirm_index_body_revoke(token)) if self._adapter else False
         self._start_index_poll()
         return bool(result)
 
@@ -261,6 +299,36 @@ class PersonalKnowledgeBridge(QObject):
     def revokeIndexDirectorySearch(self) -> bool:
         result = self._safe_call(self._adapter.revoke_index_directory_search) if self._adapter else False
         self._start_index_poll()
+        return bool(result)
+
+    @Slot(result="QVariantMap")
+    def previewIndexDirectoryRevoke(self) -> dict[str, object]:
+        result = self._safe_call(self._adapter.preview_index_directory_revoke) if self._adapter else {}
+        self.changed.emit()
+        return dict(result or {})
+
+    @Slot(str, result=bool)
+    def confirmIndexDirectoryRevoke(self, token: str) -> bool:
+        result = self._safe_call(lambda: self._adapter.confirm_index_directory_revoke(token)) if self._adapter else False
+        self._start_index_poll()
+        return bool(result)
+
+    @Slot(result="QVariantMap")
+    def previewIndexCleanupRetry(self) -> dict[str, object]:
+        result = self._safe_call(self._adapter.preview_index_cleanup_retry) if self._adapter else {}
+        self.changed.emit()
+        return dict(result or {})
+
+    @Slot(str, result=bool)
+    def confirmIndexCleanupRetry(self, token: str) -> bool:
+        result = self._safe_call(lambda: self._adapter.confirm_index_cleanup_retry(token)) if self._adapter else False
+        self._start_index_poll()
+        return bool(result)
+
+    @Slot(bool, result=bool)
+    def setIndexViewActive(self, active: bool) -> bool:
+        result = self._safe_call(lambda: self._adapter.set_index_view_active(active)) if self._adapter else False
+        self.changed.emit()
         return bool(result)
 
     @Slot(result=bool)

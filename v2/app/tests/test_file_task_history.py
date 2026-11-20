@@ -796,17 +796,7 @@ class FileTaskHistoryAdapterTests(unittest.TestCase):
             ("--dev-isolated-db",),
             ("--dev-isolated-db", "--dev-plan-lab"),
         )
-        script = f'''\
-import sys
-sys.path[:0] = [{str(APP_ROOT)!r}, {str(V1_SOURCE)!r}]
-from unittest.mock import patch
-from PySide6.QtGui import QGuiApplication
-import main
-with patch.object(QGuiApplication, "exec", return_value=0):
-    assert main.main() == 0
-assert "domain.file_task_history" not in sys.modules
-print("non_file_mode_history_adapter_import=ABSENT")
-'''
+        script = APP_ROOT / "evidence" / "knowledge_core02_children" / "non_file_mode_import.py"
         for flags in modes:
             with self.subTest(flags=flags):
                 environment = os.environ.copy()
@@ -817,39 +807,15 @@ print("non_file_mode_history_adapter_import=ABSENT")
                     "PYTHONIOENCODING": "utf-8",
                 })
                 result = subprocess.run(
-                    [sys.executable, "-c", script, *flags],
+                    [sys.executable, str(script), *flags],
                     cwd=REPOSITORY_ROOT, env=environment, capture_output=True,
-                    text=True, encoding="utf-8", timeout=30,
+                    text=True, encoding="utf-8", timeout=30, shell=False,
                 )
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertIn("non_file_mode_history_adapter_import=ABSENT", result.stdout)
 
     def test_explicit_file_lab_initializes_history_bridge_without_execution_slots(self):
-        script = f'''\
-import sys
-sys.path[:0] = [{str(APP_ROOT)!r}, {str(V1_SOURCE)!r}]
-from unittest.mock import patch
-from PySide6.QtGui import QGuiApplication
-from PySide6.QtQml import QQmlApplicationEngine
-import main
-original_load = QQmlApplicationEngine.load
-def inspect_context(engine, *args):
-    result = original_load(engine, *args)
-    history = engine.rootContext().contextProperty("fileTaskHistory")
-    assert history.enabled
-    assert history.entries == []
-    assert not hasattr(history, "execute")
-    assert not hasattr(history, "approve")
-    assert "domain.file_task_history" in sys.modules
-    return result
-with (
-    patch.object(sys, "argv", ["main.py", "--dev-isolated-db", "--dev-file-lab"]),
-    patch.object(QGuiApplication, "exec", return_value=0),
-    patch.object(QQmlApplicationEngine, "load", inspect_context),
-):
-    assert main.main() == 0
-print("explicit_file_lab_history_bridge=PASS")
-'''
+        script = APP_ROOT / "evidence" / "knowledge_core02_children" / "file_lab_history_bridge.py"
         environment = os.environ.copy()
         environment.update({
             "QT_QPA_PLATFORM": "offscreen",
@@ -858,8 +824,9 @@ print("explicit_file_lab_history_bridge=PASS")
             "PYTHONIOENCODING": "utf-8",
         })
         result = subprocess.run(
-            [sys.executable, "-c", script], cwd=REPOSITORY_ROOT,
+            [sys.executable, str(script)], cwd=REPOSITORY_ROOT,
             env=environment, capture_output=True, text=True, encoding="utf-8", timeout=30,
+            shell=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("explicit_file_lab_history_bridge=PASS", result.stdout)

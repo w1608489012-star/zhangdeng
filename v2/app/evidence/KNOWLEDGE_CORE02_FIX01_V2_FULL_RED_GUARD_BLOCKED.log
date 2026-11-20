@@ -1,0 +1,56 @@
+..................................s...s................................. [ 15%]
+...........................................................ss.......s... [ 30%]
+........................................................................ [ 46%]
+.....................................s..............F....F.............. [ 61%]
+....................s..................F.......................F........ [ 76%]
+.......................F................................................ [ 92%]
+....................................                                     [100%]
+================================== FAILURES ===================================
+_ FileTaskHistoryAdapterTests.test_explicit_file_lab_initializes_history_bridge_without_execution_slots _
+v2\app\tests\test_file_task_history.py:826: in test_explicit_file_lab_initializes_history_bridge_without_execution_slots
+    result = subprocess.run(
+[LOCAL_PATH] in run
+    with Popen(*popenargs, **kwargs) as process:
+v2\app\evidence\knowledge_core02_test_safety.py:222: in __init__
+    raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E   RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+_ FileTaskHistoryAdapterTests.test_non_file_modes_do_not_import_the_file_history_adapter _
+v2\app\tests\test_file_task_history.py:809: in test_non_file_modes_do_not_import_the_file_history_adapter
+    result = subprocess.run(
+[LOCAL_PATH] in run
+    with Popen(*popenargs, **kwargs) as process:
+v2\app\evidence\knowledge_core02_test_safety.py:222: in __init__
+    raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E   RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+____ test_pk01_03_maximum_note_clear_measures_size_and_owner_thread_delay _____
+v2\app\tests\test_personal_knowledge_lab.py:1377: in test_pk01_03_maximum_note_clear_measures_size_and_owner_thread_delay
+    assert confirm_ms < 100  # the large DELETE runs on the private worker
+E   assert 112.31300001963973 < 100
+---------------------------- Captured stdout call -----------------------------
+PK01_03 measurement: notes=500 body_bytes=32768000 prepare_ms=105.467 prepare_heartbeat_delay_ms=105.486 confirm_submit_ms=112.313 confirm_heartbeat_delay_ms=112.426 worker_total_clear_ms=514.821 owner_thread_matches=True returned=500
+_ PlanPreviewTests.test_default_main_import_does_not_load_v1_service_package __
+v2\app\tests\test_plan_preview.py:335: in test_default_main_import_does_not_load_v1_service_package
+    result = subprocess.run(
+[LOCAL_PATH] in run
+    with Popen(*popenargs, **kwargs) as process:
+v2\app\evidence\knowledge_core02_test_safety.py:222: in __init__
+    raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E   RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+_ ProductIntegrationModeTests.test_explicit_file_lab_initializes_the_search_and_rename_adapters _
+v2\app\tests\test_product_integration.py:67: in test_explicit_file_lab_initializes_the_search_and_rename_adapters
+    result = subprocess.run(
+[LOCAL_PATH] in run
+    with Popen(*popenargs, **kwargs) as process:
+v2\app\evidence\knowledge_core02_test_safety.py:222: in __init__
+    raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E   RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_explicit_file_lab_initializes_history_bridge_without_execution_slots
+FAILED v2/app/tests/test_file_task_history.py::FileTaskHistoryAdapterTests::test_non_file_modes_do_not_import_the_file_history_adapter
+FAILED v2/app/tests/test_personal_knowledge_lab.py::test_pk01_03_maximum_note_clear_measures_size_and_owner_thread_delay
+FAILED v2/app/tests/test_plan_preview.py::PlanPreviewTests::test_default_main_import_does_not_load_v1_service_package
+FAILED v2/app/tests/test_product_integration.py::ProductIntegrationModeTests::test_explicit_file_lab_initializes_the_search_and_rename_adapters
+5 failed, 456 passed, 7 skipped in 231.80s (0:03:51)
+EXIT_CODE=1
+
+

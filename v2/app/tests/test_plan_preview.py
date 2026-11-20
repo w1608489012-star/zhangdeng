@@ -334,7 +334,7 @@ class PlanPreviewTests(unittest.TestCase):
         ]
         result = subprocess.run(
             command, cwd=APP_ROOT, env=environment, capture_output=True,
-            text=True, encoding="utf-8", timeout=15,
+            text=True, encoding="utf-8", timeout=15, shell=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "0")

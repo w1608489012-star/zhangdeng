@@ -56,37 +56,23 @@ class ProductIntegrationModeTests(unittest.TestCase):
         self.assertEqual(incompatible.exception.code, 2)
 
     def test_explicit_file_lab_initializes_the_search_and_rename_adapters(self):
-        script = f'''\
-import sys
-sys.path.insert(0, {str(APP_ROOT)!r})
-sys.path.insert(0, {str(V1_SOURCE)!r})
-import main
-from PySide6.QtGui import QGuiApplication
-from unittest.mock import patch
-from domain.file_search import FileSearchAdapter
-from domain.file_rename_preview import FileRenamePreviewAdapter
-with (
-    patch.object(sys, "argv", ["main.py", "--dev-isolated-db", "--dev-file-lab"]),
-    patch.object(QGuiApplication, "exec", return_value=0),
-    patch("domain.file_search.FileSearchAdapter", wraps=FileSearchAdapter) as search_factory,
-    patch("domain.file_rename_preview.FileRenamePreviewAdapter", wraps=FileRenamePreviewAdapter) as rename_factory,
-):
-    result = main.main()
-    assert result == 0, result
-    search_factory.assert_called_once()
-    rename_factory.assert_called_once()
-print("isolated_file_lab_initialization=PASS")
-'''
+        script = APP_ROOT / "evidence" / "knowledge_core02_children" / "file_lab_adapter_init.py"
         environment = os.environ.copy()
-        environment["QT_QPA_PLATFORM"] = "offscreen"
+        environment.update({
+            "QT_QPA_PLATFORM": "offscreen",
+            "QT_QUICK_BACKEND": "software",
+            "PYTHONUTF8": "0",
+            "PYTHONIOENCODING": "utf-8",
+        })
         result = subprocess.run(
-            [sys.executable, "-c", script],
+            [sys.executable, str(script)],
             cwd=REPOSITORY_ROOT,
             env=environment,
             capture_output=True,
             text=True,
             encoding="utf-8",
             timeout=30,
+            shell=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("isolated_file_lab_initialization=PASS", result.stdout)

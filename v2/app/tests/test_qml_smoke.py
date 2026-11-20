@@ -18,6 +18,7 @@ from plan_preview_bridge import PlanPreviewBridge
 from workspace_history_bridge import WorkspaceHistoryBridge
 from workspace_core_bridge import WorkspaceCoreBridge
 from device_core04_bridge import DeviceCore04Bridge
+from personal_knowledge_bridge import PersonalKnowledgeBridge
 
 
 APP_ROOT = Path(__file__).resolve().parents[1]
@@ -45,12 +46,14 @@ class QmlShellSmokeTests(unittest.TestCase):
         self.plan_preview = PlanPreviewBridge()
         self.workspace_history = WorkspaceHistoryBridge()
         self.device_core04 = DeviceCore04Bridge(None)
+        self.personal_knowledge = PersonalKnowledgeBridge(None)
         self.engine.rootContext().setContextProperty("shell", self.bridge)
         self.engine.rootContext().setContextProperty("workspaceCore", self.workspace_core)
         self.engine.rootContext().setContextProperty("commandNav", self.command_nav)
         self.engine.rootContext().setContextProperty("planPreview", self.plan_preview)
         self.engine.rootContext().setContextProperty("workspaceHistory", self.workspace_history)
         self.engine.rootContext().setContextProperty("deviceCore04", self.device_core04)
+        self.engine.rootContext().setContextProperty("personalKnowledge", self.personal_knowledge)
         self.engine.addImportPath(str(APP_ROOT / "qml"))
         self.engine.load(QML_FILE.as_uri())
         self.assertTrue(
@@ -70,6 +73,7 @@ class QmlShellSmokeTests(unittest.TestCase):
         self.engine.deleteLater()
         self.workspace_core.close()
         self.device_core04.shutdown()
+        self.personal_knowledge.close()
         QCoreApplication.processEvents()
 
     def find(self, name):
@@ -121,6 +125,16 @@ class QmlShellSmokeTests(unittest.TestCase):
             if item.property("highlighted"):
                 selected.append(route)
         self.assertEqual(selected, ["apps"])
+
+    def test_personal_knowledge_route_loads_confirmation_controls_without_lab_access(self):
+        self.bridge.navigate("personal-knowledge")
+        QCoreApplication.processEvents()
+        QTest.qWait(20)
+        self.find("personalKnowledgePage")
+        self.find("knowledgeModeTabs")
+        self.find("knowledgeIndexAuthorizationDialog")
+        self.assertFalse(self.personal_knowledge.enabled)
+        self.assertFalse(self.find("buildKnowledgeIndex").property("enabled"))
 
     def test_apps_page_exposes_second_level_running_window_entry(self):
         self.bridge.navigate("apps")

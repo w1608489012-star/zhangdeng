@@ -188,7 +188,8 @@ class _IsolatedResource:
             return
         # Worker owners must finish before the store or temporary root can go away.
         for callback in reversed(self._closers):
-            callback()
+            if callback() is False:
+                raise RuntimeError("an isolated resource owner refused to close")
         self.closed = True
         try:
             self.store.close()

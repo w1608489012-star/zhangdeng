@@ -68,7 +68,8 @@ class DeferredDeviceShutdown(QObject):
                 and self.resources_ready()):
             self._timer.stop()
             try:
-                self.close_resources()
+                if self.close_resources() is False:
+                    raise RuntimeError("an isolated resource owner refused to close")
             except Exception:
                 self._failed = True
                 self.changed.emit()
@@ -94,7 +95,8 @@ class DeferredDeviceShutdown(QObject):
         if not (history_stopped and core04_stopped and self.resources_ready()):
             return False
         try:
-            self.close_resources()
+            if self.close_resources() is False:
+                raise RuntimeError("an isolated resource owner refused to close")
         except Exception:
             self._failed = True
             self.changed.emit()

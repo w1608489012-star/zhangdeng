@@ -1,0 +1,14 @@
+........................................................................ [ 25%]
+........................................................................ [ 51%]
+.........ss................................................s..........s. [ 77%]
+...............................s.............................            [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] [SYNTHETIC_TEMP] 当前平台不能临时设置进程时区
+SKIPPED [1] [SYNTHETIC_TEMP] 当前平台不能临时设置进程时区
+SKIPPED [1] [SYNTHETIC_TEMP] Windows API behavior is covered by the deferred Windows 11 SOP
+SKIPPED [1] [SYNTHETIC_TEMP] Windows native API behavior is deferred to final real-device testing
+SKIPPED [1] [SYNTHETIC_TEMP] 当前测试环境不允许创建符号链接
+272 passed, 5 skipped in 47.45s
+
+
+
