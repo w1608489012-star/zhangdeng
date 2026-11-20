@@ -160,5 +160,5 @@ MMLR 顺序：
 
 - APP-CORE01—04 的隔离应用目录/预览/替身执行/固定窗口任务链进行了有限收口。BUG-01/02/03a/03b/05、BUG-04/06/07、UI-01 与 HYG-01 的逐项状态及证据见 `v2/construction/APP_CORE_CLOSURE01_REPORT.md`。不增加功能模块或改变视觉路线。
 - V2 全量 401 PASS/6 SKIP；APP01—04+收口定向 107 PASS/2 SKIP；V1 指定回归 244 PASS/6 SKIP；V09 50 PASS/30 SKIP。可见 GUI、真实程序启动、真实窗口扫描/切换均 NOT_RUN。
-- 指定 V1 回归比前次记载多 1 个 skip，当前环境缺少 Tk `ttk/button.tcl`；不安装系统依赖。APP04 定向报告计数 37 应校正为 36。
+- 指定 V1 回归本次为 244 PASS/6 SKIP；6 项分别为 2 项 Tk 导航测试因环境找不到可用 tk.tcl、2 项时区适用性测试和 2 项延期 Windows 原生行为测试；不安装或修补系统依赖。APP04 定向报告计数 37 应校正为 36。
 - APP03/04 非门禁 804 项历史结果（22 FAIL/767 PASS/15 SKIP）仍为未归因责任；不纳入本次 V2 回归计数。V03B 保持 UNRESOLVED，FILE-CORE03 保持 LOCKED；PERF-01、RISK-01 继续延期。

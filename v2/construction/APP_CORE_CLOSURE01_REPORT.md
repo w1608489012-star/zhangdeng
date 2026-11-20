@@ -55,7 +55,7 @@ GitHub API 在施工开始前核实 `v2-app-core-closure01` 指向任务书提�
 | closure GREEN | 21 PASS，exit 0 | 完整新增收口专项。 |
 | APP01—04 + closure 定向 | 107 PASS / 2 SKIP，exit 0（共 109 项） | 两项仅因当前 Windows 策略拒绝合成硬链接/符号链接夹具而 skip。 |
 | V2 全量 | 401 PASS / 6 SKIP，exit 0（共 407 项） | 较原 380 PASS/6 SKIP 基线净增 21 个收口测试；6 个 skip 为受限 Windows 硬链接/符号链接夹具，不隐去。 |
-| 指定 V1 相关 13 个模块 | 244 PASS / 6 SKIP，exit 0（共 250 项） | 比既有 245/5 多 1 个 skip：当前环境缺少 Tk `ttk/button.tcl`，另有 2 个时区适用性 skip 和 2 个明确延期的 Windows 原生行为 skip；未安装/补装。V1 文件 SHA 无变化。 |
+| 指定 V1 相关 13 个模块 | 244 PASS / 6 SKIP，exit 0（共 250 项） | 与既有 245 PASS/5 SKIP 记录相比，本次为 244/6。6 项跳过分别为 2 项 Tk 导航测试（运行环境找不到可用 tk.tcl）、2 项时区适用性测试及 2 项延期 Windows 原生行为测试；未安装或修补 Tk。V1 源码与测试 SHA 无变化。 |
 | 正确 V09 专项干净副本 | 50 PASS / 30 SKIP，exit 0（共 80 项） | 30 项标明仅 POSIX 或非 Windows 的实验在 Windows skip。 |
 | `compileall v2/app` | PASS，exit 0 | 使用 Python 3.12.4。 |
 | 43 项稳定 UI ID | PASS | 43 个，唯一，顺序 1–43，与基线一致。 |
