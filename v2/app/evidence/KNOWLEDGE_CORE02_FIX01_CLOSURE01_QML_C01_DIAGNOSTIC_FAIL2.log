@@ -1,0 +1,37 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ QmlShellSmokeTests.test_closure01_qml_directory_scope_change_and_duplicate_are_verified _
+v2\app\tests\test_qml_smoke.py:436: in test_closure01_qml_directory_scope_change_and_duplicate_are_verified
+    self._wait_index_idle()
+v2\app\tests\test_qml_smoke.py:194: in _wait_index_idle
+    self.assertFalse(
+E   AssertionError: True is not false : index job did not settle: kind=build, future_done=False, timer_active=True
+E   v2-knowledge_0:
+E     File "[LOCAL_PATH] line 1030, in _bootstrap
+E       self._bootstrap_inner()
+E     File "[LOCAL_PATH] line 1073, in _bootstrap_inner
+E       self.run()
+E     File "[LOCAL_PATH] line 1010, in run
+E       self._target(*self._args, **self._kwargs)
+E     File "[LOCAL_PATH] line 92, in _worker
+E       work_item.run()
+E     File "[LOCAL_PATH] line 58, in run
+E       result = self.fn(*self.args, **self.kwargs)
+E     File "[LOCAL_PATH] line 1227, in <lambda>
+E       "build", lambda: self._service.build_index(
+E     File "[LOCAL_PATH] line 967, in build_index
+E       consent = self._consent_row(connection, directory_id, current_root)
+E     File "[LOCAL_PATH] line 686, in _consent_row
+E       current_root, current_identity = validate_authorized_directory(str(root))
+E     File "[LOCAL_PATH] line 364, in validate_authorized_directory
+E       normalized = _windows_long_path(path) if os.name == "nt" else path
+E     File "[LOCAL_PATH] line 213, in _windows_long_path
+E       kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+E     File "[LOCAL_PATH] line 379, in __init__
+E       self._handle = _dlopen(self._name, mode)
+E   
+E   locations=[{'normalized': '[LOCAL_PATH] 'path': '[LOCAL_PATH]
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_closure01_qml_directory_scope_change_and_duplicate_are_verified
+1 failed in 18.72s
+

@@ -1949,3 +1949,191 @@ def test_red_pk01_delete_noop_does_not_hide_same_summary_body_change():
             if lab.unresolved:
                 lab.confirm_abandon_temporary_record()
             lab.close()
+
+
+def _closure01_private_index_snapshot(lab: PersonalKnowledgeLabAdapter, directory_id: int):
+    connection = sqlite3.connect(lab._database_path)
+    try:
+        consent = connection.execute(
+            """SELECT state,consent_recursive,first_layer_audit_id
+               FROM directory_index_consents WHERE directory_id=?""",
+            (directory_id,),
+        ).fetchone()
+        cache = connection.execute(
+            """SELECT COUNT(*),COALESCE(SUM(file_size),0),
+                      SUM(CASE WHEN instr(relative_path,'/')>0 OR instr(relative_path,char(92))>0 THEN 1 ELSE 0 END)
+               FROM indexed_text_files WHERE directory_id=?""",
+            (directory_id,),
+        ).fetchone()
+        return {
+            "consent": consent,
+            "cache_rows": int(cache[0]),
+            "cache_bytes": int(cache[1]),
+            "nested_rows": int(cache[2] or 0),
+        }
+    finally:
+        connection.close()
+
+
+def test_red_closure01_first_layer_scope_changes_keep_v1_consent_in_known_state():
+    """V1 may preserve root consent while shrinking recursive authorization."""
+    with tempfile.TemporaryDirectory(prefix="knowledge-closure01-scope-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        try:
+            assert _authorize_index_directory(lab, "research", recursive=True)
+            assert _authorize_index_body(lab)
+            assert _start_index_build(lab) and _wait_index_job(lab)
+            directory_id = lab._index_directory_ids["research"]
+            before = _closure01_private_index_snapshot(lab, directory_id)
+            assert before["consent"] is not None
+            assert before["nested_rows"] > 0
+
+            preview = lab.preview_index_directory_authorization("research", False)
+            assert preview and preview["token"]
+            assert lab.confirm_index_directory_authorization(str(preview["token"])), lab.status
+            assert not lab.unresolved
+            narrowed = _closure01_private_index_snapshot(lab, directory_id)
+            assert narrowed["consent"] is not None
+            assert int(narrowed["consent"][1]) == 0
+            assert narrowed["nested_rows"] == 0
+            assert lab.index_status["bodyAuthorized"] is True
+            assert lab.index_status["state"] == "incomplete"
+
+            # Re-expansion is a valid first-layer change but must not revive
+            # the old recursive body-consent scope.
+            preview = lab.preview_index_directory_authorization("research", True)
+            assert preview and preview["token"]
+            assert lab.confirm_index_directory_authorization(str(preview["token"])), lab.status
+            assert not lab.unresolved
+            expanded = _closure01_private_index_snapshot(lab, directory_id)
+            assert expanded["consent"] is not None
+            assert int(expanded["consent"][1]) == 0
+            assert expanded["nested_rows"] == 0
+
+            # A fresh, explicit body-consent cycle may restore recursive scope.
+            assert _authorize_index_body(lab)
+            assert _start_index_build(lab) and _wait_index_job(lab)
+            before_duplicate = _closure01_private_index_snapshot(lab, directory_id)
+            assert int(before_duplicate["consent"][1]) == 1
+            assert before_duplicate["nested_rows"] > 0
+
+            # V1 records a duplicate grant and safely reduces the old recursive
+            # consent rather than treating the valid update as an unknown write.
+            preview = lab.preview_index_directory_authorization("research", True)
+            assert preview and preview["token"]
+            assert lab.confirm_index_directory_authorization(str(preview["token"])), lab.status
+            assert not lab.unresolved
+            duplicate = _closure01_private_index_snapshot(lab, directory_id)
+            assert duplicate["consent"] is not None
+            assert int(duplicate["consent"][1]) == 0
+            assert duplicate["nested_rows"] == 0
+        finally:
+            if lab._index_future is not None:
+                lab._index_future.result(timeout=20)
+                if lab._index_busy:
+                    lab.finish_index_job(lab._index_job_generation, lab._index_future)
+            if lab.unresolved:
+                lab.confirm_abandon_temporary_record()
+            lab.close()
+            store.close()
+
+
+def test_red_closure01_old_search_result_is_rejected_after_v1_consent_cycle():
+    """A returned V1 result must not survive revoke, cache purge and re-consent."""
+    with tempfile.TemporaryDirectory(prefix="knowledge-closure01-search-cycle-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        try:
+            assert _authorize_index_directory(lab, "research", recursive=True)
+            assert _authorize_index_body(lab)
+            assert _start_index_build(lab) and _wait_index_job(lab)
+            assert lab.search_index("夜航")
+            future = lab._index_future
+            generation = lab._index_job_generation
+            assert future is not None
+            worker_result = future.result(timeout=20)
+            assert worker_result.hits and any("夜航" in hit.snippet for hit in worker_result.hits)
+
+            directory_id = lab._index_directory_ids["research"]
+            assert lab._service.disable_indexing(directory_id)
+            lab._service.enable_indexing(directory_id, user_confirmed=True)
+            after_cycle = _closure01_private_index_snapshot(lab, directory_id)
+            assert after_cycle["consent"] is not None
+            assert str(after_cycle["consent"][0]) == "never"
+            assert after_cycle["cache_rows"] == 0
+
+            assert not lab.finish_index_job(generation, future)
+            assert lab.index_results == ()
+            assert "旧" in lab.status or "授权周期" in lab.status or "授权" in lab.status
+            assert lab.index_status["bodyAuthorized"] is False
+        finally:
+            if lab._index_future is not None:
+                lab._index_future.result(timeout=20)
+                if lab._index_busy:
+                    lab.finish_index_job(lab._index_job_generation, lab._index_future)
+            if lab.unresolved:
+                lab.confirm_abandon_temporary_record()
+            lab.close()
+            store.close()
+
+
+def test_red_closure01_reconsent_invalidates_confirmation_without_cache_difference():
+    """Private DB data-version change must invalidate even an otherwise equal token snapshot."""
+    with tempfile.TemporaryDirectory(prefix="knowledge-closure01-token-cycle-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        try:
+            assert _authorize_index_directory(lab, "research", recursive=True)
+            assert _authorize_index_body(lab)
+            directory_id = lab._index_directory_ids["research"]
+            before = _closure01_private_index_snapshot(lab, directory_id)
+            assert before["consent"] is not None and before["cache_rows"] == 0
+            preview = lab.preview_index_body_consent()
+            assert preview and preview["token"]
+            assert lab._service.disable_indexing(directory_id)
+            lab._service.enable_indexing(directory_id, user_confirmed=True)
+            after = _closure01_private_index_snapshot(lab, directory_id)
+            assert after["consent"] is not None and after["cache_rows"] == 0
+
+            calls = []
+            original = lab._service.enable_indexing
+
+            def counted_enable(target_id, *, user_confirmed=False):
+                calls.append((target_id, user_confirmed))
+                return original(target_id, user_confirmed=user_confirmed)
+
+            lab._service.enable_indexing = counted_enable
+            assert not lab.confirm_index_body_consent(str(preview["token"]))
+            assert calls == []
+            assert lab._index_intent == {}
+        finally:
+            if lab.unresolved:
+                lab.confirm_abandon_temporary_record()
+            lab.close()
+            store.close()
+
+
+def test_red_closure01_stale_confirmation_and_cancel_do_not_clear_replacement():
+    with tempfile.TemporaryDirectory(prefix="knowledge-closure01-stale-token-") as tmp:
+        lab, store, _tasks = _index_lab(Path(tmp))
+        try:
+            assert _authorize_index_directory(lab, "research", recursive=True)
+            preview_a = lab.preview_index_body_consent()
+            assert preview_a and preview_a["token"]
+            token_a = str(preview_a["token"])
+            assert lab.cancel_index_confirmation(token_a)
+
+            preview_b = lab.preview_index_body_consent()
+            assert preview_b and preview_b["token"]
+            token_b = str(preview_b["token"])
+            assert token_b != token_a
+            assert not lab.confirm_index_body_consent(token_a)
+            assert lab._index_intent.get("token") == token_b
+            assert not lab.cancel_index_confirmation(token_a)
+            assert lab._index_intent.get("token") == token_b
+            assert lab.confirm_index_body_consent(token_b)
+            assert lab._index_intent == {}
+            assert lab.index_status["bodyAuthorized"] is True
+        finally:
+            if lab.unresolved:
+                lab.confirm_abandon_temporary_record()
+            lab.close()
+            store.close()

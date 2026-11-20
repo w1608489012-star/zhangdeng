@@ -1,0 +1,6 @@
+
+2 tests collected in 0.25s
+ERROR: not found: [LOCAL_PATH]
+(no name '[LOCAL_PATH] in any of [<Module v2/app/tests/test_personal_knowledge_lab.py>])
+
+

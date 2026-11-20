@@ -189,3 +189,10 @@ MMLR 顺序：
 - 回归：应用安全 102 PASS/2 SKIP；V1 272 PASS/5 SKIP；V09 50 PASS/30 SKIP；`compileall` PASS。跳过限 Windows 对合成硬链接/符号链接夹具的策略拒绝和 V09 已有 Windows 原生探针契约，逐项日志在报告中引用。
 - MMLR：Model 在受控隔离 DB、真实 V1 服务与任务令牌/未知恢复状态上有自动证据；Material/Lighting 有 QML 合约和程序反馈证据，人工观感仍未验；Rendering 与真实窗口、鼠标键盘、截图/DPI 均 `NOT_RUN`。稳定 43 个 UI ID 完整且唯一，未新增责任。
 - 遗留：不声称任意外部进程/多进程 CAS、正式私人数据、真实 GUI、异常强杀后持久恢复或正式产品长期运行已验证。V1 冻结；V03B 仍 `UNRESOLVED`，FILE-CORE03 仍 `LOCKED`；不进入 FIX02/下一模块。
+
+## KNOWLEDGE-CORE02-FIX01-CLOSURE01 更新（2026-11-20）
+
+- 本次只处理 C01–C03：使用真实 V1 目录登记、正文同意和搜索接口与临时隔离 SQLite 修复授权收窄后合法保留的同意状态；短命只读 `data_version` 观察连接拒绝跨撤权/重授权周期发布旧搜索命中或消费旧确认；迟到的 A 确认/取消回调不再触及新确认 B。
+- 验证：7 项 C01–C03 域及 QML 程序交互 RED→GREEN；未知状态保护专项 3 PASS；知识域 61 PASS/1 SKIP；V2 472 PASS/7 SKIP；应用安全 102 PASS/2 SKIP；明确 V1 白名单 272 PASS/5 SKIP；V09 50 PASS/30 SKIP。完整运行及失败中间证据见 `v2/app/evidence/KNOWLEDGE_CORE02_FIX01_CLOSURE01_*`。初次无意包含的 7 个 Tk 节点均由安全 guard 阻止，未创建窗口；随后按四项排除规则重跑 277 个已批准节点。
+- MMLR：Model 在固定合成目录、真实 V1 服务与隔离 SQLite 上 PASS；Material 保持原设置与页面路线，QML 对话框/bridge 程序操作 PARTIAL；Lighting 的有效范围、旧授权周期、迟到令牌与未知锁反馈通过定向测试 PASS；Rendering/真实可见 GUI `NOT_RUN`。
+- 43 UI 稳定 ID 保持完整；仅更新 #18/#19 的测试计数与收尾证据。仍不覆盖任意多进程 CAS、正式私人资料、真实 GUI或强杀进程后的持久恢复。V1 冻结；V03B `UNRESOLVED`，FILE-CORE03 `LOCKED`。本收尾结束后停止，不启动 FIX02 或其他模块。

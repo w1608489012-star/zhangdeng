@@ -97,7 +97,20 @@ MMLR 代号承接 43 项矩阵：W=隔离工作空间链；N=快捷导航；F=�
 | PK01-02 私人库关闭与在途线程保护 | `personal_knowledge_lab.py`、`personal_knowledge_bridge.py`、`main.py`、`deferred_device_shutdown.py`、`App.qml` | 已实现待验 | 覆盖草稿/未决操作保护、单 worker 排空、延后资源关闭；真实异常退出及可见关闭流程未验 |
 | PK01-03 最大规模清空性能 | `test_personal_knowledge_lab.py::test_pk01_03_maximum_note_clear_measures_size_and_owner_thread_delay` | 已实测，保留线程开销风险 | 合成 500 条 × 65,536 字节=32,768,000 字节；预览约 131.014 ms，确认提交约 19.301 ms，异步清空加读回约 439.837 ms；该数字仅为当前测试环境程序测量 |
 | #19 固定合成资料正文索引与双层授权 | `personal_knowledge_lab.py`、`personal_knowledge_bridge.py`、`qml/pages/PersonalKnowledgePage.qml`；复用 V1 PersonalKnowledgeService | 已实现待验（合成目录范围） | 第一层目录搜索授权与第二层正文索引同意分离；覆盖 scope 收窄/恢复、撤权/缓存清理、路径替换、取消/部分结果与陈旧异步响应。真实资料、GUI、正式数据均 NOT_RUN |
-| 白名单回归与 TK-INCIDENT-01 边界 | `v2/app/evidence/KNOWLEDGE_CORE02_FIX01_TEST_SAFETY_MANIFEST.md`、`knowledge_core02_test_safety.py` 及回归日志 | 已执行明示范围 | FIX01 显式白名单 V2 472 collected：465 PASS/7 SKIP；应用安全 102 PASS/2 SKIP；V1 272 PASS/5 SKIP；V09 50 PASS/30 SKIP。4 个 Tk 测试函数/7 参数实例显式排除；真实可见 GUI NOT_RUN |
+| 白名单回归与 TK-INCIDENT-01 边界 | `v2/app/evidence/KNOWLEDGE_CORE02_FIX01_TEST_SAFETY_MANIFEST.md`、CLOSURE01 安全清单、`knowledge_core02_test_safety.py` 及回归日志 | 已执行明示范围 | CLOSURE01 V2 479 collected：472 PASS/7 SKIP；应用安全 102 PASS/2 SKIP；V1 正确白名单 277 collected：272 PASS/5 SKIP；V09 80 collected：50 PASS/30 SKIP。首次 284 节点 V1 尝试由 guard 阻断 7 个 Tk 用例，未创建窗口；其余 Tk 节点明确排除。真实可见 GUI NOT_RUN |
+
+## KNOWLEDGE-CORE02-FIX01-CLOSURE01（2026-11-20）
+
+| 收尾项 | 实现及证据 | 状态与边界 |
+|---|---|---|
+| C01 V1 目录范围与正文同意 | `personal_knowledge_lab.py::_index_facts`、`confirm_index_directory_authorization`；真实 V1 `register_file_directory`、`index_status`；嵌套缓存、递归收窄/扩展与重复登记测试 | 已实现且验证：合法保留正文同意不再误判未知；按 V1 实际有效范围核验 consent scope 与嵌套缓存。只限固定合成目录/隔离 SQLite |
+| C02 授权周期与异步结果 | 短期只读 SQLite `data_version` 观察配合授权范围、first-layer audit 与数据库身份快照；工作线程返回后和发布前复核；token 确认同样受变化观察保护 | 已实现且验证：撤权、清缓存、重新同意后拒绝旧 worker 命中与旧 token；不持有持续事务，不新增 schema。不能宣称任意进程 CAS |
+| C03 旧确认回调 | `_consume_index_intent` 对非当前 token/操作类型无副作用；只清除当前有效但已过期或过时的确认；QML bridge 实际 token 回调测试 | 已实现且验证：A 的迟到确认/取消不清除 B，B 可继续消费；QML 为 offscreen 程序性交互 |
+| 未知状态恢复保护 | `test_red_pk02_04_unknown_index_operation_cannot_switch_target_or_be_cleared_by_other_target`、`test_red_pk02_04_completed_but_unverified_worker_blocks_close_and_temp_cleanup`、`test_pk02_04_blocked_access_allows_only_confirmed_cache_cleanup_retry` | 3 PASS；原对象未核验锁不会被无关状态或目标切换解除 |
+| CLOSURE01 回归 | 7 项定向 RED→GREEN；知识域 62 collected（61 PASS/1 SKIP）；V2 479 collected（472 PASS/7 SKIP）；应用安全 102/2；V1 277 collected（272/5）；V09 80 collected（50/30） | 日志、失败尝试和跳过原因见本批 evidence 与 FIX01 原因日志；真实 GUI NOT_RUN |
+| 三层验收状态 | Model：真实 V1 服务/隔离 SQLite/权限范围事实 PASS（限定范围）；Material：QML 既有对话框交互程序证据 PARTIAL；Lighting：旧令牌、授权周期和未知锁状态有隔离测试 PASS；Rendering：没有真实窗口/截图/DPI | 不更换界面路线，不改变 V1，不声称正式资料、多进程或可见 GUI 已验收 |
+
+43 个稳定 UI ID 原样保留，本批只更新 #18/#19 的证据与测试计数；V03B 继续 `UNRESOLVED`，FILE-CORE03 继续 `LOCKED`。
 
 - #18 继续为部分实现：闪记及固定合成索引子链已接入，不包含剪贴板、真实资料迁移或个人技能模板。#19 的 `已实现待验` 只表示固定合成资料功能，不代表生产资料索引。
 - 本批 Rendering、真实 Windows 键鼠/DPI/截图均 `NOT_RUN`；V03B 继续 `UNRESOLVED`，FILE-CORE03 继续 `LOCKED`。既有设备、应用和 UI 遗留责任不销账。

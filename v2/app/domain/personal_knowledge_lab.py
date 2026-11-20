@@ -131,10 +131,14 @@ class PersonalKnowledgeLabAdapter:
         self._index_query = ""
         self._index_view_active = False
         self._index_intent: dict[str, object] = {}
+        self._index_intent_watch: sqlite3.Connection | None = None
+        self._index_intent_watch_version: int | None = None
         self._index_unresolved = False
         self._index_unknown_operation: dict[str, object] | None = None
         self._index_active_operation: dict[str, object] | None = None
         self._index_job_auth_version: tuple[object, ...] | None = None
+        self._index_job_watch: sqlite3.Connection | None = None
+        self._index_job_watch_version: int | None = None
         self._index_future: Future | None = None
         self._index_busy = False
         self._index_generation = 0
@@ -487,6 +491,7 @@ class PersonalKnowledgeLabAdapter:
         audit_version = 0
         directory_enabled = False
         search_authorized = False
+        search_recursive = False
         if self._tasks is not None:
             try:
                 audit_version = int(self._tasks.store.connection.execute(
@@ -515,11 +520,19 @@ class PersonalKnowledgeLabAdapter:
                     directory_enabled = bool(
                         row and row["enabled"]
                         and str(row["canonical_path"]) == str(root.resolve(strict=True))
+                        and str(row["display_path"]) == str(root.resolve(strict=True))
+                        and str(row["directory_identity_json"]) == self._expected_directory_identity_json(alias)
                     )
                     search_authorized = bool(
                         directory_enabled and any(
                             str(item[0]) == "file.search" and str(item[1]) == "filesystem.search"
                             and bool(item[2]) for item in grants
+                        )
+                    )
+                    search_recursive = bool(
+                        search_authorized and any(
+                            str(item[0]) == "file.search" and str(item[1]) == "filesystem.search"
+                            and bool(item[2]) and bool(item[3]) for item in grants
                         )
                     )
             except BaseException:
@@ -528,40 +541,140 @@ class PersonalKnowledgeLabAdapter:
         status = None
         cache_rows = 0
         cache_bytes = 0
+        nested_cache_rows = 0
+        consent_facts: tuple[object, ...] | None = None
         if directory_id is not None and store_exists:
             try:
                 if search_authorized:
                     status = self._service.index_status(directory_id)
                 connection = sqlite3.connect(self._database_path, timeout=1.0)
                 try:
+                    connection.execute("BEGIN")
+                    consent = connection.execute(
+                        """SELECT canonical_path,directory_identity_json,state,consent_recursive,
+                                  first_layer_audit_id,indexed_at_utc,file_count,text_bytes
+                           FROM directory_index_consents WHERE directory_id=?""",
+                        (directory_id,),
+                    ).fetchone()
                     cached = connection.execute(
                         "SELECT COUNT(*),COALESCE(SUM(file_size),0) FROM indexed_text_files WHERE directory_id=?",
                         (directory_id,),
                     ).fetchone()
                     cache_rows, cache_bytes = int(cached[0]), int(cached[1])
+                    nested_cache_rows = int(connection.execute(
+                        """SELECT COUNT(*) FROM indexed_text_files WHERE directory_id=?
+                           AND (instr(relative_path,'/')>0 OR instr(relative_path,char(92))>0)""",
+                        (directory_id,),
+                    ).fetchone()[0])
+                    if consent is not None:
+                        if (str(consent[0]) != str(root.resolve(strict=True))
+                                or str(consent[1]) != self._expected_directory_identity_json(alias)):
+                            raise KnowledgeLabError(
+                                "consent_identity", "正文授权目录身份无法核验；正文访问保持阻止。",
+                            )
+                        consent_facts = tuple(consent[2:])
+                    elif cache_rows:
+                        raise KnowledgeLabError(
+                            "consent_missing", "发现没有正文授权依据的索引缓存；正文访问保持阻止。",
+                        )
                 finally:
+                    try:
+                        connection.rollback()
+                    except sqlite3.Error:
+                        pass
                     connection.close()
                 self._capture_database_identity()
             except BaseException:
                 raise KnowledgeLabError("index_read", "正文授权或缓存状态暂时无法核验；资料操作已阻止。") from None
-        body_authorized = status is not None
+        body_authorized = status is not None and consent_facts is not None
+        consent_recursive = bool(consent_facts and consent_facts[1])
+        consent_authorization_version = (
+            (consent_recursive, int(consent_facts[2])) if consent_facts is not None else None
+        )
+        if body_authorized:
+            if (consent_recursive and not search_recursive) or (not consent_recursive and nested_cache_rows):
+                raise KnowledgeLabError(
+                    "consent_scope", "正文授权范围或缓存超出当前目录权限；正文访问保持阻止。",
+                )
+        elif status is not None or (consent_facts is not None and search_authorized):
+            raise KnowledgeLabError(
+                "consent_mismatch", "V1 正文授权与隔离数据库事实不一致；正文访问保持阻止。",
+            )
         permission_version = (audit_version, directory_id, directory_enabled, grants)
+        private_identity = self._db_identity if store_exists else None
         auth_version = (
             alias, root_identity, permission_version, search_authorized, body_authorized,
+            search_recursive, consent_authorization_version, private_identity,
         )
         return {
             "alias": alias, "root_identity": root_identity,
             "directory_id": directory_id, "directory_enabled": directory_enabled,
             "search_authorized": search_authorized, "body_authorized": body_authorized,
+            "search_recursive": search_recursive, "consent_recursive": consent_recursive,
+            "consent_facts": consent_facts, "nested_cache_rows": nested_cache_rows,
+            "private_identity": private_identity,
             "permission_version": permission_version, "auth_version": auth_version,
             "body_state": str(status.state) if status is not None else "not_authorized",
             "cache_rows": cache_rows, "cache_bytes": cache_bytes,
         }
 
+    def _open_private_watch(self) -> tuple[sqlite3.Connection | None, int | None]:
+        """Open a short-lived read-only data-version watch without holding a transaction."""
+        if not os.path.lexists(self._database_path):
+            return None, None
+        self._assert_store_path()
+        connection = None
+        try:
+            uri = f"{self._database_path.resolve(strict=True).as_uri()}?mode=ro"
+            connection = sqlite3.connect(uri, uri=True, timeout=0.5)
+            connection.execute("PRAGMA query_only=ON")
+            version = int(connection.execute("PRAGMA data_version").fetchone()[0])
+            return connection, version
+        except BaseException:
+            if connection is not None:
+                connection.close()
+            raise KnowledgeLabError(
+                "index_watch", "私人授权变化暂时无法观察；本次操作已安全阻止。",
+            ) from None
+
+    @staticmethod
+    def _watch_changed(connection: sqlite3.Connection | None, baseline: int | None) -> bool:
+        if connection is None:
+            return baseline is not None
+        if baseline is None:
+            return True
+        try:
+            return int(connection.execute("PRAGMA data_version").fetchone()[0]) != baseline
+        except BaseException:
+            return True
+
+    def _clear_index_intent(self) -> None:
+        connection = self._index_intent_watch
+        self._index_intent_watch = None
+        self._index_intent_watch_version = None
+        self._index_intent = {}
+        if connection is not None:
+            try:
+                connection.close()
+            except sqlite3.Error:
+                pass
+
+    def _clear_index_job_watch(self) -> None:
+        connection = self._index_job_watch
+        self._index_job_watch = None
+        self._index_job_watch_version = None
+        if connection is not None:
+            try:
+                connection.close()
+            except sqlite3.Error:
+                pass
+
     def _new_index_intent(self, kind: str, operation: str, alias: str, **public) -> dict[str, object]:
         if (not self._index_view_active or not alias or alias != self._index_selected_alias):
             raise KnowledgeLabError("intent_target", "请先选择操作对应的固定合成目录。")
         facts = self._index_facts(alias)
+        self._clear_index_intent()
+        watch, watch_version = self._open_private_watch()
         intent = {
             "token": secrets.token_urlsafe(32), "kind": kind, "alias": alias,
             "label": {"research": "研究资料", "briefs": "项目摘录", "empty": "空目录演练"}[alias],
@@ -573,24 +686,31 @@ class PersonalKnowledgeLabAdapter:
             "_auth_version": facts["auth_version"],
             "_cache_rows": facts["cache_rows"],
             "_cache_bytes": facts["cache_bytes"],
+            "_private_identity": facts["private_identity"],
             **public,
         }
         self._index_intent = intent
+        self._index_intent_watch = watch
+        self._index_intent_watch_version = watch_version
         return self.index_confirmation
 
     def _consume_index_intent(self, token: str, kind: str) -> tuple[dict[str, object], dict[str, object]] | None:
         intent = self._index_intent
-        if (not self._index_view_active or not token or token != intent.get("token") or intent.get("kind") != kind
-                or time.monotonic() > float(intent.get("expiresAt", 0.0))
+        if not self._index_view_active or not token or token != intent.get("token"):
+            # A delayed callback from an older dialog must never clear a newer intent.
+            return None
+        if intent.get("kind") != kind:
+            return None
+        if (time.monotonic() > float(intent.get("expiresAt", 0.0))
                 or int(intent.get("_selection_generation", -1)) != self._index_generation
                 or str(intent.get("alias", "")) != self._index_selected_alias):
-            self._index_intent = {}
+            self._clear_index_intent()
             self._status = "本次资料操作确认已过期、对象变化或已使用；没有继续操作。"
             return None
         try:
             facts = self._index_facts(str(intent["alias"]))
         except KnowledgeLabError as exc:
-            self._index_intent = {}
+            self._clear_index_intent()
             self._status = exc.public_message
             return None
         if (facts["root_identity"] != intent.get("_root_identity")
@@ -598,11 +718,13 @@ class PersonalKnowledgeLabAdapter:
                 or facts["permission_version"] != intent.get("_permission_version")
                 or facts["auth_version"] != intent.get("_auth_version")
                 or facts["cache_rows"] != intent.get("_cache_rows")
-                or facts["cache_bytes"] != intent.get("_cache_bytes")):
-            self._index_intent = {}
+                or facts["cache_bytes"] != intent.get("_cache_bytes")
+                or facts["private_identity"] != intent.get("_private_identity")
+                or self._watch_changed(self._index_intent_watch, self._index_intent_watch_version)):
+            self._clear_index_intent()
             self._status = "目录身份或权限版本已变化；本次确认失效，没有执行资料操作。"
             return None
-        self._index_intent = {}
+        self._clear_index_intent()
         return dict(intent), facts
 
     @property
@@ -711,7 +833,7 @@ class PersonalKnowledgeLabAdapter:
             self._status = "原目录仍有未核验操作；已阻止切换，需回到原对象完成只读复核。"
             return False
         if alias != self._index_selected_alias:
-            self._index_intent = {}
+            self._clear_index_intent()
             self._index_generation += 1
             self._index_results.clear()
             self._index_query = ""
@@ -771,7 +893,7 @@ class PersonalKnowledgeLabAdapter:
         self._assert_not_busy()
         self._assert_mutation_allowed()
         if not self._index_view_active:
-            self._index_intent = {}
+            self._clear_index_intent()
             self._status = "本地资料索引页已关闭；旧确认已失效。"
             return False
         consumed = self._consume_index_intent(token, "directory")
@@ -801,13 +923,29 @@ class PersonalKnowledgeLabAdapter:
             self._index_directory_ids[alias] = directory_id
             self._index_selected_alias = alias
             post = self._index_facts(alias)
-            if not post["search_authorized"] or post["body_authorized"]:
-                raise KnowledgeLabError("authorization_readback", "目录权限或正文隔离回读不一致。")
-            self._index_status = {
-                "state": "first_layer_only", "bodyAuthorized": False,
-                "fileCount": 0, "textBytes": 0,
-                "reason": "目录搜索权限已登记；读取正文仍需第二次单独授权。",
-            }
+            if not post["search_authorized"]:
+                raise KnowledgeLabError("authorization_readback", "目录搜索权限提交后未能回读。")
+            if post["body_authorized"]:
+                if ((post["consent_recursive"] and not post["search_recursive"])
+                        or (not post["consent_recursive"] and int(post["nested_cache_rows"]))):
+                    raise KnowledgeLabError("authorization_readback", "V1 正文范围或缓存超出当前目录权限。")
+                self._index_status = {
+                    "state": str(post["body_state"]), "bodyAuthorized": True,
+                    "fileCount": int(post["cache_rows"]), "textBytes": int(post["cache_bytes"]),
+                    "reason": (
+                        "目录权限已更新；V1 保留正文同意，并将有效范围限制在目录第一层。"
+                        if not post["consent_recursive"] else
+                        "目录权限已更新；正文同意、有效范围和缓存已按 V1 结果回读。"
+                    ),
+                }
+            else:
+                if int(post["cache_rows"]):
+                    raise KnowledgeLabError("authorization_readback", "目录授权调整后仍有无正文同意依据的缓存。")
+                self._index_status = {
+                    "state": "first_layer_only", "bodyAuthorized": False,
+                    "fileCount": 0, "textBytes": 0,
+                    "reason": "目录搜索权限已登记；读取正文仍需第二次单独授权。",
+                }
             self._settle_index_operation(anchor, {"outcome": "registered", "directoryId": directory_id}, post)
             self._index_results.clear()
             self._status = "第一层目录搜索权限已登记；正文索引仍关闭，来源文件未读取。"
@@ -847,7 +985,7 @@ class PersonalKnowledgeLabAdapter:
         self._assert_not_busy()
         self._assert_mutation_allowed()
         if not self._index_view_active:
-            self._index_intent = {}
+            self._clear_index_intent()
             self._status = "本地资料索引页已关闭；旧确认已失效。"
             return False
         consumed = self._consume_index_intent(token, "body")
@@ -894,7 +1032,7 @@ class PersonalKnowledgeLabAdapter:
     def cancel_index_confirmation(self, token: str) -> bool:
         self._assert_owner()
         if token and token == self._index_intent.get("token"):
-            self._index_intent = {}
+            self._clear_index_intent()
             self._status = "已取消确认；授权和正文索引均未改变。"
             return True
         return False
@@ -917,7 +1055,7 @@ class PersonalKnowledgeLabAdapter:
         if self._index_view_active == active:
             return True
         self._index_view_active = active
-        self._index_intent = {}
+        self._clear_index_intent()
         if not active:
             self._index_results.clear()
             self._index_query = ""
@@ -949,6 +1087,8 @@ class PersonalKnowledgeLabAdapter:
         self, kind: str, callback, *, cancel_event: threading.Event | None = None,
         auth_version: tuple[object, ...] | None = None,
         operation: dict[str, object] | None = None,
+        watch: sqlite3.Connection | None = None,
+        watch_version: int | None = None,
     ) -> bool:
         self._assert_owner()
         self._assert_not_busy()
@@ -960,14 +1100,23 @@ class PersonalKnowledgeLabAdapter:
         self._index_job_kind = kind
         self._index_job_alias = self._index_selected_alias
         self._index_job_auth_version = auth_version
+        self._index_job_watch = watch
+        self._index_job_watch_version = watch_version
         if operation is not None:
             self._index_active_operation = operation
             self._index_unknown_operation = operation
             self._index_unresolved = True
             self._index_job_operation_id = str(operation.get("operation_id", ""))
         self._index_cancel_event = cancel_event
+        try:
+            future = self._executor.submit(callback)
+        except BaseException:
+            self._clear_index_job_watch()
+            self._index_busy = False
+            self._status = "本地资料读取任务未能启动；没有发布结果。"
+            return False
         self._index_busy = True
-        self._index_future = self._executor.submit(callback)
+        self._index_future = future
         self._status = {
             "status": "正在核验本地索引状态；核验可能清理已失效缓存。",
             "build": "正在逐项读取授权的合成资料；最多处理 1000 个文件且每个不超过 1 MiB。",
@@ -1061,7 +1210,7 @@ class PersonalKnowledgeLabAdapter:
         self._assert_not_busy()
         self._assert_mutation_allowed()
         if not self._require_index_view():
-            self._index_intent = {}
+            self._clear_index_intent()
             return False
         consumed = self._consume_index_intent(token, "build")
         if consumed is None:
@@ -1121,27 +1270,46 @@ class PersonalKnowledgeLabAdapter:
             self._status = "请输入查询词；没有读取索引正文。"
             return False
         alias = self._index_selected_alias
+        watch = None
         try:
+            watch, watch_version = self._open_private_watch()
             facts = self._index_facts(alias)
             directory_id = int(facts["directory_id"] or 0)
             if not directory_id or not facts["search_authorized"]:
                 raise KnowledgeLabError("directory_permission", "目录搜索权限已撤回；没有返回缓存正文。")
+            if not facts["body_authorized"]:
+                if watch is not None:
+                    watch.close()
+                    watch = None
+                self._index_results.clear()
+                self._index_query = ""
+                self._status = "正文搜索需要第二层独立授权；查询尚未发送给索引服务。"
+                return False
+            if watch is None:
+                raise KnowledgeLabError("index_watch", "授权变化观察不可用；没有返回缓存正文。")
+            if self._watch_changed(watch, watch_version):
+                raise KnowledgeLabError("authorization_changed", "正文授权在搜索开始前发生变化；请重新复核。")
         except KnowledgeLabError as exc:
+            if watch is not None:
+                try:
+                    watch.close()
+                except sqlite3.Error:
+                    pass
             self._index_results.clear()
             self._index_query = ""
             self._status = exc.public_message
-            return False
-        if not facts["body_authorized"]:
-            self._index_results.clear()
-            self._index_query = ""
-            self._status = "正文搜索需要第二层独立授权；查询尚未发送给索引服务。"
             return False
         self._index_query = query
         self._index_generation += 1
         if not self._submit_index_job(
             "search", lambda: self._service.search_index(directory_id, query, MAX_INDEX_RESULTS),
-            auth_version=facts["auth_version"],
+            auth_version=facts["auth_version"], watch=watch, watch_version=watch_version,
         ):
+            if watch is not None and self._index_job_watch is not watch:
+                try:
+                    watch.close()
+                except sqlite3.Error:
+                    pass
             return False
         self._status = "正在本地搜索已授权正文；搜索词不会写入任务、权限审计、诊断或日志。"
         return True
@@ -1174,7 +1342,7 @@ class PersonalKnowledgeLabAdapter:
         self._assert_not_busy()
         self._assert_mutation_allowed()
         if not self._require_index_view():
-            self._index_intent = {}
+            self._clear_index_intent()
             return False
         consumed = self._consume_index_intent(token, "revoke_body")
         if consumed is None:
@@ -1243,7 +1411,7 @@ class PersonalKnowledgeLabAdapter:
         self._assert_not_busy()
         self._assert_mutation_allowed()
         if not self._require_index_view():
-            self._index_intent = {}
+            self._clear_index_intent()
             return False
         consumed = self._consume_index_intent(token, "revoke_directory")
         if consumed is None:
@@ -1342,11 +1510,11 @@ class PersonalKnowledgeLabAdapter:
         self._assert_owner()
         self._assert_not_busy()
         if not self._require_index_view():
-            self._index_intent = {}
+            self._clear_index_intent()
             return False
         operation = self._index_unknown_operation
         if not self._index_unresolved or not isinstance(operation, dict):
-            self._index_intent = {}
+            self._clear_index_intent()
             self._status = "原未决操作已变化；没有启动缓存清理。"
             return False
         consumed = self._consume_index_intent(token, "cleanup_retry")
@@ -1473,6 +1641,7 @@ class PersonalKnowledgeLabAdapter:
         try:
             result = future.result()
         except BaseException:
+            self._clear_index_job_watch()
             if kind in {"build", "revoke_body", "revoke_directory", "cleanup_retry"}:
                 operation = anchor or self._index_unknown_operation or {
                     "operation": kind, "alias": alias, "directory_id": self._index_directory_ids.get(alias),
@@ -1502,13 +1671,31 @@ class PersonalKnowledgeLabAdapter:
         )
         if kind == "search":
             if not context_current:
+                self._clear_index_job_watch()
                 self._index_results.clear()
                 self._index_query = ""
                 self._status = "搜索结果已过期或索引页已离开；旧正文已清除。"
                 return False
+            watch_changed = self._watch_changed(
+                self._index_job_watch, self._index_job_watch_version,
+            )
+            if watch_changed:
+                self._clear_index_job_watch()
+                current = self._try_index_facts(alias)
+                cache_rows = int(current.get("cache_rows", 0)) if isinstance(current, dict) else 0
+                self._index_results.clear()
+                self._index_query = ""
+                self._index_status = {
+                    "state": "stale", "bodyAuthorized": False,
+                    "fileCount": cache_rows, "textBytes": 0,
+                    "reason": "搜索期间私人授权数据库发生变化；旧结果已丢弃，请重新核验授权。",
+                }
+                self._status = "搜索期间授权版本发生变化；已拒绝发布原工作线程结果。"
+                return False
             try:
                 current = self._index_facts(alias)
             except KnowledgeLabError as exc:
+                self._clear_index_job_watch()
                 self._index_results.clear()
                 self._index_status.update({
                     "state": "blocked", "bodyAuthorized": False,
@@ -1516,8 +1703,20 @@ class PersonalKnowledgeLabAdapter:
                 })
                 self._status = exc.public_message
                 return False
+            if self._watch_changed(self._index_job_watch, self._index_job_watch_version):
+                self._clear_index_job_watch()
+                self._index_results.clear()
+                self._index_query = ""
+                self._index_status = {
+                    "state": "stale", "bodyAuthorized": False,
+                    "fileCount": int(current["cache_rows"]), "textBytes": 0,
+                    "reason": "授权在结果发布复核期间发生变化；旧结果已丢弃，请重新核验。",
+                }
+                self._status = "授权在结果发布复核期间发生变化；正文未展示。"
+                return False
             if (not current["search_authorized"] or not current["body_authorized"]
                     or current["auth_version"] != auth_version):
+                self._clear_index_job_watch()
                 self._index_results.clear()
                 state = "blocked" if not current["search_authorized"] else "not_authorized"
                 reason = (
@@ -1531,6 +1730,7 @@ class PersonalKnowledgeLabAdapter:
                 }
                 self._status = "权限或授权版本已变化；已丢弃工作线程结果，未展示正文。"
                 return False
+            self._clear_index_job_watch()
             safe_rows = []
             root = self._index_roots.get(alias)
             for hit in result.hits[:MAX_INDEX_RESULTS]:
@@ -1691,8 +1891,6 @@ class PersonalKnowledgeLabAdapter:
             else operation.get("permission_before")
         )
         scope_matches = post.get("permission_version") == expected_scope
-        if kind == "cleanup_retry":
-            scope_matches = post.get("auth_version") == auth_version
         if (not cache_clean or not body_disabled or not scope_matches
                 or (original_kind == "revoke_directory" and not permission_disabled)):
             self._retain_index_unknown(operation, receipt, post)
@@ -2108,7 +2306,7 @@ class PersonalKnowledgeLabAdapter:
         self._index_generation += 1
         self._index_results.clear()
         self._index_query = ""
-        self._index_intent = {}
+        self._clear_index_intent()
         self._index_view_active = False
         self._state = "inactive"
         self._status = "已离开私人闪记页面；草稿与详情已从页面状态清除。"
@@ -2967,7 +3165,7 @@ class PersonalKnowledgeLabAdapter:
         self._token_to_id.clear()
         self._intent = None
         self._clear_intent = None
-        self._index_intent = {}
+        self._clear_index_intent()
         self._index_results.clear()
         if self._abandoned_for_close:
             self._unknown_intent = None

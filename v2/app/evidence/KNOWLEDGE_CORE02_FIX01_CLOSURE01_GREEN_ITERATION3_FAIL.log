@@ -1,0 +1,13 @@
+....F..                                                                  [100%]
+================================== FAILURES ===================================
+_ QmlShellSmokeTests.test_closure01_qml_directory_scope_change_and_duplicate_are_verified _
+v2\app\tests\test_qml_smoke.py:391: in test_closure01_qml_directory_scope_change_and_duplicate_are_verified
+    self.assertEqual(str(consent[0]), "complete")
+E   AssertionError: 'incomplete' != 'complete'
+E   - incomplete
+E   ? --
+E   + complete
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_qml_smoke.py::QmlShellSmokeTests::test_closure01_qml_directory_scope_change_and_duplicate_are_verified
+1 failed, 6 passed in 11.09s
+

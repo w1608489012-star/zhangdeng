@@ -1,0 +1,6 @@
+v2/app/tests/test_personal_knowledge_lab.py::test_red_pk02_04_unknown_index_operation_cannot_switch_target_or_be_cleared_by_other_target
+v2/app/tests/test_personal_knowledge_lab.py::test_red_pk02_04_completed_but_unverified_worker_blocks_close_and_temp_cleanup
+v2/app/tests/test_personal_knowledge_lab.py::test_pk02_04_blocked_access_allows_only_confirmed_cache_cleanup_retry
+
+3 tests collected in 0.25s
+

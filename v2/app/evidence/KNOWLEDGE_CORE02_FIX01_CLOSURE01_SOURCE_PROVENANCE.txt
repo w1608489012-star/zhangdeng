@@ -1,0 +1,28 @@
+# Source provenance for KNOWLEDGE-CORE02-FIX01-CLOSURE01
+Remote branch: v2-knowledge-core02-fix01
+Remote baseline HEAD: 0cd763b560df256445af2ee8a3f57f65d5a19517
+At start: GitHub compare(base=baseline, head=branch) = identical
+Local working directory is an exported source snapshot without .git. git hash-object values identify exact blob bytes; native git diff/status unavailable.
+
+Runtime:
+Python=3.12.4
+PySide6=6.8.3
+pytest=7.4.4
+Executable=[ISOLATED_VENV]\Scripts\python.exe
+
+Changed/source files:
+v2/app/domain/personal_knowledge_lab.py | git_blob=90b27b66674236c094c51543095ce7a4c95d4a80 | sha256=04de3db596ff63ef62bd73c38bdb3176c584fa65681d4eb339b3421dda2ce604
+v2/app/tests/test_personal_knowledge_lab.py | git_blob=481959b004d08bf23175fd3909a4444857a111ed | sha256=4c9de59f0fff291f5f27f1ac5b10d2ea77a8efdde7a2e788a42ce6208b6083eb
+v2/app/tests/test_qml_smoke.py | git_blob=99f3740f415269fe592c9f00389e8199a0397c80 | sha256=7bc9263d9224284a1ad78f8e36bcf58ea397f92daac26fd5a4204c6a7675a2d1
+v2/app/evidence/KNOWLEDGE_CORE02_FIX01_CLOSURE01_TEST_SAFETY_MANIFEST.md | git_blob=8b4927e5f8931550cf0499335c7a5e2c3fcb8fad | sha256=098cad03ba7497efb007214900de8bdfbbd82cb84946d72df2645045703b7c8c
+v2/construction/KNOWLEDGE_CORE02_FIX01_CLOSURE01_REPORT.md | git_blob=a99fd9f5c2e76ffc793f1836ec7443a77e03e521 | sha256=ee9f9306832a9abf74af9607f091efa1f00ed4f79d94896f3004e5b095aa4fb3
+v2/verification/V2_COVERAGE01_43_UI_MATRIX.md | git_blob=4117a3592a6ddbe6d5159f37066510b46329cd51 | sha256=7e8c3334d7dd69a6b3e4270bc2fb40d3dbb7afbf8d4c02168d0c394b8b78dfd9
+v2/verification/V2_COVERAGE01_FUNCTION_LEDGER.md | git_blob=8601be8b3491af75a99ba14a7f223ea40a2b54a7 | sha256=de48cd66710cd569f182bf4236d2611efe5df554aca0b4f7b760db9b8ce58f06
+v2/verification/V2_COVERAGE01_GAPS_AND_MMLR_ROADMAP.md | git_blob=414830bdf9be928cb85372b5132539b8c7c1555a | sha256=e7e155d373d59bf86409bbb54734541f22daeecc0f7bcd4056042d36fbdfe1f3
+
+Remote baseline blob comparison (V1 frozen):
+src/super_brain/personal_knowledge.py | remote=a9b897943f7c4699488f6b73b3b0540796e7a756 | local=a9b897943f7c4699488f6b73b3b0540796e7a756
+src/super_brain/storage.py | remote=f2059fb42f237fe77f6dd24306159af946e91c25 | local=f2059fb42f237fe77f6dd24306159af946e91c25
+src/super_brain/tasking.py | remote=90cfd8ab2158d5683dde5030ac4d72e812446816 | local=90cfd8ab2158d5683dde5030ac4d72e812446816
+
+The report artifact cannot contain its own commit/tree hash without changing that hash. Final remote ref, commit SHA and tree SHA are recorded in the delivery response after post-push verification.
