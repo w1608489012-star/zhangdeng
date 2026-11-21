@@ -1,0 +1,16 @@
+SKILL-VISIBLE-UAT01 desktop access evidence
+Date: 2026-11-21 (Asia/Taipei)
+
+Attempt 1: mcp__cua_repl.js
+Request: await cua.getState();
+Result: failed to write kernel assets: 系统找不到指定的路径。 (os error 3)
+
+Attempt 2: mcp__node_repl__js
+Request: initialize @oai/sky using the documented node_repl entry point.
+Result: failed to write kernel assets: 系统找不到指定的路径。 (os error 3)
+
+Attempt 3: reset node_repl, then repeat the same initialization once.
+Result: failed to write kernel assets: 系统找不到指定的路径。 (os error 3)
+
+No Windows app action was issued. The application launch commands were not executed.
+No window screenshot, accessibility tree, input result, app log, or SQLite session was created.
