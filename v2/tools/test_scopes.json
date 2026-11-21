@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
-  "runner_sha256_canonical": "22a91afdf4bc22363c8b41ee6a4a3bc30a31ef38a44f0df098782e40a7e90b63",
-  "approved_nodes_sha256": "1836e26e32d7137f86e39b7776303e5a93870a950a5f9d15b26da46c741ecd0d",
+  "runner_sha256_canonical": "277f010878db31cca754af5628283d59930cd9b031cb3051a44eaafee855b8fe",
+  "approved_nodes_sha256": "2e914b34c97903814240282edbb546233436ab36bcf7707f71d4fab136fb8df1",
   "pytest_config_sha256": "713f986ee48be06ad4bff2a700d39514a9f69e34b3547af52366c0a274e30e5b",
   "safety_plugin": {
     "path": "v2/app/evidence/knowledge_core02_test_safety.py",
@@ -53,7 +53,7 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_knowledge_core02_safety.py": "b0eb964856132b68231a7daae84e92642a7a075a5ac09d3dbdc7281379a8c858",
-        "v2/tools/tests/test_test_runner.py": "52b54c96bc1b1977d33fd10d7f85cbc50e82c6d29684104e90a43151ddba904d"
+        "v2/tools/tests/test_test_runner.py": "d2bc044d548efce95b787f656192b8f735596d816e04ad67e3dc5bddaa9d446b"
       }
     },
     "knowledge": {
@@ -77,12 +77,12 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_skill_core01.py": "402a618e5d55e740f319f4f29fa9df94d7a1c9adb7a1babaa0a01be728a9536e",
-        "v2/tools/tests/test_test_runner.py": "52b54c96bc1b1977d33fd10d7f85cbc50e82c6d29684104e90a43151ddba904d",
+        "v2/tools/tests/test_test_runner.py": "d2bc044d548efce95b787f656192b8f735596d816e04ad67e3dc5bddaa9d446b",
         "v2/app/main.py": "c5095c8c497181fbe1a7d39160840e39b08e1b71c26bbe01a0a328904417840e",
         "v2/app/shell_bridge.py": "a296c0134d438e384adddf1d94bab0d6a062b493a1a299fea1a18d0835c7fbbd",
         "v2/app/domain/workspace_state.py": "dba9235712e5e03a207d36e88413696916af0ef06c1ffb20af85c7612db17a5a",
-        "v2/app/personal_skill_bridge.py": "c63cb39e50637316a9c72264a1caa59a8bbf14f2672e910173b0658bfe6ecce1",
-        "v2/app/domain/personal_skill_lab.py": "a5c68a2dbfacdcd8b1bdd7cb6a2df30f40b77f731aeb9408273028289038aa37",
+        "v2/app/personal_skill_bridge.py": "894c9c2bc8f980d30fdb13bb85764e8eaf919da0fa0bd250ebb4e680660d4b1d",
+        "v2/app/domain/personal_skill_lab.py": "f760a9ccbd8c915016dc11c2169178fc9f9cc2cc3559c922e36502793a53d740",
         "v2/app/workspace_core_bridge.py": "dff3116a22d730fd8663499d219038607f43ba2252d60d4aa81563859ec5cf8a",
         "v2/app/domain/workspace_core.py": "c224f461b616eb90806c4bf6f8d091a66bf1bc33de1055253a3f536e062121b5",
         "src/super_brain/personal_skill_templates.py": "2f74c24d8ba1984b5c97999fa9e311f65d328b35f86286151cb008961990838a",
@@ -251,6 +251,31 @@
         "v2/app/tests/test_workspace_integration.py": "b628909dca47d1448054f83f8b6aa0885a8312bca5fa99cec55807db661571c5",
         "v2/app/tests/test_workspace_integration_qml.py": "585a0951ee25a45a2c11d779129829fef33d571eadb504a4b807c86e9d7adede",
         "v2/app/tests/test_workspace_state.py": "ddafa11b104aebb5fc9e19c6742c0720782a9971004018ec2a0fb5046787bdbe"
+      }
+    },
+    "skill_core02": {
+      "execution": "approved",
+      "root_kind": "repo",
+      "expected_node_count": 21,
+      "files": [
+        "v2/app/tests/test_skill_core02.py",
+        "v2/tools/tests/test_test_runner.py"
+      ],
+      "source_sha256": {
+        "v2/app/tests/test_skill_core02.py": "231aeb9d8a7c739494070950921769c6ad1b32c915294059bb55c77ba8a8790e",
+        "v2/tools/tests/test_test_runner.py": "d2bc044d548efce95b787f656192b8f735596d816e04ad67e3dc5bddaa9d446b",
+        "v2/app/domain/personal_skill_lab.py": "f760a9ccbd8c915016dc11c2169178fc9f9cc2cc3559c922e36502793a53d740",
+        "v2/app/personal_skill_bridge.py": "894c9c2bc8f980d30fdb13bb85764e8eaf919da0fa0bd250ebb4e680660d4b1d",
+        "v2/app/main.py": "c5095c8c497181fbe1a7d39160840e39b08e1b71c26bbe01a0a328904417840e",
+        "v2/app/shell_bridge.py": "a296c0134d438e384adddf1d94bab0d6a062b493a1a299fea1a18d0835c7fbbd",
+        "v2/app/workspace_core_bridge.py": "dff3116a22d730fd8663499d219038607f43ba2252d60d4aa81563859ec5cf8a",
+        "v2/app/tests/test_skill_core01.py": "402a618e5d55e740f319f4f29fa9df94d7a1c9adb7a1babaa0a01be728a9536e",
+        "src/super_brain/personal_skill_templates.py": "2f74c24d8ba1984b5c97999fa9e311f65d328b35f86286151cb008961990838a",
+        "src/super_brain/workflow.py": "7df6207b07cf205ec4ed7ecf2db3ed05226e2aaf868da8ad562064ec15dc4325",
+        "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
+        "src/super_brain/tasking.py": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+        "src/super_brain/permissions.py": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+        "src/super_brain/automation.py": "03002b59d53973e549216c5cc062d06b0a8f40aa40c53a55ba91b04b173f9349"
       }
     }
   }

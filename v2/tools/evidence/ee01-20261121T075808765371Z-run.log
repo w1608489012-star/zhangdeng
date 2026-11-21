@@ -1,0 +1,246 @@
+FF...FF.F.FFF...FFF..                                                    [100%]
+================================== FAILURES ===================================
+_ test_fixed_templates_are_v1_workflow_cards_and_workspace_cards_remain_visible _
+
+lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1a886982160) at 0x000001A88736E380>, <domain.personal_skill_lab.PersonalSkillLabAdapter object at 0x000001A887378890>)
+
+    def test_fixed_templates_are_v1_workflow_cards_and_workspace_cards_remain_visible(lab):
+        _core, adapter = lab
+        assert len(adapter.cards) == 1
+        assert adapter.cards[0]["typeKey"] == "workspace"
+        device = _create_device(adapter)
+        approval = _create_approval(adapter)
+        assert device["kind"] == "设备信息整理"
+>       assert [row["type"] for row in device["steps"]] == ["device_status", "diagnostic_summary"]
+E       TypeError: string indices must be integers, not 'str'
+
+v2\app\tests\test_skill_core02.py:102: TypeError
+_ test_device_template_crud_edits_only_allowed_fields_and_preserves_fixed_steps _
+
+lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1a886980d80) at 0x000001A8873D4F00>, <domain.personal_skill_lab.PersonalSkillLabAdapter object at 0x000001A887444E60>)
+
+    def test_device_template_crud_edits_only_allowed_fields_and_preserves_fixed_steps(lab):
+        _core, adapter = lab
+        row = _create_device(adapter)
+        token = row["token"]
+        card_id, version = adapter._card_token_to_ref[token]
+        card = adapter._service.get_card(card_id)
+        assert card["template"]["definition"] == {
+            "on_failure": "stop", "steps": [
+                {"id": "device_status", "type": "device_status"},
+                {"id": "diagnostic_summary", "type": "diagnostic_summary"},
+            ],
+        }
+        draft = adapter.begin_edit(token)
+        assert draft["templateKey"] == "device_info" and draft["workspaceTokens"] == []
+        assert adapter.update_workflow_card(token, "device_info", "设备整理卡二版", "更新说明", "", [])
+        updated = next(item for item in _workflow_rows(adapter) if item["name"] == "设备整理卡二版")
+        assert updated["version"] == 2 and not updated["enabled"]
+        updated_card = adapter._service.get_card(adapter._card_token_to_ref[updated["token"]][0])
+        assert [step["type"] for step in updated_card["template"]["definition"]["steps"]] == [
+            "device_status", "diagnostic_summary",
+        ]
+        assert not adapter.update_workflow_card(updated["token"], "device_info", "越界修改", "", "", [
+            row["token"] for row in _workspace_choices(adapter)[:1]
+        ])
+>       assert adapter._service.get_card(card_id)["version"] == 1
+E       assert 2 == 1
+
+v2\app\tests\test_skill_core02.py:132: AssertionError
+_______ test_workspace_version_change_invalidates_old_workflow_preview ________
+
+lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1a88697ebc0) at 0x000001A8875DDBC0>, <domain.personal_skill_lab.PersonalSkillLabAdapter object at 0x000001A8875758B0>)
+
+    def test_workspace_version_change_invalidates_old_workflow_preview(lab):
+        core, adapter = lab
+        choice = _workspace_choices(adapter)[0]
+        row = _create_approval(adapter, [choice["token"]])
+        assert adapter.set_enabled(row["token"], True)
+        adapter.set_page_active(True)
+        row = next(item for item in _workflow_rows(adapter) if item["name"] == row["name"])
+        preview = adapter.prepare_invocation(row["token"], "过期计划", choice["token"])
+        assert preview["token"]
+        workspace_id = _workspace_id(adapter, choice)
+        items = [(str(row["target_type"]), int(row["target_id"]))
+                 for row in core.tasks.store.workspace_items(workspace_id)]
+>       core.tasks.store.update_workspace(workspace_id, str(workspace["name"]),
+                                          str(workspace["description"]), items)
+E       NameError: name 'workspace' is not defined
+
+v2\app\tests\test_skill_core02.py:201: NameError
+__ test_underlying_synthetic_application_identity_change_invalidates_preview __
+
+lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1a88697f2c0) at 0x000001A8874627C0>, <domain.personal_skill_lab.PersonalSkillLabAdapter object at 0x000001A887576D50>)
+
+    def test_underlying_synthetic_application_identity_change_invalidates_preview(lab):
+        core, adapter = lab
+        application = next(ref for ref in adapter._target_token_to_ref.values()
+                           if ref.target_type == "application" and ref.available)
+>       workspace_id = core.tasks.workspaces.create_workspace(
+            "身份核验合成空间", "固定合成应用目标", [("application", application.target_id)],
+        )
+E       AttributeError: 'TaskService' object has no attribute 'workspaces'
+
+v2\app\tests\test_skill_core02.py:213: AttributeError
+__________ test_workspace_permission_revocation_invalidates_preview ___________
+
+lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1a886980380) at 0x000001A88747E9C0>, <domain.personal_skill_lab.PersonalSkillLabAdapter object at 0x000001A8872BB2F0>)
+
+    def test_workspace_permission_revocation_invalidates_preview(lab):
+        core, adapter = lab
+        choice = _workspace_choices(adapter)[0]
+        row = _create_approval(adapter, [choice["token"]])
+        assert adapter.set_enabled(row["token"], True)
+        adapter.set_page_active(True)
+        row = next(item for item in _workflow_rows(adapter) if item["name"] == row["name"])
+        preview = adapter.prepare_invocation(row["token"], "权限撤销", choice["token"])
+        assert preview["token"]
+        workspace_id = _workspace_id(adapter, choice)
+>       item = core.tasks.store.workspace_items(workspace_id)[0]
+E       IndexError: list index out of range
+
+v2\app\tests\test_skill_core02.py:259: IndexError
+_ test_confirm_creates_disabled_unauthorized_workflow_and_independent_sqlite_facts _
+
+lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1a8869827c0) at 0x000001A887632BC0>, <domain.personal_skill_lab.PersonalSkillLabAdapter object at 0x000001A887447D10>)
+
+    def test_confirm_creates_disabled_unauthorized_workflow_and_independent_sqlite_facts(lab):
+        core, adapter = lab
+        choice = _workspace_choices(adapter)[0]
+        row = _create_approval(adapter, [choice["token"]])
+        assert adapter.set_enabled(row["token"], True)
+        adapter.set_page_active(True)
+        row = next(item for item in _workflow_rows(adapter) if item["name"] == row["name"])
+        with _readonly(core) as db:
+            before = _counts(db)
+        preview = adapter.prepare_invocation(row["token"], "生成审批工作流", choice["token"])
+        assert preview["token"] and preview["kind"] == "workflow"
+        assert adapter.confirm_invocation(preview["token"])
+        with _readonly(core) as db:
+            after = _counts(db)
+            assert after == (before[0], before[1], before[2], before[3] + 1, before[4] + 1, before[5] + 1)
+            workflow = db.execute(
+                "SELECT workflow_id,name,description,version,enabled,authorized_version FROM workflows WHERE name=?",
+                ("生成审批工作流",),
+            ).fetchone()
+            assert workflow is not None and workflow["version"] == 1
+            assert workflow["enabled"] == 0 and workflow["authorized_version"] is None
+            version = db.execute(
+                "SELECT version,definition_json FROM workflow_versions WHERE workflow_id=?", (workflow["workflow_id"],),
+            ).fetchone()
+            definition = json.loads(version["definition_json"])
+            assert version["version"] == 1
+            assert [step["type"] for step in definition["steps"]] == [
+                "workspace_check", "approval", "workspace_launch",
+            ]
+            assert all(step.get("workspace_id") == _workspace_id(adapter, choice) for step in definition["steps"])
+>           event = db.execute(
+                "SELECT version,event_name,details_json FROM workflow_config_events WHERE workflow_id=?",
+                (workflow["workflow_id"],),
+            ).fetchall()
+E           sqlite3.OperationalError: no such column: version
+
+v2\app\tests\test_skill_core02.py:319: OperationalError
+____ test_confirmation_token_is_one_shot_and_correct_card_identity_is_kept ____
+
+lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1a886982a80) at 0x000001A88756CF40>, <domain.personal_skill_lab.PersonalSkillLabAdapter object at 0x000001A887589010>)
+
+    def test_confirmation_token_is_one_shot_and_correct_card_identity_is_kept(lab):
+        core, adapter = lab
+        choice = _workspace_choices(adapter)[0]
+        first = _create_approval(adapter, [choice["token"]], "同名卡")
+        second = _create_device(adapter, "同名卡")
+>       assert first["token"] != second["token"]
+E       AssertionError: assert '0LYEOoao1gBDVIyd0_5gT9yNHtu46HpV' != '0LYEOoao1gBDVIyd0_5gT9yNHtu46HpV'
+
+v2\app\tests\test_skill_core02.py:332: AssertionError
+___________ test_illegal_workflow_steps_and_kind_swaps_are_rejected ___________
+
+lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1a886982d60) at 0x000001A88767BA00>, <domain.personal_skill_lab.PersonalSkillLabAdapter object at 0x000001A887588DD0>)
+
+    def test_illegal_workflow_steps_and_kind_swaps_are_rejected(lab):
+        _core, adapter = lab
+        row = _create_device(adapter)
+        raw_id = adapter._card_token_to_ref[row["token"]][0]
+        card = adapter._service.get_card(raw_id)
+        invalid = {"on_failure": "stop", "steps": [
+            {"id": "custom", "type": "notification", "title": "x", "message": "run shell"},
+            {"id": "diagnostic_summary", "type": "diagnostic_summary"},
+        ]}
+>       with pytest.raises(Exception):
+E       Failed: DID NOT RAISE <class 'Exception'>
+
+v2\app\tests\test_skill_core02.py:351: Failed
+___ test_qml_editor_exposes_fixed_template_choices_and_only_allowed_fields ____
+
+lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1a886980540) at 0x000001A88756EA80>, <domain.personal_skill_lab.PersonalSkillLabAdapter object at 0x000001A8872BB920>)
+
+    def test_qml_editor_exposes_fixed_template_choices_and_only_allowed_fields(lab):
+        core, adapter = lab
+        bridge = PersonalSkillBridge(adapter)
+        qml = (APP_ROOT / "qml" / "pages" / "PersonalSkillsPage.qml").read_text(encoding="utf-8")
+        import hashlib
+        assert hashlib.sha256(qml.encode("utf-8")).hexdigest() == PERSONAL_SKILLS_QML_SHA256
+        assert "skillTemplateKind" in qml and "skillApprovalPrompt" in qml
+        assert "createWorkflowCard" in qml and "updateWorkflowCard" in qml
+>       assert "workspace_launch" in qml and "不会执行工作流" in qml
+E       assert ('workspace_launch' in 'import QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\nimport "../components"\nimport "../theme" as Theme\n... personalSkills.confirmInvocation(invocationDialog.capturedToken); invocationDialog.close() } }\n        }\n    }\n}\n')
+
+v2\app\tests\test_skill_core02.py:473: AssertionError
+__ test_qml_workflow_card_create_select_preview_cancel_and_confirm_offscreen __
+
+    def test_qml_workflow_card_create_select_preview_cancel_and_confirm_offscreen():
+        core, adapter, bridge, engine, window, component, _app = _qml_context()
+        try:
+            _qml_find(window, "openPersonalSkills").click()
+            QCoreApplication.processEvents()
+            _qml_find(window, "newPersonalSkill").click()
+            QCoreApplication.processEvents()
+            _qml_find(window, "skillTemplateKind").setProperty("currentIndex", 1)
+            QCoreApplication.processEvents()
+            _qml_find(window, "skillEditorName").setProperty("text", "QML 审批卡")
+            _qml_find(window, "skillEditorDescription").setProperty("text", "隔离配置预览")
+            _qml_find(window, "skillApprovalPrompt").setProperty("text", "请检查工作空间。")
+            choices = adapter.workspace_choices
+            assert choices
+            _qml_find(window, "skillWorkspaceChoice").setProperty("currentIndex", 0)
+            QCoreApplication.processEvents()
+            _qml_find(window, "addSkillWorkspace").click()
+            _qml_find(window, "savePersonalSkill").click()
+            QCoreApplication.processEvents()
+>           card = next(row for row in _workflow_rows(adapter) if row["name"] == "QML 审批卡")
+E           StopIteration
+
+v2\app\tests\test_skill_core02.py:497: StopIteration
+_ test_qml_device_template_call_generates_configuration_without_running_steps_offscreen _
+
+    def test_qml_device_template_call_generates_configuration_without_running_steps_offscreen():
+        core, adapter, bridge, engine, window, component, _app = _qml_context()
+        try:
+            _qml_find(window, "openPersonalSkills").click()
+            QCoreApplication.processEvents()
+            _qml_find(window, "newPersonalSkill").click()
+            QCoreApplication.processEvents()
+            _qml_find(window, "skillTemplateKind").setProperty("currentIndex", 0)
+            QCoreApplication.processEvents()
+            _qml_find(window, "skillEditorName").setProperty("text", "QML 设备信息卡")
+            _qml_find(window, "skillEditorDescription").setProperty("text", "不采集真实设备")
+            _qml_find(window, "savePersonalSkill").click()
+            QCoreApplication.processEvents()
+>           row = next(row for row in _workflow_rows(adapter) if row["name"] == "QML 设备信息卡")
+E           StopIteration
+
+v2\app\tests\test_skill_core02.py:557: StopIteration
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_skill_core02.py::test_fixed_templates_are_v1_workflow_cards_and_workspace_cards_remain_visible
+FAILED v2/app/tests/test_skill_core02.py::test_device_template_crud_edits_only_allowed_fields_and_preserves_fixed_steps
+FAILED v2/app/tests/test_skill_core02.py::test_workspace_version_change_invalidates_old_workflow_preview
+FAILED v2/app/tests/test_skill_core02.py::test_underlying_synthetic_application_identity_change_invalidates_preview
+FAILED v2/app/tests/test_skill_core02.py::test_workspace_permission_revocation_invalidates_preview
+FAILED v2/app/tests/test_skill_core02.py::test_confirm_creates_disabled_unauthorized_workflow_and_independent_sqlite_facts
+FAILED v2/app/tests/test_skill_core02.py::test_confirmation_token_is_one_shot_and_correct_card_identity_is_kept
+FAILED v2/app/tests/test_skill_core02.py::test_illegal_workflow_steps_and_kind_swaps_are_rejected
+FAILED v2/app/tests/test_skill_core02.py::test_qml_editor_exposes_fixed_template_choices_and_only_allowed_fields
+FAILED v2/app/tests/test_skill_core02.py::test_qml_workflow_card_create_select_preview_cancel_and_confirm_offscreen
+FAILED v2/app/tests/test_skill_core02.py::test_qml_device_template_call_generates_configuration_without_running_steps_offscreen
+11 failed, 10 passed in 8.17s

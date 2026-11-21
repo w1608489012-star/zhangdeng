@@ -5,6 +5,7 @@ Commands from repository root:
   python v2/tools/test_runner.py verify <named-scope>
   python v2/tools/test_runner.py run efficiency_smoke
   python v2/tools/test_runner.py run skill_core01
+  python v2/tools/test_runner.py run skill_core02
 
 Caller-supplied pytest options, paths and shell commands are never accepted.
 """
@@ -33,10 +34,10 @@ CATALOG_PATH = TOOLS / "test_scopes.json"
 INVENTORY_PATH = TOOLS / "approved_nodes.json"
 PYTEST_CONFIG = TOOLS / "pytest-locked.ini"
 SAFETY_PLUGIN = "v2/app/evidence/knowledge_core02_test_safety.py"
-EXPECTED_CATALOG_SHA256 = "b5c76b4381f6ab30f43ee879531d919296b388ba80c9f62b7f32d4ba81baa404"
+EXPECTED_CATALOG_SHA256 = "017e2ec8bf6b58b7a8f38973ba3b1f76d2ae5cdf8a43b58f963f61333fe2642b"
 BASELINE_SHA = "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4"
-SCOPE_IDS = frozenset({"efficiency_smoke", "v2_full", "knowledge", "app_security", "v1_safe", "v09_safe", "skill_core01"})
-RUN_SCOPES = frozenset({"efficiency_smoke", "skill_core01"})
+SCOPE_IDS = frozenset({"efficiency_smoke", "v2_full", "knowledge", "app_security", "v1_safe", "v09_safe", "skill_core01", "skill_core02"})
+RUN_SCOPES = frozenset({"efficiency_smoke", "skill_core01", "skill_core02"})
 FORBIDDEN_V1 = frozenset({
     "tests/test_sb005e_navigation.py::test_real_tk_navigation_returns_to_source_and_escape_keeps_parent_alive",
     "tests/test_sb005e_navigation.py::test_navigation_layout_adapts_and_keeps_full_selected_name_and_status",

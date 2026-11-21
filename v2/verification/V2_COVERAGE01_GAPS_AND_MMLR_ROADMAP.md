@@ -13,7 +13,7 @@ APP-CORE04 更新：在独立 `v2-app-core04` 分支接入运行窗口隔离实�
 | 自动化规则、规则活动/运行、规则工作空间计划 | V1 automation_rules_gui.py 有对应目标 UI | V2 CORE03 是用户触发的工作空间计划，不是自动化规则系统 | 未施工；43 矩阵 1–5 |
 | 工作流编辑、审批、运行 | V1 workflow_gui.py 有目标 UI | V2 无 workflow engine/editor/approval preview | 未施工；43 矩阵 36–38 |
 | 剪贴板、常用入口/快速控制 | V1 automation_gui.py、quick_control_gui.py 有入口；V2 首页/侧栏/Ctrl+K 有一部分快捷入口 | V2 无 clipboard service、收藏持久化、快速控制；这些入口间职责还需裁决 | 未施工/候选待裁决；43 矩阵 25、39–42 |
-| 个人资料闪记、索引与个人技能 | V1 有 `PersonalKnowledgeService` 和 `PersonalSkillTemplateService`；`v2-knowledge-core02` 固定合成索引；`v2-skill-core01` 新增工作空间型技能卡的隔离 CRUD、调用预览与工作空间配置生成代码 | #18 闪记/合成索引部分实现；#20/#21/#22 覆盖有限技能卡子链且待测试运行复核；工作流技能模板 UI、真实私人资料/正式模板、实际调用执行仍未施工。#34 通用技能管理未施工 | `skill_core01` 20节点白名单已登记；执行因 PySide6 6.8.3 缺失在收集前 BLOCKED，故测试与 Rendering NOT_RUN；精确父树无技能路由/页面/适配器 | 仅固定合成应用标记、合成授权目录、临时 SQLite/同一临时根的技能 JSON；不读取真实模板、不打开目录/启动目标/运行工作流；V03B `UNRESOLVED`，FILE-CORE03 `LOCKED` |
+| 个人资料闪记、索引与个人技能 | V1 有 `PersonalKnowledgeService` 和 `PersonalSkillTemplateService`；`v2-knowledge-core02` 固定合成索引；`v2-skill-core01` 工作空间型技能卡；`v2-skill-core02` 新增两种固定工作流型技能卡 | #18 闪记/合成索引仍为部分实现；#20 编辑器支持工作空间型与两种固定流程模板，#21 调用预览仅生成隔离配置，#22 仅覆盖受限技能卡子集。真实私人资料、正式模板、实际流程执行未施工；#34 通用技能管理、#36 工作流中心、#37 通用审批预览及 #38 通用工作流编辑器仍未施工 | Core01：20节点 19 PASS/1 Windows symlink SKIP；Core02：EE01 21节点 21 PASS，含 QML offscreen 操作及隔离 SQLite 独立回读；实际窗口仍 NOT_RUN。运行环境 Python 3.12.4/pytest 7.4.4/PySide6 6.8.3；精确基线导出目录无 `.git`，原生 Git 检查 BLOCKED | 仅 `--dev-isolated-db --dev-skill-lab` 的合成目标、临时 SQLite 和同一临时根 JSON；不读真实模板、不打开目录/启动目标/运行任何工作流步骤。V03B `UNRESOLVED`，FILE-CORE03 `LOCKED` |
 | 情境建议、洞察、主动协调 | V1 SB-006A/B 有 allowlist、只读建议约束 | V2 无状态源、策略或 UI；不能引入自动执行 | 未施工；43 矩阵 16、23、28–29 |
 | V2 自检的正式配置范围与报告策略 | DEVICE-CORE04 只在设备隔离模式接入 V1 DiagnosticsService；配置路径指向当前临时实验根，本地报告也只使用当前临时数据库 | 正式用户配置、完整 V1 报告、可选目的地、用户文件保留期及生产模式尚未批准/接入 | 部分实现/待裁决；43 矩阵 9/14。当前只验证隔离程序路径 |
 | 通用任务/权限中心 | V2 workspace/file 两类历史有独立只读实现 | 仍缺统一任务身份、全局过滤范围、审计保留/脱敏规则 | 部分实现；43 矩阵 32、35 |
@@ -197,8 +197,11 @@ MMLR 顺序：
 - MMLR：Model 在固定合成目录、真实 V1 服务与隔离 SQLite 上 PASS；Material 保持原设置与页面路线，QML 对话框/bridge 程序操作 PARTIAL；Lighting 的有效范围、旧授权周期、迟到令牌与未知锁反馈通过定向测试 PASS；Rendering/真实可见 GUI `NOT_RUN`。
 - 43 UI 稳定 ID 保持完整；仅更新 #18/#19 的测试计数与收尾证据。仍不覆盖任意多进程 CAS、正式私人资料、真实 GUI或强杀进程后的持久恢复。V1 冻结；V03B `UNRESOLVED`，FILE-CORE03 `LOCKED`。本收尾结束后停止，不启动 FIX02 或其他模块。
 
-## SKILL-CORE01 范围收敛（2026-11-21）
+## SKILL-CORE01/02 范围与证据更新（2026-11-21）
 
 - 本批只落地工作空间型卡片；按用户任务链先形成卡片→目标绑定与启停→确认预览→配置生成/回读。工作流模板、自动化模板及统一技能管理不属于本批。
-- MMLR 当前证据：Model/Material/Lighting 有已审代码与精确测试清单，运行门禁因环境缺少 PySide6 6.8.3 而 `BLOCKED`，不将代码存在当成 PASS；Rendering 真实 GUI `NOT_RUN`。
+- MMLR 当前证据：Core01 和 Core02 的已批准测试范围均由 EE01 在核验过的 Python 3.12.4/pytest 7.4.4/PySide6 6.8.3 环境执行。Core01 20节点 19 PASS/1 条件性 SKIP；Core02 21节点 21 PASS。两批均为 offscreen 程序证据，不是可见窗口验收。
 - 新增入口限 `--dev-isolated-db --dev-skill-lab`，与其他实验模式互斥；默认模式不加载 V1 个人技能模板服务。V1 保持冻结，V03B `UNRESOLVED`，FILE-CORE03 `LOCKED`。
+- Core02 只在原个人技能页提供“设备信息整理”和“工作空间审批”固定模板；步骤按 V1 示例定义，不可任意编辑/执行。工作空间型技能卡原有能力不降级。确认仅由 V1 创建停用、未授权的工作流配置，并以独立 SQLite 回读；workflow_runs、workspace_runs 与 tasks 均未增加。
+- MMLR：Model=V1模板/工作空间身份与权限复核及隔离数据库事实 PASS；Material=沿用既有微光页面与确认组件，未做视觉路线冻结；Lighting=目标选择、取消、旧令牌、未知状态和未执行语义有程序证据；Rendering=offscreen QML程序交互 PASS，可见 Windows GUI、DPI、鼠标键盘仍 NOT_RUN。
+- 三项覆盖台账已同步更新 #20–22 的 Core01/Core02 分支证据；43个稳定UI ID的责任集合保留。#34 通用技能管理与 #36–38 工作流中心/审批预览/编辑器不因本批配置生成而销账。

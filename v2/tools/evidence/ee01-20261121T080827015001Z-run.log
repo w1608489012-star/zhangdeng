@@ -1,0 +1,88 @@
+.................FF..                                                    [100%]
+================================== FAILURES ===================================
+__ test_qml_workflow_card_create_select_preview_cancel_and_confirm_offscreen __
+
+    def test_qml_workflow_card_create_select_preview_cancel_and_confirm_offscreen():
+        core, adapter, bridge, engine, window, component, _app = _qml_context()
+        try:
+            choice = _workspace_with_target(adapter, core)
+            choices = _workspace_choices(adapter)
+            choice_index = next(index for index, item in enumerate(choices)
+                                if item["token"] == choice["token"])
+            _qml_find(window, "openPersonalSkills").click()
+            QCoreApplication.processEvents()
+            _qml_find(window, "newPersonalSkill").click()
+            QCoreApplication.processEvents()
+            _qml_find(window, "skillTemplateKind").setProperty("currentIndex", 2)
+            QCoreApplication.processEvents()
+            _qml_find(window, "skillEditorName").setProperty("text", "QML 审批卡")
+            _qml_find(window, "skillEditorDescription").setProperty("text", "隔离配置预览")
+            _qml_find(window, "skillApprovalPrompt").setProperty("text", "请检查工作空间。")
+            assert choices
+            _qml_find(window, "skillWorkspaceChoice").setProperty("currentIndex", choice_index)
+            QCoreApplication.processEvents()
+            _qml_find(window, "addSkillWorkspace").click()
+            _qml_find(window, "savePersonalSkill").click()
+            QCoreApplication.processEvents()
+            assert any(row["name"] == "QML 审批卡" for row in _workflow_rows(adapter)), adapter.status
+            card = next(row for row in _workflow_rows(adapter) if row["name"] == "QML 审批卡")
+            assert not card["enabled"]
+            _qml_find(window, "editPersonalSkill").click()
+            QCoreApplication.processEvents()
+            _qml_find(window, "skillEditorName").setProperty("text", "QML 审批卡二版")
+            _qml_find(window, "skillApprovalPrompt").setProperty("text", "请复核当前合成工作空间。")
+            _qml_find(window, "savePersonalSkill").click()
+            QCoreApplication.processEvents()
+            card = next(row for row in _workflow_rows(adapter) if row["name"] == "QML 审批卡二版")
+            assert card["version"] == 2
+            _qml_find(window, "togglePersonalSkill").click()
+            QCoreApplication.processEvents()
+            _qml_find(window, "skillOutputName").setProperty("text", "QML 隔离工作流")
+            _qml_find(window, "workflowWorkspaceChoice").setProperty("currentIndex", choice_index)
+            QCoreApplication.processEvents()
+            _qml_find(window, "previewPersonalSkill").click()
+            QCoreApplication.processEvents()
+>           dialog = _qml_find(window, "skillInvocationConfirmation")
+
+v2\app\tests\test_skill_core02.py:551: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = <PySide6.QtQuick.QQuickWindow(0x2392a82f070, visibility=QWindow::Hidden, flags=QFlags<Qt::WindowType>(Window), geometry=2,2 1100x760) at 0x000002392B3BF440>
+name = 'skillInvocationConfirmation'
+
+    def _qml_find(root, name):
+        stack = [root.contentItem()]
+        while stack:
+            item = stack.pop()
+            if item.objectName() == name:
+                return item
+            stack.extend(item.childItems())
+>       raise AssertionError(f"missing QML object {name}")
+E       AssertionError: missing QML object skillInvocationConfirmation
+
+v2\app\tests\test_skill_core02.py:495: AssertionError
+_ test_qml_device_template_call_generates_configuration_without_running_steps_offscreen _
+
+    def test_qml_device_template_call_generates_configuration_without_running_steps_offscreen():
+        core, adapter, bridge, engine, window, component, _app = _qml_context()
+        try:
+            _qml_find(window, "openPersonalSkills").click()
+            QCoreApplication.processEvents()
+            _qml_find(window, "newPersonalSkill").click()
+            QCoreApplication.processEvents()
+            _qml_find(window, "skillTemplateKind").setProperty("currentIndex", 1)
+            QCoreApplication.processEvents()
+            _qml_find(window, "skillEditorName").setProperty("text", "QML 设备信息卡")
+            _qml_find(window, "skillEditorDescription").setProperty("text", "不采集真实设备")
+            _qml_find(window, "savePersonalSkill").click()
+            QCoreApplication.processEvents()
+>           assert any(row["name"] == "QML 设备信息卡" for row in _workflow_rows(adapter)), adapter.status
+E           AssertionError: 设备信息整理模板不接受可编辑步骤或审批字段。
+E           assert False
+E            +  where False = any(<generator object test_qml_device_template_call_generates_configuration_without_running_steps_offscreen.<locals>.<genexpr> at 0x000002392B29AB50>)
+
+v2\app\tests\test_skill_core02.py:594: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_skill_core02.py::test_qml_workflow_card_create_select_preview_cancel_and_confirm_offscreen
+FAILED v2/app/tests/test_skill_core02.py::test_qml_device_template_call_generates_configuration_without_running_steps_offscreen
+2 failed, 19 passed in 9.54s

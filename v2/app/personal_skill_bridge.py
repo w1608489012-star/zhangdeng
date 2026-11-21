@@ -1,4 +1,4 @@
-"""Narrow Qt bridge for workspace-type personal skill cards."""
+"""Narrow Qt bridge for isolated personal skill cards."""
 from __future__ import annotations
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
@@ -36,6 +36,10 @@ class PersonalSkillBridge(QObject):
     @Property("QVariantList", notify=changed)
     def targetChoices(self) -> list[dict[str, object]]:
         return self._adapter.target_choices if self._adapter else []
+
+    @Property("QVariantList", notify=changed)
+    def workspaceChoices(self) -> list[dict[str, object]]:
+        return self._adapter.workspace_choices if self._adapter else []
 
     @Property("QVariantMap", notify=changed)
     def preview(self) -> dict[str, object]:
@@ -83,10 +87,28 @@ class PersonalSkillBridge(QObject):
         self.changed.emit()
         return bool(result)
 
+    @Slot(str, str, str, str, "QVariantList", result=bool)
+    def createWorkflowCard(self, templateKey: str, name: str, description: str,
+                           approvalPrompt: str, workspaceTokens: list) -> bool:
+        result = self._call(lambda: self._adapter.create_workflow_card(
+            templateKey, name, description, approvalPrompt, list(workspaceTokens),
+        )) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
     @Slot(str, str, str, "QVariantList", result=bool)
     def updateCard(self, token: str, name: str, description: str, targetTokens: list) -> bool:
         result = self._call(lambda: self._adapter.update_card(
             token, name, description, list(targetTokens),
+        )) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(str, str, str, str, str, "QVariantList", result=bool)
+    def updateWorkflowCard(self, token: str, templateKey: str, name: str, description: str,
+                           approvalPrompt: str, workspaceTokens: list) -> bool:
+        result = self._call(lambda: self._adapter.update_workflow_card(
+            token, templateKey, name, description, approvalPrompt, list(workspaceTokens),
         )) if self._adapter else False
         self.changed.emit()
         return bool(result)
@@ -112,6 +134,15 @@ class PersonalSkillBridge(QObject):
     @Slot(str, str, result="QVariantMap")
     def prepareInvocation(self, token: str, outputName: str) -> dict[str, object]:
         result = self._call(lambda: self._adapter.prepare_invocation(token, outputName)) if self._adapter else {}
+        self.changed.emit()
+        return dict(result or {})
+
+    @Slot(str, str, str, result="QVariantMap")
+    def prepareWorkflowInvocation(self, token: str, outputName: str,
+                                  workspaceToken: str) -> dict[str, object]:
+        result = self._call(lambda: self._adapter.prepare_invocation(
+            token, outputName, workspaceToken,
+        )) if self._adapter else {}
         self.changed.emit()
         return dict(result or {})
 
