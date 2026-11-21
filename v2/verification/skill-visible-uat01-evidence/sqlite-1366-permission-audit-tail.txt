@@ -1,0 +1,5 @@
+permission_audit.columns=id,task_id,skill_id,permission,target_id,action,decision,reason,occurred_at_utc,details_json
+latest_row_present=true
+latest.action=workspace_created
+latest.permission=workspace.configuration
+latest.decision=completed

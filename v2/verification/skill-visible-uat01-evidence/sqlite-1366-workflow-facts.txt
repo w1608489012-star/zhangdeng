@@ -1,0 +1,9 @@
+database_mode=read-only URI
+workflow_count=2
+workflow={"authorized_version": null, "enabled": false, "name": "UAT 1366 设备整理配置", "step_count": 2, "version": 1}
+step={"index": 1, "keys": ["id", "type"], "workspace_binding_names": []}
+step={"index": 2, "keys": ["id", "type"], "workspace_binding_names": []}
+workflow={"authorized_version": null, "enabled": false, "name": "UAT 1366 工作空间审批配置", "step_count": 3, "version": 1}
+step={"index": 1, "keys": ["id", "type", "workspace_id"], "workspace_binding_names": ["UAT 1366 合成工作空间"]}
+step={"index": 2, "keys": ["id", "prompt", "type", "workspace_id"], "workspace_binding_names": ["UAT 1366 合成工作空间"]}
+step={"index": 3, "keys": ["id", "type", "workspace_id"], "workspace_binding_names": ["UAT 1366 合成工作空间"]}

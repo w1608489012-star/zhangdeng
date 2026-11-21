@@ -1,0 +1,3 @@
+<isolated-venv>\Scripts\python.exe
+<Anaconda-base>\python.exe
+<WindowsApps>\python.exe

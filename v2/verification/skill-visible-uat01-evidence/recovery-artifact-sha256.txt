@@ -1,0 +1,20 @@
+UAT01 recovery artifact manifest (SHA-256; manifest does not hash itself)
+v2/verification/SKILL_VISIBLE_UAT01_RECOVERY_REPORT.md | 11574 bytes | 83305751fd58a93334d17f65cd95187cbc2b385c7fb731c0c03b75617fe34078
+v2/verification/skill-visible-uat01-evidence/900x650-features.jpg | 57047 bytes | 0c70717579983e8daae5fd6fe00aaceee99e2a80772d622b9b3f01e0b04ad5dc
+v2/verification/skill-visible-uat01-evidence/900x650-home.jpg | 61432 bytes | cf8373cf165b16970933db181c6ebbaed93776a7bae5e078c08a6f670e3eaaaf
+v2/verification/skill-visible-uat01-evidence/900x650-personal-skills-return.jpg | 71300 bytes | c7120906edf4fc4ee83c806148f643473d1159373f1d6c8ca5c0268446f543bd
+v2/verification/skill-visible-uat01-evidence/900x650-personal-skills.jpg | 71122 bytes | 4bd3bf0144cb111e3401e3583881c0a08afdab5e564349d9e931ac756bc1ab58
+v2/verification/skill-visible-uat01-evidence/900x650-target-options.jpg | 59642 bytes | 31acfe7ab7988a2e3ebcea78d1a8708531e60a24dbbda4f63e35831dcfccb183
+v2/verification/skill-visible-uat01-evidence/recovery-environment-snapshot.json | 2520 bytes | f21c6acb82c5fdb3b222245ba82ff66e974ad3e5e5ad0033eba7cab94cf1b2b2
+v2/verification/skill-visible-uat01-evidence/recovery-session-log.md | 2993 bytes | c0df1b726deecaf6d866d7268da0578eac0c63df817b6b5f1802a17615a34e01
+v2/verification/skill-visible-uat01-evidence/run-1366x768.stdout-stderr.log | 17 bytes | 416fcffe9252f72bcad9ddb3dd75f1ab4dd746b96a0dda2dbf56418573af947e
+v2/verification/skill-visible-uat01-evidence/run-1366x768-formal.stdout-stderr.log | 17 bytes | 416fcffe9252f72bcad9ddb3dd75f1ab4dd746b96a0dda2dbf56418573af947e
+v2/verification/skill-visible-uat01-evidence/run-900x650.stdout-stderr.log | 0 bytes | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+v2/verification/skill-visible-uat01-evidence/session-1366-python-path-redacted.txt | 90 bytes | 0067db156c6cbdbfbd7828fd883ff27b2963290259e11ed1930a5c0a6c647ee6
+v2/verification/skill-visible-uat01-evidence/sqlite-1366-before.txt | 1593 bytes | 50e0623e5445dc0069ae5547671b850f86218dfc108184bb02d331dfbd2a27d8
+v2/verification/skill-visible-uat01-evidence/sqlite-1366-after.txt | 1894 bytes | 73c4eac6c857c966581b6da58855f960090a93c9ddc98c6a5ceddc7551667669
+v2/verification/skill-visible-uat01-evidence/sqlite-1366-workflow-facts.txt | 822 bytes | 3d11658fe33f595f5a73d71dba3ee96e28defbe8d6f9d60d56f62ee53c7d6706
+v2/verification/skill-visible-uat01-evidence/sqlite-1366-permission-audit-tail.txt | 247 bytes | ce47a82a0185548a9a53e5571afb1785cbc9bfd0233eb4f8bf0231c5d9e7ece3
+v2/verification/skill-visible-uat01-evidence/sqlite_snapshot.py | 1509 bytes | cf1e71c2b336f285a31d3a5e6c3a75c36ec6d935c43a60bcf0bb5de769d90548
+v2/verification/skill-visible-uat01-evidence/sqlite_workflow_facts.py | 2026 bytes | 46bb0aa6658c0498cfbadad1cafddaaf4304c2fbeb807f47cb302909247b1d4f
+v2/verification/skill-visible-uat01-evidence/sqlite_permission_audit_tail.py | 718 bytes | 9032065c3a62420f0102e702e92bba6de00e2ff0d64d363a4c0d497daa7f2638

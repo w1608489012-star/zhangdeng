@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-21",
+  "timezone": "Asia/Taipei",
+  "branch": "v2-skill-visible-uat01",
+  "pre_update_head": "0a55c4bad40a268484089b74b798785624a9fc30",
+  "source_commit": "1f4a938e10eebbc2c4dbe45f750608aa923ca47f",
+  "source_tree": "818cbbd80b5228a2c3b8e5c370369b727b90231a",
+  "source_identity": "verified against source tree entries; business source unchanged",
+  "launches": [
+    {"mode": "--dev-isolated-db --dev-skill-lab", "window_argument": "900x650", "command": "python -B v2/app/main.py --dev-isolated-db --dev-skill-lab --dev-window-size 900x650", "visible_window": true, "launch_log_exit_code": 0, "screenshot_export": "5 authentic JPG files committed"},
+    {"mode": "--dev-isolated-db --dev-skill-lab", "window_argument": "1366x768", "command": "python -B v2/app/main.py --dev-isolated-db --dev-skill-lab --dev-window-size 1366x768", "visible_window": true, "launch_log_exit_code": 0, "screenshot_export": "BLOCKED: captured by CUA but no supported file export"}
+  ],
+  "python_environment": {
+    "venv_executable": "<isolated-venv>\\Scripts\\python.exe",
+    "sys_prefix": "<isolated-venv>",
+    "base_prefix": "<Anaconda-base> (user path redacted)",
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "shiboken6": "6.8.3",
+    "qt": "6.8.3",
+    "include_system_site_packages": false,
+    "shell_path_first_python": "<isolated-venv>\\Scripts\\python.exe",
+    "cua_window_process_identity": "process:<Anaconda-base>\\python.exe (absolute user path redacted)",
+    "process_identity_status": "PARTIAL: CUA inventory and venv resolution differ; CIM process query denied"
+  },
+  "display": {"bounds": "1536x864", "work_area": "1536x816", "system_dpi": 96, "scale_percent": 100},
+  "os_identity": "PARTIAL: build 26300 / 26H2 and registry product name Windows 10 Pro disagree; CIM unavailable",
+  "1366_close": {
+    "launch_log_exit_code": 0,
+    "session_temp_directory_remains": true,
+    "session_temp_children": 0,
+    "cua_window_list_immediately_after_close": "still listed",
+    "post_close_screenshot_error": "foreground window did not report a process id",
+    "status": "PARTIAL; no further desktop retry"
+  },
+  "database": {"mode": "temporary isolated SQLite", "inspection": "read-only URI", "workflow_runs": 0, "workspace_runs": 0, "tasks": 0, "task_events": 0, "device_samples": 0},
+  "tests_this_continuation": "NOT_RUN",
+  "business_source_modified": false,
+  "unconfirmed_destructive_action": "skill card delete NOT_RUN; action-time confirmation unanswered"
+}
