@@ -1,0 +1,21 @@
+SKILL-CORE01 BASELINE ABSENCE EVIDENCE
+
+Repository: w1608489012-star/zhangdeng
+Branch/ref before work: v2-skill-core01 @ 768267506f4b35d9f3bd28f44542ddae615ece7a
+Tree: 379033dc6354c7206fc9f0d366629c1897b3d8f9
+Source: GitHub API commit and recursive tree read-back. No native git clone/fetch was available in the exported source workspace.
+
+The exact parent tree does not contain:
+- v2/app/domain/personal_skill_lab.py
+- v2/app/personal_skill_bridge.py
+- v2/app/qml/pages/PersonalSkillsPage.qml
+- v2/app/tests/test_skill_core01.py
+- v2/construction/SKILL_CORE01_TASK_20261120.md
+
+Read-only parent file checks additionally confirmed:
+- v2/app/domain/workspace_state.py ROUTES ends with personal-knowledge; it has no personal-skills route.
+- v2/app/main.py has no --dev-skill-lab or skill_lab session-mode branch.
+- v2/app/qml/pages/AllFeaturesPage.qml has no openSkills signal/entry.
+- The V1 personal_skill_templates.py service exists in the parent baseline.
+
+Classification: exact static baseline absence established. No baseline test was executable/collected; RED runtime evidence is NOT_RUN. This is not a claim that a failing test was run. The task specification was supplied in the user instruction; the named task Markdown was not present in the exact parent tree.

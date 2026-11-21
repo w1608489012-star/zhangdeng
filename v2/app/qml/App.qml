@@ -22,6 +22,7 @@ ApplicationWindow {
     property var launchPreviewBridge: (typeof appLaunchPreview !== "undefined" && appLaunchPreview !== null) ? appLaunchPreview : null
     property var windowSwitchBridge: (typeof windowSwitchLab !== "undefined" && windowSwitchLab !== null) ? windowSwitchLab : null
     property var knowledgeBridge: (typeof personalKnowledge !== "undefined" && personalKnowledge !== null) ? personalKnowledge : null
+    property var skillBridge: (typeof personalSkills !== "undefined" && personalSkills !== null) ? personalSkills : null
     property string lastPageSeen: ""
     property string pendingKnowledgeRoute: ""
     property bool pendingKnowledgeClose: false
@@ -45,6 +46,8 @@ ApplicationWindow {
     function requestNavigate(route) {
         if (shell.currentPage === "personal-knowledge" && knowledgeBridge
                 && knowledgeBridge.unresolved)
+            return
+        if (shell.currentPage === "personal-skills" && skillBridge && skillBridge.unresolved)
             return
         if (shell.currentPage === "personal-knowledge" && knowledgeBridge
                 && knowledgeBridge.busy) {
@@ -82,6 +85,8 @@ ApplicationWindow {
             allowed = windowSwitchBridge.prepareClose() && allowed
         if (knowledgeBridge && knowledgeBridge.enabled)
             allowed = knowledgeBridge.prepareClose() && allowed
+        if (skillBridge && skillBridge.enabled)
+            allowed = skillBridge.prepareClose() && allowed
         return allowed
     }
 
@@ -95,12 +100,16 @@ ApplicationWindow {
             accepted = windowSwitchBridge.confirmAbandonTemporaryRecord() || accepted
         if (knowledgeBridge && knowledgeBridge.enabled)
             accepted = knowledgeBridge.confirmAbandonTemporaryRecord() || accepted
+        if (skillBridge && skillBridge.enabled)
+            accepted = skillBridge.confirmAbandonTemporaryRecord() || accepted
         return accepted
     }
 
     Connections {
         target: shell
         function onCurrentPageChanged() {
+            if (window.skillBridge && window.skillBridge.enabled)
+                window.skillBridge.setPageActive(shell.currentPage === "personal-skills")
             window.syncKnowledgeLifecycle()
             window.syncAppPageLifecycle()
             window.syncWindowPageLifecycle()
@@ -253,15 +262,17 @@ ApplicationWindow {
                 objectName: "unresolvedLabCloseNotice"
                 text: executionLabBridge && executionLabBridge.enabled ? executionLabBridge.closePrompt
                       : (launchPreviewBridge && launchPreviewBridge.enabled ? launchPreviewBridge.closePrompt
-                          : (windowSwitchBridge && windowSwitchBridge.enabled ? windowSwitchBridge.closePrompt
-                              : (window.knowledgeBridge && window.knowledgeBridge.enabled ? window.knowledgeBridge.closePrompt : "")))
+                      : (windowSwitchBridge && windowSwitchBridge.enabled ? windowSwitchBridge.closePrompt
+                          : (window.knowledgeBridge && window.knowledgeBridge.unresolved ? window.knowledgeBridge.closePrompt
+                              : (window.skillBridge && window.skillBridge.unresolved ? window.skillBridge.closePrompt : ""))))
                 color: Theme.Palette.warningText
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
             Label {
-                text: window.knowledgeBridge && window.knowledgeBridge.unresolved
-                    ? "确认放弃后会清理本次隔离数据库和未核验的临时闪记结果；无法恢复。"
+                text: (window.knowledgeBridge && window.knowledgeBridge.unresolved)
+                    || (window.skillBridge && window.skillBridge.unresolved)
+                    ? "未核验的临时数据不会被强制丢弃；请完成只读复核后再关闭。"
                     : "确认放弃会在程序退出时清理本次隔离数据库；无法恢复其中的临时记录。"
                 color: Theme.Palette.textMuted
                 wrapMode: Text.Wrap
@@ -275,6 +286,8 @@ ApplicationWindow {
                     ? "等待资料操作结束" : "再次只读核验"
                 enabled: !(window.knowledgeBridge && window.knowledgeBridge.busy)
                 onClicked: {
+                    if (window.skillBridge && window.skillBridge.unresolved)
+                        window.skillBridge.verifyUnknown()
                     const allowed = window.prepareAllLabClose()
                     if (allowed) {
                         closeAuthorizedByLab = true
@@ -290,6 +303,7 @@ ApplicationWindow {
                     ? "等待资料操作结束" : "确认放弃并退出"
                 highlighted: true
                 enabled: !(window.knowledgeBridge && window.knowledgeBridge.busy)
+                    && !(window.skillBridge && window.skillBridge.unresolved)
                 onClicked: {
                     const accepted = window.confirmAllLabAbandon()
                     if (accepted) {
@@ -336,6 +350,7 @@ ApplicationWindow {
                     if (shell.currentPage === "apps") return appsComponent
                     if (shell.currentPage === "running-windows") return windowSwitchComponent
                     if (shell.currentPage === "personal-knowledge") return knowledgeComponent
+                    if (shell.currentPage === "personal-skills") return skillComponent
                     return allComponent
                 }
                 onLoaded: {
@@ -367,7 +382,11 @@ ApplicationWindow {
     Component { id: appsComponent; AppsPage { onNavigate: function(route) { window.requestNavigate(route) } } }
     Component { id: windowSwitchComponent; WindowSwitchPage {} }
     Component { id: knowledgeComponent; PersonalKnowledgePage {} }
-    Component { id: allComponent; AllFeaturesPage { onOpenKnowledge: window.requestNavigate("personal-knowledge") } }
+    Component { id: skillComponent; PersonalSkillsPage {} }
+    Component { id: allComponent; AllFeaturesPage {
+        onOpenKnowledge: window.requestNavigate("personal-knowledge")
+        onOpenSkills: window.requestNavigate("personal-skills")
+    } }
 
     Shortcut {
         objectName: "commandPaletteShortcut"

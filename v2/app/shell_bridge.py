@@ -8,7 +8,7 @@ from PySide6.QtCore import QObject, Property, Signal, Slot
 
 from domain.workspace_state import ROUTES, WorkspaceState, load_fixture
 
-SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_filelab", "isolated_devicelab", "isolated_applab", "isolated_app_execution_lab", "isolated_windowlab", "isolated_knowledgelab"]
+SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_filelab", "isolated_devicelab", "isolated_applab", "isolated_app_execution_lab", "isolated_windowlab", "isolated_knowledgelab", "isolated_skilllab"]
 
 _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
     "demo": (
@@ -67,6 +67,11 @@ _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
         "内容仅保留在本次隔离私库和当前页面内存；正常退出后清理，异常退出不保证清理。"
         "请勿录入真实私人信息；不读取剪贴板、不扫描文件、不联网、不写任务或授权记录。",
         "本次临时私人库 · 不接入个人资料",
+    ),
+    "isolated_skilllab": (
+        "个人技能卡隔离实验",
+        "当前使用临时隔离数据库、专属技能卡 JSON 和固定合成目标。启动此实验会登记不可运行的合成应用与合成目录，并在临时库预置对应 V1 权限记录；这些记录仅供身份与状态核验。技能卡只能生成新的工作空间配置；不会启动应用、打开目录、执行工作流或读取正式个人配置。正常退出后清理，异常退出不保证清理。",
+        "合成技能卡 · 只生成工作空间配置",
     ),
 }
 

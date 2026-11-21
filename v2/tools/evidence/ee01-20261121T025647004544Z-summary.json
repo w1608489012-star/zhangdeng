@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261121T025647004544Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "run",
+  "scope": "efficiency_smoke",
+  "status": "BLOCKED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": "preflight",
+  "counts": {},
+  "collected_node_count": 0,
+  "durations_seconds": {},
+  "exit_code": 2,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {},
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_knowledge_core02_safety.py": "b0eb964856132b68231a7daae84e92642a7a075a5ac09d3dbdc7281379a8c858",
+      "v2/tools/tests/test_test_runner.py": "52b54c96bc1b1977d33fd10d7f85cbc50e82c6d29684104e90a43151ddba904d"
+    },
+    "safety_plugin_sha256": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86",
+    "runner_sha256_canonical": "22a91afdf4bc22363c8b41ee6a4a3bc30a31ef38a44f0df098782e40a7e90b63"
+  },
+  "evidence_files": {
+    "preflight_log": "v2/tools/evidence/ee01-20261121T025647004544Z-preflight.log"
+  },
+  "failure_reason": {
+    "code": "dependency_missing",
+    "message": "existing environment lacks pytest or PySide6"
+  }
+}

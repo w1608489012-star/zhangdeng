@@ -1,0 +1,11 @@
+SKILL-CORE01 STATIC CHECKS
+
+Manifest and safe scope listing: PASS (`test_runner.py list`, exit 0).
+Approved skill_core01 node inventory: 20 exact nodes; 2 files; 0 parameters.
+Existing efficiency_smoke: 15 nodes, unchanged. Other five broad scopes remain static_only.
+Test source SHA checks / runner canonical SHA / catalog SHA / approved-node SHA: PASS during EE01 preflight.
+Python compileall v2/app and v2/tools: PASS, exit 0.
+Python AST and UTF-8 scan on 17 source/test/runner files: PASS.
+Trailing whitespace scan on 17 changed text files: PASS, 0 findings.
+Native git diff --check / git status: BLOCKED; workspace is a source export without .git metadata.
+V1 main/src/original tests: not part of the proposed change list; V1 files are read-only references.

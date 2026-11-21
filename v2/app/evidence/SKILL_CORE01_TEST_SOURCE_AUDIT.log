@@ -1,0 +1,14 @@
+SKILL-CORE01 EE01 SOURCE REVIEW
+
+Scope: skill_core01; exact approved inventory 20 nodes from 2 Python test files.
+- 19 nodes: v2/app/tests/test_skill_core01.py
+- 1 node: v2/tools/tests/test_test_runner.py::test_skill_core01_is_the_only_newly_authorized_named_scope
+- Parameterized nodes: 0
+- Unapproved files / broad root collection: none
+- Existing efficiency_smoke inventory: unchanged at 15 approved nodes; source SHA updated only because the policy test file gained one exact test.
+- Existing v2_full/knowledge/app_security/v1_safe/v09_safe execution policies: still static_only.
+- Four V1 Tk function signatures and their seven forbidden concrete node forms remain in the runner exclusion set; none occurs in the new scope.
+
+Review disposition: test_skill_core01.py uses temporary V1 LocalStore/WorkspaceCore fixtures and offscreen Qt only. It does not import or call Tk, subprocess, shell, network, browser, clipboard, process launch, startfile or desktop APIs. The one selected runner policy node calls parse/select policy only. Other test functions in the same runner module are not selected by this scope; the exact-node manifest enforces that. The existing safety plugin remains enabled as a second guard.
+
+Actual execution: NOT_RUN. The EE01 runner verified catalog, inventory, runner, safety-plugin and all 16 pinned Python sources, then stopped before collection because PySide6 6.8.3 is missing from the only discovered Python 3.12 environment.

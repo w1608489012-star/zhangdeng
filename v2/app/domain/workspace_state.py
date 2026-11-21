@@ -10,7 +10,7 @@ from pathlib import Path
 FIXTURE_PATH = Path(__file__).resolve().parents[1] / "data" / "shell_fixture.json"
 ROUTES = (
     "home", "device", "workspace", "files", "apps", "running-windows",
-    "settings", "all", "personal-knowledge",
+    "settings", "all", "personal-knowledge", "personal-skills",
 )
 
 

@@ -1,0 +1,10 @@
+SKILL-CORE01 TEST RUNTIME
+
+Available Python: 3.12.4
+pytest metadata: 7.4.4 present
+PySide6 metadata: MISSING (required 6.8.3)
+Discovered repo-local `.venv` / `.venv-win11-uat`: none. Discovered Anaconda `envs` directories: none.
+No dependency was installed.
+
+The approved EE01 runner was invoked for `verify skill_core01`, `run skill_core01`, and the pre-existing authorized `run efficiency_smoke`. Each passed manifest/source-hash/safety-plugin preflight and stopped with `dependency_missing` before pytest collection. All three have `execution_status=NOT_RUN`, `collected_node_count=0`, exit code 2 from the runner (the command process returned exit code 1).
+Evidence summaries and sanitized preflight logs: `v2/tools/evidence/ee01-20261121T025637277187Z-*`, `ee01-20261121T025642538659Z-*`, `ee01-20261121T025647004544Z-*`.

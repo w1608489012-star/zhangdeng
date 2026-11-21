@@ -1,0 +1,2 @@
+Command: python -m compileall -q v2/app v2/tools
+Exit code: 0

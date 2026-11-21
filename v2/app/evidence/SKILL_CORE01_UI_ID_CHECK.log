@@ -1,0 +1,7 @@
+SKILL-CORE01 43 UI STABLE ID CHECK
+
+Compared the parent tree matrix at v2-skill-core01 parent 768267506f4b35d9f3bd28f44542ddae615ece7a / tree 379033dc6354c7206fc9f0d366629c1897b3d8f9 against the updated matrix.
+Parent IDs: 1 through 43, 43 unique entries.
+Updated IDs: 1 through 43, 43 unique entries.
+Order and values: identical. Rows 20, 21 and 22 updated; ID 34 remains unclaimed/not implemented.
+Result: PASS.

@@ -23,6 +23,22 @@ def test_static_only_scope_cannot_be_run():
         runner.select_scope(catalog, "v2_full", "run")
 
 
+def test_skill_core01_is_the_only_newly_authorized_named_scope():
+    assert runner.RUN_SCOPES == frozenset({"efficiency_smoke", "skill_core01"})
+    catalog = {"scopes": {
+        "skill_core01": {"execution": "approved"},
+        "v2_full": {"execution": "static_only"},
+        "knowledge": {"execution": "static_only"},
+        "app_security": {"execution": "static_only"},
+        "v1_safe": {"execution": "static_only"},
+        "v09_safe": {"execution": "static_only"},
+    }}
+    assert runner.select_scope(catalog, "skill_core01", "run")["execution"] == "approved"
+    for static_scope in ("v2_full", "knowledge", "app_security", "v1_safe", "v09_safe"):
+        with pytest.raises(runner.RunnerError, match="inventory-only"):
+            runner.select_scope(catalog, static_scope, "run")
+
+
 def test_forbidden_tk_base_and_parameterized_nodes_are_rejected():
     parameterized = next(
         signature for signature in runner.FORBIDDEN_V1

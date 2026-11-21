@@ -8,6 +8,8 @@ Item {
     id: root
     objectName: "allFeaturesPage"
     signal openKnowledge()
+    signal openSkills()
+    property var skillCards: (typeof personalSkills !== "undefined" && personalSkills !== null) ? personalSkills : null
 
     ScrollView {
         id: allScroll
@@ -24,6 +26,36 @@ Item {
                 Layout.topMargin: 24
                 Layout.leftMargin: 28
                 Layout.rightMargin: 28
+            }
+            SectionCard {
+                Layout.fillWidth: true
+                Layout.leftMargin: 28
+                Layout.rightMargin: 28
+                title: "工作空间型技能卡"
+                subtitle: "复用已授权目标，按顺序生成新的工作空间配置。"
+                StatusNotice {
+                    warning: !(root.skillCards && root.skillCards.enabled)
+                    text: root.skillCards && root.skillCards.enabled
+                        ? "当前使用合成目标和临时技能卡配置；启动实验会在临时库预置对应 V1 权限记录。仅限本次隔离实验，生成配置不会启动任何目标。"
+                        : "当前模式未接入个人技能卡；不会读取正式个人技能配置。"
+                    Layout.fillWidth: true
+                }
+                Label {
+                    text: root.skillCards && root.skillCards.enabled
+                        ? root.skillCards.cards.length + " 张工作空间型卡片；目标状态按原有授权实时复核。"
+                        : "需要显式启动个人技能卡隔离实验后才能使用。"
+                    color: Theme.Palette.textMuted
+                    font.pixelSize: 12
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+                Button {
+                    objectName: "openPersonalSkills"
+                    text: "打开个人技能卡"
+                    enabled: root.skillCards && root.skillCards.enabled
+                    highlighted: true
+                    onClicked: root.openSkills()
+                }
             }
             SectionCard {
                 Layout.fillWidth: true

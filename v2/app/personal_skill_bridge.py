@@ -1,0 +1,152 @@
+"""Narrow Qt bridge for workspace-type personal skill cards."""
+from __future__ import annotations
+
+from PySide6.QtCore import Property, QObject, Signal, Slot
+
+
+class PersonalSkillBridge(QObject):
+    changed = Signal()
+
+    def __init__(self, adapter=None, parent=None):
+        super().__init__(parent)
+        self._adapter = adapter
+        self._status = "当前模式未接入个人技能卡；不会读取正式个人配置。"
+
+    @Property(bool, notify=changed)
+    def enabled(self) -> bool:
+        return bool(self._adapter and self._adapter.enabled)
+
+    @Property(bool, notify=changed)
+    def unresolved(self) -> bool:
+        return bool(self._adapter and self._adapter.unresolved)
+
+    @Property(bool, notify=changed)
+    def writable(self) -> bool:
+        return bool(self._adapter and self._adapter.writable)
+
+    @Property(str, notify=changed)
+    def closePrompt(self) -> str:
+        return self._adapter.close_prompt if self._adapter else ""
+
+    @Property("QVariantList", notify=changed)
+    def cards(self) -> list[dict[str, object]]:
+        return self._adapter.cards if self._adapter else []
+
+    @Property("QVariantList", notify=changed)
+    def targetChoices(self) -> list[dict[str, object]]:
+        return self._adapter.target_choices if self._adapter else []
+
+    @Property("QVariantMap", notify=changed)
+    def preview(self) -> dict[str, object]:
+        return self._adapter.preview if self._adapter else {}
+
+    @Property(str, notify=changed)
+    def status(self) -> str:
+        return self._adapter.status if self._adapter else self._status
+
+    @Property(str, notify=changed)
+    def state(self) -> str:
+        return self._adapter.state if self._adapter else "disabled"
+
+    @Property(str, notify=changed)
+    def selectedToken(self) -> str:
+        return self._adapter.selected_token if self._adapter else ""
+
+    @Slot(str, result=bool)
+    def refresh(self, selectedToken: str = "") -> bool:
+        result = self._call(lambda: self._adapter.refresh(selectedToken)) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(str, result=bool)
+    def selectCard(self, token: str) -> bool:
+        result = bool(self._adapter and self._adapter.select_card(token))
+        self.changed.emit()
+        return result
+
+    @Slot(str, result="QVariantMap")
+    def beginEdit(self, token: str) -> dict[str, object]:
+        result = self._call(lambda: self._adapter.begin_edit(token)) if self._adapter else {}
+        self.changed.emit()
+        return dict(result or {})
+
+    @Slot(str, str, "QVariantList", result=bool)
+    def createCard(self, name: str, description: str, targetTokens: list) -> bool:
+        result = self._call(lambda: self._adapter.create_card(name, description, list(targetTokens))) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(str, str, str, "QVariantList", result=bool)
+    def updateCard(self, token: str, name: str, description: str, targetTokens: list) -> bool:
+        result = self._call(lambda: self._adapter.update_card(
+            token, name, description, list(targetTokens),
+        )) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(str, result=bool)
+    def copyCard(self, token: str) -> bool:
+        result = self._call(lambda: self._adapter.copy_card(token)) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(str, bool, result=bool)
+    def setCardEnabled(self, token: str, enabled: bool) -> bool:
+        result = self._call(lambda: self._adapter.set_enabled(token, enabled)) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(str, bool, result=bool)
+    def deleteCard(self, token: str, confirmed: bool) -> bool:
+        result = self._call(lambda: self._adapter.delete_card(token, confirmed)) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(str, str, result="QVariantMap")
+    def prepareInvocation(self, token: str, outputName: str) -> dict[str, object]:
+        result = self._call(lambda: self._adapter.prepare_invocation(token, outputName)) if self._adapter else {}
+        self.changed.emit()
+        return dict(result or {})
+
+    @Slot(str, result=bool)
+    def cancelPreview(self, token: str) -> bool:
+        result = self._call(lambda: self._adapter.cancel_preview(token)) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(str, result=bool)
+    def confirmInvocation(self, token: str) -> bool:
+        result = self._call(lambda: self._adapter.confirm_invocation(token)) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(result=bool)
+    def verifyUnknown(self) -> bool:
+        result = self._call(self._adapter.verify_unknown) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(bool, result=bool)
+    def setPageActive(self, active: bool) -> bool:
+        result = self._call(lambda: self._adapter.set_page_active(active)) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(result=bool)
+    def prepareClose(self) -> bool:
+        result = self._call(self._adapter.prepare_close) if self._adapter else True
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(result=bool)
+    def confirmAbandonTemporaryRecord(self) -> bool:
+        result = self._call(self._adapter.confirm_abandon) if self._adapter else True
+        self.changed.emit()
+        return bool(result)
+
+    def _call(self, operation):
+        try:
+            return operation()
+        except Exception:
+            self._status = "技能卡操作未完成；请重新读取状态。"
+            return False
