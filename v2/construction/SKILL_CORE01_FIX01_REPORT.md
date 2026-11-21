@@ -10,7 +10,7 @@
 
 FIX01 范围内的代码与测试修复已完成。最终获准测试通过；唯一跳过项为当前 Windows 账户不能创建测试 symlink。原始失败日志保留，未修改 V1。没有运行可见 GUI，也未运行 SKILL-CORE02。
 
-本地测试目录为 GitHub 导出的源码目录，没有 `.git` 元数据。远端分支基线由 GitHub API 核对；不把该导出目录称为 Git 原生检出。实现提交和 Tree 身份将在推送后补入本报告。
+本地测试目录为 GitHub 导出的源码目录，没有 `.git` 元数据。远端分支基线由 GitHub API 核对；不把该导出目录称为 Git 原生检出。本报告在实现提交之后作为报告定稿提交；实现提交与 Tree 身份记录如下。报告定稿提交及最终分支 HEAD 的完整身份由交付回复提供，避免将包含报告自身的提交 SHA 嵌入报告造成循环引用。
 
 ## 修复内容与证据
 
@@ -59,8 +59,8 @@ QML 交互仅为 offscreen 程序性测试，不代表真实 Windows 可见 GUI 
 
 ## 远端身份
 
-- 实现提交 SHA：`PENDING_REMOTE_COMMIT`
-- 实现 Tree SHA：`PENDING_REMOTE_TREE`
+- 实现提交 SHA：`efe0b16f1f8a4c312f863802be76dcf59465801a`
+- 实现 Tree SHA：`ae0815315f04600edb50f459ea2aaf5524a16de6`
 - 报告最终化提交与分支 HEAD：将在交付回复中提供。
 
 不合并、不发布；完成本报告后停止，交总控审核。
