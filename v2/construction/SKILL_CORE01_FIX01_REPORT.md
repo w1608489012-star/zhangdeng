@@ -74,7 +74,7 @@ QML 交互仅为 offscreen 程序性测试，不代表真实 Windows 可见 GUI 
 - v2/tools/tests/test_test_runner.py::test_missing_or_tampered_manifest_is_rejected_before_use
 - v2/tools/tests/test_test_runner.py::test_runner_blocks_forbidden_collected_node_before_pytest
 - v2/tools/tests/test_test_runner.py::test_safety_plugin_digest_mismatch_is_rejected_without_execution
-- v2/tools/tests/test_test_runner.py::test_trusted_v09_script_hash_mismatch
+- v2/tools/tests/test_test_runner.py::test_trusted_v09_script_hash_mismatch_is_rejected
 - v2/tools/tests/test_test_runner.py::test_child_environment_rejects_qt_pytest_and_import_path_injection
 - v2/tools/tests/test_test_runner.py::test_failure_skip_counts_and_exit_code_are_preserved
 - v2/tools/tests/test_test_runner.py::test_collection_or_missing_dependency_never_becomes_pass
