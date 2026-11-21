@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "environment_id": "env://SKILL_CORE01_VALIDATION01",
+  "python_executable": "env://SKILL_CORE01_VALIDATION01/venv/Scripts/python.exe",
+  "sys_prefix": "env://SKILL_CORE01_VALIDATION01/venv",
+  "sys_base_prefix": "base://PYTHON_3_12_4_ANACONDA",
+  "system_site_packages_inherited": false,
+  "user_site_enabled": false,
+  "base_site_packages_on_sys_path": false,
+  "user_site_packages_on_sys_path": false,
+  "platform": "win-amd64",
+  "python_version": "3.12.4",
+  "qt_version": "6.8.3",
+  "qt_modules_imported": [
+    "PySide6.QtQml",
+    "PySide6.QtQuick",
+    "PySide6.QtTest"
+  ],
+  "packages": [
+    {
+      "name": "pip",
+      "version": "24.0",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    },
+    {
+      "name": "pytest",
+      "version": "7.4.4",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    },
+    {
+      "name": "PySide6",
+      "version": "6.8.3",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    },
+    {
+      "name": "PySide6_Addons",
+      "version": "6.8.3",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    },
+    {
+      "name": "PySide6_Essentials",
+      "version": "6.8.3",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    },
+    {
+      "name": "shiboken6",
+      "version": "6.8.3",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.1.0",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    },
+    {
+      "name": "packaging",
+      "version": "25.0",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    },
+    {
+      "name": "pluggy",
+      "version": "1.6.0",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    }
+  ],
+  "module_paths": {
+    "PySide6": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages/PySide6/__init__.py",
+    "shiboken6": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages/shiboken6/__init__.py",
+    "pytest": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages/pytest/__init__.py",
+    "packaging": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages/packaging/__init__.py"
+  }
+}

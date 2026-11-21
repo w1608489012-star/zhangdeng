@@ -1,0 +1,331 @@
+F............EFEsF.F..                                                   [100%]
+=================================== ERRORS ====================================
+_ ERROR at teardown of test_refresh_cannot_hide_or_clear_unresolved_materialization _
+
+    @pytest.fixture
+    def skill_lab():
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = PersonalSkillLabAdapter.create_isolated(core)
+        try:
+            yield core, adapter
+        finally:
+>           core.close()
+
+v2\app\tests\test_skill_core01.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\workspace_core_bridge.py:141: in close
+    resource.close()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <workspace_core_bridge._IsolatedResource object at 0x0000029F4EB5BB60>
+
+    def close(self) -> None:
+        if self.closed:
+            return
+        # Worker owners must finish before the store or temporary root can go away.
+        for callback in reversed(self._closers):
+            if callback() is False:
+>               raise RuntimeError("an isolated resource owner refused to close")
+E               RuntimeError: an isolated resource owner refused to close
+
+v2\app\workspace_core_bridge.py:192: RuntimeError
+_ ERROR at teardown of test_materialization_readback_failure_is_unknown_and_only_manual_readonly_review_resolves _
+
+    @pytest.fixture
+    def skill_lab():
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = PersonalSkillLabAdapter.create_isolated(core)
+        try:
+            yield core, adapter
+        finally:
+>           core.close()
+
+v2\app\tests\test_skill_core01.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\workspace_core_bridge.py:141: in close
+    resource.close()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <workspace_core_bridge._IsolatedResource object at 0x0000029F4EBCC350>
+
+    def close(self) -> None:
+        if self.closed:
+            return
+        # Worker owners must finish before the store or temporary root can go away.
+        for callback in reversed(self._closers):
+            if callback() is False:
+>               raise RuntimeError("an isolated resource owner refused to close")
+E               RuntimeError: an isolated resource owner refused to close
+
+v2\app\workspace_core_bridge.py:192: RuntimeError
+================================== FAILURES ===================================
+____ test_skill_lab_requires_explicit_isolation_and_is_mutually_exclusive _____
+
+    def test_skill_lab_requires_explicit_isolation_and_is_mutually_exclusive():
+        assert resolve_session_mode(isolated_db=True, plan_lab=False, skill_lab=True) == "isolated_skilllab"
+        with pytest.raises(ValueError, match="require the isolated"):
+            resolve_session_mode(isolated_db=False, plan_lab=False, skill_lab=True)
+        with pytest.raises(ValueError, match="mutually exclusive"):
+            resolve_session_mode(isolated_db=True, plan_lab=True, skill_lab=True)
+        with pytest.raises(ValueError, match="mutually exclusive"):
+>           resolve_session_mode(isolated_db=True, file_lab=True, skill_lab=True)
+E           TypeError: resolve_session_mode() missing 1 required keyword-only argument: 'plan_lab'
+
+v2\app\tests\test_skill_core01.py:78: TypeError
+_ test_materialization_readback_failure_is_unknown_and_only_manual_readonly_review_resolves _
+
+skill_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x29f4e198b20) at 0x0000029F4FE3C440>, <domain.personal_skill_lab.PersonalSkillLabAdapter object at 0x0000029F4EBCCFE0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000029F4EBCD610>
+
+    def test_materialization_readback_failure_is_unknown_and_only_manual_readonly_review_resolves(skill_lab, monkeypatch):
+        core, adapter = skill_lab
+        adapter.set_page_active(True)
+        token = _enabled_card(adapter)
+        preview = adapter.prepare_invocation(token, "回读异常样例")
+        original_workspace_read = adapter._service.store.workspace
+        raised = {"once": False}
+    
+        def fail_first_read(workspace_id):
+            if not raised["once"]:
+                raised["once"] = True
+                raise OSError("injected readback failure")
+            return original_workspace_read(workspace_id)
+    
+        monkeypatch.setattr(adapter._service.store, "workspace", fail_first_read)
+        before = _counts(core)
+        assert not adapter.confirm_invocation(str(preview["token"]))
+        assert adapter.unresolved and adapter.state == "unknown"
+        assert _counts(core)[0] == before[0] + 1
+>       assert not adapter.confirm_invocation(str(preview["token"]))
+
+v2\app\tests\test_skill_core01.py:405: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\domain\personal_skill_lab.py:542: in confirm_invocation
+    self._assert_mutable()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.personal_skill_lab.PersonalSkillLabAdapter object at 0x0000029F4EBCCFE0>
+
+    def _assert_mutable(self) -> None:
+        self._assert_owner()
+        if self._unknown is not None:
+>           raise SkillLabError("unresolved", "原生成操作仍未核验；禁止新写入。")
+E           domain.personal_skill_lab.SkillLabError: 原生成操作仍未核验；禁止新写入。
+
+v2\app\domain\personal_skill_lab.py:640: SkillLabError
+__________ test_oversized_template_file_is_rejected_without_rewrite ___________
+
+skill_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x29f4e043c70) at 0x0000029F4EC1F980>, <domain.personal_skill_lab.PersonalSkillLabAdapter object at 0x0000029F4EC06210>)
+
+    def test_oversized_template_file_is_rejected_without_rewrite(skill_lab):
+        _core, adapter = skill_lab
+        path = adapter._service.templates.path
+        oversized = b" " * (1024 * 1024 + 1)
+        path.write_bytes(oversized)
+>       assert not adapter.refresh()
+
+v2\app\tests\test_skill_core01.py:451: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\domain\personal_skill_lab.py:268: in refresh
+    self._assert_owner()
+v2\app\domain\personal_skill_lab.py:198: in _assert_owner
+    self._validate_config_location(self._root, self._database_path, self._config_dir)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cls = <class 'domain.personal_skill_lab.PersonalSkillLabAdapter'>
+root = WindowsPath('<TEST_TEMP>/zhangdeng-v2-workspace-core01-i0vprn4r')
+database_path = WindowsPath('<TEST_TEMP>/zhangdeng-v2-workspace-core01-i0vprn4r/isolated-test.sqlite3')
+config_dir = WindowsPath('<TEST_TEMP>/zhangdeng-v2-workspace-core01-i0vprn4r/app-data/personal-skills')
+
+    @classmethod
+    def _validate_config_location(cls, root: Path, database_path: Path, config_dir: Path) -> None:
+        cls._validate_root_and_database(root, database_path)
+        root_real = root.resolve(strict=True)
+        if Path(os.path.abspath(config_dir)) == Path(os.path.abspath(database_path)):
+            raise SkillLabError("path_conflict", "技能卡配置与隔离数据库路径冲突；写入已阻止。")
+        try:
+            relative = config_dir.relative_to(root)
+            if any(part in {"", ".", ".."} for part in relative.parts):
+                raise ValueError
+            cursor = root
+            for part in relative.parts:
+                cursor = cursor / part
+                if os.path.lexists(cursor):
+                    info = os.lstat(cursor)
+                    if not stat.S_ISDIR(info.st_mode) or cls._is_reparse(info):
+                        raise ValueError
+                    cursor.resolve(strict=True).relative_to(root_real)
+            template_path = config_dir / "personal-skill-templates.json"
+            if os.path.lexists(template_path):
+                info = os.lstat(template_path)
+                if (not stat.S_ISREG(info.st_mode) or cls._is_reparse(info)
+                        or int(getattr(info, "st_nlink", 1)) != 1 or info.st_size > 1024 * 1024):
+                    raise ValueError
+                template_path.resolve(strict=True).relative_to(root_real)
+        except (OSError, ValueError):
+>           raise SkillLabError("path_untrusted", "技能卡配置位置不属于本次隔离会话；写入已阻止。") from None
+E           domain.personal_skill_lab.SkillLabError: 技能卡配置位置不属于本次隔离会话；写入已阻止。
+
+v2\app\domain\personal_skill_lab.py:191: SkillLabError
+_ SkillQmlInteractionTests.test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback _
+
+self = <test_skill_core01.SkillQmlInteractionTests testMethod=test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback>
+
+        def setUp(self):
+            self.core = create_isolated_bridge(REPOSITORY_ROOT)
+            self.adapter = PersonalSkillLabAdapter.create_isolated(self.core)
+            self.bridge = PersonalSkillBridge(self.adapter)
+            self.temporary = tempfile.TemporaryDirectory(prefix="skill-core01-qml-")
+            self.engine = QQmlApplicationEngine()
+            self.warnings = []
+            self.engine.warnings.connect(lambda warnings: self.warnings.extend(w.toString() for w in warnings))
+            self.engine.rootContext().setContextProperty("personalSkills", self.bridge)
+            from personal_knowledge_bridge import PersonalKnowledgeBridge
+            self.engine.rootContext().setContextProperty("personalKnowledge", PersonalKnowledgeBridge())
+            self.engine.addImportPath(str(APP_ROOT / "qml"))
+            source = '''
+    import QtQuick
+    import QtQuick.Controls
+    import QtQuick.Layouts
+    import QtQuick.Window
+    import "pages"
+    Window {
+        id: root
+        objectName: "skillTestWindow"
+        visible: true
+        width: 1100
+        height: 760
+        property string testRoute: "all"
+        ColumnLayout {
+            anchors.fill: parent
+            Button {
+                objectName: "backToFeatureList"
+                text: "返回功能列表"
+                visible: root.testRoute === "skills"
+                onClicked: root.testRoute = "all"
+            }
+            Loader {
+                objectName: "skillRouteLoader"
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                sourceComponent: root.testRoute === "all" ? allPage : skillPage
+            }
+        }
+        Component { id: allPage; AllFeaturesPage { onOpenSkills: root.testRoute = "skills" } }
+        Component { id: skillPage; PersonalSkillsPage { } }
+    }
+    '''
+            component = QQmlComponent(self.engine)
+            component.setData(source.encode("utf-8"), QUrl.fromLocalFile(str(APP_ROOT / "qml" / "skill-test-root.qml")))
+            self.window = component.create()
+            if self.window is None:
+>               raise AssertionError("skill QML failed: " + " | ".join(self.warnings + [e.toString() for e in component.errors()]))
+E               AssertionError: skill QML failed: file:///<REPO_ROOT>/v2/app/qml/skill-test-root.qml:30:32: Type PersonalSkillsPage unavailable | file:///<REPO_ROOT>/v2/app/qml/pages/PersonalSkillsPage.qml:211:215: Expected token `:'
+
+v2\app\tests\test_skill_core01.py:536: AssertionError
+============================== warnings summary ===============================
+v2/app/tests/test_skill_core01.py::test_corrupt_or_symlinked_config_fails_closed_without_overwrite
+  <PYTHON_ENV>\Lib\site-packages\_pytest\unraisableexception.py:78: PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x29f4ed1f040; dead>
+  
+  Traceback (most recent call last):
+    File "<WINDOWS_PATH> line 441, in __str__
+      return self._str
+             ^^^^^^^^^
+  AttributeError: 'WindowsPath' object has no attribute '_str'
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "<WINDOWS_PATH> line 555, in drive
+      return self._drv
+             ^^^^^^^^^
+  AttributeError: 'WindowsPath' object has no attribute '_drv'
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+      os.unlink(fullname)
+  PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "<WINDOWS_PATH> line 590, in __call__
+      return info.func(*info.args, **(info.kwargs or {}))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<WINDOWS_PATH> line 935, in _cleanup
+      cls._rmtree(name, ignore_errors=ignore_errors)
+    File "<WINDOWS_PATH> line 930, in _rmtree
+      _shutil.rmtree(name, onexc=onexc)
+    File "<WINDOWS_PATH> line 781, in rmtree
+      return _rmtree_unsafe(path, onexc)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+      onexc(os.unlink, fullname, err)
+    File "<WINDOWS_PATH> line 905, in onexc
+      _os.unlink(path)
+  PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+  
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] v2\app\tests\test_skill_core01.py:438: the current Windows account cannot create test symlinks
+ERROR v2/app/tests/test_skill_core01.py::test_refresh_cannot_hide_or_clear_unresolved_materialization
+ERROR v2/app/tests/test_skill_core01.py::test_materialization_readback_failure_is_unknown_and_only_manual_readonly_review_resolves
+FAILED v2/app/tests/test_skill_core01.py::test_skill_lab_requires_explicit_isolation_and_is_mutually_exclusive
+FAILED v2/app/tests/test_skill_core01.py::test_materialization_readback_failure_is_unknown_and_only_manual_readonly_review_resolves
+FAILED v2/app/tests/test_skill_core01.py::test_oversized_template_file_is_rejected_without_rewrite
+FAILED v2/app/tests/test_skill_core01.py::SkillQmlInteractionTests::test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback
+4 failed, 15 passed, 1 skipped, 1 warning, 2 errors in 9.78s
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 666, in _exitfunc
+    f()
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 666, in _exitfunc
+    f()
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>

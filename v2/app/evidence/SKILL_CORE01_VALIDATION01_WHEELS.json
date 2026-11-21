@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "metadata_source": "https://pypi.org/pypi/<package>/<version>/json",
+  "artifact_host": "files.pythonhosted.org",
+  "download_mode": "direct HTTPS wheel download; SHA-256 verified before install",
+  "install_mode": "venv pip --no-index --find-links; only-binary; no-cache",
+  "artifacts": [
+    {
+      "name": "pytest",
+      "version": "7.4.4",
+      "filename": "pytest-7.4.4-py3-none-any.whl",
+      "source_json": "https://pypi.org/pypi/pytest/7.4.4/json",
+      "artifact_host": "files.pythonhosted.org",
+      "sha256_pypi": "b090cdf5ed60bf4c45261be03239c2c1c22df034fbffe691abe93cd80cea01d8",
+      "sha256_download": "b090cdf5ed60bf4c45261be03239c2c1c22df034fbffe691abe93cd80cea01d8",
+      "size_bytes": 325287,
+      "python_requires": ">=3.7",
+      "compatible_platform_tags": [
+        "py3-none-any"
+      ],
+      "download_hash_verified": true
+    },
+    {
+      "name": "PySide6",
+      "version": "6.8.3",
+      "filename": "PySide6-6.8.3-cp39-abi3-win_amd64.whl",
+      "source_json": "https://pypi.org/pypi/PySide6/6.8.3/json",
+      "artifact_host": "files.pythonhosted.org",
+      "sha256_pypi": "722dc0061d8ef6dbb8c0b99864f21e83a5b49ece1ecb2d0b890840d969e1e461",
+      "sha256_download": "722dc0061d8ef6dbb8c0b99864f21e83a5b49ece1ecb2d0b890840d969e1e461",
+      "size_bytes": 561080,
+      "python_requires": "<3.14,>=3.9",
+      "compatible_platform_tags": [
+        "cp39-abi3-win_amd64"
+      ],
+      "download_hash_verified": true
+    },
+    {
+      "name": "PySide6_Addons",
+      "version": "6.8.3",
+      "filename": "PySide6_Addons-6.8.3-cp39-abi3-win_amd64.whl",
+      "source_json": "https://pypi.org/pypi/PySide6_Addons/6.8.3/json",
+      "artifact_host": "files.pythonhosted.org",
+      "sha256_pypi": "67548f6db11f4e1b7e4b6efd9c3fc2e8d275188a7b2feac388961128572a6955",
+      "sha256_download": "67548f6db11f4e1b7e4b6efd9c3fc2e8d275188a7b2feac388961128572a6955",
+      "size_bytes": 127865208,
+      "python_requires": "<3.14,>=3.9",
+      "compatible_platform_tags": [
+        "cp39-abi3-win_amd64"
+      ],
+      "download_hash_verified": true
+    },
+    {
+      "name": "PySide6_Essentials",
+      "version": "6.8.3",
+      "filename": "PySide6_Essentials-6.8.3-cp39-abi3-win_amd64.whl",
+      "source_json": "https://pypi.org/pypi/PySide6_Essentials/6.8.3/json",
+      "artifact_host": "files.pythonhosted.org",
+      "sha256_pypi": "3c0fae5550aff69f2166f46476c36e0ef56ce73d84829eac4559770b0c034b07",
+      "sha256_download": "3c0fae5550aff69f2166f46476c36e0ef56ce73d84829eac4559770b0c034b07",
+      "size_bytes": 72191029,
+      "python_requires": "<3.14,>=3.9",
+      "compatible_platform_tags": [
+        "cp39-abi3-win_amd64"
+      ],
+      "download_hash_verified": true
+    },
+    {
+      "name": "shiboken6",
+      "version": "6.8.3",
+      "filename": "shiboken6-6.8.3-cp39-abi3-win_amd64.whl",
+      "source_json": "https://pypi.org/pypi/shiboken6/6.8.3/json",
+      "artifact_host": "files.pythonhosted.org",
+      "sha256_pypi": "bca3a94513ce9242f7d4bbdca902072a1631888e0aa3a8711a52cc5dbe93588f",
+      "sha256_download": "bca3a94513ce9242f7d4bbdca902072a1631888e0aa3a8711a52cc5dbe93588f",
+      "size_bytes": 1150998,
+      "python_requires": "<3.14,>=3.9",
+      "compatible_platform_tags": [
+        "cp39-abi3-win_amd64"
+      ],
+      "download_hash_verified": true
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.1.0",
+      "filename": "iniconfig-2.1.0-py3-none-any.whl",
+      "source_json": "https://pypi.org/pypi/iniconfig/2.1.0/json",
+      "artifact_host": "files.pythonhosted.org",
+      "sha256_pypi": "9deba5723312380e77435581c6bf4935c94cbfab9b1ed33ef8d238ea168eb760",
+      "sha256_download": "9deba5723312380e77435581c6bf4935c94cbfab9b1ed33ef8d238ea168eb760",
+      "size_bytes": 6050,
+      "python_requires": ">=3.8",
+      "compatible_platform_tags": [
+        "py3-none-any"
+      ],
+      "download_hash_verified": true
+    },
+    {
+      "name": "packaging",
+      "version": "25.0",
+      "filename": "packaging-25.0-py3-none-any.whl",
+      "source_json": "https://pypi.org/pypi/packaging/25.0/json",
+      "artifact_host": "files.pythonhosted.org",
+      "sha256_pypi": "29572ef2b1f17581046b3a2227d5c611fb25ec70ca1ba8554b24b0e69331a484",
+      "sha256_download": "29572ef2b1f17581046b3a2227d5c611fb25ec70ca1ba8554b24b0e69331a484",
+      "size_bytes": 66469,
+      "python_requires": ">=3.8",
+      "compatible_platform_tags": [
+        "py3-none-any"
+      ],
+      "download_hash_verified": true
+    },
+    {
+      "name": "pluggy",
+      "version": "1.6.0",
+      "filename": "pluggy-1.6.0-py3-none-any.whl",
+      "source_json": "https://pypi.org/pypi/pluggy/1.6.0/json",
+      "artifact_host": "files.pythonhosted.org",
+      "sha256_pypi": "e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746",
+      "sha256_download": "e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746",
+      "size_bytes": 20538,
+      "python_requires": ">=3.9",
+      "compatible_platform_tags": [
+        "py3-none-any"
+      ],
+      "download_hash_verified": true
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "filename": "colorama-0.4.6-py2.py3-none-any.whl",
+      "source_json": "https://pypi.org/pypi/colorama/0.4.6/json",
+      "artifact_host": "files.pythonhosted.org",
+      "sha256_pypi": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
+      "sha256_download": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
+      "size_bytes": 25335,
+      "python_requires": "!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*,!=3.6.*,>=2.7",
+      "compatible_platform_tags": [
+        "py3-none-any"
+      ],
+      "download_hash_verified": true
+    }
+  ],
+  "resolved_versions": [
+    {
+      "name": "pip",
+      "version": "24.0",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    },
+    {
+      "name": "pytest",
+      "version": "7.4.4",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    },
+    {
+      "name": "PySide6",
+      "version": "6.8.3",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    },
+    {
+      "name": "PySide6_Addons",
+      "version": "6.8.3",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    },
+    {
+      "name": "PySide6_Essentials",
+      "version": "6.8.3",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    },
+    {
+      "name": "shiboken6",
+      "version": "6.8.3",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.1.0",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    },
+    {
+      "name": "packaging",
+      "version": "25.0",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    },
+    {
+      "name": "pluggy",
+      "version": "1.6.0",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "location": "env://SKILL_CORE01_VALIDATION01/venv/Lib/site-packages"
+    }
+  ]
+}
