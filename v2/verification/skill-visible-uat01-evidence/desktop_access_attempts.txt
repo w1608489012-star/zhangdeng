@@ -14,3 +14,9 @@ Result: failed to write kernel assets: 系统找不到指定的路径。 (os err
 
 No Windows app action was issued. The application launch commands were not executed.
 No window screenshot, accessibility tree, input result, app log, or SQLite session was created.
+
+SKILL-VISIBLE-UAT01-ENV01 recovery attempt
+Method: reset the supported CUA JavaScript session once, then make one fresh session's first API call: await cua.getState();
+Result: failed to write kernel assets: 系统找不到指定的路径。 (os error 3)
+No second retry, alternate automation tool, filesystem-path probing, or runtime-file modification was attempted.
+Per ENV01 stop rule, desktop automation retries stopped. UAT remains BLOCKED.
