@@ -1074,6 +1074,14 @@
       "v2/app/tests/test_skill_core02.py::test_qml_device_template_call_generates_configuration_without_running_steps_offscreen",
       "v2/app/tests/test_skill_core02.py::test_workflow_template_and_preview_never_expose_full_workspace_ids_or_paths",
       "v2/tools/tests/test_test_runner.py::test_skill_core02_is_explicitly_approved_without_widening_other_scopes"
+    ],
+    "skill_visible_fix01": [
+      "v2/app/tests/test_skill_visible_fix01.py::test_preview_button_return_enter_and_space_each_open_one_cancelable_preview",
+      "v2/app/tests/test_skill_visible_fix01.py::test_action_controls_fit_narrow_and_wide_skill_details_without_horizontal_scroll",
+      "v2/app/tests/test_skill_visible_fix01.py::test_selection_survives_page_recreation_and_ordinary_refresh",
+      "v2/app/tests/test_skill_visible_fix01.py::test_selection_falls_back_when_selected_version_or_permission_changes",
+      "v2/app/tests/test_skill_visible_fix01.py::test_switching_card_type_clears_call_inputs_but_same_card_refresh_keeps_them",
+      "v2/app/tests/test_skill_visible_fix01.py::test_actual_selected_card_colors_meet_contrast_and_keep_focus_and_disabled_states_distinct"
     ]
   }
 }

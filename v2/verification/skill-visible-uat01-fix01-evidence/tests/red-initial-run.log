@@ -1,0 +1,203 @@
+FFF.FF                                                                   [100%]
+================================== FAILURES ===================================
+_ test_preview_button_return_enter_and_space_each_open_one_cancelable_preview _
+
+skill_session = (<workspace_core_bridge.WorkspaceCoreBridge(0x299f2079da0) at 0x00000299F2947840>, <domain.personal_skill_lab.Personal...dapter object at 0x00000299F24CB080>, <personal_skill_bridge.PersonalSkillBridge(0x299f207a500) at 0x00000299F29BEF00>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000299F28A66F0>
+
+    def test_preview_button_return_enter_and_space_each_open_one_cancelable_preview(skill_session, monkeypatch):
+        core, adapter, bridge = skill_session
+        card = _workspace_skill(adapter, "键盘预览卡")
+        bridge.changed.emit()
+        engine, _component, window = _qml_window(adapter, bridge)
+        try:
+            _select_card(window, card["name"])
+            _find(window, "skillOutputName").setProperty("text", "只预览不生成")
+            QCoreApplication.processEvents()
+            preview_button = _find(window, "previewPersonalSkill")
+            assert bool(preview_button.property("enabled"))
+            preview_button.forceActiveFocus()
+            QCoreApplication.processEvents()
+            assert bool(preview_button.property("activeFocus"))
+    
+            calls = []
+            original = adapter.prepare_invocation
+    
+            def counted_prepare(*args, **kwargs):
+                calls.append(args)
+                return original(*args, **kwargs)
+    
+            monkeypatch.setattr(adapter, "prepare_invocation", counted_prepare)
+            before = _database_counts(core)
+            outcomes = {}
+            for name, key in (("Return", Qt.Key_Return), ("Keypad Enter", Qt.Key_Enter), ("Space", Qt.Key_Space)):
+                count_before = len(calls)
+                QTest.keyClick(window, key)
+                QCoreApplication.processEvents()
+                QTest.qWait(15)
+                dialog = _find(window, "skillInvocationConfirmation")
+                outcomes[name] = {
+                    "opened": bool(dialog.property("visible")),
+                    "prepare_calls": len(calls) - count_before,
+                }
+                if bool(dialog.property("visible")):
+                    QTest.keyClick(window, Qt.Key_Escape)
+                    QCoreApplication.processEvents()
+                    QTest.qWait(15)
+                outcomes[name]["closed_by_escape"] = not bool(dialog.property("visible"))
+                outcomes[name]["no_pending_preview"] = not bool(adapter.preview)
+            after = _database_counts(core)
+>           assert outcomes == {
+                "Return": {"opened": True, "prepare_calls": 1, "closed_by_escape": True, "no_pending_preview": True},
+                "Keypad Enter": {"opened": True, "prepare_calls": 1, "closed_by_escape": True, "no_pending_preview": True},
+                "Space": {"opened": True, "prepare_calls": 1, "closed_by_escape": True, "no_pending_preview": True},
+            }, f"observed key behavior: {outcomes}"
+E           AssertionError: observed key behavior: {'Return': {'opened': False, 'prepare_calls': 0, 'closed_by_escape': True, 'no_pending_preview': True}, 'Keypad Enter': {'opened': False, 'prepare_calls': 0, 'closed_by_escape': True, 'no_pending_preview': True}, 'Space': {'opened': True, 'prepare_calls': 1, 'closed_by_escape': True, 'no_pending_preview': True}}
+E           assert {'Keypad Ente...re_calls': 1}} == {'Keypad Ente...re_calls': 1}}
+E             Omitting 1 identical items, use -vv to show
+E             Differing items:
+E             {'Keypad Enter': {'closed_by_escape': True, 'no_pending_preview': True, 'opened': False, 'prepare_calls': 0}} != {'Keypad Enter': {'closed_by_escape': True, 'no_pending_preview': True, 'opened': True, 'prepare_calls': 1}}
+E             {'Return': {'closed_by_escape': True, 'no_pending_preview': True, 'opened': False, 'prepare_calls': 0}} != {'Return': {'closed_by_escape': True, 'no_pending_preview': True, 'opened': True, 'prepare_calls': 1}}
+E             Use -v to get more diff
+
+v2\app\tests\test_skill_visible_fix01.py:266: AssertionError
+_ test_action_controls_fit_narrow_and_wide_skill_details_without_horizontal_scroll _
+
+skill_session = (<workspace_core_bridge.WorkspaceCoreBridge(0x299f2170470) at 0x00000299F4BD74C0>, <domain.personal_skill_lab.Personal...dapter object at 0x00000299F4BCC8C0>, <personal_skill_bridge.PersonalSkillBridge(0x299f1f59570) at 0x00000299F4BD6180>)
+
+    def test_action_controls_fit_narrow_and_wide_skill_details_without_horizontal_scroll(skill_session):
+        _core, adapter, bridge = skill_session
+        card, workspace_token = _approval_skill(adapter, "布局审批技能卡")
+        bridge.changed.emit()
+        for width, height in ((900, 650), (1366, 768)):
+            engine, _component, window = _qml_window(adapter, bridge, width, height)
+            try:
+                _select_card(window, card["name"])
+                _find(window, "skillOutputName").setProperty("text", "布局预览配置")
+                choices = list(adapter.workspace_choices)
+                selected_index = next(i for i, row in enumerate(choices) if row["token"] == workspace_token)
+                _find(window, "workflowWorkspaceChoice").setProperty("currentIndex", selected_index)
+                QCoreApplication.processEvents()
+                details = _find(window, "skillCardDetailsPanel")
+                names = ("skillOutputName", "workflowWorkspaceChoice", "previewPersonalSkill", "deletePersonalSkill")
+                geometry = {}
+                for name in names:
+                    item = _find(window, name)
+                    if not bool(item.property("visible")):
+                        continue
+                    origin = item.mapToItem(details, QPointF(0, 0))
+                    geometry[name] = (round(origin.x(), 1), round(item.width(), 1), round(details.width(), 1))
+                    assert origin.x() >= -1, f"{width}x{height}: {name} begins outside the details panel"
+>                   assert origin.x() + item.width() <= details.width() + 1, (
+                        f"{width}x{height}: {name} is horizontally clipped: {geometry[name]}"
+                    )
+E                   AssertionError: 900x650: deletePersonalSkill is horizontally clipped: (525.0, 100.0, 564.0)
+E                   assert (525.0 + 100.0) <= (564.0 + 1)
+E                    +  where 525.0 = <built-in method x of PySide6.QtCore.QPointF object at 0x00000299F4BD5740>()
+E                    +    where <built-in method x of PySide6.QtCore.QPointF object at 0x00000299F4BD5740> = PySide6.QtCore.QPointF(525.000000, 333.000000).x
+E                    +  and   100.0 = <built-in method width of PySide6.QtQuick.QQuickItem object at 0x00000299F4BD7680>()
+E                    +    where <built-in method width of PySide6.QtQuick.QQuickItem object at 0x00000299F4BD7680> = <PySide6.QtQuick.QQuickItem(0x299f3e82660, name="deletePersonalSkill", parent=0x299f3c89290, geometry=505,0 100x40) at 0x00000299F4BD7680>.width
+E                    +  and   564.0 = <built-in method width of PySide6.QtQuick.QQuickItem object at 0x00000299F4BD52C0>()
+E                    +    where <built-in method width of PySide6.QtQuick.QQuickItem object at 0x00000299F4BD52C0> = <PySide6.QtQuick.QQuickItem(0x299f1e2c480, name="skillCardDetailsPanel", parent=0x299f3c8b9f0, geometry=300,0 564x463) at 0x00000299F4BD52C0>.width
+
+v2\app\tests\test_skill_visible_fix01.py:301: AssertionError
+________ test_selection_survives_page_recreation_and_ordinary_refresh _________
+
+skill_session = (<workspace_core_bridge.WorkspaceCoreBridge(0x299f3cfb6f0) at 0x00000299F4B67D80>, <domain.personal_skill_lab.Personal...dapter object at 0x00000299F4BCC7A0>, <personal_skill_bridge.PersonalSkillBridge(0x299f3c85d40) at 0x00000299F4B71180>)
+
+    def test_selection_survives_page_recreation_and_ordinary_refresh(skill_session):
+        _core, adapter, bridge = skill_session
+        card = _device_skill(adapter, "保留选择的设备卡")
+        bridge.changed.emit()
+        engine, _component, window = _qml_window(adapter, bridge)
+        try:
+            _select_card(window, card["name"])
+            selected = str(adapter.selected_token)
+            assert selected == card["token"]
+            _find(window, "leaveSkillPage").click()
+            QCoreApplication.processEvents()
+            _find(window, "returnSkillPage").click()
+            QCoreApplication.processEvents()
+            QTest.qWait(20)
+            assert _find(window, "skillSelectedName").property("text") == card["name"]
+            assert adapter.selected_token == selected
+            assert bridge.refresh("")
+            QCoreApplication.processEvents()
+>           assert adapter.selected_token == selected, "ordinary refresh reset a still-valid selected card"
+E           AssertionError: ordinary refresh reset a still-valid selected card
+E           assert 'QPb8RAkpLwN_...nWY2aS0kQ6wJe' == 'vkzScVde1niH...1iX1yZnmdyUUR'
+E             - vkzScVde1niHZFgCnfN1iX1yZnmdyUUR
+E             + QPb8RAkpLwN_XN6Jvn4nWY2aS0kQ6wJe
+
+v2\app\tests\test_skill_visible_fix01.py:329: AssertionError
+_ test_switching_card_type_clears_call_inputs_but_same_card_refresh_keeps_them _
+
+skill_session = (<workspace_core_bridge.WorkspaceCoreBridge(0x299f4028310) at 0x00000299F292FFC0>, <domain.personal_skill_lab.Personal...dapter object at 0x00000299F4BCD730>, <personal_skill_bridge.PersonalSkillBridge(0x299f402ad50) at 0x00000299F2944080>)
+
+    def test_switching_card_type_clears_call_inputs_but_same_card_refresh_keeps_them(skill_session):
+        _core, adapter, bridge = skill_session
+        device = _device_skill(adapter, "输入隔离设备卡")
+        approval, workspace_token = _approval_skill(adapter, "输入隔离审批卡")
+        workspace = _workspace_skill(adapter, "输入隔离工作空间卡")
+        bridge.changed.emit()
+        engine, _component, window = _qml_window(adapter, bridge)
+        try:
+            _select_card(window, device["name"])
+            output = _find(window, "skillOutputName")
+            output.setProperty("text", "设备配置名")
+            choice = _find(window, "workflowWorkspaceChoice")
+            choice.setProperty("currentIndex", 0)
+            QCoreApplication.processEvents()
+    
+            _select_card(window, approval["name"])
+>           assert output.property("text") == "", "device template output name leaked into approval preview"
+E           AssertionError: device template output name leaked into approval preview
+E           assert '设备配置名' == ''
+E             + 设备配置名
+
+v2\app\tests\test_skill_visible_fix01.py:386: AssertionError
+_ test_actual_selected_card_colors_meet_contrast_and_keep_focus_and_disabled_states_distinct _
+
+skill_session = (<workspace_core_bridge.WorkspaceCoreBridge(0x299f21645b0) at 0x00000299F4BCA380>, <domain.personal_skill_lab.Personal...dapter object at 0x00000299F4BE5A60>, <personal_skill_bridge.PersonalSkillBridge(0x299f2164210) at 0x00000299F4BCA2C0>)
+
+    def test_actual_selected_card_colors_meet_contrast_and_keep_focus_and_disabled_states_distinct(skill_session):
+        _core, adapter, bridge = skill_session
+        card = _workspace_skill(adapter, "对比度验证技能卡")
+        assert adapter.set_enabled(str(card["token"]), False)
+        disabled = next(row for row in adapter.cards if row["token"] == adapter.selected_token)
+        bridge.changed.emit()
+        engine, _component, window = _qml_window(adapter, bridge)
+        try:
+            _select_card(window, disabled["name"])
+            button = next(item for item in _walk(window) if item.objectName() == "skillCardDelegate"
+                          and item.property("skillCardName") == disabled["name"])
+            button.forceActiveFocus()
+            QCoreApplication.processEvents()
+>           background = _find_within(button, "skillCardBackground")
+
+v2\app\tests\test_skill_visible_fix01.py:419: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = <PySide6.QtQuick.QQuickItem(0x299f44da6d0, name="skillCardDelegate", parent=0x299f40d7130, geometry=0,78 280x72, z=1) at 0x00000299F4B67840>
+name = 'skillCardBackground'
+
+    def _find_within(root, name):
+        stack = [root]
+        while stack:
+            item = stack.pop()
+            if item.objectName() == name:
+                return item
+            children = getattr(item, "childItems", None)
+            if callable(children):
+                stack.extend(children())
+>       raise AssertionError(f"QML child not found: {name}")
+E       AssertionError: QML child not found: skillCardBackground
+
+v2\app\tests\test_skill_visible_fix01.py:150: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_skill_visible_fix01.py::test_preview_button_return_enter_and_space_each_open_one_cancelable_preview
+FAILED v2/app/tests/test_skill_visible_fix01.py::test_action_controls_fit_narrow_and_wide_skill_details_without_horizontal_scroll
+FAILED v2/app/tests/test_skill_visible_fix01.py::test_selection_survives_page_recreation_and_ordinary_refresh
+FAILED v2/app/tests/test_skill_visible_fix01.py::test_switching_card_type_clears_call_inputs_but_same_card_refresh_keeps_them
+FAILED v2/app/tests/test_skill_visible_fix01.py::test_actual_selected_card_colors_meet_contrast_and_keep_focus_and_disabled_states_distinct
+5 failed, 1 passed in 4.55s

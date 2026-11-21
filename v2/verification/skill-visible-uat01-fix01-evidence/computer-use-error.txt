@@ -1,0 +1,1 @@
+verify current window before using captured target: window is minimized; call activate_window, refresh with get_window, then retry get_window_state

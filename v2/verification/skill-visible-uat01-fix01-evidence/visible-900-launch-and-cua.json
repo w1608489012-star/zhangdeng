@@ -1,0 +1,22 @@
+{
+  "branch": "v2-skill-visible-uat01-fix01",
+  "base_commit": "d98a3364c6855a1df8eae8a41bb898f8fbd4cce0",
+  "launch_command": "python -B v2/app/main.py --dev-isolated-db --dev-skill-lab --dev-window-size 900x650",
+  "resolved_interpreter": "<isolated-venv>\\Scripts\\python.exe",
+  "qt_environment_cleared": {
+    "QT_QPA_PLATFORM": null,
+    "QT_QUICK_BACKEND": null
+  },
+  "window_title": "掌灯 V2 · UI施工候选",
+  "visible_window_observed": true,
+  "captured_window_raster": "900x681 including window chrome; launch argument requested 900x650 client size",
+  "observed_view": "home page only",
+  "screenshot_artifact_export": "BLOCKED: genuine screenshot returned inline by CUA, no supported repository file export",
+  "navigation_attempt": "app.click(24) targeting 全部功能",
+  "exact_cua_error": "verify current window before using captured target: window is minimized; call activate_window, refresh with get_window, then retry get_window_state",
+  "followup": "cua.getApp for same window returned the same minimized-window error. No further UI operation or 1366 launch was attempted.",
+  "process_check": "Get-Process python returned no Python process during subsequent read-only check; GUI close was not independently confirmed.",
+  "dpi": "NOT_RUN",
+  "fix_gui_status": "BLOCKED",
+  "1366_gui_status": "NOT_RUN"
+}

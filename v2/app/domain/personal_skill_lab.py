@@ -317,7 +317,13 @@ class PersonalSkillLabAdapter:
     def refresh(self, select_token: str = "") -> bool:
         try:
             self._assert_owner()
-            requested_ref = self._card_token_to_ref.get(select_token)
+            # Tokens are session-scoped references to the full card identity and
+            # version. Keep the selected reference across an ordinary refresh,
+            # but never carry it through a version or availability change.
+            requested_ref = (
+                self._card_token_to_ref.get(select_token)
+                if select_token else self._card_token_to_ref.get(self._selected_token)
+            )
             cards = self._service.list_cards()
             options, truncated = self._service.workspace_target_options()
             workspace_choices, workspaces_truncated = self._service.workspace_choices()
@@ -423,6 +429,7 @@ class PersonalSkillLabAdapter:
 
         rows: list[dict[str, object]] = []
         selected = ""
+        selected_fallback = ""
         for card in cards:
             card_id = str(card["card_id"])
             version = int(card["version"])
@@ -465,10 +472,12 @@ class PersonalSkillLabAdapter:
             else:
                 continue
             rows.append(row)
-            if (card_id, version) == requested_ref:
+            if not selected_fallback and available:
+                selected_fallback = token
+            if (card_id, version) == requested_ref and available:
                 selected = token
         self._cards = rows
-        self._selected_token = selected or (str(rows[0]["token"]) if rows else "")
+        self._selected_token = selected or selected_fallback or (str(rows[0]["token"]) if rows else "")
         self._status = (
             "合成目标清单已按 V1 上限截取；未显示目标不能用于本次卡片。"
             if truncated or workspaces_truncated else "技能卡与目标状态已从当前隔离会话重新读取。"

@@ -8,6 +8,8 @@ Item {
     id: root
     objectName: "personalSkillsPage"
     property string selectedToken: personalSkills.selectedToken
+    property string invocationInputsToken: ""
+    property bool pageReady: false
     property string editingToken: ""
     property bool creating: true
     property var editTargetTokens: []
@@ -81,6 +83,8 @@ Item {
         editName.forceActiveFocus()
     }
     function openInvocation() {
+        if (invocationDialog.visible)
+            return
         const card = selectedCard()
         if (!card) return
         const preview = card.typeKey === "workflow"
@@ -122,6 +126,15 @@ Item {
         }
     }
 
+    onSelectedTokenChanged: {
+        const nextToken = String(selectedToken)
+        if (pageReady && invocationInputsToken !== nextToken) {
+            outputName.text = ""
+            workflowWorkspace.currentIndex = -1
+        }
+        invocationInputsToken = nextToken
+    }
+
     Connections {
         target: personalSkills
         function onChanged() {
@@ -134,7 +147,11 @@ Item {
         }
     }
 
-    Component.onCompleted: personalSkills.setPageActive(true)
+    Component.onCompleted: {
+        pageReady = true
+        invocationInputsToken = selectedToken
+        personalSkills.setPageActive(true)
+    }
     Component.onDestruction: personalSkills.setPageActive(false)
 
     ColumnLayout {
@@ -185,9 +202,11 @@ Item {
                     model: personalSkills.cards
                     spacing: 6
                     delegate: Button {
+                        id: cardDelegate
                         required property var modelData
                         objectName: "skillCardDelegate"
                         property string skillCardName: modelData.name
+                        property bool disabledCardText: !modelData.available || !modelData.enabled
                         width: cardList.width
                         height: 72
                         text: modelData.name + "\n" + modelData.kind + " · v" + modelData.version
@@ -199,13 +218,30 @@ Item {
                             workflowWorkspace.currentIndex = -1
                             personalSkills.selectCard(root.selectedToken)
                         }
+                        background: Rectangle {
+                            objectName: "skillCardBackground"
+                            property color visibleBorderColor: cardDelegate.activeFocus
+                                ? Theme.Palette.focus
+                                : (cardDelegate.highlighted ? Theme.Palette.borderAccent : Theme.Palette.borderSoft)
+                            property real visibleBorderWidth: cardDelegate.activeFocus ? 2 : 1
+                            radius: 9
+                            color: cardDelegate.highlighted ? Theme.Palette.surfaceAccent
+                                : (cardDelegate.hovered ? Theme.Palette.surfaceHover : Theme.Palette.surfaceSoft)
+                            border.color: visibleBorderColor
+                            border.width: visibleBorderWidth
+                        }
                         contentItem: Label {
+                            objectName: "skillCardLabel"
+                            property bool disabledCardText: cardDelegate.disabledCardText
                             text: parent.text
-                            color: parent.highlighted ? Theme.Palette.accentText : Theme.Palette.textSecondary
+                            color: cardDelegate.highlighted ? Theme.Palette.accentText : Theme.Palette.textSecondary
                             font.pixelSize: 12
+                            font.italic: cardDelegate.disabledCardText
                             wrapMode: Text.Wrap
                             elide: Text.ElideRight
                             verticalAlignment: Text.AlignVCenter
+                            leftPadding: 12
+                            rightPadding: 12
                         }
                     }
                     Label {
@@ -225,11 +261,13 @@ Item {
                 subtitle: "卡片保存固定模板与目标引用；工作流步骤仅作定义，不会在本页运行。"
 
                 ScrollView {
+                    id: skillDetailsScrollView
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
+                    contentWidth: availableWidth
                     ColumnLayout {
-                        width: parent.width
+                        width: skillDetailsScrollView.availableWidth
                         spacing: 9
                         Label { objectName: "skillSelectedName"; text: root.selectedCard() ? root.selectedCard().name : "未选择技能卡"; color: Theme.Palette.textPrimary; font.pixelSize: 17; font.weight: Font.DemiBold; wrapMode: Text.Wrap; Layout.fillWidth: true }
                         Label { objectName: "skillSelectedDescription"; text: root.selectedCard() ? (root.selectedCard().description || "（无说明）") : "新建或选择一张卡片。"; color: Theme.Palette.textMuted; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
@@ -261,12 +299,42 @@ Item {
                             Button { objectName: "copyPersonalSkill"; text: "复制"; enabled: root.selectedCard() && personalSkills.writable; onClicked: { personalSkills.copyCard(root.selectedToken); root.selectedToken = personalSkills.selectedToken } }
                             Button { objectName: "togglePersonalSkill"; text: root.selectedCard() && root.selectedCard().enabled ? "停用" : "启用"; enabled: root.selectedCard() && personalSkills.writable && (root.selectedCard().enabled || root.selectedCard().available); onClicked: { personalSkills.setCardEnabled(root.selectedToken, !root.selectedCard().enabled); root.selectedToken = personalSkills.selectedToken } }
                         }
+                        TextField {
+                            id: outputName
+                            objectName: "skillOutputName"
+                            Layout.fillWidth: true
+                            placeholderText: root.selectedCard() && root.selectedCard().typeKey === "workflow" ? "新工作流配置名称" : "新工作空间名称"
+                            enabled: personalSkills.writable && root.selectedCard() && root.selectedCard().enabled && root.selectedCard().available
+                        }
+                        ComboBox {
+                            id: workflowWorkspace
+                            objectName: "workflowWorkspaceChoice"
+                            visible: root.selectedCard() && root.selectedCard().typeKey === "workflow" && root.selectedCard().templateKey === "workspace_approval"
+                            enabled: visible && personalSkills.writable && root.selectedCard().enabled && root.selectedCard().available
+                            Layout.fillWidth: true
+                            model: personalSkills.workspaceChoices
+                            textRole: "label"
+                            valueRole: "token"
+                            currentIndex: -1
+                        }
                         RowLayout {
                             Layout.fillWidth: true
-                            TextField { id: outputName; objectName: "skillOutputName"; Layout.fillWidth: true; placeholderText: root.selectedCard() && root.selectedCard().typeKey === "workflow" ? "新工作流配置名称" : "新工作空间名称"; enabled: personalSkills.writable && root.selectedCard() && root.selectedCard().enabled && root.selectedCard().available }
-                            ComboBox { id: workflowWorkspace; objectName: "workflowWorkspaceChoice"; visible: root.selectedCard() && root.selectedCard().typeKey === "workflow" && root.selectedCard().templateKey === "workspace_approval"; enabled: visible && personalSkills.writable && root.selectedCard().enabled && root.selectedCard().available; Layout.preferredWidth: 190; model: personalSkills.workspaceChoices; textRole: "label"; valueRole: "token"; currentIndex: -1 }
-                            Button { objectName: "previewPersonalSkill"; text: "查看调用预览"; highlighted: true; enabled: personalSkills.writable && root.selectedCard() && root.selectedCard().enabled && root.selectedCard().available && outputName.text.trim().length > 0 && (root.selectedCard().typeKey !== "workflow" || root.selectedCard().templateKey !== "workspace_approval" || (workflowWorkspace.currentIndex >= 0 && root.workspaceAvailable(String(workflowWorkspace.currentValue || "")))); onClicked: root.openInvocation() }
-                            Button { objectName: "deletePersonalSkill"; text: "删除"; enabled: root.selectedCard() && personalSkills.writable; onClicked: { root.deleteToken = root.selectedToken; deleteDialog.open() } }
+                            Button {
+                                objectName: "previewPersonalSkill"
+                                text: "查看调用预览"
+                                highlighted: true
+                                enabled: personalSkills.writable && root.selectedCard() && root.selectedCard().enabled && root.selectedCard().available && outputName.text.trim().length > 0 && (root.selectedCard().typeKey !== "workflow" || root.selectedCard().templateKey !== "workspace_approval" || (workflowWorkspace.currentIndex >= 0 && root.workspaceAvailable(String(workflowWorkspace.currentValue || ""))))
+                                onClicked: root.openInvocation()
+                                Keys.onReturnPressed: function(event) { event.accepted = true; root.openInvocation() }
+                                Keys.onEnterPressed: function(event) { event.accepted = true; root.openInvocation() }
+                            }
+                            Button {
+                                objectName: "deletePersonalSkill"
+                                text: "删除"
+                                enabled: root.selectedCard() && personalSkills.writable
+                                onClicked: { root.deleteToken = root.selectedToken; deleteDialog.open() }
+                            }
+                            Item { Layout.fillWidth: true }
                         }
                         StatusNotice { objectName: "skillUnknownNotice"; Layout.fillWidth: true; visible: personalSkills.unresolved; warning: true; text: personalSkills.status }
                         Button { objectName: "verifyUnknownSkillResult"; text: "只读核验本次生成结果"; visible: personalSkills.unresolved; highlighted: true; onClicked: personalSkills.verifyUnknown() }

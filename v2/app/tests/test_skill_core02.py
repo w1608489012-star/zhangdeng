@@ -19,7 +19,7 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 
 APP_ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY_ROOT = APP_ROOT.parents[1]
-PERSONAL_SKILLS_QML_SHA256 = "aedf5f79e6281bfa554889f4e35f9a80e4bdfbce9f6b6643633d52120beadd1a"
+PERSONAL_SKILLS_QML_SHA256 = "2049c125c5e0b9e7cb75910572cfb02cd824194b8b46c60392b73dcea01e5273"
 if str(APP_ROOT) not in sys.path:
     sys.path.insert(0, str(APP_ROOT))
 if str(REPOSITORY_ROOT / "src") not in sys.path:
@@ -396,7 +396,7 @@ def test_stale_card_version_and_target_revision_reject_workflow_preview(lab):
     assert adapter.set_enabled(row["token"], True)
     adapter.set_page_active(True)
     current = next(row for row in _workflow_rows(adapter) if row["name"] == "审批流程卡")
-    adapter._service.update_card(card_id, current["version"], "外部版本", "", 
+    adapter._service.update_card(card_id, current["version"], "外部版本", "",
                                  adapter._service.get_card(card_id)["template"],
                                  adapter._service.get_card(card_id)["bindings"])
     assert adapter.prepare_invocation(current["token"], "旧卡版本", choice["token"]) == {}

@@ -1,0 +1,104 @@
+F....F                                                                   [100%]
+================================== FAILURES ===================================
+_ test_preview_button_return_enter_and_space_each_open_one_cancelable_preview _
+
+skill_session = (<workspace_core_bridge.WorkspaceCoreBridge(0x25ca10d8c90) at 0x0000025CA1AA7900>, <domain.personal_skill_lab.Personal...dapter object at 0x0000025CA160B080>, <personal_skill_bridge.PersonalSkillBridge(0x25ca1066360) at 0x0000025CA1B1EF00>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000025CA1A06B10>
+
+    def test_preview_button_return_enter_and_space_each_open_one_cancelable_preview(skill_session, monkeypatch):
+        core, adapter, bridge = skill_session
+        card = _workspace_skill(adapter, "键盘预览卡")
+        bridge.changed.emit()
+        engine, _component, window = _qml_window(adapter, bridge)
+        try:
+            _select_card(window, card["name"])
+            _find(window, "skillOutputName").setProperty("text", "只预览不生成")
+            QCoreApplication.processEvents()
+            preview_button = _find(window, "previewPersonalSkill")
+            assert bool(preview_button.property("enabled"))
+            preview_button.forceActiveFocus()
+            QCoreApplication.processEvents()
+            assert bool(preview_button.property("activeFocus"))
+    
+            calls = []
+            original = adapter.prepare_invocation
+    
+            def counted_prepare(*args, **kwargs):
+                calls.append(args)
+                return original(*args, **kwargs)
+    
+            monkeypatch.setattr(adapter, "prepare_invocation", counted_prepare)
+            before = _database_counts(core)
+            outcomes = {}
+            for name, key in (("Return", Qt.Key_Return), ("Keypad Enter", Qt.Key_Enter), ("Space", Qt.Key_Space)):
+                count_before = len(calls)
+                QTest.keyClick(window, key)
+                QCoreApplication.processEvents()
+                QTest.qWait(15)
+                dialog = _find(window, "skillInvocationConfirmation")
+                outcomes[name] = {
+                    "opened": bool(dialog.property("visible")),
+                    "prepare_calls": len(calls) - count_before,
+                }
+                if bool(dialog.property("visible")):
+                    QTest.keyClick(window, Qt.Key_Escape)
+                    QCoreApplication.processEvents()
+                    QTest.qWait(15)
+                outcomes[name]["closed_by_escape"] = not bool(dialog.property("visible"))
+                outcomes[name]["no_pending_preview"] = not bool(adapter.preview)
+            after = _database_counts(core)
+>           assert outcomes == {
+                "Return": {"opened": True, "prepare_calls": 1, "closed_by_escape": True, "no_pending_preview": True},
+                "Keypad Enter": {"opened": True, "prepare_calls": 1, "closed_by_escape": True, "no_pending_preview": True},
+                "Space": {"opened": True, "prepare_calls": 1, "closed_by_escape": True, "no_pending_preview": True},
+            }, f"observed key behavior: {outcomes}"
+E           AssertionError: observed key behavior: {'Return': {'opened': True, 'prepare_calls': 1, 'closed_by_escape': True, 'no_pending_preview': True}, 'Keypad Enter': {'opened': False, 'prepare_calls': 0, 'closed_by_escape': True, 'no_pending_preview': True}, 'Space': {'opened': False, 'prepare_calls': 0, 'closed_by_escape': True, 'no_pending_preview': True}}
+E           assert {'Keypad Ente...re_calls': 0}} == {'Keypad Ente...re_calls': 1}}
+E             Omitting 1 identical items, use -vv to show
+E             Differing items:
+E             {'Keypad Enter': {'closed_by_escape': True, 'no_pending_preview': True, 'opened': False, 'prepare_calls': 0}} != {'Keypad Enter': {'closed_by_escape': True, 'no_pending_preview': True, 'opened': True, 'prepare_calls': 1}}
+E             {'Space': {'closed_by_escape': True, 'no_pending_preview': True, 'opened': False, 'prepare_calls': 0}} != {'Space': {'closed_by_escape': True, 'no_pending_preview': True, 'opened': True, 'prepare_calls': 1}}
+E             Use -v to get more diff
+
+v2\app\tests\test_skill_visible_fix01.py:266: AssertionError
+_ test_actual_selected_card_colors_meet_contrast_and_keep_focus_and_disabled_states_distinct _
+
+skill_session = (<workspace_core_bridge.WorkspaceCoreBridge(0x25ca357b050) at 0x0000025CA3D8F840>, <domain.personal_skill_lab.Personal...dapter object at 0x0000025CA3DB4B30>, <personal_skill_bridge.PersonalSkillBridge(0x25ca3574a90) at 0x0000025CA3D169C0>)
+
+    def test_actual_selected_card_colors_meet_contrast_and_keep_focus_and_disabled_states_distinct(skill_session):
+        _core, adapter, bridge = skill_session
+        card = _workspace_skill(adapter, "对比度验证技能卡")
+        assert adapter.set_enabled(str(card["token"]), False)
+        disabled = next(row for row in adapter.cards if row["token"] == adapter.selected_token)
+        bridge.changed.emit()
+        engine, _component, window = _qml_window(adapter, bridge)
+        try:
+            _select_card(window, disabled["name"])
+            button = next(item for item in _walk(window) if item.objectName() == "skillCardDelegate"
+                          and item.property("skillCardName") == disabled["name"])
+            button.forceActiveFocus()
+            QCoreApplication.processEvents()
+            background = _find_within(button, "skillCardBackground")
+            label = _find_within(button, "skillCardLabel")
+            foreground = label.property("color")
+            fill = background.property("color")
+            assert isinstance(foreground, QColor) and isinstance(fill, QColor)
+            ratio = _contrast(foreground, fill)
+            assert ratio >= 4.5, f"rendered selected label contrast was {ratio:.2f}:1 ({foreground.name()} / {fill.name()})"
+            assert bool(button.property("highlighted"))
+            assert bool(button.property("activeFocus"))
+            assert float(background.property("visibleBorderWidth")) >= 2
+            focus_color = background.property("visibleBorderColor")
+            assert isinstance(focus_color, QColor) and focus_color.name() != fill.name()
+>           assert bool(label.property("disabledCardText")), "disabled card text is not visually distinguished"
+E           AssertionError: disabled card text is not visually distinguished
+E           assert False
+E            +  where False = bool(False)
+E            +    where False = <built-in method property of PySide6.QtQuick.QQuickItem object at 0x0000025CA3D83680>('disabledCardText')
+E            +      where <built-in method property of PySide6.QtQuick.QQuickItem object at 0x0000025CA3D83680> = <PySide6.QtQuick.QQuickItem(0x25ca2ab0c10, id="contentItem", name="skillCardLabel", parent=0x25ca5728740, geometry=8,6 264x60) at 0x0000025CA3D83680>.property
+
+v2\app\tests\test_skill_visible_fix01.py:431: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_skill_visible_fix01.py::test_preview_button_return_enter_and_space_each_open_one_cancelable_preview
+FAILED v2/app/tests/test_skill_visible_fix01.py::test_actual_selected_card_colors_meet_contrast_and_keep_focus_and_disabled_states_distinct
+2 failed, 4 passed in 4.79s
