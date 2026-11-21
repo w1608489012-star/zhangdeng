@@ -1,0 +1,34 @@
+..............s..F..                                                     [100%]
+================================== FAILURES ===================================
+_ SkillQmlInteractionTests.test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback _
+
+self = <test_skill_core01.SkillQmlInteractionTests testMethod=test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback>
+
+    def test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback(self):
+        baseline = len(self.adapter.cards)
+        self.click("openPersonalSkills")
+        self.assertEqual(self.window.property("testRoute"), "skills")
+        self.click("newPersonalSkill")
+        self.find("skillEditorName").setProperty("text", "QML 合成技能卡")
+        self.find("skillEditorDescription").setProperty("text", "只用于离屏交互回归")
+        self.find("skillTargetChoice").setProperty("currentIndex", 0)
+        QCoreApplication.processEvents()
+        self.click("addSkillTarget")
+        self.find("skillTargetChoice").setProperty("currentIndex", 1)
+        QCoreApplication.processEvents()
+        self.click("addSkillTarget")
+        self.assertEqual(len(self.find("skillEditorTargetOrder").property("model")), 2)
+        self.click("savePersonalSkill")
+        self.assertEqual(len(self.adapter.cards), baseline + 1)
+        created = next(row for row in self.adapter.cards if row["name"] == "QML 合成技能卡")
+        self.assertFalse(created["enabled"])
+        delegates = self.window.findChildren(QObject, "skillCardDelegate")
+        sample_card = next(row for row in self.adapter.cards if row["name"] == "合成工作空间技能卡")
+>       sample_delegate = next(item for item in delegates if item.property("skillCardName") == sample_card["name"])
+E       StopIteration
+
+v2\app\tests\test_skill_core01.py:651: StopIteration
+=========================== short test summary info ===========================
+SKIPPED [1] v2\app\tests\test_skill_core01.py:464: the current Windows account cannot create test symlinks
+FAILED v2/app/tests/test_skill_core01.py::SkillQmlInteractionTests::test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback
+1 failed, 18 passed, 1 skipped in 9.36s

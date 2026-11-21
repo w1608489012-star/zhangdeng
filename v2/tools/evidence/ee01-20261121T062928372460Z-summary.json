@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261121T062928372460Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "verify",
+  "scope": "skill_core01",
+  "status": "VERIFIED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": null,
+  "counts": {},
+  "collected_node_count": 20,
+  "durations_seconds": {
+    "collection": 1.438
+  },
+  "exit_code": 0,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_skill_core01.py::test_skill_lab_requires_explicit_isolation_and_is_mutually_exclusive",
+      "v2/app/tests/test_skill_core01.py::test_isolated_factory_uses_real_v1_services_fixed_targets_and_no_paths_in_view",
+      "v2/app/tests/test_skill_core01.py::test_qml_safe_text_never_returns_windows_unc_or_unix_absolute_paths",
+      "v2/app/tests/test_skill_core01.py::test_create_edit_reorder_copy_enable_disable_and_confirmed_delete",
+      "v2/app/tests/test_skill_core01.py::test_v1_card_and_target_limits_remain_authoritative",
+      "v2/app/tests/test_skill_core01.py::test_same_names_keep_distinct_cards_and_stale_selection_is_rejected",
+      "v2/app/tests/test_skill_core01.py::test_cancel_and_stale_callbacks_have_zero_business_write_and_confirmation_is_once",
+      "v2/app/tests/test_skill_core01.py::test_target_revocation_invalidates_preview_without_creating_configuration",
+      "v2/app/tests/test_skill_core01.py::test_directory_permission_revocation_invalidates_preview",
+      "v2/app/tests/test_skill_core01.py::test_synthetic_application_identity_replacement_invalidates_preview",
+      "v2/app/tests/test_skill_core01.py::test_leaving_skill_page_cancels_confirmation_without_side_effects",
+      "v2/app/tests/test_skill_core01.py::test_unknown_review_rejects_unrelated_workspace_mutation",
+      "v2/app/tests/test_skill_core01.py::test_refresh_cannot_hide_or_clear_unresolved_materialization",
+      "v2/app/tests/test_skill_core01.py::test_materialization_readback_failure_is_unknown_and_only_manual_readonly_review_resolves",
+      "v2/app/tests/test_skill_core01.py::test_corrupt_or_symlinked_config_fails_closed_without_overwrite",
+      "v2/app/tests/test_skill_core01.py::test_oversized_template_file_is_rejected_without_rewrite",
+      "v2/app/tests/test_skill_core01.py::test_atomic_write_error_preserves_template_and_business_rows",
+      "v2/app/tests/test_skill_core01.py::SkillQmlInteractionTests::test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback",
+      "v2/app/tests/test_skill_core01.py::test_skill_route_is_registered_and_not_a_workflow_route",
+      "v2/tools/tests/test_test_runner.py::test_skill_core01_is_the_only_newly_authorized_named_scope"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_skill_core01.py": "e911841a42b85998d834186b115409af9edd0e8364bcdca1e87dfb006935ef04",
+      "v2/tools/tests/test_test_runner.py": "52b54c96bc1b1977d33fd10d7f85cbc50e82c6d29684104e90a43151ddba904d",
+      "v2/app/main.py": "c5095c8c497181fbe1a7d39160840e39b08e1b71c26bbe01a0a328904417840e",
+      "v2/app/shell_bridge.py": "a296c0134d438e384adddf1d94bab0d6a062b493a1a299fea1a18d0835c7fbbd",
+      "v2/app/domain/workspace_state.py": "dba9235712e5e03a207d36e88413696916af0ef06c1ffb20af85c7612db17a5a",
+      "v2/app/personal_skill_bridge.py": "c63cb39e50637316a9c72264a1caa59a8bbf14f2672e910173b0658bfe6ecce1",
+      "v2/app/domain/personal_skill_lab.py": "a5c68a2dbfacdcd8b1bdd7cb6a2df30f40b77f731aeb9408273028289038aa37",
+      "v2/app/workspace_core_bridge.py": "dff3116a22d730fd8663499d219038607f43ba2252d60d4aa81563859ec5cf8a",
+      "v2/app/domain/workspace_core.py": "c224f461b616eb90806c4bf6f8d091a66bf1bc33de1055253a3f536e062121b5",
+      "src/super_brain/personal_skill_templates.py": "2f74c24d8ba1984b5c97999fa9e311f65d328b35f86286151cb008961990838a",
+      "src/super_brain/automation.py": "03002b59d53973e549216c5cc062d06b0a8f40aa40c53a55ba91b04b173f9349",
+      "src/super_brain/tasking.py": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "src/super_brain/permissions.py": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
+      "src/super_brain/applications.py": "7f0186a2178571b08deb1f5e325fa0e67c29ab280f1e35923ca022a6a3816e4d",
+      "src/super_brain/workflow.py": "7df6207b07cf205ec4ed7ecf2db3ed05226e2aaf868da8ad562064ec15dc4325"
+    },
+    "safety_plugin_sha256": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86",
+    "runner_sha256_canonical": "22a91afdf4bc22363c8b41ee6a4a3bc30a31ef38a44f0df098782e40a7e90b63"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261121T062928372460Z-collect.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0
+}

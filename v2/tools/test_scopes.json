@@ -76,13 +76,13 @@
         "v2/tools/tests/test_test_runner.py"
       ],
       "source_sha256": {
-        "v2/app/tests/test_skill_core01.py": "2a50b949cc04291e2773b259ba9b54765efbdbeced350734c2ea5da51aa313c4",
+        "v2/app/tests/test_skill_core01.py": "402a618e5d55e740f319f4f29fa9df94d7a1c9adb7a1babaa0a01be728a9536e",
         "v2/tools/tests/test_test_runner.py": "52b54c96bc1b1977d33fd10d7f85cbc50e82c6d29684104e90a43151ddba904d",
         "v2/app/main.py": "c5095c8c497181fbe1a7d39160840e39b08e1b71c26bbe01a0a328904417840e",
         "v2/app/shell_bridge.py": "a296c0134d438e384adddf1d94bab0d6a062b493a1a299fea1a18d0835c7fbbd",
         "v2/app/domain/workspace_state.py": "dba9235712e5e03a207d36e88413696916af0ef06c1ffb20af85c7612db17a5a",
-        "v2/app/personal_skill_bridge.py": "701b649dcef62bc3a44afcb7c8f7697a8f4394f1a978ee96020a76b1455c6e9c",
-        "v2/app/domain/personal_skill_lab.py": "e485d1a8573c965b1914d4f24aa12aa1c94ac9ff44428d8947620bb0eaa9f92b",
+        "v2/app/personal_skill_bridge.py": "c63cb39e50637316a9c72264a1caa59a8bbf14f2672e910173b0658bfe6ecce1",
+        "v2/app/domain/personal_skill_lab.py": "a5c68a2dbfacdcd8b1bdd7cb6a2df30f40b77f731aeb9408273028289038aa37",
         "v2/app/workspace_core_bridge.py": "dff3116a22d730fd8663499d219038607f43ba2252d60d4aa81563859ec5cf8a",
         "v2/app/domain/workspace_core.py": "c224f461b616eb90806c4bf6f8d091a66bf1bc33de1055253a3f536e062121b5",
         "src/super_brain/personal_skill_templates.py": "2f74c24d8ba1984b5c97999fa9e311f65d328b35f86286151cb008961990838a",

@@ -265,11 +265,26 @@ class PersonalSkillLabAdapter:
         return True
 
     def refresh(self, select_token: str = "") -> bool:
-        self._assert_owner()
-        requested_ref = self._card_token_to_ref.get(select_token)
         try:
+            self._assert_owner()
+            requested_ref = self._card_token_to_ref.get(select_token)
             cards = self._service.list_cards()
             options, truncated = self._service.workspace_target_options()
+        except SkillLabError as exc:
+            if exc.code in {"wrong_thread", "closed"}:
+                raise
+            self._state = "blocked"
+            self._status = "技能卡配置或目标状态不可安全读取；原配置未覆盖，所有写入已阻止。"
+            self._cards = []
+            self._targets = []
+            self._card_token_to_ref.clear()
+            self._card_ref_to_token.clear()
+            self._target_token_to_ref.clear()
+            self._target_ref_to_token.clear()
+            if self._pending is not None:
+                self._service.discard_preview(self._pending.preview)
+                self._pending = None
+            return False
         except Exception:
             self._state = "blocked"
             self._status = "技能卡配置或目标状态不可读；原配置未覆盖，所有写入已阻止。"

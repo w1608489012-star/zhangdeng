@@ -11,6 +11,7 @@ class PersonalSkillBridge(QObject):
         super().__init__(parent)
         self._adapter = adapter
         self._status = "当前模式未接入个人技能卡；不会读取正式个人配置。"
+        self._bridge_error = False
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
@@ -22,7 +23,7 @@ class PersonalSkillBridge(QObject):
 
     @Property(bool, notify=changed)
     def writable(self) -> bool:
-        return bool(self._adapter and self._adapter.writable)
+        return bool(self._adapter and self._adapter.writable and not self._bridge_error)
 
     @Property(str, notify=changed)
     def closePrompt(self) -> str:
@@ -42,10 +43,14 @@ class PersonalSkillBridge(QObject):
 
     @Property(str, notify=changed)
     def status(self) -> str:
+        if self._bridge_error:
+            return self._status
         return self._adapter.status if self._adapter else self._status
 
     @Property(str, notify=changed)
     def state(self) -> str:
+        if self._bridge_error and not (self._adapter and self._adapter.unresolved):
+            return "blocked"
         return self._adapter.state if self._adapter else "disabled"
 
     @Property(str, notify=changed)
@@ -54,7 +59,9 @@ class PersonalSkillBridge(QObject):
 
     @Slot(str, result=bool)
     def refresh(self, selectedToken: str = "") -> bool:
-        result = self._call(lambda: self._adapter.refresh(selectedToken)) if self._adapter else False
+        result = self._call(lambda: self._adapter.refresh(selectedToken), allow_blocked=True) if self._adapter else False
+        if result:
+            self._bridge_error = False
         self.changed.emit()
         return bool(result)
 
@@ -144,9 +151,12 @@ class PersonalSkillBridge(QObject):
         self.changed.emit()
         return bool(result)
 
-    def _call(self, operation):
+    def _call(self, operation, *, allow_blocked: bool = False):
+        if self._bridge_error and not allow_blocked:
+            return False
         try:
             return operation()
         except Exception:
-            self._status = "技能卡操作未完成；请重新读取状态。"
+            self._bridge_error = True
+            self._status = "技能卡状态无法安全读取；本次操作已阻止，请刷新复核。"
             return False

@@ -75,9 +75,9 @@ def test_skill_lab_requires_explicit_isolation_and_is_mutually_exclusive():
     with pytest.raises(ValueError, match="mutually exclusive"):
         resolve_session_mode(isolated_db=True, plan_lab=True, skill_lab=True)
     with pytest.raises(ValueError, match="mutually exclusive"):
-        resolve_session_mode(isolated_db=True, file_lab=True, skill_lab=True)
+        resolve_session_mode(isolated_db=True, plan_lab=False, file_lab=True, skill_lab=True)
     unavailable = PersonalSkillBridge()
-    assert not unavailable.enabled and unavailable.cards == [] and unavailable.target_choices == []
+    assert not unavailable.enabled and unavailable.cards == [] and unavailable.targetChoices == []
     assert "不会读取正式个人配置" in unavailable.status
 
 
@@ -370,17 +370,31 @@ def test_unknown_review_rejects_unrelated_workspace_mutation(skill_lab, monkeypa
 
 
 def test_refresh_cannot_hide_or_clear_unresolved_materialization(skill_lab, monkeypatch):
-    _core, adapter = skill_lab
+    core, adapter = skill_lab
     adapter.set_page_active(True)
     token = _enabled_card(adapter)
     preview = adapter.prepare_invocation(token, "刷新不能解除未知")
+    original_verify = adapter._verify_created_workspace
+    before = _counts(core)
     monkeypatch.setattr(adapter, "_verify_created_workspace", lambda *_args: False)
     assert not adapter.confirm_invocation(str(preview["token"]))
     assert adapter.unresolved and not adapter.writable
+    assert _counts(core)[0] == before[0] + 1
     assert adapter.refresh()
     assert adapter.unresolved and not adapter.writable
     assert adapter.state == "unknown"
     assert "仍未知" in adapter.status and "不解除" in adapter.status
+    root = core.isolated_root
+    database = core.isolated_database_path
+    with pytest.raises(RuntimeError, match="refused to close"):
+        core.close()
+    assert root.exists() and database.exists()
+    monkeypatch.setattr(adapter, "_verify_created_workspace", original_verify)
+    assert adapter.verify_unknown()
+    assert not adapter.unresolved and adapter.state == "success"
+    assert _counts(core) == (before[0] + 1, before[1], before[2], before[3], before[4])
+    core.close()
+    assert not root.exists()
 
 
 def test_materialization_readback_failure_is_unknown_and_only_manual_readonly_review_resolves(skill_lab, monkeypatch):
@@ -402,12 +416,24 @@ def test_materialization_readback_failure_is_unknown_and_only_manual_readonly_re
     assert not adapter.confirm_invocation(str(preview["token"]))
     assert adapter.unresolved and adapter.state == "unknown"
     assert _counts(core)[0] == before[0] + 1
-    assert not adapter.confirm_invocation(str(preview["token"]))
+    with pytest.raises(SkillLabError, match="原生成操作仍未核验"):
+        adapter.confirm_invocation(str(preview["token"]))
+    assert adapter.unresolved and not adapter.writable
     assert _counts(core)[0] == before[0] + 1
+    with pytest.raises(SkillLabError, match="原生成操作仍未核验"):
+        adapter.create_card("未知期间不得写入", "", [str(adapter.target_choices[0]["token"])])
+    assert _counts(core)[0] == before[0] + 1
+    root = core.isolated_root
+    database = core.isolated_database_path
+    with pytest.raises(RuntimeError, match="refused to close"):
+        core.close()
+    assert root.exists() and database.exists()
     assert adapter.verify_unknown()
     assert not adapter.unresolved
     assert adapter.state == "success"
     assert _counts(core) == (before[0] + 1, before[1], before[2], before[3], before[4])
+    core.close()
+    assert not root.exists()
 
 
 def test_corrupt_or_symlinked_config_fails_closed_without_overwrite(skill_lab, tmp_path):
@@ -443,15 +469,43 @@ def test_corrupt_or_symlinked_config_fails_closed_without_overwrite(skill_lab, t
         path.unlink(missing_ok=True)
 
 
-def test_oversized_template_file_is_rejected_without_rewrite(skill_lab):
+def test_oversized_template_file_is_rejected_without_rewrite(skill_lab, monkeypatch):
     _core, adapter = skill_lab
     path = adapter._service.templates.path
+    original = path.read_bytes()
     oversized = b" " * (1024 * 1024 + 1)
     path.write_bytes(oversized)
     assert not adapter.refresh()
     assert adapter.state == "blocked"
+    assert not adapter.writable
+    assert "不可安全读取" in adapter.status
+    assert str(path) not in adapter.status
     assert path.stat().st_size == 1024 * 1024 + 1
     assert path.read_bytes() == oversized
+    with pytest.raises(SkillLabError):
+        adapter.create_card("超限时禁止写入", "", ["stale"])
+    assert path.read_bytes() == oversized
+
+    path.write_bytes(original)
+    assert adapter.refresh()
+    assert adapter.state == "ready" and adapter.writable
+    assert path.read_bytes() == original
+
+    bridge = PersonalSkillBridge(adapter)
+    original_refresh = adapter.refresh
+
+    def fail_refresh(_selected_token=""):
+        raise RuntimeError(f"synthetic failure at {path}")
+
+    monkeypatch.setattr(adapter, "refresh", fail_refresh)
+    assert not bridge.refresh()
+    assert bridge.state == "blocked" and not bridge.writable
+    assert "无法安全读取" in bridge.status
+    assert str(path) not in bridge.status
+    monkeypatch.setattr(adapter, "refresh", original_refresh)
+    assert bridge.refresh()
+    assert bridge.state == "ready" and bridge.writable
+    assert bridge.status == adapter.status
 
 
 def test_atomic_write_error_preserves_template_and_business_rows(skill_lab, monkeypatch):
@@ -529,26 +583,38 @@ Window {
     Component { id: skillPage; PersonalSkillsPage { } }
 }
 '''
-        component = QQmlComponent(self.engine)
-        component.setData(source.encode("utf-8"), QUrl.fromLocalFile(str(APP_ROOT / "qml" / "skill-test-root.qml")))
-        self.window = component.create()
+        self.component = QQmlComponent(self.engine)
+        self.component.setData(source.encode("utf-8"), QUrl.fromLocalFile(str(APP_ROOT / "qml" / "skill-test-root.qml")))
+        self.window = self.component.create()
         if self.window is None:
-            raise AssertionError("skill QML failed: " + " | ".join(self.warnings + [e.toString() for e in component.errors()]))
+            raise AssertionError("skill QML failed: " + " | ".join(self.warnings + [e.toString() for e in self.component.errors()]))
         self.engine.rootObjects()
         QCoreApplication.processEvents()
         QTest.qWait(30)
 
     def tearDown(self):
-        if self.window is not None:
-            self.window.close()
-        self.engine.clearComponentCache()
-        self.engine.deleteLater()
-        QCoreApplication.processEvents()
-        self.core.close()
-        self.temporary.cleanup()
+        try:
+            if self.window is not None:
+                self.window.close()
+        finally:
+            try:
+                self.engine.clearComponentCache()
+                self.engine.deleteLater()
+                QCoreApplication.processEvents()
+            finally:
+                try:
+                    self.core.close()
+                finally:
+                    self.temporary.cleanup()
 
     def find(self, name):
-        item = self.window.findChild(QObject, name)
+        candidates = self.window.findChildren(QObject, name)
+        visible = []
+        for candidate in candidates:
+            checker = getattr(candidate, "isVisible", None)
+            if callable(checker) and checker():
+                visible.append(candidate)
+        item = visible[0] if visible else (candidates[0] if candidates else None)
         if item is None:
             stack = [self.window.contentItem()]
             while stack and item is None:
@@ -560,6 +626,26 @@ Window {
         self.assertIsNotNone(item, f"QML object not found: {name}; warnings={self.warnings}")
         return item
 
+    def find_all(self, name):
+        matches = []
+        stack = [self.window.contentItem()]
+        while stack:
+            candidate = stack.pop()
+            if candidate.objectName() == name:
+                matches.append(candidate)
+            stack.extend(candidate.childItems())
+        return matches
+
+    def find_all_within(self, root, name):
+        matches = []
+        stack = [root]
+        while stack:
+            candidate = stack.pop()
+            if candidate.objectName() == name:
+                matches.append(candidate)
+            stack.extend(candidate.childItems())
+        return matches
+
     def click(self, object_name):
         control = self.find(object_name)
         self.assertTrue(control.isEnabled(), f"{object_name} unexpectedly disabled")
@@ -567,6 +653,15 @@ Window {
         QCoreApplication.processEvents()
         QTest.qWait(20)
         return control
+
+    def click_enabled(self, object_name):
+        target_list = next(item for item in self.find_all("skillEditorTargetOrder") if item.isVisible())
+        controls = [item for item in self.find_all_within(target_list, object_name) if item.isEnabled()]
+        self.assertEqual(len(controls), 1, f"expected one visible enabled {object_name} control")
+        controls[0].click()
+        QCoreApplication.processEvents()
+        QTest.qWait(20)
+        return controls[0]
 
     def test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback(self):
         baseline = len(self.adapter.cards)
@@ -586,7 +681,7 @@ Window {
         self.assertEqual(len(self.adapter.cards), baseline + 1)
         created = next(row for row in self.adapter.cards if row["name"] == "QML 合成技能卡")
         self.assertFalse(created["enabled"])
-        delegates = self.window.findChildren(QObject, "skillCardDelegate")
+        delegates = self.find_all("skillCardDelegate")
         sample_card = next(row for row in self.adapter.cards if row["name"] == "合成工作空间技能卡")
         sample_delegate = next(item for item in delegates if item.property("skillCardName") == sample_card["name"])
         sample_delegate.click()
@@ -603,7 +698,7 @@ Window {
         self.assertEqual(self.window.property("testRoute"), "skills")
         self.assertEqual(self.find("skillSelectedName").property("text"), "外部更新后的样例卡")
         self.assertEqual(self.adapter.selected_token, self.find("personalSkillsPage").property("selectedToken"))
-        created_delegate = next(item for item in self.window.findChildren(QObject, "skillCardDelegate")
+        created_delegate = next(item for item in self.find_all("skillCardDelegate")
                                 if item.property("skillCardName") == created["name"])
         created_delegate.click()
         QCoreApplication.processEvents()
@@ -614,7 +709,7 @@ Window {
         before_edit = self.adapter._service.get_card(self.adapter._card_token_to_ref[created["token"]][0])
         before_order = [(item["target_type"], item["target_id"])
                         for item in before_edit["template"]["items"]]
-        self.click("moveSkillTargetDown")
+        self.click_enabled("moveSkillTargetDown")
         self.click("savePersonalSkill")
         updated = next(row for row in self.adapter.cards if row["name"] == "QML 合成技能卡二版")
         updated_id, _updated_version = self.adapter._card_token_to_ref[updated["token"]]
@@ -622,6 +717,9 @@ Window {
         after_order = [(item["target_type"], item["target_id"])
                        for item in updated_card["template"]["items"]]
         self.assertEqual(after_order, list(reversed(before_order)))
+        index_errors = [warning for warning in self.warnings
+                        if "PersonalSkillsPage.qml" in warning and "ReferenceError: index is not defined" in warning]
+        self.assertFalse(index_errors, "QML target delegates must expose their stable index: " + " | ".join(index_errors))
         self.click("togglePersonalSkill")
         self.assertTrue(next(row for row in self.adapter.cards if row["name"] == "QML 合成技能卡二版")["enabled"])
         self.click("togglePersonalSkill")
@@ -643,6 +741,11 @@ Window {
         self.assertFalse(self.adapter.page_active)
         self.click("openPersonalSkills")
         self.assertEqual(self.window.property("testRoute"), "skills")
+        returned_delegate = next(item for item in self.find_all("skillCardDelegate")
+                                 if item.isVisible() and item.property("skillCardName") == "QML 合成技能卡二版")
+        returned_delegate.click()
+        QCoreApplication.processEvents()
+        self.assertEqual(self.find("skillSelectedName").property("text"), "QML 合成技能卡二版")
         self.find("skillOutputName").setProperty("text", "QML 生成工作空间")
         QCoreApplication.processEvents()
 
@@ -654,10 +757,37 @@ Window {
         self.assertFalse(self.adapter.confirm_invocation(str(captured)))
         self.assertTrue(any(row["name"] == "QML 生成工作空间" for row in self.core.tasks.store.workspaces(limit=10)))
         self.assertEqual(self.core.tasks.store.connection.execute("SELECT COUNT(*) FROM workspace_runs").fetchone()[0], 0)
+        current_delegate = next(item for item in self.find_all("skillCardDelegate")
+                                if item.isVisible() and item.property("skillCardName") == "QML 合成技能卡二版")
+        current_delegate.click()
+        QCoreApplication.processEvents()
+        self.assertEqual(self.find("skillSelectedName").property("text"), "QML 合成技能卡二版")
         self.click("deletePersonalSkill")
-        self.assertTrue(self.find("deleteSkillConfirmation").property("visible"))
-        self.click("confirmDeleteSkill")
-        self.assertFalse(any(row["name"] == "QML 合成技能卡二版" for row in self.adapter.cards))
+        delete_dialog = self.find("deleteSkillConfirmation")
+        self.assertTrue(delete_dialog.property("visible"))
+        qml_delete_token = self.find("personalSkillsPage").property("deleteToken")
+        self.assertEqual(qml_delete_token, self.adapter.selected_token, "confirmation must capture the currently selected card")
+        delete_calls = []
+        delete_results = []
+        original_delete_card = self.adapter.delete_card
+        def observed_delete_card(token, confirmed):
+            delete_calls.append((token, confirmed))
+            result = original_delete_card(token, confirmed)
+            delete_results.append(result)
+            return result
+        self.adapter.delete_card = observed_delete_card
+        confirm_buttons = [item for item in self.find_all("confirmDeleteSkill")
+                           if item.isVisible() and item.isEnabled()]
+        self.assertEqual(len(confirm_buttons), 1, "one visible delete confirmation control should be active")
+        confirm_buttons[0].click()
+        QCoreApplication.processEvents()
+        QTest.qWait(20)
+        self.assertFalse(delete_dialog.property("visible"), "confirmed delete should close its own dialog")
+        self.assertEqual(delete_calls, [(qml_delete_token, True)], "QML confirmation must call the adapter with its captured token")
+        self.assertEqual(delete_results, [True], f"adapter deletion result: status={self.adapter.status!r}")
+        remaining = [row for row in self.adapter.cards if row["name"] == "QML 合成技能卡二版"]
+        service_names = [row["name"] for row in self.adapter._service.list_cards()]
+        self.assertFalse(remaining, f"QML delete did not remove the selected card: status={self.adapter.status!r}, selected={self.adapter.selected_token!r}, rows={remaining!r}, service_names={service_names!r}")
         self.assertTrue(any(row["name"] == "QML 生成工作空间" for row in self.core.tasks.store.workspaces(limit=10)))
 
 

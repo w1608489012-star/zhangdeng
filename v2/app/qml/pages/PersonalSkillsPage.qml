@@ -203,12 +203,12 @@ Item {
                         Label { text: "绑定目标顺序"; color: Theme.Palette.textPrimary; font.pixelSize: 13; font.weight: Font.DemiBold; Layout.topMargin: 8 }
                         Repeater {
                             model: root.selectedCard() ? root.selectedCard().targets : []
-                            delegate: Label { required property string modelData; text: (index + 1) + ". " + modelData; color: Theme.Palette.textBody; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                            delegate: Label { required property string modelData; required property int index; text: (index + 1) + ". " + modelData; color: Theme.Palette.textBody; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
                         }
                         RowLayout {
                             Layout.fillWidth: true
                             Button { objectName: "editPersonalSkill"; text: "编辑"; enabled: root.selectedCard() && personalSkills.writable; onClicked: root.beginUpdate() }
-                            Button { objectName: "copyPersonalSkill"; text: "复制"; enabled: root.selectedCard() && personalSkills.writable; onClicked: personalSkills.copyCard(root.selectedToken); root.selectedToken = personalSkills.selectedToken }
+                            Button { objectName: "copyPersonalSkill"; text: "复制"; enabled: root.selectedCard() && personalSkills.writable; onClicked: { personalSkills.copyCard(root.selectedToken); root.selectedToken = personalSkills.selectedToken } }
                             Button { objectName: "togglePersonalSkill"; text: root.selectedCard() && root.selectedCard().enabled ? "停用" : "启用"; enabled: root.selectedCard() && personalSkills.writable && (root.selectedCard().enabled || root.selectedCard().available); onClicked: { personalSkills.setCardEnabled(root.selectedToken, !root.selectedCard().enabled); root.selectedToken = personalSkills.selectedToken } }
                         }
                         RowLayout {
@@ -257,6 +257,7 @@ Item {
                 model: root.editTargetTokens
                 delegate: RowLayout {
                     required property string modelData
+                    required property int index
                     width: editTargetList.width
                     Label { text: (index + 1) + ". " + root.targetLabel(modelData) + (root.targetAvailable(modelData) ? "" : " · 不可用"); color: root.targetAvailable(modelData) ? Theme.Palette.textBody : Theme.Palette.warningText; wrapMode: Text.Wrap; Layout.fillWidth: true }
                     Button { objectName: "moveSkillTargetUp"; text: "↑"; enabled: index > 0; onClicked: { let copy = root.editTargetTokens.slice(); const item = copy[index]; copy[index] = copy[index - 1]; copy[index - 1] = item; root.editTargetTokens = copy } }

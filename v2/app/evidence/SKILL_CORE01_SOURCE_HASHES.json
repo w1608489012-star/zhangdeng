@@ -6,12 +6,12 @@
     "v2/app/main.py": "c5095c8c497181fbe1a7d39160840e39b08e1b71c26bbe01a0a328904417840e",
     "v2/app/shell_bridge.py": "a296c0134d438e384adddf1d94bab0d6a062b493a1a299fea1a18d0835c7fbbd",
     "v2/app/domain/workspace_state.py": "dba9235712e5e03a207d36e88413696916af0ef06c1ffb20af85c7612db17a5a",
-    "v2/app/personal_skill_bridge.py": "701b649dcef62bc3a44afcb7c8f7697a8f4394f1a978ee96020a76b1455c6e9c",
-    "v2/app/domain/personal_skill_lab.py": "e485d1a8573c965b1914d4f24aa12aa1c94ac9ff44428d8947620bb0eaa9f92b",
+    "v2/app/personal_skill_bridge.py": "c63cb39e50637316a9c72264a1caa59a8bbf14f2672e910173b0658bfe6ecce1",
+    "v2/app/domain/personal_skill_lab.py": "a5c68a2dbfacdcd8b1bdd7cb6a2df30f40b77f731aeb9408273028289038aa37",
     "v2/app/workspace_core_bridge.py": "dff3116a22d730fd8663499d219038607f43ba2252d60d4aa81563859ec5cf8a",
     "v2/app/domain/workspace_core.py": "c224f461b616eb90806c4bf6f8d091a66bf1bc33de1055253a3f536e062121b5",
-    "v2/app/tests/test_skill_core01.py": "2a50b949cc04291e2773b259ba9b54765efbdbeced350734c2ea5da51aa313c4",
-    "v2/tools/test_runner.py": "1f126b4dc819ceccb80633196584dc9c273b073917716453bdfefac0e1c4730d",
+    "v2/app/tests/test_skill_core01.py": "402a618e5d55e740f319f4f29fa9df94d7a1c9adb7a1babaa0a01be728a9536e",
+    "v2/tools/test_runner.py": "7573b7234af5d7f5943c856e57e76993c78a0d93719d714579ae83a030e26f99",
     "v2/tools/tests/test_test_runner.py": "52b54c96bc1b1977d33fd10d7f85cbc50e82c6d29684104e90a43151ddba904d",
     "src/super_brain/personal_skill_templates.py": "2f74c24d8ba1984b5c97999fa9e311f65d328b35f86286151cb008961990838a",
     "src/super_brain/automation.py": "03002b59d53973e549216c5cc062d06b0a8f40aa40c53a55ba91b04b173f9349",
@@ -23,6 +23,6 @@
     "v2/app/qml/App.qml": "e0926bc7b0b6e30abd90fd3a28ad584f2d7cb8f3e2a832cd7d991196db58b1e5",
     "v2/app/qml/components/Sidebar.qml": "7623daa4e2cdb50e92e1a0b785acbfb8d3364825d63cca4dad3e197bf4276a33",
     "v2/app/qml/pages/AllFeaturesPage.qml": "60e95edcdcd0a29e093b55d6b00da125f4191ff6e5462d6c238aa28d660f54f4",
-    "v2/app/qml/pages/PersonalSkillsPage.qml": "85efc66c591998c912fe4bff9919ec728382a8453c1b46210c1798b66f9f6b74"
+    "v2/app/qml/pages/PersonalSkillsPage.qml": "a8e7bafb580bd6d9c5ecad09e003aa614fe50481d44406e82a1e9d4940749e06"
   }
 }

@@ -1,0 +1,81 @@
+F.............s..FE..                                                    [100%]
+=================================== ERRORS ====================================
+_ ERROR at teardown of SkillQmlInteractionTests.test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback _
+
+self = <test_skill_core01.SkillQmlInteractionTests testMethod=test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback>
+
+    def tearDown(self):
+        if self.window is not None:
+>           self.window.close()
+E           RuntimeError: Internal C++ object (PySide6.QtQuick.QQuickWindow) already deleted.
+
+v2\app\tests\test_skill_core01.py:597: RuntimeError
+================================== FAILURES ===================================
+____ test_skill_lab_requires_explicit_isolation_and_is_mutually_exclusive _____
+
+    def test_skill_lab_requires_explicit_isolation_and_is_mutually_exclusive():
+        assert resolve_session_mode(isolated_db=True, plan_lab=False, skill_lab=True) == "isolated_skilllab"
+        with pytest.raises(ValueError, match="require the isolated"):
+            resolve_session_mode(isolated_db=False, plan_lab=False, skill_lab=True)
+        with pytest.raises(ValueError, match="mutually exclusive"):
+            resolve_session_mode(isolated_db=True, plan_lab=True, skill_lab=True)
+        with pytest.raises(ValueError, match="mutually exclusive"):
+            resolve_session_mode(isolated_db=True, plan_lab=False, file_lab=True, skill_lab=True)
+        unavailable = PersonalSkillBridge()
+>       assert not unavailable.enabled and unavailable.cards == [] and unavailable.target_choices == []
+E       AttributeError: 'PersonalSkillBridge' object has no attribute 'target_choices'. Did you mean: 'targetChoices'?
+
+v2\app\tests\test_skill_core01.py:80: AttributeError
+_ SkillQmlInteractionTests.test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback _
+
+self = <test_skill_core01.SkillQmlInteractionTests testMethod=test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback>
+
+    def test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback(self):
+        baseline = len(self.adapter.cards)
+>       self.click("openPersonalSkills")
+
+v2\app\tests\test_skill_core01.py:627: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\tests\test_skill_core01.py:618: in click
+    control = self.find(object_name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_skill_core01.SkillQmlInteractionTests testMethod=test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback>
+name = 'openPersonalSkills'
+
+    def find(self, name):
+>       item = self.window.findChild(QObject, name)
+E       RuntimeError: Internal C++ object (PySide6.QtQuick.QQuickWindow) already deleted.
+
+v2\app\tests\test_skill_core01.py:605: RuntimeError
+=========================== short test summary info ===========================
+SKIPPED [1] v2\app\tests\test_skill_core01.py:464: the current Windows account cannot create test symlinks
+ERROR v2/app/tests/test_skill_core01.py::SkillQmlInteractionTests::test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback
+FAILED v2/app/tests/test_skill_core01.py::test_skill_lab_requires_explicit_isolation_and_is_mutually_exclusive
+FAILED v2/app/tests/test_skill_core01.py::SkillQmlInteractionTests::test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback
+2 failed, 17 passed, 1 skipped, 1 error in 9.77s
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 666, in _exitfunc
+    f()
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
