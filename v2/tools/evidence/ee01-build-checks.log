@@ -1,0 +1,6 @@
+COMMAND: python -m compileall -q v2/tools/test_runner.py v2/tools/tests/test_test_runner.py
+RESULT: PASS
+EXIT_CODE: 0
+COMMAND: git diff --check
+RESULT: BLOCKED
+DETAIL: this exported source directory has no .git metadata; Git reported not a repository.

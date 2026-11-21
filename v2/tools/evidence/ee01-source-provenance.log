@@ -1,0 +1,8 @@
+BASELINE: 50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4
+BRANCH: v2-engineering-efficiency01 (created from the exact baseline)
+BASELINE_TREE_SHA: 1bffaacee258be283ab4acc091cc3a92152b321e
+REMOTE_TREE_CHECK: GitHub API recursive tree read; 2,219 entries; truncated=false
+LOCAL_BASELINE_SOURCE_CHECK: git hash-object --no-filters compared with the remote baseline tree for every inherited source referenced by the approved scopes.
+RESULT: 51 inherited source files matched their GitHub blob SHA; 1 path was the newly created v2/tools/tests/test_test_runner.py and is expected not to exist in the baseline.
+NATIVE_GIT_CHECKOUT: BLOCKED; this exported working directory has no .git metadata. No native clone/fetch/status/diff was claimed.
+V09: verified against the pinned historical root in the existing safety plugin; 11 test modules and the NTFS probe hashes matched. V09 remains static-only and NOT_RUN.

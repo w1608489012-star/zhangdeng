@@ -1,0 +1,3 @@
+CHECK: trailing spaces/tabs in final UTF-8 delivery text
+FILES_SCANNED: 22
+FILES_WITH_TRAILING_WHITESPACE: 0

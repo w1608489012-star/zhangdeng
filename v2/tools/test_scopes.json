@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "runner_sha256_canonical": "c33b2cf39710e2a7ac2ac53b0d1b5de0daedce9c49c6e960c0a19c758fad78a3",
+  "approved_nodes_sha256": "4986eddac0c93033c36c4dda84430aa9ef540195e791576ac007eb0b7144be56",
+  "pytest_config_sha256": "713f986ee48be06ad4bff2a700d39514a9f69e34b3547af52366c0a274e30e5b",
+  "safety_plugin": {
+    "path": "v2/app/evidence/knowledge_core02_test_safety.py",
+    "sha256": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86"
+  },
+  "forbidden_v1_node_count": 7,
+  "forbidden_v1_signatures": [
+    "tests/test_sb005e_navigation.py::test_real_tk_navigation_returns_to_source_and_escape_keeps_parent_alive",
+    "tests/test_sb005e_navigation.py::test_navigation_layout_adapts_and_keeps_full_selected_name_and_status",
+    "tests/test_sb005e_navigation.py::test_navigation_footer_and_scrollable_content_stay_inside_work_area",
+    "tests/test_sb005e_navigation.py::test_navigation_native_window_and_footer_fit_reported_work_area"
+  ],
+  "historical_collection_counts": {
+    "v2_full": 479,
+    "knowledge": 62,
+    "app_security": 104,
+    "v1_safe": 277,
+    "v09_safe": 80,
+    "efficiency_smoke": 15
+  },
+  "scopes": {
+    "v2_full": {
+      "execution": "static_only",
+      "root_kind": "repo",
+      "expected_node_count": 479,
+      "files": [
+        "v2/app/tests/test_app_core01.py",
+        "v2/app/tests/test_app_core02.py",
+        "v2/app/tests/test_app_core03.py",
+        "v2/app/tests/test_app_core04.py",
+        "v2/app/tests/test_app_core_closure01.py",
+        "v2/app/tests/test_command_navigation.py",
+        "v2/app/tests/test_command_navigation_qml.py",
+        "v2/app/tests/test_device_core01.py",
+        "v2/app/tests/test_device_core01_mode.py",
+        "v2/app/tests/test_device_core01_qml.py",
+        "v2/app/tests/test_device_core02.py",
+        "v2/app/tests/test_device_core02_qml.py",
+        "v2/app/tests/test_device_core03.py",
+        "v2/app/tests/test_device_core04.py",
+        "v2/app/tests/test_device_core_closure01.py",
+        "v2/app/tests/test_file_rename_preview.py",
+        "v2/app/tests/test_file_search.py",
+        "v2/app/tests/test_file_search_qml.py",
+        "v2/app/tests/test_file_task_history.py",
+        "v2/app/tests/test_file_task_history_qml.py",
+        "v2/app/tests/test_knowledge_core02_qml_contract.py",
+        "v2/app/tests/test_knowledge_core02_safety.py",
+        "v2/app/tests/test_personal_knowledge_lab.py",
+        "v2/app/tests/test_plan_preview.py",
+        "v2/app/tests/test_plan_preview_qml.py",
+        "v2/app/tests/test_product_integration.py",
+        "v2/app/tests/test_product_integration_qml.py",
+        "v2/app/tests/test_qml_smoke.py",
+        "v2/app/tests/test_window_switch_qml.py",
+        "v2/app/tests/test_workspace_core.py",
+        "v2/app/tests/test_workspace_core_qml.py",
+        "v2/app/tests/test_workspace_history.py",
+        "v2/app/tests/test_workspace_history_qml.py",
+        "v2/app/tests/test_workspace_integration.py",
+        "v2/app/tests/test_workspace_integration_qml.py",
+        "v2/app/tests/test_workspace_state.py"
+      ],
+      "source_sha256": {
+        "v2/app/tests/test_app_core01.py": "a1df22c2dbfbe181c379bfff55c5539d941d20885763d8eeba709718fffae979",
+        "v2/app/tests/test_app_core02.py": "e25ea0578fd2902c77603b1040b112437473d2ffbd1b4d5e998f93db074f2655",
+        "v2/app/tests/test_app_core03.py": "a8d0963bc245db433f9d8637745425e853cbbb21f376596c81a5b8a1480994a7",
+        "v2/app/tests/test_app_core04.py": "7f8225b95b7b086ac0cae05d1e8933418618eae3895f028cd080494e6c7586a9",
+        "v2/app/tests/test_app_core_closure01.py": "34c1498b2b8d7b0c7aeddd7c74d9cb2e5ff25200190bf86dba57b6cea1a883cc",
+        "v2/app/tests/test_command_navigation.py": "b0d3f909f382be7c3aad74651eb67df7038ca9b4b7d7388c3d9d702fd32de712",
+        "v2/app/tests/test_command_navigation_qml.py": "485c653f5782d807d4382e703258d441187d4738385b8f66a0461c5dbc73ba90",
+        "v2/app/tests/test_device_core01.py": "516034c3ecaea63f4c4f48da0c54d955dfc0effa45064745e04a6be3d8ac474e",
+        "v2/app/tests/test_device_core01_mode.py": "113042dbd9ea33776e5deccb6c8f5296a736d94b4d374874327910985c64e5dc",
+        "v2/app/tests/test_device_core01_qml.py": "db527d7976abc2c7ff02007e4dd50786a5d6662166f75cd7cef371de47adbc9b",
+        "v2/app/tests/test_device_core02.py": "cce646e672d8c6b6ecded890b02f9f143229a7e39085000ff76bcc4fadabab9d",
+        "v2/app/tests/test_device_core02_qml.py": "fc9a27bf8f4389c4537d050514150bfc3225e085e8184e5a15baa584f5839a0f",
+        "v2/app/tests/test_device_core03.py": "46243c34f8a961113d96409b83722c4310bc65adefe63d2bb1d98f67cd76c52a",
+        "v2/app/tests/test_device_core04.py": "fed2868687bc609f2c97734f95d4557b9efe24590186e8f26e34c78bda919f3c",
+        "v2/app/tests/test_device_core_closure01.py": "734c123322ce0da7f5337d1daa49bf03a2841627ff47a5cb5073b80824f0cade",
+        "v2/app/tests/test_file_rename_preview.py": "fc49a5f84380a4d3855634dc24284bcda2a47cb73dc868f0f8cbc232d6436c1a",
+        "v2/app/tests/test_file_search.py": "0eb94e4dc4f1f5a8abdff1990d7fd516576c3f89e2383515e515ab5bacb9e689",
+        "v2/app/tests/test_file_search_qml.py": "b762e1354bf1e7720dc067669759bf32e59527353de2ce50b219d2493b07e19d",
+        "v2/app/tests/test_file_task_history.py": "eca59341f6fd08c26a3fe289b164443a07d3cd73ff2a34491bf4f53cd3737dea",
+        "v2/app/tests/test_file_task_history_qml.py": "d82780995298c44b20dbaaaab21edf0d0ec6045178c47edc5eecb9152f7f1faa",
+        "v2/app/tests/test_knowledge_core02_qml_contract.py": "be3444d2f62ef7a8b61ff8230ce104578ac7d0c02084caffe2c27d1fcff291bd",
+        "v2/app/tests/test_knowledge_core02_safety.py": "b0eb964856132b68231a7daae84e92642a7a075a5ac09d3dbdc7281379a8c858",
+        "v2/app/tests/test_personal_knowledge_lab.py": "4c9de59f0fff291f5f27f1ac5b10d2ea77a8efdde7a2e788a42ce6208b6083eb",
+        "v2/app/tests/test_plan_preview.py": "a5f717bc50199a4b4b9e0fd67b7174f08f06d6810aa8dfaba680ab432be58261",
+        "v2/app/tests/test_plan_preview_qml.py": "c534f7cf4c686deb62cc248a7fcc99bc4e6c4f301f966b332907889bcd66af60",
+        "v2/app/tests/test_product_integration.py": "975a9a51e78999a9cd8a01e6ee4c3f68ee447f890ee3634f2ff6b9d08435c665",
+        "v2/app/tests/test_product_integration_qml.py": "9fd635713a7f88888fdea20104bcb0bccbfe40b101ff9f9aa4aa9c266d29868d",
+        "v2/app/tests/test_qml_smoke.py": "7bc9263d9224284a1ad78f8e36bcf58ea397f92daac26fd5a4204c6a7675a2d1",
+        "v2/app/tests/test_window_switch_qml.py": "c1fa91011eb424e7e1d78c510cc1e9d917e39feec3868e8a26069b9003052206",
+        "v2/app/tests/test_workspace_core.py": "c75c6200081cf107bfdf2015c9c48cc315c2e1b07bbe787171d3176b63673f24",
+        "v2/app/tests/test_workspace_core_qml.py": "f69aa6f332f7a350ff2c00652ecbe6eb5f20a1a291920219e2fc255d9f8379cf",
+        "v2/app/tests/test_workspace_history.py": "c8794608b7be4d1baa7ea76c5a92056a980194752080876fb0c878cf0b7cf3df",
+        "v2/app/tests/test_workspace_history_qml.py": "74f053ec5d60a40e2ad36bcc7bedbd7c4533f32fcffac34fbf7583315d4ae808",
+        "v2/app/tests/test_workspace_integration.py": "b628909dca47d1448054f83f8b6aa0885a8312bca5fa99cec55807db661571c5",
+        "v2/app/tests/test_workspace_integration_qml.py": "585a0951ee25a45a2c11d779129829fef33d571eadb504a4b807c86e9d7adede",
+        "v2/app/tests/test_workspace_state.py": "ddafa11b104aebb5fc9e19c6742c0720782a9971004018ec2a0fb5046787bdbe"
+      }
+    },
+    "knowledge": {
+      "execution": "static_only",
+      "root_kind": "repo",
+      "expected_node_count": 62,
+      "files": [
+        "v2/app/tests/test_personal_knowledge_lab.py"
+      ],
+      "source_sha256": {
+        "v2/app/tests/test_personal_knowledge_lab.py": "4c9de59f0fff291f5f27f1ac5b10d2ea77a8efdde7a2e788a42ce6208b6083eb"
+      }
+    },
+    "app_security": {
+      "execution": "static_only",
+      "root_kind": "repo",
+      "expected_node_count": 104,
+      "files": [
+        "v2/app/tests/test_app_core01.py",
+        "v2/app/tests/test_app_core02.py",
+        "v2/app/tests/test_app_core03.py",
+        "v2/app/tests/test_app_core04.py",
+        "v2/app/tests/test_app_core_closure01.py"
+      ],
+      "source_sha256": {
+        "v2/app/tests/test_app_core01.py": "a1df22c2dbfbe181c379bfff55c5539d941d20885763d8eeba709718fffae979",
+        "v2/app/tests/test_app_core02.py": "e25ea0578fd2902c77603b1040b112437473d2ffbd1b4d5e998f93db074f2655",
+        "v2/app/tests/test_app_core03.py": "a8d0963bc245db433f9d8637745425e853cbbb21f376596c81a5b8a1480994a7",
+        "v2/app/tests/test_app_core04.py": "7f8225b95b7b086ac0cae05d1e8933418618eae3895f028cd080494e6c7586a9",
+        "v2/app/tests/test_app_core_closure01.py": "34c1498b2b8d7b0c7aeddd7c74d9cb2e5ff25200190bf86dba57b6cea1a883cc"
+      }
+    },
+    "v1_safe": {
+      "execution": "static_only",
+      "root_kind": "repo",
+      "expected_node_count": 277,
+      "files": [
+        "tests/test_g6b_win01_fix02_monitor_poll.py",
+        "tests/test_sb005b_quick_commands.py",
+        "tests/test_sb005c_fix01.py",
+        "tests/test_sb005c_text.py",
+        "tests/test_sb005d_diagnostics.py",
+        "tests/test_sb005e_navigation.py",
+        "tests/test_sb007b_g3_personal_knowledge.py",
+        "tests/test_v02.py",
+        "tests/test_v03a.py",
+        "tests/test_v03c.py",
+        "tests/test_v04a.py",
+        "tests/test_v04c.py",
+        "tests/test_v05a.py",
+        "tests/test_v05a_fix01_win32_abi.py"
+      ],
+      "source_sha256": {
+        "tests/test_g6b_win01_fix02_monitor_poll.py": "30a83c5a290c8d75bb4a145ec18a24d07a5542da3c66559e90c18a91c89f94f1",
+        "tests/test_sb005b_quick_commands.py": "377be570a2f187fdffc2d9fb139ee966310d5c766f18d4a76b1a73d67ecc9fec",
+        "tests/test_sb005c_fix01.py": "3edeb8f94dc186adb527b61ea0d32f5924606103d881f81d437714045b208a78",
+        "tests/test_sb005c_text.py": "5e2b8c0cd5a8050fc654495ef6d26ea457d020fa9fa8e8ac4c7fc2fa3ebacf12",
+        "tests/test_sb005d_diagnostics.py": "8ab70a836cff2a0b230b5ed56a5cbc655146519186be700737c7f8fc86187e10",
+        "tests/test_sb005e_navigation.py": "377b6f42e5693fc69812f5036e0f65c9b4c193faa163643717a0c313f1728f19",
+        "tests/test_sb007b_g3_personal_knowledge.py": "9e35998cb0a24080b89a1bbbb7950ed4b00dc0c41904975f3b7fea791a933bdc",
+        "tests/test_v02.py": "06a2ef3e8525e09e742d21b1412427db0b9b52f8b9625d23a20a5b4ff4044ebe",
+        "tests/test_v03a.py": "3793db9a902af8c8b7b58f3388092de5a4eb651c6bc68cc2f521fbf0b35defa0",
+        "tests/test_v03c.py": "e53eea304d904722c065c0b20f047551e61b0983cfd23de7a5b28cf5495d4e38",
+        "tests/test_v04a.py": "7d2d49c6b3fc9c7a198d9e97da14445ef0d32a3791b3b300395ae6c3df960c15",
+        "tests/test_v04c.py": "014e010e3f433ffb24ae2ca6b2c3b04387f6972d6ebc9b552348f5614d206aa9",
+        "tests/test_v05a.py": "3a585e1d846d080a5330a4fbef507dfe252788bad2e52f8a856722ff07734128",
+        "tests/test_v05a_fix01_win32_abi.py": "aa094d4a67f274f84e5d68cb63b4ea13890dae8d97c2d1ebab6b344de052628e"
+      },
+      "forbidden_signatures": [
+        "tests/test_sb005e_navigation.py::test_real_tk_navigation_returns_to_source_and_escape_keeps_parent_alive",
+        "tests/test_sb005e_navigation.py::test_navigation_layout_adapts_and_keeps_full_selected_name_and_status",
+        "tests/test_sb005e_navigation.py::test_navigation_footer_and_scrollable_content_stay_inside_work_area",
+        "tests/test_sb005e_navigation.py::test_navigation_native_window_and_footer_fit_reported_work_area"
+      ]
+    },
+    "v09_safe": {
+      "execution": "static_only",
+      "root_kind": "v09",
+      "expected_node_count": 80,
+      "files": [
+        "tests/test_contracts.py",
+        "tests/test_durable_journal_spike.py",
+        "tests/test_golden_contracts.py",
+        "tests/test_preview_freshness_v07.py",
+        "tests/test_preview_guard_v06.py",
+        "tests/test_sandbox_file_spike.py",
+        "tests/test_source_structure.py",
+        "tests/test_v08_sqlite_handle_cleanup.py",
+        "tests/test_v09_qml_smoke_static.py",
+        "tests/test_windows_ntfs_v08_gate.py",
+        "tests/test_windows_v05_static.py"
+      ],
+      "source_sha256": {
+        "@v09/tests/test_contracts.py": "e47203db87484c4b3804b6e6b6bf62b72bb6944adb7164dc1e095cebb137616e",
+        "@v09/tests/test_durable_journal_spike.py": "cd028c8804a8fe525ddd0ccd250a92efc6bb984a89c9406ce66c510db8888117",
+        "@v09/tests/test_golden_contracts.py": "35c948caf75b71408d349c92e4a6bc5e806159275a10e2ebff2d070692bbccfd",
+        "@v09/tests/test_preview_freshness_v07.py": "0b3d510a7fdc7b1f2ac559cc432e89fa7af76fb5cc0e81572c376740334e030e",
+        "@v09/tests/test_preview_guard_v06.py": "570b2b5da066f9938fd456b1fe8fcc90a59b7f1d7f7b2791e228eed5bc2ad8dc",
+        "@v09/tests/test_sandbox_file_spike.py": "fd3d92bf13bac34d208dd75615b8e624e1a006621d478f7aaab572ddbc0b09a0",
+        "@v09/tests/test_source_structure.py": "077364437073f03561555e7c9174f0f02170deb8bb83c60686ef512da1e6c1e5",
+        "@v09/tests/test_v08_sqlite_handle_cleanup.py": "8c127bdf847c26946f73d83801d554dc81e5dd7f2bbb827e6d0c238c51558158",
+        "@v09/tests/test_v09_qml_smoke_static.py": "be0ac21edb56891cc13ffa56f3b8d19f0a5ede7aceb61f7a19ff3c7cea23adb3",
+        "@v09/tests/test_windows_ntfs_v08_gate.py": "5161f63513e1f3eb7da0dcd57ac701f4c7b2649f6b4503fbca914eaddfd2a00e",
+        "@v09/tests/test_windows_v05_static.py": "ea720547ab5f5baedfbe7a1a785312492e40d9eb6a890ee4380f867efac09626"
+      },
+      "trusted_script_sha256": {
+        "crash_worker": "a6e33d2a0f170f9b1fb3f34f2c6b3ff091e4837d8bab563f9b33d1b19c22bf96",
+        "ntfs_probe": "d114dc7efdc8d629917e4a4b2d799ba978d83f94a1ab8ddaa4d7262ffdc417d2"
+      }
+    },
+    "efficiency_smoke": {
+      "execution": "approved",
+      "root_kind": "repo",
+      "expected_node_count": 15,
+      "files": [
+        "v2/app/tests/test_knowledge_core02_safety.py",
+        "v2/tools/tests/test_test_runner.py"
+      ],
+      "source_sha256": {
+        "v2/app/tests/test_knowledge_core02_safety.py": "b0eb964856132b68231a7daae84e92642a7a075a5ac09d3dbdc7281379a8c858",
+        "v2/tools/tests/test_test_runner.py": "524f9424f412693d49ca802b4c1fca62c9d57e95034ab3889cabfc0195d3e863"
+      }
+    }
+  }
+}

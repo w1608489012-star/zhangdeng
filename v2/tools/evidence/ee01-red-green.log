@@ -1,0 +1,11 @@
+EE01 RUNNER RED/GREEN EVIDENCE (sanitized)
+
+Preflight iteration 1: static verification of V09 ended in runner NameError because probe_hash was referenced after trusted-hash validation without binding. No pytest collection or test execution occurred. Fixed by binding the validated probe digest; added fail-closed unexpected-error reporting.
+
+Preflight iteration 2: inherited static scopes passed; efficiency_smoke was BLOCKED before collection because validator expected distinct PySide6 and pytest site paths. The actual existing Python 3.12 environment resolves both from one site-packages directory. No test collection or execution occurred. Fixed validation to require the exact deduplicated reviewed path list.
+
+Execution iteration 1 (recorded pytest tool output; the original generated log files were accidentally removed while pruning redundant evidence): 13 nodes collected; 12 passed and 1 failed; pytest/runner exit code 1. Failure: test_child_environment_rejects_qt_pytest_and_import_path_injection; assertion "Failed: DID NOT RAISE <class 'v2.tools.test_runner.RunnerError'>" after an extra PYTHONPATH component was appended. This entry is reconstructed from the actual command output, not represented as the original raw log. The runner did propagate the nonzero exit code.
+
+Final verification: all six named ranges validated. Existing inherited ranges are STATIC_VERIFIED with execution_status NOT_RUN. efficiency_smoke collected 15 exact approved nodes and passed 15/15; pytest exit code 0. After bounded manifest reads and streaming source hashes were added, final collection was 0.875 s and execution 0.937 s. Actual final raw collection, run log and structured summary use run ID 20261121T004743464215Z.
+
+The seven prohibited V1 Tk node instances were supplied only to pure node-validation helpers; no prohibited Tk node was collected by pytest or executed. The runner-level test replaced subprocess.run with a recording stub and confirmed zero subprocess calls for a forbidden node.

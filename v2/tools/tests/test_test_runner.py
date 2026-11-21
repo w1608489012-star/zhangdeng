@@ -1,0 +1,160 @@
+"""Pure fail-closed policy tests; none starts pytest, Tk, Qt, or a child process."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from v2.tools import test_runner as runner
+
+
+def test_unknown_scope_and_arbitrary_cli_arguments_are_rejected():
+    with pytest.raises(runner.RunnerError, match="exactly"):
+        runner.parse_cli(["run", "v2_full", "--maxfail=1"])
+    catalog = {"scopes": {"efficiency_smoke": {"execution": "approved"}}}
+    with pytest.raises(runner.RunnerError, match="unknown scope"):
+        runner.select_scope(catalog, "unreviewed", "run")
+
+
+def test_static_only_scope_cannot_be_run():
+    catalog = {"scopes": {"v2_full": {"execution": "static_only"}}}
+    with pytest.raises(runner.RunnerError, match="inventory-only"):
+        runner.select_scope(catalog, "v2_full", "run")
+
+
+def test_forbidden_tk_base_and_parameterized_nodes_are_rejected():
+    parameterized = next(
+        signature for signature in runner.FORBIDDEN_V1
+        if "test_navigation_footer_and_scrollable_content_stay_inside_work_area" in signature
+    )
+    single_nodes = sorted(runner.FORBIDDEN_V1 - {parameterized})
+    blocked_nodes = single_nodes + [parameterized + f"[parameter-{index}]" for index in range(4)]
+    assert len(blocked_nodes) == 7
+    for node in blocked_nodes:
+        with pytest.raises(runner.RunnerError, match="prohibited Tk"):
+            runner.validate_node_set([node], [node], [node.split("::", 1)[0]])
+
+
+def test_unapproved_file_is_rejected_even_if_node_is_in_expected_list():
+    node = "tests/test_unreviewed.py::test_example"
+    with pytest.raises(runner.RunnerError, match="outside the approved scope"):
+        runner.validate_node_set([node], [node], ["tests/test_approved.py"])
+
+
+def test_parameterized_inventory_count_and_duplicates_are_checked():
+    approved = "v2/app/tests/test_sample.py::test_param[one]"
+    changed = "v2/app/tests/test_sample.py::test_param[two]"
+    with pytest.raises(runner.RunnerError, match="differ"):
+        runner.validate_node_set([approved], [changed], ["v2/app/tests/test_sample.py"])
+    with pytest.raises(runner.RunnerError, match="duplicate"):
+        runner.validate_node_set([approved, approved], [approved], ["v2/app/tests/test_sample.py"])
+
+
+def test_missing_or_tampered_manifest_is_rejected_before_use(tmp_path: Path):
+    with pytest.raises(runner.RunnerError, match="missing"):
+        runner.read_json(tmp_path / "missing.json", "0" * 64, 4096)
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps({"schema_version": 1}), encoding="utf-8")
+    with pytest.raises(runner.RunnerError, match="hash mismatch"):
+        runner.read_json(path, "0" * 64, 4096)
+    oversized = b"x" * 17
+    path.write_bytes(oversized)
+    with pytest.raises(runner.RunnerError, match="size limit"):
+        runner.read_json(path, runner.digest_bytes(oversized), 16)
+
+
+def test_runner_blocks_forbidden_collected_node_before_pytest(tmp_path: Path, monkeypatch):
+    filename = "tests/test_sb005e_navigation.py"
+    node = filename + "::test_real_tk_navigation_returns_to_source_and_escape_keeps_parent_alive"
+    scope = {"execution": "approved", "files": [filename]}
+    catalog = {"scopes": {"efficiency_smoke": scope}}
+    inventory = {"scopes": {"efficiency_smoke": [node]}}
+    calls = []
+    monkeypatch.setattr(runner, "load_manifests", lambda: (catalog, inventory))
+    monkeypatch.setattr(runner, "EVIDENCE", tmp_path)
+    monkeypatch.setattr(runner.subprocess, "run", lambda *args, **kwargs: calls.append(args))
+    code, summary = runner.run_action("run", "efficiency_smoke")
+    assert code == 2
+    assert summary["status"] == "BLOCKED"
+    assert summary["execution_status"] == "NOT_RUN"
+    assert calls == []
+
+
+def test_safety_plugin_digest_mismatch_is_rejected_without_execution():
+    scope = {"root_kind": "repo", "source_sha256": {}}
+    catalog = {"safety_plugin": {"sha256": "0" * 64}}
+    with pytest.raises(runner.RunnerError, match="safety plugin"):
+        runner.verify_sources(catalog, scope)
+
+
+def test_trusted_v09_script_hash_mismatch_is_rejected():
+    guard_text = (
+        'V09_CRASH_WORKER_SHA256 = "' + "a" * 64 + '"\n'
+        'V09_NTFS_PROBE_SHA256 = "' + "b" * 64 + '"\n'
+    )
+    with pytest.raises(runner.RunnerError, match="hashes differ"):
+        runner.validate_v09_trust({"crash_worker": "0" * 64, "ntfs_probe": "b" * 64}, guard_text)
+
+
+def test_child_environment_rejects_qt_pytest_and_import_path_injection(tmp_path: Path):
+    temp = tmp_path.resolve()
+    info = {"pyside_site": str(tmp_path / "pyside"), "pytest_site": str(tmp_path / "pytest")}
+    env = {
+        "SYSTEMROOT": str(tmp_path), "WINDIR": str(tmp_path),
+        "PATH": str(Path(runner.sys.executable).resolve().parent) + runner.os.pathsep + str(tmp_path / "System32"),
+        "TEMP": str(temp), "TMP": str(temp),
+        "PYTHONPATH": runner.os.pathsep.join(runner.reviewed_pythonpath(info)),
+        "PYTHONUTF8": "0", "PYTHONIOENCODING": "utf-8",
+        "QT_QPA_PLATFORM": "offscreen", "QT_QUICK_BACKEND": "software",
+        "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTEST_ADDOPTS": "", "PYTEST_PLUGINS": "",
+    }
+    runner.validate_child_environment(env, info, temp)
+    shared_site = dict(info, pytest_site=info["pyside_site"])
+    shared_env = dict(env, PYTHONPATH=runner.os.pathsep.join(runner.reviewed_pythonpath(shared_site)))
+    runner.validate_child_environment(shared_env, shared_site, temp)
+    for key, value, expected in (
+        ("QT_QPA_PLATFORM", "windows", "offscreen"),
+        ("PYTEST_ADDOPTS", "-k unsafe", "ambient pytest"),
+        ("PYTHONPATH", env["PYTHONPATH"] + runner.os.pathsep + "attacker", "exact reviewed path list"),
+    ):
+        bad = dict(env)
+        bad[key] = value
+        with pytest.raises(runner.RunnerError, match=expected):
+            runner.validate_child_environment(bad, info, temp)
+
+
+def test_failure_skip_counts_and_exit_code_are_preserved():
+    result = runner.parse_result(
+        "1 failed, 1 passed, 1 skipped, 1 error\n"
+        "FAILED tests/test_x.py::test_broken - AssertionError\n"
+        "SKIPPED [1] tests/test_x.py:12: dependency unavailable\n",
+        1, 4,
+    )
+    assert result["status"] == "FAIL"
+    assert result["exit_code"] == 1
+    assert result["counts"] == {
+        "passed": 1, "failed": 1, "skipped": 1, "error": 1, "xfailed": 0, "xpassed": 0,
+    }
+    assert result["failed_nodes"] == ["tests/test_x.py::test_broken - AssertionError"]
+    assert result["skip_reasons"] == ["SKIPPED [1] tests/test_x.py:12: dependency unavailable"]
+
+
+def test_collection_or_missing_dependency_never_becomes_pass():
+    assert runner.parse_result("", 2, 2)["status"] == "BLOCKED"
+    assert runner.collection_status(2) == "BLOCKED"
+    assert runner.collection_status(0) == "COLLECTED"
+    assert runner.parse_result("2 passed, 1 skipped", 0, 3)["status"] == "PASS"
+    assert runner.parse_result("2 passed", 0, 3)["status"] == "BLOCKED"
+
+
+def test_missing_dependency_is_a_preflight_block(monkeypatch):
+    def missing(name: str):
+        if name == "pytest":
+            raise runner.importlib.metadata.PackageNotFoundError(name)
+        return "6.8.3"
+
+    monkeypatch.setattr(runner.importlib.metadata, "version", missing)
+    with pytest.raises(runner.RunnerError, match="lacks pytest") as error:
+        runner.runtime_info()
+    assert error.value.code == "dependency_missing"
