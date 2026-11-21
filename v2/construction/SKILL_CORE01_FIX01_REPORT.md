@@ -37,6 +37,49 @@ FIX01 范围内的代码与测试修复已完成。最终获准测试通过；�
 
 QML 交互仅为 offscreen 程序性测试，不代表真实 Windows 可见 GUI 验收。可见 GUI：`NOT_RUN`。原生 Git checkout：`BLOCKED`（导出目录缺少 `.git`）。`compileall` 与 `git diff --check`：`NOT_RUN`；本任务没有将其作为测试结果宣称通过。
 
+## 最终执行节点
+
+``verify skill_core01`` 完整收集以下 20 个节点，执行状态为 ``NOT_RUN``；后续 ``run skill_core01`` 执行相同清单。``run efficiency_smoke`` 执行以下 15 个节点。完整收集结果也保存在对应 JSON 与日志中。
+
+**skill_core01（20）**
+- v2/app/tests/test_skill_core01.py::test_skill_lab_requires_explicit_isolation_and_is_mutually_exclusive
+- v2/app/tests/test_skill_core01.py::test_isolated_factory_uses_real_v1_services_fixed_targets_and_no_paths_in_view
+- v2/app/tests/test_skill_core01.py::test_qml_safe_text_never_returns_windows_unc_or_unix_absolute_paths
+- v2/app/tests/test_skill_core01.py::test_create_edit_reorder_copy_enable_disable_and_confirmed_delete
+- v2/app/tests/test_skill_core01.py::test_v1_card_and_target_limits_remain_authoritative
+- v2/app/tests/test_skill_core01.py::test_same_names_keep_distinct_cards_and_stale_selection_is_rejected
+- v2/app/tests/test_skill_core01.py::test_cancel_and_stale_callbacks_have_zero_business_write_and_confirmation_is_once
+- v2/app/tests/test_skill_core01.py::test_target_revocation_invalidates_preview_without_creating_configuration
+- v2/app/tests/test_skill_core01.py::test_directory_permission_revocation_invalidates_preview
+- v2/app/tests/test_skill_core01.py::test_synthetic_application_identity_replacement_invalidates_preview
+- v2/app/tests/test_skill_core01.py::test_leaving_skill_page_cancels_confirmation_without_side_effects
+- v2/app/tests/test_skill_core01.py::test_unknown_review_rejects_unrelated_workspace_mutation
+- v2/app/tests/test_skill_core01.py::test_refresh_cannot_hide_or_clear_unresolved_materialization
+- v2/app/tests/test_skill_core01.py::test_materialization_readback_failure_is_unknown_and_only_manual_readonly_review_resolves
+- v2/app/tests/test_skill_core01.py::test_corrupt_or_symlinked_config_fails_closed_without_overwrite
+- v2/app/tests/test_skill_core01.py::test_oversized_template_file_is_rejected_without_rewrite
+- v2/app/tests/test_skill_core01.py::test_atomic_write_error_preserves_template_and_business_rows
+- v2/app/tests/test_skill_core01.py::SkillQmlInteractionTests::test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback
+- v2/app/tests/test_skill_core01.py::test_skill_route_is_registered_and_not_a_workflow_route
+- v2/tools/tests/test_test_runner.py::test_skill_core01_is_the_only_newly_authorized_named_scope
+
+**efficiency_smoke（15）**
+- v2/app/tests/test_knowledge_core02_safety.py::test_unknown_python_c_and_shell_child_are_denied_without_execution
+- v2/app/tests/test_knowledge_core02_safety.py::test_trusted_helper_requires_exact_path_hash_cwd_and_environment
+- v2/tools/tests/test_test_runner.py::test_unknown_scope_and_arbitrary_cli_arguments_are_rejected
+- v2/tools/tests/test_test_runner.py::test_static_only_scope_cannot_be_run
+- v2/tools/tests/test_test_runner.py::test_forbidden_tk_base_and_parameterized_nodes_are_rejected
+- v2/tools/tests/test_test_runner.py::test_unapproved_file_is_rejected_even_if_node_is_in_expected_list
+- v2/tools/tests/test_test_runner.py::test_parameterized_inventory_count_and_duplicates_are_checked
+- v2/tools/tests/test_test_runner.py::test_missing_or_tampered_manifest_is_rejected_before_use
+- v2/tools/tests/test_test_runner.py::test_runner_blocks_forbidden_collected_node_before_pytest
+- v2/tools/tests/test_test_runner.py::test_safety_plugin_digest_mismatch_is_rejected_without_execution
+- v2/tools/test_runner.py::test_trusted_v09_script_hash_mismatch
+- v2/tools/tests/test_test_runner.py::test_child_environment_rejects_qt_pytest_and_import_path_injection
+- v2/tools/tests/test_test_runner.py::test_failure_skip_counts_and_exit_code_are_preserved
+- v2/tools/tests/test_test_runner.py::test_collection_or_missing_dependency_never_becomes_pass
+- v2/tools/tests/test_test_runner.py::test_missing_dependency_is_a_preflight_block
+
 ## 安全清单、矩阵与范围
 
 - `skill_core01` 仍收集 20 个完整节点，`approved_nodes.json` 和安全守卫未放宽；只更新了实际修改 Python 文件的 SHA-256 与 catalog pin。参数化数量和精确节点未变。
