@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "task": "GUI-CLOSURE02-FIX01",
+  "observed_at": "2026-11-22",
+  "base_commit": "4363e23bcc182742a7f1e8ee0ef2aadc9ee1db29",
+  "base_tree": "cbcde8ebf22a784875e85de0c194a445bac57619",
+  "remote_before": {
+    "path": "v2/tools/approved_nodes.json",
+    "blob_sha": "06f5c5cb9748acc90a1f84800c954f5f6e69504e",
+    "blob_bytes": 90058,
+    "fetch_file_encoding": "base64",
+    "fetch_file_content_chars": 0,
+    "raw_file_read_error": "HTTP 400: GitHub Fetch could not read file contents; the file may be too large or unsupported",
+    "git_blob_read_error": "HTTP 400: GitHub Fetch only accepts UTF-8 text"
+  },
+  "local_expected": {
+    "path": "v2/tools/approved_nodes.json",
+    "bytes": 133954,
+    "sha256": "d10b5d6c6223ee79a65777589505a4943ae7c870f34068f2c056a0cbf3e57cc3",
+    "git_blob_sha": "185f924ad8663e99a0d06895282cf5c625a29318",
+    "expected_base64_chars": 178608,
+    "encoding": "UTF-8",
+    "bom": false,
+    "json_parse": "PASS",
+    "scope_total": 1091,
+    "old_nodes": 1076,
+    "gui02_nodes": 15,
+    "manifest_hash_matches": true
+  },
+  "cause": "Confirmed incomplete upload: earlier transfer captured base64 through a 30000-token command-output cap. The remote blob has 90058 bytes versus the 133954-byte verified local source; its Git blob SHA differs. Remote API could not return the truncated file body. The prior 1076-node scopes were compared with the valid parent manifest and all scope counts and fingerprints match.",
+  "previous_valid_manifest": {
+    "commit": "824598c8486631755eca07e873ff4df50076631c",
+    "blob_sha": "109025d554c0b1664d4a40a92b771c2e78558045",
+    "decoded_bytes": 132062,
+    "scope_count": 10,
+    "node_count": 1076,
+    "utf8_and_json": "PASS"
+  }
+}
