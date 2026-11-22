@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "task": "GUI-CLOSURE02-FIX01",
+  "repair_commit": "2b4e63239414d7fc4524f9546fff8734fdcb3039",
+  "repair_tree": "7580994404efcbd98ca78f894449a59a09b47222",
+  "path": "v2/tools/approved_nodes.json",
+  "read_source": "GitHub file API at the repair commit",
+  "blob_sha": "185f924ad8663e99a0d06895282cf5c625a29318",
+  "decoded_byte_count": 133954,
+  "base64_character_count": 181585,
+  "strict_utf8": "PASS; content is ASCII subset, valid UTF-8",
+  "json_parse": "PASS",
+  "sha256": "d10b5d6c6223ee79a65777589505a4943ae7c870f34068f2c056a0cbf3e57cc3",
+  "expected_sha256_from_test_scopes": "d10b5d6c6223ee79a65777589505a4943ae7c870f34068f2c056a0cbf3e57cc3",
+  "sha256_matches": true,
+  "node_count": {
+    "previous_approved_nodes": 1076,
+    "gui_closure02": 15,
+    "total": 1091
+  },
+  "previous_scope_inventory": "PASS; all 1076 prior node identities were compared against the valid parent inventory; zero missing or unexpected entries",
+  "static_only": [
+    "app_security",
+    "knowledge",
+    "v09_safe",
+    "v1_safe",
+    "v2_full"
+  ]
+}
