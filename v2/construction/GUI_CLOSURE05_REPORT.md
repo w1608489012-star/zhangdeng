@@ -161,7 +161,7 @@
 ### 附加检查
 
 - `python -m compileall -q v2/app`：PASS，退出码0。
-- `git diff --check)：BLOCKED/不可用：测试导出目录没有 `.git`。没有把替代空白检查称为 Git 检查。
+- `git diff --check`：BLOCKED/不可用：测试导出目录没有 `.git`。没有把替代空白检查称为 Git 检查。
 - 运行源码哈希：EE01 对范围内 Python 源码与插件哈希验证通过；42个源码 Git Blob 与远端一致。
 - 本批无源码/测试改动；没有新缺陷被程序证据确认，也没有为获得绿色结果改写断言或门禁。
 
@@ -182,5 +182,5 @@
 
 ## 8. 本批提交与回退
 
-本批仅在指定独立分支增加本报告、EE01 原始脱敏日志/摘要和证据索引，不修改产品源码/测试/安全清单。新增提交的父对象为 `a54abe5e8dd0ba65982bfcfeb64e93c59345a2f3`，因此回退锚点为父 Commit `a54abe5e8dd0ba65982bfcfeb64e93c59345a2f3` / Tree `68195a9dda8043fdeed51347f874c6628082a42c`。最终 Commit/Tree 将由本次 GitHub 分支提交回执与分支 HEAD 复核；本报告所在分支为 `v2-gui-closure05`。
+本批仅在指定独立分支增加本报告、EE01 原始脱敏日志/摘要和证据索引，不修改产品源码/测试/安全清单。新增提交的父对象为 `a54abe5e8dd0ba65982bfcfeb64e93c59345a2f3`，因此回退锚点为父 Commit `a54abe5e8dd0ba65982bfcfeb64e93c59345a2f3` / Tree `68195a9dda8043fdeed51347f874c6628082a42c`。首个完整报告/证据提交为 Commit `95df9ab7949785e1af38e2fc06e97073cbec03dd` / Tree `9bac5f185d0b4ee942df12b32de847619b4f4404`；随后仅作本报告排版勘误。最终分支 HEAD 与 Tree 以交付时 GitHub 核验结果为准；本报告所在分支为 `v2-gui-closure05`。
 
