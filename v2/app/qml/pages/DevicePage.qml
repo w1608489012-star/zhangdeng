@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "../theme" as Theme
 
 Item {
     id: root
@@ -20,22 +21,75 @@ Item {
             Layout.rightMargin: 20
             Layout.topMargin: 6
             currentIndex: 0
+            implicitHeight: 48
 
             TabButton {
+                id: deviceMonitorTab
                 objectName: "deviceMonitorTab"
                 text: "实时监测与档案"
+                Layout.fillWidth: true
+                implicitHeight: 48
+                font.pixelSize: 10
+                contentItem: Text {
+                    text: deviceMonitorTab.text
+                    font: deviceMonitorTab.font
+                    color: deviceMonitorTab.checked ? Theme.Palette.textPrimary : Theme.Palette.textMuted
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                }
             }
             TabButton {
+                id: deviceTrendsTab
                 objectName: "deviceTrendsTab"
                 text: "历史趋势"
+                Layout.fillWidth: true
+                implicitHeight: 48
+                font.pixelSize: 10
+                contentItem: Text {
+                    text: deviceTrendsTab.text
+                    font: deviceTrendsTab.font
+                    color: deviceTrendsTab.checked ? Theme.Palette.textPrimary : Theme.Palette.textMuted
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                }
             }
             TabButton {
+                id: deviceHealthTab
                 objectName: "deviceHealthTab"
                 text: "故障与健康记录"
+                Layout.fillWidth: true
+                implicitHeight: 48
+                font.pixelSize: 10
+                contentItem: Text {
+                    text: deviceHealthTab.text
+                    font: deviceHealthTab.font
+                    color: deviceHealthTab.checked ? Theme.Palette.textPrimary : Theme.Palette.textMuted
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                }
             }
             TabButton {
+                id: deviceSelfCheckTab
                 objectName: "deviceSelfCheckTab"
                 text: "本地自检与报告"
+                Layout.fillWidth: true
+                implicitHeight: 48
+                font.pixelSize: 10
+                contentItem: Text {
+                    text: deviceSelfCheckTab.text
+                    font: deviceSelfCheckTab.font
+                    color: deviceSelfCheckTab.checked ? Theme.Palette.textPrimary : Theme.Palette.textMuted
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 2
+                }
             }
             onCurrentIndexChanged: {
                 shell.setDeviceHistoryPageActive(currentIndex > 0 && currentIndex < 3

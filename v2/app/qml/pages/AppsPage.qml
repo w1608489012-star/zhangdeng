@@ -141,7 +141,8 @@ Item {
                                     spacing: 1
                                     Label {
                                         text: modelData.display_name
-                                        color: Theme.Palette.textPrimary
+                                        color: modelData.selected
+                                            ? Theme.Palette.cardAccentInk : Theme.Palette.textPrimary
                                         font.pixelSize: 11
                                         font.weight: Font.DemiBold
                                         elide: Text.ElideRight
@@ -150,7 +151,7 @@ Item {
                                     Label {
                                         text: modelData.location_label + " · " + modelData.fixture_label
                                         color: Theme.Palette.dataSecondary
-                                        font.pixelSize: 9
+                                        font.pixelSize: 10
                                         elide: Text.ElideRight
                                         Layout.fillWidth: true
                                     }
@@ -159,7 +160,7 @@ Item {
                                     text: modelData.registration_text
                                     color: modelData.registered
                                         ? Theme.Palette.infoText : Theme.Palette.textSubtle
-                                    font.pixelSize: 9
+                                    font.pixelSize: 10
                                 }
                             }
                             background: Rectangle {
@@ -313,8 +314,10 @@ Item {
                     text: appLaunchPreview.modeNotice
                 }
 
-                RowLayout {
+                Flow {
+                    objectName: "appLaunchActionFlow"
                     Layout.fillWidth: true
+                    spacing: 8
                     Button {
                         objectName: "appLaunchPrepareButton"
                         text: "生成启动前预览（写入临时任务）"
@@ -330,7 +333,6 @@ Item {
                         text: "继续核对当前确认"
                         onClicked: appLaunchPreview.openConfirmation()
                     }
-                    Item { Layout.fillWidth: true }
                     Button {
                         objectName: "appLaunchRecoveryButton"
                         visible: appLaunchPreview.recoveryAvailable
@@ -426,14 +428,14 @@ Item {
                         Label {
                             text: modelData.action_text + " · " + modelData.decision_text
                             color: Theme.Palette.textBody
-                            font.pixelSize: 9
+                            font.pixelSize: 10
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
                         Label {
                             text: modelData.occurred_at
                             color: Theme.Palette.textSubtle
-                            font.pixelSize: 8
+                            font.pixelSize: 10
                         }
                     }
                 }
@@ -490,20 +492,20 @@ Item {
                         Label {
                             text: modelData.task_text
                             color: Theme.Palette.textBody
-                            font.pixelSize: 9
+                            font.pixelSize: 10
                         }
                         Label {
                             text: modelData.status_text
                             color: modelData.status_text.startsWith("未知")
                                 ? Theme.Palette.warningText : Theme.Palette.textMuted
-                            font.pixelSize: 9
+                            font.pixelSize: 10
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }
                         Label {
                             text: modelData.occurred_at
                             color: Theme.Palette.textSubtle
-                            font.pixelSize: 8
+                            font.pixelSize: 10
                         }
                     }
                 }
@@ -530,12 +532,14 @@ Item {
                     warning: true
                     text: root.executionBridge.modeNotice
                 }
-                RowLayout {
+                Flow {
+                    objectName: "appExecutionActionFlow"
                     Layout.fillWidth: true
+                    spacing: 8
                     ComboBox {
                         id: simulationScenario
                         objectName: "appExecutionScenario"
-                        Layout.fillWidth: true
+                        width: Math.min(360, Math.max(240, root.width - 64))
                         model: root.executionBridge.scenarios
                         textRole: "label"
                         currentIndex: 0
@@ -597,8 +601,10 @@ Item {
                         Layout.fillWidth: true
                     }
                 }
-                RowLayout {
+                Flow {
+                    objectName: "appExecutionRecoveryFlow"
                     Layout.fillWidth: true
+                    spacing: 8
                     Button {
                         objectName: "appExecutionRecoveryButton"
                         visible: root.executionBridge.recoveryAvailable
@@ -611,17 +617,16 @@ Item {
                         text: "取消未尝试任务"
                         onClicked: root.executionBridge.cancelUnattempted()
                     }
-                    Item { Layout.fillWidth: true }
-                    Label {
-                        objectName: "appExecutionStatus"
-                        text: root.executionBridge.status
-                        color: root.executionBridge.status.startsWith("未知")
-                               || root.executionBridge.status.startsWith("执行结果")
-                            ? Theme.Palette.warningText : Theme.Palette.textMuted
-                        font.pixelSize: 10
-                        wrapMode: Text.Wrap
-                        Layout.fillWidth: true
-                    }
+                }
+                Label {
+                    objectName: "appExecutionStatus"
+                    text: root.executionBridge.status
+                    color: root.executionBridge.status.startsWith("未知")
+                           || root.executionBridge.status.startsWith("执行结果")
+                        ? Theme.Palette.warningText : Theme.Palette.textMuted
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
                 }
             }
 
@@ -663,16 +668,16 @@ Item {
                         required property int index
                         width: executionHistoryList.width
                         height: 36
-                        Label { text: modelData.task_text; color: Theme.Palette.textBody; font.pixelSize: 9 }
+                        Label { text: modelData.task_text; color: Theme.Palette.textBody; font.pixelSize: 10 }
                         Label {
                             text: modelData.status_text
                             color: modelData.status_text.startsWith("未知")
                                 ? Theme.Palette.warningText : Theme.Palette.textMuted
-                            font.pixelSize: 9
+                            font.pixelSize: 10
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }
-                        Label { text: modelData.occurred_at; color: Theme.Palette.textSubtle; font.pixelSize: 8 }
+                        Label { text: modelData.occurred_at; color: Theme.Palette.textSubtle; font.pixelSize: 10 }
                     }
                 }
                 Label {

@@ -1,0 +1,15 @@
+....................F                                                    [100%]
+================================== FAILURES ===================================
+___ test_skill_core02_is_explicitly_approved_without_widening_other_scopes ____
+
+    def test_skill_core02_is_explicitly_approved_without_widening_other_scopes():
+>       assert runner.RUN_SCOPES == frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01"})
+E       AssertionError: assert frozenset({'e...sible_fix01'}) == frozenset({'e...sible_fix01'})
+E         Extra items in the left set:
+E         'gui_closure02'
+E         Use -v to get more diff
+
+..\gui-closure01-work-20261121\v2\tools\tests\test_test_runner.py:49: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/tools/tests/test_test_runner.py::test_skill_core02_is_explicitly_approved_without_widening_other_scopes
+1 failed, 20 passed in 9.62s

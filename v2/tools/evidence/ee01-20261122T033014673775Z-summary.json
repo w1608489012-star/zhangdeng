@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261122T033014673775Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "verify",
+  "scope": "gui_closure02",
+  "status": "VERIFIED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": null,
+  "counts": {},
+  "collected_node_count": 15,
+  "durations_seconds": {
+    "collection": 1.422
+  },
+  "exit_code": 0,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_gui_closure02.py::test_workspace_distinguishes_saved_draft_plan_and_history_detail_actions",
+      "v2/app/tests/test_gui_closure02.py::test_file_search_actions_are_responsive_and_keep_pagination_status_separate",
+      "v2/app/tests/test_gui_closure02.py::test_file_rename_rules_and_safe_actions_reflow_without_changing_permissions",
+      "v2/app/tests/test_gui_closure02.py::test_device_tabs_wrap_labels_and_keep_all_four_existing_panels",
+      "v2/app/tests/test_gui_closure02.py::test_apps_separate_permission_actions_from_unknown_execution_results",
+      "v2/app/tests/test_gui_closure02.py::test_window_workspace_rows_wrap_and_selection_is_bound_to_current_token",
+      "v2/app/tests/test_gui_closure02.py::test_target_secondary_text_does_not_render_below_ten_logical_pixels",
+      "v2/app/tests/test_workspace_core_qml.py::WorkspaceCoreQmlSmokeTests::test_qquick_window_binds_v1_list_stable_selection_and_versioned_save",
+      "v2/app/tests/test_file_search_qml.py::FileSearchQmlTests::test_qml_mouse_search_displays_safe_result_at_900_and_1366_widths",
+      "v2/app/tests/test_file_search_qml.py::FileSearchQmlTests::test_qml_mouse_preview_and_cancel_at_900x650",
+      "v2/app/tests/test_device_core02_qml.py::DeviceCore02QmlTests::test_trend_panel_is_reachable_and_default_mode_never_enables_history",
+      "v2/app/tests/test_app_core01.py::test_app_route_invalidates_preview_on_leave_in_offscreen_qml",
+      "v2/app/tests/test_window_switch_qml.py::WindowSwitchQmlTests::test_click_path_refreshes_fixed_window_rows_and_read_only_workspace_view",
+      "v2/app/tests/test_window_switch_qml.py::WindowSwitchQmlTests::test_window_lab_geometry_at_two_logic_sizes_is_programmatic_only",
+      "v2/app/tests/test_file_search_qml.py::FileSearchQmlTests::test_gui_closure02_file_action_controls_fit_programmatic_logic_sizes"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_app_core01.py": "a1df22c2dbfbe181c379bfff55c5539d941d20885763d8eeba709718fffae979",
+      "v2/app/tests/test_device_core02_qml.py": "fc9a27bf8f4389c4537d050514150bfc3225e085e8184e5a15baa584f5839a0f",
+      "v2/app/tests/test_file_search_qml.py": "88ab04890acb9c49ee1025c8b47f8121d37f511b9dd94decf9ba3ea49faed9ee",
+      "v2/app/tests/test_gui_closure02.py": "7c807772dd62e1cea5f387be7861aef08bf028d261b3957566eb9b12010ead35",
+      "v2/app/tests/test_window_switch_qml.py": "c1fa91011eb424e7e1d78c510cc1e9d917e39feec3868e8a26069b9003052206",
+      "v2/app/tests/test_workspace_core_qml.py": "f69aa6f332f7a350ff2c00652ecbe6eb5f20a1a291920219e2fc255d9f8379cf"
+    },
+    "safety_plugin_sha256": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86",
+    "runner_sha256_canonical": "6fc15876966c15a23ead6c18493ac55196c979f778654478f09e18a01744987e"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261122T033014673775Z-collect.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0
+}

@@ -208,6 +208,47 @@ class FileSearchQmlTests(unittest.TestCase):
         self.assertEqual(self._task_count(), initial_tasks + 1)
         self.assertTrue(self.bridge.results)
 
+    def test_gui_closure02_file_action_controls_fit_programmatic_logic_sizes(self):
+        actions = (
+            "fileSearchButton", "fileSearchCancelButton",
+            "fileSearchPreviousPage", "fileSearchNextPage",
+        )
+        for width, height, expected_columns in ((900, 650, 2), (1366, 768, 4)):
+            self.window.resize(width, height)
+            self.page.setWidth(width)
+            self.page.setHeight(height)
+            QCoreApplication.processEvents()
+            QTest.qWait(80)
+            grid = self._item("fileSearchActionGrid")
+            self.assertEqual(int(grid.property("columns")), expected_columns)
+            for name in actions:
+                item = self._item(name)
+                position = item.mapToItem(grid, 0, 0)
+                self.assertGreater(float(item.width()), 0, name)
+                self.assertGreater(float(item.height()), 0, name)
+                self.assertGreaterEqual(float(position.x()), -0.5, name)
+                self.assertGreaterEqual(float(position.y()), -0.5, name)
+                self.assertLessEqual(float(position.x() + item.width()), float(grid.width()) + 1, name)
+                self.assertLessEqual(float(position.y() + item.height()), float(grid.height()) + 1, name)
+
+            self._item("fileRenameRuleSelector").setProperty("currentIndex", 2)
+            QCoreApplication.processEvents()
+            rule_grid = self._item("fileRenameRuleGrid")
+            for name in ("fileRenameRuleSelector", "fileRenameRuleValue", "fileRenameReplacementValue"):
+                item = self._item(name)
+                position = item.mapToItem(rule_grid, 0, 0)
+                self.assertGreater(float(item.width()), 0, name)
+                self.assertGreaterEqual(float(position.x()), -0.5, name)
+                self.assertLessEqual(float(position.x() + item.width()), float(rule_grid.width()) + 1, name)
+
+            flow = self._item("fileRenameActionFlow")
+            for name in ("fileRenameGenerateButton", "fileRenameCancelButton"):
+                item = self._item(name)
+                position = item.mapToItem(flow, 0, 0)
+                self.assertGreater(float(item.width()), 0, name)
+                self.assertGreaterEqual(float(position.x()), -0.5, name)
+                self.assertLessEqual(float(position.x() + item.width()), float(flow.width()) + 1, name)
+
     def test_qml_mouse_preview_and_cancel_at_900x650(self):
         rename_directory = next(
             row for row in self.adapter._directories

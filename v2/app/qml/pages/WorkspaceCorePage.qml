@@ -193,7 +193,7 @@ Item {
                                 Label {
                                     text: "v" + modelData.version + " · 编号 " + String(modelData.workspace_id).slice(0, 8)
                                     color: Theme.Palette.dataSecondary
-                                    font.pixelSize: 9
+                                    font.pixelSize: 10
                                     elide: Text.ElideMiddle
                                     Layout.fillWidth: true
                                 }
@@ -307,7 +307,8 @@ Item {
                             Layout.fillWidth: true
                         }
 
-                        RowLayout {
+                        Flow {
+                            objectName: "workspaceEditActionFlow"
                             Layout.fillWidth: true
                             spacing: 8
                             Button {
@@ -364,7 +365,8 @@ Item {
                             text: "未保存草稿不在计划中；本次预览只使用上方显示的已保存版本。"
                         }
 
-                        RowLayout {
+                        Flow {
+                            objectName: "workspacePlanActionFlow"
                             Layout.fillWidth: true
                             spacing: 8
                             Button {
@@ -392,7 +394,6 @@ Item {
                                 enabled: planPreview.canRecheck
                                 onClicked: planPreview.recheck()
                             }
-                            Item { Layout.fillWidth: true }
                             Label {
                                 objectName: "planExecutionDisabledNotice"
                                 text: "不会授权或启动程序"
@@ -441,7 +442,7 @@ Item {
                                         Label {
                                             text: root.targetLabel(modelData.target_type)
                                             color: Theme.Palette.dataSecondary
-                                            font.pixelSize: 9
+                                            font.pixelSize: 10
                                         }
                                         Label {
                                             objectName: "planItemState_" + modelData.order
@@ -451,14 +452,14 @@ Item {
                                                 : modelData.state === "not_attempted"
                                                     ? Theme.Palette.textMuted
                                                     : Theme.Palette.warningStatus
-                                            font.pixelSize: 9
+                                            font.pixelSize: 10
                                             font.weight: Font.DemiBold
                                         }
                                     }
                                     Label {
                                         text: root.safeStatus(modelData.status_text)
                                         color: Theme.Palette.textSubtle
-                                        font.pixelSize: 9
+                                        font.pixelSize: 10
                                         Layout.fillWidth: true
                                         wrapMode: Text.Wrap
                                     }
@@ -554,7 +555,7 @@ Item {
                                                 + " · " + root.safeStatus(modelData.status_text)
                                             color: modelData.consistency === "unknown"
                                                 ? Theme.Palette.warningStatus : Theme.Palette.textSubtle
-                                            font.pixelSize: 9
+                                            font.pixelSize: 10
                                             Layout.fillWidth: true
                                             wrapMode: Text.Wrap
                                         }
@@ -605,6 +606,12 @@ Item {
                                     Layout.fillWidth: true
                                     wrapMode: Text.Wrap
                                 }
+                                Button {
+                                    objectName: "workspaceHistoryClearSelection"
+                                    text: "收起详情"
+                                    Layout.alignment: Qt.AlignRight
+                                    onClicked: workspaceHistory.clearSelection()
+                                }
                                 Label {
                                     text: "工作空间版本 v" + workspaceHistory.detailWorkspaceVersion
                                         + " · 计划：" + root.stateLabel(workspaceHistory.detailRunState)
@@ -613,7 +620,7 @@ Item {
                                         + (workspaceHistory.detailEndedAt.length > 0
                                             ? " · 结束 " + workspaceHistory.detailEndedAt : "")
                                     color: Theme.Palette.dataSecondary
-                                    font.pixelSize: 9
+                                    font.pixelSize: 10
                                     Layout.fillWidth: true
                                     wrapMode: Text.Wrap
                                 }
@@ -644,7 +651,7 @@ Item {
                                             + " · " + root.safeStatus(modelData.status_text)
                                         color: modelData.state === "blocked" || modelData.state === "unknown"
                                             ? Theme.Palette.warningStatus : Theme.Palette.textSubtle
-                                        font.pixelSize: 9
+                                        font.pixelSize: 10
                                         wrapMode: Text.Wrap
                                     }
                                 }
@@ -665,7 +672,7 @@ Item {
                                         text: modelData.occurred_at + " · " + modelData.label
                                         color: modelData.kind === "unknown"
                                             ? Theme.Palette.warningStatus : Theme.Palette.textSubtle
-                                        font.pixelSize: 9
+                                        font.pixelSize: 10
                                         wrapMode: Text.Wrap
                                     }
                                 }
@@ -687,7 +694,7 @@ Item {
                                             + " · " + root.stateLabel(modelData.status)
                                         color: modelData.kind === "unknown"
                                             ? Theme.Palette.warningStatus : Theme.Palette.textSubtle
-                                        font.pixelSize: 9
+                                        font.pixelSize: 10
                                         wrapMode: Text.Wrap
                                     }
                                 }

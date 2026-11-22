@@ -163,43 +163,50 @@ Item {
                     }
                 }
 
-                RowLayout {
+                GridLayout {
+                    objectName: "fileSearchActionGrid"
                     Layout.fillWidth: true
-                    spacing: 9
+                    columns: width >= 900 ? 4 : 2
+                    columnSpacing: 8
+                    rowSpacing: 8
                     Button {
                         objectName: "fileSearchButton"
                         text: fileSearch.busy ? "正在搜索…" : "搜索文件（只读）"
                         highlighted: true
                         enabled: fileSearch.canSearch
+                        Layout.fillWidth: true
                         onClicked: fileSearch.search()
                     }
                     Button {
                         objectName: "fileSearchCancelButton"
                         text: "请求取消"
                         enabled: fileSearch.canCancel
+                        Layout.fillWidth: true
                         onClicked: fileSearch.cancel()
                     }
                     Button {
                         objectName: "fileSearchPreviousPage"
                         text: "上一页"
                         enabled: fileSearch.canPreviousPage
+                        Layout.fillWidth: true
                         onClicked: fileSearch.previousPage()
                     }
                     Button {
                         objectName: "fileSearchNextPage"
                         text: "下一页"
                         enabled: fileSearch.canNextPage
+                        Layout.fillWidth: true
                         onClicked: fileSearch.nextPage()
                     }
-                    Item { Layout.fillWidth: true }
-                    Label {
-                        objectName: "fileSearchPageLabel"
-                        text: fileSearch.enabled && fileSearch.totalMatches > 0
-                            ? "第 " + fileSearch.page + " 页 · 每页最多 " + fileSearch.pageSize + " 项"
-                            : ""
-                        color: Theme.Palette.textSubtle
-                        font.pixelSize: 10
-                    }
+                }
+                Label {
+                    objectName: "fileSearchPageLabel"
+                    Layout.fillWidth: true
+                    text: fileSearch.enabled && fileSearch.totalMatches > 0
+                        ? "第 " + fileSearch.page + " 页 · 每页最多 " + fileSearch.pageSize + " 项"
+                        : ""
+                    color: Theme.Palette.textSubtle
+                    font.pixelSize: 10
                 }
 
                 Label {
@@ -306,7 +313,7 @@ Item {
                                 Label {
                                     text: modelData.size_bytes + " 字节 · " + modelData.modified_at
                                     color: Theme.Palette.textSubtle
-                                    font.pixelSize: 9
+                                    font.pixelSize: 10
                                     Layout.fillWidth: true
                                 }
                             }
@@ -341,37 +348,51 @@ Item {
                     Layout.fillWidth: true
                 }
 
-                RowLayout {
+                GridLayout {
+                    objectName: "fileRenameRuleGrid"
                     Layout.fillWidth: true
-                    Label { text: "规则"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                    ComboBox {
-                        id: renameRuleSelector
-                        objectName: "fileRenameRuleSelector"
-                        model: ["前缀", "后缀", "替换"]
-                        currentIndex: fileRenamePreview.ruleMode === "suffix" ? 1
-                            : fileRenamePreview.ruleMode === "replace" ? 2 : 0
-                        onActivated: function(index) { root.applyRenameRule() }
-                    }
-                    TextField {
-                        id: renameValueInput
-                        objectName: "fileRenameRuleValue"
+                    columns: width >= 760 ? 2 : 1
+                    columnSpacing: 12
+                    rowSpacing: 8
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        text: fileRenamePreview.ruleValue
-                        placeholderText: renameRuleSelector.currentIndex === 2 ? "查找内容" : "规则内容"
-                        maximumLength: 80
-                        selectByMouse: true
-                        onEditingFinished: root.applyRenameRule()
+                        Label { text: "规则"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            ComboBox {
+                                id: renameRuleSelector
+                                objectName: "fileRenameRuleSelector"
+                                model: ["前缀", "后缀", "替换"]
+                                currentIndex: fileRenamePreview.ruleMode === "suffix" ? 1
+                                    : fileRenamePreview.ruleMode === "replace" ? 2 : 0
+                                onActivated: function(index) { root.applyRenameRule() }
+                            }
+                            TextField {
+                                id: renameValueInput
+                                objectName: "fileRenameRuleValue"
+                                Layout.fillWidth: true
+                                text: fileRenamePreview.ruleValue
+                                placeholderText: renameRuleSelector.currentIndex === 2 ? "查找内容" : "规则内容"
+                                maximumLength: 80
+                                selectByMouse: true
+                                onEditingFinished: root.applyRenameRule()
+                            }
+                        }
                     }
-                    TextField {
-                        id: renameReplacementInput
-                        objectName: "fileRenameReplacementValue"
+                    ColumnLayout {
+                        Layout.fillWidth: true
                         visible: renameRuleSelector.currentIndex === 2
-                        Layout.fillWidth: true
-                        text: fileRenamePreview.replacementValue
-                        placeholderText: "替换为"
-                        maximumLength: 80
-                        selectByMouse: true
-                        onEditingFinished: root.applyRenameRule()
+                        Label { text: "替换为"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                        TextField {
+                            id: renameReplacementInput
+                            objectName: "fileRenameReplacementValue"
+                            Layout.fillWidth: true
+                            text: fileRenamePreview.replacementValue
+                            placeholderText: "替换为"
+                            maximumLength: 80
+                            selectByMouse: true
+                            onEditingFinished: root.applyRenameRule()
+                        }
                     }
                 }
 
@@ -382,8 +403,10 @@ Item {
                     font.pixelSize: 10
                 }
 
-                RowLayout {
+                Flow {
+                    objectName: "fileRenameActionFlow"
                     Layout.fillWidth: true
+                    spacing: 8
                     Button {
                         objectName: "fileRenameGenerateButton"
                         text: "生成重命名预览"
@@ -397,7 +420,6 @@ Item {
                         enabled: fileRenamePreview.canCancel
                         onClicked: fileRenamePreview.cancelPreview()
                     }
-                    Item { Layout.fillWidth: true }
                     Label {
                         objectName: "fileRenameCancellationVerified"
                         visible: fileRenamePreview.lifecycle === "cancelled"
@@ -484,7 +506,7 @@ Item {
                             Label {
                                 text: modelData.precheck_status
                                 color: Theme.Palette.successText
-                                font.pixelSize: 9
+                                font.pixelSize: 10
                             }
                         }
                     }
@@ -562,7 +584,7 @@ Item {
                                     + " · " + modelData.summary
                                 color: modelData.verification === "verified"
                                     ? Theme.Palette.dataSecondary : Theme.Palette.warningText
-                                font.pixelSize: 9
+                                font.pixelSize: 10
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
@@ -604,7 +626,7 @@ Item {
                             + " · 任务事件 " + fileTaskHistory.selectedDetail.event_count
                             + " · 权限记录 " + fileTaskHistory.selectedDetail.audit_count
                         color: Theme.Palette.textSubtle
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -612,7 +634,7 @@ Item {
                         objectName: "fileTaskHistoryDetailNotice"
                         text: String(fileTaskHistory.selectedDetail.history_notice || "")
                         color: Theme.Palette.warningText
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }

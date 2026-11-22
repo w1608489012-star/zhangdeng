@@ -205,7 +205,7 @@ Item {
                                     + (modelData.occurrence_count > 0
                                         ? " · 关联候选事件 " + modelData.occurrence_count + " 次" : "")
                                 color: Theme.Palette.textMuted
-                                font.pixelSize: 9
+                                font.pixelSize: 10
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
                             }
@@ -284,7 +284,7 @@ Item {
                                 text: modelData.kind_label + (modelData.pending_confirmation ? " · 待确认" : "")
                                     + (modelData.note_kind === "question" && modelData.resolved_at_utc ? " · 已确认" : "")
                                 color: modelData.pending_confirmation ? Theme.Palette.warningText : Theme.Palette.cardInk
-                                font.pixelSize: 9
+                                font.pixelSize: 10
                                 font.weight: Font.DemiBold
                                 Layout.fillWidth: true
                             }
@@ -300,7 +300,7 @@ Item {
                                     + " · " + modelData.created_at_utc + " UTC"
                                     + (modelData.resolved_at_utc ? " · 确认时间 " + modelData.resolved_at_utc + " UTC" : "")
                                 color: Theme.Palette.textSubtle
-                                font.pixelSize: 9
+                                font.pixelSize: 10
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
@@ -359,7 +359,7 @@ Item {
                         visible: continueNoteText.text.length > 0
                         text: "草稿只关联当前记录；离开后仍保留在本次运行内存中，保存前不会写入数据库。"
                         color: Theme.Palette.textSubtle
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -399,7 +399,7 @@ Item {
                     Label {
                         text: "此操作仅更新记录状态，不表示设备已修复。"
                         color: Theme.Palette.textMuted
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -419,7 +419,7 @@ Item {
                             + (modelData.linked_candidate_event ? " · 关联规则候选事件（未确诊）" : "")
                             + " · " + modelData.evidence_source
                         color: Theme.Palette.textMuted
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }

@@ -140,10 +140,31 @@ Item {
                         required property var modelData
                         objectName: "runtimeWorkspace_" + index
                         Layout.fillWidth: true
+                        implicitHeight: runtimeWorkspaceSummary.implicitHeight + 18
                         enabled: root.lab.enabled
-                        text: modelData.name + " · v" + modelData.version + " · " + modelData.status_text
-                              + " · " + modelData.enabled_text + " · " + modelData.window_count + " 个合成窗口"
+                        highlighted: modelData.token === root.lab.selectedToken
                         onClicked: { root.lab.setViewMode("workspaces"); root.lab.selectWorkspace(modelData.token) }
+                        contentItem: ColumnLayout {
+                            id: runtimeWorkspaceSummary
+                            spacing: 3
+                            Label {
+                                text: modelData.name + " · v" + modelData.version
+                                color: modelData.token === root.lab.selectedToken
+                                    ? Theme.Palette.cardAccentInk : Theme.Palette.textPrimary
+                                font.pixelSize: 11
+                                font.weight: Font.DemiBold
+                                wrapMode: Text.Wrap
+                                Layout.fillWidth: true
+                            }
+                            Label {
+                                text: modelData.status_text + " · " + modelData.enabled_text
+                                    + " · " + modelData.window_count + " 个合成窗口"
+                                color: Theme.Palette.textMuted
+                                font.pixelSize: 10
+                                wrapMode: Text.Wrap
+                                Layout.fillWidth: true
+                            }
+                        }
                     }
                 }
 
@@ -162,7 +183,7 @@ Item {
                         required property int index
                         objectName: "syntheticWindow_" + index
                         width: windowList.width
-                        height: 58
+                        height: 72
                         enabled: root.lab.enabled && Boolean(modelData.operable) && !root.lab.unresolved
                         highlighted: Boolean(modelData.selected)
                         onClicked: root.lab.selectWindow(modelData.token)
@@ -173,31 +194,33 @@ Item {
                                 color: Theme.Palette.textPrimary
                                 font.pixelSize: 11
                                 font.weight: Font.DemiBold
-                                elide: Text.ElideRight
+                                wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
                             Label {
                                 text: modelData.minimized_text + " · " + modelData.workspace_labels + " · " + modelData.operable_text
                                 color: Theme.Palette.textMuted
-                                font.pixelSize: 9
-                                elide: Text.ElideRight
+                                font.pixelSize: 10
+                                wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
                         }
                     }
                 }
 
-                RowLayout {
+                Flow {
+                    objectName: "windowLabActionFlow"
                     Layout.fillWidth: true
                     Label {
                         objectName: "windowLabSelectedSummary"
                         Layout.fillWidth: true
+                        width: Math.min(460, Math.max(180, root.width - 270))
                         text: root.lab.selected.title
                               ? (root.lab.selected.application_name + " · " + root.lab.selected.title)
                               : "尚未选择窗口"
                         color: Theme.Palette.textMuted
                         font.pixelSize: 10
-                        elide: Text.ElideRight
+                        wrapMode: Text.Wrap
                     }
                     Button {
                         objectName: "prepareWindowSwitchPreview"

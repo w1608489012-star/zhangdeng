@@ -231,7 +231,7 @@ Item {
                                     text: modelData.provenance === "automatic" ? "自动采集" : "未知来源"
                                     color: modelData.provenance === "automatic"
                                         ? Theme.Palette.infoText : Theme.Palette.warningText
-                                    font.pixelSize: 9
+                                    font.pixelSize: 10
                                 }
                             }
                             Label {
@@ -247,7 +247,7 @@ Item {
                                 color: modelData.refresh_state === "historical_unverified"
                                     || modelData.refresh_state === "unavailable"
                                     ? Theme.Palette.warningText : Theme.Palette.infoText
-                                font.pixelSize: 9
+                                font.pixelSize: 10
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
@@ -257,7 +257,7 @@ Item {
                                     + (modelData.current_source_label
                                         ? " · 本次来源 " + modelData.current_source_label : "")
                                 color: Theme.Palette.textSubtle
-                                font.pixelSize: 9
+                                font.pixelSize: 10
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
