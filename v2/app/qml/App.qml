@@ -384,8 +384,8 @@ ApplicationWindow {
     Component { id: knowledgeComponent; PersonalKnowledgePage {} }
     Component { id: skillComponent; PersonalSkillsPage {} }
     Component { id: allComponent; AllFeaturesPage {
-        onOpenKnowledge: window.requestNavigate("personal-knowledge")
-        onOpenSkills: window.requestNavigate("personal-skills")
+        onOpenFeature: function(route) { window.requestNavigate(route) }
+        onOpenCommands: window.openCommandPalette()
     } }
 
     Shortcut {

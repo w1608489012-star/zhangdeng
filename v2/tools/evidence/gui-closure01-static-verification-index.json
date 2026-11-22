@@ -1,0 +1,22 @@
+[
+  {
+    "scope": "v2_full",
+    "verify_exit": 0
+  },
+  {
+    "scope": "knowledge",
+    "verify_exit": 0
+  },
+  {
+    "scope": "app_security",
+    "verify_exit": 0
+  },
+  {
+    "scope": "v1_safe",
+    "verify_exit": 0
+  },
+  {
+    "scope": "v09_safe",
+    "verify_exit": 0
+  }
+]

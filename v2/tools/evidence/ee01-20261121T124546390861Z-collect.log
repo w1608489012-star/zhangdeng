@@ -1,0 +1,11 @@
+v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_page_loads_without_qml_warnings
+v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_directory_renders_all_43_stable_responsibilities_once
+v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_directory_has_the_nine_task_groups
+v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_isolated_capability_status_tracks_the_active_session
+v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_unconnected_entries_show_status_without_claiming_a_route
+v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_activation_uses_navigation_palette_or_status_without_side_effects
+v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_command_directory_entry_uses_the_existing_palette_signal
+v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_navigation_is_routed_through_the_existing_shell_guard
+v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_home_quick_entry_copy_is_derived_from_session_capabilities
+
+9 tests collected in 0.16s

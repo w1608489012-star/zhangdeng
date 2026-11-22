@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
-  "runner_sha256_canonical": "124c8ba33e3a1abfe56b42d0aed00df2007a98f5ad5a25af7487d528b8c1f33f",
-  "approved_nodes_sha256": "b6ee8de775ac0adf59f47f88fcf5743d8e17ef80aa48c10d7a43ca8f0da7dab3",
+  "runner_sha256_canonical": "34c71ac30f406d872fe59dc9ae5765581adb581ab0297a407103be90cd35b764",
+  "approved_nodes_sha256": "1a5b4e9a42ed695fd3dc036947ff4f9b405169d3044a00a2e02c05f6f59dc6f4",
   "pytest_config_sha256": "713f986ee48be06ad4bff2a700d39514a9f69e34b3547af52366c0a274e30e5b",
   "safety_plugin": {
     "path": "v2/app/evidence/knowledge_core02_test_safety.py",
@@ -21,7 +21,8 @@
     "app_security": 104,
     "v1_safe": 277,
     "v09_safe": 80,
-    "efficiency_smoke": 15
+    "efficiency_smoke": 15,
+    "gui_closure01": 12
   },
   "scopes": {
     "app_security": {
@@ -53,7 +54,7 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_knowledge_core02_safety.py": "b0eb964856132b68231a7daae84e92642a7a075a5ac09d3dbdc7281379a8c858",
-        "v2/tools/tests/test_test_runner.py": "a555733a65aa7034a5f183174481f166e5cf4a4ac930412bd5749dba49d3bf14"
+        "v2/tools/tests/test_test_runner.py": "523072d40c581c329f18ac150ebbe33534a1b490061c5bd88578f89d8d1da764"
       }
     },
     "knowledge": {
@@ -77,7 +78,7 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_skill_core01.py": "402a618e5d55e740f319f4f29fa9df94d7a1c9adb7a1babaa0a01be728a9536e",
-        "v2/tools/tests/test_test_runner.py": "a555733a65aa7034a5f183174481f166e5cf4a4ac930412bd5749dba49d3bf14",
+        "v2/tools/tests/test_test_runner.py": "523072d40c581c329f18ac150ebbe33534a1b490061c5bd88578f89d8d1da764",
         "v2/app/main.py": "c5095c8c497181fbe1a7d39160840e39b08e1b71c26bbe01a0a328904417840e",
         "v2/app/shell_bridge.py": "a296c0134d438e384adddf1d94bab0d6a062b493a1a299fea1a18d0835c7fbbd",
         "v2/app/domain/workspace_state.py": "dba9235712e5e03a207d36e88413696916af0ef06c1ffb20af85c7612db17a5a",
@@ -263,7 +264,7 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_skill_core02.py": "ec2408aa8c8795ca93203cbaa7049c98839a278eeb3f9f34983e16cc0f90527f",
-        "v2/tools/tests/test_test_runner.py": "a555733a65aa7034a5f183174481f166e5cf4a4ac930412bd5749dba49d3bf14",
+        "v2/tools/tests/test_test_runner.py": "523072d40c581c329f18ac150ebbe33534a1b490061c5bd88578f89d8d1da764",
         "v2/app/domain/personal_skill_lab.py": "425af35d427ffc542504b3e028aa76dbcd0847821a97d717223ed277d21d9df2",
         "v2/app/personal_skill_bridge.py": "894c9c2bc8f980d30fdb13bb85764e8eaf919da0fa0bd250ebb4e680660d4b1d",
         "v2/app/main.py": "c5095c8c497181fbe1a7d39160840e39b08e1b71c26bbe01a0a328904417840e",
@@ -309,6 +310,17 @@
         "src/super_brain/trends.py": "9121439eb606a2643386f3515e15478820a4175a7219197a9fd71fd96096c8c6",
         "src/super_brain/workflow.py": "7df6207b07cf205ec4ed7ecf2db3ed05226e2aaf868da8ad562064ec15dc4325",
         "src/super_brain/worker_lock.py": "63cf12392b625312385efa1d9a27d280ff49cd2b4ae38dc614e7654f21da866a"
+      }
+    },
+    "gui_closure01": {
+      "execution": "approved",
+      "root_kind": "repo",
+      "expected_node_count": 12,
+      "files": [
+        "v2/app/tests/test_gui_closure01.py"
+      ],
+      "source_sha256": {
+        "v2/app/tests/test_gui_closure01.py": "9de340895583026bdc5f3b0712facb81d370f1752184cdc9143569b12c0d0ee8"
       }
     }
   }

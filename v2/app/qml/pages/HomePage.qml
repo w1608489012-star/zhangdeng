@@ -19,6 +19,29 @@ Item {
         return text || "已登记工作空间"
     }
 
+    function quickEntryNote(route) {
+        if (route === "workspace") {
+            if (shell.sessionMode === "demo")
+                return "演示空间只保存在内存中"
+            return workspaceCore.enabled ? "继续查看当前隔离工作空间" : "工作空间页面可查看演示状态"
+        }
+        if (route === "files") {
+            var fileLabReady = typeof fileSearch !== "undefined" && fileSearch.enabled
+                && typeof fileRenamePreview !== "undefined" && fileRenamePreview.enabled
+                && typeof fileTaskHistory !== "undefined" && fileTaskHistory.enabled
+            return fileLabReady ? "本次合成文件实验可用；不执行重命名"
+                : "仅文件隔离实验连接合成目录；当前未启用"
+        }
+        if (route === "device") {
+            return shell.deviceEnabled ? shell.deviceStatusSummary
+                : (shell.sessionMode === "demo" ? "演示模式不会自动采集设备数据"
+                    : "当前会话未启用设备采样")
+        }
+        if (route === "settings")
+            return "设置状态页可查看；部分偏好和快捷键尚未接入"
+        return "打开现有页面查看当前状态"
+    }
+
     function workspaceSummary() {
         if (shell.sessionMode === "demo")
             return "演示示例：" + safeWorkspaceName(shell.savedName) + " · 不代表已保存到用户数据。"
@@ -299,14 +322,8 @@ Item {
                                     font.weight: Font.DemiBold
                                 }
                                 Label {
-                                    text: entry.route === "device" && shell.deviceEnabled
-                                            ? shell.deviceStatusSummary
-                                        : entry.route === "files"
-                                            && shell.sessionMode === "isolated_filelab"
-                                            && fileSearch.enabled
-                                            ? "临时实验可用"
-                                            : entry.route === "workspace" && shell.sessionMode !== "demo"
-                                                ? "继续查看或编辑当前空间" : entry.note
+                                    objectName: "quickNote_" + entry.route
+                                    text: root.quickEntryNote(entry.route)
                                     color: Theme.Palette.quickText
                                     font.pixelSize: 10
                                     wrapMode: Text.Wrap

@@ -1,0 +1,116 @@
+FFFFFFF                                                                  [100%]
+================================== FAILURES ===================================
+_ TestGuiClosure01.test_directory_renders_all_43_stable_responsibilities_once _
+
+self = <test_gui_closure01.TestGuiClosure01 object at 0x000001F609B5C290>
+
+    def test_directory_renders_all_43_stable_responsibilities_once(self):
+        ids = [
+            "automation-rule-editor", "automation-rules", "automation-rules-activity",
+            "automation-rules-runs", "automation-workspace-plan", "coordination",
+            "device-profile", "device-trends", "diagnostics", "file-rename-preview",
+            "file-task-details", "files", "health-question-confirmation", "health-records",
+            "home", "insights", "navigation", "personal-knowledge",
+            "personal-knowledge-index", "personal-skill-editor",
+            "personal-skill-invocation-preview", "personal-skills", "proactive-coordination",
+            "quick-commands", "quick-control", "running-windows",
+            "running-windows-workspaces", "scenario-editor", "scenarios", "settings",
+            "settings-shortcut-editor", "skills-apps-tasks", "skills-apps-tasks-apps",
+            "skills-apps-tasks-skills", "skills-apps-tasks-tasks", "workflow",
+            "workflow-approval-preview", "workflow-editor", "workspace-clipboard",
+            "workspace-clipboard-text", "workspace-favorite-add", "workspace-favorites",
+            "workspace-launch-preview",
+        ]
+        rows = self._named("featureRow_")
+        rendered = [str(row.objectName()).removeprefix("featureRow_") for row in rows]
+>       assert len(rendered) == 43
+E       assert 0 == 43
+E        +  where 0 = len([])
+
+v2\app\tests\test_gui_closure01.py:100: AssertionError
+__________ TestGuiClosure01.test_directory_has_the_nine_task_groups ___________
+
+self = <test_gui_closure01.TestGuiClosure01 object at 0x000001F609B5C3E0>
+
+    def test_directory_has_the_nine_task_groups(self):
+        groups = self._named("featureGroup_")
+        names = {str(group.objectName()) for group in groups}
+>       assert names == {
+            "featureGroup_workbench", "featureGroup_workspace", "featureGroup_files",
+            "featureGroup_devices", "featureGroup_apps_windows", "featureGroup_knowledge_skills",
+            "featureGroup_automation_workflows", "featureGroup_coordination_suggestions",
+            "featureGroup_settings_management",
+        }
+E       AssertionError: assert set() == {'featureGrou..._skills', ...}
+E         Extra items in the right set:
+E         'featureGroup_workspace'
+E         'featureGroup_apps_windows'
+E         'featureGroup_coordination_suggestions'
+E         'featureGroup_knowledge_skills'
+E         'featureGroup_files'
+E         'featureGroup_automation_workflows'...
+E         
+E         ...Full output truncated (4 lines hidden), use '-vv' to show
+
+v2\app\tests\test_gui_closure01.py:107: AssertionError
+_ TestGuiClosure01.test_isolated_capability_status_tracks_the_active_session __
+
+self = <test_gui_closure01.TestGuiClosure01 object at 0x000001F609B5C560>
+
+    def test_isolated_capability_status_tracks_the_active_session(self):
+        file_status = self.page.findChild(QObject, "featureStatus_files")
+>       assert file_status is not None
+E       assert None is not None
+
+v2\app\tests\test_gui_closure01.py:116: AssertionError
+__________ TestGuiClosure01.test_only_existing_routes_are_actionable __________
+
+self = <test_gui_closure01.TestGuiClosure01 object at 0x000001F609B5C500>
+
+    def test_only_existing_routes_are_actionable(self):
+>       assert self.page.findChild(QObject, "featureAction_personal-skills") is not None
+E       assert None is not None
+E        +  where None = <built-in method findChild of PySide6.QtQuick.QQuickItem object at 0x000001F60A963BC0>(QObject, 'featureAction_personal-skills')
+E        +    where <built-in method findChild of PySide6.QtQuick.QQuickItem object at 0x000001F60A963BC0> = <PySide6.QtQuick.QQuickItem(0x1f60930dae0, id="root", name="allFeaturesPage", parent=0x0, geometry=0,0 0x0) at 0x000001F60A963BC0>.findChild
+E        +      where <PySide6.QtQuick.QQuickItem(0x1f60930dae0, id="root", name="allFeaturesPage", parent=0x0, geometry=0,0 0x0) at 0x000001F60A963BC0> = <test_gui_closure01.TestGuiClosure01 object at 0x000001F609B5C500>.page
+
+v2\app\tests\test_gui_closure01.py:130: AssertionError
+_ TestGuiClosure01.test_command_directory_entry_uses_the_existing_palette_signal _
+
+self = <test_gui_closure01.TestGuiClosure01 object at 0x000001F609B5C740>
+
+    def test_command_directory_entry_uses_the_existing_palette_signal(self):
+        source = PAGE.read_text(encoding="utf-8")
+>       assert "signal openCommands()" in source
+E       assert 'signal openCommands()' in 'import QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\nimport "../components"\nimport "../theme" as Theme\n...   title: "其他功能"\n                subtitle: "其余目录能力仍按各自实际接入状态提供；本批不以静态入口宣称功能完成。"\n            }\n        }\n    }\n}\n'
+
+v2\app\tests\test_gui_closure01.py:137: AssertionError
+_ TestGuiClosure01.test_navigation_is_routed_through_the_existing_shell_guard _
+
+self = <test_gui_closure01.TestGuiClosure01 object at 0x000001F609B5C8C0>
+
+    def test_navigation_is_routed_through_the_existing_shell_guard(self):
+        app_qml = (QML_ROOT / "App.qml").read_text(encoding="utf-8")
+>       assert "onOpenFeature: function(route) { window.requestNavigate(route) }" in app_qml
+E       assert 'onOpenFeature: function(route) { window.requestNavigate(route) }' in 'import QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\nimport "components"\nimport "pages"\nimport "theme" ... 10\n                wrapMode: Text.Wrap\n                Layout.fillWidth: true\n            }\n        }\n    }\n}\n'
+
+v2\app\tests\test_gui_closure01.py:143: AssertionError
+_ TestGuiClosure01.test_home_quick_entry_copy_is_derived_from_session_capabilities _
+
+self = <test_gui_closure01.TestGuiClosure01 object at 0x000001F609B5CA40>
+
+    def test_home_quick_entry_copy_is_derived_from_session_capabilities(self):
+        home_qml = (QML_ROOT / "pages" / "HomePage.qml").read_text(encoding="utf-8")
+>       assert "function quickEntryNote(route)" in home_qml
+E       assert 'function quickEntryNote(route)' in 'import QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\nimport "../components"\nimport "../theme" as Theme\n...  font.pixelSize: 12\n                    wrapMode: Text.Wrap\n                }\n            }\n        }\n    }\n}\n'
+
+v2\app\tests\test_gui_closure01.py:150: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_directory_renders_all_43_stable_responsibilities_once
+FAILED v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_directory_has_the_nine_task_groups
+FAILED v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_isolated_capability_status_tracks_the_active_session
+FAILED v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_only_existing_routes_are_actionable
+FAILED v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_command_directory_entry_uses_the_existing_palette_signal
+FAILED v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_navigation_is_routed_through_the_existing_shell_guard
+FAILED v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_home_quick_entry_copy_is_derived_from_session_capabilities
+7 failed in 1.05s

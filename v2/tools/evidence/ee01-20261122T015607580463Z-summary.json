@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261122T015607580463Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "verify",
+  "scope": "app_security",
+  "status": "STATIC_VERIFIED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": null,
+  "counts": {},
+  "collected_node_count": 0,
+  "durations_seconds": {},
+  "exit_code": 0,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {},
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_app_core01.py": "a1df22c2dbfbe181c379bfff55c5539d941d20885763d8eeba709718fffae979",
+      "v2/app/tests/test_app_core02.py": "e25ea0578fd2902c77603b1040b112437473d2ffbd1b4d5e998f93db074f2655",
+      "v2/app/tests/test_app_core03.py": "a8d0963bc245db433f9d8637745425e853cbbb21f376596c81a5b8a1480994a7",
+      "v2/app/tests/test_app_core04.py": "7f8225b95b7b086ac0cae05d1e8933418618eae3895f028cd080494e6c7586a9",
+      "v2/app/tests/test_app_core_closure01.py": "34c1498b2b8d7b0c7aeddd7c74d9cb2e5ff25200190bf86dba57b6cea1a883cc"
+    },
+    "safety_plugin_sha256": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86",
+    "runner_sha256_canonical": "34c71ac30f406d872fe59dc9ae5765581adb581ab0297a407103be90cd35b764"
+  },
+  "evidence_files": {},
+  "expected_node_count": 104
+}

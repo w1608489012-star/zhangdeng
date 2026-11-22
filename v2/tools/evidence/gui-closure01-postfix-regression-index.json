@@ -1,0 +1,27 @@
+[
+  {
+    "scope": "gui_closure01",
+    "verify_exit": 0,
+    "run_exit": 0
+  },
+  {
+    "scope": "skill_core01",
+    "verify_exit": 0,
+    "run_exit": 1
+  },
+  {
+    "scope": "skill_core02",
+    "verify_exit": 0,
+    "run_exit": 1
+  },
+  {
+    "scope": "skill_visible_fix01",
+    "verify_exit": 0,
+    "run_exit": 0
+  },
+  {
+    "scope": "efficiency_smoke",
+    "verify_exit": 0,
+    "run_exit": 0
+  }
+]

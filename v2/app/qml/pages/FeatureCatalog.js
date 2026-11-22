@@ -1,0 +1,94 @@
+.pragma library
+
+// Stable IDs mirror V2_COVERAGE01_43_UI_MATRIX.md. Groups organize entry points;
+// they do not imply that every listed responsibility has been implemented.
+var groups = [
+    {
+        key: "workbench", title: "工作台", subtitle: "常用入口与当前会话导航。",
+        items: [
+            { id: "home", label: "本机工作台", kind: "页面", route: "home", capability: "", partial: false, detail: "查看当前会话状态与继续工作入口。" },
+            { id: "navigation", label: "导航与功能目录", kind: "页面", route: "all", capability: "", partial: false, detail: "按稳定功能编号查看归属和当前接入状态。" },
+            { id: "quick-commands", label: "快捷命令", kind: "面板", route: "commands", capability: "", partial: false, detail: "打开现有 Ctrl+K 本地命令面板。" },
+            { id: "quick-control", label: "快捷控制", kind: "面板", route: "", capability: "", partial: false, detail: "独立快捷控制面板尚未接入。" }
+        ]
+    },
+    {
+        key: "workspace", title: "工作空间", subtitle: "配置编辑与启动前计划属于不同的显式操作。",
+        items: [
+            { id: "workspace-clipboard", label: "工作空间与剪贴板", kind: "页面 / 中心", route: "workspace", capability: "workspace", partial: true, detail: "工作空间配置页面已接入；剪贴板功能未接入。" },
+            { id: "workspace-clipboard-text", label: "剪贴板文本", kind: "标签", route: "", capability: "", partial: false, detail: "系统剪贴板读取与管理未接入。" },
+            { id: "workspace-favorite-add", label: "添加常用入口", kind: "对话框", route: "", capability: "", partial: false, detail: "常用入口保存与添加对话框未接入。" },
+            { id: "workspace-favorites", label: "常用入口", kind: "标签", route: "", capability: "", partial: false, detail: "个人常用入口列表未接入。" },
+            { id: "workspace-launch-preview", label: "工作空间启动前计划", kind: "对话框 / 预览", route: "workspace", capability: "plan", partial: true, detail: "只在显式计划实验中生成隔离预览；不会启动目标。" }
+        ]
+    },
+    {
+        key: "files", title: "文件", subtitle: "仅在文件隔离实验中使用合成目录；没有真实重命名执行入口。",
+        items: [
+            { id: "file-rename-preview", label: "重命名预览", kind: "对话框 / 预览", route: "files", capability: "files", partial: true, detail: "仅合成文件预览与安全取消，真实重命名未开放。" },
+            { id: "file-task-details", label: "文件任务详情", kind: "对话框", route: "files", capability: "files", partial: true, detail: "只读展示当前隔离文件会话中已核验的任务事实。" },
+            { id: "files", label: "文件工具", kind: "页面", route: "files", capability: "files", partial: true, detail: "只读搜索、合成文件预览与历史；不操作个人目录。" }
+        ]
+    },
+    {
+        key: "devices", title: "设备", subtitle: "真实设备只读信息需在明确的设备实验中显式采集。",
+        items: [
+            { id: "device-profile", label: "设备档案", kind: "页面", route: "device", capability: "device", partial: true, detail: "设备档案与监测能力按隔离实验状态开放。" },
+            { id: "device-trends", label: "设备历史趋势", kind: "标签", route: "device", capability: "device", partial: true, detail: "历史趋势来自本地已记录的采样；缺测与空档单独显示。" },
+            { id: "diagnostics", label: "本地自检与报告", kind: "页面 / 标签", route: "device", capability: "device-report", partial: true, detail: "只读自检与报告限设备隔离实验，不进行修复或外部启动。" },
+            { id: "health-question-confirmation", label: "健康问题确认", kind: "对话框", route: "device", capability: "device", partial: true, detail: "确认问题不等于诊断或修复设备。" },
+            { id: "health-records", label: "健康记录", kind: "标签", route: "device", capability: "device", partial: true, detail: "人工观察与候选事件分开记录。" }
+        ]
+    },
+    {
+        key: "apps_windows", title: "应用与窗口", subtitle: "隔离应用登记、固定替身与窗口实验；不启动程序或操作真实桌面。",
+        items: [
+            { id: "running-windows", label: "运行窗口", kind: "页面", route: "running-windows", capability: "windows", partial: true, detail: "仅固定窗口替身与隔离运行视图，不枚举真实桌面。" },
+            { id: "running-windows-workspaces", label: "工作空间运行视图", kind: "标签", route: "running-windows", capability: "windows", partial: true, detail: "显示固定替身运行状态，不启动未运行应用。" },
+            { id: "skills-apps-tasks", label: "技能、应用与任务中心", kind: "页面 / 中心", route: "apps", capability: "apps", partial: true, detail: "目前只有受限的隔离应用登记与相关记录子集。" },
+            { id: "skills-apps-tasks-apps", label: "应用登记", kind: "标签", route: "apps", capability: "apps", partial: true, detail: "仅使用不可运行的合成应用文件与隔离数据库。" },
+            { id: "skills-apps-tasks-skills", label: "应用中心内的技能目录", kind: "标签", route: "", capability: "", partial: false, detail: "通用技能目录未接入；个人技能卡由资料与技能模块管理。" },
+            { id: "skills-apps-tasks-tasks", label: "任务与权限记录中心", kind: "标签", route: "apps", capability: "apps", partial: true, detail: "只覆盖部分隔离应用/窗口事实；不是全局任务或权限中心。" }
+        ]
+    },
+    {
+        key: "knowledge_skills", title: "资料与技能", subtitle: "私人资料库与技能卡仅在各自明确隔离实验中连接。",
+        items: [
+            { id: "personal-knowledge", label: "私人闪记与资料库", kind: "页面", route: "personal-knowledge", capability: "knowledge", partial: true, detail: "仅使用本次隔离私人资料库，不读取真实个人资料。" },
+            { id: "personal-knowledge-index", label: "本地文本索引", kind: "标签", route: "personal-knowledge", capability: "knowledge", partial: true, detail: "目录与正文读取须分别授权，并限定合成来源。" },
+            { id: "personal-skill-editor", label: "个人技能卡编辑器", kind: "编辑器", route: "personal-skills", capability: "skills", partial: true, detail: "个人技能卡使用固定受控模板；不运行工作流。" },
+            { id: "personal-skill-invocation-preview", label: "个人技能调用预览", kind: "对话框 / 预览", route: "personal-skills", capability: "skills", partial: true, detail: "只生成隔离配置；不启动工作空间或应用。" },
+            { id: "personal-skills", label: "个人技能卡", kind: "页面", route: "personal-skills", capability: "skills", partial: true, detail: "仅在技能卡隔离实验中加载合成技能卡。" }
+        ]
+    },
+    {
+        key: "automation_workflows", title: "自动化与工作流", subtitle: "本批只登记已有状态，不把启动前计划或技能卡配置生成当成自动化完成。",
+        items: [
+            { id: "automation-rule-editor", label: "自动化规则编辑器", kind: "编辑器", route: "", capability: "", partial: false, detail: "规则编辑、草稿保护与保存未接入。" },
+            { id: "automation-rules", label: "自动化规则中心", kind: "页面", route: "", capability: "", partial: false, detail: "自动化规则管理未接入。" },
+            { id: "automation-rules-activity", label: "自动化活动记录", kind: "标签", route: "", capability: "", partial: false, detail: "规则活动记录页未接入。" },
+            { id: "automation-rules-runs", label: "自动化运行记录", kind: "标签", route: "", capability: "", partial: false, detail: "规则运行历史未接入。" },
+            { id: "automation-workspace-plan", label: "规则触发的工作空间计划", kind: "对话框 / 预览", route: "", capability: "", partial: false, detail: "规则触发计划尚未接入；不能以用户主动生成的计划代替。" },
+            { id: "workflow", label: "工作流中心", kind: "页面", route: "", capability: "", partial: false, detail: "工作流管理、编辑和执行中心未接入。" },
+            { id: "workflow-approval-preview", label: "工作流审批预览", kind: "对话框 / 预览", route: "", capability: "", partial: false, detail: "审批预览未接入；固定技能模板不代表通用工作流中心。" },
+            { id: "workflow-editor", label: "工作流编辑器", kind: "编辑器", route: "", capability: "", partial: false, detail: "通用工作流编辑器未接入。" }
+        ]
+    },
+    {
+        key: "coordination_suggestions", title: "协调与建议", subtitle: "安全守卫与建议记录不等于完整协调产品。",
+        items: [
+            { id: "coordination", label: "任务协调", kind: "页面", route: "", capability: "", partial: true, detail: "已存在跨模块导航安全守卫；独立协调中心未接入。" },
+            { id: "insights", label: "情境建议", kind: "页面", route: "", capability: "", partial: false, detail: "情境建议页面与真实建议来源未接入。" },
+            { id: "proactive-coordination", label: "主动协调", kind: "页面", route: "", capability: "", partial: false, detail: "主动协调策略与页面未接入。" },
+            { id: "scenario-editor", label: "情境编辑器", kind: "编辑器", route: "", capability: "", partial: false, detail: "情境规则编辑未接入。" },
+            { id: "scenarios", label: "情境建议目录", kind: "页面", route: "", capability: "", partial: false, detail: "情境库与建议页面未接入。" }
+        ]
+    },
+    {
+        key: "settings_management", title: "设置与管理", subtitle: "本基线保留设置状态入口；未接入的控制项不显示为可操作开关。",
+        items: [
+            { id: "settings", label: "设置与状态", kind: "页面", route: "settings", capability: "", partial: true, detail: "当前为状态说明页；设置偏好与持久化不属于本分支基线。" },
+            { id: "settings-shortcut-editor", label: "快捷键编辑", kind: "对话框 / 编辑器", route: "", capability: "", partial: false, detail: "快捷键编辑器未接入；保留现有 Ctrl+K 入口。" }
+        ]
+    }
+];

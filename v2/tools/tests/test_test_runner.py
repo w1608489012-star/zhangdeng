@@ -24,12 +24,13 @@ def test_static_only_scope_cannot_be_run():
 
 
 def test_skill_core01_is_the_only_newly_authorized_named_scope():
-    """Retain the exact Core01 node while protecting closed scopes."""
-    assert runner.RUN_SCOPES == frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01"})
+    """Keep the pre-existing authorized skills scopes and static ranges explicit."""
+    assert runner.RUN_SCOPES == frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01"})
     catalog = {"scopes": {
         "skill_core01": {"execution": "approved"},
         "skill_core02": {"execution": "approved"},
         "skill_visible_fix01": {"execution": "approved"},
+        "gui_closure01": {"execution": "approved"},
         "v2_full": {"execution": "static_only"},
         "knowledge": {"execution": "static_only"},
         "app_security": {"execution": "static_only"},
@@ -38,17 +39,19 @@ def test_skill_core01_is_the_only_newly_authorized_named_scope():
     }}
     assert runner.select_scope(catalog, "skill_core01", "run")["execution"] == "approved"
     assert runner.select_scope(catalog, "skill_visible_fix01", "run")["execution"] == "approved"
+    assert runner.select_scope(catalog, "gui_closure01", "run")["execution"] == "approved"
     for static_scope in ("v2_full", "knowledge", "app_security", "v1_safe", "v09_safe"):
         with pytest.raises(runner.RunnerError, match="inventory-only"):
             runner.select_scope(catalog, static_scope, "run")
 
 
 def test_skill_core02_is_explicitly_approved_without_widening_other_scopes():
-    assert runner.RUN_SCOPES == frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01"})
+    assert runner.RUN_SCOPES == frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01"})
     catalog = {"scopes": {
         "skill_core01": {"execution": "approved"},
         "skill_core02": {"execution": "approved"},
         "skill_visible_fix01": {"execution": "approved"},
+        "gui_closure01": {"execution": "approved"},
         "v2_full": {"execution": "static_only"},
         "knowledge": {"execution": "static_only"},
         "app_security": {"execution": "static_only"},
@@ -58,6 +61,7 @@ def test_skill_core02_is_explicitly_approved_without_widening_other_scopes():
     assert runner.select_scope(catalog, "skill_core01", "run")["execution"] == "approved"
     assert runner.select_scope(catalog, "skill_core02", "run")["execution"] == "approved"
     assert runner.select_scope(catalog, "skill_visible_fix01", "run")["execution"] == "approved"
+    assert runner.select_scope(catalog, "gui_closure01", "run")["execution"] == "approved"
     for static_scope in ("v2_full", "knowledge", "app_security", "v1_safe", "v09_safe"):
         with pytest.raises(runner.RunnerError, match="inventory-only"):
             runner.select_scope(catalog, static_scope, "run")

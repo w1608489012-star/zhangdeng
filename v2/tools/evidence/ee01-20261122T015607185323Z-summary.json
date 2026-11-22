@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261122T015607185323Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "verify",
+  "scope": "knowledge",
+  "status": "STATIC_VERIFIED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": null,
+  "counts": {},
+  "collected_node_count": 0,
+  "durations_seconds": {},
+  "exit_code": 0,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {},
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_personal_knowledge_lab.py": "4c9de59f0fff291f5f27f1ac5b10d2ea77a8efdde7a2e788a42ce6208b6083eb"
+    },
+    "safety_plugin_sha256": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86",
+    "runner_sha256_canonical": "34c71ac30f406d872fe59dc9ae5765581adb581ab0297a407103be90cd35b764"
+  },
+  "evidence_files": {},
+  "expected_node_count": 62
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261121T123714886716Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "verify",
+  "scope": "gui_closure01",
+  "status": "BLOCKED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": "collection",
+  "counts": {},
+  "collected_node_count": 0,
+  "durations_seconds": {
+    "collection": 1.125
+  },
+  "exit_code": 2,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_gui_closure01.py::test_directory_renders_all_43_stable_responsibilities_once",
+      "v2/app/tests/test_gui_closure01.py::test_directory_has_the_nine_task_groups",
+      "v2/app/tests/test_gui_closure01.py::test_isolated_capability_status_tracks_the_active_session",
+      "v2/app/tests/test_gui_closure01.py::test_only_existing_routes_are_actionable",
+      "v2/app/tests/test_gui_closure01.py::test_command_directory_entry_uses_the_existing_palette_signal",
+      "v2/app/tests/test_gui_closure01.py::test_navigation_is_routed_through_the_existing_shell_guard",
+      "v2/app/tests/test_gui_closure01.py::test_home_quick_entry_copy_is_derived_from_session_capabilities"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_gui_closure01.py": "5adebf5b7cbf388fa51481d53ddf0dfa48984853b9707106f28150d3633a0062"
+    },
+    "safety_plugin_sha256": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86",
+    "runner_sha256_canonical": "34c71ac30f406d872fe59dc9ae5765581adb581ab0297a407103be90cd35b764"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261121T123714886716Z-collect.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 4
+}
