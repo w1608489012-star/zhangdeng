@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261122T081144782364Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "verify",
+  "scope": "v09_safe",
+  "status": "STATIC_VERIFIED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": null,
+  "counts": {},
+  "collected_node_count": 0,
+  "durations_seconds": {},
+  "exit_code": 0,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {},
+  "source": {
+    "scope_root": "v09",
+    "source_hashes": {
+      "@v09/tests/test_contracts.py": "e47203db87484c4b3804b6e6b6bf62b72bb6944adb7164dc1e095cebb137616e",
+      "@v09/tests/test_durable_journal_spike.py": "cd028c8804a8fe525ddd0ccd250a92efc6bb984a89c9406ce66c510db8888117",
+      "@v09/tests/test_golden_contracts.py": "35c948caf75b71408d349c92e4a6bc5e806159275a10e2ebff2d070692bbccfd",
+      "@v09/tests/test_preview_freshness_v07.py": "0b3d510a7fdc7b1f2ac559cc432e89fa7af76fb5cc0e81572c376740334e030e",
+      "@v09/tests/test_preview_guard_v06.py": "570b2b5da066f9938fd456b1fe8fcc90a59b7f1d7f7b2791e228eed5bc2ad8dc",
+      "@v09/tests/test_sandbox_file_spike.py": "fd3d92bf13bac34d208dd75615b8e624e1a006621d478f7aaab572ddbc0b09a0",
+      "@v09/tests/test_source_structure.py": "077364437073f03561555e7c9174f0f02170deb8bb83c60686ef512da1e6c1e5",
+      "@v09/tests/test_v08_sqlite_handle_cleanup.py": "8c127bdf847c26946f73d83801d554dc81e5dd7f2bbb827e6d0c238c51558158",
+      "@v09/tests/test_v09_qml_smoke_static.py": "be0ac21edb56891cc13ffa56f3b8d19f0a5ede7aceb61f7a19ff3c7cea23adb3",
+      "@v09/tests/test_windows_ntfs_v08_gate.py": "5161f63513e1f3eb7da0dcd57ac701f4c7b2649f6b4503fbca914eaddfd2a00e",
+      "@v09/tests/test_windows_v05_static.py": "ea720547ab5f5baedfbe7a1a785312492e40d9eb6a890ee4380f867efac09626"
+    },
+    "safety_plugin_sha256": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86",
+    "runner_sha256_canonical": "5c0fe6a02e02101ca31a7f78bc98a4ce0bd8dd8a56296a765bc2fa358cd308b7"
+  },
+  "evidence_files": {},
+  "expected_node_count": 80
+}
