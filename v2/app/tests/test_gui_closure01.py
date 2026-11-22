@@ -126,10 +126,10 @@ class TestGuiClosure01:
 
     def test_reviewed_qml_sources_match_the_tested_ui_blobs(self):
         expected = {
-            "pages/AllFeaturesPage.qml": "9dac3db5aa6b122a3cb720b57871e7de5d633634f578d77c826877f1283c40d7",
+            "pages/AllFeaturesPage.qml": "b18bdf5ba7b79494e22fdf689b3ce8b5fcec55417286952a612a1bbdaed7bc38",
             "pages/FeatureCatalog.js": "105c770e76abfd7aeb274e6c4f8e7f5b239ededf3daab74c4ed784680bcef183",
             "pages/HomePage.qml": "88440444f39ea1510ea8b3c4d4e214673b9d39d8e4b73028586c4edc6ad392d5",
-            "App.qml": "2e61edfe571b4faa639bda5ce5618db3d76816d4428711f6e038cf2f829ccd23",
+            "App.qml": "126b786b3f47fdcaed6bd49eec40bf1372a3dd6385f89db6b7763cc137831936",
             "components/Sidebar.qml": "7623daa4e2cdb50e92e1a0b785acbfb8d3364825d63cca4dad3e197bf4276a33",
         }
         for relative, digest in expected.items():
@@ -229,13 +229,21 @@ class TestGuiClosure01:
 
     def test_activation_uses_navigation_palette_or_status_without_side_effects(self):
         navigated = []
+        skill_navigation = []
         command_opened = []
         self.page.openFeature.connect(navigated.append)
+        self.page.openSkills.connect(lambda: skill_navigation.append("personal-skills"))
         self.page.openCommands.connect(lambda: command_opened.append(True))
         self.page.activateFeature({
             "id": "personal-skills", "label": "个人技能卡", "route": "personal-skills",
             "capability": "skills", "partial": True, "detail": "仅隔离实验",
         })
+        assert navigated == ["personal-skills"]
+        legacy_button = self._find("openPersonalSkills")
+        assert legacy_button is not None
+        legacy_button.click()
+        QCoreApplication.processEvents()
+        assert skill_navigation == ["personal-skills"]
         assert navigated == ["personal-skills"]
         self.page.activateFeature({
             "id": "quick-commands", "label": "快捷命令", "route": "commands",
@@ -260,6 +268,7 @@ class TestGuiClosure01:
     def test_navigation_is_routed_through_the_existing_shell_guard(self):
         app_qml = (QML_ROOT / "App.qml").read_text(encoding="utf-8")
         assert "onOpenFeature: function(route) { window.requestNavigate(route) }" in app_qml
+        assert 'onOpenSkills: window.requestNavigate("personal-skills")' in app_qml
         assert "onOpenCommands: window.openCommandPalette()" in app_qml
         assert 'skillBridge.unresolved' in app_qml
         assert 'knowledgeBridge.dirty' in app_qml

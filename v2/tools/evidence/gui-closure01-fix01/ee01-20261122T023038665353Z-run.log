@@ -1,0 +1,144 @@
+.................FF..                                                    [100%]
+================================== FAILURES ===================================
+__ test_qml_workflow_card_create_select_preview_cancel_and_confirm_offscreen __
+
+    def test_qml_workflow_card_create_select_preview_cancel_and_confirm_offscreen():
+>       core, adapter, bridge, engine, window, component, _app = _qml_context()
+
+..\skill-core02-work-20261121\v2\app\tests\test_skill_core02.py:516: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _qml_context():
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = PersonalSkillLabAdapter.create_isolated(core)
+        bridge = PersonalSkillBridge(adapter)
+        QQuickStyle.setStyle("Basic")
+        app = QGuiApplication.instance() or QGuiApplication([])
+        engine = QQmlApplicationEngine()
+        engine.rootContext().setContextProperty("personalSkills", bridge)
+        from personal_knowledge_bridge import PersonalKnowledgeBridge
+        engine.rootContext().setContextProperty("personalKnowledge", PersonalKnowledgeBridge())
+        engine.addImportPath(str(APP_ROOT / "qml"))
+        source = '''
+    import QtQuick
+    import QtQuick.Controls
+    import QtQuick.Layouts
+    import QtQuick.Window
+    import "pages"
+    Window {
+        width: 1100; height: 760; visible: true
+        property string testRoute: "all"
+        ColumnLayout { anchors.fill: parent
+            Button { objectName: "backToFeatureList"; text: "返回"; visible: testRoute === "skills"; onClicked: testRoute = "all" }
+            Loader { Layout.fillWidth: true; Layout.fillHeight: true; sourceComponent: testRoute === "all" ? allPage : skillPage }
+        }
+        Component { id: allPage; AllFeaturesPage { onOpenSkills: testRoute = "skills" } }
+        Component { id: skillPage; PersonalSkillsPage { } }
+    }
+    '''
+        component = QQmlComponent(engine)
+        component.setData(source.encode("utf-8"), QUrl.fromLocalFile(str(APP_ROOT / "qml" / "skill-core02-test.qml")))
+        window = component.create()
+        if window is None:
+>           raise AssertionError("QML load failed: " + " | ".join(error.toString() for error in component.errors()))
+E           AssertionError: QML load failed: file:///<REPO_ROOT>/v2/app/qml/skill-core02-test.qml:14:48: Cannot assign to non-existent property "onOpenSkills"
+
+..\skill-core02-work-20261121\v2\app\tests\test_skill_core02.py:482: AssertionError
+_ test_qml_device_template_call_generates_configuration_without_running_steps_offscreen _
+
+    def test_qml_device_template_call_generates_configuration_without_running_steps_offscreen():
+>       core, adapter, bridge, engine, window, component, _app = _qml_context()
+
+..\skill-core02-work-20261121\v2\app\tests\test_skill_core02.py:587: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def _qml_context():
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = PersonalSkillLabAdapter.create_isolated(core)
+        bridge = PersonalSkillBridge(adapter)
+        QQuickStyle.setStyle("Basic")
+        app = QGuiApplication.instance() or QGuiApplication([])
+        engine = QQmlApplicationEngine()
+        engine.rootContext().setContextProperty("personalSkills", bridge)
+        from personal_knowledge_bridge import PersonalKnowledgeBridge
+        engine.rootContext().setContextProperty("personalKnowledge", PersonalKnowledgeBridge())
+        engine.addImportPath(str(APP_ROOT / "qml"))
+        source = '''
+    import QtQuick
+    import QtQuick.Controls
+    import QtQuick.Layouts
+    import QtQuick.Window
+    import "pages"
+    Window {
+        width: 1100; height: 760; visible: true
+        property string testRoute: "all"
+        ColumnLayout { anchors.fill: parent
+            Button { objectName: "backToFeatureList"; text: "返回"; visible: testRoute === "skills"; onClicked: testRoute = "all" }
+            Loader { Layout.fillWidth: true; Layout.fillHeight: true; sourceComponent: testRoute === "all" ? allPage : skillPage }
+        }
+        Component { id: allPage; AllFeaturesPage { onOpenSkills: testRoute = "skills" } }
+        Component { id: skillPage; PersonalSkillsPage { } }
+    }
+    '''
+        component = QQmlComponent(engine)
+        component.setData(source.encode("utf-8"), QUrl.fromLocalFile(str(APP_ROOT / "qml" / "skill-core02-test.qml")))
+        window = component.create()
+        if window is None:
+>           raise AssertionError("QML load failed: " + " | ".join(error.toString() for error in component.errors()))
+E           AssertionError: QML load failed: file:///<REPO_ROOT>/v2/app/qml/skill-core02-test.qml:14:48: Cannot assign to non-existent property "onOpenSkills"
+
+..\skill-core02-work-20261121\v2\app\tests\test_skill_core02.py:482: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_skill_core02.py::test_qml_workflow_card_create_select_preview_cancel_and_confirm_offscreen
+FAILED v2/app/tests/test_skill_core02.py::test_qml_device_template_call_generates_configuration_without_running_steps_offscreen
+2 failed, 19 passed in 8.81s
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 666, in _exitfunc
+    f()
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 666, in _exitfunc
+    f()
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>

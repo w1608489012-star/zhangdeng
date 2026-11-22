@@ -385,6 +385,7 @@ ApplicationWindow {
     Component { id: skillComponent; PersonalSkillsPage {} }
     Component { id: allComponent; AllFeaturesPage {
         onOpenFeature: function(route) { window.requestNavigate(route) }
+        onOpenSkills: window.requestNavigate("personal-skills")
         onOpenCommands: window.openCommandPalette()
     } }
 

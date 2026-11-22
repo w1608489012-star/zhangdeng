@@ -9,6 +9,7 @@ Item {
     id: root
     objectName: "allFeaturesPage"
     signal openFeature(string route)
+    signal openSkills()
     signal openCommands()
 
     readonly property var catalogGroups: FeatureCatalog.groups
@@ -200,14 +201,21 @@ Item {
                                     }
                                 }
                                 Button {
-                                    objectName: feature.route === "commands"
-                                        ? "featureAction_" + feature.id
-                                        : feature.route.length > 0 ? "featureAction_" + feature.id : ""
+                                    objectName: feature.id === "personal-skills"
+                                        ? "openPersonalSkills"
+                                        : feature.route === "commands"
+                                            ? "featureAction_" + feature.id
+                                            : feature.route.length > 0 ? "featureAction_" + feature.id : ""
                                     visible: feature.route.length > 0
                                     text: feature.route === "commands" ? "打开 Ctrl+K"
                                         : feature.route === "" ? "" : "打开页面"
                                     Layout.preferredWidth: 88
-                                    onClicked: root.activateFeature(feature)
+                                    onClicked: {
+                                        if (feature.id === "personal-skills")
+                                            root.openSkills()
+                                        else
+                                            root.activateFeature(feature)
+                                    }
                                 }
                                 Button {
                                     objectName: feature.route.length === 0 ? "featureAction_" + feature.id : ""
