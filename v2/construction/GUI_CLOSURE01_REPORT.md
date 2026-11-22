@@ -90,12 +90,32 @@ Core01 的首次清单核验发现本次扩展时把既有精确节点名替换�
 
 RED/GREEN 定向证据：
 
-- 初始 RED（7 项失败）：`v2/tools/evidence/ee01-20261121T123751513584Z-run.log`
-- 中间 RED（5 fail / 3 pass）：`v2/tools/evidence/ee01-20261121T124206076519Z-run.log`
-- 修正后激活行为仍失败的记录：`v2/tools/evidence/ee01-20261121T124546390861Z-run.log`
-- 初步 GREEN：`v2/tools/evidence/ee01-20261121T124618136841Z-run.log`
-- 最终 12 节点 GREEN：`v2/tools/evidence/ee01-20261121T125024120142Z-run.log` 与同时间摘要。
-- 本次复跑的 EE01 证据：GUI 12 项、Core01/Core02/FIX01、冒烟及静态范围的 `ee01-20261122T...` 日志/摘要；见上述表中的最新摘要文件。失败摘要没有被覆盖。
+| 阶段 | UTC 前缀 | 证据 | 结果 |
+|---|---|---|---|
+| 初始清单 RED | `ee01-20261121T123714886716Z` | `-collect.log`, `-summary.json` | 收集节点签名不匹配；未执行测试。 |
+| 初始定向 RED | `ee01-20261121T123751513584Z` | `-collect.log`, `-run.log`, `-summary.json` | 7 项失败。 |
+| 中间 RED | `ee01-20261121T124206076519Z` | `-collect.log`, `-run.log`, `-summary.json` | 5 fail / 3 pass。 |
+| 激活回调 RED | `ee01-20261121T124546390861Z` | `-collect.log`, `-run.log`, `-summary.json` | 目录激活行为尚未通过。 |
+| 初步 GREEN | `ee01-20261121T124618136841Z` | `-collect.log`, `-run.log`, `-summary.json` | 9 项通过。 |
+| 最终定向 GREEN | `ee01-20261121T125022729220Z` | `-collect.log`, `-summary.json` | 清单验证 12 项。 |
+| 最终定向 GREEN | `ee01-20261121T125024120142Z` | `-collect.log`, `-run.log`, `-summary.json` | 12 项通过。 |
+
+本次复跑的完整 EE01 原始收集日志、运行日志和 JSON 摘要均保留于 `v2/tools/evidence/`：
+
+| 范围 | 验证前缀 | 运行前缀 | 运行结论 |
+|---|---|---|---|
+| `gui_closure01` | `ee01-20261122T015416392530Z` | `ee01-20261122T015418584294Z` | 12 PASS。 |
+| `skill_core01` | `ee01-20261122T015423460945Z` | `ee01-20261122T015425273172Z` | 18 PASS / 1 FAIL / 1 SKIP。 |
+| `skill_core02` | `ee01-20261122T015437467344Z` | `ee01-20261122T015439127186Z` | 19 PASS / 2 FAIL。 |
+| `skill_visible_fix01` | `ee01-20261122T015451632386Z` | `ee01-20261122T015453206878Z` | 6 PASS。 |
+| `efficiency_smoke` | `ee01-20261122T015500791446Z` | `ee01-20261122T015502454666Z` | 15 PASS。 |
+| `v2_full`（仅静态） | `ee01-20261122T015606051935Z` | 不适用 | `STATIC_VERIFIED / NOT_RUN`。 |
+| `knowledge`（仅静态） | `ee01-20261122T015607185323Z` | 不适用 | `STATIC_VERIFIED / NOT_RUN`。 |
+| `app_security`（仅静态） | `ee01-20261122T015607580463Z` | 不适用 | `STATIC_VERIFIED / NOT_RUN`。 |
+| `v1_safe`（仅静态） | `ee01-20261122T015608020034Z` | 不适用 | `STATIC_VERIFIED / NOT_RUN`。 |
+| `v09_safe`（仅静态） | `ee01-20261122T015608695489Z` | 不适用 | `STATIC_VERIFIED / NOT_RUN`。 |
+
+同批的 `gui-closure01-postfix-regression-index.json` 和 `gui-closure01-static-verification-index.json` 是便于检索的范围索引；它们不替代各次原始日志和摘要。所有失败摘要均保留，没有覆盖或改写为通过。
 
 代码源文件 SHA-256（用于复核当前本地测试内容；最终 Git Blob 可由远端提交核验）：
 
