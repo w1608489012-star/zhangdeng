@@ -27,7 +27,7 @@
 ### 设备
 
 - 四个既有标签保持原标识和页面路由，等分标签宽度并允许两行标题。
-- 相关设备面板的辅助文字最小字号从 8/9 调整到 10 个逻辑像素；没有制造采样、健康结论或自检成功结果。
+- `DeviceLivePanel.qml` 与 `DeviceHealthPanel.qml` 的部分辅助文字从 9 调整到 10 个逻辑像素；趋势与自检面板和基线一致，本批未改。没有制造采样、健康结论或自检成功结果。
 
 ### 应用与窗口
 
@@ -45,8 +45,8 @@
 | #11 | 文件任务详情（对话框/详情） | `FilesPage.qml` 任务历史列表与详情 | 保留既有只读详情、计数、核验状态及收起入口；本批未改变核验状态机。详情跨条件/切页的真实窗口检查未运行。 |
 | #12 | 文件工具（页面） | `FilesPage.qml` 授权范围、条件、结果和分页 | 搜索操作改为响应式网格，授权范围及模式说明保留；隔离 QML 搜索和程序尺寸用例通过。真实目录不可用且未接入。 |
 | #7 | 设备档案中心（页面） | `DevicePage.qml` / `DeviceLivePanel.qml` | 四标签统一标题布局、辅助文字可读性提高；档案事实和新鲜度服务未修改。真实设备页未验。 |
-| #8 | 历史趋势分析（页面） | `DevicePage.qml` / `DeviceTrendsPanel.qml` | 趋势标签可换行、辅助文字字号统一；保留原时间轴/缺测/空档模型。当前仅有既有 offscreen 回归，不构成窗口验收。 |
-| #9 | 本地诊断（页面） | `DevicePage.qml` / `DeviceSelfCheckPanel.qml` | 标签标题和辅助文字布局统一；未运行真实诊断或导出。程序回归覆盖既有隔离范围；真实窗口未验。 |
+| #8 | 历史趋势分析（页面） | `DevicePage.qml` / `DeviceTrendsPanel.qml` | 标签标题换行；趋势面板代码与基线一致，未改时间轴或缺测逻辑。既有 offscreen 回归不构成窗口验收；真实窗口未验。 |
+| #9 | 本地诊断（页面） | `DevicePage.qml` / `DeviceSelfCheckPanel.qml` | 标签标题换行；自检面板代码与基线一致，本批未运行真实诊断或导出。真实窗口未验。 |
 | #13 | 健康问题确认（对话框） | `DeviceHealthPanel.qml` | 保留确认与取消原路径，辅助说明可读性提高；没有把确认说成故障修复。对话框本批未做真实窗口操作。 |
 | #14 | 故障与健康记录（页面） | `DeviceHealthPanel.qml` | 记录/问题状态与现有来源反馈保持；只调整辅助字号，没有改变记录业务。真实页面和焦点顺序未验。 |
 | #26 | 运行窗口与快速切换（页面） | `WindowSwitchPage.qml` 合成窗口列表 | 固定替身长标题/状态换行、操作区可换行；offscreen 点击与布局程序用例通过。真实 Windows 窗口切换未执行。 |
@@ -92,6 +92,8 @@
 
 `gui_closure02` 的 15 项包括 7 个本批界面合同测试、工作空间隔离保存回归、文件搜索/预览取消回归、设备趋势路由回归、应用离页保护回归、窗口替身选择与两个尺寸程序性几何用例。文件操作夹具为合成 FILE-LAB 数据；预览测试只预览并取消，没有执行重命名。窗口尺寸用例只设置 Qt 逻辑尺寸，不代表实际 Windows 屏幕渲染、DPI 或真实按键测试。
 
+清单保护核对：与父 Commit 对照，原 `approved_nodes.json` 中 10 个既有范围共 1,076 个节点全部逐项保留；新增 `gui_closure02` 的 15 个节点。五个 `static_only` 范围的节点数及集合未变化。GitHub compare 显示总计 38 个实际变更路径；JSON 文本行格式差异没有删除旧批准节点。
+
 最终原始运行日志及摘要分别保存在同 run ID 的 `v2/tools/evidence/ee01-<run-id>-run.log` 与 `...-summary.json`。`verify` 的节点清单、源码哈希及安全插件哈希记录在 `ee01-<verify-run-id>-summary.json`。`gui_closure02` 最终 verify/run ID 分别为 `20261122T033014673775Z` 和 `20261122T033020819030Z`。本报告引用的回归日志和摘要与提交源码相同。
 
 编译与静态检查：
@@ -111,9 +113,7 @@
 | `v2/app/qml/pages/FilesPage.qml` | `eb1d4d720404a9370b03cca9790b6f806951b91b93f660e2113a497a1e6ccc8a` |
 | `v2/app/qml/pages/DevicePage.qml` | `6a1c2c70d7a7d59defcef6108ee6c9409be0c9ec1601738cb8ebf530003447aa` |
 | `v2/app/qml/pages/DeviceLivePanel.qml` | `fc94073196a39db335c6b0df407ac8cec4542c698e6d19ab7a9e477e3723c620` |
-| `v2/app/qml/pages/DeviceTrendsPanel.qml` | `b89964c76195e2b281a448dc60580872979949ee4b70455d81835da9c9b06ce1` |
 | `v2/app/qml/pages/DeviceHealthPanel.qml` | `eda69d7166d50b25293ad09d47eb3f9837da54e3365737d2bd8b8f2f88d4adcd` |
-| `v2/app/qml/pages/DeviceSelfCheckPanel.qml` | `293a95b563550c44a75052aa767a4f60191740a8483921ed0b6782b2f8cc8197` |
 | `v2/app/qml/pages/AppsPage.qml` | `db1895cdb505948615888b0a3adf9d434cf0b491840ac8d6f485421c7cc97779` |
 | `v2/app/qml/pages/WindowSwitchPage.qml` | `795ddb7df661c21a86f6a6ca829885b21835f36c9eb329f302469a75501ee517` |
 | `v2/app/tests/test_gui_closure02.py` | `7c807772dd62e1cea5f387be7861aef08bf028d261b3957566eb9b12010ead35` |
@@ -146,4 +146,4 @@
 
 所有代码变更限定在本报告列出的 V2 QML、测试、安全测试清单及本报告/证据文件中。回退依据为指定父 Commit `824598c8486631755eca07e873ff4df50076631c`；在 GUI-02 分支撤销本批提交即可回到该基线，不应改写或强推其他分支。
 
-最终 Commit SHA 与 Tree SHA 以 `v2-gui-closure02` 远端 HEAD 的 GitHub 元数据为准；本报告本身与代码在同一个树中，故自身不内嵌其所在 Git Commit/Tree 的 SHA（否则会产生自引用哈希）。本轮交付消息同时报告核验后的完整 SHA。
+首个代码与证据提交：`a2cca3c887646c38bcc336a5c687f7809239c5f9`（Tree `bfecbc2368abff861a6e22fe36cc079101d87b0f`）。最终报告修订提交的 Commit/Tree 以远端分支 HEAD 元数据为准；报告本身不内嵌其所在 Commit/Tree SHA，避免自引用哈希。本轮交付消息同时报告核验后的最终完整 SHA。
