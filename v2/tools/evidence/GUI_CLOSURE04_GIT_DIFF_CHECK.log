@@ -1,0 +1,5 @@
+command: git diff --check
+status: BLOCKED
+exit_code: 129
+reason: this source export contains no .git metadata
+raw_error: warning: Not a git repository. Use --no-index to compare two paths outside a working tree

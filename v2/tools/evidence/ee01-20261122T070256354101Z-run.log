@@ -1,0 +1,133 @@
+....F.FF...F.                                                            [100%]
+================================== FAILURES ===================================
+__ test_automation_rule_draft_validation_and_cancel_never_claim_persistence ___
+
+qapp = <PySide6.QtGui.QGuiApplication(0x1a5e0f40b90) at 0x000001A5E1778F40>
+
+    def test_automation_rule_draft_validation_and_cancel_never_claim_persistence(qapp):
+        engine, _component, window = _window(qapp, "AutomationPage")
+        try:
+            page = _find(window, "automationCenterPage")
+            assert page.selectSection("editor")
+>           _type_into(window, _find(window, "automationRuleName"), "合成规则")
+
+v2\app\tests\test_gui_closure04.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+window = <PySide6.QtQuick.QQuickWindow(0x1a5e31427c0, visibility=QWindow::Hidden, flags=QFlags<Qt::WindowType>(Window), geometry=2,2 700x500) at 0x000001A5E1778D00>
+item = <PySide6.QtQuick.QQuickItem(0x1a5e3484df0, name="automationRuleName", parent=0x1a5e3482000, geometry=0,21 616x40) at 0x000001A5E1779100>
+value = '合成规则'
+
+    def _type_into(window, item, value: str):
+        item.forceActiveFocus()
+        QCoreApplication.processEvents()
+>       QTest.keyClicks(window, value)
+E       TypeError: 'PySide6.QtTest.QTest.keyClicks' called with wrong argument types:
+E         PySide6.QtTest.QTest.keyClicks(QQuickWindow, str)
+E       Supported signatures:
+E         PySide6.QtTest.QTest.keyClicks(widget: PySide6.QtWidgets.QWidget, sequence: str, /, modifier: PySide6.QtCore.Qt.KeyboardModifier = Instance(Qt.NoModifier), delay: int = -1)
+
+v2\app\tests\test_gui_closure04.py:90: TypeError
+_________ test_workflow_draft_order_preview_and_cancel_are_local_only _________
+
+qapp = <PySide6.QtGui.QGuiApplication(0x1a5e0f40b90) at 0x000001A5E1778F40>
+
+    def test_workflow_draft_order_preview_and_cancel_are_local_only(qapp):
+        engine, _component, window = _window(qapp, "WorkflowCenterPage")
+        try:
+            page = _find(window, "workflowCenterPage")
+            assert page.selectSection("editor")
+            before = list(page.property("draftSteps").toVariant())
+            _find(window, "workflowStepDown_0").click()
+            QCoreApplication.processEvents()
+            after = list(page.property("draftSteps").toVariant())
+            assert after == list(reversed(before))
+            _find(window, "openWorkflowDraftPreview").click()
+            QCoreApplication.processEvents()
+            assert bool(_find(window, "workflowDraftPreviewDialog").property("visible"))
+>           assert "不会生成配置" in str(_find(window, "workflowServiceNotice").property("text"))
+E           assert '不会生成配置' in '此页提供固定的本地工作流草稿与预览。当前没有连接通用工作流持久化、权限或运行服务；不会创建任务、批准、授权或执行步骤。'
+E            +  where '此页提供固定的本地工作流草稿与预览。当前没有连接通用工作流持久化、权限或运行服务；不会创建任务、批准、授权或执行步骤。' = str('此页提供固定的本地工作流草稿与预览。当前没有连接通用工作流持久化、权限或运行服务；不会创建任务、批准、授权或执行步骤。')
+E            +    where '此页提供固定的本地工作流草稿与预览。当前没有连接通用工作流持久化、权限或运行服务；不会创建任务、批准、授权或执行步骤。' = <built-in method property of PySide6.QtQuick.QQuickItem object at 0x000001A5E1AB1180>('text')
+E            +      where <built-in method property of PySide6.QtQuick.QQuickItem object at 0x000001A5E1AB1180> = <PySide6.QtQuick.QQuickItem(0x1a5e5a36080, name="workflowServiceNotice", parent=0x1a5e5c4e640, geometry=22,74 656x46) at 0x000001A5E1AB1180>.property
+E            +        where <PySide6.QtQuick.QQuickItem(0x1a5e5a36080, name="workflowServiceNotice", parent=0x1a5e5c4e640, geometry=22,74 656x46) at 0x000001A5E1AB1180> = _find(<PySide6.QtQuick.QQuickWindow(0x1a5e31437c0 active exposed, visibility=QWindow::Windowed, flags=QFlags<Qt::WindowType>(Window), geometry=2,2 700x500) at 0x000001A5E4010980>, 'workflowServiceNotice')
+
+v2\app\tests\test_gui_closure04.py:200: AssertionError
+____ test_coordination_separates_unavailable_evidence_from_scenario_draft _____
+
+qapp = <PySide6.QtGui.QGuiApplication(0x1a5e0f40b90) at 0x000001A5E1778F40>
+
+    def test_coordination_separates_unavailable_evidence_from_scenario_draft(qapp):
+        engine, _component, window = _window(qapp, "CoordinationPage")
+        try:
+            page = _find(window, "coordinationInsightsPage")
+            for section in ("tasks", "insights", "proactive", "scenarios"):
+                assert page.selectSection(section)
+                QCoreApplication.processEvents()
+                assert _find(window, "coordinationEvidenceStatus")
+            assert page.selectSection("scenario-editor")
+>           _type_into(window, _find(window, "scenarioDraftName"), "合成情境")
+
+v2\app\tests\test_gui_closure04.py:218: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+window = <PySide6.QtQuick.QQuickWindow(0x1a5e3141bc0, visibility=QWindow::Hidden, flags=QFlags<Qt::WindowType>(Window), geometry=2,2 700x500) at 0x000001A5E1B491C0>
+item = <PySide6.QtQuick.QQuickItem(0x1a5e5c59a40, name="scenarioDraftName", parent=0x1a5e5c5b750, geometry=0,20 96x40) at 0x000001A5E1B48140>
+value = '合成情境'
+
+    def _type_into(window, item, value: str):
+        item.forceActiveFocus()
+        QCoreApplication.processEvents()
+>       QTest.keyClicks(window, value)
+E       TypeError: 'PySide6.QtTest.QTest.keyClicks' called with wrong argument types:
+E         PySide6.QtTest.QTest.keyClicks(QQuickWindow, str)
+E       Supported signatures:
+E         PySide6.QtTest.QTest.keyClicks(widget: PySide6.QtWidgets.QWidget, sequence: str, /, modifier: PySide6.QtCore.Qt.KeyboardModifier = Instance(Qt.NoModifier), delay: int = -1)
+
+v2\app\tests\test_gui_closure04.py:90: TypeError
+________ test_favorites_add_reorder_remove_and_route_are_session_only _________
+
+qapp = <PySide6.QtGui.QGuiApplication(0x1a5e0f40b90) at 0x000001A5E1778F40>
+
+    def test_favorites_add_reorder_remove_and_route_are_session_only(qapp):
+        engine, _component, window = _window(qapp, "FavoritesPage")
+        try:
+            page = _find(window, "favoritesPage")
+            assert list(page.property("favoriteEntries").toVariant()) == []
+            _find(window, "openAddFavoriteDialog").click()
+            _find(window, "favoriteRouteChoice").setProperty("currentIndex", 1)
+            page.setProperty("selectedRoute", "workspace")
+            QCoreApplication.processEvents()
+            _find(window, "confirmAddFavorite").click()
+            QCoreApplication.processEvents()
+            assert len(list(page.property("favoriteEntries").toVariant())) == 1
+            _find(window, "openAddFavoriteDialog").click()
+            _find(window, "favoriteRouteChoice").setProperty("currentIndex", 2)
+            page.setProperty("selectedRoute", "files")
+            QCoreApplication.processEvents()
+            _find(window, "confirmAddFavorite").click()
+            QCoreApplication.processEvents()
+            assert len(list(page.property("favoriteEntries").toVariant())) == 2
+            page.moveFavorite(1, -1)
+            entries = list(page.property("favoriteEntries").toVariant())
+            assert entries[0]["route"] == "files"
+            routes = []
+            page.navigate.connect(routes.append)
+            _find(window, "openFavorite_0").click()
+            assert routes == ["files"]
+            page.removeFavorite(0)
+            assert len(list(page.property("favoriteEntries").toVariant())) == 1
+>           assert "本次会话" in str(_find(window, "favoritesSessionNotice").property("text"))
+E           assert '本次会话' in '选择、排序和移除只改变本次页面会话中的入口列表。当前尚无常用入口偏好存储；导航仍由统一守卫处理，不改变目标权限。'
+E            +  where '选择、排序和移除只改变本次页面会话中的入口列表。当前尚无常用入口偏好存储；导航仍由统一守卫处理，不改变目标权限。' = str('选择、排序和移除只改变本次页面会话中的入口列表。当前尚无常用入口偏好存储；导航仍由统一守卫处理，不改变目标权限。')
+E            +    where '选择、排序和移除只改变本次页面会话中的入口列表。当前尚无常用入口偏好存储；导航仍由统一守卫处理，不改变目标权限。' = <built-in method property of PySide6.QtQuick.QQuickItem object at 0x000001A5E1B6F940>('text')
+E            +      where <built-in method property of PySide6.QtQuick.QQuickItem object at 0x000001A5E1B6F940> = <PySide6.QtQuick.QQuickItem(0x1a5e6699a20, name="favoritesSessionNotice", parent=0x1a5e65c4a90, geometry=22,74 656x46) at 0x000001A5E1B6F940>.property
+E            +        where <PySide6.QtQuick.QQuickItem(0x1a5e6699a20, name="favoritesSessionNotice", parent=0x1a5e65c4a90, geometry=22,74 656x46) at 0x000001A5E1B6F940> = _find(<PySide6.QtQuick.QQuickWindow(0x1a5e65e29b0 active exposed, visibility=QWindow::Windowed, flags=QFlags<Qt::WindowType>(Window), geometry=2,2 700x500) at 0x000001A5E1B6F980>, 'favoritesSessionNotice')
+
+v2\app\tests\test_gui_closure04.py:310: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_gui_closure04.py::test_automation_rule_draft_validation_and_cancel_never_claim_persistence
+FAILED v2/app/tests/test_gui_closure04.py::test_workflow_draft_order_preview_and_cancel_are_local_only
+FAILED v2/app/tests/test_gui_closure04.py::test_coordination_separates_unavailable_evidence_from_scenario_draft
+FAILED v2/app/tests/test_gui_closure04.py::test_favorites_add_reorder_remove_and_route_are_session_only
+4 failed, 9 passed in 2.35s

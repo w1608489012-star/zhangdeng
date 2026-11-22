@@ -796,6 +796,6 @@ def test_skill_route_is_registered_and_not_a_workflow_route():
     assert shell.navigate("personal-skills")
     assert shell.currentPage == "personal-skills"
     source = (APP_ROOT / "qml" / "App.qml").read_text(encoding="utf-8")
-    assert 'shell.currentPage === "personal-skills"' in source
-    assert "workflow" not in source.casefold() or "工作流" in source
+    assert 'if (shell.currentPage === "personal-skills") return skillComponent' in source
+    assert 'if (shell.currentPage === "workflow-center") return workflowCenterComponent' in source
 

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261122T073336868647Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "verify",
+  "scope": "v1_safe",
+  "status": "STATIC_VERIFIED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": null,
+  "counts": {},
+  "collected_node_count": 0,
+  "durations_seconds": {},
+  "exit_code": 0,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {},
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "tests/test_g6b_win01_fix02_monitor_poll.py": "30a83c5a290c8d75bb4a145ec18a24d07a5542da3c66559e90c18a91c89f94f1",
+      "tests/test_sb005b_quick_commands.py": "377be570a2f187fdffc2d9fb139ee966310d5c766f18d4a76b1a73d67ecc9fec",
+      "tests/test_sb005c_fix01.py": "3edeb8f94dc186adb527b61ea0d32f5924606103d881f81d437714045b208a78",
+      "tests/test_sb005c_text.py": "5e2b8c0cd5a8050fc654495ef6d26ea457d020fa9fa8e8ac4c7fc2fa3ebacf12",
+      "tests/test_sb005d_diagnostics.py": "8ab70a836cff2a0b230b5ed56a5cbc655146519186be700737c7f8fc86187e10",
+      "tests/test_sb005e_navigation.py": "377b6f42e5693fc69812f5036e0f65c9b4c193faa163643717a0c313f1728f19",
+      "tests/test_sb007b_g3_personal_knowledge.py": "9e35998cb0a24080b89a1bbbb7950ed4b00dc0c41904975f3b7fea791a933bdc",
+      "tests/test_v02.py": "06a2ef3e8525e09e742d21b1412427db0b9b52f8b9625d23a20a5b4ff4044ebe",
+      "tests/test_v03a.py": "3793db9a902af8c8b7b58f3388092de5a4eb651c6bc68cc2f521fbf0b35defa0",
+      "tests/test_v03c.py": "e53eea304d904722c065c0b20f047551e61b0983cfd23de7a5b28cf5495d4e38",
+      "tests/test_v04a.py": "7d2d49c6b3fc9c7a198d9e97da14445ef0d32a3791b3b300395ae6c3df960c15",
+      "tests/test_v04c.py": "014e010e3f433ffb24ae2ca6b2c3b04387f6972d6ebc9b552348f5614d206aa9",
+      "tests/test_v05a.py": "3a585e1d846d080a5330a4fbef507dfe252788bad2e52f8a856722ff07734128",
+      "tests/test_v05a_fix01_win32_abi.py": "aa094d4a67f274f84e5d68cb63b4ea13890dae8d97c2d1ebab6b344de052628e"
+    },
+    "safety_plugin_sha256": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86",
+    "runner_sha256_canonical": "5c0fe6a02e02101ca31a7f78bc98a4ce0bd8dd8a56296a765bc2fa358cd308b7"
+  },
+  "evidence_files": {},
+  "expected_node_count": 277
+}

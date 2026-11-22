@@ -1,0 +1,5 @@
+GUI-CLOSURE04 evidence privacy scan
+files_scanned: 56 selected test logs and summaries plus build, inventory and Git diff check logs
+checks: drive-qualified paths, selected home-directory patterns, API-key, bearer, password and secret assignments
+matches: 0
+result: submitted evidence retains relative repository paths and sanitized interpreter marker only

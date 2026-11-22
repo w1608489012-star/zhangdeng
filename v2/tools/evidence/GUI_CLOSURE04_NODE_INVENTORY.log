@@ -1,0 +1,11 @@
+GUI-CLOSURE04 approved-node multiset comparison
+baseline_commit: 495a91c5aacdf956ad2f1626b53d3c5c401e6e49
+baseline_tree: 8d93e0c8e41295644557c2d5e3f5eda81962db6b
+parent_approved_nodes_blob: 6378419c0cd4d48f3822d5e4713acab7872f88ff
+parent_node_count: 1101
+current_node_count: 1114
+new_scope: gui_closure04 (13 exact nodes)
+removed_or_rewritten_parent_nodes: 0
+duplicate_or_unexpected_nodes: 0
+static_only_execute_permissions_changed: no
+comparison_method: exact multiset comparison by scope and full node string against GitHub parent blob

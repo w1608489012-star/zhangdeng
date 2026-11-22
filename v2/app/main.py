@@ -25,6 +25,8 @@ from application_catalog_bridge import ApplicationCatalogBridge
 from application_launch_preview_bridge import ApplicationLaunchPreviewBridge
 from application_execution_lab_bridge import ApplicationExecutionLabBridge
 from personal_knowledge_bridge import PersonalKnowledgeBridge
+from clipboard_read_bridge import ClipboardReadBridge
+from skill_catalog_bridge import SkillCatalogBridge
 
 
 def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = False,
@@ -159,6 +161,8 @@ def main() -> int:
             workspace_core.close()
             raise
     personal_knowledge = PersonalKnowledgeBridge(knowledge_adapter)
+    clipboard_reader = ClipboardReadBridge()
+    skill_catalog = SkillCatalogBridge()
     bridge.add_navigation_guard(
         lambda: not (
             bridge.currentPage == "personal-knowledge"
@@ -332,6 +336,8 @@ def main() -> int:
     engine.rootContext().setContextProperty("appExecution", app_execution_lab)
     engine.rootContext().setContextProperty("windowSwitchLab", window_switch_lab)
     engine.rootContext().setContextProperty("personalKnowledge", personal_knowledge)
+    engine.rootContext().setContextProperty("clipboardReader", clipboard_reader)
+    engine.rootContext().setContextProperty("skillCatalog", skill_catalog)
     engine.rootContext().setContextProperty("personalSkills", personal_skills)
     qml_path = Path(__file__).resolve().parent / "qml" / "App.qml"
     def close_resources() -> None:

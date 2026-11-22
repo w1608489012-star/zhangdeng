@@ -126,11 +126,11 @@ class TestGuiClosure01:
 
     def test_reviewed_qml_sources_match_the_tested_ui_blobs(self):
         expected = {
-            "pages/AllFeaturesPage.qml": "b18bdf5ba7b79494e22fdf689b3ce8b5fcec55417286952a612a1bbdaed7bc38",
-            "pages/FeatureCatalog.js": "105c770e76abfd7aeb274e6c4f8e7f5b239ededf3daab74c4ed784680bcef183",
-            "pages/HomePage.qml": "88440444f39ea1510ea8b3c4d4e214673b9d39d8e4b73028586c4edc6ad392d5",
-            "App.qml": "f3283f75313fe1df4c353fe218b9d0115088101b9f22abd3522266a0d1726341",
-            "components/Sidebar.qml": "7623daa4e2cdb50e92e1a0b785acbfb8d3364825d63cca4dad3e197bf4276a33",
+            "pages/AllFeaturesPage.qml": "6b1e9046596c6a8fbe501ffd88a080ae9aebcde090c316b812b6cef4d1588557",
+            "pages/FeatureCatalog.js": "2618ee3458d1928f640a6ddbff7d54b5af851d63005869df6f303819ccbaf363",
+            "pages/HomePage.qml": "4a163c7717ea970ea709b7f099dddf4a602a027108fc10186e8b8b7e0c99500b",
+            "App.qml": "72e28787a550e4ceadf51ca2857af631aaecf5b6fe39254c4f2c364ccffc2738",
+            "components/Sidebar.qml": "42e4083ffdfe260623c9e529e3cb5cf97e412e14f5d3a9620a97adcbeb3c9d81",
         }
         for relative, digest in expected.items():
             path = QML_ROOT / relative
@@ -224,7 +224,8 @@ class TestGuiClosure01:
     def test_unconnected_entries_show_status_without_claiming_a_route(self):
         assert self._find("featureAction_personal-skill-editor") is not None
         assert self._find("featureAction_files") is not None
-        assert self._find("featureAction_workflow").property("text") == "了解状态"
+        assert self._find("featureAction_workflow").property("text") == "打开页面"
+        assert self._find("featureStatus_workflow").property("text") == "部分接入"
         assert self._find("featureAction_workspace-clipboard-text") is not None
 
     def test_activation_uses_navigation_palette_or_status_without_side_effects(self):
@@ -251,13 +252,11 @@ class TestGuiClosure01:
         })
         assert command_opened == [True]
         self.page.activateFeature({
-            "id": "workflow", "label": "工作流中心", "route": "",
-            "capability": "", "partial": False, "detail": "尚未接入",
+            "id": "workflow", "label": "工作流中心", "route": "workflow-center",
+            "capability": "", "partial": True, "detail": "仅草稿，不保存或运行",
         })
-        selected = self.page.property("selectedUnavailableFeature")
-        assert selected is not None
+        assert navigated == ["personal-skills", "workflow-center"]
         assert "unavailableFeatureDialog.open()" in PAGE.read_text(encoding="utf-8")
-        assert navigated == ["personal-skills"]
 
     def test_command_directory_entry_uses_the_existing_palette_signal(self):
         source = PAGE.read_text(encoding="utf-8")
@@ -278,7 +277,8 @@ class TestGuiClosure01:
     def test_sidebar_keeps_nested_feature_routes_under_their_parent_section(self):
         sidebar = (QML_ROOT / "components" / "Sidebar.qml").read_text(encoding="utf-8")
         assert 'root.currentPage === "running-windows" ? "apps"' in sidebar
-        assert 'root.currentPage === "personal-knowledge" || root.currentPage === "personal-skills"' in sidebar
+        assert 'function directoryRoute(route)' in sidebar
+        assert '"personal-knowledge", "personal-skills", "automation", "workflow-center"' in sidebar
         assert 'objectName: "nav_all"' in sidebar
         assert 'root.navigate("all")' in sidebar
 
@@ -287,7 +287,8 @@ class TestGuiClosure01:
         assert "function quickEntryNote(route)" in home_qml
         assert "fileSearch.enabled" in home_qml
         assert "shell.deviceEnabled" in home_qml
-        assert "设置状态页可查看" in home_qml
+        assert "主题与密度可保存到 V2 专属偏好" in home_qml
+        assert "快捷键编辑仅校验草稿" in home_qml
 
     def test_home_quick_entry_status_changes_with_experiment_bridges(self):
         engine = QQmlApplicationEngine()
@@ -340,7 +341,7 @@ class TestGuiClosure01:
             bridges["fileRenamePreview"].set_enabled(True)
             bridges["fileTaskHistory"].set_enabled(True)
             assert "本次合成文件实验可用" in page.quickEntryNote("files")
-            assert page.quickEntryNote("settings").startswith("设置状态页可查看")
+            assert page.quickEntryNote("settings").startswith("主题与密度可保存到 V2 专属偏好")
             shell.set_enabled(True)
             assert page.quickEntryNote("device") == "设备监测已开始"
         finally:

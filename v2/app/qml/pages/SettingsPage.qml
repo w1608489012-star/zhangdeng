@@ -32,6 +32,16 @@ Item {
         { id: "advanced", label: "高级与恢复" }
     ]
 
+    function selectCategory(categoryId) {
+        for (var index = 0; index < categories.length; index++) {
+            if (categories[index].id === categoryId) {
+                selectedCategory = categoryId
+                return true
+            }
+        }
+        return false
+    }
+
     function modeName() {
         if (shell.sessionMode === "isolated_knowledgelab") return "私人资料隔离实验"
         if (shell.sessionMode === "isolated_skilllab") return "个人技能隔离实验"

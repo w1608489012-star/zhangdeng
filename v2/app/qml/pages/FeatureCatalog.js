@@ -9,16 +9,16 @@ var groups = [
             { id: "home", label: "本机工作台", kind: "页面", route: "home", capability: "", partial: false, detail: "查看当前会话状态与继续工作入口。" },
             { id: "navigation", label: "导航与功能目录", kind: "页面", route: "all", capability: "", partial: false, detail: "按稳定功能编号查看归属和当前接入状态。" },
             { id: "quick-commands", label: "快捷命令", kind: "面板", route: "commands", capability: "", partial: false, detail: "打开现有 Ctrl+K 本地命令面板。" },
-            { id: "quick-control", label: "快捷控制", kind: "面板", route: "", capability: "", partial: false, detail: "独立快捷控制面板尚未接入。" }
+            { id: "quick-control", label: "快捷控制", kind: "页面", route: "quick-control", capability: "", partial: true, detail: "复用现有页面导航与 Ctrl+K 命令面板；不增加命令解析器或执行权限。" }
         ]
     },
     {
         key: "workspace", title: "工作空间", subtitle: "配置编辑与启动前计划属于不同的显式操作。",
         items: [
             { id: "workspace-clipboard", label: "工作空间与剪贴板", kind: "页面 / 中心", route: "workspace", capability: "workspace", partial: true, detail: "工作空间配置页面已接入；剪贴板功能未接入。" },
-            { id: "workspace-clipboard-text", label: "剪贴板文本", kind: "标签", route: "", capability: "", partial: false, detail: "系统剪贴板读取与管理未接入。" },
-            { id: "workspace-favorite-add", label: "添加常用入口", kind: "对话框", route: "", capability: "", partial: false, detail: "常用入口保存与添加对话框未接入。" },
-            { id: "workspace-favorites", label: "常用入口", kind: "标签", route: "", capability: "", partial: false, detail: "个人常用入口列表未接入。" },
+            { id: "workspace-clipboard-text", label: "剪贴板文本", kind: "页面", route: "clipboard", capability: "", partial: true, detail: "仅在用户明确点击后读取一次纯文本；不监听、不写入或记录正文。" },
+            { id: "workspace-favorite-add", label: "添加常用入口", kind: "对话框", route: "favorites", section: "add", capability: "", partial: true, detail: "可添加当前会话常用入口；尚未持久化，不改变目标权限。" },
+            { id: "workspace-favorites", label: "常用入口", kind: "页面", route: "favorites", section: "list", capability: "", partial: true, detail: "支持本次会话内添加、排序、移除和导航；关闭后不保留。" },
             { id: "workspace-launch-preview", label: "工作空间启动前计划", kind: "对话框 / 预览", route: "workspace", capability: "plan", partial: true, detail: "只在显式计划实验中生成隔离预览；不会启动目标。" }
         ]
     },
@@ -47,7 +47,7 @@ var groups = [
             { id: "running-windows-workspaces", label: "工作空间运行视图", kind: "标签", route: "running-windows", capability: "windows", partial: true, detail: "显示固定替身运行状态，不启动未运行应用。" },
             { id: "skills-apps-tasks", label: "技能、应用与任务中心", kind: "页面 / 中心", route: "apps", capability: "apps", partial: true, detail: "目前只有受限的隔离应用登记与相关记录子集。" },
             { id: "skills-apps-tasks-apps", label: "应用登记", kind: "标签", route: "apps", capability: "apps", partial: true, detail: "仅使用不可运行的合成应用文件与隔离数据库。" },
-            { id: "skills-apps-tasks-skills", label: "应用中心内的技能目录", kind: "标签", route: "", capability: "", partial: false, detail: "通用技能目录未接入；个人技能卡由资料与技能模块管理。" },
+            { id: "skills-apps-tasks-skills", label: "通用技能目录", kind: "标签", route: "skills-catalog", capability: "", partial: true, detail: "只读展示随应用审核的内置技能声明；启用状态未知、执行资格未核验，不能从目录启动技能。" },
             { id: "skills-apps-tasks-tasks", label: "任务与权限记录中心", kind: "标签", route: "apps", capability: "apps", partial: true, detail: "只覆盖部分隔离应用/窗口事实；不是全局任务或权限中心。" }
         ]
     },
@@ -64,31 +64,31 @@ var groups = [
     {
         key: "automation_workflows", title: "自动化与工作流", subtitle: "本批只登记已有状态，不把启动前计划或技能卡配置生成当成自动化完成。",
         items: [
-            { id: "automation-rule-editor", label: "自动化规则编辑器", kind: "编辑器", route: "", capability: "", partial: false, detail: "规则编辑、草稿保护与保存未接入。" },
-            { id: "automation-rules", label: "自动化规则中心", kind: "页面", route: "", capability: "", partial: false, detail: "自动化规则管理未接入。" },
-            { id: "automation-rules-activity", label: "自动化活动记录", kind: "标签", route: "", capability: "", partial: false, detail: "规则活动记录页未接入。" },
-            { id: "automation-rules-runs", label: "自动化运行记录", kind: "标签", route: "", capability: "", partial: false, detail: "规则运行历史未接入。" },
-            { id: "automation-workspace-plan", label: "规则触发的工作空间计划", kind: "对话框 / 预览", route: "", capability: "", partial: false, detail: "规则触发计划尚未接入；不能以用户主动生成的计划代替。" },
-            { id: "workflow", label: "工作流中心", kind: "页面", route: "", capability: "", partial: false, detail: "工作流管理、编辑和执行中心未接入。" },
-            { id: "workflow-approval-preview", label: "工作流审批预览", kind: "对话框 / 预览", route: "", capability: "", partial: false, detail: "审批预览未接入；固定技能模板不代表通用工作流中心。" },
-            { id: "workflow-editor", label: "工作流编辑器", kind: "编辑器", route: "", capability: "", partial: false, detail: "通用工作流编辑器未接入。" }
+            { id: "automation-rule-editor", label: "自动化规则编辑器", kind: "编辑器", route: "automation", section: "editor", capability: "", partial: true, detail: "提供本地草稿与校验；规则保存、授权、启停和触发服务未接入。" },
+            { id: "automation-rules", label: "自动化规则中心", kind: "页面", route: "automation", section: "rules", capability: "", partial: true, detail: "规则目录显示服务未连接；可进入规则草稿，不会假报持久化记录。" },
+            { id: "automation-rules-activity", label: "自动化活动记录", kind: "标签", route: "automation", section: "activity", capability: "", partial: true, detail: "活动来源服务未接入；当前显示不可读取状态，不代表没有活动。" },
+            { id: "automation-rules-runs", label: "自动化运行记录", kind: "标签", route: "automation", section: "runs", capability: "", partial: true, detail: "运行历史服务未接入；不生成模拟运行记录。" },
+            { id: "automation-workspace-plan", label: "规则触发的工作空间计划", kind: "对话框 / 预览", route: "automation", section: "plan", capability: "", partial: true, detail: "规则触发链未接入；独立于用户主动生成的工作空间计划。" },
+            { id: "workflow", label: "工作流中心", kind: "页面", route: "workflow-center", section: "workflows", capability: "", partial: true, detail: "提供工作流草稿与只读状态说明；持久化、审批与运行服务未接入。" },
+            { id: "workflow-approval-preview", label: "工作流审批预览", kind: "对话框 / 预览", route: "workflow-center", section: "preview", capability: "", partial: true, detail: "仅预览当前本地草稿步骤；不是批准、授权或运行。" },
+            { id: "workflow-editor", label: "工作流编辑器", kind: "编辑器", route: "workflow-center", section: "editor", capability: "", partial: true, detail: "支持固定本地草稿步骤编辑与排序；不能保存或执行工作流。" }
         ]
     },
     {
         key: "coordination_suggestions", title: "协调与建议", subtitle: "安全守卫与建议记录不等于完整协调产品。",
         items: [
-            { id: "coordination", label: "任务协调", kind: "页面", route: "", capability: "", partial: true, detail: "已存在跨模块导航安全守卫；独立协调中心未接入。" },
-            { id: "insights", label: "情境建议", kind: "页面", route: "", capability: "", partial: false, detail: "情境建议页面与真实建议来源未接入。" },
-            { id: "proactive-coordination", label: "主动协调", kind: "页面", route: "", capability: "", partial: false, detail: "主动协调策略与页面未接入。" },
-            { id: "scenario-editor", label: "情境编辑器", kind: "编辑器", route: "", capability: "", partial: false, detail: "情境规则编辑未接入。" },
-            { id: "scenarios", label: "情境建议目录", kind: "页面", route: "", capability: "", partial: false, detail: "情境库与建议页面未接入。" }
+            { id: "coordination", label: "任务协调", kind: "页面", route: "coordination", section: "tasks", capability: "", partial: true, detail: "显示任务事实服务未接入状态；不把无数据描述为没有任务。" },
+            { id: "insights", label: "只读洞察", kind: "页面", route: "coordination", section: "insights", capability: "", partial: true, detail: "当前没有连接可核验的洞察来源；不制造诊断或推测事实。" },
+            { id: "proactive-coordination", label: "主动协调", kind: "页面", route: "coordination", section: "proactive", capability: "", partial: true, detail: "建议与确认/执行许可分离；主动协调服务尚未接入。" },
+            { id: "scenario-editor", label: "情境规则编辑器", kind: "编辑器", route: "coordination", section: "scenario-editor", capability: "", partial: true, detail: "支持可取消的本地情境草稿与校验；保存和触发服务未接入。" },
+            { id: "scenarios", label: "情境建议目录", kind: "页面", route: "coordination", section: "scenarios", capability: "", partial: true, detail: "目录数据未接入；草稿不会被显示为正式规则。" }
         ]
     },
     {
         key: "settings_management", title: "设置与管理", subtitle: "本基线保留设置状态入口；未接入的控制项不显示为可操作开关。",
         items: [
-            { id: "settings", label: "设置与状态", kind: "页面", route: "settings", capability: "", partial: true, detail: "当前为状态说明页；设置偏好与持久化不属于本分支基线。" },
-            { id: "settings-shortcut-editor", label: "快捷键编辑", kind: "对话框 / 编辑器", route: "", capability: "", partial: false, detail: "快捷键编辑器未接入；保留现有 Ctrl+K 入口。" }
+            { id: "settings", label: "设置与状态", kind: "页面", route: "settings", capability: "", partial: true, detail: "当前会话已接入主题、密度和快捷键草稿；未接入项会明确标注，不写入 V1 设置。" },
+            { id: "settings-shortcut-editor", label: "快捷键编辑", kind: "分类", route: "settings", settingsCategory: "shortcuts", capability: "", partial: true, detail: "打开设置中心的快捷键分类；支持格式与冲突校验，草稿不注册系统热键、不持久化。" }
         ]
     }
 ];

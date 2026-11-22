@@ -11,6 +11,8 @@ FIXTURE_PATH = Path(__file__).resolve().parents[1] / "data" / "shell_fixture.jso
 ROUTES = (
     "home", "device", "workspace", "files", "apps", "running-windows",
     "settings", "all", "personal-knowledge", "personal-skills",
+    "automation", "workflow-center", "coordination", "quick-control",
+    "skills-catalog", "clipboard", "favorites",
 )
 
 

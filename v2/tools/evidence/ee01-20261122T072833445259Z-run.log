@@ -1,0 +1,22 @@
+F............                                                            [100%]
+================================== FAILURES ===================================
+_ test_feature_catalog_routes_all_18_responsibilities_and_has_current_settings_claims _
+
+    def test_feature_catalog_routes_all_18_responsibilities_and_has_current_settings_claims():
+        source = (APP_ROOT / "qml/pages/FeatureCatalog.js").read_text(encoding="utf-8")
+        expected = {
+            "automation-rule-editor", "automation-rules", "automation-rules-activity",
+            "automation-rules-runs", "automation-workspace-plan", "workflow",
+            "workflow-approval-preview", "workflow-editor", "coordination", "insights",
+            "proactive-coordination", "scenario-editor", "scenarios", "quick-control",
+            "skills-apps-tasks-skills", "workspace-clipboard-text", "workspace-favorite-add",
+            "workspace-favorites",
+        }
+        assert all(f'id: "{item}"' in source for item in expected)
+>       assert 'id: "skills-apps-tasks-skills", label: "应用中心内的技能目录", kind: "标签", route: "skills-catalog"' in source
+E       assert 'id: "skills-apps-tasks-skills", label: "应用中心内的技能目录", kind: "标签", route: "skills-catalog"' in '.pragma library\n\n// Stable IDs mirror V2_COVERAGE01_43_UI_MATRIX.md. Groups organize entry points;\n// they do not ..."shortcuts", capability: "", partial: true, detail: "打开设置中心的快捷键分类；支持格式与冲突校验，草稿不注册系统热键、不持久化。" }\n        ]\n    }\n];\n'
+
+v2\app\tests\test_gui_closure04.py:99: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_gui_closure04.py::test_feature_catalog_routes_all_18_responsibilities_and_has_current_settings_claims
+1 failed, 12 passed in 2.10s

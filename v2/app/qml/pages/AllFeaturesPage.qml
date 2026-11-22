@@ -9,6 +9,8 @@ Item {
     id: root
     objectName: "allFeaturesPage"
     signal openFeature(string route)
+    signal openFeatureSection(string route, string section)
+    signal openSettingsCategory(string category)
     signal openSkills()
     signal openCommands()
 
@@ -75,12 +77,19 @@ Item {
     }
 
     function activateFeature(feature) {
+        if (feature.settingsCategory) {
+            root.openSettingsCategory(feature.settingsCategory)
+            return
+        }
         if (feature.route === "commands") {
             root.openCommands()
             return
         }
         if (feature.route.length > 0) {
-            root.openFeature(feature.route)
+            if (feature.section)
+                root.openFeatureSection(feature.route, feature.section)
+            else
+                root.openFeature(feature.route)
             return
         }
         selectedUnavailableFeature = feature

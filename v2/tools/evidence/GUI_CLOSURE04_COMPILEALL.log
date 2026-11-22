@@ -1,0 +1,6 @@
+command: <isolated-python-3.12.4> -m compileall -q v2/app v2/tools
+scope: application and tools source compile check
+exit_code: 
+0
+output:
+(no output; success)

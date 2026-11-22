@@ -1,0 +1,105 @@
+....F.FF.F.F.                                                            [100%]
+================================== FAILURES ===================================
+__ test_automation_rule_draft_validation_and_cancel_never_claim_persistence ___
+
+qapp = <PySide6.QtGui.QGuiApplication(0x29a3de205f0) at 0x0000029A3E622C40>
+
+    def test_automation_rule_draft_validation_and_cancel_never_claim_persistence(qapp):
+        engine, _component, window = _window(qapp, "AutomationPage")
+        try:
+            page = _find(window, "automationCenterPage")
+            assert page.selectSection("editor")
+            _find(window, "automationRuleName").setProperty("text", "合成规则")
+            _find(window, "automationRuleCondition").setProperty("text", "仅本地草稿")
+            _find(window, "validateAutomationRuleDraft").click()
+            QCoreApplication.processEvents()
+>           assert "未接入" in str(_find(window, "automationRuleDraftStatus").property("text"))
+E           assert '未接入' in '请填写规则名称和条件；没有保存或触发规则。'
+E            +  where '请填写规则名称和条件；没有保存或触发规则。' = str('请填写规则名称和条件；没有保存或触发规则。')
+E            +    where '请填写规则名称和条件；没有保存或触发规则。' = <built-in method property of PySide6.QtQuick.QQuickItem object at 0x0000029A4051F280>('text')
+E            +      where <built-in method property of PySide6.QtQuick.QQuickItem object at 0x0000029A4051F280> = <PySide6.QtQuick.QQuickItem(0x29a46f6d140, name="automationRuleDraftStatus", parent=0x29a46f6ed60, geometry=0,228 616x12) at 0x0000029A4051F280>.property
+E            +        where <PySide6.QtQuick.QQuickItem(0x29a46f6d140, name="automationRuleDraftStatus", parent=0x29a46f6ed60, geometry=0,228 616x12) at 0x0000029A4051F280> = _find(<PySide6.QtQuick.QQuickWindow(0x29a46daa980 active exposed, visibility=QWindow::Windowed, flags=QFlags<Qt::WindowType>(Window), geometry=2,2 700x500) at 0x0000029A3D991F40>, 'automationRuleDraftStatus')
+
+v2\app\tests\test_gui_closure04.py:155: AssertionError
+_________ test_workflow_draft_order_preview_and_cancel_are_local_only _________
+
+qapp = <PySide6.QtGui.QGuiApplication(0x29a3de205f0) at 0x0000029A3E622C40>
+
+    def test_workflow_draft_order_preview_and_cancel_are_local_only(qapp):
+        engine, _component, window = _window(qapp, "WorkflowCenterPage")
+        try:
+            page = _find(window, "workflowCenterPage")
+            assert page.selectSection("editor")
+>           before = list(page.property("draftSteps"))
+E           TypeError: 'PySide6.QtQml.QJSValue' object is not iterable
+
+v2\app\tests\test_gui_closure04.py:184: TypeError
+____ test_coordination_separates_unavailable_evidence_from_scenario_draft _____
+
+qapp = <PySide6.QtGui.QGuiApplication(0x29a3de205f0) at 0x0000029A3E622C40>
+
+    def test_coordination_separates_unavailable_evidence_from_scenario_draft(qapp):
+        engine, _component, window = _window(qapp, "CoordinationPage")
+        try:
+            page = _find(window, "coordinationInsightsPage")
+            for section in ("tasks", "insights", "proactive", "scenarios"):
+                assert page.selectSection(section)
+                QCoreApplication.processEvents()
+                assert _find(window, "coordinationEvidenceStatus")
+            assert page.selectSection("scenario-editor")
+            _find(window, "scenarioDraftName").setProperty("text", "合成情境")
+            _find(window, "scenarioDraftCondition").setProperty("text", "状态条件草稿")
+            _find(window, "scenarioDraftSuggestion").setProperty("text", "建议草稿")
+            _find(window, "validateScenarioDraft").click()
+            QCoreApplication.processEvents()
+>           assert "没有已连接" in str(_find(window, "scenarioDraftStatus").property("text"))
+E           assert '没有已连接' in '请填写名称、条件和建议内容；草稿未保存或触发。'
+E            +  where '请填写名称、条件和建议内容；草稿未保存或触发。' = str('请填写名称、条件和建议内容；草稿未保存或触发。')
+E            +    where '请填写名称、条件和建议内容；草稿未保存或触发。' = <built-in method property of PySide6.QtQuick.QQuickItem object at 0x0000029A4D4DB480>('text')
+E            +      where <built-in method property of PySide6.QtQuick.QQuickItem object at 0x0000029A4D4DB480> = <PySide6.QtQuick.QQuickItem(0x29a46f625b0, name="scenarioDraftStatus", parent=0x29a46f635a0, geometry=0,234 616x12) at 0x0000029A4D4DB480>.property
+E            +        where <PySide6.QtQuick.QQuickItem(0x29a46f625b0, name="scenarioDraftStatus", parent=0x29a46f635a0, geometry=0,234 616x12) at 0x0000029A4D4DB480> = _find(<PySide6.QtQuick.QQuickWindow(0x29a4722ae70 active exposed, visibility=QWindow::Windowed, flags=QFlags<Qt::WindowType>(Window), geometry=2,2 700x500) at 0x0000029A4D4D8AC0>, 'scenarioDraftStatus')
+
+v2\app\tests\test_gui_closure04.py:215: AssertionError
+_ test_generic_skill_catalog_uses_v1_declarations_and_never_offers_execution __
+
+qapp = <PySide6.QtGui.QGuiApplication(0x29a3de205f0) at 0x0000029A3E622C40>
+
+    def test_generic_skill_catalog_uses_v1_declarations_and_never_offers_execution(qapp):
+        from skill_catalog_bridge import SkillCatalogBridge
+    
+        bridge = SkillCatalogBridge()
+        items = bridge.items
+        assert len(items) == 9
+        assert any(item["skill_id"] == "workflow.engine" for item in items)
+        assert all(item["source"] and item["permissions"] for item in items)
+        assert all("未知" in item["enabled_status"] and "不可" in item["execution_eligibility"] for item in items)
+        engine, _component, window = _window(qapp, "SkillsCatalogPage", skill_catalog=bridge)
+        try:
+            assert _find(window, "genericSkill_workflow.engine")
+>           assert "不可从本目录启动" in str(_find(window, "skillsCatalogNotice").property("text"))
+E           assert '不可从本目录启动' in '此目录显示应用随附的技能声明，不代表技能已启用或具备执行资格。当前页面只读；个人技能卡由另一模块管理，本目录不能启动任意技能。'
+E            +  where '此目录显示应用随附的技能声明，不代表技能已启用或具备执行资格。当前页面只读；个人技能卡由另一模块管理，本目录不能启动任意技能。' = str('此目录显示应用随附的技能声明，不代表技能已启用或具备执行资格。当前页面只读；个人技能卡由另一模块管理，本目录不能启动任意技能。')
+E            +    where '此目录显示应用随附的技能声明，不代表技能已启用或具备执行资格。当前页面只读；个人技能卡由另一模块管理，本目录不能启动任意技能。' = <built-in method property of PySide6.QtQuick.QQuickItem object at 0x0000029A4D4FED40>('text')
+E            +      where <built-in method property of PySide6.QtQuick.QQuickItem object at 0x0000029A4D4FED40> = <PySide6.QtQuick.QQuickItem(0x29a4ed64e30, name="skillsCatalogNotice", parent=0x29a4ef4a2d0, geometry=22,74 656x46) at 0x0000029A4D4FED40>.property
+E            +        where <PySide6.QtQuick.QQuickItem(0x29a4ed64e30, name="skillsCatalogNotice", parent=0x29a4ef4a2d0, geometry=22,74 656x46) at 0x0000029A4D4FED40> = _find(<PySide6.QtQuick.QQuickWindow(0x29a401331d0 active exposed, visibility=QWindow::Windowed, flags=QFlags<Qt::WindowType>(Window), geometry=2,2 700x500) at 0x0000029A4D4FDD80>, 'skillsCatalogNotice')
+
+v2\app\tests\test_gui_closure04.py:252: AssertionError
+________ test_favorites_add_reorder_remove_and_route_are_session_only _________
+
+qapp = <PySide6.QtGui.QGuiApplication(0x29a3de205f0) at 0x0000029A3E622C40>
+
+    def test_favorites_add_reorder_remove_and_route_are_session_only(qapp):
+        engine, _component, window = _window(qapp, "FavoritesPage")
+        try:
+            page = _find(window, "favoritesPage")
+>           assert list(page.property("favoriteEntries")) == []
+E           TypeError: 'PySide6.QtQml.QJSValue' object is not iterable
+
+v2\app\tests\test_gui_closure04.py:278: TypeError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_gui_closure04.py::test_automation_rule_draft_validation_and_cancel_never_claim_persistence
+FAILED v2/app/tests/test_gui_closure04.py::test_workflow_draft_order_preview_and_cancel_are_local_only
+FAILED v2/app/tests/test_gui_closure04.py::test_coordination_separates_unavailable_evidence_from_scenario_draft
+FAILED v2/app/tests/test_gui_closure04.py::test_generic_skill_catalog_uses_v1_declarations_and_never_offers_execution
+FAILED v2/app/tests/test_gui_closure04.py::test_favorites_add_reorder_remove_and_route_are_session_only
+5 failed, 8 passed in 2.46s

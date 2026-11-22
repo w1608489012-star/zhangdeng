@@ -26,6 +26,8 @@ ApplicationWindow {
     property string lastPageSeen: ""
     property string pendingKnowledgeRoute: ""
     property bool pendingKnowledgeClose: false
+    property string pendingPageSectionRoute: ""
+    property string pendingPageSection: ""
 
     Component.onCompleted: {
         if (typeof preferences !== "undefined" && preferences) {
@@ -50,22 +52,58 @@ ApplicationWindow {
     function requestNavigate(route) {
         if (shell.currentPage === "personal-knowledge" && knowledgeBridge
                 && knowledgeBridge.unresolved)
-            return
+            return false
         if (shell.currentPage === "personal-skills" && skillBridge && skillBridge.unresolved)
-            return
+            return false
         if (shell.currentPage === "personal-knowledge" && knowledgeBridge
                 && knowledgeBridge.busy) {
             knowledgeBridge.cancelIndexBuild()
-            return
+            return false
         }
         if (shell.currentPage === "personal-knowledge" && knowledgeBridge
                 && knowledgeBridge.enabled && knowledgeBridge.dirty) {
             pendingKnowledgeRoute = route
             pendingKnowledgeClose = false
             unsavedKnowledgeLeave.open()
-            return
+            return false
         }
-        shell.navigate(route)
+        return shell.navigate(route)
+    }
+
+    function requestPageSection(route, section) {
+        if (shell.currentPage === route) {
+            const current = pageLoader.item
+            return Boolean(current && current.selectSection && current.selectSection(section))
+        }
+        pendingPageSectionRoute = route
+        pendingPageSection = section
+        if (!requestNavigate(route)) {
+            // A dirty private note opens a confirmation dialog and keeps the
+            // requested destination for its explicit follow-up navigation.
+            if (pendingKnowledgeRoute !== route) {
+                pendingPageSectionRoute = ""
+                pendingPageSection = ""
+            }
+            return false
+        }
+        return true
+    }
+
+    function requestSettingsCategory(category) {
+        if (shell.currentPage === "settings") {
+            const current = pageLoader.item
+            return Boolean(current && current.selectCategory && current.selectCategory(category))
+        }
+        pendingPageSectionRoute = "settings"
+        pendingPageSection = category
+        if (!requestNavigate("settings")) {
+            if (pendingKnowledgeRoute !== "settings") {
+                pendingPageSectionRoute = ""
+                pendingPageSection = ""
+            }
+            return false
+        }
+        return true
     }
 
     function syncKnowledgeLifecycle() {
@@ -227,7 +265,16 @@ ApplicationWindow {
             wrapMode: Text.Wrap
         }
         footer: RowLayout {
-            Button { text: "继续编辑"; onClicked: unsavedKnowledgeLeave.close() }
+            Button {
+                text: "继续编辑"
+                onClicked: {
+                    pendingKnowledgeRoute = ""
+                    pendingKnowledgeClose = false
+                    pendingPageSectionRoute = ""
+                    pendingPageSection = ""
+                    unsavedKnowledgeLeave.close()
+                }
+            }
             Item { Layout.fillWidth: true }
             Button {
                 text: pendingKnowledgeClose ? "放弃草稿并关闭" : "放弃并离开"
@@ -355,9 +402,25 @@ ApplicationWindow {
                     if (shell.currentPage === "running-windows") return windowSwitchComponent
                     if (shell.currentPage === "personal-knowledge") return knowledgeComponent
                     if (shell.currentPage === "personal-skills") return skillComponent
+                    if (shell.currentPage === "automation") return automationComponent
+                    if (shell.currentPage === "workflow-center") return workflowCenterComponent
+                    if (shell.currentPage === "coordination") return coordinationComponent
+                    if (shell.currentPage === "quick-control") return quickControlComponent
+                    if (shell.currentPage === "skills-catalog") return skillsCatalogComponent
+                    if (shell.currentPage === "clipboard") return clipboardComponent
+                    if (shell.currentPage === "favorites") return favoritesComponent
                     return allComponent
                 }
                 onLoaded: {
+                    if (window.pendingPageSectionRoute === shell.currentPage
+                            && window.pendingPageSection.length > 0 && item) {
+                        if (item.selectSection)
+                            item.selectSection(window.pendingPageSection)
+                        else if (shell.currentPage === "settings" && item.selectCategory)
+                            item.selectCategory(window.pendingPageSection)
+                        window.pendingPageSectionRoute = ""
+                        window.pendingPageSection = ""
+                    }
                     window.syncDevicePageLifecycle()
                     if (typeof appCatalog !== "undefined")
                         appCatalog.setPageActive(shell.currentPage === "apps")
@@ -387,8 +450,20 @@ ApplicationWindow {
     Component { id: windowSwitchComponent; WindowSwitchPage {} }
     Component { id: knowledgeComponent; PersonalKnowledgePage {} }
     Component { id: skillComponent; PersonalSkillsPage {} }
+    Component { id: automationComponent; AutomationPage { onNavigate: function(route) { window.requestNavigate(route) } } }
+    Component { id: workflowCenterComponent; WorkflowCenterPage { onNavigate: function(route) { window.requestNavigate(route) } } }
+    Component { id: coordinationComponent; CoordinationPage { onNavigate: function(route) { window.requestNavigate(route) } } }
+    Component { id: quickControlComponent; QuickControlPage {
+        onNavigate: function(route) { window.requestNavigate(route) }
+        onOpenCommands: window.openCommandPalette()
+    } }
+    Component { id: skillsCatalogComponent; SkillsCatalogPage { onNavigate: function(route) { window.requestNavigate(route) } } }
+    Component { id: clipboardComponent; ClipboardPage { onNavigate: function(route) { window.requestNavigate(route) } } }
+    Component { id: favoritesComponent; FavoritesPage { onNavigate: function(route) { window.requestNavigate(route) } } }
     Component { id: allComponent; AllFeaturesPage {
         onOpenFeature: function(route) { window.requestNavigate(route) }
+        onOpenFeatureSection: function(route, section) { window.requestPageSection(route, section) }
+        onOpenSettingsCategory: function(category) { window.requestSettingsCategory(category) }
         onOpenSkills: window.requestNavigate("personal-skills")
         onOpenCommands: window.openCommandPalette()
     } }

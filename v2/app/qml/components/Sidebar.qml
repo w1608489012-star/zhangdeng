@@ -9,6 +9,10 @@ Rectangle {
     property string modeLabel: "演示数据"
     property string modeNotice: "内存中的合成示例"
     signal navigate(string route)
+    function directoryRoute(route) {
+        return ["personal-knowledge", "personal-skills", "automation", "workflow-center",
+            "coordination", "quick-control", "skills-catalog", "clipboard", "favorites"].indexOf(route) >= 0
+    }
     color: Theme.Palette.surface
     border.color: Theme.Palette.borderSoft
     border.width: 1
@@ -71,7 +75,7 @@ Rectangle {
                 Layout.preferredHeight: 39
                 text: label
                 highlighted: (root.currentPage === "running-windows" ? "apps"
-                    : ((root.currentPage === "personal-knowledge" || root.currentPage === "personal-skills") ? "all" : root.currentPage)) === route
+                    : (root.directoryRoute(root.currentPage) ? "all" : root.currentPage)) === route
                 leftPadding: 12
                 rightPadding: 10
                 font.pixelSize: 13
@@ -105,7 +109,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 39
             text: "▧  全部功能"
-            highlighted: root.currentPage === "all"
+            highlighted: root.currentPage === "all" || root.directoryRoute(root.currentPage)
             leftPadding: 12
             contentItem: Label {
                 text: parent.text

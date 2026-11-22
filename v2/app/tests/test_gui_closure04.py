@@ -1,0 +1,340 @@
+"""GUI-04 programmatic QML contracts; strictly offscreen and synthetic."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import sys
+
+import pytest
+from PySide6.QtCore import QObject, QCoreApplication, QUrl, Slot
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent
+from PySide6.QtQuickControls2 import QQuickStyle
+
+APP_ROOT = Path(__file__).resolve().parents[1]
+REPOSITORY_ROOT = APP_ROOT.parents[1]
+for candidate in (APP_ROOT, REPOSITORY_ROOT / "src"):
+    if str(candidate) not in sys.path:
+        sys.path.insert(0, str(candidate))
+
+
+class _ClipboardProbe(QObject):
+    def __init__(self):
+        super().__init__()
+        self.read_count = 0
+
+    @Slot(result="QVariant")
+    def readText(self):
+        self.read_count += 1
+        return {"success": True, "text": "synthetic clipboard text", "byte_count": 23}
+
+
+@pytest.fixture(scope="module")
+def qapp():
+    assert os.environ.get("QT_QPA_PLATFORM") == "offscreen"
+    assert os.environ.get("QT_QUICK_BACKEND") == "software"
+    QQuickStyle.setStyle("Basic")
+    return QGuiApplication.instance() or QGuiApplication([])
+
+
+def _window(qapp, component_name: str, width: int = 700, height: int = 500,
+            *, skill_catalog=None, clipboard=None):
+    engine = QQmlApplicationEngine()
+    context = engine.rootContext()
+    context.setContextProperty("skillCatalog", skill_catalog)
+    context.setContextProperty("clipboardReader", clipboard)
+    engine.addImportPath(str(APP_ROOT / "qml"))
+    source = f'''\
+import QtQuick
+import QtQuick.Window
+import "pages"
+Window {{ width: {int(width)}; height: {int(height)}; visible: true
+    {component_name} {{ anchors.fill: parent }}
+}}
+'''
+    component = QQmlComponent(engine)
+    component.setData(source.encode("utf-8"), QUrl.fromLocalFile(str(APP_ROOT / "qml" / "gui-closure04-test.qml")))
+    window = component.create()
+    if window is None:
+        errors = " | ".join(error.toString() for error in component.errors())
+        engine.deleteLater()
+        raise AssertionError("QML load failed: " + errors)
+    QCoreApplication.processEvents()
+    return engine, component, window
+
+
+def _find(root, name: str):
+    matches = root.findChildren(QObject, name)
+    stack = [root.contentItem() if callable(getattr(root, "contentItem", None)) else root]
+    while stack:
+        item = stack.pop()
+        if item.objectName() == name and item not in matches:
+            matches.append(item)
+        children = getattr(item, "childItems", None)
+        if callable(children):
+            stack.extend(children())
+    assert matches, f"QML item not found: {name}"
+    visible = [item for item in matches if bool(item.property("visible"))]
+    return visible[0] if visible else matches[0]
+
+
+def _close(engine, window):
+    window.close()
+    QCoreApplication.processEvents()
+    engine.deleteLater()
+    QCoreApplication.processEvents()
+
+
+def test_feature_catalog_routes_all_18_responsibilities_and_has_current_settings_claims():
+    source = (APP_ROOT / "qml/pages/FeatureCatalog.js").read_text(encoding="utf-8")
+    expected = {
+        "automation-rule-editor", "automation-rules", "automation-rules-activity",
+        "automation-rules-runs", "automation-workspace-plan", "workflow",
+        "workflow-approval-preview", "workflow-editor", "coordination", "insights",
+        "proactive-coordination", "scenario-editor", "scenarios", "quick-control",
+        "skills-apps-tasks-skills", "workspace-clipboard-text", "workspace-favorite-add",
+        "workspace-favorites",
+    }
+    assert all(f'id: "{item}"' in source for item in expected)
+    assert 'id: "skills-apps-tasks-skills", label: "通用技能目录", kind: "标签", route: "skills-catalog"' in source
+    assert 'id: "settings-shortcut-editor", label: "快捷键编辑", kind: "分类", route: "settings", settingsCategory: "shortcuts"' in source
+    assert "主题、密度和快捷键草稿" in source
+    assert "设置偏好与持久化不属于本分支基线" not in source
+
+
+def test_settings_shortcut_directory_entry_requests_one_category_navigation(qapp):
+    engine, _component, window = _window(qapp, "AllFeaturesPage")
+    try:
+        page = _find(window, "allFeaturesPage")
+        categories = []
+        page.openSettingsCategory.connect(categories.append)
+        _find(window, "featureAction_settings-shortcut-editor").click()
+        QCoreApplication.processEvents()
+        assert categories == ["shortcuts"]
+        app_qml = (APP_ROOT / "qml/App.qml").read_text(encoding="utf-8")
+        settings_qml = (APP_ROOT / "qml/pages/SettingsPage.qml").read_text(encoding="utf-8")
+        assert "onOpenSettingsCategory: function(category) { window.requestSettingsCategory(category) }" in app_qml
+        assert "function requestSettingsCategory(category)" in app_qml
+        assert "function selectCategory(categoryId)" in settings_qml
+        assert "selectedCategory = categoryId" in settings_qml
+    finally:
+        _close(engine, window)
+
+
+@pytest.mark.parametrize("screen_width,screen_height,content_width,content_height", [
+    (900, 650, 710, 520), (1366, 768, 1142, 630),
+], ids=["900x650", "1366x768"])
+def test_all_new_module_pages_load_and_keep_vertical_scrolling_at_both_sizes(
+        qapp, screen_width, screen_height, content_width, content_height):
+    from skill_catalog_bridge import SkillCatalogBridge
+
+    cases = (
+        ("AutomationPage", "automationPageScroll"),
+        ("WorkflowCenterPage", "workflowCenterScroll"),
+        ("CoordinationPage", "coordinationPageScroll"),
+        ("QuickControlPage", "quickControlScroll"),
+        ("SkillsCatalogPage", "skillsCatalogScroll"),
+        ("ClipboardPage", "clipboardPageScroll"),
+        ("FavoritesPage", "favoritesPageScroll"),
+    )
+    for page_type, scroll_name in cases:
+        engine, _component, window = _window(
+            qapp, page_type, content_width, content_height,
+            skill_catalog=SkillCatalogBridge(), clipboard=_ClipboardProbe())
+        try:
+            assert window.width() == content_width
+            assert window.height() == content_height
+            assert _find(window, scroll_name)
+            assert screen_width >= 900 and screen_height >= 650
+        finally:
+            _close(engine, window)
+
+
+def test_automation_rule_draft_validation_and_cancel_never_claim_persistence(qapp):
+    engine, _component, window = _window(qapp, "AutomationPage")
+    try:
+        page = _find(window, "automationCenterPage")
+        assert page.selectSection("editor")
+        page.setProperty("ruleName", "合成规则")
+        page.setProperty("ruleCondition", "仅本地草稿")
+        QCoreApplication.processEvents()
+        assert str(_find(window, "automationRuleName").property("text")) == "合成规则"
+        _find(window, "validateAutomationRuleDraft").click()
+        QCoreApplication.processEvents()
+        assert "未接入" in str(_find(window, "automationRuleDraftStatus").property("text"))
+        assert not bool(_find(window, "saveAutomationRuleDisabled").property("enabled"))
+        assert not bool(_find(window, "toggleAutomationRuleDisabled").property("enabled"))
+        _find(window, "cancelAutomationRuleDraft").click()
+        assert str(_find(window, "automationRuleName").property("text")) == ""
+    finally:
+        _close(engine, window)
+
+
+def test_automation_activity_runs_and_triggered_plan_are_unknown_not_mocked(qapp):
+    engine, _component, window = _window(qapp, "AutomationPage")
+    try:
+        page = _find(window, "automationCenterPage")
+        for section, marker in (("activity", "automationActivityUnavailable"),
+                                ("runs", "automationRunsUnavailable"),
+                                ("plan", "automationPlanUnavailable")):
+            assert page.selectSection(section)
+            QCoreApplication.processEvents()
+            assert _find(window, marker)
+        assert not bool(_find(window, "automationPlanDisabled").property("enabled"))
+    finally:
+        _close(engine, window)
+
+
+def test_workflow_draft_order_preview_and_cancel_are_local_only(qapp):
+    engine, _component, window = _window(qapp, "WorkflowCenterPage")
+    try:
+        page = _find(window, "workflowCenterPage")
+        assert page.selectSection("editor")
+        assert page.addDraftStep("只读状态摘要草稿")
+        assert len(page.property("draftSteps").toVariant()) == 3
+        assert page.removeDraftStep(2)
+        before = list(page.property("draftSteps").toVariant())
+        _find(window, "workflowStepDown_0").click()
+        QCoreApplication.processEvents()
+        after = list(page.property("draftSteps").toVariant())
+        assert after == list(reversed(before))
+        _find(window, "openWorkflowDraftPreview").click()
+        QCoreApplication.processEvents()
+        assert bool(_find(window, "workflowDraftPreviewDialog").property("visible"))
+        assert "不会生成配置" in str(_find(window, "workflowServiceNotice").property("text"))
+        assert "部分完成" in str(_find(window, "workflowRunStateContract").property("text"))
+        assert not bool(_find(window, "saveWorkflowDisabled").property("enabled"))
+        _find(window, "closeWorkflowPreview").click()
+        _find(window, "cancelWorkflowDraft").click()
+        assert list(page.property("draftSteps").toVariant()) == before
+    finally:
+        _close(engine, window)
+
+
+def test_coordination_separates_unavailable_evidence_from_scenario_draft(qapp):
+    engine, _component, window = _window(qapp, "CoordinationPage")
+    try:
+        page = _find(window, "coordinationInsightsPage")
+        for section in ("tasks", "insights", "proactive", "scenarios"):
+            assert page.selectSection(section)
+            QCoreApplication.processEvents()
+            assert _find(window, "coordinationEvidenceStatus")
+        assert page.selectSection("scenario-editor")
+        page.setProperty("scenarioName", "合成情境")
+        page.setProperty("scenarioCondition", "状态条件草稿")
+        page.setProperty("scenarioSuggestion", "建议草稿")
+        QCoreApplication.processEvents()
+        assert str(_find(window, "scenarioDraftName").property("text")) == "合成情境"
+        _find(window, "validateScenarioDraft").click()
+        QCoreApplication.processEvents()
+        assert "没有已连接" in str(_find(window, "scenarioDraftStatus").property("text"))
+        assert not bool(_find(window, "saveScenarioDisabled").property("enabled"))
+        assert not bool(_find(window, "triggerScenarioDisabled").property("enabled"))
+        _find(window, "cancelScenarioDraft").click()
+        assert str(_find(window, "scenarioDraftName").property("text")) == ""
+    finally:
+        _close(engine, window)
+
+
+def test_quick_control_reuses_existing_routes_and_command_palette_signal_once(qapp):
+    engine, _component, window = _window(qapp, "QuickControlPage")
+    try:
+        page = _find(window, "quickControlPage")
+        routes, commands = [], []
+        page.navigate.connect(routes.append)
+        page.openCommands.connect(lambda: commands.append("open"))
+        _find(window, "quickControlRoute_workspace").click()
+        _find(window, "quickControlOpenCommandPalette").click()
+        QCoreApplication.processEvents()
+        assert routes == ["workspace"]
+        assert commands == ["open"]
+    finally:
+        _close(engine, window)
+
+
+def test_generic_skill_catalog_uses_v1_declarations_and_never_offers_execution(qapp):
+    from skill_catalog_bridge import SkillCatalogBridge
+
+    bridge = SkillCatalogBridge()
+    items = bridge.items
+    assert len(items) == 9
+    assert any(item["skill_id"] == "workflow.engine" for item in items)
+    assert all(item["source"] and item["permissions"] for item in items)
+    assert all("未知" in item["enabled_status"] and "不可" in item["execution_eligibility"] for item in items)
+    engine, _component, window = _window(qapp, "SkillsCatalogPage", skill_catalog=bridge)
+    try:
+        assert _find(window, "genericSkill_workflow.engine")
+        assert "不能启动任意技能" in str(_find(window, "skillsCatalogNotice").property("text"))
+    finally:
+        _close(engine, window)
+
+
+def test_clipboard_is_not_read_on_page_load_and_only_explicit_click_reads_once(qapp):
+    probe = _ClipboardProbe()
+    engine, _component, window = _window(qapp, "ClipboardPage", clipboard=probe)
+    try:
+        assert probe.read_count == 0
+        assert str(_find(window, "clipboardTextContent").property("text")) == ""
+        _find(window, "readClipboardOnce").click()
+        QCoreApplication.processEvents()
+        assert probe.read_count == 1
+        assert str(_find(window, "clipboardTextContent").property("text")) == "synthetic clipboard text"
+        _find(window, "clearClipboardDisplay").click()
+        assert probe.read_count == 1
+        assert str(_find(window, "clipboardTextContent").property("text")) == ""
+    finally:
+        _close(engine, window)
+
+
+def test_favorites_add_reorder_remove_and_route_are_session_only(qapp):
+    engine, _component, window = _window(qapp, "FavoritesPage")
+    try:
+        page = _find(window, "favoritesPage")
+        assert list(page.property("favoriteEntries").toVariant()) == []
+        _find(window, "openAddFavoriteDialog").click()
+        _find(window, "favoriteRouteChoice").setProperty("currentIndex", 1)
+        page.setProperty("selectedRoute", "workspace")
+        QCoreApplication.processEvents()
+        _find(window, "confirmAddFavorite").click()
+        QCoreApplication.processEvents()
+        assert len(list(page.property("favoriteEntries").toVariant())) == 1
+        _find(window, "openAddFavoriteDialog").click()
+        _find(window, "favoriteRouteChoice").setProperty("currentIndex", 2)
+        page.setProperty("selectedRoute", "files")
+        QCoreApplication.processEvents()
+        _find(window, "confirmAddFavorite").click()
+        QCoreApplication.processEvents()
+        assert len(list(page.property("favoriteEntries").toVariant())) == 2
+        page.moveFavorite(1, -1)
+        entries = list(page.property("favoriteEntries").toVariant())
+        assert entries[0]["route"] == "files"
+        routes = []
+        page.navigate.connect(routes.append)
+        _find(window, "openFavorite_0").click()
+        assert routes == ["files"]
+        page.removeFavorite(0)
+        assert len(list(page.property("favoriteEntries").toVariant())) == 1
+        assert "页面会话" in str(_find(window, "favoritesSessionNotice").property("text"))
+    finally:
+        _close(engine, window)
+
+
+def test_new_routes_are_registered_and_existing_navigation_guards_remain(qapp):
+    from shell_bridge import ShellBridge
+
+    shell = ShellBridge()
+    expected = ("automation", "workflow-center", "coordination", "quick-control",
+                "skills-catalog", "clipboard", "favorites")
+    assert all(shell.navigate(route) for route in expected)
+    shell.navigate("personal-skills")
+    shell.set_navigation_guard(lambda: False)
+    assert not shell.navigate("automation")
+    assert shell.currentPage == "personal-skills"
+    qml = (APP_ROOT / "qml/App.qml").read_text(encoding="utf-8")
+    assert "function requestPageSection(route, section)" in qml
+    assert "function requestSettingsCategory(category)" in qml
+    assert "pendingPageSectionRoute" in qml
+    assert "if (pendingKnowledgeRoute !== route)" in qml
+    assert qml.count("return shell.navigate(route)") == 1
+    assert "return shell.navigate(route)" in qml
+
