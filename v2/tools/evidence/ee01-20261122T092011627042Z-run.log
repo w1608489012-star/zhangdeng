@@ -1,0 +1,133 @@
+FEEEEEEEEFE                                                              [100%]
+=================================== ERRORS ====================================
+_ ERROR at setup of test_isolated_lab_uses_real_v1_service_disables_global_gate_and_never_runs _
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_isolated_lab_uses_real_v10')
+
+    @pytest.fixture
+    def isolated_rule_lab(tmp_path):
+        from workspace_core_bridge import create_isolated_bridge
+>       from domain.automation_rule_lab import AutomationRuleLabAdapter
+E       ModuleNotFoundError: No module named 'domain.automation_rule_lab'
+
+v2\app\tests\test_function_closure01.py:21: ModuleNotFoundError
+_ ERROR at setup of test_create_list_detail_and_second_service_instance_readback _
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_create_list_detail_and_se0')
+
+    @pytest.fixture
+    def isolated_rule_lab(tmp_path):
+        from workspace_core_bridge import create_isolated_bridge
+>       from domain.automation_rule_lab import AutomationRuleLabAdapter
+E       ModuleNotFoundError: No module named 'domain.automation_rule_lab'
+
+v2\app\tests\test_function_closure01.py:21: ModuleNotFoundError
+_ ERROR at setup of test_edit_changes_version_and_stale_version_is_rejected_without_write _
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_edit_changes_version_and_0')
+
+    @pytest.fixture
+    def isolated_rule_lab(tmp_path):
+        from workspace_core_bridge import create_isolated_bridge
+>       from domain.automation_rule_lab import AutomationRuleLabAdapter
+E       ModuleNotFoundError: No module named 'domain.automation_rule_lab'
+
+v2\app\tests\test_function_closure01.py:21: ModuleNotFoundError
+_____ ERROR at setup of test_delete_is_soft_and_history_remains_readable ______
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_delete_is_soft_and_histor0')
+
+    @pytest.fixture
+    def isolated_rule_lab(tmp_path):
+        from workspace_core_bridge import create_isolated_bridge
+>       from domain.automation_rule_lab import AutomationRuleLabAdapter
+E       ModuleNotFoundError: No module named 'domain.automation_rule_lab'
+
+v2\app\tests\test_function_closure01.py:21: ModuleNotFoundError
+_ ERROR at setup of test_cancel_and_replaced_confirmation_tokens_have_zero_write_effects _
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_cancel_and_replaced_confi0')
+
+    @pytest.fixture
+    def isolated_rule_lab(tmp_path):
+        from workspace_core_bridge import create_isolated_bridge
+>       from domain.automation_rule_lab import AutomationRuleLabAdapter
+E       ModuleNotFoundError: No module named 'domain.automation_rule_lab'
+
+v2\app\tests\test_function_closure01.py:21: ModuleNotFoundError
+_ ERROR at setup of test_invalid_fields_are_rejected_before_rule_or_audit_write _
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_invalid_fields_are_reject0')
+
+    @pytest.fixture
+    def isolated_rule_lab(tmp_path):
+        from workspace_core_bridge import create_isolated_bridge
+>       from domain.automation_rule_lab import AutomationRuleLabAdapter
+E       ModuleNotFoundError: No module named 'domain.automation_rule_lab'
+
+v2\app\tests\test_function_closure01.py:21: ModuleNotFoundError
+_ ERROR at setup of test_v1_transaction_failure_is_reported_and_verified_as_not_committed _
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_v1_transaction_failure_is0')
+
+    @pytest.fixture
+    def isolated_rule_lab(tmp_path):
+        from workspace_core_bridge import create_isolated_bridge
+>       from domain.automation_rule_lab import AutomationRuleLabAdapter
+E       ModuleNotFoundError: No module named 'domain.automation_rule_lab'
+
+v2\app\tests\test_function_closure01.py:21: ModuleNotFoundError
+_ ERROR at setup of test_postwrite_readback_failure_blocks_all_writes_until_readonly_review _
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_postwrite_readback_failur0')
+
+    @pytest.fixture
+    def isolated_rule_lab(tmp_path):
+        from workspace_core_bridge import create_isolated_bridge
+>       from domain.automation_rule_lab import AutomationRuleLabAdapter
+E       ModuleNotFoundError: No module named 'domain.automation_rule_lab'
+
+v2\app\tests\test_function_closure01.py:21: ModuleNotFoundError
+_ ERROR at setup of test_qml_lab_can_create_rule_only_after_explicit_confirmation _
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_qml_lab_can_create_rule_o0')
+
+    @pytest.fixture
+    def isolated_rule_lab(tmp_path):
+        from workspace_core_bridge import create_isolated_bridge
+>       from domain.automation_rule_lab import AutomationRuleLabAdapter
+E       ModuleNotFoundError: No module named 'domain.automation_rule_lab'
+
+v2\app\tests\test_function_closure01.py:21: ModuleNotFoundError
+================================== FAILURES ===================================
+____ test_automation_lab_requires_isolated_mode_and_is_mutually_exclusive _____
+
+    def test_automation_lab_requires_isolated_mode_and_is_mutually_exclusive():
+        from main import resolve_session_mode
+    
+        with pytest.raises(ValueError, match="isolated"):
+>           resolve_session_mode(isolated_db=False, plan_lab=False, automation_lab=True)
+E           TypeError: resolve_session_mode() got an unexpected keyword argument 'automation_lab'
+
+v2\app\tests\test_function_closure01.py:53: TypeError
+_________ test_default_session_does_not_construct_automation_service __________
+
+    def test_default_session_does_not_construct_automation_service():
+        source = (APP_ROOT / "main.py").read_text(encoding="utf-8")
+>       assert "if options.dev_automation_lab:" in source
+E       assert 'if options.dev_automation_lab:' in '"""Start the SHELL01 Qt Quick application in a visible desktop session."""\n\nfrom __future__ import annotations\n\ni...                   file=sys.stderr,\n                )\n\n\nif __name__ == "__main__":\n    raise SystemExit(main())\n'
+
+v2\app\tests\test_function_closure01.py:223: AssertionError
+=========================== short test summary info ===========================
+ERROR v2/app/tests/test_function_closure01.py::test_isolated_lab_uses_real_v1_service_disables_global_gate_and_never_runs
+ERROR v2/app/tests/test_function_closure01.py::test_create_list_detail_and_second_service_instance_readback
+ERROR v2/app/tests/test_function_closure01.py::test_edit_changes_version_and_stale_version_is_rejected_without_write
+ERROR v2/app/tests/test_function_closure01.py::test_delete_is_soft_and_history_remains_readable
+ERROR v2/app/tests/test_function_closure01.py::test_cancel_and_replaced_confirmation_tokens_have_zero_write_effects
+ERROR v2/app/tests/test_function_closure01.py::test_invalid_fields_are_rejected_before_rule_or_audit_write
+ERROR v2/app/tests/test_function_closure01.py::test_v1_transaction_failure_is_reported_and_verified_as_not_committed
+ERROR v2/app/tests/test_function_closure01.py::test_postwrite_readback_failure_blocks_all_writes_until_readonly_review
+ERROR v2/app/tests/test_function_closure01.py::test_qml_lab_can_create_rule_only_after_explicit_confirmation
+FAILED v2/app/tests/test_function_closure01.py::test_automation_lab_requires_isolated_mode_and_is_mutually_exclusive
+FAILED v2/app/tests/test_function_closure01.py::test_default_session_does_not_construct_automation_service
+2 failed, 9 errors in 0.65s

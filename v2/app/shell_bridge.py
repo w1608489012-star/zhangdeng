@@ -8,7 +8,7 @@ from PySide6.QtCore import QObject, Property, Signal, Slot
 
 from domain.workspace_state import ROUTES, WorkspaceState, load_fixture
 
-SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_filelab", "isolated_devicelab", "isolated_applab", "isolated_app_execution_lab", "isolated_windowlab", "isolated_knowledgelab", "isolated_skilllab"]
+SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_filelab", "isolated_devicelab", "isolated_applab", "isolated_app_execution_lab", "isolated_windowlab", "isolated_knowledgelab", "isolated_skilllab", "isolated_automationlab"]
 
 _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
     "demo": (
@@ -72,6 +72,13 @@ _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
         "个人技能卡隔离实验",
         "当前使用临时隔离数据库、专属技能卡 JSON 和固定合成目标。启动此实验会登记不可运行的合成应用与合成目录，并在临时库预置对应 V1 权限记录；这些记录仅供身份与状态核验。技能卡只能生成新的工作空间配置；不会启动应用、打开目录、执行工作流或读取正式个人配置。正常退出后清理，异常退出不保证清理。",
         "合成技能卡 · 只生成工作空间配置",
+    ),
+    "isolated_automationlab": (
+        "自动化规则隔离实验",
+        "当前使用临时隔离数据库，仅保存受限的规则配置；自动化总开关及每条规则均保持关闭。"
+        "不会调度、触发规则、创建运行记录、发送通知、启动应用或执行工作流；正常退出后清理。"
+        "正式规则数据库未接入。",
+        "临时规则配置 · 禁用 · 不执行",
     ),
 }
 

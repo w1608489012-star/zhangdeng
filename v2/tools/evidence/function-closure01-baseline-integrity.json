@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "repository": "w1608489012-star/zhangdeng",
+  "target_branch": "v2-function-closure01",
+  "parent_commit": "20a19e6fb91e368ec4fc9cfefbbfe961f74ed3c5",
+  "parent_tree": "48b644bc734bf92f57332af06505dddf893425e7",
+  "parent_ref_verified_at_start": true,
+  "parent_inventory": {
+    "existing_scope_count": 13,
+    "existing_node_count": 1114,
+    "all_existing_scope_node_sequences_exactly_preserved": true,
+    "new_scope": "function_closure01",
+    "new_node_count": 11,
+    "current_node_count": 1125
+  },
+  "static_only_scopes_unchanged": [
+    "v2_full",
+    "knowledge",
+    "app_security",
+    "v1_safe",
+    "v09_safe"
+  ],
+  "v1_source_git_blobs_unchanged": {
+    "src/super_brain/automation_rules.py": "317db95cd2ef462770808e0566e1ea5244eeb048",
+    "src/super_brain/storage.py": "f2059fb42f237fe77f6dd24306159af946e91c25",
+    "src/super_brain/skills.py": "1e9c69e44d12f803f454ed2914dcf5bebb1edd86",
+    "src/super_brain/automation.py": "3a8cbb872ecffbd0d6d828e1a7aa0b29aa983874",
+    "src/super_brain/permissions.py": "208c70c8d3b553089ee4646890854a71a123f473",
+    "src/super_brain/workflow.py": "a800aa91dcb23d612caee4faa560fcf2f40bf5cd"
+  },
+  "native_git_checkout": "BLOCKED: exported work directory has no .git metadata; do not treat API source verification as a native clone",
+  "method": "Parent approved_nodes.json and source tree fetched from GitHub API; local inventory compared scope-by-scope; existing node arrays matched exactly."
+}

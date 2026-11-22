@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261122T093004677418Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "run",
+  "scope": "function_closure01",
+  "status": "FAIL",
+  "execution_status": "FAIL",
+  "failure_phase": "execution",
+  "counts": {
+    "passed": 10,
+    "failed": 1,
+    "skipped": 0,
+    "error": 0,
+    "xfailed": 0,
+    "xpassed": 0
+  },
+  "collected_node_count": 11,
+  "durations_seconds": {
+    "collection": 0.938,
+    "execution": 3.61
+  },
+  "exit_code": 1,
+  "skip_reasons": [],
+  "failure_nodes": [
+    "v2/app/tests/test_function_closure01.py::test_qml_lab_can_create_rule_only_after_explicit_confirmation"
+  ],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_function_closure01.py::test_automation_lab_requires_isolated_mode_and_is_mutually_exclusive",
+      "v2/app/tests/test_function_closure01.py::test_isolated_lab_uses_real_v1_service_disables_global_gate_and_never_runs",
+      "v2/app/tests/test_function_closure01.py::test_create_list_detail_and_second_service_instance_readback",
+      "v2/app/tests/test_function_closure01.py::test_edit_changes_version_and_stale_version_is_rejected_without_write",
+      "v2/app/tests/test_function_closure01.py::test_delete_is_soft_and_history_remains_readable",
+      "v2/app/tests/test_function_closure01.py::test_cancel_and_replaced_confirmation_tokens_have_zero_write_effects",
+      "v2/app/tests/test_function_closure01.py::test_invalid_fields_are_rejected_before_rule_or_audit_write",
+      "v2/app/tests/test_function_closure01.py::test_v1_transaction_failure_is_reported_and_verified_as_not_committed",
+      "v2/app/tests/test_function_closure01.py::test_postwrite_readback_failure_blocks_all_writes_until_readonly_review",
+      "v2/app/tests/test_function_closure01.py::test_default_session_does_not_construct_automation_service",
+      "v2/app/tests/test_function_closure01.py::test_qml_lab_can_create_rule_only_after_explicit_confirmation"
+    ],
+    "run": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "-q",
+      "-ra",
+      "v2/app/tests/test_function_closure01.py::test_automation_lab_requires_isolated_mode_and_is_mutually_exclusive",
+      "v2/app/tests/test_function_closure01.py::test_isolated_lab_uses_real_v1_service_disables_global_gate_and_never_runs",
+      "v2/app/tests/test_function_closure01.py::test_create_list_detail_and_second_service_instance_readback",
+      "v2/app/tests/test_function_closure01.py::test_edit_changes_version_and_stale_version_is_rejected_without_write",
+      "v2/app/tests/test_function_closure01.py::test_delete_is_soft_and_history_remains_readable",
+      "v2/app/tests/test_function_closure01.py::test_cancel_and_replaced_confirmation_tokens_have_zero_write_effects",
+      "v2/app/tests/test_function_closure01.py::test_invalid_fields_are_rejected_before_rule_or_audit_write",
+      "v2/app/tests/test_function_closure01.py::test_v1_transaction_failure_is_reported_and_verified_as_not_committed",
+      "v2/app/tests/test_function_closure01.py::test_postwrite_readback_failure_blocks_all_writes_until_readonly_review",
+      "v2/app/tests/test_function_closure01.py::test_default_session_does_not_construct_automation_service",
+      "v2/app/tests/test_function_closure01.py::test_qml_lab_can_create_rule_only_after_explicit_confirmation"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_function_closure01.py": "36e7abb67c858a09b68a208a3f8c29631dd3f5a9d7ecb44f7313e5696813eacd",
+      "v2/app/main.py": "2bef8688e016b2846a6de9517e8902a82203b7fd9f7b5c982c8562d983cde6e0",
+      "v2/app/shell_bridge.py": "868175e59231fc3b661b2497e112a8ab256b9b058529e0e96bdb25a4b73ccb75",
+      "v2/app/workspace_core_bridge.py": "dff3116a22d730fd8663499d219038607f43ba2252d60d4aa81563859ec5cf8a",
+      "v2/app/automation_rule_bridge.py": "b38d38c82adc57bad4f92458e37b1927bc94e479a109236bef99d92a15253121",
+      "v2/app/domain/automation_rule_lab.py": "30a51c90e4218db3005f35604528ea4d1ac4f01cc5587020f72a3fad974d18f4",
+      "v2/app/qml/pages/AutomationPage.qml": "0c30569227112ec2cf63beaa36e39e507b07af7d7e72de493fe79c341a8eaf8a",
+      "src/super_brain/automation_rules.py": "ade88bb7acc88f78b8cef8360d89ed44bf82da157e78e93eb50036e6d378f86a",
+      "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
+      "src/super_brain/skills.py": "d183c4f8449d47f72b762aec01d80e53ed28fe568abcd218ec05548c5cc6416d"
+    },
+    "safety_plugin_sha256": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86",
+    "runner_sha256_canonical": "a31b6476dcead9300eb80aba61c82880007a373364e4f923e8c82c2403442c6e"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261122T093004677418Z-collect.log",
+    "run_log": "v2/tools/evidence/ee01-20261122T093004677418Z-run.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0,
+  "accounted_node_count": 11,
+  "duration_seconds": 3.61
+}

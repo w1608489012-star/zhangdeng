@@ -1,0 +1,69 @@
+..........F                                                              [100%]
+================================== FAILURES ===================================
+________ test_qml_lab_can_create_rule_only_after_explicit_confirmation ________
+
+qapp = <PySide6.QtGui.QGuiApplication(0x1fba8ded080) at 0x000001FBA95C3540>
+isolated_rule_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1fba8def620) at 0x000001FBA987DF40>, <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x000001FBA97F3C80>)
+
+    def test_qml_lab_can_create_rule_only_after_explicit_confirmation(qapp, isolated_rule_lab):
+        from PySide6.QtCore import QCoreApplication, QPoint, QPointF, QUrl, Qt, QObject
+        from PySide6.QtQuickControls2 import QQuickStyle
+        from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent
+        from PySide6.QtTest import QTest
+        from automation_rule_bridge import AutomationRuleBridge
+    
+        workspace, adapter = isolated_rule_lab
+        QQuickStyle.setStyle("Basic")
+        bridge = AutomationRuleBridge(adapter)
+        engine = QQmlApplicationEngine()
+        context = engine.rootContext()
+        context.setContextProperty("automationRules", bridge)
+        engine.addImportPath(str(APP_ROOT / "qml"))
+        source = b'''import QtQuick\nimport QtQuick.Window\nimport "pages"\nWindow { width: 900; height: 650; visible: true; AutomationPage { anchors.fill: parent } }'''
+        component = QQmlComponent(engine)
+        component.setData(source, QUrl.fromLocalFile(str(APP_ROOT / "qml" / "function-closure01-test.qml")))
+        window = component.create()
+        assert window is not None, " | ".join(error.toString() for error in component.errors())
+        try:
+            QCoreApplication.processEvents()
+            def find(name):
+                found = window.findChild(QObject, name)
+                if found is not None:
+                    return found
+                stack = [window.contentItem()]
+                while stack:
+                    item = stack.pop()
+                    if item.objectName() == name:
+                        return item
+                    stack.extend(item.childItems())
+                raise AssertionError(f"missing QML object: {name}")
+    
+            def click(item):
+                point = item.mapToScene(QPointF(item.width() / 2, item.height() / 2))
+                QTest.mouseClick(window, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+                                 QPoint(round(point.x()), round(point.y())))
+                QCoreApplication.processEvents()
+    
+            click(find("automationStartNewRule"))
+            field = find("automationLabRuleName")
+            field.forceActiveFocus()
+            QTest.keyClick(window, Qt.Key.Key_R)
+            description = find("automationLabRuleDescription")
+            description.forceActiveFocus()
+            QTest.keyClick(window, Qt.Key.Key_D)
+            click(find("automationSaveRuleDisabled"))
+            QCoreApplication.processEvents()
+            assert find("automationRuleConfirmDialog").property("visible") is True
+            assert adapter.service.list_rules() == []
+            click(find("automationRuleConfirm"))
+            QCoreApplication.processEvents()
+            rules = adapter.service.list_rules()
+            assert len(rules) == 1 and rules[0]["name"] == "r"
+            assert rules[0]["description"] == "d"
+>           assert rules[0]["version"] == 1 and rules[0]["enabled"] is False
+E           assert (1 == 1 and 0 is False)
+
+v2\app\tests\test_function_closure01.py:317: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_function_closure01.py::test_qml_lab_can_create_rule_only_after_explicit_confirmation
+1 failed, 10 passed in 2.60s

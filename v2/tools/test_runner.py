@@ -11,6 +11,7 @@ Commands from repository root:
   python v2/tools/test_runner.py run gui_closure02
   python v2/tools/test_runner.py run gui_closure03
   python v2/tools/test_runner.py run gui_closure04
+  python v2/tools/test_runner.py run function_closure01
 
 Caller-supplied pytest options, paths and shell commands are never accepted.
 """
@@ -39,10 +40,10 @@ CATALOG_PATH = TOOLS / "test_scopes.json"
 INVENTORY_PATH = TOOLS / "approved_nodes.json"
 PYTEST_CONFIG = TOOLS / "pytest-locked.ini"
 SAFETY_PLUGIN = "v2/app/evidence/knowledge_core02_test_safety.py"
-EXPECTED_CATALOG_SHA256 = "34a2df3ad589832b1204fe6f7f6726fa3fb4370a8c429c3e848b3414d28539ea"
+EXPECTED_CATALOG_SHA256 = "8029447ab0582bbb55614c4aa4e932eee63c0fdf94609fe1fddfcc90e690c722"
 BASELINE_SHA = "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4"
-SCOPE_IDS = frozenset({"efficiency_smoke", "v2_full", "knowledge", "app_security", "v1_safe", "v09_safe", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04"})
-RUN_SCOPES = frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04"})
+SCOPE_IDS = frozenset({"efficiency_smoke", "v2_full", "knowledge", "app_security", "v1_safe", "v09_safe", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01"})
+RUN_SCOPES = frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01"})
 FORBIDDEN_V1 = frozenset({
     "tests/test_sb005e_navigation.py::test_real_tk_navigation_returns_to_source_and_escape_keeps_parent_alive",
     "tests/test_sb005e_navigation.py::test_navigation_layout_adapts_and_keeps_full_selected_name_and_status",
@@ -118,6 +119,22 @@ def relative_py_path(value: object) -> str:
     if not value.endswith(".py"):
         raise RunnerError("path_type", "only reviewed Python files are permitted")
     return value
+
+
+def relative_source_path(value: object) -> str:
+    """Validate a reviewed source asset without widening pytest node paths."""
+    if not isinstance(value, str) or not value or len(value) > 260:
+        raise RunnerError("path_invalid", "manifest has an invalid source path")
+    prefix = "@v09/" if value.startswith("@v09/") else ""
+    if prefix:
+        value = value[len(prefix):]
+    value = value.replace("\\", "/")
+    path = PurePosixPath(value)
+    if path.is_absolute() or ":" in path.parts[0] or any(p in {"", ".", ".."} for p in path.parts):
+        raise RunnerError("path_escape", "absolute and traversing source paths are rejected")
+    if path.suffix.lower() not in {".py", ".qml", ".js"}:
+        raise RunnerError("path_type", "only reviewed Python or QML source files are permitted")
+    return prefix + value
 
 
 def node_file(node_id: str) -> str:
@@ -209,10 +226,12 @@ def validate_catalog(catalog: dict[str, Any], inventory: dict[str, Any]) -> None
         if any(not isinstance(k, str) or not isinstance(v, str) or not re.fullmatch(r"[0-9a-f]{64}", v)
                for k, v in hashes.items()):
             raise RunnerError("source_list", f"source hash entry is malformed: {name}")
+        for source_path in hashes:
+            relative_source_path(source_path)
 
 
 def repo_file(path_text: str) -> Path:
-    rel = relative_py_path(path_text)
+    rel = relative_source_path(path_text)
     root = ROOT.resolve(strict=True)
     path = (root / Path(*PurePosixPath(rel).parts)).resolve(strict=True)
     if not path.is_file() or not path.is_relative_to(root):

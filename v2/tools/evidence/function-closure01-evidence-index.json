@@ -1,0 +1,627 @@
+{
+  "schema_version": 1,
+  "purpose": "FUNCTION-CLOSURE01 red/green and risk regression evidence index",
+  "entries": [
+    {
+      "run_id_utc": "20261122T091918409038Z",
+      "action": "verify",
+      "scope": "function_closure01",
+      "status": "BLOCKED",
+      "execution_status": "NOT_RUN",
+      "failure_phase": "preflight",
+      "counts": {},
+      "collected_node_count": 0,
+      "exit_code": 2,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "preflight_log": "v2/tools/evidence/ee01-20261122T091918409038Z-preflight.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T092005433116Z",
+      "action": "verify",
+      "scope": "function_closure01",
+      "status": "VERIFIED",
+      "execution_status": "NOT_RUN",
+      "failure_phase": null,
+      "counts": {},
+      "collected_node_count": 11,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T092005433116Z-collect.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T092011627042Z",
+      "action": "run",
+      "scope": "function_closure01",
+      "status": "FAIL",
+      "execution_status": "FAIL",
+      "failure_phase": "execution",
+      "counts": {
+        "passed": 0,
+        "failed": 2,
+        "skipped": 0,
+        "error": 9,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "collected_node_count": 11,
+      "exit_code": 1,
+      "failure_nodes": [
+        "v2/app/tests/test_function_closure01.py::test_automation_lab_requires_isolated_mode_and_is_mutually_exclusive",
+        "v2/app/tests/test_function_closure01.py::test_default_session_does_not_construct_automation_service"
+      ],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T092011627042Z-collect.log",
+        "run_log": "v2/tools/evidence/ee01-20261122T092011627042Z-run.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T092717090454Z",
+      "action": "verify",
+      "scope": "function_closure01",
+      "status": "VERIFIED",
+      "execution_status": "NOT_RUN",
+      "failure_phase": null,
+      "counts": {},
+      "collected_node_count": 11,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T092717090454Z-collect.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T092722868983Z",
+      "action": "run",
+      "scope": "function_closure01",
+      "status": "FAIL",
+      "execution_status": "FAIL",
+      "failure_phase": "execution",
+      "counts": {
+        "passed": 2,
+        "failed": 9,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "collected_node_count": 11,
+      "exit_code": 1,
+      "failure_nodes": [
+        "v2/app/tests/test_function_closure01.py::test_isolated_lab_uses_real_v1_service_disables_global_gate_and_never_runs",
+        "v2/app/tests/test_function_closure01.py::test_create_list_detail_and_second_service_instance_readback",
+        "v2/app/tests/test_function_closure01.py::test_edit_changes_version_and_stale_version_is_rejected_without_write",
+        "v2/app/tests/test_function_closure01.py::test_delete_is_soft_and_history_remains_readable",
+        "v2/app/tests/test_function_closure01.py::test_cancel_and_replaced_confirmation_tokens_have_zero_write_effects",
+        "v2/app/tests/test_function_closure01.py::test_invalid_fields_are_rejected_before_rule_or_audit_write",
+        "v2/app/tests/test_function_closure01.py::test_v1_transaction_failure_is_reported_and_verified_as_not_committed",
+        "v2/app/tests/test_function_closure01.py::test_postwrite_readback_failure_blocks_all_writes_until_readonly_review",
+        "v2/app/tests/test_function_closure01.py::test_qml_lab_can_create_rule_only_after_explicit_confirmation"
+      ],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T092722868983Z-collect.log",
+        "run_log": "v2/tools/evidence/ee01-20261122T092722868983Z-run.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T092813146844Z",
+      "action": "run",
+      "scope": "function_closure01",
+      "status": "FAIL",
+      "execution_status": "FAIL",
+      "failure_phase": "execution",
+      "counts": {
+        "passed": 4,
+        "failed": 7,
+        "skipped": 0,
+        "error": 1,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "collected_node_count": 11,
+      "exit_code": 1,
+      "failure_nodes": [
+        "v2/app/tests/test_function_closure01.py::test_isolated_lab_uses_real_v1_service_disables_global_gate_and_never_runs",
+        "v2/app/tests/test_function_closure01.py::test_create_list_detail_and_second_service_instance_readback",
+        "v2/app/tests/test_function_closure01.py::test_edit_changes_version_and_stale_version_is_rejected_without_write",
+        "v2/app/tests/test_function_closure01.py::test_delete_is_soft_and_history_remains_readable",
+        "v2/app/tests/test_function_closure01.py::test_v1_transaction_failure_is_reported_and_verified_as_not_committed",
+        "v2/app/tests/test_function_closure01.py::test_postwrite_readback_failure_blocks_all_writes_until_readonly_review",
+        "v2/app/tests/test_function_closure01.py::test_qml_lab_can_create_rule_only_after_explicit_confirmation"
+      ],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T092813146844Z-collect.log",
+        "run_log": "v2/tools/evidence/ee01-20261122T092813146844Z-run.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T092911123488Z",
+      "action": "run",
+      "scope": "function_closure01",
+      "status": "FAIL",
+      "execution_status": "FAIL",
+      "failure_phase": "execution",
+      "counts": {
+        "passed": 10,
+        "failed": 1,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "collected_node_count": 11,
+      "exit_code": 1,
+      "failure_nodes": [
+        "v2/app/tests/test_function_closure01.py::test_qml_lab_can_create_rule_only_after_explicit_confirmation"
+      ],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T092911123488Z-collect.log",
+        "run_log": "v2/tools/evidence/ee01-20261122T092911123488Z-run.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T092959013316Z",
+      "action": "verify",
+      "scope": "function_closure01",
+      "status": "VERIFIED",
+      "execution_status": "NOT_RUN",
+      "failure_phase": null,
+      "counts": {},
+      "collected_node_count": 11,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T092959013316Z-collect.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T093004677418Z",
+      "action": "run",
+      "scope": "function_closure01",
+      "status": "FAIL",
+      "execution_status": "FAIL",
+      "failure_phase": "execution",
+      "counts": {
+        "passed": 10,
+        "failed": 1,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "collected_node_count": 11,
+      "exit_code": 1,
+      "failure_nodes": [
+        "v2/app/tests/test_function_closure01.py::test_qml_lab_can_create_rule_only_after_explicit_confirmation"
+      ],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T093004677418Z-collect.log",
+        "run_log": "v2/tools/evidence/ee01-20261122T093004677418Z-run.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T093136316956Z",
+      "action": "verify",
+      "scope": "function_closure01",
+      "status": "VERIFIED",
+      "execution_status": "NOT_RUN",
+      "failure_phase": null,
+      "counts": {},
+      "collected_node_count": 11,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T093136316956Z-collect.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T093141853279Z",
+      "action": "run",
+      "scope": "function_closure01",
+      "status": "FAIL",
+      "execution_status": "FAIL",
+      "failure_phase": "execution",
+      "counts": {
+        "passed": 10,
+        "failed": 1,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "collected_node_count": 11,
+      "exit_code": 1,
+      "failure_nodes": [
+        "v2/app/tests/test_function_closure01.py::test_automation_lab_requires_isolated_mode_and_is_mutually_exclusive"
+      ],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T093141853279Z-collect.log",
+        "run_log": "v2/tools/evidence/ee01-20261122T093141853279Z-run.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T093216125465Z",
+      "action": "verify",
+      "scope": "function_closure01",
+      "status": "VERIFIED",
+      "execution_status": "NOT_RUN",
+      "failure_phase": null,
+      "counts": {},
+      "collected_node_count": 11,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T093216125465Z-collect.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T093221724872Z",
+      "action": "run",
+      "scope": "function_closure01",
+      "status": "PASS",
+      "execution_status": "PASS",
+      "failure_phase": null,
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "collected_node_count": 11,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T093221724872Z-collect.log",
+        "run_log": "v2/tools/evidence/ee01-20261122T093221724872Z-run.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T093839832677Z",
+      "action": "verify",
+      "scope": "function_closure01",
+      "status": "BLOCKED",
+      "execution_status": "NOT_RUN",
+      "failure_phase": "preflight",
+      "counts": {},
+      "collected_node_count": 0,
+      "exit_code": 2,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "preflight_log": "v2/tools/evidence/ee01-20261122T093839832677Z-preflight.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T093906466243Z",
+      "action": "verify",
+      "scope": "function_closure01",
+      "status": "VERIFIED",
+      "execution_status": "NOT_RUN",
+      "failure_phase": null,
+      "counts": {},
+      "collected_node_count": 11,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T093906466243Z-collect.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T093912305533Z",
+      "action": "run",
+      "scope": "function_closure01",
+      "status": "PASS",
+      "execution_status": "PASS",
+      "failure_phase": null,
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "collected_node_count": 11,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T093912305533Z-collect.log",
+        "run_log": "v2/tools/evidence/ee01-20261122T093912305533Z-run.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T093942149635Z",
+      "action": "verify",
+      "scope": "gui_closure04",
+      "status": "VERIFIED",
+      "execution_status": "NOT_RUN",
+      "failure_phase": null,
+      "counts": {},
+      "collected_node_count": 13,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T093942149635Z-collect.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T093947672637Z",
+      "action": "run",
+      "scope": "gui_closure04",
+      "status": "PASS",
+      "execution_status": "PASS",
+      "failure_phase": null,
+      "counts": {
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "collected_node_count": 13,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T093947672637Z-collect.log",
+        "run_log": "v2/tools/evidence/ee01-20261122T093947672637Z-run.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T094117620775Z",
+      "action": "run",
+      "scope": "skill_core01",
+      "status": "PASS",
+      "execution_status": "PASS",
+      "failure_phase": null,
+      "counts": {
+        "passed": 19,
+        "failed": 0,
+        "skipped": 1,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "collected_node_count": 20,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [
+        "SKIPPED [1] v2\\app\\tests\\test_skill_core01.py:464: the current Windows account cannot create test symlinks"
+      ],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T094117620775Z-collect.log",
+        "run_log": "v2/tools/evidence/ee01-20261122T094117620775Z-run.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T094140261763Z",
+      "action": "verify",
+      "scope": "skill_core01",
+      "status": "VERIFIED",
+      "execution_status": "NOT_RUN",
+      "failure_phase": null,
+      "counts": {},
+      "collected_node_count": 20,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T094140261763Z-collect.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T094153685901Z",
+      "action": "verify",
+      "scope": "skill_core02",
+      "status": "VERIFIED",
+      "execution_status": "NOT_RUN",
+      "failure_phase": null,
+      "counts": {},
+      "collected_node_count": 21,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T094153685901Z-collect.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T094159399749Z",
+      "action": "run",
+      "scope": "skill_core02",
+      "status": "PASS",
+      "execution_status": "PASS",
+      "failure_phase": null,
+      "counts": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "collected_node_count": 21,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T094159399749Z-collect.log",
+        "run_log": "v2/tools/evidence/ee01-20261122T094159399749Z-run.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T094745539118Z",
+      "action": "verify",
+      "scope": "function_closure01",
+      "status": "VERIFIED",
+      "execution_status": "NOT_RUN",
+      "failure_phase": null,
+      "counts": {},
+      "collected_node_count": 11,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T094745539118Z-collect.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T094752396063Z",
+      "action": "run",
+      "scope": "function_closure01",
+      "status": "FAIL",
+      "execution_status": "FAIL",
+      "failure_phase": "execution",
+      "counts": {
+        "passed": 10,
+        "failed": 1,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "collected_node_count": 11,
+      "exit_code": 1,
+      "failure_nodes": [
+        "v2/app/tests/test_function_closure01.py::test_delete_is_soft_and_history_remains_readable"
+      ],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T094752396063Z-collect.log",
+        "run_log": "v2/tools/evidence/ee01-20261122T094752396063Z-run.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T094816303701Z",
+      "action": "verify",
+      "scope": "function_closure01",
+      "status": "VERIFIED",
+      "execution_status": "NOT_RUN",
+      "failure_phase": null,
+      "counts": {},
+      "collected_node_count": 11,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T094816303701Z-collect.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T094822020136Z",
+      "action": "run",
+      "scope": "function_closure01",
+      "status": "PASS",
+      "execution_status": "PASS",
+      "failure_phase": null,
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "collected_node_count": 11,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T094822020136Z-collect.log",
+        "run_log": "v2/tools/evidence/ee01-20261122T094822020136Z-run.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T095230086864Z",
+      "action": "verify",
+      "scope": "efficiency_smoke",
+      "status": "VERIFIED",
+      "execution_status": "NOT_RUN",
+      "failure_phase": null,
+      "counts": {},
+      "collected_node_count": 15,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T095230086864Z-collect.log"
+      }
+    },
+    {
+      "run_id_utc": "20261122T095236326697Z",
+      "action": "run",
+      "scope": "efficiency_smoke",
+      "status": "PASS",
+      "execution_status": "PASS",
+      "failure_phase": null,
+      "counts": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "collected_node_count": 15,
+      "exit_code": 0,
+      "failure_nodes": [],
+      "skip_reasons": [],
+      "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+      "evidence_files": {
+        "collection_log": "v2/tools/evidence/ee01-20261122T095236326697Z-collect.log",
+        "run_log": "v2/tools/evidence/ee01-20261122T095236326697Z-run.log"
+      }
+    }
+  ],
+  "static_only_executed": false,
+  "visible_gui": "NOT_RUN"
+}
