@@ -28,6 +28,10 @@ ApplicationWindow {
     property bool pendingKnowledgeClose: false
 
     Component.onCompleted: {
+        if (typeof preferences !== "undefined" && preferences) {
+            Theme.Palette.themeMode = preferences.theme
+            Theme.Palette.densityMode = preferences.density
+        }
         lastPageSeen = shell.currentPage
         syncKnowledgeLifecycle()
         if (typeof appCatalog !== "undefined")

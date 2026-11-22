@@ -34,7 +34,7 @@ QML_SOURCE_SHA256 = {
     "v2/app/qml/pages/PersonalSkillsPage.qml": "2049c125c5e0b9e7cb75910572cfb02cd824194b8b46c60392b73dcea01e5273",
     "v2/app/qml/components/SectionCard.qml": "195210ce1d7f945f6460ab9fe24e19c813e816343bd3d9a52172a01023ab9bce",
     "v2/app/qml/components/StatusNotice.qml": "fffb7fd6df92b0b9cf58125aedffeaace7325feede78302da46b6fa59ad936e9",
-    "v2/app/qml/theme/Palette.qml": "3f8e6a7153e51462f573411520de5868f0d4d5dc0c963cb2c8f59f61a19b3de2",
+    "v2/app/qml/theme/Palette.qml": "d6c2a44e362e6011517263ae5c61042a6138231d887694b5a3e13143ecf4c916",
     "v2/app/qml/theme/qmldir": "3a335594340ee0692947946d7c802146fef98807a328df70dba555a897ead807",
 }
 

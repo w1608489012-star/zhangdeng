@@ -136,6 +136,8 @@ def main() -> int:
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0], *qt_args])
     app.setQuitOnLastWindowClosed(False)
+    from domain.settings_preferences import SettingsPreferenceService
+    preferences = SettingsPreferenceService()
     engine = QQmlApplicationEngine()
     bridge = ShellBridge(session_mode=session_mode)
     workspace_core = (
@@ -315,6 +317,7 @@ def main() -> int:
     file_search = FileSearchBridge(file_search_adapter, bridge)
     file_rename_preview = FileRenamePreviewBridge(file_rename_adapter, file_search, bridge)
     file_task_history = FileTaskHistoryBridge(file_task_history_adapter, file_search)
+    engine.rootContext().setContextProperty("preferences", preferences)
     engine.rootContext().setContextProperty("shell", bridge)
     engine.rootContext().setContextProperty("workspaceCore", workspace_core)
     engine.rootContext().setContextProperty("commandNav", command_nav)

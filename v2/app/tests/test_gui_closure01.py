@@ -129,7 +129,7 @@ class TestGuiClosure01:
             "pages/AllFeaturesPage.qml": "b18bdf5ba7b79494e22fdf689b3ce8b5fcec55417286952a612a1bbdaed7bc38",
             "pages/FeatureCatalog.js": "105c770e76abfd7aeb274e6c4f8e7f5b239ededf3daab74c4ed784680bcef183",
             "pages/HomePage.qml": "88440444f39ea1510ea8b3c4d4e214673b9d39d8e4b73028586c4edc6ad392d5",
-            "App.qml": "126b786b3f47fdcaed6bd49eec40bf1372a3dd6385f89db6b7763cc137831936",
+            "App.qml": "f3283f75313fe1df4c353fe218b9d0115088101b9f22abd3522266a0d1726341",
             "components/Sidebar.qml": "7623daa4e2cdb50e92e1a0b785acbfb8d3364825d63cca4dad3e197bf4276a33",
         }
         for relative, digest in expected.items():
