@@ -29,6 +29,7 @@ ApplicationWindow {
     property bool pendingKnowledgeClose: false
     property string pendingPageSectionRoute: ""
     property string pendingPageSection: ""
+    property string pendingWorkflowRoute: ""
 
     Component.onCompleted: {
         if (typeof preferences !== "undefined" && preferences) {
@@ -56,11 +57,6 @@ ApplicationWindow {
             return false
         if (shell.currentPage === "personal-skills" && skillBridge && skillBridge.unresolved)
             return false
-        if (shell.currentPage === "workflow-center" && workflowBridge
-                && (workflowBridge.unresolved || workflowBridge.dirty)) {
-            workflowBridge.noteNavigationBlocked()
-            return false
-        }
         if (shell.currentPage === "personal-knowledge" && knowledgeBridge
                 && knowledgeBridge.busy) {
             knowledgeBridge.cancelIndexBuild()
@@ -135,7 +131,44 @@ ApplicationWindow {
             allowed = knowledgeBridge.prepareClose() && allowed
         if (skillBridge && skillBridge.enabled)
             allowed = skillBridge.prepareClose() && allowed
+        if (workflowBridge && workflowBridge.enabled)
+            allowed = workflowBridge.prepareClose() && allowed
         return allowed
+    }
+
+    function clearWorkflowNavigationRequest() {
+        pendingWorkflowRoute = ""
+        if (commandNav && commandNav.clearBlockedNavigation)
+            commandNav.clearBlockedNavigation()
+    }
+
+    function resumeWorkflowNavigation() {
+        const route = pendingWorkflowRoute
+        pendingWorkflowRoute = ""
+        if (commandNav && commandNav.blockedNavigationAction.length > 0) {
+            commandNav.resumeBlockedNavigation()
+            return
+        }
+        if (route.length > 0)
+            shell.navigate(route)
+    }
+
+    function handleWorkflowNavigationBlocked(fromRoute, targetRoute) {
+        if (fromRoute !== "workflow-center" || !workflowBridge)
+            return
+        pendingWorkflowRoute = targetRoute
+        if (workflowBridge.unresolved)
+            workflowUnknownNavigation.open()
+        else if (workflowBridge.hasPending)
+            workflowPendingNavigation.open()
+        else if (workflowBridge.dirty)
+            workflowDraftNavigation.open()
+    }
+
+    function cancelWorkflowPendingForSafety() {
+        const page = pageLoader.item
+        return Boolean(page && page.cancelPendingForSafety
+                       && page.cancelPendingForSafety())
     }
 
     function confirmAllLabAbandon() {
@@ -155,6 +188,9 @@ ApplicationWindow {
 
     Connections {
         target: shell
+        function onNavigationBlocked(fromRoute, targetRoute) {
+            window.handleWorkflowNavigationBlocked(fromRoute, targetRoute)
+        }
         function onCurrentPageChanged() {
             if (window.skillBridge && window.skillBridge.enabled)
                 window.skillBridge.setPageActive(shell.currentPage === "personal-skills")
@@ -248,6 +284,21 @@ ApplicationWindow {
             unsavedKnowledgeLeave.open()
             return
         }
+        if (workflowBridge && workflowBridge.enabled && workflowBridge.unresolved) {
+            closeEvent.accepted = false
+            unresolvedLabClose.open()
+            return
+        }
+        if (workflowBridge && workflowBridge.enabled && workflowBridge.hasPending) {
+            closeEvent.accepted = false
+            workflowPendingCloseDialog.open()
+            return
+        }
+        if (workflowBridge && workflowBridge.enabled && workflowBridge.dirty) {
+            closeEvent.accepted = false
+            workflowDraftCloseDialog.open()
+            return
+        }
         const allowed = window.prepareAllLabClose()
         if (!allowed) {
             closeEvent.accepted = false
@@ -303,6 +354,196 @@ ApplicationWindow {
     }
 
     Dialog {
+        id: workflowDraftNavigation
+        objectName: "workflowDraftNavigationDialog"
+        modal: true
+        focus: true
+        title: "工作流草稿尚未保存"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.NoAutoClose
+        width: Math.min(window.width - 40, 500)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            text: "当前工作流草稿尚未保存。可以继续编辑，或明确放弃草稿后再执行刚才的导航。"
+            color: Theme.Palette.textBody
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Button {
+                objectName: "continueWorkflowNavigation"
+                text: "继续编辑"
+                onClicked: {
+                    window.clearWorkflowNavigationRequest()
+                    workflowDraftNavigation.close()
+                }
+            }
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "discardWorkflowDraftAndNavigate"
+                text: "放弃草稿并继续"
+                highlighted: true
+                onClicked: {
+                    if (!workflowBridge.cancelDraft())
+                        return
+                    workflowDraftNavigation.close()
+                    Qt.callLater(window.resumeWorkflowNavigation)
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: workflowPendingNavigation
+        objectName: "workflowPendingNavigationDialog"
+        modal: true
+        focus: true
+        title: "工作流预览仍待处理"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.NoAutoClose
+        width: Math.min(window.width - 40, 520)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            text: "请返回待确认预览，或明确取消该预览。取消后若仍有未保存草稿，还需要单独决定草稿去留。"
+            color: Theme.Palette.textBody
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Button {
+                objectName: "returnToWorkflowPreview"
+                text: "返回预览"
+                onClicked: {
+                    window.clearWorkflowNavigationRequest()
+                    workflowPendingNavigation.close()
+                }
+            }
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "cancelWorkflowPreviewAndNavigate"
+                text: "取消预览并继续"
+                highlighted: true
+                onClicked: {
+                    if (!window.cancelWorkflowPendingForSafety())
+                        return
+                    workflowPendingNavigation.close()
+                    Qt.callLater(window.resumeWorkflowNavigation)
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: workflowUnknownNavigation
+        objectName: "workflowUnknownNavigationDialog"
+        modal: true
+        focus: true
+        title: "工作流结果待核验"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.NoAutoClose
+        width: Math.min(window.width - 40, 520)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            text: workflowBridge ? workflowBridge.closePrompt
+                                  : "工作流结果尚未核验；不能离开或关闭临时数据库。"
+            color: Theme.Palette.warningText
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Button {
+                objectName: "keepWorkflowForReview"
+                text: "留在工作流页"
+                onClicked: {
+                    window.clearWorkflowNavigationRequest()
+                    workflowUnknownNavigation.close()
+                }
+            }
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "reviewWorkflowAndNavigate"
+                text: "只读核验后继续"
+                highlighted: true
+                onClicked: {
+                    if (!workflowBridge.reviewUnresolved())
+                        return
+                    workflowUnknownNavigation.close()
+                    Qt.callLater(window.resumeWorkflowNavigation)
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: workflowPendingCloseDialog
+        objectName: "workflowPendingCloseDialog"
+        modal: true
+        focus: true
+        title: "工作流预览仍待处理"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.NoAutoClose
+        width: Math.min(window.width - 40, 520)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            text: "关闭前必须返回预览，或明确取消待确认操作。取消预览不会保存配置；未保存草稿会另外询问。"
+            color: Theme.Palette.textBody
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Button {
+                objectName: "returnToWorkflowPreviewClose"
+                text: "返回预览"
+                onClicked: workflowPendingCloseDialog.close()
+            }
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "cancelWorkflowPreviewAndClose"
+                text: "取消预览并继续关闭"
+                highlighted: true
+                onClicked: {
+                    if (!window.cancelWorkflowPendingForSafety())
+                        return
+                    workflowPendingCloseDialog.close()
+                    Qt.callLater(function() { window.close() })
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: workflowDraftCloseDialog
+        objectName: "workflowDraftCloseDialog"
+        modal: true
+        focus: true
+        title: "工作流草稿尚未保存"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.NoAutoClose
+        width: Math.min(window.width - 40, 500)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            text: "关闭应用会放弃本次未保存的工作流草稿。请选择继续编辑，或明确放弃草稿并关闭。"
+            color: Theme.Palette.textBody
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Button {
+                objectName: "continueWorkflowClose"
+                text: "继续编辑"
+                onClicked: workflowDraftCloseDialog.close()
+            }
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "discardWorkflowDraftAndClose"
+                text: "放弃草稿并关闭"
+                highlighted: true
+                onClicked: {
+                    if (!workflowBridge.cancelDraft())
+                        return
+                    workflowDraftCloseDialog.close()
+                    Qt.callLater(function() { window.close() })
+                }
+            }
+        }
+    }
+
+    Dialog {
         id: unresolvedLabClose
         objectName: "unresolvedLabCloseDialog"
         modal: true
@@ -321,7 +562,8 @@ ApplicationWindow {
                       : (launchPreviewBridge && launchPreviewBridge.enabled ? launchPreviewBridge.closePrompt
                       : (windowSwitchBridge && windowSwitchBridge.enabled ? windowSwitchBridge.closePrompt
                           : (window.knowledgeBridge && window.knowledgeBridge.unresolved ? window.knowledgeBridge.closePrompt
-                              : (window.skillBridge && window.skillBridge.unresolved ? window.skillBridge.closePrompt : ""))))
+                              : (window.skillBridge && window.skillBridge.unresolved ? window.skillBridge.closePrompt
+                                  : (window.workflowBridge && window.workflowBridge.unresolved ? window.workflowBridge.closePrompt : "")))))
                 color: Theme.Palette.warningText
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
@@ -329,6 +571,7 @@ ApplicationWindow {
             Label {
                 text: (window.knowledgeBridge && window.knowledgeBridge.unresolved)
                     || (window.skillBridge && window.skillBridge.unresolved)
+                    || (window.workflowBridge && window.workflowBridge.unresolved)
                     ? "未核验的临时数据不会被强制丢弃；请完成只读复核后再关闭。"
                     : "确认放弃会在程序退出时清理本次隔离数据库；无法恢复其中的临时记录。"
                 color: Theme.Palette.textMuted
@@ -345,6 +588,8 @@ ApplicationWindow {
                 onClicked: {
                     if (window.skillBridge && window.skillBridge.unresolved)
                         window.skillBridge.verifyUnknown()
+                    if (window.workflowBridge && window.workflowBridge.unresolved)
+                        window.workflowBridge.reviewUnresolved()
                     const allowed = window.prepareAllLabClose()
                     if (allowed) {
                         closeAuthorizedByLab = true
@@ -361,6 +606,7 @@ ApplicationWindow {
                 highlighted: true
                 enabled: !(window.knowledgeBridge && window.knowledgeBridge.busy)
                     && !(window.skillBridge && window.skillBridge.unresolved)
+                    && !(window.workflowBridge && window.workflowBridge.unresolved)
                 onClicked: {
                     const accepted = window.confirmAllLabAbandon()
                     if (accepted) {

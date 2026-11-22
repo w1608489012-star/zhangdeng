@@ -7,10 +7,11 @@ from pathlib import Path
 import sys
 
 import pytest
-from PySide6.QtCore import QObject, QCoreApplication, QUrl
+from PySide6.QtCore import QObject, QCoreApplication, QEvent, QUrl, Qt
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent
 from PySide6.QtQuickControls2 import QQuickStyle
+from PySide6.QtTest import QTest
 
 APP_ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY_ROOT = APP_ROOT.parents[1]
@@ -40,6 +41,13 @@ def workflow_lab():
     try:
         yield core, adapter, bridge
     finally:
+        if adapter.unresolved:
+            assert adapter.review_unresolved()
+        if adapter.has_pending:
+            assert adapter.cancel_intent(adapter._pending["token"])
+        if adapter.dirty:
+            assert adapter.cancel_draft()
+        assert adapter.prepare_close() is True
         assert adapter.close() is True
         core.close()
 
@@ -65,6 +73,310 @@ def _confirm(adapter):
     assert token
     assert adapter.confirm_intent(token)
     return adapter.selected_workflow_id
+
+
+def _app_window(qapp, core, workflow_bridge, shell=None, command_nav=None):
+    from command_nav_bridge import CommandNavigationBridge
+    from plan_preview_bridge import PlanPreviewBridge
+    from shell_bridge import ShellBridge
+    from workspace_history_bridge import WorkspaceHistoryBridge
+
+    shell = shell or ShellBridge(session_mode="isolated_workflowlab")
+    if command_nav is None:
+        command_nav = CommandNavigationBridge(workspace_core=core, shell=shell)
+    engine = QQmlApplicationEngine()
+    context = engine.rootContext()
+    context.setContextProperty("shell", shell)
+    context.setContextProperty("workspaceCore", core)
+    context.setContextProperty("commandNav", command_nav)
+    context.setContextProperty("planPreview", PlanPreviewBridge())
+    context.setContextProperty("workspaceHistory", WorkspaceHistoryBridge())
+    context.setContextProperty("workflowCenter", workflow_bridge)
+    engine.addImportPath(str(APP_ROOT / "qml"))
+    engine.load(QUrl.fromLocalFile(str(APP_ROOT / "qml" / "App.qml")))
+    assert engine.rootObjects(), "App.qml did not create the application window"
+    window = engine.rootObjects()[0]
+    window.show()
+    QCoreApplication.processEvents()
+    return engine, window, shell, command_nav
+
+
+def _qml_item(root, name):
+    item = root.findChild(QObject, name)
+    if item is not None:
+        return item
+    stack = [root.contentItem()]
+    while stack:
+        current = stack.pop()
+        if current.objectName() == name:
+            return current
+        stack.extend(current.childItems())
+    raise AssertionError(f"QML item not found: {name}")
+
+
+def _destroy_app(engine, window):
+    if window.isVisible():
+        window.close()
+    QCoreApplication.processEvents()
+    engine.clearComponentCache()
+    engine.deleteLater()
+    QCoreApplication.processEvents()
+
+
+def _command_nav_for_core(core, shell):
+    from super_brain.automation import WorkspaceService
+    from super_brain.quick_commands import QuickCommandService
+    from command_nav_bridge import CommandNavigationBridge
+    from domain.command_navigation import CommandNavigation
+    from domain.workspace_core import WorkspaceEditor, WorkspaceRepository
+
+    service = WorkspaceService(core.tasks)
+    first = service.create_workspace("合成导航目标", "固定合成说明", [])
+    repository = WorkspaceRepository(core.tasks.store, service)
+    editor = WorkspaceEditor(repository)
+    assert editor.select_workspace(first)
+    navigator = CommandNavigation(QuickCommandService(core.tasks), repository, editor)
+    return CommandNavigationBridge(navigator, core, shell)
+
+
+def _install_workflow_guard(shell, bridge):
+    import main
+
+    install = getattr(main, "install_workflow_navigation_guard", None)
+    if callable(install):
+        install(shell, bridge)
+    else:
+        # Baseline contract: only UNKNOWN is guarded, exposing draft/pending bypasses.
+        shell.add_navigation_guard(
+            lambda: not (shell.currentPage == "workflow-center" and bridge.unresolved)
+        )
+
+
+def test_close_preflight_blocks_unknown_pending_and_dirty_until_explicit_resolution(workflow_lab):
+    core, adapter, _bridge = workflow_lab
+    assert adapter.prepare_close() is True
+    _begin(adapter)
+    assert adapter.dirty
+    assert adapter.prepare_close() is False
+    assert adapter.close() is False
+    assert adapter.enabled
+    assert adapter.cancel_draft()
+
+    _begin(adapter)
+    token = adapter.prepare_save()
+    assert token
+    assert adapter.has_pending
+    assert adapter.prepare_close() is False
+    assert adapter.close() is False
+    assert adapter._pending is not None and adapter._pending["token"] == token
+    assert Path(core.isolated_database_path).is_file()
+    assert adapter.cancel_intent(token)
+    assert adapter.cancel_draft()
+    assert adapter.prepare_close() is True
+    assert adapter.close() is True
+
+
+def test_qml_close_unknown_stays_open_until_readonly_review_then_closes(qapp, workflow_lab, monkeypatch):
+    core, adapter, bridge = workflow_lab
+    from shell_bridge import ShellBridge
+
+    shell = ShellBridge(session_mode="isolated_workflowlab")
+    _install_workflow_guard(shell, bridge)
+    assert shell.navigate("workflow-center")
+    _begin(adapter)
+    token = adapter.prepare_save()
+    original = adapter._service.create_workflow
+
+    def commit_then_raise(*args, **kwargs):
+        original(*args, **kwargs)
+        raise RuntimeError("injected post-write response loss")
+
+    monkeypatch.setattr(adapter._service, "create_workflow", commit_then_raise)
+    assert not adapter.confirm_intent(token)
+    assert adapter.unresolved
+    engine, window, _shell, _command_nav = _app_window(qapp, core, bridge, shell=shell)
+    try:
+        window.close()
+        QCoreApplication.processEvents()
+        dialog = _qml_item(window, "unresolvedLabCloseDialog")
+        assert window.isVisible()
+        assert bool(dialog.property("visible"))
+        assert Path(core.isolated_database_path).is_file()
+        assert adapter.unresolved
+
+        _qml_item(window, "retryLabCloseVerification").click()
+        QCoreApplication.processEvents()
+        QTest.qWait(20)
+        assert not adapter.unresolved
+        assert not window.isVisible()
+        assert _counts(adapter.store)["workflows"] == 1
+        assert _counts(adapter.store)["workflow_runs"] == 0
+    finally:
+        if adapter.unresolved:
+            assert adapter.review_unresolved()
+        _destroy_app(engine, window)
+
+
+def test_qml_dirty_draft_close_requires_continue_or_explicit_discard(qapp, workflow_lab):
+    core, adapter, bridge = workflow_lab
+    from shell_bridge import ShellBridge
+
+    shell = ShellBridge(session_mode="isolated_workflowlab")
+    _install_workflow_guard(shell, bridge)
+    assert shell.navigate("workflow-center")
+    _begin(adapter)
+    engine, window, _shell, _command_nav = _app_window(qapp, core, bridge, shell=shell)
+    try:
+        before = _counts(adapter.store)
+        window.close()
+        QCoreApplication.processEvents()
+        dialog = _qml_item(window, "workflowDraftCloseDialog")
+        assert window.isVisible() and bool(dialog.property("visible"))
+        assert adapter.dirty and _counts(adapter.store) == before
+
+        _qml_item(window, "continueWorkflowClose").click()
+        QCoreApplication.processEvents()
+        assert window.isVisible() and adapter.dirty
+
+        window.close()
+        QCoreApplication.processEvents()
+        _qml_item(window, "discardWorkflowDraftAndClose").click()
+        QCoreApplication.processEvents()
+        QTest.qWait(20)
+        assert not adapter.dirty
+        assert _counts(adapter.store) == before
+        assert not window.isVisible()
+    finally:
+        if adapter.dirty and not adapter.unresolved:
+            assert adapter.cancel_draft()
+        _destroy_app(engine, window)
+
+
+def test_qml_pending_preview_close_requires_explicit_cancel_before_draft_choice(qapp, workflow_lab):
+    core, adapter, bridge = workflow_lab
+    from shell_bridge import ShellBridge
+
+    shell = ShellBridge(session_mode="isolated_workflowlab")
+    _install_workflow_guard(shell, bridge)
+    assert shell.navigate("workflow-center")
+    engine, window, _shell, _command_nav = _app_window(qapp, core, bridge, shell=shell)
+    try:
+        _begin(adapter)
+        page = _qml_item(window, "workflowCenterPage")
+        assert page.prepareSavePreview()
+        token = adapter._pending["token"]
+        before = _counts(adapter.store)
+        window.close()
+        QCoreApplication.processEvents()
+        dialog = _qml_item(window, "workflowPendingCloseDialog")
+        assert window.isVisible() and bool(dialog.property("visible"))
+        assert adapter._pending is not None and adapter._pending["token"] == token
+        assert _counts(adapter.store) == before
+
+        _qml_item(window, "cancelWorkflowPreviewAndClose").click()
+        QCoreApplication.processEvents()
+        draft_dialog = _qml_item(window, "workflowDraftCloseDialog")
+        assert not adapter.has_pending and adapter.dirty
+        assert window.isVisible() and bool(draft_dialog.property("visible"))
+        assert _counts(adapter.store) == before
+
+        _qml_item(window, "discardWorkflowDraftAndClose").click()
+        QCoreApplication.processEvents()
+        QTest.qWait(20)
+        assert not adapter.dirty and not window.isVisible()
+        assert _counts(adapter.store) == before
+    finally:
+        if adapter.has_pending:
+            assert adapter.cancel_intent(adapter._pending["token"])
+        if adapter.dirty and not adapter.unresolved:
+            assert adapter.cancel_draft()
+        _destroy_app(engine, window)
+
+
+def test_shell_ctrl_k_and_source_return_cannot_bypass_workflow_leave_guard(qapp, workflow_lab):
+    core, adapter, bridge = workflow_lab
+    from shell_bridge import ShellBridge
+
+    shell = ShellBridge(session_mode="isolated_workflowlab")
+    command_nav = _command_nav_for_core(core, shell)
+    _install_workflow_guard(shell, bridge)
+    engine, window, _shell, command_nav = _app_window(
+        qapp, core, bridge, shell=shell, command_nav=command_nav,
+    )
+    try:
+        assert shell.navigate("workflow-center")
+        _begin(adapter)
+        before = _counts(adapter.store)
+
+        assert not shell.navigate("settings")
+        QCoreApplication.processEvents()
+        ordinary = _qml_item(window, "workflowDraftNavigationDialog")
+        assert bool(ordinary.property("visible"))
+        assert shell.currentPage == "workflow-center" and adapter.dirty
+        _qml_item(window, "continueWorkflowNavigation").click()
+        QCoreApplication.processEvents()
+        assert shell.currentPage == "workflow-center" and adapter.dirty
+        assert _counts(adapter.store) == before
+
+        assert shell.navigate("settings") is False
+        QCoreApplication.processEvents()
+        assert bool(_qml_item(window, "workflowDraftNavigationDialog").property("visible"))
+        _qml_item(window, "discardWorkflowDraftAndNavigate").click()
+        QCoreApplication.processEvents()
+        QTest.qWait(20)
+        assert not adapter.dirty and shell.currentPage == "settings"
+        assert _counts(adapter.store) == before
+
+        assert shell.navigate("home")
+        QTest.keyClick(window, Qt.Key_K, Qt.ControlModifier)
+        QCoreApplication.processEvents()
+        assert command_nav.paletteOpen
+        command_nav.updateQuery("合成导航目标")
+        assert command_nav.resultCount == 1
+        command_nav.selectResult(0)
+        command_nav.confirmSelection()
+        QCoreApplication.processEvents()
+        assert shell.currentPage == "workspace" and command_nav.returnAvailable
+
+        assert shell.navigate("workflow-center")
+        _begin(adapter, "来源返回隔离草稿")
+        command_nav.returnToSearch()
+        QCoreApplication.processEvents()
+        assert shell.currentPage == "workflow-center" and adapter.dirty
+        assert bool(_qml_item(window, "workflowDraftNavigationDialog").property("visible"))
+        _qml_item(window, "discardWorkflowDraftAndNavigate").click()
+        QCoreApplication.processEvents()
+        QTest.qWait(20)
+        assert shell.currentPage == "home" and command_nav.paletteOpen
+        assert not adapter.dirty
+        assert _counts(adapter.store) == before
+
+        command_nav.closePalette()
+        assert shell.navigate("workflow-center")
+        _begin(adapter, "CtrlK 隔离草稿")
+        QTest.keyClick(window, Qt.Key_K, Qt.ControlModifier)
+        QCoreApplication.processEvents()
+        assert command_nav.paletteOpen
+        command_nav.updateQuery("合成导航目标")
+        assert command_nav.resultCount == 1
+        command_nav.selectResult(0)
+        command_nav.confirmSelection()
+        QCoreApplication.processEvents()
+        assert shell.currentPage == "workflow-center" and adapter.dirty
+        assert bool(_qml_item(window, "workflowDraftNavigationDialog").property("visible"))
+        _qml_item(window, "discardWorkflowDraftAndNavigate").click()
+        QCoreApplication.processEvents()
+        QTest.qWait(20)
+        assert shell.currentPage == "workspace"
+        assert command_nav.selectedWorkspaceId
+        assert not adapter.dirty
+        assert _counts(adapter.store) == before
+    finally:
+        if adapter.has_pending:
+            assert adapter.cancel_intent(adapter._pending["token"])
+        if adapter.dirty and not adapter.unresolved:
+            assert adapter.cancel_draft()
+        _destroy_app(engine, window)
 
 
 def test_workflow_lab_requires_isolation_and_excludes_every_other_lab():

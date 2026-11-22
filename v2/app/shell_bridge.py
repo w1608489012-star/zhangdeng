@@ -91,6 +91,7 @@ _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
 class ShellBridge(QObject):
     changed = Signal()
     currentPageChanged = Signal()
+    navigationBlocked = Signal(str, str)
     deviceHistoryChanged = Signal()
 
     def __init__(self, session_mode: SessionMode = "demo"):
@@ -478,6 +479,7 @@ class ShellBridge(QObject):
             return False
         if route != self._current_page and self._navigation_guard is not None:
             if not self._navigation_guard():
+                self.navigationBlocked.emit(self._current_page, route)
                 return False
         self._current_page = route
         self.currentPageChanged.emit()
@@ -490,7 +492,10 @@ class ShellBridge(QObject):
             return False
         if route == self._current_page or self._navigation_guard is None:
             return True
-        return bool(self._navigation_guard())
+        if not self._navigation_guard():
+            self.navigationBlocked.emit(self._current_page, route)
+            return False
+        return True
 
     def set_navigation_guard(self, guard) -> None:
         """Install a narrow owner-side check before leaving a stateful page."""

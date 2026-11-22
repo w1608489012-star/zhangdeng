@@ -2,7 +2,7 @@
   "schema_version": 1,
   "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
   "runner_sha256_canonical": "ea7c442909102936dc8b82b14598ed99e1e22160f838f12ec366d51ac4876fc4",
-  "approved_nodes_sha256": "8a6cff26abb58452c25abf722cf5f6b2abda1c38302dfb110157863f1a85ed4d",
+  "approved_nodes_sha256": "42eff3fb28fe256464432bebdb02672b607b62cb779e0f2425db47a7ae35a953",
   "pytest_config_sha256": "713f986ee48be06ad4bff2a700d39514a9f69e34b3547af52366c0a274e30e5b",
   "safety_plugin": {
     "path": "v2/app/evidence/knowledge_core02_test_safety.py",
@@ -27,7 +27,7 @@
     "gui_closure03": 10,
     "gui_closure04": 13,
     "function_closure01": 12,
-    "function_closure02": 12
+    "function_closure02": 17
   },
   "scopes": {
     "app_security": {
@@ -397,23 +397,24 @@
     },
     "function_closure02": {
       "execution": "approved",
-      "expected_node_count": 12,
+      "expected_node_count": 17,
       "files": [
         "v2/app/tests/test_function_closure02.py"
       ],
       "root_kind": "repo",
       "source_sha256": {
-        "v2/app/tests/test_function_closure02.py": "27d91fc0861f24cc92743cc0d96b1710afeec5c6f49ef24bfffd1f0570538cd5",
-        "v2/app/domain/workflow_center_lab.py": "96918df66ac43c11d598338d304ce201e8a4619a5608072004fc924d0aaa7cde",
-        "v2/app/workflow_center_bridge.py": "dc5aa93132cf734dfa16807faa42cb18c527d46bc0f7530e7e96d9a80f1cccaf",
-        "v2/app/main.py": "4ee4b9343dd5693d49d9ddf950efedb767a1844a6004d8024c05c900a8a6e9c3",
-        "v2/app/shell_bridge.py": "66821865322b83d9540825c531ca5fcbbb68b72bdf412ebbbad4b36a610520ff",
-        "v2/app/qml/pages/WorkflowCenterPage.qml": "173124ae020fd10b99e232425ae9ff111f11e3861db92dfd47013fc4dedacdd1",
-        "v2/app/qml/App.qml": "07e3279a9f654d0121888735d99311204ecd473e9af904ba21ebb8cc7ae1053f",
+        "v2/app/tests/test_function_closure02.py": "ecd24f06a0329322f71745e24900bb1b794f6bcc6a12c3f0295d98e632c7586c",
+        "v2/app/domain/workflow_center_lab.py": "164d7416bf27bb0c4e1eebdcd10fe0a941f793990959f5297fab777acc1a2e59",
+        "v2/app/workflow_center_bridge.py": "42ce8444a0d858f72a45887bf456e5695af55a3afd124c6d958451c951451aac",
+        "v2/app/main.py": "e94640b25138e26e7121098ad9bdd1802672c67c5a1945b7295e129f1c75a54e",
+        "v2/app/shell_bridge.py": "d9bc66da9b6d12322806de56680874f958029a9e2c16fda2232e5d3a45d59d2f",
+        "v2/app/qml/pages/WorkflowCenterPage.qml": "43a6b055ea211ad503974dcfe5911f070bf697164b9160a926cf453eb439db54",
+        "v2/app/qml/App.qml": "a147dce2474ec290ef555984af0cedf8b7c529d1e5358e192aec69597f541e79",
         "v2/app/workspace_core_bridge.py": "dff3116a22d730fd8663499d219038607f43ba2252d60d4aa81563859ec5cf8a",
         "src/super_brain/workflow.py": "7df6207b07cf205ec4ed7ecf2db3ed05226e2aaf868da8ad562064ec15dc4325",
         "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
-        "src/super_brain/skills.py": "d183c4f8449d47f72b762aec01d80e53ed28fe568abcd218ec05548c5cc6416d"
+        "src/super_brain/skills.py": "d183c4f8449d47f72b762aec01d80e53ed28fe568abcd218ec05548c5cc6416d",
+        "v2/app/command_nav_bridge.py": "f528a45cbd792d3b79dd81f6a6f97f455702b1d651f4aec571f2f76e779f2215"
       }
     }
   }

@@ -119,6 +119,20 @@ class WorkflowCenterLabAdapter:
             return None
         return copy.deepcopy(self._pending["preview"])
 
+    @property
+    def has_pending(self) -> bool:
+        return self._pending is not None
+
+    @property
+    def close_prompt(self) -> str:
+        if self.unresolved:
+            return "工作流写入结果尚未核验；请先只读复核，临时数据库保持打开。"
+        if self._pending is not None:
+            return "存在待确认的工作流预览；请返回预览并明确取消或完成确认。"
+        if self.dirty:
+            return "工作流草稿尚未保存；请选择继续编辑，或明确放弃草稿。"
+        return "工作流状态已核验，可以安全关闭。"
+
     def list_items(self) -> list[dict[str, Any]]:
         return [self._public_item(row) for row in self._items]
 
@@ -579,6 +593,21 @@ class WorkflowCenterLabAdapter:
         elif self.dirty:
             self._status = "工作流草稿尚未保存；请先完成保存预览或取消草稿后再离开。"
 
+    def prepare_close(self) -> bool:
+        """Preflight closure without discarding unresolved, pending, or dirty state."""
+        if self._closed:
+            return True
+        if self.unresolved:
+            self._status = "存在未解决的数据库写入结果；请先只读核验，临时数据库拒绝关闭。"
+            return False
+        if self._pending is not None:
+            self._status = "存在待确认的工作流预览；请先明确取消或完成确认。"
+            return False
+        if self.dirty:
+            self._status = "存在未保存的工作流草稿；请明确继续编辑或放弃草稿。"
+            return False
+        return True
+
     def _clear_draft(self) -> None:
         self._selected = None
         self._selected_id = ""
@@ -589,11 +618,7 @@ class WorkflowCenterLabAdapter:
         self._draft_baseline = None
 
     def close(self) -> bool:
-        if self.unresolved:
-            self._status = "存在未解决的数据库写入结果；临时数据库拒绝关闭。"
+        if not self.prepare_close():
             return False
-        if self._pending is not None:
-            self._pending = None
-            self._status = "应用关闭时已丢弃未确认预览；没有提交数据库写入。"
         self._closed = True
         return True

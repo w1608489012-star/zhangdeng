@@ -29,6 +29,7 @@ class CommandNavigationBridge(QObject):
         self._palette_open = False
         self._restore_focus = True
         self._return_available = False
+        self._blocked_navigation_action = ""
         self._source_route = "home"
         self._status = (
             "输入关键词，在已审核的本地命令目录中查找。"
@@ -51,6 +52,10 @@ class CommandNavigationBridge(QObject):
     @Property(bool, notify=changed)
     def returnAvailable(self) -> bool:
         return self._return_available
+
+    @Property(str, notify=changed)
+    def blockedNavigationAction(self) -> str:
+        return self._blocked_navigation_action
 
     @Property(str, notify=changed)
     def query(self) -> str:
@@ -101,6 +106,7 @@ class CommandNavigationBridge(QObject):
         else:
             self.navigator.open_palette(source_route)
             self._source_route = self.navigator.source_route
+        self._blocked_navigation_action = ""
         self._palette_open = True
         self.changed.emit()
 
@@ -132,8 +138,10 @@ class CommandNavigationBridge(QObject):
             selected is not None and selected.is_workspace and self.shell is not None
             and not self.shell.prepare_navigation("workspace")
         ):
+            self._blocked_navigation_action = "select"
             self.changed.emit()
             return
+        self._blocked_navigation_action = ""
         decision = self.navigator.confirm_selection()
         if decision.navigated:
             if self.workspace_core is not None:
@@ -150,6 +158,7 @@ class CommandNavigationBridge(QObject):
     def closePalette(self) -> None:
         self._palette_open = False
         self._restore_focus = True
+        self._blocked_navigation_action = ""
         self.changed.emit()
 
     @Slot()
@@ -158,8 +167,10 @@ class CommandNavigationBridge(QObject):
             return
         route = self.navigator.source_route
         if self.shell is not None and not self.shell.prepare_navigation(route):
+            self._blocked_navigation_action = "return"
             self.changed.emit()
             return
+        self._blocked_navigation_action = ""
         if self.shell is not None and not self.shell.navigate(route):
             self.changed.emit()
             return
@@ -168,3 +179,26 @@ class CommandNavigationBridge(QObject):
         self._palette_open = True
         self._restore_focus = False
         self.changed.emit()
+
+    @Slot(result=bool)
+    def resumeBlockedNavigation(self) -> bool:
+        action = self._blocked_navigation_action
+        if action not in {"select", "return"}:
+            return False
+        self._blocked_navigation_action = ""
+        if action == "select":
+            before = self.shell.currentPage if self.shell is not None else ""
+            self.confirmSelection()
+            resumed = self.shell is not None and self.shell.currentPage != before
+        else:
+            before = self.shell.currentPage if self.shell is not None else ""
+            self.returnToSearch()
+            resumed = self.shell is not None and self.shell.currentPage != before
+        self.changed.emit()
+        return bool(resumed)
+
+    @Slot()
+    def clearBlockedNavigation(self) -> None:
+        if self._blocked_navigation_action:
+            self._blocked_navigation_action = ""
+            self.changed.emit()

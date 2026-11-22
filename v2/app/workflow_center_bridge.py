@@ -24,6 +24,14 @@ class WorkflowCenterBridge(QObject):
     def dirty(self) -> bool:
         return bool(self._adapter and self._adapter.dirty)
 
+    @Property(bool, notify=changed)
+    def hasPending(self) -> bool:
+        return bool(self._adapter and self._adapter.has_pending)
+
+    @Property(str, notify=changed)
+    def closePrompt(self) -> str:
+        return self._adapter.close_prompt if self._adapter else "当前模式没有隔离工作流资源。"
+
     @Property(str, notify=changed)
     def status(self) -> str:
         return self._adapter.status if self._adapter else "当前模式未接入隔离工作流配置；不会读取正式配置。"
@@ -157,5 +165,13 @@ class WorkflowCenterBridge(QObject):
         self.changed.emit()
 
     @Slot(result=bool)
+    def prepareClose(self) -> bool:
+        result = True if self._adapter is None else bool(self._adapter.prepare_close())
+        self.changed.emit()
+        return result
+
+    @Slot(result=bool)
     def close(self) -> bool:
-        return True if self._adapter is None else bool(self._adapter.close())
+        result = True if self._adapter is None else bool(self._adapter.close())
+        self.changed.emit()
+        return result

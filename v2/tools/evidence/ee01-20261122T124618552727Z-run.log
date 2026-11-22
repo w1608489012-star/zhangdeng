@@ -1,0 +1,274 @@
+............FFFFF                                                        [100%]
+================================== FAILURES ===================================
+_ test_close_preflight_blocks_unknown_pending_and_dirty_until_explicit_resolution _
+
+workflow_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x20f77ba7fb0) at 0x0000020F78A04180>, <domain.workflow_center_lab.Workflo...pter object at 0x0000020F7690F4D0>, <workflow_center_bridge.WorkflowCenterBridge(0x20f77ba6d50) at 0x0000020F78A07180>)
+
+    def test_close_preflight_blocks_unknown_pending_and_dirty_until_explicit_resolution(workflow_lab):
+        core, adapter, _bridge = workflow_lab
+>       assert adapter.prepare_close() is True
+E       AttributeError: 'WorkflowCenterLabAdapter' object has no attribute 'prepare_close'. Did you mean: 'prepare_delete'?
+
+v2\app\tests\test_function_closure02.py:150: AttributeError
+_____ test_qml_close_unknown_stays_open_until_readonly_review_then_closes _____
+
+qapp = <PySide6.QtGui.QGuiApplication(0x20f75a8b660) at 0x0000020F763B1D40>
+workflow_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x20f77acf1e0) at 0x0000020F78A6B500>, <domain.workflow_center_lab.Workflo...pter object at 0x0000020F769640B0>, <workflow_center_bridge.WorkflowCenterBridge(0x20f7781ef10) at 0x0000020F78A6A840>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000020F76966B70>
+
+    def test_qml_close_unknown_stays_open_until_readonly_review_then_closes(qapp, workflow_lab, monkeypatch):
+        core, adapter, bridge = workflow_lab
+        from shell_bridge import ShellBridge
+    
+        shell = ShellBridge(session_mode="isolated_workflowlab")
+        _install_workflow_guard(shell, bridge)
+        assert shell.navigate("workflow-center")
+        _begin(adapter)
+        token = adapter.prepare_save()
+        original = adapter._service.create_workflow
+    
+        def commit_then_raise(*args, **kwargs):
+            original(*args, **kwargs)
+            raise RuntimeError("injected post-write response loss")
+    
+        monkeypatch.setattr(adapter._service, "create_workflow", commit_then_raise)
+        assert not adapter.confirm_intent(token)
+        assert adapter.unresolved
+        engine, window, _shell, _command_nav = _app_window(qapp, core, bridge, shell=shell)
+        try:
+            window.close()
+            QCoreApplication.processEvents()
+            dialog = _qml_item(window, "unresolvedLabCloseDialog")
+>           assert window.isVisible()
+E           assert False
+E            +  where False = <built-in method isVisible of PySide6.QtQuick.QQuickWindow object at 0x0000020F789D3B80>()
+E            +    where <built-in method isVisible of PySide6.QtQuick.QQuickWindow object at 0x0000020F789D3B80> = <PySide6.QtQuick.QQuickWindow(0x20f777e4c40, visibility=QWindow::Hidden, flags=QFlags<Qt::WindowType>(Window), title="掌灯 V2 · UI施工候选", name="appWindow", geometry=2,2 1366x820) at 0x0000020F789D3B80>.isVisible
+
+v2\app\tests\test_function_closure02.py:195: AssertionError
+______ test_qml_dirty_draft_close_requires_continue_or_explicit_discard _______
+
+qapp = <PySide6.QtGui.QGuiApplication(0x20f75a8b660) at 0x0000020F763B1D40>
+workflow_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x20f77ba6650) at 0x0000020F78C1F940>, <domain.workflow_center_lab.Workflo...pter object at 0x0000020F76967920>, <workflow_center_bridge.WorkflowCenterBridge(0x20f7818bbb0) at 0x0000020F78C1DEC0>)
+
+    def test_qml_dirty_draft_close_requires_continue_or_explicit_discard(qapp, workflow_lab):
+        core, adapter, bridge = workflow_lab
+        from shell_bridge import ShellBridge
+    
+        shell = ShellBridge(session_mode="isolated_workflowlab")
+        _install_workflow_guard(shell, bridge)
+        assert shell.navigate("workflow-center")
+        _begin(adapter)
+        engine, window, _shell, _command_nav = _app_window(qapp, core, bridge, shell=shell)
+        try:
+            before = _counts(adapter.store)
+            window.close()
+            QCoreApplication.processEvents()
+>           dialog = _qml_item(window, "workflowDraftCloseDialog")
+
+v2\app\tests\test_function_closure02.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = <PySide6.QtQuick.QQuickWindow(0x20f77dff900, visibility=QWindow::Hidden, flags=QFlags<Qt::WindowType>(Window), title="掌灯 V2 · UI施工候选", name="appWindow", geometry=2,2 1366x820) at 0x0000020F78C1D940>
+name = 'workflowDraftCloseDialog'
+
+    def _qml_item(root, name):
+        item = root.findChild(QObject, name)
+        if item is not None:
+            return item
+        stack = [root.contentItem()]
+        while stack:
+            current = stack.pop()
+            if current.objectName() == name:
+                return current
+            stack.extend(current.childItems())
+>       raise AssertionError(f"QML item not found: {name}")
+E       AssertionError: QML item not found: workflowDraftCloseDialog
+
+v2\app\tests\test_function_closure02.py:107: AssertionError
+_ test_qml_pending_preview_close_requires_explicit_cancel_before_draft_choice _
+
+qapp = <PySide6.QtGui.QGuiApplication(0x20f75a8b660) at 0x0000020F763B1D40>
+workflow_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x20f7a85dd90) at 0x0000020F78A73A80>, <domain.workflow_center_lab.Workflo...pter object at 0x0000020F78A24B30>, <workflow_center_bridge.WorkflowCenterBridge(0x20f7a856830) at 0x0000020F78A72200>)
+
+    def test_qml_pending_preview_close_requires_explicit_cancel_before_draft_choice(qapp, workflow_lab):
+        core, adapter, bridge = workflow_lab
+        from shell_bridge import ShellBridge
+    
+        shell = ShellBridge(session_mode="isolated_workflowlab")
+        _install_workflow_guard(shell, bridge)
+        assert shell.navigate("workflow-center")
+        _begin(adapter)
+        token = adapter.prepare_save()
+        assert token
+        before = _counts(adapter.store)
+        engine, window, _shell, _command_nav = _app_window(qapp, core, bridge, shell=shell)
+        try:
+            window.close()
+            QCoreApplication.processEvents()
+>           dialog = _qml_item(window, "workflowPendingCloseDialog")
+
+v2\app\tests\test_function_closure02.py:263: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = <PySide6.QtQuick.QQuickWindow(0x20f78575f20, visibility=QWindow::Hidden, flags=QFlags<Qt::WindowType>(Window), title="掌灯 V2 · UI施工候选", name="appWindow", geometry=2,2 1366x820) at 0x0000020F789F2C80>
+name = 'workflowPendingCloseDialog'
+
+    def _qml_item(root, name):
+        item = root.findChild(QObject, name)
+        if item is not None:
+            return item
+        stack = [root.contentItem()]
+        while stack:
+            current = stack.pop()
+            if current.objectName() == name:
+                return current
+            stack.extend(current.childItems())
+>       raise AssertionError(f"QML item not found: {name}")
+E       AssertionError: QML item not found: workflowPendingCloseDialog
+
+v2\app\tests\test_function_closure02.py:107: AssertionError
+
+During handling of the above exception, another exception occurred:
+
+qapp = <PySide6.QtGui.QGuiApplication(0x20f75a8b660) at 0x0000020F763B1D40>
+workflow_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x20f7a85dd90) at 0x0000020F78A73A80>, <domain.workflow_center_lab.Workflo...pter object at 0x0000020F78A24B30>, <workflow_center_bridge.WorkflowCenterBridge(0x20f7a856830) at 0x0000020F78A72200>)
+
+    def test_qml_pending_preview_close_requires_explicit_cancel_before_draft_choice(qapp, workflow_lab):
+        core, adapter, bridge = workflow_lab
+        from shell_bridge import ShellBridge
+    
+        shell = ShellBridge(session_mode="isolated_workflowlab")
+        _install_workflow_guard(shell, bridge)
+        assert shell.navigate("workflow-center")
+        _begin(adapter)
+        token = adapter.prepare_save()
+        assert token
+        before = _counts(adapter.store)
+        engine, window, _shell, _command_nav = _app_window(qapp, core, bridge, shell=shell)
+        try:
+            window.close()
+            QCoreApplication.processEvents()
+            dialog = _qml_item(window, "workflowPendingCloseDialog")
+            assert window.isVisible() and bool(dialog.property("visible"))
+            assert adapter._pending is not None and adapter._pending["token"] == token
+            assert _counts(adapter.store) == before
+    
+            _qml_item(window, "cancelWorkflowPreviewAndClose").click()
+            QCoreApplication.processEvents()
+            draft_dialog = _qml_item(window, "workflowDraftCloseDialog")
+            assert not adapter.has_pending and adapter.dirty
+            assert window.isVisible() and bool(draft_dialog.property("visible"))
+            assert _counts(adapter.store) == before
+    
+            _qml_item(window, "discardWorkflowDraftAndClose").click()
+            QCoreApplication.processEvents()
+            QTest.qWait(20)
+            assert not adapter.dirty and not window.isVisible()
+            assert _counts(adapter.store) == before
+        finally:
+>           if adapter.has_pending:
+E           AttributeError: 'WorkflowCenterLabAdapter' object has no attribute 'has_pending'. Did you mean: '_pending'?
+
+v2\app\tests\test_function_closure02.py:281: AttributeError
+___ test_shell_ctrl_k_and_source_return_cannot_bypass_workflow_leave_guard ____
+
+qapp = <PySide6.QtGui.QGuiApplication(0x20f75a8b660) at 0x0000020F763B1D40>
+workflow_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x20f7aa351e0) at 0x0000020F79BA6000>, <domain.workflow_center_lab.Workflo...pter object at 0x0000020F789E3200>, <workflow_center_bridge.WorkflowCenterBridge(0x20f7aa36160) at 0x0000020F79BA53C0>)
+
+    def test_shell_ctrl_k_and_source_return_cannot_bypass_workflow_leave_guard(qapp, workflow_lab):
+        core, adapter, bridge = workflow_lab
+        from shell_bridge import ShellBridge
+    
+        shell = ShellBridge(session_mode="isolated_workflowlab")
+        command_nav = _command_nav_for_core(core, shell)
+        _install_workflow_guard(shell, bridge)
+        engine, window, _shell, command_nav = _app_window(
+            qapp, core, bridge, shell=shell, command_nav=command_nav,
+        )
+        try:
+            assert shell.navigate("workflow-center")
+            _begin(adapter)
+            before = _counts(adapter.store)
+    
+>           assert not shell.navigate("settings")
+E           AssertionError: assert not True
+E            +  where True = <bound method ShellBridge.navigate of <shell_bridge.ShellBridge(0x20f7aa35d00) at 0x0000020F79BA6D40>>('settings')
+E            +    where <bound method ShellBridge.navigate of <shell_bridge.ShellBridge(0x20f7aa35d00) at 0x0000020F79BA6D40>> = <shell_bridge.ShellBridge(0x20f7aa35d00) at 0x0000020F79BA6D40>.navigate
+
+v2\app\tests\test_function_closure02.py:303: AssertionError
+
+During handling of the above exception, another exception occurred:
+
+qapp = <PySide6.QtGui.QGuiApplication(0x20f75a8b660) at 0x0000020F763B1D40>
+workflow_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x20f7aa351e0) at 0x0000020F79BA6000>, <domain.workflow_center_lab.Workflo...pter object at 0x0000020F789E3200>, <workflow_center_bridge.WorkflowCenterBridge(0x20f7aa36160) at 0x0000020F79BA53C0>)
+
+    def test_shell_ctrl_k_and_source_return_cannot_bypass_workflow_leave_guard(qapp, workflow_lab):
+        core, adapter, bridge = workflow_lab
+        from shell_bridge import ShellBridge
+    
+        shell = ShellBridge(session_mode="isolated_workflowlab")
+        command_nav = _command_nav_for_core(core, shell)
+        _install_workflow_guard(shell, bridge)
+        engine, window, _shell, command_nav = _app_window(
+            qapp, core, bridge, shell=shell, command_nav=command_nav,
+        )
+        try:
+            assert shell.navigate("workflow-center")
+            _begin(adapter)
+            before = _counts(adapter.store)
+    
+            assert not shell.navigate("settings")
+            QCoreApplication.processEvents()
+            ordinary = _qml_item(window, "workflowDraftNavigationDialog")
+            assert bool(ordinary.property("visible"))
+            assert shell.currentPage == "workflow-center" and adapter.dirty
+            _qml_item(window, "continueWorkflowNavigation").click()
+            QCoreApplication.processEvents()
+            assert shell.currentPage == "workflow-center" and adapter.dirty
+            assert _counts(adapter.store) == before
+    
+            _qml_item(window, "discardWorkflowDraftAndNavigate").click()
+            QCoreApplication.processEvents()
+            assert not adapter.dirty and shell.currentPage == "settings"
+            assert _counts(adapter.store) == before
+    
+            assert shell.navigate("workflow-center")
+            _begin(adapter, "CtrlK 隔离草稿")
+            QTest.keyClick(window, Qt.Key_K, Qt.ControlModifier)
+            QCoreApplication.processEvents()
+            assert command_nav.paletteOpen
+            command_nav.updateQuery("合成导航目标")
+            assert command_nav.resultCount == 1
+            command_nav.selectResult(0)
+            command_nav.confirmSelection()
+            QCoreApplication.processEvents()
+            assert shell.currentPage == "workflow-center" and adapter.dirty
+            assert bool(_qml_item(window, "workflowDraftNavigationDialog").property("visible"))
+            _qml_item(window, "discardWorkflowDraftAndNavigate").click()
+            QCoreApplication.processEvents()
+            assert shell.currentPage == "workspace"
+            assert command_nav.selectedWorkspaceId
+    
+            assert shell.navigate("workflow-center")
+            _begin(adapter, "来源返回隔离草稿")
+            command_nav.returnToSearch()
+            QCoreApplication.processEvents()
+            assert shell.currentPage == "workflow-center" and adapter.dirty
+            assert bool(_qml_item(window, "workflowDraftNavigationDialog").property("visible"))
+            _qml_item(window, "discardWorkflowDraftAndNavigate").click()
+            QCoreApplication.processEvents()
+            assert shell.currentPage == "home" and command_nav.paletteOpen
+            assert not adapter.dirty
+            assert _counts(adapter.store) == before
+        finally:
+>           if adapter.has_pending:
+E           AttributeError: 'WorkflowCenterLabAdapter' object has no attribute 'has_pending'. Did you mean: '_pending'?
+
+v2\app\tests\test_function_closure02.py:347: AttributeError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_function_closure02.py::test_close_preflight_blocks_unknown_pending_and_dirty_until_explicit_resolution
+FAILED v2/app/tests/test_function_closure02.py::test_qml_close_unknown_stays_open_until_readonly_review_then_closes
+FAILED v2/app/tests/test_function_closure02.py::test_qml_dirty_draft_close_requires_continue_or_explicit_discard
+FAILED v2/app/tests/test_function_closure02.py::test_qml_pending_preview_close_requires_explicit_cancel_before_draft_choice
+FAILED v2/app/tests/test_function_closure02.py::test_shell_ctrl_k_and_source_return_cannot_bypass_workflow_leave_guard
+5 failed, 12 passed in 6.38s

@@ -81,6 +81,21 @@ Item {
         }
         deleteWorkflowDialog.close()
     }
+    function cancelPendingForSafety() {
+        if (!workflowCenter.hasPending)
+            return true
+        if (!intentToken)
+            return false
+        var preview = workflowCenter.preview
+        var token = intentToken
+        if (!workflowCenter.cancelIntent(token))
+            return false
+        intentToken = ""
+        workflowPreview.close()
+        deleteWorkflowDialog.close()
+        selectedSection = preview && preview.operation === "delete" ? "workflows" : "editor"
+        return true
+    }
 
     Component.onCompleted: {
         if (workflowCenter.enabled)

@@ -77,6 +77,19 @@ def parse_window_size(value: str) -> tuple[int, int]:
     return width, height
 
 
+def install_workflow_navigation_guard(shell, workflow_bridge) -> None:
+    """Guard every shell-owned route while the workflow editor has unsafe state."""
+    def allow_navigation() -> bool:
+        if shell.currentPage != "workflow-center":
+            return True
+        if workflow_bridge.unresolved or workflow_bridge.hasPending or workflow_bridge.dirty:
+            workflow_bridge.noteNavigationBlocked()
+            return False
+        return True
+
+    shell.add_navigation_guard(allow_navigation)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="掌灯 V2 Qt Quick shell", add_help=False)
     parser.add_argument(
@@ -221,9 +234,7 @@ def main() -> int:
             raise
     from workflow_center_bridge import WorkflowCenterBridge
     workflow_center = WorkflowCenterBridge(workflow_adapter)
-    bridge.add_navigation_guard(
-        lambda: not (bridge.currentPage == "workflow-center" and workflow_center.unresolved)
-    )
+    install_workflow_navigation_guard(bridge, workflow_center)
     app_adapter = None
     if options.dev_app_lab:
         from domain.application_catalog import ApplicationCatalogAdapter
