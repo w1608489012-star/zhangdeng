@@ -2,7 +2,7 @@
   "schema_version": 1,
   "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
   "runner_sha256_canonical": "a31b6476dcead9300eb80aba61c82880007a373364e4f923e8c82c2403442c6e",
-  "approved_nodes_sha256": "8e2b2a2eb7f70a48d3f39fc482d2abf4b8da825c77e5705713a8461bfbeaeb6d",
+  "approved_nodes_sha256": "c6bfb06c573d887fc2774c7c37f59721c9106b7c75d100822185ef14e1f956d7",
   "pytest_config_sha256": "713f986ee48be06ad4bff2a700d39514a9f69e34b3547af52366c0a274e30e5b",
   "safety_plugin": {
     "path": "v2/app/evidence/knowledge_core02_test_safety.py",
@@ -26,7 +26,7 @@
     "gui_closure02": 15,
     "gui_closure03": 10,
     "gui_closure04": 13,
-    "function_closure01": 11
+    "function_closure01": 12
   },
   "scopes": {
     "app_security": {
@@ -377,17 +377,17 @@
     "function_closure01": {
       "execution": "approved",
       "root_kind": "repo",
-      "expected_node_count": 11,
+      "expected_node_count": 12,
       "files": [
         "v2/app/tests/test_function_closure01.py"
       ],
       "source_sha256": {
-        "v2/app/tests/test_function_closure01.py": "0d191d4766841ff5a845e634f9d56aa8b2e44e2b03da767caadfdd2ce84ce575",
+        "v2/app/tests/test_function_closure01.py": "d8ee7724da4084ca296dd57672a59e94c4c67ffa0788ea0106352daf7e2e9f4b",
         "v2/app/main.py": "2bef8688e016b2846a6de9517e8902a82203b7fd9f7b5c982c8562d983cde6e0",
         "v2/app/shell_bridge.py": "868175e59231fc3b661b2497e112a8ab256b9b058529e0e96bdb25a4b73ccb75",
         "v2/app/workspace_core_bridge.py": "dff3116a22d730fd8663499d219038607f43ba2252d60d4aa81563859ec5cf8a",
         "v2/app/automation_rule_bridge.py": "b38d38c82adc57bad4f92458e37b1927bc94e479a109236bef99d92a15253121",
-        "v2/app/domain/automation_rule_lab.py": "2122a223067bc2905aeaf03b76562a57286bb02b860fc63989ec3936690f176d",
+        "v2/app/domain/automation_rule_lab.py": "88de953710e6a0d6a9b9d63395f2400fed5718d3c214992cb5506719da52fa65",
         "v2/app/qml/pages/AutomationPage.qml": "e17526f239b87b1b490c8e8ba16e75d19d2cfab25d0a8eee2d1bef99e1bc07c1",
         "src/super_brain/automation_rules.py": "ade88bb7acc88f78b8cef8360d89ed44bf82da157e78e93eb50036e6d378f86a",
         "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",

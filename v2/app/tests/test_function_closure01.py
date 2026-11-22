@@ -263,6 +263,7 @@ def test_postwrite_readback_failure_blocks_all_writes_until_readonly_review(isol
     token = adapter.prepare_save()
     assert token and adapter.confirm_intent(token) is False
     assert adapter.unresolved is True
+    assert adapter._unresolved["phase"] == "post_write_unknown"
     rows_before = int(workspace.tasks.store.connection.execute(
         "SELECT COUNT(*) FROM automation_rules WHERE deleted_at_utc IS NULL"
     ).fetchone()[0])
@@ -277,6 +278,76 @@ def test_postwrite_readback_failure_blocks_all_writes_until_readonly_review(isol
     assert adapter.unresolved is False
     assert len(adapter.service.list_rules()) == 1
     assert _counts(workspace.tasks.store) == {k: 0 for k in _counts(workspace.tasks.store)}
+
+
+def test_prewrite_confirmation_read_failure_recovers_readonly_for_create_update_delete(isolated_rule_lab):
+    import sqlite3
+
+    workspace, adapter = isolated_rule_lab
+    store = workspace.tasks.store
+
+    def fail_confirm_read(token):
+        original_capture = adapter._capture_facts
+        changes_before = store.connection.total_changes
+
+        def unavailable():
+            raise sqlite3.OperationalError("synthetic pre-write read outage")
+
+        adapter._capture_facts = unavailable
+        try:
+            assert adapter.confirm_intent(token) is False
+            assert adapter.unresolved is True
+            assert adapter._unresolved["phase"] == "pre_write_read"
+            assert adapter.review_unresolved() is False
+            assert adapter.close() is False
+        finally:
+            adapter._capture_facts = original_capture
+
+        assert adapter.review_unresolved() is True
+        assert adapter.unresolved is False
+        assert "写入前" in adapter.status
+        assert store.connection.total_changes == changes_before
+
+    # Create: the failure occurs after the user saw the confirmation but
+    # before V1 create_rule is called.
+    audit_rows_before = int(store.connection.execute(
+        "SELECT COUNT(*) FROM automation_rule_audit"
+    ).fetchone()[0])
+    assert adapter.begin_new()
+    adapter.set_draft_name("确认前读取失败的新规则")
+    adapter.set_draft_description("只读恢复应确认没有创建记录。")
+    create_token = adapter.prepare_save()
+    assert create_token
+    fail_confirm_read(create_token)
+    assert adapter.dirty is True
+    assert adapter.draft_name == "确认前读取失败的新规则"
+    assert adapter.service.list_rules() == []
+    assert int(store.connection.execute(
+        "SELECT COUNT(*) FROM automation_rule_audit"
+    ).fetchone()[0]) == audit_rows_before
+
+    adapter.cancel_draft()
+    rule_id = _confirmed_create(adapter, "确认前读取失败的编辑规则")
+    assert adapter.select_rule(rule_id)
+    adapter.set_draft_name("不得被旧确认覆盖")
+    update_token = adapter.prepare_save()
+    assert update_token
+    fail_confirm_read(update_token)
+    assert adapter.dirty is True
+    assert adapter.draft_name == "不得被旧确认覆盖"
+    current = adapter.service.get_rule(rule_id)
+    assert current["name"] == "确认前读取失败的编辑规则"
+    assert current["version"] == 1
+    adapter.cancel_draft()
+
+    assert adapter.select_rule(rule_id)
+    delete_token = adapter.prepare_delete()
+    assert delete_token
+    fail_confirm_read(delete_token)
+    current = adapter.service.get_rule(rule_id)
+    assert current is not None and current["version"] == 1
+    assert current["deleted_at_utc"] is None
+    assert adapter.close() is True
 
 
 def test_default_session_does_not_construct_automation_service():

@@ -1152,7 +1152,8 @@
       "v2/app/tests/test_function_closure01.py::test_v1_transaction_failure_is_reported_and_verified_as_not_committed",
       "v2/app/tests/test_function_closure01.py::test_postwrite_readback_failure_blocks_all_writes_until_readonly_review",
       "v2/app/tests/test_function_closure01.py::test_default_session_does_not_construct_automation_service",
-      "v2/app/tests/test_function_closure01.py::test_qml_lab_can_create_rule_only_after_explicit_confirmation"
+      "v2/app/tests/test_function_closure01.py::test_qml_lab_can_create_rule_only_after_explicit_confirmation",
+      "v2/app/tests/test_function_closure01.py::test_prewrite_confirmation_read_failure_recovers_readonly_for_create_update_delete"
     ]
   }
 }

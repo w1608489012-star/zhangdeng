@@ -286,8 +286,8 @@ class AutomationRuleLabAdapter:
                 self._status = "规则或运行数据已在外部变化；旧确认失效，请重新读取。"
                 return False
         except sqlite3.Error:
-            self._mark_unresolved(pending, None, None)
-            self._status = "确认前数据库状态无法复核；操作已锁定为未知，请只读复核。"
+            self._mark_unresolved(pending, None, None, phase="pre_write_read")
+            self._status = "确认前数据库读取失败；写入尚未开始，操作已锁定等待只读核验。"
             return False
 
         result_id = None
@@ -334,6 +334,18 @@ class AutomationRuleLabAdapter:
         if unresolved is None or self._closed:
             return False
         pending = unresolved["intent"]
+        if unresolved.get("phase") == "pre_write_read":
+            try:
+                current_facts = self._capture_facts()
+            except Exception:
+                self._status = "写入前读取失败后的只读核验仍不可用；操作继续锁定。"
+                return False
+            if current_facts != pending["before"]:
+                self._status = "写入前读取失败后的只读核验与原状态不一致；无法证明操作未发生，写入锁继续保留。"
+                return False
+            self._unresolved = None
+            self._status = "写入前读取失败；只读核验确认规则、审计与运行事实均未变化，没有发生本次操作。草稿保留，可重新预览。"
+            return True
         result_id = unresolved.get("result_id")
         result_version = unresolved.get("result_version")
         try:
@@ -496,10 +508,12 @@ class AutomationRuleLabAdapter:
             raise RuntimeError("a rule write unexpectedly changed run/task facts")
 
     def _mark_unresolved(self, intent: dict[str, Any], result_id: str | None,
-                         result_version: int | None) -> None:
+                         result_version: int | None, *,
+                         phase: str = "post_write_unknown") -> None:
         self._unresolved = {
             "intent": deepcopy(intent), "result_id": result_id,
             "result_version": result_version,
+            "phase": phase,
             "before_ids": [record[0] for record in intent["before"]["rows"]],
         }
 
