@@ -23,6 +23,7 @@ ApplicationWindow {
     property var windowSwitchBridge: (typeof windowSwitchLab !== "undefined" && windowSwitchLab !== null) ? windowSwitchLab : null
     property var knowledgeBridge: (typeof personalKnowledge !== "undefined" && personalKnowledge !== null) ? personalKnowledge : null
     property var skillBridge: (typeof personalSkills !== "undefined" && personalSkills !== null) ? personalSkills : null
+    property var workflowBridge: (typeof workflowCenter !== "undefined" && workflowCenter !== null) ? workflowCenter : null
     property string lastPageSeen: ""
     property string pendingKnowledgeRoute: ""
     property bool pendingKnowledgeClose: false
@@ -55,6 +56,11 @@ ApplicationWindow {
             return false
         if (shell.currentPage === "personal-skills" && skillBridge && skillBridge.unresolved)
             return false
+        if (shell.currentPage === "workflow-center" && workflowBridge
+                && (workflowBridge.unresolved || workflowBridge.dirty)) {
+            workflowBridge.noteNavigationBlocked()
+            return false
+        }
         if (shell.currentPage === "personal-knowledge" && knowledgeBridge
                 && knowledgeBridge.busy) {
             knowledgeBridge.cancelIndexBuild()

@@ -1,0 +1,130 @@
+...FF.FFF.F.                                                             [100%]
+================================== FAILURES ===================================
+_ test_create_persists_disabled_definition_versions_events_and_independent_readback _
+
+workflow_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x212955d8400) at 0x00000212961FC840>, <domain.workflow_center_lab.Workflo...pter object at 0x00000212960B1400>, <workflow_center_bridge.WorkflowCenterBridge(0x212955db540) at 0x00000212961FD600>)
+
+    def test_create_persists_disabled_definition_versions_events_and_independent_readback(workflow_lab):
+        core, adapter, _bridge = workflow_lab
+        before = _counts(adapter.store)
+>       workflow_id = _confirm(adapter)
+
+v2\app\tests\test_function_closure02.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+adapter = <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x00000212960B1400>
+
+    def _confirm(adapter):
+        token = adapter.prepare_save()
+>       assert token
+E       AssertionError: assert ''
+
+v2\app\tests\test_function_closure02.py:62: AssertionError
+_ test_edit_increments_version_and_stale_preview_cannot_overwrite_newer_version _
+
+workflow_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x212958429a0) at 0x0000021296159740>, <domain.workflow_center_lab.Workflo...pter object at 0x00000212960B29F0>, <workflow_center_bridge.WorkflowCenterBridge(0x212958422e0) at 0x0000021296158DC0>)
+
+    def test_edit_increments_version_and_stale_preview_cannot_overwrite_newer_version(workflow_lab):
+        core, adapter, _bridge = workflow_lab
+>       workflow_id = _confirm(adapter)
+
+v2\app\tests\test_function_closure02.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+adapter = <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x00000212960B29F0>
+
+    def _confirm(adapter):
+        token = adapter.prepare_save()
+>       assert token
+E       AssertionError: assert ''
+
+v2\app\tests\test_function_closure02.py:62: AssertionError
+___________ test_unchanged_content_does_not_create_another_version ____________
+
+workflow_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x212958401e0) at 0x00000212961D3C80>, <domain.workflow_center_lab.Workflo...pter object at 0x00000212960B1490>, <workflow_center_bridge.WorkflowCenterBridge(0x21295841060) at 0x0000021296247A80>)
+
+    def test_unchanged_content_does_not_create_another_version(workflow_lab):
+        _core, adapter, _bridge = workflow_lab
+>       workflow_id = _confirm(adapter)
+
+v2\app\tests\test_function_closure02.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+adapter = <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x00000212960B1490>
+
+    def _confirm(adapter):
+        token = adapter.prepare_save()
+>       assert token
+E       AssertionError: assert ''
+
+v2\app\tests\test_function_closure02.py:62: AssertionError
+____________ test_soft_delete_keeps_history_and_never_creates_runs ____________
+
+workflow_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x21295840ae0) at 0x000002129626FDC0>, <domain.workflow_center_lab.Workflo...pter object at 0x0000021296265EE0>, <workflow_center_bridge.WorkflowCenterBridge(0x212958409c0) at 0x000002129626CB40>)
+
+    def test_soft_delete_keeps_history_and_never_creates_runs(workflow_lab):
+        _core, adapter, _bridge = workflow_lab
+>       workflow_id = _confirm(adapter)
+
+v2\app\tests\test_function_closure02.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+adapter = <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x0000021296265EE0>
+
+    def _confirm(adapter):
+        token = adapter.prepare_save()
+>       assert token
+E       AssertionError: assert ''
+
+v2\app\tests\test_function_closure02.py:62: AssertionError
+_ test_v1_definition_validation_rejects_unapproved_steps_fields_and_bad_order _
+
+workflow_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x21295840da0) at 0x0000021296321A00>, <domain.workflow_center_lab.Workflo...pter object at 0x00000212961ADAC0>, <workflow_center_bridge.WorkflowCenterBridge(0x212958415a0) at 0x0000021296320D40>)
+
+    def test_v1_definition_validation_rejects_unapproved_steps_fields_and_bad_order(workflow_lab):
+        _core, adapter, _bridge = workflow_lab
+        _begin(adapter)
+        valid = adapter.draft_steps
+        assert adapter.validate_draft()
+        unsupported = [dict(valid[0]), {"id": "step_02", "type": "workspace_launch", "workspace_id": "missing"}]
+        assert adapter.set_draft_steps(unsupported)
+        assert adapter.prepare_save() == ""
+>       assert "只读步骤" in adapter.status
+E       AssertionError: assert '只读步骤' in '校验或只读回读失败；未创建确认预览，也未写入。'
+E        +  where '校验或只读回读失败；未创建确认预览，也未写入。' = <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x00000212961ADAC0>.status
+
+v2\app\tests\test_function_closure02.py:227: AssertionError
+_ test_prewrite_read_failure_is_unknown_then_read_only_proves_no_write_and_allows_close _
+
+workflow_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x212955da640) at 0x00000212962976C0>, <domain.workflow_center_lab.Workflo...pter object at 0x00000212961AFB90>, <workflow_center_bridge.WorkflowCenterBridge(0x212955daa80) at 0x00000212962975C0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000212961AD9A0>
+
+    def test_prewrite_read_failure_is_unknown_then_read_only_proves_no_write_and_allows_close(workflow_lab, monkeypatch):
+        _core, adapter, _bridge = workflow_lab
+        _begin(adapter)
+        token = adapter.prepare_save()
+        assert token
+        original = adapter._snapshot
+    
+        def read_failure():
+            raise OSError("injected pre-write read failure")
+    
+        monkeypatch.setattr(adapter, "_snapshot", read_failure)
+        assert not adapter.confirm_intent(token)
+        assert adapter.unresolved and adapter.status.startswith("确认前")
+        assert _counts(adapter.store)["workflows"] == 0
+        monkeypatch.setattr(adapter, "_snapshot", original)
+>       assert adapter.review_unresolved()
+E       assert False
+E        +  where False = <bound method WorkflowCenterLabAdapter.review_unresolved of <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x00000212961AFB90>>()
+E        +    where <bound method WorkflowCenterLabAdapter.review_unresolved of <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x00000212961AFB90>> = <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x00000212961AFB90>.review_unresolved
+
+v2\app\tests\test_function_closure02.py:279: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_function_closure02.py::test_create_persists_disabled_definition_versions_events_and_independent_readback
+FAILED v2/app/tests/test_function_closure02.py::test_edit_increments_version_and_stale_preview_cannot_overwrite_newer_version
+FAILED v2/app/tests/test_function_closure02.py::test_unchanged_content_does_not_create_another_version
+FAILED v2/app/tests/test_function_closure02.py::test_soft_delete_keeps_history_and_never_creates_runs
+FAILED v2/app/tests/test_function_closure02.py::test_v1_definition_validation_rejects_unapproved_steps_fields_and_bad_order
+FAILED v2/app/tests/test_function_closure02.py::test_prewrite_read_failure_is_unknown_then_read_only_proves_no_write_and_allows_close
+6 failed, 6 passed in 2.20s

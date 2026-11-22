@@ -33,14 +33,14 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
                          device_lab: bool = False, app_lab: bool = False,
                          app_execution_lab: bool = False, window_lab: bool = False,
                          knowledge_lab: bool = False, skill_lab: bool = False,
-                         automation_lab: bool = False) -> SessionMode:
+                         automation_lab: bool = False, workflow_lab: bool = False) -> SessionMode:
     """Describe the actual services selected by the application entry flags."""
-    if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab or skill_lab or automation_lab) and not isolated_db:
+    if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab or skill_lab or automation_lab or workflow_lab) and not isolated_db:
         raise ValueError("lab modes require the isolated workspace database")
     if app_execution_lab and not app_lab:
         raise ValueError("app-execution-lab requires --dev-app-lab")
-    if sum((bool(plan_lab), bool(file_lab), bool(device_lab), bool(app_lab), bool(window_lab), bool(knowledge_lab), bool(skill_lab), bool(automation_lab))) > 1:
-        raise ValueError("plan-lab, file-lab, device-lab, app-lab, window-lab, knowledge-lab, skill-lab and automation-lab modes are mutually exclusive")
+    if sum((bool(plan_lab), bool(file_lab), bool(device_lab), bool(app_lab), bool(window_lab), bool(knowledge_lab), bool(skill_lab), bool(automation_lab), bool(workflow_lab))) > 1:
+        raise ValueError("plan-lab, file-lab, device-lab, app-lab, window-lab, knowledge-lab, skill-lab, automation-lab and workflow-lab modes are mutually exclusive")
     if app_execution_lab:
         return "isolated_app_execution_lab"
     if app_lab:
@@ -53,6 +53,8 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
         return "isolated_skilllab"
     if automation_lab:
         return "isolated_automationlab"
+    if workflow_lab:
+        return "isolated_workflowlab"
     if device_lab:
         return "isolated_devicelab"
     if file_lab:
@@ -109,6 +111,7 @@ def main() -> int:
     parser.add_argument("--dev-knowledge-lab", action="store_true", help="enable isolated private flash notes; requires --dev-isolated-db and excludes every other lab")
     parser.add_argument("--dev-skill-lab", action="store_true", help="enable isolated workspace-type skill cards; requires --dev-isolated-db and excludes every other lab")
     parser.add_argument("--dev-automation-lab", action="store_true", help="enable isolated disabled-rule configuration; requires --dev-isolated-db and excludes every other lab")
+    parser.add_argument("--dev-workflow-lab", action="store_true", help="enable isolated disabled workflow configuration; requires --dev-isolated-db and excludes every other lab")
     options, qt_args = parser.parse_known_args(sys.argv[1:])
     if options.dev_plan_lab and not options.dev_isolated_db:
         parser.error("--dev-plan-lab requires --dev-isolated-db")
@@ -128,8 +131,10 @@ def main() -> int:
         parser.error("--dev-skill-lab requires --dev-isolated-db")
     if options.dev_automation_lab and not options.dev_isolated_db:
         parser.error("--dev-automation-lab requires --dev-isolated-db")
-    if sum((bool(options.dev_file_lab), bool(options.dev_plan_lab), bool(options.dev_device_lab), bool(options.dev_app_lab), bool(options.dev_window_lab), bool(options.dev_knowledge_lab), bool(options.dev_skill_lab), bool(options.dev_automation_lab))) > 1:
-        parser.error("--dev-file-lab, --dev-plan-lab, --dev-device-lab, --dev-app-lab, --dev-window-lab, --dev-knowledge-lab, --dev-skill-lab and --dev-automation-lab are mutually exclusive")
+    if options.dev_workflow_lab and not options.dev_isolated_db:
+        parser.error("--dev-workflow-lab requires --dev-isolated-db")
+    if sum((bool(options.dev_file_lab), bool(options.dev_plan_lab), bool(options.dev_device_lab), bool(options.dev_app_lab), bool(options.dev_window_lab), bool(options.dev_knowledge_lab), bool(options.dev_skill_lab), bool(options.dev_automation_lab), bool(options.dev_workflow_lab))) > 1:
+        parser.error("--dev-file-lab, --dev-plan-lab, --dev-device-lab, --dev-app-lab, --dev-window-lab, --dev-knowledge-lab, --dev-skill-lab, --dev-automation-lab and --dev-workflow-lab are mutually exclusive")
     session_mode = resolve_session_mode(
         isolated_db=options.dev_isolated_db,
         plan_lab=options.dev_plan_lab,
@@ -141,6 +146,7 @@ def main() -> int:
         knowledge_lab=options.dev_knowledge_lab,
         skill_lab=options.dev_skill_lab,
         automation_lab=options.dev_automation_lab,
+        workflow_lab=options.dev_workflow_lab,
     )
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0], *qt_args])
@@ -203,6 +209,20 @@ def main() -> int:
     automation_rules = AutomationRuleBridge(automation_adapter)
     bridge.add_navigation_guard(
         lambda: not (bridge.currentPage == "automation" and automation_rules.unresolved)
+    )
+    workflow_adapter = None
+    if options.dev_workflow_lab:
+        try:
+            from domain.workflow_center_lab import WorkflowCenterLabAdapter
+            workflow_adapter = WorkflowCenterLabAdapter.create_isolated(workspace_core)
+            workspace_core.register_resource_closer(workflow_adapter.close)
+        except Exception:
+            workspace_core.close()
+            raise
+    from workflow_center_bridge import WorkflowCenterBridge
+    workflow_center = WorkflowCenterBridge(workflow_adapter)
+    bridge.add_navigation_guard(
+        lambda: not (bridge.currentPage == "workflow-center" and workflow_center.unresolved)
     )
     app_adapter = None
     if options.dev_app_lab:
@@ -361,6 +381,7 @@ def main() -> int:
     engine.rootContext().setContextProperty("skillCatalog", skill_catalog)
     engine.rootContext().setContextProperty("personalSkills", personal_skills)
     engine.rootContext().setContextProperty("automationRules", automation_rules)
+    engine.rootContext().setContextProperty("workflowCenter", workflow_center)
     qml_path = Path(__file__).resolve().parent / "qml" / "App.qml"
     def close_resources() -> None:
         if not app_launch_preview.invalidateOnShutdown():

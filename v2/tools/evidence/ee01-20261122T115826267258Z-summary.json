@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261122T115826267258Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "verify",
+  "scope": "gui_closure04",
+  "status": "BLOCKED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": "collection",
+  "counts": {},
+  "collected_node_count": 0,
+  "durations_seconds": {
+    "collection": 1.297
+  },
+  "exit_code": 2,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_gui_closure04.py::test_feature_catalog_routes_all_18_responsibilities_and_has_current_settings_claims",
+      "v2/app/tests/test_gui_closure04.py::test_settings_shortcut_directory_entry_requests_one_category_navigation",
+      "v2/app/tests/test_gui_closure04.py::test_all_new_module_pages_load_and_keep_vertical_scrolling_at_both_sizes[900x650]",
+      "v2/app/tests/test_gui_closure04.py::test_all_new_module_pages_load_and_keep_vertical_scrolling_at_both_sizes[1366x768]",
+      "v2/app/tests/test_gui_closure04.py::test_automation_rule_draft_validation_and_cancel_never_claim_persistence",
+      "v2/app/tests/test_gui_closure04.py::test_automation_activity_runs_and_triggered_plan_are_unknown_not_mocked",
+      "v2/app/tests/test_gui_closure04.py::test_workflow_draft_order_preview_and_cancel_are_local_only",
+      "v2/app/tests/test_gui_closure04.py::test_coordination_separates_unavailable_evidence_from_scenario_draft",
+      "v2/app/tests/test_gui_closure04.py::test_quick_control_reuses_existing_routes_and_command_palette_signal_once",
+      "v2/app/tests/test_gui_closure04.py::test_generic_skill_catalog_uses_v1_declarations_and_never_offers_execution",
+      "v2/app/tests/test_gui_closure04.py::test_clipboard_is_not_read_on_page_load_and_only_explicit_click_reads_once",
+      "v2/app/tests/test_gui_closure04.py::test_favorites_add_reorder_remove_and_route_are_session_only",
+      "v2/app/tests/test_gui_closure04.py::test_new_routes_are_registered_and_existing_navigation_guards_remain"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_gui_closure04.py": "c817a570b15cc18b162376e32212cdb53e2334fb066a7437f82e770c7e476822",
+      "v2/app/main.py": "4ee4b9343dd5693d49d9ddf950efedb767a1844a6004d8024c05c900a8a6e9c3",
+      "v2/app/domain/workspace_state.py": "43dc51b46c4c516ce5414087387da49322292b6f784bee1e42b96689ad2513e6",
+      "v2/app/clipboard_read_bridge.py": "a6dea012df837f4efacd6d8d33b1f62f286501846af7b5c825c984213cf2be58",
+      "v2/app/skill_catalog_bridge.py": "0fa9ac2a9d022e7b086e5c144ace83c64802c2d88d64a6778d1ffcbb0fc07608"
+    },
+    "safety_plugin_sha256": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86",
+    "runner_sha256_canonical": "ea7c442909102936dc8b82b14598ed99e1e22160f838f12ec366d51ac4876fc4"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261122T115826267258Z-collect.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 4
+}

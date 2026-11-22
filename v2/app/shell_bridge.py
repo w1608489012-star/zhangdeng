@@ -8,7 +8,7 @@ from PySide6.QtCore import QObject, Property, Signal, Slot
 
 from domain.workspace_state import ROUTES, WorkspaceState, load_fixture
 
-SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_filelab", "isolated_devicelab", "isolated_applab", "isolated_app_execution_lab", "isolated_windowlab", "isolated_knowledgelab", "isolated_skilllab", "isolated_automationlab"]
+SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_filelab", "isolated_devicelab", "isolated_applab", "isolated_app_execution_lab", "isolated_windowlab", "isolated_knowledgelab", "isolated_skilllab", "isolated_automationlab", "isolated_workflowlab"]
 
 _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
     "demo": (
@@ -79,6 +79,11 @@ _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
         "不会调度、触发规则、创建运行记录、发送通知、启动应用或执行工作流；正常退出后清理。"
         "正式规则数据库未接入。",
         "临时规则配置 · 禁用 · 不执行",
+    ),
+    "isolated_workflowlab": (
+        "工作流配置隔离实验",
+        "当前使用临时隔离数据库；仅保存由 V1 校验的只读步骤配置。新建配置始终停用且未经授权，不会审批、调度或运行工作流，也不会创建任务或启动应用。正常退出后临时记录清理；正式工作流数据库未接入。",
+        "临时工作流配置 · 禁用 · 不执行",
     ),
 }
 

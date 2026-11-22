@@ -17,6 +17,8 @@ for candidate in (APP_ROOT, REPOSITORY_ROOT / "src"):
     if str(candidate) not in sys.path:
         sys.path.insert(0, str(candidate))
 
+from workflow_center_bridge import WorkflowCenterBridge
+
 
 class _ClipboardProbe(QObject):
     def __init__(self):
@@ -38,11 +40,12 @@ def qapp():
 
 
 def _window(qapp, component_name: str, width: int = 700, height: int = 500,
-            *, skill_catalog=None, clipboard=None):
+            *, skill_catalog=None, clipboard=None, workflow_center=None):
     engine = QQmlApplicationEngine()
     context = engine.rootContext()
     context.setContextProperty("skillCatalog", skill_catalog)
     context.setContextProperty("clipboardReader", clipboard)
+    context.setContextProperty("workflowCenter", workflow_center or WorkflowCenterBridge(None))
     engine.addImportPath(str(APP_ROOT / "qml"))
     source = f'''\
 import QtQuick
@@ -186,27 +189,16 @@ def test_automation_activity_runs_and_triggered_plan_are_unknown_not_mocked(qapp
 
 
 def test_workflow_draft_order_preview_and_cancel_are_local_only(qapp):
-    engine, _component, window = _window(qapp, "WorkflowCenterPage")
+    workflow_center = WorkflowCenterBridge(None)
+    engine, _component, window = _window(
+        qapp, "WorkflowCenterPage", workflow_center=workflow_center,
+    )
     try:
-        page = _find(window, "workflowCenterPage")
-        assert page.selectSection("editor")
-        assert page.addDraftStep("只读状态摘要草稿")
-        assert len(page.property("draftSteps").toVariant()) == 3
-        assert page.removeDraftStep(2)
-        before = list(page.property("draftSteps").toVariant())
-        _find(window, "workflowStepDown_0").click()
-        QCoreApplication.processEvents()
-        after = list(page.property("draftSteps").toVariant())
-        assert after == list(reversed(before))
-        _find(window, "openWorkflowDraftPreview").click()
-        QCoreApplication.processEvents()
-        assert bool(_find(window, "workflowDraftPreviewDialog").property("visible"))
-        assert "不会生成配置" in str(_find(window, "workflowServiceNotice").property("text"))
-        assert "部分完成" in str(_find(window, "workflowRunStateContract").property("text"))
-        assert not bool(_find(window, "saveWorkflowDisabled").property("enabled"))
-        _find(window, "closeWorkflowPreview").click()
-        _find(window, "cancelWorkflowDraft").click()
-        assert list(page.property("draftSteps").toVariant()) == before
+        assert not workflow_center.enabled
+        assert "不会读取正式工作流数据" in str(_find(window, "workflowServiceNotice").property("text"))
+        assert not bool(_find(window, "newWorkflow").property("enabled"))
+        assert not bool(_find(window, "openWorkflowDraftPreview").property("enabled"))
+        assert "未接入隔离工作流配置" in str(_find(window, "workflowCenterStatus").property("text"))
     finally:
         _close(engine, window)
 

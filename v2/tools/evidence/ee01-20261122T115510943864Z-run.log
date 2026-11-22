@@ -1,0 +1,22 @@
+........F...                                                             [100%]
+================================== FAILURES ===================================
+_ test_v1_definition_validation_rejects_unapproved_steps_fields_and_bad_order _
+
+workflow_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1b88d4f15d0) at 0x000001B88E198300>, <domain.workflow_center_lab.Workflo...pter object at 0x000001B88E03E1E0>, <workflow_center_bridge.WorkflowCenterBridge(0x1b88d4f1250) at 0x000001B88E198800>)
+
+    def test_v1_definition_validation_rejects_unapproved_steps_fields_and_bad_order(workflow_lab):
+        _core, adapter, _bridge = workflow_lab
+        _begin(adapter)
+        valid = adapter.draft_steps
+        assert adapter.validate_draft()
+        unsupported = [dict(valid[0]), {"id": "step_02", "type": "workspace_launch", "workspace_id": "missing"}]
+        assert adapter.set_draft_steps(unsupported)
+        assert adapter.prepare_save() == ""
+>       assert "只读步骤" in adapter.status
+E       AssertionError: assert '只读步骤' in '仅允许设备状态、诊断摘要和执行记录摘要步骤。'
+E        +  where '仅允许设备状态、诊断摘要和执行记录摘要步骤。' = <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x000001B88E03E1E0>.status
+
+v2\app\tests\test_function_closure02.py:229: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_function_closure02.py::test_v1_definition_validation_rejects_unapproved_steps_fields_and_bad_order
+1 failed, 11 passed in 2.51s
