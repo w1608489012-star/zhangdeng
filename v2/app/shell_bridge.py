@@ -8,7 +8,7 @@ from PySide6.QtCore import QObject, Property, Signal, Slot
 
 from domain.workspace_state import ROUTES, WorkspaceState, load_fixture
 
-SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_filelab", "isolated_devicelab", "isolated_applab", "isolated_app_execution_lab", "isolated_windowlab", "isolated_knowledgelab", "isolated_skilllab", "isolated_automationlab", "isolated_automation_manual_run_lab", "isolated_automation_once_schedule_lab", "isolated_workflowlab", "isolated_workflow_manual_run_lab"]
+SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_workspace_execution_lab", "isolated_filelab", "isolated_devicelab", "isolated_applab", "isolated_app_execution_lab", "isolated_windowlab", "isolated_knowledgelab", "isolated_skilllab", "isolated_automationlab", "isolated_automation_manual_run_lab", "isolated_automation_once_schedule_lab", "isolated_workflowlab", "isolated_workflow_manual_run_lab"]
 
 _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
     "demo": (
@@ -29,6 +29,11 @@ _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
         "正常退出后清理；崩溃时不保证清理，也不能作为持久审计。"
         "未连接正式用户数据库，不访问个人文件，不授权、不执行。",
         "预览写入临时记录 · 不执行",
+    ),
+    "isolated_workspace_execution_lab": (
+        "固定目标工作空间启动实验",
+        "本次使用全新临时 SQLite 和固定测试目标。只有保存工作空间、生成逐项预检并明确确认后，V1 才会消费一次授权并创建一个无害本地测试进程；进程只短时运行后自然退出。任务、计划、事件和权限审计只存在于本次临时数据库，关闭前需核对进程与结果。不会运行其他应用、打开目录、访问个人文件或连接正式数据库。",
+        "固定合成目标 · V1 授权启动 · 关闭前核验",
     ),
     "isolated_filelab": (
         "临时文件搜索实验",

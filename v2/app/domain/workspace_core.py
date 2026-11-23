@@ -171,9 +171,11 @@ class WorkspaceRepository:
         expected: WorkspaceSnapshot,
         name: str,
         description: str,
+        items: tuple[WorkspaceTargetView, ...] | None = None,
     ) -> tuple[WorkspaceSnapshot, bool]:
         """Return (read-back snapshot, changed); failed saves never mutate draft."""
         self._assert_owner_thread()
+        desired_items = expected.items if items is None else tuple(items)
         if not isinstance(name, str) or not name.strip():
             raise WorkspaceCoreValidationError("工作空间名称不能为空。", "empty_name")
         normalized_name = name.strip()
@@ -183,7 +185,9 @@ class WorkspaceRepository:
             raise WorkspaceCoreValidationError("工作空间说明格式无效。", "invalid_description")
         normalized_description = description.strip()
 
-        if (normalized_name, normalized_description) == (expected.name, expected.description):
+        if (normalized_name, normalized_description, desired_items) == (
+            expected.name, expected.description, expected.items
+        ):
             current = self.get_workspace(expected.workspace_id)
             current = self._check_current(expected, current)
             return current, False
@@ -208,7 +212,7 @@ class WorkspaceRepository:
                 expected.workspace_id,
                 normalized_name,
                 normalized_description,
-                [(item.target_type, item.target_id) for item in expected.items],
+                [(item.target_type, item.target_id) for item in desired_items],
             )
             if connection.in_transaction:
                 raise WorkspaceCoreSaveError(
@@ -226,7 +230,7 @@ class WorkspaceRepository:
             if (
                 (read_back.name, read_back.description)
                 != (normalized_name, normalized_description)
-                or read_back.items != expected.items
+                or read_back.items != desired_items
                 or read_back.enabled != expected.enabled
             ):
                 raise WorkspaceCoreConflict(
@@ -255,7 +259,7 @@ class WorkspaceRepository:
                     current.name, current.description
                 ) == (normalized_name, normalized_description) and (
                     current.items, current.enabled
-                ) == (expected.items, expected.enabled):
+                ) == (desired_items, expected.enabled):
                     raise WorkspaceCoreSaveError(
                         "V1 服务返回错误，但数据库已出现新版本；草稿保留，请重新读取确认。",
                         "commit_uncertain",
@@ -301,6 +305,7 @@ class WorkspaceEditor:
         self.selected_workspace_id: str | None = None
         self.draft_name = ""
         self.draft_description = ""
+        self.draft_items: tuple[WorkspaceTargetView, ...] = ()
         self.stale = False
         self.status = "准备读取隔离 SQLite 工作空间。"
         self.refresh_workspaces()
@@ -313,8 +318,8 @@ class WorkspaceEditor:
     def dirty(self) -> bool:
         if self.saved is None:
             return False
-        return (self.draft_name, self.draft_description) != (
-            self.saved.name, self.saved.description
+        return (self.draft_name, self.draft_description, self.draft_items) != (
+            self.saved.name, self.saved.description, self.saved.items
         )
 
     @property
@@ -333,11 +338,16 @@ class WorkspaceEditor:
     def selected_items(self) -> tuple[WorkspaceTargetView, ...]:
         return self.saved.items if self.saved is not None else ()
 
+    @property
+    def selected_draft_items(self) -> tuple[WorkspaceTargetView, ...]:
+        return self.draft_items if self.saved is not None else ()
+
     def _load(self, snapshot: WorkspaceSnapshot) -> None:
         self.saved = snapshot
         self.selected_workspace_id = snapshot.workspace_id
         self.draft_name = snapshot.name
         self.draft_description = snapshot.description
+        self.draft_items = snapshot.items
         self.stale = False
 
     def refresh_workspaces(self) -> bool:
@@ -419,13 +429,25 @@ class WorkspaceEditor:
         self.draft_description = value
         self.status = "存在未保存草稿。" if self.dirty else "草稿与已保存版本一致。"
 
+    def edit_items(self, items: tuple[WorkspaceTargetView, ...]) -> None:
+        if self.saved is None:
+            self.status = "没有选中的工作空间，不能编辑目标草稿。"
+            return
+        if not isinstance(items, tuple) or any(
+            not isinstance(item, WorkspaceTargetView) for item in items
+        ):
+            self.status = "目标草稿格式无效；没有修改配置。"
+            return
+        self.draft_items = items
+        self.status = "存在未保存草稿。" if self.dirty else "草稿与已保存版本一致。"
+
     def save(self) -> bool:
         if self.saved is None:
             self.status = "没有选中的工作空间，无法保存。"
             return False
         try:
             snapshot, changed = self.repository.save_if_version(
-                self.saved, self.draft_name, self.draft_description
+                self.saved, self.draft_name, self.draft_description, self.draft_items
             )
         except WorkspaceCoreConflict as exc:
             self.stale = True
@@ -471,6 +493,7 @@ class WorkspaceEditor:
                 self.selected_workspace_id = None
                 self.draft_name = ""
                 self.draft_description = ""
+                self.draft_items = ()
                 self.stale = False
                 self.status = "所选工作空间已删除；草稿已按明确操作丢弃。"
             else:

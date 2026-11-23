@@ -36,9 +36,10 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
                          automation_lab: bool = False, workflow_lab: bool = False,
                          workflow_manual_run_lab: bool = False,
                          automation_manual_run_lab: bool = False,
-                         automation_once_schedule_lab: bool = False) -> SessionMode:
+                         automation_once_schedule_lab: bool = False,
+                         workspace_execution_lab: bool = False) -> SessionMode:
     """Describe the actual services selected by the application entry flags."""
-    if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab or skill_lab or automation_lab or workflow_lab or workflow_manual_run_lab or automation_manual_run_lab or automation_once_schedule_lab) and not isolated_db:
+    if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab or skill_lab or automation_lab or workflow_lab or workflow_manual_run_lab or automation_manual_run_lab or automation_once_schedule_lab or workspace_execution_lab) and not isolated_db:
         raise ValueError("lab modes require the isolated workspace database")
     if app_execution_lab and not app_lab:
         raise ValueError("app-execution-lab requires --dev-app-lab")
@@ -48,8 +49,8 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
         raise ValueError("automation-manual-run-lab requires --dev-automation-lab")
     if automation_once_schedule_lab and not (automation_lab and automation_manual_run_lab):
         raise ValueError("automation-once-schedule requires --dev-automation-lab and --dev-automation-manual-run")
-    if sum((bool(plan_lab), bool(file_lab), bool(device_lab), bool(app_lab), bool(window_lab), bool(knowledge_lab), bool(skill_lab), bool(automation_lab), bool(workflow_lab))) > 1:
-        raise ValueError("plan-lab, file-lab, device-lab, app-lab, window-lab, knowledge-lab, skill-lab, automation-lab and workflow-lab modes are mutually exclusive")
+    if sum((bool(plan_lab), bool(file_lab), bool(device_lab), bool(app_lab), bool(window_lab), bool(knowledge_lab), bool(skill_lab), bool(automation_lab), bool(workflow_lab), bool(workspace_execution_lab))) > 1:
+        raise ValueError("workspace-execution-lab and all other experimental modes are mutually exclusive")
     if app_execution_lab:
         return "isolated_app_execution_lab"
     if app_lab:
@@ -70,6 +71,8 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
         if workflow_manual_run_lab:
             return "isolated_workflow_manual_run_lab"
         return "isolated_workflowlab"
+    if workspace_execution_lab:
+        return "isolated_workspace_execution_lab"
     if device_lab:
         return "isolated_devicelab"
     if file_lab:
@@ -119,6 +122,10 @@ def main() -> int:
         help="add synthetic ready/blocked plan targets; requires --dev-isolated-db",
     )
     parser.add_argument(
+        "--dev-workspace-execution-lab", action="store_true",
+        help="enable one hash-pinned fixed workspace launch target; requires --dev-isolated-db and excludes every other lab",
+    )
+    parser.add_argument(
         "--dev-file-lab",
         action="store_true",
         help="enable synthetic isolated file search; requires --dev-isolated-db and excludes --dev-plan-lab",
@@ -147,6 +154,8 @@ def main() -> int:
     options, qt_args = parser.parse_known_args(sys.argv[1:])
     if options.dev_plan_lab and not options.dev_isolated_db:
         parser.error("--dev-plan-lab requires --dev-isolated-db")
+    if options.dev_workspace_execution_lab and not options.dev_isolated_db:
+        parser.error("--dev-workspace-execution-lab requires --dev-isolated-db")
     if options.dev_file_lab and not options.dev_isolated_db:
         parser.error("--dev-file-lab requires --dev-isolated-db")
     if options.dev_device_lab and not options.dev_isolated_db:
@@ -171,8 +180,8 @@ def main() -> int:
         parser.error("--dev-workflow-lab requires --dev-isolated-db")
     if options.dev_workflow_manual_run and not options.dev_workflow_lab:
         parser.error("--dev-workflow-manual-run requires --dev-workflow-lab")
-    if sum((bool(options.dev_file_lab), bool(options.dev_plan_lab), bool(options.dev_device_lab), bool(options.dev_app_lab), bool(options.dev_window_lab), bool(options.dev_knowledge_lab), bool(options.dev_skill_lab), bool(options.dev_automation_lab), bool(options.dev_workflow_lab))) > 1:
-        parser.error("--dev-file-lab, --dev-plan-lab, --dev-device-lab, --dev-app-lab, --dev-window-lab, --dev-knowledge-lab, --dev-skill-lab, --dev-automation-lab and --dev-workflow-lab are mutually exclusive")
+    if sum((bool(options.dev_file_lab), bool(options.dev_plan_lab), bool(options.dev_device_lab), bool(options.dev_app_lab), bool(options.dev_window_lab), bool(options.dev_knowledge_lab), bool(options.dev_skill_lab), bool(options.dev_automation_lab), bool(options.dev_workflow_lab), bool(options.dev_workspace_execution_lab))) > 1:
+        parser.error("--dev-workspace-execution-lab and every other experiment mode are mutually exclusive")
     session_mode = resolve_session_mode(
         isolated_db=options.dev_isolated_db,
         plan_lab=options.dev_plan_lab,
@@ -188,6 +197,7 @@ def main() -> int:
         automation_once_schedule_lab=options.dev_automation_once_schedule,
         workflow_lab=options.dev_workflow_lab,
         workflow_manual_run_lab=options.dev_workflow_manual_run,
+        workspace_execution_lab=options.dev_workspace_execution_lab,
     )
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0], *qt_args])
@@ -202,6 +212,7 @@ def main() -> int:
             include_plan_fixture=options.dev_plan_lab,
             include_file_fixture=options.dev_file_lab,
             include_window_fixture=options.dev_window_lab,
+            include_execution_fixture=options.dev_workspace_execution_lab,
         )
         if options.dev_isolated_db
         else WorkspaceCoreBridge()
@@ -347,7 +358,7 @@ def main() -> int:
         device_core04 = DeviceCore04Bridge(None)
     plan_adapter = None
     history_adapter = None
-    if options.dev_isolated_db and options.dev_plan_lab:
+    if options.dev_isolated_db and (options.dev_plan_lab or options.dev_workspace_execution_lab):
         from domain.plan_preview import PlanPreviewAdapter
         from domain.workspace_history import WorkspaceHistoryAdapter
 
@@ -373,6 +384,15 @@ def main() -> int:
         workspace_core.set_coordinator(workspace_coordinator)
         plan_preview.set_coordinator(workspace_coordinator)
 
+    workspace_execution_adapter = None
+    if options.dev_workspace_execution_lab:
+        from domain.workspace_execution_lab import WorkspaceExecutionLabAdapter
+        workspace_execution_adapter = WorkspaceExecutionLabAdapter(
+            workspace_core, plan_adapter, workspace_history,
+        )
+    from workspace_execution_bridge import WorkspaceExecutionBridge
+    workspace_execution = WorkspaceExecutionBridge(workspace_execution_adapter, plan_preview)
+
     navigator = None
     if options.dev_isolated_db:
         from super_brain.quick_commands import QuickCommandService
@@ -385,6 +405,11 @@ def main() -> int:
             workspace_coordinator=workspace_coordinator,
         )
     command_nav = CommandNavigationBridge(navigator, workspace_core, bridge)
+    bridge.add_navigation_guard(
+        lambda: not (bridge.currentPage == "workspace"
+                     and workspace_execution.adapter is not None
+                     and workspace_execution.adapter.navigation_blocked)
+    )
     file_search_adapter = None
     file_rename_adapter = None
     file_task_history_adapter = None
@@ -418,6 +443,7 @@ def main() -> int:
     engine.rootContext().setContextProperty("workspaceCore", workspace_core)
     engine.rootContext().setContextProperty("commandNav", command_nav)
     engine.rootContext().setContextProperty("planPreview", plan_preview)
+    engine.rootContext().setContextProperty("workspaceExecution", workspace_execution)
     engine.rootContext().setContextProperty("workspaceHistory", workspace_history)
     engine.rootContext().setContextProperty("fileSearch", file_search)
     engine.rootContext().setContextProperty("fileRenamePreview", file_rename_preview)
@@ -435,6 +461,8 @@ def main() -> int:
     engine.rootContext().setContextProperty("workflowCenter", workflow_center)
     qml_path = Path(__file__).resolve().parent / "qml" / "App.qml"
     def close_resources() -> None:
+        if not workspace_execution.prepareClose():
+            raise RuntimeError("工作空间进程或 UNKNOWN 结果仍未核验；临时数据库尚未关闭。")
         if not app_launch_preview.invalidateOnShutdown():
             raise RuntimeError("应用预览仍有未核验任务；临时数据库尚未关闭。")
         if not app_execution_lab.invalidateOnShutdown():

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
@@ -14,12 +15,13 @@ class WorkspaceCoreBridge(QObject):
 
     def __init__(
         self, editor: WorkspaceEditor | None = None, *, tasks=None,
-        coordinator=None, parent=None,
+        coordinator=None, execution_fixture=None, parent=None,
     ):
         super().__init__(parent)
         self.editor = editor
         self.tasks = tasks
         self.coordinator = coordinator
+        self._execution_fixture = execution_fixture
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
@@ -75,6 +77,29 @@ class WorkspaceCoreBridge(QObject):
             return []
         return [item.to_dict() for item in self.editor.selected_items]
 
+    @Property("QVariantList", notify=changed)
+    def draftItems(self) -> list[dict[str, object]]:
+        if self.editor is None:
+            return []
+        return [item.to_dict() for item in self.editor.selected_draft_items]
+
+    @Property(bool, notify=changed)
+    def executionLabEnabled(self) -> bool:
+        return self.editor is not None and self._execution_fixture is not None
+
+    @Property(bool, notify=changed)
+    def executionFixtureInDraft(self) -> bool:
+        fixture = self._execution_fixture
+        return bool(self.editor and fixture and any(
+            item.target_type == "application" and item.target_id == fixture["target_id"]
+            for item in self.editor.selected_draft_items
+        ))
+
+    @Property(str, notify=changed)
+    def executionFixtureWorkspaceId(self) -> str:
+        fixture = self._execution_fixture
+        return str(fixture["workspace_id"]) if fixture else ""
+
     @Property(str, notify=changed)
     def status(self) -> str:
         return self.editor.status if self.editor else "默认合成模式；V1 服务与数据库未初始化。"
@@ -104,6 +129,27 @@ class WorkspaceCoreBridge(QObject):
         if self.editor is not None:
             self.editor.edit_description(value)
             self.changed.emit()
+
+    @Slot()
+    def addExecutionFixtureToDraft(self) -> None:
+        fixture = self._execution_fixture
+        if self.editor is None or fixture is None or self.editor.saved is None:
+            return
+        if self.editor.selected_workspace_id != fixture["workspace_id"]:
+            self.editor.status = "固定测试目标只允许加入本次隔离启动验证工作空间。"
+        elif self.executionFixtureInDraft:
+            self.editor.status = "固定测试目标已在当前草稿中；没有重复添加。"
+        elif self.editor.stale or not self.editor.saved.enabled:
+            self.editor.status = "工作空间版本或状态不可用；没有修改草稿。"
+        elif self.editor.selected_draft_items:
+            self.editor.status = "本实验工作空间仅允许一个固定应用目标；没有修改草稿。"
+        else:
+            from domain.workspace_core import WorkspaceTargetView
+            self.editor.edit_items((WorkspaceTargetView(
+                "application", int(fixture["target_id"]),
+                "掌灯固定启动测试目标", True, "available",
+            ),))
+        self.changed.emit()
 
     @Slot()
     def refreshWorkspaces(self) -> None:
@@ -199,7 +245,7 @@ class _IsolatedResource:
 
 def create_isolated_bridge(
     repository_root, *, include_plan_fixture: bool = False, include_file_fixture: bool = False,
-    include_window_fixture: bool = False,
+    include_window_fixture: bool = False, include_execution_fixture: bool = False,
 ) -> WorkspaceCoreBridge:
     """Create a brand-new V1 LocalStore in a temporary folder with synthetic rows."""
     import sys
@@ -222,6 +268,37 @@ def create_isolated_bridge(
         service = WorkspaceService(tasks)
         service.create_workspace("合成研究工作空间", "仅用于 V2 隔离配置验收。", [])
         service.create_workspace("合成只读样例", "无可执行目标；名称与说明可编辑。", [])
+        execution_fixture = None
+        if include_execution_fixture:
+            fixture_source = Path(repository_root) / "v2" / "app" / "evidence" / "test_targets" / "workspace_launch_smoke.exe"
+            fixture_bytes = fixture_source.read_bytes()
+            fixture_digest = hashlib.sha256(fixture_bytes).hexdigest()
+            if fixture_digest != "db374c2e6db8c372bd6393be5fad02c7dede91be960f17f4c61d1b5488540907":
+                raise RuntimeError("固定启动测试目标校验失败；执行入口保持关闭。")
+            fixture_root = Path(temporary_directory.name) / "fixed-workspace-launch-test"
+            fixture_root.mkdir()
+            # The visible label is derived by the V1 registry from path.stem.
+            fixture_path = fixture_root / "掌灯固定启动测试目标.exe"
+            fixture_path.write_bytes(fixture_bytes)
+            target_id = tasks.register_application(str(fixture_path))
+            target = store.get_application_target(target_id)
+            if target is None:
+                raise RuntimeError("隔离测试目标登记回读失败；执行入口保持关闭。")
+            registered_snapshot = tasks.applications.validate_target(target_id)
+            if registered_snapshot.canonical_path != str(target["canonical_path"]):
+                raise RuntimeError("隔离测试目标登记回读不一致；执行入口保持关闭。")
+            workspace_id = service.create_workspace(
+                "合成启动验证工作空间", "仅包含一个固定、无害、短时运行的隔离测试目标。", [],
+            )
+            execution_fixture = {
+                "workspace_id": workspace_id,
+                "target_id": int(target_id),
+                "executable_path": str(target["executable_path"]),
+                "canonical_path": str(target["canonical_path"]),
+                "file_identity_json": str(target["file_identity_json"]),
+                "sha256": fixture_digest,
+                "root": fixture_root,
+            }
         plan_workspace_id = None
         if include_plan_fixture:
             fixture_root = Path(temporary_directory.name) / "synthetic-plan-targets"
@@ -331,13 +408,16 @@ def create_isolated_bridge(
         editor = WorkspaceEditor(WorkspaceRepository(store, service))
         if plan_workspace_id is not None:
             editor.select_workspace(plan_workspace_id)
-        bridge = WorkspaceCoreBridge(editor, tasks=tasks)
+        if execution_fixture is not None:
+            editor.select_workspace(execution_fixture["workspace_id"])
+        bridge = WorkspaceCoreBridge(editor, tasks=tasks, execution_fixture=execution_fixture)
         database_path = Path(temporary_directory.name) / "isolated-test.sqlite3"
         bridge._isolated_resource = _IsolatedResource(
             store, tasks, temporary_directory, database_path, file_fixture_root,
         )
         # Python-only fixture metadata; this is deliberately not a Qt property.
         bridge._window_fixture = window_fixture
+        bridge._execution_fixture = execution_fixture
         return bridge
     except Exception:
         if store is not None:

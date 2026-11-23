@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "captured_at_utc": "2026-11-23T11:55:40.087965+00:00",
+  "scope": "product_realuse01",
+  "interaction": "Qt Quick offscreen mouse clicks through the workspace page; not visible GUI acceptance",
+  "target_sha256": "db374c2e6db8c372bd6393be5fad02c7dede91be960f17f4c61d1b5488540907",
+  "v1_launcher": "WindowsApplicationLauncher/CreateProcessW",
+  "process": {
+    "process_id": 19320,
+    "image_matches_fixed_target": true,
+    "active_at_independent_readback": true,
+    "exited_before_resource_close": true
+  },
+  "independent_sqlite": {
+    "workspace_run_states": [
+      "cancelled",
+      "completed"
+    ],
+    "completed_run_state": "completed",
+    "parent_task_state": "completed",
+    "target_item_state": "completed",
+    "target_item_path_matches_registered_executable": true,
+    "child_task_state": "completed",
+    "child_event_names": [
+      "task_created",
+      "preview_created",
+      "execution_approved_waiting",
+      "execution_attempt_claimed",
+      "launch_request_completed"
+    ],
+    "audit_facts": [
+      "execution_gate|application.launch|approved",
+      "execution_gate|workspace.launch|approved",
+      "preflight|application.launch|awaiting_user_confirmation",
+      "user_confirmation|application.launch|approved",
+      "workspace_preview|workspace.launch|awaiting_user_confirmation",
+      "workspace_user_confirmation|workspace.launch|approved"
+    ],
+    "history_detail_state": "completed"
+  },
+  "resource_close_allowed": true
+}

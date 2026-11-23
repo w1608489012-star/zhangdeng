@@ -8,6 +8,12 @@ Item {
     id: root
     objectName: "workspaceCorePage"
     property string historyWorkspaceId: ""
+    property string executionConfirmToken: ""
+    property var executionLab: (typeof workspaceExecution !== "undefined" && workspaceExecution !== null)
+        ? workspaceExecution
+        : ({ enabled: false, state: "disabled", status: "当前模式没有工作空间启动能力。",
+             canPrepare: false, canRequestConfirmation: false, canRecheck: false,
+             processActive: false, processId: 0, resultSummary: "", closePrompt: "" })
 
     function stateLabel(state) {
         switch (state) {
@@ -23,6 +29,12 @@ Item {
         case "blocked": return "预检受限"
         case "not_attempted": return "未尝试"
         case "unknown": return "未知状态"
+        case "execution_running": return "正在启动"
+        case "execution_completed": return "已启动并核验"
+        case "execution_partial_success": return "部分成功"
+        case "execution_failed": return "失败"
+        case "execution_cancelled": return "已取消"
+        case "execution_unknown": return "未知状态，需核查"
         default: return "需核查"
         }
     }
@@ -61,6 +73,12 @@ Item {
             return "生成中断；已核验现有记录取消，本实验没有执行。"
         case "failed":
             return "未生成可核实的计划；请查看当前状态后再决定。"
+        case "execution_running": return "V1 正在处理已确认的固定测试目标；不要重复提交。"
+        case "execution_completed": return "启动结果已由 V1 任务、运行、事件与审计回读核验。"
+        case "execution_partial_success": return "执行存在部分结果；历史保留，不会自动重试。"
+        case "execution_failed": return "V1 已记录失败；不会显示为启动成功。"
+        case "execution_cancelled": return "V1 已记录取消；本次没有显示为成功。"
+        case "execution_unknown": return "启动结果未知；保持阻断并等待只读核验，不会自动重试。"
         default:
             return "尚未生成计划。点击后会在临时数据库写入预检记录；不会授权或执行。"
         }
@@ -147,7 +165,9 @@ Item {
                 Layout.leftMargin: 26
                 Layout.rightMargin: 26
                 warning: true
-                text: shell.sessionMode === "isolated_planlab"
+                text: root.executionLab.enabled
+                    ? "本次使用全新临时 SQLite 和固定测试目标。保存、计划、授权、启动任务及审计均写入临时数据库；只有明确确认后才会通过 V1 启动唯一固定目标。目标短时运行后自然退出。正常关闭前必须核验进程已退出；不会启动其他应用、打开文件夹或访问正式数据。"
+                    : shell.sessionMode === "isolated_planlab"
                     ? "本次会话使用临时测试数据。保存配置会写入临时空间数据；显式生成或取消计划会写入任务、计划和审计记录。正常退出后清理，崩溃时不保证清理，也不能作为持久审计。目标保持只读，不会授权、启动程序或打开个人文件。"
                     : "本次会话使用临时测试数据。保存只影响当前空间；正常退出后清理，崩溃时不保证清理。目标保持只读，不会启动程序或打开个人文件。"
             }
@@ -300,11 +320,35 @@ Item {
                         }
                         Label {
                             visible: workspaceCore.items.length === 0
-                            text: "没有已登记目标；本批不新增或启动目标。"
+                            text: root.executionLab.enabled
+                                ? "已保存配置中没有目标；可先将固定测试目标加入草稿，再保存。"
+                                : "没有已登记目标；本模式不新增或启动目标。"
                             color: Theme.Palette.textSubtle
                             font.pixelSize: 10
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
+                        }
+
+                        StatusNotice {
+                            objectName: "executionFixtureDraftNotice"
+                            visible: workspaceCore.executionLabEnabled
+                                && workspaceCore.selectedId === workspaceCore.executionFixtureWorkspaceId
+                            Layout.fillWidth: true
+                            warning: workspaceCore.executionFixtureInDraft && workspaceCore.dirty
+                            text: workspaceCore.executionFixtureInDraft
+                                ? (workspaceCore.dirty
+                                   ? "固定测试目标只在未保存草稿中；保存并回读后才可预览。"
+                                   : "固定测试目标已包含在当前已保存版本中。")
+                                : "固定测试目标尚未加入；添加操作只修改草稿，不授权或启动。"
+                        }
+
+                        Button {
+                            objectName: "addFixedWorkspaceExecutionTarget"
+                            visible: workspaceCore.executionLabEnabled
+                                && workspaceCore.selectedId === workspaceCore.executionFixtureWorkspaceId
+                            enabled: !workspaceCore.executionFixtureInDraft && !workspaceCore.stale
+                            text: "加入固定测试目标（草稿）"
+                            onClicked: workspaceCore.addExecutionFixtureToDraft()
                         }
 
                         Flow {
@@ -373,6 +417,7 @@ Item {
                                 objectName: "generateLaunchPlan"
                                 text: "生成启动前计划"
                                 highlighted: true
+                                visible: !root.executionLab.enabled
                                 enabled: planPreview.canGenerate
                                     && workspaceCore.selectedId.length > 0
                                     && workspaceCore.selectedEnabled
@@ -397,6 +442,7 @@ Item {
                             Label {
                                 objectName: "planExecutionDisabledNotice"
                                 text: "不会授权或启动程序"
+                                visible: !root.executionLab.enabled
                                 color: Theme.Palette.warningStatus
                                 font.pixelSize: 10
                                 font.weight: Font.DemiBold
@@ -473,6 +519,85 @@ Item {
                             warning: planPreview.lifecycle === "unknown"
                                 || planPreview.lifecycle === "stale"
                             text: root.planStatusText()
+                        }
+                    }
+
+                    SectionCard {
+                        objectName: "workspaceExecutionCard"
+                        visible: root.executionLab.enabled
+                        Layout.fillWidth: true
+                        title: "固定测试目标启动"
+                        subtitle: "仅限已保存的合成验证工作空间 v" + workspaceCore.version
+
+                        StatusNotice {
+                            objectName: "workspaceExecutionRiskNotice"
+                            Layout.fillWidth: true
+                            warning: true
+                            text: "本实验会真实创建一个固定、无害的本地测试进程。必须先保存配置、生成 V1 预检，再逐次明确授权。目标只运行约 10 秒后自然退出；不启动第三方应用、不执行命令、不打开文件夹。"
+                        }
+
+                        StatusNotice {
+                            objectName: "workspaceExecutionStatus"
+                            Layout.fillWidth: true
+                            warning: root.executionLab.state === "unknown"
+                                || root.executionLab.state === "failed"
+                                || root.executionLab.state === "stale"
+                            text: root.executionLab.status
+                        }
+
+                        Label {
+                            objectName: "workspaceExecutionResult"
+                            visible: root.executionLab.resultSummary.length > 0
+                            Layout.fillWidth: true
+                            text: root.executionLab.resultSummary
+                            color: root.executionLab.state === "completed"
+                                ? Theme.Palette.successText : Theme.Palette.textBody
+                            font.pixelSize: 11
+                            wrapMode: Text.Wrap
+                        }
+
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Button {
+                                objectName: "prepareWorkspaceExecutionPreview"
+                                text: "生成启动预览"
+                                highlighted: true
+                                enabled: root.executionLab.canPrepare
+                                    && workspaceCore.selectedId === workspaceCore.executionFixtureWorkspaceId
+                                    && !workspaceCore.dirty && !workspaceCore.stale
+                                onClicked: root.executionLab.preparePreview()
+                            }
+                            Button {
+                                objectName: "authorizeWorkspaceExecution"
+                                text: "核对并授权启动"
+                                enabled: root.executionLab.canRequestConfirmation
+                                onClicked: {
+                                    const token = root.executionLab.issueConfirmation()
+                                    if (token.length > 0) {
+                                        root.executionConfirmToken = token
+                                        confirmWorkspaceExecution.open()
+                                    }
+                                }
+                            }
+                            Button {
+                                objectName: "recheckWorkspaceExecution"
+                                visible: root.executionLab.canRecheck
+                                text: "只读核验结果"
+                                onClicked: root.executionLab.recheck()
+                            }
+                            Label {
+                                objectName: "workspaceExecutionNoRepeatNotice"
+                                text: root.executionLab.state === "running"
+                                    || root.executionLab.state === "starting"
+                                    ? "正在执行；重复启动已锁定。"
+                                    : root.executionLab.state === "unknown"
+                                      ? "UNKNOWN 已锁定；不会重试。"
+                                      : "生成预览会写入任务和审计；未确认前不会启动。"
+                                color: Theme.Palette.warningStatus
+                                font.pixelSize: 10
+                                wrapMode: Text.Wrap
+                            }
                         }
                     }
 
@@ -730,6 +855,55 @@ Item {
                     workspaceCore.discardAndReload()
                     confirmDiscardDialog.close()
                 }
+            }
+        }
+    }
+
+    Dialog {
+        id: confirmWorkspaceExecution
+        objectName: "confirmWorkspaceExecutionDialog"
+        modal: true
+        focus: true
+        title: "授权并启动固定测试目标？"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.CloseOnEscape
+        width: Math.min(root.width - 40, 540)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            objectName: "workspaceExecutionConfirmationText"
+            text: "即将授权 V1 启动已保存工作空间中的唯一固定测试目标。目标是本批随源码提供的无害程序，只等待约 10 秒后自然退出；本次会真实创建操作系统进程，并在临时 SQLite 中记录任务、计划、事件和权限审计。不会启动第三方应用、执行脚本、打开目录或接入正式数据。"
+            color: Theme.Palette.textBody
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            spacing: 8
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "cancelWorkspaceExecutionConfirmation"
+                text: "取消授权"
+                onClicked: {
+                    if (root.executionConfirmToken.length > 0)
+                        root.executionLab.cancelConfirmation(root.executionConfirmToken)
+                    root.executionConfirmToken = ""
+                    confirmWorkspaceExecution.close()
+                }
+            }
+            Button {
+                objectName: "confirmWorkspaceExecutionStart"
+                text: "明确授权并启动"
+                highlighted: true
+                onClicked: {
+                    const token = root.executionConfirmToken
+                    root.executionConfirmToken = ""
+                    root.executionLab.confirmAndStart(token)
+                    confirmWorkspaceExecution.close()
+                }
+            }
+        }
+        onClosed: {
+            if (root.executionConfirmToken.length > 0) {
+                root.executionLab.cancelConfirmation(root.executionConfirmToken)
+                root.executionConfirmToken = ""
             }
         }
     }

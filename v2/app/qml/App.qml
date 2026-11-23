@@ -25,6 +25,7 @@ ApplicationWindow {
     property var skillBridge: (typeof personalSkills !== "undefined" && personalSkills !== null) ? personalSkills : null
     property var automationBridge: (typeof automationRules !== "undefined" && automationRules !== null) ? automationRules : null
     property var workflowBridge: (typeof workflowCenter !== "undefined" && workflowCenter !== null) ? workflowCenter : null
+    property var workspaceExecutionBridge: (typeof workspaceExecution !== "undefined" && workspaceExecution !== null) ? workspaceExecution : null
     property string lastPageSeen: ""
     property string pendingKnowledgeRoute: ""
     property bool pendingKnowledgeClose: false
@@ -124,6 +125,8 @@ ApplicationWindow {
 
     function prepareAllLabClose() {
         let allowed = true
+        if (workspaceExecutionBridge && workspaceExecutionBridge.enabled)
+            allowed = workspaceExecutionBridge.prepareClose() && allowed
         if (executionLabBridge && executionLabBridge.enabled)
             allowed = executionLabBridge.prepareClose() && allowed
         if (launchPreviewBridge && launchPreviewBridge.enabled)
@@ -322,6 +325,12 @@ ApplicationWindow {
     onClosing: function(closeEvent) {
         if (closeAuthorizedByLab)
             return
+        if (workspaceExecutionBridge && workspaceExecutionBridge.enabled
+                && !workspaceExecutionBridge.prepareClose()) {
+            closeEvent.accepted = false
+            workspaceExecutionCloseDialog.open()
+            return
+        }
         if (knowledgeBridge && knowledgeBridge.enabled && knowledgeBridge.dirty) {
             closeEvent.accepted = false
             pendingKnowledgeClose = true
@@ -378,6 +387,32 @@ ApplicationWindow {
         if (!allowed) {
             closeEvent.accepted = false
             unresolvedLabClose.open()
+        }
+    }
+
+    Dialog {
+        id: workspaceExecutionCloseDialog
+        objectName: "workspaceExecutionCloseDialog"
+        modal: true
+        focus: true
+        title: "启动结果尚未适合关闭"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.CloseOnEscape
+        width: Math.min(window.width - 40, 520)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            text: workspaceExecutionBridge ? workspaceExecutionBridge.closePrompt
+                : "固定测试进程、任务或结果仍需核验。"
+            color: Theme.Palette.warningStatus
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "continueWaitingWorkspaceExecution"
+                text: "返回工作空间"
+                onClicked: workspaceExecutionCloseDialog.close()
+            }
         }
     }
 

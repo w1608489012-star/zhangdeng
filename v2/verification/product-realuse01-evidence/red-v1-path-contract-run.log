@@ -1,0 +1,262 @@
+..FE...FE                                                                [100%]
+=================================== ERRORS ====================================
+_ ERROR at teardown of WorkspaceExecutionQmlTests.test_fixed_target_qml_preview_cancel_and_unknown_recovery_launch_exact_process_once _
+
+self = <test_product_realuse01.WorkspaceExecutionQmlTests testMethod=test_fixed_target_qml_preview_cancel_and_unknown_recovery_launch_exact_process_once>
+
+    def _cleanup_resources(self):
+        if getattr(self, "workspace_execution", None) is not None:
+            self.workspace_execution._timer.stop()
+        if getattr(self, "execution_adapter", None) is not None:
+            if self.execution_adapter._worker is not None and self.execution_adapter._worker.is_alive():
+                self.execution_adapter._worker.join(timeout=12)
+                self.execution_adapter.poll()
+            original_verify = getattr(self, "_original_verify_execution_facts", None)
+            if original_verify is not None:
+                self.execution_adapter._verify_execution_facts = original_verify
+            if self.execution_adapter.state == "unknown" and not (
+                self.execution_adapter._worker is not None
+                and self.execution_adapter._worker.is_alive()
+            ):
+                self.execution_adapter.recheck()
+            if self.execution_adapter._token:
+                self.execution_adapter.cancel_confirmation(self.execution_adapter._token)
+        if getattr(self, "plan_adapter", None) is not None and self.plan_adapter.can_cancel:
+            self.plan_adapter.cancel()
+        if getattr(self, "window", None) is not None:
+            self.window.close()
+        if getattr(self, "engine", None) is not None:
+            self.engine.clearComponentCache()
+            self.engine.deleteLater()
+        QCoreApplication.processEvents()
+        if getattr(self, "execution_adapter", None) is not None:
+            if self.execution_adapter._result.get("process_id"):
+                deadline = time.monotonic() + 12
+                while self.execution_adapter.process_active and time.monotonic() < deadline:
+                    QTest.qWait(100)
+>           self.assertTrue(self.execution_adapter.prepare_close(), self.execution_adapter.status)
+E           AssertionError: False is not true : UNKNOWN 尚未通过独立只读核验；拒绝关闭并保留隔离数据库。
+
+v2\app\tests\test_product_realuse01.py:186: AssertionError
+_ ERROR at teardown of WorkspaceExecutionQmlTests.test_v1_launcher_failure_is_read_back_as_failed_not_success _
+
+self = <test_product_realuse01.WorkspaceExecutionQmlTests testMethod=test_v1_launcher_failure_is_read_back_as_failed_not_success>
+
+    def _cleanup_resources(self):
+        if getattr(self, "workspace_execution", None) is not None:
+            self.workspace_execution._timer.stop()
+        if getattr(self, "execution_adapter", None) is not None:
+            if self.execution_adapter._worker is not None and self.execution_adapter._worker.is_alive():
+                self.execution_adapter._worker.join(timeout=12)
+                self.execution_adapter.poll()
+            original_verify = getattr(self, "_original_verify_execution_facts", None)
+            if original_verify is not None:
+                self.execution_adapter._verify_execution_facts = original_verify
+            if self.execution_adapter.state == "unknown" and not (
+                self.execution_adapter._worker is not None
+                and self.execution_adapter._worker.is_alive()
+            ):
+                self.execution_adapter.recheck()
+            if self.execution_adapter._token:
+                self.execution_adapter.cancel_confirmation(self.execution_adapter._token)
+        if getattr(self, "plan_adapter", None) is not None and self.plan_adapter.can_cancel:
+            self.plan_adapter.cancel()
+        if getattr(self, "window", None) is not None:
+            self.window.close()
+        if getattr(self, "engine", None) is not None:
+            self.engine.clearComponentCache()
+            self.engine.deleteLater()
+        QCoreApplication.processEvents()
+        if getattr(self, "execution_adapter", None) is not None:
+            if self.execution_adapter._result.get("process_id"):
+                deadline = time.monotonic() + 12
+                while self.execution_adapter.process_active and time.monotonic() < deadline:
+                    QTest.qWait(100)
+>           self.assertTrue(self.execution_adapter.prepare_close(), self.execution_adapter.status)
+E           AssertionError: False is not true : UNKNOWN 尚未通过独立只读核验；拒绝关闭并保留隔离数据库。
+
+v2\app\tests\test_product_realuse01.py:186: AssertionError
+================================== FAILURES ===================================
+_ WorkspaceExecutionQmlTests.test_fixed_target_qml_preview_cancel_and_unknown_recovery_launch_exact_process_once _
+
+self = <test_product_realuse01.WorkspaceExecutionQmlTests testMethod=test_fixed_target_qml_preview_cancel_and_unknown_recovery_launch_exact_process_once>
+
+    def test_fixed_target_qml_preview_cancel_and_unknown_recovery_launch_exact_process_once(self):
+        self.add_and_save_fixed_target()
+        self.assertEqual(self.core.tasks.store.list_tasks(limit=100), [])
+        self.assertEqual(self.core.tasks.store.workspace_runs(limit=100), [])
+        self.assertFalse(self.execution_adapter.confirm_and_start("forged-without-preview-token"))
+        self.assertEqual(self.core.tasks.store.list_tasks(limit=100), [])
+    
+        self.prepare_and_open_confirmation()
+        self.click("cancelWorkspaceExecutionConfirmation")
+        audit_after_preview_cancel = self.core.tasks.store.permission_audit(limit=100)
+        self.assertFalse(any(
+            row["action"] == "workspace_user_confirmation"
+            and row["decision"] == "approved"
+            for row in audit_after_preview_cancel
+        ))
+        self.click("cancelLaunchPlan")
+        cancelled_task = self.plan_adapter._preview.task_id
+        cancelled_run = self.plan_adapter._preview.run_id
+        self.assertEqual(self.core.tasks.store.get_task(cancelled_task)["status"], "cancelled")
+        self.assertEqual(self.core.tasks.store.workspace_run(cancelled_run)["state"], "cancelled")
+        self.assertTrue(any(
+            row["action"] == "workspace_cancel" and row["decision"] == "denied"
+            for row in self.core.tasks.store.permission_audit(limit=100)
+        ))
+        task_rows = self.core.tasks.store.list_tasks(limit=100)
+        self.assertEqual(len(task_rows), 1)
+        self.assertEqual(task_rows[0]["task_id"], cancelled_task)
+        self.assertEqual(task_rows[0]["status"], "cancelled")
+        self.assertIsNone(self.core.tasks.store.workspace_run_items(cancelled_run)[0]["child_task_id"])
+        self.assertEqual(self.execution_adapter.state, "cancelled")
+    
+        self.prepare_and_open_confirmation()
+        token = self.execution_adapter._token
+        self.assertTrue(token)
+        self.click("confirmWorkspaceExecutionStart")
+        self.assertIn(self.execution_adapter.state, {"starting", "running"})
+        self.assertFalse(self.execution_adapter.confirm_and_start(token))
+    
+        original_verify = self.execution_adapter._verify_execution_facts
+        self._original_verify_execution_facts = original_verify
+        injected = {"once": True}
+    
+        def lose_first_readback():
+            if injected["once"]:
+                injected["once"] = False
+                return None
+            return original_verify()
+    
+        self.execution_adapter._verify_execution_facts = lose_first_readback
+        deadline = time.monotonic() + 18
+        while (self.execution_adapter._worker is not None
+               and self.execution_adapter._worker.is_alive()
+               and time.monotonic() < deadline):
+            QCoreApplication.processEvents()
+            QTest.qWait(40)
+        if self.execution_adapter.state in {"starting", "running"}:
+            self.execution_adapter.poll()
+        self.assertEqual(self.execution_adapter.state, "unknown")
+        self.assertFalse(self.workspace_execution.prepareClose())
+        self.assertTrue(self.execution_adapter.navigation_blocked)
+        self.assertFalse(self.shell.navigate("home"))
+        before_runs = len(self.core.tasks.store.workspace_runs(self.fixture["workspace_id"], limit=20))
+        self.assertFalse(self.execution_adapter.confirm_and_start(token))
+        self.assertEqual(len(self.core.tasks.store.workspace_runs(self.fixture["workspace_id"], limit=20)), before_runs)
+    
+        self.execution_adapter._verify_execution_facts = original_verify
+        verify_store = LocalStore(self.core.isolated_database_path)
+        try:
+            request = self.execution_adapter._request
+            run = verify_store.workspace_run(request.run_id)
+            task = verify_store.get_task(request.task_id)
+            item = verify_store.workspace_run_items(request.run_id)[0]
+            child = verify_store.get_task(str(item["child_task_id"]))
+            child_events = verify_store.task_events(str(item["child_task_id"]))
+            audits = verify_store.permission_audit(limit=100)
+            facts = {
+                "run_state": str(run["state"]), "task_state": str(task["status"]),
+                "item_state": str(item["state"]), "target_type": str(item["target_type"]),
+                "target_id_matches": int(item["target_id"]) == int(self.fixture["target_id"]),
+                "target_path_matches": str(item["target_path"]) == self.fixture["canonical_path"],
+                "child_state": str(child["status"]),
+                "child_events": [str(row["event_name"]) for row in child_events],
+                "execution_audits": [
+                    (str(row["action"]), str(row["decision"]), str(row["permission"]),
+                     int(row["target_id"] or -1))
+                    for row in audits if str(row["task_id"] or "") == str(item["child_task_id"])
+                ],
+            }
+        finally:
+            verify_store.close()
+>       self.assertTrue(self.workspace_execution.recheck(), f"read-only recovery facts: {facts}")
+E       AssertionError: False is not true : read-only recovery facts: {'run_state': 'completed', 'task_state': 'completed', 'item_state': 'completed', 'target_type': 'application', 'target_id_matches': True, 'target_path_matches': False, 'child_state': 'completed', 'child_events': ['task_created', 'preview_created', 'execution_approved_waiting', 'execution_attempt_claimed', 'launch_request_completed'], 'execution_audits': [('execution_gate', 'approved', 'application.launch', 1), ('user_confirmation', 'approved', 'application.launch', 1), ('preflight', 'awaiting_user_confirmation', 'application.launch', 1)]}
+
+v2\app\tests\test_product_realuse01.py:354: AssertionError
+_ WorkspaceExecutionQmlTests.test_v1_launcher_failure_is_read_back_as_failed_not_success _
+
+self = <test_product_realuse01.WorkspaceExecutionQmlTests testMethod=test_v1_launcher_failure_is_read_back_as_failed_not_success>
+
+    def test_v1_launcher_failure_is_read_back_as_failed_not_success(self):
+        self.add_and_save_fixed_target()
+    
+        class FixedFailureLauncher:
+            def launch(self, _authorization):
+                raise OSError("fixed isolated launcher failure")
+    
+        self.execution_adapter._launcher_factory = FixedFailureLauncher
+        self.prepare_and_open_confirmation()
+        self.click("confirmWorkspaceExecutionStart")
+        deadline = time.monotonic() + 18
+        while (self.execution_adapter._worker is not None
+               and self.execution_adapter._worker.is_alive()
+               and time.monotonic() < deadline):
+            QCoreApplication.processEvents()
+            QTest.qWait(30)
+        if self.execution_adapter.state in {"starting", "running"}:
+            self.execution_adapter.poll()
+        self.workspace_execution._poll()
+>       self.assertEqual(self.execution_adapter.state, "failed")
+E       AssertionError: 'unknown' != 'failed'
+E       - unknown
+E       + failed
+
+v2\app\tests\test_product_realuse01.py:485: AssertionError
+=========================== short test summary info ===========================
+ERROR v2/app/tests/test_product_realuse01.py::WorkspaceExecutionQmlTests::test_fixed_target_qml_preview_cancel_and_unknown_recovery_launch_exact_process_once
+ERROR v2/app/tests/test_product_realuse01.py::WorkspaceExecutionQmlTests::test_v1_launcher_failure_is_read_back_as_failed_not_success
+FAILED v2/app/tests/test_product_realuse01.py::WorkspaceExecutionQmlTests::test_fixed_target_qml_preview_cancel_and_unknown_recovery_launch_exact_process_once
+FAILED v2/app/tests/test_product_realuse01.py::WorkspaceExecutionQmlTests::test_v1_launcher_failure_is_read_back_as_failed_not_success
+2 failed, 5 passed, 2 errors in 20.32s
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 666, in _exitfunc
+    f()
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 666, in _exitfunc
+    f()
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>

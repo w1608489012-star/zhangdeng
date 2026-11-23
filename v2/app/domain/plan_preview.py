@@ -138,11 +138,17 @@ class PlanPreviewAdapter:
 
     @property
     def has_unresolved_plan(self) -> bool:
-        return self._state in {"awaiting_authorization", "stale", "unknown"}
+        return self._state in {
+            "awaiting_authorization", "stale", "unknown",
+            "execution_running", "execution_unknown",
+        }
 
     @property
     def can_generate(self) -> bool:
-        return not self._locked and self._state not in {"awaiting_authorization", "unknown", "stale"}
+        return not self._locked and self._state not in {
+            "awaiting_authorization", "unknown", "stale",
+            "execution_running", "execution_unknown",
+        }
 
     @property
     def can_cancel(self) -> bool:
@@ -154,7 +160,8 @@ class PlanPreviewAdapter:
 
     @property
     def can_recheck(self) -> bool:
-        return self._preview is not None or self._partial_ids is not None
+        return (self._state in {"awaiting_authorization", "stale", "unknown"}
+                and (self._preview is not None or self._partial_ids is not None))
 
     @property
     def view(self) -> PlanPreviewView | None:
@@ -381,7 +388,11 @@ class PlanPreviewAdapter:
         if (
             not workspace_id
             or self._owner_workspace_id != workspace_id
-            or self._state not in {"cancelled", "partial_cancelled", "failed"}
+            or self._state not in {
+                "cancelled", "partial_cancelled", "failed",
+                "execution_completed", "execution_partial_success",
+                "execution_failed", "execution_cancelled",
+            }
         ):
             return False
         self._preview = None
@@ -396,6 +407,23 @@ class PlanPreviewAdapter:
         self._verified_items = None
         self._status = "当前工作空间尚无启动前计划。"
         return True
+
+    def set_execution_lifecycle(self, state: str, status: str) -> None:
+        """Attach a controlled execution result to the exact persisted preview."""
+        self._assert_owner_thread()
+        allowed = {
+            "execution_running", "execution_completed", "execution_partial_success",
+            "execution_failed", "execution_cancelled", "execution_unknown",
+        }
+        if state not in allowed or self._preview is None:
+            raise ValueError("执行生命周期与当前计划不匹配")
+        if self._state not in {
+            "awaiting_authorization", "stale", "execution_running", "execution_unknown",
+        }:
+            raise ValueError("当前计划不允许进入该执行状态")
+        self._state = state
+        self._locked = state in {"execution_running", "execution_unknown"}
+        self._status = status
 
     def _check_target(self, target_type: str, target_id: int) -> None:
         if target_type == "application":

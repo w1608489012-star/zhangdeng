@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261123T115518830610Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "run",
+  "scope": "product_realuse01",
+  "status": "PASS",
+  "execution_status": "PASS",
+  "failure_phase": null,
+  "counts": {
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0,
+    "xfailed": 0,
+    "xpassed": 0
+  },
+  "collected_node_count": 7,
+  "durations_seconds": {
+    "collection": 1.125,
+    "execution": 30.312
+  },
+  "exit_code": 0,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_product_realuse01.py::WorkspaceExecutionAuditContractTests::test_v1_execution_gate_audit_requires_exact_approved_permission_and_target",
+      "v2/app/tests/test_product_realuse01.py::WorkspaceExecutionModeTests::test_workspace_execution_mode_requires_isolated_exclusive_permission",
+      "v2/app/tests/test_product_realuse01.py::WorkspaceExecutionQmlTests::test_fixed_target_qml_preview_cancel_and_unknown_recovery_launch_exact_process_once",
+      "v2/app/tests/test_product_realuse01.py::WorkspaceExecutionQmlTests::test_unsaved_draft_cannot_be_used_for_v1_launch_preview",
+      "v2/app/tests/test_product_realuse01.py::WorkspaceExecutionQmlTests::test_stale_workspace_version_invalidates_confirmation_without_launch",
+      "v2/app/tests/test_product_realuse01.py::WorkspaceExecutionQmlTests::test_target_revocation_invalidates_preview_before_execution",
+      "v2/app/tests/test_product_realuse01.py::WorkspaceExecutionQmlTests::test_v1_launcher_failure_is_read_back_as_failed_not_success"
+    ],
+    "run": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "-q",
+      "-ra",
+      "v2/app/tests/test_product_realuse01.py::WorkspaceExecutionAuditContractTests::test_v1_execution_gate_audit_requires_exact_approved_permission_and_target",
+      "v2/app/tests/test_product_realuse01.py::WorkspaceExecutionModeTests::test_workspace_execution_mode_requires_isolated_exclusive_permission",
+      "v2/app/tests/test_product_realuse01.py::WorkspaceExecutionQmlTests::test_fixed_target_qml_preview_cancel_and_unknown_recovery_launch_exact_process_once",
+      "v2/app/tests/test_product_realuse01.py::WorkspaceExecutionQmlTests::test_unsaved_draft_cannot_be_used_for_v1_launch_preview",
+      "v2/app/tests/test_product_realuse01.py::WorkspaceExecutionQmlTests::test_stale_workspace_version_invalidates_confirmation_without_launch",
+      "v2/app/tests/test_product_realuse01.py::WorkspaceExecutionQmlTests::test_target_revocation_invalidates_preview_before_execution",
+      "v2/app/tests/test_product_realuse01.py::WorkspaceExecutionQmlTests::test_v1_launcher_failure_is_read_back_as_failed_not_success"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/command_nav_bridge.py": "f528a45cbd792d3b79dd81f6a6f97f455702b1d651f4aec571f2f76e779f2215",
+      "v2/app/domain/plan_preview.py": "a6d7bfbe1b3e4673b84cfcce375861c62ac564173bcd89c0e2314813f3a99a85",
+      "v2/app/domain/workspace_coordination.py": "518823582dc2378be8790bf994f07a15a220b16ece420bb76f3e7c01eedebbe8",
+      "v2/app/domain/workspace_core.py": "fdbc10c0ad72fcfc5c5081c133e5d6bca6cde61ba2ca88529227cd525cb508e4",
+      "v2/app/domain/workspace_execution_lab.py": "d99adea7b995f0f1f738cfa4a38c39931791edb68f7565c80b4c8f8da90b94bf",
+      "v2/app/main.py": "63463c32262e62c377a7fbdce1c7984591f9f74f6f51b43d7ff3de092adeeca4",
+      "v2/app/plan_preview_bridge.py": "5b7166635be1f18818a9077dc73fdba821a785e2b2e3bdfad7e71765b5997a2e",
+      "v2/app/qml/App.qml": "7bda662f6f389ed4cfbac4d062d3b85762953d7d7535da211a79b90bf369853a",
+      "v2/app/qml/pages/WorkspaceCorePage.qml": "9e1008f2980cf4419fdabdd17f64d8f8e692699b26f7909a02445977ee3397d3",
+      "v2/app/shell_bridge.py": "84e5cd69eb33bd3e5884231d98968869ec05c6fb455c9abbb6f4edce7d561c3b",
+      "v2/app/tests/test_product_realuse01.py": "6bce6e03e05b0a4ba71e6a08acc10fe25d23da810487251eb0668bc1445af151",
+      "v2/app/workspace_core_bridge.py": "abbec5302d737b6513cd112b689b8f0ecb72a03d633ab2ff2d76fabc030f6480",
+      "v2/app/workspace_execution_bridge.py": "e0ba56d2a62309ef811f9322a46194d4bfcc5aefdab08e6b7243610a9b83918b",
+      "v2/app/workspace_history_bridge.py": "eba9ea0b694614513f0a62d6e50286c8cd337614c8c367bad1b105fd96f91e45",
+      "v2/tools/test_runner.py": "3577ff40dff1df8659962680ec4e4a2b1c80057634209f3bf3f5273a4000b2ce"
+    },
+    "safety_plugin_sha256": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86",
+    "runner_sha256_canonical": "3577ff40dff1df8659962680ec4e4a2b1c80057634209f3bf3f5273a4000b2ce"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261123T115518830610Z-collect.log",
+    "run_log": "v2/tools/evidence/ee01-20261123T115518830610Z-run.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0,
+  "accounted_node_count": 7,
+  "duration_seconds": 30.312
+}
