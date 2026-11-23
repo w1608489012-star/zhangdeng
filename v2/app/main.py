@@ -35,9 +35,10 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
                          knowledge_lab: bool = False, skill_lab: bool = False,
                          automation_lab: bool = False, workflow_lab: bool = False,
                          workflow_manual_run_lab: bool = False,
-                         automation_manual_run_lab: bool = False) -> SessionMode:
+                         automation_manual_run_lab: bool = False,
+                         automation_once_schedule_lab: bool = False) -> SessionMode:
     """Describe the actual services selected by the application entry flags."""
-    if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab or skill_lab or automation_lab or workflow_lab or workflow_manual_run_lab or automation_manual_run_lab) and not isolated_db:
+    if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab or skill_lab or automation_lab or workflow_lab or workflow_manual_run_lab or automation_manual_run_lab or automation_once_schedule_lab) and not isolated_db:
         raise ValueError("lab modes require the isolated workspace database")
     if app_execution_lab and not app_lab:
         raise ValueError("app-execution-lab requires --dev-app-lab")
@@ -45,6 +46,8 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
         raise ValueError("workflow-manual-run-lab requires --dev-workflow-lab")
     if automation_manual_run_lab and not automation_lab:
         raise ValueError("automation-manual-run-lab requires --dev-automation-lab")
+    if automation_once_schedule_lab and not (automation_lab and automation_manual_run_lab):
+        raise ValueError("automation-once-schedule requires --dev-automation-lab and --dev-automation-manual-run")
     if sum((bool(plan_lab), bool(file_lab), bool(device_lab), bool(app_lab), bool(window_lab), bool(knowledge_lab), bool(skill_lab), bool(automation_lab), bool(workflow_lab))) > 1:
         raise ValueError("plan-lab, file-lab, device-lab, app-lab, window-lab, knowledge-lab, skill-lab, automation-lab and workflow-lab modes are mutually exclusive")
     if app_execution_lab:
@@ -58,6 +61,8 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
     if skill_lab:
         return "isolated_skilllab"
     if automation_lab:
+        if automation_once_schedule_lab:
+            return "isolated_automation_once_schedule_lab"
         if automation_manual_run_lab:
             return "isolated_automation_manual_run_lab"
         return "isolated_automationlab"
@@ -136,6 +141,7 @@ def main() -> int:
     parser.add_argument("--dev-skill-lab", action="store_true", help="enable isolated workspace-type skill cards; requires --dev-isolated-db and excludes every other lab")
     parser.add_argument("--dev-automation-lab", action="store_true", help="enable isolated disabled-rule configuration; requires --dev-isolated-db and excludes every other lab")
     parser.add_argument("--dev-automation-manual-run", action="store_true", help="enable explicitly confirmed V1 manual runs of approved local actions; requires --dev-isolated-db and --dev-automation-lab")
+    parser.add_argument("--dev-automation-once-schedule", action="store_true", help="enable one authorized local one-time schedule while this isolated application session is running; requires isolated-db, automation-lab and automation-manual-run")
     parser.add_argument("--dev-workflow-lab", action="store_true", help="enable isolated disabled workflow configuration; requires --dev-isolated-db and excludes every other lab")
     parser.add_argument("--dev-workflow-manual-run", action="store_true", help="enable explicitly confirmed V1 manual runs of approved local steps; requires --dev-isolated-db and --dev-workflow-lab")
     options, qt_args = parser.parse_known_args(sys.argv[1:])
@@ -159,6 +165,8 @@ def main() -> int:
         parser.error("--dev-automation-lab requires --dev-isolated-db")
     if options.dev_automation_manual_run and (not options.dev_isolated_db or not options.dev_automation_lab):
         parser.error("--dev-automation-manual-run requires --dev-isolated-db and --dev-automation-lab")
+    if options.dev_automation_once_schedule and (not options.dev_isolated_db or not options.dev_automation_lab or not options.dev_automation_manual_run):
+        parser.error("--dev-automation-once-schedule requires --dev-isolated-db, --dev-automation-lab and --dev-automation-manual-run")
     if options.dev_workflow_lab and not options.dev_isolated_db:
         parser.error("--dev-workflow-lab requires --dev-isolated-db")
     if options.dev_workflow_manual_run and not options.dev_workflow_lab:
@@ -177,6 +185,7 @@ def main() -> int:
         skill_lab=options.dev_skill_lab,
         automation_lab=options.dev_automation_lab,
         automation_manual_run_lab=options.dev_automation_manual_run,
+        automation_once_schedule_lab=options.dev_automation_once_schedule,
         workflow_lab=options.dev_workflow_lab,
         workflow_manual_run_lab=options.dev_workflow_manual_run,
     )
@@ -231,11 +240,18 @@ def main() -> int:
     automation_adapter = None
     if options.dev_automation_lab:
         try:
-            from domain.automation_rule_lab import AutomationRuleLabAdapter
-            automation_adapter = AutomationRuleLabAdapter(
-                workspace_core.tasks, workspace_core.tasks.store,
-                manual_run_enabled=options.dev_automation_manual_run,
-            )
+            if options.dev_automation_once_schedule:
+                from domain.automation_once_schedule_lab import AutomationOnceScheduleLabAdapter
+                automation_adapter = AutomationOnceScheduleLabAdapter(
+                    workspace_core.tasks, workspace_core.tasks.store,
+                    database_path=workspace_core.isolated_database_path,
+                )
+            else:
+                from domain.automation_rule_lab import AutomationRuleLabAdapter
+                automation_adapter = AutomationRuleLabAdapter(
+                    workspace_core.tasks, workspace_core.tasks.store,
+                    manual_run_enabled=options.dev_automation_manual_run,
+                )
             workspace_core.register_resource_closer(automation_adapter.close)
         except Exception:
             workspace_core.close()

@@ -1,0 +1,238 @@
+..FE........FEF                                                          [100%]
+=================================== ERRORS ====================================
+_ ERROR at teardown of test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite _
+
+    @pytest.fixture
+    def once_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.automation_once_schedule_lab import AutomationOnceScheduleLabAdapter
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = AutomationOnceScheduleLabAdapter(
+            core.tasks, core.tasks.store, database_path=core.isolated_database_path,
+            autostart=False,
+        )
+        try:
+            core.register_resource_closer(adapter.close)
+            yield core, adapter
+        finally:
+            if adapter.pending_token:
+                adapter.cancel_intent(adapter.pending_token)
+            if adapter.dirty:
+                adapter.cancel_draft()
+>           assert adapter.close()
+E           assert False
+E            +  where False = <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x0000017B50A37050>>()
+E            +    where <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x0000017B50A37050>> = <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x0000017B50A37050>.close
+
+v2\app\tests\test_function_closure05.py:52: AssertionError
+_ ERROR at teardown of test_schedule_qtimer_close_waits_for_worker_result_and_releases_resources _
+
+    @pytest.fixture
+    def once_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.automation_once_schedule_lab import AutomationOnceScheduleLabAdapter
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = AutomationOnceScheduleLabAdapter(
+            core.tasks, core.tasks.store, database_path=core.isolated_database_path,
+            autostart=False,
+        )
+        try:
+            core.register_resource_closer(adapter.close)
+            yield core, adapter
+        finally:
+            if adapter.pending_token:
+                adapter.cancel_intent(adapter.pending_token)
+            if adapter.dirty:
+                adapter.cancel_draft()
+>           assert adapter.close()
+E           assert False
+E            +  where False = <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x0000017B50A367E0>>()
+E            +    where <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x0000017B50A367E0>> = <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x0000017B50A367E0>.close
+
+v2\app\tests\test_function_closure05.py:52: AssertionError
+================================== FAILURES ===================================
+_ test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite _
+
+once_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x17b502b6d00) at 0x0000017B50C0A500>, <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x0000017B50A37050>)
+qapp = <PySide6.QtGui.QGuiApplication(0x17b4fe7f780) at 0x0000017B50647340>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000017B50A36D20>
+
+    def test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite(once_lab, qapp, monkeypatch):
+        core, adapter = once_lab
+        rule_id = _create_once(adapter)
+        before = _counts(adapter.store)
+        _authorize(adapter, rule_id)
+        assert adapter.service.global_enabled() is True
+        assert adapter.service.get_rule(rule_id)["authorized_version"] == 1
+        due = adapter.service.next_local_occurrence(rule_id)
+        assert due is not None
+        adapter._clock = lambda: due
+        from automation_rule_bridge import AutomationRuleBridge
+        from domain.automation_once_schedule import OnceScheduleAutomationService
+        worker_threads = []
+        original = OnceScheduleAutomationService.process_once
+    
+        def record_thread(self, **kwargs):
+            worker_threads.append(__import__("threading").get_ident())
+            return original(self, **kwargs)
+    
+        monkeypatch.setattr(OnceScheduleAutomationService, "process_once", record_thread)
+        bridge = AutomationRuleBridge(adapter)
+        main_thread = __import__("threading").get_ident()
+        bridge.changed.emit()
+        assert bridge._schedule_timer.isActive()
+        deadline = time.monotonic() + 8
+        while time.monotonic() < deadline and adapter.schedule_status_code != "completed":
+            qapp.processEvents()
+            time.sleep(0.005)
+        qapp.processEvents()
+>       assert adapter.schedule_status_code == "completed", (
+            adapter.schedule_status + " " + repr(adapter._schedule_unresolved)
+        )
+E       AssertionError: 运行线程结果或资源关闭无法核验；隔离资源保持保留。 {'anchor': None, 'result': {'status': 'unknown', 'runId': '', 'diagnostic': "TypeError: TaskService.__init__() missing 1 required positional argument: 'sample_interval_seconds'", 'rule_id': '123d60e4-dd6f-45bc-a0c3-ce61653055b3', 'version': 1, 'definition': {'trigger': {'type': 'schedule', 'schedule_kind': 'once', 'local_datetime': '2026-11-23T17:32', 'timezone': 'local'}, 'action': {'type': 'record_event', 'title': '合成到期记录', 'note': '仅写入隔离 SQLite 活动。'}, 'concurrency': {'policy': 'skip', 'cooldown_seconds': 0}}}}
+E       assert 'unknown' == 'completed'
+E         - completed
+E         + unknown
+
+v2\app\tests\test_function_closure05.py:157: AssertionError
+__ test_schedule_qtimer_close_waits_for_worker_result_and_releases_resources __
+
+once_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x17b5003d460) at 0x0000017B50D65940>, <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x0000017B50A367E0>)
+qapp = <PySide6.QtGui.QGuiApplication(0x17b4fe7f780) at 0x0000017B50647340>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000017B50C757F0>
+
+    def test_schedule_qtimer_close_waits_for_worker_result_and_releases_resources(once_lab, qapp, monkeypatch):
+        from threading import Event, get_ident
+    
+        core, adapter = once_lab
+        rule_id = _create_once(adapter)
+        _authorize(adapter, rule_id)
+        due = adapter.service.next_local_occurrence(rule_id)
+        assert due is not None
+        adapter._clock = lambda: due
+    
+        from automation_rule_bridge import AutomationRuleBridge
+        from domain.automation_once_schedule import OnceScheduleAutomationService
+    
+        entered = Event()
+        release = Event()
+        original = OnceScheduleAutomationService.process_once
+        worker_ids = []
+    
+        def hold_worker(self, **kwargs):
+            worker_ids.append(get_ident())
+            entered.set()
+            if not release.wait(5):
+                raise RuntimeError("test worker release timeout")
+            return original(self, **kwargs)
+    
+        monkeypatch.setattr(OnceScheduleAutomationService, "process_once", hold_worker)
+        bridge = AutomationRuleBridge(adapter)
+        bridge.changed.emit()
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline and not entered.is_set():
+            qapp.processEvents()
+            time.sleep(0.005)
+>       assert entered.is_set(), (
+            f"listener={adapter.schedule_listener_active}; status={adapter.schedule_status_code}; "
+            f"timer_active={bridge._schedule_timer.isActive()}; "
+            f"interval={bridge._schedule_timer.interval()}"
+        )
+E       AssertionError: listener=False; status=unknown; timer_active=False; interval=250
+E       assert False
+E        +  where False = <bound method Event.is_set of <threading.Event at 0x17b50a34da0: unset>>()
+E        +    where <bound method Event.is_set of <threading.Event at 0x17b50a34da0: unset>> = <threading.Event at 0x17b50a34da0: unset>.is_set
+
+v2\app\tests\test_function_closure05.py:396: AssertionError
+__ test_once_schedule_qml_exposes_local_time_authorization_and_runtime_state __
+
+once_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x17b502af8d0) at 0x0000017B50D76040>, <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x0000017B50E19D00>)
+qapp = <PySide6.QtGui.QGuiApplication(0x17b4fe7f780) at 0x0000017B50647340>
+
+    def test_once_schedule_qml_exposes_local_time_authorization_and_runtime_state(once_lab, qapp):
+        from PySide6.QtCore import QCoreApplication, QObject, QUrl
+        from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent
+        from automation_rule_bridge import AutomationRuleBridge
+    
+        _core, adapter = once_lab
+        bridge = AutomationRuleBridge(adapter)
+        engine = QQmlApplicationEngine()
+        engine.rootContext().setContextProperty("automationRules", bridge)
+        engine.addImportPath(str(APP_ROOT / "qml"))
+        source = b'''import QtQuick\nimport "pages"\nItem { width: 900; height: 650; AutomationPage { anchors.fill: parent } }'''
+        component = QQmlComponent(engine)
+        component.setData(source, QUrl.fromLocalFile(str(APP_ROOT / "qml" / "function-closure05-test.qml")))
+        page = component.create()
+        assert page is not None, " | ".join(error.toString() for error in component.errors())
+        try:
+>           assert page.setProperty("selectedSection", "editor")
+E           AssertionError: assert False
+E            +  where False = <built-in method setProperty of PySide6.QtQuick.QQuickItem object at 0x0000017B50D76880>('selectedSection', 'editor')
+E            +    where <built-in method setProperty of PySide6.QtQuick.QQuickItem object at 0x0000017B50D76880> = <PySide6.QtQuick.QQuickItem(0x17b4daa6b70, parent=0x0, geometry=0,0 900x650) at 0x0000017B50D76880>.setProperty
+
+v2\app\tests\test_function_closure05.py:434: AssertionError
+============================== warnings summary ===============================
+v2/app/tests/test_function_closure05.py::test_schedule_database_guard_rejects_second_schedule_and_manual_queue_injection
+  <PYTHON_ENV>\Lib\site-packages\_pytest\unraisableexception.py:78: PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x17b5081f560; dead>
+  
+  Traceback (most recent call last):
+    File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+      os.unlink(fullname)
+  PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "<WINDOWS_PATH> line 590, in __call__
+      return info.func(*info.args, **(info.kwargs or {}))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<WINDOWS_PATH> line 935, in _cleanup
+      cls._rmtree(name, ignore_errors=ignore_errors)
+    File "<WINDOWS_PATH> line 930, in _rmtree
+      _shutil.rmtree(name, onexc=onexc)
+    File "<WINDOWS_PATH> line 781, in rmtree
+      return _rmtree_unsafe(path, onexc)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+      onexc(os.unlink, fullname, err)
+    File "<WINDOWS_PATH> line 905, in onexc
+      _os.unlink(path)
+  PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+  
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+ERROR v2/app/tests/test_function_closure05.py::test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite
+ERROR v2/app/tests/test_function_closure05.py::test_schedule_qtimer_close_waits_for_worker_result_and_releases_resources
+FAILED v2/app/tests/test_function_closure05.py::test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite
+FAILED v2/app/tests/test_function_closure05.py::test_schedule_qtimer_close_waits_for_worker_result_and_releases_resources
+FAILED v2/app/tests/test_function_closure05.py::test_once_schedule_qml_exposes_local_time_authorization_and_runtime_state
+3 failed, 10 passed, 1 warning, 2 errors in 15.92s
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 666, in _exitfunc
+    f()
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>

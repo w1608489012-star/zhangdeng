@@ -1,0 +1,356 @@
+..FEFE..FEFE                                                             [100%]
+=================================== ERRORS ====================================
+_ ERROR at teardown of test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite _
+
+    @pytest.fixture
+    def once_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.automation_once_schedule_lab import AutomationOnceScheduleLabAdapter
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = AutomationOnceScheduleLabAdapter(
+            core.tasks, core.tasks.store, database_path=core.isolated_database_path,
+            autostart=False,
+        )
+        try:
+            core.register_resource_closer(adapter.close)
+            yield core, adapter
+        finally:
+            if adapter.pending_token:
+                adapter.cancel_intent(adapter.pending_token)
+            if adapter.dirty:
+                adapter.cancel_draft()
+>           assert adapter.close()
+E           assert False
+E            +  where False = <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D444C80>>()
+E            +    where <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D444C80>> = <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D444C80>.close
+
+v2\app\tests\test_function_closure05.py:52: AssertionError
+_ ERROR at teardown of test_repeated_wakeup_and_clock_reversal_do_not_repeat_or_fire_early _
+
+    @pytest.fixture
+    def once_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.automation_once_schedule_lab import AutomationOnceScheduleLabAdapter
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = AutomationOnceScheduleLabAdapter(
+            core.tasks, core.tasks.store, database_path=core.isolated_database_path,
+            autostart=False,
+        )
+        try:
+            core.register_resource_closer(adapter.close)
+            yield core, adapter
+        finally:
+            if adapter.pending_token:
+                adapter.cancel_intent(adapter.pending_token)
+            if adapter.dirty:
+                adapter.cancel_draft()
+>           assert adapter.close()
+E           assert False
+E            +  where False = <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D51B590>>()
+E            +    where <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D51B590>> = <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D51B590>.close
+
+v2\app\tests\test_function_closure05.py:52: AssertionError
+_ ERROR at teardown of test_schedule_unknown_never_retries_and_close_waits_for_readonly_review _
+
+    @pytest.fixture
+    def once_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.automation_once_schedule_lab import AutomationOnceScheduleLabAdapter
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = AutomationOnceScheduleLabAdapter(
+            core.tasks, core.tasks.store, database_path=core.isolated_database_path,
+            autostart=False,
+        )
+        try:
+            core.register_resource_closer(adapter.close)
+            yield core, adapter
+        finally:
+            if adapter.pending_token:
+                adapter.cancel_intent(adapter.pending_token)
+            if adapter.dirty:
+                adapter.cancel_draft()
+>           assert adapter.close()
+E           assert False
+E            +  where False = <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D4AFC20>>()
+E            +    where <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D4AFC20>> = <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D4AFC20>.close
+
+v2\app\tests\test_function_closure05.py:52: AssertionError
+_ ERROR at teardown of test_schedule_timezone_change_invalidates_old_consent_and_qml_explains_auto_execution _
+
+    @pytest.fixture
+    def once_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.automation_once_schedule_lab import AutomationOnceScheduleLabAdapter
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = AutomationOnceScheduleLabAdapter(
+            core.tasks, core.tasks.store, database_path=core.isolated_database_path,
+            autostart=False,
+        )
+        try:
+            core.register_resource_closer(adapter.close)
+            yield core, adapter
+        finally:
+            if adapter.pending_token:
+                adapter.cancel_intent(adapter.pending_token)
+            if adapter.dirty:
+                adapter.cancel_draft()
+>           assert adapter.close()
+E           assert False
+E            +  where False = <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D5194C0>>()
+E            +    where <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D5194C0>> = <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D5194C0>.close
+
+v2\app\tests\test_function_closure05.py:52: AssertionError
+================================== FAILURES ===================================
+_ test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite _
+
+once_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1937caac4d0) at 0x000001937D44A9C0>, <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D444C80>)
+
+    def test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite(once_lab):
+        core, adapter = once_lab
+        rule_id = _create_once(adapter)
+        before = _counts(adapter.store)
+>       _authorize(adapter, rule_id)
+
+v2\app\tests\test_function_closure05.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+adapter = <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D444C80>
+rule_id = '157ca617-aeab-450f-a68c-7c508e383729'
+
+    def _authorize(adapter, rule_id):
+        token = adapter.prepare_global_toggle(True)
+        assert token and adapter.confirm_intent(token), (
+            f"global authorization failed: status={adapter.status!r}; "
+            f"manual_status={adapter.manual_status!r}; unresolved={adapter._unresolved!r}; "
+            f"schedule_unresolved={adapter._schedule_unresolved!r}"
+        )
+        token = adapter.prepare_rule_toggle(rule_id, True)
+        confirmed = bool(token and adapter.confirm_intent(token))
+        verify_error = "none"
+        if not confirmed and adapter._unresolved is not None:
+            try:
+                adapter._verify_authorization_operation(adapter._unresolved["intent"], enabled=True)
+            except Exception as exc:
+                verify_error = f"{type(exc).__name__}:{exc}"
+>       assert confirmed, (
+            f"rule authorization failed: status={adapter.status!r}; "
+            f"manual_status={adapter.manual_status!r}; unresolved={adapter._unresolved!r}; "
+            f"schedule_unresolved={adapter._schedule_unresolved!r}; verification_error={verify_error!r}"
+        )
+E       AssertionError: rule authorization failed: status='规则写入后的事实无法完成核验；禁止重试，仅允许只读复核。'; manual_status='请明确确认授权此规则及当前本机时区。授权后，到点将自动执行本地动作，无需再次点击运行。'; unresolved={'intent': {'token': 'b2235fa3-2bfa-452b-9304-acbf98bc34a9', 'operation': 'rule_enable', 'rule_id': '157ca617-aeab-450f-a68c-7c508e383729', 'expected_version': 1, 'definition': {'trigger': {'type': 'schedule', 'schedule_kind': 'once', 'local_datetime': '2026-11-23T17:01', 'timezone': 'local'}, 'action': {'type': 'record_event', 'title': '合成到期记录', 'note': '仅写入隔离 SQLite 活动。'}, 'concurrency': {'policy': 'skip', 'cooldown_seconds': 0}}, 'generation': 2, 'before': {'rows': [('157ca617-aeab-450f-a68c-7c508e383729', '隔离一次性规则', '仅本次隔离会话中的一次性日程。', 1, False, None, None, '{"action": {"note": "仅写入隔离 SQLite 活动。", "title": "合成到期记录", "type": "record_event"}, "concurrency": {"cooldown_seconds": 0, "policy": "skip"}, "trigger": {"local_datetime": "2026-11-23T17:01", "schedule_kind": "once", "timezone": "local", "type": "schedule"}}')], 'side_counts': {'automation_runs': 0, 'automation_activities': 0, 'automation_run_events': 0, 'workspace_runs': 0, 'workflow_runs': 0}, 'audit_count': 2, 'global_enabled': True}, 'expected_enabled': True, 'queued_run_ids': []}, 'result_id': None, 'result_version': None, 'phase': 'post_write_unknown', 'before_ids': ['157ca617-aeab-450f-a68c-7c508e383729']}; schedule_unresolved=None; verification_error='none'
+E       assert False
+
+v2\app\tests\test_function_closure05.py:86: AssertionError
+_____ test_repeated_wakeup_and_clock_reversal_do_not_repeat_or_fire_early _____
+
+once_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1937ccb46a0) at 0x000001937D587900>, <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D51B590>)
+
+    def test_repeated_wakeup_and_clock_reversal_do_not_repeat_or_fire_early(once_lab):
+        _core, adapter = once_lab
+        rule_id = _create_once(adapter)
+>       _authorize(adapter, rule_id)
+
+v2\app\tests\test_function_closure05.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+adapter = <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D51B590>
+rule_id = 'c616939e-840a-4bc1-9b6e-f8ad5be24b9d'
+
+    def _authorize(adapter, rule_id):
+        token = adapter.prepare_global_toggle(True)
+        assert token and adapter.confirm_intent(token), (
+            f"global authorization failed: status={adapter.status!r}; "
+            f"manual_status={adapter.manual_status!r}; unresolved={adapter._unresolved!r}; "
+            f"schedule_unresolved={adapter._schedule_unresolved!r}"
+        )
+        token = adapter.prepare_rule_toggle(rule_id, True)
+        confirmed = bool(token and adapter.confirm_intent(token))
+        verify_error = "none"
+        if not confirmed and adapter._unresolved is not None:
+            try:
+                adapter._verify_authorization_operation(adapter._unresolved["intent"], enabled=True)
+            except Exception as exc:
+                verify_error = f"{type(exc).__name__}:{exc}"
+>       assert confirmed, (
+            f"rule authorization failed: status={adapter.status!r}; "
+            f"manual_status={adapter.manual_status!r}; unresolved={adapter._unresolved!r}; "
+            f"schedule_unresolved={adapter._schedule_unresolved!r}; verification_error={verify_error!r}"
+        )
+E       AssertionError: rule authorization failed: status='规则写入后的事实无法完成核验；禁止重试，仅允许只读复核。'; manual_status='请明确确认授权此规则及当前本机时区。授权后，到点将自动执行本地动作，无需再次点击运行。'; unresolved={'intent': {'token': 'fc923537-2159-45e5-b65d-d52238497180', 'operation': 'rule_enable', 'rule_id': 'c616939e-840a-4bc1-9b6e-f8ad5be24b9d', 'expected_version': 1, 'definition': {'trigger': {'type': 'schedule', 'schedule_kind': 'once', 'local_datetime': '2026-11-23T17:01', 'timezone': 'local'}, 'action': {'type': 'record_event', 'title': '合成到期记录', 'note': '仅写入隔离 SQLite 活动。'}, 'concurrency': {'policy': 'skip', 'cooldown_seconds': 0}}, 'generation': 2, 'before': {'rows': [('c616939e-840a-4bc1-9b6e-f8ad5be24b9d', '隔离一次性规则', '仅本次隔离会话中的一次性日程。', 1, False, None, None, '{"action": {"note": "仅写入隔离 SQLite 活动。", "title": "合成到期记录", "type": "record_event"}, "concurrency": {"cooldown_seconds": 0, "policy": "skip"}, "trigger": {"local_datetime": "2026-11-23T17:01", "schedule_kind": "once", "timezone": "local", "type": "schedule"}}')], 'side_counts': {'automation_runs': 0, 'automation_activities': 0, 'automation_run_events': 0, 'workspace_runs': 0, 'workflow_runs': 0}, 'audit_count': 2, 'global_enabled': True}, 'expected_enabled': True, 'queued_run_ids': []}, 'result_id': None, 'result_version': None, 'phase': 'post_write_unknown', 'before_ids': ['c616939e-840a-4bc1-9b6e-f8ad5be24b9d']}; schedule_unresolved=None; verification_error='none'
+E       assert False
+
+v2\app\tests\test_function_closure05.py:86: AssertionError
+___ test_schedule_unknown_never_retries_and_close_waits_for_readonly_review ___
+
+once_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1937d6e01a0) at 0x000001937D55A300>, <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D4AFC20>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001937D446660>
+
+    def test_schedule_unknown_never_retries_and_close_waits_for_readonly_review(once_lab, monkeypatch):
+        _core, adapter = once_lab
+        rule_id = _create_once(adapter)
+>       _authorize(adapter, rule_id)
+
+v2\app\tests\test_function_closure05.py:236: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+adapter = <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D4AFC20>
+rule_id = '1ef121bb-1153-48da-b7d5-c7244b2ee4f2'
+
+    def _authorize(adapter, rule_id):
+        token = adapter.prepare_global_toggle(True)
+        assert token and adapter.confirm_intent(token), (
+            f"global authorization failed: status={adapter.status!r}; "
+            f"manual_status={adapter.manual_status!r}; unresolved={adapter._unresolved!r}; "
+            f"schedule_unresolved={adapter._schedule_unresolved!r}"
+        )
+        token = adapter.prepare_rule_toggle(rule_id, True)
+        confirmed = bool(token and adapter.confirm_intent(token))
+        verify_error = "none"
+        if not confirmed and adapter._unresolved is not None:
+            try:
+                adapter._verify_authorization_operation(adapter._unresolved["intent"], enabled=True)
+            except Exception as exc:
+                verify_error = f"{type(exc).__name__}:{exc}"
+>       assert confirmed, (
+            f"rule authorization failed: status={adapter.status!r}; "
+            f"manual_status={adapter.manual_status!r}; unresolved={adapter._unresolved!r}; "
+            f"schedule_unresolved={adapter._schedule_unresolved!r}; verification_error={verify_error!r}"
+        )
+E       AssertionError: rule authorization failed: status='规则写入后的事实无法完成核验；禁止重试，仅允许只读复核。'; manual_status='请明确确认授权此规则及当前本机时区。授权后，到点将自动执行本地动作，无需再次点击运行。'; unresolved={'intent': {'token': '0d77e5a7-af9d-4990-8167-bd34398685f8', 'operation': 'rule_enable', 'rule_id': '1ef121bb-1153-48da-b7d5-c7244b2ee4f2', 'expected_version': 1, 'definition': {'trigger': {'type': 'schedule', 'schedule_kind': 'once', 'local_datetime': '2026-11-23T17:01', 'timezone': 'local'}, 'action': {'type': 'record_event', 'title': '合成到期记录', 'note': '仅写入隔离 SQLite 活动。'}, 'concurrency': {'policy': 'skip', 'cooldown_seconds': 0}}, 'generation': 2, 'before': {'rows': [('1ef121bb-1153-48da-b7d5-c7244b2ee4f2', '隔离一次性规则', '仅本次隔离会话中的一次性日程。', 1, False, None, None, '{"action": {"note": "仅写入隔离 SQLite 活动。", "title": "合成到期记录", "type": "record_event"}, "concurrency": {"cooldown_seconds": 0, "policy": "skip"}, "trigger": {"local_datetime": "2026-11-23T17:01", "schedule_kind": "once", "timezone": "local", "type": "schedule"}}')], 'side_counts': {'automation_runs': 0, 'automation_activities': 0, 'automation_run_events': 0, 'workspace_runs': 0, 'workflow_runs': 0}, 'audit_count': 2, 'global_enabled': True}, 'expected_enabled': True, 'queued_run_ids': []}, 'result_id': None, 'result_version': None, 'phase': 'post_write_unknown', 'before_ids': ['1ef121bb-1153-48da-b7d5-c7244b2ee4f2']}; schedule_unresolved=None; verification_error='none'
+E       assert False
+
+v2\app\tests\test_function_closure05.py:86: AssertionError
+_ test_schedule_timezone_change_invalidates_old_consent_and_qml_explains_auto_execution _
+
+once_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1937cb33eb0) at 0x000001937D579A40>, <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D5194C0>)
+
+    def test_schedule_timezone_change_invalidates_old_consent_and_qml_explains_auto_execution(once_lab):
+        _core, adapter = once_lab
+        rule_id = _create_once(adapter)
+>       _authorize(adapter, rule_id)
+
+v2\app\tests\test_function_closure05.py:260: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+adapter = <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001937D5194C0>
+rule_id = 'f1d86651-c470-47e3-bffa-8d60648b6e03'
+
+    def _authorize(adapter, rule_id):
+        token = adapter.prepare_global_toggle(True)
+        assert token and adapter.confirm_intent(token), (
+            f"global authorization failed: status={adapter.status!r}; "
+            f"manual_status={adapter.manual_status!r}; unresolved={adapter._unresolved!r}; "
+            f"schedule_unresolved={adapter._schedule_unresolved!r}"
+        )
+        token = adapter.prepare_rule_toggle(rule_id, True)
+        confirmed = bool(token and adapter.confirm_intent(token))
+        verify_error = "none"
+        if not confirmed and adapter._unresolved is not None:
+            try:
+                adapter._verify_authorization_operation(adapter._unresolved["intent"], enabled=True)
+            except Exception as exc:
+                verify_error = f"{type(exc).__name__}:{exc}"
+>       assert confirmed, (
+            f"rule authorization failed: status={adapter.status!r}; "
+            f"manual_status={adapter.manual_status!r}; unresolved={adapter._unresolved!r}; "
+            f"schedule_unresolved={adapter._schedule_unresolved!r}; verification_error={verify_error!r}"
+        )
+E       AssertionError: rule authorization failed: status='规则写入后的事实无法完成核验；禁止重试，仅允许只读复核。'; manual_status='请明确确认授权此规则及当前本机时区。授权后，到点将自动执行本地动作，无需再次点击运行。'; unresolved={'intent': {'token': 'f33caa65-c161-4ab1-9611-88fd603dadc1', 'operation': 'rule_enable', 'rule_id': 'f1d86651-c470-47e3-bffa-8d60648b6e03', 'expected_version': 1, 'definition': {'trigger': {'type': 'schedule', 'schedule_kind': 'once', 'local_datetime': '2026-11-23T17:01', 'timezone': 'local'}, 'action': {'type': 'record_event', 'title': '合成到期记录', 'note': '仅写入隔离 SQLite 活动。'}, 'concurrency': {'policy': 'skip', 'cooldown_seconds': 0}}, 'generation': 2, 'before': {'rows': [('f1d86651-c470-47e3-bffa-8d60648b6e03', '隔离一次性规则', '仅本次隔离会话中的一次性日程。', 1, False, None, None, '{"action": {"note": "仅写入隔离 SQLite 活动。", "title": "合成到期记录", "type": "record_event"}, "concurrency": {"cooldown_seconds": 0, "policy": "skip"}, "trigger": {"local_datetime": "2026-11-23T17:01", "schedule_kind": "once", "timezone": "local", "type": "schedule"}}')], 'side_counts': {'automation_runs': 0, 'automation_activities': 0, 'automation_run_events': 0, 'workspace_runs': 0, 'workflow_runs': 0}, 'audit_count': 2, 'global_enabled': True}, 'expected_enabled': True, 'queued_run_ids': []}, 'result_id': None, 'result_version': None, 'phase': 'post_write_unknown', 'before_ids': ['f1d86651-c470-47e3-bffa-8d60648b6e03']}; schedule_unresolved=None; verification_error='none'
+E       assert False
+
+v2\app\tests\test_function_closure05.py:86: AssertionError
+============================== warnings summary ===============================
+v2/app/tests/test_function_closure05.py::test_schedule_database_guard_rejects_second_schedule_and_manual_queue_injection
+  <PYTHON_ENV>\Lib\site-packages\_pytest\unraisableexception.py:78: PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x1937d0cf980; dead>
+  
+  Traceback (most recent call last):
+    File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+      os.unlink(fullname)
+  PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "<WINDOWS_PATH> line 590, in __call__
+      return info.func(*info.args, **(info.kwargs or {}))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<WINDOWS_PATH> line 935, in _cleanup
+      cls._rmtree(name, ignore_errors=ignore_errors)
+    File "<WINDOWS_PATH> line 930, in _rmtree
+      _shutil.rmtree(name, onexc=onexc)
+    File "<WINDOWS_PATH> line 781, in rmtree
+      return _rmtree_unsafe(path, onexc)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+      onexc(os.unlink, fullname, err)
+    File "<WINDOWS_PATH> line 905, in onexc
+      _os.unlink(path)
+  PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+  
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+ERROR v2/app/tests/test_function_closure05.py::test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite
+ERROR v2/app/tests/test_function_closure05.py::test_repeated_wakeup_and_clock_reversal_do_not_repeat_or_fire_early
+ERROR v2/app/tests/test_function_closure05.py::test_schedule_unknown_never_retries_and_close_waits_for_readonly_review
+ERROR v2/app/tests/test_function_closure05.py::test_schedule_timezone_change_invalidates_old_consent_and_qml_explains_auto_execution
+FAILED v2/app/tests/test_function_closure05.py::test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite
+FAILED v2/app/tests/test_function_closure05.py::test_repeated_wakeup_and_clock_reversal_do_not_repeat_or_fire_early
+FAILED v2/app/tests/test_function_closure05.py::test_schedule_unknown_never_retries_and_close_waits_for_readonly_review
+FAILED v2/app/tests/test_function_closure05.py::test_schedule_timezone_change_invalidates_old_consent_and_qml_explains_auto_execution
+4 failed, 4 passed, 1 warning, 4 errors in 1.66s
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 666, in _exitfunc
+    f()
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 666, in _exitfunc
+    f()
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>

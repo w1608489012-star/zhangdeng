@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import Property, QObject, Signal, Slot
+from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 
 
 class AutomationRuleBridge(QObject):
@@ -11,6 +11,10 @@ class AutomationRuleBridge(QObject):
     def __init__(self, adapter=None, parent=None):
         super().__init__(parent)
         self._adapter = adapter
+        self._schedule_timer = QTimer(self)
+        self._schedule_timer.setInterval(1000)
+        self._schedule_timer.timeout.connect(self._on_schedule_timeout)
+        self.changed.connect(self._sync_schedule_timer)
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
@@ -30,7 +34,80 @@ class AutomationRuleBridge(QObject):
 
     @Property(bool, notify=changed)
     def manualRunEnabled(self) -> bool:
-        return bool(self._adapter and self._adapter.manual_run_enabled)
+        return bool(self._adapter and self._adapter.manual_execution_available)
+
+    @Property(bool, notify=changed)
+    def scheduleMode(self) -> bool:
+        return bool(self._adapter and getattr(self._adapter, "schedule_mode_enabled", False))
+
+    @Property(bool, notify=changed)
+    def scheduleListenerActive(self) -> bool:
+        return bool(self._adapter and getattr(self._adapter, "schedule_listener_active", False))
+
+    @Property(bool, notify=changed)
+    def scheduleWorkerActive(self) -> bool:
+        return bool(self._adapter and getattr(self._adapter, "schedule_worker_active", False))
+
+    @Property(str, notify=changed)
+    def scheduleStatus(self) -> str:
+        return self._adapter.schedule_status if self.scheduleMode else "当前模式未接入定时调度。"
+
+    @Property(str, notify=changed)
+    def scheduleStatusCode(self) -> str:
+        return self._adapter.schedule_status_code if self.scheduleMode else "unavailable"
+
+    @Property(str, notify=changed)
+    def scheduleStatusLabel(self) -> str:
+        return self._adapter.schedule_status_label if self.scheduleMode else "未接入"
+
+    @Property(str, notify=changed)
+    def draftScheduleLocalDateTime(self) -> str:
+        return self._adapter.draft_schedule_local_datetime if self.scheduleMode else ""
+
+    @Property(str, notify=changed)
+    def scheduleTimezone(self) -> str:
+        return self._adapter.schedule_timezone if self.scheduleMode else ""
+
+    @Property(str, notify=changed)
+    def scheduleOccurrenceWarning(self) -> str:
+        return self._adapter.schedule_occurrence_warning if self.scheduleMode else ""
+
+    @Property(str, notify=changed)
+    def scheduleNextLocalTime(self) -> str:
+        return self._adapter.schedule_next_local_time if self.scheduleMode else ""
+
+    @Property(str, notify=changed)
+    def scheduleRunId(self) -> str:
+        return self._adapter.current_run_id if self.scheduleMode else ""
+
+    @Property(int, notify=changed)
+    def schedulePollMilliseconds(self) -> int:
+        if not self.scheduleMode:
+            return 60000
+        return self._adapter.next_schedule_poll_seconds * 1000
+
+    def _sync_schedule_timer(self) -> None:
+        if not self.scheduleMode or self._adapter is None:
+            self._schedule_timer.stop()
+            return
+        if self._adapter.schedule_worker_active:
+            self._schedule_timer.setInterval(250)
+        elif self._adapter.schedule_listener_active:
+            self._schedule_timer.setInterval(self._adapter.next_schedule_poll_seconds * 1000)
+        else:
+            self._schedule_timer.stop()
+            return
+        if not self._schedule_timer.isActive():
+            self._schedule_timer.start()
+
+    def _on_schedule_timeout(self) -> None:
+        if not self.scheduleMode or self._adapter is None:
+            self._schedule_timer.stop()
+            return
+        result = self._adapter.take_schedule_worker_result()
+        if result is None and not self._adapter.schedule_worker_active:
+            self._adapter.schedule_tick()
+        self.changed.emit()
 
     @Property(bool, notify=changed)
     def hasPending(self) -> bool:
@@ -170,6 +247,12 @@ class AutomationRuleBridge(QObject):
             self._adapter.set_draft_action_content(value)
         self.changed.emit()
 
+    @Slot(str)
+    def setDraftScheduleLocalDateTime(self, value: str) -> None:
+        if self.scheduleMode:
+            self._adapter.set_draft_schedule_local_datetime(value)
+        self.changed.emit()
+
     @Slot(bool, result=str)
     def prepareGlobalToggle(self, enabled: bool) -> str:
         token = self._adapter.prepare_global_toggle(enabled) if self._adapter else ""
@@ -227,8 +310,16 @@ class AutomationRuleBridge(QObject):
     @Slot(result=bool)
     def prepareClose(self) -> bool:
         ok = True if self._adapter is None else self._adapter.prepare_close()
+        if ok:
+            self._schedule_timer.stop()
         self.changed.emit()
         return bool(ok)
+
+    @Slot(result=bool)
+    def resumeScheduleListener(self) -> bool:
+        ok = bool(self.scheduleMode and self._adapter.resume_schedule_listener())
+        self.changed.emit()
+        return ok
 
     @Slot(result=bool)
     def cancelDraft(self) -> bool:
@@ -268,7 +359,10 @@ class AutomationRuleBridge(QObject):
 
     @Slot(result=bool)
     def reviewUnresolved(self) -> bool:
-        ok = bool(self._adapter and self._adapter.review_unresolved())
+        if self.scheduleMode and self._adapter.unresolved:
+            ok = bool(self._adapter.review_schedule_unknown_readonly())
+        else:
+            ok = bool(self._adapter and self._adapter.review_unresolved())
         self.changed.emit()
         return ok
 

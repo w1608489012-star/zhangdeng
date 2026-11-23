@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from datetime import datetime
 import json
 import sqlite3
 from pathlib import Path
+import time
 import uuid
 from contextlib import contextmanager
 from typing import Any
@@ -29,7 +31,8 @@ class AutomationRuleLabAdapter:
         "workspace_runs", "workflow_runs",
     )
 
-    def __init__(self, tasks, store, *, manual_run_enabled: bool = False) -> None:
+    def __init__(self, tasks, store, *, manual_run_enabled: bool = False,
+                 once_schedule_enabled: bool = False) -> None:
         from super_brain.automation_rules import AutomationRuleService
 
         if tasks is None or store is None or tasks.store is not store:
@@ -38,7 +41,10 @@ class AutomationRuleLabAdapter:
         self.store = store
         if type(manual_run_enabled) is not bool:
             raise ValueError("manual_run_enabled must be an explicit boolean")
+        if type(once_schedule_enabled) is not bool or (once_schedule_enabled and not manual_run_enabled):
+            raise ValueError("once_schedule_enabled requires the explicitly isolated automation execution service")
         self.manual_run_enabled = manual_run_enabled
+        self.once_schedule_enabled = once_schedule_enabled
         if manual_run_enabled:
             from domain.automation_manual_execution import ManualAutomationRuleService
 
@@ -82,6 +88,10 @@ class AutomationRuleLabAdapter:
     @property
     def enabled(self) -> bool:
         return not self._closed
+
+    @property
+    def manual_execution_available(self) -> bool:
+        return self.manual_run_enabled and not self.once_schedule_enabled
 
     @property
     def status(self) -> str:
@@ -211,6 +221,12 @@ class AutomationRuleLabAdapter:
         row = self.service.get_rule(self._selected_id)
         if row is None or int(row["version"]) != self._selected_version:
             return None
+        trigger = row["definition"].get("trigger", {})
+        trigger_label = (
+            "本机一次性 " + str(trigger.get("local_datetime", ""))
+            if trigger.get("type") == "schedule" and trigger.get("schedule_kind") == "once"
+            else "手动触发"
+        )
         return {
             "ruleId": self._selected_id,
             "name": str(row["name"]),
@@ -218,7 +234,7 @@ class AutomationRuleLabAdapter:
             "version": int(row["version"]),
             "enabled": bool(row["enabled"]),
             "authorizedVersion": row["authorized_version"],
-            "trigger": "手动触发",
+            "trigger": trigger_label,
             "action": str(row["definition"]["action"]["type"]),
             "definition": deepcopy(row["definition"]),
         }
@@ -277,7 +293,9 @@ class AutomationRuleLabAdapter:
         self._load_draft_definition(self._saved_definition)
         self._dirty = False
         self._status = (f"已读取规则版本 v{self._selected_version}；"
-                        + ("当前版本已授权，仍须逐次手动触发。" if valid_enabled else "规则保持禁用。"))
+                        + (("当前版本已授权，到点将自动执行一次。" if self.once_schedule_enabled
+                            else "当前版本已授权，仍须逐次手动触发。")
+                           if valid_enabled else "规则保持禁用。"))
         return True
 
     def begin_new(self) -> bool:
@@ -294,7 +312,9 @@ class AutomationRuleLabAdapter:
         self._draft_name = ""
         self._draft_description = ""
         self._dirty = False
-        self._status = "新规则草稿：固定为手动触发和本地记录，确认前不会写入。"
+        self._status = ("新规则草稿：固定为本机一次性日程和获准本地动作，确认前不会写入。"
+                        if self.once_schedule_enabled else
+                        "新规则草稿：固定为手动触发和本地记录，确认前不会写入。")
         return True
 
     def set_draft_name(self, value: str) -> None:
@@ -374,12 +394,34 @@ class AutomationRuleLabAdapter:
             return ""
         from super_brain.automation_rules import validate_definition
 
+        schedule_warning = ""
         try:
             definition = validate_definition(self._draft_definition(), self.store)
-            if (definition["trigger"] != {"type": "manual"}
+            trigger_ok = (
+                definition["trigger"] == {"type": "manual"}
+                or (self.once_schedule_enabled and self._is_allowed_once_schedule(definition["trigger"]))
+            )
+            if (not trigger_ok
                     or definition["action"].get("type") not in {"record_event", "diagnostic_summary"}):
-                self._status = "本批仅支持手动触发及获准的本地动作。"
+                self._status = "当前实验仅支持已明确许可的触发方式和本地动作。"
                 return ""
+            if self.once_schedule_enabled:
+                _occurrence_key, due_epoch = self.service._once_occurrence(definition["trigger"])
+                if due_epoch is None:
+                    from datetime import datetime
+                    from super_brain.automation_rules import _local_wakeup_epoch
+                    local_due = datetime.strptime(
+                        definition["trigger"]["local_datetime"], "%Y-%m-%dT%H:%M"
+                    )
+                    wake_epoch = _local_wakeup_epoch(local_due)
+                    if local_due <= datetime.now() or wake_epoch is None:
+                        self._status = "V1 无法安全唤醒此本机时间；没有创建确认。"
+                        return ""
+                    schedule_warning = "\n注意：本机时间不存在或不唯一；V1 到点后将记录为错过，不会改到其他时间执行。"
+                    self._status = schedule_warning.strip()
+                elif due_epoch <= time.time():
+                    self._status = "一次性日程必须设为未来时间；没有创建确认。"
+                    return ""
             before = self._capture_facts()
         except Exception:
             self._status = "规则预检失败；未创建确认，也未写入。"
@@ -392,7 +434,10 @@ class AutomationRuleLabAdapter:
             "name": name, "description": description, "definition": definition,
             "before": before,
         }
-        self._status = ("请确认：仅保存本次隔离规则配置；不会自动调度或触发动作。"
+        self._status = ("请确认保存一次性本机日程。规则仍保持停用；授权前不会创建日程运行。"
+                        + schedule_warning
+                        if self.once_schedule_enabled else
+                        "请确认：仅保存本次隔离规则配置；不会自动调度或触发动作。"
                         if self.manual_run_enabled else
                         "请确认：仅在本次隔离数据库保存禁用规则配置；不启用、不调度、不执行。")
         return token
@@ -427,7 +472,7 @@ class AutomationRuleLabAdapter:
         return True
 
     def prepare_global_toggle(self, enabled: bool) -> str:
-        if (not self.manual_run_enabled or type(enabled) is not bool
+        if (not (self.manual_run_enabled or self.once_schedule_enabled) or type(enabled) is not bool
                 or not self._can_prepare()):
             self._manual_status = "当前模式没有自动化运行授权入口。"
             return ""
@@ -453,13 +498,15 @@ class AutomationRuleLabAdapter:
                          "before": before, "expected_enabled": enabled,
                          "queued_run_ids": [row["run_id"] for row in active_rows if row["state"] == "queued"]}
         self._manual_status = (
-            "请单独确认自动化总开关。开启后仍不会自动调度或运行，具体规则仍须单独授权。"
+            ("请明确确认总开关。仍需单独授权一次性规则；规则获授权后，到点将自动执行本地动作。"
+             if self.once_schedule_enabled else
+             "请单独确认自动化总开关。开启后仍不会自动调度或运行，具体规则仍须单独授权。")
             if enabled else "请确认关闭自动化总开关；V1 会阻止新的规则任务领取。"
         )
         return token
 
     def prepare_rule_toggle(self, rule_id: str, enabled: bool) -> str:
-        if (not self.manual_run_enabled or type(enabled) is not bool
+        if (not (self.manual_run_enabled or self.once_schedule_enabled) or type(enabled) is not bool
                 or not self._can_prepare()):
             self._manual_status = "当前模式没有规则授权入口。"
             return ""
@@ -492,9 +539,13 @@ class AutomationRuleLabAdapter:
         except Exception:
             self._manual_status = "V1 拒绝了当前规则定义；没有变更授权。"
             return ""
-        if (definition["trigger"] != {"type": "manual"}
+        trigger_ok = (
+            definition["trigger"] == {"type": "manual"}
+            or (self.once_schedule_enabled and self._is_allowed_once_schedule(definition["trigger"]))
+        )
+        if (not trigger_ok
                 or definition["action"].get("type") not in {"record_event", "diagnostic_summary"}):
-            self._manual_status = "当前规则超出人工触发白名单；没有变更授权。"
+            self._manual_status = "当前规则超出本实验触发或动作许可；没有变更授权。"
             return ""
         if bool(row["enabled"]) is enabled and (not enabled or row["authorized_version"] == row["version"]):
             self._manual_status = "规则已经处于所选授权状态；没有写入。"
@@ -508,7 +559,9 @@ class AutomationRuleLabAdapter:
                          "queued_run_ids": [item["run_id"] for item in active_rows
                                             if item["state"] == "queued" and item["rule_id"] == str(rule_id)]}
         self._manual_status = (
-            "请确认仅授权此规则当前版本及其本地动作；不会自动触发。"
+            ("请明确确认授权此规则及当前本机时区。授权后，到点将自动执行本地动作，无需再次点击运行。"
+             if self.once_schedule_enabled else
+             "请确认仅授权此规则当前版本及其本地动作；不会自动触发。")
             if enabled else "请确认停用此规则并撤销当前版本授权；不会启动任何任务。"
         )
         return token
@@ -963,6 +1016,7 @@ class AutomationRuleLabAdapter:
                 enabled = pending["operation"] == "global_enable"
                 self.service.set_global_enabled(enabled, user_confirmed=True)
                 self._verify_authorization_operation(pending, enabled=enabled)
+                self._authorization_verified(pending, enabled=enabled)
                 self._status = "自动化总开关已明确" + ("开启" if enabled else "关闭") + "；规则仍须单独授权。"
                 self._manual_status = self._status
                 return True
@@ -972,6 +1026,7 @@ class AutomationRuleLabAdapter:
                     pending["rule_id"], enabled, pending["expected_version"], user_confirmed=True,
                 )
                 self._verify_authorization_operation(pending, enabled=enabled)
+                self._authorization_verified(pending, enabled=enabled)
                 self._status = "规则当前版本已明确" + ("启用并授权" if enabled else "停用并撤权") + "；未自动触发。"
                 self._manual_status = self._status
                 return True
@@ -1178,6 +1233,25 @@ class AutomationRuleLabAdapter:
             definition["action"] = {"type": str(self._draft_action_type)}
         definition.setdefault("concurrency", {"policy": "skip", "cooldown_seconds": 0})
         return definition
+
+    @staticmethod
+    def _is_allowed_once_schedule(trigger: Any) -> bool:
+        if not isinstance(trigger, dict) or set(trigger) != {
+            "type", "schedule_kind", "local_datetime", "timezone",
+        }:
+            return False
+        value = trigger.get("local_datetime")
+        if (trigger.get("type") != "schedule" or trigger.get("schedule_kind") != "once"
+                or trigger.get("timezone") != "local" or not isinstance(value, str)):
+            return False
+        try:
+            return datetime.strptime(value, "%Y-%m-%dT%H:%M").strftime("%Y-%m-%dT%H:%M") == value
+        except ValueError:
+            return False
+
+    def _authorization_verified(self, pending: dict[str, Any], *, enabled: bool) -> None:
+        """Hook for a narrowly scoped execution mode after V1 fact verification."""
+        return None
 
     @staticmethod
     def _validate_text(value: str, maximum: int, *, required: bool) -> str | None:

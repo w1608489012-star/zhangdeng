@@ -138,6 +138,8 @@ ApplicationWindow {
             allowed = workflowBridge.prepareClose() && allowed
         if (automationBridge && automationBridge.enabled)
             allowed = automationBridge.prepareClose() && allowed
+        if (!allowed && automationBridge && automationBridge.scheduleMode)
+            automationBridge.resumeScheduleListener()
         return allowed
     }
 

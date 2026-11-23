@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261123T085703530761Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "run",
+  "scope": "function_closure05",
+  "status": "FAIL",
+  "execution_status": "FAIL",
+  "failure_phase": "execution",
+  "counts": {
+    "passed": 4,
+    "failed": 4,
+    "skipped": 0,
+    "error": 4,
+    "xfailed": 0,
+    "xpassed": 0
+  },
+  "collected_node_count": 8,
+  "durations_seconds": {
+    "collection": 0.875,
+    "execution": 2.5
+  },
+  "exit_code": 1,
+  "skip_reasons": [],
+  "failure_nodes": [
+    "v2/app/tests/test_function_closure05.py::test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite",
+    "v2/app/tests/test_function_closure05.py::test_repeated_wakeup_and_clock_reversal_do_not_repeat_or_fire_early",
+    "v2/app/tests/test_function_closure05.py::test_schedule_unknown_never_retries_and_close_waits_for_readonly_review",
+    "v2/app/tests/test_function_closure05.py::test_schedule_timezone_change_invalidates_old_consent_and_qml_explains_auto_execution"
+  ],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_function_closure05.py::test_once_schedule_mode_requires_all_four_flags_and_excludes_other_labs",
+      "v2/app/tests/test_function_closure05.py::test_once_schedule_adapter_saves_disabled_v1_rule_and_requires_two_level_consent",
+      "v2/app/tests/test_function_closure05.py::test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite",
+      "v2/app/tests/test_function_closure05.py::test_repeated_wakeup_and_clock_reversal_do_not_repeat_or_fire_early",
+      "v2/app/tests/test_function_closure05.py::test_v1_global_schedule_scan_and_fifo_contract_are_recorded_for_scope_gate",
+      "v2/app/tests/test_function_closure05.py::test_schedule_database_guard_rejects_second_schedule_and_manual_queue_injection",
+      "v2/app/tests/test_function_closure05.py::test_schedule_unknown_never_retries_and_close_waits_for_readonly_review",
+      "v2/app/tests/test_function_closure05.py::test_schedule_timezone_change_invalidates_old_consent_and_qml_explains_auto_execution"
+    ],
+    "run": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "-q",
+      "-ra",
+      "v2/app/tests/test_function_closure05.py::test_once_schedule_mode_requires_all_four_flags_and_excludes_other_labs",
+      "v2/app/tests/test_function_closure05.py::test_once_schedule_adapter_saves_disabled_v1_rule_and_requires_two_level_consent",
+      "v2/app/tests/test_function_closure05.py::test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite",
+      "v2/app/tests/test_function_closure05.py::test_repeated_wakeup_and_clock_reversal_do_not_repeat_or_fire_early",
+      "v2/app/tests/test_function_closure05.py::test_v1_global_schedule_scan_and_fifo_contract_are_recorded_for_scope_gate",
+      "v2/app/tests/test_function_closure05.py::test_schedule_database_guard_rejects_second_schedule_and_manual_queue_injection",
+      "v2/app/tests/test_function_closure05.py::test_schedule_unknown_never_retries_and_close_waits_for_readonly_review",
+      "v2/app/tests/test_function_closure05.py::test_schedule_timezone_change_invalidates_old_consent_and_qml_explains_auto_execution"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_function_closure05.py": "55e43c7beb69f5920c2b49ea906e534e6262724c6a3302bedc0f3fbbfb4c7887",
+      "v2/tools/test_runner.py": "cc67f074fb1409ceab32ba26a638a4c80795662ad5a820f1361cabc60a6dceca",
+      "v2/app/main.py": "a35652ede6f24639f1b879c395a5522ec4dc07f72b34f62653eac4aa764a5cde",
+      "v2/app/shell_bridge.py": "9152746e042334fdf6c4a766adcc32518bb3911ff4f8dff1aef1ac228d38b24a",
+      "v2/app/automation_rule_bridge.py": "79fe25ff0372e8c4647534cad6fd526674f0097831bbcf48ba0e27d7c74390be",
+      "v2/app/domain/automation_rule_lab.py": "52ac73352ad6d5819be1ffbaaa85500f74c2b1f8d9b599f5537c308ef05414fc",
+      "v2/app/domain/automation_once_schedule.py": "7b4c223ba604a8d19a627a3a697ec7a364446e19743edad80167237aedd4ffd6",
+      "v2/app/domain/automation_once_schedule_lab.py": "e956e4530cb43382768a5580df84aadf65091e89b726617fd984f56f650f9cae",
+      "v2/app/workspace_core_bridge.py": "dff3116a22d730fd8663499d219038607f43ba2252d60d4aa81563859ec5cf8a",
+      "v2/app/qml/pages/AutomationPage.qml": "d52dafc4ebea550fbda57eda3122bd06a6673ae164853d98e3f15e91935aa12d",
+      "src/super_brain/automation_rules.py": "ade88bb7acc88f78b8cef8360d89ed44bf82da157e78e93eb50036e6d378f86a",
+      "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
+      "src/super_brain/tasking.py": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "src/super_brain/coordination.py": "a4b3d2f2184c5c5ab7b8d125215e9bde0e114bb6b8e5c2e0a74d797039210d5e",
+      "src/super_brain/worker_lock.py": "63cf12392b625312385efa1d9a27d280ff49cd2b4ae38dc614e7654f21da866a",
+      "v2/app/evidence/knowledge_core02_test_safety.py": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86",
+      "v2/app/qml/App.qml": "5042f22b96df6ad8f34f698b15960b07bc49871b8304475a73d070d23ab15a5d"
+    },
+    "safety_plugin_sha256": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86",
+    "runner_sha256_canonical": "cc67f074fb1409ceab32ba26a638a4c80795662ad5a820f1361cabc60a6dceca"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261123T085703530761Z-collect.log",
+    "run_log": "v2/tools/evidence/ee01-20261123T085703530761Z-run.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0,
+  "accounted_node_count": 12,
+  "duration_seconds": 2.5
+}
