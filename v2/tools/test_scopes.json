@@ -2,7 +2,7 @@
   "schema_version": 1,
   "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
   "runner_sha256_canonical": "5631bb08cf88413e0abc2cc7a09b8642d28e5ece8fc96f2c347aaa238b7293bd",
-  "approved_nodes_sha256": "b169634a4e3246a017aa970b4029f1cc2694daa119e2f8fa55bb66dfcefba201",
+  "approved_nodes_sha256": "5544617da5bca96b891785d6ba89fda1f07994ff7d28e710b54f160953dc97ef",
   "pytest_config_sha256": "713f986ee48be06ad4bff2a700d39514a9f69e34b3547af52366c0a274e30e5b",
   "safety_plugin": {
     "path": "v2/app/evidence/knowledge_core02_test_safety.py",
@@ -405,7 +405,7 @@
       "root_kind": "repo",
       "source_sha256": {
         "v2/app/tests/test_function_closure02.py": "ecd24f06a0329322f71745e24900bb1b794f6bcc6a12c3f0295d98e632c7586c",
-        "v2/app/domain/workflow_center_lab.py": "5eea7219321efdd089cde17450276dd99d384090fcf95e35124a7973aa02d328",
+        "v2/app/domain/workflow_center_lab.py": "d9fc94fc47adc4d679386627a2315e945df55dfea88b8fc4fafe8345ec92c9e3",
         "v2/app/workflow_center_bridge.py": "b4bdc59d8be521160c2b1f32262628ebe6bba968a5675c5e7582558553206aea",
         "v2/app/main.py": "ab4a5b861c734d5b99326472fa92fcc28df7548544f51094795b56a41f362bd5",
         "v2/app/shell_bridge.py": "b7e8714fd9a0c9186455666b146b9151df074f8e8bfb1e43b9ccaf562532b122",
@@ -421,16 +421,16 @@
     "function_closure03": {
       "execution": "approved",
       "root_kind": "repo",
-      "expected_node_count": 19,
+      "expected_node_count": 20,
       "files": [
         "v2/app/tests/test_function_closure03.py"
       ],
       "source_sha256": {
-        "v2/app/tests/test_function_closure03.py": "3fe11e13291e2d1e135e38eb56af58054541e64b4d1d5454e52e89798c93a840",
+        "v2/app/tests/test_function_closure03.py": "def5eb93526c53cbf5d5b31747630641e86976c59c0a4be9e9d6879b9a738f17",
         "v2/app/main.py": "ab4a5b861c734d5b99326472fa92fcc28df7548544f51094795b56a41f362bd5",
         "v2/app/shell_bridge.py": "b7e8714fd9a0c9186455666b146b9151df074f8e8bfb1e43b9ccaf562532b122",
         "v2/app/workflow_center_bridge.py": "b4bdc59d8be521160c2b1f32262628ebe6bba968a5675c5e7582558553206aea",
-        "v2/app/domain/workflow_center_lab.py": "5eea7219321efdd089cde17450276dd99d384090fcf95e35124a7973aa02d328",
+        "v2/app/domain/workflow_center_lab.py": "d9fc94fc47adc4d679386627a2315e945df55dfea88b8fc4fafe8345ec92c9e3",
         "v2/app/domain/workflow_manual_run.py": "51ee8b6c8161d6365a4034574b374e0ba3893a451e8cc44482e135769a4d2882",
         "v2/app/qml/pages/WorkflowCenterPage.qml": "1ff3ad6627876d4b67e7926d0fb3ccf11405754b066f9c24abf7bcfcb175224d",
         "v2/app/qml/App.qml": "89c17bd1fc306c12d16135ab600fa944836d5d236e30b5da2d6dfc4878e71665",

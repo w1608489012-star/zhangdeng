@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "task": "FUNCTION-CLOSURE03-FIX01",
+  "baseline_commit": "3752355930ead9dcbf76810a2cc5105b8f4b28aa",
+  "baseline_tree": "d86c0c21a34fb75979ff8b92ccde59d34a454f77",
+  "parent_remote_inventory": {
+    "path": "v2/tools/approved_nodes.json",
+    "blob_sha": "db1e27310811f11d2e7680884e6f9784cafdc270",
+    "fetched_characters": 16000,
+    "utf8_decode": "PASS",
+    "json_parse": "FAIL",
+    "parse_location": "line 133, column 101",
+    "reason": "unterminated string at end of truncated content"
+  },
+  "legacy_node_preservation": {
+    "parent_reported_total": 1162,
+    "prior_remote_scope_arrays_verified": 15,
+    "prior_remote_scope_nodes_verified": 1143,
+    "prior_remote_scope_arrays_identical": true,
+    "function_closure03_prior_nodes": 19,
+    "prior_fc03_nodes_match_saved_collection": true,
+    "prior_fc03_collect_evidence": "v2/tools/evidence/ee01-20261123T004731134559Z-collect.log",
+    "current_total": 1163,
+    "only_added_node": "v2/app/tests/test_function_closure03.py::test_committed_start_run_response_loss_is_recovered_readonly_without_retry",
+    "scope_internal_duplicates": {
+      "v2_full": false,
+      "knowledge": false,
+      "app_security": false,
+      "v1_safe": false,
+      "v09_safe": false,
+      "efficiency_smoke": false,
+      "skill_core01": false,
+      "skill_core02": false,
+      "skill_visible_fix01": false,
+      "gui_closure01": false,
+      "gui_closure02": false,
+      "gui_closure03": false,
+      "gui_closure04": false,
+      "function_closure01": false,
+      "function_closure02": false,
+      "function_closure03": false
+    }
+  },
+  "static_only": {
+    "v2_full": "static_only",
+    "knowledge": "static_only",
+    "app_security": "static_only",
+    "v1_safe": "static_only",
+    "v09_safe": "static_only"
+  },
+  "restored_inventory": {
+    "path": "v2/tools/approved_nodes.json",
+    "bytes": 143940,
+    "sha256": "5544617da5bca96b891785d6ba89fda1f07994ff7d28e710b54f160953dc97ef",
+    "utf8_json": "PASS"
+  },
+  "catalog_sha256": "63c33ba53aae64bfc2cd2051d1025177f9aca06454204804b2be8db5f707f8ab"
+}

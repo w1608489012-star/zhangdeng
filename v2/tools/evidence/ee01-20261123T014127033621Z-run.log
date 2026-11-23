@@ -1,0 +1,60 @@
+...................F                                                     [100%]
+================================== FAILURES ===================================
+_ test_committed_start_run_response_loss_is_recovered_readonly_without_retry __
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1b5b7029670) at 0x000001B5B9BEFB00>, <domain.workflow_center_lab.Workflo...pter object at 0x000001B5B7AC1D60>, <workflow_center_bridge.WorkflowCenterBridge(0x1b5b7029a90) at 0x000001B5B9BEEAC0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B5B7AC2720>
+
+    def test_committed_start_run_response_loss_is_recovered_readonly_without_retry(manual_lab, monkeypatch):
+        """A committed V1 run can be recovered when start_run loses its return value."""
+        from super_brain.workflow import WorkflowService
+    
+        _core, adapter, _bridge = manual_lab
+        workflow_id = _save(adapter, steps=[
+            {"id": "device", "type": "device_status"},
+            {"id": "summary", "type": "execution_summary"},
+        ])
+        _enable(adapter, workflow_id)
+        token = _new_run(adapter, workflow_id)
+        original = adapter._service.start_run
+        calls = []
+        committed_run_id = ""
+    
+        def commit_then_lose_response(*args, **kwargs):
+            calls.append((args, kwargs))
+            original(*args, **kwargs)
+            raise RuntimeError("injected committed-run response loss")
+    
+        monkeypatch.setattr(adapter._service, "start_run", commit_then_lose_response)
+        try:
+            assert adapter.confirm_execution(token) is False
+            assert adapter.execution_unresolved is True
+            assert adapter.current_run_id == ""
+    
+            # The write really committed even though the caller never received its ID.
+            rows = adapter.store.connection.execute(
+                "SELECT run_id FROM workflow_runs WHERE workflow_id=? AND source_kind='manual'",
+                (workflow_id,),
+            ).fetchall()
+            assert len(rows) == 1
+            committed_run_id = str(rows[0]["run_id"])
+            assert WorkflowService(adapter.store).run(committed_run_id)["state"] == "queued"
+    
+            assert adapter.confirm_execution(token) is False
+            assert len(calls) == 1
+            assert adapter.store.connection.execute(
+                "SELECT COUNT(*) FROM workflow_runs WHERE workflow_id=?", (workflow_id,),
+            ).fetchone()[0] == 1
+            assert adapter.prepare_close() is False
+    
+            # Recovery is explicitly read-only. It must find the one committed run,
+            # restore its exact identity and actual V1 state, and never invoke start_run again.
+>           assert adapter.review_execution_unresolved() is True
+E           assert False is True
+E            +  where False = <bound method WorkflowCenterLabAdapter.review_execution_unresolved of <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x000001B5B7AC1D60>>()
+E            +    where <bound method WorkflowCenterLabAdapter.review_execution_unresolved of <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x000001B5B7AC1D60>> = <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x000001B5B7AC1D60>.review_execution_unresolved
+
+v2\app\tests\test_function_closure03.py:824: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_function_closure03.py::test_committed_start_run_response_loss_is_recovered_readonly_without_retry
+1 failed, 19 passed in 7.86s

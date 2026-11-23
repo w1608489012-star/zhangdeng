@@ -775,3 +775,106 @@ def test_qml_configuration_only_mode_keeps_manual_run_controls_unavailable(qapp,
         if ordinary.dirty:
             ordinary.cancel_draft()
         assert ordinary.close()
+
+
+def test_committed_start_run_response_loss_is_recovered_readonly_without_retry(manual_lab, monkeypatch):
+    """A committed V1 run can be recovered when start_run loses its return value."""
+    from super_brain.workflow import WorkflowService
+
+    _core, adapter, _bridge = manual_lab
+    workflow_id = _save(adapter, steps=[
+        {"id": "device", "type": "device_status"},
+        {"id": "summary", "type": "execution_summary"},
+    ])
+    _enable(adapter, workflow_id)
+    token = _new_run(adapter, workflow_id)
+    original = adapter._service.start_run
+    calls = []
+    committed_run_id = ""
+    before_counts = adapter._execution_counts(adapter.store)
+
+    def commit_then_lose_response(*args, **kwargs):
+        calls.append((args, kwargs))
+        original(*args, **kwargs)
+        raise RuntimeError("injected committed-run response loss")
+
+    monkeypatch.setattr(adapter._service, "start_run", commit_then_lose_response)
+    try:
+        assert adapter.confirm_execution(token) is False
+        assert adapter.execution_unresolved is True
+        assert adapter.current_run_id == ""
+
+        # The write really committed even though the caller never received its ID.
+        rows = adapter.store.connection.execute(
+            "SELECT run_id FROM workflow_runs WHERE workflow_id=? AND source_kind='manual'",
+            (workflow_id,),
+        ).fetchall()
+        assert len(rows) == 1
+        committed_run_id = str(rows[0]["run_id"])
+        assert WorkflowService(adapter.store).run(committed_run_id)["state"] == "queued"
+        committed_counts = adapter._execution_counts(adapter.store)
+        expected_deltas = {"workflow_runs": 1, "workflow_run_steps": 2,
+                           "workflow_events": 1, "workflow_config_events": 1}
+        assert {key: committed_counts[key] - before_counts[key] for key in before_counts} == {
+            key: expected_deltas.get(key, 0) for key in before_counts
+        }
+
+        assert adapter.confirm_execution(token) is False
+        assert len(calls) == 1
+        assert adapter.store.connection.execute(
+            "SELECT COUNT(*) FROM workflow_runs WHERE workflow_id=?", (workflow_id,),
+        ).fetchone()[0] == 1
+        assert adapter.prepare_close() is False
+
+        # Recovery is explicitly read-only. It must find the one committed run,
+        # restore its exact identity and actual V1 state, and never invoke start_run again.
+        read_snapshot = adapter._read_lost_run_snapshot
+        snapshot = read_snapshot(adapter._execution_unresolved)
+        monkeypatch.setattr(adapter, "_read_lost_run_snapshot",
+                            lambda _pending: (snapshot[0], [committed_run_id, "ambiguous-candidate"],
+                                              None, None, []))
+        assert adapter.review_execution_unresolved() is False
+        assert adapter.execution_unresolved is True
+        assert adapter.current_run_id == ""
+        assert adapter.prepare_close() is False
+        monkeypatch.setattr(adapter, "_read_lost_run_snapshot",
+                            lambda _pending: (_ for _ in ()).throw(OSError("read-only snapshot unavailable")))
+        assert adapter.review_execution_unresolved() is False
+        assert adapter.execution_unresolved is True
+        assert adapter.current_run_id == ""
+        assert adapter.prepare_close() is False
+        monkeypatch.setattr(adapter, "_read_lost_run_snapshot", read_snapshot)
+        assert adapter.review_execution_unresolved() is True
+        assert adapter.execution_unresolved is False
+        assert adapter.current_run_id == committed_run_id
+        run = adapter.current_run
+        assert run["state"] == "queued"
+        assert run["workflow_id"] == workflow_id and run["workflow_version"] == 1
+        assert [step["step"]["type"] for step in run["steps"]] == [
+            "device_status", "execution_summary",
+        ]
+        assert [step["state"] for step in run["steps"]] == ["pending", "pending"]
+        assert len(calls) == 1
+        assert adapter._execution_counts(adapter.store) == committed_counts
+
+        assert adapter.cancel_run(committed_run_id) is True
+        assert WorkflowService(adapter.store).run(committed_run_id)["state"] == "cancelled"
+        assert adapter.prepare_close() is True
+    finally:
+        # RED cleanup only: use the exact ID read from isolated SQLite, never retry
+        # start_run, then let the real V1 read-only verifier and cancel path release it.
+        if adapter.execution_unresolved and not adapter.current_run_id:
+            found = adapter.store.connection.execute(
+                "SELECT run_id FROM workflow_runs WHERE workflow_id=? AND source_kind='manual'",
+                (workflow_id,),
+            ).fetchall()
+            if len(found) == 1:
+                committed_run_id = str(found[0]["run_id"])
+                adapter._current_run_id = committed_run_id
+                adapter.review_execution_unresolved()
+        if committed_run_id and adapter.current_run_id == committed_run_id:
+            state = WorkflowService(adapter.store).run(committed_run_id)
+            if state and state["state"] in {"queued", "running", "awaiting_approval"}:
+                adapter.cancel_run(committed_run_id)
+        if not adapter._closed and adapter.prepare_close():
+            adapter.close()

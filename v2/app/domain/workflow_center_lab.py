@@ -677,7 +677,8 @@ class WorkflowCenterLabAdapter:
     def _execution_counts(self, store=None) -> dict[str, int]:
         db = store or self.store
         names = ("workflow_runs", "workflow_run_steps", "workflow_events", "workflow_activities",
-                 "workspace_runs", "workflow_config_events")
+                 "workspace_runs", "workflow_config_events", "workflow_approvals", "automation_runs",
+                 "tasks", "task_events", "permission_audit")
         return {name: int(db.connection.execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0])
                 for name in names}
 
@@ -689,35 +690,93 @@ class WorkflowCenterLabAdapter:
                 int(row["version"]), bool(row["enabled"]), row.get("authorized_version"),
                 row.get("deleted_at_utc"), repr(row.get("definition")))
 
+    def _execution_state_from_independent_store(self, store, workflow_id: str) -> dict[str, Any]:
+        row = store.connection.execute(
+            "SELECT * FROM workflows WHERE workflow_id = ?", (workflow_id,),
+        ).fetchone()
+        item = None
+        if row is not None:
+            item = dict(row)
+            try:
+                version = store.connection.execute(
+                    "SELECT definition_json FROM workflow_versions WHERE workflow_id=? AND version=?",
+                    (workflow_id, item["version"]),
+                ).fetchone()
+                item["definition"] = json.loads(str(version[0])) if version is not None else None
+            except (TypeError, ValueError, IndexError, json.JSONDecodeError):
+                item["definition"] = None
+        event = store.connection.execute(
+            "SELECT event_id,workflow_version,event_name,details_json FROM workflow_config_events "
+            "WHERE workflow_id=? ORDER BY event_id DESC LIMIT 1", (workflow_id,),
+        ).fetchone()
+        event_details = None
+        if event is not None:
+            try:
+                parsed = json.loads(str(event["details_json"]))
+                event_details = parsed if isinstance(parsed, dict) else None
+            except (TypeError, ValueError, json.JSONDecodeError):
+                event_details = None
+        run_ids = tuple(str(record["run_id"]) for record in store.connection.execute(
+            "SELECT run_id FROM workflow_runs WHERE workflow_id=? ORDER BY run_id", (workflow_id,),
+        ).fetchall())
+        config_event_ids = tuple(int(record[0]) for record in store.connection.execute(
+            "SELECT event_id FROM workflow_config_events WHERE workflow_id=? ORDER BY event_id", (workflow_id,),
+        ).fetchall())
+        return {
+            "workflow": item,
+            "signature": self._execution_signature(item),
+            "counts": self._execution_counts(store),
+            "latest_event": (int(event["workflow_version"]), str(event["event_name"])) if event else None,
+            "latest_event_id": int(event["event_id"]) if event else 0,
+            "latest_event_details": event_details,
+            "run_ids": run_ids,
+            "config_event_ids": config_event_ids,
+        }
+
     def _read_execution_state(self, workflow_id: str) -> dict[str, Any]:
-        """Independent bounded facts used before/after V1 authorization and run writes."""
+        """Read independent SQLite facts from one read-only snapshot."""
         from super_brain.storage import LocalStore
         store = LocalStore(self.database_path)
         try:
-            row = store.connection.execute(
-                "SELECT * FROM workflows WHERE workflow_id = ?", (workflow_id,),
-            ).fetchone()
-            item = None
-            if row is not None:
-                item = dict(row)
-                try:
-                    item["definition"] = json.loads(str(store.connection.execute(
-                        "SELECT definition_json FROM workflow_versions WHERE workflow_id=? AND version=?",
-                        (workflow_id, item["version"]),
-                    ).fetchone()[0]))
-                except (TypeError, ValueError, IndexError, json.JSONDecodeError):
-                    item["definition"] = None
-            event = store.connection.execute(
-                "SELECT workflow_version,event_name FROM workflow_config_events WHERE workflow_id=? "
-                "ORDER BY event_id DESC LIMIT 1", (workflow_id,),
-            ).fetchone()
-            return {
-                "workflow": item,
-                "signature": self._execution_signature(item),
-                "counts": self._execution_counts(store),
-                "latest_event": (int(event["workflow_version"]), str(event["event_name"])) if event else None,
-            }
+            store.connection.execute("BEGIN")
+            return self._execution_state_from_independent_store(store, workflow_id)
         finally:
+            if store.connection.in_transaction:
+                store.connection.rollback()
+            store.close()
+
+    def _read_lost_run_snapshot(self, pending: dict[str, Any]):
+        """Read candidate run, events and config boundary in one independent snapshot."""
+        from super_brain.storage import LocalStore
+        from super_brain.workflow import WorkflowService
+        store = LocalStore(self.database_path)
+        try:
+            store.connection.execute("BEGIN")
+            workflow_id = str(pending["id"])
+            before = pending["before"]
+            state = self._execution_state_from_independent_store(store, workflow_id)
+            candidates = sorted(set(state["run_ids"]) - set(before["run_ids"]))
+            if len(candidates) != 1:
+                return state, candidates, None, None, []
+            run_id = candidates[0]
+            service = WorkflowService(store)
+            run = service.run(run_id)
+            events = service.events(run_id)
+            config_events = [dict(row) for row in store.connection.execute(
+                "SELECT event_id,workflow_version,event_name,details_json FROM workflow_config_events "
+                "WHERE workflow_id=? AND event_id>? ORDER BY event_id",
+                (workflow_id, int(before.get("latest_event_id", 0))),
+            ).fetchall()]
+            for event in config_events:
+                try:
+                    parsed = json.loads(str(event["details_json"]))
+                    event["details"] = parsed if isinstance(parsed, dict) else None
+                except (TypeError, ValueError, json.JSONDecodeError):
+                    event["details"] = None
+            return state, candidates, run, events, config_events
+        finally:
+            if store.connection.in_transaction:
+                store.connection.rollback()
             store.close()
 
     def _read_run_independent(self, run_id: str) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
@@ -844,28 +903,67 @@ class WorkflowCenterLabAdapter:
                     and counts_ok and state["counts"]["workflow_config_events"] == before["counts"]["workflow_config_events"] + 1
                     and state["latest_event"] == (pending["version"], "disabled"))
         if op == "run":
-            if run is None or int(state["counts"]["workflow_runs"]) != before["counts"]["workflow_runs"] + 1:
+            if run is None:
                 return False
-            if (int(state["counts"]["workspace_runs"]) != before["counts"]["workspace_runs"]
-                    or int(state["counts"]["workflow_activities"]) != before["counts"]["workflow_activities"]
-                    or state["latest_event"] != (pending["version"], "run_authorization_boundary")):
+            run_id = str(run.get("run_id", ""))
+            new_run_ids = set(state["run_ids"]) - set(before["run_ids"])
+            new_config_ids = set(state["config_event_ids"]) - set(before["config_event_ids"])
+            expected_deltas = {
+                "workflow_runs": 1,
+                "workflow_run_steps": len(pending["definition"]["steps"]),
+                "workflow_events": 1,
+                "workflow_config_events": 1,
+            }
+            if (not run_id or new_run_ids != {run_id} or len(new_config_ids) != 1
+                    or state["latest_event"] != (pending["version"], "run_authorization_boundary")
+                    or state["latest_event_id"] <= before["latest_event_id"]
+                    or state["latest_event_details"] != {"run_id": run_id}):
                 return False
+            for key, old_count in before["counts"].items():
+                if int(state["counts"][key]) - int(old_count) != expected_deltas.get(key, 0):
+                    return False
             steps = run.get("steps") or []
             expected = pending["definition"]["steps"]
-            return bool(
-                str(run.get("run_id")) and str(run.get("workflow_id")) == pending["id"]
+            if not (str(run.get("workflow_id")) == pending["id"]
                 and int(run.get("workflow_version", 0)) == pending["version"]
-                and run.get("source_kind") == "manual" and run.get("definition") == pending["definition"]
-                and run.get("state") == "queued" and len(steps) == len(expected)
-                and all(row.get("step") == step and row.get("state") == "pending" for row, step in zip(steps, expected))
-                and bool(events) and any(event.get("event_name") == "run_created" for event in events)
-            )
+                and run.get("source_kind") == "manual" and run.get("source_id") == run_id
+                and run.get("definition") == pending["definition"] and run.get("state") == "queued"
+                and not bool(run.get("cancel_requested")) and len(steps) == len(expected)
+                and len(events or []) == 1):
+                return False
+            for order, (row, step) in enumerate(zip(steps, expected)):
+                if (row.get("step") != step or row.get("step_id") != step["id"]
+                        or row.get("step_type") != step["type"] or int(row.get("step_order", -1)) != order
+                        or int(row.get("workflow_version", 0)) != pending["version"]
+                        or row.get("state") != "pending"):
+                    return False
+                try:
+                    if json.loads(str(row.get("step_json", ""))) != step:
+                        return False
+                except (TypeError, ValueError, json.JSONDecodeError):
+                    return False
+            event = (events or [None])[0]
+            if (event is None or str(event.get("run_id")) != run_id
+                    or event.get("state") != "queued" or event.get("event_name") != "run_created"):
+                return False
+            try:
+                event_details = json.loads(str(event.get("details_json", "")))
+            except (TypeError, ValueError, json.JSONDecodeError):
+                return False
+            return event_details == {
+                "source_kind": "manual", "workflow_version": pending["version"],
+                "step_count": len(expected),
+            }
         return False
 
     def _execution_unchanged(self, pending: dict[str, Any], state: dict[str, Any]) -> bool:
         return (state["signature"] == pending["before"]["signature"]
                 and state["counts"] == pending["before"]["counts"]
-                and state["latest_event"] == pending["before"]["latest_event"])
+                and state["latest_event"] == pending["before"]["latest_event"]
+                and state["latest_event_id"] == pending["before"]["latest_event_id"]
+                and state["latest_event_details"] == pending["before"]["latest_event_details"]
+                and state["run_ids"] == pending["before"]["run_ids"]
+                and state["config_event_ids"] == pending["before"]["config_event_ids"])
 
     def confirm_execution(self, token: str) -> bool:
         pending = self._execution_pending
@@ -883,9 +981,7 @@ class WorkflowCenterLabAdapter:
         except Exception:
             self._status = "确认前只读核验失败；没有授权或创建运行，请刷新后重新预览。"
             return False
-        if (current["signature"] != pending["before"]["signature"]
-                or current["counts"] != pending["before"]["counts"]
-                or current["latest_event"] != pending["before"]["latest_event"]):
+        if not self._execution_unchanged(pending, current):
             self._status = "预览后工作流或数据库事实已变化；本次确认失效，没有写入。"
             return False
         self._execution_unresolved = {**pending, "phase": "write_invoked"}
@@ -895,6 +991,9 @@ class WorkflowCenterLabAdapter:
             elif pending["operation"] == "disable":
                 self._service.set_workflow_enabled(pending["id"], False, pending["version"], user_confirmed=True)
             else:
+                # A previous, already reviewed run may still be selected. Do not let its
+                # ID masquerade as the result of this new one-shot start request.
+                self._current_run_id = ""
                 self._current_run_id = self._service.start_run(
                     pending["id"], expected_version=pending["version"], user_confirmed=True, trigger="manual",
                 )
@@ -914,6 +1013,8 @@ class WorkflowCenterLabAdapter:
                 self._status = "V1 拒绝了操作；独立只读事实确认没有变更。"
                 return False
             self._status = "写入结果无法确认；状态保持 UNKNOWN，仅允许独立只读复核。"
+            if pending["operation"] == "run" and not self._current_run_id:
+                self._execution_unresolved["phase"] = "run_start_response_lost"
             return False
         return self._verify_execution(pending, independent=True)
 
@@ -953,14 +1054,36 @@ class WorkflowCenterLabAdapter:
         return False
 
     def _execution_state_from_store(self, workflow_id: str) -> dict[str, Any]:
-        row = self._service.get_workflow(workflow_id)
-        event = self.store.connection.execute(
-            "SELECT workflow_version,event_name FROM workflow_config_events WHERE workflow_id=? ORDER BY event_id DESC LIMIT 1",
-            (workflow_id,),
-        ).fetchone()
-        return {"workflow": row, "signature": self._execution_signature(row),
-                "counts": self._execution_counts(),
-                "latest_event": (int(event["workflow_version"]), str(event["event_name"])) if event else None}
+        return self._execution_state_from_independent_store(self.store, workflow_id)
+
+    def _review_lost_run_id(self, pending: dict[str, Any]) -> bool:
+        try:
+            state, candidates, run, events, config_events = self._read_lost_run_snapshot(pending)
+        except Exception:
+            self._status = "运行 ID 丢失后的独立只读复核失败；UNKNOWN 与关闭保护继续保留。"
+            return False
+        if not candidates and self._execution_unchanged(pending, state):
+            self._execution_unresolved = None
+            self._current_run_id = ""
+            self._status = "独立只读事实证明没有创建运行；未重试，请重新预览。"
+            return False
+        if len(candidates) != 1 or run is None or len(config_events) != 1:
+            self._status = "无法唯一识别新运行或事件边界不完整；UNKNOWN 与关闭保护继续保留。"
+            return False
+        run_id = candidates[0]
+        config_event = config_events[0]
+        if (int(config_event["event_id"]) not in set(state["config_event_ids"])
+                or int(config_event["workflow_version"]) != pending["version"]
+                or config_event["event_name"] != "run_authorization_boundary"
+                or config_event["details"] != {"run_id": run_id}
+                or not self._execution_matches(pending, state, run, events)):
+            self._status = "运行记录、步骤、事件或副作用计数不一致；UNKNOWN 与关闭保护继续保留。"
+            return False
+        self._current_run_id = run_id
+        self._execution_unresolved = None
+        self.refresh_runs()
+        self._status = "只读复核已唯一找回 V1 运行身份；真实状态为“" + self.display_run_state(run_id) + "”，未重新运行。"
+        return True
 
     def review_execution_unresolved(self) -> bool:
         pending = self._execution_unresolved
@@ -980,6 +1103,8 @@ class WorkflowCenterLabAdapter:
             self.refresh_runs()
             self._status = "只读复核已读取 V1 运行事实；状态为“" + self.display_run_state(self._current_run_id) + "”。"
             return True
+        if pending.get("phase") == "run_start_response_lost":
+            return self._review_lost_run_id(pending)
         return self._verify_execution(pending, independent=True)
 
     def runner_start_failed(self, run_id: str) -> None:
