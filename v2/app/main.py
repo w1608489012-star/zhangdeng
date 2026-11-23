@@ -33,12 +33,15 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
                          device_lab: bool = False, app_lab: bool = False,
                          app_execution_lab: bool = False, window_lab: bool = False,
                          knowledge_lab: bool = False, skill_lab: bool = False,
-                         automation_lab: bool = False, workflow_lab: bool = False) -> SessionMode:
+                         automation_lab: bool = False, workflow_lab: bool = False,
+                         workflow_manual_run_lab: bool = False) -> SessionMode:
     """Describe the actual services selected by the application entry flags."""
-    if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab or skill_lab or automation_lab or workflow_lab) and not isolated_db:
+    if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab or skill_lab or automation_lab or workflow_lab or workflow_manual_run_lab) and not isolated_db:
         raise ValueError("lab modes require the isolated workspace database")
     if app_execution_lab and not app_lab:
         raise ValueError("app-execution-lab requires --dev-app-lab")
+    if workflow_manual_run_lab and not workflow_lab:
+        raise ValueError("workflow-manual-run-lab requires --dev-workflow-lab")
     if sum((bool(plan_lab), bool(file_lab), bool(device_lab), bool(app_lab), bool(window_lab), bool(knowledge_lab), bool(skill_lab), bool(automation_lab), bool(workflow_lab))) > 1:
         raise ValueError("plan-lab, file-lab, device-lab, app-lab, window-lab, knowledge-lab, skill-lab, automation-lab and workflow-lab modes are mutually exclusive")
     if app_execution_lab:
@@ -54,6 +57,8 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
     if automation_lab:
         return "isolated_automationlab"
     if workflow_lab:
+        if workflow_manual_run_lab:
+            return "isolated_workflow_manual_run_lab"
         return "isolated_workflowlab"
     if device_lab:
         return "isolated_devicelab"
@@ -82,7 +87,8 @@ def install_workflow_navigation_guard(shell, workflow_bridge) -> None:
     def allow_navigation() -> bool:
         if shell.currentPage != "workflow-center":
             return True
-        if workflow_bridge.unresolved or workflow_bridge.hasPending or workflow_bridge.dirty:
+        if (workflow_bridge.unresolved or workflow_bridge.hasPending
+                or workflow_bridge.hasExecutionPending or workflow_bridge.dirty):
             workflow_bridge.noteNavigationBlocked()
             return False
         return True
@@ -125,6 +131,7 @@ def main() -> int:
     parser.add_argument("--dev-skill-lab", action="store_true", help="enable isolated workspace-type skill cards; requires --dev-isolated-db and excludes every other lab")
     parser.add_argument("--dev-automation-lab", action="store_true", help="enable isolated disabled-rule configuration; requires --dev-isolated-db and excludes every other lab")
     parser.add_argument("--dev-workflow-lab", action="store_true", help="enable isolated disabled workflow configuration; requires --dev-isolated-db and excludes every other lab")
+    parser.add_argument("--dev-workflow-manual-run", action="store_true", help="enable explicitly confirmed V1 manual runs of approved local steps; requires --dev-isolated-db and --dev-workflow-lab")
     options, qt_args = parser.parse_known_args(sys.argv[1:])
     if options.dev_plan_lab and not options.dev_isolated_db:
         parser.error("--dev-plan-lab requires --dev-isolated-db")
@@ -146,6 +153,8 @@ def main() -> int:
         parser.error("--dev-automation-lab requires --dev-isolated-db")
     if options.dev_workflow_lab and not options.dev_isolated_db:
         parser.error("--dev-workflow-lab requires --dev-isolated-db")
+    if options.dev_workflow_manual_run and not options.dev_workflow_lab:
+        parser.error("--dev-workflow-manual-run requires --dev-workflow-lab")
     if sum((bool(options.dev_file_lab), bool(options.dev_plan_lab), bool(options.dev_device_lab), bool(options.dev_app_lab), bool(options.dev_window_lab), bool(options.dev_knowledge_lab), bool(options.dev_skill_lab), bool(options.dev_automation_lab), bool(options.dev_workflow_lab))) > 1:
         parser.error("--dev-file-lab, --dev-plan-lab, --dev-device-lab, --dev-app-lab, --dev-window-lab, --dev-knowledge-lab, --dev-skill-lab, --dev-automation-lab and --dev-workflow-lab are mutually exclusive")
     session_mode = resolve_session_mode(
@@ -160,6 +169,7 @@ def main() -> int:
         skill_lab=options.dev_skill_lab,
         automation_lab=options.dev_automation_lab,
         workflow_lab=options.dev_workflow_lab,
+        workflow_manual_run_lab=options.dev_workflow_manual_run,
     )
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0], *qt_args])
@@ -227,7 +237,9 @@ def main() -> int:
     if options.dev_workflow_lab:
         try:
             from domain.workflow_center_lab import WorkflowCenterLabAdapter
-            workflow_adapter = WorkflowCenterLabAdapter.create_isolated(workspace_core)
+            workflow_adapter = WorkflowCenterLabAdapter.create_isolated(
+                workspace_core, manual_run_enabled=options.dev_workflow_manual_run,
+            )
             workspace_core.register_resource_closer(workflow_adapter.close)
         except Exception:
             workspace_core.close()

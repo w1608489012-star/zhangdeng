@@ -1,0 +1,329 @@
+FFFFFFFFFFFFFFFFFF                                                       [100%]
+================================== FAILURES ===================================
+_ test_manual_run_mode_requires_isolation_workflow_lab_and_excludes_other_labs _
+
+    def test_manual_run_mode_requires_isolation_workflow_lab_and_excludes_other_labs():
+        from main import resolve_session_mode
+    
+        assert resolve_session_mode(
+            isolated_db=True, plan_lab=False, workflow_lab=True,
+        ) == "isolated_workflowlab"
+>       assert resolve_session_mode(
+            isolated_db=True, plan_lab=False, workflow_lab=True, workflow_manual_run_lab=True,
+        ) == "isolated_workflow_manual_run_lab"
+E       TypeError: resolve_session_mode() got an unexpected keyword argument 'workflow_manual_run_lab'
+
+v2\app\tests\test_function_closure03.py:163: TypeError
+______ test_configuration_only_mode_has_no_authorize_or_manual_run_path _______
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x2a5bab43390) at 0x000002A5BB512380>, <domain.workflow_center_lab.Workflo...pter object at 0x000002A5BB443CB0>, <workflow_center_bridge.WorkflowCenterBridge(0x2a5bab43570) at 0x000002A5BB513A00>)
+
+    def test_configuration_only_mode_has_no_authorize_or_manual_run_path(manual_lab):
+        _core, adapter, _bridge = manual_lab
+        workflow_id = _save(adapter)
+>       assert adapter.manual_run_enabled is False
+E       AttributeError: 'WorkflowCenterLabAdapter' object has no attribute 'manual_run_enabled'
+
+v2\app\tests\test_function_closure03.py:180: AttributeError
+_ test_authorization_is_explicit_version_bound_one_shot_and_disable_revokes_run_permission _
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x2a5bab44810) at 0x000002A5BB6E6F00>, <domain.workflow_center_lab.Workflo...pter object at 0x000002A5BB4432F0>, <workflow_center_bridge.WorkflowCenterBridge(0x2a5bab44330) at 0x000002A5BB6E4840>)
+
+    def test_authorization_is_explicit_version_bound_one_shot_and_disable_revokes_run_permission(manual_lab):
+        _core, adapter, _bridge = manual_lab
+        workflow_id = _save(adapter)
+>       enable = adapter.prepare_enable(workflow_id, 1)
+E       AttributeError: 'WorkflowCenterLabAdapter' object has no attribute 'prepare_enable'. Did you mean: 'prepare_save'?
+
+v2\app\tests\test_function_closure03.py:194: AttributeError
+______ test_run_preview_cancel_and_replay_have_no_database_side_effects _______
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x2a5bab3e2d0) at 0x000002A5BB6F1B00>, <domain.workflow_center_lab.Workflo...pter object at 0x000002A5BB441EE0>, <workflow_center_bridge.WorkflowCenterBridge(0x2a5bab3e5f0) at 0x000002A5BB6F09C0>)
+
+    def test_run_preview_cancel_and_replay_have_no_database_side_effects(manual_lab):
+        _core, adapter, _bridge = manual_lab
+        workflow_id = _save(adapter)
+>       _enable(adapter, workflow_id)
+
+v2\app\tests\test_function_closure03.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+adapter = <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x000002A5BB441EE0>
+workflow_id = '49829170-a7d2-4a99-844a-c94a6bf322fe'
+
+    def _enable(adapter, workflow_id):
+>       token = adapter.prepare_enable(workflow_id, 1)
+E       AttributeError: 'WorkflowCenterLabAdapter' object has no attribute 'prepare_enable'. Did you mean: 'prepare_save'?
+
+v2\app\tests\test_function_closure03.py:96: AttributeError
+_ test_real_v1_runner_completes_approved_steps_and_independent_sqlite_readback _
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x2a5bab40670) at 0x000002A5BB6ECD80>, <domain.workflow_center_lab.Workflo...pter object at 0x000002A5BB5C33B0>, <workflow_center_bridge.WorkflowCenterBridge(0x2a5bab406f0) at 0x000002A5BB6ECD40>)
+
+    def test_real_v1_runner_completes_approved_steps_and_independent_sqlite_readback(manual_lab):
+>       from domain.workflow_manual_run import ApprovedWorkflowRunner
+E       ModuleNotFoundError: No module named 'domain.workflow_manual_run'
+
+v2\app\tests\test_function_closure03.py:230: ModuleNotFoundError
+___________ test_manual_confirmation_replay_creates_only_one_v1_run ___________
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x2a5b83dc6b0) at 0x000002A5BB705880>, <domain.workflow_center_lab.Workflo...pter object at 0x000002A5BB5C09E0>, <workflow_center_bridge.WorkflowCenterBridge(0x2a5bab3fa30) at 0x000002A5BB7071C0>)
+
+    def test_manual_confirmation_replay_creates_only_one_v1_run(manual_lab):
+        _core, adapter, _bridge = manual_lab
+        workflow_id = _save(adapter)
+>       _enable(adapter, workflow_id)
+
+v2\app\tests\test_function_closure03.py:283: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+adapter = <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x000002A5BB5C09E0>
+workflow_id = '3c5c4806-a087-4d8c-b879-e8e4cdd98829'
+
+    def _enable(adapter, workflow_id):
+>       token = adapter.prepare_enable(workflow_id, 1)
+E       AttributeError: 'WorkflowCenterLabAdapter' object has no attribute 'prepare_enable'. Did you mean: 'prepare_save'?
+
+v2\app\tests\test_function_closure03.py:96: AttributeError
+________ test_run_preview_fails_closed_after_workflow_version_changes _________
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x2a5b83dd6d0) at 0x000002A5BB6FEFC0>, <domain.workflow_center_lab.Workflo...pter object at 0x000002A5BB5C3E60>, <workflow_center_bridge.WorkflowCenterBridge(0x2a5bab3f410) at 0x000002A5BB707980>)
+
+    def test_run_preview_fails_closed_after_workflow_version_changes(manual_lab):
+        from super_brain.workflow import WorkflowService
+    
+        _core, adapter, _bridge = manual_lab
+        workflow_id = _save(adapter)
+>       _enable(adapter, workflow_id)
+
+v2\app\tests\test_function_closure03.py:300: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+adapter = <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x000002A5BB5C3E60>
+workflow_id = 'd036fb04-aa6f-4e50-8b51-542403b0034d'
+
+    def _enable(adapter, workflow_id):
+>       token = adapter.prepare_enable(workflow_id, 1)
+E       AttributeError: 'WorkflowCenterLabAdapter' object has no attribute 'prepare_enable'. Did you mean: 'prepare_save'?
+
+v2\app\tests\test_function_closure03.py:96: AttributeError
+_____ test_disabling_or_deleting_workflow_after_preview_blocks_manual_run _____
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x2a5bab3ec90) at 0x000002A5BB71B700>, <domain.workflow_center_lab.Workflo...pter object at 0x000002A5BB5C0110>, <workflow_center_bridge.WorkflowCenterBridge(0x2a5bab3f7d0) at 0x000002A5BB70DB40>)
+
+    def test_disabling_or_deleting_workflow_after_preview_blocks_manual_run(manual_lab):
+        from super_brain.workflow import WorkflowService
+    
+        _core, adapter, _bridge = manual_lab
+        workflow_id = _save(adapter)
+>       _enable(adapter, workflow_id)
+
+v2\app\tests\test_function_closure03.py:323: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+adapter = <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x000002A5BB5C0110>
+workflow_id = '58c54843-dcb7-41ff-92e2-972e2cc4d13a'
+
+    def _enable(adapter, workflow_id):
+>       token = adapter.prepare_enable(workflow_id, 1)
+E       AttributeError: 'WorkflowCenterLabAdapter' object has no attribute 'prepare_enable'. Did you mean: 'prepare_save'?
+
+v2\app\tests\test_function_closure03.py:96: AttributeError
+________ test_unapproved_snapshot_step_is_cancelled_before_v1_dispatch ________
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x2a5bab3f490) at 0x000002A5BB59E4C0>, <domain.workflow_center_lab.Workflo...pter object at 0x000002A5BB5C3A70>, <workflow_center_bridge.WorkflowCenterBridge(0x2a5bab40270) at 0x000002A5BB59E7C0>)
+
+    def test_unapproved_snapshot_step_is_cancelled_before_v1_dispatch(manual_lab):
+>       from domain.workflow_manual_run import ApprovedWorkflowRunner
+E       ModuleNotFoundError: No module named 'domain.workflow_manual_run'
+
+v2\app\tests\test_function_closure03.py:342: ModuleNotFoundError
+_________ test_runner_detects_unapproved_step_inserted_between_steps __________
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x2a5bab3f650) at 0x000002A5BB711040>, <domain.workflow_center_lab.Workflo...pter object at 0x000002A5BB5C3410>, <workflow_center_bridge.WorkflowCenterBridge(0x2a5bab3fe70) at 0x000002A5BB6E7800>)
+
+    def test_runner_detects_unapproved_step_inserted_between_steps(manual_lab):
+>       from domain.workflow_manual_run import ApprovedWorkflowRunner
+E       ModuleNotFoundError: No module named 'domain.workflow_manual_run'
+
+v2\app\tests\test_function_closure03.py:369: ModuleNotFoundError
+_ test_live_worker_lock_conflict_stays_queued_and_is_never_reported_as_success _
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x2a5bab3f9b0) at 0x000002A5BB57B240>, <domain.workflow_center_lab.Workflo...pter object at 0x000002A5BB5C3B90>, <workflow_center_bridge.WorkflowCenterBridge(0x2a5bab3ff10) at 0x000002A5BB6FC500>)
+
+    def test_live_worker_lock_conflict_stays_queued_and_is_never_reported_as_success(manual_lab):
+>       from domain.workflow_manual_run import ApprovedWorkflowRunner
+E       ModuleNotFoundError: No module named 'domain.workflow_manual_run'
+
+v2\app\tests\test_function_closure03.py:412: ModuleNotFoundError
+___ test_coordination_admission_wait_is_visible_and_does_not_finish_the_run ___
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x2a5bab3f350) at 0x000002A5BB737DC0>, <domain.workflow_center_lab.Workflo...pter object at 0x000002A5BB55CCB0>, <workflow_center_bridge.WorkflowCenterBridge(0x2a5bab3fb10) at 0x000002A5BB736280>)
+
+    def test_coordination_admission_wait_is_visible_and_does_not_finish_the_run(manual_lab):
+>       from domain.workflow_manual_run import ApprovedWorkflowRunner
+E       ModuleNotFoundError: No module named 'domain.workflow_manual_run'
+
+v2\app\tests\test_function_closure03.py:436: ModuleNotFoundError
+_____ test_history_selection_is_read_only_and_returns_v1_step_event_facts _____
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x2a5bab3f570) at 0x000002A5BB73F180>, <domain.workflow_center_lab.Workflo...pter object at 0x000002A5BB5BE990>, <workflow_center_bridge.WorkflowCenterBridge(0x2a5bab401d0) at 0x000002A5BB73C980>)
+
+    def test_history_selection_is_read_only_and_returns_v1_step_event_facts(manual_lab):
+>       from domain.workflow_manual_run import ApprovedWorkflowRunner
+E       ModuleNotFoundError: No module named 'domain.workflow_manual_run'
+
+v2\app\tests\test_function_closure03.py:475: ModuleNotFoundError
+__ test_post_start_readback_failure_is_unknown_until_manual_read_only_review __
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x2a5bab3f6b0) at 0x000002A5BB722B00>, <domain.workflow_center_lab.Workflo...pter object at 0x000002A5BB5BCEF0>, <workflow_center_bridge.WorkflowCenterBridge(0x2a5bab40130) at 0x000002A5BB720140>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002A5BB5BF6B0>
+
+    def test_post_start_readback_failure_is_unknown_until_manual_read_only_review(manual_lab, monkeypatch):
+        _core, adapter, _bridge = manual_lab
+        workflow_id = _save(adapter)
+>       _enable(adapter, workflow_id)
+
+v2\app\tests\test_function_closure03.py:501: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+adapter = <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x000002A5BB5BCEF0>
+workflow_id = '57e2b87a-8515-423e-8329-36392646bcb0'
+
+    def _enable(adapter, workflow_id):
+>       token = adapter.prepare_enable(workflow_id, 1)
+E       AttributeError: 'WorkflowCenterLabAdapter' object has no attribute 'prepare_enable'. Did you mean: 'prepare_save'?
+
+v2\app\tests\test_function_closure03.py:96: AttributeError
+_______ test_close_refuses_active_run_then_allows_close_after_v1_cancel _______
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x2a5bab40250) at 0x000002A5BB6D7780>, <domain.workflow_center_lab.Workflo...pter object at 0x000002A5BB5BF560>, <workflow_center_bridge.WorkflowCenterBridge(0x2a5bab3fe10) at 0x000002A5BB6D6480>)
+
+    def test_close_refuses_active_run_then_allows_close_after_v1_cancel(manual_lab):
+        _core, adapter, _bridge = manual_lab
+        workflow_id = _save(adapter)
+>       _enable(adapter, workflow_id)
+
+v2\app\tests\test_function_closure03.py:523: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+adapter = <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x000002A5BB5BF560>
+workflow_id = '596189ed-abcc-42fb-bbdf-cb76ac0285a4'
+
+    def _enable(adapter, workflow_id):
+>       token = adapter.prepare_enable(workflow_id, 1)
+E       AttributeError: 'WorkflowCenterLabAdapter' object has no attribute 'prepare_enable'. Did you mean: 'prepare_save'?
+
+v2\app\tests\test_function_closure03.py:96: AttributeError
+____ test_qml_exposes_separate_authorize_run_and_read_only_history_actions ____
+
+qapp = <PySide6.QtGui.QGuiApplication(0x2a5ba74abe0) at 0x000002A5BAF56400>
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x2a5bab42410) at 0x000002A5BB700100>, <domain.workflow_center_lab.Workflo...pter object at 0x000002A5BB5BE930>, <workflow_center_bridge.WorkflowCenterBridge(0x2a5bab426f0) at 0x000002A5BB703580>)
+
+    def test_qml_exposes_separate_authorize_run_and_read_only_history_actions(qapp, manual_lab):
+        core, adapter, bridge = manual_lab
+        workflow_id = _save(adapter, steps=[
+            {"id": "device", "type": "device_status"},
+            {"id": "diagnostics", "type": "diagnostic_summary"},
+            {"id": "summary", "type": "execution_summary"},
+        ])
+>       engine, window, _shell = _qml_window(qapp, core, bridge)
+
+v2\app\tests\test_function_closure03.py:540: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\tests\test_function_closure03.py:114: in _qml_window
+    shell = shell or ShellBridge(session_mode="isolated_workflow_manual_run_lab")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <shell_bridge.ShellBridge(0x2a5b83db210) at 0x000002A5BB701680>
+session_mode = 'isolated_workflow_manual_run_lab'
+
+    def __init__(self, session_mode: SessionMode = "demo"):
+        super().__init__()
+        if session_mode not in _SESSION_MODE_COPY:
+>           raise ValueError(f"unsupported V2 session mode: {session_mode}")
+E           ValueError: unsupported V2 session mode: isolated_workflow_manual_run_lab
+
+v2\app\shell_bridge.py:100: ValueError
+________ test_qml_run_confirmation_uses_one_v1_run_and_history_detail _________
+
+qapp = <PySide6.QtGui.QGuiApplication(0x2a5ba74abe0) at 0x000002A5BAF56400>
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x2a5bab44350) at 0x000002A5BB7348C0>, <domain.workflow_center_lab.Workflo...pter object at 0x000002A5BB5BF0B0>, <workflow_center_bridge.WorkflowCenterBridge(0x2a5bab449d0) at 0x000002A5BB7351C0>)
+
+    def test_qml_run_confirmation_uses_one_v1_run_and_history_detail(qapp, manual_lab):
+        from super_brain.workflow import WorkflowService
+    
+        core, adapter, bridge = manual_lab
+        workflow_id = _save(adapter, steps=[
+            {"id": "device", "type": "device_status"},
+            {"id": "diagnostics", "type": "diagnostic_summary"},
+            {"id": "summary", "type": "execution_summary"},
+        ])
+>       engine, window, _shell = _qml_window(qapp, core, bridge)
+
+v2\app\tests\test_function_closure03.py:584: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\tests\test_function_closure03.py:114: in _qml_window
+    shell = shell or ShellBridge(session_mode="isolated_workflow_manual_run_lab")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <shell_bridge.ShellBridge(0x2a5b83da9f0) at 0x000002A5BB736100>
+session_mode = 'isolated_workflow_manual_run_lab'
+
+    def __init__(self, session_mode: SessionMode = "demo"):
+        super().__init__()
+        if session_mode not in _SESSION_MODE_COPY:
+>           raise ValueError(f"unsupported V2 session mode: {session_mode}")
+E           ValueError: unsupported V2 session mode: isolated_workflow_manual_run_lab
+
+v2\app\shell_bridge.py:100: ValueError
+___ test_qml_configuration_only_mode_keeps_manual_run_controls_unavailable ____
+
+qapp = <PySide6.QtGui.QGuiApplication(0x2a5ba74abe0) at 0x000002A5BAF56400>
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x2a5bab3e750) at 0x000002A5BB73BC80>, <domain.workflow_center_lab.Workflo...pter object at 0x000002A5BB5BE120>, <workflow_center_bridge.WorkflowCenterBridge(0x2a5bab3e7f0) at 0x000002A5BB739640>)
+
+    def test_qml_configuration_only_mode_keeps_manual_run_controls_unavailable(qapp, manual_lab):
+        from workflow_center_bridge import WorkflowCenterBridge
+        from domain.workflow_center_lab import WorkflowCenterLabAdapter
+    
+        core, _adapter, _bridge = manual_lab
+        ordinary = WorkflowCenterLabAdapter.create_isolated(core)
+        bridge = WorkflowCenterBridge(ordinary)
+>       engine, window, _shell = _qml_window(qapp, core, bridge)
+
+v2\app\tests\test_function_closure03.py:620: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\tests\test_function_closure03.py:114: in _qml_window
+    shell = shell or ShellBridge(session_mode="isolated_workflow_manual_run_lab")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <shell_bridge.ShellBridge(0x2a5bab3e5d0) at 0x000002A5BB73B900>
+session_mode = 'isolated_workflow_manual_run_lab'
+
+    def __init__(self, session_mode: SessionMode = "demo"):
+        super().__init__()
+        if session_mode not in _SESSION_MODE_COPY:
+>           raise ValueError(f"unsupported V2 session mode: {session_mode}")
+E           ValueError: unsupported V2 session mode: isolated_workflow_manual_run_lab
+
+v2\app\shell_bridge.py:100: ValueError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_function_closure03.py::test_manual_run_mode_requires_isolation_workflow_lab_and_excludes_other_labs
+FAILED v2/app/tests/test_function_closure03.py::test_configuration_only_mode_has_no_authorize_or_manual_run_path
+FAILED v2/app/tests/test_function_closure03.py::test_authorization_is_explicit_version_bound_one_shot_and_disable_revokes_run_permission
+FAILED v2/app/tests/test_function_closure03.py::test_run_preview_cancel_and_replay_have_no_database_side_effects
+FAILED v2/app/tests/test_function_closure03.py::test_real_v1_runner_completes_approved_steps_and_independent_sqlite_readback
+FAILED v2/app/tests/test_function_closure03.py::test_manual_confirmation_replay_creates_only_one_v1_run
+FAILED v2/app/tests/test_function_closure03.py::test_run_preview_fails_closed_after_workflow_version_changes
+FAILED v2/app/tests/test_function_closure03.py::test_disabling_or_deleting_workflow_after_preview_blocks_manual_run
+FAILED v2/app/tests/test_function_closure03.py::test_unapproved_snapshot_step_is_cancelled_before_v1_dispatch
+FAILED v2/app/tests/test_function_closure03.py::test_runner_detects_unapproved_step_inserted_between_steps
+FAILED v2/app/tests/test_function_closure03.py::test_live_worker_lock_conflict_stays_queued_and_is_never_reported_as_success
+FAILED v2/app/tests/test_function_closure03.py::test_coordination_admission_wait_is_visible_and_does_not_finish_the_run
+FAILED v2/app/tests/test_function_closure03.py::test_history_selection_is_read_only_and_returns_v1_step_event_facts
+FAILED v2/app/tests/test_function_closure03.py::test_post_start_readback_failure_is_unknown_until_manual_read_only_review
+FAILED v2/app/tests/test_function_closure03.py::test_close_refuses_active_run_then_allows_close_after_v1_cancel
+FAILED v2/app/tests/test_function_closure03.py::test_qml_exposes_separate_authorize_run_and_read_only_history_actions
+FAILED v2/app/tests/test_function_closure03.py::test_qml_run_confirmation_uses_one_v1_run_and_history_detail
+FAILED v2/app/tests/test_function_closure03.py::test_qml_configuration_only_mode_keeps_manual_run_controls_unavailable
+18 failed in 3.37s

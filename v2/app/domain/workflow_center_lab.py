@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import secrets
 import time
 from pathlib import Path
@@ -23,7 +24,7 @@ class WorkflowCenterLabAdapter:
     MAX_STEPS = 8
     INTENT_TTL_SECONDS = 300
 
-    def __init__(self, workspace_core, *, clock=time.monotonic):
+    def __init__(self, workspace_core, *, clock=time.monotonic, manual_run_enabled: bool = False):
         if workspace_core is None or not workspace_core.isolated_database_path:
             raise WorkflowCenterError("工作流配置仅能在隔离数据库中使用")
         self.workspace_core = workspace_core
@@ -60,18 +61,31 @@ class WorkflowCenterLabAdapter:
         self._draft_baseline: tuple[Any, ...] | None = None
         self._pending: dict[str, Any] | None = None
         self._unresolved: dict[str, Any] | None = None
+        self._manual_run_enabled = bool(manual_run_enabled)
+        self._execution_pending: dict[str, Any] | None = None
+        self._execution_unresolved: dict[str, Any] | None = None
+        self._runner_busy = False
+        self._current_run_id = ""
+        self._selected_run_id = ""
+        self._selected_run: dict[str, Any] | None = None
+        self._selected_run_events: list[dict[str, Any]] = []
+        self._run_history: list[dict[str, Any]] = []
         self._status = "隔离工作流配置已连接；新配置默认停用且未经授权。"
         self._list_error = False
         self._closed = False
         self.refresh()
 
     @classmethod
-    def create_isolated(cls, workspace_core):
-        return cls(workspace_core)
+    def create_isolated(cls, workspace_core, *, manual_run_enabled: bool = False):
+        return cls(workspace_core, manual_run_enabled=manual_run_enabled)
 
     @property
     def enabled(self) -> bool:
         return not self._closed
+
+    @property
+    def manual_run_enabled(self) -> bool:
+        return self._manual_run_enabled and not self._closed
 
     @property
     def status(self) -> str:
@@ -79,7 +93,72 @@ class WorkflowCenterLabAdapter:
 
     @property
     def unresolved(self) -> bool:
-        return self._unresolved is not None
+        return (self._unresolved is not None or self._execution_unresolved is not None
+                or self._has_unresolved_run())
+
+    @property
+    def execution_unresolved(self) -> bool:
+        return self._execution_unresolved is not None
+
+    @property
+    def execution_preview(self) -> dict[str, Any] | None:
+        return copy.deepcopy(self._execution_pending["preview"]) if self._execution_pending else None
+
+    @property
+    def has_execution_pending(self) -> bool:
+        return self._execution_pending is not None
+
+    @property
+    def runner_busy(self) -> bool:
+        return self._runner_busy
+
+    @property
+    def current_run_id(self) -> str:
+        return self._current_run_id
+
+    @property
+    def current_run(self) -> dict[str, Any] | None:
+        if not self._current_run_id:
+            return None
+        try:
+            return self._service.run(self._current_run_id)
+        except Exception:
+            return None
+
+    @property
+    def selected_run(self) -> dict[str, Any] | None:
+        return copy.deepcopy(self._selected_run)
+
+    @property
+    def selected_run_events(self) -> list[dict[str, Any]]:
+        return copy.deepcopy(self._selected_run_events)
+
+    @property
+    def run_history(self) -> list[dict[str, Any]]:
+        return copy.deepcopy(self._run_history)
+
+    @property
+    def has_active_run(self) -> bool:
+        if self._runner_busy:
+            return True
+        try:
+            return bool(self.store.connection.execute(
+                "SELECT 1 FROM workflow_runs WHERE state IN ('queued','running','awaiting_approval') LIMIT 1"
+            ).fetchone())
+        except Exception:
+            return True
+
+    def _has_unresolved_run(self) -> bool:
+        try:
+            return bool(self.store.connection.execute(
+                "SELECT 1 FROM workflow_runs WHERE state IN ('unknown','needs_review') LIMIT 1"
+            ).fetchone())
+        except Exception:
+            return True
+
+    @property
+    def display_state(self) -> str:
+        return self.display_run_state(self._current_run_id) if self._current_run_id else "not_started"
 
     @property
     def dirty(self) -> bool:
@@ -127,6 +206,12 @@ class WorkflowCenterLabAdapter:
     def close_prompt(self) -> str:
         if self.unresolved:
             return "工作流写入结果尚未核验；请先只读复核，临时数据库保持打开。"
+        if self._runner_busy:
+            return "工作流运行仍在进行；请等待 V1 运行器安全结束后再关闭。"
+        if self.has_active_run:
+            return "存在尚未终止的工作流运行；请查看状态并明确取消或等待结束。"
+        if self._execution_pending is not None:
+            return "存在待确认的授权或运行预览；请返回并明确取消或完成确认。"
         if self._pending is not None:
             return "存在待确认的工作流预览；请返回预览并明确取消或完成确认。"
         if self.dirty:
@@ -580,10 +665,422 @@ class WorkflowCenterLabAdapter:
         return False
 
     def review_unresolved(self) -> bool:
-        if self._unresolved is None:
+        if self._unresolved is not None:
+            self._verify_and_finalize(self._unresolved, independent=True)
+        if self._execution_unresolved is not None:
+            self.review_execution_unresolved()
+        if self._has_unresolved_run():
+            self._status = "V1 运行历史仍包含未知或需核查状态；只读复核未能证明可安全关闭。"
+            return False
+        return self._unresolved is None and self._execution_unresolved is None
+
+    def _execution_counts(self, store=None) -> dict[str, int]:
+        db = store or self.store
+        names = ("workflow_runs", "workflow_run_steps", "workflow_events", "workflow_activities",
+                 "workspace_runs", "workflow_config_events")
+        return {name: int(db.connection.execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0])
+                for name in names}
+
+    @staticmethod
+    def _execution_signature(row: dict[str, Any] | None) -> tuple[Any, ...] | None:
+        if row is None:
+            return None
+        return (str(row["workflow_id"]), str(row["name"]), str(row.get("description", "")),
+                int(row["version"]), bool(row["enabled"]), row.get("authorized_version"),
+                row.get("deleted_at_utc"), repr(row.get("definition")))
+
+    def _read_execution_state(self, workflow_id: str) -> dict[str, Any]:
+        """Independent bounded facts used before/after V1 authorization and run writes."""
+        from super_brain.storage import LocalStore
+        store = LocalStore(self.database_path)
+        try:
+            row = store.connection.execute(
+                "SELECT * FROM workflows WHERE workflow_id = ?", (workflow_id,),
+            ).fetchone()
+            item = None
+            if row is not None:
+                item = dict(row)
+                try:
+                    item["definition"] = json.loads(str(store.connection.execute(
+                        "SELECT definition_json FROM workflow_versions WHERE workflow_id=? AND version=?",
+                        (workflow_id, item["version"]),
+                    ).fetchone()[0]))
+                except (TypeError, ValueError, IndexError, json.JSONDecodeError):
+                    item["definition"] = None
+            event = store.connection.execute(
+                "SELECT workflow_version,event_name FROM workflow_config_events WHERE workflow_id=? "
+                "ORDER BY event_id DESC LIMIT 1", (workflow_id,),
+            ).fetchone()
+            return {
+                "workflow": item,
+                "signature": self._execution_signature(item),
+                "counts": self._execution_counts(store),
+                "latest_event": (int(event["workflow_version"]), str(event["event_name"])) if event else None,
+            }
+        finally:
+            store.close()
+
+    def _read_run_independent(self, run_id: str) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
+        from super_brain.storage import LocalStore
+        from super_brain.workflow import WorkflowService
+        store = LocalStore(self.database_path)
+        try:
+            service = WorkflowService(store)
+            return service.run(run_id), service.events(run_id)
+        finally:
+            store.close()
+
+    def _prepare_execution(self, operation: str, workflow_id: str, expected_version: int) -> str:
+        if (not self.manual_run_enabled or self._closed or self.unresolved or self._pending is not None
+                or self._execution_pending is not None or self._runner_busy or self.has_active_run
+                or self.dirty or self._list_error):
+            self._status = "当前模式、草稿或工作流状态不允许授权或运行。"
+            return ""
+        if type(expected_version) is not int or expected_version < 1:
+            self._status = "工作流版本无效；请刷新后重新选择。"
+            return ""
+        try:
+            row = self._service.get_workflow(str(workflow_id))
+            state = self._read_execution_state(str(workflow_id))
+        except Exception:
+            self._status = "授权或运行预览的只读核验失败；没有写入。"
+            return ""
+        if (row is None or state["signature"] is None
+                or str(row["workflow_id"]) != str(workflow_id)
+                or int(row["version"]) != expected_version
+                or state["signature"] != self._execution_signature(row)):
+            self._status = "工作流身份或版本已变化；请刷新并重新检查。"
+            return ""
+        definition = row.get("definition")
+        try:
+            from super_brain.workflow import validate_definition
+            canonical = validate_definition(definition, self.store)
+        except Exception:
+            canonical = None
+        if (canonical is None or canonical != definition
+                or any(step.get("type") not in self.ALLOWED_STEP_TYPES for step in canonical["steps"])):
+            self._status = "工作流包含本实验不允许的步骤；没有写入。"
+            return ""
+        enabled = bool(row.get("enabled"))
+        authorized = row.get("authorized_version")
+        if operation == "enable" and (enabled or authorized is not None):
+            self._status = "工作流当前已启用或已有授权；请先刷新状态。"
+            return ""
+        if operation == "disable" and (not enabled or authorized != expected_version):
+            self._status = "工作流当前没有可撤销的有效授权。"
+            return ""
+        if operation == "run" and (not enabled or authorized != expected_version):
+            self._status = "运行被阻止：当前工作流版本未获有效启用授权。"
+            return ""
+        try:
+            if operation == "run":
+                active = int(self.store.connection.execute(
+                    "SELECT COUNT(*) FROM workflow_runs WHERE workflow_id=? "
+                    "AND state IN ('queued','running','awaiting_approval')", (workflow_id,),
+                ).fetchone()[0])
+                if active:
+                    self._status = "该工作流已有未结束运行；请先核对或取消。"
+                    return ""
+        except Exception:
+            self._status = "运行状态读取失败；没有创建运行。"
+            return ""
+        token = secrets.token_urlsafe(24)
+        preview = {
+            "operation": operation, "token": token,
+            "workflow_id": str(workflow_id), "name": str(row["name"]),
+            "version": expected_version, "steps": copy.deepcopy(canonical["steps"]),
+            "enabled_before": enabled, "authorized_version_before": authorized,
+            "enabled_after": operation == "enable" or (enabled and operation == "run"),
+            "authorized_version_after": expected_version if operation in {"enable", "run"} else None,
+            "expected_local_records": (["workflow_runs", "workflow_run_steps", "workflow_events",
+                                        "workflow_config_events"] if operation == "run"
+                                       else ["workflow_config_events"]),
+            "state": ({"enable": "确认后只启用并授权此版本；不会启动运行。",
+                       "disable": "确认后停用并撤销当前版本授权。",
+                       "run": "再次明确确认后，由 V1 运行器处理批准的本地步骤；不启动外部程序。"}[operation]),
+        }
+        self._execution_pending = {
+            "token": token, "operation": operation, "id": str(workflow_id),
+            "version": expected_version, "definition": copy.deepcopy(canonical),
+            "before": state, "preview": preview, "expires": self._clock() + self.INTENT_TTL_SECONDS,
+        }
+        self._status = "已生成独立确认预览；尚未修改授权或创建运行。"
+        return token
+
+    def prepare_enable(self, workflow_id: str, expected_version: int) -> str:
+        return self._prepare_execution("enable", workflow_id, expected_version)
+
+    def prepare_disable(self, workflow_id: str, expected_version: int) -> str:
+        return self._prepare_execution("disable", workflow_id, expected_version)
+
+    def prepare_manual_run(self, workflow_id: str, expected_version: int) -> str:
+        return self._prepare_execution("run", workflow_id, expected_version)
+
+    def cancel_execution_intent(self, token: str) -> bool:
+        pending = self._execution_pending
+        if pending is None or not secrets.compare_digest(str(token), pending["token"]):
+            return False
+        self._execution_pending = None
+        self._status = "授权或运行预览已取消；没有更改授权、创建任务或运行。"
+        return True
+
+    def _execution_matches(self, pending: dict[str, Any], state: dict[str, Any],
+                           run: dict[str, Any] | None = None, events: list[dict[str, Any]] | None = None) -> bool:
+        before = pending["before"]
+        op = pending["operation"]
+        workflow = state["workflow"]
+        if workflow is None or str(workflow["workflow_id"]) != pending["id"]:
+            return False
+        if int(workflow["version"]) != pending["version"] or workflow.get("definition") != pending["definition"]:
+            return False
+        if op == "enable":
+            counts_ok = all(state["counts"][key] == before["counts"][key] for key in before["counts"] if key != "workflow_config_events")
+            return (bool(workflow["enabled"]) and workflow.get("authorized_version") == pending["version"]
+                    and counts_ok and state["counts"]["workflow_config_events"] == before["counts"]["workflow_config_events"] + 1
+                    and state["latest_event"] == (pending["version"], "enabled"))
+        if op == "disable":
+            counts_ok = all(state["counts"][key] == before["counts"][key] for key in before["counts"] if key != "workflow_config_events")
+            return (not bool(workflow["enabled"]) and workflow.get("authorized_version") is None
+                    and counts_ok and state["counts"]["workflow_config_events"] == before["counts"]["workflow_config_events"] + 1
+                    and state["latest_event"] == (pending["version"], "disabled"))
+        if op == "run":
+            if run is None or int(state["counts"]["workflow_runs"]) != before["counts"]["workflow_runs"] + 1:
+                return False
+            if (int(state["counts"]["workspace_runs"]) != before["counts"]["workspace_runs"]
+                    or int(state["counts"]["workflow_activities"]) != before["counts"]["workflow_activities"]
+                    or state["latest_event"] != (pending["version"], "run_authorization_boundary")):
+                return False
+            steps = run.get("steps") or []
+            expected = pending["definition"]["steps"]
+            return bool(
+                str(run.get("run_id")) and str(run.get("workflow_id")) == pending["id"]
+                and int(run.get("workflow_version", 0)) == pending["version"]
+                and run.get("source_kind") == "manual" and run.get("definition") == pending["definition"]
+                and run.get("state") == "queued" and len(steps) == len(expected)
+                and all(row.get("step") == step and row.get("state") == "pending" for row, step in zip(steps, expected))
+                and bool(events) and any(event.get("event_name") == "run_created" for event in events)
+            )
+        return False
+
+    def _execution_unchanged(self, pending: dict[str, Any], state: dict[str, Any]) -> bool:
+        return (state["signature"] == pending["before"]["signature"]
+                and state["counts"] == pending["before"]["counts"]
+                and state["latest_event"] == pending["before"]["latest_event"])
+
+    def confirm_execution(self, token: str) -> bool:
+        pending = self._execution_pending
+        if pending is not None and secrets.compare_digest(str(token), pending["token"]) and self._clock() >= pending["expires"]:
+            self._execution_pending = None
+            self._status = "确认已过期；没有变更授权或创建运行。"
+            return False
+        if (pending is None or not secrets.compare_digest(str(token), pending["token"])
+                or self._closed or self.unresolved or not self.manual_run_enabled):
+            self._status = "确认已过期、重复或不匹配；没有执行本次操作。"
+            return False
+        self._execution_pending = None
+        try:
+            current = self._read_execution_state(pending["id"])
+        except Exception:
+            self._status = "确认前只读核验失败；没有授权或创建运行，请刷新后重新预览。"
+            return False
+        if (current["signature"] != pending["before"]["signature"]
+                or current["counts"] != pending["before"]["counts"]
+                or current["latest_event"] != pending["before"]["latest_event"]):
+            self._status = "预览后工作流或数据库事实已变化；本次确认失效，没有写入。"
+            return False
+        self._execution_unresolved = {**pending, "phase": "write_invoked"}
+        try:
+            if pending["operation"] == "enable":
+                self._service.set_workflow_enabled(pending["id"], True, pending["version"], user_confirmed=True)
+            elif pending["operation"] == "disable":
+                self._service.set_workflow_enabled(pending["id"], False, pending["version"], user_confirmed=True)
+            else:
+                self._current_run_id = self._service.start_run(
+                    pending["id"], expected_version=pending["version"], user_confirmed=True, trigger="manual",
+                )
+        except Exception as exc:
+            from super_brain.workflow import WorkflowAuthorizationError, WorkflowValidationError
+            try:
+                after = self._read_execution_state(pending["id"])
+                run = events = None
+                if self._current_run_id:
+                    run, events = self._read_run_independent(self._current_run_id)
+            except Exception:
+                self._status = "写入响应异常且只读回读失败；状态保持 UNKNOWN，禁止重试或关闭。"
+                return False
+            if self._execution_unchanged(pending, after) and isinstance(exc, (WorkflowAuthorizationError, WorkflowValidationError, ValueError)):
+                self._execution_unresolved = None
+                self._current_run_id = ""
+                self._status = "V1 拒绝了操作；独立只读事实确认没有变更。"
+                return False
+            self._status = "写入结果无法确认；状态保持 UNKNOWN，仅允许独立只读复核。"
+            return False
+        return self._verify_execution(pending, independent=True)
+
+    def _verify_execution(self, pending: dict[str, Any], *, independent: bool) -> bool:
+        try:
+            state = self._read_execution_state(pending["id"]) if independent else self._execution_state_from_store(pending["id"])
+            run = events = None
+            if pending["operation"] == "run":
+                run_id = self._current_run_id or str(pending.get("result_id", ""))
+                run, events = self._read_run_independent(run_id)
+        except Exception:
+            self._status = "写入后独立事实回读失败；状态保持 UNKNOWN，禁止重试或关闭。"
+            return False
+        if self._execution_matches(pending, state, run, events):
+            self._execution_unresolved = None
+            if pending["operation"] == "run":
+                self._current_run_id = str(run["run_id"])
+                self.refresh_runs()
+                self._status = "V1 已创建隔离手动运行；当前状态为等待运行，尚未执行完成。"
+            elif pending["operation"] == "enable":
+                self.refresh()
+                self._status = "已明确授权并启用此工作流版本；尚未启动运行。"
+            else:
+                self.refresh()
+                self._status = "工作流已停用并撤销版本授权。"
             return True
-        self._verify_and_finalize(self._unresolved, independent=True)
-        return self._unresolved is None
+        try:
+            unchanged = self._execution_unchanged(pending, state)
+        except Exception:
+            unchanged = False
+        if unchanged:
+            self._execution_unresolved = None
+            self._current_run_id = ""
+            self._status = "只读事实证明操作没有提交；不会自动重试，请重新预览。"
+            return False
+        self._status = "数据库事实与预期不一致；状态保持 UNKNOWN，业务操作继续锁定。"
+        return False
+
+    def _execution_state_from_store(self, workflow_id: str) -> dict[str, Any]:
+        row = self._service.get_workflow(workflow_id)
+        event = self.store.connection.execute(
+            "SELECT workflow_version,event_name FROM workflow_config_events WHERE workflow_id=? ORDER BY event_id DESC LIMIT 1",
+            (workflow_id,),
+        ).fetchone()
+        return {"workflow": row, "signature": self._execution_signature(row),
+                "counts": self._execution_counts(),
+                "latest_event": (int(event["workflow_version"]), str(event["event_name"])) if event else None}
+
+    def review_execution_unresolved(self) -> bool:
+        pending = self._execution_unresolved
+        if pending is None:
+            return True
+        if pending.get("phase") == "runner_readback":
+            try:
+                run, events = self._read_run_independent(pending["run_id"])
+            except Exception:
+                self._status = "运行只读复核仍失败；UNKNOWN 与关闭保护继续保留。"
+                return False
+            if run is None:
+                self._status = "运行记录仍无法确认；UNKNOWN 与关闭保护继续保留。"
+                return False
+            self._current_run_id = str(run["run_id"])
+            self._execution_unresolved = None
+            self.refresh_runs()
+            self._status = "只读复核已读取 V1 运行事实；状态为“" + self.display_run_state(self._current_run_id) + "”。"
+            return True
+        return self._verify_execution(pending, independent=True)
+
+    def runner_start_failed(self, run_id: str) -> None:
+        self._execution_unresolved = {"phase": "runner_readback", "run_id": str(run_id),
+                                      "result_state": "runner_start_failed"}
+        self._status = "隔离运行线程未能启动；运行结果保持 UNKNOWN，请只读复核，不要重试。"
+
+    def set_runner_busy(self, value: bool) -> None:
+        self._runner_busy = bool(value)
+
+    def record_runner_result(self, run_id: str, result: dict[str, Any]) -> bool:
+        try:
+            run, events = self._read_run_independent(run_id)
+        except Exception:
+            self._execution_unresolved = {"phase": "runner_readback", "run_id": run_id,
+                                          "result_state": str(result.get("state", "unknown"))}
+            self._status = "运行器已返回，但数据库结果无法读取；状态保持 UNKNOWN，临时数据库保持打开。"
+            return False
+        if run is None:
+            self._execution_unresolved = {"phase": "runner_readback", "run_id": run_id,
+                                          "result_state": str(result.get("state", "unknown"))}
+            self._status = "运行器已返回，但 V1 运行记录不存在；状态保持 UNKNOWN。"
+            return False
+        if result.get("state") in {"completed", "failed", "cancelled", "needs_review", "skipped"} and run.get("state") != result.get("state"):
+            self._execution_unresolved = {"phase": "runner_readback", "run_id": run_id,
+                                          "result_state": str(result.get("state", "unknown"))}
+            self._status = "运行器返回状态与 SQLite 事实不一致；状态保持 UNKNOWN。"
+            return False
+        self._current_run_id = run_id
+        self.refresh_runs()
+        self._status = "V1 运行器已返回；当前状态：" + self.display_run_state(run_id) + "。"
+        return True
+
+    def refresh_runs(self) -> bool:
+        if not self.manual_run_enabled:
+            self._run_history = []
+            return False
+        try:
+            self._run_history = self._service.list_runs(
+                workflow_id=self._selected_id or None, limit=50, summary_only=True,
+            )
+        except Exception:
+            self._status = "运行历史读取失败；不能把错误显示为空历史。"
+            return False
+        return True
+
+    def select_run(self, run_id: str) -> bool:
+        if not self.manual_run_enabled or self.unresolved or self._execution_pending is not None:
+            return False
+        try:
+            run, events = self._read_run_independent(str(run_id))
+        except Exception:
+            self._status = "运行详情读取失败；没有触发运行。"
+            return False
+        if run is None or (self._selected_id and str(run.get("workflow_id")) != self._selected_id):
+            self._status = "运行身份与当前工作流不匹配；没有触发运行。"
+            return False
+        self._selected_run_id = str(run_id)
+        self._selected_run = run
+        self._selected_run_events = events
+        self._status = "已只读载入运行步骤、状态与事件；没有触发新运行。"
+        return True
+
+    def display_run_state(self, run_id: str) -> str:
+        try:
+            run, _events = self._read_run_independent(str(run_id))
+        except Exception:
+            return "unknown"
+        if run is None:
+            return "unknown"
+        state = str(run.get("state", "unknown"))
+        if state == "queued":
+            try:
+                row = self.store.connection.execute(
+                    "SELECT latest_decision,wait_reason FROM coordination_jobs WHERE source_kind='workflow' AND source_id=?",
+                    (run_id,),
+                ).fetchone()
+                if row is not None and row["latest_decision"] in {"wait_capacity", "wait_device", "wait_dependencies"}:
+                    return "resource_blocked"
+                if row is not None and row["wait_reason"]:
+                    return "resource_blocked"
+            except Exception:
+                return "unknown"
+            return "waiting"
+        return {"running": "running", "completed": "completed", "failed": "failed",
+                "cancelled": "cancelled", "needs_review": "needs_review",
+                "unknown": "unknown", "awaiting_approval": "approval_blocked",
+                "skipped": "not_started"}.get(state, "unknown")
+
+    def cancel_run(self, run_id: str) -> bool:
+        if not self.manual_run_enabled or self.unresolved:
+            return False
+        try:
+            state = self._service.cancel(str(run_id))
+        except Exception:
+            self._status = "V1 未能确认取消请求；请只读核验运行历史。"
+            return False
+        self._current_run_id = str(run_id)
+        self.refresh_runs()
+        self._status = "V1 取消结果：" + ("已取消" if state == "cancelled" else "已请求在当前步骤后取消") + "。"
+        return True
 
     def note_navigation_blocked(self) -> None:
         if self.unresolved:
@@ -592,6 +1089,8 @@ class WorkflowCenterLabAdapter:
             self._status = "仍有待确认预览；请先确认或取消预览后再离开。"
         elif self.dirty:
             self._status = "工作流草稿尚未保存；请先完成保存预览或取消草稿后再离开。"
+        elif self._execution_pending is not None:
+            self._status = "授权或运行预览尚待明确处理；请先确认或取消。"
 
     def prepare_close(self) -> bool:
         """Preflight closure without discarding unresolved, pending, or dirty state."""
@@ -599,6 +1098,12 @@ class WorkflowCenterLabAdapter:
             return True
         if self.unresolved:
             self._status = "存在未解决的数据库写入结果；请先只读核验，临时数据库拒绝关闭。"
+            return False
+        if self._runner_busy or self.has_active_run:
+            self._status = "工作流仍在运行或等待资源；取消或结束前拒绝关闭临时数据库。"
+            return False
+        if self._execution_pending is not None:
+            self._status = "存在待确认的授权或运行预览；请明确取消或完成确认。"
             return False
         if self._pending is not None:
             self._status = "存在待确认的工作流预览；请先明确取消或完成确认。"

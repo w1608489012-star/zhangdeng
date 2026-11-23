@@ -2,7 +2,26 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import Property, QObject, Signal, Slot
+from pathlib import Path
+
+from PySide6.QtCore import Property, QObject, QThread, Signal, Slot
+
+
+class _WorkflowRunThread(QThread):
+    completed = Signal(str, object)
+
+    def __init__(self, database_path: Path, run_id: str, parent=None):
+        super().__init__(parent)
+        self._database_path = Path(database_path)
+        self._run_id = str(run_id)
+
+    def run(self) -> None:
+        try:
+            from domain.workflow_manual_run import ApprovedWorkflowRunner
+            result = ApprovedWorkflowRunner(self._database_path).run_to_checkpoint(self._run_id)
+        except BaseException:
+            result = {"run_id": self._run_id, "state": "unknown"}
+        self.completed.emit(self._run_id, result)
 
 
 class WorkflowCenterBridge(QObject):
@@ -11,6 +30,8 @@ class WorkflowCenterBridge(QObject):
     def __init__(self, adapter=None, parent=None):
         super().__init__(parent)
         self._adapter = adapter
+        self._worker = None
+        self._worker_result = None
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
@@ -21,12 +42,32 @@ class WorkflowCenterBridge(QObject):
         return bool(self._adapter and self._adapter.unresolved)
 
     @Property(bool, notify=changed)
+    def executionUnresolved(self) -> bool:
+        return bool(self._adapter and self._adapter.execution_unresolved)
+
+    @Property(bool, notify=changed)
     def dirty(self) -> bool:
         return bool(self._adapter and self._adapter.dirty)
 
     @Property(bool, notify=changed)
     def hasPending(self) -> bool:
         return bool(self._adapter and self._adapter.has_pending)
+
+    @Property(bool, notify=changed)
+    def hasExecutionPending(self) -> bool:
+        return bool(self._adapter and self._adapter.has_execution_pending)
+
+    @Property(bool, notify=changed)
+    def manualRunEnabled(self) -> bool:
+        return bool(self._adapter and self._adapter.manual_run_enabled)
+
+    @Property(bool, notify=changed)
+    def runnerBusy(self) -> bool:
+        return bool(self._adapter and self._adapter.runner_busy)
+
+    @Property(bool, notify=changed)
+    def hasActiveRun(self) -> bool:
+        return bool(self._adapter and self._adapter.has_active_run)
 
     @Property(str, notify=changed)
     def closePrompt(self) -> str:
@@ -68,9 +109,121 @@ class WorkflowCenterBridge(QObject):
     def preview(self):
         return self._adapter.preview if self._adapter else None
 
+    @Property("QVariant", notify=changed)
+    def executionPreview(self):
+        return self._adapter.execution_preview if self._adapter else None
+
+    @Property(str, notify=changed)
+    def currentRunId(self) -> str:
+        return self._adapter.current_run_id if self._adapter else ""
+
+    @Property(str, notify=changed)
+    def currentRunState(self) -> str:
+        return self._adapter.display_state if self._adapter else "not_started"
+
+    @Property("QVariant", notify=changed)
+    def currentRun(self):
+        return self._adapter.current_run if self._adapter else None
+
+    @Property("QVariantList", notify=changed)
+    def runHistory(self):
+        return self._adapter.run_history if self._adapter else []
+
+    @Property("QVariant", notify=changed)
+    def selectedRun(self):
+        return self._adapter.selected_run if self._adapter else None
+
+    @Property("QVariantList", notify=changed)
+    def selectedRunEvents(self):
+        return self._adapter.selected_run_events if self._adapter else []
+
     @Slot(result=bool)
     def refresh(self) -> bool:
         result = bool(self._adapter and self._adapter.refresh())
+        if self._adapter and self._adapter.manual_run_enabled:
+            self._adapter.refresh_runs()
+        self.changed.emit()
+        return result
+
+    @Slot(result=bool)
+    def refreshRuns(self) -> bool:
+        result = bool(self._adapter and self._adapter.refresh_runs())
+        self.changed.emit()
+        return result
+
+    @Slot(str, result=bool)
+    def selectRun(self, run_id: str) -> bool:
+        result = bool(self._adapter and self._adapter.select_run(run_id))
+        self.changed.emit()
+        return result
+
+    @Slot(str, int, result=str)
+    def prepareEnable(self, workflow_id: str, version: int) -> str:
+        token = self._adapter.prepare_enable(workflow_id, version) if self._adapter else ""
+        self.changed.emit()
+        return token
+
+    @Slot(str, int, result=str)
+    def prepareDisable(self, workflow_id: str, version: int) -> str:
+        token = self._adapter.prepare_disable(workflow_id, version) if self._adapter else ""
+        self.changed.emit()
+        return token
+
+    @Slot(str, int, result=str)
+    def prepareManualRun(self, workflow_id: str, version: int) -> str:
+        token = self._adapter.prepare_manual_run(workflow_id, version) if self._adapter else ""
+        self.changed.emit()
+        return token
+
+    @Slot(str, result=bool)
+    def confirmExecution(self, token: str) -> bool:
+        operation = (self._adapter.execution_preview or {}).get("operation") if self._adapter else None
+        result = bool(self._adapter and self._adapter.confirm_execution(token))
+        if result and operation == "run":
+            self._start_runner(self._adapter.current_run_id)
+        self.changed.emit()
+        return result
+
+    def _start_runner(self, run_id: str) -> None:
+        if not self._adapter or self._worker is not None or not run_id:
+            return
+        self._adapter.set_runner_busy(True)
+        worker = _WorkflowRunThread(self._adapter.database_path, run_id, self)
+        worker.completed.connect(self._runner_completed)
+        worker.finished.connect(self._runner_thread_finished)
+        worker.finished.connect(worker.deleteLater)
+        self._worker = worker
+        try:
+            worker.start()
+        except RuntimeError:
+            self._worker = None
+            self._adapter.set_runner_busy(False)
+            self._adapter.runner_start_failed(run_id)
+
+    @Slot(str, object)
+    def _runner_completed(self, run_id: str, result: object) -> None:
+        if self._adapter:
+            self._worker_result = result if isinstance(result, dict) else {"state": "unknown"}
+            self._adapter.record_runner_result(run_id, self._worker_result)
+        self.changed.emit()
+
+    @Slot()
+    def _runner_thread_finished(self) -> None:
+        if self._adapter:
+            self._adapter.set_runner_busy(False)
+        self._worker = None
+        self._worker_result = None
+        self.changed.emit()
+
+    @Slot(str, result=bool)
+    def cancelExecutionIntent(self, token: str) -> bool:
+        result = bool(self._adapter and self._adapter.cancel_execution_intent(token))
+        self.changed.emit()
+        return result
+
+    @Slot(str, result=bool)
+    def cancelRun(self, run_id: str) -> bool:
+        result = bool(self._adapter and self._adapter.cancel_run(run_id))
         self.changed.emit()
         return result
 
@@ -155,6 +308,12 @@ class WorkflowCenterBridge(QObject):
     @Slot(result=bool)
     def reviewUnresolved(self) -> bool:
         result = bool(self._adapter and self._adapter.review_unresolved())
+        self.changed.emit()
+        return result
+
+    @Slot(result=bool)
+    def reviewExecutionUnresolved(self) -> bool:
+        result = bool(self._adapter and self._adapter.review_execution_unresolved())
         self.changed.emit()
         return result
 

@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261123T001455745075Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "verify",
+  "scope": "function_closure03",
+  "status": "VERIFIED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": null,
+  "counts": {},
+  "collected_node_count": 18,
+  "durations_seconds": {
+    "collection": 1.0
+  },
+  "exit_code": 0,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_function_closure03.py::test_manual_run_mode_requires_isolation_workflow_lab_and_excludes_other_labs",
+      "v2/app/tests/test_function_closure03.py::test_configuration_only_mode_has_no_authorize_or_manual_run_path",
+      "v2/app/tests/test_function_closure03.py::test_authorization_is_explicit_version_bound_one_shot_and_disable_revokes_run_permission",
+      "v2/app/tests/test_function_closure03.py::test_run_preview_cancel_and_replay_have_no_database_side_effects",
+      "v2/app/tests/test_function_closure03.py::test_real_v1_runner_completes_approved_steps_and_independent_sqlite_readback",
+      "v2/app/tests/test_function_closure03.py::test_manual_confirmation_replay_creates_only_one_v1_run",
+      "v2/app/tests/test_function_closure03.py::test_run_preview_fails_closed_after_workflow_version_changes",
+      "v2/app/tests/test_function_closure03.py::test_disabling_or_deleting_workflow_after_preview_blocks_manual_run",
+      "v2/app/tests/test_function_closure03.py::test_unapproved_snapshot_step_is_cancelled_before_v1_dispatch",
+      "v2/app/tests/test_function_closure03.py::test_runner_detects_unapproved_step_inserted_between_steps",
+      "v2/app/tests/test_function_closure03.py::test_live_worker_lock_conflict_stays_queued_and_is_never_reported_as_success",
+      "v2/app/tests/test_function_closure03.py::test_coordination_admission_wait_is_visible_and_does_not_finish_the_run",
+      "v2/app/tests/test_function_closure03.py::test_history_selection_is_read_only_and_returns_v1_step_event_facts",
+      "v2/app/tests/test_function_closure03.py::test_post_start_readback_failure_is_unknown_until_manual_read_only_review",
+      "v2/app/tests/test_function_closure03.py::test_close_refuses_active_run_then_allows_close_after_v1_cancel",
+      "v2/app/tests/test_function_closure03.py::test_qml_exposes_separate_authorize_run_and_read_only_history_actions",
+      "v2/app/tests/test_function_closure03.py::test_qml_run_confirmation_uses_one_v1_run_and_history_detail",
+      "v2/app/tests/test_function_closure03.py::test_qml_configuration_only_mode_keeps_manual_run_controls_unavailable"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_function_closure03.py": "5b87943ece793bb904055388cdc29a031076382f2ba91a36db089bde3c42193b",
+      "v2/app/main.py": "ab4a5b861c734d5b99326472fa92fcc28df7548544f51094795b56a41f362bd5",
+      "v2/app/shell_bridge.py": "b7e8714fd9a0c9186455666b146b9151df074f8e8bfb1e43b9ccaf562532b122",
+      "v2/app/workflow_center_bridge.py": "b4bdc59d8be521160c2b1f32262628ebe6bba968a5675c5e7582558553206aea",
+      "v2/app/domain/workflow_center_lab.py": "2178c602daf6fdfeb5b69b269e765325e5f03efc0d218093656891433dfb79f4",
+      "v2/app/domain/workflow_manual_run.py": "51ee8b6c8161d6365a4034574b374e0ba3893a451e8cc44482e135769a4d2882",
+      "v2/app/qml/pages/WorkflowCenterPage.qml": "0c02ba76f512c8f592f08945deb88a30e18ef99454df50a89d2f28da28e1238c",
+      "v2/app/qml/App.qml": "89c17bd1fc306c12d16135ab600fa944836d5d236e30b5da2d6dfc4878e71665",
+      "src/super_brain/workflow.py": "7df6207b07cf205ec4ed7ecf2db3ed05226e2aaf868da8ad562064ec15dc4325",
+      "src/super_brain/tasking.py": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "src/super_brain/coordination.py": "a4b3d2f2184c5c5ab7b8d125215e9bde0e114bb6b8e5c2e0a74d797039210d5e",
+      "src/super_brain/worker_lock.py": "63cf12392b625312385efa1d9a27d280ff49cd2b4ae38dc614e7654f21da866a",
+      "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20"
+    },
+    "safety_plugin_sha256": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86",
+    "runner_sha256_canonical": "5631bb08cf88413e0abc2cc7a09b8642d28e5ece8fc96f2c347aaa238b7293bd"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261123T001455745075Z-collect.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0
+}

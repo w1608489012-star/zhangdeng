@@ -161,6 +161,8 @@ ApplicationWindow {
             workflowUnknownNavigation.open()
         else if (workflowBridge.hasPending)
             workflowPendingNavigation.open()
+        else if (workflowBridge.hasExecutionPending)
+            workflowPendingNavigation.open()
         else if (workflowBridge.dirty)
             workflowDraftNavigation.open()
     }
@@ -292,6 +294,16 @@ ApplicationWindow {
         if (workflowBridge && workflowBridge.enabled && workflowBridge.hasPending) {
             closeEvent.accepted = false
             workflowPendingCloseDialog.open()
+            return
+        }
+        if (workflowBridge && workflowBridge.enabled && workflowBridge.hasExecutionPending) {
+            closeEvent.accepted = false
+            workflowPendingCloseDialog.open()
+            return
+        }
+        if (workflowBridge && workflowBridge.enabled && workflowBridge.hasActiveRun) {
+            closeEvent.accepted = false
+            workflowRunCloseDialog.open()
             return
         }
         if (workflowBridge && workflowBridge.enabled && workflowBridge.dirty) {
@@ -466,6 +478,44 @@ ApplicationWindow {
                         return
                     workflowUnknownNavigation.close()
                     Qt.callLater(window.resumeWorkflowNavigation)
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: workflowRunCloseDialog
+        objectName: "workflowRunCloseDialog"
+        modal: true
+        focus: true
+        title: "工作流仍未结束"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.NoAutoClose
+        width: Math.min(window.width - 40, 520)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            text: workflowBridge
+                  ? workflowBridge.closePrompt + " 当前状态：" + workflowBridge.currentRunState + "。"
+                  : "工作流仍在运行；临时数据库保持打开。"
+            color: Theme.Palette.warningText
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Button { text: "留在窗口等待"; onClicked: workflowRunCloseDialog.close() }
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "cancelWorkflowRunBeforeClose"
+                text: "请求取消"
+                enabled: workflowBridge && workflowBridge.currentRunId.length > 0 && !workflowBridge.runnerBusy
+                onClicked: workflowBridge.cancelRun(workflowBridge.currentRunId)
+            }
+            Button {
+                objectName: "closeAfterWorkflowRun"
+                text: "运行结束后关闭"
+                enabled: workflowBridge && !workflowBridge.hasActiveRun && !workflowBridge.unresolved
+                onClicked: {
+                    workflowRunCloseDialog.close()
+                    Qt.callLater(function() { window.close() })
                 }
             }
         }
