@@ -8,7 +8,7 @@ from PySide6.QtCore import QObject, Property, Signal, Slot
 
 from domain.workspace_state import ROUTES, WorkspaceState, load_fixture
 
-SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_filelab", "isolated_devicelab", "isolated_applab", "isolated_app_execution_lab", "isolated_windowlab", "isolated_knowledgelab", "isolated_skilllab", "isolated_automationlab", "isolated_workflowlab", "isolated_workflow_manual_run_lab"]
+SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_filelab", "isolated_devicelab", "isolated_applab", "isolated_app_execution_lab", "isolated_windowlab", "isolated_knowledgelab", "isolated_skilllab", "isolated_automationlab", "isolated_automation_manual_run_lab", "isolated_workflowlab", "isolated_workflow_manual_run_lab"]
 
 _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
     "demo": (
@@ -79,6 +79,11 @@ _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
         "不会调度、触发规则、创建运行记录、发送通知、启动应用或执行工作流；正常退出后清理。"
         "正式规则数据库未接入。",
         "临时规则配置 · 禁用 · 不执行",
+    ),
+    "isolated_automation_manual_run_lab": (
+        "自动化手动执行实验",
+        "当前使用临时隔离数据库。仅可由用户逐次手动触发已授权的本地记录或隔离历史摘要，经 V1 资源准入和执行链处理。不会自动调度、启动应用、操作文件或执行工作流；不会访问正式规则或正式数据库。",
+        "用户确认 · V1 本地手动执行 · 不自动调度",
     ),
     "isolated_workflowlab": (
         "工作流配置隔离实验",

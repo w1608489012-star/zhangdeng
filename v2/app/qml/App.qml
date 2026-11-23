@@ -23,6 +23,7 @@ ApplicationWindow {
     property var windowSwitchBridge: (typeof windowSwitchLab !== "undefined" && windowSwitchLab !== null) ? windowSwitchLab : null
     property var knowledgeBridge: (typeof personalKnowledge !== "undefined" && personalKnowledge !== null) ? personalKnowledge : null
     property var skillBridge: (typeof personalSkills !== "undefined" && personalSkills !== null) ? personalSkills : null
+    property var automationBridge: (typeof automationRules !== "undefined" && automationRules !== null) ? automationRules : null
     property var workflowBridge: (typeof workflowCenter !== "undefined" && workflowCenter !== null) ? workflowCenter : null
     property string lastPageSeen: ""
     property string pendingKnowledgeRoute: ""
@@ -30,6 +31,8 @@ ApplicationWindow {
     property string pendingPageSectionRoute: ""
     property string pendingPageSection: ""
     property string pendingWorkflowRoute: ""
+    property string pendingAutomationRoute: ""
+    property string automationCloseIntentToken: ""
 
     Component.onCompleted: {
         if (typeof preferences !== "undefined" && preferences) {
@@ -133,7 +136,44 @@ ApplicationWindow {
             allowed = skillBridge.prepareClose() && allowed
         if (workflowBridge && workflowBridge.enabled)
             allowed = workflowBridge.prepareClose() && allowed
+        if (automationBridge && automationBridge.enabled)
+            allowed = automationBridge.prepareClose() && allowed
         return allowed
+    }
+
+    function handleAutomationNavigationBlocked(fromRoute, targetRoute) {
+        if (fromRoute !== "automation" || !automationBridge)
+            return
+        pendingAutomationRoute = targetRoute
+        automationBridge.noteNavigationBlocked()
+        automationNavigationGuardDialog.open()
+    }
+
+    function resumeAutomationNavigation() {
+        const route = pendingAutomationRoute
+        pendingAutomationRoute = ""
+        if (commandNav && commandNav.blockedNavigationAction.length > 0)
+            commandNav.resumeBlockedNavigation()
+        else if (route.length > 0)
+            shell.navigate(route)
+    }
+
+    function openAutomationStopForExit() {
+        if (!automationBridge || automationBridge.currentRunState !== "queued")
+            return
+        automationCloseIntentToken = automationBridge.prepareGlobalToggle(false)
+        if (automationCloseIntentToken)
+            automationDisableCloseConfirm.open()
+    }
+
+    function cancelAutomationPending() {
+        if (!automationBridge)
+            return false
+        if (automationBridge.manualPendingToken)
+            return automationBridge.cancelManualRun(automationBridge.manualPendingToken)
+        if (automationBridge.pendingToken)
+            return automationBridge.cancelIntent(automationBridge.pendingToken)
+        return false
     }
 
     function clearWorkflowNavigationRequest() {
@@ -192,6 +232,7 @@ ApplicationWindow {
         target: shell
         function onNavigationBlocked(fromRoute, targetRoute) {
             window.handleWorkflowNavigationBlocked(fromRoute, targetRoute)
+            window.handleAutomationNavigationBlocked(fromRoute, targetRoute)
         }
         function onCurrentPageChanged() {
             if (window.skillBridge && window.skillBridge.enabled)
@@ -309,6 +350,26 @@ ApplicationWindow {
         if (workflowBridge && workflowBridge.enabled && workflowBridge.dirty) {
             closeEvent.accepted = false
             workflowDraftCloseDialog.open()
+            return
+        }
+        if (automationBridge && automationBridge.enabled && automationBridge.unresolved) {
+            closeEvent.accepted = false
+            unresolvedLabClose.open()
+            return
+        }
+        if (automationBridge && automationBridge.enabled && automationBridge.hasPending) {
+            closeEvent.accepted = false
+            automationPendingCloseDialog.open()
+            return
+        }
+        if (automationBridge && automationBridge.enabled && automationBridge.hasActiveRun) {
+            closeEvent.accepted = false
+            automationRunCloseDialog.open()
+            return
+        }
+        if (automationBridge && automationBridge.enabled && automationBridge.dirty) {
+            closeEvent.accepted = false
+            automationDraftCloseDialog.open()
             return
         }
         const allowed = window.prepareAllLabClose()
@@ -608,12 +669,13 @@ ApplicationWindow {
             spacing: 10
             Label {
                 objectName: "unresolvedLabCloseNotice"
-                text: executionLabBridge && executionLabBridge.enabled ? executionLabBridge.closePrompt
+                text: window.automationBridge && window.automationBridge.unresolved ? window.automationBridge.manualStatus
+                    : (executionLabBridge && executionLabBridge.enabled ? executionLabBridge.closePrompt
                       : (launchPreviewBridge && launchPreviewBridge.enabled ? launchPreviewBridge.closePrompt
                       : (windowSwitchBridge && windowSwitchBridge.enabled ? windowSwitchBridge.closePrompt
                           : (window.knowledgeBridge && window.knowledgeBridge.unresolved ? window.knowledgeBridge.closePrompt
                               : (window.skillBridge && window.skillBridge.unresolved ? window.skillBridge.closePrompt
-                                  : (window.workflowBridge && window.workflowBridge.unresolved ? window.workflowBridge.closePrompt : "")))))
+                                  : (window.workflowBridge && window.workflowBridge.unresolved ? window.workflowBridge.closePrompt : ""))))))
                 color: Theme.Palette.warningText
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
@@ -621,6 +683,7 @@ ApplicationWindow {
             Label {
                 text: (window.knowledgeBridge && window.knowledgeBridge.unresolved)
                     || (window.skillBridge && window.skillBridge.unresolved)
+                    || (window.automationBridge && window.automationBridge.unresolved)
                     || (window.workflowBridge && window.workflowBridge.unresolved)
                     ? "未核验的临时数据不会被强制丢弃；请完成只读复核后再关闭。"
                     : "确认放弃会在程序退出时清理本次隔离数据库；无法恢复其中的临时记录。"
@@ -640,6 +703,8 @@ ApplicationWindow {
                         window.skillBridge.verifyUnknown()
                     if (window.workflowBridge && window.workflowBridge.unresolved)
                         window.workflowBridge.reviewUnresolved()
+                    if (window.automationBridge && window.automationBridge.unresolved)
+                        window.automationBridge.reviewUnresolved()
                     const allowed = window.prepareAllLabClose()
                     if (allowed) {
                         closeAuthorizedByLab = true
@@ -656,6 +721,7 @@ ApplicationWindow {
                 highlighted: true
                 enabled: !(window.knowledgeBridge && window.knowledgeBridge.busy)
                     && !(window.skillBridge && window.skillBridge.unresolved)
+                    && !(window.automationBridge && window.automationBridge.unresolved)
                     && !(window.workflowBridge && window.workflowBridge.unresolved)
                 onClicked: {
                     const accepted = window.confirmAllLabAbandon()
@@ -664,6 +730,173 @@ ApplicationWindow {
                         unresolvedLabClose.close()
                         Qt.callLater(function() { window.close() })
                     }
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: automationNavigationGuardDialog
+        objectName: "automationNavigationGuardDialog"
+        modal: true
+        focus: true
+        closePolicy: Popup.NoAutoClose
+        title: "自动化操作尚未结束"
+        width: Math.min(window.width - 40, 520)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            text: window.automationBridge ? window.automationBridge.status : "自动化状态需要复核。"
+            color: Theme.Palette.warningText
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Button { text: "留在当前页面"; onClicked: automationNavigationGuardDialog.close() }
+            Item { Layout.fillWidth: true }
+            Button {
+                visible: window.automationBridge && window.automationBridge.hasPending
+                text: "取消预览并离开"
+                onClicked: {
+                    if (!window.cancelAutomationPending())
+                        return
+                    automationNavigationGuardDialog.close()
+                    Qt.callLater(window.resumeAutomationNavigation)
+                }
+            }
+            Button {
+                visible: window.automationBridge && window.automationBridge.dirty
+                    && !window.automationBridge.hasPending
+                text: "放弃草稿并离开"
+                onClicked: {
+                    if (!window.automationBridge.cancelDraft())
+                        return
+                    automationNavigationGuardDialog.close()
+                    Qt.callLater(window.resumeAutomationNavigation)
+                }
+            }
+            Button {
+                visible: window.automationBridge && window.automationBridge.unresolved
+                text: "只读复核"
+                onClicked: {
+                    if (!window.automationBridge.reviewUnresolved())
+                        return
+                    automationNavigationGuardDialog.close()
+                    Qt.callLater(window.resumeAutomationNavigation)
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: automationPendingCloseDialog
+        objectName: "automationPendingCloseDialog"
+        modal: true
+        focus: true
+        closePolicy: Popup.NoAutoClose
+        title: "自动化确认尚未处理"
+        width: Math.min(window.width - 40, 520)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            text: "请明确取消当前确认。取消保存或授权预览不会写入；取消手动运行预览不会创建 V1 运行。"
+            color: Theme.Palette.textBody
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Button { text: "继续编辑"; onClicked: automationPendingCloseDialog.close() }
+            Item { Layout.fillWidth: true }
+            Button {
+                text: "取消确认并退出"
+                onClicked: {
+                    if (!window.cancelAutomationPending())
+                        return
+                    automationPendingCloseDialog.close()
+                    Qt.callLater(function() { window.close() })
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: automationDraftCloseDialog
+        objectName: "automationDraftCloseDialog"
+        modal: true
+        focus: true
+        closePolicy: Popup.NoAutoClose
+        title: "自动化规则草稿尚未保存"
+        width: Math.min(window.width - 40, 500)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            text: "退出会放弃本次未保存的规则和动作内容。请选择继续编辑，或明确放弃草稿并退出。"
+            color: Theme.Palette.textBody
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Button { text: "继续编辑"; onClicked: automationDraftCloseDialog.close() }
+            Item { Layout.fillWidth: true }
+            Button {
+                text: "放弃草稿并退出"
+                onClicked: {
+                    if (!window.automationBridge.cancelDraft())
+                        return
+                    automationDraftCloseDialog.close()
+                    Qt.callLater(function() { window.close() })
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: automationRunCloseDialog
+        objectName: "automationRunCloseDialog"
+        modal: true
+        focus: true
+        closePolicy: Popup.NoAutoClose
+        title: "手动运行仍待处理"
+        width: Math.min(window.width - 40, 520)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            text: window.automationBridge
+                ? "运行状态：" + window.automationBridge.currentRunState
+                    + "。隔离数据库仍被保护；不会强制结束或删除排队任务。"
+                : "运行状态未确认。"
+            color: Theme.Palette.warningText
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Button { text: "留在窗口"; onClicked: automationRunCloseDialog.close() }
+            Button {
+                visible: window.automationBridge && window.automationBridge.currentRunState === "queued"
+                text: "关闭总开关并跳过排队项…"
+                onClicked: window.openAutomationStopForExit()
+            }
+        }
+    }
+
+    Dialog {
+        id: automationDisableCloseConfirm
+        objectName: "automationDisableCloseConfirm"
+        modal: true
+        focus: true
+        closePolicy: Popup.NoAutoClose
+        title: "确认关闭自动化总开关"
+        width: Math.min(window.width - 40, 520)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            text: "将调用 V1 授权服务关闭总开关，并按其原有规则将排队运行标记为已跳过。此操作不执行动作；确认后才会继续退出。"
+            color: Theme.Palette.textBody
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Button { text: "返回"; onClicked: automationDisableCloseConfirm.close() }
+            Item { Layout.fillWidth: true }
+            Button {
+                text: "明确关闭并继续退出"
+                onClicked: {
+                    if (!window.automationBridge.confirmIntent(window.automationCloseIntentToken))
+                        return
+                    window.automationCloseIntentToken = ""
+                    automationDisableCloseConfirm.close()
+                    automationRunCloseDialog.close()
+                    Qt.callLater(function() { window.close() })
                 }
             }
         }

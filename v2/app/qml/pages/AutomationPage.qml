@@ -15,6 +15,8 @@ Item {
     property string ruleTrigger: "手动条件草稿"
     property string ruleCondition: ""
     property string draftStatus: "规则服务未连接；当前内容仅为本地草稿。"
+    property string pendingAuthorizationToken: ""
+    property string pendingManualRunToken: ""
 
     function selectSection(value) {
         if (["rules", "editor", "activity", "runs", "plan"].indexOf(value) < 0)
@@ -56,6 +58,26 @@ Item {
         ruleConfirmDialog.intentKind = "delete"
         ruleConfirmDialog.open()
     }
+    function openAuthorizationConfirmation(token, enabled) {
+        if (!token)
+            return
+        pendingAuthorizationToken = token
+        ruleConfirmDialog.intentToken = token
+        ruleConfirmDialog.intentKind = "authorization"
+        ruleConfirmDialog.previewSummary = enabled
+            ? "将明确启用自动化总开关或当前规则授权。启用总开关不会启用全部规则；启用规则不会自动触发。"
+            : "将按 V1 原有授权服务停用总开关或当前规则；排队项可能被跳过。不会启动新任务。"
+        ruleConfirmDialog.open()
+    }
+    function openManualRunPreview() {
+        if (!automationLabEnabled || !automationBridge.manualRunEnabled)
+            return
+        var token = automationBridge.prepareManualRun()
+        if (!token)
+            return
+        pendingManualRunToken = token
+        manualRunConfirmDialog.open()
+    }
 
     ScrollView {
         objectName: "automationPageScroll"
@@ -95,7 +117,9 @@ Item {
                 Layout.leftMargin: Theme.Palette.pageMargin
                 Layout.rightMargin: Theme.Palette.pageMargin
                 warning: true
-                text: "隔离规则配置已接入。所有规则和自动化总开关保持关闭；这里只保存受限配置，不调度、不触发、不发送通知、不执行工作流或启动应用。"
+                text: root.automationBridge.manualRunEnabled
+                    ? "隔离手动执行实验：仅逐次手动触发已授权的本地记录或隔离历史摘要。没有定时器、设备监听器或后台消费者；不启动应用、操作文件、执行工作流或读取正式规则。"
+                    : "隔离规则配置已接入。自动化总开关及规则保持关闭；这里只保存受限配置，不调度、不触发、不发送通知、不执行工作流或启动应用。"
             }
             SectionCard {
                 objectName: "automationSectionsCard"
@@ -174,16 +198,31 @@ Item {
                         }
                         Repeater {
                             model: root.automationBridge.items
-                            delegate: Button {
+                            delegate: RowLayout {
                                 required property var modelData
-                                objectName: "automationRuleItem_" + modelData.ruleId
                                 Layout.fillWidth: true
-                                text: modelData.name + "  ·  v" + modelData.version + "  ·  " + modelData.statusLabel
-                                checkable: true
-                                checked: root.automationBridge.selectedRuleId === modelData.ruleId
-                                onClicked: {
-                                    if (root.automationBridge.selectRule(modelData.ruleId))
-                                        root.selectSection("editor")
+                                Button {
+                                    objectName: "automationRuleItem_" + modelData.ruleId
+                                    Layout.fillWidth: true
+                                    text: modelData.name + "  ·  v" + modelData.version + "  ·  " + modelData.statusLabel
+                                    checkable: true
+                                    checked: root.automationBridge.selectedRuleId === modelData.ruleId
+                                    onClicked: {
+                                        if (root.automationBridge.selectRule(modelData.ruleId))
+                                            root.selectSection("editor")
+                                    }
+                                }
+                                Button {
+                                    objectName: "automationRuleAuthorization_" + modelData.ruleId
+                                    visible: root.automationBridge.manualRunEnabled
+                                    enabled: !root.automationBridge.unresolved && !root.automationBridge.dirty
+                                    text: modelData.enabled ? "停用" : "启用"
+                                    onClicked: {
+                                        if (root.automationBridge.selectRule(modelData.ruleId)) {
+                                            var token = root.automationBridge.prepareRuleToggle(modelData.ruleId, !modelData.enabled)
+                                            root.openAuthorizationConfirmation(token, !modelData.enabled)
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -191,7 +230,60 @@ Item {
                             objectName: "automationGlobalGateStatus"
                             Layout.fillWidth: true
                             warning: true
-                            text: "隔离自动化总开关：" + (root.automationBridge.globalEnabled ? "异常开启；写入应被阻断。" : "已关闭")
+                            text: "隔离自动化总开关：" + (root.automationBridge.globalEnabled
+                                ? (root.automationBridge.manualRunEnabled
+                                    ? "已明确开启；仅允许逐次手动触发，不会自动调度。"
+                                    : "异常开启；配置模式下新写入应被阻断。")
+                                : "已关闭")
+                        }
+                        RowLayout {
+                            visible: root.automationBridge.manualRunEnabled
+                            Layout.fillWidth: true
+                            Button {
+                                objectName: "automationEnableGlobalGate"
+                                text: "明确开启总开关"
+                                enabled: !root.automationBridge.globalEnabled && !root.automationBridge.unresolved
+                                onClicked: root.openAuthorizationConfirmation(
+                                    root.automationBridge.prepareGlobalToggle(true), true)
+                            }
+                            Button {
+                                objectName: "automationDisableGlobalGate"
+                                text: "关闭总开关"
+                                enabled: root.automationBridge.globalEnabled && !root.automationBridge.unresolved
+                                onClicked: root.openAuthorizationConfirmation(
+                                    root.automationBridge.prepareGlobalToggle(false), false)
+                            }
+                        }
+                        ColumnLayout {
+                            visible: root.automationBridge.manualRunEnabled
+                                && Boolean(root.automationBridge.selectedRuleId)
+                            Layout.fillWidth: true
+                            StatusNotice {
+                                objectName: "automationManualStatus"
+                                Layout.fillWidth: true
+                                warning: root.automationBridge.statusCode !== "completed"
+                                text: root.automationBridge.manualStatus
+                            }
+                            Button {
+                                objectName: "automationManualTrigger"
+                                text: "手动触发 · 查看预览"
+                                enabled: root.automationBridge.manualRunEnabled
+                                    && root.automationBridge.globalEnabled
+                                    && Boolean(root.automationBridge.selectedDetail)
+                                    && root.automationBridge.selectedDetail.enabled
+                                    && !root.automationBridge.unresolved
+                                    && !root.automationBridge.dirty
+                                    && !root.automationBridge.hasActiveRun
+                                onClicked: root.openManualRunPreview()
+                            }
+                            Button {
+                                objectName: "automationContinueQueuedRun"
+                                visible: root.automationBridge.currentRunState === "queued"
+                                text: "再次尝试 V1 资源准入"
+                                enabled: root.automationBridge.manualRunEnabled
+                                    && !root.automationBridge.unresolved
+                                onClicked: root.automationBridge.continueQueuedRun()
+                            }
                         }
                         StatusNotice {
                             objectName: "automationRuleLabStatus"
@@ -290,13 +382,45 @@ Item {
                         SectionCard {
                             Layout.fillWidth: true
                             title: "固定规则定义"
-                            subtitle: "手动触发 → 本地记录；没有自由表达式或可执行脚本。"
+                            subtitle: root.automationBridge.manualRunEnabled
+                                ? "仅允许手动触发的本地记录或隔离历史摘要；不开放脚本、通知或外部动作。"
+                                : "手动触发 → 本地记录；没有自由表达式或可执行脚本。"
                             Label {
                                 Layout.fillWidth: true
-                                text: "定义只保存在临时数据库。单条规则禁用，自动化总开关关闭，不会调度或运行。"
+                                text: root.automationBridge.manualRunEnabled
+                                    ? "诊断摘要只使用隔离库中的本地历史，不是正式设备诊断。运行需分别授权总开关、规则，并在预览后再次手动确认。"
+                                    : "定义只保存在临时数据库。单条规则禁用，自动化总开关关闭，不会调度或运行。"
                                 color: Theme.Palette.textSecondary
                                 wrapMode: Text.Wrap
                             }
+                        }
+                        ComboBox {
+                            objectName: "automationLabActionType"
+                            visible: root.automationBridge.manualRunEnabled
+                            Layout.fillWidth: true
+                            model: ["本地记录", "隔离历史摘要"]
+                            currentIndex: root.automationBridge.draftActionType === "diagnostic_summary" ? 1 : 0
+                            onActivated: root.automationBridge.setDraftActionType(index === 0 ? "record_event" : "diagnostic_summary")
+                        }
+                        TextField {
+                            objectName: "automationLabActionTitle"
+                            visible: root.automationBridge.manualRunEnabled
+                                && root.automationBridge.draftActionType === "record_event"
+                            Layout.fillWidth: true
+                            placeholderText: "本地活动标题"
+                            text: root.automationBridge.draftActionTitle
+                            onTextEdited: root.automationBridge.setDraftActionTitle(text)
+                        }
+                        TextArea {
+                            objectName: "automationLabActionContent"
+                            visible: root.automationBridge.manualRunEnabled
+                                && root.automationBridge.draftActionType === "record_event"
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 76
+                            placeholderText: "仅写入本地隔离活动记录"
+                            text: root.automationBridge.draftActionContent
+                            wrapMode: TextEdit.Wrap
+                            onTextChanged: if (activeFocus) root.automationBridge.setDraftActionContent(text)
                         }
                         StatusNotice {
                             objectName: "automationLabEditorStatus"
@@ -335,17 +459,99 @@ Item {
                 }
                 Item {
                     Layout.fillWidth: true
-                    implicitHeight: 93
+                    implicitHeight: root.automationLabEnabled ? automationHistoryPanel.implicitHeight : 93
                     visible: root.selectedSection === "activity" || root.selectedSection === "runs"
                     ColumnLayout {
+                        id: automationHistoryPanel
                         anchors.fill: parent
+                        spacing: 8
                         StatusNotice {
-                            objectName: root.selectedSection === "activity" ? "automationActivityUnavailable" : "automationRunsUnavailable"
+                            objectName: root.automationLabEnabled ? "automationHistorySourceNotice"
+                                : (root.selectedSection === "activity" ? "automationActivityUnavailable" : "automationRunsUnavailable")
                             Layout.fillWidth: true
                             warning: true
-                            text: root.selectedSection === "activity"
-                                ? "活动来源未接入；当前无法读取活动事实，不代表没有活动。"
-                                : "运行历史来源未接入；不能显示模拟运行、失败或完成记录。"
+                            text: !root.automationLabEnabled
+                                ? (root.selectedSection === "activity"
+                                    ? "活动来源未接入；当前无法读取活动事实，不代表没有活动。"
+                                    : "运行历史来源未接入；不能显示模拟运行、失败或完成记录。")
+                                : "只读展示 V1 隔离 SQLite 的手动运行、事件与本地活动；查看历史不会再次触发。"
+                        }
+                        RowLayout {
+                            visible: root.automationLabEnabled
+                            Layout.fillWidth: true
+                            Button {
+                                objectName: "automationRefreshHistory"
+                                text: "刷新历史"
+                                onClicked: root.automationBridge.refreshHistory()
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: root.automationBridge.manualStatus
+                                color: Theme.Palette.textSecondary
+                                wrapMode: Text.Wrap
+                            }
+                        }
+                        Repeater {
+                            model: root.automationLabEnabled ? root.automationBridge.runHistory : []
+                            delegate: Button {
+                                required property var modelData
+                                objectName: "automationRunHistoryItem_" + modelData.runId
+                                Layout.fillWidth: true
+                                text: modelData.ruleName + " · v" + modelData.version + " · "
+                                    + modelData.actionType + " · " + modelData.stateLabel
+                                onClicked: root.automationBridge.selectRun(modelData.runId)
+                            }
+                        }
+                        ColumnLayout {
+                            visible: root.automationLabEnabled && root.selectedSection === "runs"
+                                && Boolean(root.automationBridge.runDetails)
+                            Layout.fillWidth: true
+                            objectName: "automationLocalRunHistory"
+                            Label {
+                                Layout.fillWidth: true
+                                text: root.automationBridge.runDetails
+                                    ? "运行 " + root.automationBridge.runDetails.runId
+                                        + " · 规则 " + root.automationBridge.runDetails.ruleId
+                                        + " · v" + root.automationBridge.runDetails.version
+                                        + " · " + root.automationBridge.runDetails.stateLabel
+                                    : "选择一条本地运行记录查看详情。"
+                                color: Theme.Palette.textPrimary
+                                wrapMode: Text.Wrap
+                            }
+                            Repeater {
+                                model: root.automationBridge.runDetails
+                                    ? root.automationBridge.runDetails.events : []
+                                delegate: Label {
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    text: modelData.event_name + " · " + modelData.state
+                                    color: Theme.Palette.textSecondary
+                                    wrapMode: Text.Wrap
+                                }
+                            }
+                            Label {
+                                visible: root.automationBridge.runDetails
+                                    && Boolean(root.automationBridge.runDetails.activity)
+                                Layout.fillWidth: true
+                                text: root.automationBridge.runDetails
+                                    && root.automationBridge.runDetails.activity
+                                    ? "本地活动：" + root.automationBridge.runDetails.activity.title
+                                        + "\n" + root.automationBridge.runDetails.activity.content : ""
+                                color: Theme.Palette.textBody
+                                wrapMode: Text.Wrap
+                            }
+                        }
+                        Repeater {
+                            model: root.automationLabEnabled && root.selectedSection === "activity"
+                                ? root.automationBridge.activityHistory : []
+                            delegate: Label {
+                                required property var modelData
+                                objectName: "automationActivityItem_" + modelData.activityId
+                                Layout.fillWidth: true
+                                text: modelData.title + " · " + modelData.type + "\n" + modelData.content
+                                color: Theme.Palette.textBody
+                                wrapMode: Text.Wrap
+                            }
                         }
                     }
                 }
@@ -375,9 +581,11 @@ Item {
         objectName: "automationRuleConfirmDialog"
         modal: true
         dim: true
-        title: intentKind === "delete" ? "确认删除规则" : "确认保存禁用规则"
+        title: intentKind === "delete" ? "确认删除规则"
+            : intentKind === "authorization" ? "确认自动化授权变更" : "确认保存规则配置"
         property string intentToken: ""
         property string intentKind: "save"
+        property string previewSummary: ""
         standardButtons: Dialog.NoButton
         contentItem: ColumnLayout {
             spacing: 10
@@ -385,21 +593,26 @@ Item {
                 Layout.fillWidth: true
                 wrapMode: Text.Wrap
                 objectName: "automationRulePreviewSummary"
-                text: ruleConfirmDialog.intentKind === "delete"
+                text: ruleConfirmDialog.intentKind === "authorization" ? ruleConfirmDialog.previewSummary
+                    : ruleConfirmDialog.intentKind === "delete"
                     ? "将软删除规则“" + (root.automationBridge.selectedDetail ? root.automationBridge.selectedDetail.name : "未知规则")
                         + "”（v" + root.automationBridge.selectedVersion + "）。V1 会保留历史记录和审计；不会删除运行记录或执行动作。"
                     : "规则名称：“" + root.automationBridge.draftName + "”\n说明：" + root.automationBridge.draftDescription
-                        + "\n定义：手动触发 → 本地记录（固定）\n版本："
+                        + "\n定义：" + (root.automationBridge.manualRunEnabled
+                            ? root.automationBridge.draftActionType : "手动触发 → 本地记录（固定）") + "\n版本："
                         + (root.automationBridge.selectedRuleId
                             ? "v" + root.automationBridge.selectedVersion + " → v" + (root.automationBridge.selectedVersion + 1)
                             : "新建 v1")
-                        + "\n仅写入本次隔离 SQLite；总开关关闭、规则禁用，不创建运行、计划或通知。"
+                        + (root.automationBridge.manualRunEnabled
+                            ? "\n仅保存本次隔离规则配置，不会自动触发。"
+                            : "\n仅写入本次隔离 SQLite；总开关关闭、规则禁用，不创建运行、计划或通知。")
             }
             RowLayout {
                 Layout.fillWidth: true
                 Button {
                     objectName: "automationRuleConfirm"
-                    text: ruleConfirmDialog.intentKind === "delete" ? "确认删除" : "确认保存"
+                    text: ruleConfirmDialog.intentKind === "delete" ? "确认删除"
+                        : ruleConfirmDialog.intentKind === "authorization" ? "明确确认授权变化" : "确认保存"
                     onClicked: ruleConfirmDialog.accept()
                 }
                 Button {
@@ -411,5 +624,63 @@ Item {
         }
         onAccepted: root.automationBridge.confirmIntent(intentToken)
         onRejected: root.automationBridge.cancelIntent(intentToken)
+    }
+
+    Dialog {
+        id: manualRunConfirmDialog
+        objectName: "automationManualRunConfirmDialog"
+        modal: true
+        dim: true
+        title: "确认手动触发本地规则"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.CloseOnEscape
+        width: Math.min(root.width - 40, 560)
+        anchors.centerIn: Overlay.overlay
+        contentItem: ColumnLayout {
+            spacing: 10
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: root.automationBridge.manualPreview
+                    ? "规则：“" + root.automationBridge.manualPreview.ruleName + "” · ID "
+                        + root.automationBridge.manualPreview.ruleId + " · v"
+                        + root.automationBridge.manualPreview.version
+                        + "\n触发：用户手动触发；不会自动调度。\n动作："
+                        + JSON.stringify(root.automationBridge.manualPreview.action)
+                        + "\n预计仅写入一条隔离 V1 运行事件链和一条本地活动。不会执行应用、文件、工作流或权限消费。"
+                    : "预览已失效；没有创建运行。"
+                color: Theme.Palette.textBody
+            }
+            StatusNotice {
+                Layout.fillWidth: true
+                warning: true
+                text: "诊断摘要（如适用）只读取隔离数据库历史，不是正式设备诊断。再次确认将调用 V1 运行链。"
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Button {
+                    objectName: "automationConfirmManualRun"
+                    text: "再次确认并手动触发"
+                    enabled: Boolean(root.pendingManualRunToken)
+                        && root.automationBridge.manualRunEnabled
+                        && !root.automationBridge.unresolved
+                    onClicked: manualRunConfirmDialog.accept()
+                }
+                Button {
+                    objectName: "automationCancelManualRun"
+                    text: "取消预览"
+                    onClicked: manualRunConfirmDialog.reject()
+                }
+            }
+        }
+        onAccepted: {
+            root.automationBridge.confirmManualRun(root.pendingManualRunToken)
+            root.pendingManualRunToken = ""
+        }
+        onRejected: {
+            if (root.pendingManualRunToken)
+                root.automationBridge.cancelManualRun(root.pendingManualRunToken)
+            root.pendingManualRunToken = ""
+        }
     }
 }

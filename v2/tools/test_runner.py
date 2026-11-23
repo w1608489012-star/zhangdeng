@@ -16,6 +16,8 @@ Commands from repository root:
   python v2/tools/test_runner.py run function_closure02
   python v2/tools/test_runner.py verify function_closure03
   python v2/tools/test_runner.py run function_closure03
+  python v2/tools/test_runner.py verify function_closure04
+  python v2/tools/test_runner.py run function_closure04
 
 Caller-supplied pytest options, paths and shell commands are never accepted.
 """
@@ -44,10 +46,10 @@ CATALOG_PATH = TOOLS / "test_scopes.json"
 INVENTORY_PATH = TOOLS / "approved_nodes.json"
 PYTEST_CONFIG = TOOLS / "pytest-locked.ini"
 SAFETY_PLUGIN = "v2/app/evidence/knowledge_core02_test_safety.py"
-EXPECTED_CATALOG_SHA256 = "63c33ba53aae64bfc2cd2051d1025177f9aca06454204804b2be8db5f707f8ab"
+EXPECTED_CATALOG_SHA256 = "bbc2f9de98a5304e135e19632c02cdbb8863849985ddadcfa2896d55d5a97899"
 BASELINE_SHA = "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4"
-SCOPE_IDS = frozenset({"efficiency_smoke", "v2_full", "knowledge", "app_security", "v1_safe", "v09_safe", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03"})
-RUN_SCOPES = frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03"})
+SCOPE_IDS = frozenset({"efficiency_smoke", "v2_full", "knowledge", "app_security", "v1_safe", "v09_safe", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04"})
+RUN_SCOPES = frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04"})
 FORBIDDEN_V1 = frozenset({
     "tests/test_sb005e_navigation.py::test_real_tk_navigation_returns_to_source_and_escape_keeps_parent_alive",
     "tests/test_sb005e_navigation.py::test_navigation_layout_adapts_and_keeps_full_selected_name_and_status",
@@ -306,7 +308,11 @@ def verify_sources(catalog: dict[str, Any], scope: dict[str, Any]) -> dict[str, 
             if v09 is not None:
                 raise RunnerError("source_root", "V09 scope contains repository-relative files")
             path = repo_file(key)
-        digest = digest_file(path)
+        # The runner is also referenced by approved scopes. Its per-scope
+        # identity uses the canonical form that omits only the catalog hash
+        # anchor; this avoids a circular hash while the independent exact
+        # source check still runs before test collection.
+        digest = canonical_runner_hash(path) if key == "v2/tools/test_runner.py" else digest_file(path)
         if digest != expected_hash:
             raise RunnerError("source_hash", f"reviewed source hash changed: {key}")
         actual[key] = digest

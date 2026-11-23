@@ -25,6 +25,11 @@ def isolated_rule_lab(tmp_path):
     try:
         yield workspace, adapter
     finally:
+        # Invalid or rejected writes may leave an in-memory draft. Exercise the
+        # same explicit discard path offered to the user before closing; close()
+        # must continue to reject an implicit draft drop.
+        if adapter.dirty and not adapter.unresolved:
+            assert adapter.cancel_draft() is True
         assert adapter.close() is True
         workspace.close()
 
