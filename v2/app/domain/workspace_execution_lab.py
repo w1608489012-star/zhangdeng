@@ -22,16 +22,21 @@ _STILL_ACTIVE = 259
 
 
 class WorkspaceExecutionLabAdapter:
-    def __init__(self, workspace_core, plan_adapter, history_bridge, *, launcher_factory=None):
+    def __init__(self, workspace_core, plan_adapter, history_bridge, *, launcher_factory=None,
+                 fixture_override=None):
         self.workspace_core = workspace_core
         self.plan = plan_adapter
         self.history = history_bridge
-        self.fixture = getattr(workspace_core, "_execution_fixture", None)
+        self.fixture = (fixture_override if fixture_override is not None
+                        else getattr(workspace_core, "_execution_fixture", None))
+        self.user_application_adapter = getattr(workspace_core, "_user_application_adapter", None)
         self.enabled = self.fixture is not None and plan_adapter is not None
         self._launcher_factory = launcher_factory
         self._owner_thread = threading.get_ident()
         self._state = "idle" if self.enabled else "disabled"
         self._status = (
+            "仅允许在隔离会话中启动一个已登记、已授权且经 V1 复核的目标。"
+            if self.fixture and self.fixture.get("user_selected") else
             "仅允许通过保存配置、核对计划和明确授权启动一个固定测试目标。"
             if self.enabled else "工作空间真实启动仅在独立固定目标实验模式开放。"
         )
@@ -68,7 +73,8 @@ class WorkspaceExecutionLabAdapter:
     def can_prepare(self) -> bool:
         editor = self.workspace_core.editor
         return bool(
-            self.enabled and self._state not in {"starting", "running", "unknown"}
+            self.enabled and bool(self.fixture and self.fixture.get("target_id"))
+            and self._state not in {"starting", "running", "unknown"}
             and self.plan.can_generate and editor is not None
             and editor.saved is not None and not editor.dirty and not editor.stale
         )
@@ -100,6 +106,14 @@ class WorkspaceExecutionLabAdapter:
             return False
         return True
 
+    @staticmethod
+    def _sha256_file(path: Path) -> str:
+        digest = hashlib.sha256()
+        with path.open("rb") as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(block)
+        return digest.hexdigest()
+
     def _assert_exact_fixture_workspace(self) -> tuple[str, int, int, tuple[Any, ...]]:
         if not self.enabled:
             raise ValueError("此会话没有固定启动目标；没有生成计划。")
@@ -118,21 +132,27 @@ class WorkspaceExecutionLabAdapter:
                 or snapshot.version != editor.version):
             raise ValueError("工作空间身份、启用状态或版本不一致。")
         if len(snapshot.items) != 1:
-            raise ValueError("本实验只允许一个固定应用目标；拒绝其他目标。")
+            raise ValueError("本实验只允许一个应用目标；拒绝其他目标。")
         item = snapshot.items[0]
         if item.target_type != "application" or item.target_id != fixture["target_id"]:
-            raise ValueError("工作空间目标不是本批固定测试目标。")
+            target_kind = "所选应用" if fixture.get("user_selected") else "固定测试目标"
+            raise ValueError(f"工作空间目标不是本批{target_kind}。")
 
         target = self.workspace_core.tasks.store.get_application_target(fixture["target_id"])
         target_path = Path(str(fixture["executable_path"]))
+        expected_hash = str(fixture.get("sha256") or "")
+        digest = self._sha256_file(target_path) if target_path.is_file() and not target_path.is_symlink() else ""
         if (target is None or not bool(target["enabled"])
                 or str(target["executable_path"]) != fixture["executable_path"]
                 or str(target["canonical_path"]) != fixture["canonical_path"]
                 or str(target["file_identity_json"]) != fixture["file_identity_json"]
-                or not target_path.is_file() or target_path.is_symlink()
-                or hashlib.sha256(target_path.read_bytes()).hexdigest() != _FIXTURE_SHA256
-                or fixture["sha256"] != _FIXTURE_SHA256):
-            raise ValueError("固定测试目标身份或内容已变化；拒绝预览和启动。")
+                or not expected_hash or digest != expected_hash
+                or (not fixture.get("user_selected") and expected_hash != _FIXTURE_SHA256)):
+            raise ValueError("所选应用身份或内容已变化；拒绝预览和启动。")
+        if fixture.get("user_selected"):
+            if self.user_application_adapter is None:
+                raise ValueError("本机应用登记适配器不可用；启动保持锁定。")
+            self.user_application_adapter._assert_registered_target(require_authorized=True, verify_content=False)
         authorized = self.workspace_core.tasks.permissions.check_application_launch(
             "app.launch", int(fixture["target_id"]),
         )
@@ -143,10 +163,30 @@ class WorkspaceExecutionLabAdapter:
         current = self.workspace_core.editor.repository.get_workspace(snapshot.workspace_id)
         if current != snapshot:
             raise ValueError("数据库中的已保存配置与页面不一致；请重新读取。")
+        grant_row = self.workspace_core.tasks.store.connection.execute(
+            "SELECT enabled, updated_at_utc FROM permission_grants "
+            "WHERE target_id=? AND skill_id='app.launch' AND permission='application.launch' ORDER BY id LIMIT 2",
+            (int(fixture["target_id"]),),
+        ).fetchall()
+        if len(grant_row) != 1 or not bool(grant_row[0]["enabled"]):
+            raise ValueError("当前没有唯一且有效的应用启动授权。")
+        grant_facts = (
+            self.user_application_adapter._read_target_facts(int(fixture["target_id"]))
+            if fixture.get("user_selected") and self.user_application_adapter is not None
+            else None
+        )
+        if fixture.get("user_selected") and (
+            not grant_facts or not grant_facts["grant"]
+            or int(grant_facts["target"]["enabled"]) != 1
+            or not grant_facts.get("grant_epoch")
+        ):
+            raise ValueError("逐项目标授权事实与最新 V1 审计不一致；拒绝旧预览。")
         signature = (
             snapshot.workspace_id, snapshot.version,
             tuple((x.target_type, x.target_id) for x in snapshot.items),
             str(target["canonical_path"]), str(target["file_identity_json"]),
+            expected_hash, str(grant_row[0]["updated_at_utc"]),
+            int(grant_facts["grant_epoch"]) if grant_facts else None,
         )
         return snapshot.workspace_id, snapshot.version, int(fixture["target_id"]), signature
 
@@ -178,7 +218,12 @@ class WorkspaceExecutionLabAdapter:
         self._token_signature = signature + (preview.run_id, preview.task_id)
         self._state = "awaiting_authorization"
         self._status = (
-            "V1 已核对一个固定合成目标。计划写入了临时任务、逐项预检和审计记录；"
+            (
+                "V1 已核对一个明确选择的本机应用。"
+                if self.fixture.get("user_selected")
+                else "V1 已核对一个固定合成目标。"
+            )
+            + "计划写入了临时任务、逐项预检和审计记录；"
             "当前仍未授权、未启动。"
         )
         return True
@@ -278,8 +323,9 @@ class WorkspaceExecutionLabAdapter:
                 self._status = self.plan.status
                 return False
             self._request = request
+            launch_target = "所选应用" if self.fixture.get("user_selected") else "固定测试目标"
             self.plan.set_execution_lifecycle(
-                "execution_running", "用户已确认授权；V1 正在复核一次性授权并启动固定测试目标。",
+                "execution_running", f"用户已确认授权；V1 正在复核一次性授权并启动{launch_target}。",
             )
             self._state = "starting"
             launcher = self._make_launcher()
@@ -289,7 +335,11 @@ class WorkspaceExecutionLabAdapter:
             )
             self._worker.start()
             self._state = "running"
-            self._status = "V1 已取得一次性授权；固定测试目标正在由工作线程启动。"
+            self._status = (
+                "V1 已取得一次性授权；所选应用正在由工作线程启动。"
+                if self.fixture.get("user_selected") else
+                "V1 已取得一次性授权；固定测试目标正在由工作线程启动。"
+            )
             return True
         except Exception:
             self._state = "unknown"
@@ -308,7 +358,16 @@ class WorkspaceExecutionLabAdapter:
 
     def _execute_worker(self, request, launcher) -> None:
         try:
-            self._worker_result = self.plan.workspace_service.execute_launch_request(request, launcher)
+            if self.fixture and self.fixture.get("user_selected"):
+                adapter = self.user_application_adapter
+                if adapter is None:
+                    raise RuntimeError("selected application verifier is unavailable")
+                with adapter.pin_file_for_launch():
+                    if not adapter.validate_file_fingerprint():
+                        raise RuntimeError("selected executable fingerprint changed before V1 claim")
+                    self._worker_result = self.plan.workspace_service.execute_launch_request(request, launcher)
+            else:
+                self._worker_result = self.plan.workspace_service.execute_launch_request(request, launcher)
         except Exception:
             self._worker_error = True
 
@@ -333,7 +392,13 @@ class WorkspaceExecutionLabAdapter:
         self._result = verified
         self._state = str(verified["state"])
         state_map = {
-            "completed": ("execution_completed", "固定测试进程已由 V1 创建并核验；任务、运行、事件和审计已独立回读。"),
+            "completed": (
+                "execution_completed",
+                "V1 已创建并核验所选应用进程；任务、运行、事件和审计已独立回读。"
+                "进程创建不表示应用已完全加载。"
+                if self.fixture.get("user_selected") else
+                "V1 已创建并核验固定测试进程；任务、运行、事件和审计已独立回读。",
+            ),
             "partial_success": ("execution_partial_success", "任务存在部分结果；已独立回读，不会自动重试。"),
             "failed": ("execution_failed", "V1 记录本次启动失败；没有显示为成功。"),
             "cancelled": ("execution_cancelled", "V1 记录本次启动已取消；没有显示为成功。"),
@@ -550,11 +615,14 @@ class WorkspaceExecutionLabAdapter:
         if self._state == "unknown":
             self._status = "UNKNOWN 尚未通过独立只读核验；拒绝关闭并保留隔离数据库。"
         elif self._worker is not None and self._worker.is_alive():
-            self._status = "固定目标仍在启动任务中；等待 V1 任务回读后再关闭。"
+            launch_target = "所选应用" if self.fixture.get("user_selected") else "固定目标"
+            self._status = f"{launch_target}仍在启动任务中；等待 V1 任务回读后再关闭。"
         elif self.plan.has_unresolved_plan:
             self._status = "启动计划仍待处理；请先明确取消并核验，临时数据库不会关闭。"
         elif not self.process_status_known:
-            self._status = "固定进程状态或映像路径无法核验；关闭被阻止，临时数据库保留。"
+            process_kind = "所选应用进程" if self.fixture.get("user_selected") else "固定进程"
+            self._status = f"{process_kind}状态或映像路径无法核验；关闭被阻止，临时数据库保留。"
         elif self.process_active:
-            self._status = "固定测试进程仍运行；等待它自然退出后再关闭临时目录。"
+            running_target = "所选应用进程" if self.fixture.get("user_selected") else "固定测试进程"
+            self._status = f"{running_target}仍运行；等待状态核验后再关闭临时目录。"
         return False

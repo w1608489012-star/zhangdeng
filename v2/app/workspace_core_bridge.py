@@ -15,13 +15,14 @@ class WorkspaceCoreBridge(QObject):
 
     def __init__(
         self, editor: WorkspaceEditor | None = None, *, tasks=None,
-        coordinator=None, execution_fixture=None, parent=None,
+        coordinator=None, execution_fixture=None, user_application_fixture=None, parent=None,
     ):
         super().__init__(parent)
         self.editor = editor
         self.tasks = tasks
         self.coordinator = coordinator
         self._execution_fixture = execution_fixture
+        self._user_application_fixture = user_application_fixture
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
@@ -86,6 +87,15 @@ class WorkspaceCoreBridge(QObject):
     @Property(bool, notify=changed)
     def executionLabEnabled(self) -> bool:
         return self.editor is not None and self._execution_fixture is not None
+
+    @Property(bool, notify=changed)
+    def userApplicationLabEnabled(self) -> bool:
+        return self.editor is not None and self._user_application_fixture is not None
+
+    @Property(str, notify=changed)
+    def userApplicationWorkspaceId(self) -> str:
+        fixture = self._user_application_fixture
+        return str(fixture["workspace_id"]) if fixture else ""
 
     @Property(bool, notify=changed)
     def executionFixtureInDraft(self) -> bool:
@@ -246,6 +256,7 @@ class _IsolatedResource:
 def create_isolated_bridge(
     repository_root, *, include_plan_fixture: bool = False, include_file_fixture: bool = False,
     include_window_fixture: bool = False, include_execution_fixture: bool = False,
+    include_user_application_fixture: bool = False,
 ) -> WorkspaceCoreBridge:
     """Create a brand-new V1 LocalStore in a temporary folder with synthetic rows."""
     import sys
@@ -298,6 +309,20 @@ def create_isolated_bridge(
                 "file_identity_json": str(target["file_identity_json"]),
                 "sha256": fixture_digest,
                 "root": fixture_root,
+            }
+        user_application_fixture = None
+        if include_user_application_fixture:
+            if execution_fixture is not None:
+                raise RuntimeError("user-selected application and fixed target labs are mutually exclusive")
+            user_root = Path(temporary_directory.name) / "user-selected-application-session"
+            user_root.mkdir()
+            user_workspace_id = service.create_workspace(
+                "本机应用隔离启动工作空间", "仅绑定本次明确选择并登记的单个本机应用。", [],
+            )
+            user_application_fixture = {
+                "user_selected": True,
+                "workspace_id": user_workspace_id,
+                "root": user_root,
             }
         plan_workspace_id = None
         if include_plan_fixture:
@@ -410,7 +435,12 @@ def create_isolated_bridge(
             editor.select_workspace(plan_workspace_id)
         if execution_fixture is not None:
             editor.select_workspace(execution_fixture["workspace_id"])
-        bridge = WorkspaceCoreBridge(editor, tasks=tasks, execution_fixture=execution_fixture)
+        if user_application_fixture is not None:
+            editor.select_workspace(user_application_fixture["workspace_id"])
+        bridge = WorkspaceCoreBridge(
+            editor, tasks=tasks, execution_fixture=execution_fixture,
+            user_application_fixture=user_application_fixture,
+        )
         database_path = Path(temporary_directory.name) / "isolated-test.sqlite3"
         bridge._isolated_resource = _IsolatedResource(
             store, tasks, temporary_directory, database_path, file_fixture_root,
@@ -418,6 +448,7 @@ def create_isolated_bridge(
         # Python-only fixture metadata; this is deliberately not a Qt property.
         bridge._window_fixture = window_fixture
         bridge._execution_fixture = execution_fixture
+        bridge._user_application_fixture = user_application_fixture
         return bridge
     except Exception:
         if store is not None:

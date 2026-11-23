@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Dialogs
 import "../components"
 import "../theme" as Theme
 
@@ -73,7 +74,10 @@ Item {
             return "生成中断；已核验现有记录取消，本实验没有执行。"
         case "failed":
             return "未生成可核实的计划；请查看当前状态后再决定。"
-        case "execution_running": return "V1 正在处理已确认的固定测试目标；不要重复提交。"
+        case "execution_running":
+            return workspaceCore.userApplicationLabEnabled
+                ? "V1 正在处理已确认的所选应用；不要重复提交。"
+                : "V1 正在处理已确认的固定测试目标；不要重复提交。"
         case "execution_completed": return "启动结果已由 V1 任务、运行、事件与审计回读核验。"
         case "execution_partial_success": return "执行存在部分结果；历史保留，不会自动重试。"
         case "execution_failed": return "V1 已记录失败；不会显示为启动成功。"
@@ -166,6 +170,9 @@ Item {
                 Layout.rightMargin: 26
                 warning: true
                 text: root.executionLab.enabled
+                    && workspaceCore.userApplicationLabEnabled
+                    ? "本次使用全新临时 SQLite 和你明确选择的单个本机 .exe。保存、计划、授权、启动任务及审计均写入临时数据库；只有明确确认后才会通过 V1 启动该目标。正常关闭前必须核验进程状态；掌灯只检查所选文件，不扫描其他目录，也不访问正式数据。"
+                    : root.executionLab.enabled
                     ? "本次使用全新临时 SQLite 和固定测试目标。保存、计划、授权、启动任务及审计均写入临时数据库；只有明确确认后才会通过 V1 启动唯一固定目标。目标短时运行后自然退出。正常关闭前必须核验进程已退出；不会启动其他应用、打开文件夹或访问正式数据。"
                     : shell.sessionMode === "isolated_planlab"
                     ? "本次会话使用临时测试数据。保存配置会写入临时空间数据；显式生成或取消计划会写入任务、计划和审计记录。正常退出后清理，崩溃时不保证清理，也不能作为持久审计。目标保持只读，不会授权、启动程序或打开个人文件。"
@@ -321,6 +328,9 @@ Item {
                         Label {
                             visible: workspaceCore.items.length === 0
                             text: root.executionLab.enabled
+                                && workspaceCore.userApplicationLabEnabled
+                                ? "已保存配置中没有目标；可先将已登记并单独授权的所选应用加入草稿，再保存。"
+                                : root.executionLab.enabled
                                 ? "已保存配置中没有目标；可先将固定测试目标加入草稿，再保存。"
                                 : "没有已登记目标；本模式不新增或启动目标。"
                             color: Theme.Palette.textSubtle
@@ -523,17 +533,109 @@ Item {
                     }
 
                     SectionCard {
+                        objectName: "userSelectedApplicationCard"
+                        visible: workspaceUserApplication.enabled && workspaceCore.userApplicationLabEnabled
+                        Layout.fillWidth: true
+                        title: "登记一个本机应用"
+                        subtitle: "只处理你在选择器中选中的单个 .exe；不扫描、不接受命令参数。"
+
+                        StatusNotice {
+                            objectName: "userSelectedApplicationRiskNotice"
+                            Layout.fillWidth: true
+                            warning: true
+                            text: "此隔离实验允许在明确确认后真实启动所选应用。应用登记与启动权限分开；授权后仍需保存工作空间、核对预览并再次确认本次启动。仅读取所选 .exe 的身份与内容指纹。"
+                        }
+
+                        Label {
+                            objectName: "userSelectedApplicationName"
+                            Layout.fillWidth: true
+                            text: workspaceUserApplication.selectedName.length > 0
+                                ? "当前选择：" + workspaceUserApplication.selectedName
+                                : "尚未选择应用。"
+                            color: Theme.Palette.textBody
+                            wrapMode: Text.Wrap
+                        }
+
+                        StatusNotice {
+                            objectName: "userSelectedApplicationStatus"
+                            Layout.fillWidth: true
+                            warning: workspaceUserApplication.unresolved
+                            text: workspaceUserApplication.status
+                        }
+
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Button {
+                                objectName: "chooseUserApplicationExecutable"
+                                text: "选择 .exe 文件"
+                                enabled: !workspaceUserApplication.registered
+                                    && !workspaceUserApplication.unresolved
+                                onClicked: userApplicationFileDialog.open()
+                            }
+                            Button {
+                                objectName: "registerUserApplication"
+                                text: "登记所选应用"
+                                enabled: workspaceUserApplication.canRegister
+                                onClicked: registerUserApplicationDialog.open()
+                            }
+                            Button {
+                                objectName: "addUserApplicationToWorkspace"
+                                text: "加入工作空间草稿"
+                                visible: workspaceUserApplication.registered
+                                enabled: workspaceUserApplication.canAddToWorkspace
+                                onClicked: workspaceUserApplication.addSelectedTargetToWorkspace()
+                            }
+                            Button {
+                                objectName: "authorizeUserApplication"
+                                text: "单独授权此目标"
+                                visible: workspaceUserApplication.registered
+                                    && !workspaceUserApplication.authorized
+                                enabled: workspaceUserApplication.canAuthorize
+                                onClicked: authorizeUserApplicationDialog.open()
+                            }
+                            Button {
+                                objectName: "revokeUserApplication"
+                                text: "撤销目标授权"
+                                visible: workspaceUserApplication.authorized
+                                enabled: workspaceUserApplication.canRevoke
+                                onClicked: revokeUserApplicationDialog.open()
+                            }
+                            Button {
+                                objectName: "recheckUserApplication"
+                                text: "只读核验登记结果"
+                                visible: workspaceUserApplication.unresolved
+                                onClicked: workspaceUserApplication.recheck()
+                            }
+                        }
+
+                        Label {
+                            objectName: "userApplicationSaveInstruction"
+                            visible: workspaceUserApplication.registered
+                                && !workspaceUserApplication.authorized
+                            Layout.fillWidth: true
+                            text: "加入草稿后请先用工作空间的“保存”按钮。保存完成后才可单独授权；授权不会自动启动应用。"
+                            color: Theme.Palette.textSubtle
+                            wrapMode: Text.Wrap
+                            font.pixelSize: 11
+                        }
+                    }
+
+                    SectionCard {
                         objectName: "workspaceExecutionCard"
                         visible: root.executionLab.enabled
                         Layout.fillWidth: true
-                        title: "固定测试目标启动"
-                        subtitle: "仅限已保存的合成验证工作空间 v" + workspaceCore.version
+                        title: workspaceCore.userApplicationLabEnabled
+                            ? "单个本机应用启动" : "固定测试目标启动"
+                        subtitle: "仅限已保存的隔离工作空间 v" + workspaceCore.version
 
                         StatusNotice {
                             objectName: "workspaceExecutionRiskNotice"
                             Layout.fillWidth: true
                             warning: true
-                            text: "本实验会真实创建一个固定、无害的本地测试进程。必须先保存配置、生成 V1 预检，再逐次明确授权。目标只运行约 10 秒后自然退出；不启动第三方应用、不执行命令、不打开文件夹。"
+                            text: workspaceCore.userApplicationLabEnabled
+                                ? "本模式可能真实启动用户明确选择的单个本机 .exe。必须先单独授权目标、保存工作空间、生成 V1 预检，再逐次明确授权本次启动；进程创建不代表应用已完全加载。不会启动其他目标、传入命令参数或打开目录。"
+                                : "本实验会真实创建一个固定、无害的本地测试进程。必须先保存配置、生成 V1 预检，再逐次明确授权。目标只运行约 10 秒后自然退出；不启动第三方应用、不执行命令、不打开文件夹。"
                         }
 
                         StatusNotice {
@@ -564,7 +666,9 @@ Item {
                                 text: "生成启动预览"
                                 highlighted: true
                                 enabled: root.executionLab.canPrepare
-                                    && workspaceCore.selectedId === workspaceCore.executionFixtureWorkspaceId
+                                    && (workspaceCore.selectedId === workspaceCore.executionFixtureWorkspaceId
+                                        || (workspaceCore.userApplicationLabEnabled
+                                            && workspaceCore.selectedId === workspaceCore.userApplicationWorkspaceId))
                                     && !workspaceCore.dirty && !workspaceCore.stale
                                 onClicked: root.executionLab.preparePreview()
                             }
@@ -859,19 +963,123 @@ Item {
         }
     }
 
+    FileDialog {
+        id: userApplicationFileDialog
+        objectName: "userApplicationFileDialog"
+        title: "选择一个本机 Windows 应用"
+        fileMode: FileDialog.OpenFile
+        nameFilters: ["Windows 应用程序 (*.exe)"]
+        onAccepted: {
+            if (selectedFile && selectedFile.toLocalFile().length > 0)
+                workspaceUserApplication.selectExecutable(selectedFile.toLocalFile())
+        }
+    }
+
+    Dialog {
+        id: registerUserApplicationDialog
+        objectName: "registerUserApplicationDialog"
+        modal: true
+        focus: true
+        title: "登记所选应用？"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.CloseOnEscape
+        width: Math.min(root.width - 40, 520)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            text: "只登记当前选择的单个 .exe，不扫描其他目录。V1 登记接口会建立默认授权；此隔离适配会在同一操作中立即撤销并独立核验。此步骤不会启动程序，后续需单独授权目标。"
+            color: Theme.Palette.textBody
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Item { Layout.fillWidth: true }
+            Button { text: "返回"; onClicked: registerUserApplicationDialog.close() }
+            Button {
+                objectName: "confirmRegisterUserApplication"
+                text: "确认登记"
+                highlighted: true
+                onClicked: {
+                    workspaceUserApplication.registerSelected()
+                    registerUserApplicationDialog.close()
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: authorizeUserApplicationDialog
+        objectName: "authorizeUserApplicationDialog"
+        modal: true
+        focus: true
+        title: "单独授权此目标？"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.CloseOnEscape
+        width: Math.min(root.width - 40, 520)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            text: "确认后，本隔离会话的 V1 权限服务将允许此单个登记目标进入工作空间预检。此项授权不启动程序；启动仍需生成计划并再次明确确认。"
+            color: Theme.Palette.textBody
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Item { Layout.fillWidth: true }
+            Button { text: "取消"; onClicked: authorizeUserApplicationDialog.close() }
+            Button {
+                objectName: "confirmAuthorizeUserApplication"
+                text: "确认目标授权"
+                highlighted: true
+                onClicked: {
+                    workspaceUserApplication.authorizeSelectedTarget()
+                    authorizeUserApplicationDialog.close()
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: revokeUserApplicationDialog
+        objectName: "revokeUserApplicationDialog"
+        modal: true
+        focus: true
+        title: "撤销此应用授权？"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.CloseOnEscape
+        width: Math.min(root.width - 40, 480)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            text: "撤销后，未开始的旧预览不能继续使用。此操作不删除已保存的工作空间或任务历史。"
+            color: Theme.Palette.textBody
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Item { Layout.fillWidth: true }
+            Button { text: "保留授权"; onClicked: revokeUserApplicationDialog.close() }
+            Button {
+                objectName: "confirmRevokeUserApplication"
+                text: "确认撤权"
+                onClicked: {
+                    workspaceUserApplication.revokeSelectedTarget()
+                    revokeUserApplicationDialog.close()
+                }
+            }
+        }
+    }
+
     Dialog {
         id: confirmWorkspaceExecution
         objectName: "confirmWorkspaceExecutionDialog"
         modal: true
         focus: true
-        title: "授权并启动固定测试目标？"
+        title: workspaceCore.userApplicationLabEnabled
+            ? "授权并启动所选应用？" : "授权并启动固定测试目标？"
         standardButtons: Dialog.NoButton
         closePolicy: Popup.CloseOnEscape
         width: Math.min(root.width - 40, 540)
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
             objectName: "workspaceExecutionConfirmationText"
-            text: "即将授权 V1 启动已保存工作空间中的唯一固定测试目标。目标是本批随源码提供的无害程序，只等待约 10 秒后自然退出；本次会真实创建操作系统进程，并在临时 SQLite 中记录任务、计划、事件和权限审计。不会启动第三方应用、执行脚本、打开目录或接入正式数据。"
+            text: workspaceCore.userApplicationLabEnabled
+                ? "即将授权本次 V1 工作空间启动请求，目标为你明确选择并登记的单个 .exe。系统会复核保存版本、文件身份、内容指纹和逐项目标权限，并消费一次性启动授权。结果只说明进程创建与首次观察，不保证应用已完全加载；任务、事件和权限审计写入临时隔离数据库。启动后的程序可能按自身行为访问其数据；掌灯仅检查你选择的 .exe，不扫描其他目录。"
+                : "即将授权 V1 启动已保存工作空间中的唯一固定测试目标。目标是本批随源码提供的无害程序，只等待约 10 秒后自然退出；本次会真实创建操作系统进程，并在临时 SQLite 中记录任务、计划、事件和权限审计。不会启动第三方应用、执行脚本、打开目录或接入正式数据。"
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }

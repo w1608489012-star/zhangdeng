@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "parent_commit": "def5fac55c8acdc8f6897df909061ec2cb9e33f7",
+  "parent_tree": "60023b0103b1b66a187b07e70c1f4cc151284721",
+  "parent_manifest_blob_sha": "3cce6015b8669078c4efd9d91e9d123052a5fb57",
+  "comparison": "Complete parent node arrays compared by exact node identity in every existing scope.",
+  "parent_scope_count": 19,
+  "parent_approved_nodes": 1203,
+  "current_scope_count": 20,
+  "current_approved_nodes": 1211,
+  "mismatched_inherited_scopes": [],
+  "new_scope": "product_realuse02",
+  "new_scope_nodes": [
+    "v2/app/tests/test_product_realuse02.py::test_user_application_mode_requires_isolation_and_excludes_other_labs",
+    "v2/app/tests/test_product_realuse02.py::test_selected_executable_registration_is_separate_from_permission_and_launch",
+    "v2/app/tests/test_product_realuse02.py::test_registered_target_is_added_and_saved_through_workspace_editor",
+    "v2/app/tests/test_product_realuse02.py::test_only_selected_existing_local_exe_is_accepted",
+    "v2/app/tests/test_product_realuse02.py::test_v1_workspace_launch_runs_single_selected_test_target_and_reads_history",
+    "v2/app/tests/test_product_realuse02.py::test_content_change_after_preview_invalidates_confirmation_without_launch",
+    "v2/app/tests/test_product_realuse02.py::test_v1_revocation_before_confirmation_blocks_old_plan",
+    "v2/app/tests/test_product_realuse02.py::test_workspace_user_application_bridge_and_picker_are_wired_to_qml"
+  ],
+  "approved_nodes_sha256": "7eface3c09c3cfd1d9e8d07d9b05775e552ab3c00bc27c6520c9ed43e6481a11",
+  "static_only_scopes_unchanged_and_not_run": [
+    "v2_full",
+    "knowledge",
+    "app_security",
+    "v1_safe",
+    "v09_safe"
+  ]
+}
