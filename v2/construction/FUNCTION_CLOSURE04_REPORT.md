@@ -52,21 +52,24 @@
 |---|---|---|
 | FC04 RED | `function_closure04`：16 PASS、1 FAIL、1 ERROR。派发边界被并发改变后，运行未能核验终止为 skipped，且 teardown 报告 WinError 32。 | `ee01-20261123T043445700916Z-{collect,run,summary}.log/json` |
 | FC04 GREEN（中间） | 修复 V1 拒绝/安全终止回读与资源清理后：17/17 PASS，无新增清理警告。 | `ee01-20261123T043702972666Z-{collect,run,summary}.log/json` |
-| FC04 最终 | 最终 18 节点精确清单通过核验；运行 18 PASS、0 FAIL/ERROR/SKIP。含协调队列拒绝补充节点。 | verify `ee01-20261123T045616942277Z-{collect,summary}.log/json`；run `ee01-20261123T045618470445Z-{collect,run,summary}.log/json` |
+| FC04 最终 | 最终 18 节点精确清单通过核验；运行 18 PASS、0 FAIL/ERROR/SKIP。含协调队列拒绝补充节点。 | verify `ee01-20261123T052104850755Z-{collect,summary}.log/json`；run `ee01-20261123T052618205074Z-{collect,run,summary}.log/json` |
 | FC01 teardown RED | `function_closure01`：12 PASS、2 teardown ERROR。无效/被拒绝保存后测试夹具遗留脏草稿，关闭保护拒绝隐式丢弃，产生 WinError 32。 | verify `ee01-20261123T045442751268Z-{collect,summary}.log/json`；run `ee01-20261123T045443969505Z-{collect,run,summary}.log/json` |
-| FC01 GREEN | 只修测试夹具：通过既有 `cancel_draft()` 显式丢弃临时测试草稿后关闭；未改产品关闭合同或原断言。12/12 PASS，无错误、无 WinError 32。 | verify `ee01-20261123T045623955134Z-{collect,summary}.log/json`；run `ee01-20261123T045625113838Z-{collect,run,summary}.log/json` |
-| FC02 | 17/17 PASS。 | verify `ee01-20261123T045628891655Z-{collect,summary}.log/json`；run `ee01-20261123T045630250334Z-{collect,run,summary}.log/json` |
-| FC03 | 20/20 PASS。 | verify `ee01-20261123T045637075770Z-{collect,summary}.log/json`；run `ee01-20261123T045638426610Z-{collect,run,summary}.log/json` |
-| 效率烟测 | 15/15 PASS。 | verify `ee01-20261123T045647824799Z-{collect,summary}.log/json`；run `ee01-20261123T045649051761Z-{collect,run,summary}.log/json` |
-| SKILL-CORE01 补充回归 | 20 节点：19 PASS、1 SKIP；唯一跳过为当前 Windows 账号不能创建测试符号链接，未更改 symlink 断言。 | verify `ee01-20261123T045806126618Z-{collect,summary}.log/json`；run `ee01-20261123T045807731963Z-{collect,run,summary}.log/json` |
+| FC01 GREEN | 只修测试夹具：通过既有 `cancel_draft()` 显式丢弃临时测试草稿后关闭；未改产品关闭合同或原断言。12/12 PASS，无错误、无 WinError 32。 | verify `ee01-20261123T052106922181Z-{collect,summary}.log/json`；run `ee01-20261123T052627223640Z-{collect,run,summary}.log/json` |
+| FC02 | 17/17 PASS。 | verify `ee01-20261123T052108915007Z-{collect,summary}.log/json`；run `ee01-20261123T052633400298Z-{collect,run,summary}.log/json` |
+| FC03 | 20/20 PASS。 | verify `ee01-20261123T052111116799Z-{collect,summary}.log/json`；run `ee01-20261123T052642481616Z-{collect,run,summary}.log/json` |
+| 效率烟测 | 15/15 PASS。 | verify `ee01-20261123T052113232802Z-{collect,summary}.log/json`；run `ee01-20261123T052653152871Z-{collect,run,summary}.log/json` |
+| SKILL-CORE01 补充回归 | 20 节点：19 PASS、1 SKIP；唯一跳过为当前 Windows 账号不能创建测试符号链接，未更改 symlink 断言。 | verify `ee01-20261123T052115249235Z-{collect,summary}.log/json`；run `ee01-20261123T052656301413Z-{collect,run,summary}.log/json` |
 
 新增协调优先级测试先按精确节点扩展：V1 当前已有等待准入逻辑，因此该测试首次运行即 PASS；没有为了声称 RED 而伪造失败。FC04 的真实 RED/GREEN 证据来自派发安全与恢复链。
+
+最终交付复核时，未显式继承 EE01 的隔离 `TEMP/TMP` 的命令会把测试临时目录放入 Windows AppContainer 路径；FC04 与 FC03 随后出现运行停留 queued、锁文件父目录不可用和 WinError 32 teardown。三次失败尝试及摘要/收集日志已保留（`052134736450`、`052155116366`、`052452489470`）。在 PowerShell 命令显式设置本批 `ee01-temp` 后重新执行，表内最终回归全部通过；没有清理被占用目录，也未更改产品逻辑。
 
 最终五个施工/回归范围合计 82 节点全部 PASS（FC04 18、FC01 12、FC02 17、FC03 20、效率烟测 15）。附加 skill_core01 20 节点为 19 PASS、1 个原有环境 SKIP。
 
 ## EE01 清单与工程检查
 
-- 父清单 1,163 个节点按原 scope 身份保留；本批只增加 `function_closure04` 18 个精确节点，当前总数 1,181。`skill_core01` 原20节点、`skill_core02` 原21节点及既有范围节点身份未删减。
+- 父清单 1,163 个节点按原 scope 身份及顺序保留；本批只增加 `function_closure04` 18 个精确节点，当前总数 1,181。`skill_core01` 原20节点、`skill_core02` 原21节点及既有范围节点身份未删减。修正后的远端比较只有20行新增、0行删除。
+- 首次 API 交付的大清单 Blob 编码异常，原始失败提交保留，并通过后续纠正提交恢复。纠正后的远端 `approved_nodes.json` 已重新读取：146,239字符、UTF-8 解码及 JSON 解析成功；旧 scope 数组逐项顺序一致，新 scope 精确18节点，Blob SHA 为 `a13a45530374a89a130b5366ee0cdd2fc20dc1cc`。`test_runner.py` 与 `test_scopes.json` 的原有 CRLF 换行亦已恢复并重新按 EE01 入口核验。
 - 五个 `static_only` 范围 `v2_full`、`knowledge`、`app_security`、`v1_safe`、`v09_safe` 保持静态状态，本批未执行。
 - `approved_nodes.json`、`test_scopes.json`、runner 与范围源码哈希经过 EE01 `verify` 核验；最终测试日志记录 Python 3.12.4、pytest 7.4.4、PySide6 6.8.3、Qt offscreen、插件自动加载关闭。
 - `compileall`：PASS（全体 `v2/app` Python 源码）。修改文件的 UTF-8/JSON 与空白扫描：PASS。真实 `git diff --check`：BLOCKED（无 `.git`）。
@@ -86,7 +89,7 @@
 - `v2/tools/test_runner.py`
 - `v2/tools/test_scopes.json`
 - `v2/tools/approved_nodes.json`
-- `v2/tools/evidence/`：本报告列出的原始 RED/GREEN、回归日志与摘要
+- `v2/tools/evidence/`：本报告列出的原始 RED/GREEN、回归日志与摘要，包括隔离临时目录修正前的三次失败尝试
 - `v2/construction/FUNCTION_CLOSURE04_REPORT.md`
 
 ## MMLR 与限制
@@ -98,4 +101,4 @@
 
 仍未实现或未验证：计划/事件自动触发、通知、工作流启动、外部操作、后台运行消费者、真实 GUI、原生 Git checkout/push。V03B 仍为 `UNRESOLVED`，FILE-CORE03 仍为 `LOCKED`。没有系统级修改、提权或正式数据访问；业务执行测试未联网，GitHub API 仅用于读取指定基线和交付独立分支。
 
-回退锚点为父 Commit `2bb88b851f8a84d7faabceed54defc610ea8afed` / Tree `090776320a18762aa28a4961f870fa8b5a99d2d9`。最终远端 Commit 与 Tree 以本报告提交完成后 GitHub 独立分支 HEAD 的交付回执为准；该导出目录无法进行原生 Git 计算。
+回退锚点为父 Commit `2bb88b851f8a84d7faabceed54defc610ea8afed` / Tree `090776320a18762aa28a4961f870fa8b5a99d2d9`。首次交付的安全清单 Blob 问题已由后续纠正提交修复。最终远端 Commit 与 Tree 以本报告提交完成后 GitHub 独立分支 HEAD 的交付回执为准；该导出目录无法进行原生 Git 计算。

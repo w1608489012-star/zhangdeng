@@ -1,0 +1,760 @@
+.....FEFE.FEFFEFEFE..FEFFE                                               [100%]
+=================================== ERRORS ====================================
+_ ERROR at teardown of test_v1_manual_claim_executes_record_event_and_independent_sqlite_history_readback _
+
+    @pytest.fixture
+    def manual_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.automation_rule_lab import AutomationRuleLabAdapter
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = None
+        try:
+            adapter = AutomationRuleLabAdapter(
+                core.tasks, core.tasks.store, manual_run_enabled=True,
+            )
+            core.register_resource_closer(adapter.close)
+            yield core, adapter
+        finally:
+            if adapter is not None:
+                if adapter.run_unresolved:
+                    adapter.review_manual_run_unresolved()
+                if adapter.unresolved:
+                    adapter.review_unresolved()
+                if adapter.pending_token:
+                    adapter.cancel_intent(adapter.pending_token)
+                if adapter.manual_pending_token:
+                    adapter.cancel_manual_run(adapter.manual_pending_token)
+                if adapter.dirty:
+                    adapter.cancel_draft()
+                if adapter.has_active_run:
+>                   assert adapter.continue_queued_run()
+E                   assert False
+E                    +  where False = <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB4296E40>>()
+E                    +    where <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB4296E40>> = <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB4296E40>.continue_queued_run
+
+v2\app\tests\test_function_closure04.py:54: AssertionError
+_ ERROR at teardown of test_diagnostic_summary_uses_v1_local_history_and_does_not_claim_real_device_diagnosis _
+
+    @pytest.fixture
+    def manual_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.automation_rule_lab import AutomationRuleLabAdapter
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = None
+        try:
+            adapter = AutomationRuleLabAdapter(
+                core.tasks, core.tasks.store, manual_run_enabled=True,
+            )
+            core.register_resource_closer(adapter.close)
+            yield core, adapter
+        finally:
+            if adapter is not None:
+                if adapter.run_unresolved:
+                    adapter.review_manual_run_unresolved()
+                if adapter.unresolved:
+                    adapter.review_unresolved()
+                if adapter.pending_token:
+                    adapter.cancel_intent(adapter.pending_token)
+                if adapter.manual_pending_token:
+                    adapter.cancel_manual_run(adapter.manual_pending_token)
+                if adapter.dirty:
+                    adapter.cancel_draft()
+                if adapter.has_active_run:
+>                   assert adapter.continue_queued_run()
+E                   assert False
+E                    +  where False = <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB4652A80>>()
+E                    +    where <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB4652A80>> = <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB4652A80>.continue_queued_run
+
+v2\app\tests\test_function_closure04.py:54: AssertionError
+_ ERROR at teardown of test_unapproved_action_mutated_after_request_is_stopped_at_dispatch_boundary _
+
+    @pytest.fixture
+    def manual_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.automation_rule_lab import AutomationRuleLabAdapter
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = None
+        try:
+            adapter = AutomationRuleLabAdapter(
+                core.tasks, core.tasks.store, manual_run_enabled=True,
+            )
+            core.register_resource_closer(adapter.close)
+            yield core, adapter
+        finally:
+            if adapter is not None:
+                if adapter.run_unresolved:
+                    adapter.review_manual_run_unresolved()
+                if adapter.unresolved:
+                    adapter.review_unresolved()
+                if adapter.pending_token:
+                    adapter.cancel_intent(adapter.pending_token)
+                if adapter.manual_pending_token:
+                    adapter.cancel_manual_run(adapter.manual_pending_token)
+                if adapter.dirty:
+                    adapter.cancel_draft()
+                if adapter.has_active_run:
+>                   assert adapter.continue_queued_run()
+E                   assert False
+E                    +  where False = <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB448F0E0>>()
+E                    +    where <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB448F0E0>> = <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB448F0E0>.continue_queued_run
+
+v2\app\tests\test_function_closure04.py:54: AssertionError
+_ ERROR at teardown of test_committed_manual_request_response_loss_recovers_readonly_without_retry _
+
+    @pytest.fixture
+    def manual_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.automation_rule_lab import AutomationRuleLabAdapter
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = None
+        try:
+            adapter = AutomationRuleLabAdapter(
+                core.tasks, core.tasks.store, manual_run_enabled=True,
+            )
+            core.register_resource_closer(adapter.close)
+            yield core, adapter
+        finally:
+            if adapter is not None:
+                if adapter.run_unresolved:
+                    adapter.review_manual_run_unresolved()
+                if adapter.unresolved:
+                    adapter.review_unresolved()
+                if adapter.pending_token:
+                    adapter.cancel_intent(adapter.pending_token)
+                if adapter.manual_pending_token:
+                    adapter.cancel_manual_run(adapter.manual_pending_token)
+                if adapter.dirty:
+                    adapter.cancel_draft()
+                if adapter.has_active_run:
+>                   assert adapter.continue_queued_run()
+E                   assert False
+E                    +  where False = <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB46E2CC0>>()
+E                    +    where <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB46E2CC0>> = <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB46E2CC0>.continue_queued_run
+
+v2\app\tests\test_function_closure04.py:54: AssertionError
+_ ERROR at teardown of test_ambiguous_manual_run_recovery_remains_unknown_without_clearing_lock _
+
+    @pytest.fixture
+    def manual_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.automation_rule_lab import AutomationRuleLabAdapter
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = None
+        try:
+            adapter = AutomationRuleLabAdapter(
+                core.tasks, core.tasks.store, manual_run_enabled=True,
+            )
+            core.register_resource_closer(adapter.close)
+            yield core, adapter
+        finally:
+            if adapter is not None:
+                if adapter.run_unresolved:
+                    adapter.review_manual_run_unresolved()
+                if adapter.unresolved:
+                    adapter.review_unresolved()
+                if adapter.pending_token:
+                    adapter.cancel_intent(adapter.pending_token)
+                if adapter.manual_pending_token:
+                    adapter.cancel_manual_run(adapter.manual_pending_token)
+                if adapter.dirty:
+                    adapter.cancel_draft()
+                if adapter.has_active_run:
+>                   assert adapter.continue_queued_run()
+E                   assert False
+E                    +  where False = <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB473AAE0>>()
+E                    +    where <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB473AAE0>> = <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB473AAE0>.continue_queued_run
+
+v2\app\tests\test_function_closure04.py:54: AssertionError
+_ ERROR at teardown of test_history_browsing_is_read_only_and_returns_events_for_selected_run _
+
+    @pytest.fixture
+    def manual_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.automation_rule_lab import AutomationRuleLabAdapter
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = None
+        try:
+            adapter = AutomationRuleLabAdapter(
+                core.tasks, core.tasks.store, manual_run_enabled=True,
+            )
+            core.register_resource_closer(adapter.close)
+            yield core, adapter
+        finally:
+            if adapter is not None:
+                if adapter.run_unresolved:
+                    adapter.review_manual_run_unresolved()
+                if adapter.unresolved:
+                    adapter.review_unresolved()
+                if adapter.pending_token:
+                    adapter.cancel_intent(adapter.pending_token)
+                if adapter.manual_pending_token:
+                    adapter.cancel_manual_run(adapter.manual_pending_token)
+                if adapter.dirty:
+                    adapter.cancel_draft()
+                if adapter.has_active_run:
+>                   assert adapter.continue_queued_run()
+E                   assert False
+E                    +  where False = <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB46E1520>>()
+E                    +    where <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB46E1520>> = <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB46E1520>.continue_queued_run
+
+v2\app\tests\test_function_closure04.py:54: AssertionError
+_ ERROR at teardown of test_committed_activity_response_loss_recovers_without_replaying_action _
+
+    @pytest.fixture
+    def manual_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.automation_rule_lab import AutomationRuleLabAdapter
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = None
+        try:
+            adapter = AutomationRuleLabAdapter(
+                core.tasks, core.tasks.store, manual_run_enabled=True,
+            )
+            core.register_resource_closer(adapter.close)
+            yield core, adapter
+        finally:
+            if adapter is not None:
+                if adapter.run_unresolved:
+                    adapter.review_manual_run_unresolved()
+                if adapter.unresolved:
+                    adapter.review_unresolved()
+                if adapter.pending_token:
+                    adapter.cancel_intent(adapter.pending_token)
+                if adapter.manual_pending_token:
+                    adapter.cancel_manual_run(adapter.manual_pending_token)
+                if adapter.dirty:
+                    adapter.cancel_draft()
+                if adapter.has_active_run:
+>                   assert adapter.continue_queued_run()
+E                   assert False
+E                    +  where False = <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB45D6E10>>()
+E                    +    where <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB45D6E10>> = <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB45D6E10>.continue_queued_run
+
+v2\app\tests\test_function_closure04.py:54: AssertionError
+_ ERROR at teardown of test_v1_coordinator_priority_refusal_is_not_reported_as_success _
+
+    @pytest.fixture
+    def manual_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.automation_rule_lab import AutomationRuleLabAdapter
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = None
+        try:
+            adapter = AutomationRuleLabAdapter(
+                core.tasks, core.tasks.store, manual_run_enabled=True,
+            )
+            core.register_resource_closer(adapter.close)
+            yield core, adapter
+        finally:
+            if adapter is not None:
+                if adapter.run_unresolved:
+                    adapter.review_manual_run_unresolved()
+                if adapter.unresolved:
+                    adapter.review_unresolved()
+                if adapter.pending_token:
+                    adapter.cancel_intent(adapter.pending_token)
+                if adapter.manual_pending_token:
+                    adapter.cancel_manual_run(adapter.manual_pending_token)
+                if adapter.dirty:
+                    adapter.cancel_draft()
+                if adapter.has_active_run:
+>                   assert adapter.continue_queued_run()
+E                   assert False
+E                    +  where False = <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB45831A0>>()
+E                    +    where <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB45831A0>> = <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB45831A0>.continue_queued_run
+
+v2\app\tests\test_function_closure04.py:54: AssertionError
+================================== FAILURES ===================================
+_ test_v1_manual_claim_executes_record_event_and_independent_sqlite_history_readback _
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x29db3d6d030) at 0x0000029DB45F2100>, <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB4296E40>)
+
+    def test_v1_manual_claim_executes_record_event_and_independent_sqlite_history_readback(manual_lab):
+        core, adapter = manual_lab
+        rule_id = _create(adapter)
+        _enable(adapter, rule_id)
+        before = _counts(adapter.store)
+>       run_id = _run(adapter)
+
+v2\app\tests\test_function_closure04.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+adapter = <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB4296E40>
+
+    def _run(adapter):
+        token = adapter.prepare_manual_run()
+        assert token
+>       assert adapter.confirm_manual_run(token)
+E       AssertionError: assert False
+E        +  where False = <bound method AutomationRuleLabAdapter.confirm_manual_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB4296E40>>('221ebd3b-1ebd-478b-9fb8-1d4d5f5fc2a7')
+E        +    where <bound method AutomationRuleLabAdapter.confirm_manual_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB4296E40>> = <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB4296E40>.confirm_manual_run
+
+v2\app\tests\test_function_closure04.py:93: AssertionError
+_ test_diagnostic_summary_uses_v1_local_history_and_does_not_claim_real_device_diagnosis _
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x29db3e906f0) at 0x0000029DB4761140>, <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB4652A80>)
+
+    def test_diagnostic_summary_uses_v1_local_history_and_does_not_claim_real_device_diagnosis(manual_lab):
+        _core, adapter = manual_lab
+        rule_id = _create(adapter, "隔离诊断摘要", "diagnostic_summary")
+        _enable(adapter, rule_id)
+>       run_id = _run(adapter)
+
+v2\app\tests\test_function_closure04.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+adapter = <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB4652A80>
+
+    def _run(adapter):
+        token = adapter.prepare_manual_run()
+        assert token
+>       assert adapter.confirm_manual_run(token)
+E       AssertionError: assert False
+E        +  where False = <bound method AutomationRuleLabAdapter.confirm_manual_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB4652A80>>('aed0a0f0-24cc-47c8-ab40-65d7609590df')
+E        +    where <bound method AutomationRuleLabAdapter.confirm_manual_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB4652A80>> = <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB4652A80>.confirm_manual_run
+
+v2\app\tests\test_function_closure04.py:93: AssertionError
+_ test_unapproved_action_mutated_after_request_is_stopped_at_dispatch_boundary _
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x29db3b54c80) at 0x0000029DB469DA00>, <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB448F0E0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000029DB45D6540>
+
+    def test_unapproved_action_mutated_after_request_is_stopped_at_dispatch_boundary(manual_lab, monkeypatch):
+        _core, adapter = manual_lab
+        rule_id = _create(adapter)
+        _enable(adapter, rule_id)
+        from super_brain.automation_rules import AutomationRuleService, _authorization_scope
+        original_begin = AutomationRuleService.begin_action
+    
+        def v1_snapshot_then_mutate(service, run_id, *args, **kwargs):
+            claimed = original_begin(service, run_id, *args, **kwargs)
+            if claimed is not None:
+                changed = {
+                    "trigger": {"type": "manual"},
+                    "action": {"type": "notification", "title": "禁止", "message": "不可执行"},
+                    "concurrency": {"policy": "skip", "cooldown_seconds": 0},
+                }
+                service.store.connection.execute(
+                    "UPDATE automation_rules SET definition_json=?, action_type_v8='notification', "
+                    "authorization_scope_json=? WHERE rule_id=?",
+                    (json.dumps(changed, ensure_ascii=False),
+                     json.dumps(_authorization_scope(changed["action"])), rule_id),
+                )
+                service.store.connection.commit()
+            return claimed
+    
+        monkeypatch.setattr(AutomationRuleService, "begin_action", v1_snapshot_then_mutate)
+        token = adapter.prepare_manual_run()
+        assert token and adapter.confirm_manual_run(token) is False
+        run_id = adapter.current_run_id
+        latest = adapter.service.run(run_id)
+>       assert latest["state"] == "skipped", adapter.manual_status
+E       AssertionError: V1 领取链异常；未确认结果前禁止重复运行。
+E       assert 'queued' == 'skipped'
+E         - skipped
+E         + queued
+
+v2\app\tests\test_function_closure04.py:281: AssertionError
+_ test_worker_lock_wait_is_not_reported_as_success_and_can_resume_explicitly __
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x29db3d79ce0) at 0x0000029DB582D840>, <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB46E15B0>)
+
+    def test_worker_lock_wait_is_not_reported_as_success_and_can_resume_explicitly(manual_lab):
+        _core, adapter = manual_lab
+        rule_id = _create(adapter)
+        _enable(adapter, rule_id)
+        from super_brain.worker_lock import WorkerFileLock
+    
+        blocker = WorkerFileLock(adapter.store.database_path)
+        blocker.worker_id = adapter.service._worker_lock.worker_id
+        blocker.path = adapter.service._worker_lock.path
+>       assert blocker.acquire()
+
+v2\app\tests\test_function_closure04.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\super_brain\worker_lock.py:91: in acquire
+    handle = self.path.open("a+b")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/16084/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{11458e30-b243-42d6-9b32-62...deng-v2-workspace-core01-ljghbksm/.super-brain-workers-7df28384af4c65c0f0f9daf3/fcd0bc2a31c245c990baaf04c7ce7993.lock')
+mode = 'a+b', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: '<WINDOWS_PATH>
+
+<WINDOWS_PATH> FileNotFoundError
+_ test_committed_manual_request_response_loss_recovers_readonly_without_retry _
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x29db48fa6e0) at 0x0000029DB58499C0>, <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB46E2CC0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000029DB46E3B90>
+
+    def test_committed_manual_request_response_loss_recovers_readonly_without_retry(manual_lab, monkeypatch):
+        _core, adapter = manual_lab
+        rule_id = _create(adapter)
+        _enable(adapter, rule_id)
+        original = adapter.service.request_manual_run
+        before = _counts(adapter.store)
+        calls = []
+    
+        def commit_then_lose(*args, **kwargs):
+            calls.append((args, kwargs))
+            original(*args, **kwargs)
+            raise RuntimeError("injected committed manual run response loss")
+    
+        monkeypatch.setattr(adapter.service, "request_manual_run", commit_then_lose)
+        token = adapter.prepare_manual_run()
+        assert token and adapter.confirm_manual_run(token) is False
+        assert adapter.run_unresolved and adapter.current_run_id == ""
+        rows = adapter.store.connection.execute(
+            "SELECT run_id, rule_id, rule_version, trigger_kind, state FROM automation_runs"
+        ).fetchall()
+        assert len(rows) == 1 and rows[0]["trigger_kind"] == "manual"
+        assert _counts(adapter.store)["automation_runs"] == before["automation_runs"] + 1
+        assert adapter.prepare_manual_run() == ""
+        assert adapter.close() is False
+        monkeypatch.setattr(adapter.service, "request_manual_run", original)
+        assert adapter.review_manual_run_unresolved()
+        recovered_id = adapter.current_run_id
+        assert recovered_id == rows[0]["run_id"]
+        assert _counts(adapter.store)["automation_runs"] == before["automation_runs"] + 1
+>       assert adapter.continue_queued_run()
+E       assert False
+E        +  where False = <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB46E2CC0>>()
+E        +    where <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB46E2CC0>> = <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB46E2CC0>.continue_queued_run
+
+v2\app\tests\test_function_closure04.py:448: AssertionError
+__ test_ambiguous_manual_run_recovery_remains_unknown_without_clearing_lock ___
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x29db48c4390) at 0x0000029DB58975C0>, <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB473AAE0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000029DB4739130>
+
+    def test_ambiguous_manual_run_recovery_remains_unknown_without_clearing_lock(manual_lab, monkeypatch):
+        _core, adapter = manual_lab
+        rule_id = _create(adapter)
+        _enable(adapter, rule_id)
+        original = adapter.service.request_manual_run
+    
+        def commit_then_lose(*args, **kwargs):
+            original(*args, **kwargs)
+            raise RuntimeError("injected response loss")
+    
+        monkeypatch.setattr(adapter.service, "request_manual_run", commit_then_lose)
+        token = adapter.prepare_manual_run()
+        assert token and not adapter.confirm_manual_run(token)
+        actual_snapshot = adapter._read_manual_run_snapshot
+        monkeypatch.setattr(adapter, "_read_manual_run_snapshot", lambda pending: ([], [], {}, {}))
+        assert adapter.review_manual_run_unresolved() is False
+        assert adapter.run_unresolved and adapter.close() is False
+        monkeypatch.setattr(adapter, "_read_manual_run_snapshot", actual_snapshot)
+        monkeypatch.setattr(adapter.service, "request_manual_run", original)
+        assert adapter.review_manual_run_unresolved()
+>       assert adapter.continue_queued_run()
+E       assert False
+E        +  where False = <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB473AAE0>>()
+E        +    where <bound method AutomationRuleLabAdapter.continue_queued_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB473AAE0>> = <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB473AAE0>.continue_queued_run
+
+v2\app\tests\test_function_closure04.py:473: AssertionError
+___ test_history_browsing_is_read_only_and_returns_events_for_selected_run ____
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x29db3b4e860) at 0x0000029DB478CAC0>, <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB46E1520>)
+
+    def test_history_browsing_is_read_only_and_returns_events_for_selected_run(manual_lab):
+        _core, adapter = manual_lab
+        rule_id = _create(adapter)
+        _enable(adapter, rule_id)
+>       run_id = _run(adapter)
+
+v2\app\tests\test_function_closure04.py:480: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+adapter = <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB46E1520>
+
+    def _run(adapter):
+        token = adapter.prepare_manual_run()
+        assert token
+>       assert adapter.confirm_manual_run(token)
+E       AssertionError: assert False
+E        +  where False = <bound method AutomationRuleLabAdapter.confirm_manual_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB46E1520>>('a51d90c4-3d90-4a0e-85e2-10614e4e4fcc')
+E        +    where <bound method AutomationRuleLabAdapter.confirm_manual_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB46E1520>> = <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB46E1520>.confirm_manual_run
+
+v2\app\tests\test_function_closure04.py:93: AssertionError
+___ test_committed_activity_response_loss_recovers_without_replaying_action ___
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x29db4fc3b40) at 0x0000029DB47832C0>, <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB45D6E10>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000029DB4795070>
+
+    def test_committed_activity_response_loss_recovers_without_replaying_action(manual_lab, monkeypatch):
+        _core, adapter = manual_lab
+        rule_id = _create(adapter)
+        _enable(adapter, rule_id)
+        before = _counts(adapter.store)
+        original = adapter.service.execute_action
+        calls = []
+    
+        def commit_activity_then_lose_response(run_id):
+            calls.append(run_id)
+            original(run_id)
+            raise RuntimeError("injected response loss after committed activity")
+    
+        monkeypatch.setattr(adapter.service, "execute_action", commit_activity_then_lose_response)
+        token = adapter.prepare_manual_run()
+        assert token and adapter.confirm_manual_run(token) is False
+        run_id = adapter.current_run_id
+        assert adapter.run_unresolved and run_id
+>       assert adapter.service.run(run_id)["state"] == "completed"
+E       AssertionError: assert 'queued' == 'completed'
+E         - completed
+E         + queued
+
+v2\app\tests\test_function_closure04.py:363: AssertionError
+_____ test_explicit_disable_uses_v1_to_skip_queued_runs_and_unlock_close ______
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x29db5307790) at 0x0000029DB57C6700>, <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB4797740>)
+
+    def test_explicit_disable_uses_v1_to_skip_queued_runs_and_unlock_close(manual_lab):
+        _core, adapter = manual_lab
+        rule_id = _create(adapter)
+        _enable(adapter, rule_id)
+        from super_brain.worker_lock import WorkerFileLock
+    
+        blocker = WorkerFileLock(adapter.store.database_path)
+        blocker.worker_id = adapter.service._worker_lock.worker_id
+        blocker.path = adapter.service._worker_lock.path
+>       assert blocker.acquire()
+
+v2\app\tests\test_function_closure04.py:386: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\super_brain\worker_lock.py:91: in acquire
+    handle = self.path.open("a+b")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/16084/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{11458e30-b243-42d6-9b32-62...deng-v2-workspace-core01-7d2lvfrd/.super-brain-workers-c90578fee36f2d54bd039c65/718535e026b343b3ad0168349ff1abb6.lock')
+mode = 'a+b', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: '<WINDOWS_PATH>
+
+<WINDOWS_PATH> FileNotFoundError
+_______ test_v1_coordinator_priority_refusal_is_not_reported_as_success _______
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x29db5306350) at 0x0000029DB58FE080>, <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB45831A0>)
+
+    def test_v1_coordinator_priority_refusal_is_not_reported_as_success(manual_lab):
+        _core, adapter = manual_lab
+        rule_id = _create(adapter)
+        _enable(adapter, rule_id)
+        from super_brain.coordination import CoordinationService
+    
+        coordinator = CoordinationService(adapter.store)
+        higher_priority_job = coordinator.create_diagnostic_summary_job()
+        run_id = ""
+        try:
+            token = adapter.prepare_manual_run()
+>           assert token and adapter.confirm_manual_run(token)
+E           AssertionError: assert ('41f3e8cf-c072-4a46-ba8b-d7d6bf93d11f' and False)
+E            +  where False = <bound method AutomationRuleLabAdapter.confirm_manual_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB45831A0>>('41f3e8cf-c072-4a46-ba8b-d7d6bf93d11f')
+E            +    where <bound method AutomationRuleLabAdapter.confirm_manual_run of <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB45831A0>> = <domain.automation_rule_lab.AutomationRuleLabAdapter object at 0x0000029DB45831A0>.confirm_manual_run
+
+v2\app\tests\test_function_closure04.py:317: AssertionError
+============================== warnings summary ===============================
+v2/app/tests/test_function_closure04.py::test_disable_or_version_change_invalidates_confirmation_before_manual_request
+  <PYTHON_ENV>\Lib\site-packages\_pytest\unraisableexception.py:78: PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x29db41f7fe0; dead>
+  
+  Traceback (most recent call last):
+    File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+      os.unlink(fullname)
+  PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "<WINDOWS_PATH> line 590, in __call__
+      return info.func(*info.args, **(info.kwargs or {}))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<WINDOWS_PATH> line 935, in _cleanup
+      cls._rmtree(name, ignore_errors=ignore_errors)
+    File "<WINDOWS_PATH> line 930, in _rmtree
+      _shutil.rmtree(name, onexc=onexc)
+    File "<WINDOWS_PATH> line 781, in rmtree
+      return _rmtree_unsafe(path, onexc)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+      onexc(os.unlink, fullname, err)
+    File "<WINDOWS_PATH> line 905, in onexc
+      _os.unlink(path)
+  PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+  
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+ERROR v2/app/tests/test_function_closure04.py::test_v1_manual_claim_executes_record_event_and_independent_sqlite_history_readback
+ERROR v2/app/tests/test_function_closure04.py::test_diagnostic_summary_uses_v1_local_history_and_does_not_claim_real_device_diagnosis
+ERROR v2/app/tests/test_function_closure04.py::test_unapproved_action_mutated_after_request_is_stopped_at_dispatch_boundary
+ERROR v2/app/tests/test_function_closure04.py::test_committed_manual_request_response_loss_recovers_readonly_without_retry
+ERROR v2/app/tests/test_function_closure04.py::test_ambiguous_manual_run_recovery_remains_unknown_without_clearing_lock
+ERROR v2/app/tests/test_function_closure04.py::test_history_browsing_is_read_only_and_returns_events_for_selected_run
+ERROR v2/app/tests/test_function_closure04.py::test_committed_activity_response_loss_recovers_without_replaying_action
+ERROR v2/app/tests/test_function_closure04.py::test_v1_coordinator_priority_refusal_is_not_reported_as_success
+FAILED v2/app/tests/test_function_closure04.py::test_v1_manual_claim_executes_record_event_and_independent_sqlite_history_readback
+FAILED v2/app/tests/test_function_closure04.py::test_diagnostic_summary_uses_v1_local_history_and_does_not_claim_real_device_diagnosis
+FAILED v2/app/tests/test_function_closure04.py::test_unapproved_action_mutated_after_request_is_stopped_at_dispatch_boundary
+FAILED v2/app/tests/test_function_closure04.py::test_worker_lock_wait_is_not_reported_as_success_and_can_resume_explicitly
+FAILED v2/app/tests/test_function_closure04.py::test_committed_manual_request_response_loss_recovers_readonly_without_retry
+FAILED v2/app/tests/test_function_closure04.py::test_ambiguous_manual_run_recovery_remains_unknown_without_clearing_lock
+FAILED v2/app/tests/test_function_closure04.py::test_history_browsing_is_read_only_and_returns_events_for_selected_run
+FAILED v2/app/tests/test_function_closure04.py::test_committed_activity_response_loss_recovers_without_replaying_action
+FAILED v2/app/tests/test_function_closure04.py::test_explicit_disable_uses_v1_to_skip_queued_runs_and_unlock_close
+FAILED v2/app/tests/test_function_closure04.py::test_v1_coordinator_priority_refusal_is_not_reported_as_success
+10 failed, 8 passed, 1 warning, 8 errors in 4.20s
+Exception ignored in: <finalize object at 0x29db4752100; dead>
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+Exception ignored in: <finalize object at 0x29db45f7100; dead>
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+Exception ignored in: <finalize object at 0x29db45f4200; dead>
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+Exception ignored in: <finalize object at 0x29db580d620; dead>
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+Exception ignored in: <finalize object at 0x29db41f77a0; dead>
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+Exception ignored in: <finalize object at 0x29db580fcc0; dead>
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 666, in _exitfunc
+    f()
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
