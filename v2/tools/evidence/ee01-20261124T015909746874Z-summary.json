@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261124T015909746874Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "run",
+  "scope": "product_realuse03",
+  "status": "FAIL",
+  "execution_status": "FAIL",
+  "failure_phase": "execution",
+  "counts": {
+    "passed": 0,
+    "failed": 6,
+    "skipped": 0,
+    "error": 0,
+    "xfailed": 0,
+    "xpassed": 0
+  },
+  "collected_node_count": 6,
+  "durations_seconds": {
+    "collection": 1.047,
+    "execution": 2.36
+  },
+  "exit_code": 1,
+  "skip_reasons": [],
+  "failure_nodes": [
+    "v2/app/tests/test_product_realuse03.py::test_three_targets_can_be_registered_added_reordered_removed_and_read_back",
+    "v2/app/tests/test_product_realuse03.py::test_each_application_requires_independent_v1_grant_before_whole_preview",
+    "v2/app/tests/test_product_realuse03.py::test_v1_workspace_service_launches_two_targets_sequentially_and_reads_each_item",
+    "v2/app/tests/test_product_realuse03.py::test_v1_partial_failure_keeps_per_target_outcomes_independent",
+    "v2/app/tests/test_product_realuse03.py::test_multi_target_content_change_revocation_and_duplicate_confirmation_are_blocked",
+    "v2/app/tests/test_product_realuse03.py::test_multiple_target_controls_and_per_item_result_are_wired_without_paths_in_qml"
+  ],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_product_realuse03.py::test_three_targets_can_be_registered_added_reordered_removed_and_read_back",
+      "v2/app/tests/test_product_realuse03.py::test_each_application_requires_independent_v1_grant_before_whole_preview",
+      "v2/app/tests/test_product_realuse03.py::test_v1_workspace_service_launches_two_targets_sequentially_and_reads_each_item",
+      "v2/app/tests/test_product_realuse03.py::test_v1_partial_failure_keeps_per_target_outcomes_independent",
+      "v2/app/tests/test_product_realuse03.py::test_multi_target_content_change_revocation_and_duplicate_confirmation_are_blocked",
+      "v2/app/tests/test_product_realuse03.py::test_multiple_target_controls_and_per_item_result_are_wired_without_paths_in_qml"
+    ],
+    "run": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "-q",
+      "-ra",
+      "v2/app/tests/test_product_realuse03.py::test_three_targets_can_be_registered_added_reordered_removed_and_read_back",
+      "v2/app/tests/test_product_realuse03.py::test_each_application_requires_independent_v1_grant_before_whole_preview",
+      "v2/app/tests/test_product_realuse03.py::test_v1_workspace_service_launches_two_targets_sequentially_and_reads_each_item",
+      "v2/app/tests/test_product_realuse03.py::test_v1_partial_failure_keeps_per_target_outcomes_independent",
+      "v2/app/tests/test_product_realuse03.py::test_multi_target_content_change_revocation_and_duplicate_confirmation_are_blocked",
+      "v2/app/tests/test_product_realuse03.py::test_multiple_target_controls_and_per_item_result_are_wired_without_paths_in_qml"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_product_realuse03.py": "e25fb9396a7ea8aaadab207859fa049b39828d056b3e5ed175428b47e7190451",
+      "v2/app/domain/user_application_workspace_lab.py": "2720d7e1fb9710de33c05b1477a72d24404beaa2ae0bef4f23aea2db59f0f54b",
+      "v2/app/domain/workspace_execution_lab.py": "5f6f1b6165b94321fc59a4d801902befe748cc4eca0267042c720cbd94f3a9d1",
+      "v2/app/workspace_core_bridge.py": "14632523c94374e5595321e8a068b30e44613e16de385d3976e5557d938d33fb",
+      "v2/app/user_application_workspace_bridge.py": "eb98f68489dedddefa58f5e9f0f8117431993cdb5aa10ae54ba2615531bc552a",
+      "v2/app/workspace_execution_bridge.py": "662edea5f2fe0abe6633782dbbc593570d557da602380b5d14e5719236d32582",
+      "v2/app/qml/pages/WorkspaceCorePage.qml": "d6405ca5d432da0c38dc0b04370a02c5cd7a55186c88df92768dd7b821db200e",
+      "src/super_brain/automation.py": "03002b59d53973e549216c5cc062d06b0a8f40aa40c53a55ba91b04b173f9349",
+      "src/super_brain/applications.py": "7f0186a2178571b08deb1f5e325fa0e67c29ab280f1e35923ca022a6a3816e4d",
+      "src/super_brain/permissions.py": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "src/super_brain/tasking.py": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
+      "v2/tools/test_runner.py": "5db827ed277118f5a9e0c1bc74b955eb1904ae9b867cf9126dbcbd170987b383"
+    },
+    "safety_plugin_sha256": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86",
+    "runner_sha256_canonical": "5db827ed277118f5a9e0c1bc74b955eb1904ae9b867cf9126dbcbd170987b383"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261124T015909746874Z-collect.log",
+    "run_log": "v2/tools/evidence/ee01-20261124T015909746874Z-run.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0,
+  "accounted_node_count": 6,
+  "duration_seconds": 2.36
+}

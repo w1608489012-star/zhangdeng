@@ -1,4 +1,4 @@
-"""Narrow Qt bridge for explicit single-app selection and authorization."""
+"""Narrow Qt bridge for explicit per-application selection and authorization."""
 from __future__ import annotations
 
 from PySide6.QtCore import QObject, Property, Signal, Slot
@@ -22,6 +22,15 @@ class UserApplicationWorkspaceBridge(QObject):
     @Property(str, notify=changed)
     def selectedName(self):
         return self.adapter.selected_name if self.adapter else ""
+
+    @Property(int, notify=changed)
+    def selectedTargetId(self):
+        target_id = self.adapter.target_id if self.adapter else None
+        return int(target_id or 0)
+
+    @Property("QVariantList", notify=changed)
+    def registeredTargets(self):
+        return [dict(item) for item in self.adapter.registered_targets] if self.adapter else []
 
     @Property(bool, notify=changed)
     def registered(self):
@@ -54,6 +63,12 @@ class UserApplicationWorkspaceBridge(QObject):
     @Slot(str, result=bool)
     def selectExecutable(self, path: str) -> bool:
         ok = bool(self.adapter and self.adapter.select_executable(path))
+        self.changed.emit()
+        return ok
+
+    @Slot(int, result=bool)
+    def selectRegisteredTarget(self, target_id: int) -> bool:
+        ok = bool(self.adapter and self.adapter.select_registered_target(int(target_id)))
         self.changed.emit()
         return ok
 

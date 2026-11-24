@@ -1,9 +1,9 @@
-"""Single-target V1 workspace-launch experiment for an isolated Windows lab.
+"""V1 workspace-launch experiment for an isolated Windows lab.
 
-The adapter never accepts a path from QML. Its sole launch target is the
-hash-pinned, checked-in smoke executable copied into this session's temporary
-directory by the isolated resource owner. Plan, authorization, launch and
-task/history facts remain owned by V1 WorkspaceService/TaskService.
+The adapter never accepts a path from QML. Fixed-target mode remains a single
+hash-pinned test executable; user-selected mode validates every registered
+application and submits one ordered V1 workspace request. Plan, authorization,
+launch and task/history facts remain owned by V1 services.
 """
 
 from __future__ import annotations
@@ -19,6 +19,28 @@ from typing import Any
 
 _FIXTURE_SHA256 = "db374c2e6db8c372bd6393be5fad02c7dede91be960f17f4c61d1b5488540907"
 _STILL_ACTIVE = 259
+
+
+class _PinnedWorkspaceLauncher:
+    """Apply each explicitly registered file identity at V1's per-item launch gate."""
+
+    def __init__(self, adapter, delegate):
+        self._adapter = adapter
+        self._delegate = delegate
+
+    def launch(self, authorization):
+        target_id = int(authorization.application.target_id)
+        record = self._adapter._record(target_id)
+        if record is None:
+            raise RuntimeError("V1 requested a target that was not explicitly registered in this session")
+        if (str(authorization.application.executable_path) != str(record["path"])
+                or str(authorization.application.canonical_path) != str(record["canonical"])
+                or dict(authorization.application.file_identity) != dict(record["identity"])):
+            raise RuntimeError("V1 launch authorization does not match the selected target identity")
+        with self._adapter.pin_file_for_launch(target_id):
+            if not self._adapter.validate_file_fingerprint(target_id):
+                raise RuntimeError("selected executable fingerprint changed before V1 process creation")
+            return self._delegate.launch(authorization)
 
 
 class WorkspaceExecutionLabAdapter:
@@ -48,6 +70,7 @@ class WorkspaceExecutionLabAdapter:
         self._worker_error = False
         self._result: dict[str, Any] = {}
         self._close_blocked = False
+        self._expected_target_ids: tuple[int, ...] = ()
 
     def _assert_owner(self):
         if threading.get_ident() != self._owner_thread:
@@ -72,12 +95,17 @@ class WorkspaceExecutionLabAdapter:
     @property
     def can_prepare(self) -> bool:
         editor = self.workspace_core.editor
-        return bool(
-            self.enabled and bool(self.fixture and self.fixture.get("target_id"))
-            and self._state not in {"starting", "running", "unknown"}
-            and self.plan.can_generate and editor is not None
-            and editor.saved is not None and not editor.dirty and not editor.stale
-        )
+        if (not self.enabled or self._state in {"starting", "running", "unknown"}
+                or not self.plan.can_generate or editor is None or editor.saved is None
+                or editor.dirty or editor.stale):
+            return False
+        if self.fixture and self.fixture.get("user_selected"):
+            return bool(editor.saved.items and all(
+                item.target_type == "application" and self.user_application_adapter is not None
+                and self.user_application_adapter._record(int(item.target_id)) is not None
+                for item in editor.saved.items
+            ))
+        return bool(self.fixture and self.fixture.get("target_id") and len(editor.saved.items) == 1)
 
     @property
     def navigation_blocked(self) -> bool:
@@ -85,16 +113,35 @@ class WorkspaceExecutionLabAdapter:
 
     @property
     def process_active(self) -> bool:
+        results = self._result.get("item_results", ())
+        if results:
+            return any(bool((facts := self._current_process_facts(
+                item.get("process_id"), item.get("target_id"))) and facts.get("active") is True)
+                       for item in results if item.get("process_id"))
         facts = self._current_process_facts()
-        return bool(facts and facts["active"] is True)
+        return bool(facts and facts.get("active") is True)
 
     @property
     def process_status_known(self) -> bool:
-        process_id = self._result.get("process_id")
-        if not process_id:
-            return True
-        facts = self._current_process_facts()
-        return facts is not None and facts.get("active") is not None
+        results = self._result.get("item_results", ())
+        if not results:
+            if self._state not in {"completed", "failed", "partial_success", "cancelled"}:
+                return True
+            process_id = self._result.get("process_id")
+            if not process_id:
+                return self._result.get("process_created") is not None
+            facts = self._current_process_facts()
+            return facts is not None and facts.get("active") is not None
+        for item in results:
+            process_id = item.get("process_id")
+            if not process_id:
+                if item.get("process_created") is None:
+                    return False
+                continue
+            facts = self._current_process_facts(process_id, int(item["target_id"]))
+            if facts is None or facts.get("active") is None:
+                return False
+        return True
 
     @property
     def can_close(self) -> bool:
@@ -105,24 +152,38 @@ class WorkspaceExecutionLabAdapter:
             return False
         if self.plan.has_unresolved_plan:
             return False
-        if self._result and self._target_is_inside_owned_root():
-            facts = self._current_process_facts()
-            # The isolated owner must not delete a test executable while it is
-            # running, or when the current PID/image cannot be distinguished.
+        for item in self._result.get("item_results", ()):
+            target_id = int(item["target_id"])
+            if not self._target_is_inside_owned_root(target_id):
+                continue
+            if item.get("process_created") is None:
+                return False
+            process_id = item.get("process_id")
+            if process_id:
+                facts = self._current_process_facts(process_id, target_id)
+                if facts is None or facts.get("active") is not False:
+                    return False
+        if self._result and not self._result.get("item_results") and self._target_is_inside_owned_root():
             if self._result.get("process_created") is None:
                 return False
-            if self._result.get("process_id") and (facts is None or facts.get("active") is not False):
-                return False
+            if self._result.get("process_id"):
+                facts = self._current_process_facts()
+                if facts is None or facts.get("active") is not False:
+                    return False
         # A durably verified external application owns its own lifetime. Closing
         # V2 may release V2's database and temporary directory, but never kills
         # or waits for that external process.
         return True
 
-    def _target_is_inside_owned_root(self) -> bool:
+    def _target_is_inside_owned_root(self, target_id: int | None = None) -> bool:
         """Fail closed if path ownership cannot be established."""
         try:
             root = Path(self.workspace_core.isolated_root).resolve(strict=True)
-            target = Path(str(self.fixture["executable_path"])).resolve(strict=True)
+            record = self.user_application_adapter._record(target_id) if (
+                self.fixture.get("user_selected") and self.user_application_adapter is not None and target_id
+            ) else None
+            target_path = record["path"] if record else self.fixture["executable_path"]
+            target = Path(str(target_path)).resolve(strict=True)
             target.relative_to(root)
             return True
         except ValueError:
@@ -130,8 +191,8 @@ class WorkspaceExecutionLabAdapter:
         except (OSError, TypeError, KeyError, RuntimeError):
             return True
 
-    def _current_process_facts(self) -> dict[str, Any] | None:
-        process_id = self._result.get("process_id")
+    def _current_process_facts(self, process_id=None, target_id: int | None = None) -> dict[str, Any] | None:
+        process_id = process_id or self._result.get("process_id")
         if not process_id:
             return {"active": False, "image_path": None}
         facts = self._process_facts(process_id)
@@ -140,7 +201,11 @@ class WorkspaceExecutionLabAdapter:
         image_path = facts.get("image_path")
         if not image_path:
             return {"active": None, "image_path": None}
-        expected = os.path.normcase(os.path.normpath(str(self.fixture["canonical_path"])))
+        record = self.user_application_adapter._record(target_id) if (
+            self.fixture.get("user_selected") and self.user_application_adapter is not None and target_id
+        ) else None
+        expected_path = record["canonical"] if record else self.fixture["canonical_path"]
+        expected = os.path.normcase(os.path.normpath(str(expected_path)))
         actual = os.path.normcase(os.path.normpath(str(image_path)))
         if actual != expected:
             # A reused PID is not evidence that the launched target is still
@@ -156,7 +221,7 @@ class WorkspaceExecutionLabAdapter:
                 digest.update(block)
         return digest.hexdigest()
 
-    def _assert_exact_fixture_workspace(self) -> tuple[str, int, int, tuple[Any, ...]]:
+    def _assert_exact_fixture_workspace(self) -> tuple[str, int, tuple[int, ...], tuple[Any, ...]]:
         if not self.enabled:
             raise ValueError("此会话没有固定启动目标；没有生成计划。")
         editor = self.workspace_core.editor
@@ -173,69 +238,92 @@ class WorkspaceExecutionLabAdapter:
         if (snapshot.workspace_id != fixture["workspace_id"] or not snapshot.enabled
                 or snapshot.version != editor.version):
             raise ValueError("工作空间身份、启用状态或版本不一致。")
-        if len(snapshot.items) != 1:
-            raise ValueError("本实验只允许一个应用目标；拒绝其他目标。")
-        item = snapshot.items[0]
-        if item.target_type != "application" or item.target_id != fixture["target_id"]:
-            target_kind = "所选应用" if fixture.get("user_selected") else "固定测试目标"
-            raise ValueError(f"工作空间目标不是本批{target_kind}。")
+        target_ids = tuple(int(item.target_id) for item in snapshot.items)
+        from super_brain.automation import WorkspaceService
+        if (not target_ids or len(target_ids) > int(WorkspaceService.MAX_ITEMS)
+                or any(item.target_type != "application" for item in snapshot.items)):
+            raise ValueError("工作空间目标为空、超出 V1 合同或含有非应用项目；整体启动被阻断。")
+        if len(set(target_ids)) != len(target_ids):
+            raise ValueError("工作空间含重复应用目标；V1 目标身份核验拒绝继续。")
+        target_signatures = []
+        store = self.workspace_core.tasks.store
+        for target_id in target_ids:
+            if fixture.get("user_selected"):
+                adapter = self.user_application_adapter
+                if adapter is None:
+                    raise ValueError("本机应用登记适配器不可用；启动保持锁定。")
+                adapter._assert_registered_target(
+                    target_id=target_id, require_authorized=True, verify_content=True,
+                )
+                record = adapter._record(target_id)
+                if record is None:
+                    raise ValueError("工作空间包含未由本次会话登记的应用；整体启动被阻断。")
+                expected_path = str(record["path"])
+                expected_canonical = str(record["canonical"])
+                expected_identity = dict(record["identity"])
+                expected_hash = str(record["sha256"])
+            else:
+                if target_id != int(fixture["target_id"]) or len(target_ids) != 1:
+                    raise ValueError("固定测试模式只允许一个固定测试目标；拒绝其他目标。")
+                expected_path = str(fixture["executable_path"])
+                expected_canonical = str(fixture["canonical_path"])
+                expected_identity = json.loads(str(fixture["file_identity_json"]))
+                expected_hash = str(fixture.get("sha256") or "")
+                target_path = Path(expected_path)
+                digest = self._sha256_file(target_path) if target_path.is_file() and not target_path.is_symlink() else ""
+                if not expected_hash or digest != expected_hash or expected_hash != _FIXTURE_SHA256:
+                    raise ValueError("固定测试目标身份或内容已变化；拒绝预览和启动。")
 
-        target = self.workspace_core.tasks.store.get_application_target(fixture["target_id"])
-        target_path = Path(str(fixture["executable_path"]))
-        expected_hash = str(fixture.get("sha256") or "")
-        digest = self._sha256_file(target_path) if target_path.is_file() and not target_path.is_symlink() else ""
-        if (target is None or not bool(target["enabled"])
-                or str(target["executable_path"]) != fixture["executable_path"]
-                or str(target["canonical_path"]) != fixture["canonical_path"]
-                or str(target["file_identity_json"]) != fixture["file_identity_json"]
-                or not expected_hash or digest != expected_hash
-                or (not fixture.get("user_selected") and expected_hash != _FIXTURE_SHA256)):
-            raise ValueError("所选应用身份或内容已变化；拒绝预览和启动。")
-        if fixture.get("user_selected"):
-            if self.user_application_adapter is None:
-                raise ValueError("本机应用登记适配器不可用；启动保持锁定。")
-            self.user_application_adapter._assert_registered_target(require_authorized=True, verify_content=False)
-        authorized = self.workspace_core.tasks.permissions.check_application_launch(
-            "app.launch", int(fixture["target_id"]),
-        )
-        if (authorized.executable_path != fixture["executable_path"]
-                or authorized.canonical_path != fixture["canonical_path"]
-                or dict(authorized.file_identity) != json.loads(fixture["file_identity_json"])):
-            raise ValueError("应用身份或逐项目标权限已变化；拒绝预览和启动。")
+            target = store.get_application_target(target_id)
+            if (target is None or not bool(target["enabled"])
+                    or str(target["executable_path"]) != expected_path
+                    or str(target["canonical_path"]) != expected_canonical
+                    or json.loads(str(target["file_identity_json"])) != expected_identity):
+                raise ValueError("逐项应用身份或启用状态已变化；整个工作空间启动被阻断。")
+            authorized = self.workspace_core.tasks.permissions.check_application_launch("app.launch", target_id)
+            if (authorized.executable_path != expected_path
+                    or authorized.canonical_path != expected_canonical
+                    or dict(authorized.file_identity) != expected_identity):
+                raise ValueError("逐项应用权限与身份不一致；整体启动被阻断。")
+            grant_row = store.connection.execute(
+                "SELECT enabled, updated_at_utc FROM permission_grants "
+                "WHERE target_id=? AND skill_id='app.launch' AND permission='application.launch' ORDER BY id LIMIT 2",
+                (target_id,),
+            ).fetchall()
+            if len(grant_row) != 1 or not bool(grant_row[0]["enabled"]):
+                raise ValueError("至少一个目标没有唯一有效的独立启动授权；未生成整体预览。")
+            grant_facts = (
+                self.user_application_adapter._read_target_facts(target_id)
+                if fixture.get("user_selected") and self.user_application_adapter is not None
+                else None
+            )
+            if fixture.get("user_selected") and (
+                not grant_facts or not grant_facts["grant"]
+                or not grant_facts["target"]["enabled"] or not grant_facts.get("grant_epoch")
+            ):
+                raise ValueError("逐项目标授权事实与最新审计不一致；整体启动被阻断。")
+            target_signatures.append((
+                target_id, expected_path, expected_canonical,
+                json.dumps(expected_identity, sort_keys=True), expected_hash,
+                str(grant_row[0]["updated_at_utc"]),
+                int(grant_facts["grant_epoch"]) if grant_facts else None,
+            ))
         current = self.workspace_core.editor.repository.get_workspace(snapshot.workspace_id)
         if current != snapshot:
             raise ValueError("数据库中的已保存配置与页面不一致；请重新读取。")
-        grant_row = self.workspace_core.tasks.store.connection.execute(
-            "SELECT enabled, updated_at_utc FROM permission_grants "
-            "WHERE target_id=? AND skill_id='app.launch' AND permission='application.launch' ORDER BY id LIMIT 2",
-            (int(fixture["target_id"]),),
-        ).fetchall()
-        if len(grant_row) != 1 or not bool(grant_row[0]["enabled"]):
-            raise ValueError("当前没有唯一且有效的应用启动授权。")
-        grant_facts = (
-            self.user_application_adapter._read_target_facts(int(fixture["target_id"]))
-            if fixture.get("user_selected") and self.user_application_adapter is not None
-            else None
-        )
-        if fixture.get("user_selected") and (
-            not grant_facts or not grant_facts["grant"]
-            or int(grant_facts["target"]["enabled"]) != 1
-            or not grant_facts.get("grant_epoch")
-        ):
-            raise ValueError("逐项目标授权事实与最新 V1 审计不一致；拒绝旧预览。")
         signature = (
             snapshot.workspace_id, snapshot.version,
             tuple((x.target_type, x.target_id) for x in snapshot.items),
-            str(target["canonical_path"]), str(target["file_identity_json"]),
-            expected_hash, str(grant_row[0]["updated_at_utc"]),
-            int(grant_facts["grant_epoch"]) if grant_facts else None,
+            tuple(target_signatures),
         )
-        return snapshot.workspace_id, snapshot.version, int(fixture["target_id"]), signature
+        return snapshot.workspace_id, snapshot.version, target_ids, signature
 
     def prepare_preview(self) -> bool:
         self._assert_owner()
         self._token = None
         self._token_signature = None
+        self._result = {}
+        self._expected_target_ids = ()
         if not self.can_prepare:
             self._status = "当前状态不允许生成启动预览；先解决草稿、冲突或未决操作。"
             return False
@@ -248,25 +336,26 @@ class WorkspaceExecutionLabAdapter:
         view = self.plan.generate()
         preview = self.plan._preview
         if (view is None or preview is None or view.lifecycle != "awaiting_authorization"
-                or len(preview.items) != 1
-                or preview.items[0].target_type != "application"
-                or preview.items[0].target_id != self.fixture["target_id"]
-                or preview.items[0].state != "ready"
-                or preview.items[0].target_path != self.fixture["executable_path"]):
+                or len(preview.items) != len(self.workspace_core.editor.saved.items)
+                or tuple((item.target_type, int(item.target_id)) for item in preview.items)
+                   != tuple((item.target_type, int(item.target_id))
+                            for item in self.workspace_core.editor.saved.items)
+                or any(item.target_type != "application" or item.state != "ready"
+                       for item in preview.items)
+                or any(
+                    str(item.target_path) != str((self._expected_target_facts(int(item.target_id)) or {}).get("path", ""))
+                    for item in preview.items
+                )):
             self._state = "failed"
             self._status = self.plan.status or "V1 预检未通过；没有授权或启动。"
             return False
-        _workspace_id, _version, _target_id, signature = self._assert_exact_fixture_workspace()
+        _workspace_id, _version, target_ids, signature = self._assert_exact_fixture_workspace()
+        self._expected_target_ids = target_ids
         self._token_signature = signature + (preview.run_id, preview.task_id)
         self._state = "awaiting_authorization"
         self._status = (
-            (
-                "V1 已核对一个明确选择的本机应用。"
-                if self.fixture.get("user_selected")
-                else "V1 已核对一个固定合成目标。"
-            )
-            + "计划写入了临时任务、逐项预检和审计记录；"
-            "当前仍未授权、未启动。"
+            f"V1 已按工作空间保存顺序核对 {len(target_ids)} 个应用及各自权限。"
+            "计划已写入临时任务、逐项预检和审计记录；当前仍未执行。"
         )
         return True
 
@@ -277,7 +366,7 @@ class WorkspaceExecutionLabAdapter:
             self._status = "没有有效的待授权启动预览。"
             return ""
         try:
-            _workspace_id, _version, _target_id, signature = self._assert_exact_fixture_workspace()
+            _workspace_id, _version, _target_ids, signature = self._assert_exact_fixture_workspace()
         except Exception as exc:
             self._state = "stale"
             self._status = str(exc)[:220]
@@ -338,7 +427,7 @@ class WorkspaceExecutionLabAdapter:
             self._status = "计划已变化或结束；没有授权或启动。"
             return False
         try:
-            _workspace_id, _version, _target_id, current_signature = self._assert_exact_fixture_workspace()
+            _workspace_id, _version, _target_ids, current_signature = self._assert_exact_fixture_workspace()
         except Exception as exc:
             self.plan.recheck()
             self._state = "stale"
@@ -404,14 +493,13 @@ class WorkspaceExecutionLabAdapter:
                 adapter = self.user_application_adapter
                 if adapter is None:
                     raise RuntimeError("selected application verifier is unavailable")
-                with adapter.pin_file_for_launch():
-                    if not adapter.validate_file_fingerprint():
-                        raise RuntimeError("selected executable fingerprint changed before V1 claim")
-                    self._worker_result = self.plan.workspace_service.execute_launch_request(request, launcher)
+                checked_launcher = _PinnedWorkspaceLauncher(adapter, launcher)
+                self._worker_result = self.plan.workspace_service.execute_launch_request(request, checked_launcher)
             else:
                 self._worker_result = self.plan.workspace_service.execute_launch_request(request, launcher)
         except Exception:
             self._worker_error = True
+
 
     def poll(self) -> bool:
         self._assert_owner()
@@ -521,19 +609,42 @@ class WorkspaceExecutionLabAdapter:
                     or int(run["workspace_version"]) != request.workspace_version
                     or str(task["skill_id"]) != "workspace.launch"):
                 return None
-            if len(items) != 1 or str(items[0]["target_type"]) != "application" \
-                    or int(items[0]["target_id"]) != int(self.fixture["target_id"]) \
-                    or str(items[0]["target_path"]) != str(self.fixture["executable_path"]):
+            expected_ids = tuple(self._expected_target_ids)
+            if not expected_ids or len(items) != len(expected_ids):
                 return None
-            item = items[0]
-            child_id = str(item["child_task_id"] or "")
-            child = verify_store.get_task(child_id) if child_id else None
-            if child is None or int(child["target_id"] or -1) != int(self.fixture["target_id"]):
+            if tuple(int(row["target_id"]) for row in items) != expected_ids:
                 return None
-            child_events = verify_store.task_events(child_id)
-            child_event_names = {str(event["event_name"]) for event in child_events}
-            audits = [row for row in verify_store.permission_audit(limit=500)
-                      if str(row["task_id"] or "") in {request.task_id, child_id}]
+            if tuple(int(row["item_index"]) for row in items) != tuple(range(len(expected_ids))):
+                return None
+            persisted_counts: dict[str, int] = {}
+            for row in items:
+                item_state = str(row["state"])
+                persisted_counts[item_state] = persisted_counts.get(item_state, 0) + 1
+            if self._worker_result is not None:
+                if (str(self._worker_result.get("run_id")) != request.run_id
+                        or str(self._worker_result.get("state")) != str(run["state"])
+                        or self._worker_result.get("items") != persisted_counts):
+                    return None
+            else:
+                # A response can be lost after V1 commits the run. In that
+                # case only the independently read task result and ordered
+                # item rows may recover it; never infer success from the
+                # missing worker response or submit the request again.
+                if not self._worker_error:
+                    return None
+                try:
+                    persisted_task_result = json.loads(str(task["result_json"] or "{}"))
+                except (TypeError, ValueError):
+                    return None
+                if (not isinstance(persisted_task_result, dict)
+                        or persisted_task_result.get("workspace_run") != str(run["state"])
+                        or persisted_task_result.get("items") != persisted_counts):
+                    return None
+
+            child_ids = {str(item["child_task_id"] or "") for item in items}
+            audits = [row for row in verify_store.permission_audit(limit=5000)
+                      if str(row["task_id"] or "") == request.task_id
+                      or str(row["task_id"] or "") in child_ids]
             parent_approved = any(
                 str(row["task_id"]) == request.task_id
                 and str(row["action"]) == "workspace_user_confirmation"
@@ -541,145 +652,213 @@ class WorkspaceExecutionLabAdapter:
                 and str(row["permission"]) == "workspace.launch"
                 for row in audits
             )
-            child_approved = any(
-                str(row["task_id"]) == child_id
-                and str(row["action"]) == "user_confirmation"
-                and str(row["decision"]) == "approved"
-                and str(row["permission"]) == "application.launch"
-                for row in audits
-            )
-            gate_approved = any(
-                self._is_v1_execution_gate_audit(row, child_id, int(self.fixture["target_id"]))
-                for row in audits
-            )
             parent_finish = any(str(event["event_name"]) in {
                 "workspace_run_finished", "workspace_run_cancelled", "workspace_worker_failed",
             } for event in events)
-            if not (parent_approved and child_approved and gate_approved and parent_finish
-                    and "execution_attempt_claimed" in child_event_names):
+            if not (parent_approved and parent_finish):
                 return None
 
-            result = {}
-            try:
-                result = json.loads(str(child["result_json"] or "{}"))
-            except (TypeError, ValueError):
-                return None
-            expected_identity = json.loads(self.fixture["file_identity_json"])
-            live_target = verify_store.get_application_target(int(self.fixture["target_id"]))
-            if (live_target is None or not bool(live_target["enabled"])
-                    or str(live_target["canonical_path"]) != self.fixture["canonical_path"]
-                    or json.loads(str(live_target["file_identity_json"])) != expected_identity):
-                return None
-
-            run_state, task_state, item_state = (
-                str(run["state"]), str(task["status"]), str(item["state"]),
-            )
-            if (run_state == "completed" and task_state == "completed" and item_state == "completed"
-                    and bool(item["request_submitted"]) and bool(item["process_confirmed_running"])
-                    and result.get("launch_request") == "submitted"
-                    and result.get("process_confirmed_running") is True):
-                process_id = int(result.get("process_id") or 0)
-                if process_id <= 0:
+            outcomes: list[dict[str, Any]] = []
+            for row in items:
+                target_id = int(row["target_id"])
+                expected = self._expected_target_facts(target_id)
+                if expected is None or str(row["target_type"]) != "application":
                     return None
-                process_facts = self._process_facts(process_id)
-                image_verified = False
-                process_active = None
-                if process_facts is not None:
-                    process_active = bool(process_facts.get("active"))
-                    actual_image = process_facts.get("image_path")
-                    if process_active and actual_image:
-                        expected_image = os.path.normcase(os.path.normpath(self.fixture["canonical_path"]))
-                        normalized_image = os.path.normcase(os.path.normpath(actual_image))
-                        # An active reused PID cannot be attributed to this
-                        # launch; retain UNKNOWN instead of claiming it is alive.
-                        if normalized_image != expected_image:
-                            return None
-                        image_verified = True
-                    elif process_active:
-                        process_active = None
-                return {
-                    "state": "completed", "task_state": task_state,
-                    "run_state": run_state, "item_state": item_state,
-                    "process_id": process_id, "process_created": True,
-                    "process_active": process_active,
-                    "process_image_verified": image_verified,
-                    "event_count": len(events), "audit_count": len(audits),
-                    "target_count": 1,
+                if str(row["target_path"]) != expected["path"]:
+                    return None
+                live_target = verify_store.get_application_target(target_id)
+                if (live_target is None
+                        or str(live_target["executable_path"]) != expected["path"]
+                        or str(live_target["canonical_path"]) != expected["canonical"]
+                        or json.loads(str(live_target["file_identity_json"])) != expected["identity"]):
+                    return None
+                if self.fixture.get("user_selected"):
+                    binding = verify_store.connection.execute(
+                        "SELECT target_id, executable_path, canonical_path, file_identity_json, sha256, registration_pending "
+                        "FROM v2_selected_app_targets WHERE target_id=? LIMIT 2", (target_id,),
+                    ).fetchall()
+                    if (len(binding) != 1 or int(binding[0]["target_id"] or -1) != target_id
+                            or bool(binding[0]["registration_pending"])
+                            or str(binding[0]["executable_path"]) != expected["path"]
+                            or str(binding[0]["canonical_path"]) != expected["canonical"]
+                            or json.loads(str(binding[0]["file_identity_json"])) != expected["identity"]
+                            or not secrets.compare_digest(str(binding[0]["sha256"]), expected["sha256"])):
+                        return None
+
+                item_state = str(row["state"])
+                child_id = str(row["child_task_id"] or "")
+                outcome = {
+                    "item_index": int(row["item_index"]), "target_id": target_id,
+                    "display_name": str(row["display_name"])[:120], "state": item_state,
+                    "process_created": None, "process_id": None,
+                    "process_active": None, "process_image_verified": False,
+                    "exit_code": None,
+                    "result_category": str(row["result_category"] or ""),
                 }
-            if (run_state in {"partial_failure", "failed"} and task_state == "failed"
-                    and item_state == "failed" and child["status"] == "failed"
-                    and bool(item["request_submitted"])
-                    and not bool(item["process_confirmed_running"])
-                    and result.get("launch_request") == "submitted"
-                    and result.get("process_confirmed_running") is False
-                    and isinstance(result.get("process_id"), int)
-                    and int(result["process_id"]) > 0
-                    and isinstance(result.get("exit_code"), int)
-                    and "launch_not_confirmed" in child_event_names):
-                process_id = int(result["process_id"])
-                process_facts = self._process_facts(process_id)
-                process_active = None
-                image_verified = False
-                if process_facts is not None:
-                    if process_facts.get("active") is False:
-                        process_active = False
-                    elif process_facts.get("active") is True:
+                if item_state == "not_attempted":
+                    if child_id or row["request_submitted"] is not None or row["process_confirmed_running"] is not None:
+                        return None
+                    outcome["process_created"] = False
+                    outcome["process_active"] = False
+                    outcomes.append(outcome)
+                    continue
+                if item_state == "unknown":
+                    outcomes.append(outcome)
+                    continue
+                if not child_id:
+                    return None
+                child = verify_store.get_task(child_id)
+                if (child is None or int(child["target_id"] or -1) != target_id
+                        or str(child["skill_id"]) != "app.launch"):
+                    return None
+                child_events = verify_store.task_events(child_id)
+                child_event_names = {str(event["event_name"]) for event in child_events}
+                child_audits = [audit for audit in audits if str(audit["task_id"]) == child_id]
+                child_approved = any(
+                    str(audit["action"]) == "user_confirmation"
+                    and str(audit["decision"]) == "approved"
+                    and str(audit["permission"]) == "application.launch"
+                    and int(audit["target_id"] or -1) == target_id
+                    for audit in child_audits
+                )
+                gate_approved = any(
+                    self._is_v1_execution_gate_audit(audit, child_id, target_id)
+                    for audit in child_audits
+                )
+                if not (child_approved and gate_approved and "execution_attempt_claimed" in child_event_names):
+                    return None
+                try:
+                    child_result = json.loads(str(child["result_json"] or "{}"))
+                except (TypeError, ValueError):
+                    return None
+                if item_state == "completed":
+                    if (str(child["status"]) != "completed"
+                            or "launch_request_completed" not in child_event_names
+                            or not bool(row["request_submitted"])
+                            or not bool(row["process_confirmed_running"])
+                            or child_result.get("launch_request") != "submitted"
+                            or child_result.get("process_confirmed_running") is not True):
+                        return None
+                    process_id = int(child_result.get("process_id") or 0)
+                    if process_id <= 0:
+                        return None
+                    process_facts = self._process_facts(process_id)
+                    active = None
+                    if process_facts is not None:
+                        active = bool(process_facts.get("active"))
                         actual_image = process_facts.get("image_path")
-                        expected_image = os.path.normcase(os.path.normpath(self.fixture["canonical_path"]))
-                        if actual_image:
-                            normalized_image = os.path.normcase(os.path.normpath(actual_image))
-                            if normalized_image == expected_image:
-                                process_active = True
-                                image_verified = True
-                        # An active PID with a different image may have been
-                        # reused; do not attribute it to this launch.
-                return {
-                    "state": "failed", "task_state": task_state,
-                    "run_state": run_state, "item_state": item_state,
-                    "process_id": process_id, "process_created": True,
-                    "process_active": process_active,
-                    "process_image_verified": image_verified,
-                    "exit_code": int(result["exit_code"]),
-                    "event_count": len(events), "audit_count": len(audits),
-                    "target_count": 1,
-                }
-            if (run_state in {"partial_failure", "failed"} and task_state == "failed"
-                    and item_state == "failed" and child["status"] == "failed"
-                    and item["request_submitted"] == 0
-                    and item["process_confirmed_running"] == 0
-                    and result.get("launch_request") == "not_submitted"
-                    and result.get("process_confirmed_running") is False
-                    and result.get("process_id") is None
-                    and "launch_not_confirmed" in child_event_names):
-                return {"state": "failed", "task_state": task_state,
-                        "run_state": run_state, "item_state": item_state,
-                        "process_id": None, "process_created": False,
-                        "process_active": False, "exit_code": result.get("exit_code"),
-                        "event_count": len(events), "audit_count": len(audits),
-                        "target_count": 1}
-            if run_state in {"partial_failure", "failed"} and task_state == "failed" \
-                    and item_state == "failed" and "launch_failed" in child_event_names \
-                    and child["status"] == "failed":
-                return {"state": "failed", "task_state": task_state,
-                        "run_state": run_state, "item_state": item_state,
-                        # The V1 failure event does not persist a CreateProcess
-                        # outcome. A terminal task failure is known, but absence
-                        # of a PID is not proof that no process was created.
-                        "process_id": None, "process_created": None,
-                        "process_active": None, "exit_code": None,
-                        "event_count": len(events), "audit_count": len(audits),
-                        "target_count": 1}
-            if run_state == "cancelled" and task_state == "cancelled":
-                return {"state": "cancelled", "task_state": task_state,
-                        "run_state": run_state, "item_state": item_state,
-                        "process_id": None, "process_created": False,
-                        "process_active": False, "exit_code": None,
-                        "event_count": len(events), "audit_count": len(audits),
-                        "target_count": 1}
-            return None
+                        if active and actual_image:
+                            expected_image = os.path.normcase(os.path.normpath(expected["canonical"]))
+                            image_verified = os.path.normcase(os.path.normpath(actual_image)) == expected_image
+                            if not image_verified:
+                                return None
+                        elif active and not actual_image:
+                            active = None
+                    outcome.update({"process_created": True, "process_id": process_id,
+                                    "process_active": active,
+                                    "process_image_verified": bool(
+                                        process_facts is not None and process_facts.get("image_path")
+                                        and os.path.normcase(os.path.normpath(
+                                            str(process_facts["image_path"])
+                                        )) == os.path.normcase(os.path.normpath(expected["canonical"]))
+                                    ),
+                                    "exit_code": child_result.get("exit_code")})
+                elif item_state == "failed":
+                    if str(child["status"]) != "failed" or "launch_not_confirmed" not in child_event_names:
+                        # A launcher exception can happen after process creation; keep it UNKNOWN.
+                        if "launch_failed" in child_event_names or child_result.get("launch_request") == "unknown":
+                            outcome["state"] = "unknown"
+                            outcomes.append(outcome)
+                            continue
+                        return None
+                    if (child_result.get("launch_request") == "not_submitted"
+                            and child_result.get("process_confirmed_running") is False
+                            and child_result.get("process_id") is None
+                            and row["request_submitted"] == 0
+                            and row["process_confirmed_running"] == 0):
+                        outcome["process_created"] = False
+                        outcome["process_active"] = False
+                    elif (child_result.get("launch_request") == "submitted"
+                          and child_result.get("process_confirmed_running") is False
+                          and isinstance(child_result.get("process_id"), int)
+                          and int(child_result["process_id"]) > 0
+                          and row["request_submitted"] == 1
+                          and row["process_confirmed_running"] == 0):
+                        process_id = int(child_result["process_id"])
+                        process_facts = self._process_facts(process_id)
+                        active = None
+                        if process_facts is not None:
+                            active = bool(process_facts.get("active"))
+                            actual_image = process_facts.get("image_path")
+                            if active and actual_image:
+                                expected_image = os.path.normcase(os.path.normpath(expected["canonical"]))
+                                image_verified = os.path.normcase(os.path.normpath(actual_image)) == expected_image
+                                if not image_verified:
+                                    return None
+                            elif active and not actual_image:
+                                active = None
+                        outcome.update({"process_created": True, "process_id": process_id,
+                                        "process_active": active,
+                                        "process_image_verified": bool(
+                                            process_facts is not None and process_facts.get("image_path")
+                                            and os.path.normcase(os.path.normpath(
+                                                str(process_facts["image_path"])
+                                            )) == os.path.normcase(os.path.normpath(expected["canonical"]))
+                                        ),
+                                        "exit_code": child_result.get("exit_code")})
+                    else:
+                        return None
+                else:
+                    return None
+                outcomes.append(outcome)
+
+            run_state, task_state = str(run["state"]), str(task["status"])
+            states = [str(item["state"]) for item in outcomes]
+            if run_state == "completed" and task_state == "completed" and all(x == "completed" for x in states):
+                overall = "completed"
+            elif run_state == "cancelled" and task_state == "cancelled":
+                overall = "cancelled"
+            elif run_state == "partial_failure" and task_state == "failed":
+                if "unknown" in states:
+                    overall = "unknown"
+                elif "completed" in states:
+                    overall = "partial_success"
+                elif all(x in {"failed", "not_attempted"} for x in states):
+                    overall = "failed"
+                else:
+                    return None
+            else:
+                return None
+            result = {
+                "state": overall, "task_state": task_state, "run_state": run_state,
+                "target_count": len(outcomes), "item_results": outcomes,
+                "event_count": len(events), "audit_count": len(audits),
+            }
+            # Keep the established single-target result contract for existing
+            # callers while exposing the same facts per item for multi-target runs.
+            if len(outcomes) == 1:
+                result.update({
+                    key: outcomes[0].get(key)
+                    for key in ("process_created", "process_id", "process_active", "process_image_verified", "exit_code")
+                })
+            return result
         finally:
             verify_store.close()
 
+    def _expected_target_facts(self, target_id: int) -> dict[str, Any] | None:
+        if self.fixture.get("user_selected"):
+            adapter = self.user_application_adapter
+            record = adapter._record(target_id) if adapter is not None else None
+            if record is None:
+                return None
+            return {"path": str(record["path"]), "canonical": str(record["canonical"]),
+                    "identity": dict(record["identity"]), "sha256": str(record["sha256"])}
+        if target_id != int(self.fixture["target_id"]):
+            return None
+        return {"path": str(self.fixture["executable_path"]),
+                "canonical": str(self.fixture["canonical_path"]),
+                "identity": json.loads(str(self.fixture["file_identity_json"])),
+                "sha256": str(self.fixture["sha256"])}
     @staticmethod
     def _is_v1_execution_gate_audit(row: Any, child_id: str, target_id: int) -> bool:
         """Match PermissionService.claim_application_launch's persisted audit contract."""
@@ -748,6 +927,17 @@ class WorkspaceExecutionLabAdapter:
             self._status = f"{launch_target}仍在启动任务中；等待 V1 任务回读后再关闭。"
         elif self.plan.has_unresolved_plan:
             self._status = "启动计划仍待处理；请先明确取消并核验，临时数据库不会关闭。"
+        elif self._result.get("item_results"):
+            owned = [item for item in self._result["item_results"]
+                     if self._target_is_inside_owned_root(int(item["target_id"]))]
+            if any(item.get("process_created") is None for item in owned):
+                self._status = "隔离目标进程事实不完整；拒绝清理其所在临时目录。"
+            elif not self.process_status_known:
+                self._status = "至少一个隔离目标进程状态无法核验；拒绝清理临时目录。"
+            elif any((facts := self._current_process_facts(
+                    item.get("process_id"), int(item["target_id"]))) and facts.get("active") is True
+                     for item in owned):
+                self._status = "至少一个隔离测试进程仍运行；等待自然退出后再清理临时目录。"
         elif self._target_is_inside_owned_root() and self._result:
             if self._result.get("process_created") is None:
                 self._status = "启动尝试已结束，但进程创建事实不完整；拒绝清理其所在临时目录。"

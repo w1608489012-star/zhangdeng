@@ -26,7 +26,10 @@ class BlockingFailureLauncher:
         self.entered.set()
         if not self.release.wait(15):
             raise TimeoutError("test launcher release was not signaled")
-        raise OSError("injected safe launch rejection")
+        from super_brain.launcher import LaunchOutcome
+        return LaunchOutcome(
+            False, False, None, "injected V1-contract rejection before process submission",
+        )
 
 
 class FailureLauncher:
@@ -165,8 +168,8 @@ def test_inflight_start_blocks_close_and_keeps_isolated_resources_open(tmp_path)
         assert not h.execution._worker.is_alive()
         h.execution.poll()
         assert h.execution.state == "failed", h.execution.status
-        assert h.execution.result["process_created"] is None
-        assert "没有可独立确认的进程创建结果" in h.execution_bridge.resultSummary
+        assert h.execution.result["process_created"] is False
+        assert "明确回读启动请求未提交" in h.execution_bridge.resultSummary
         assert h.execution.prepare_close() is True
     finally:
         launcher.release.set()
@@ -191,6 +194,8 @@ def test_committed_start_response_loss_is_unknown_until_readonly_recovery(tmp_pa
         assert h.execution.prepare_close() is False
         assert not h.execution.confirm_and_start(token)
         assert len(h.core.tasks.store.workspace_runs(limit=20)) == 1
+        assert h.execution._worker_result is None
+        assert h.execution._worker_error is True
 
         h.execution.plan.workspace_service.execute_launch_request = original
         assert h.execution.recheck() is True, h.execution.status

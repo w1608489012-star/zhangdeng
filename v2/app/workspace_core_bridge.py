@@ -161,6 +161,65 @@ class WorkspaceCoreBridge(QObject):
             ),))
         self.changed.emit()
 
+    def _user_draft_edit_allowed(self) -> bool:
+        if (self.editor is None or self.editor.saved is None or self.editor.stale
+                or self.editor.selected_workspace_id != self.userApplicationWorkspaceId
+                or not self.editor.saved.enabled):
+            return False
+        plan = getattr(self.coordinator, "plan_adapter", None)
+        return not bool(plan and plan.has_unresolved_plan)
+
+    @Slot(int, int, result=bool)
+    def moveDraftTarget(self, target_id: int, delta: int) -> bool:
+        if not self._user_draft_edit_allowed() or delta not in {-1, 1}:
+            if self.editor is not None:
+                self.editor.status = "当前工作空间状态不允许调整目标顺序；未修改草稿。"
+                self.changed.emit()
+            return False
+        items = list(self.editor.selected_draft_items)
+        adapter = getattr(self, "_user_application_adapter", None)
+        if adapter is None or any(
+            item.target_type != "application" or adapter._record(int(item.target_id)) is None
+            for item in items
+        ):
+            self.editor.status = "草稿含有不属于本次明确登记的应用；没有调整顺序。"
+            self.changed.emit()
+            return False
+        index = next((i for i, item in enumerate(items)
+                      if item.target_type == "application" and int(item.target_id) == int(target_id)), -1)
+        destination = index + int(delta)
+        if index < 0 or destination < 0 or destination >= len(items):
+            return False
+        items[index], items[destination] = items[destination], items[index]
+        self.editor.edit_items(tuple(items))
+        self.changed.emit()
+        return True
+
+    @Slot(int, result=bool)
+    def removeDraftTarget(self, target_id: int) -> bool:
+        if not self._user_draft_edit_allowed():
+            if self.editor is not None:
+                self.editor.status = "当前工作空间状态不允许移除目标；未修改草稿。"
+                self.changed.emit()
+            return False
+        items = list(self.editor.selected_draft_items)
+        adapter = getattr(self, "_user_application_adapter", None)
+        if adapter is None or any(
+            item.target_type != "application" or adapter._record(int(item.target_id)) is None
+            for item in items
+        ):
+            self.editor.status = "草稿含有不属于本次明确登记的应用；没有移除目标。"
+            self.changed.emit()
+            return False
+        kept = [item for item in items if not (
+            item.target_type == "application" and int(item.target_id) == int(target_id)
+        )]
+        if len(kept) == len(items):
+            return False
+        self.editor.edit_items(tuple(kept))
+        self.changed.emit()
+        return True
+
     @Slot()
     def refreshWorkspaces(self) -> None:
         if self.editor is not None:

@@ -1,4 +1,4 @@
-"""Small QML bridge for the fixed-target workspace execution experiment."""
+"""Small QML bridge for the isolated ordered workspace execution experiment."""
 
 from __future__ import annotations
 
@@ -58,12 +58,28 @@ class WorkspaceExecutionBridge(QObject):
         result = self.adapter.result if self.adapter else {}
         return int(result.get("process_id") or 0)
 
+    @Property("QVariantList", notify=changed)
+    def itemResults(self) -> list[dict]:
+        result = self.adapter.result if self.adapter else {}
+        return [dict(item) for item in result.get("item_results", ())]
+
     @Property(str, notify=changed)
     def resultSummary(self) -> str:
         result = self.adapter.result if self.adapter else {}
         if not result:
             return ""
+        if result.get("state") == "partial_success":
+            completed = sum(1 for item in result.get("item_results", ()) if item.get("state") == "completed")
+            failed = sum(1 for item in result.get("item_results", ()) if item.get("state") == "failed")
+            unresolved = sum(1 for item in result.get("item_results", ()) if item.get("state") == "unknown")
+            return (f"V1 已按顺序回读 {result.get('target_count')} 个目标："
+                    f"完成 {completed} 项、失败 {failed} 项、待核查 {unresolved} 项。没有自动重试。")
+        if result.get("state") == "unknown":
+            return "至少一个目标结果无法独立核实；整体保持未知并阻止重试。已确认项目仍按项显示。"
         if result.get("state") == "completed":
+            if result.get("target_count", 1) > 1:
+                return (f"V1 已独立核验全部 {result.get('target_count')} 个应用进程曾创建；"
+                        "当前运行状态逐项显示。进程创建不表示应用已完全加载。")
             if self.adapter and not self.adapter.process_status_known:
                 process_status = "当前进程状态无法核验"
             elif self.adapter and self.adapter.process_active:
@@ -84,6 +100,11 @@ class WorkspaceExecutionBridge(QObject):
                     f"{process_status}。这不表示应用正常启动；独立回读 "
                     f"{result.get('event_count')} 条任务事件、{result.get('audit_count')} 条相关审计。")
         if result.get("state") == "failed":
+            if result.get("target_count", 1) > 1:
+                failed = sum(1 for item in result.get("item_results", ()) if item.get("state") == "failed")
+                not_attempted = sum(1 for item in result.get("item_results", ()) if item.get("state") == "not_attempted")
+                return (f"V1 已回读 {failed} 项失败、{not_attempted} 项未尝试；"
+                        "没有显示为整体成功，也没有自动重试。")
             if result.get("process_created") is False:
                 return ("启动失败：V1 明确回读启动请求未提交，未创建目标进程。"
                         "任务和审计已核验；没有重试。")

@@ -1,8 +1,8 @@
-"""Explicitly selected, single-application registration for an isolated workspace lab.
+"""Explicitly selected application registration for an isolated workspace lab.
 
 The adapter owns no launch engine: V1 TaskService/ApplicationRegistry owns target
 registration and grants, while WorkspaceEditor owns the saved workspace model.
-Only a path returned by the explicit picker is inspected; no directory scan occurs.
+Only paths returned one at a time by the explicit picker are inspected; no directory scan occurs.
 """
 from __future__ import annotations
 
@@ -40,6 +40,9 @@ class UserSelectedApplicationAdapter:
         self._sha256 = ""
         self._target_id: int | None = None
         self._selected_name = ""
+        self._selected_conflict_id: int | None = None
+        self._registered_targets: dict[int, dict] = {}
+        self._canonical_targets: dict[str, int] = {}
         self._status = "仅检查用户在文件选择器中明确选中的一个本机 .exe；不会扫描目录。"
 
     def _assert_owner(self):
@@ -68,11 +71,57 @@ class UserSelectedApplicationAdapter:
 
     @property
     def registered(self) -> bool:
-        return self._target_id is not None and not self._unresolved
+        return (self._target_id is not None and self._target_id in self._registered_targets
+                and self._selected_conflict_id is None and not self._unresolved)
+
+    @property
+    def registered_targets(self) -> tuple[dict, ...]:
+        rows = []
+        for target_id, record in self._registered_targets.items():
+            facts = self._read_target_facts(target_id)
+            rows.append({
+                "target_id": int(target_id), "display_name": str(record["name"]),
+                "authorized": bool(facts and facts["grant"] and facts["target"]["enabled"]),
+                "available": bool(facts and facts["target"]["enabled"]),
+            })
+        return tuple(rows)
+
+    def select_registered_target(self, target_id: int) -> bool:
+        """Select a previously registered target without accepting a path from QML."""
+        self._assert_owner()
+        with self._lock:
+            if self._unresolved:
+                self._status = "存在未决登记或授权；不能切换已登记目标。"
+                return False
+            record = self._record(int(target_id))
+            if record is None:
+                self._status = "该目标不是本次隔离会话明确登记的应用。"
+                return False
+            try:
+                path, canonical, identity, digest = self._inspect_selected(str(record["path"]))
+                if (canonical != record["canonical"] or identity != record["identity"]
+                        or not secrets.compare_digest(digest, record["sha256"])):
+                    raise UserApplicationLabError("已登记目标身份或内容指纹已变化；拒绝选择。")
+                self._selected_path, self._canonical = path, canonical
+                self._identity, self._sha256 = identity, digest
+                self._target_id = int(target_id)
+                self._selected_name = str(record["name"])
+                self._selected_conflict_id = None
+                self._assert_registered_target(
+                    target_id=int(target_id), require_authorized=False, verify_content=False,
+                )
+                self._status = "已选择本次会话登记目标；其授权状态按当前 V1 事实显示。"
+                return True
+            except Exception as exc:
+                self._selected_conflict_id = int(target_id)
+                self._status = str(exc)[:200]
+                return False
 
     @property
     def authorized(self) -> bool:
-        facts = self._read_target_facts()
+        if not self.registered:
+            return False
+        facts = self._read_target_facts(self._target_id)
         return bool(facts and facts["target"]["enabled"] and facts["grant"] is True)
 
     @property
@@ -81,16 +130,18 @@ class UserSelectedApplicationAdapter:
 
     @property
     def can_register(self) -> bool:
-        return bool(self._selected_path and self._target_id is None and not self._unresolved and not self._closed)
+        return bool(self._selected_path and self._target_id is None and self._selected_conflict_id is None
+                    and not self._unresolved and not self._closed)
 
     @property
     def can_add_to_workspace(self) -> bool:
         if not self.registered or self._editor is None or self._editor.saved is None:
             return False
         if (self._editor.selected_workspace_id != self._fixture.get("workspace_id")
-                or self._editor.dirty or self._editor.stale):
+                or self._editor.stale or not self._editor.saved.enabled):
             return False
-        return not self._editor.selected_draft_items
+        return not any(x.target_type == "application" and int(x.target_id) == int(self._target_id)
+                       for x in self._editor.selected_draft_items)
 
     @property
     def can_authorize(self) -> bool:
@@ -98,10 +149,11 @@ class UserSelectedApplicationAdapter:
             return False
         saved = self._editor.saved
         if (self._editor.selected_workspace_id != self._fixture.get("workspace_id")
-                or self._editor.dirty or self._editor.stale or len(saved.items) != 1
-                or saved.items[0].target_id != self._target_id):
+                or self._editor.dirty or self._editor.stale
+                or not any(x.target_type == "application" and x.target_id == self._target_id
+                           for x in saved.items)):
             return False
-        facts = self._read_target_facts()
+        facts = self._read_target_facts(self._target_id)
         return bool(facts and not facts["target"]["enabled"] and facts["grant"] is False)
 
     @property
@@ -110,14 +162,14 @@ class UserSelectedApplicationAdapter:
             return False
         if self._plan is not None and bool(getattr(self._plan, "has_unresolved_plan", False)):
             return False
-        facts = self._read_target_facts()
+        facts = self._read_target_facts(self._target_id)
         return bool(facts and facts["target"]["enabled"] and facts["grant"] is True)
 
     def select_executable(self, value: str) -> bool:
         self._assert_owner()
         with self._lock:
-            if self._target_id is not None or self._unresolved:
-                self._status = "登记已开始或状态未决；不能替换当前目标。"
+            if self._unresolved:
+                self._status = "登记或授权状态未决；不能切换目标。"
                 return False
             try:
                 path, canonical, identity, digest = self._inspect_selected(value)
@@ -127,6 +179,28 @@ class UserSelectedApplicationAdapter:
             self._selected_path, self._canonical = path, canonical
             self._identity, self._sha256 = identity, digest
             self._selected_name = path.stem[:100]
+            self._selected_conflict_id = None
+            existing_id = self._canonical_targets.get(canonical)
+            if existing_id is not None:
+                record = self._registered_targets[existing_id]
+                self._target_id = int(existing_id)
+                self._selected_name = str(record["name"])
+                if record["identity"] != identity or not secrets.compare_digest(record["sha256"], digest):
+                    self._selected_conflict_id = int(existing_id)
+                    self._status = "所选路径已登记为不同文件身份；旧身份保留，本次选择不能重新登记。"
+                    return False
+                self._status = "已重新选择当前会话中登记的目标；请按其现有授权状态继续。"
+                return True
+            rows = self._store.connection.execute(
+                "SELECT id FROM application_targets WHERE canonical_path=? ORDER BY id LIMIT 2",
+                (canonical,),
+            ).fetchall()
+            if rows:
+                self._selected_conflict_id = int(rows[0]["id"])
+                self._target_id = int(rows[0]["id"])
+                self._status = "所选路径已存在于隔离登记表，但不属于本次明确登记链；拒绝接管其身份。"
+                return False
+            self._target_id = None
             self._status = "已核对一个明确选中的本机 .exe。登记只建立目标记录，不保留启动授权。"
             return True
 
@@ -247,21 +321,34 @@ class UserSelectedApplicationAdapter:
                     digest.update(block)
         return digest.hexdigest()
 
-    def validate_file_fingerprint(self) -> bool:
+    def _record(self, target_id: int | None = None) -> dict | None:
+        target_id = self._target_id if target_id is None else int(target_id)
+        return self._registered_targets.get(target_id) if target_id is not None else None
+
+    def validate_file_fingerprint(self, target_id: int | None = None) -> bool:
         """File-only recheck safe for the launch worker; no SQLite access."""
         with self._lock:
-            if not self._selected_path or not self._canonical or not self._sha256:
+            record = self._record(target_id)
+            path = record["path"] if record else self._selected_path
+            canonical = record["canonical"] if record else self._canonical
+            identity = record["identity"] if record else self._identity
+            expected_hash = record["sha256"] if record else self._sha256
+            if not path or not canonical or not expected_hash:
                 return False
             try:
-                current = self._hash_pinned_file(self._selected_path, self._canonical, self._identity)
-                return secrets.compare_digest(current, self._sha256)
+                current = self._hash_pinned_file(path, canonical, identity)
+                return secrets.compare_digest(current, expected_hash)
             except Exception:
                 return False
 
-    def pin_file_for_launch(self):
-        if not self._selected_path:
+    def pin_file_for_launch(self, target_id: int | None = None):
+        record = self._record(target_id)
+        path = record["path"] if record else self._selected_path
+        canonical = record["canonical"] if record else self._canonical
+        identity = record["identity"] if record else self._identity
+        if not path:
             raise UserApplicationLabError("没有已登记的所选应用。")
-        return self._pinned_file(self._selected_path, self._canonical, self._identity)
+        return self._pinned_file(path, canonical, identity)
 
     def register_selected(self) -> bool:
         self._assert_owner()
@@ -296,6 +383,20 @@ class UserSelectedApplicationAdapter:
                     self._status = "V1 登记回读无法证明目标处于未授权状态；登记保持 UNKNOWN，禁止启动。"
                     return False
                 self._target_id = target_id
+                record = {
+                    "target_id": target_id, "path": self._selected_path,
+                    "canonical": self._canonical, "identity": dict(self._identity),
+                    "sha256": self._sha256, "name": self._selected_name,
+                }
+                self._registered_targets[target_id] = record
+                self._canonical_targets[self._canonical] = target_id
+                with self._store.connection:
+                    self._store.connection.execute(
+                        "UPDATE v2_selected_app_targets SET target_id=?, registration_pending=0 "
+                        "WHERE canonical_path=? AND executable_path=? AND file_identity_json=?",
+                        (target_id, self._canonical, str(self._selected_path),
+                         json.dumps(self._identity, sort_keys=True)),
+                    )
                 self._fixture.update({
                     "user_selected": True,
                     "workspace_id": str(self._fixture["workspace_id"]),
@@ -306,50 +407,81 @@ class UserSelectedApplicationAdapter:
                     "sha256": self._sha256,
                     "root": self._root,
                 })
-                self._status = "V1 已登记并独立回读；权限当前为未授权。请先加入工作空间并保存。"
+                self._status = "V1 已登记并独立回读；权限当前为未授权。请将此目标加入工作空间并保存。"
                 return True
             except Exception as exc:
                 self._status = str(exc)[:200]
                 return False
 
-    def _assert_file_unchanged(self):
-        if not self._selected_path:
+    def _assert_file_unchanged(self, target_id: int | None = None):
+        record = self._record(target_id)
+        path = record["path"] if record else self._selected_path
+        canonical = record["canonical"] if record else self._canonical
+        identity = record["identity"] if record else self._identity
+        expected_hash = record["sha256"] if record else self._sha256
+        if not path:
             raise UserApplicationLabError("没有已选择的本机 .exe。")
-        digest = self._hash_pinned_file(self._selected_path, self._canonical, self._identity)
-        if not secrets.compare_digest(digest, self._sha256):
+        digest = self._hash_pinned_file(path, canonical, identity)
+        if not secrets.compare_digest(digest, expected_hash):
             raise UserApplicationLabError("所选应用内容指纹已变化；请重新选择，未执行启动。")
 
     def _install_target_guard(self):
         connection = self._store.connection
         if connection.in_transaction:
             raise UserApplicationLabError("隔离数据库事务状态不明；登记入口保持阻断。")
-        existing = connection.execute("SELECT COUNT(*) FROM application_targets").fetchone()[0]
-        if int(existing) != 0:
-            raise UserApplicationLabError("隔离数据库已有其他应用目标；拒绝把用户应用加入此会话。")
-        quote = lambda value: str(connection.execute("SELECT quote(?)", (value,)).fetchone()[0])
-        path, canonical = quote(str(self._selected_path)), quote(self._canonical)
-        identity = quote(json.dumps(self._identity, sort_keys=True))
-        statements = {
-            "user_app_target_insert_guard": f"""CREATE TRIGGER user_app_target_insert_guard
-                BEFORE INSERT ON application_targets
-                WHEN NEW.executable_path != {path} OR NEW.canonical_path != {canonical}
-                  OR NEW.file_identity_json != {identity}
-                BEGIN SELECT RAISE(ABORT, 'user-selected app identity is not allowlisted'); END""",
-            "user_app_target_identity_guard": f"""CREATE TRIGGER user_app_target_identity_guard
-                BEFORE UPDATE OF id, executable_path, canonical_path, file_identity_json ON application_targets
-                WHEN OLD.executable_path = {path} OR OLD.canonical_path = {canonical}
-                BEGIN SELECT RAISE(ABORT, 'user-selected app identity is immutable'); END""",
-            "user_app_target_delete_guard": f"""CREATE TRIGGER user_app_target_delete_guard
-                BEFORE DELETE ON application_targets
-                WHEN OLD.executable_path = {path} OR OLD.canonical_path = {canonical}
-                BEGIN SELECT RAISE(ABORT, 'user-selected app target is retained for audit'); END""",
-        }
-        names = {str(row[0]) for row in connection.execute("SELECT name FROM sqlite_master WHERE type='trigger'")}
-        if names.intersection(statements):
-            raise UserApplicationLabError("应用身份保护已存在但来源无法核验；拒绝写入。")
+        existing = connection.execute("SELECT name FROM sqlite_master WHERE type='table' "
+                                       "AND name='v2_selected_app_targets'").fetchone()
+        names = {str(row[0]) for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='trigger'")}
+        required = {"user_app_target_insert_guard", "user_app_target_identity_guard",
+                    "user_app_target_delete_guard"}
+        if existing is None and names.intersection(required):
+            raise UserApplicationLabError("应用身份保护不完整；拒绝登记。")
+        if existing is None:
+            existing_targets = connection.execute("SELECT COUNT(*) FROM application_targets").fetchone()[0]
+            if int(existing_targets) != 0:
+                raise UserApplicationLabError("隔离数据库已有未由本次用户选择建立的应用目标；拒绝接管。")
+            with connection:
+                connection.execute("""CREATE TABLE v2_selected_app_targets (
+                    target_id INTEGER UNIQUE, executable_path TEXT NOT NULL UNIQUE,
+                    canonical_path TEXT PRIMARY KEY, file_identity_json TEXT NOT NULL,
+                    sha256 TEXT NOT NULL, registration_pending INTEGER NOT NULL CHECK(registration_pending IN (0,1)))""")
+                connection.execute("""CREATE TRIGGER user_app_target_insert_guard
+                    BEFORE INSERT ON application_targets
+                    WHEN NOT EXISTS (SELECT 1 FROM v2_selected_app_targets a
+                        WHERE a.registration_pending=1 AND a.executable_path=NEW.executable_path
+                          AND a.canonical_path=NEW.canonical_path
+                          AND a.file_identity_json=NEW.file_identity_json)
+                    BEGIN SELECT RAISE(ABORT, 'user-selected app identity is not allowlisted'); END""")
+                connection.execute("""CREATE TRIGGER user_app_target_identity_guard
+                    BEFORE UPDATE OF id, executable_path, canonical_path, file_identity_json ON application_targets
+                    WHEN EXISTS (SELECT 1 FROM v2_selected_app_targets a WHERE a.target_id=OLD.id)
+                    BEGIN SELECT RAISE(ABORT, 'user-selected app identity is immutable'); END""")
+                connection.execute("""CREATE TRIGGER user_app_target_delete_guard
+                    BEFORE DELETE ON application_targets
+                    WHEN EXISTS (SELECT 1 FROM v2_selected_app_targets a WHERE a.target_id=OLD.id)
+                    BEGIN SELECT RAISE(ABORT, 'user-selected app target is retained for audit'); END""")
+        elif names.intersection(required) != required:
+            raise UserApplicationLabError("应用身份保护不完整；拒绝登记。")
+        row = connection.execute(
+            "SELECT target_id, executable_path, file_identity_json, sha256, registration_pending "
+            "FROM v2_selected_app_targets WHERE canonical_path=?", (self._canonical,),
+        ).fetchone()
+        identity_json = json.dumps(self._identity, sort_keys=True)
+        if row is not None:
+            if (row["target_id"] is not None or not bool(row["registration_pending"])
+                    or str(row["executable_path"]) != str(self._selected_path)
+                    or str(row["file_identity_json"]) != identity_json
+                    or not secrets.compare_digest(str(row["sha256"]), self._sha256)):
+                raise UserApplicationLabError("所选目标已绑定其他登记事实；拒绝重复登记。")
+            return
         with connection:
-            for statement in statements.values():
-                connection.execute(statement)
+            connection.execute(
+                "INSERT INTO v2_selected_app_targets"
+                "(executable_path, canonical_path, file_identity_json, sha256, registration_pending) "
+                "VALUES (?, ?, ?, ?, 1)",
+                (str(self._selected_path), self._canonical, identity_json, self._sha256),
+            )
 
     def _find_exact_target_id(self) -> int | None:
         rows = self._store.connection.execute(
@@ -368,12 +500,27 @@ class UserSelectedApplicationAdapter:
         expected = self._target_id if target_id is None else target_id
         if expected is None:
             return None
+        record = self._record(int(expected))
+        if record is not None:
+            executable_path = str(record["path"])
+            canonical_path = str(record["canonical"])
+            identity = dict(record["identity"])
+            identity_json = json.dumps(identity, sort_keys=True)
+            expected_sha = str(record["sha256"])
+        elif self._target_id == int(expected) or self._target_id is None:
+            executable_path = str(self._selected_path or "")
+            canonical_path = self._canonical
+            identity = dict(self._identity)
+            identity_json = json.dumps(identity, sort_keys=True)
+            expected_sha = self._sha256
+        else:
+            return None
         from super_brain.storage import LocalStore
         reader = LocalStore(self._database_path)
         try:
             rows = reader.connection.execute(
                 "SELECT id, display_name, executable_path, canonical_path, file_identity_json, enabled "
-                "FROM application_targets WHERE canonical_path=? ORDER BY id LIMIT 2", (self._canonical,),
+                "FROM application_targets WHERE id=? ORDER BY id LIMIT 2", (int(expected),),
             ).fetchall()
             grants = reader.connection.execute(
                 "SELECT id, enabled, updated_at_utc FROM permission_grants "
@@ -386,12 +533,31 @@ class UserSelectedApplicationAdapter:
                 "AND action='application_grant_changed' ORDER BY id DESC LIMIT 1",
                 (int(expected),),
             ).fetchone()
-            if len(rows) != 1 or int(rows[0]["id"]) != int(expected):
+            binding = reader.connection.execute(
+                "SELECT target_id, executable_path, canonical_path, file_identity_json, sha256, registration_pending "
+                "FROM v2_selected_app_targets WHERE target_id=? OR canonical_path=? ORDER BY canonical_path LIMIT 2",
+                (int(expected), canonical_path),
+            ).fetchall()
+            if len(rows) != 1 or int(rows[0]["id"]) != int(expected) or len(binding) != 1:
                 return None
             row = dict(rows[0])
-            if (str(row["executable_path"]) != str(self._selected_path)
-                    or str(row["canonical_path"]) != self._canonical
-                    or json.loads(str(row["file_identity_json"])) != self._identity
+            binding_matches_target = (
+                (int(binding[0]["target_id"] or -1) == int(expected)
+                 and not bool(binding[0]["registration_pending"]))
+                or (binding[0]["target_id"] is None and bool(binding[0]["registration_pending"])
+                    and str(binding[0]["executable_path"]) == executable_path
+                    and str(binding[0]["canonical_path"]) == canonical_path
+                    and json.loads(str(binding[0]["file_identity_json"])) == identity
+                    and secrets.compare_digest(str(binding[0]["sha256"]), expected_sha))
+            )
+            if (str(row["executable_path"]) != executable_path
+                    or str(row["canonical_path"]) != canonical_path
+                    or json.loads(str(row["file_identity_json"])) != identity
+                    or not binding_matches_target
+                    or str(binding[0]["executable_path"]) != executable_path
+                    or str(binding[0]["canonical_path"]) != canonical_path
+                    or json.loads(str(binding[0]["file_identity_json"])) != identity
+                    or not secrets.compare_digest(str(binding[0]["sha256"]), expected_sha)
                     or len(grants) != 1 or grant_audit is None
                     or bool(grants[0]["enabled"]) != (str(grant_audit["decision"]) == "granted")
                     or str(grants[0]["updated_at_utc"]) != str(grant_audit["occurred_at_utc"])):
@@ -424,14 +590,22 @@ class UserSelectedApplicationAdapter:
                 self._status = "请选择专用隔离工作空间并解决草稿、版本或未决状态。"
                 return False
             try:
-                self._assert_registered_target(require_authorized=False)
+                self._assert_registered_target(target_id=int(self._target_id), require_authorized=False)
                 from domain.workspace_core import WorkspaceTargetView
-                self._editor.edit_items((WorkspaceTargetView(
+                from super_brain.automation import WorkspaceService
+                current_items = tuple(self._editor.selected_draft_items)
+                if len(current_items) >= int(WorkspaceService.MAX_ITEMS):
+                    self._status = "已达到 V1 工作空间目标数量上限；没有修改草稿。"
+                    return False
+                self._editor.edit_items(current_items + (WorkspaceTargetView(
                     "application", int(self._target_id), self._selected_name,
                     False, "disabled",
                 ),))
-                self._status = "所选应用已加入工作空间草稿；尚未保存、授权或启动。"
+                self._status = f"已按顺序将第 {len(current_items) + 1} 个应用加入工作空间草稿；尚未保存、授权或启动。"
                 return True
+            except UserApplicationLabError as exc:
+                self._status = str(exc)[:200]
+                return False
             except Exception:
                 self._status = "应用身份无法复核；没有加入工作空间草稿。"
                 return False
@@ -439,7 +613,8 @@ class UserSelectedApplicationAdapter:
     def authorize_selected_target(self) -> bool:
         self._assert_owner()
         with self._lock:
-            if not self.can_authorize or not self._assert_registered_target(require_authorized=False):
+            if not self.can_authorize or not self._assert_registered_target(
+                    target_id=int(self._target_id), require_authorized=False):
                 self._status = "仅在目标已加入并保存到当前隔离工作空间后，才能单独确认启动授权。"
                 return False
             target_id = int(self._target_id)
@@ -485,20 +660,23 @@ class UserSelectedApplicationAdapter:
             self._status = "撤权结果未能核实；UNKNOWN，禁止新操作。"
             return False
 
-    def _assert_registered_target(self, *, require_authorized: bool, verify_content: bool = True) -> bool:
-        if not self._target_id or (verify_content and not self.validate_file_fingerprint()):
+    def _assert_registered_target(self, *, require_authorized: bool, verify_content: bool = True,
+                                  target_id: int | None = None) -> bool:
+        target_id = self._target_id if target_id is None else int(target_id)
+        record = self._record(target_id)
+        if record is None or (verify_content and not self.validate_file_fingerprint(target_id)):
             raise UserApplicationLabError("应用文件身份或内容指纹已变化；拒绝继续。")
         from super_brain.applications import inspect_executable
-        path, canonical, identity = inspect_executable(self._selected_path)
-        if (str(path) != str(self._selected_path) or canonical != self._canonical
-                or identity != self._identity):
+        path, canonical, identity = inspect_executable(record["path"])
+        if (str(path) != str(record["path"]) or canonical != record["canonical"]
+                or identity != record["identity"]):
             raise UserApplicationLabError("应用规范路径或 V1 文件身份发生变化。")
-        target = self._store.get_application_target(int(self._target_id))
-        if (target is None or str(target["executable_path"]) != str(self._selected_path)
-                or str(target["canonical_path"]) != self._canonical
-                or json.loads(str(target["file_identity_json"])) != self._identity):
+        target = self._store.get_application_target(target_id)
+        if (target is None or str(target["executable_path"]) != str(record["path"])
+                or str(target["canonical_path"]) != record["canonical"]
+                or json.loads(str(target["file_identity_json"])) != record["identity"]):
             raise UserApplicationLabError("隔离 SQLite 中的应用身份与当前所选文件不一致。")
-        facts = self._read_target_facts(int(self._target_id))
+        facts = self._read_target_facts(target_id)
         if not facts or (require_authorized and (not facts["target"]["enabled"] or not facts["grant"])):
             raise UserApplicationLabError("隔离 SQLite 中的目标权限状态无法证明。")
         return True
@@ -509,10 +687,11 @@ class UserSelectedApplicationAdapter:
                 or self._editor.dirty or self._editor.stale):
             raise UserApplicationLabError("当前不是已保存且无草稿的专用隔离工作空间。")
         snapshot = self._editor.repository.get_workspace(self._fixture["workspace_id"])
-        if snapshot != self._editor.saved or len(snapshot.items) != 1:
+        if snapshot != self._editor.saved or not snapshot.items:
             raise UserApplicationLabError("工作空间保存版本或目标数量无法核验。")
-        if snapshot.items[0].target_id != self._target_id or snapshot.items[0].target_type != "application":
-            raise UserApplicationLabError("保存工作空间没有绑定当前唯一目标。")
+        if any(item.target_type != "application" or int(item.target_id) not in self._registered_targets
+               for item in snapshot.items):
+            raise UserApplicationLabError("工作空间含有未由本实验登记的应用目标。")
 
     def recheck(self) -> bool:
         self._assert_owner()
@@ -535,6 +714,20 @@ class UserSelectedApplicationAdapter:
                 return False
             self._target_id = int(target_id)
             if self._unknown_operation == "register":
+                record = {
+                    "target_id": int(target_id), "path": self._selected_path,
+                    "canonical": self._canonical, "identity": dict(self._identity),
+                    "sha256": self._sha256, "name": self._selected_name,
+                }
+                self._registered_targets[int(target_id)] = record
+                self._canonical_targets[self._canonical] = int(target_id)
+                with self._store.connection:
+                    self._store.connection.execute(
+                        "UPDATE v2_selected_app_targets SET target_id=?, registration_pending=0 "
+                        "WHERE canonical_path=? AND executable_path=? AND file_identity_json=?",
+                        (int(target_id), self._canonical, str(self._selected_path),
+                         json.dumps(self._identity, sort_keys=True)),
+                    )
                 self._fixture.update({
                     "user_selected": True, "target_id": int(target_id),
                     "executable_path": str(self._selected_path),

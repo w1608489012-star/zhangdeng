@@ -14,7 +14,7 @@ Item {
         ? workspaceExecution
         : ({ enabled: false, state: "disabled", status: "当前模式没有工作空间启动能力。",
              canPrepare: false, canRequestConfirmation: false, canRecheck: false,
-             processActive: false, processId: 0, resultSummary: "", closePrompt: "" })
+             processActive: false, processId: 0, itemResults: [], resultSummary: "", closePrompt: "" })
 
     function stateLabel(state) {
         switch (state) {
@@ -33,6 +33,7 @@ Item {
         case "execution_running": return "正在启动"
         case "execution_completed": return "已启动并核验"
         case "execution_partial_success": return "部分成功"
+        case "partial_success": return "部分成功"
         case "execution_failed": return "失败"
         case "execution_cancelled": return "已取消"
         case "execution_unknown": return "未知状态，需核查"
@@ -296,32 +297,63 @@ Item {
                         }
 
                         Label {
-                            text: "已登记目标（只读）"
+                            text: workspaceCore.userApplicationLabEnabled ? "工作空间目标顺序（草稿）" : "已登记目标（只读）"
                             color: Theme.Palette.textBody
                             font.pixelSize: 11
                         }
                         Repeater {
-                            model: workspaceCore.items
+                            model: workspaceCore.userApplicationLabEnabled
+                                ? workspaceCore.draftItems : workspaceCore.items
                             delegate: Rectangle {
                                 required property var modelData
+                                required property int index
                                 Layout.fillWidth: true
-                                implicitHeight: coreTargetLabel.implicitHeight + 18
+                                implicitHeight: workspaceCore.userApplicationLabEnabled ? 72 : coreTargetLabel.implicitHeight + 18
                                 radius: 8
                                 color: Theme.Palette.surfaceSoft
                                 border.color: Theme.Palette.borderSubtle
-                                Label {
-                                    id: coreTargetLabel
-                                    objectName: "coreTarget_" + modelData.target_type + "_" + modelData.target_id
+                                RowLayout {
                                     anchors.fill: parent
-                                    anchors.margins: 9
-                                    text: modelData.display_name + " · " + modelData.target_type
-                                        + " #" + modelData.target_id + " · "
-                                        + (modelData.state === "available" ? "可用"
-                                            : modelData.state === "missing" ? "缺失" : "已停用")
-                                    color: Theme.Palette.dataSoft
-                                    font.pixelSize: 10
-                                    wrapMode: Text.Wrap
-                                    verticalAlignment: Text.AlignVCenter
+                                    anchors.margins: 8
+                                    spacing: 6
+                                    Label {
+                                        id: coreTargetLabel
+                                        objectName: "coreTarget_" + modelData.target_type + "_" + modelData.target_id
+                                        Layout.fillWidth: true
+                                        text: (workspaceCore.userApplicationLabEnabled ? (index + 1) + ". " : "")
+                                            + modelData.display_name + " · " + modelData.target_type
+                                            + " #" + modelData.target_id + " · "
+                                            + (modelData.state === "available" ? "可用"
+                                                : modelData.state === "missing" ? "缺失" : "已停用")
+                                        color: Theme.Palette.dataSoft
+                                        font.pixelSize: 10
+                                        wrapMode: Text.Wrap
+                                        verticalAlignment: Text.AlignVCenter
+                                    }
+                                    Button {
+                                        objectName: "moveWorkspaceTargetUp_" + modelData.target_id
+                                        visible: workspaceCore.userApplicationLabEnabled
+                                            && modelData.target_type === "application"
+                                        text: "上移"
+                                        enabled: index > 0 && !workspaceCore.stale
+                                        onClicked: workspaceCore.moveDraftTarget(modelData.target_id, -1)
+                                    }
+                                    Button {
+                                        objectName: "moveWorkspaceTargetDown_" + modelData.target_id
+                                        visible: workspaceCore.userApplicationLabEnabled
+                                            && modelData.target_type === "application"
+                                        text: "下移"
+                                        enabled: index < workspaceCore.draftItems.length - 1 && !workspaceCore.stale
+                                        onClicked: workspaceCore.moveDraftTarget(modelData.target_id, 1)
+                                    }
+                                    Button {
+                                        objectName: "removeWorkspaceTarget_" + modelData.target_id
+                                        visible: workspaceCore.userApplicationLabEnabled
+                                            && modelData.target_type === "application"
+                                        text: "移除"
+                                        enabled: !workspaceCore.stale
+                                        onClicked: workspaceCore.removeDraftTarget(modelData.target_id)
+                                    }
                                 }
                             }
                         }
@@ -536,14 +568,14 @@ Item {
                         objectName: "userSelectedApplicationCard"
                         visible: workspaceUserApplication.enabled && workspaceCore.userApplicationLabEnabled
                         Layout.fillWidth: true
-                        title: "登记一个本机应用"
-                        subtitle: "只处理你在选择器中选中的单个 .exe；不扫描、不接受命令参数。"
+                        title: "登记本机应用"
+                        subtitle: "逐个选择并登记 .exe；支持多个目标，但不扫描、不接受命令参数。"
 
                         StatusNotice {
                             objectName: "userSelectedApplicationRiskNotice"
                             Layout.fillWidth: true
                             warning: true
-                            text: "此隔离实验允许在明确确认后真实启动所选应用。应用登记与启动权限分开；授权后仍需保存工作空间、核对预览并再次确认本次启动。仅读取所选 .exe 的身份与内容指纹。"
+                            text: "此隔离实验允许在明确确认后按工作空间顺序真实启动所选应用。每个目标需单独登记与授权，之后还需对完整计划再次确认。仅读取所选 .exe 的身份与内容指纹。"
                         }
 
                         Label {
@@ -563,14 +595,47 @@ Item {
                             text: workspaceUserApplication.status
                         }
 
+                        Repeater {
+                            objectName: "registeredWorkspaceApplications"
+                            model: workspaceUserApplication.registeredTargets
+                            delegate: Rectangle {
+                                required property var modelData
+                                Layout.fillWidth: true
+                                implicitHeight: 54
+                                radius: 8
+                                color: Theme.Palette.surfaceSoft
+                                border.color: modelData.target_id === workspaceUserApplication.selectedTargetId
+                                    ? Theme.Palette.borderAccent : Theme.Palette.borderSubtle
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.margins: 8
+                                    Label {
+                                        Layout.fillWidth: true
+                                        text: modelData.display_name + " · #" + modelData.target_id + " · "
+                                            + (modelData.authorized ? "已单独授权" : "尚未授权")
+                                        color: Theme.Palette.textBody
+                                        font.pixelSize: 11
+                                        wrapMode: Text.Wrap
+                                    }
+                                    Button {
+                                        objectName: "selectRegisteredWorkspaceApplication_" + modelData.target_id
+                                        text: modelData.target_id === workspaceUserApplication.selectedTargetId
+                                            ? "当前目标" : "选择"
+                                        enabled: modelData.target_id !== workspaceUserApplication.selectedTargetId
+                                            && !workspaceUserApplication.unresolved
+                                        onClicked: workspaceUserApplication.selectRegisteredTarget(modelData.target_id)
+                                    }
+                                }
+                            }
+                        }
+
                         Flow {
                             Layout.fillWidth: true
                             spacing: 8
                             Button {
                                 objectName: "chooseUserApplicationExecutable"
                                 text: "选择 .exe 文件"
-                                enabled: !workspaceUserApplication.registered
-                                    && !workspaceUserApplication.unresolved
+                                enabled: !workspaceUserApplication.unresolved
                                 onClicked: userApplicationFileDialog.open()
                             }
                             Button {
@@ -626,7 +691,7 @@ Item {
                         visible: root.executionLab.enabled
                         Layout.fillWidth: true
                         title: workspaceCore.userApplicationLabEnabled
-                            ? "单个本机应用启动" : "固定测试目标启动"
+                            ? "多应用工作空间启动" : "固定测试目标启动"
                         subtitle: "仅限已保存的隔离工作空间 v" + workspaceCore.version
 
                         StatusNotice {
@@ -634,7 +699,7 @@ Item {
                             Layout.fillWidth: true
                             warning: true
                             text: workspaceCore.userApplicationLabEnabled
-                                ? "本模式可能真实启动用户明确选择的单个本机 .exe。必须先单独授权目标、保存工作空间、生成 V1 预检，再逐次明确授权本次启动；进程创建不代表应用已完全加载。不会启动其他目标、传入命令参数或打开目录。"
+                                ? "本模式会按工作空间保存顺序调用本地启动服务，可能真实启动多个明确选择的本机 .exe。每个目标需单独授权，并对完整列表再次确认；单项失败或结果未知不会自动重试或终止其他应用。进程创建不代表应用已完全加载。"
                                 : "本实验会真实创建一个固定、无害的本地测试进程。必须先保存配置、生成 V1 预检，再逐次明确授权。目标只运行约 10 秒后自然退出；不启动第三方应用、不执行命令、不打开文件夹。"
                         }
 
@@ -656,6 +721,34 @@ Item {
                                 ? Theme.Palette.successText : Theme.Palette.textBody
                             font.pixelSize: 11
                             wrapMode: Text.Wrap
+                        }
+
+                        Repeater {
+                            objectName: "workspaceExecutionItemResults"
+                            model: root.executionLab.itemResults
+                            delegate: Rectangle {
+                                required property var modelData
+                                Layout.fillWidth: true
+                                implicitHeight: itemResultText.implicitHeight + 18
+                                radius: 8
+                                color: Theme.Palette.surfaceSoft
+                                border.color: Theme.Palette.borderSubtle
+                                Label {
+                                    id: itemResultText
+                                    anchors.fill: parent
+                                    anchors.margins: 9
+                                    text: (Number(modelData.item_index) + 1) + ". " + modelData.display_name
+                                        + " · " + root.stateLabel(modelData.state)
+                                        + (modelData.process_created === true
+                                            ? (modelData.process_active === true ? " · 当前运行" : " · 已创建进程")
+                                            : modelData.process_created === false ? " · 未创建进程" : " · 需核查")
+                                    color: modelData.state === "completed"
+                                        ? Theme.Palette.successText : Theme.Palette.textBody
+                                    font.pixelSize: 11
+                                    wrapMode: Text.Wrap
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                            }
                         }
 
                         Flow {
