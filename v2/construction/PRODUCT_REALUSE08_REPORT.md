@@ -6,6 +6,8 @@
 - 分支：`v2-product-realuse08`
 - 施工父 Commit：`95864beed3153e868faea56e0eb156752e687dff`
 - 父 Tree：`9f42837d77ed42c475854932845512d6b497ca68`
+- 源码、测试、证据及报告初版提交：`b604c1be02f706ae235088ee575e35a3b27b7ecd`
+- 该提交 Tree：`2b06ff81d78fa202555f5cd0cc2043406b7c9c0e`
 - 回退锚点：上述父 Commit；本批不改 V1、不合并、不发布。
 - **程序性验收：PASS（限本报告列出的隔离测试范围）。真实 Windows 可见 GUI：NOT_RUN。**
 - 本地来源是无 `.git` 元数据的导出目录；原生 Git checkout、`git diff --check` 和 `git push` 为 **BLOCKED**。提交通过已连接的 GitHub API 建立独立分支并在提交后远端回读；不称作原生 Git push。
@@ -78,4 +80,4 @@
 - `v2/tools/evidence/` 下本报告引用的脱敏 RED、verify、run、collection 与 summary 证据
 - 本报告
 
-本报告的自引用提交 SHA 由远端分支 HEAD 元数据确定，最终完整 Commit 与 Tree 在交付摘要中给出；源码内容及其提交身份会在报告回填提交中列明。
+为避免报告试图自引用其自身提交，源码、测试和完整证据的提交与 Tree 记录在上方；随后仅报告最终远端回读结果会形成一次报告校订提交。校订后的最终分支 HEAD Commit 与 Tree 以交付摘要及 GitHub 分支元数据为准。
