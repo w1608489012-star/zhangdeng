@@ -1,0 +1,36 @@
+..........F.                                                             [100%]
+================================== FAILURES ===================================
+______ test_explicit_directory_revoke_clears_cache_and_both_permissions _______
+
+session = <test_product_realuse07.PersistentKnowledgeSession object at 0x000001365DE3B5F0>
+
+    def test_explicit_directory_revoke_clears_cache_and_both_permissions(session):
+        source = session.source_root / "directory-revoke.txt"
+        source.write_text("DirectoryRevokeNeedle synthetic only", encoding="utf-8")
+        before = (hashlib.sha256(source.read_bytes()).hexdigest(), source.stat().st_size, source.stat().st_mtime_ns)
+        key = session.register_and_grant_search()
+        session.allow_index_page(key)
+        directory_id = _authorize_and_index(session, key)
+        assert session.search_index("DirectoryRevokeNeedle") and session.knowledge.index_results
+    
+        preview = session.knowledge.preview_index_directory_revoke()
+        assert preview.get("token") and preview.get("clearsCache") is True
+        assert session.knowledge.confirm_index_directory_revoke(str(preview["token"]))
+        assert session.drain_index() is True, session.knowledge.status
+    
+        grant = session.store.file_directory_grant(
+            directory_id, "file.search", "filesystem.search",
+        )
+        assert grant is None or not bool(grant["enabled"])
+        assert session.knowledge.index_status["bodyAuthorized"] is False
+        assert session.knowledge.index_status["fileCount"] == 0
+        assert _private_counts(session.knowledge, directory_id)[1] == 0
+        assert session.knowledge.index_results == ()
+>       assert "缓存已核验清除" in str(session.knowledge.index_status["reason"])
+E       AssertionError: assert '缓存已核验清除' in '访问已阻止；该目录正文缓存已由回读核验清除。'
+E        +  where '访问已阻止；该目录正文缓存已由回读核验清除。' = str('访问已阻止；该目录正文缓存已由回读核验清除。')
+
+v2\app\tests\test_product_realuse07.py:363: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_product_realuse07.py::test_explicit_directory_revoke_clears_cache_and_both_permissions
+1 failed, 11 passed in 12.07s

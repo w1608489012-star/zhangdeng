@@ -86,12 +86,15 @@ class PersonalKnowledgeLabAdapter:
     is not a cross-process SQLite compare-and-swap guarantee.
     """
 
-    def __init__(self, service: Any, isolated_root: Path, main_database_path: Path, *, tasks=None):
+    def __init__(self, service: Any, isolated_root: Path, main_database_path: Path, *,
+                 tasks=None, persistent_mode: bool = False, directory_registry=None):
         self._service = service
         self._root = Path(isolated_root)
         self._main_path = Path(main_database_path)
         self._data_dir = self._root / "app-data" / "knowledge"
         self._database_path = self._data_dir / "personal-knowledge.sqlite3"
+        self._persistent_mode = bool(persistent_mode)
+        self._directory_registry = directory_registry
         self._owner_thread = threading.get_ident()
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="v2-knowledge")
         self._future: Future | None = None
@@ -122,6 +125,7 @@ class PersonalKnowledgeLabAdapter:
         self._index_roots: dict[str, Path] = {}
         self._index_root_identities: dict[str, tuple[int, int]] = {}
         self._index_directory_ids: dict[str, int] = {}
+        self._persistent_index_records: dict[str, dict[str, object]] = {}
         self._index_selected_alias = ""
         self._index_status: dict[str, object] = {
             "state": "disabled", "bodyAuthorized": False,
@@ -164,6 +168,81 @@ class PersonalKnowledgeLabAdapter:
         from super_brain.personal_knowledge import PersonalKnowledgeService
         service = PersonalKnowledgeService(main_path, data_dir)
         return cls(service, root, main_path, tasks=tasks)
+
+    @classmethod
+    def from_persistent_paths(
+        cls, isolated_root: Path, main_database_path: Path, *, tasks, directory_registry,
+    ) -> "PersonalKnowledgeLabAdapter":
+        """Open only this V2 private store; never reuse the main LocalStore file."""
+        root = Path(isolated_root)
+        main_path = Path(main_database_path)
+        data_dir = root / "app-data" / "knowledge"
+        cls._validate_owner_path(
+            root, main_path, data_dir, data_dir / "personal-knowledge.sqlite3",
+            allow_existing_database=True,
+        )
+        source = str(Path(__file__).resolve().parents[3] / "src")
+        import sys
+        if source not in sys.path:
+            sys.path.insert(0, source)
+        from super_brain.personal_knowledge import PersonalKnowledgeService
+        service = PersonalKnowledgeService(main_path, data_dir)
+        return cls(
+            service, root, main_path, tasks=tasks, persistent_mode=True,
+            directory_registry=directory_registry,
+        )
+
+    def _verify_existing_private_database(self) -> None:
+        """Validate the known V1 private schema read-only before restoring it."""
+        if not self._database_path.exists():
+            return
+        try:
+            uri = self._database_path.resolve(strict=True).as_uri() + "?mode=ro"
+            connection = sqlite3.connect(uri, uri=True, timeout=1.0)
+            try:
+                check = tuple(str(row[0]) for row in connection.execute("PRAGMA quick_check").fetchall())
+                version = int(connection.execute("PRAGMA user_version").fetchone()[0])
+                tables = {
+                    str(row[0]) for row in connection.execute(
+                        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+                    ).fetchall()
+                }
+                expected_columns = {
+                    "flash_notes": ("note_id", "title", "tags_json", "source_note", "body",
+                                    "created_at_utc", "updated_at_utc"),
+                    "directory_index_consents": (
+                        "directory_id", "canonical_path", "directory_identity_json", "state",
+                        "indexed_at_utc", "file_count", "text_bytes", "reason",
+                        "consent_recursive", "first_layer_audit_id",
+                    ),
+                    "indexed_text_files": (
+                        "directory_id", "relative_path", "file_name", "body", "identity_json",
+                        "file_size", "modified_ns", "indexed_at_utc",
+                    ),
+                }
+                if check != ("ok",) or version != 3 or tables != set(expected_columns):
+                    raise KnowledgeLabError(
+                        "private_database_untrusted",
+                        "私人资料库完整性或版本不受支持；原数据保留且写入已阻止。",
+                    )
+                for table, expected in expected_columns.items():
+                    columns = tuple(
+                        str(row[1]) for row in connection.execute(f"PRAGMA table_info({table})").fetchall()
+                    )
+                    if columns != expected:
+                        raise KnowledgeLabError(
+                            "private_database_untrusted",
+                            "私人资料库结构无法核验；原数据保留且写入已阻止。",
+                        )
+            finally:
+                connection.close()
+        except KnowledgeLabError:
+            raise
+        except (OSError, sqlite3.Error, ValueError):
+            raise KnowledgeLabError(
+                "private_database_untrusted",
+                "私人资料库无法只读核验；原数据保留且写入已阻止。",
+            ) from None
 
     @staticmethod
     def _is_reparse(info: os.stat_result) -> bool:
@@ -215,7 +294,10 @@ class PersonalKnowledgeLabAdapter:
             raise KnowledgeLabError("path_untrusted", "隔离存储身份检查失败；闪记保持停用。") from None
 
     def _prepare_private_directory(self) -> None:
-        self._validate_owner_path(self._root, self._main_path, self._data_dir, self._database_path)
+        self._validate_owner_path(
+            self._root, self._main_path, self._data_dir, self._database_path,
+            allow_existing_database=self._persistent_mode,
+        )
         try:
             for directory in (self._data_dir.parent, self._data_dir):
                 if not directory.exists():
@@ -223,9 +305,15 @@ class PersonalKnowledgeLabAdapter:
                 info = os.lstat(directory)
                 if not stat.S_ISDIR(info.st_mode) or self._is_reparse(info):
                     raise KnowledgeLabError("path_untrusted", "隔离存储目录身份检查失败；闪记保持停用。")
+            if self._persistent_mode and self._database_path.exists():
+                self._verify_existing_private_database()
+                self._capture_database_identity()
+                self._state = "ready"
+                self._status = "本机私人资料库已完成只读完整性核验；内容仅在明确打开相应功能时读取。"
+            else:
+                self._state = "not_initialized"
+                self._status = "私人闪记尚未初始化；浏览不会创建数据库。"
             self._assert_store_path()
-            self._state = "not_initialized"
-            self._status = "私人闪记尚未初始化；浏览不会创建数据库。"
         except KnowledgeLabError:
             self._state = "blocked"
             self._status = "隔离存储检查未通过；闪记保持停用。"
@@ -299,6 +387,81 @@ class PersonalKnowledgeLabAdapter:
             "fileCount": 0, "textBytes": 0,
             "reason": "已准备固定合成目录；尚未登记目录搜索权限或读取正文。",
         }
+
+    def attach_persistent_index_registry(self, tasks, directory_registry) -> None:
+        """Use only user-registered REALUSE06 directories and V1 search grants."""
+        self._assert_owner()
+        if (tasks is None or getattr(tasks, "store", None) is None
+                or directory_registry is None or directory_registry.tasks is not tasks
+                or directory_registry.store is not tasks.store):
+            raise KnowledgeLabError("owner_missing", "文件目录登记与搜索授权所有者不一致；正文索引保持停用。")
+        if self._index_roots or self._persistent_mode is False:
+            raise KnowledgeLabError("owner_conflict", "持久资料索引只能接入当前持久化文件目录登记。")
+        self._tasks = tasks
+        self._directory_registry = directory_registry
+        self._refresh_persistent_index_roots()
+        self._index_status = {
+            "state": "not_authorized", "bodyAuthorized": False,
+            "fileCount": 0, "textBytes": 0,
+            "reason": "仅显示文件工具中已登记的本机目录；目录搜索与正文读取需要分别授权。",
+        }
+
+    def _refresh_persistent_index_roots(self) -> None:
+        registry = self._directory_registry
+        if not self._persistent_mode or registry is None:
+            return
+        try:
+            records = registry.records()
+        except BaseException:
+            self._index_results.clear()
+            self._index_roots.clear()
+            self._index_root_identities.clear()
+            self._index_directory_ids.clear()
+            self._persistent_index_records.clear()
+            self._clear_index_intent()
+            self._index_generation += 1
+            self._index_status = {
+                "state": "blocked", "bodyAuthorized": False,
+                "fileCount": 0, "textBytes": 0,
+                "reason": "文件工具目录登记暂时无法核验；未读取正文。",
+            }
+            return
+        next_roots: dict[str, Path] = {}
+        next_identities: dict[str, tuple[int, int]] = {}
+        next_directory_ids: dict[str, int] = {}
+        next_records: dict[str, dict[str, object]] = {}
+        from super_brain.file_operations import DirectoryIdentity
+        for record in records:
+            key = str(record.get("key", ""))
+            identity = record.get("identity")
+            raw_path = record.get("canonical_path")
+            if not key or not isinstance(identity, DirectoryIdentity):
+                continue
+            if not isinstance(raw_path, str) or not raw_path:
+                continue
+            next_roots[key] = Path(raw_path)
+            next_identities[key] = (int(identity.device), int(identity.inode))
+            v1_id = record.get("v1_directory_id")
+            if isinstance(v1_id, int) and v1_id > 0:
+                next_directory_ids[key] = v1_id
+            next_records[key] = dict(record)
+        if self._index_selected_alias and self._index_selected_alias not in next_roots:
+            self._index_selected_alias = ""
+            self._index_results.clear()
+            self._index_query = ""
+            self._clear_index_intent()
+            self._index_generation += 1
+        if (self._index_roots != next_roots or self._index_root_identities != next_identities
+                or self._index_directory_ids != next_directory_ids
+                or self._persistent_index_records != next_records):
+            self._index_results.clear()
+            self._index_query = ""
+            self._clear_index_intent()
+            self._index_generation += 1
+        self._index_roots = next_roots
+        self._index_root_identities = next_identities
+        self._index_directory_ids = next_directory_ids
+        self._persistent_index_records = next_records
 
     @staticmethod
     def _sql_quote(value: str) -> str:
@@ -398,6 +561,15 @@ class PersonalKnowledgeLabAdapter:
             connection.close()
 
     def _expected_directory_identity_json(self, alias: str) -> str:
+        if self._persistent_mode:
+            record = self._persistent_index_records.get(alias)
+            if record is None and self._directory_registry is not None:
+                record = self._directory_registry.get(alias)
+            identity = record.get("identity") if isinstance(record, dict) else None
+            from super_brain.file_operations import DirectoryIdentity
+            if not isinstance(identity, DirectoryIdentity):
+                raise KnowledgeLabError("directory_unknown", "已登记目录身份无法核验；资料操作已阻止。")
+            return json.dumps(identity.as_dict(), sort_keys=True)
         identity = self._index_root_identities.get(alias)
         if identity is None:
             raise KnowledgeLabError("directory_unknown", "固定目录身份无法核验；资料操作已阻止。")
@@ -406,6 +578,30 @@ class PersonalKnowledgeLabAdapter:
         )
 
     def _validate_fixed_root(self, alias: str) -> Path:
+        if self._persistent_mode:
+            self._refresh_persistent_index_roots()
+            record = self._persistent_index_records.get(alias)
+            registry = self._directory_registry
+            if record is None or registry is None:
+                raise KnowledgeLabError("directory_unknown", "只能使用文件工具中已登记的本机目录。")
+            try:
+                root, identity = registry.validate_path_identity(record)
+                stored_identity = record.get("identity")
+                info = os.lstat(root)
+                if (stored_identity != identity or not stat.S_ISDIR(info.st_mode)
+                        or self._is_reparse(info)
+                        or (int(info.st_dev), int(info.st_ino)) != (identity.device, identity.inode)
+                        or root.resolve(strict=True) != root):
+                    raise KnowledgeLabError("directory_changed", "已登记目录身份已变化；索引已阻止。")
+                from super_brain.file_operations import validate_authorized_directory
+                canonical, verified = validate_authorized_directory(str(root))
+                if canonical != root or verified != identity:
+                    raise KnowledgeLabError("directory_changed", "已登记目录身份已变化；索引已阻止。")
+                return root
+            except KnowledgeLabError:
+                raise
+            except BaseException:
+                raise KnowledgeLabError("directory_changed", "已登记目录身份无法核验；索引已阻止。") from None
         root = self._index_roots.get(alias)
         if root is None:
             raise KnowledgeLabError("directory_unknown", "只能选择本次实验提供的固定合成目录。")
@@ -426,6 +622,29 @@ class PersonalKnowledgeLabAdapter:
             raise KnowledgeLabError("directory_changed", "合成目录身份无法核验；索引已阻止。") from None
 
     def _authorized_directory_id(self, alias: str) -> int | None:
+        if self._persistent_mode:
+            self._refresh_persistent_index_roots()
+            record = self._persistent_index_records.get(alias)
+            if (record is None or self._directory_registry is None or not bool(record.get("active"))
+                    or bool(record.get("requires_reauthorization"))):
+                return None
+            root = self._validate_fixed_root(alias)
+            directory_id = record.get("v1_directory_id")
+            if not isinstance(directory_id, int) or directory_id <= 0 or self._tasks is None:
+                return None
+            row = self._tasks.store.get_file_directory(directory_id)
+            canonical = str(root.resolve(strict=True))
+            if (row is None or str(row["canonical_path"]) != canonical
+                    or str(row["display_path"]) != canonical
+                    or str(row["directory_identity_json"]) != self._expected_directory_identity_json(alias)):
+                raise KnowledgeLabError("directory_changed", "目录权限身份已变化；资料内容未返回。")
+            if not bool(row["enabled"]):
+                return None
+            grant = self._tasks.store.file_directory_grant(directory_id, "file.search", "filesystem.search")
+            if grant is None or not bool(grant["enabled"]):
+                return None
+            self._index_directory_ids[alias] = directory_id
+            return directory_id
         directory_id = self._index_directory_ids.get(alias)
         if directory_id is None or self._tasks is None:
             return None
@@ -442,6 +661,22 @@ class PersonalKnowledgeLabAdapter:
         return directory_id
 
     def _index_directory_id_for_root(self, alias: str, root: Path) -> int | None:
+        if self._persistent_mode:
+            self._refresh_persistent_index_roots()
+            record = self._persistent_index_records.get(alias)
+            if record is None:
+                return None
+            directory_id = record.get("v1_directory_id")
+            if not isinstance(directory_id, int) or directory_id <= 0 or self._tasks is None:
+                return None
+            canonical = str(root.resolve(strict=True))
+            row = self._tasks.store.get_file_directory(directory_id)
+            if (row is None or str(row["canonical_path"]) != canonical
+                    or str(row["display_path"]) != canonical
+                    or str(row["directory_identity_json"]) != self._expected_directory_identity_json(alias)):
+                raise KnowledgeLabError("directory_changed", "目录数据库身份已变化；资料操作已阻止。")
+            self._index_directory_ids[alias] = directory_id
+            return directory_id
         directory_id = self._index_directory_ids.get(alias)
         if self._tasks is None:
             return directory_id
@@ -483,6 +718,8 @@ class PersonalKnowledgeLabAdapter:
 
     def _index_facts(self, alias: str) -> dict[str, object]:
         """Read fixed-root, permission and consent facts for a token or result."""
+        if self._persistent_mode:
+            self._refresh_persistent_index_roots()
         root = self._validate_fixed_root(alias)
         root_info = os.lstat(root)
         root_identity = (int(root_info.st_dev), int(root_info.st_ino))
@@ -517,8 +754,17 @@ class PersonalKnowledgeLabAdapter:
                         raise KnowledgeLabError(
                             "directory_permission", "目录登记包含不属于资料索引的权限；访问保持阻止。",
                         )
+                    registry_available = True
+                    if self._persistent_mode:
+                        record = self._persistent_index_records.get(alias)
+                        registry_available = bool(
+                            record and record.get("active")
+                            and not record.get("requires_reauthorization")
+                            and record.get("v1_directory_id") == directory_id
+                        )
                     directory_enabled = bool(
                         row and row["enabled"]
+                        and registry_available
                         and str(row["canonical_path"]) == str(root.resolve(strict=True))
                         and str(row["display_path"]) == str(root.resolve(strict=True))
                         and str(row["directory_identity_json"]) == self._expected_directory_identity_json(alias)
@@ -600,7 +846,14 @@ class PersonalKnowledgeLabAdapter:
             raise KnowledgeLabError(
                 "consent_mismatch", "V1 正文授权与隔离数据库事实不一致；正文访问保持阻止。",
             )
-        permission_version = (audit_version, directory_id, directory_enabled, grants)
+        registry_record = self._persistent_index_records.get(alias) if self._persistent_mode else None
+        registry_version = (
+            str(registry_record.get("key")), bool(registry_record.get("active")),
+            bool(registry_record.get("requires_reauthorization")),
+            registry_record.get("v1_directory_id"),
+            self._expected_directory_identity_json(alias),
+        ) if registry_record is not None else None
+        permission_version = (audit_version, directory_id, directory_enabled, grants, registry_version)
         private_identity = self._db_identity if store_exists else None
         auth_version = (
             alias, root_identity, permission_version, search_authorized, body_authorized,
@@ -671,13 +924,17 @@ class PersonalKnowledgeLabAdapter:
 
     def _new_index_intent(self, kind: str, operation: str, alias: str, **public) -> dict[str, object]:
         if (not self._index_view_active or not alias or alias != self._index_selected_alias):
-            raise KnowledgeLabError("intent_target", "请先选择操作对应的固定合成目录。")
+            raise KnowledgeLabError("intent_target", "请先选择本次操作对应的已登记或实验目录。")
         facts = self._index_facts(alias)
         self._clear_index_intent()
         watch, watch_version = self._open_private_watch()
         intent = {
             "token": secrets.token_urlsafe(32), "kind": kind, "alias": alias,
-            "label": {"research": "研究资料", "briefs": "项目摘录", "empty": "空目录演练"}[alias],
+            "label": (
+                str(self._persistent_index_records.get(alias, {}).get("display_name", "已登记目录"))
+                if self._persistent_mode else
+                {"research": "研究资料", "briefs": "项目摘录", "empty": "空目录演练"}[alias]
+            ),
             "operation": operation, "expiresAt": time.monotonic() + INDEX_INTENT_TTL_SECONDS,
             "_selection_generation": self._index_generation,
             "_root_identity": facts["root_identity"],
@@ -729,10 +986,43 @@ class PersonalKnowledgeLabAdapter:
 
     @property
     def index_enabled(self) -> bool:
-        return bool(self._tasks is not None and self._index_roots and not self._closed)
+        return bool(
+            self._tasks is not None and not self._closed
+            and ((self._persistent_mode and self._directory_registry is not None) or self._index_roots)
+        )
+
+    @property
+    def persistent_mode(self) -> bool:
+        return self._persistent_mode
 
     @property
     def index_directories(self) -> tuple[dict[str, object], ...]:
+        if self._persistent_mode:
+            self._refresh_persistent_index_roots()
+            rows = []
+            for key, record in self._persistent_index_records.items():
+                available = bool(record.get("active")) and not bool(record.get("requires_reauthorization"))
+                try:
+                    authorized = self._authorized_directory_id(key) is not None
+                except KnowledgeLabError:
+                    available = False
+                    authorized = False
+                recursive = False
+                directory_id = self._index_directory_ids.get(key)
+                if directory_id is not None and self._tasks is not None:
+                    grant = self._tasks.store.file_directory_grant(
+                        directory_id, "file.search", "filesystem.search",
+                    )
+                    recursive = bool(grant and grant["recursive"] and grant["enabled"])
+                rows.append({
+                    "key": key,
+                    "label": str(record.get("display_name", "本机目录")),
+                    "authorized": authorized,
+                    "recursive": recursive,
+                    "available": available,
+                    "reason": "" if available else "目录停用、需要重新授权或身份无法核验。",
+                })
+            return tuple(rows)
         labels = {"research": "研究资料", "briefs": "项目摘录", "empty": "空目录演练"}
         rows = []
         for alias, label in labels.items():
@@ -822,17 +1112,20 @@ class PersonalKnowledgeLabAdapter:
     def select_index_directory(self, alias: str) -> bool:
         self._assert_owner()
         self._assert_not_busy()
+        if self._persistent_mode:
+            self._refresh_persistent_index_roots()
         if not self._index_view_active:
-            self._status = "请先打开本地资料索引页，再选择合成目录。"
+            self._status = "请先打开本地资料索引页，再选择已登记目录。"
             return False
         if alias not in self._index_roots:
-            self._status = "只能选择本次实验提供的固定合成目录。"
+            self._status = ("只能选择文件工具中已登记的目录。" if self._persistent_mode
+                            else "只能选择本次实验提供的固定合成目录。")
             return False
         pending = self._index_unknown_operation
         if self._index_unresolved and pending and alias != pending.get("alias"):
             self._status = "原目录仍有未核验操作；已阻止切换，需回到原对象完成只读复核。"
             return False
-        if alias != self._index_selected_alias:
+        if alias != self._index_selected_alias or self._persistent_mode:
             self._clear_index_intent()
             self._index_generation += 1
             self._index_results.clear()
@@ -854,9 +1147,13 @@ class PersonalKnowledgeLabAdapter:
             self._index_status = {
                 "state": "not_authorized", "bodyAuthorized": False,
                 "fileCount": 0, "textBytes": 0,
-                "reason": "该固定目录尚未取得第一层搜索授权；不会读取目录内容。",
+                "reason": ("请先在文件工具中登记此目录并单独授予搜索权限；不会读取目录内容。"
+                           if self._persistent_mode else
+                           "该固定目录尚未取得第一层搜索授权；不会读取目录内容。"),
             }
-            self._status = "尚未授权目录搜索；此时不会读取文件名或正文。"
+            self._status = ("请先在文件工具中登记目录并授予目录搜索权限；此时不会读取文件名或正文。"
+                            if self._persistent_mode else
+                            "尚未授权目录搜索；此时不会读取文件名或正文。")
             return True
         return self.refresh_index_status()
 
@@ -868,6 +1165,9 @@ class PersonalKnowledgeLabAdapter:
             self._status = "请先打开本地资料索引页，再确认目录授权。"
             return {}
         if not self._require_fresh_index_status():
+            return {}
+        if self._persistent_mode:
+            self._status = "目录登记与第一层搜索权限由文件工具管理；本页只处理独立的正文读取同意。"
             return {}
         if self._closing_requested or alias not in self._index_roots:
             self._status = "只能对固定合成目录发起本次实验授权。"
@@ -892,6 +1192,10 @@ class PersonalKnowledgeLabAdapter:
         self._assert_owner()
         self._assert_not_busy()
         self._assert_mutation_allowed()
+        if self._persistent_mode:
+            self._clear_index_intent()
+            self._status = "持久目录搜索权限必须通过文件工具的登记与授权流程管理。"
+            return False
         if not self._index_view_active:
             self._clear_index_intent()
             self._status = "本地资料索引页已关闭；旧确认已失效。"
@@ -1053,9 +1357,13 @@ class PersonalKnowledgeLabAdapter:
         self._assert_owner()
         active = bool(active)
         if self._index_view_active == active:
+            if active and self._persistent_mode:
+                self._refresh_persistent_index_roots()
             return True
         self._index_view_active = active
         self._clear_index_intent()
+        if active and self._persistent_mode:
+            self._refresh_persistent_index_roots()
         if not active:
             self._index_results.clear()
             self._index_query = ""
@@ -1297,6 +1605,29 @@ class PersonalKnowledgeLabAdapter:
                     pass
             self._index_results.clear()
             self._index_query = ""
+            # Do not leave a previously true authorization badge visible after
+            # the first-layer directory grant or its identity has changed.
+            try:
+                current = self._index_facts(alias)
+                if not current["search_authorized"] or not current["body_authorized"]:
+                    cache_rows = int(current["cache_rows"])
+                    self._index_status = {
+                        "state": "not_authorized", "bodyAuthorized": False,
+                        "fileCount": cache_rows, "textBytes": 0,
+                        "reason": (
+                            "访问已阻止；"
+                            + (f"仍有 {cache_rows} 条旧索引缓存，尚未清除。" if cache_rows
+                               else "没有发现索引缓存。")
+                        ),
+                    }
+                    self._status = "目录或正文授权已失效；结果已隐藏，缓存事实已单独显示。"
+                    return False
+            except BaseException:
+                self._index_status = {
+                    "state": "blocked", "bodyAuthorized": False,
+                    "fileCount": int(self._index_status.get("fileCount", 0)), "textBytes": 0,
+                    "reason": "目录身份或授权无法核验；正文访问已阻止，当前缓存数量未知。",
+                }
             self._status = exc.public_message
             return False
         self._index_query = query
@@ -1430,9 +1761,14 @@ class PersonalKnowledgeLabAdapter:
             "reason": "目录撤权已提交；正文结果已隐藏，等待授权与缓存回读。",
         })
         try:
-            self._tasks.set_file_directory_grant(
-                directory_id, "file.search", "filesystem.search", False,
-            )
+            if self._persistent_mode:
+                if self._directory_registry is None or not self._directory_registry.revoke(
+                        alias, "filesystem.search"):
+                    raise KnowledgeLabError("directory_permission", "文件工具目录搜索撤权未能提交。")
+            else:
+                self._tasks.set_file_directory_grant(
+                    directory_id, "file.search", "filesystem.search", False,
+                )
             grant = self._tasks.store.file_directory_grant(
                 directory_id, "file.search", "filesystem.search",
             )
@@ -3166,6 +3502,10 @@ class PersonalKnowledgeLabAdapter:
         self._intent = None
         self._clear_intent = None
         self._clear_index_intent()
+        # A search/status job can retain a read-only authorization watch even
+        # after its Future has been consumed. Release it before the owner
+        # closes the shared database and removes a temporary session root.
+        self._clear_index_job_watch()
         self._index_results.clear()
         if self._abandoned_for_close:
             self._unknown_intent = None
@@ -3189,4 +3529,25 @@ def create_isolated_knowledge_adapter(workspace_core: Any) -> PersonalKnowledgeL
     )
     adapter.attach_fixed_index_lab(workspace_core.tasks)
     workspace_core.register_resource_closer(adapter.close)
+    return adapter
+
+
+def create_persistent_knowledge_adapter(workspace_core: Any, directory_registry) -> PersonalKnowledgeLabAdapter:
+    """Join notes/index to REALUSE04 without sharing its main business database."""
+    root = workspace_core.isolated_root
+    main_database_path = workspace_core.isolated_database_path
+    if (root is None or main_database_path is None or workspace_core.tasks is None
+            or directory_registry is None or directory_registry.tasks is not workspace_core.tasks
+            or directory_registry.store is not workspace_core.tasks.store):
+        raise KnowledgeLabError("owner_missing", "持久化文件登记或隔离资源不可用；私人资料功能保持停用。")
+    adapter = PersonalKnowledgeLabAdapter.from_persistent_paths(
+        root, main_database_path, tasks=workspace_core.tasks,
+        directory_registry=directory_registry,
+    )
+    try:
+        adapter.attach_persistent_index_registry(workspace_core.tasks, directory_registry)
+        workspace_core.register_resource_closer(adapter.close)
+    except BaseException:
+        adapter.close()
+        raise
     return adapter

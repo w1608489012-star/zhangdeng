@@ -1,0 +1,330 @@
+FF.FEF....FE                                                             [100%]
+=================================== ERRORS ====================================
+_ ERROR at teardown of test_file_registration_and_search_grant_do_not_authorize_private_body_read _
+
+path = '<WINDOWS_PATH>
+onexc = <function TemporaryDirectory._rmtree.<locals>.onexc at 0x0000027D0A4E2660>
+
+    def _rmtree_unsafe(path, onexc):
+        def onerror(err):
+            onexc(os.scandir, err.filename, err)
+        results = os.walk(path, topdown=False, onerror=onerror, followlinks=os._walk_symlinks_as_files)
+        for dirpath, dirnames, filenames in results:
+            for name in dirnames:
+                fullname = os.path.join(dirpath, name)
+                try:
+                    os.rmdir(fullname)
+                except OSError as err:
+                    onexc(os.rmdir, fullname, err)
+            for name in filenames:
+                fullname = os.path.join(dirpath, name)
+                try:
+>                   os.unlink(fullname)
+E                   PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+<WINDOWS_PATH> PermissionError
+
+During handling of the above exception, another exception occurred:
+
+    @pytest.fixture
+    def evidence_root():
+        EVIDENCE_ROOT.mkdir(parents=True, exist_ok=True)
+>       with tempfile.TemporaryDirectory(prefix="product-realuse07-", dir=EVIDENCE_ROOT) as value:
+
+v2\app\tests\test_product_realuse07.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<WINDOWS_PATH> in __exit__
+    self.cleanup()
+<WINDOWS_PATH> in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+<WINDOWS_PATH> in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+<WINDOWS_PATH> in rmtree
+    return _rmtree_unsafe(path, onexc)
+<WINDOWS_PATH> in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+func = <built-in function unlink>
+path = '<WINDOWS_PATH>
+exc = PermissionError(13, '另一个程序正在使用此文件，进程无法访问。')
+
+    def onexc(func, path, exc):
+        if isinstance(exc, PermissionError):
+            if repeated and path == name:
+                if ignore_errors:
+                    return
+                raise
+    
+            try:
+                if path != name:
+                    _resetperms(_os.path.dirname(path))
+                _resetperms(path)
+    
+                try:
+>                   _os.unlink(path)
+E                   PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+<WINDOWS_PATH> PermissionError
+_ ERROR at teardown of test_v1_index_search_keeps_source_unchanged_and_private_text_out_of_main_store _
+  + Exception Group Traceback (most recent call last):
+  |   File "<PYTHON_ENV>\Lib\site-packages\_pytest\runner.py", line 341, in from_call
+  |     result: Optional[TResult] = func()
+  |                                 ^^^^^^
+  |   File "<PYTHON_ENV>\Lib\site-packages\_pytest\runner.py", line 262, in <lambda>
+  |     lambda: ihook(item=item, **kwds), when=when, reraise=reraise
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_callers.py", line 53, in run_old_style_hookwrapper
+  |     return result.get_result()
+  |            ^^^^^^^^^^^^^^^^^^^
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_result.py", line 103, in get_result
+  |     raise exc.with_traceback(tb)
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_callers.py", line 38, in run_old_style_hookwrapper
+  |     res = yield
+  |           ^^^^^
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_callers.py", line 53, in run_old_style_hookwrapper
+  |     return result.get_result()
+  |            ^^^^^^^^^^^^^^^^^^^
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_result.py", line 103, in get_result
+  |     raise exc.with_traceback(tb)
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_callers.py", line 38, in run_old_style_hookwrapper
+  |     res = yield
+  |           ^^^^^
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_callers.py", line 53, in run_old_style_hookwrapper
+  |     return result.get_result()
+  |            ^^^^^^^^^^^^^^^^^^^
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_result.py", line 103, in get_result
+  |     raise exc.with_traceback(tb)
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_callers.py", line 38, in run_old_style_hookwrapper
+  |     res = yield
+  |           ^^^^^
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_callers.py", line 53, in run_old_style_hookwrapper
+  |     return result.get_result()
+  |            ^^^^^^^^^^^^^^^^^^^
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_result.py", line 103, in get_result
+  |     raise exc.with_traceback(tb)
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_callers.py", line 38, in run_old_style_hookwrapper
+  |     res = yield
+  |           ^^^^^
+  |   File "<PYTHON_ENV>\Lib\site-packages\pluggy\_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "<PYTHON_ENV>\Lib\site-packages\_pytest\runner.py", line 182, in pytest_runtest_teardown
+  |     item.session._setupstate.teardown_exact(nextitem)
+  |   File "<PYTHON_ENV>\Lib\site-packages\_pytest\runner.py", line 537, in teardown_exact
+  |     raise exceptions[0]
+  | ExceptionGroup: errors while tearing down <Function test_v1_index_search_keeps_source_unchanged_and_private_text_out_of_main_store> (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+    |     os.unlink(fullname)
+    | PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+    | 
+    | During handling of the above exception, another exception occurred:
+    | 
+    | Traceback (most recent call last):
+    |   File "<PYTHON_ENV>\Lib\site-packages\_pytest\runner.py", line 526, in teardown_exact
+    |     fin()
+    |   File "<PYTHON_ENV>\Lib\site-packages\_pytest\fixtures.py", line 701, in <lambda>
+    |     subrequest.node.addfinalizer(lambda: fixturedef.finish(request=subrequest))
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<PYTHON_ENV>\Lib\site-packages\_pytest\fixtures.py", line 1031, in finish
+    |     raise exc
+    |   File "<PYTHON_ENV>\Lib\site-packages\_pytest\fixtures.py", line 1024, in finish
+    |     func()
+    |   File "<PYTHON_ENV>\Lib\site-packages\_pytest\fixtures.py", line 911, in _teardown_yield_fixture
+    |     next(it)
+    |   File "<REPO_ROOT>\v2\app\tests\test_product_realuse07.py", line 103, in evidence_root
+    |     with tempfile.TemporaryDirectory(prefix="product-realuse07-", dir=EVIDENCE_ROOT) as value:
+    |   File "<WINDOWS_PATH> line 946, in __exit__
+    |     self.cleanup()
+    |   File "<WINDOWS_PATH> line 950, in cleanup
+    |     self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    |   File "<WINDOWS_PATH> line 930, in _rmtree
+    |     _shutil.rmtree(name, onexc=onexc)
+    |   File "<WINDOWS_PATH> line 781, in rmtree
+    |     return _rmtree_unsafe(path, onexc)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    |     onexc(os.unlink, fullname, err)
+    |   File "<WINDOWS_PATH> line 905, in onexc
+    |     _os.unlink(path)
+    | PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "<PYTHON_ENV>\Lib\site-packages\_pytest\runner.py", line 526, in teardown_exact
+    |     fin()
+    |   File "<PYTHON_ENV>\Lib\site-packages\_pytest\fixtures.py", line 701, in <lambda>
+    |     subrequest.node.addfinalizer(lambda: fixturedef.finish(request=subrequest))
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "<PYTHON_ENV>\Lib\site-packages\_pytest\fixtures.py", line 1031, in finish
+    |     raise exc
+    |   File "<PYTHON_ENV>\Lib\site-packages\_pytest\fixtures.py", line 1024, in finish
+    |     func()
+    |   File "<PYTHON_ENV>\Lib\site-packages\_pytest\fixtures.py", line 911, in _teardown_yield_fixture
+    |     next(it)
+    |   File "<REPO_ROOT>\v2\app\tests\test_product_realuse07.py", line 113, in session
+    |     current.close()
+    |   File "<REPO_ROOT>\v2\app\tests\test_product_realuse07.py", line 97, in close
+    |     self.core.close()
+    |   File "<REPO_ROOT>\v2\app\workspace_core_bridge.py", line 272, in close
+    |     resource.close()
+    |   File "<REPO_ROOT>\v2\app\workspace_core_bridge.py", line 326, in close
+    |     raise RuntimeError("an isolated resource owner refused to close")
+    | RuntimeError: an isolated resource owner refused to close
+    +------------------------------------
+================================== FAILURES ===================================
+_ test_body_and_directory_revocation_clear_v1_private_cache_and_drop_results __
+
+session = <test_product_realuse07.PersistentKnowledgeSession object at 0x0000027D0A1EF110>
+
+    def test_body_and_directory_revocation_clear_v1_private_cache_and_drop_results(session):
+        source = session.source_root / "revoke.csv"
+        source.write_text("kind,value\nsynthetic,RevokeNeedle\n", encoding="utf-8")
+        key = session.register_and_grant_search()
+        session.allow_index_page(key)
+        directory_id = _authorize_and_index(session, key)
+        assert session.search_index("RevokeNeedle") and session.knowledge.index_results
+    
+        preview = session.knowledge.preview_index_body_revoke()
+        assert preview.get("token") and preview.get("clearsCache") is True
+        assert session.knowledge.confirm_index_body_revoke(str(preview["token"]))
+        assert session.drain_index()
+        assert not session.knowledge.index_results
+        assert session.knowledge.index_status["bodyAuthorized"] is False
+        assert _private_counts(session.knowledge, directory_id)[1] == 0
+    
+        session.authorize_body()
+        assert session.build_index()
+        assert session.search_index("RevokeNeedle") and session.knowledge.index_results
+        assert session.file_search.revoke_permission("filesystem.search")
+        assert not session.knowledge.search_index("RevokeNeedle")
+        assert not session.knowledge.index_results
+>       assert session.knowledge.index_status["bodyAuthorized"] is False
+E       assert True is False
+
+v2\app\tests\test_product_realuse07.py:291: AssertionError
+________ test_directory_identity_replacement_blocks_old_index_results _________
+
+session = <test_product_realuse07.PersistentKnowledgeSession object at 0x0000027D0A3E82F0>
+
+    def test_directory_identity_replacement_blocks_old_index_results(session):
+        source = session.source_root / "identity.txt"
+        source.write_text("IdentityNeedle", encoding="utf-8")
+        key = session.register_and_grant_search()
+        session.allow_index_page(key)
+        _authorize_and_index(session, key)
+        assert session.search_index("IdentityNeedle") and session.knowledge.index_results
+        moved = session.base / "moved-synthetic-folder"
+        session.source_root.rename(moved)
+        session.source_root.mkdir()
+        (session.source_root / "identity.txt").write_text("ReplacementIdentityNeedle", encoding="utf-8")
+        assert not session.knowledge.search_index("IdentityNeedle")
+        assert not session.knowledge.index_results
+>       assert session.knowledge.index_status["bodyAuthorized"] is False
+E       assert True is False
+
+v2\app\tests\test_product_realuse07.py:308: AssertionError
+_ test_file_registration_and_search_grant_do_not_authorize_private_body_read __
+
+session = <test_product_realuse07.PersistentKnowledgeSession object at 0x0000027D0A470D40>
+
+    def test_file_registration_and_search_grant_do_not_authorize_private_body_read(session):
+        (session.source_root / "synthetic.txt").write_text("IndexNeedle-REALUSE07", encoding="utf-8")
+        key = session.register_and_grant_search()
+        rows = {str(row["key"]): row for row in session.knowledge.index_directories}
+        assert rows[key]["authorized"] is True
+        assert rows[key]["available"] is True
+        session.allow_index_page(key)
+        assert session.knowledge.index_status["bodyAuthorized"] is False
+        assert session.knowledge.index_status["state"] in {"never", "not_authorized"}
+        assert session.knowledge.preview_index_build() == {}
+        with sqlite3.connect(session.private_database) as connection:
+>           assert int(connection.execute("SELECT COUNT(*) FROM indexed_text_files").fetchone()[0]) == 0
+E           sqlite3.OperationalError: no such table: indexed_text_files
+
+v2\app\tests\test_product_realuse07.py:229: OperationalError
+_____ test_flash_notes_create_edit_delete_survive_new_persistent_session ______
+
+evidence_root = WindowsPath('<REPO_ROOT>/v2/tools/evidence/product-realuse07-7rvhmx_9')
+
+    def test_flash_notes_create_edit_delete_survive_new_persistent_session(evidence_root):
+        first = PersistentKnowledgeSession(evidence_root)
+        local_app_data = first.local_app_data
+        private_path = first.private_database
+        main_path = first.core.isolated_database_path
+        try:
+            note_id = _save_note(
+                first.knowledge, title="合成便笺", body="PRIVATE-NOTE-REALUSE07", tags=("本地",),
+            )
+            token = str(first.knowledge.rows[0]["token"])
+            assert first.knowledge.select_note(token)
+            first.knowledge.edit_draft(title="已编辑便笺", body="PRIVATE-NOTE-REALUSE07-EDITED")
+            preview = first.knowledge.preview_save()
+            assert first.knowledge.confirm_save(str(preview["token"]))
+            assert first.knowledge._service.get_note(note_id).body == "PRIVATE-NOTE-REALUSE07-EDITED"
+            assert private_path != main_path
+            assert _main_database_contains(first.knowledge, "PRIVATE-NOTE-REALUSE07") is False
+        finally:
+            first.close()
+    
+        reopened = PersistentKnowledgeSession(evidence_root, local_app_data=local_app_data)
+        try:
+            assert reopened.private_database == private_path
+            assert reopened.private_database.is_file()
+            assert reopened.knowledge.activate()
+            assert len(reopened.knowledge.rows) == 1
+            token = str(reopened.knowledge.rows[0]["token"])
+            assert reopened.knowledge.select_note(token)
+            assert reopened.knowledge.draft_title == "已编辑便笺"
+            assert reopened.knowledge.draft_body == "PRIVATE-NOTE-REALUSE07-EDITED"
+            preview = reopened.knowledge.prepare_delete()
+            assert preview and reopened.knowledge.confirm_delete(str(preview["token"]))
+>           assert reopened.knowledge._service.list_notes() == []
+E           assert () == []
+E             Use -v to get more diff
+
+v2\app\tests\test_product_realuse07.py:213: AssertionError
+_ test_v1_index_search_keeps_source_unchanged_and_private_text_out_of_main_store _
+
+session = <test_product_realuse07.PersistentKnowledgeSession object at 0x0000027D0A1EEF00>
+
+    def test_v1_index_search_keeps_source_unchanged_and_private_text_out_of_main_store(session):
+        source = session.source_root / "offline-notes.txt"
+        source.write_text("IndexNeedle-REALUSE07 仅供合成检索。", encoding="utf-8")
+        before = (hashlib.sha256(source.read_bytes()).hexdigest(), source.stat().st_size, source.stat().st_mtime_ns)
+        key = session.register_and_grant_search()
+        session.allow_index_page(key)
+        directory_id = _authorize_and_index(session, key)
+        assert session.knowledge.search_index("IndexNeedle-REALUSE07")
+>       assert session.knowledge.index_results
+E       assert ()
+E        +  where () = <domain.personal_knowledge_lab.PersonalKnowledgeLabAdapter object at 0x0000027D0A6147D0>.index_results
+E        +    where <domain.personal_knowledge_lab.PersonalKnowledgeLabAdapter object at 0x0000027D0A6147D0> = <test_product_realuse07.PersistentKnowledgeSession object at 0x0000027D0A1EEF00>.knowledge
+
+v2\app\tests\test_product_realuse07.py:243: AssertionError
+=========================== short test summary info ===========================
+ERROR v2/app/tests/test_product_realuse07.py::test_file_registration_and_search_grant_do_not_authorize_private_body_read
+ERROR v2/app/tests/test_product_realuse07.py::test_v1_index_search_keeps_source_unchanged_and_private_text_out_of_main_store
+FAILED v2/app/tests/test_product_realuse07.py::test_body_and_directory_revocation_clear_v1_private_cache_and_drop_results
+FAILED v2/app/tests/test_product_realuse07.py::test_directory_identity_replacement_blocks_old_index_results
+FAILED v2/app/tests/test_product_realuse07.py::test_file_registration_and_search_grant_do_not_authorize_private_body_read
+FAILED v2/app/tests/test_product_realuse07.py::test_flash_notes_create_edit_delete_survive_new_persistent_session
+FAILED v2/app/tests/test_product_realuse07.py::test_v1_index_search_keeps_source_unchanged_and_private_text_out_of_main_store
+5 failed, 5 passed, 2 errors in 8.95s

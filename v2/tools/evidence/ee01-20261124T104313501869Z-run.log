@@ -1,0 +1,106 @@
+.E...E......E                                                            [100%]
+=================================== ERRORS ====================================
+_ ERROR at teardown of test_body_and_directory_revocation_clear_v1_private_cache_and_drop_results _
+
+    @pytest.fixture
+    def evidence_root():
+        EVIDENCE_ROOT.mkdir(parents=True, exist_ok=True)
+        temporary = tempfile.TemporaryDirectory(
+            prefix="product-realuse07-", dir=EVIDENCE_ROOT, ignore_cleanup_errors=True,
+        )
+        root = Path(temporary.name)
+        try:
+            yield root
+        finally:
+            # Probe removal while the test process is still alive so Windows file
+            # sharing failures identify the test-owned resource by basename.
+            # This is the normal cleanup of synthetic fixtures, not user data.
+            blocked: list[str] = []
+            for candidate in sorted(root.rglob("*"), key=lambda path: len(path.parts), reverse=True):
+                try:
+                    if candidate.is_file() or candidate.is_symlink():
+                        candidate.unlink()
+                    elif candidate.is_dir():
+                        candidate.rmdir()
+                except OSError as exc:
+                    blocked.append(f"{candidate.name}:{getattr(exc, 'winerror', None) or exc.errno}")
+            temporary.cleanup()
+            if blocked:
+>               raise AssertionError(
+                    "owned temporary resources remained open after session close: "
+                    + ", ".join(blocked)
+                )
+E               AssertionError: owned temporary resources remained open after session close: personal-knowledge.sqlite3:32, knowledge:145, app-data:145, product-realuse04:145, ZhangdengV2-Lab:145, local-app-data:145
+
+v2\app\tests\test_product_realuse07.py:148: AssertionError
+_ ERROR at teardown of test_file_registration_and_search_grant_do_not_authorize_private_body_read _
+
+    @pytest.fixture
+    def evidence_root():
+        EVIDENCE_ROOT.mkdir(parents=True, exist_ok=True)
+        temporary = tempfile.TemporaryDirectory(
+            prefix="product-realuse07-", dir=EVIDENCE_ROOT, ignore_cleanup_errors=True,
+        )
+        root = Path(temporary.name)
+        try:
+            yield root
+        finally:
+            # Probe removal while the test process is still alive so Windows file
+            # sharing failures identify the test-owned resource by basename.
+            # This is the normal cleanup of synthetic fixtures, not user data.
+            blocked: list[str] = []
+            for candidate in sorted(root.rglob("*"), key=lambda path: len(path.parts), reverse=True):
+                try:
+                    if candidate.is_file() or candidate.is_symlink():
+                        candidate.unlink()
+                    elif candidate.is_dir():
+                        candidate.rmdir()
+                except OSError as exc:
+                    blocked.append(f"{candidate.name}:{getattr(exc, 'winerror', None) or exc.errno}")
+            temporary.cleanup()
+            if blocked:
+>               raise AssertionError(
+                    "owned temporary resources remained open after session close: "
+                    + ", ".join(blocked)
+                )
+E               AssertionError: owned temporary resources remained open after session close: personal-knowledge.sqlite3:32, knowledge:145, app-data:145, product-realuse04:145, ZhangdengV2-Lab:145, local-app-data:145
+
+v2\app\tests\test_product_realuse07.py:148: AssertionError
+_ ERROR at teardown of test_v1_index_search_keeps_source_unchanged_and_private_text_out_of_main_store _
+
+    @pytest.fixture
+    def evidence_root():
+        EVIDENCE_ROOT.mkdir(parents=True, exist_ok=True)
+        temporary = tempfile.TemporaryDirectory(
+            prefix="product-realuse07-", dir=EVIDENCE_ROOT, ignore_cleanup_errors=True,
+        )
+        root = Path(temporary.name)
+        try:
+            yield root
+        finally:
+            # Probe removal while the test process is still alive so Windows file
+            # sharing failures identify the test-owned resource by basename.
+            # This is the normal cleanup of synthetic fixtures, not user data.
+            blocked: list[str] = []
+            for candidate in sorted(root.rglob("*"), key=lambda path: len(path.parts), reverse=True):
+                try:
+                    if candidate.is_file() or candidate.is_symlink():
+                        candidate.unlink()
+                    elif candidate.is_dir():
+                        candidate.rmdir()
+                except OSError as exc:
+                    blocked.append(f"{candidate.name}:{getattr(exc, 'winerror', None) or exc.errno}")
+            temporary.cleanup()
+            if blocked:
+>               raise AssertionError(
+                    "owned temporary resources remained open after session close: "
+                    + ", ".join(blocked)
+                )
+E               AssertionError: owned temporary resources remained open after session close: personal-knowledge.sqlite3:32, knowledge:145, app-data:145, workspace.sqlite3:32, product-realuse04:145, ZhangdengV2-Lab:145, local-app-data:145
+
+v2\app\tests\test_product_realuse07.py:148: AssertionError
+=========================== short test summary info ===========================
+ERROR v2/app/tests/test_product_realuse07.py::test_body_and_directory_revocation_clear_v1_private_cache_and_drop_results
+ERROR v2/app/tests/test_product_realuse07.py::test_file_registration_and_search_grant_do_not_authorize_private_body_read
+ERROR v2/app/tests/test_product_realuse07.py::test_v1_index_search_keeps_source_unchanged_and_private_text_out_of_main_store
+10 passed, 3 errors in 10.95s

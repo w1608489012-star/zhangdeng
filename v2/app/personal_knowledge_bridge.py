@@ -49,6 +49,10 @@ class PersonalKnowledgeBridge(QObject):
     def indexEnabled(self) -> bool:
         return bool(self._adapter and self._adapter.index_enabled)
 
+    @Property(bool, notify=changed)
+    def persistentMode(self) -> bool:
+        return bool(self._adapter and self._adapter.persistent_mode)
+
     @Property("QVariantList", notify=changed)
     def indexDirectories(self) -> list[dict[str, object]]:
         return list(self._adapter.index_directories) if self._adapter else []

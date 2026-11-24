@@ -59,7 +59,13 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
         raise ValueError("persistent-app-workspace requires --dev-workspace-user-app-lab")
     if window_management_lab and not (workspace_user_app_lab and persistent_app_workspace_lab):
         raise ValueError("window-management requires the REALUSE04 persistent user-app workspace session")
-    if sum((bool(plan_lab), bool(file_lab), bool(device_lab), bool(app_lab), bool(window_lab), bool(knowledge_lab), bool(skill_lab), bool(automation_lab), bool(workflow_lab), bool(workspace_execution_lab), bool(workspace_user_app_lab))) > 1:
+    workspace_labs = (bool(plan_lab), bool(file_lab), bool(device_lab), bool(app_lab), bool(window_lab),
+                      bool(skill_lab), bool(automation_lab), bool(workflow_lab),
+                      bool(workspace_execution_lab), bool(workspace_user_app_lab))
+    persistent_knowledge_session = bool(
+        knowledge_lab and workspace_user_app_lab and persistent_app_workspace_lab
+    )
+    if sum(workspace_labs) > 1 or (knowledge_lab and sum(workspace_labs) and not persistent_knowledge_session):
         raise ValueError("workspace-execution-lab and all other experimental modes are mutually exclusive")
     if app_execution_lab:
         return "isolated_app_execution_lab"
@@ -67,8 +73,6 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
         return "isolated_applab"
     if window_lab:
         return "isolated_windowlab"
-    if knowledge_lab:
-        return "isolated_knowledgelab"
     if skill_lab:
         return "isolated_skilllab"
     if automation_lab:
@@ -85,6 +89,8 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
         if persistent_app_workspace_lab:
             return "isolated_persistent_app_workspace"
         return "isolated_workspace_user_app_lab"
+    if knowledge_lab:
+        return "isolated_knowledgelab"
     if workspace_execution_lab:
         return "isolated_workspace_execution_lab"
     if device_lab:
@@ -170,7 +176,7 @@ def main() -> int:
     parser.add_argument("--dev-app-lab", action="store_true", help="enable synthetic isolated application registry and permission management; requires --dev-isolated-db and excludes other labs")
     parser.add_argument("--dev-app-execution-lab", action="store_true", help="enable fixed test-substitute execution; requires --dev-isolated-db and --dev-app-lab")
     parser.add_argument("--dev-window-lab", action="store_true", help="enable fixed synthetic windows and simulated switching; requires --dev-isolated-db and excludes other labs")
-    parser.add_argument("--dev-knowledge-lab", action="store_true", help="enable isolated private flash notes; requires --dev-isolated-db and excludes every other lab")
+    parser.add_argument("--dev-knowledge-lab", action="store_true", help="enable private notes and text indexing; standalone isolated mode, or alongside the REALUSE04 persistent user-app workspace session")
     parser.add_argument("--dev-skill-lab", action="store_true", help="enable isolated workspace-type skill cards; requires --dev-isolated-db and excludes every other lab")
     parser.add_argument("--dev-automation-lab", action="store_true", help="enable isolated disabled-rule configuration; requires --dev-isolated-db and excludes every other lab")
     parser.add_argument("--dev-automation-manual-run", action="store_true", help="enable explicitly confirmed V1 manual runs of approved local actions; requires --dev-isolated-db and --dev-automation-lab")
@@ -214,7 +220,14 @@ def main() -> int:
         parser.error("--dev-workflow-lab requires --dev-isolated-db")
     if options.dev_workflow_manual_run and not options.dev_workflow_lab:
         parser.error("--dev-workflow-manual-run requires --dev-workflow-lab")
-    if sum((bool(options.dev_file_lab), bool(options.dev_plan_lab), bool(options.dev_device_lab), bool(options.dev_app_lab), bool(options.dev_window_lab), bool(options.dev_knowledge_lab), bool(options.dev_skill_lab), bool(options.dev_automation_lab), bool(options.dev_workflow_lab), bool(options.dev_workspace_execution_lab), bool(options.dev_workspace_user_app_lab))) > 1:
+    persistent_knowledge_session = bool(
+        options.dev_knowledge_lab and options.dev_workspace_user_app_lab and options.dev_app_workspace_persistent
+    )
+    exclusive_labs = (bool(options.dev_file_lab), bool(options.dev_plan_lab), bool(options.dev_device_lab),
+                      bool(options.dev_app_lab), bool(options.dev_window_lab), bool(options.dev_skill_lab),
+                      bool(options.dev_automation_lab), bool(options.dev_workflow_lab),
+                      bool(options.dev_workspace_execution_lab), bool(options.dev_workspace_user_app_lab))
+    if sum(exclusive_labs) > 1 or (options.dev_knowledge_lab and sum(exclusive_labs) and not persistent_knowledge_session):
         parser.error("--dev-workspace-execution-lab and every other experiment mode are mutually exclusive")
     session_mode = resolve_session_mode(
         isolated_db=options.dev_isolated_db,
@@ -258,11 +271,28 @@ def main() -> int:
         if options.dev_isolated_db
         else WorkspaceCoreBridge()
     )
+    directory_registry = None
+    if options.dev_app_workspace_persistent:
+        try:
+            from domain.persistent_file_directories import PersistentFileDirectoryRegistry
+            directory_registry = PersistentFileDirectoryRegistry(
+                workspace_core.tasks, workspace_core.tasks.store,
+                isolated_root=workspace_core.isolated_root,
+                database_path=workspace_core.isolated_database_path,
+            )
+            workspace_core.register_resource_closer(directory_registry.close)
+        except Exception:
+            workspace_core.close()
+            raise
     knowledge_adapter = None
     if options.dev_knowledge_lab:
         try:
-            from domain.personal_knowledge_lab import create_isolated_knowledge_adapter
-            knowledge_adapter = create_isolated_knowledge_adapter(workspace_core)
+            if persistent_knowledge_session:
+                from domain.personal_knowledge_lab import create_persistent_knowledge_adapter
+                knowledge_adapter = create_persistent_knowledge_adapter(workspace_core, directory_registry)
+            else:
+                from domain.personal_knowledge_lab import create_isolated_knowledge_adapter
+                knowledge_adapter = create_isolated_knowledge_adapter(workspace_core)
         except BaseException:
             workspace_core.close()
             raise
@@ -497,15 +527,6 @@ def main() -> int:
         from domain.file_search import FileSearchAdapter
         from domain.file_task_history import FileTaskHistoryAdapter
 
-        directory_registry = None
-        if options.dev_app_workspace_persistent:
-            from domain.persistent_file_directories import PersistentFileDirectoryRegistry
-            directory_registry = PersistentFileDirectoryRegistry(
-                workspace_core.tasks, workspace_core.tasks.store,
-                isolated_root=workspace_core.isolated_root,
-                database_path=workspace_core.isolated_database_path,
-            )
-            workspace_core.register_resource_closer(directory_registry.close)
         file_search_adapter = FileSearchAdapter(
             workspace_core.tasks,
             workspace_core.tasks.store,
@@ -611,4 +632,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

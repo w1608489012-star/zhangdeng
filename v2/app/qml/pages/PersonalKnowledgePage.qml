@@ -14,8 +14,11 @@ Item {
         personalKnowledge.setIndexViewActive(active)
         if (!active && indexAuthorizationDialog.visible)
             indexAuthorizationDialog.close()
-        if (active && personalKnowledge.indexEnabled && personalKnowledge.indexSelectedAlias === "")
-            personalKnowledge.selectIndexDirectory("research")
+        if (active && personalKnowledge.indexEnabled && personalKnowledge.indexSelectedAlias === "") {
+            const directories = personalKnowledge.indexDirectories
+            if (directories.length > 0)
+                personalKnowledge.selectIndexDirectory(String(directories[0].key))
+        }
     }
 
     function openIndexConfirmation(preview, kind) {
@@ -119,7 +122,9 @@ Item {
             Layout.fillWidth: true
             visible: knowledgeTabs.currentIndex === 0
             warning: true
-            text: "仅限本次隔离实验和合成文本；不要录入真实私人信息。内容保存在独立临时资料库，正常退出后清理，异常退出不保证清理。这里不会读取剪贴板、扫描文件或联网。"
+            text: personalKnowledge.persistentMode
+                ? "闪记保存在掌灯 V2 独立本地私人资料库中，可在下次启动后读取。资料正文不会进入主业务数据库、任务审计或日志；本地处理，不读取剪贴板、不联网。"
+                : "仅限本次隔离实验和合成文本；不要录入真实私人信息。内容保存在独立临时资料库，正常退出后清理，异常退出不保证清理。这里不会读取剪贴板、扫描文件或联网。"
         }
 
         StatusNotice {
@@ -309,7 +314,9 @@ Item {
                         objectName: "knowledgeBodyInput"
                         enabled: !personalKnowledge.busy
                         text: personalKnowledge.draftBody
-                        placeholderText: "输入本次实验的合成内容；上限 64 KiB UTF-8"
+                        placeholderText: personalKnowledge.persistentMode
+                            ? "在本地记录闪记内容；上限 64 KiB UTF-8"
+                            : "输入本次实验的合成内容；上限 64 KiB UTF-8"
                         textFormat: TextEdit.PlainText
                         wrapMode: TextEdit.Wrap
                         selectByMouse: true
@@ -369,7 +376,16 @@ Item {
                 objectName: "knowledgeIndexPrivacyNotice"
                 Layout.fillWidth: true
                 warning: true
-                text: "仅对本次实验内的固定合成目录有效。目录搜索授权与读取文件正文是两次独立授权。建立或更新索引会在本地读取 TXT、MD、CSV；索引与闪记共用本次隔离私人资料库。撤权会清除对应缓存，不修改来源文件。"
+                text: personalKnowledge.persistentMode
+                    ? "仅使用你在文件工具中登记并授予搜索权限的本机目录。目录搜索权限与读取文件正文是两次独立授权；正文索引仅限 TXT、MD、CSV，在本地处理并与闪记保存在独立私人资料库中。撤回正文或搜索授权后，可确认清理对应缓存；来源文件不会修改。"
+                    : "仅对本次实验内的固定合成目录有效。目录搜索授权与读取文件正文是两次独立授权。建立或更新索引会在本地读取 TXT、MD、CSV；索引与闪记共用本次隔离私人资料库。撤权会清除对应缓存，不修改来源文件。"
+            }
+            StatusNotice {
+                objectName: "knowledgeRegisterDirectoryHint"
+                Layout.fillWidth: true
+                visible: personalKnowledge.persistentMode && personalKnowledge.indexDirectories.length === 0
+                warning: false
+                text: "请先在“文件工具”中选择并登记本机目录，再单独授予目录搜索权限。这里不会扫描未登记目录。"
             }
             StatusNotice {
                 objectName: "knowledgeIndexStatus"
@@ -382,7 +398,10 @@ Item {
 
             RowLayout {
                 Layout.fillWidth: true
-                Label { text: "固定实验目录"; color: Theme.Palette.textLabel }
+                Label {
+                    text: personalKnowledge.persistentMode ? "已登记目录" : "固定实验目录"
+                    color: Theme.Palette.textLabel
+                }
                 ComboBox {
                     id: indexDirectoryChoice
                     objectName: "knowledgeIndexDirectoryChoice"
@@ -400,11 +419,13 @@ Item {
                     objectName: "knowledgeIndexRecursiveScope"
                     text: "包含子目录"
                     checked: false
+                    visible: !personalKnowledge.persistentMode
                     enabled: indexDirectoryChoice.currentValue === "research"
                 }
                 Button {
                     objectName: "authorizeKnowledgeSearchDirectory"
                     text: "预览目录授权"
+                    visible: !personalKnowledge.persistentMode
                     enabled: !personalKnowledge.busy && !personalKnowledge.indexUnresolved
                         && personalKnowledge.indexStatus.state !== "stale"
                     onClicked: {
@@ -454,7 +475,8 @@ Item {
                     objectName: "revokeKnowledgeIndexBody"
                     text: "撤回正文授权并清缓存"
                     enabled: !personalKnowledge.busy && !personalKnowledge.indexUnresolved
-                        && personalKnowledge.indexStatus.bodyAuthorized
+                        && (personalKnowledge.indexStatus.bodyAuthorized
+                            || Number(personalKnowledge.indexStatus.fileCount || 0) > 0)
                     onClicked: root.openIndexConfirmation(personalKnowledge.previewIndexBodyRevoke(), "revoke_body")
                 }
                 Button {
@@ -507,8 +529,10 @@ Item {
                 objectName: "knowledgeIndexEmptyState"
                 Layout.fillWidth: true
                 visible: personalKnowledge.indexResults.length === 0
-                text: personalKnowledge.indexStatus.state === "not_authorized"
-                    ? "先选择固定合成目录并确认第一层目录搜索授权。"
+            text: personalKnowledge.indexStatus.state === "not_authorized"
+                    ? (personalKnowledge.persistentMode
+                        ? "先在文件工具中登记目录并授予搜索权限；随后还需单独确认正文读取授权。"
+                        : "先选择固定合成目录并确认第一层目录搜索授权。")
                     : (personalKnowledge.indexStatus.state === "stale"
                         ? "索引页重新打开后，请先主动复核授权状态。"
                     : (personalKnowledge.indexStatus.state === "never"
@@ -555,7 +579,7 @@ Item {
             objectName: "knowledgeIndexUnavailable"
             Layout.fillWidth: true
             visible: knowledgeTabs.currentIndex === 1 && !personalKnowledge.indexEnabled
-            text: "本地资料索引只在显式隔离知识实验中可用；当前模式不会登记目录或读取文件。"
+            text: "本地资料索引只在隔离知识实验或明确的 V2 持久会话中可用；当前模式不会登记目录或读取文件。"
             color: Theme.Palette.textMuted
             wrapMode: Text.Wrap
         }
@@ -607,7 +631,9 @@ Item {
             Label {
                 text: indexAuthorizationDialog.capturedKind === "cleanup_retry"
                     ? "当前访问已阻止。此操作只重试 V1 缓存清理；不会重新开放授权，也不修改来源文件。"
-                    : "后续索引和搜索只访问应用创建的固定合成目录；不接受任意路径。正文授权与目录授权彼此独立。"
+                    : (personalKnowledge.persistentMode
+                        ? "后续索引和搜索只访问文件工具中已登记且仍获授权的本机目录。正文读取仍需单独确认；授权变化或目录身份变化会使旧结果失效。"
+                        : "后续索引和搜索只访问应用创建的固定合成目录；不接受任意路径。正文授权与目录授权彼此独立。")
                 color: Theme.Palette.textBody
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "task": "PRODUCT-REALUSE07",
+  "parent_commit": "06124785d6bf6403076cb096e0bc421927c2b12d",
+  "parent_tree": "db56cb76110ef1f4ee5d53f6ed469823c79778c8",
+  "parent_approved_node_count": 1250,
+  "parent_scope_count": 25,
+  "current_approved_node_count": 1264,
+  "current_scope_count": 26,
+  "all_parent_scope_node_arrays_identical": true,
+  "new_scope": "product_realuse07",
+  "new_scope_node_count": 14,
+  "static_only_scopes_unchanged": {
+    "v2_full": true,
+    "knowledge": true,
+    "app_security": true,
+    "v1_safe": true,
+    "v09_safe": true
+  },
+  "static_only_scopes_executed": [],
+  "comparison_source": "GitHub parent blob vs local approved_nodes.json parsed arrays",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata"
+}
