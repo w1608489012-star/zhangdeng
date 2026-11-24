@@ -42,9 +42,10 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
                          automation_once_schedule_lab: bool = False,
                          workspace_execution_lab: bool = False,
                          workspace_user_app_lab: bool = False,
-                         persistent_app_workspace_lab: bool = False) -> SessionMode:
+                         persistent_app_workspace_lab: bool = False,
+                         window_management_lab: bool = False) -> SessionMode:
     """Describe the actual services selected by the application entry flags."""
-    if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab or skill_lab or automation_lab or workflow_lab or workflow_manual_run_lab or automation_manual_run_lab or automation_once_schedule_lab or workspace_execution_lab or workspace_user_app_lab or persistent_app_workspace_lab) and not isolated_db:
+    if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab or skill_lab or automation_lab or workflow_lab or workflow_manual_run_lab or automation_manual_run_lab or automation_once_schedule_lab or workspace_execution_lab or workspace_user_app_lab or persistent_app_workspace_lab or window_management_lab) and not isolated_db:
         raise ValueError("lab modes require the isolated workspace database")
     if app_execution_lab and not app_lab:
         raise ValueError("app-execution-lab requires --dev-app-lab")
@@ -56,6 +57,8 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
         raise ValueError("automation-once-schedule requires --dev-automation-lab and --dev-automation-manual-run")
     if persistent_app_workspace_lab and not workspace_user_app_lab:
         raise ValueError("persistent-app-workspace requires --dev-workspace-user-app-lab")
+    if window_management_lab and not (workspace_user_app_lab and persistent_app_workspace_lab):
+        raise ValueError("window-management requires the REALUSE04 persistent user-app workspace session")
     if sum((bool(plan_lab), bool(file_lab), bool(device_lab), bool(app_lab), bool(window_lab), bool(knowledge_lab), bool(skill_lab), bool(automation_lab), bool(workflow_lab), bool(workspace_execution_lab), bool(workspace_user_app_lab))) > 1:
         raise ValueError("workspace-execution-lab and all other experimental modes are mutually exclusive")
     if app_execution_lab:
@@ -145,6 +148,10 @@ def main() -> int:
         help="retain app registration and workspace data in the dedicated V2 LocalAppData store; requires isolated-db and workspace-user-app-lab",
     )
     parser.add_argument(
+        "--dev-window-management", action="store_true",
+        help="enable explicitly refreshed registered-app window management; requires isolated-db, workspace-user-app-lab and app-workspace-persistent",
+    )
+    parser.add_argument(
         "--dev-file-lab",
         action="store_true",
         help="enable synthetic isolated file search; requires --dev-isolated-db and excludes --dev-plan-lab",
@@ -180,6 +187,9 @@ def main() -> int:
     if options.dev_app_workspace_persistent and (
             not options.dev_isolated_db or not options.dev_workspace_user_app_lab):
         parser.error("--dev-app-workspace-persistent requires --dev-isolated-db and --dev-workspace-user-app-lab")
+    if options.dev_window_management and not (
+            options.dev_isolated_db and options.dev_workspace_user_app_lab and options.dev_app_workspace_persistent):
+        parser.error("--dev-window-management requires --dev-isolated-db, --dev-workspace-user-app-lab and --dev-app-workspace-persistent")
     if options.dev_file_lab and not options.dev_isolated_db:
         parser.error("--dev-file-lab requires --dev-isolated-db")
     if options.dev_device_lab and not options.dev_isolated_db:
@@ -224,6 +234,7 @@ def main() -> int:
         workspace_execution_lab=options.dev_workspace_execution_lab,
         workspace_user_app_lab=options.dev_workspace_user_app_lab,
         persistent_app_workspace_lab=options.dev_app_workspace_persistent,
+        window_management_lab=options.dev_window_management,
     )
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0], *qt_args])
@@ -359,7 +370,7 @@ def main() -> int:
         )
         workspace_core.register_resource_closer(window_adapter.close)
         window_switch_lab = WindowSwitchLabBridge(window_adapter, bridge)
-    else:
+    elif not options.dev_window_management:
         from window_switch_bridge import WindowSwitchLabBridge
         window_switch_lab = WindowSwitchLabBridge(None, bridge)
     from device_monitor_bridge import DeviceMonitorBridge
@@ -434,6 +445,19 @@ def main() -> int:
             raise
     from user_application_workspace_bridge import UserApplicationWorkspaceBridge
     user_application_bridge = UserApplicationWorkspaceBridge(user_application_adapter)
+
+    if options.dev_window_management:
+        from domain.registered_application_windows import RegisteredApplicationWindowBackend
+        from domain.window_switch_lab import WindowSwitchLabAdapter
+        from window_switch_bridge import WindowSwitchLabBridge
+
+        window_adapter = WindowSwitchLabAdapter(
+            workspace_core.tasks, isolated_root=workspace_core.isolated_root, fixture=None,
+            live_backend=RegisteredApplicationWindowBackend(user_application_adapter),
+            application_adapter=user_application_adapter, workspace_core=workspace_core,
+        )
+        workspace_core.register_resource_closer(window_adapter.close)
+        window_switch_lab = WindowSwitchLabBridge(window_adapter, bridge)
 
     workspace_execution_adapter = None
     if options.dev_workspace_execution_lab or options.dev_workspace_user_app_lab:

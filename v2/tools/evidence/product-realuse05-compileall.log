@@ -1,0 +1,3 @@
+command: python -m compileall -q [9 scoped Python files]
+exit_code: 0
+result: PASS

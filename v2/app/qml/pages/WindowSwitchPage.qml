@@ -11,12 +11,13 @@ Item {
     property var lab: (typeof windowSwitchLab !== "undefined" && windowSwitchLab !== null)
         ? windowSwitchLab : ({
             enabled: false, status: "当前模式未连接窗口实验。", modeNotice: "不会读取真实桌面。",
+            liveMode: false, selectedWorkspaceToken: "", viewMode: "all",
             windowRows: [], workspaceRows: [], scenarioOptions: [], scenario: "disabled",
             query: "",
             selectedToken: "", selected: {}, preview: {}, previewOpen: false,
             historyRows: [], historyTruncated: false, historyNotice: "", listingPartial: false,
             listingNotice: "当前没有读取窗口列表。", lastResult: {}, unresolved: false,
-            closePrompt: "", refresh: function() {}, setScenario: function() {},
+            closePrompt: "", refresh: function() {}, refreshWorkspaceRuntime: function() {}, setScenario: function() {},
             setSearchQuery: function() {}, setViewMode: function() {}, selectWorkspace: function() {},
             showAllWindows: function() {}, selectWindow: function() {}, preparePreview: function() {},
             cancelPreview: function() {}, confirmSwitch: function() {}, refreshHistory: function() {},
@@ -52,7 +53,9 @@ Item {
                         font.weight: Font.Bold
                     }
                     Label {
-                        text: "查看固定合成窗口样例，并在逐次确认后进行隔离模拟切换。"
+                        text: root.lab.liveMode
+                            ? "按需查看已登记应用的运行窗口；只有明确确认后才请求切换到所选窗口。"
+                            : "查看固定合成窗口样例，并在逐次确认后进行隔离模拟切换。"
                         color: Theme.Palette.textMuted
                         font.pixelSize: 11
                         wrapMode: Text.Wrap
@@ -77,14 +80,16 @@ Item {
                 Layout.rightMargin: 22
                 title: "窗口与工作空间"
                 subtitle: root.lab.enabled
-                    ? "窗口清单只在按下刷新后读取固定替身。相同名称表示不同窗口实例；QML 只接收本次会话的临时选择句柄。"
+                    ? (root.lab.liveMode
+                        ? "仅按明确操作刷新已登记应用；相同名称表示不同窗口实例。QML 只接收临时选择句柄，不接收 HWND、PID 或路径。"
+                        : "窗口清单只在按下刷新后读取固定替身。相同名称表示不同窗口实例；QML 只接收本次会话的临时选择句柄。")
                     : "此功能仅在单独启动的隔离窗口实验中启用。默认模式不会扫描本机窗口。"
 
                 RowLayout {
                     Layout.fillWidth: true
                     Button {
                         objectName: "refreshSyntheticWindows"
-                        text: "刷新合成列表"
+                        text: root.lab.liveMode ? "刷新已登记应用窗口" : "刷新合成列表"
                         enabled: root.lab.enabled && !root.lab.unresolved
                         onClicked: root.lab.refresh()
                     }
@@ -93,6 +98,7 @@ Item {
                         objectName: "windowScenarioSelector"
                         Layout.fillWidth: true
                         enabled: root.lab.enabled && !root.lab.unresolved
+                        visible: !root.lab.liveMode
                         textRole: "label"
                         valueRole: "id"
                         model: root.lab.scenarioOptions
@@ -112,7 +118,9 @@ Item {
                         objectName: "windowSearchField"
                         Layout.fillWidth: true
                         enabled: root.lab.enabled
-                        placeholderText: "按合成应用名称或窗口标题筛选"
+                        placeholderText: root.lab.liveMode
+                            ? "按已登记应用名称或其窗口标题筛选"
+                            : "按合成应用名称或窗口标题筛选"
                         text: root.lab.query
                         onTextEdited: root.lab.setSearchQuery(text)
                     }
@@ -120,6 +128,7 @@ Item {
                         objectName: "showAllSyntheticWindows"
                         text: "查看全部窗口"
                         enabled: root.lab.enabled
+                        visible: root.lab.viewMode === "workspaces"
                         onClicked: { root.lab.setViewMode("all"); root.lab.showAllWindows() }
                     }
                 }
@@ -142,14 +151,14 @@ Item {
                         Layout.fillWidth: true
                         implicitHeight: runtimeWorkspaceSummary.implicitHeight + 18
                         enabled: root.lab.enabled
-                        highlighted: modelData.token === root.lab.selectedToken
+                        highlighted: modelData.token === root.lab.selectedWorkspaceToken
                         onClicked: { root.lab.setViewMode("workspaces"); root.lab.selectWorkspace(modelData.token) }
                         contentItem: ColumnLayout {
                             id: runtimeWorkspaceSummary
                             spacing: 3
                             Label {
                                 text: modelData.name + " · v" + modelData.version
-                                color: modelData.token === root.lab.selectedToken
+                                color: modelData.token === root.lab.selectedWorkspaceToken
                                     ? Theme.Palette.cardAccentInk : Theme.Palette.textPrimary
                                 font.pixelSize: 11
                                 font.weight: Font.DemiBold
@@ -158,7 +167,8 @@ Item {
                             }
                             Label {
                                 text: modelData.status_text + " · " + modelData.enabled_text
-                                    + " · " + modelData.window_count + " 个合成窗口"
+                                    + " · " + modelData.window_count + (root.lab.liveMode ? " 个关联窗口" : " 个合成窗口")
+                                    + (modelData.application_summary ? " · " + modelData.application_summary : "")
                                 color: Theme.Palette.textMuted
                                 font.pixelSize: 10
                                 wrapMode: Text.Wrap
@@ -244,8 +254,10 @@ Item {
                 Layout.leftMargin: 22
                 Layout.rightMargin: 22
                 Layout.bottomMargin: 22
-                title: "切换任务历史"
-                subtitle: "只读核对 V1 隔离任务、事件与授权审计；刷新历史不会创建任务或写入数据库。"
+                title: root.lab.liveMode ? "真实窗口切换历史" : "切换任务历史"
+                subtitle: root.lab.liveMode
+                    ? "只读核对 V1 隔离任务、事件与授权审计；历史浏览不会切换窗口或写入数据库。"
+                    : "只读核对 V1 隔离任务、事件与授权审计；刷新历史不会创建任务或写入数据库。"
                 RowLayout {
                     Layout.fillWidth: true
                     Label { Layout.fillWidth: true; text: root.lab.historyNotice; color: Theme.Palette.textMuted; font.pixelSize: 10 }
@@ -307,7 +319,7 @@ Item {
         modal: true
         focus: true
         dim: true
-        title: "确认模拟窗口切换"
+        title: root.lab.liveMode ? "确认切换到此运行窗口" : "确认模拟窗口切换"
         standardButtons: Dialog.NoButton
         closePolicy: Popup.CloseOnEscape
         width: Math.min(root.width - 36, 520)
@@ -339,7 +351,7 @@ Item {
             Item { Layout.fillWidth: true }
             Button {
                 objectName: "confirmSyntheticWindowSwitch"
-                text: "确认模拟切换"
+                text: root.lab.liveMode ? "确认切换窗口" : "确认模拟切换"
                 highlighted: true
                 onClicked: {
                     const token = root.confirmationToken

@@ -1,8 +1,8 @@
-"""Fixed-substitute window switching over the isolated V1 task and permission services.
+"""Isolated and persistent-session window switching through V1 task services.
 
-This module never imports or constructs a real Windows window backend. Window
-identities stay in Python memory; only short-lived opaque UI handles leave the
-domain adapter, while V1 persists its established SHA-256 identity marker.
+The synthetic mode uses only a fixed in-memory substitute. The explicitly
+enabled persistent mode injects the registered-application Windows backend;
+both paths keep full window identities in Python and expose opaque UI tokens.
 """
 from __future__ import annotations
 
@@ -169,40 +169,59 @@ class _FixedSyntheticWindowBackend:
 class WindowSwitchLabAdapter:
     """Owns ephemeral UI tokens and delegates confirmed operations to V1 services."""
 
-    def __init__(self, tasks, *, isolated_root: str | Path, fixture: dict[str, Any]) -> None:
-        if (not isinstance(fixture, dict) or not isinstance(fixture.get("target_paths"), dict)
-                or not isinstance(fixture.get("target_ids"), dict)
-                or not isinstance(fixture.get("workspace_ids"), (tuple, list))
-                or not isinstance(fixture.get("workspace_target_ids"), dict)):
-            raise ValueError("隔离窗口样例未初始化；窗口功能保持关闭")
+    def __init__(
+        self, tasks, *, isolated_root: str | Path, fixture: dict[str, Any] | None,
+        live_backend=None, application_adapter=None, workspace_core=None,
+    ) -> None:
+        self._live_mode = live_backend is not None
         self._tasks = tasks
         self._store = tasks.store
         self._root = Path(isolated_root).resolve(strict=True)
-        self._fixture_root = Path(fixture.get("root", "")).resolve(strict=True)
-        if self._fixture_root.parent != self._root or self._fixture_root.name != "synthetic-window-lab":
-            raise ValueError("窗口实验目录不在固定合成根内")
-        paths = {key: str(value) for key, value in fixture["target_paths"].items()}
-        target_ids = dict(fixture["target_ids"])
-        workspace_ids = {str(value) for value in fixture["workspace_ids"]}
-        workspace_target_ids = {str(key): value for key, value in fixture["workspace_target_ids"].items()}
-        if (set(paths) != {"editor_a", "editor_b"} or set(target_ids) != set(paths)
-                or len(workspace_ids) != 2 or set(workspace_target_ids) != workspace_ids
-                or any(type(value) is not int for value in target_ids.values())
-                or any(type(value) is not int for value in workspace_target_ids.values())
-                or set(workspace_target_ids.values()) != set(target_ids.values())):
-            raise ValueError("固定窗口样例清单无效")
-        self._allowed_paths = {os.path.normcase(os.path.normpath(value)): value for value in paths.values()}
-        self._fixture_target_ids = {int(value): key for key, value in target_ids.items()}
-        self._fixture_paths = paths
-        self._fixture_workspace_ids = workspace_ids
-        self._fixture_workspace_targets = workspace_target_ids
-        self._verify_allowed_files()
-        self._backend = _FixedSyntheticWindowBackend(paths)
-        # The V1 constructor defaults to a real Windows backend for a falsy/None
-        # argument; this non-falsy fixed backend is always injected explicitly.
+        self._application_adapter = application_adapter
+        self._workspace_core = workspace_core
+        self._fixture_root = None
+        self._allowed_paths: dict[str, str] = {}
+        self._fixture_target_ids: dict[int, str] = {}
+        self._fixture_paths: dict[str, str] = {}
+        self._fixture_workspace_ids: set[str] = set()
+        self._fixture_workspace_targets: dict[str, int] = {}
+        if self._live_mode:
+            if (application_adapter is None or workspace_core is None
+                    or not bool(getattr(workspace_core, "persistent_workspace_mode", False))
+                    or getattr(workspace_core, "tasks", None) is not tasks):
+                raise ValueError("真实窗口管理只允许接入 REALUSE04 的持久隔离会话")
+            self._backend = live_backend
+        else:
+            if (not isinstance(fixture, dict) or not isinstance(fixture.get("target_paths"), dict)
+                    or not isinstance(fixture.get("target_ids"), dict)
+                    or not isinstance(fixture.get("workspace_ids"), (tuple, list))
+                    or not isinstance(fixture.get("workspace_target_ids"), dict)):
+                raise ValueError("隔离窗口样例未初始化；窗口功能保持关闭")
+            self._fixture_root = Path(fixture.get("root", "")).resolve(strict=True)
+            if self._fixture_root.parent != self._root or self._fixture_root.name != "synthetic-window-lab":
+                raise ValueError("窗口实验目录不在固定合成根内")
+            paths = {key: str(value) for key, value in fixture["target_paths"].items()}
+            target_ids = dict(fixture["target_ids"])
+            workspace_ids = {str(value) for value in fixture["workspace_ids"]}
+            workspace_target_ids = {str(key): value for key, value in fixture["workspace_target_ids"].items()}
+            if (set(paths) != {"editor_a", "editor_b"} or set(target_ids) != set(paths)
+                    or len(workspace_ids) != 2 or set(workspace_target_ids) != workspace_ids
+                    or any(type(value) is not int for value in target_ids.values())
+                    or any(type(value) is not int for value in workspace_target_ids.values())
+                    or set(workspace_target_ids.values()) != set(target_ids.values())):
+                raise ValueError("固定窗口样例清单无效")
+            self._allowed_paths = {os.path.normcase(os.path.normpath(value)): value for value in paths.values()}
+            self._fixture_target_ids = {int(value): key for key, value in target_ids.items()}
+            self._fixture_paths = paths
+            self._fixture_workspace_ids = workspace_ids
+            self._fixture_workspace_targets = workspace_target_ids
+            self._verify_allowed_files()
+            self._backend = _FixedSyntheticWindowBackend(paths)
+        # Inject the selected backend explicitly. In live mode this is the V2
+        # registered-app filter over the frozen V1 identity/activation service.
         self._service = WindowSwitchService(tasks, backend=self._backend)
         if self._service.backend is not self._backend:
-            raise RuntimeError("固定窗口替身未被 V1 服务持有；窗口切换保持阻断")
+            raise RuntimeError("指定窗口后端未被 V1 服务持有；窗口切换保持阻断")
         self._active = False
         self._closed = False
         self._generation = 0
@@ -222,7 +241,7 @@ class WindowSwitchLabAdapter:
         self._last_result: dict[str, str] = {}
         self._unresolved_reason = ""
         self._abandon_confirmed = False
-        self._status = "尚未刷新合成窗口列表。"
+        self._status = "尚未刷新真实运行窗口列表。" if self._live_mode else "尚未刷新合成窗口列表。"
         self._history_rows: list[dict[str, str]] = []
         self._history_truncated = False
         self._view_mode = "all"
@@ -233,22 +252,30 @@ class WindowSwitchLabAdapter:
         return not self._closed
 
     @property
+    def live_mode(self) -> bool:
+        return self._live_mode
+
+    @property
     def status(self) -> str:
         return self._status
 
     @property
     def mode_notice(self) -> str:
+        if self._live_mode:
+            return ("仅在用户按下刷新时，核验已登记应用的进程与窗口身份；标题只在匹配的登记应用后读取。"
+                    "切换需逐次确认，并由 V1 检查 HWND、PID、进程创建时间、文件身份和前台回执。"
+                    "不启动或关闭应用，不持续扫描。")
         return ("隔离实验启动时已通过 V1 服务预置两条合成应用登记/授权和工作空间记录；"
                 "当前窗口列表仅来自固定 Python 替身。操作需要逐次确认，只记录隔离任务和模拟结果，"
                 "不会调用真实桌面、窗口接口、进程或文件执行。")
 
     @property
     def scenario(self) -> str:
-        return self._backend.scenario
+        return self._backend.scenario if not self._live_mode else "registered_windows"
 
     @property
     def scenario_options(self) -> list[dict[str, str]]:
-        return [{"id": key, "label": label} for key, label in _SCENARIOS]
+        return [] if self._live_mode else [{"id": key, "label": label} for key, label in _SCENARIOS]
 
     @property
     def view_mode(self) -> str:
@@ -269,6 +296,10 @@ class WindowSwitchLabAdapter:
     @property
     def selected_token(self) -> str:
         return self._selected_token
+
+    @property
+    def selected_workspace_token(self) -> str:
+        return self._workspace_tokens.get(self._active_workspace_id, "") if self._active_workspace_id else ""
 
     @property
     def selected(self) -> dict[str, object]:
@@ -310,9 +341,11 @@ class WindowSwitchLabAdapter:
         if self._listing is None:
             return "尚未刷新；不会自动枚举。"
         if not self._listing.enumeration_ok or self._listing.skipped_unidentified:
-            return "固定替身报告列表不完整；未匹配项目为未知，当前列表不允许切换。"
+            return "窗口身份清单不完整；未核验项目保持未知，当前列表不允许切换。"
         if len(self._entries) >= _MAX_WINDOWS:
             return "列表已达到安全展示上限。"
+        if self._live_mode:
+            return "仅显示与已登记应用身份匹配的窗口；标题在身份匹配后才读取。"
         return "当前显示固定合成窗口，不代表真实桌面运行状态。"
 
     @property
@@ -327,8 +360,14 @@ class WindowSwitchLabAdapter:
     def backend_activation_count(self) -> int:
         return self._backend.activation_count
 
+    @property
+    def enumeration_count(self) -> int:
+        return int(getattr(self._backend, "enumeration_count", 0))
+
     def _verify_allowed_files(self) -> None:
         root = self._fixture_root
+        if root is None:
+            raise ValueError("真实应用目标不使用合成窗口根目录")
         try:
             root_facts = self._fixture_root.lstat()
             if (not stat.S_ISDIR(root_facts.st_mode)
@@ -382,10 +421,13 @@ class WindowSwitchLabAdapter:
             return
         self._active = active
         self._invalidate(clear_listing=not active)
-        self._status = "已离开运行窗口页；本次选择和确认已失效。" if not active else "请显式刷新合成窗口列表。"
+        if self._live_mode:
+            self._status = "已离开运行窗口页；本次选择和确认已失效。" if not active else "请显式刷新已登记应用的运行窗口。"
+        else:
+            self._status = "已离开运行窗口页；本次选择和确认已失效。" if not active else "请显式刷新合成窗口列表。"
 
     def set_scenario(self, scenario: str) -> None:
-        if self._closed or scenario not in _SCENARIO_IDS:
+        if self._live_mode or self._closed or scenario not in _SCENARIO_IDS:
             self._status = "窗口实验场景无效；未刷新列表。"
             return
         if scenario == self._backend.scenario:
@@ -411,23 +453,35 @@ class WindowSwitchLabAdapter:
 
     def refresh(self) -> bool:
         if self._closed or not self._active:
-            self._status = "运行窗口页未激活；没有读取合成窗口列表。"
+            self._status = "运行窗口页未激活；没有读取窗口列表。"
             return False
         self._invalidate(clear_listing=True)
         try:
-            self._verify_allowed_files()
+            if self._live_mode:
+                targets = self._application_adapter.window_target_snapshots()
+                self._backend.set_targets(targets)
+            else:
+                self._verify_allowed_files()
             listing = self._service.enumerate_windows()
-            listing = self._filter_listing_to_allowlist(listing)
+            if not self._live_mode:
+                listing = self._filter_listing_to_allowlist(listing)
             self._listing = listing
             self._generation += 1
-            self._build_workspace_rows()
+            if self._live_mode:
+                self._build_live_workspace_rows()
+            else:
+                self._build_workspace_rows()
             self._build_window_rows()
-            self._status = ("合成窗口列表已刷新；列表不完整，匹配缺失项保持未知。"
-                            if self.listing_partial else "合成窗口列表已刷新。")
+            if self._live_mode:
+                self._status = ("已登记应用窗口列表不完整；未核验项目保持未知，切换入口阻断。"
+                                if self.listing_partial else "已登记应用窗口列表已按请求刷新。")
+            else:
+                self._status = ("合成窗口列表已刷新；列表不完整，匹配缺失项保持未知。"
+                                if self.listing_partial else "合成窗口列表已刷新。")
             return True
         except Exception:
-            self._listing = WindowListing((), False, 1, "固定实验列表读取失败")
-            self._status = "合成窗口列表读取失败；结果未知，没有尝试切换。"
+            self._listing = WindowListing((), False, 1, "窗口列表读取失败")
+            self._status = "窗口列表读取失败；运行状态未知，没有尝试切换。"
             return False
 
     def _filter_listing_to_allowlist(self, listing: WindowListing) -> WindowListing:
@@ -528,6 +582,57 @@ class WindowSwitchLabAdapter:
                 "window_count": len(window_digests),
             })
 
+    def _build_live_workspace_rows(self) -> None:
+        """Bind runtime status to the saved workspace's full target IDs."""
+        self._workspace_rows = []
+        self._workspace_tokens.clear()
+        self._workspace_ids_by_token.clear()
+        self._workspace_window_tokens.clear()
+        saved = getattr(getattr(self._workspace_core, "editor", None), "saved", None)
+        if saved is None:
+            return
+        token = uuid4().hex
+        self._workspace_tokens[str(saved.workspace_id)] = token
+        self._workspace_ids_by_token[token] = str(saved.workspace_id)
+        states = getattr(self._backend, "process_states", {})
+        windows_by_target: dict[int, list[WindowInfo]] = {}
+        for window in (self._listing.windows if self._listing else ()):
+            target = self._backend.target_for_identity(window.identity)
+            if target is not None:
+                windows_by_target.setdefault(int(target["target_id"]), []).append(window)
+        target_rows = {int(row["target_id"]): row
+                       for row in self._application_adapter.window_target_snapshots()}
+        summaries = []
+        all_window_tokens: set[str] = set()
+        for item in saved.items[:30]:
+            if item.target_type != "application":
+                continue
+            target = target_rows.get(int(item.target_id))
+            if target is None or not bool(target.get("available")):
+                state, label = "unknown", "身份无法核验"
+            else:
+                state = str(states.get(int(item.target_id), "unknown"))
+                labels = {
+                    "not_running": "未运行", "process_no_window": "进程运行中 · 无可用窗口",
+                    "window_available": "窗口可切换", "window_minimized": "窗口已最小化",
+                    "unknown": "状态未知 · 切换受阻",
+                }
+                label = labels.get(state, "状态未知 · 切换受阻")
+            related = windows_by_target.get(int(item.target_id), [])
+            for row in related:
+                all_window_tokens.add(identity_token(row.identity))
+            summaries.append(f"{sanitize_window_title(item.display_name, 80)}：{label}")
+        self._workspace_window_tokens[token] = all_window_tokens
+        self._workspace_rows.append({
+            "token": token, "name": sanitize_window_title(saved.name, 80),
+            "version": int(saved.version), "enabled": bool(saved.enabled),
+            "enabled_text": "已启用" if saved.enabled else "已停用",
+            "status": "present" if all_window_tokens else "not_found",
+            "status_text": "运行状态来自本次显式刷新；未启动或关闭任何应用",
+            "window_count": len(all_window_tokens),
+            "application_summary": "；".join(summaries) if summaries else "工作空间未包含应用目标",
+        })
+
     def _build_window_rows(self) -> None:
         self._window_rows = []
         if self._listing is None:
@@ -585,13 +690,19 @@ class WindowSwitchLabAdapter:
             self._status = "窗口选择已失效；请刷新列表。"
             return False
         if not entry.info.operable:
-            self._status = "该固定窗口样例不可操作；没有创建任务。"
+            self._status = (
+                "该已登记应用窗口当前不可操作；没有创建任务。"
+                if self._live_mode else "该固定窗口样例不可操作；没有创建任务。"
+            )
             return False
         self._selected_token = entry.ui_token
         self._preview = None
         for row in self._window_rows:
             row["selected"] = row.get("token") == self._selected_token
-        self._status = "已选择一个完整身份绑定的合成窗口；尚未创建任务。"
+        self._status = (
+            "已选择完整身份绑定的已登记应用窗口；尚未创建任务。"
+            if self._live_mode else "已选择一个完整身份绑定的合成窗口；尚未创建任务。"
+        )
         return True
 
     def prepare_preview(self, token: str) -> bool:
@@ -639,8 +750,17 @@ class WindowSwitchLabAdapter:
                 "application_name": sanitize_window_title(entry.info.application_name, 80),
                 "title": sanitize_window_title(entry.info.title, 120),
                 "workspace_label": workspace_label,
-                "minimized_text": "将由固定替身模拟恢复后复核" if entry.info.minimized else "窗口当前未最小化",
-                "notice": "确认后会写入隔离任务与一次性授权记录，再调用固定替身；不会操作真实桌面。",
+                "minimized_text": (
+                    "确认后可能恢复最小化窗口；仍须由 Windows 回读前台状态"
+                    if self._live_mode and entry.info.minimized else
+                    "将由固定替身模拟恢复后复核" if entry.info.minimized else "窗口当前未最小化"
+                ),
+                "notice": (
+                    "确认后 V1 会写入隔离任务及一次性授权，再核验当前完整窗口身份并请求 Windows 前台切换；"
+                    "系统拒绝时如实反馈，不绕过限制。"
+                    if self._live_mode else
+                    "确认后会写入隔离任务与一次性授权记录，再调用固定替身；不会操作真实桌面。"
+                ),
             },
         }
         self._status = "纯内存预览已生成；取消不会创建任务或写入审计。"
@@ -681,6 +801,9 @@ class WindowSwitchLabAdapter:
                 self._preview = None
                 self._status = "工作空间版本或状态发生变化；旧确认失效。"
                 return False
+
+        if self._live_mode:
+            return self._confirm_live_switch(preview)
 
         expected_digest = identity_token(preview["identity"])
         try:
@@ -811,6 +934,201 @@ class WindowSwitchLabAdapter:
         self.refresh_history()
         return state == "verified_simulated_result"
 
+    def _confirm_live_switch(self, preview: dict[str, object]) -> bool:
+        identity = preview["identity"]
+        expected_digest = identity_token(identity)
+        try:
+            watermark = self._task_row_watermark()
+        except Exception:
+            self._preview = None
+            self._status = "确认前无法核验任务边界；没有创建任务或调用 Windows。"
+            return False
+        self._preview = None
+        try:
+            request = self._service.prepare_switch(identity, user_confirmed=True)
+        except Exception:
+            task_id = None
+            try:
+                task_id = self._task_created_after(watermark, expected_digest)
+            except Exception:
+                pass
+            if task_id is not None:
+                facts = self._verify_live_task(task_id, expected_identity_token=expected_digest)
+                self._last_task_id = task_id
+                if facts["state"] == "verified_denied":
+                    self._last_result = facts
+                    self._status = facts["label"]
+                    self.refresh_history()
+                    return False
+            self._unresolved_reason = "V1 确认结果无法唯一回读；真实窗口切换保持锁定。"
+            self._last_result = {"state": "unknown", "label": self._unresolved_reason}
+            self._status = self._unresolved_reason
+            self.refresh_history()
+            return False
+        if request is None:
+            self._unresolved_reason = "V1 未返回确认请求；任务身份未能核验，切换保持锁定。"
+            self._last_result = {"state": "unknown", "label": self._unresolved_reason}
+            self._status = self._unresolved_reason
+            return False
+
+        self._request = request
+        task_id = str(request.authorization.task_id)
+        self._last_task_id = task_id
+        auth = request.authorization
+        if (identity_token(request.target) != expected_digest
+                or str(auth.resource_id or "") != expected_digest
+                or auth.skill_id != WINDOW_SKILL_ID or auth.permission != WINDOW_PERMISSION):
+            self._unresolved_reason = "V1 一次性授权与本次窗口完整身份不一致；后续切换保持锁定。"
+            self._last_result = {"state": "unknown", "label": self._unresolved_reason}
+            self._status = self._unresolved_reason
+            return False
+        prepared = self._verify_live_task(
+            task_id, expected_identity_token=expected_digest, request=request,
+        )
+        if prepared["state"] != "awaiting_execution":
+            self._unresolved_reason = "V1 任务、确认审计与窗口身份无法一致核验；没有切换窗口。"
+            self._last_result = {"state": "unknown", "label": self._unresolved_reason}
+            self._status = self._unresolved_reason
+            self.refresh_history()
+            return False
+
+        before = self._backend.activation_count
+        try:
+            self._service.execute_switch(request)
+        except Exception:
+            # V1 may have consumed the one-time permit before the caller lost
+            # the response. Never issue another request; read the same task.
+            pass
+        facts = self._verify_live_task(
+            task_id, expected_identity_token=expected_digest, request=request,
+            expected_activation_before=before,
+        )
+        state = str(facts["state"])
+        if state == "verified_live_unknown":
+            self._unresolved_reason = "Windows 前台切换结果未知；不重试，离页与关闭保持保护。"
+            facts = {"state": state, "label": self._unresolved_reason}
+        elif state not in {"verified_live_success", "verified_live_failure", "verified_denied"}:
+            self._unresolved_reason = "V1 任务、事件或授权审计相互矛盾；窗口切换结果未知并已锁定。"
+            facts = {"state": "unknown", "label": self._unresolved_reason}
+        else:
+            self._request = None
+            self._unresolved_reason = ""
+        self._last_result = facts
+        self._status = str(facts["label"])
+        self.refresh_history()
+        return facts["state"] == "verified_live_success"
+
+    def _verify_live_task(
+        self, task_id: str, *, expected_identity_token: str | None = None,
+        request: WindowSwitchRequest | None = None,
+        expected_activation_before: int | None = None,
+    ) -> dict[str, str]:
+        try:
+            task, events, audits = self._read_task_snapshot(task_id)
+        except (OSError, sqlite3.Error, ValueError, RuntimeError):
+            return {"state": "unknown", "label": "V1 窗口任务只读回读失败 · 未知"}
+        if task is None:
+            return {"state": "unknown", "label": "窗口任务事实缺失 · 未知"}
+        target_path = str(task.get("target_path") or "")
+        marker = target_path.removeprefix("window:")
+        if (task.get("task_id") != task_id or task.get("skill_id") != WINDOW_SKILL_ID
+                or task.get("origin") != "user" or task.get("target_id") is not None
+                or not _DIGEST.fullmatch(marker)
+                or (expected_identity_token is not None and marker != expected_identity_token)):
+            return {"state": "unknown", "label": "任务未绑定当前完整窗口身份 · 未知"}
+        if request is not None:
+            auth = request.authorization
+            if (str(auth.task_id) != task_id or str(auth.resource_id or "") != marker
+                    or auth.skill_id != WINDOW_SKILL_ID or auth.permission != WINDOW_PERMISSION
+                    or identity_token(request.target) != marker):
+                return {"state": "unknown", "label": "V1 一次性授权目标不匹配 · 未知"}
+        if not events or len(events) > 4 or len(audits) > 3:
+            return {"state": "unknown", "label": "V1 任务事件或授权审计数量异常 · 未知"}
+        if any(row.get("task_id") != task_id or row.get("skill_id") != WINDOW_SKILL_ID
+               or row.get("permission") != WINDOW_PERMISSION or row.get("target_id") is not None
+               for row in audits):
+            return {"state": "unknown", "label": "窗口权限审计身份不匹配 · 未知"}
+        audit_names = [str(row.get("action")) for row in audits]
+        confirmation = [row for row in audits if row.get("action") == "window_switch_confirmation"]
+        if len(confirmation) != 1 or self._decode_details(confirmation[0].get("details_json")) != {
+                "operation": "activate_selected_window"}:
+            return {"state": "unknown", "label": "窗口确认审计缺失或矛盾 · 未知"}
+        event_names = [str(row.get("event_name")) for row in events]
+        statuses = [(row.get("previous_status"), row.get("status")) for row in events]
+        first = self._decode_details(events[0].get("details_json"))
+        if (events[0].get("previous_status") is not None
+                or events[0].get("status") != "awaiting_authorization"
+                or events[0].get("event_name") != "window_switch_confirmation_requested"
+                or not first or first.get("skill_id") != WINDOW_SKILL_ID
+                or first.get("origin") != "user"
+                or first.get("operation") != "activate_selected_window"):
+            return {"state": "unknown", "label": "窗口任务初始事件不一致 · 未知"}
+        if (task.get("status") == "failed" and confirmation[0].get("decision") == "denied"
+                and task.get("authorization_decision") == "denied" and len(events) == 2
+                and event_names[1] == "window_switch_authorization_denied"
+                and statuses[1] == ("awaiting_authorization", "failed")
+                and audit_names == ["window_switch_confirmation"]):
+            details = self._decode_details(events[1].get("details_json"))
+            if details == {"category": "window_permission_denied"}:
+                return {"state": "verified_denied", "label": "V1 窗口权限拒绝 · 未尝试切换"}
+        if task.get("status") == "cancelled":
+            cancel = [row for row in audits if row.get("action") == "window_switch_cancel"]
+            cancel_details = self._decode_details(cancel[0].get("details_json")) if len(cancel) == 1 else None
+            if (confirmation[0].get("decision") == "approved"
+                    and task.get("authorization_decision") == "denied"
+                    and len(events) == 3 and statuses[2] == ("pending", "cancelled")
+                    and event_names[2] == "window_switch_cancelled_before_activation"
+                    and audit_names == ["window_switch_confirmation", "window_switch_cancel"]
+                    and len(cancel) == 1 and cancel[0].get("decision") == "denied"
+                    and cancel_details == {"operation": "activate_selected_window"}
+                    and not task.get("execution_attempted_at_utc")):
+                return {"state": "verified_cancelled_unattempted", "label": "已取消 · 未调用 Windows 窗口接口"}
+            return {"state": "unknown", "label": "取消事件或审计矛盾 · 未知"}
+        if (confirmation[0].get("decision") != "approved"
+                or task.get("authorization_decision") != "approved"
+                or len(events) < 2 or event_names[1] != "window_switch_approved"
+                or statuses[1] != ("awaiting_authorization", "pending")):
+            return {"state": "unknown", "label": "用户确认和任务状态不一致 · 未知"}
+        if (len(events) == 2 and task.get("status") == "pending"
+                and not task.get("execution_attempted_at_utc")
+                and audit_names == ["window_switch_confirmation"]):
+            return {"state": "awaiting_execution", "label": "V1 已批准 · 尚未尝试切换"}
+        if (len(events) != 4 or statuses[2] != ("pending", "running")
+                or event_names[2] != "local_operation_claimed"
+                or task.get("execution_attempted_at_utc") is None or len(audits) != 2
+                or audit_names != ["window_switch_confirmation", "execution_gate"]):
+            return {"state": "unknown", "label": "V1 窗口执行链缺少关键事实 · 未知"}
+        gate = audits[1]
+        gate_details = self._decode_details(gate.get("details_json"))
+        claim_details = self._decode_details(events[2].get("details_json"))
+        if (gate.get("decision") != "approved" or gate_details != {"operation": "activate_selected_window"}
+                or claim_details != {"permission": WINDOW_PERMISSION}):
+            return {"state": "unknown", "label": "V1 一次性领取与执行门事实不一致 · 未知"}
+        result = self._decode_details(task.get("result_json"))
+        if not isinstance(result, dict) or not isinstance(result.get("category"), str):
+            return {"state": "unknown", "label": "Windows 切换结果缺失 · 未知"}
+        category = str(result["category"])
+        details = self._decode_details(events[3].get("details_json")) if len(events) == 4 else None
+        terminal = "completed" if category == "foreground_confirmed" else "failed"
+        terminal_event = "local_operation_completed" if terminal == "completed" else "local_operation_failed"
+        if (task.get("status") != terminal or statuses[3] != ("running", terminal)
+                or event_names[3] != terminal_event or details != {"category": category}):
+            return {"state": "unknown", "label": "Windows 切换结果与 SQLite 终态矛盾 · 未知"}
+        if expected_activation_before is not None and self._backend.activation_count not in {
+                expected_activation_before, expected_activation_before + 1}:
+            return {"state": "unknown", "label": "窗口后端调用计数矛盾 · 未知"}
+        if category == "foreground_confirmed":
+            if not result.get("detail") or gate.get("decision") != "approved":
+                return {"state": "unknown", "label": "前台成功回执缺少必要事实 · 未知"}
+            return {"state": "verified_live_success", "label": "Windows 已回读确认目标窗口位于前台"}
+        if category == "window_switch_result_unknown":
+            return {"state": "verified_live_unknown", "label": "Windows 前台结果未知 · 已阻止重试"}
+        if category not in {"foreground_activation_denied", "foreground_not_confirmed",
+                            "window_restore_failed", "stale_window_identity",
+                            "window_target_binding_failed", "windows_only"}:
+            return {"state": "unknown", "label": "Windows 返回未识别状态 · 未知"}
+        return {"state": "verified_live_failure", "label": "Windows 未确认前台切换 · 失败状态已回读"}
+
     def _record_simulation_marker(
         self, task_id: str, result: WindowSwitchResult, activation_before: int,
     ) -> bool:
@@ -853,8 +1171,29 @@ class WindowSwitchLabAdapter:
     def _current_identity(self, identity: WindowIdentity) -> WindowInfo | None:
         if self._service.backend is not self._backend:
             return None
-        self._verify_allowed_files()
+        if not self._live_mode:
+            self._verify_allowed_files()
         return self._backend.current_window(identity)
+
+    def refresh_workspace_runtime(self) -> list[dict[str, object]]:
+        """Explicitly refresh saved workspace status without activating any app."""
+        if not self._live_mode or self._closed or self._unresolved_reason:
+            self._status = "持久工作空间运行状态不可刷新；未读取或操作窗口。"
+            return []
+        try:
+            self._invalidate(clear_listing=True)
+            self._backend.set_targets(self._application_adapter.window_target_snapshots())
+            self._listing = self._service.enumerate_windows()
+            self._generation += 1
+            self._build_live_workspace_rows()
+            self._build_window_rows()
+            self._status = "已显式刷新当前已保存工作空间的应用运行及窗口状态；没有启动或关闭应用。"
+            return self.workspace_rows
+        except Exception:
+            self._listing = WindowListing((), False, 1, "工作空间运行状态读取失败")
+            self._workspace_rows = []
+            self._status = "工作空间运行状态读取失败；结果保持未知。"
+            return []
 
     def _task_row_watermark(self) -> int:
         return int(self._store.connection.execute(
@@ -1091,7 +1430,8 @@ class WindowSwitchLabAdapter:
         self._history_truncated = len(rows) > _MAX_HISTORY
         result = []
         for row in rows[:_MAX_HISTORY]:
-            facts = self._verify_task(str(row["task_id"]))
+            facts = (self._verify_live_task(str(row["task_id"])) if self._live_mode
+                     else self._verify_task(str(row["task_id"])))
             result.append({"label": facts["label"], "verification": facts["state"]})
         self._history_rows = result
 
@@ -1104,7 +1444,8 @@ class WindowSwitchLabAdapter:
             self._service.cancel_request(request)
         except Exception:
             pass
-        facts = self._verify_task(request.authorization.task_id)
+        facts = (self._verify_live_task(str(request.authorization.task_id)) if self._live_mode
+                 else self._verify_task(request.authorization.task_id))
         if facts["state"] == "verified_cancelled_unattempted":
             self._request = None
             self._unresolved_reason = ""
@@ -1124,6 +1465,15 @@ class WindowSwitchLabAdapter:
         # A close retry is a fresh, bounded read-only reconciliation. It cannot
         # erase an unresolved state or claim that a transition occurred.
         self.refresh_history()
+        if self._live_mode and self._last_task_id:
+            facts = self._verify_live_task(self._last_task_id)
+            if facts["state"] in {"verified_live_success", "verified_live_failure", "verified_denied",
+                                  "verified_cancelled_unattempted"}:
+                self._request = None
+                self._unresolved_reason = ""
+                self._last_result = facts
+                self._status = "已通过只读 SQLite 回读核实最终状态；可以安全关闭会话。"
+                return True
         if self._request is not None:
             facts = self._verify_task(self._request.authorization.task_id)
             if facts["state"] == "verified_cancelled_unattempted":
@@ -1139,7 +1489,7 @@ class WindowSwitchLabAdapter:
         self._status = "存在未知或未尝试的窗口任务；先取消未尝试请求，或确认放弃实验记录后再离开。"
 
     def confirm_abandon(self) -> bool:
-        if not self._unresolved_reason:
+        if not self._unresolved_reason or self._live_mode:
             return False
         self._abandon_confirmed = True
         self._request = None
@@ -1147,6 +1497,8 @@ class WindowSwitchLabAdapter:
         return True
 
     def close(self) -> None:
+        if self._live_mode and self._unresolved_reason and not self.prepare_close():
+            return
         self._active = False
         self._closed = True
         self._invalidate(clear_listing=True)

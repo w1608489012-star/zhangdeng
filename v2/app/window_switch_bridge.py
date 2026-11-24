@@ -24,6 +24,10 @@ class WindowSwitchLabBridge(QObject):
     def enabled(self) -> bool:
         return bool(self.adapter and self.adapter.enabled)
 
+    @Property(bool, notify=changed)
+    def liveMode(self) -> bool:
+        return bool(self.adapter and self.adapter.live_mode)
+
     @Property(str, notify=changed)
     def status(self) -> str:
         return self.adapter.status if self.adapter else "当前模式未连接窗口实验；不会读取真实桌面。"
@@ -61,6 +65,10 @@ class WindowSwitchLabBridge(QObject):
     @Property(str, notify=changed)
     def selectedToken(self) -> str:
         return self.adapter.selected_token if self.adapter else ""
+
+    @Property(str, notify=changed)
+    def selectedWorkspaceToken(self) -> str:
+        return self.adapter.selected_workspace_token if self.adapter else ""
 
     @Property("QVariantMap", notify=changed)
     def selected(self) -> dict[str, object]:
@@ -114,6 +122,12 @@ class WindowSwitchLabBridge(QObject):
     def refresh(self) -> None:
         if self.adapter:
             self.adapter.refresh()
+            self.changed.emit()
+
+    @Slot()
+    def refreshWorkspaceRuntime(self) -> None:
+        if self.adapter:
+            self.adapter.refresh_workspace_runtime()
             self.changed.emit()
 
     @Slot(str)

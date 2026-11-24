@@ -15,6 +15,8 @@ Item {
         : ({ enabled: false, state: "disabled", status: "当前模式没有工作空间启动能力。",
              canPrepare: false, canRequestConfirmation: false, canRecheck: false,
              processActive: false, processId: 0, itemResults: [], resultSummary: "", closePrompt: "" })
+    property var windowLab: (typeof windowSwitchLab !== "undefined" && windowSwitchLab !== null)
+        ? windowSwitchLab : ({ liveMode: false, workspaceRows: [], status: "", refreshWorkspaceRuntime: function() {} })
 
     function stateLabel(state) {
         switch (state) {
@@ -425,6 +427,45 @@ Item {
                         Layout.fillWidth: true
                         warning: workspaceCore.dirty || workspaceCore.stale
                         text: root.safeStatus(workspaceCore.status)
+                    }
+
+                    SectionCard {
+                        objectName: "workspaceRuntimeWindowCard"
+                        visible: root.windowLab.liveMode
+                        Layout.fillWidth: true
+                        title: "应用运行与窗口状态"
+                        subtitle: "状态只在你点击刷新时读取；不会自动启动、关闭或切换应用。"
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Label { Layout.fillWidth: true; text: root.windowLab.status; color: Theme.Palette.textMuted; wrapMode: Text.Wrap; font.pixelSize: 10 }
+                            Button {
+                                objectName: "refreshWorkspaceRuntimeWindows"
+                                text: "刷新运行状态"
+                                enabled: root.windowLab.liveMode
+                                onClicked: root.windowLab.refreshWorkspaceRuntime()
+                            }
+                        }
+                        Repeater {
+                            model: root.windowLab.workspaceRows
+                            delegate: Rectangle {
+                                required property var modelData
+                                visible: modelData.name === workspaceCore.savedName
+                                Layout.fillWidth: true
+                                implicitHeight: workspaceRuntimeText.implicitHeight + 16
+                                radius: 8
+                                color: Theme.Palette.surfaceSoft
+                                border.color: Theme.Palette.borderSubtle
+                                Label {
+                                    id: workspaceRuntimeText
+                                    anchors.fill: parent
+                                    anchors.margins: 8
+                                    text: modelData.name + " · v" + modelData.version + "\n" + modelData.application_summary
+                                    color: Theme.Palette.textBody
+                                    font.pixelSize: 10
+                                    wrapMode: Text.Wrap
+                                }
+                            }
+                        }
                     }
 
                     SectionCard {

@@ -96,6 +96,62 @@ class UserSelectedApplicationAdapter:
             })
         return tuple(rows)
 
+    def window_target_snapshots(self) -> tuple[dict, ...]:
+        """Return registered identities for explicit window refresh only.
+
+        Paths and file identities remain inside Python. The window page receives
+        only safe application labels, live HWND summaries, and opaque tokens.
+        Launch permission is reported separately; it is not silently treated as
+        window-switch permission.
+        """
+        self._assert_owner()
+        with self._lock:
+            if self._unresolved:
+                return ()
+            if len(self._registered_targets) > 1000:
+                raise UserApplicationLabError("已登记应用数量超出窗口核验上限；窗口刷新保持阻断。")
+            result = []
+            for target_id, record in self._registered_targets.items():
+                facts = self._read_target_facts(int(target_id))
+                # Window refresh is a read-only, bounded metadata check. It does
+                # not hash entire executables; the V1 launch/activation path
+                # rechecks the full registered fingerprint before acting.
+                path_valid = False
+                if facts:
+                    from super_brain.applications import inspect_executable
+                    try:
+                        path, canonical, identity = inspect_executable(record["path"])
+                        path_valid = True
+                        identity_valid = (
+                            str(path) == str(record["path"])
+                            and canonical == str(record["canonical"])
+                            and dict(identity) == record["identity"]
+                            and str(facts["target"]["executable_path"]) == str(record["path"])
+                            and str(facts["target"]["canonical_path"]) == str(record["canonical"])
+                        )
+                    except Exception:
+                        path_valid = False
+                        identity_valid = False
+                else:
+                    identity_valid = False
+                available = bool(path_valid and identity_valid)
+                result.append({
+                    "target_id": int(target_id),
+                    "path": str(record["path"]),
+                    "canonical_path": str(record["canonical"]),
+                    "file_identity": dict(record["identity"]),
+                    # Kept internal for the activation gate; the backend does
+                    # not read it during enumeration and QML never receives it.
+                    "sha256": str(record["sha256"]),
+                    "display_name": str(record["name"]),
+                    "available": available,
+                    "launch_authorized": bool(available and facts["grant"]
+                                              and facts["target"]["enabled"]),
+                    "reason": "身份与内容已复核" if available
+                        else "登记事实、文件身份或内容指纹无法核验",
+                })
+            return tuple(result)
+
     def restore_registered_targets(self) -> int:
         """Rehydrate only V2-bound app identities, then recheck files read-only."""
         self._assert_owner()

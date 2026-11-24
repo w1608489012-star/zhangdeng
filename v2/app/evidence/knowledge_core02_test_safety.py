@@ -23,6 +23,7 @@ HELPER_HASHES = {
     "file_lab_history_bridge.py": "bf748561ea528de12745ac3514d0b8d105685274324edaeaeb2f88b26e23a650",
     "file_lab_adapter_init.py": "7fb9413f95d1b34f607aed4272345cbfee91df266b49d39194a4d1a697978f0f",
     "product_realuse04_reopen.py": "392950e1da5c3d813ffb64ce1467f872059502c81019858b9bb80db57614f556",
+    "product_realuse05_window.py": "449b80a473e5b05e9a716c05a3eab91e6c2c1b79dcee0d7f675b8ba4f0c663ae",
 }
 PLAN_IMPORT_CODE_SHA256 = "6a5a2b528467659b77d0432f168bccee130e790ec6b13d5bc323adb92785d044"
 V09_CRASH_WORKER_SHA256 = "a6e33d2a0f170f9b1fb3f34f2c6b3ff091e4837d8bab563f9b33d1b19c22bf96"
@@ -209,6 +210,29 @@ def _safe_popen_from_run(command, kwargs, ticket):
         return False
     ticket["consumed"] = True
     return True
+
+
+def _reviewed_realuse05_window_popen(command, kwargs):
+    """Permit only two pinned harmless HWND fixtures from the reviewed Python runtimes."""
+    if os.name != "nt" or not isinstance(command, (list, tuple)) or len(command) != 4:
+        return False
+    if tuple(command[2:]) not in {("--window-fixture", "A"), ("--window-fixture", "B")}:
+        return False
+    helper = CHILD_ROOT / "product_realuse05_window.py"
+    if (_normalized(command[1]) != _normalized(helper)
+            or _sha256(helper) != HELPER_HASHES["product_realuse05_window.py"]):
+        return False
+    approved_executables = {
+        _normalized(sys.executable),
+        _normalized(Path(sys.executable).with_name("pythonw.exe")),
+    }
+    return (
+        _normalized(command[0]) in approved_executables
+        and kwargs == {
+            "cwd": str(APP_ROOT), "shell": False, "creationflags": 0x08000000,
+            "stdout": subprocess.PIPE, "stderr": subprocess.PIPE,
+        }
+    )
 def pytest_configure(config):
     if str(os.environ.get("QT_QPA_PLATFORM", "")).casefold() != "offscreen":
         raise pytest.UsageError(
@@ -274,7 +298,10 @@ def pytest_configure(config):
 
     class GuardedPopen(original_popen):
         def __init__(self, args, *positional, **kwargs):
-            if positional or not _safe_popen_from_run(args, kwargs, getattr(run_authorization, "ticket", None)):
+            if positional or not (
+                _safe_popen_from_run(args, kwargs, getattr(run_authorization, "ticket", None))
+                or _reviewed_realuse05_window_popen(args, kwargs)
+            ):
                 raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
             child_kwargs = dict(kwargs)
             if child_kwargs.get("env") is None:

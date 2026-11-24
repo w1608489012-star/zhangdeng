@@ -1,0 +1,39 @@
+{
+  "baseline": {
+    "commit": "1ccce3cc270d7801b2468eaa2fe8f9d4ca37c4f7",
+    "tree": "ebc0089e7d0efa44bd9f033f75d5eda9cdb76e9c",
+    "approved_nodes_blob_sha1": "220d05a99d9ef55a2eec2b98b692f9a145fe7a17",
+    "approved_scope_count": 23,
+    "approved_node_count": 1235
+  },
+  "current": {
+    "approved_scope_count": 24,
+    "approved_node_count": 1242,
+    "approved_nodes_sha256": "63441c0fc6b04b4279763cfc2b996411455e9af0a67c6ebc653b92c1c27132e9",
+    "additional_scope": "product_realuse05",
+    "additional_node_count": 7,
+    "additional_nodes": [
+      "v2/app/tests/test_product_realuse05.py::test_window_management_capability_requires_realuse04_persistent_session",
+      "v2/app/tests/test_product_realuse05.py::test_live_window_adapter_does_not_enumerate_until_explicit_refresh",
+      "v2/app/tests/test_product_realuse05.py::test_two_persistent_apps_remain_running_across_workspace_service_reopen",
+      "v2/app/tests/test_product_realuse05.py::test_window_search_workspace_identity_preview_and_v1_switch_are_real",
+      "v2/app/tests/test_product_realuse05.py::test_closed_window_invalidates_old_preview_without_creating_task",
+      "v2/app/tests/test_product_realuse05.py::test_unknown_live_switch_is_locked_and_has_no_synthetic_success_audit",
+      "v2/app/tests/test_product_realuse05.py::test_workspace_runtime_status_is_bound_to_full_registered_target_identity"
+    ]
+  },
+  "comparison": {
+    "preserved_baseline_scopes": 23,
+    "baseline_scope_mismatches": 0,
+    "static_only_scopes_unchanged": [
+      "v2_full",
+      "knowledge",
+      "app_security",
+      "v1_safe",
+      "v09_safe"
+    ],
+    "static_only_execution_allowed": false,
+    "collection_evidence": "ee01-20261124T072407663245Z",
+    "run_evidence": "ee01-20261124T072409218719Z"
+  }
+}

@@ -1281,6 +1281,15 @@
       "v2/app/tests/test_product_realuse04.py::test_persisted_unresolved_workspace_run_blocks_new_preview_without_replay",
       "v2/app/tests/test_product_realuse04.py::test_existing_temporary_user_app_lab_still_removes_its_root_on_close",
       "v2/app/tests/test_product_realuse04.py::test_reopened_workspace_requires_fresh_v1_preview_and_authorization_to_launch_fixed_test_apps"
+    ],
+    "product_realuse05": [
+      "v2/app/tests/test_product_realuse05.py::test_window_management_capability_requires_realuse04_persistent_session",
+      "v2/app/tests/test_product_realuse05.py::test_live_window_adapter_does_not_enumerate_until_explicit_refresh",
+      "v2/app/tests/test_product_realuse05.py::test_two_persistent_apps_remain_running_across_workspace_service_reopen",
+      "v2/app/tests/test_product_realuse05.py::test_window_search_workspace_identity_preview_and_v1_switch_are_real",
+      "v2/app/tests/test_product_realuse05.py::test_closed_window_invalidates_old_preview_without_creating_task",
+      "v2/app/tests/test_product_realuse05.py::test_unknown_live_switch_is_locked_and_has_no_synthetic_success_audit",
+      "v2/app/tests/test_product_realuse05.py::test_workspace_runtime_status_is_bound_to_full_registered_target_identity"
     ]
   }
 }
