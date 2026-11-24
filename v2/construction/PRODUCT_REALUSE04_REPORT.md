@@ -46,8 +46,8 @@
 | 范围及证据 ID（UTC） | 结果 | 说明 |
 |---|---:|---|
 | `product_realuse04` `20261124T040748028451Z` | RED：1 PASS / 7 FAIL | 新持久化链尚不存在，首次回归真实揭示缺口。保留原始收集、运行和 JSON 摘要。 |
-| `product_realuse04` `20261124T050412792536Z` | 9 PASS / 1 ERROR | 新增不支持 schema 保持字节测试后，teardown 发现测试夹具的 SQLite 连接只退出事务上下文、未显式关闭，Windows 因文件占用报 WinError 32。 |
-| `product_realuse04` `20261124T050622527213Z` | GREEN：9 PASS / 0 FAIL / 0 ERROR / 0 SKIP | 夹具改为显式关闭连接后通过；未删除、忽略或减弱失败断言。 |
+| `product_realuse04` `20261124T050412792536Z` | 9 PASS / 1 ERROR | 新增不支持 schema 保持字节测试后，teardown 发现测试夹具的 SQLite 连接只退出事务上下文、未显式关闭，Windows 因文件占用报 WinError 32。该失败运行留下的一个隔离夹具目录在核对目录边界及无重解析点后清除。 |
+| `product_realuse04` `20261124T050622527213Z` | GREEN：9 PASS / 0 FAIL / 0 ERROR / 0 SKIP | 夹具改为显式关闭连接后通过；未删除、忽略或减弱失败断言，最终通过运行未留下临时夹具目录。 |
 | `efficiency_smoke` `20261124T050751277480Z` | 15 PASS / 0 FAIL / 0 ERROR / 0 SKIP | EE01 安全入口和来源守卫烟测。 |
 | `product_realuse01` `20261124T044239805830Z` | 7 PASS | 原单目标链回归。 |
 | `product_realuse02` `20261124T044316150496Z` | 8 PASS | 登记及单应用回归。 |
