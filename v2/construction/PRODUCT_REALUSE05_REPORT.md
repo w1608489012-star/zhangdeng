@@ -90,7 +90,7 @@ V1 的 `main`、`src/` 和原有 V1 测试均未修改；`workspace_core_bridge.
 - 关键真实窗口操作的验收需在测试主进程与受控窗口共享且可核验的 Windows 桌面会话中补做；当前为 BLOCKED。
 - 窗口关闭/句柄复用后的身份拒绝、最小化恢复、前台切换成功/拒绝与真实 `UNKNOWN` 状态仍没有本批实际操作证据。
 - GUI 可见操作、截图、DPI、资源释放的人机验收保持 NOT_RUN。
-- 原生 Git fetch/checkout/push 保持 BLOCKED；远端分支通过 GitHub API 按指定父提交创建树和提交，并在更新引用前核对父 HEAD。最终完整 Commit/Tree 由交付时远端回读确定，不声称发生合并或发布。
+- 原生 Git fetch/checkout/push 保持 BLOCKED；本批代码、测试与证据提交已由 GitHub 远端回读确认：Commit `9bc2ca434af654f50c1ab5ba170cad85b4d11faf`，Tree `782a714d50c4abe2efef268468175f8ea798c160`。提交通过 GitHub API 基于指定父提交创建并以父 SHA 保护更新独立分支；未发生合并或发布。最终报告归档提交的分支 HEAD 另见交付记录。
 - 回退锚点：父提交 `1ccce3cc270d7801b2468eaa2fe8f9d4ca37c4f7`。
 
 总体不满足“能识别、切换并核验真实运行窗口”的完整验收条件，本批交付仅为可审查的代码接线和部分程序证据，不宣称产品验收通过。
