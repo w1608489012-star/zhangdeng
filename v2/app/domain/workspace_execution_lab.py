@@ -77,47 +77,54 @@ class WorkspaceExecutionLabAdapter:
             self._restore_persisted_execution_state()
 
     def _read_persisted_execution_state(self) -> tuple[bool, tuple[str, ...]]:
-        """Return whether all prior runs are independently terminal and consistent."""
-        workspace_id = str((self.fixture or {}).get("workspace_id") or "")
+        """Return whether persisted runs across the owned store are terminal and consistent."""
         store = getattr(getattr(self.workspace_core, "tasks", None), "store", None)
         history = getattr(self.history, "adapter", None) or self.history
-        if not workspace_id or store is None or history is None:
+        if store is None or history is None:
             return False, ()
         try:
-            rows = store.workspace_runs(workspace_id, limit=1001)
-            if len(rows) > 1000:
-                return False, tuple(str(row["run_id"]) for row in rows[:1000])
+            workspaces = store.workspaces(limit=501)
+            if len(workspaces) >= 501:
+                return False, ("workspace_history_limit",)
+            rows_by_workspace = []
+            total_runs = 0
+            for workspace in workspaces:
+                workspace_id = str(workspace["workspace_id"])
+                rows = store.workspace_runs(workspace_id, limit=1001)
+                if len(rows) > 1000:
+                    return False, tuple(str(row["run_id"]) for row in rows[:1000])
+                total_runs += len(rows)
+                if total_runs > 1000:
+                    return False, ("run_history_limit",)
+                rows_by_workspace.append((workspace_id, rows))
             unresolved: list[str] = []
             before_all = int(store.connection.total_changes)
-            for run_row in rows:
-                run = dict(run_row)
-                run_id, task_id = str(run.get("run_id") or ""), str(run.get("task_id") or "")
-                if (not run_id or not task_id or str(run.get("workspace_id") or "") != workspace_id
-                        or str(run.get("state") or "") not in {"completed", "partial_failure", "failed", "cancelled"}):
-                    unresolved.append(run_id or "unknown")
-                    continue
-                task = store.get_task(task_id)
-                linked = store.workspace_run_by_task(task_id)
-                items = store.workspace_run_items(run_id)
-                events = store.task_events(task_id)
-                audits, audit_complete = history._read_task_audits(task_id)
-                if (task is None or linked is None or str(linked["run_id"]) != run_id
-                        or str(task["task_id"]) != task_id or int(store.connection.total_changes) != before_all):
-                    unresolved.append(run_id)
-                    continue
-                detail = history._build_detail(run_row, task, items, events, audits, audit_complete)
-                if detail.consistency not in {"consistent_recorded_state", "verified_cancelled"}:
-                    unresolved.append(run_id)
+            for workspace_id, rows in rows_by_workspace:
+                for run_row in rows:
+                    run = dict(run_row)
+                    run_id, task_id = str(run.get("run_id") or ""), str(run.get("task_id") or "")
+                    if (not run_id or not task_id or str(run.get("workspace_id") or "") != workspace_id
+                            or str(run.get("state") or "") not in {"completed", "partial_failure", "failed", "cancelled"}):
+                        unresolved.append(run_id or "unknown")
+                        continue
+                    task = store.get_task(task_id)
+                    linked = store.workspace_run_by_task(task_id)
+                    items = store.workspace_run_items(run_id)
+                    events = store.task_events(task_id)
+                    audits, audit_complete = history._read_task_audits(task_id)
+                    if (task is None or linked is None or str(linked["run_id"]) != run_id
+                            or str(task["task_id"]) != task_id or int(store.connection.total_changes) != before_all):
+                        unresolved.append(run_id)
+                        continue
+                    detail = history._build_detail(run_row, task, items, events, audits, audit_complete)
+                    if detail.consistency not in {"consistent_recorded_state", "verified_cancelled"}:
+                        unresolved.append(run_id)
             if int(store.connection.total_changes) != before_all:
-                return False, tuple(str(row["run_id"]) for row in rows)
+                return False, tuple(run_id for _workspace, rows in rows_by_workspace
+                                    for row in rows for run_id in [str(row["run_id"])])
             return not unresolved, tuple(unresolved)
         except Exception:
-            try:
-                return False, tuple(
-                    str(row["run_id"]) for row in store.workspace_runs(workspace_id, limit=1000)
-                )
-            except Exception:
-                return False, ()
+            return False, ()
 
     def _restore_persisted_execution_state(self) -> None:
         resolved, run_ids = self._read_persisted_execution_state()
@@ -167,7 +174,10 @@ class WorkspaceExecutionLabAdapter:
 
     @property
     def navigation_blocked(self) -> bool:
-        return self.enabled and self._state in {"starting", "running", "unknown"}
+        return bool(self.enabled and (
+            self._state in {"starting", "running", "unknown"}
+            or (self.plan is not None and self.plan.has_unresolved_plan)
+        ))
 
     @property
     def process_active(self) -> bool:
@@ -290,10 +300,10 @@ class WorkspaceExecutionLabAdapter:
             raise ValueError("存在未保存草稿；保存后才能生成启动预览。")
         if editor.stale:
             raise ValueError("工作空间版本需要重新核对；未生成启动预览。")
-        if editor.selected_workspace_id != fixture["workspace_id"]:
+        if not fixture.get("user_selected") and editor.selected_workspace_id != fixture["workspace_id"]:
             raise ValueError("本实验仅允许使用专门的合成启动验证工作空间。")
         snapshot = editor.saved
-        if (snapshot.workspace_id != fixture["workspace_id"] or not snapshot.enabled
+        if (snapshot.workspace_id != editor.selected_workspace_id or not snapshot.enabled
                 or snapshot.version != editor.version):
             raise ValueError("工作空间身份、启用状态或版本不一致。")
         target_ids = tuple(int(item.target_id) for item in snapshot.items)

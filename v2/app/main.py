@@ -43,6 +43,7 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
                          workspace_execution_lab: bool = False,
                          workspace_user_app_lab: bool = False,
                          persistent_app_workspace_lab: bool = False,
+                         personal_skill_lab: bool = False,
                          window_management_lab: bool = False) -> SessionMode:
     """Describe the actual services selected by the application entry flags."""
     if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab or skill_lab or automation_lab or workflow_lab or workflow_manual_run_lab or automation_manual_run_lab or automation_once_schedule_lab or workspace_execution_lab or workspace_user_app_lab or persistent_app_workspace_lab or window_management_lab) and not isolated_db:
@@ -59,6 +60,8 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
         raise ValueError("persistent-app-workspace requires --dev-workspace-user-app-lab")
     if window_management_lab and not (workspace_user_app_lab and persistent_app_workspace_lab):
         raise ValueError("window-management requires the REALUSE04 persistent user-app workspace session")
+    if personal_skill_lab and not (workspace_user_app_lab and persistent_app_workspace_lab):
+        raise ValueError("personal-skill-lab requires the REALUSE04 persistent user-app workspace session")
     workspace_labs = (bool(plan_lab), bool(file_lab), bool(device_lab), bool(app_lab), bool(window_lab),
                       bool(skill_lab), bool(automation_lab), bool(workflow_lab),
                       bool(workspace_execution_lab), bool(workspace_user_app_lab))
@@ -178,6 +181,7 @@ def main() -> int:
     parser.add_argument("--dev-window-lab", action="store_true", help="enable fixed synthetic windows and simulated switching; requires --dev-isolated-db and excludes other labs")
     parser.add_argument("--dev-knowledge-lab", action="store_true", help="enable private notes and text indexing; standalone isolated mode, or alongside the REALUSE04 persistent user-app workspace session")
     parser.add_argument("--dev-skill-lab", action="store_true", help="enable isolated workspace-type skill cards; requires --dev-isolated-db and excludes every other lab")
+    parser.add_argument("--dev-personal-skill-lab", action="store_true", help="enable V2 persistent personal skills in the REALUSE04 workspace session; requires --dev-isolated-db, --dev-workspace-user-app-lab and --dev-app-workspace-persistent")
     parser.add_argument("--dev-automation-lab", action="store_true", help="enable isolated disabled-rule configuration; requires --dev-isolated-db and excludes every other lab")
     parser.add_argument("--dev-automation-manual-run", action="store_true", help="enable explicitly confirmed V1 manual runs of approved local actions; requires --dev-isolated-db and --dev-automation-lab")
     parser.add_argument("--dev-automation-once-schedule", action="store_true", help="enable one authorized local one-time schedule while this isolated application session is running; requires isolated-db, automation-lab and automation-manual-run")
@@ -193,6 +197,9 @@ def main() -> int:
     if options.dev_app_workspace_persistent and (
             not options.dev_isolated_db or not options.dev_workspace_user_app_lab):
         parser.error("--dev-app-workspace-persistent requires --dev-isolated-db and --dev-workspace-user-app-lab")
+    if options.dev_personal_skill_lab and not (
+            options.dev_isolated_db and options.dev_workspace_user_app_lab and options.dev_app_workspace_persistent):
+        parser.error("--dev-personal-skill-lab requires --dev-isolated-db, --dev-workspace-user-app-lab and --dev-app-workspace-persistent")
     if options.dev_window_management and not (
             options.dev_isolated_db and options.dev_workspace_user_app_lab and options.dev_app_workspace_persistent):
         parser.error("--dev-window-management requires --dev-isolated-db, --dev-workspace-user-app-lab and --dev-app-workspace-persistent")
@@ -247,6 +254,7 @@ def main() -> int:
         workspace_execution_lab=options.dev_workspace_execution_lab,
         workspace_user_app_lab=options.dev_workspace_user_app_lab,
         persistent_app_workspace_lab=options.dev_app_workspace_persistent,
+        personal_skill_lab=options.dev_personal_skill_lab,
         window_management_lab=options.dev_window_management,
     )
     QQuickStyle.setStyle("Basic")
@@ -317,7 +325,11 @@ def main() -> int:
     from personal_skill_bridge import PersonalSkillBridge
     personal_skills = PersonalSkillBridge(skill_adapter)
     bridge.add_navigation_guard(
-        lambda: not (bridge.currentPage == "personal-skills" and personal_skills.unresolved)
+        lambda: not (bridge.currentPage == "personal-skills" and (
+            personal_skills.unresolved
+            or (workspace_execution.adapter is not None
+                and workspace_execution.adapter.navigation_blocked)
+        ))
     )
     automation_adapter = None
     if options.dev_automation_lab:
@@ -502,6 +514,13 @@ def main() -> int:
             workspace_core._user_application_adapter = user_application_adapter
     from workspace_execution_bridge import WorkspaceExecutionBridge
     workspace_execution = WorkspaceExecutionBridge(workspace_execution_adapter, plan_preview)
+    if options.dev_personal_skill_lab:
+        from domain.personal_skill_lab import PersonalSkillLabAdapter
+        skill_adapter = PersonalSkillLabAdapter.create_persistent(
+            workspace_core, workspace_execution_adapter, workspace_coordinator,
+        )
+        personal_skills.set_adapter(skill_adapter)
+        personal_skills.bind_workspace_execution(workspace_execution)
 
     navigator = None
     if options.dev_isolated_db:

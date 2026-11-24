@@ -12,6 +12,20 @@ class PersonalSkillBridge(QObject):
         self._adapter = adapter
         self._status = "当前模式未接入个人技能卡；不会读取正式个人配置。"
         self._bridge_error = False
+        self._execution_bridge = None
+
+    def set_adapter(self, adapter) -> None:
+        self._adapter = adapter
+        self._bridge_error = False
+        self.changed.emit()
+
+    def bind_workspace_execution(self, execution_bridge) -> None:
+        self._execution_bridge = execution_bridge
+        if execution_bridge is not None:
+            execution_bridge.changed.connect(self._execution_changed)
+
+    def _execution_changed(self) -> None:
+        self.changed.emit()
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
@@ -24,6 +38,14 @@ class PersonalSkillBridge(QObject):
     @Property(bool, notify=changed)
     def writable(self) -> bool:
         return bool(self._adapter and self._adapter.writable and not self._bridge_error)
+
+    @Property(bool, notify=changed)
+    def persistentWorkspaceBinding(self) -> bool:
+        return bool(self._adapter and self._adapter.persistent_workspace_binding)
+
+    @Property(bool, notify=changed)
+    def workspaceExecutionActive(self) -> bool:
+        return bool(self._adapter and self._adapter.workspace_execution_active)
 
     @Property(str, notify=changed)
     def closePrompt(self) -> str:
@@ -87,6 +109,15 @@ class PersonalSkillBridge(QObject):
         self.changed.emit()
         return bool(result)
 
+    @Slot(str, str, "QVariantList", str, result=bool)
+    def createBoundCard(self, name: str, description: str, targetTokens: list,
+                        workspaceToken: str) -> bool:
+        result = self._call(lambda: self._adapter.create_card(
+            name, description, list(targetTokens), str(workspaceToken),
+        )) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
     @Slot(str, str, str, str, "QVariantList", result=bool)
     def createWorkflowCard(self, templateKey: str, name: str, description: str,
                            approvalPrompt: str, workspaceTokens: list) -> bool:
@@ -100,6 +131,15 @@ class PersonalSkillBridge(QObject):
     def updateCard(self, token: str, name: str, description: str, targetTokens: list) -> bool:
         result = self._call(lambda: self._adapter.update_card(
             token, name, description, list(targetTokens),
+        )) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(str, str, str, "QVariantList", str, result=bool)
+    def updateBoundCard(self, token: str, name: str, description: str,
+                        targetTokens: list, workspaceToken: str) -> bool:
+        result = self._call(lambda: self._adapter.update_card(
+            token, name, description, list(targetTokens), str(workspaceToken),
         )) if self._adapter else False
         self.changed.emit()
         return bool(result)

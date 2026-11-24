@@ -14,6 +14,7 @@ import re
 import secrets
 import sqlite3
 import stat
+import tempfile
 import threading
 from contextlib import contextmanager
 from typing import Any
@@ -67,6 +68,18 @@ class _PendingInvocation:
 
 
 @dataclass(frozen=True)
+class _PendingWorkspaceSkillCall:
+    token: str
+    card_id: str
+    card_version: int
+    card_digest: str
+    workspace_id: str
+    workspace_version: int
+    workspace_revision: str
+    execution_token: str
+
+
+@dataclass(frozen=True)
 class _UnknownMaterialization:
     output_name: str
     description: str
@@ -98,12 +111,17 @@ class PersonalSkillLabAdapter:
     """Single-owner bridge to V1 template services inside one temporary root."""
 
     def __init__(self, service: Any, tasks: Any, isolated_root: Path,
-                 database_path: Path, config_dir: Path):
+                 database_path: Path, config_dir: Path, *,
+                 workspace_execution: Any = None, workspace_coordinator: Any = None,
+                 persistent_workspace_binding: bool = False):
         self._service = service
         self._tasks = tasks
         self._root = Path(isolated_root)
         self._database_path = Path(database_path)
         self._config_dir = Path(config_dir)
+        self._workspace_execution = workspace_execution
+        self._workspace_coordinator = workspace_coordinator
+        self._persistent_workspace_binding = bool(persistent_workspace_binding)
         self._owner_thread = threading.get_ident()
         self._closed = False
         self._page_active = False
@@ -120,7 +138,10 @@ class PersonalSkillLabAdapter:
         self._status = "个人技能卡仅在隔离实验中可用。"
         self._state = "disabled"
         self._pending: _PendingInvocation | None = None
+        self._pending_workspace_call: _PendingWorkspaceSkillCall | None = None
+        self._active_execution = False
         self._unknown: _UnknownMaterialization | _UnknownWorkflowMaterialization | None = None
+        self._workspace_bindings: dict[str, dict[str, object]] = {}
         self._assert_paths()
         self.refresh()
 
@@ -173,6 +194,34 @@ class PersonalSkillLabAdapter:
             adapter.close()
             raise
 
+    @classmethod
+    def create_persistent(cls, workspace_core: Any, workspace_execution: Any,
+                          workspace_coordinator: Any) -> "PersonalSkillLabAdapter":
+        """Use the REALUSE04 V2 LocalStore and a separate V2 skill-template store."""
+        root = Path(workspace_core.isolated_root)
+        database_path = Path(workspace_core.isolated_database_path)
+        tasks = workspace_core.tasks
+        cls._validate_root_and_database(root, database_path)
+        source = str(Path(__file__).resolve().parents[3] / "src")
+        import sys
+        if source not in sys.path:
+            sys.path.insert(0, source)
+        from super_brain.personal_skill_templates import PersonalSkillTemplateService
+
+        config_dir = root / "app-data" / "personal-skills"
+        cls._validate_config_location(root, database_path, config_dir)
+        config_dir.mkdir(parents=True, exist_ok=True)
+        cls._validate_config_location(root, database_path, config_dir)
+        service = PersonalSkillTemplateService(tasks.store, tasks, config_dir)
+        adapter = cls(
+            service, tasks, root, database_path, config_dir,
+            workspace_execution=workspace_execution,
+            workspace_coordinator=workspace_coordinator,
+            persistent_workspace_binding=True,
+        )
+        workspace_core.register_resource_closer(adapter.close)
+        return adapter
+
     @staticmethod
     def _is_reparse(info: os.stat_result) -> bool:
         return bool(getattr(info, "st_file_attributes", 0) & _REPARSE_POINT)
@@ -212,13 +261,15 @@ class PersonalSkillLabAdapter:
                     if not stat.S_ISDIR(info.st_mode) or cls._is_reparse(info):
                         raise ValueError
                     cursor.resolve(strict=True).relative_to(root_real)
-            template_path = config_dir / "personal-skill-templates.json"
-            if os.path.lexists(template_path):
-                info = os.lstat(template_path)
-                if (not stat.S_ISREG(info.st_mode) or cls._is_reparse(info)
-                        or int(getattr(info, "st_nlink", 1)) != 1 or info.st_size > 1024 * 1024):
-                    raise ValueError
-                template_path.resolve(strict=True).relative_to(root_real)
+            for file_name, size_limit in (("personal-skill-templates.json", 1024 * 1024),
+                                          ("personal-skill-bindings.json", 256 * 1024)):
+                candidate = config_dir / file_name
+                if os.path.lexists(candidate):
+                    info = os.lstat(candidate)
+                    if (not stat.S_ISREG(info.st_mode) or cls._is_reparse(info)
+                            or int(getattr(info, "st_nlink", 1)) != 1 or info.st_size > size_limit):
+                        raise ValueError
+                    candidate.resolve(strict=True).relative_to(root_real)
         except (OSError, ValueError):
             raise SkillLabError("path_untrusted", "技能卡配置位置不属于本次隔离会话；写入已阻止。") from None
 
@@ -253,11 +304,23 @@ class PersonalSkillLabAdapter:
         return [dict(row) for row in self._workspace_choices]
 
     @property
+    def persistent_workspace_binding(self) -> bool:
+        return self._persistent_workspace_binding
+
+    @property
+    def workspace_execution_active(self) -> bool:
+        return bool(self._active_execution and self._workspace_execution is not None)
+
+    @property
     def status(self) -> str:
+        if self.workspace_execution_active:
+            return str(self._workspace_execution.status)
         return self._status
 
     @property
     def state(self) -> str:
+        if self.workspace_execution_active:
+            return str(self._workspace_execution.state)
         return self._state
 
     @property
@@ -266,6 +329,18 @@ class PersonalSkillLabAdapter:
 
     @property
     def preview(self) -> dict[str, object]:
+        if self._pending_workspace_call is not None:
+            pending_call = self._pending_workspace_call
+            card = self._service.get_card(pending_call.card_id) or {}
+            return {
+                "token": pending_call.token,
+                "name": self._safe_text(card.get("name", "工作空间技能")),
+                "version": pending_call.card_version,
+                "workspaceVersion": pending_call.workspace_version,
+                "kind": "workspace_execution",
+                "targets": self._bound_workspace_target_labels(pending_call.workspace_id),
+                "notice": "这是已保存工作空间的 V1 启动计划。再次确认后将逐项复核授权并尝试创建应用进程；技能卡启用不代替本次启动确认。",
+            }
         if self._pending is None:
             return {}
         row = self._card_summary_by_ref(self._pending.card_id, self._pending.card_version)
@@ -299,6 +374,8 @@ class PersonalSkillLabAdapter:
     def close_prompt(self) -> str:
         if self._unknown is not None:
             return "配置生成结果仍未知；请在本页对原操作进行只读复核。未核清前不能关闭临时数据库。"
+        if self._pending_workspace_call is not None:
+            return "技能调用已生成 V1 启动计划，尚未确认或取消；请先完成本次明确选择。"
         if self._pending is not None:
             return "技能卡预览尚未结束；关闭前会先取消本次预览，不会生成配置。"
         return self._status
@@ -312,6 +389,8 @@ class PersonalSkillLabAdapter:
         self._page_active = bool(active)
         if not self._page_active and self._pending is not None:
             return self.cancel_preview(self._pending.token)
+        if not self._page_active and self._pending_workspace_call is not None:
+            return False
         return True
 
     def refresh(self, select_token: str = "") -> bool:
@@ -327,6 +406,7 @@ class PersonalSkillLabAdapter:
             cards = self._service.list_cards()
             options, truncated = self._service.workspace_target_options()
             workspace_choices, workspaces_truncated = self._service.workspace_choices()
+            bindings = self._read_workspace_bindings() if self._persistent_workspace_binding else {}
         except SkillLabError as exc:
             if exc.code in {"wrong_thread", "closed"}:
                 raise
@@ -363,6 +443,7 @@ class PersonalSkillLabAdapter:
             return False
 
         self._state = "ready"
+        self._workspace_bindings = bindings
         valid_card_refs = {(str(card["card_id"]), int(card["version"])) for card in cards}
         self._card_ref_to_token = {
             key: token for key, token in self._card_ref_to_token.items()
@@ -437,6 +518,15 @@ class PersonalSkillLabAdapter:
             status = self._service.card_status(card)
             available = bool(status.get("available"))
             if card.get("kind") == "workspace":
+                binding_row = bindings.get(card_id)
+                binding_available = True
+                binding_label = ""
+                binding_reason = ""
+                if self._persistent_workspace_binding:
+                    binding_available, binding_label, binding_reason = self._verify_card_workspace_binding(
+                        card, binding_row, workspace_choices,
+                    )
+                    available = available and binding_available
                 targets = [
                     self._safe_target_label(str(item.get("target_type", "")), int(item.get("target_id", 0)))
                     for item in card["template"]["items"]
@@ -447,8 +537,12 @@ class PersonalSkillLabAdapter:
                     "kind": "工作空间型", "typeKey": "workspace", "templateKey": "workspace",
                     "enabled": bool(card["enabled"]), "available": available,
                     "reason": self._safe_text(status.get("reason", "")) if not available else "",
+                    "binding": binding_label,
                     "targets": targets, "steps": [], "version": version,
+                    "updatedAt": str(card.get("updated_at_utc", "")),
                 }
+                if not binding_available and binding_reason:
+                    row["reason"] = self._safe_text(binding_reason)
             elif card.get("kind") == "workflow":
                 template_key = self._workflow_template_key(card)
                 targets = [
@@ -468,6 +562,7 @@ class PersonalSkillLabAdapter:
                     "reason": self._safe_text(status.get("reason", "")) if not available else "",
                     "targets": targets, "steps": step_rows, "version": version,
                     "approvalPrompt": self._workflow_approval_prompt(card, template_key),
+                    "updatedAt": str(card.get("updated_at_utc", "")),
                 }
             else:
                 continue
@@ -482,6 +577,8 @@ class PersonalSkillLabAdapter:
             "合成目标清单已按 V1 上限截取；未显示目标不能用于本次卡片。"
             if truncated or workspaces_truncated else "技能卡与目标状态已从当前隔离会话重新读取。"
         )
+        if self._persistent_workspace_binding:
+            self._status = "技能卡从持久化 V2 配置与当前 V1 数据库重新读取；调用前仍需核验工作空间、应用身份和授权。"
         if self._unknown is not None:
             self._state = "unknown"
             self._status = "生成结果仍未知；本次刷新只读，不解除原操作锁。请核验原操作。"
@@ -505,6 +602,10 @@ class PersonalSkillLabAdapter:
                 self._service.discard_preview(self._pending.preview)
                 self._pending = None
                 self._status = "技能卡、目标或权限状态无法复核；旧预览已失效。"
+        if self._pending_workspace_call is not None:
+            if not self._workspace_skill_call_is_current(self._pending_workspace_call):
+                self._pending_workspace_call = None
+                self._status = "技能卡、绑定工作空间或授权状态发生变化；旧启动确认已失效。"
         return True
 
     def begin_edit(self, token: str) -> dict[str, object]:
@@ -537,6 +638,7 @@ class PersonalSkillLabAdapter:
         return {
             "token": token, "name": str(card["name"]), "templateKey": "workspace",
             "description": str(card["description"]), "targets": selected_targets,
+            "workspaceToken": self._binding_token_for_card(card_id=str(card["card_id"])),
         }
 
     def create_workflow_card(self, template_key: str, name: str, description: str,
@@ -712,28 +814,395 @@ class PersonalSkillLabAdapter:
         raw = json.dumps(template, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
-    def create_card(self, name: str, description: str, target_tokens: list[str]) -> bool:
-        self._assert_mutable()
+    @staticmethod
+    def _workspace_items_digest(items: Any) -> str:
+        normalized = []
+        for item in items:
+            if hasattr(item, "target_type"):
+                normalized.append((str(item.target_type), int(item.target_id)))
+            elif isinstance(item, (tuple, list)) and len(item) == 2:
+                normalized.append((str(item[0]), int(item[1])))
+            elif (callable(getattr(item, "keys", None))
+                  and {"target_type", "target_id"} <= set(item.keys())):
+                # LocalStore.workspace_items() returns sqlite3.Row objects;
+                # treat them by explicit column names, never by column order.
+                normalized.append((str(item["target_type"]), int(item["target_id"])))
+            else:
+                if not isinstance(item, dict) or not {"target_type", "target_id"} <= set(item):
+                    raise ValueError("workspace target identity is malformed")
+                normalized.append((str(item["target_type"]), int(item["target_id"])))
+        raw = json.dumps(normalized, separators=(",", ":"), ensure_ascii=True)
+        return hashlib.sha256(raw.encode("ascii")).hexdigest()
+
+    def _binding_file(self) -> Path:
+        return self._config_dir / "personal-skill-bindings.json"
+
+    @staticmethod
+    def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate JSON key")
+            result[key] = value
+        return result
+
+    def _read_workspace_bindings(self) -> dict[str, dict[str, object]]:
+        """Read a bounded V2-only sidecar; corrupt metadata blocks rather than repairs itself."""
+        path = self._binding_file()
+        self._validate_config_location(self._root, self._database_path, self._config_dir)
+        if not os.path.lexists(path):
+            return {}
         try:
+            info = os.lstat(path)
+            if (not stat.S_ISREG(info.st_mode) or self._is_reparse(info)
+                    or int(getattr(info, "st_nlink", 1)) != 1 or info.st_size > 256 * 1024):
+                raise ValueError
+            raw = path.read_bytes()
+            document = json.loads(raw.decode("utf-8"), object_pairs_hook=self._unique_json_object)
+            if (not isinstance(document, dict) or set(document) != {"schema_version", "bindings"}
+                    or document.get("schema_version") != 1 or not isinstance(document.get("bindings"), list)
+                    or len(document["bindings"]) > MAX_CARDS):
+                raise ValueError
+            result: dict[str, dict[str, object]] = {}
+            for row in document["bindings"]:
+                if not isinstance(row, dict) or set(row) != {
+                    "card_id", "card_version", "workspace_id", "workspace_version",
+                    "workspace_revision", "target_digest",
+                }:
+                    raise ValueError
+                card_id = str(row["card_id"])
+                workspace_id = str(row["workspace_id"])
+                if (not re.fullmatch(r"[0-9a-f]{32}", card_id)
+                        or not re.fullmatch(r"[0-9a-f-]{32,36}", workspace_id)
+                        or type(row["card_version"]) is not int or int(row["card_version"]) < 1
+                        or type(row["workspace_version"]) is not int or int(row["workspace_version"]) < 1
+                        or not re.fullmatch(r"[0-9a-f]{64}", str(row["workspace_revision"]))
+                        or not re.fullmatch(r"[0-9a-f]{64}", str(row["target_digest"]))
+                        or card_id in result):
+                    raise ValueError
+                result[card_id] = dict(row)
+            return result
+        except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError):
+            raise SkillLabError("binding_store_invalid", "技能卡工作空间绑定记录无法安全读取；配置保持原样且写入已阻止。") from None
+
+    def _write_workspace_bindings(self, rows: dict[str, dict[str, object]]) -> None:
+        if not self._persistent_workspace_binding:
+            raise SkillLabError("binding_mode", "当前技能卡模式不支持持久化工作空间绑定。")
+        if len(rows) > MAX_CARDS:
+            raise SkillLabError("binding_limit", "技能卡绑定记录超过安全上限；写入已阻止。")
+        safe_rows = []
+        for card_id, row in sorted(rows.items()):
+            expected = {"card_id", "card_version", "workspace_id", "workspace_version",
+                        "workspace_revision", "target_digest"}
+            if (not isinstance(row, dict) or set(row) != expected
+                    or not re.fullmatch(r"[0-9a-f]{32}", card_id)
+                    or row.get("card_id") != card_id
+                    or type(row.get("card_version")) is not int or int(row["card_version"]) < 1
+                    or not re.fullmatch(r"[0-9a-f-]{32,36}", str(row.get("workspace_id", "")))
+                    or type(row.get("workspace_version")) is not int or int(row["workspace_version"]) < 1
+                    or not re.fullmatch(r"[0-9a-f]{64}", str(row.get("workspace_revision", "")))
+                    or not re.fullmatch(r"[0-9a-f]{64}", str(row.get("target_digest", "")))):
+                raise SkillLabError("binding_invalid", "技能卡绑定字段不符合 V2 白名单；写入已阻止。")
+            # Reuse the same strict parser contract before any file replacement.
+            safe_rows.append(dict(row))
+        payload = json.dumps(
+            {"schema_version": 1, "bindings": safe_rows},
+            ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+        ).encode("utf-8")
+        if len(payload) > 256 * 1024:
+            raise SkillLabError("binding_limit", "技能卡绑定记录超过文件大小上限；写入已阻止。")
+        self._validate_config_location(self._root, self._database_path, self._config_dir)
+        path = self._binding_file()
+        temp_name = ""
+        try:
+            with tempfile.NamedTemporaryFile(
+                    mode="wb", prefix=".skill-bindings-", suffix=".tmp",
+                    dir=self._config_dir, delete=False) as stream:
+                temp_name = stream.name
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            temp_path = Path(temp_name)
+            info = os.lstat(temp_path)
+            if (not stat.S_ISREG(info.st_mode) or self._is_reparse(info)
+                    or int(getattr(info, "st_nlink", 1)) != 1):
+                raise OSError("temporary binding file identity is invalid")
+            self._validate_config_location(self._root, self._database_path, self._config_dir)
+            os.replace(temp_path, path)
+            self._validate_config_location(self._root, self._database_path, self._config_dir)
+        except Exception:
+            if temp_name:
+                try:
+                    Path(temp_name).unlink(missing_ok=True)
+                except OSError:
+                    pass
+            raise SkillLabError("binding_write", "技能卡绑定记录未能安全保存；调用保持不可用，请刷新复核。") from None
+
+    def _binding_for_workspace(self, card_id: str, card_version: int, ref: _WorkspaceChoiceRef,
+                               items: Any) -> dict[str, object]:
+        if not ref.available or not ref.revision:
+            raise SkillLabError("workspace_unavailable", "所选工作空间当前不可用或版本未知；技能卡未保存。")
+        return {
+            "card_id": card_id,
+            "card_version": int(card_version),
+            "workspace_id": ref.workspace_id,
+            "workspace_version": int(ref.version),
+            "workspace_revision": str(ref.revision),
+            "target_digest": self._workspace_items_digest(items),
+        }
+
+    def _resolve_saved_workspace(self, token: str) -> tuple[_WorkspaceChoiceRef, Any]:
+        ref = self._workspace_token_to_ref.get(str(token or ""))
+        if ref is None or not ref.available or not ref.revision:
+            raise SkillLabError("workspace_selection", "请选择一个当前已保存且可用的工作空间。")
+        choices, truncated = self._service.workspace_choices()
+        choice = next((item for item in choices if item.workspace_id == ref.workspace_id), None)
+        snapshot = self._tasks.store.workspace(ref.workspace_id)
+        if (truncated or choice is None or not choice.available or int(choice.version) != ref.version
+                or choice.revision != ref.revision or snapshot is None or not bool(snapshot["enabled"])
+                or int(snapshot["version"]) != ref.version):
+            raise SkillLabError("workspace_stale", "工作空间版本、目标身份或权限已变化；请刷新后重试。")
+        saved = self._tasks.store.workspace_items(ref.workspace_id)
+        if (not saved or len(saved) > MAX_TARGETS
+                or any(str(item["target_type"]) != "application" for item in saved)):
+            raise SkillLabError("workspace_targets", "本批技能调用只支持含已登记应用的工作空间；未执行操作。")
+        return ref, saved
+
+    def _target_tokens_for_saved_items(self, saved_items: Any) -> list[str]:
+        tokens: list[str] = []
+        for item in saved_items:
+            target_type, target_id = str(item["target_type"]), int(item["target_id"])
+            token = self._target_ref_token(target_type, target_id)
+            reference = self._target_token_to_ref.get(token)
+            if not token or reference is None or not reference.available:
+                raise SkillLabError("target_unavailable", "工作空间中的应用身份或独立授权不可用；保存被阻止。")
+            tokens.append(token)
+        return tokens
+
+    def _verify_card_workspace_binding(self, card: dict[str, Any], binding: Any,
+                                       workspace_choices: Any) -> tuple[bool, str, str]:
+        if not self._persistent_workspace_binding:
+            return True, "", ""
+        if not isinstance(binding, dict):
+            return False, "未绑定真实工作空间", "尚未绑定真实已保存工作空间；请编辑并选择工作空间。"
+        workspace_id = str(binding.get("workspace_id", ""))
+        choice = next((item for item in workspace_choices if item.workspace_id == workspace_id), None)
+        saved = self._tasks.store.workspace_items(workspace_id) if choice is not None else None
+        current_digest = self._workspace_items_digest(saved) if saved is not None else ""
+        valid = bool(
+            choice is not None and choice.available
+            and int(binding.get("card_version", -1)) == int(card["version"])
+            and int(binding.get("workspace_version", -1)) == int(choice.version)
+            and str(binding.get("workspace_revision", "")) == str(choice.revision or "")
+            and str(binding.get("target_digest", "")) == current_digest
+            and tuple((str(x["target_type"]), int(x["target_id"])) for x in saved or [])
+                == tuple((str(x["target_type"]), int(x["target_id"]))
+                         for x in card["template"]["items"])
+        )
+        label = self._safe_workspace_label(workspace_id) if choice is not None else "绑定工作空间不可用"
+        reason = "" if valid else "绑定工作空间版本、目标顺序、应用身份或权限已变化；请重新绑定。"
+        return valid, label, reason
+
+    def _bound_workspace_target_labels(self, workspace_id: str) -> list[str]:
+        saved = self._tasks.store.workspace_items(workspace_id) or []
+        return [self._safe_target_label(str(item["target_type"]), int(item["target_id"])) for item in saved]
+
+    def _binding_token_for_card(self, card_id: str) -> str:
+        binding = self._workspace_bindings.get(card_id)
+        if not binding:
+            return ""
+        ref = next((ref for ref in self._workspace_token_to_ref.values()
+                    if ref.workspace_id == str(binding.get("workspace_id"))), None)
+        if ref is None:
+            return ""
+        return self._workspace_ref_to_token.get(
+            (ref.workspace_id, ref.version, ref.revision, ref.available), "",
+        )
+
+    def _prepare_workspace_skill_call(self, token: str) -> dict[str, object]:
+        if (self._workspace_execution is None or self._workspace_coordinator is None
+                or not self._persistent_workspace_binding):
+            raise SkillLabError("execution_unavailable", "工作空间技能调用服务未接入；没有生成计划。")
+        card, card_id = self._resolve_card(token)
+        if card.get("kind") != "workspace" or not bool(card.get("enabled")):
+            raise SkillLabError("skill_disabled", "仅启用的工作空间型技能卡可以调用。")
+        if not self._service.card_status(card).get("available"):
+            raise SkillLabError("targets_unavailable", "技能卡的 V1 目标权限或身份不可用；没有生成计划。")
+        binding = self._workspace_bindings.get(card_id)
+        choices, truncated = self._service.workspace_choices()
+        available, _label, reason = self._verify_card_workspace_binding(card, binding, choices)
+        if truncated or not available or binding is None:
+            raise SkillLabError("workspace_binding", reason or "技能卡没有可核验的已保存工作空间绑定。")
+        if self._pending_workspace_call is not None or self._workspace_execution.navigation_blocked:
+            raise SkillLabError("execution_pending", "已有启动计划或执行需要先完成、取消或核验。")
+        workspace_id = str(binding["workspace_id"])
+        # Revalidate the exact saved object before selecting it through the same
+        # coordinator used by workspace-list and Ctrl+K routes.
+        ref_token = self._binding_token_for_card(card_id)
+        ref = self._workspace_token_to_ref.get(ref_token)
+        if (ref is None or not ref.available or ref.workspace_id != workspace_id
+                or int(ref.version) != int(binding["workspace_version"])
+                or str(ref.revision) != str(binding["workspace_revision"])):
+            raise SkillLabError("workspace_stale", "绑定工作空间版本或底层应用身份已变化；没有生成计划。")
+        if not self._workspace_coordinator.select_workspace(workspace_id):
+            raise SkillLabError("workspace_guard", "当前工作空间草稿或计划保护阻止切换；请先处理后重试。")
+        if not self._workspace_execution.prepare_preview():
+            raise SkillLabError("preview_blocked", str(self._workspace_execution.status))
+        execution_token = self._workspace_execution.issue_confirmation()
+        if not execution_token:
+            raise SkillLabError("confirmation_blocked", str(self._workspace_execution.status))
+        # Capture the exact card, target definition and workspace revision. The
+        # V1 execution adapter independently captures app identity and grants.
+        pending = _PendingWorkspaceSkillCall(
+            secrets.token_urlsafe(24), card_id, int(card["version"]),
+            self._template_digest(card["template"]), workspace_id,
+            int(binding["workspace_version"]), str(binding["workspace_revision"]),
+            execution_token,
+        )
+        self._pending_workspace_call = pending
+        self._selected_token = token
+        self._active_execution = True
+        self._status = "V1 已生成工作空间启动预览；应用未启动。请再次明确确认，或取消并核验计划。"
+        return dict(self.preview)
+
+    def _cancel_workspace_skill_call(self, token: str) -> bool:
+        pending = self._pending_workspace_call
+        if pending is None or not secrets.compare_digest(str(token), pending.token):
+            self._status = "技能调用确认已过期；没有改变当前计划。"
+            return False
+        execution = self._workspace_execution
+        coordinator = self._workspace_coordinator
+        if execution is None or coordinator is None:
+            self._status = "V1 计划核验服务不可用；状态保持锁定。"
+            return False
+        if execution.state == "awaiting_authorization" and execution._token:
+            execution.cancel_confirmation(pending.execution_token)
+        plan = execution.plan
+        if not plan.can_cancel:
+            execution.sync_plan_state()
+            if plan.lifecycle not in {"cancelled", "partial_cancelled"}:
+                self._status = "V1 计划不能安全取消或核验；状态保持锁定，请在工作空间只读复核。"
+                return False
+        else:
+            try:
+                coordinator.run_plan_action(plan.cancel)
+            except Exception:
+                pass
+        execution.sync_plan_state()
+        if plan.lifecycle not in {"cancelled", "partial_cancelled"}:
+            self._status = "V1 尚未证明计划取消；UNKNOWN/待核验保护保持有效。"
+            return False
+        self._pending_workspace_call = None
+        self._active_execution = False
+        self._status = str(execution.status)
+        return True
+
+    def _confirm_workspace_skill_call(self, token: str) -> bool:
+        pending = self._pending_workspace_call
+        if pending is None or not secrets.compare_digest(str(token), pending.token):
+            self._status = "技能调用确认已过期或已使用；没有重复启动。"
+            return False
+        if not self._workspace_skill_call_is_current(pending):
+            self._pending_workspace_call = None
+            if self._workspace_execution is not None:
+                self._workspace_execution.recheck()
+            self._state = "conflict"
+            self._status = "技能卡、绑定工作空间、版本或权限发生变化；旧确认失效。请重新预览。"
+            return False
+        self._pending_workspace_call = None  # consume the skill confirmation once
+        ok = bool(self._workspace_execution.confirm_and_start(pending.execution_token))
+        self._active_execution = True
+        self._status = str(self._workspace_execution.status)
+        self._state = str(self._workspace_execution.state)
+        return ok
+
+    def _workspace_skill_call_is_current(self, pending: _PendingWorkspaceSkillCall) -> bool:
+        try:
+            card = self._service.get_card(pending.card_id)
+            if (card is None or int(card["version"]) != pending.card_version or not bool(card["enabled"])
+                    or card.get("kind") != "workspace"
+                    or self._template_digest(card["template"]) != pending.card_digest):
+                return False
+            binding = self._read_workspace_bindings().get(pending.card_id)
+            choices, truncated = self._service.workspace_choices()
+            valid, _label, _reason = self._verify_card_workspace_binding(card, binding, choices)
+            return bool(not truncated and valid and binding
+                        and str(binding["workspace_id"]) == pending.workspace_id
+                        and int(binding["workspace_version"]) == pending.workspace_version
+                        and str(binding["workspace_revision"]) == pending.workspace_revision)
+        except Exception:
+            return False
+
+    def create_card(self, name: str, description: str, target_tokens: list[str],
+                    workspace_token: str = "") -> bool:
+        self._assert_mutable()
+        created: dict[str, Any] | None = None
+        try:
+            binding_ref = None
+            if self._persistent_workspace_binding:
+                binding_ref, saved_items = self._resolve_saved_workspace(workspace_token)
+                target_tokens = self._target_tokens_for_saved_items(saved_items)
             items = self._resolve_targets(target_tokens)
             created = self._service.create_workspace_card(name, description, items)
+            if binding_ref is not None:
+                bindings = self._read_workspace_bindings()
+                bindings[str(created["card_id"])] = self._binding_for_workspace(
+                    str(created["card_id"]), int(created["version"]), binding_ref, items,
+                )
+                try:
+                    self._write_workspace_bindings(bindings)
+                except SkillLabError:
+                    self.refresh(self._token_for_card(str(created["card_id"]), int(created["version"])))
+                    self._status = "技能卡已保存，但绑定元数据未能核验保存；该卡保持不可调用，请重新编辑绑定。"
+                    return False
             self._status = "技能卡已保存为停用版本；启用技能卡不会授予或消费目标权限。"
             self.refresh(self._token_for_card(str(created["card_id"]), int(created["version"])))
             return True
         except Exception as exc:
-            self._status = self._error_message(exc, "技能卡未能保存；原有配置保持不变。")
+            if isinstance(created, dict) and created.get("card_id") and created.get("version"):
+                # V1 already returned the committed object. A later sidecar or
+                # refresh failure must not be described as an unchanged store.
+                self._selected_token = self._token_for_card(
+                    str(created["card_id"]), int(created["version"]),
+                )
+                self._state = "error"
+                self._status = (
+                    "技能卡已写入 V1 存储，但绑定或列表回读未能核验；"
+                    "请先刷新复核，当前调用保持不可用。"
+                )
+                return False
+            self._status = self._error_message(
+                exc, "技能卡保存结果未能确认；请先刷新只读复核，勿重复创建。",
+            )
             self._state = "error"
             return False
 
-    def update_card(self, token: str, name: str, description: str, target_tokens: list[str]) -> bool:
+    def update_card(self, token: str, name: str, description: str, target_tokens: list[str],
+                    workspace_token: str = "") -> bool:
         self._assert_mutable()
         try:
             card, card_id = self._resolve_card(token)
+            binding_ref = None
+            if self._persistent_workspace_binding:
+                binding_ref, saved_items = self._resolve_saved_workspace(workspace_token)
+                target_tokens = self._target_tokens_for_saved_items(saved_items)
             items = self._resolve_targets(target_tokens)
             updated = self._service.update_card(
                 card_id, int(card["version"]), name, description,
                 {"items": [{"target_type": kind, "target_id": target_id} for kind, target_id in items]}, [],
             )
+            if binding_ref is not None:
+                bindings = self._read_workspace_bindings()
+                bindings[card_id] = self._binding_for_workspace(
+                    card_id, int(updated["version"]), binding_ref, items,
+                )
+                try:
+                    self._write_workspace_bindings(bindings)
+                except SkillLabError:
+                    self._invalidate_pending(card_id)
+                    self.refresh(self._token_for_card(card_id, int(updated["version"])))
+                    self._status = "技能卡新版本已保存，但绑定记录未能核验；该版本保持不可调用，请重新编辑绑定。"
+                    return False
             self._status = "技能卡已保存为新版本；旧预览已失效。"
             self._invalidate_pending(card_id)
             self.refresh(self._token_for_card(card_id, int(updated["version"])))
@@ -753,6 +1222,21 @@ class PersonalSkillLabAdapter:
         try:
             _card, card_id = self._resolve_card(token)
             copied = self._service.copy_card(card_id)
+            if self._persistent_workspace_binding:
+                try:
+                    bindings = self._read_workspace_bindings()
+                    source = bindings.get(card_id)
+                    if source is not None:
+                        copied_binding = dict(source)
+                        copied_binding["card_id"] = str(copied["card_id"])
+                        copied_binding["card_version"] = int(copied["version"])
+                        bindings[str(copied["card_id"])] = copied_binding
+                        self._write_workspace_bindings(bindings)
+                except Exception:
+                    selected = self._token_for_card(str(copied["card_id"]), int(copied["version"]))
+                    self.refresh(selected)
+                    self._status = "复制卡片已写入技能存储，但工作空间绑定元数据未能核验；副本保持不可调用。"
+                    return False
             selected = self._token_for_card(str(copied["card_id"]), int(copied["version"]))
             self._status = "已复制为新的停用技能卡；来源卡片保持不变。"
             self.refresh(selected)
@@ -769,6 +1253,22 @@ class PersonalSkillLabAdapter:
             if card.get("kind") == "workflow" and self._workflow_template_key(card) is None and enabled:
                 raise SkillLabError("template_unsupported", "仅允许启用本批审核过的固定工作流模板。")
             updated = self._service.set_card_enabled(card_id, int(card["version"]), bool(enabled))
+            if self._persistent_workspace_binding and card.get("kind") == "workspace":
+                try:
+                    bindings = self._read_workspace_bindings()
+                    binding = bindings.get(card_id)
+                    if binding is not None:
+                        binding = dict(binding)
+                        binding["card_version"] = int(updated["version"])
+                        bindings[card_id] = binding
+                        self._write_workspace_bindings(bindings)
+                except Exception:
+                    self._invalidate_pending(card_id)
+                    selected = self._token_for_card(card_id, int(updated["version"]))
+                    self.refresh(selected)
+                    outcome = "已启用" if enabled else "已停用"
+                    self._status = f"技能卡{outcome}并已写入 V1 存储，但绑定版本未能安全更新；该卡当前不可调用，请重新绑定。"
+                    return False
             self._invalidate_pending(card_id)
             selected = self._token_for_card(card_id, int(updated["version"]))
             self._status = (
@@ -790,6 +1290,17 @@ class PersonalSkillLabAdapter:
         try:
             card, card_id = self._resolve_card(token)
             self._service.delete_card(card_id, int(card["version"]), user_confirmed=True)
+            if self._persistent_workspace_binding:
+                try:
+                    bindings = self._read_workspace_bindings()
+                    bindings.pop(card_id, None)
+                    self._write_workspace_bindings(bindings)
+                except Exception:
+                    self._invalidate_pending(card_id)
+                    self.refresh()
+                    self._state = "error"
+                    self._status = "技能卡删除已提交；绑定元数据清理未能核验。已生成的工作空间与历史记录未受影响。"
+                    return False
             self._invalidate_pending(card_id)
             self._status = "技能卡已删除；已生成的工作空间及其历史记录保留。"
             self.refresh()
@@ -810,6 +1321,20 @@ class PersonalSkillLabAdapter:
         if self._pending is not None:
             self._service.discard_preview(self._pending.preview)
             self._pending = None
+        if self._pending_workspace_call is not None:
+            self._status = "现有工作空间启动计划仍待明确取消或确认；没有创建新预览。"
+            return {}
+        if self._persistent_workspace_binding:
+            try:
+                card, _card_id = self._resolve_card(token)
+                if card.get("kind") == "workspace":
+                    if output_name.strip():
+                        raise SkillLabError("output_name_unused", "本次调用直接使用已保存工作空间，不创建新配置名称。")
+                    return self._prepare_workspace_skill_call(token)
+            except Exception as exc:
+                self._status = self._error_message(exc, "技能调用预览失败；没有确认或启动。")
+                self._state = "error"
+                return {}
         preview = None
         try:
             card, card_id = self._resolve_card(token)
@@ -892,6 +1417,8 @@ class PersonalSkillLabAdapter:
 
     def cancel_preview(self, token: str) -> bool:
         self._assert_owner()
+        if self._pending_workspace_call is not None:
+            return self._cancel_workspace_skill_call(token)
         pending = self._pending
         if pending is None or not secrets.compare_digest(str(token), pending.token):
             return False
@@ -902,7 +1429,23 @@ class PersonalSkillLabAdapter:
         return True
 
     def confirm_invocation(self, token: str) -> bool:
+        self._assert_owner()
+        pending_token = (
+            self._pending_workspace_call.token if self._pending_workspace_call is not None
+            else self._pending.token if self._pending is not None else ""
+        )
+        if not pending_token or not secrets.compare_digest(str(token), pending_token):
+            if self._unknown is not None or self._state == "blocked":
+                self._assert_mutable()
+            if (self._active_execution and self._workspace_execution is not None
+                    and self._workspace_execution.state in {"starting", "running", "unknown"}):
+                self._status = "确认已过期或已使用；当前执行状态仍受保护。"
+                return False
+            self._status = "确认已过期或已使用；当前预览保持不变。"
+            return False
         self._assert_mutable()
+        if self._pending_workspace_call is not None:
+            return self._confirm_workspace_skill_call(token)
         pending = self._pending
         if pending is None or not secrets.compare_digest(str(token), pending.token):
             self._status = "确认已过期或已使用；当前预览保持不变。"
@@ -1043,6 +1586,9 @@ class PersonalSkillLabAdapter:
         if self._unknown is not None:
             self._status = "生成结果仍未知；先在本页只读复核，临时数据库继续保持打开。"
             return False
+        if self._pending_workspace_call is not None:
+            self._status = "技能调用关联的 V1 启动计划仍待处理；请明确取消并核验或完成确认。"
+            return False
         if self._pending is not None:
             self.cancel_preview(self._pending.token)
         return True
@@ -1051,6 +1597,8 @@ class PersonalSkillLabAdapter:
         self._assert_owner()
         # There is intentionally no force-abandon path for an unknown write.
         if self._unknown is not None:
+            return False
+        if self._pending_workspace_call is not None:
             return False
         if self._pending is not None:
             self.cancel_preview(self._pending.token)
@@ -1062,6 +1610,8 @@ class PersonalSkillLabAdapter:
         if threading.get_ident() != self._owner_thread:
             return False
         if self._unknown is not None:
+            return False
+        if self._pending_workspace_call is not None:
             return False
         if self._pending is not None:
             self._service.discard_preview(self._pending.preview)
@@ -1078,6 +1628,9 @@ class PersonalSkillLabAdapter:
             raise SkillLabError("unresolved", "原生成操作仍未核验；禁止新写入。")
         if self._state == "blocked":
             raise SkillLabError("blocked", "技能卡配置或隔离身份检查失败；写入保持关闭。")
+        if (self._active_execution and self._workspace_execution is not None
+                and self._workspace_execution.state in {"starting", "running", "unknown"}):
+            raise SkillLabError("execution_active", "工作空间启动仍在执行或待核验；技能卡写入保持阻断。")
 
     def _resolve_card(self, token: str) -> tuple[dict[str, Any], str]:
         if not isinstance(token, str) or not token:

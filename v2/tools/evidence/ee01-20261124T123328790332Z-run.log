@@ -1,0 +1,286 @@
+.FFFF.FFF                                                                [100%]
+================================== FAILURES ===================================
+_ test_workspace_skill_card_crud_binding_and_configuration_survive_reopened_session _
+
+test_root = WindowsPath('<REPO_ROOT>/v2/tools/evidence/product-realuse08-4hvyjtts')
+
+    def test_workspace_skill_card_crud_binding_and_configuration_survive_reopened_session(test_root):
+        local_app_data = test_root / "local-app-data"
+        target_dir = test_root / "synthetic-apps"
+        first = SkillSession(local_app_data)
+        try:
+            target_id = first.add_app(QUICK_EXIT_EXE, target_dir / "SafeTarget.exe")
+>           token = first.create_bound_card()
+
+v2\app\tests\test_product_realuse08.py:188: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_product_realuse08.SkillSession object at 0x000001A03B683D70>
+name = '持久技能', description = '受控绑定'
+
+    def create_bound_card(self, name: str = "持久技能", description: str = "受控绑定") -> str:
+        created = self.skills.create_card(name, description, [], self.current_workspace_token())
+        if not created:
+            cards = [(str(row.get("name", "")), int(row.get("version", 0)))
+                     for row in self.skills._service.list_cards()]
+>           raise AssertionError(f"{self.skills.status}; V1 skill rows={cards}")
+E           AssertionError: 技能卡未能保存；原有配置保持不变。（内部错误类别：ValueError）; V1 skill rows=[('持久技能', 1)]
+
+v2\app\tests\test_product_realuse08.py:85: AssertionError
+---------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 1153, in create_card
+    self.refresh(self._token_for_card(str(created["card_id"]), int(created["version"])))
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 526, in refresh
+    binding_available, binding_label, binding_reason = self._verify_card_workspace_binding(
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 986, in _verify_card_workspace_binding
+    current_digest = self._workspace_items_digest(saved) if saved is not None else ""
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 827, in _workspace_items_digest
+    raise ValueError("workspace target identity is malformed")
+ValueError: workspace target identity is malformed
+____ test_bound_skill_preview_cancel_is_read_back_and_never_starts_target _____
+
+test_root = WindowsPath('<REPO_ROOT>/v2/tools/evidence/product-realuse08-tjdrlzl9')
+
+    def test_bound_skill_preview_cancel_is_read_back_and_never_starts_target(test_root):
+        session = SkillSession(test_root / "local-app-data")
+        try:
+            target_path = test_root / "synthetic-apps" / "SafeTarget.exe"
+            session.add_app(QUICK_EXIT_EXE, target_path)
+>           card_token = session.create_bound_card("取消预览卡")
+
+v2\app\tests\test_product_realuse08.py:241: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_product_realuse08.SkillSession object at 0x000001A03B88CA70>
+name = '取消预览卡', description = '受控绑定'
+
+    def create_bound_card(self, name: str = "持久技能", description: str = "受控绑定") -> str:
+        created = self.skills.create_card(name, description, [], self.current_workspace_token())
+        if not created:
+            cards = [(str(row.get("name", "")), int(row.get("version", 0)))
+                     for row in self.skills._service.list_cards()]
+>           raise AssertionError(f"{self.skills.status}; V1 skill rows={cards}")
+E           AssertionError: 技能卡未能保存；原有配置保持不变。（内部错误类别：ValueError）; V1 skill rows=[('取消预览卡', 1)]
+
+v2\app\tests\test_product_realuse08.py:85: AssertionError
+---------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 1153, in create_card
+    self.refresh(self._token_for_card(str(created["card_id"]), int(created["version"])))
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 526, in refresh
+    binding_available, binding_label, binding_reason = self._verify_card_workspace_binding(
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 986, in _verify_card_workspace_binding
+    current_digest = self._workspace_items_digest(saved) if saved is not None else ""
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 827, in _workspace_items_digest
+    raise ValueError("workspace target identity is malformed")
+ValueError: workspace target identity is malformed
+_ test_enabled_bound_skill_uses_v1_workspace_execution_and_one_shot_confirmation _
+
+test_root = WindowsPath('<REPO_ROOT>/v2/tools/evidence/product-realuse08-23dw6_mv')
+
+    def test_enabled_bound_skill_uses_v1_workspace_execution_and_one_shot_confirmation(test_root):
+        local_app_data = test_root / "local-app-data"
+        session = SkillSession(local_app_data)
+        workspace_id = None
+        try:
+            target_path = test_root / "synthetic-apps" / "SafeSmoke.exe"
+            session.add_app(SMOKE_EXE, target_path)
+>           card_token = session.create_bound_card("真实 V1 调用卡")
+
+v2\app\tests\test_product_realuse08.py:291: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_product_realuse08.SkillSession object at 0x000001A03B88CE60>
+name = '真实 V1 调用卡', description = '受控绑定'
+
+    def create_bound_card(self, name: str = "持久技能", description: str = "受控绑定") -> str:
+        created = self.skills.create_card(name, description, [], self.current_workspace_token())
+        if not created:
+            cards = [(str(row.get("name", "")), int(row.get("version", 0)))
+                     for row in self.skills._service.list_cards()]
+>           raise AssertionError(f"{self.skills.status}; V1 skill rows={cards}")
+E           AssertionError: 技能卡未能保存；原有配置保持不变。（内部错误类别：ValueError）; V1 skill rows=[('真实 V1 调用卡', 1)]
+
+v2\app\tests\test_product_realuse08.py:85: AssertionError
+---------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 1153, in create_card
+    self.refresh(self._token_for_card(str(created["card_id"]), int(created["version"])))
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 526, in refresh
+    binding_available, binding_label, binding_reason = self._verify_card_workspace_binding(
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 986, in _verify_card_workspace_binding
+    current_digest = self._workspace_items_digest(saved) if saved is not None else ""
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 827, in _workspace_items_digest
+    raise ValueError("workspace target identity is malformed")
+ValueError: workspace target identity is malformed
+_ test_workspace_change_or_permission_revocation_invalidates_bound_skill_call _
+
+test_root = WindowsPath('<REPO_ROOT>/v2/tools/evidence/product-realuse08-nctpeazm')
+
+    def test_workspace_change_or_permission_revocation_invalidates_bound_skill_call(test_root):
+        session = SkillSession(test_root / "local-app-data")
+        try:
+            session.add_app(QUICK_EXIT_EXE, test_root / "synthetic-apps" / "SafeTarget.exe")
+>           token = session.create_bound_card("身份复核卡")
+
+v2\app\tests\test_product_realuse08.py:349: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_product_realuse08.SkillSession object at 0x000001A03BA50F50>
+name = '身份复核卡', description = '受控绑定'
+
+    def create_bound_card(self, name: str = "持久技能", description: str = "受控绑定") -> str:
+        created = self.skills.create_card(name, description, [], self.current_workspace_token())
+        if not created:
+            cards = [(str(row.get("name", "")), int(row.get("version", 0)))
+                     for row in self.skills._service.list_cards()]
+>           raise AssertionError(f"{self.skills.status}; V1 skill rows={cards}")
+E           AssertionError: 技能卡未能保存；原有配置保持不变。（内部错误类别：ValueError）; V1 skill rows=[('身份复核卡', 1)]
+
+v2\app\tests\test_product_realuse08.py:85: AssertionError
+---------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 1153, in create_card
+    self.refresh(self._token_for_card(str(created["card_id"]), int(created["version"])))
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 526, in refresh
+    binding_available, binding_label, binding_reason = self._verify_card_workspace_binding(
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 986, in _verify_card_workspace_binding
+    current_digest = self._workspace_items_digest(saved) if saved is not None else ""
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 827, in _workspace_items_digest
+    raise ValueError("workspace target identity is malformed")
+ValueError: workspace target identity is malformed
+_ test_skill_binding_sidecar_is_bounded_and_corruption_blocks_calls_without_paths _
+
+test_root = WindowsPath('<REPO_ROOT>/v2/tools/evidence/product-realuse08-4ish0kxc')
+
+    def test_skill_binding_sidecar_is_bounded_and_corruption_blocks_calls_without_paths(test_root):
+        session = SkillSession(test_root / "local-app-data")
+        try:
+            session.add_app(QUICK_EXIT_EXE, test_root / "synthetic-apps" / "SafeTarget.exe")
+>           token = session.create_bound_card("边界验证卡")
+
+v2\app\tests\test_product_realuse08.py:450: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_product_realuse08.SkillSession object at 0x000001A03BA52AB0>
+name = '边界验证卡', description = '受控绑定'
+
+    def create_bound_card(self, name: str = "持久技能", description: str = "受控绑定") -> str:
+        created = self.skills.create_card(name, description, [], self.current_workspace_token())
+        if not created:
+            cards = [(str(row.get("name", "")), int(row.get("version", 0)))
+                     for row in self.skills._service.list_cards()]
+>           raise AssertionError(f"{self.skills.status}; V1 skill rows={cards}")
+E           AssertionError: 技能卡未能保存；原有配置保持不变。（内部错误类别：ValueError）; V1 skill rows=[('边界验证卡', 1)]
+
+v2\app\tests\test_product_realuse08.py:85: AssertionError
+---------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 1153, in create_card
+    self.refresh(self._token_for_card(str(created["card_id"]), int(created["version"])))
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 526, in refresh
+    binding_available, binding_label, binding_reason = self._verify_card_workspace_binding(
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 986, in _verify_card_workspace_binding
+    current_digest = self._workspace_items_digest(saved) if saved is not None else ""
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 827, in _workspace_items_digest
+    raise ValueError("workspace target identity is malformed")
+ValueError: workspace target identity is malformed
+_ test_v1_skill_change_is_reported_as_committed_when_binding_sidecar_write_fails _
+
+test_root = WindowsPath('<REPO_ROOT>/v2/tools/evidence/product-realuse08-2teu6gnl')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001A03B8EF650>
+
+    def test_v1_skill_change_is_reported_as_committed_when_binding_sidecar_write_fails(test_root, monkeypatch):
+        session = SkillSession(test_root / "local-app-data")
+        try:
+            session.add_app(QUICK_EXIT_EXE, test_root / "synthetic-apps" / "SafeTarget.exe")
+>           token = session.create_bound_card("写入回执核对卡")
+
+v2\app\tests\test_product_realuse08.py:475: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_product_realuse08.SkillSession object at 0x000001A03BA53980>
+name = '写入回执核对卡', description = '受控绑定'
+
+    def create_bound_card(self, name: str = "持久技能", description: str = "受控绑定") -> str:
+        created = self.skills.create_card(name, description, [], self.current_workspace_token())
+        if not created:
+            cards = [(str(row.get("name", "")), int(row.get("version", 0)))
+                     for row in self.skills._service.list_cards()]
+>           raise AssertionError(f"{self.skills.status}; V1 skill rows={cards}")
+E           AssertionError: 技能卡未能保存；原有配置保持不变。（内部错误类别：ValueError）; V1 skill rows=[('写入回执核对卡', 1)]
+
+v2\app\tests\test_product_realuse08.py:85: AssertionError
+---------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 1153, in create_card
+    self.refresh(self._token_for_card(str(created["card_id"]), int(created["version"])))
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 526, in refresh
+    binding_available, binding_label, binding_reason = self._verify_card_workspace_binding(
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 986, in _verify_card_workspace_binding
+    current_digest = self._workspace_items_digest(saved) if saved is not None else ""
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 827, in _workspace_items_digest
+    raise ValueError("workspace target identity is malformed")
+ValueError: workspace target identity is malformed
+_ test_personal_skill_qml_search_category_and_persistent_binding_controls_offscreen _
+
+test_root = WindowsPath('<REPO_ROOT>/v2/tools/evidence/product-realuse08-9rhqouwj')
+
+    def test_personal_skill_qml_search_category_and_persistent_binding_controls_offscreen(test_root):
+        session = SkillSession(test_root / "local-app-data")
+        engine = None
+        page = None
+        try:
+            session.add_app(QUICK_EXIT_EXE, test_root / "synthetic-apps" / "SafeTarget.exe")
+>           session.create_bound_card("可筛选工作空间卡", "搜索词-持久技能")
+
+v2\app\tests\test_product_realuse08.py:498: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_product_realuse08.SkillSession object at 0x000001A03B88CE60>
+name = '可筛选工作空间卡', description = '搜索词-持久技能'
+
+    def create_bound_card(self, name: str = "持久技能", description: str = "受控绑定") -> str:
+        created = self.skills.create_card(name, description, [], self.current_workspace_token())
+        if not created:
+            cards = [(str(row.get("name", "")), int(row.get("version", 0)))
+                     for row in self.skills._service.list_cards()]
+>           raise AssertionError(f"{self.skills.status}; V1 skill rows={cards}")
+E           AssertionError: 技能卡未能保存；原有配置保持不变。（内部错误类别：ValueError）; V1 skill rows=[('可筛选工作空间卡', 1)]
+
+v2\app\tests\test_product_realuse08.py:85: AssertionError
+---------------------------- Captured stderr call -----------------------------
+Traceback (most recent call last):
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 1153, in create_card
+    self.refresh(self._token_for_card(str(created["card_id"]), int(created["version"])))
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 526, in refresh
+    binding_available, binding_label, binding_reason = self._verify_card_workspace_binding(
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 986, in _verify_card_workspace_binding
+    current_digest = self._workspace_items_digest(saved) if saved is not None else ""
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPO_ROOT>\v2\app\domain\personal_skill_lab.py", line 827, in _workspace_items_digest
+    raise ValueError("workspace target identity is malformed")
+ValueError: workspace target identity is malformed
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_product_realuse08.py::test_workspace_skill_card_crud_binding_and_configuration_survive_reopened_session
+FAILED v2/app/tests/test_product_realuse08.py::test_bound_skill_preview_cancel_is_read_back_and_never_starts_target
+FAILED v2/app/tests/test_product_realuse08.py::test_enabled_bound_skill_uses_v1_workspace_execution_and_one_shot_confirmation
+FAILED v2/app/tests/test_product_realuse08.py::test_workspace_change_or_permission_revocation_invalidates_bound_skill_call
+FAILED v2/app/tests/test_product_realuse08.py::test_skill_binding_sidecar_is_bounded_and_corruption_blocks_calls_without_paths
+FAILED v2/app/tests/test_product_realuse08.py::test_v1_skill_change_is_reported_as_committed_when_binding_sidecar_write_fails
+FAILED v2/app/tests/test_product_realuse08.py::test_personal_skill_qml_search_category_and_persistent_binding_controls_offscreen
+7 failed, 2 passed in 3.62s

@@ -19,12 +19,32 @@ Item {
     property string invocationToken: ""
     property bool invocationConsumed: false
     property string invocationKind: "workspace"
+    property string skillSearchText: ""
+    property string skillCategory: "全部类型"
+    property string skillSort: "名称"
 
     function selectedCard() {
         const rows = personalSkills.cards
         for (let index = 0; index < rows.length; index++)
             if (rows[index].token === selectedToken) return rows[index]
         return null
+    }
+    function visibleCards() {
+        const query = skillSearchText.trim().toLocaleLowerCase()
+        let rows = personalSkills.cards.slice()
+        rows = rows.filter(function(card) {
+            const categoryMatches = skillCategory === "全部类型"
+                || (skillCategory === "工作空间型" && card.typeKey === "workspace")
+                || (skillCategory === "工作流模板" && card.typeKey === "workflow")
+            const searchMatches = !query || String(card.name + " " + card.description + " " + card.kind)
+                .toLocaleLowerCase().indexOf(query) >= 0
+            return categoryMatches && searchMatches
+        })
+        rows.sort(function(a, b) {
+            if (skillSort === "最近更新") return String(b.updatedAt || "").localeCompare(String(a.updatedAt || ""))
+            return String(a.name).localeCompare(String(b.name), "zh-CN")
+        })
+        return rows
     }
     function targetLabel(token) {
         const rows = personalSkills.targetChoices
@@ -61,6 +81,7 @@ Item {
         editApprovalPrompt.text = "请检查启动计划并决定是否继续。"
         editTargetTokens = []
         editWorkspaceTokens = []
+        boundWorkspaceChoice.currentIndex = -1
         editDialog.open()
         editName.forceActiveFocus()
     }
@@ -78,6 +99,12 @@ Item {
         editDescription.text = draft.description || ""
         editTargetTokens = draft.targets || []
         editWorkspaceTokens = draft.workspaceTokens || []
+        boundWorkspaceChoice.currentIndex = -1
+        const boundToken = String(draft.workspaceToken || "")
+        for (let index = 0; index < personalSkills.workspaceChoices.length; index++) {
+            if (personalSkills.workspaceChoices[index].token === boundToken)
+                boundWorkspaceChoice.currentIndex = index
+        }
         editApprovalPrompt.text = draft.approvalPrompt || ""
         editDialog.open()
         editName.forceActiveFocus()
@@ -91,14 +118,17 @@ Item {
             ? personalSkills.prepareWorkflowInvocation(
                   card.token, outputName.text,
                   card.templateKey === "workspace_approval" ? String(workflowWorkspace.currentValue || "") : "")
-            : personalSkills.prepareInvocation(card.token, outputName.text)
+            : personalSkills.prepareInvocation(card.token,
+                  personalSkills.persistentWorkspaceBinding ? "" : outputName.text)
         if (!preview || !preview.token) return
         invocationKind = String(preview.kind || "workspace")
         invocationToken = String(preview.token)
         invocationConsumed = false
         invocationTitle.text = String(preview.name || "")
-        invocationVersion.text = "技能卡版本 v" + String(preview.version || "") + (preview.kind === "workflow"
-            ? " → 工作流配置 v1（停用、未授权）" : " → 新工作空间初始版本 v1")
+        invocationVersion.text = preview.kind === "workspace_execution"
+            ? "技能卡 v" + String(preview.version || "") + " → 已保存工作空间 v" + String(preview.workspaceVersion || "")
+            : "技能卡版本 v" + String(preview.version || "") + (preview.kind === "workflow"
+                ? " → 工作流配置 v1（停用、未授权）" : " → 新工作空间初始版本 v1")
         invocationTargets.model = preview.targets || []
         invocationSteps.model = preview.steps || []
         invocationNotice.text = String(preview.notice || "")
@@ -107,7 +137,11 @@ Item {
     function saveCard() {
         let succeeded = false
         if (editorTypeKey === "workspace") {
-            if (creating)
+            if (personalSkills.persistentWorkspaceBinding && creating)
+                succeeded = personalSkills.createBoundCard(editName.text, editDescription.text, [], String(boundWorkspaceChoice.currentValue || ""))
+            else if (personalSkills.persistentWorkspaceBinding)
+                succeeded = personalSkills.updateBoundCard(editingToken, editName.text, editDescription.text, [], String(boundWorkspaceChoice.currentValue || ""))
+            else if (creating)
                 succeeded = personalSkills.createCard(editName.text, editDescription.text, editTargetTokens)
             else
                 succeeded = personalSkills.updateCard(editingToken, editName.text, editDescription.text, editTargetTokens)
@@ -177,7 +211,9 @@ Item {
             Layout.fillWidth: true
             warning: true
             text: personalSkills.enabled
-                ? "仅在本次隔离实验中使用合成目标。实验已在临时数据库登记不可运行的合成应用与目录，并预置对应 V1 权限记录；这些记录只用于权限复核。技能卡启停不会改变权限。确认调用只生成隔离配置，不执行工作流步骤。"
+                ? (personalSkills.persistentWorkspaceBinding
+                    ? "技能卡配置保存在 V2 专属本地目录；工作空间、应用身份和授权来自当前持久化实验数据库。启用技能卡不会授权执行；调用预览后仍须再次明确确认，实际启动由工作空间原有 V1 权限链负责。"
+                    : "仅在本次隔离实验中使用合成目标。实验已在临时数据库登记不可运行的合成应用与目录，并预置对应 V1 权限记录；这些记录只用于权限复核。技能卡启停不会改变权限。确认调用只生成隔离配置，不执行工作流步骤。")
                 : "当前模式没有接入个人技能卡；不会读取或创建正式个人技能配置。"
         }
 
@@ -193,13 +229,35 @@ Item {
                 title: "技能卡"
                 subtitle: "选择后查看卡片类型、步骤、绑定目标与当前状态。"
 
+                TextField {
+                    objectName: "personalSkillSearch"
+                    Layout.fillWidth: true
+                    placeholderText: "搜索技能名称或说明"
+                    onTextChanged: root.skillSearchText = text
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    ComboBox {
+                        objectName: "personalSkillCategory"
+                        Layout.fillWidth: true
+                        model: ["全部类型", "工作空间型", "工作流模板"]
+                        onCurrentTextChanged: root.skillCategory = currentText
+                    }
+                    ComboBox {
+                        objectName: "personalSkillSort"
+                        Layout.fillWidth: true
+                        model: ["名称", "最近更新"]
+                        onCurrentTextChanged: root.skillSort = currentText
+                    }
+                }
+
                 ListView {
                     id: cardList
                     objectName: "personalSkillCardList"
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
-                    model: personalSkills.cards
+                    model: root.visibleCards()
                     spacing: 6
                     delegate: Button {
                         id: cardDelegate
@@ -271,6 +329,7 @@ Item {
                         spacing: 9
                         Label { objectName: "skillSelectedName"; text: root.selectedCard() ? root.selectedCard().name : "未选择技能卡"; color: Theme.Palette.textPrimary; font.pixelSize: 17; font.weight: Font.DemiBold; wrapMode: Text.Wrap; Layout.fillWidth: true }
                         Label { objectName: "skillSelectedDescription"; text: root.selectedCard() ? (root.selectedCard().description || "（无说明）") : "新建或选择一张卡片。"; color: Theme.Palette.textMuted; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                        Label { objectName: "skillWorkspaceBinding"; visible: personalSkills.persistentWorkspaceBinding && root.selectedCard() && root.selectedCard().typeKey === "workspace"; text: root.selectedCard() ? "绑定工作空间：" + (root.selectedCard().binding || "未绑定") : ""; color: root.selectedCard() && !root.selectedCard().available ? Theme.Palette.warningText : Theme.Palette.textSecondary; wrapMode: Text.Wrap; Layout.fillWidth: true }
                         Label {
                             objectName: "skillSelectedStatus"
                             text: root.selectedCard()
@@ -302,6 +361,7 @@ Item {
                         TextField {
                             id: outputName
                             objectName: "skillOutputName"
+                            visible: !(personalSkills.persistentWorkspaceBinding && root.selectedCard() && root.selectedCard().typeKey === "workspace")
                             Layout.fillWidth: true
                             placeholderText: root.selectedCard() && root.selectedCard().typeKey === "workflow" ? "新工作流配置名称" : "新工作空间名称"
                             enabled: personalSkills.writable && root.selectedCard() && root.selectedCard().enabled && root.selectedCard().available
@@ -323,7 +383,11 @@ Item {
                                 objectName: "previewPersonalSkill"
                                 text: "查看调用预览"
                                 highlighted: true
-                                enabled: personalSkills.writable && root.selectedCard() && root.selectedCard().enabled && root.selectedCard().available && outputName.text.trim().length > 0 && (root.selectedCard().typeKey !== "workflow" || root.selectedCard().templateKey !== "workspace_approval" || (workflowWorkspace.currentIndex >= 0 && root.workspaceAvailable(String(workflowWorkspace.currentValue || ""))))
+                                enabled: personalSkills.writable && root.selectedCard() && root.selectedCard().enabled && root.selectedCard().available
+                                    && (personalSkills.persistentWorkspaceBinding && root.selectedCard().typeKey === "workspace"
+                                        ? (!personalSkills.workspaceExecutionActive || !["starting", "running", "unknown", "awaiting_authorization"].includes(personalSkills.state))
+                                        : outputName.text.trim().length > 0)
+                                    && (root.selectedCard().typeKey !== "workflow" || root.selectedCard().templateKey !== "workspace_approval" || (workflowWorkspace.currentIndex >= 0 && root.workspaceAvailable(String(workflowWorkspace.currentValue || ""))))
                                 onClicked: root.openInvocation()
                                 Keys.onReturnPressed: function(event) { event.accepted = true; root.openInvocation() }
                                 Keys.onEnterPressed: function(event) { event.accepted = true; root.openInvocation() }
@@ -339,7 +403,10 @@ Item {
                         StatusNotice { objectName: "skillUnknownNotice"; Layout.fillWidth: true; visible: personalSkills.unresolved; warning: true; text: personalSkills.status }
                         Button { objectName: "verifyUnknownSkillResult"; text: "只读核验本次生成结果"; visible: personalSkills.unresolved; highlighted: true; onClicked: personalSkills.verifyUnknown() }
                         StatusNotice { objectName: "personalSkillStatus"; Layout.fillWidth: true; warning: personalSkills.state === "error" || personalSkills.state === "conflict" || personalSkills.state === "unknown" || personalSkills.state === "blocked"; text: personalSkills.status }
-                        Label { text: "启用技能卡不授予权限；生成配置不等于启动工作空间、应用或目录。"; color: Theme.Palette.textSubtle; font.pixelSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                        Label { text: personalSkills.persistentWorkspaceBinding
+                            ? "启用技能卡不授予权限；每次调用都要生成新的 V1 预览并明确确认。"
+                            : "启用技能卡不授予权限；生成配置不等于启动工作空间、应用或目录。"
+                            color: Theme.Palette.textSubtle; font.pixelSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }
                     }
                 }
             }
@@ -378,14 +445,25 @@ Item {
             Label { text: "目标旁会标明本实验预置的 V1 权限；选择目标只编辑模板，不新增或撤销权限。"; color: Theme.Palette.textMuted; font.pixelSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }
             RowLayout {
                 Layout.fillWidth: true
-                ComboBox { id: targetCombo; objectName: "skillTargetChoice"; visible: root.editorTypeKey === "workspace"; Layout.fillWidth: true; model: personalSkills.targetChoices; textRole: "displayLabel"; valueRole: "token" }
-                Button { objectName: "addSkillTarget"; visible: root.editorTypeKey === "workspace"; text: "添加"; enabled: targetCombo.currentIndex >= 0 && root.targetAvailable(String(targetCombo.currentValue || "")) && root.editTargetTokens.indexOf(String(targetCombo.currentValue || "")) < 0; onClicked: root.editTargetTokens = root.editTargetTokens.concat([String(targetCombo.currentValue)]) }
+                ComboBox { id: targetCombo; objectName: "skillTargetChoice"; visible: root.editorTypeKey === "workspace" && !personalSkills.persistentWorkspaceBinding; Layout.fillWidth: true; model: personalSkills.targetChoices; textRole: "displayLabel"; valueRole: "token" }
+                Button { objectName: "addSkillTarget"; visible: root.editorTypeKey === "workspace" && !personalSkills.persistentWorkspaceBinding; text: "添加"; enabled: targetCombo.currentIndex >= 0 && root.targetAvailable(String(targetCombo.currentValue || "")) && root.editTargetTokens.indexOf(String(targetCombo.currentValue || "")) < 0; onClicked: root.editTargetTokens = root.editTargetTokens.concat([String(targetCombo.currentValue)]) }
                 ComboBox { id: editorWorkspaceChoice; objectName: "skillWorkspaceChoice"; visible: root.editorTypeKey === "workspace_approval"; Layout.fillWidth: true; model: personalSkills.workspaceChoices; textRole: "label"; valueRole: "token" }
                 Button { objectName: "addSkillWorkspace"; visible: root.editorTypeKey === "workspace_approval"; text: "绑定"; enabled: editorWorkspaceChoice.currentIndex >= 0 && root.workspaceAvailable(String(editorWorkspaceChoice.currentValue || "")) && root.editWorkspaceTokens.indexOf(String(editorWorkspaceChoice.currentValue || "")) < 0; onClicked: root.editWorkspaceTokens = root.editWorkspaceTokens.concat([String(editorWorkspaceChoice.currentValue)]) }
+            }
+            ComboBox {
+                id: boundWorkspaceChoice
+                objectName: "personalSkillWorkspaceBindingChoice"
+                visible: personalSkills.persistentWorkspaceBinding && root.editorTypeKey === "workspace"
+                Layout.fillWidth: true
+                model: personalSkills.workspaceChoices
+                textRole: "label"
+                valueRole: "token"
+                currentIndex: -1
             }
             ListView {
                 id: editTargetList
                 objectName: "skillEditorTargetOrder"
+                visible: root.editorTypeKey === "workspace" && !personalSkills.persistentWorkspaceBinding
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
@@ -420,7 +498,7 @@ Item {
         footer: RowLayout {
             Label { text: personalSkills.status; color: Theme.Palette.warningText; wrapMode: Text.Wrap; Layout.fillWidth: true }
             Button { text: "取消"; onClicked: editDialog.close() }
-            Button { objectName: "savePersonalSkill"; text: "保存技能卡"; highlighted: true; enabled: editName.text.trim().length > 0 && (root.editorTypeKey === "workspace" ? root.editTargetTokens.length > 0 && root.editTargetTokens.length <= 30 : (root.editorTypeKey === "device_info" || (root.editorTypeKey === "workspace_approval" && root.editWorkspaceTokens.length > 0 && root.editWorkspaceTokens.length <= 30 && editApprovalPrompt.text.trim().length > 0))); onClicked: root.saveCard() }
+            Button { objectName: "savePersonalSkill"; text: "保存技能卡"; highlighted: true; enabled: editName.text.trim().length > 0 && (root.editorTypeKey === "workspace" ? (personalSkills.persistentWorkspaceBinding ? boundWorkspaceChoice.currentIndex >= 0 && root.workspaceAvailable(String(boundWorkspaceChoice.currentValue || "")) : root.editTargetTokens.length > 0 && root.editTargetTokens.length <= 30) : (root.editorTypeKey === "device_info" || (root.editorTypeKey === "workspace_approval" && root.editWorkspaceTokens.length > 0 && root.editWorkspaceTokens.length <= 30 && editApprovalPrompt.text.trim().length > 0))); onClicked: root.saveCard() }
         }
     }
 
@@ -448,7 +526,8 @@ Item {
         property bool consumed: false
         modal: true
         focus: true
-        title: root.invocationKind === "workflow" ? "确认生成工作流配置" : "确认生成工作空间配置"
+        title: root.invocationKind === "workspace_execution" ? "确认启动已保存工作空间"
+            : (root.invocationKind === "workflow" ? "确认生成工作流配置" : "确认生成工作空间配置")
         standardButtons: Dialog.NoButton
         closePolicy: Popup.CloseOnEscape
         width: Math.min(root.width - 32, 520)
@@ -468,7 +547,14 @@ Item {
             Repeater { id: invocationTargets; delegate: Label { required property string modelData; text: "• " + modelData; color: Theme.Palette.textBody; wrapMode: Text.Wrap; Layout.fillWidth: true } }
             Repeater { id: invocationSteps; delegate: Label { required property string modelData; text: "步骤：" + modelData; color: Theme.Palette.textBody; wrapMode: Text.Wrap; Layout.fillWidth: true } }
             StatusNotice { text: invocationNotice.text; warning: true; Layout.fillWidth: true }
-            Label { text: root.invocationKind === "workflow" ? "继续只会生成 version=1、停用且未经授权的隔离工作流配置；不会执行步骤或创建运行记录。" : "继续只会创建新的隔离工作空间配置；不会启动应用或打开目录。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap; Layout.fillWidth: true }
+            Label {
+                text: root.invocationKind === "workspace_execution"
+                    ? "确认后才会调用 V1 工作空间执行链；每个应用仍会复核独立权限和文件身份。应用进程创建不等于应用已完全加载。"
+                    : (root.invocationKind === "workflow" ? "继续只会生成 version=1、停用且未经授权的隔离工作流配置；不会执行步骤或创建运行记录。" : "继续只会创建新的隔离工作空间配置；不会启动应用或打开目录。")
+                color: Theme.Palette.textMuted
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
         }
         footer: RowLayout {
             Label { id: invocationVersion; visible: false }
@@ -476,7 +562,7 @@ Item {
             Label { id: invocationTitle; visible: false }
             Item { Layout.fillWidth: true }
             Button { objectName: "cancelSkillInvocation"; text: "取消预览"; onClicked: invocationDialog.close() }
-            Button { objectName: "confirmSkillInvocation"; text: "确认生成配置"; highlighted: true; onClicked: { invocationDialog.consumed = true; personalSkills.confirmInvocation(invocationDialog.capturedToken); invocationDialog.close() } }
+            Button { objectName: "confirmSkillInvocation"; text: root.invocationKind === "workspace_execution" ? "确认启动" : "确认生成配置"; highlighted: true; onClicked: { invocationDialog.consumed = true; personalSkills.confirmInvocation(invocationDialog.capturedToken); invocationDialog.close() } }
         }
     }
 }
