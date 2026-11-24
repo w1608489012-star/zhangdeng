@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261124T003629951862Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "run",
+  "scope": "product_realuse02_fix01",
+  "status": "FAIL",
+  "execution_status": "FAIL",
+  "failure_phase": "execution",
+  "counts": {
+    "passed": 1,
+    "failed": 5,
+    "skipped": 0,
+    "error": 0,
+    "xfailed": 0,
+    "xpassed": 0
+  },
+  "collected_node_count": 6,
+  "durations_seconds": {
+    "collection": 1.125,
+    "execution": 101.093
+  },
+  "exit_code": 1,
+  "skip_reasons": [],
+  "failure_nodes": [
+    "v2/app/tests/test_product_realuse02_fix01.py::test_verified_external_long_running_application_does_not_block_v2_close_or_get_killed",
+    "v2/app/tests/test_product_realuse02_fix01.py::test_inflight_start_blocks_close_and_keeps_isolated_resources_open",
+    "v2/app/tests/test_product_realuse02_fix01.py::test_committed_start_response_loss_is_unknown_until_readonly_recovery",
+    "v2/app/tests/test_product_realuse02_fix01.py::test_v1_start_failure_is_read_back_as_failure_not_success",
+    "v2/app/tests/test_product_realuse02_fix01.py::test_fast_exit_is_recorded_as_created_but_not_currently_running"
+  ],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_product_realuse02_fix01.py::test_verified_external_long_running_application_does_not_block_v2_close_or_get_killed",
+      "v2/app/tests/test_product_realuse02_fix01.py::test_running_target_inside_owned_temp_root_blocks_cleanup_until_process_exit",
+      "v2/app/tests/test_product_realuse02_fix01.py::test_inflight_start_blocks_close_and_keeps_isolated_resources_open",
+      "v2/app/tests/test_product_realuse02_fix01.py::test_committed_start_response_loss_is_unknown_until_readonly_recovery",
+      "v2/app/tests/test_product_realuse02_fix01.py::test_v1_start_failure_is_read_back_as_failure_not_success",
+      "v2/app/tests/test_product_realuse02_fix01.py::test_fast_exit_is_recorded_as_created_but_not_currently_running"
+    ],
+    "run": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "-q",
+      "-ra",
+      "v2/app/tests/test_product_realuse02_fix01.py::test_verified_external_long_running_application_does_not_block_v2_close_or_get_killed",
+      "v2/app/tests/test_product_realuse02_fix01.py::test_running_target_inside_owned_temp_root_blocks_cleanup_until_process_exit",
+      "v2/app/tests/test_product_realuse02_fix01.py::test_inflight_start_blocks_close_and_keeps_isolated_resources_open",
+      "v2/app/tests/test_product_realuse02_fix01.py::test_committed_start_response_loss_is_unknown_until_readonly_recovery",
+      "v2/app/tests/test_product_realuse02_fix01.py::test_v1_start_failure_is_read_back_as_failure_not_success",
+      "v2/app/tests/test_product_realuse02_fix01.py::test_fast_exit_is_recorded_as_created_but_not_currently_running"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_product_realuse02_fix01.py": "343a267c19ebe2cff3cf89d6e43da081ad0e1dd7da27bd6fcf06b93bd97c6a7d",
+      "v2/app/domain/workspace_execution_lab.py": "a8891878035232003465ba8d343fa04a5367036c46a9e9c44099f2ae6307958d",
+      "v2/app/workspace_execution_bridge.py": "e0ba56d2a62309ef811f9322a46194d4bfcc5aefdab08e6b7243610a9b83918b",
+      "v2/app/workspace_core_bridge.py": "14632523c94374e5595321e8a068b30e44613e16de385d3976e5557d938d33fb",
+      "v2/app/domain/user_application_workspace_lab.py": "2720d7e1fb9710de33c05b1477a72d24404beaa2ae0bef4f23aea2db59f0f54b",
+      "v2/app/evidence/knowledge_core02_test_safety.py": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86",
+      "src/super_brain/automation.py": "03002b59d53973e549216c5cc062d06b0a8f40aa40c53a55ba91b04b173f9349",
+      "src/super_brain/tasking.py": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "src/super_brain/launcher.py": "98c29c63dde973ea0830cf29e4abb1b0ae1277a2deda874a40ef47669e0c88ec",
+      "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
+      "v2/tools/test_runner.py": "70df37e46d952c0d39146a99bc340b82b00ae96efd0e6ee651cb334fcfbf2933"
+    },
+    "safety_plugin_sha256": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86",
+    "runner_sha256_canonical": "70df37e46d952c0d39146a99bc340b82b00ae96efd0e6ee651cb334fcfbf2933"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261124T003629951862Z-collect.log",
+    "run_log": "v2/tools/evidence/ee01-20261124T003629951862Z-run.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0,
+  "accounted_node_count": 6,
+  "duration_seconds": 101.093
+}

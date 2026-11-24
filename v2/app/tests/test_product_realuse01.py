@@ -524,7 +524,10 @@ class WorkspaceExecutionQmlTests(unittest.TestCase):
 
         class FixedFailureLauncher:
             def launch(self, _authorization):
-                raise OSError("fixed isolated launcher failure")
+                from super_brain.launcher import LaunchOutcome
+                return LaunchOutcome(
+                    False, False, None, "fixed isolated rejection before request submission",
+                )
 
         self.execution_adapter._launcher_factory = FixedFailureLauncher
         self.prepare_and_open_confirmation()
@@ -544,6 +547,7 @@ class WorkspaceExecutionQmlTests(unittest.TestCase):
         run = self.core.tasks.store.workspace_runs(self.fixture["workspace_id"], limit=10)[0]
         self.assertIn(run["state"], {"partial_failure", "failed"})
         self.assertFalse(self.execution_adapter.process_active)
+        self.assertIs(self.execution_adapter.result["process_created"], False)
         self.assertTrue(self.execution_adapter.prepare_close())
 
 

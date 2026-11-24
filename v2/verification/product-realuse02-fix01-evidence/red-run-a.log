@@ -1,0 +1,416 @@
+F.FFFF                                                                   [100%]
+================================== FAILURES ===================================
+_ test_verified_external_long_running_application_does_not_block_v2_close_or_get_killed _
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_verified_external_long_ru0')
+
+    def test_verified_external_long_running_application_does_not_block_v2_close_or_get_killed(tmp_path):
+        h = realuse.Harness(tmp_path)
+        try:
+            target = _select_test_target(h, tmp_path)
+            h.register_and_add()
+            _token, run_id = _start_and_wait(h)
+>           assert h.execution.state == "completed", h.execution.status
+E           AssertionError: 独立数据库回读或任务/审计/进程事实不完整；UNKNOWN，禁止重试。
+E           assert 'unknown' == 'completed'
+E             - completed
+E             + unknown
+
+v2\app\tests\test_product_realuse02_fix01.py:82: AssertionError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_verified_external_long_ru0')
+
+    def test_verified_external_long_running_application_does_not_block_v2_close_or_get_killed(tmp_path):
+        h = realuse.Harness(tmp_path)
+        try:
+            target = _select_test_target(h, tmp_path)
+            h.register_and_add()
+            _token, run_id = _start_and_wait(h)
+            assert h.execution.state == "completed", h.execution.status
+            facts = h.execution.result
+            process_id = int(facts["process_id"])
+            assert facts["process_created"] is True
+            assert facts["process_active"] is True
+            assert Path(target).is_file()
+            assert h.core.isolated_root not in target.parents
+            assert h.execution.prepare_close() is True
+    
+            # This mirrors the main-window close sequence after its safety gate. The app
+            # executable belongs to the separate test fixture, not the V2-owned temp root.
+            h.execution_bridge._timer.stop()
+            h.registration.close()
+            h.core.close()
+            h._closed = True
+    
+            post_close = h.execution._process_facts(process_id)
+            assert post_close is not None and post_close["active"] is True
+            assert post_close["image_path"] is not None
+            reread = type(h.core.tasks.store)(h.core.isolated_database_path) if False else None
+            assert _wait_process_exit(h.execution), "test application did not exit naturally"
+            assert h.execution._process_facts(process_id)["active"] is False
+        finally:
+            if not h._closed:
+>               h.close()
+
+v2\app\tests\test_product_realuse02_fix01.py:106: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_product_realuse02.Harness object at 0x00000273F62B2DE0>
+
+    def close(self):
+        if self._closed:
+            return
+        self.execution_bridge._timer.stop()
+        worker = self.execution._worker
+        if worker is not None and worker.is_alive():
+            worker.join(timeout=15)
+            if worker.is_alive():
+                raise AssertionError("launch worker did not finish; isolated resources retained")
+            self.execution.poll()
+        if self.execution.state == "unknown":
+            self.execution.recheck()
+        if self.plan_adapter.can_cancel:
+            self.plan_adapter.cancel()
+        if self.execution._token:
+            self.execution.cancel_confirmation(self.execution._token)
+        if self.execution._result.get("process_id"):
+            deadline = time.monotonic() + 12
+            while self.execution.process_active and time.monotonic() < deadline:
+                QTest.qWait(100)
+>       assert self.execution.prepare_close(), self.execution.status
+E       AssertionError: UNKNOWN 尚未通过独立只读核验；拒绝关闭并保留隔离数据库。
+E       assert False
+E        +  where False = <bound method WorkspaceExecutionLabAdapter.prepare_close of <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x00000273F64C1A30>>()
+E        +    where <bound method WorkspaceExecutionLabAdapter.prepare_close of <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x00000273F64C1A30>> = <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x00000273F64C1A30>.prepare_close
+E        +      where <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x00000273F64C1A30> = <test_product_realuse02.Harness object at 0x00000273F62B2DE0>.execution
+
+..\product-realuse02-work-20261123\v2\app\tests\test_product_realuse02.py:122: AssertionError
+_____ test_inflight_start_blocks_close_and_keeps_isolated_resources_open ______
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_inflight_start_blocks_clo0')
+
+    def test_inflight_start_blocks_close_and_keeps_isolated_resources_open(tmp_path):
+        h = realuse.Harness(tmp_path)
+        launcher = BlockingFailureLauncher()
+        try:
+            _select_test_target(h, tmp_path)
+            h.register_and_add()
+            h.execution._launcher_factory = lambda: launcher
+            token = h.authorize_and_preview()
+            assert h.execution.confirm_and_start(token)
+            assert launcher.entered.wait(15), "V1 worker did not reach the fixed failure launcher"
+            root = Path(h.core.isolated_root)
+            database = Path(h.core.isolated_database_path)
+            assert h.execution.state in {"starting", "running"}
+            assert h.execution.prepare_close() is False
+            assert root.exists() and database.is_file()
+            assert h.core.tasks.store.connection.execute("SELECT COUNT(*) FROM tasks").fetchone()[0] >= 2
+    
+            launcher.release.set()
+            deadline = time.monotonic() + 15
+            while h.execution._worker.is_alive() and time.monotonic() < deadline:
+                QTest.qWait(25)
+            assert not h.execution._worker.is_alive()
+            h.execution.poll()
+            assert h.execution.state == "failed", h.execution.status
+>           assert h.execution.result["process_created"] is False
+E           KeyError: 'process_created'
+
+v2\app\tests\test_product_realuse02_fix01.py:156: KeyError
+____ test_committed_start_response_loss_is_unknown_until_readonly_recovery ____
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_committed_start_response_0')
+
+    def test_committed_start_response_loss_is_unknown_until_readonly_recovery(tmp_path):
+        h = realuse.Harness(tmp_path)
+        try:
+            _select_test_target(h, tmp_path)
+            h.register_and_add()
+            original = h.execution.plan.workspace_service.execute_launch_request
+    
+            def commit_then_lose_response(request, launcher):
+                original(request, launcher)
+                raise RuntimeError("injected committed start response loss")
+    
+            h.execution.plan.workspace_service.execute_launch_request = commit_then_lose_response
+            token, run_id = _start_and_wait(h)
+            assert h.execution.state == "unknown", h.execution.status
+            assert h.execution.prepare_close() is False
+            assert not h.execution.confirm_and_start(token)
+            assert len(h.core.tasks.store.workspace_runs(limit=20)) == 1
+    
+            h.execution.plan.workspace_service.execute_launch_request = original
+>           assert h.execution.recheck() is True, h.execution.status
+E           AssertionError: 只读核验仍无法证明完整结果；UNKNOWN 锁保持有效。
+E           assert False is True
+E            +  where False = <bound method WorkspaceExecutionLabAdapter.recheck of <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x00000273F7594B30>>()
+E            +    where <bound method WorkspaceExecutionLabAdapter.recheck of <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x00000273F7594B30>> = <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x00000273F7594B30>.recheck
+E            +      where <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x00000273F7594B30> = <test_product_realuse02.Harness object at 0x00000273F7594320>.execution
+
+v2\app\tests\test_product_realuse02_fix01.py:183: AssertionError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_committed_start_response_0')
+
+    def test_committed_start_response_loss_is_unknown_until_readonly_recovery(tmp_path):
+        h = realuse.Harness(tmp_path)
+        try:
+            _select_test_target(h, tmp_path)
+            h.register_and_add()
+            original = h.execution.plan.workspace_service.execute_launch_request
+    
+            def commit_then_lose_response(request, launcher):
+                original(request, launcher)
+                raise RuntimeError("injected committed start response loss")
+    
+            h.execution.plan.workspace_service.execute_launch_request = commit_then_lose_response
+            token, run_id = _start_and_wait(h)
+            assert h.execution.state == "unknown", h.execution.status
+            assert h.execution.prepare_close() is False
+            assert not h.execution.confirm_and_start(token)
+            assert len(h.core.tasks.store.workspace_runs(limit=20)) == 1
+    
+            h.execution.plan.workspace_service.execute_launch_request = original
+            assert h.execution.recheck() is True, h.execution.status
+            assert h.execution.state == "completed"
+            assert h.execution.result["process_created"] is True
+            assert len(h.core.tasks.store.workspace_runs(limit=20)) == 1
+            assert h.core.tasks.store.workspace_run(run_id)["state"] == "completed"
+            assert h.execution.prepare_close() is True
+        finally:
+            if not h._closed:
+>               h.close()
+
+v2\app\tests\test_product_realuse02_fix01.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_product_realuse02.Harness object at 0x00000273F7594320>
+
+    def close(self):
+        if self._closed:
+            return
+        self.execution_bridge._timer.stop()
+        worker = self.execution._worker
+        if worker is not None and worker.is_alive():
+            worker.join(timeout=15)
+            if worker.is_alive():
+                raise AssertionError("launch worker did not finish; isolated resources retained")
+            self.execution.poll()
+        if self.execution.state == "unknown":
+            self.execution.recheck()
+        if self.plan_adapter.can_cancel:
+            self.plan_adapter.cancel()
+        if self.execution._token:
+            self.execution.cancel_confirmation(self.execution._token)
+        if self.execution._result.get("process_id"):
+            deadline = time.monotonic() + 12
+            while self.execution.process_active and time.monotonic() < deadline:
+                QTest.qWait(100)
+>       assert self.execution.prepare_close(), self.execution.status
+E       AssertionError: UNKNOWN 尚未通过独立只读核验；拒绝关闭并保留隔离数据库。
+E       assert False
+E        +  where False = <bound method WorkspaceExecutionLabAdapter.prepare_close of <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x00000273F7594B30>>()
+E        +    where <bound method WorkspaceExecutionLabAdapter.prepare_close of <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x00000273F7594B30>> = <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x00000273F7594B30>.prepare_close
+E        +      where <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x00000273F7594B30> = <test_product_realuse02.Harness object at 0x00000273F7594320>.execution
+
+..\product-realuse02-work-20261123\v2\app\tests\test_product_realuse02.py:122: AssertionError
+__________ test_v1_start_failure_is_read_back_as_failure_not_success __________
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_v1_start_failure_is_read_0')
+
+    def test_v1_start_failure_is_read_back_as_failure_not_success(tmp_path):
+        h = realuse.Harness(tmp_path)
+        try:
+            _select_test_target(h, tmp_path)
+            h.register_and_add()
+            h.execution._launcher_factory = FailureLauncher
+            _start_and_wait(h)
+            assert h.execution.state == "failed", h.execution.status
+>           assert h.execution.result["process_created"] is False
+E           KeyError: 'process_created'
+
+v2\app\tests\test_product_realuse02_fix01.py:202: KeyError
+_______ test_fast_exit_is_recorded_as_created_but_not_currently_running _______
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_fast_exit_is_recorded_as_0')
+
+    def test_fast_exit_is_recorded_as_created_but_not_currently_running(tmp_path):
+        h = realuse.Harness(tmp_path)
+        try:
+            payload = QUICK_EXIT_TARGET.read_bytes()
+            assert hashlib.sha256(payload).hexdigest() == QUICK_EXIT_SHA256
+            _select_test_target(h, tmp_path, source=QUICK_EXIT_TARGET)
+            target_id = h.register_and_add()
+            _start_and_wait(h)
+>           assert h.execution.state == "failed", h.execution.status
+E           AssertionError: 独立数据库回读或任务/审计/进程事实不完整；UNKNOWN，禁止重试。
+E           assert 'unknown' == 'failed'
+E             - failed
+E             + unknown
+
+v2\app\tests\test_product_realuse02_fix01.py:221: AssertionError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_fast_exit_is_recorded_as_0')
+
+    def test_fast_exit_is_recorded_as_created_but_not_currently_running(tmp_path):
+        h = realuse.Harness(tmp_path)
+        try:
+            payload = QUICK_EXIT_TARGET.read_bytes()
+            assert hashlib.sha256(payload).hexdigest() == QUICK_EXIT_SHA256
+            _select_test_target(h, tmp_path, source=QUICK_EXIT_TARGET)
+            target_id = h.register_and_add()
+            _start_and_wait(h)
+            assert h.execution.state == "failed", h.execution.status
+            result = h.execution.result
+            assert result["process_created"] is True
+            assert result["process_active"] is False
+            assert result["process_id"] > 0
+            assert result["exit_code"] == 0
+            item = h.core.tasks.store.workspace_run_items(h.core.tasks.store.workspace_runs(limit=20)[0]["run_id"])[0]
+            assert item["request_submitted"] == 1
+            assert item["process_confirmed_running"] == 0
+            assert h.core.tasks.store.get_application_target(target_id)["enabled"] == 1
+            assert "退出" in h.execution.status or "仍在运行" in h.execution.status
+            assert h.execution.prepare_close() is True
+        finally:
+            if not h._closed:
+>               h.close()
+
+v2\app\tests\test_product_realuse02_fix01.py:235: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_product_realuse02.Harness object at 0x00000273F761AE10>
+
+    def close(self):
+        if self._closed:
+            return
+        self.execution_bridge._timer.stop()
+        worker = self.execution._worker
+        if worker is not None and worker.is_alive():
+            worker.join(timeout=15)
+            if worker.is_alive():
+                raise AssertionError("launch worker did not finish; isolated resources retained")
+            self.execution.poll()
+        if self.execution.state == "unknown":
+            self.execution.recheck()
+        if self.plan_adapter.can_cancel:
+            self.plan_adapter.cancel()
+        if self.execution._token:
+            self.execution.cancel_confirmation(self.execution._token)
+        if self.execution._result.get("process_id"):
+            deadline = time.monotonic() + 12
+            while self.execution.process_active and time.monotonic() < deadline:
+                QTest.qWait(100)
+>       assert self.execution.prepare_close(), self.execution.status
+E       AssertionError: UNKNOWN 尚未通过独立只读核验；拒绝关闭并保留隔离数据库。
+E       assert False
+E        +  where False = <bound method WorkspaceExecutionLabAdapter.prepare_close of <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x00000273F7690560>>()
+E        +    where <bound method WorkspaceExecutionLabAdapter.prepare_close of <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x00000273F7690560>> = <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x00000273F7690560>.prepare_close
+E        +      where <domain.workspace_execution_lab.WorkspaceExecutionLabAdapter object at 0x00000273F7690560> = <test_product_realuse02.Harness object at 0x00000273F761AE10>.execution
+
+..\product-realuse02-work-20261123\v2\app\tests\test_product_realuse02.py:122: AssertionError
+============================== warnings summary ===============================
+v2/app/tests/test_product_realuse02_fix01.py::test_running_target_inside_owned_temp_root_blocks_cleanup_until_process_exit
+  <PYTHON_ENV>\Lib\site-packages\_pytest\unraisableexception.py:78: PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x273f615db00; dead>
+  
+  Traceback (most recent call last):
+    File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+      os.unlink(fullname)
+  PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "<WINDOWS_PATH> line 590, in __call__
+      return info.func(*info.args, **(info.kwargs or {}))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<WINDOWS_PATH> line 935, in _cleanup
+      cls._rmtree(name, ignore_errors=ignore_errors)
+    File "<WINDOWS_PATH> line 930, in _rmtree
+      _shutil.rmtree(name, onexc=onexc)
+    File "<WINDOWS_PATH> line 781, in rmtree
+      return _rmtree_unsafe(path, onexc)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+      onexc(os.unlink, fullname, err)
+    File "<WINDOWS_PATH> line 905, in onexc
+      _os.unlink(path)
+  PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+  
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+v2/app/tests/test_product_realuse02_fix01.py::test_fast_exit_is_recorded_as_created_but_not_currently_running
+  <PYTHON_ENV>\Lib\site-packages\_pytest\unraisableexception.py:78: PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x273f761c2c0; dead>
+  
+  Traceback (most recent call last):
+    File "<WINDOWS_PATH> line 441, in __str__
+      return self._str
+             ^^^^^^^^^
+  AttributeError: 'WindowsPath' object has no attribute '_str'
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+      os.unlink(fullname)
+  PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "<WINDOWS_PATH> line 590, in __call__
+      return info.func(*info.args, **(info.kwargs or {}))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<WINDOWS_PATH> line 935, in _cleanup
+      cls._rmtree(name, ignore_errors=ignore_errors)
+    File "<WINDOWS_PATH> line 930, in _rmtree
+      _shutil.rmtree(name, onexc=onexc)
+    File "<WINDOWS_PATH> line 781, in rmtree
+      return _rmtree_unsafe(path, onexc)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+      onexc(os.unlink, fullname, err)
+    File "<WINDOWS_PATH> line 905, in onexc
+      _os.unlink(path)
+  PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+  
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_product_realuse02_fix01.py::test_verified_external_long_running_application_does_not_block_v2_close_or_get_killed
+FAILED v2/app/tests/test_product_realuse02_fix01.py::test_inflight_start_blocks_close_and_keeps_isolated_resources_open
+FAILED v2/app/tests/test_product_realuse02_fix01.py::test_committed_start_response_loss_is_unknown_until_readonly_recovery
+FAILED v2/app/tests/test_product_realuse02_fix01.py::test_v1_start_failure_is_read_back_as_failure_not_success
+FAILED v2/app/tests/test_product_realuse02_fix01.py::test_fast_exit_is_recorded_as_created_but_not_currently_running
+5 failed, 1 passed, 2 warnings in 100.29s (0:01:40)
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 666, in _exitfunc
+    f()
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>

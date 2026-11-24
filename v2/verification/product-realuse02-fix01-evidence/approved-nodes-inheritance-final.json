@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "task": "PRODUCT-REALUSE02-FIX01",
+  "parent_commit": "31a9f8f46d2669181e2330202ec306971b77c286",
+  "parent_tree": "9c382317829e7c5a06a4862fd7e80fcaaf9571d0",
+  "parent_approved_nodes_blob_sha": "c9f83ffc19bbb6e5fe38dac19e7f3aa08e9d67fb",
+  "parent_test_scopes_blob_sha": "4cd0907176a374a01cf8ef8f3462ff3552b40233",
+  "parent_scope_count": 20,
+  "parent_node_count": 1211,
+  "current_scope_count": 21,
+  "current_node_count": 1217,
+  "inherited_scope_entries_compared": 20,
+  "inherited_node_identities_preserved": 1211,
+  "missing_or_changed_inherited_nodes": 0,
+  "new_scope": "product_realuse02_fix01",
+  "new_node_count": 6,
+  "new_nodes": [
+    "v2/app/tests/test_product_realuse02_fix01.py::test_verified_external_long_running_application_does_not_block_v2_close_or_get_killed",
+    "v2/app/tests/test_product_realuse02_fix01.py::test_running_target_inside_owned_temp_root_blocks_cleanup_until_process_exit",
+    "v2/app/tests/test_product_realuse02_fix01.py::test_inflight_start_blocks_close_and_keeps_isolated_resources_open",
+    "v2/app/tests/test_product_realuse02_fix01.py::test_committed_start_response_loss_is_unknown_until_readonly_recovery",
+    "v2/app/tests/test_product_realuse02_fix01.py::test_v1_start_failure_is_read_back_as_failure_not_success",
+    "v2/app/tests/test_product_realuse02_fix01.py::test_fast_exit_is_recorded_as_created_but_not_currently_running"
+  ],
+  "static_only_scopes": [
+    "v2_full",
+    "knowledge",
+    "app_security",
+    "v1_safe",
+    "v09_safe"
+  ],
+  "static_only_entries_unchanged": true,
+  "approved_nodes_sha256": "74ca8c3a76555a6edf10d721dc3f3a5a28a92b5b97228fbe3732c3ce5e1a9760",
+  "test_scopes_sha256": "b24673b2e7c99ae6742e18e941c39c7ae60a175cc9d7ad09a703f1cac40d3f03",
+  "runner_sha256_canonical": "70df37e46d952c0d39146a99bc340b82b00ae96efd0e6ee651cb334fcfbf2933",
+  "native_git_checkout": "BLOCKED: export directory has no .git metadata"
+}

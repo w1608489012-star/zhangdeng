@@ -1,0 +1,103 @@
+......FE                                                                 [100%]
+=================================== ERRORS ====================================
+_ ERROR at teardown of WorkspaceExecutionQmlTests.test_v1_launcher_failure_is_read_back_as_failed_not_success _
+
+self = <test_product_realuse01.WorkspaceExecutionQmlTests testMethod=test_v1_launcher_failure_is_read_back_as_failed_not_success>
+
+    def _cleanup_resources(self):
+        if getattr(self, "workspace_execution", None) is not None:
+            self.workspace_execution._timer.stop()
+        if getattr(self, "execution_adapter", None) is not None:
+            if self.execution_adapter._worker is not None and self.execution_adapter._worker.is_alive():
+                self.execution_adapter._worker.join(timeout=12)
+                self.execution_adapter.poll()
+            original_verify = getattr(self, "_original_verify_execution_facts", None)
+            if original_verify is not None:
+                self.execution_adapter._verify_execution_facts = original_verify
+            if self.execution_adapter.state == "unknown" and not (
+                self.execution_adapter._worker is not None
+                and self.execution_adapter._worker.is_alive()
+            ):
+                self.execution_adapter.recheck()
+            if self.execution_adapter._token:
+                self.execution_adapter.cancel_confirmation(self.execution_adapter._token)
+        if getattr(self, "plan_adapter", None) is not None and self.plan_adapter.can_cancel:
+            self.plan_adapter.cancel()
+        if getattr(self, "window", None) is not None:
+            self.window.close()
+        if getattr(self, "engine", None) is not None:
+            self.engine.clearComponentCache()
+            self.engine.deleteLater()
+        QCoreApplication.processEvents()
+        if getattr(self, "execution_adapter", None) is not None:
+            if self.execution_adapter._result.get("process_id"):
+                deadline = time.monotonic() + 12
+                while self.execution_adapter.process_active and time.monotonic() < deadline:
+                    QTest.qWait(100)
+>           self.assertTrue(self.execution_adapter.prepare_close(), self.execution_adapter.status)
+E           AssertionError: False is not true : 启动尝试已结束，但进程创建事实不完整；拒绝清理其所在临时目录。
+
+..\product-realuse01-work-20261123\v2\app\tests\test_product_realuse01.py:187: AssertionError
+================================== FAILURES ===================================
+_ WorkspaceExecutionQmlTests.test_v1_launcher_failure_is_read_back_as_failed_not_success _
+
+self = <test_product_realuse01.WorkspaceExecutionQmlTests testMethod=test_v1_launcher_failure_is_read_back_as_failed_not_success>
+
+    def test_v1_launcher_failure_is_read_back_as_failed_not_success(self):
+        self.add_and_save_fixed_target()
+    
+        class FixedFailureLauncher:
+            def launch(self, _authorization):
+                raise OSError("fixed isolated launcher failure")
+    
+        self.execution_adapter._launcher_factory = FixedFailureLauncher
+        self.prepare_and_open_confirmation()
+        self.click("confirmWorkspaceExecutionStart")
+        deadline = time.monotonic() + 18
+        while (self.execution_adapter._worker is not None
+               and self.execution_adapter._worker.is_alive()
+               and time.monotonic() < deadline):
+            QCoreApplication.processEvents()
+            QTest.qWait(30)
+        if self.execution_adapter.state in {"starting", "running"}:
+            self.execution_adapter.poll()
+        self.workspace_execution._poll()
+        self.assertEqual(self.execution_adapter.state, "failed")
+        self.assertIn("失败", self.find("workspaceExecutionStatus").property("text"))
+        self.assertEqual(len(self.core.tasks.store.workspace_runs(self.fixture["workspace_id"], limit=10)), 1)
+        run = self.core.tasks.store.workspace_runs(self.fixture["workspace_id"], limit=10)[0]
+        self.assertIn(run["state"], {"partial_failure", "failed"})
+        self.assertFalse(self.execution_adapter.process_active)
+>       self.assertTrue(self.execution_adapter.prepare_close())
+E       AssertionError: False is not true
+
+..\product-realuse01-work-20261123\v2\app\tests\test_product_realuse01.py:547: AssertionError
+=========================== short test summary info ===========================
+ERROR v2/app/tests/test_product_realuse01.py::WorkspaceExecutionQmlTests::test_v1_launcher_failure_is_read_back_as_failed_not_success
+FAILED v2/app/tests/test_product_realuse01.py::WorkspaceExecutionQmlTests::test_v1_launcher_failure_is_read_back_as_failed_not_success
+1 failed, 6 passed, 1 error in 29.16s
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 666, in _exitfunc
+    f()
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>

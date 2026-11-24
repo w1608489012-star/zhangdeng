@@ -85,13 +85,16 @@ class WorkspaceExecutionLabAdapter:
 
     @property
     def process_active(self) -> bool:
-        facts = self._process_facts(self._result.get("process_id"))
+        facts = self._current_process_facts()
         return bool(facts and facts["active"] is True)
 
     @property
     def process_status_known(self) -> bool:
         process_id = self._result.get("process_id")
-        return not process_id or self._process_facts(process_id) is not None
+        if not process_id:
+            return True
+        facts = self._current_process_facts()
+        return facts is not None and facts.get("active") is not None
 
     @property
     def can_close(self) -> bool:
@@ -102,9 +105,48 @@ class WorkspaceExecutionLabAdapter:
             return False
         if self.plan.has_unresolved_plan:
             return False
-        if not self.process_status_known or self.process_active:
-            return False
+        if self._result and self._target_is_inside_owned_root():
+            facts = self._current_process_facts()
+            # The isolated owner must not delete a test executable while it is
+            # running, or when the current PID/image cannot be distinguished.
+            if self._result.get("process_created") is None:
+                return False
+            if self._result.get("process_id") and (facts is None or facts.get("active") is not False):
+                return False
+        # A durably verified external application owns its own lifetime. Closing
+        # V2 may release V2's database and temporary directory, but never kills
+        # or waits for that external process.
         return True
+
+    def _target_is_inside_owned_root(self) -> bool:
+        """Fail closed if path ownership cannot be established."""
+        try:
+            root = Path(self.workspace_core.isolated_root).resolve(strict=True)
+            target = Path(str(self.fixture["executable_path"])).resolve(strict=True)
+            target.relative_to(root)
+            return True
+        except ValueError:
+            return False
+        except (OSError, TypeError, KeyError, RuntimeError):
+            return True
+
+    def _current_process_facts(self) -> dict[str, Any] | None:
+        process_id = self._result.get("process_id")
+        if not process_id:
+            return {"active": False, "image_path": None}
+        facts = self._process_facts(process_id)
+        if facts is None or facts.get("active") is not True:
+            return facts
+        image_path = facts.get("image_path")
+        if not image_path:
+            return {"active": None, "image_path": None}
+        expected = os.path.normcase(os.path.normpath(str(self.fixture["canonical_path"])))
+        actual = os.path.normcase(os.path.normpath(str(image_path)))
+        if actual != expected:
+            # A reused PID is not evidence that the launched target is still
+            # alive. Keep the current state unknown for owned-resource cleanup.
+            return {"active": None, "image_path": image_path}
+        return facts
 
     @staticmethod
     def _sha256_file(path: Path) -> str:
@@ -379,6 +421,11 @@ class WorkspaceExecutionLabAdapter:
         if self._state not in {"running", "starting"} or worker is None:
             return False
         worker.join(0)
+        if self._worker_error:
+            self._state = "unknown"
+            self._status = "启动工作线程返回异常；结果保持 UNKNOWN。请使用只读核验，不会自动重试。"
+            self.plan.set_execution_lifecycle("execution_unknown", self._status)
+            return True
         try:
             verified = self._verify_execution_facts()
         except Exception:
@@ -390,17 +437,32 @@ class WorkspaceExecutionLabAdapter:
             return True
 
         self._result = verified
+        self._worker_error = False
         self._state = str(verified["state"])
         state_map = {
             "completed": (
                 "execution_completed",
-                "V1 已创建并核验所选应用进程；任务、运行、事件和审计已独立回读。"
-                "进程创建不表示应用已完全加载。"
+                "V1 已确认所选应用进程曾创建；任务、运行、事件和审计已独立回读。"
+                "当前是否仍在运行请以进程状态为准；进程创建不表示应用已完全加载。"
                 if self.fixture.get("user_selected") else
-                "V1 已创建并核验固定测试进程；任务、运行、事件和审计已独立回读。",
+                "V1 已确认固定测试进程曾创建；任务、运行、事件和审计已独立回读。",
             ),
             "partial_success": ("execution_partial_success", "任务存在部分结果；已独立回读，不会自动重试。"),
-            "failed": ("execution_failed", "V1 记录本次启动失败；没有显示为成功。"),
+            "failed": (
+                "execution_failed",
+                "V1 记录启动尝试失败；" + (
+                    "已证明曾创建进程，但首次观察未确认其持续运行；" + (
+                        f"当前已退出，退出码 {verified.get('exit_code')}。"
+                        if verified.get("process_active") is False else
+                        "当前仍运行。" if verified.get("process_active") is True else
+                        "当前运行状态无法核验。"
+                    )
+                    if verified.get("process_created") is True else
+                    "V1 明确记录启动请求未提交，未创建进程。"
+                    if verified.get("process_created") is False else
+                    "V1 没有提供可独立确认的进程创建事实；不会显示为成功。"
+                ),
+            ),
             "cancelled": ("execution_cancelled", "V1 记录本次启动已取消；没有显示为成功。"),
         }
         plan_state, self._status = state_map.get(
@@ -424,6 +486,7 @@ class WorkspaceExecutionLabAdapter:
             self._status = "只读核验仍无法证明完整结果；UNKNOWN 锁保持有效。"
             return False
         self._result = verified
+        self._worker_error = False
         self._state = str(verified["state"])
         plan_state = {
             "completed": "execution_completed", "partial_success": "execution_partial_success",
@@ -519,24 +582,79 @@ class WorkspaceExecutionLabAdapter:
                 if process_id <= 0:
                     return None
                 process_facts = self._process_facts(process_id)
-                if process_facts is None or process_facts["image_path"] is None:
-                    return None
-                expected_image = os.path.normcase(os.path.normpath(self.fixture["canonical_path"]))
-                actual_image = os.path.normcase(os.path.normpath(process_facts["image_path"]))
-                if not process_facts["active"] or actual_image != expected_image:
-                    return None
+                image_verified = False
+                process_active = None
+                if process_facts is not None:
+                    process_active = bool(process_facts.get("active"))
+                    actual_image = process_facts.get("image_path")
+                    if process_active and actual_image:
+                        expected_image = os.path.normcase(os.path.normpath(self.fixture["canonical_path"]))
+                        normalized_image = os.path.normcase(os.path.normpath(actual_image))
+                        # An active reused PID cannot be attributed to this
+                        # launch; retain UNKNOWN instead of claiming it is alive.
+                        if normalized_image != expected_image:
+                            return None
+                        image_verified = True
+                    elif process_active:
+                        process_active = None
                 return {
                     "state": "completed", "task_state": task_state,
                     "run_state": run_state, "item_state": item_state,
-                    "process_id": process_id, "process_active": process_facts["active"],
-                    "process_image_verified": True,
+                    "process_id": process_id, "process_created": True,
+                    "process_active": process_active,
+                    "process_image_verified": image_verified,
                     "event_count": len(events), "audit_count": len(audits),
                     "target_count": 1,
                 }
-            if run_state == "cancelled" and task_state == "cancelled":
-                return {"state": "cancelled", "task_state": task_state,
+            if (run_state in {"partial_failure", "failed"} and task_state == "failed"
+                    and item_state == "failed" and child["status"] == "failed"
+                    and bool(item["request_submitted"])
+                    and not bool(item["process_confirmed_running"])
+                    and result.get("launch_request") == "submitted"
+                    and result.get("process_confirmed_running") is False
+                    and isinstance(result.get("process_id"), int)
+                    and int(result["process_id"]) > 0
+                    and isinstance(result.get("exit_code"), int)
+                    and "launch_not_confirmed" in child_event_names):
+                process_id = int(result["process_id"])
+                process_facts = self._process_facts(process_id)
+                process_active = None
+                image_verified = False
+                if process_facts is not None:
+                    if process_facts.get("active") is False:
+                        process_active = False
+                    elif process_facts.get("active") is True:
+                        actual_image = process_facts.get("image_path")
+                        expected_image = os.path.normcase(os.path.normpath(self.fixture["canonical_path"]))
+                        if actual_image:
+                            normalized_image = os.path.normcase(os.path.normpath(actual_image))
+                            if normalized_image == expected_image:
+                                process_active = True
+                                image_verified = True
+                        # An active PID with a different image may have been
+                        # reused; do not attribute it to this launch.
+                return {
+                    "state": "failed", "task_state": task_state,
+                    "run_state": run_state, "item_state": item_state,
+                    "process_id": process_id, "process_created": True,
+                    "process_active": process_active,
+                    "process_image_verified": image_verified,
+                    "exit_code": int(result["exit_code"]),
+                    "event_count": len(events), "audit_count": len(audits),
+                    "target_count": 1,
+                }
+            if (run_state in {"partial_failure", "failed"} and task_state == "failed"
+                    and item_state == "failed" and child["status"] == "failed"
+                    and item["request_submitted"] == 0
+                    and item["process_confirmed_running"] == 0
+                    and result.get("launch_request") == "not_submitted"
+                    and result.get("process_confirmed_running") is False
+                    and result.get("process_id") is None
+                    and "launch_not_confirmed" in child_event_names):
+                return {"state": "failed", "task_state": task_state,
                         "run_state": run_state, "item_state": item_state,
-                        "process_id": None, "process_active": False,
+                        "process_id": None, "process_created": False,
+                        "process_active": False, "exit_code": result.get("exit_code"),
                         "event_count": len(events), "audit_count": len(audits),
                         "target_count": 1}
             if run_state in {"partial_failure", "failed"} and task_state == "failed" \
@@ -544,7 +662,18 @@ class WorkspaceExecutionLabAdapter:
                     and child["status"] == "failed":
                 return {"state": "failed", "task_state": task_state,
                         "run_state": run_state, "item_state": item_state,
-                        "process_id": result.get("process_id"), "process_active": False,
+                        # The V1 failure event does not persist a CreateProcess
+                        # outcome. A terminal task failure is known, but absence
+                        # of a PID is not proof that no process was created.
+                        "process_id": None, "process_created": None,
+                        "process_active": None, "exit_code": None,
+                        "event_count": len(events), "audit_count": len(audits),
+                        "target_count": 1}
+            if run_state == "cancelled" and task_state == "cancelled":
+                return {"state": "cancelled", "task_state": task_state,
+                        "run_state": run_state, "item_state": item_state,
+                        "process_id": None, "process_created": False,
+                        "process_active": False, "exit_code": None,
                         "event_count": len(events), "audit_count": len(audits),
                         "target_count": 1}
             return None
@@ -619,10 +748,11 @@ class WorkspaceExecutionLabAdapter:
             self._status = f"{launch_target}仍在启动任务中；等待 V1 任务回读后再关闭。"
         elif self.plan.has_unresolved_plan:
             self._status = "启动计划仍待处理；请先明确取消并核验，临时数据库不会关闭。"
-        elif not self.process_status_known:
-            process_kind = "所选应用进程" if self.fixture.get("user_selected") else "固定进程"
-            self._status = f"{process_kind}状态或映像路径无法核验；关闭被阻止，临时数据库保留。"
-        elif self.process_active:
-            running_target = "所选应用进程" if self.fixture.get("user_selected") else "固定测试进程"
-            self._status = f"{running_target}仍运行；等待状态核验后再关闭临时目录。"
+        elif self._target_is_inside_owned_root() and self._result:
+            if self._result.get("process_created") is None:
+                self._status = "启动尝试已结束，但进程创建事实不完整；拒绝清理其所在临时目录。"
+            elif not self.process_status_known:
+                self._status = "测试进程当前状态无法核验；拒绝清理其所在临时目录。"
+            elif self.process_active:
+                self._status = "测试进程仍运行；等待其自然退出后再清理临时目录。"
         return False

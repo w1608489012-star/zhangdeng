@@ -49,6 +49,10 @@ class WorkspaceExecutionBridge(QObject):
     def processActive(self) -> bool:
         return bool(self.adapter and self.adapter.process_active)
 
+    @Property(bool, notify=changed)
+    def processStatusKnown(self) -> bool:
+        return True if self.adapter is None else bool(self.adapter.process_status_known)
+
     @Property(int, notify=changed)
     def processId(self) -> int:
         result = self.adapter.result if self.adapter else {}
@@ -60,8 +64,31 @@ class WorkspaceExecutionBridge(QObject):
         if not result:
             return ""
         if result.get("state") == "completed":
-            return (f"任务与计划均已完成；单项目标已由 V1 首次观察核验。进程编号 {result.get('process_id')}；"
-                    f"独立回读 {result.get('event_count')} 条任务事件、{result.get('audit_count')} 条相关审计。")
+            if self.adapter and not self.adapter.process_status_known:
+                process_status = "当前进程状态无法核验"
+            elif self.adapter and self.adapter.process_active:
+                process_status = "当前仍在运行"
+            else:
+                process_status = "当前已退出或不再运行"
+            return (f"任务与计划均已完成；V1 已证明创建目标进程（PID {result.get('process_id')}），"
+                    f"{process_status}。进程创建不表示应用已完全加载；独立回读 "
+                    f"{result.get('event_count')} 条任务事件、{result.get('audit_count')} 条相关审计。")
+        if result.get("state") == "failed" and result.get("process_created") is True:
+            if self.adapter and not self.adapter.process_status_known:
+                process_status = "当前进程状态无法核验"
+            elif self.adapter and self.adapter.process_active:
+                process_status = "当前仍在运行"
+            else:
+                process_status = f"当前已退出（退出码 {result.get('exit_code')}）"
+            return (f"启动尝试失败：V1 有证据表明曾创建进程，但首次观察未确认其持续运行，"
+                    f"{process_status}。这不表示应用正常启动；独立回读 "
+                    f"{result.get('event_count')} 条任务事件、{result.get('audit_count')} 条相关审计。")
+        if result.get("state") == "failed":
+            if result.get("process_created") is False:
+                return ("启动失败：V1 明确回读启动请求未提交，未创建目标进程。"
+                        "任务和审计已核验；没有重试。")
+            return ("V1 已记录启动尝试失败，但没有可独立确认的进程创建结果；"
+                    "不报告为启动成功。相关任务与审计已完成只读回读。")
         return (f"任务：{result.get('task_state')} · 计划：{result.get('run_state')} · "
                 f"目标：{result.get('item_state')} · 事件 {result.get('event_count')} 条 · "
                 f"审计 {result.get('audit_count')} 条。")
