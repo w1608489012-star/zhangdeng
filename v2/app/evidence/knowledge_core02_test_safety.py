@@ -22,6 +22,7 @@ HELPER_HASHES = {
     "non_file_mode_import.py": "3e2f9076133e1525f6a01b4299c3e46537cf8ab441370caed326c59f3202ce60",
     "file_lab_history_bridge.py": "bf748561ea528de12745ac3514d0b8d105685274324edaeaeb2f88b26e23a650",
     "file_lab_adapter_init.py": "7fb9413f95d1b34f607aed4272345cbfee91df266b49d39194a4d1a697978f0f",
+    "product_realuse04_reopen.py": "392950e1da5c3d813ffb64ce1467f872059502c81019858b9bb80db57614f556",
 }
 PLAN_IMPORT_CODE_SHA256 = "6a5a2b528467659b77d0432f168bccee130e790ec6b13d5bc323adb92785d044"
 V09_CRASH_WORKER_SHA256 = "a6e33d2a0f170f9b1fb3f34f2c6b3ff091e4837d8bab563f9b33d1b19c22bf96"
@@ -141,7 +142,30 @@ def _safe_child(command, kwargs) -> bool:
             extra = tuple(str(x) for x in command[2:])
             if name == "non_file_mode_import.py" and extra not in _NON_FILE_ARGS:
                 return False
-            if name != "non_file_mode_import.py" and extra:
+            if name == "product_realuse04_reopen.py":
+                if len(extra) != 1:
+                    return False
+                try:
+                    raw_root = Path(extra[0])
+                    for part in (raw_root, *raw_root.parents):
+                        info = part.lstat()
+                        if part.is_symlink() or getattr(info, "st_file_attributes", 0) & 0x400:
+                            return False
+                    test_root = raw_root.resolve(strict=True)
+                    temp_root = Path(tempfile.gettempdir()).resolve(strict=True)
+                    evidence_root = REPOSITORY_ROOT / "v2" / "tools" / "evidence"
+                    system_temp = test_root.is_relative_to(temp_root)
+                    repository_temp = (
+                        test_root.name == "product-realuse04-localappdata"
+                        and test_root.parent.parent == evidence_root
+                        and test_root.parent.name.startswith("product-realuse04-")
+                    )
+                    if (not test_root.is_dir() or test_root.name != "product-realuse04-localappdata"
+                            or not (system_temp or repository_temp)):
+                        return False
+                except (OSError, ValueError):
+                    return False
+            elif name != "non_file_mode_import.py" and extra:
                 return False
             expected = {
                 "QT_QPA_PLATFORM": "offscreen",

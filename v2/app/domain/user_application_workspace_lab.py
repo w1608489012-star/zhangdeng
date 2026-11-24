@@ -43,6 +43,7 @@ class UserSelectedApplicationAdapter:
         self._selected_conflict_id: int | None = None
         self._registered_targets: dict[int, dict] = {}
         self._canonical_targets: dict[str, int] = {}
+        self._availability: dict[int, str] = {}
         self._status = "仅检查用户在文件选择器中明确选中的一个本机 .exe；不会扫描目录。"
 
     def _assert_owner(self):
@@ -79,12 +80,92 @@ class UserSelectedApplicationAdapter:
         rows = []
         for target_id, record in self._registered_targets.items():
             facts = self._read_target_facts(target_id)
+            fingerprint_ok = self.validate_file_fingerprint(target_id)
+            reason = self._availability.get(int(target_id), "")
+            if not fingerprint_ok:
+                reason = "文件缺失或身份/内容指纹已变化；启动入口保持阻断。"
+            elif facts is None:
+                reason = "V1 登记或权限事实无法核验；启动入口保持阻断。"
+            elif not facts["target"]["enabled"] or not facts["grant"]:
+                reason = "V1 启动权限当前未启用；需重新单独确认后才能生成计划。"
             rows.append({
                 "target_id": int(target_id), "display_name": str(record["name"]),
-                "authorized": bool(facts and facts["grant"] and facts["target"]["enabled"]),
-                "available": bool(facts and facts["target"]["enabled"]),
+                "authorized": bool(fingerprint_ok and facts and facts["grant"] and facts["target"]["enabled"]),
+                "available": bool(fingerprint_ok and facts),
+                "reason": reason,
             })
         return tuple(rows)
+
+    def restore_registered_targets(self) -> int:
+        """Rehydrate only V2-bound app identities, then recheck files read-only."""
+        self._assert_owner()
+        with self._lock:
+            table = self._store.connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name='v2_selected_app_targets'"
+            ).fetchone()
+            if table is None:
+                self._status = "已打开持久工作空间；尚无已登记应用。"
+                return 0
+            rows = self._store.connection.execute(
+                "SELECT target_id, executable_path, canonical_path, file_identity_json, sha256, registration_pending "
+                "FROM v2_selected_app_targets ORDER BY canonical_path LIMIT 1001"
+            ).fetchall()
+            if len(rows) > 1000:
+                self._unresolved = True
+                self._unknown_operation = "restore"
+                self._status = "已登记应用数量超出安全核验上限；只读保留并阻断写入。"
+                return 0
+            restored = 0
+            for row in rows:
+                try:
+                    path = str(row["executable_path"])
+                    canonical = str(row["canonical_path"])
+                    identity = json.loads(str(row["file_identity_json"]))
+                    digest = str(row["sha256"])
+                    if (not Path(path).is_absolute() or not canonical or not isinstance(identity, dict)
+                            or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest)):
+                        raise ValueError("invalid persisted identity")
+                    target_id = int(row["target_id"]) if row["target_id"] is not None else None
+                    record = {
+                        "target_id": target_id, "path": Path(path), "canonical": canonical,
+                        "identity": {str(k): int(v) for k, v in identity.items()},
+                        "sha256": digest, "name": Path(path).stem[:100],
+                    }
+                    if bool(row["registration_pending"]):
+                        if target_id is not None:
+                            raise ValueError("pending binding has target id")
+                        self._selected_path = Path(path)
+                        self._canonical = canonical
+                        self._identity = dict(record["identity"])
+                        self._sha256 = digest
+                        self._selected_name = record["name"]
+                        self._unresolved = True
+                        self._unknown_operation = "register"
+                        self._status = "发现上次登记尚未核验的记录；启动和新登记均被阻断，请进行只读核验。"
+                        continue
+                    if target_id is None:
+                        raise ValueError("registered binding has no target id")
+                    target = self._store.get_application_target(target_id)
+                    if (target is None or str(target["executable_path"]) != path
+                            or str(target["canonical_path"]) != canonical
+                            or json.loads(str(target["file_identity_json"])) != record["identity"]):
+                        raise ValueError("V1 target identity differs from V2 binding")
+                    record["name"] = str(target["display_name"])
+                    self._registered_targets[target_id] = record
+                    self._canonical_targets[canonical] = target_id
+                    if self.validate_file_fingerprint(target_id):
+                        self._availability[target_id] = "已重新核对本机文件身份与 SHA-256。"
+                    else:
+                        self._availability[target_id] = "文件缺失或身份/内容指纹已变化；启动入口保持阻断。"
+                    restored += 1
+                except Exception:
+                    self._unresolved = True
+                    self._unknown_operation = "restore"
+                    self._status = "已保存应用身份与 V1 登记事实不一致；保持只读并阻断新操作。"
+                    return restored
+            if not self._unresolved:
+                self._status = f"已恢复 {restored} 条应用登记；权限从 V1 事实读取，文件身份已重新核验。"
+            return restored
 
     def select_registered_target(self, target_id: int) -> bool:
         """Select a previously registered target without accepting a path from QML."""
@@ -390,6 +471,7 @@ class UserSelectedApplicationAdapter:
                 }
                 self._registered_targets[target_id] = record
                 self._canonical_targets[self._canonical] = target_id
+                self._availability[target_id] = "已在本次操作中核对本机文件身份与 SHA-256。"
                 with self._store.connection:
                     self._store.connection.execute(
                         "UPDATE v2_selected_app_targets SET target_id=?, registration_pending=0 "
@@ -698,6 +780,48 @@ class UserSelectedApplicationAdapter:
         with self._lock:
             if not self._unresolved:
                 return False
+            if self._unknown_operation == "register" and self._target_id is None:
+                pending = self._store.connection.execute(
+                    "SELECT executable_path, canonical_path, file_identity_json, sha256, registration_pending "
+                    "FROM v2_selected_app_targets WHERE canonical_path=? ORDER BY canonical_path LIMIT 2",
+                    (self._canonical,),
+                ).fetchall() if self._canonical else []
+                if len(pending) != 1 or not bool(pending[0]["registration_pending"]):
+                    self._status = "登记结果仍无法唯一核验；UNKNOWN 锁保持有效。"
+                    return False
+                binding = pending[0]
+                expected_identity_json = json.dumps(self._identity, sort_keys=True)
+                if (str(binding["executable_path"]) != str(self._selected_path)
+                        or str(binding["file_identity_json"]) != expected_identity_json
+                        or not secrets.compare_digest(str(binding["sha256"]), self._sha256)):
+                    self._status = "待核验登记身份已变化；UNKNOWN 锁保持有效。"
+                    return False
+                exact_targets = self._store.connection.execute(
+                    "SELECT id, executable_path, canonical_path, file_identity_json FROM application_targets "
+                    "WHERE canonical_path=? ORDER BY id LIMIT 2", (self._canonical,),
+                ).fetchall()
+                if not exact_targets:
+                    # Read-only absence proves the V1 registration did not commit.
+                    with self._store.connection:
+                        self._store.connection.execute(
+                            "DELETE FROM v2_selected_app_targets WHERE canonical_path=? "
+                            "AND registration_pending=1 AND executable_path=? AND file_identity_json=? AND sha256=?",
+                            (self._canonical, str(self._selected_path), expected_identity_json, self._sha256),
+                        )
+                    remaining = self._store.connection.execute(
+                        "SELECT COUNT(*) FROM v2_selected_app_targets WHERE canonical_path=?",
+                        (self._canonical,),
+                    ).fetchone()
+                    if remaining is None or int(remaining[0]) != 0:
+                        self._status = "待登记标记清理结果无法核验；UNKNOWN 锁保持有效。"
+                        return False
+                    self._unresolved = False
+                    self._unknown_operation = ""
+                    self._status = "只读核验确认 V1 中没有登记记录；没有重放，现可重新预览所选文件。"
+                    return True
+                if len(exact_targets) != 1:
+                    self._status = "V1 中存在多个同路径目标；UNKNOWN 锁保持有效。"
+                    return False
             target_id = self._target_id or self._find_exact_target_id()
             facts = self._read_target_facts(target_id) if target_id else None
             if not facts or not self.validate_file_fingerprint():
@@ -737,6 +861,8 @@ class UserSelectedApplicationAdapter:
                 })
             self._unresolved = False
             self._unknown_operation = ""
+            if target_id is not None:
+                self._availability[int(target_id)] = "已通过只读核验恢复登记结果，并重新核对文件身份。"
             self._status = "只读回读确认原操作结果；没有重放。"
             return True
 

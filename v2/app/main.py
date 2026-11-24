@@ -16,7 +16,10 @@ from shell_bridge import SessionMode, ShellBridge
 from command_nav_bridge import CommandNavigationBridge
 from plan_preview_bridge import PlanPreviewBridge
 from workspace_history_bridge import WorkspaceHistoryBridge
-from workspace_core_bridge import WorkspaceCoreBridge, create_isolated_bridge
+from workspace_core_bridge import (
+    WorkspaceCoreBridge, create_isolated_bridge,
+    create_persistent_app_workspace_bridge,
+)
 from file_search_bridge import FileSearchBridge
 from file_rename_preview_bridge import FileRenamePreviewBridge
 from file_task_history_bridge import FileTaskHistoryBridge
@@ -38,9 +41,10 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
                          automation_manual_run_lab: bool = False,
                          automation_once_schedule_lab: bool = False,
                          workspace_execution_lab: bool = False,
-                         workspace_user_app_lab: bool = False) -> SessionMode:
+                         workspace_user_app_lab: bool = False,
+                         persistent_app_workspace_lab: bool = False) -> SessionMode:
     """Describe the actual services selected by the application entry flags."""
-    if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab or skill_lab or automation_lab or workflow_lab or workflow_manual_run_lab or automation_manual_run_lab or automation_once_schedule_lab or workspace_execution_lab or workspace_user_app_lab) and not isolated_db:
+    if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab or skill_lab or automation_lab or workflow_lab or workflow_manual_run_lab or automation_manual_run_lab or automation_once_schedule_lab or workspace_execution_lab or workspace_user_app_lab or persistent_app_workspace_lab) and not isolated_db:
         raise ValueError("lab modes require the isolated workspace database")
     if app_execution_lab and not app_lab:
         raise ValueError("app-execution-lab requires --dev-app-lab")
@@ -50,6 +54,8 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
         raise ValueError("automation-manual-run-lab requires --dev-automation-lab")
     if automation_once_schedule_lab and not (automation_lab and automation_manual_run_lab):
         raise ValueError("automation-once-schedule requires --dev-automation-lab and --dev-automation-manual-run")
+    if persistent_app_workspace_lab and not workspace_user_app_lab:
+        raise ValueError("persistent-app-workspace requires --dev-workspace-user-app-lab")
     if sum((bool(plan_lab), bool(file_lab), bool(device_lab), bool(app_lab), bool(window_lab), bool(knowledge_lab), bool(skill_lab), bool(automation_lab), bool(workflow_lab), bool(workspace_execution_lab), bool(workspace_user_app_lab))) > 1:
         raise ValueError("workspace-execution-lab and all other experimental modes are mutually exclusive")
     if app_execution_lab:
@@ -73,6 +79,8 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
             return "isolated_workflow_manual_run_lab"
         return "isolated_workflowlab"
     if workspace_user_app_lab:
+        if persistent_app_workspace_lab:
+            return "isolated_persistent_app_workspace"
         return "isolated_workspace_user_app_lab"
     if workspace_execution_lab:
         return "isolated_workspace_execution_lab"
@@ -133,6 +141,10 @@ def main() -> int:
         help="enable one explicitly selected local .exe in an isolated workspace; requires --dev-isolated-db and excludes every other lab",
     )
     parser.add_argument(
+        "--dev-app-workspace-persistent", action="store_true",
+        help="retain app registration and workspace data in the dedicated V2 LocalAppData store; requires isolated-db and workspace-user-app-lab",
+    )
+    parser.add_argument(
         "--dev-file-lab",
         action="store_true",
         help="enable synthetic isolated file search; requires --dev-isolated-db and excludes --dev-plan-lab",
@@ -165,6 +177,9 @@ def main() -> int:
         parser.error("--dev-workspace-execution-lab requires --dev-isolated-db")
     if options.dev_workspace_user_app_lab and not options.dev_isolated_db:
         parser.error("--dev-workspace-user-app-lab requires --dev-isolated-db")
+    if options.dev_app_workspace_persistent and (
+            not options.dev_isolated_db or not options.dev_workspace_user_app_lab):
+        parser.error("--dev-app-workspace-persistent requires --dev-isolated-db and --dev-workspace-user-app-lab")
     if options.dev_file_lab and not options.dev_isolated_db:
         parser.error("--dev-file-lab requires --dev-isolated-db")
     if options.dev_device_lab and not options.dev_isolated_db:
@@ -208,6 +223,7 @@ def main() -> int:
         workflow_manual_run_lab=options.dev_workflow_manual_run,
         workspace_execution_lab=options.dev_workspace_execution_lab,
         workspace_user_app_lab=options.dev_workspace_user_app_lab,
+        persistent_app_workspace_lab=options.dev_app_workspace_persistent,
     )
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0], *qt_args])
@@ -217,6 +233,9 @@ def main() -> int:
     engine = QQmlApplicationEngine()
     bridge = ShellBridge(session_mode=session_mode)
     workspace_core = (
+        create_persistent_app_workspace_bridge(
+            Path(__file__).resolve().parents[2],
+        ) if options.dev_app_workspace_persistent else
         create_isolated_bridge(
             Path(__file__).resolve().parents[2],
             include_plan_fixture=options.dev_plan_lab,
@@ -406,6 +425,8 @@ def main() -> int:
                 database_path=workspace_core.isolated_database_path,
                 plan_adapter=plan_adapter,
             )
+            if options.dev_app_workspace_persistent:
+                user_application_adapter.restore_registered_targets()
             workspace_core._user_application_adapter = user_application_adapter
             workspace_core.register_resource_closer(user_application_adapter.close)
         except Exception:
@@ -421,6 +442,7 @@ def main() -> int:
             workspace_core, plan_adapter, workspace_history,
             fixture_override=(workspace_core._user_application_fixture
                               if options.dev_workspace_user_app_lab else None),
+            persistent_restore=options.dev_app_workspace_persistent,
         )
         if user_application_adapter is not None:
             workspace_core._user_application_adapter = user_application_adapter

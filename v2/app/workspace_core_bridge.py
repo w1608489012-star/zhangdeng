@@ -15,7 +15,8 @@ class WorkspaceCoreBridge(QObject):
 
     def __init__(
         self, editor: WorkspaceEditor | None = None, *, tasks=None,
-        coordinator=None, execution_fixture=None, user_application_fixture=None, parent=None,
+        coordinator=None, execution_fixture=None, user_application_fixture=None,
+        persistent_mode=False, persistence_status="", parent=None,
     ):
         super().__init__(parent)
         self.editor = editor
@@ -23,6 +24,8 @@ class WorkspaceCoreBridge(QObject):
         self.coordinator = coordinator
         self._execution_fixture = execution_fixture
         self._user_application_fixture = user_application_fixture
+        self._persistent_mode = bool(persistent_mode)
+        self._persistence_status = str(persistence_status)
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
@@ -96,6 +99,19 @@ class WorkspaceCoreBridge(QObject):
     def userApplicationWorkspaceId(self) -> str:
         fixture = self._user_application_fixture
         return str(fixture["workspace_id"]) if fixture else ""
+
+    @Property(bool, notify=changed)
+    def persistentWorkspaceMode(self) -> bool:
+        return self._persistent_mode
+
+    @property
+    def persistent_workspace_mode(self) -> bool:
+        """Python-side mode fact for adapters and test harnesses."""
+        return self._persistent_mode
+
+    @Property(str, notify=changed)
+    def persistenceStatus(self) -> str:
+        return self._persistence_status
 
     @Property(bool, notify=changed)
     def executionFixtureInDraft(self) -> bool:
@@ -282,11 +298,14 @@ class WorkspaceCoreBridge(QObject):
 
 
 class _IsolatedResource:
-    def __init__(self, store, tasks, temporary_directory, database_path, file_fixture_root=None):
+    def __init__(self, store, tasks, temporary_directory, database_path, file_fixture_root=None,
+                 *, persistent_lease=None):
         self.store = store
         self.tasks = tasks
         self.temporary_directory = temporary_directory
-        self.root = Path(temporary_directory.name)
+        self.persistent_lease = persistent_lease
+        self.root = (Path(temporary_directory.name) if temporary_directory is not None
+                     else Path(persistent_lease.root))
         self.database_path = Path(database_path)
         self.file_fixture_root = Path(file_fixture_root) if file_fixture_root is not None else None
         self._closers = []
@@ -305,11 +324,19 @@ class _IsolatedResource:
         for callback in reversed(self._closers):
             if callback() is False:
                 raise RuntimeError("an isolated resource owner refused to close")
+        if self.temporary_directory is not None:
+            self.closed = True
+            try:
+                self.store.close()
+            finally:
+                self.temporary_directory.cleanup()
+            return
+        # Persistent business data is never removed on normal shutdown. Keep
+        # the single-instance lock if SQLite refuses to close.
+        self.store.close()
+        if self.persistent_lease is not None:
+            self.persistent_lease.close()
         self.closed = True
-        try:
-            self.store.close()
-        finally:
-            self.temporary_directory.cleanup()
 
 
 def create_isolated_bridge(
@@ -513,4 +540,95 @@ def create_isolated_bridge(
         if store is not None:
             store.close()
         temporary_directory.cleanup()
+        raise
+
+
+def create_persistent_app_workspace_bridge(
+    repository_root, *, local_app_data_root=None,
+) -> WorkspaceCoreBridge:
+    """Open the dedicated V2 app-data store for explicit app-workspace mode.
+
+    Tests may inject a temporary LocalAppData parent. Production callers use
+    the current user's LOCALAPPDATA and cannot choose an arbitrary database.
+    Existing files are integrity/version checked read-only before LocalStore
+    is allowed to open them.
+    """
+    import sys
+    source = str(Path(repository_root) / "src")
+    if source not in sys.path:
+        sys.path.insert(0, source)
+
+    from domain.persistent_app_workspace import (
+        DATABASE_NAME, META_SCHEMA_VERSION, META_TABLE, PersistentDataLease,
+        PersistentWorkspaceError, WORKSPACE_DESCRIPTION, WORKSPACE_NAME,
+        resolve_persistent_data_root,
+    )
+    from super_brain.automation import WorkspaceService
+    from super_brain.storage import LocalStore
+    from super_brain.tasking import TaskService
+
+    root = resolve_persistent_data_root(local_app_data_root)
+    lease = PersistentDataLease(root)
+    path = root / DATABASE_NAME
+    new_database = not path.exists()
+    store = None
+    try:
+        store = LocalStore(path)
+        tasks = TaskService(store, sample_interval_seconds=10)
+        service = WorkspaceService(tasks)
+        if new_database:
+            workspace_id = service.create_workspace(
+                WORKSPACE_NAME, WORKSPACE_DESCRIPTION, [],
+            )
+            with store.connection:
+                store.connection.execute(
+                    f"CREATE TABLE {META_TABLE} ("
+                    "schema_version INTEGER NOT NULL, workspace_id TEXT NOT NULL UNIQUE)"
+                )
+                store.connection.execute(
+                    f"INSERT INTO {META_TABLE}(schema_version, workspace_id) VALUES (?, ?)",
+                    (META_SCHEMA_VERSION, workspace_id),
+                )
+        else:
+            rows = store.connection.execute(
+                f"SELECT schema_version, workspace_id FROM {META_TABLE} LIMIT 2"
+            ).fetchall()
+            if (len(rows) != 1 or int(rows[0]["schema_version"]) != META_SCHEMA_VERSION
+                    or not str(rows[0]["workspace_id"])):
+                raise PersistentWorkspaceError("持久化身份标记无法复核；原数据保持不变并拒绝写入。")
+            workspace_id = str(rows[0]["workspace_id"])
+            workspace = store.workspace(workspace_id)
+            if workspace is None:
+                raise PersistentWorkspaceError("已保存工作空间身份不存在；原数据保持不变并拒绝写入。")
+        workspace = store.workspace(workspace_id)
+        if workspace is None:
+            raise PersistentWorkspaceError("持久化工作空间回读失败；数据库保持打开保护。")
+        lease.verify_database_after_open(workspace_id)
+        fixture = {
+            "user_selected": True,
+            "workspace_id": workspace_id,
+            "root": root,
+        }
+        editor = WorkspaceEditor(WorkspaceRepository(store, service))
+        editor.select_workspace(workspace_id)
+        bridge = WorkspaceCoreBridge(
+            editor, tasks=tasks, user_application_fixture=fixture,
+            persistent_mode=True,
+            persistence_status=(
+                "已打开 V2 专属本地数据库；工作空间与历史会保留。"
+                "应用身份与授权会在本次会话重新核验，不恢复旧确认或执行状态。"
+            ),
+        )
+        bridge._isolated_resource = _IsolatedResource(
+            store, tasks, None, path, persistent_lease=lease,
+        )
+        bridge._user_application_fixture = fixture
+        return bridge
+    except Exception:
+        if store is not None:
+            try:
+                store.close()
+            except Exception:
+                pass
+        lease.close()
         raise

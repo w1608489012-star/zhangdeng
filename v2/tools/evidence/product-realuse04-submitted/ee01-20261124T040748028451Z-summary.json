@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261124T040748028451Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "run",
+  "scope": "product_realuse04",
+  "status": "FAIL",
+  "execution_status": "FAIL",
+  "failure_phase": "execution",
+  "counts": {
+    "passed": 1,
+    "failed": 7,
+    "skipped": 0,
+    "error": 0,
+    "xfailed": 0,
+    "xpassed": 0
+  },
+  "collected_node_count": 8,
+  "durations_seconds": {
+    "collection": 1.141,
+    "execution": 1.672
+  },
+  "exit_code": 1,
+  "skip_reasons": [],
+  "failure_nodes": [
+    "v2/app/tests/test_product_realuse04.py::test_persistent_mode_requires_isolated_user_app_mode_and_is_exclusive",
+    "v2/app/tests/test_product_realuse04.py::test_persistent_workspace_survives_close_and_reopen_without_seeding_duplicates",
+    "v2/app/tests/test_product_realuse04.py::test_two_registered_apps_and_permissions_are_rehydrated_and_identity_is_rechecked",
+    "v2/app/tests/test_product_realuse04.py::test_independent_process_reopens_two_app_workspace_without_starting_targets",
+    "v2/app/tests/test_product_realuse04.py::test_corrupt_or_unsupported_database_is_preserved_and_refused_before_open",
+    "v2/app/tests/test_product_realuse04.py::test_persistent_root_rejects_traversal_and_reparse_components",
+    "v2/app/tests/test_product_realuse04.py::test_persisted_unresolved_workspace_run_blocks_new_preview_without_replay"
+  ],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_product_realuse04.py::test_persistent_mode_requires_isolated_user_app_mode_and_is_exclusive",
+      "v2/app/tests/test_product_realuse04.py::test_persistent_workspace_survives_close_and_reopen_without_seeding_duplicates",
+      "v2/app/tests/test_product_realuse04.py::test_two_registered_apps_and_permissions_are_rehydrated_and_identity_is_rechecked",
+      "v2/app/tests/test_product_realuse04.py::test_independent_process_reopens_two_app_workspace_without_starting_targets",
+      "v2/app/tests/test_product_realuse04.py::test_corrupt_or_unsupported_database_is_preserved_and_refused_before_open",
+      "v2/app/tests/test_product_realuse04.py::test_persistent_root_rejects_traversal_and_reparse_components",
+      "v2/app/tests/test_product_realuse04.py::test_persisted_unresolved_workspace_run_blocks_new_preview_without_replay",
+      "v2/app/tests/test_product_realuse04.py::test_existing_temporary_user_app_lab_still_removes_its_root_on_close"
+    ],
+    "run": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "-q",
+      "-ra",
+      "v2/app/tests/test_product_realuse04.py::test_persistent_mode_requires_isolated_user_app_mode_and_is_exclusive",
+      "v2/app/tests/test_product_realuse04.py::test_persistent_workspace_survives_close_and_reopen_without_seeding_duplicates",
+      "v2/app/tests/test_product_realuse04.py::test_two_registered_apps_and_permissions_are_rehydrated_and_identity_is_rechecked",
+      "v2/app/tests/test_product_realuse04.py::test_independent_process_reopens_two_app_workspace_without_starting_targets",
+      "v2/app/tests/test_product_realuse04.py::test_corrupt_or_unsupported_database_is_preserved_and_refused_before_open",
+      "v2/app/tests/test_product_realuse04.py::test_persistent_root_rejects_traversal_and_reparse_components",
+      "v2/app/tests/test_product_realuse04.py::test_persisted_unresolved_workspace_run_blocks_new_preview_without_replay",
+      "v2/app/tests/test_product_realuse04.py::test_existing_temporary_user_app_lab_still_removes_its_root_on_close"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_product_realuse04.py": "19f458c8e8edac711115bc1d43a26126b4cbceff35c718dab4b375f5448da17c",
+      "v2/app/main.py": "ee0a3b2c248f0b8af68e12ec21df403caafe2d4052d1a87a265a9bdc0fb433f1",
+      "v2/app/workspace_core_bridge.py": "95ad37735db879c2b759101252ca601b9031cf79b6b0d41020f0e6664c269af0",
+      "v2/app/domain/user_application_workspace_lab.py": "f33fe2f6f5e1cbe57cdb196dfe70583ac5731f2f14aa31c2196bebb99c56edfa",
+      "v2/app/domain/workspace_execution_lab.py": "f783c1f6708a6d4967d98257c299afeea8f39f33a8ba4fd9b3b36d04b41e00aa"
+    },
+    "safety_plugin_sha256": "bed4d77f33aeb4cc17377f0ae875c844a9ac8d181aff6aacd737c56b77136d86",
+    "runner_sha256_canonical": "8f7513d64476f0f98b173ca442c6400064306afc7e58390525ce7189d6a2c404"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261124T040748028451Z-collect.log",
+    "run_log": "v2/tools/evidence/ee01-20261124T040748028451Z-run.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0,
+  "accounted_node_count": 8,
+  "duration_seconds": 1.672
+}

@@ -45,7 +45,7 @@ class _PinnedWorkspaceLauncher:
 
 class WorkspaceExecutionLabAdapter:
     def __init__(self, workspace_core, plan_adapter, history_bridge, *, launcher_factory=None,
-                 fixture_override=None):
+                 fixture_override=None, persistent_restore=False):
         self.workspace_core = workspace_core
         self.plan = plan_adapter
         self.history = history_bridge
@@ -71,6 +71,64 @@ class WorkspaceExecutionLabAdapter:
         self._result: dict[str, Any] = {}
         self._close_blocked = False
         self._expected_target_ids: tuple[int, ...] = ()
+        self._restored_recovery = False
+        self._restored_run_ids: tuple[str, ...] = ()
+        if persistent_restore and self.enabled:
+            self._restore_persisted_execution_state()
+
+    def _read_persisted_execution_state(self) -> tuple[bool, tuple[str, ...]]:
+        """Return whether all prior runs are independently terminal and consistent."""
+        workspace_id = str((self.fixture or {}).get("workspace_id") or "")
+        store = getattr(getattr(self.workspace_core, "tasks", None), "store", None)
+        history = getattr(self.history, "adapter", None) or self.history
+        if not workspace_id or store is None or history is None:
+            return False, ()
+        try:
+            rows = store.workspace_runs(workspace_id, limit=1001)
+            if len(rows) > 1000:
+                return False, tuple(str(row["run_id"]) for row in rows[:1000])
+            unresolved: list[str] = []
+            before_all = int(store.connection.total_changes)
+            for run_row in rows:
+                run = dict(run_row)
+                run_id, task_id = str(run.get("run_id") or ""), str(run.get("task_id") or "")
+                if (not run_id or not task_id or str(run.get("workspace_id") or "") != workspace_id
+                        or str(run.get("state") or "") not in {"completed", "partial_failure", "failed", "cancelled"}):
+                    unresolved.append(run_id or "unknown")
+                    continue
+                task = store.get_task(task_id)
+                linked = store.workspace_run_by_task(task_id)
+                items = store.workspace_run_items(run_id)
+                events = store.task_events(task_id)
+                audits, audit_complete = history._read_task_audits(task_id)
+                if (task is None or linked is None or str(linked["run_id"]) != run_id
+                        or str(task["task_id"]) != task_id or int(store.connection.total_changes) != before_all):
+                    unresolved.append(run_id)
+                    continue
+                detail = history._build_detail(run_row, task, items, events, audits, audit_complete)
+                if detail.consistency not in {"consistent_recorded_state", "verified_cancelled"}:
+                    unresolved.append(run_id)
+            if int(store.connection.total_changes) != before_all:
+                return False, tuple(str(row["run_id"]) for row in rows)
+            return not unresolved, tuple(unresolved)
+        except Exception:
+            try:
+                return False, tuple(
+                    str(row["run_id"]) for row in store.workspace_runs(workspace_id, limit=1000)
+                )
+            except Exception:
+                return False, ()
+
+    def _restore_persisted_execution_state(self) -> None:
+        resolved, run_ids = self._read_persisted_execution_state()
+        if not resolved:
+            self._restored_recovery = True
+            self._restored_run_ids = run_ids
+            self._state = "unknown"
+            self._status = (
+                "发现上次会话未能证明为终态的工作空间任务；没有自动启动或重放。"
+                "请在任务历史中核对，未能独立证明前不会允许新计划或退出。"
+            )
 
     def _assert_owner(self):
         if threading.get_ident() != self._owner_thread:
@@ -566,6 +624,17 @@ class WorkspaceExecutionLabAdapter:
         if self._state != "unknown" or self._worker is not None and self._worker.is_alive():
             self._status = "当前没有可独立复核的已结束 UNKNOWN 启动。"
             return False
+        if self._restored_recovery:
+            resolved, remaining = self._read_persisted_execution_state()
+            if not resolved:
+                self._restored_run_ids = remaining
+                self._status = "持久历史仍包含待授权、未终结或证据不一致记录；只读核验未解锁，也没有写入或重放。"
+                return False
+            self._restored_recovery = False
+            self._restored_run_ids = ()
+            self._state = "idle"
+            self._status = "只读历史核验确认此前所有工作空间记录均为一致终态；没有重放或新建任务。"
+            return True
         try:
             verified = self._verify_execution_facts()
         except Exception:

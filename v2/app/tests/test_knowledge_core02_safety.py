@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import sys
+import tempfile
 
 EVIDENCE_ROOT = Path(__file__).resolve().parents[1] / "evidence"
 if str(EVIDENCE_ROOT) not in sys.path:
@@ -49,6 +50,23 @@ def test_trusted_helper_requires_exact_path_hash_cwd_and_environment():
     assert not guard._safe_child(
         [sys.executable, str(helper)], {**kwargs, "cwd": str(guard.APP_ROOT)},
     )
+    reopen = guard.CHILD_ROOT / "product_realuse04_reopen.py"
+    with tempfile.TemporaryDirectory(prefix="product-realuse04-test-") as temp:
+        local_app_data = Path(temp) / "product-realuse04-localappdata"
+        local_app_data.mkdir()
+        exact = [sys.executable, str(reopen), str(local_app_data)]
+        assert guard._safe_child(exact, kwargs)
+        assert not guard._safe_child([*exact, "extra"], kwargs)
+        assert not guard._safe_child(
+            [sys.executable, str(reopen), str(guard.REPOSITORY_ROOT)], kwargs,
+        )
+    evidence_root = guard.REPOSITORY_ROOT / "v2" / "tools" / "evidence"
+    with tempfile.TemporaryDirectory(prefix="product-realuse04-", dir=evidence_root) as temp:
+        local_app_data = Path(temp) / "product-realuse04-localappdata"
+        local_app_data.mkdir()
+        assert guard._safe_child(
+            [sys.executable, str(reopen), str(local_app_data)], kwargs,
+        )
 
 def test_reviewed_subprocess_run_shape_allows_only_one_matching_popen():
     helper = guard.CHILD_ROOT / "file_lab_adapter_init.py"

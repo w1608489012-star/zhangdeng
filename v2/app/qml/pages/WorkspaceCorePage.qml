@@ -170,7 +170,9 @@ Item {
                 Layout.leftMargin: 26
                 Layout.rightMargin: 26
                 warning: true
-                text: root.executionLab.enabled
+                text: workspaceCore.persistentWorkspaceMode
+                    ? workspaceCore.persistenceStatus
+                    : root.executionLab.enabled
                     && workspaceCore.userApplicationLabEnabled
                     ? "本次使用全新临时 SQLite 和你明确选择的单个本机 .exe。保存、计划、授权、启动任务及审计均写入临时数据库；只有明确确认后才会通过 V1 启动该目标。正常关闭前必须核验进程状态；掌灯只检查所选文件，不扫描其他目录，也不访问正式数据。"
                     : root.executionLab.enabled
@@ -601,7 +603,7 @@ Item {
                             delegate: Rectangle {
                                 required property var modelData
                                 Layout.fillWidth: true
-                                implicitHeight: 54
+                                implicitHeight: registeredApplicationFacts.implicitHeight + 16
                                 radius: 8
                                 color: Theme.Palette.surfaceSoft
                                 border.color: modelData.target_id === workspaceUserApplication.selectedTargetId
@@ -610,9 +612,13 @@ Item {
                                     anchors.fill: parent
                                     anchors.margins: 8
                                     Label {
+                                        id: registeredApplicationFacts
                                         Layout.fillWidth: true
                                         text: modelData.display_name + " · #" + modelData.target_id + " · "
-                                            + (modelData.authorized ? "已单独授权" : "尚未授权")
+                                            + (modelData.authorized ? "已单独授权" : "尚未授权") + " · "
+                                            + (modelData.available ? "文件身份可用" : "文件身份需核验")
+                                            + (String(modelData.reason || "").length > 0
+                                                ? "\n" + modelData.reason : "")
                                         color: Theme.Palette.textBody
                                         font.pixelSize: 11
                                         wrapMode: Text.Wrap

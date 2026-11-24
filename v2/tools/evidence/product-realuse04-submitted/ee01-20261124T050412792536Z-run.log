@@ -1,0 +1,71 @@
+.....E....                                                               [100%]
+=================================== ERRORS ====================================
+_ ERROR at teardown of test_corrupt_or_unsupported_database_is_preserved_and_refused_before_open _
+
+path = '<WINDOWS_PATH>
+onexc = <function TemporaryDirectory._rmtree.<locals>.onexc at 0x0000024120487600>
+
+    def _rmtree_unsafe(path, onexc):
+        def onerror(err):
+            onexc(os.scandir, err.filename, err)
+        results = os.walk(path, topdown=False, onerror=onerror, followlinks=os._walk_symlinks_as_files)
+        for dirpath, dirnames, filenames in results:
+            for name in dirnames:
+                fullname = os.path.join(dirpath, name)
+                try:
+                    os.rmdir(fullname)
+                except OSError as err:
+                    onexc(os.rmdir, fullname, err)
+            for name in filenames:
+                fullname = os.path.join(dirpath, name)
+                try:
+>                   os.unlink(fullname)
+E                   PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+<WINDOWS_PATH> PermissionError
+
+During handling of the above exception, another exception occurred:
+
+    @pytest.fixture
+    def test_root():
+        evidence_root = REPOSITORY_ROOT / "v2" / "tools" / "evidence"
+>       with tempfile.TemporaryDirectory(prefix="product-realuse04-", dir=evidence_root) as value:
+
+v2\app\tests\test_product_realuse04.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<WINDOWS_PATH> in __exit__
+    self.cleanup()
+<WINDOWS_PATH> in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+<WINDOWS_PATH> in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+<WINDOWS_PATH> in rmtree
+    return _rmtree_unsafe(path, onexc)
+<WINDOWS_PATH> in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+func = <built-in function unlink>
+path = '<WINDOWS_PATH>
+exc = PermissionError(13, '另一个程序正在使用此文件，进程无法访问。')
+
+    def onexc(func, path, exc):
+        if isinstance(exc, PermissionError):
+            if repeated and path == name:
+                if ignore_errors:
+                    return
+                raise
+    
+            try:
+                if path != name:
+                    _resetperms(_os.path.dirname(path))
+                _resetperms(path)
+    
+                try:
+>                   _os.unlink(path)
+E                   PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+<WINDOWS_PATH> PermissionError
+=========================== short test summary info ===========================
+ERROR v2/app/tests/test_product_realuse04.py::test_corrupt_or_unsupported_database_is_preserved_and_refused_before_open
+9 passed, 1 error in 50.91s
