@@ -1,0 +1,372 @@
+{
+  "schema": "zhangdeng-hwnd-diag-2",
+  "windows_execution": "RUN",
+  "measured": true,
+  "platform": "win32",
+  "python": "3.12.4",
+  "pointer_bits": 64,
+  "script_sha256": "5cc3ba33fc61236ab0ede87999f1e493bf50ba9e89466d831125eaac3fba36eb",
+  "project_version_check": "UNVERIFIED_HEAD:1b2fe97f697d04ca09b9af5c2d5e71e4d1da236a",
+  "project_version_source": "operator_note_only",
+  "safety": {
+    "shows_window": false,
+    "activates_window": false,
+    "injects_input": false,
+    "minimizes_window": false,
+    "scans_process_list": false,
+    "opens_unrelated_process": false,
+    "reads_window_titles": false,
+    "network": false,
+    "changes_system_settings": false,
+    "creationflags": 0,
+    "extended_style": "WS_EX_NOACTIVATE",
+    "window_style_visible_bit": false,
+    "differs_from_product_helper": [
+      "hidden window; product helper displays its window with nCmdShow 5",
+      "creationflags 0; product test uses 0x08000000",
+      "WS_EX_NOACTIVATE; product helper uses extended style 0",
+      "parent and child use the same interpreter",
+      "environment is inherited; EE01 replaces it with an allowlist"
+    ]
+  },
+  "last_error_contract": {
+    "FindWindowW": {
+      "documented": true,
+      "not_found_code_defined": false,
+      "note": "FindWindowW documents calling GetLastError when the return is NULL. It does not define an error code that means the class was absent. A cleared value of 0 means no error was stored, not that a window was found and not a diagnosed cause."
+    },
+    "EnumWindows": {
+      "documented": true,
+      "note": "EnumWindows documents GetLastError only when it returns FALSE. FALSE is also what happens when the callback stops the walk. That last-error is then not evidence of an API failure."
+    },
+    "GetClassNameW": {
+      "documented": true,
+      "note": "GetClassNameW documents GetLastError when it returns 0."
+    },
+    "CreateWindowExW": {
+      "documented": true,
+      "note": "CreateWindowExW documents GetLastError when it returns NULL."
+    },
+    "RegisterClassW": {
+      "documented": true,
+      "note": "RegisterClassW documents GetLastError when it returns 0."
+    },
+    "ProcessIdToSessionId": {
+      "documented": true,
+      "note": "ProcessIdToSessionId documents GetLastError when it returns FALSE."
+    },
+    "GetProcessWindowStation": {
+      "documented": true,
+      "note": "GetProcessWindowStation documents GetLastError when it returns NULL."
+    },
+    "GetThreadDesktop": {
+      "documented": true,
+      "note": "GetThreadDesktop documents GetLastError when it returns NULL. The handle is not closed."
+    },
+    "GetUserObjectInformationW": {
+      "documented": true,
+      "note": "GetUserObjectInformationW documents GetLastError when it returns FALSE."
+    },
+    "GetWindowThreadProcessId": {
+      "documented": false,
+      "note": "GetWindowThreadProcessId does not document GetLastError. This script does not read one."
+    },
+    "IsWindow": {
+      "documented": false,
+      "note": "IsWindow does not document GetLastError. The BOOL return is the whole result."
+    },
+    "IsWindowVisible": {
+      "documented": false,
+      "note": "IsWindowVisible does not document GetLastError. The BOOL return is the whole result."
+    }
+  },
+  "limits": [
+    "Facts in this file are not a root-cause verdict.",
+    "FindWindowW last-error 0 is not a documented not-found code.",
+    "GetWindowThreadProcessId, IsWindow, and IsWindowVisible have no documented last-error.",
+    "A hidden helper is visible to FindWindowW and EnumWindows, and it is not a foreground test.",
+    "Foreign process image names are intentionally absent.",
+    "Matching desktop names do not mean the product suite would pass.",
+    "Equal window-station or desktop names are not a session proof; compare session.id as well.",
+    "declared_export_dll is the script source map, not proof that Windows loaded those exports.",
+    "INIT_FAILED and NOT_RUN contain no window, session, or desktop measurements."
+  ],
+  "declared_export_dll": {
+    "user32": [
+      "CreateWindowExW",
+      "DefWindowProcW",
+      "DestroyWindow",
+      "EnumWindows",
+      "FindWindowW",
+      "GetClassNameW",
+      "GetProcessWindowStation",
+      "GetThreadDesktop",
+      "GetUserObjectInformationW",
+      "GetWindowThreadProcessId",
+      "IsWindow",
+      "IsWindowVisible",
+      "RegisterClassW",
+      "UnregisterClassW"
+    ],
+    "kernel32": [
+      "GetCurrentProcessId",
+      "GetCurrentThreadId",
+      "GetModuleHandleW",
+      "PeekNamedPipe",
+      "ProcessIdToSessionId"
+    ]
+  },
+  "binding": {
+    "resolved_exports": [
+      "user32.CreateWindowExW",
+      "user32.DefWindowProcW",
+      "user32.DestroyWindow",
+      "user32.EnumWindows",
+      "user32.FindWindowW",
+      "user32.GetClassNameW",
+      "user32.GetProcessWindowStation",
+      "user32.GetThreadDesktop",
+      "user32.GetUserObjectInformationW",
+      "user32.GetWindowThreadProcessId",
+      "user32.IsWindow",
+      "user32.IsWindowVisible",
+      "user32.RegisterClassW",
+      "user32.UnregisterClassW",
+      "kernel32.GetCurrentProcessId",
+      "kernel32.GetCurrentThreadId",
+      "kernel32.GetModuleHandleW",
+      "kernel32.PeekNamedPipe",
+      "kernel32.ProcessIdToSessionId"
+    ],
+    "probe": "GetProcAddress only; exports were not called during the probe"
+  },
+  "duration_seconds": 0.213,
+  "parent": {
+    "pid": 25248,
+    "thread_id": 17888,
+    "pointer_bits": 64,
+    "session": {
+      "ok": true,
+      "id": 4,
+      "last_error": 0,
+      "last_error_documented": true,
+      "queried_pid": "self"
+    },
+    "window_station": {
+      "handle_present": true,
+      "last_error": 0,
+      "last_error_documented": true,
+      "name": {
+        "ok": true,
+        "name": "WinSta0",
+        "last_error": 0,
+        "last_error_documented": true
+      },
+      "handle_closed": false
+    },
+    "desktop": {
+      "handle_present": true,
+      "last_error": 0,
+      "last_error_documented": true,
+      "name": {
+        "ok": true,
+        "name": "Default",
+        "last_error": 0,
+        "last_error_documented": true
+      },
+      "handle_closed": false
+    },
+    "qt_qpa_platform": null,
+    "session_name_env": "Console"
+  },
+  "child": {
+    "role": "helper",
+    "ok": true,
+    "identity": {
+      "pid": 23824,
+      "thread_id": 24364,
+      "pointer_bits": 64,
+      "session": {
+        "ok": true,
+        "id": 4,
+        "last_error": 0,
+        "last_error_documented": true,
+        "queried_pid": "self"
+      },
+      "window_station": {
+        "handle_present": true,
+        "last_error": 0,
+        "last_error_documented": true,
+        "name": {
+          "ok": true,
+          "name": "WinSta0",
+          "last_error": 0,
+          "last_error_documented": true
+        },
+        "handle_closed": false
+      },
+      "desktop": {
+        "handle_present": true,
+        "last_error": 0,
+        "last_error_documented": true,
+        "name": {
+          "ok": true,
+          "name": "Default",
+          "last_error": 0,
+          "last_error_documented": true
+        },
+        "handle_closed": false
+      },
+      "qt_qpa_platform": null,
+      "session_name_env": "Console"
+    },
+    "window": {
+      "hwnd": 3278982,
+      "class_name": "ZDHwndDiag_fa1f3313cac34075",
+      "intentionally_hidden": true,
+      "create_last_error": 0,
+      "register_last_error": 0
+    },
+    "self_find_window": {
+      "returned_hwnd": 3278982,
+      "returned_null": false,
+      "last_error": 0,
+      "last_error_documented": true,
+      "not_found_code_defined": false,
+      "inspected": {
+        "hwnd": 3278982,
+        "passed_as": "python_int",
+        "is_window": true,
+        "is_window_visible": false,
+        "class": {
+          "ok": true,
+          "name": "ZDHwndDiag_fa1f3313cac34075",
+          "last_error": 0,
+          "last_error_documented": true
+        },
+        "owner": {
+          "thread_id": 24364,
+          "process_id": 23824,
+          "last_error_read": false,
+          "last_error_documented": false
+        }
+      }
+    },
+    "self_enum_before_pid_filter": {
+      "visited_toplevel": 251,
+      "helper_class_matches": [
+        {
+          "hwnd": 3278982,
+          "class_name": "ZDHwndDiag_fa1f3313cac34075",
+          "process_id": 23824,
+          "thread_id": 24364,
+          "is_window_visible": false
+        }
+      ],
+      "truncated": false,
+      "callback_error": false,
+      "api_returned": true,
+      "stopped_by_callback": false,
+      "last_error": 0,
+      "last_error_documented": true,
+      "last_error_applicable": false,
+      "pid_filter_applied": false,
+      "title_read": false,
+      "non_helper_records_stored": false
+    },
+    "self_owner": {
+      "thread_id": 24364,
+      "process_id": 23824,
+      "last_error_read": false,
+      "last_error_documented": false
+    },
+    "os_pid": 23824
+  },
+  "child_read_error": null,
+  "child_stderr_tail": null,
+  "parent_observations": {
+    "serialized_hwnd": {
+      "hwnd": 3278982,
+      "passed_as": "python_int",
+      "is_window": true,
+      "is_window_visible": false,
+      "class": {
+        "ok": true,
+        "name": "ZDHwndDiag_fa1f3313cac34075",
+        "last_error": 0,
+        "last_error_documented": true
+      },
+      "owner": {
+        "thread_id": 24364,
+        "process_id": 23824,
+        "last_error_read": false,
+        "last_error_documented": false
+      }
+    },
+    "find_window_raw": {
+      "returned_hwnd": 3278982,
+      "returned_null": false,
+      "last_error": 0,
+      "last_error_documented": true,
+      "not_found_code_defined": false,
+      "inspected": {
+        "hwnd": 3278982,
+        "passed_as": "python_int",
+        "is_window": true,
+        "is_window_visible": false,
+        "class": {
+          "ok": true,
+          "name": "ZDHwndDiag_fa1f3313cac34075",
+          "last_error": 0,
+          "last_error_documented": true
+        },
+        "owner": {
+          "thread_id": 24364,
+          "process_id": 23824,
+          "last_error_read": false,
+          "last_error_documented": false
+        }
+      }
+    },
+    "enum_windows_before_pid_filter": {
+      "visited_toplevel": 251,
+      "helper_class_matches": [
+        {
+          "hwnd": 3278982,
+          "class_name": "ZDHwndDiag_fa1f3313cac34075",
+          "process_id": 23824,
+          "thread_id": 24364,
+          "is_window_visible": false
+        }
+      ],
+      "truncated": false,
+      "callback_error": false,
+      "api_returned": true,
+      "stopped_by_callback": false,
+      "last_error": 0,
+      "last_error_documented": true,
+      "last_error_applicable": false,
+      "pid_filter_applied": false,
+      "title_read": false,
+      "non_helper_records_stored": false
+    }
+  },
+  "comparisons": {
+    "child_self_pid_equals_os_pid": true,
+    "session_id_equal": true,
+    "window_station_name_equal": true,
+    "desktop_name_equal": true,
+    "child_self_find_equals_created": true,
+    "parent_find_equals_child_hwnd": true,
+    "serialized_owner_equals_child": true,
+    "serialized_class_equals_helper": true,
+    "parent_enum_match_count": 1,
+    "parent_enum_matches_owned_by_child": 1
+  },
+  "cleanup": {
+    "terminated": false,
+    "quit_sent": true,
+    "destroyed_by_helper": null,
+    "child_exit_code": 0
+  }
+}
