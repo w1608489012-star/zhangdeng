@@ -8,7 +8,7 @@
 - 父 Tree：`ea72817e3db25c9524b14a86aead4d554fbfbfa2`
 - 施工范围：V2 隔离应用实验链；未修改 V1 `src/`、V1 `main` 或 V1 测试。
 - 原生 Git 状态：**BLOCKED**。施工导出目录没有 `.git` 元数据；远端基线分支与指定父 Commit 比较结果为 identical（ahead/behind 均为 0）。提交通过已授权 GitHub API，采用父提交作为更新保护，不把 API 提交描述为原生 Git push。
-- 实现提交及最终交付 SHA/Tree：见本报告对应的远端提交记录及交付说明。
+- 代码、测试和本报告首版提交：d7f4f161805ad75bc67778bb7c0d229f2ad72a6f；对应 Tree：d331ffa0163fb5f9697d88f01b33a9cbbdb44b51。最终报告修订提交为该提交的后继，最终分支 HEAD/Tree 见交付消息。
 
 ## 结论
 
