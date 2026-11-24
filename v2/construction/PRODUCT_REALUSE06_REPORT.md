@@ -92,6 +92,8 @@ EE01 runner JSON 的 `baseline_sha=50e7e2c...` 是该测试工具的历史锚点
 
 - 目标分支：`v2-product-realuse06`。
 - 预期父提交/回退锚点：`9aa5a26b1ecf994c64a8a49e9bd43aef15ea114e`（Tree `c60ce216163b675a9031c42c6da8aa2e3e5b92df`）。
-- 远端写入前再次检查分支仍指向预期父 SHA；只允许 fast-forward 更新该独立分支，不强推、不合并。
-- GitHub API 提交对象、Tree、分支更新完成后，将实现提交及 Tree SHA 记录在本节和最终交付信息中。由于本地导出目录没有 `.git`，原生 Git 状态仍为 BLOCKED。
+- 实现、测试与证据提交：`b9ea7a97cc9c769ddf0ec88cc30c54b059759fbe`。
+- 实现提交 Tree：`cccd7b640836ba116d61e237aa7294c21dfdd9ee`。
+- 更新分支前远端 HEAD 与指定父 SHA 一致；分支以预期父 SHA 保护、非强制快进更新，没有强推、合并或发布。
+- 本报告最终归档提交是实现提交的直接后继。由于本地导出目录没有 `.git`，原生 Git 检查仍为 BLOCKED；最终分支 HEAD/Tree 以最终 GitHub 远端回读为准，并在交付消息列出。
 
