@@ -77,7 +77,7 @@ _TASKS_SQL = """SELECT task.task_id, task.skill_id, task.status, task.target_pat
                  FROM tasks AS task
                  JOIN file_directories AS directory
                    ON directory.canonical_path = task.target_path
-                 WHERE task.skill_id IN (?, ?) AND ({scope_predicate})
+                 WHERE task.skill_id IN ({skill_placeholders}) AND ({scope_predicate})
                  ORDER BY task.created_at_utc DESC, task.task_id DESC LIMIT ?"""
 _EVENTS_SQL = """SELECT previous_status, status, event_name, occurred_at_utc, details_json
                   FROM task_events WHERE task_id = ?
@@ -111,22 +111,44 @@ class FileTaskHistoryAdapter:
             raise ValueError("file task history database must be inside the isolated root")
         self._owner_thread = threading.get_ident()
         self._scopes: dict[int, tuple[Path, str, bool]] = {}
-        for row in search._directories:
+        self._refresh_scopes()
+        self._entries: tuple[dict[str, object], ...] = ()
+        self._keys: dict[str, tuple[str, str]] = {}
+        self._selected: dict[str, object] = {}
+        self._status = (
+            "刷新可读取已登记目录的搜索记录；历史浏览不会发起文件任务。"
+            if search.persistent_mode else "刷新可读取本次临时会话的文件记录；历史浏览不会发起文件任务。"
+        )
+        self._has_more = False
+        self._closed = False
+
+    def _refresh_scopes(self) -> None:
+        scopes: dict[int, tuple[Path, str, bool]] = {}
+        for row in self.search._directories:
             try:
                 directory_id = int(row.directory_id)
                 directory = Path(row.canonical_path).resolve(strict=True)
             except (AttributeError, OSError, TypeError, ValueError):
                 continue
-            if (directory.is_dir()
-                    and FileSearchAdapter._is_within_root(directory, self.isolated_root)
-                    and directory != self.isolated_root):
-                self._scopes[directory_id] = (directory, str(row.label), bool(row.recursive))
-        self._entries: tuple[dict[str, object], ...] = ()
-        self._keys: dict[str, tuple[str, str]] = {}
-        self._selected: dict[str, object] = {}
-        self._status = "刷新可读取本次临时会话的文件记录；历史浏览不会发起文件任务。"
-        self._has_more = False
-        self._closed = False
+            in_temp = (FileSearchAdapter._is_within_root(directory, self.isolated_root)
+                       and directory != self.isolated_root)
+            registered_persistent = bool(
+                self.search.persistent_mode and row.registered and row.identity_valid
+            )
+            if directory.is_dir() and (in_temp or registered_persistent):
+                if registered_persistent and self.search.directory_registry is not None:
+                    try:
+                        registered = self.search.directory_registry.get(str(row.registry_key))
+                        if registered is None:
+                            continue
+                        current, identity = self.search.directory_registry.validate_path_identity(registered)
+                        if (identity != registered["identity"]
+                                or os.path.normcase(str(current)) != os.path.normcase(str(directory))):
+                            continue
+                    except (OSError, TypeError, ValueError, AttributeError):
+                        continue
+                scopes[directory_id] = (directory, str(row.label), bool(row.recursive))
+        self._scopes = scopes
 
     def _assert_owner_thread(self) -> None:
         if threading.get_ident() != self._owner_thread:
@@ -150,14 +172,26 @@ class FileTaskHistoryAdapter:
             normalized = Path(os.path.abspath(os.path.normpath(str(candidate))))
         except (OSError, TypeError, ValueError):
             return None
-        return normalized if self._inside(normalized, self.isolated_root) else None
+        if self._inside(normalized, self.isolated_root):
+            return normalized
+        if self.search.persistent_mode and any(
+                self._inside(normalized, scope) for scope, _label, _recursive in self._scopes.values()):
+            return normalized
+        return None
 
     def _contains_reparse_component(self, path: Path) -> bool:
+        roots = [self.isolated_root]
+        if self.search.persistent_mode:
+            roots.extend(scope for scope, _label, _recursive in self._scopes.values())
+        applicable = [root for root in roots if self._inside(path, root)]
+        if not applicable:
+            return True
+        root = max(applicable, key=lambda value: len(value.parts))
         try:
-            relative = path.relative_to(self.isolated_root)
+            relative = path.relative_to(root)
         except ValueError:
             return True
-        current = self.isolated_root
+        current = root
         for part in relative.parts:
             current = current / part
             try:
@@ -598,6 +632,7 @@ class FileTaskHistoryAdapter:
         if self.search.busy:
             self._status = "文件搜索正在进行；保留上次历史快照，完成后再刷新。"
             return False
+        self._refresh_scopes()
         connection = self.store.connection
         before = int(connection.total_changes)
         scope_pairs = [
@@ -610,12 +645,16 @@ class FileTaskHistoryAdapter:
                 "(directory.id = ? AND directory.canonical_path = ?)"
                 for _ in scope_pairs
             )
-            query = _TASKS_SQL.format(scope_predicate=scope_predicate)
+            allowed_skills = ("file.search",) if self.search.persistent_mode else _ALLOWED_SKILLS
+            query = _TASKS_SQL.format(
+                skill_placeholders=",".join("?" for _ in allowed_skills),
+                scope_predicate=scope_predicate,
+            )
             scope_parameters = tuple(
                 value for directory_id, path in scope_pairs for value in (directory_id, path)
             )
             rows = list(connection.execute(
-                query, (*_ALLOWED_SKILLS, *scope_parameters, _PAGE_LIMIT + 1),
+                query, (*allowed_skills, *scope_parameters, _PAGE_LIMIT + 1),
             ))
         else:
             rows = []
@@ -653,10 +692,16 @@ class FileTaskHistoryAdapter:
         self._keys = keys
         self._selected = {}
         self._has_more = has_more
-        self._status = (
-            f"显示本次临时会话最近 {len(views)} 条文件记录。历史核验只代表当时事实，不代表当前权限有效。"
-            if views else "本次临时会话还没有可显示的文件搜索或预览记录。"
-        )
+        if self.search.persistent_mode:
+            self._status = (
+                f"显示已登记目录最近 {len(views)} 条只读搜索记录。历史核验只代表当时事实，不代表当前权限有效。"
+                if views else "已登记目录还没有可显示的文件搜索记录。"
+            )
+        else:
+            self._status = (
+                f"显示本次临时会话最近 {len(views)} 条文件记录。历史核验只代表当时事实，不代表当前权限有效。"
+                if views else "本次临时会话还没有可显示的文件搜索或预览记录。"
+            )
         if has_more:
             self._status += "列表最多读取 20 条；有更早记录未载入。"
         return True
@@ -672,6 +717,7 @@ class FileTaskHistoryAdapter:
             self._selected = {}
             self._status = "这条列表记录已失效；请刷新后重新选择。"
             return False
+        self._refresh_scopes()
         task_id, expected_skill = internal
         before = int(self.store.connection.total_changes)
         task = self.store.connection.execute(
@@ -745,3 +791,4 @@ class FileTaskHistoryAdapter:
         self._entries = ()
         self._keys = {}
         self._selected = {}
+

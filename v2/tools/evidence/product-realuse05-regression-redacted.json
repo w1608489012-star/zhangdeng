@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "source_summary": "ee01-20261124T092009157697Z-summary.json",
+  "scope": "product_realuse05",
+  "action": "run",
+  "status": "PASS for executable nodes; real-window acceptance remains BLOCKED",
+  "collected_node_count": 7,
+  "counts": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 3,
+    "error": 0
+  },
+  "duration_seconds": 6.282,
+  "exit_code": 0,
+  "skip_reason": "The test host could not attribute controlled child-window handles to child processes across the isolated desktop/window namespace. The three real-window fixture nodes were skipped; no environment remediation was attempted.",
+  "privacy": "Volatile process and window identifiers from the original runner summary are intentionally omitted; counts, node scope, and blocking reason are retained."
+}
+

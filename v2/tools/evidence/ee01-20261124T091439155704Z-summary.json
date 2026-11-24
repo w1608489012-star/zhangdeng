@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261124T091439155704Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "run",
+  "scope": "product_realuse06",
+  "status": "FAIL",
+  "execution_status": "FAIL",
+  "failure_phase": "execution",
+  "counts": {
+    "passed": 1,
+    "failed": 6,
+    "skipped": 1,
+    "error": 0,
+    "xfailed": 0,
+    "xpassed": 0
+  },
+  "collected_node_count": 8,
+  "durations_seconds": {
+    "collection": 1.188,
+    "execution": 3.359
+  },
+  "exit_code": 1,
+  "skip_reasons": [
+    "SKIPPED [1] v2\\app\\tests\\test_product_realuse06.py:348: Windows symlink creation is unavailable without changing system policy"
+  ],
+  "failure_nodes": [
+    "v2/app/tests/test_product_realuse06.py::test_user_registration_is_separate_from_search_consent_and_persists_across_sessions",
+    "v2/app/tests/test_product_realuse06.py::test_search_and_location_permissions_are_independent_and_v1_open_is_rechecked",
+    "v2/app/tests/test_product_realuse06.py::test_revocation_directory_replacement_and_expired_result_fail_closed",
+    "v2/app/tests/test_product_realuse06.py::test_revoked_permission_while_worker_waits_drops_result_before_publication",
+    "v2/app/tests/test_product_realuse06.py::test_search_cancel_is_verified_and_never_changes_source_files",
+    "v2/app/tests/test_product_realuse06.py::test_history_reads_only_registered_search_facts_without_database_writes"
+  ],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_product_realuse06.py::test_user_registration_is_separate_from_search_consent_and_persists_across_sessions",
+      "v2/app/tests/test_product_realuse06.py::test_search_and_location_permissions_are_independent_and_v1_open_is_rechecked",
+      "v2/app/tests/test_product_realuse06.py::test_revocation_directory_replacement_and_expired_result_fail_closed",
+      "v2/app/tests/test_product_realuse06.py::test_revoked_permission_while_worker_waits_drops_result_before_publication",
+      "v2/app/tests/test_product_realuse06.py::test_search_cancel_is_verified_and_never_changes_source_files",
+      "v2/app/tests/test_product_realuse06.py::test_history_reads_only_registered_search_facts_without_database_writes",
+      "v2/app/tests/test_product_realuse06.py::test_registered_paths_reject_traversal_reparse_and_v2_data_area",
+      "v2/app/tests/test_product_realuse06.py::test_persistent_qml_exposes_registration_consent_and_location_without_rename_controls"
+    ],
+    "run": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "-q",
+      "-ra",
+      "v2/app/tests/test_product_realuse06.py::test_user_registration_is_separate_from_search_consent_and_persists_across_sessions",
+      "v2/app/tests/test_product_realuse06.py::test_search_and_location_permissions_are_independent_and_v1_open_is_rechecked",
+      "v2/app/tests/test_product_realuse06.py::test_revocation_directory_replacement_and_expired_result_fail_closed",
+      "v2/app/tests/test_product_realuse06.py::test_revoked_permission_while_worker_waits_drops_result_before_publication",
+      "v2/app/tests/test_product_realuse06.py::test_search_cancel_is_verified_and_never_changes_source_files",
+      "v2/app/tests/test_product_realuse06.py::test_history_reads_only_registered_search_facts_without_database_writes",
+      "v2/app/tests/test_product_realuse06.py::test_registered_paths_reject_traversal_reparse_and_v2_data_area",
+      "v2/app/tests/test_product_realuse06.py::test_persistent_qml_exposes_registration_consent_and_location_without_rename_controls"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "src/super_brain/tasking.py": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "v2/app/file_task_history_bridge.py": "3201d15645b7902f69d9ef16b78d53046300b7ef2dc8277893cf5e2dc5be378c",
+      "src/super_brain/permissions.py": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "v2/app/workspace_core_bridge.py": "8820530a2d978797853901f9cff210ad2e5564beaf2d3dc19013a2e0f425e645",
+      "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
+      "v2/app/file_rename_preview_bridge.py": "12f3b8967e23adb689576463ccbe399431f9a63af22a8ca11358e64a08fa2912",
+      "v2/app/domain/persistent_file_directories.py": "133e56d0efc408dec1196309a788d85c29fcb90a5a77de72c1b516be482e71f1",
+      "v2/app/domain/file_task_history.py": "74fa7f29549972f972c82e946b08a3807fd14328d84c3b824206ee1a7cd5b8ec",
+      "src/super_brain/file_operations.py": "8efd4bf1cb26ee6f6b5f5f812a3e2114667a17d7cc11cb37a845863697c8fc82",
+      "v2/app/tests/test_product_realuse06.py": "957b374d957bedf4e6834237f6fccfd5d2fcb06206dafc9ba540f8e1e4811d20",
+      "v2/app/domain/persistent_app_workspace.py": "152f354142c7449fe0e475246724c11af4b714997de92b7d9ab8990ad7d14885",
+      "v2/app/shell_bridge.py": "89083c5c73dcffefb7e77a04903a3918113efc8ca4ce7c41d2619517e19b699d",
+      "v2/tools/test_runner.py": "d32d83dda65eb0280af801ce7783c84b60ef3ceffb1cf697347ad57d52afb1d0",
+      "v2/app/file_search_bridge.py": "7ee10fa2919629a934fba392c7bed13f43a1775de3715400db150463d1fccc92",
+      "v2/app/domain/file_search.py": "4f6d915f98e7f7e30f36dbdf82a1fff23642647380c43125a3a96b54c70529ef",
+      "v2/app/main.py": "8fc6c8cb75b72fa80e000a4bdb1eec039683a5a721d8ee464401557f4cc2d78d"
+    },
+    "safety_plugin_sha256": "fed80d0487a43129692008203b9562d3e92f5891e310ae9d18ef56a599f9a496",
+    "runner_sha256_canonical": "d32d83dda65eb0280af801ce7783c84b60ef3ceffb1cf697347ad57d52afb1d0"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261124T091439155704Z-collect.log",
+    "run_log": "v2/tools/evidence/ee01-20261124T091439155704Z-run.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0,
+  "accounted_node_count": 8,
+  "duration_seconds": 3.359
+}
+

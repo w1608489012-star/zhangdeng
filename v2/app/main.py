@@ -493,23 +493,34 @@ def main() -> int:
     file_search_adapter = None
     file_rename_adapter = None
     file_task_history_adapter = None
-    if options.dev_file_lab:
+    if options.dev_file_lab or options.dev_app_workspace_persistent:
         from domain.file_search import FileSearchAdapter
-        from domain.file_rename_preview import FileRenamePreviewAdapter
         from domain.file_task_history import FileTaskHistoryAdapter
 
+        directory_registry = None
+        if options.dev_app_workspace_persistent:
+            from domain.persistent_file_directories import PersistentFileDirectoryRegistry
+            directory_registry = PersistentFileDirectoryRegistry(
+                workspace_core.tasks, workspace_core.tasks.store,
+                isolated_root=workspace_core.isolated_root,
+                database_path=workspace_core.isolated_database_path,
+            )
+            workspace_core.register_resource_closer(directory_registry.close)
         file_search_adapter = FileSearchAdapter(
             workspace_core.tasks,
             workspace_core.tasks.store,
             isolated_root=workspace_core.isolated_root,
             database_path=workspace_core.isolated_database_path,
+            directory_registry=directory_registry,
         )
         workspace_core.register_resource_closer(file_search_adapter.close)
-        file_rename_adapter = FileRenamePreviewAdapter(
-            workspace_core.tasks, workspace_core.tasks.store, file_search_adapter,
-            isolated_root=workspace_core.isolated_root,
-        )
-        workspace_core.register_resource_closer(file_rename_adapter.close)
+        if options.dev_file_lab:
+            from domain.file_rename_preview import FileRenamePreviewAdapter
+            file_rename_adapter = FileRenamePreviewAdapter(
+                workspace_core.tasks, workspace_core.tasks.store, file_search_adapter,
+                isolated_root=workspace_core.isolated_root,
+            )
+            workspace_core.register_resource_closer(file_rename_adapter.close)
         file_task_history_adapter = FileTaskHistoryAdapter(
             workspace_core.tasks.store, file_search_adapter,
             isolated_root=workspace_core.isolated_root,
@@ -600,3 +611,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

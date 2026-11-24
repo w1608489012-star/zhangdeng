@@ -18,10 +18,7 @@ class FileSearchBridge(QObject):
         self.adapter = adapter
         self.shell = shell
         self._closed = False
-        self._disabled_status = (
-            "默认合成模式尚未接入文件搜索；当前没有读取任何目录。"
-            "仅在显式启用临时文件搜索实验时，才会扫描本次会话创建的合成目录。"
-        )
+        self._disabled_status = "当前模式尚未接入文件搜索；当前没有读取任何目录，也不会扫描任何目录。"
         self._timer = QTimer(self)
         self._timer.setInterval(80)
         self._timer.timeout.connect(self._poll)
@@ -35,6 +32,22 @@ class FileSearchBridge(QObject):
     @Property("QVariantList", notify=changed)
     def directories(self) -> list[dict[str, object]]:
         return list(self.adapter.directories) if self.adapter is not None else []
+
+    @Property(bool, notify=changed)
+    def persistentMode(self) -> bool:
+        return bool(self.adapter and self.adapter.persistent_mode)
+
+    @Property(bool, notify=changed)
+    def renameCapabilityEnabled(self) -> bool:
+        return bool(self.adapter and self.adapter.rename_capability_enabled)
+
+    @Property("QVariantMap", notify=changed)
+    def pendingAuthorization(self) -> dict[str, object]:
+        return dict(self.adapter.pending_authorization) if self.adapter is not None else {}
+
+    @Property(bool, notify=changed)
+    def hasUnresolvedDirectoryOperation(self) -> bool:
+        return bool(self.adapter and self.adapter.has_unresolved_directory_operation)
 
     @Property(int, notify=changed)
     def selectedDirectoryIndex(self) -> int:
@@ -57,8 +70,44 @@ class FileSearchBridge(QObject):
         return str(selected["authorization_status"]) if selected is not None else "未选择目录"
 
     @Property(bool, notify=changed)
+    def selectedRegistered(self) -> bool:
+        selected = self._selected_record()
+        return bool(selected and selected.get("registered", False))
+
+    @Property(bool, notify=changed)
+    def selectedActive(self) -> bool:
+        selected = self._selected_record()
+        return bool(selected and selected.get("active", False))
+
+    @Property(bool, notify=changed)
+    def selectedSearchAuthorized(self) -> bool:
+        selected = self._selected_record()
+        return bool(selected and selected.get("search_authorized", False))
+
+    @Property(bool, notify=changed)
+    def selectedOpenDirectoryAuthorized(self) -> bool:
+        selected = self._selected_record()
+        return bool(selected and selected.get("open_directory_authorized", False))
+
+    @Property(bool, notify=changed)
+    def selectedLocationEnabled(self) -> bool:
+        selected = self._selected_record()
+        return bool(selected and selected.get("location_enabled", False))
+
+    @Property(bool, notify=changed)
+    def canManageSelectedDirectory(self) -> bool:
+        return bool(self.adapter and self.adapter.persistent_mode and not self.adapter.busy
+                    and not self.adapter.has_unresolved_directory_operation)
+
+    @Property(bool, notify=changed)
     def selectedRenameEnabled(self) -> bool:
         return bool(self.adapter and self.adapter.selected_directory_rename_enabled)
+
+    def _selected_record(self):
+        if self.adapter is None:
+            return None
+        return next((item for item in self.adapter.directories
+                     if item["selection_index"] == self.adapter.selected_directory_index), None)
 
     @Property(int, notify=changed)
     def selectedCount(self) -> int:
@@ -137,6 +186,54 @@ class FileSearchBridge(QObject):
         if self.adapter is not None:
             self.adapter.refresh_directories()
             self.changed.emit()
+
+    @Slot(str, result=bool)
+    def registerDirectory(self, path: str) -> bool:
+        result = bool(self.adapter and self.adapter.register_directory(path))
+        self.changed.emit()
+        return result
+
+    @Slot(str)
+    def requestPermissionConfirmation(self, permission: str) -> None:
+        if self.adapter is not None:
+            self.adapter.request_permission_confirmation(permission)
+            self.changed.emit()
+
+    @Slot(str, result=bool)
+    def confirmPermission(self, token: str) -> bool:
+        result = bool(self.adapter and self.adapter.confirm_permission(token))
+        self.changed.emit()
+        return result
+
+    @Slot(str, result=bool)
+    def cancelPermissionConfirmation(self, token: str) -> bool:
+        result = bool(self.adapter and self.adapter.cancel_permission_confirmation(token))
+        self.changed.emit()
+        return result
+
+    @Slot(int, bool, result=bool)
+    def setDirectoryActive(self, selection_index: int, active: bool) -> bool:
+        result = bool(self.adapter and self.adapter.set_directory_active(selection_index, active))
+        self.changed.emit()
+        return result
+
+    @Slot(str, result=bool)
+    def revokePermission(self, permission: str) -> bool:
+        result = bool(self.adapter and self.adapter.revoke_permission(permission))
+        self.changed.emit()
+        return result
+
+    @Slot(result=bool)
+    def verifyDirectoryOperation(self) -> bool:
+        result = bool(self.adapter and self.adapter.verify_directory_operation())
+        self.changed.emit()
+        return result
+
+    @Slot(str, result=bool)
+    def openResultLocation(self, location_key: str) -> bool:
+        result = bool(self.adapter and self.adapter.open_result_location(location_key))
+        self.changed.emit()
+        return result
 
     @Slot(int)
     def selectDirectory(self, selection_index: int) -> None:
@@ -232,3 +329,4 @@ class FileSearchBridge(QObject):
     def _start_polling_if_needed(self) -> None:
         if self.adapter is not None and not self._closed and self.adapter.busy and not self._timer.isActive():
             self._timer.start()
+

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "parent_commit": "9aa5a26b1ecf994c64a8a49e9bd43aef15ea114e",
+  "parent_tree": "c60ce216163b675a9031c42c6da8aa2e3e5b92df",
+  "parent_approved_nodes_blob": "9ebacad4472bdc92da9d83cf1d3659749957f0b9",
+  "parent_scope_catalog_blob": "7fe03a925a58060fa7b4e4bc5770418db79dace0",
+  "comparison": {
+    "method": "Parsed parent files fetched from GitHub and compared scope-by-scope with the local JSON arrays.",
+    "parent_scope_count": 24,
+    "unchanged_parent_scope_arrays": 24,
+    "removed_or_changed_parent_scope_arrays": 0,
+    "added_scope": "product_realuse06",
+    "added_nodes": 8,
+    "parent_node_count": 1242,
+    "current_node_count": 1250,
+    "static_only_unchanged": [
+      "v2_full",
+      "knowledge",
+      "app_security",
+      "v1_safe",
+      "v09_safe"
+    ]
+  },
+  "current_file_sha256": {
+    "v2/tools/approved_nodes.json": "460bdcd596485bae2970a341d381892630e068661d86b240bba6059d22e3dc32",
+    "v2/tools/test_scopes.json": "5780b3b1d24c93ccd75799e4fec1c84a5feedf41ce0ade0df1d7e8cd2c4c38a0",
+    "v2/tools/test_runner.py_canonical": "d32d83dda65eb0280af801ce7783c84b60ef3ceffb1cf697347ad57d52afb1d0"
+  },
+  "new_nodes": [
+    "v2/app/tests/test_product_realuse06.py::test_user_registration_is_separate_from_search_consent_and_persists_across_sessions",
+    "v2/app/tests/test_product_realuse06.py::test_search_and_location_permissions_are_independent_and_v1_open_is_rechecked",
+    "v2/app/tests/test_product_realuse06.py::test_revocation_directory_replacement_and_expired_result_fail_closed",
+    "v2/app/tests/test_product_realuse06.py::test_revoked_permission_while_worker_waits_drops_result_before_publication",
+    "v2/app/tests/test_product_realuse06.py::test_search_cancel_is_verified_and_never_changes_source_files",
+    "v2/app/tests/test_product_realuse06.py::test_history_reads_only_registered_search_facts_without_database_writes",
+    "v2/app/tests/test_product_realuse06.py::test_registered_paths_reject_traversal_reparse_and_v2_data_area",
+    "v2/app/tests/test_product_realuse06.py::test_persistent_qml_exposes_registration_consent_and_location_without_rename_controls"
+  ]
+}
+

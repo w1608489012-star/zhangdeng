@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Dialogs
 import "../components"
 import "../theme" as Theme
 
@@ -41,8 +42,10 @@ Item {
                         font.weight: Font.Bold
                     }
                     Label {
-                        text: fileSearch.enabled
-                            ? "仅读取合成目录中的文件名与基本信息；重命名预览权限与搜索授权分开核对。"
+                        text: fileSearch.persistentMode
+                            ? "只在你选择并授权的本机目录中读取文件名和基本信息；搜索与打开所在文件夹使用独立授权。"
+                            : fileSearch.enabled
+                            ? "仅读取本次合成目录中的文件名与基本信息；重命名预览权限与搜索授权分开核对。"
                             : "此模式尚未接入搜索；不会扫描任何目录。"
                         color: Theme.Palette.textMuted
                         font.pixelSize: 11
@@ -58,7 +61,8 @@ Item {
                     Label {
                         id: modeLabel
                         anchors.centerIn: parent
-                        text: fileSearch.enabled ? "临时文件实验" : "功能演示"
+                        text: fileSearch.persistentMode ? "本机目录 · 明确授权"
+                            : fileSearch.enabled ? "临时文件实验" : "功能演示"
                         color: Theme.Palette.warningMuted
                         font.pixelSize: 10
                     }
@@ -69,7 +73,9 @@ Item {
                 Layout.fillWidth: true
                 Layout.leftMargin: 24
                 Layout.rightMargin: 24
-                text: fileSearch.enabled
+                text: fileSearch.persistentMode
+                    ? "搜索只读取你明确登记并单独授权的目录中的文件名和基本信息。定位需额外授权并由你点击；不会读取正文或修改文件。搜索任务与历史保存在此 V2 本地数据区。"
+                    : fileSearch.enabled
                     ? "搜索只读取文件名和元数据。只有标明可预览的合成目录，才能显式生成重命名预览；预览和取消会写入本次临时数据库。不会确认执行、读取正文或修改文件。"
                     : fileSearch.status
             }
@@ -81,13 +87,25 @@ Item {
                 Layout.rightMargin: 24
                 Layout.bottomMargin: 24
                 title: "选择搜索范围"
-                subtitle: fileSearch.enabled
+                subtitle: fileSearch.persistentMode
+                    ? "登记只记录所选目录；搜索及打开所在文件夹分别授权，并在操作时重新核验。"
+                    : fileSearch.enabled
                     ? "授权状态会在搜索前及扫描时再次核对。"
                     : "只有明确启用隔离实验后才会创建合成目录。"
 
-                Label { text: "合成目录"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                Label {
+                    text: fileSearch.persistentMode ? "已登记的本机目录" : "合成目录"
+                    color: Theme.Palette.textBody; font.pixelSize: 11
+                }
                 RowLayout {
                     Layout.fillWidth: true
+                    Button {
+                        objectName: "fileDirectoryRegisterButton"
+                        visible: fileSearch.persistentMode
+                        enabled: fileSearch.canManageSelectedDirectory
+                        text: "添加本机目录"
+                        onClicked: directoryPicker.open()
+                    }
                     ComboBox {
                         id: directorySelector
                         objectName: "fileSearchDirectorySelector"
@@ -102,7 +120,9 @@ Item {
                             width: directorySelector.width
                             text: modelData.label + " · " + modelData.scope_label
                                 + " · " + modelData.authorization_status
-                                + (modelData.rename_preview_enabled ? " · 可生成重命名预览" : " · 仅搜索")
+                                + (modelData.registered
+                                    ? (modelData.search_authorized ? " · 搜索已授权" : " · 搜索未授权")
+                                    : (modelData.rename_preview_enabled ? " · 可生成重命名预览" : " · 仅搜索"))
                             highlighted: directorySelector.highlightedIndex === index
                         }
                         onActivated: function(index) {
@@ -128,6 +148,64 @@ Item {
                     font.pixelSize: 10
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
+                }
+
+                RowLayout {
+                    objectName: "fileDirectoryPermissionActions"
+                    visible: fileSearch.persistentMode
+                    Layout.fillWidth: true
+                    Button {
+                        objectName: "fileSearchPermissionButton"
+                        text: fileSearch.selectedSearchAuthorized ? "搜索权限已授予" : "单独授予搜索权限"
+                        enabled: fileSearch.canManageSelectedDirectory && fileSearch.selectedRegistered
+                            && !fileSearch.selectedSearchAuthorized
+                        onClicked: {
+                            fileSearch.requestPermissionConfirmation("filesystem.search")
+                            if (fileSearch.pendingAuthorization.token) directoryPermissionDialog.open()
+                        }
+                    }
+                    Button {
+                        objectName: "fileOpenDirectoryPermissionButton"
+                        text: fileSearch.selectedOpenDirectoryAuthorized ? "定位权限已授予" : "单独授权打开所在文件夹"
+                        enabled: fileSearch.canManageSelectedDirectory && fileSearch.selectedSearchAuthorized
+                            && !fileSearch.selectedOpenDirectoryAuthorized
+                        onClicked: {
+                            fileSearch.requestPermissionConfirmation("filesystem.open_directory")
+                            if (fileSearch.pendingAuthorization.token) directoryPermissionDialog.open()
+                        }
+                    }
+                    CheckBox {
+                        objectName: "fileDirectoryActiveCheckBox"
+                        visible: fileSearch.selectedRegistered
+                        enabled: fileSearch.canManageSelectedDirectory
+                        text: "目录登记启用"
+                        checked: fileSearch.selectedActive
+                        onToggled: fileSearch.setDirectoryActive(fileSearch.selectedDirectoryIndex, checked)
+                    }
+                }
+
+                RowLayout {
+                    visible: fileSearch.persistentMode
+                    Layout.fillWidth: true
+                    Button {
+                        objectName: "fileSearchPermissionRevokeButton"
+                        text: "撤销搜索权限"
+                        enabled: fileSearch.canManageSelectedDirectory && fileSearch.selectedSearchAuthorized
+                        onClicked: fileSearch.revokePermission("filesystem.search")
+                    }
+                    Button {
+                        objectName: "fileOpenDirectoryPermissionRevokeButton"
+                        text: "撤销定位权限"
+                        enabled: fileSearch.canManageSelectedDirectory && fileSearch.selectedOpenDirectoryAuthorized
+                        onClicked: fileSearch.revokePermission("filesystem.open_directory")
+                    }
+                    Button {
+                        objectName: "fileDirectoryUnknownVerifyButton"
+                        visible: fileSearch.hasUnresolvedDirectoryOperation
+                        text: "只读核验登记与授权状态"
+                        enabled: !fileSearch.busy
+                        onClicked: fileSearch.verifyDirectoryOperation()
+                    }
                 }
 
                 GridLayout {
@@ -254,7 +332,9 @@ Item {
                 Layout.bottomMargin: 24
                 Layout.preferredHeight: fileSearch.results.length > 0 ? 450 : 190
                 title: "搜索结果"
-                subtitle: "只显示文件名和基本信息；不会打开或修改文件。"
+                subtitle: fileSearch.persistentMode
+                    ? "只显示文件名和基本信息；所在文件夹仅在另行授权后由你主动打开。"
+                    : "只显示文件名和基本信息；不会打开或修改文件。"
 
                 Label {
                     objectName: "fileSearchNoResults"
@@ -325,6 +405,13 @@ Item {
                                 text: "选择预览"
                                 onToggled: fileRenamePreview.toggleResultSelection(modelData.selection_key, checked)
                             }
+                            Button {
+                                objectName: "fileOpenContainingFolder_" + index
+                                visible: fileSearch.persistentMode && !!modelData.location_key
+                                enabled: fileSearch.selectedLocationEnabled
+                                text: "打开所在文件夹"
+                                onClicked: fileSearch.openResultLocation(modelData.location_key)
+                            }
                         }
                     }
                 }
@@ -332,7 +419,7 @@ Item {
 
             SectionCard {
                 objectName: "fileRenamePreviewCard"
-                visible: fileSearch.enabled
+                visible: fileSearch.renameCapabilityEnabled
                 Layout.fillWidth: true
                 Layout.leftMargin: 24
                 Layout.rightMargin: 24
@@ -520,7 +607,7 @@ Item {
                 Layout.leftMargin: 24
                 Layout.rightMargin: 24
                 Layout.bottomMargin: 24
-                title: "本次临时会话的文件历史"
+                title: fileSearch.persistentMode ? "已登记目录的搜索历史" : "本次临时会话的文件历史"
                 subtitle: "只读取搜索、预览与取消记录；历史事实不代表当前授权，也不提供文件操作。"
 
                 RowLayout {
@@ -649,9 +736,50 @@ Item {
         }
     }
 
+    FolderDialog {
+        id: directoryPicker
+        objectName: "fileDirectoryPicker"
+        title: "选择要登记的本机目录"
+        onAccepted: fileSearch.registerDirectory(selectedFolder.toLocalFile())
+    }
+
+    Dialog {
+        id: directoryPermissionDialog
+        objectName: "fileDirectoryPermissionDialog"
+        modal: true
+        title: fileSearch.pendingAuthorization.permission === "filesystem.search"
+            ? "确认授予搜索权限" : "确认授予文件夹定位权限"
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        contentItem: ColumnLayout {
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: "目录：" + (fileSearch.pendingAuthorization.directory_label || "已登记目录")
+                    + " · 范围：" + (fileSearch.pendingAuthorization.scope_label || "当前目录")
+            }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: Theme.Palette.warningText
+                text: fileSearch.pendingAuthorization.permission === "filesystem.search"
+                    ? "确认后，仅在你每次点击搜索时读取该目录中的文件名与基本信息；不会读取正文或修改文件。"
+                    : "确认后，只有在你点击结果上的“打开所在文件夹”时，才会请求 Windows 打开该文件的父文件夹。"
+            }
+        }
+        onAccepted: {
+            const token = fileSearch.pendingAuthorization.token || ""
+            if (token.length > 0) fileSearch.confirmPermission(token)
+        }
+        onRejected: {
+            const token = fileSearch.pendingAuthorization.token || ""
+            if (token.length > 0) fileSearch.cancelPermissionConfirmation(token)
+        }
+    }
+
     function applyRenameRule() {
         var mode = renameRuleSelector.currentIndex === 1 ? "suffix"
             : renameRuleSelector.currentIndex === 2 ? "replace" : "prefix"
         fileRenamePreview.setRule(mode, renameValueInput.text, renameReplacementInput.text)
     }
 }
+

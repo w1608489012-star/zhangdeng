@@ -9,9 +9,11 @@ import os
 import re
 import secrets
 import threading
+import time
 import unicodedata
 from pathlib import Path
 from typing import Any, Callable
+from contextlib import contextmanager
 
 from super_brain.coordination import SchedulingWait
 from super_brain.file_operations import (
@@ -43,9 +45,15 @@ class _DirectoryRecord:
     rename_grant_enabled: bool
     identity_valid: bool
     label: str
+    open_grant_enabled: bool = False
+    registry_key: str | None = None
+    registered: bool = False
+    requires_reauthorization: bool = False
 
     def to_dict(self) -> dict[str, object]:
-        if not self.enabled:
+        if self.registered and self.requires_reauthorization:
+            status = "目录身份变化，需要重新授权"
+        elif not self.enabled:
             status = "目录已停用"
         elif not self.grant_enabled:
             status = "搜索授权未启用"
@@ -53,7 +61,7 @@ class _DirectoryRecord:
             status = "目录身份需核查"
         else:
             status = "已授权，可搜索"
-        return {
+        value = {
             "selection_index": self.selection_index,
             "label": self.label,
             "authorization_status": status,
@@ -64,6 +72,19 @@ class _DirectoryRecord:
                 self.enabled and self.grant_enabled and self.rename_grant_enabled and self.identity_valid
             ),
         }
+        if self.registered:
+            value.update({
+                "registered": True,
+                "active": self.enabled,
+                "search_authorized": self.grant_enabled,
+                "open_directory_authorized": self.open_grant_enabled,
+                "requires_reauthorization": self.requires_reauthorization,
+                "location_enabled": bool(
+                    self.enabled and self.grant_enabled and self.open_grant_enabled
+                    and self.identity_valid and not self.requires_reauthorization
+                ),
+            })
+        return value
 
 
 @dataclass(frozen=True)
@@ -74,6 +95,7 @@ class _SelectedFile:
     source_path: Path
     identity: FileIdentity
     parent_identity: DirectoryIdentity
+    directory_key: str | None = None
 
 
 class FileSearchAdapter:
@@ -87,6 +109,7 @@ class FileSearchAdapter:
         isolated_root: str | Path,
         database_path: str | Path,
         worker_fn: Callable[..., Any] | None = None,
+        directory_registry: Any | None = None,
     ) -> None:
         if tasks.store is not store:
             raise ValueError("FileSearchAdapter and TaskService must share LocalStore")
@@ -96,6 +119,10 @@ class FileSearchAdapter:
         self.database_path = Path(database_path).resolve(strict=True)
         if not self._is_within_root(self.database_path, self.isolated_root):
             raise ValueError("file search database must be inside the isolated root")
+        if directory_registry is not None and (
+                directory_registry.store is not store or directory_registry.tasks is not tasks):
+            raise ValueError("persistent directory registry must share this TaskService and LocalStore")
+        self.directory_registry = directory_registry
         self._owner_thread = threading.get_ident()
         self._worker_fn = worker_fn or execute_file_search_and_audit
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="v2-file-search")
@@ -121,6 +148,8 @@ class FileSearchAdapter:
         self._context: dict[str, Any] | None = None
         self._pending_task_id: str | None = None
         self._closed = False
+        self._authorization_intent: dict[str, object] | None = None
+        self._unresolved_directory_operation: dict[str, object] | None = None
         self.refresh_directories()
 
     def _assert_owner_thread(self) -> None:
@@ -154,7 +183,7 @@ class FileSearchAdapter:
     @property
     def selected_directory_id(self) -> int | None:
         selected = self._selected_directory()
-        return selected.directory_id if selected is not None else None
+        return selected.directory_id if selected is not None and selected.directory_id > 0 else None
 
     @property
     def selected_directory_path(self) -> str | None:
@@ -165,6 +194,33 @@ class FileSearchAdapter:
     def selected_directory_rename_enabled(self) -> bool:
         selected = self._selected_directory()
         return bool(selected and selected.to_dict()["rename_preview_enabled"])
+
+    @property
+    def persistent_mode(self) -> bool:
+        return self.directory_registry is not None
+
+    @property
+    def rename_capability_enabled(self) -> bool:
+        return self.directory_registry is None
+
+    @property
+    def selected_open_directory_enabled(self) -> bool:
+        selected = self._selected_directory()
+        return bool(selected and selected.registered and selected.enabled
+                    and selected.grant_enabled and selected.open_grant_enabled
+                    and selected.identity_valid)
+
+    @property
+    def pending_authorization(self) -> dict[str, object]:
+        intent = self._authorization_intent
+        if not intent:
+            return {}
+        return {
+            "token": str(intent["token"]),
+            "permission": str(intent["permission"]),
+            "directory_label": str(intent["directory_label"]),
+            "scope_label": str(intent["scope_label"]),
+        }
 
     @property
     def selected_count(self) -> int:
@@ -255,6 +311,7 @@ class FileSearchAdapter:
     def can_search(self) -> bool:
         return bool(
             not self._closed
+            and self._unresolved_directory_operation is None
             and not self.busy
             and self._pending_task_id is None
             and self._selected_directory() is not None
@@ -297,6 +354,77 @@ class FileSearchAdapter:
         self._error_count = 0
         self._truncated = False
 
+    def _persistent_directory_records(self) -> list[_DirectoryRecord]:
+        registry = self.directory_registry
+        if registry is None:
+            return []
+        records: list[_DirectoryRecord] = []
+        for selection_index, registered in enumerate(registry.records(), start=1):
+            directory_key = str(registered["key"])
+            directory_id_value = registered.get("v1_directory_id")
+            directory_id = int(directory_id_value) if isinstance(directory_id_value, int) else 0
+            canonical = str(registered["canonical_path"])
+            enabled = bool(registered["active"])
+            identity_valid = False
+            search_grant_enabled = False
+            open_grant_enabled = False
+            recursive = bool(registered["recursive"])
+            try:
+                checked_path, _ = registry.validate_path_identity(registered)
+                identity_valid = os.path.normcase(str(checked_path)) == os.path.normcase(canonical)
+            except (OSError, ValueError, TypeError):
+                identity_valid = False
+            if directory_id > 0:
+                row = self.store.get_file_directory(directory_id)
+                same_v1_target = bool(
+                    row is not None
+                    and os.path.normcase(str(row["canonical_path"])) == os.path.normcase(canonical)
+                )
+                if same_v1_target:
+                    search = self.store.file_directory_grant(directory_id, "file.search", "filesystem.search")
+                    opened = self.store.file_directory_grant(
+                        directory_id, "filesystem.open_directory", "filesystem.open_directory",
+                    )
+                    search_grant_enabled = bool(search and search["enabled"])
+                    open_grant_enabled = bool(opened and opened["enabled"])
+                    recursive = bool(search["recursive"] if search is not None else registered["recursive"])
+                    usable = bool(enabled and not registered["requires_reauthorization"] and identity_valid)
+                    if usable and search_grant_enabled:
+                        try:
+                            checked_root, checked_recursive = self.tasks.permissions.check_file_directory(
+                                "file.search", directory_id, "filesystem.search",
+                            )
+                            identity_valid = identity_valid and os.path.normcase(
+                                str(checked_root.resolve(strict=True))
+                            ) == os.path.normcase(canonical)
+                            recursive = bool(checked_recursive)
+                        except (PermissionDenied, OSError, ValueError, TypeError):
+                            search_grant_enabled = False
+                    if usable and open_grant_enabled:
+                        try:
+                            opened_root, _ = self.tasks.permissions.check_file_directory(
+                                "filesystem.open_directory", directory_id, "filesystem.open_directory",
+                            )
+                            identity_valid = identity_valid and os.path.normcase(
+                                str(opened_root.resolve(strict=True))
+                            ) == os.path.normcase(canonical)
+                        except (PermissionDenied, OSError, ValueError, TypeError):
+                            open_grant_enabled = False
+                else:
+                    search_grant_enabled = False
+                    open_grant_enabled = False
+                    identity_valid = False
+            if registered["requires_reauthorization"]:
+                search_grant_enabled = False
+                open_grant_enabled = False
+            records.append(_DirectoryRecord(
+                selection_index, directory_id, canonical, recursive, enabled,
+                search_grant_enabled, False, identity_valid,
+                str(registered["display_name"]), open_grant_enabled,
+                directory_key, True, bool(registered["requires_reauthorization"]),
+            ))
+        return records
+
     def _invalidate(self, text: str, *, cancel_active: bool = True) -> None:
         self._generation += 1
         self._clear_results()
@@ -310,60 +438,64 @@ class FileSearchAdapter:
 
     def refresh_directories(self) -> bool:
         self._assert_owner_thread()
+        self._authorization_intent = None
         if self._plan_guard is not None and not self._plan_guard():
             self._set_status("unknown", "现有预览取消状态无法核实；目录列表未刷新。")
             return False
         self._invalidate("目录列表刷新使旧结果失效；", cancel_active=True)
         before_changes = int(self.store.connection.total_changes)
         try:
-            rows = self.store.list_file_directories(limit=_MAX_DIRECTORIES)
-            records: list[_DirectoryRecord] = []
-            for selection_index, row in enumerate(rows, start=1):
-                directory_id = int(row["id"])
-                canonical = str(row["canonical_path"])
-                scoped = self._is_within_root(Path(os.path.normcase(canonical)), self.isolated_root)
-                grants = row.get("grants", [])
-                grant = next((item for item in grants if (
-                    item.get("skill_id") == "file.search"
-                    and item.get("permission") == "filesystem.search"
-                )), None)
-                enabled = bool(row.get("enabled"))
-                grant_enabled = bool(grant and grant.get("enabled"))
-                rename_grant = next((item for item in grants if (
-                    item.get("skill_id") == "file.rename"
-                    and item.get("permission") == "filesystem.rename"
-                )), None)
-                rename_grant_enabled = bool(rename_grant and rename_grant.get("enabled"))
-                recursive = bool(grant and grant.get("recursive"))
-                identity_valid = scoped
-                if enabled and grant_enabled and scoped:
-                    try:
-                        checked_root, checked_recursive = self.tasks.permissions.check_file_directory(
-                            "file.search", directory_id, "filesystem.search",
-                        )
-                        identity_valid = (
-                            self._is_within_root(checked_root.resolve(strict=True), self.isolated_root)
-                            and os.path.normcase(str(checked_root)) == os.path.normcase(canonical)
-                        )
-                        recursive = bool(checked_recursive)
-                    except (PermissionDenied, OSError, ValueError, TypeError):
-                        identity_valid = False
-                if enabled and rename_grant_enabled and scoped:
-                    try:
-                        rename_root, _ = self.tasks.permissions.check_file_directory(
-                            "file.rename", directory_id, "filesystem.rename",
-                        )
-                        identity_valid = identity_valid and (
-                            self._is_within_root(rename_root.resolve(strict=True), self.isolated_root)
-                            and os.path.normcase(str(rename_root)) == os.path.normcase(canonical)
-                        )
-                    except (PermissionDenied, OSError, ValueError, TypeError):
-                        rename_grant_enabled = False
-                records.append(_DirectoryRecord(
-                    selection_index, directory_id, canonical, recursive, enabled,
-                    grant_enabled, rename_grant_enabled, identity_valid,
-                    "合成重命名预览目录" if rename_grant_enabled else f"合成目录 {selection_index}",
-                ))
+            if self.directory_registry is not None:
+                records = self._persistent_directory_records()
+            else:
+                rows = self.store.list_file_directories(limit=_MAX_DIRECTORIES)
+                records = []
+                for selection_index, row in enumerate(rows, start=1):
+                    directory_id = int(row["id"])
+                    canonical = str(row["canonical_path"])
+                    scoped = self._is_within_root(Path(os.path.normcase(canonical)), self.isolated_root)
+                    grants = row.get("grants", [])
+                    grant = next((item for item in grants if (
+                        item.get("skill_id") == "file.search"
+                        and item.get("permission") == "filesystem.search"
+                    )), None)
+                    enabled = bool(row.get("enabled"))
+                    grant_enabled = bool(grant and grant.get("enabled"))
+                    rename_grant = next((item for item in grants if (
+                        item.get("skill_id") == "file.rename"
+                        and item.get("permission") == "filesystem.rename"
+                    )), None)
+                    rename_grant_enabled = bool(rename_grant and rename_grant.get("enabled"))
+                    recursive = bool(grant and grant.get("recursive"))
+                    identity_valid = scoped
+                    if enabled and grant_enabled and scoped:
+                        try:
+                            checked_root, checked_recursive = self.tasks.permissions.check_file_directory(
+                                "file.search", directory_id, "filesystem.search",
+                            )
+                            identity_valid = (
+                                self._is_within_root(checked_root.resolve(strict=True), self.isolated_root)
+                                and os.path.normcase(str(checked_root)) == os.path.normcase(canonical)
+                            )
+                            recursive = bool(checked_recursive)
+                        except (PermissionDenied, OSError, ValueError, TypeError):
+                            identity_valid = False
+                    if enabled and rename_grant_enabled and scoped:
+                        try:
+                            rename_root, _ = self.tasks.permissions.check_file_directory(
+                                "file.rename", directory_id, "filesystem.rename",
+                            )
+                            identity_valid = identity_valid and (
+                                self._is_within_root(rename_root.resolve(strict=True), self.isolated_root)
+                                and os.path.normcase(str(rename_root)) == os.path.normcase(canonical)
+                            )
+                        except (PermissionDenied, OSError, ValueError, TypeError):
+                            rename_grant_enabled = False
+                    records.append(_DirectoryRecord(
+                        selection_index, directory_id, canonical, recursive, enabled,
+                        grant_enabled, rename_grant_enabled, identity_valid,
+                        "合成重命名预览目录" if rename_grant_enabled else f"合成目录 {selection_index}",
+                    ))
             after_changes = int(self.store.connection.total_changes)
         except Exception:
             self._directories = ()
@@ -379,19 +511,31 @@ class FileSearchAdapter:
             return False
         old_selected = self._selected_directory()
         old_id = old_selected.directory_id if old_selected is not None else None
+        old_key = old_selected.registry_key if old_selected is not None else None
         self._directories = tuple(records)
-        preserved = next((item for item in records if item.directory_id == old_id), None)
+        preserved = next((item for item in records if (
+            (old_key is not None and item.registry_key == old_key)
+            or (old_key is None and item.directory_id == old_id)
+        )), None)
         if preserved is not None:
             self._selected_directory_index = preserved.selection_index
         else:
             available = next((item for item in records if item.to_dict()["search_enabled"]), None)
             self._selected_directory_index = available.selection_index if available else 0
         if not records:
-            self._set_status("idle", "本次隔离会话没有可用的合成目录。")
+            self._set_status(
+                "idle",
+                "当前没有已登记本机目录。" if self.persistent_mode
+                else "本次隔离会话没有可用的合成目录。",
+            )
         elif self._selected_directory_index == 0:
-            self._set_status("permission_denied", "没有当前有效的合成目录搜索授权；未提交任务。")
+            self._set_status(
+                "permission_denied",
+                "没有当前有效的目录搜索授权；未提交任务。" if self.persistent_mode
+                else "没有当前有效的合成目录搜索授权；未提交任务。",
+            )
         elif self._lifecycle in {"idle", "permission_denied"}:
-            self._set_status("idle", "目录授权已刷新；输入条件不会自动搜索。")
+            self._set_status("idle", "目录状态已刷新；输入条件不会自动搜索。")
         return True
 
     def select_directory(self, selection_index: int) -> bool:
@@ -410,10 +554,360 @@ class FileSearchAdapter:
             return False
         self._invalidate("目录已切换；旧结果已清除。", cancel_active=True)
         self._selected_directory_index = selection_index
+        self._authorization_intent = None
         if not record.to_dict()["search_enabled"]:
             self._set_status("permission_denied", record.to_dict()["authorization_status"] + "；未提交搜索任务。")
         elif not self.busy:
             self._set_status("idle", "已选择" + record.label + "（" + record.to_dict()["scope_label"] + "）；点击搜索后才会读取元数据。")
+        return True
+
+    def register_directory(self, raw_path: str) -> bool:
+        self._assert_owner_thread()
+        if (self.directory_registry is None or self._closed or self.busy
+                or self._unresolved_directory_operation is not None):
+            return False
+        try:
+            candidate_path, candidate_identity = self.directory_registry.validate_candidate(raw_path)
+        except (OSError, ValueError, TypeError):
+            self._set_status("permission_denied", "无法安全登记此目录；请确认它是本机普通目录且身份可核验。")
+            return False
+        self._unresolved_directory_operation = {
+            "kind": "registration", "canonical_path": str(candidate_path),
+            "identity": candidate_identity,
+        }
+        try:
+            key = self.directory_registry.register(raw_path, recursive=True)
+            if not self.refresh_directories():
+                return False
+            record = next((item for item in self._directories if item.registry_key == key), None)
+            if record is None:
+                self._set_status("unknown", "目录已提交登记，但刷新结果无法核验；请只读复核。")
+                return False
+            self._selected_directory_index = record.selection_index
+            self._unresolved_directory_operation = None
+            self._set_status("idle", "目录已登记；尚未授予搜索或定位权限，也没有扫描目录内容。")
+            return True
+        except Exception:
+            self._set_status("unknown", "登记操作结果无法核验；请执行只读状态核验。")
+            return False
+
+    def request_permission_confirmation(self, permission: str) -> dict[str, object]:
+        self._assert_owner_thread()
+        if (self.directory_registry is None or self._closed or self.busy
+                or self._unresolved_directory_operation is not None):
+            return {}
+        if permission not in {"filesystem.search", "filesystem.open_directory"}:
+            self._set_status("permission_denied", "不支持此目录权限。")
+            return {}
+        selected = self._selected_directory()
+        if selected is None or not selected.registry_key:
+            self._set_status("permission_denied", "请先选择并登记本机目录。")
+            return {}
+        record = self.directory_registry.get(selected.registry_key)
+        if record is None:
+            self._set_status("permission_denied", "目录登记已失效；请刷新后重试。")
+            return {}
+        try:
+            self.directory_registry.validate_path_identity(record)
+            if not bool(record["active"]):
+                raise ValueError("directory inactive")
+            search_enabled, open_enabled, _ = self.directory_registry.permission_states(record)
+            if permission == "filesystem.search" and search_enabled:
+                self._set_status("idle", "该目录已具有搜索授权。")
+                return {}
+            if permission == "filesystem.open_directory":
+                if not search_enabled:
+                    self._set_status("permission_denied", "先单独授予搜索权限，才能为搜索结果授权定位。")
+                    return {}
+                if open_enabled:
+                    self._set_status("idle", "该目录已具有打开所在文件夹权限。")
+                    return {}
+        except (OSError, ValueError, TypeError):
+            self._set_status("permission_denied", "目录身份或状态已变化；没有创建授权确认。")
+            return {}
+        token = secrets.token_urlsafe(24)
+        intent = {
+            "token": token,
+            "permission": permission,
+            "directory_key": selected.registry_key,
+            "directory_label": selected.label,
+            "scope_label": selected.to_dict()["scope_label"],
+            "identity": record["identity"],
+            "generation": self._generation,
+            "selection_index": selected.selection_index,
+            "expires_at": time.monotonic() + 300.0,
+        }
+        self._authorization_intent = intent
+        return self.pending_authorization
+
+    def cancel_permission_confirmation(self, token: str) -> bool:
+        self._assert_owner_thread()
+        intent = self._authorization_intent
+        if (intent is None or type(token) is not str
+                or not secrets.compare_digest(token, str(intent["token"]))):
+            return False
+        self._authorization_intent = None
+        self._set_status("idle", "已取消目录授权；没有更改权限或扫描目录。")
+        return True
+
+    def confirm_permission(self, token: str) -> bool:
+        self._assert_owner_thread()
+        intent = self._authorization_intent
+        if (intent is None or type(token) is not str
+                or not secrets.compare_digest(token, str(intent["token"]))):
+            return False
+        self._authorization_intent = None
+        selected = self._selected_directory()
+        if (time.monotonic() > float(intent["expires_at"])
+                or int(intent["generation"]) != self._generation
+                or selected is None
+                or selected.selection_index != int(intent["selection_index"])
+                or selected.registry_key != intent["directory_key"]):
+            self._set_status("permission_denied", "目录授权确认已过期或目标已变化；请重新核对。")
+            return False
+        self._unresolved_directory_operation = {
+            "kind": "permission",
+            "directory_key": str(intent["directory_key"]),
+            "permission": str(intent["permission"]),
+            "expected": True,
+            "identity": intent["identity"],
+        }
+        try:
+            record = self.directory_registry.get(str(intent["directory_key"]))
+            if record is None:
+                raise ValueError("registration missing")
+            _path, identity = self.directory_registry.validate_record(record)
+            if identity != intent["identity"]:
+                raise ValueError("directory identity changed")
+            directory_id = self.directory_registry.grant(
+                str(intent["directory_key"]), str(intent["permission"]),
+            )
+            if directory_id <= 0:
+                raise ValueError("V1 registration was not returned")
+        except Exception:
+            self._set_status("unknown", "授权写入结果无法确认；权限状态被阻断，请刷新并只读核验。")
+            return False
+        key = selected.registry_key
+        if not self.refresh_directories():
+            self._set_status("unknown", "授权已提交但界面回读失败；请刷新目录状态，不要重复确认。")
+            return False
+        refreshed = next((item for item in self._directories if item.registry_key == key), None)
+        if refreshed is None or refreshed.directory_id != directory_id:
+            self._set_status("unknown", "授权提交后的目录身份无法一致回读；请只读核验。")
+            return False
+        self._selected_directory_index = refreshed.selection_index
+        self._unresolved_directory_operation = None
+        label = "搜索" if intent["permission"] == "filesystem.search" else "打开所在文件夹"
+        self._set_status("idle", f"已明确授予{label}权限；尚未搜索或打开任何目录。")
+        return True
+
+    @property
+    def has_unresolved_directory_operation(self) -> bool:
+        return self._unresolved_directory_operation is not None
+
+    def verify_directory_operation(self) -> bool:
+        """Read back an uncertain permission operation without replaying it."""
+        self._assert_owner_thread()
+        operation = self._unresolved_directory_operation
+        if operation is None or self.directory_registry is None or self.busy:
+            return False
+        try:
+            if operation.get("kind") == "registration":
+                # Registration changes only V2 metadata; a fresh read can
+                # establish whether its single row exists without replay.
+                records = self.directory_registry.records()
+                matches = [item for item in records if (
+                    os.path.normcase(str(item["canonical_path"]))
+                    == os.path.normcase(str(operation["canonical_path"]))
+                    and item["identity"] == operation["identity"]
+                )]
+                if len(matches) != 1:
+                    self._set_status("unknown", "只读核验未能唯一确认本次目录登记；仍保持阻断。")
+                    return False
+                self._unresolved_directory_operation = None
+                if not self.refresh_directories():
+                    self._unresolved_directory_operation = operation
+                    self._set_status("unknown", "登记事实存在，但目录列表仍无法回读。")
+                    return False
+                self._set_status("completed", "只读核验确认登记目录已保存；尚未授予搜索或定位权限。")
+                return True
+            record = self.directory_registry.get(str(operation["directory_key"]))
+            if record is None:
+                raise ValueError("registered directory missing")
+            path, identity = self.directory_registry.validate_path_identity(record)
+            expected_identity = operation.get("identity")
+            if expected_identity is not None and identity != expected_identity:
+                raise ValueError("directory identity changed")
+            if operation.get("kind") == "active":
+                if bool(record["active"]) != bool(operation["expected"]):
+                    raise ValueError("active state differs from requested state")
+                self._unresolved_directory_operation = None
+                if not self.refresh_directories():
+                    self._unresolved_directory_operation = operation
+                    self._set_status("unknown", "登记状态匹配，但目录列表回读失败。")
+                    return False
+                self._set_status("completed", "只读核验确认目录登记状态；没有改变权限。")
+                return True
+            v1_id = record.get("v1_directory_id")
+            if not isinstance(v1_id, int):
+                raise ValueError("V1 target binding has not been committed")
+            target = self.store.get_file_directory(v1_id)
+            if (target is None
+                    or os.path.normcase(str(target["canonical_path"])) != os.path.normcase(str(path))
+                    or self.directory_registry._identity_from_json(target["directory_identity_json"]) != identity):
+                raise ValueError("V1 directory fact does not match registration")
+            permission = str(operation["permission"])
+            skill_id = "file.search" if permission == "filesystem.search" else "filesystem.open_directory"
+            grant = self.store.file_directory_grant(v1_id, skill_id, permission)
+            enabled = bool(target["enabled"] and grant and grant["enabled"])
+            expected = bool(operation["expected"])
+            if enabled != expected:
+                self._set_status(
+                    "permission_denied" if not enabled else "unknown",
+                    "只读核验显示该权限未处于请求状态；未重复提交授权。"
+                    if not enabled else "权限事实与请求不一致；仍保持阻断。",
+                )
+                if not enabled:
+                    self._unresolved_directory_operation = None
+                    self.refresh_directories()
+                return False
+            self._unresolved_directory_operation = None
+            if not self.refresh_directories():
+                self._unresolved_directory_operation = operation
+                self._set_status("unknown", "权限事实已匹配，但目录列表回读失败；仍保持阻断。")
+                return False
+            matched = next((item for item in self._directories
+                            if item.registry_key == operation["directory_key"]), None)
+            if matched is None or matched.directory_id != v1_id:
+                self._unresolved_directory_operation = operation
+                self._set_status("unknown", "权限记录与登记目录无法关联；仍保持阻断。")
+                return False
+            self._selected_directory_index = matched.selection_index
+            self._set_status("completed", "只读核验确认了既有权限事实；没有重放授权操作。")
+            return True
+        except Exception:
+            self._set_status("unknown", "只读核验暂时无法确认权限事实；仍保持阻断。")
+            return False
+
+    def set_directory_active(self, selection_index: int, active: bool) -> bool:
+        self._assert_owner_thread()
+        if (self.directory_registry is None or type(active) is not bool
+                or self._unresolved_directory_operation is not None):
+            return False
+        selected = next((item for item in self._directories if item.selection_index == selection_index), None)
+        if selected is None or not selected.registry_key:
+            return False
+        current = self.directory_registry.get(selected.registry_key)
+        if current is None:
+            return False
+        self._unresolved_directory_operation = {
+            "kind": "active", "directory_key": selected.registry_key,
+            "expected": active, "identity": current["identity"],
+        }
+        try:
+            if not self.directory_registry.set_active(selected.registry_key, active):
+                return False
+            key = selected.registry_key
+            self.refresh_directories()
+            updated = next((item for item in self._directories if item.registry_key == key), None)
+            if updated is not None:
+                self._selected_directory_index = updated.selection_index
+            self._unresolved_directory_operation = None
+            self._set_status("idle", "目录已停用；原权限不会在重新启用时自动恢复。" if not active
+                             else "目录已启用登记；已有权限仍需重新核验或明确授予。")
+            return True
+        except Exception:
+            self._set_status("unknown", "目录状态变更无法确认；请刷新后只读核验。")
+            return False
+
+    def revoke_permission(self, permission: str) -> bool:
+        self._assert_owner_thread()
+        if permission not in {"filesystem.search", "filesystem.open_directory"}:
+            return False
+        selected = self._selected_directory()
+        if (self.directory_registry is None or selected is None or not selected.registry_key
+                or self._unresolved_directory_operation is not None):
+            return False
+        registered = self.directory_registry.get(selected.registry_key)
+        if registered is None:
+            return False
+        self._unresolved_directory_operation = {
+            "kind": "permission",
+            "directory_key": selected.registry_key,
+            "permission": permission,
+            "expected": False,
+            "identity": registered["identity"],
+        }
+        try:
+            if not self.directory_registry.revoke(selected.registry_key, permission):
+                raise ValueError("permission revocation was not applied")
+            key = selected.registry_key
+            if not self.refresh_directories():
+                return False
+            updated = next((item for item in self._directories if item.registry_key == key), None)
+            if updated is not None:
+                self._selected_directory_index = updated.selection_index
+            self._unresolved_directory_operation = None
+            self._set_status("idle", "目录权限已撤销；历史记录保留，旧搜索结果已失效。")
+            return True
+        except Exception:
+            self._set_status("unknown", "撤销结果无法确认；请刷新并只读核验，不要重复执行。")
+            return False
+
+    def open_result_location(self, location_key: str) -> bool:
+        self._assert_owner_thread()
+        if (self.directory_registry is None or type(location_key) is not str
+                or self._unresolved_directory_operation is not None):
+            return False
+        record = self._selected_files.get(location_key)
+        selected = self._selected_directory()
+        if (record is None or selected is None or record.generation != self._generation
+                or record.directory_id != selected.directory_id
+                or record.directory_key != selected.registry_key or record.directory_key is None):
+            self._set_status("permission_denied", "搜索结果已失效；请重新搜索后再定位。")
+            return False
+        try:
+            registered = self.directory_registry.get(record.directory_key)
+            if registered is None:
+                raise PermissionDenied("directory registration missing")
+            root, root_identity = self.directory_registry.validate_record(registered)
+            search_enabled, open_enabled, _ = self.directory_registry.permission_states(registered)
+            if not search_enabled:
+                raise PermissionDenied("search grant revoked")
+            if not open_enabled:
+                self._set_status("permission_denied", "打开所在文件夹需要单独授权；尚未打开任何文件夹。")
+                return False
+            if (root_identity != directory_identity(root)
+                    or directory_identity(record.source_path.parent) != record.parent_identity
+                    or file_identity(record.source_path) != record.identity):
+                raise PermissionDenied("selected item identity changed")
+
+            @contextmanager
+            def open_grant_guard(expected_root: Path, candidate: Path):
+                checked_root, _recursive = self.tasks.permissions.check_file_directory(
+                    "filesystem.open_directory", record.directory_id, "filesystem.open_directory",
+                )
+                if (os.path.normcase(str(checked_root.resolve(strict=True))) != os.path.normcase(str(root))
+                        or directory_identity(checked_root) != root_identity
+                        or directory_identity(candidate.parent) != record.parent_identity
+                        or file_identity(candidate) != record.identity):
+                    raise PermissionDenied("directory or file identity changed")
+                yield
+
+            self.tasks.open_file_containing_directory(
+                record.directory_id, str(record.source_path), expected_identity=record.identity,
+                second_layer_guard=open_grant_guard,
+            )
+        except PermissionDenied:
+            self._set_status("permission_denied", "V1 权限或文件身份复核拒绝定位；没有报告为已打开。")
+            return False
+        except (OSError, ValueError, TypeError):
+            self._set_status("failed", "Windows 未能打开所在文件夹，或目标已变化；请重新搜索。")
+            return False
+        except Exception:
+            self._set_status("unknown", "定位调用结果无法核实；未自动重试。")
+            return False
+        self._set_status("completed", "V1 已核验授权与文件身份，并请求 Windows 打开所在文件夹。")
         return True
 
     def update_keyword(self, value: str) -> None:
@@ -481,19 +975,29 @@ class FileSearchAdapter:
             return False
         selected = self._selected_directory()
         if selected is None:
-            self._set_status("permission_denied", "请先选择本次会话的合成目录。")
+            self._set_status("permission_denied", "请先选择已登记且具有有效授权的目录。")
             return False
         try:
             checked_root, recursive = self.tasks.permissions.check_file_directory(
                 "file.search", selected.directory_id, "filesystem.search",
             )
             current = self.store.get_file_directory(selected.directory_id)
-            if (
+            common_match = (
                 current is None
                 or not bool(current["enabled"])
                 or os.path.normcase(str(current["canonical_path"])) != os.path.normcase(selected.canonical_path)
-                or not self._is_within_root(checked_root.resolve(strict=True), self.isolated_root)
-            ):
+            )
+            if self.directory_registry is not None:
+                registered = self.directory_registry.get(str(selected.registry_key)) if selected.registry_key else None
+                if registered is None:
+                    raise PermissionDenied("登记目录不存在")
+                registered_root, identity = self.directory_registry.validate_record(registered)
+                search_enabled, _open_enabled, _directory_enabled = self.directory_registry.permission_states(registered)
+                if (common_match or not search_enabled or identity != directory_identity(checked_root)
+                        or os.path.normcase(str(registered_root)) != os.path.normcase(selected.canonical_path)
+                        or os.path.normcase(str(checked_root.resolve(strict=True))) != os.path.normcase(str(registered_root))):
+                    raise PermissionDenied("目录授权或身份发生变化")
+            elif common_match or not self._is_within_root(checked_root.resolve(strict=True), self.isolated_root):
                 raise PermissionDenied("授权目录身份已变化")
         except (PermissionDenied, OSError, ValueError, TypeError):
             self.refresh_directories()
@@ -598,6 +1102,19 @@ class FileSearchAdapter:
         ):
             return False
         try:
+            if selected.registry_key is not None and self.directory_registry is not None:
+                registered = self.directory_registry.get(selected.registry_key)
+                if registered is None:
+                    return False
+                registered_root, _identity = self.directory_registry.validate_record(registered)
+                search_enabled, _open_enabled, _directory_enabled = self.directory_registry.permission_states(registered)
+                if (not search_enabled or selected.directory_id <= 0
+                        or os.path.normcase(str(registered_root)) != os.path.normcase(selected.canonical_path)):
+                    return False
+                root, _ = self.tasks.permissions.check_file_directory(
+                    "file.search", selected.directory_id, "filesystem.search",
+                )
+                return os.path.normcase(str(root.resolve(strict=True))) == os.path.normcase(str(registered_root))
             current = self.store.get_file_directory(selected.directory_id)
             if (
                 current is None
@@ -608,6 +1125,18 @@ class FileSearchAdapter:
             root, _ = self.tasks.permissions.check_file_directory(
                 "file.search", selected.directory_id, "filesystem.search",
             )
+            if self.directory_registry is not None:
+                registered = self.directory_registry.get(str(selected.registry_key)) if selected.registry_key else None
+                if registered is None:
+                    return False
+                registered_root, identity = self.directory_registry.validate_record(registered)
+                search_enabled, _open_enabled, _directory_enabled = self.directory_registry.permission_states(registered)
+                return bool(
+                    search_enabled
+                    and identity == directory_identity(root)
+                    and os.path.normcase(str(root.resolve(strict=True))) == os.path.normcase(str(registered_root))
+                    and os.path.normcase(str(registered_root)) == os.path.normcase(selected.canonical_path)
+                )
             return self._is_within_root(root.resolve(strict=True), self.isolated_root)
         except (PermissionDenied, OSError, ValueError, TypeError):
             return False
@@ -821,14 +1350,18 @@ class FileSearchAdapter:
             "selectable": bool(selected.to_dict()["rename_preview_enabled"]),
             "selected": False,
         }
-        if selected.to_dict()["rename_preview_enabled"]:
+        if selected.to_dict()["rename_preview_enabled"] or selected.registered:
             safe_source = validate_file_in_directory(root, candidate)
             key = secrets.token_urlsafe(18)
             self._selected_files[key] = _SelectedFile(
                 key, generation, directory_id, safe_source,
                 file_identity(safe_source), directory_identity(safe_source.parent),
+                selected.registry_key,
             )
-            result["selection_key"] = key
+            if selected.to_dict()["rename_preview_enabled"]:
+                result["selection_key"] = key
+            if selected.registered:
+                result["location_key"] = key
         return result
 
     def toggle_result_selection(self, selection_key: str, selected: bool) -> bool:
@@ -867,3 +1400,4 @@ class FileSearchAdapter:
         self._future = None
         self._cancel_event = None
         self._context = None
+

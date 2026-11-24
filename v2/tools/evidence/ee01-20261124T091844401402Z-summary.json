@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261124T091844401402Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "verify",
+  "scope": "product_realuse04",
+  "status": "VERIFIED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": null,
+  "counts": {},
+  "collected_node_count": 9,
+  "durations_seconds": {
+    "collection": 1.188
+  },
+  "exit_code": 0,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_product_realuse04.py::test_persistent_mode_requires_isolated_user_app_mode_and_is_exclusive",
+      "v2/app/tests/test_product_realuse04.py::test_persistent_workspace_survives_close_and_reopen_without_seeding_duplicates",
+      "v2/app/tests/test_product_realuse04.py::test_two_registered_apps_and_permissions_are_rehydrated_and_identity_is_rechecked",
+      "v2/app/tests/test_product_realuse04.py::test_independent_process_reopens_two_app_workspace_without_starting_targets",
+      "v2/app/tests/test_product_realuse04.py::test_corrupt_or_unsupported_database_is_preserved_and_refused_before_open",
+      "v2/app/tests/test_product_realuse04.py::test_persistent_root_rejects_traversal_and_reparse_components",
+      "v2/app/tests/test_product_realuse04.py::test_persisted_unresolved_workspace_run_blocks_new_preview_without_replay",
+      "v2/app/tests/test_product_realuse04.py::test_existing_temporary_user_app_lab_still_removes_its_root_on_close",
+      "v2/app/tests/test_product_realuse04.py::test_reopened_workspace_requires_fresh_v1_preview_and_authorization_to_launch_fixed_test_apps"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_product_realuse04.py": "cb3b6f8dfefbc54482bdd06854d41716148ddf1de2a1d59efe16652111dc406b",
+      "v2/app/main.py": "8fc6c8cb75b72fa80e000a4bdb1eec039683a5a721d8ee464401557f4cc2d78d",
+      "v2/app/shell_bridge.py": "89083c5c73dcffefb7e77a04903a3918113efc8ca4ce7c41d2619517e19b699d",
+      "v2/app/workspace_core_bridge.py": "8820530a2d978797853901f9cff210ad2e5564beaf2d3dc19013a2e0f425e645",
+      "v2/app/domain/persistent_app_workspace.py": "152f354142c7449fe0e475246724c11af4b714997de92b7d9ab8990ad7d14885",
+      "v2/app/domain/user_application_workspace_lab.py": "61bc51aadeb8bdc7742042aa508e6a9cee5375a65a0730782b1f844692468631",
+      "v2/app/domain/workspace_execution_lab.py": "57ee687c3c6630e9205ca5c34d4914649a7f49f3e9e28fbbf42ac5c894c139f7",
+      "v2/app/domain/workspace_core.py": "fdbc10c0ad72fcfc5c5081c133e5d6bca6cde61ba2ca88529227cd525cb508e4",
+      "v2/app/domain/plan_preview.py": "a6d7bfbe1b3e4673b84cfcce375861c62ac564173bcd89c0e2314813f3a99a85",
+      "v2/app/domain/workspace_history.py": "53b3730fee6397e046a9b06f421bc9b8fbf07fdb778595116f18423de6f227ea",
+      "v2/app/domain/workspace_coordination.py": "518823582dc2378be8790bf994f07a15a220b16ece420bb76f3e7c01eedebbe8",
+      "v2/app/qml/pages/WorkspaceCorePage.qml": "e413a266824f1ff93d9f9dd8c23cdfdc7ed2fdd4807311c995df13f9df14a901",
+      "v2/app/evidence/knowledge_core02_children/product_realuse04_reopen.py": "392950e1da5c3d813ffb64ce1467f872059502c81019858b9bb80db57614f556",
+      "src/super_brain/automation.py": "03002b59d53973e549216c5cc062d06b0a8f40aa40c53a55ba91b04b173f9349",
+      "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
+      "src/super_brain/tasking.py": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "src/super_brain/applications.py": "7f0186a2178571b08deb1f5e325fa0e67c29ab280f1e35923ca022a6a3816e4d",
+      "src/super_brain/permissions.py": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "src/super_brain/launcher.py": "98c29c63dde973ea0830cf29e4abb1b0ae1277a2deda874a40ef47669e0c88ec",
+      "src/super_brain/coordination.py": "a4b3d2f2184c5c5ab7b8d125215e9bde0e114bb6b8e5c2e0a74d797039210d5e",
+      "src/super_brain/worker_lock.py": "63cf12392b625312385efa1d9a27d280ff49cd2b4ae38dc614e7654f21da866a",
+      "v2/tools/test_runner.py": "d32d83dda65eb0280af801ce7783c84b60ef3ceffb1cf697347ad57d52afb1d0"
+    },
+    "safety_plugin_sha256": "fed80d0487a43129692008203b9562d3e92f5891e310ae9d18ef56a599f9a496",
+    "runner_sha256_canonical": "d32d83dda65eb0280af801ce7783c84b60ef3ceffb1cf697347ad57d52afb1d0"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261124T091844401402Z-collect.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0
+}
+
