@@ -296,6 +296,34 @@ class PersonalSkillLabAdapter:
         return [dict(row) for row in self._cards]
 
     @property
+    def favorite_targets(self) -> list[dict[str, object]]:
+        """Internal stable-ID view used by FavoritesBridge; not a QML card DTO."""
+        result: list[dict[str, object]] = []
+        for row in self._cards:
+            ref = self._card_token_to_ref.get(str(row.get("token", "")))
+            if ref is None:
+                continue
+            card_id, version = ref
+            result.append({
+                "target_id": str(card_id), "name": str(row.get("name", "个人技能卡")),
+                "version": int(version), "enabled": bool(row.get("enabled", False)),
+                "available": bool(row.get("available", False)),
+            })
+        return result
+
+    def select_by_stable_id(self, card_id: str) -> bool:
+        expected = str(card_id)
+        row = next((item for item in self.favorite_targets
+                    if item["target_id"] == expected), None)
+        if row is None or not row["available"]:
+            self._status = "收藏技能卡已不存在或当前不可用；没有选择。"
+            return False
+        token = next((str(item["token"]) for item in self._cards
+                      if self._card_token_to_ref.get(str(item.get("token", "")))
+                      == (expected, int(row["version"]))), "")
+        return bool(token and self.select_card(token))
+
+    @property
     def target_choices(self) -> list[dict[str, object]]:
         return [dict(row) for row in self._targets]
 
@@ -2025,3 +2053,4 @@ class PersonalSkillLabAdapter:
             self._state = "unknown"
             self._status = "工作流原操作的独立只读回读失败；原状态仍未知，所有写入继续阻断。"
             return False
+

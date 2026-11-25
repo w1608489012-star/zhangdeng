@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261125T014600495867Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "run",
+  "scope": "product_realuse10",
+  "status": "FAIL",
+  "execution_status": "FAIL",
+  "failure_phase": "execution",
+  "counts": {
+    "passed": 7,
+    "failed": 3,
+    "skipped": 0,
+    "error": 0,
+    "xfailed": 0,
+    "xpassed": 0
+  },
+  "collected_node_count": 10,
+  "durations_seconds": {
+    "collection": 0.922,
+    "execution": 2.594
+  },
+  "exit_code": 1,
+  "skip_reasons": [],
+  "failure_nodes": [
+    "v2/app/tests/test_product_realuse10.py::test_favorites_persist_reorder_rename_and_keep_full_ids_inside_python",
+    "v2/app/tests/test_product_realuse10.py::test_quick_command_non_workspace_selection_routes_only_to_reviewed_page",
+    "v2/app/tests/test_product_realuse10.py::test_unreviewed_quick_command_has_no_route_or_business_side_effect"
+  ],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_product_realuse10.py::test_shortcut_preferences_validate_persist_and_restore_only_app_local_values",
+      "v2/app/tests/test_product_realuse10.py::test_shortcut_save_failure_keeps_last_applied_binding_and_corrupt_data_is_not_overwritten",
+      "v2/app/tests/test_product_realuse10.py::test_settings_qml_explicitly_saves_shortcuts_and_updates_session_service",
+      "v2/app/tests/test_product_realuse10.py::test_favorites_persist_reorder_rename_and_keep_full_ids_inside_python",
+      "v2/app/tests/test_product_realuse10.py::test_favorites_qml_uses_persistent_store_and_exposes_only_opaque_target_tokens",
+      "v2/app/tests/test_product_realuse10.py::test_clipboard_bridge_requires_explicit_snapshot_and_rejects_stale_copy_or_clear",
+      "v2/app/tests/test_product_realuse10.py::test_clipboard_qml_clear_requires_second_confirmation_and_copy_is_explicit",
+      "v2/app/tests/test_product_realuse10.py::test_quick_command_non_workspace_selection_routes_only_to_reviewed_page",
+      "v2/app/tests/test_product_realuse10.py::test_unreviewed_quick_command_has_no_route_or_business_side_effect",
+      "v2/app/tests/test_product_realuse10.py::test_main_wires_persistent_favorites_and_keeps_private_data_boundaries_explicit"
+    ],
+    "run": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "-q",
+      "-ra",
+      "v2/app/tests/test_product_realuse10.py::test_shortcut_preferences_validate_persist_and_restore_only_app_local_values",
+      "v2/app/tests/test_product_realuse10.py::test_shortcut_save_failure_keeps_last_applied_binding_and_corrupt_data_is_not_overwritten",
+      "v2/app/tests/test_product_realuse10.py::test_settings_qml_explicitly_saves_shortcuts_and_updates_session_service",
+      "v2/app/tests/test_product_realuse10.py::test_favorites_persist_reorder_rename_and_keep_full_ids_inside_python",
+      "v2/app/tests/test_product_realuse10.py::test_favorites_qml_uses_persistent_store_and_exposes_only_opaque_target_tokens",
+      "v2/app/tests/test_product_realuse10.py::test_clipboard_bridge_requires_explicit_snapshot_and_rejects_stale_copy_or_clear",
+      "v2/app/tests/test_product_realuse10.py::test_clipboard_qml_clear_requires_second_confirmation_and_copy_is_explicit",
+      "v2/app/tests/test_product_realuse10.py::test_quick_command_non_workspace_selection_routes_only_to_reviewed_page",
+      "v2/app/tests/test_product_realuse10.py::test_unreviewed_quick_command_has_no_route_or_business_side_effect",
+      "v2/app/tests/test_product_realuse10.py::test_main_wires_persistent_favorites_and_keeps_private_data_boundaries_explicit"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_product_realuse10.py": "73d22bfa3ec2b071c7dc6b678086c1a288880d3220aa0396a3709d0458e6f2a0",
+      "v2/app/domain/settings_preferences.py": "5a5e601515ef630ce6ce9cf9ebdbbaf8bb96036919d9fd1d2968d0214072d65d",
+      "v2/app/domain/favorites.py": "29f783626f1334473e921e4740f7ca478f774db00fc5362634f0b67e66f68b92",
+      "v2/app/domain/personal_skill_lab.py": "77d60a02d9ae21341842ca93c1c616c24230ec6e6e507862a221a5eddf926e47",
+      "v2/app/personal_skill_bridge.py": "64afa0084a532c26230a7cfabb3dd7c94bd11eebbe0c1e4cb0b7991684e5faf1",
+      "v2/app/clipboard_read_bridge.py": "a7bde7ded5286bb7762502f295f6cdbeb91f60970df3c3b497c34a5cfaebf96a",
+      "v2/app/command_nav_bridge.py": "aa46ff22031d92a66f4dd73c0422be35b034115d8db514d7c0c3ea301184e12f",
+      "v2/app/domain/command_navigation.py": "5f94a4c1f44fff305021a95c127762bcf2d64f36f8b2d8ef4a46db70be09c9bc",
+      "v2/app/domain/workspace_state.py": "43dc51b46c4c516ce5414087387da49322292b6f784bee1e42b96689ad2513e6",
+      "v2/app/workspace_core_bridge.py": "8820530a2d978797853901f9cff210ad2e5564beaf2d3dc19013a2e0f425e645",
+      "v2/app/shell_bridge.py": "a56236be819c030df1ab1e64d435c08ab52abfd77cf4d3b8b01a2da8149317ae",
+      "v2/app/main.py": "e56adbe4ce7e759ab3d2051192e2c26c24f722a0d57fa775c1bb9ddcaf4ea931",
+      "v2/app/qml/App.qml": "c28d603ac48af764b052ecd229a038478c785a725152481c4e053d1c43467d01",
+      "v2/app/qml/pages/SettingsPage.qml": "0a0e54053e466972b7add352f0f0ea20b869c466c9ce05b853b62760e4502350",
+      "v2/app/qml/pages/FavoritesPage.qml": "fe6efc1cb000b14b270ec5deeaca28b0231e5e1ddd06c18930a28f0aece0a8a2",
+      "v2/app/qml/pages/ClipboardPage.qml": "6b86bb87a8e116fc7a88b256ee10304a5aee5ea6535972a193d699c3111a75d5",
+      "v2/app/qml/pages/FeatureCatalog.js": "a8c282a84c0797735542e2ee895d926f04c4097effaaff65b61f508b792a643a",
+      "v2/app/qml/pages/HomePage.qml": "d4fda79a931acbc83fd9b4a81f850d5d71511a964ba57928c0b2d0597d1ebd1f",
+      "src/super_brain/clipboard.py": "c65c156f3bcbb9b280ebe203b0cdf590e0394ab0bbba7ed711af0e23b6ba7b3b",
+      "src/super_brain/quick_commands.py": "2694aa004b1ca8ccac1e39cfada00941f57e1651f940ed3de2e1554ababd2548"
+    },
+    "safety_plugin_sha256": "fed80d0487a43129692008203b9562d3e92f5891e310ae9d18ef56a599f9a496",
+    "runner_sha256_canonical": "b61887a1c867b8ebb13cf24e8fe6255b713983f673ed277e132c44f3f937f5bb"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261125T014600495867Z-collect.log",
+    "run_log": "v2/tools/evidence/ee01-20261125T014600495867Z-run.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0,
+  "accounted_node_count": 10,
+  "duration_seconds": 2.594
+}
+

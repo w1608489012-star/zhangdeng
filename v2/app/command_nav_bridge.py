@@ -15,6 +15,30 @@ if TYPE_CHECKING:
 class CommandNavigationBridge(QObject):
     changed = Signal()
 
+    # Reviewed page routes only. These IDs locate a page; they never call a
+    # business service or consume execution permission.
+    _PAGE_ROUTES = {
+        "skill.app.launch": "apps",
+        "skill.directory.open": "files",
+        "skill.workspace.launch": "workspace",
+        "skill.desktop.window.switch": "running-windows",
+        "skill.file.search": "files",
+        "skill.file.rename": "files",
+        "skill.automation.rules": "automation",
+        "skill.workflow.engine": "workflow-center",
+        "skill.clipboard.transform_text": "clipboard",
+        "quick.personal.knowledge": "personal-knowledge",
+        "quick.personal.skills": "personal-skills",
+        "quick.device.profile": "device",
+        "quick.device.trends": "device",
+        "quick.diagnostics": "device",
+        "quick.device.records": "device",
+        "quick.coordination": "coordination",
+        "quick.task.logs": "apps",
+        "quick.skills": "skills-catalog",
+        "quick.scenarios": "coordination",
+    }
+
     def __init__(
         self,
         navigator: CommandNavigation | None = None,
@@ -31,6 +55,7 @@ class CommandNavigationBridge(QObject):
         self._return_available = False
         self._blocked_navigation_action = ""
         self._source_route = "home"
+        self._status_override: str | None = None
         self._status = (
             "输入关键词，在已审核的本地命令目录中查找。"
             if navigator is not None
@@ -89,7 +114,11 @@ class CommandNavigationBridge(QObject):
 
     @Property(str, notify=changed)
     def status(self) -> str:
-        return self.navigator.status if self.navigator is not None else self._status
+        if self.navigator is None:
+            return self._status
+        if self._status_override is not None:
+            return self._status_override
+        return getattr(self.navigator, "status", "") or self._status
 
     @Property(str, notify=changed)
     def catalogNotice(self) -> str:
@@ -97,6 +126,7 @@ class CommandNavigationBridge(QObject):
 
     @Slot(str)
     def openPalette(self, source_route: str) -> None:
+        self._status_override = None
         self._source_route = source_route
         self._restore_focus = True
         if self.navigator is None:
@@ -112,18 +142,21 @@ class CommandNavigationBridge(QObject):
 
     @Slot(str)
     def updateQuery(self, query: str) -> None:
+        self._status_override = None
         if self.navigator is not None:
             self.navigator.search(query)
             self.changed.emit()
 
     @Slot(int)
     def selectResult(self, index: int) -> None:
+        self._status_override = None
         if self.navigator is not None:
             self.navigator.select_index(index)
             self.changed.emit()
 
     @Slot(int)
     def moveSelection(self, offset: int) -> None:
+        self._status_override = None
         if self.navigator is not None:
             self.navigator.move_selection(offset)
             self.changed.emit()
@@ -141,6 +174,27 @@ class CommandNavigationBridge(QObject):
             self._blocked_navigation_action = "select"
             self.changed.emit()
             return
+        if selected is not None and not selected.is_workspace:
+            route = self._PAGE_ROUTES.get(selected.command_id)
+            if route is None:
+                self._status_override = "该目录命令没有审核过的页面入口；没有执行或导航。"
+                self.changed.emit()
+                return
+            if self.shell is None or not self.shell.navigate(route):
+                self._status_override = "页面导航被现有安全守卫阻止；没有调用业务服务。"
+                self._blocked_navigation_action = ""
+                self.changed.emit()
+                return
+            state = selected.to_dict().get("availability", "功能状态暂不可用")
+            self._status_override = (
+                f"已定位到“{selected.name}”页面。{state}；本次只导航，没有执行命令或改变权限。"
+            )
+            self._return_available = True
+            self._palette_open = False
+            self._restore_focus = False
+            self.changed.emit()
+            return
+        self._status_override = None
         self._blocked_navigation_action = ""
         decision = self.navigator.confirm_selection()
         if decision.navigated:
@@ -175,6 +229,7 @@ class CommandNavigationBridge(QObject):
             self.changed.emit()
             return
         self.navigator.open_palette(route)
+        self._status_override = None
         self._source_route = self.navigator.source_route
         self._palette_open = True
         self._restore_focus = False
@@ -202,3 +257,4 @@ class CommandNavigationBridge(QObject):
         if self._blocked_navigation_action:
             self._blocked_navigation_action = ""
             self.changed.emit()
+

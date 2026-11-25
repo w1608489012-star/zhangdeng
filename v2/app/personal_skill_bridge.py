@@ -55,6 +55,25 @@ class PersonalSkillBridge(QObject):
     def cards(self) -> list[dict[str, object]]:
         return self._adapter.cards if self._adapter else []
 
+    @property
+    def favoriteTargets(self) -> list[dict[str, object]]:
+        """Python-side stable identity view consumed only by FavoritesBridge."""
+        return self._adapter.favorite_targets if self._adapter else []
+
+    def selectByStableId(self, card_id: str) -> bool:
+        if not self._adapter or self._bridge_error:
+            return False
+        try:
+            selected = bool(self._adapter.select_by_stable_id(str(card_id)))
+            if selected:
+                self.changed.emit()
+            return selected
+        except Exception:
+            self._bridge_error = True
+            self._status = "个人技能状态无法安全核验；没有选择收藏目标。"
+            self.changed.emit()
+            return False
+
     @Property("QVariantList", notify=changed)
     def targetChoices(self) -> list[dict[str, object]]:
         return self._adapter.target_choices if self._adapter else []
@@ -231,3 +250,4 @@ class PersonalSkillBridge(QObject):
             self._bridge_error = True
             self._status = "技能卡状态无法安全读取；本次操作已阻止，请刷新复核。"
             return False
+

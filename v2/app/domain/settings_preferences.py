@@ -19,6 +19,132 @@ VALID_THEMES = frozenset({"light", "dark"})
 VALID_DENSITIES = frozenset({"standard", "compact"})
 PREFERENCE_FILENAME = "preferences.json"
 PREFERENCE_DIRECTORY = "ZhangdengV2-Lab"
+SHORTCUT_FILENAME = "shortcuts.json"
+SHORTCUT_SCHEMA_VERSION = 1
+DEFAULT_OPEN_SHORTCUT = "Ctrl+K"
+DEFAULT_CLOSE_SHORTCUT = "Escape"
+MAX_SHORTCUT_BYTES = 1024
+
+
+def normalize_app_shortcut(value: object, *, action: str) -> str | None:
+    """Accept a narrow, app-local single-stroke shortcut vocabulary."""
+    if action not in {"open_palette", "close_palette"} or not isinstance(value, str):
+        return None
+    parts = [part.strip().lower() for part in value.split("+")]
+    if not parts or any(not part for part in parts):
+        return None
+    key_aliases = {"esc": "Escape", "escape": "Escape", "space": "Space",
+                   "enter": "Enter", "tab": "Tab", "backspace": "Backspace",
+                   "delete": "Delete"}
+    modifiers = {"ctrl": "Ctrl", "control": "Ctrl", "alt": "Alt", "shift": "Shift"}
+    key_part = parts[-1]
+    modifier_parts = parts[:-1]
+    if any(part not in modifiers for part in modifier_parts):
+        return None
+    canonical_modifiers = [modifiers[part] for part in modifier_parts]
+    if len(set(canonical_modifiers)) != len(canonical_modifiers):
+        return None
+    key: str | None = key_aliases.get(key_part)
+    if key is None and len(key_part) == 1 and key_part.isascii() and key_part.isalnum():
+        key = key_part.upper()
+    if key is None and key_part.startswith("f") and key_part[1:].isdigit():
+        number = int(key_part[1:])
+        if 1 <= number <= 12:
+            key = f"F{number}"
+    if key is None:
+        return None
+    if key == "Escape" and not canonical_modifiers and action == "close_palette":
+        return key
+    # Bare typing keys must remain available to forms; app shortcuts require Ctrl/Alt.
+    if not ({"Ctrl", "Alt"} & set(canonical_modifiers)):
+        return None
+    if key == "F4" and "Alt" in canonical_modifiers:
+        return None
+    canonical = "+".join([*canonical_modifiers, key])
+    reserved = {"Ctrl+C", "Ctrl+V", "Ctrl+X", "Ctrl+A", "Ctrl+Z", "Ctrl+Y",
+                "Ctrl+S", "Ctrl+P", "Ctrl+W", "Ctrl+Q", "Ctrl+N", "Ctrl+O",
+                "Ctrl+F", "Alt+F4", "Ctrl+Alt+Delete"}
+    if canonical in reserved:
+        return None
+    return canonical
+
+
+class ShortcutPreferenceStore:
+    """Separate, bounded JSON file for app-window shortcuts; never registers OS hotkeys."""
+
+    def __init__(self, root_dir: Path | str | None):
+        self.root_dir = Path(root_dir) if root_dir is not None else None
+        self.path = self.root_dir / SHORTCUT_FILENAME if self.root_dir is not None else None
+        self.status_code = "missing"
+
+    def load(self) -> tuple[str, str, str]:
+        if self.path is None:
+            self.status_code = "path_unavailable"
+            return DEFAULT_OPEN_SHORTCUT, DEFAULT_CLOSE_SHORTCUT, self.status_code
+        try:
+            with self.path.open("rb") as stream:
+                raw = stream.read(MAX_SHORTCUT_BYTES + 1)
+        except FileNotFoundError:
+            self.status_code = "missing"
+            return DEFAULT_OPEN_SHORTCUT, DEFAULT_CLOSE_SHORTCUT, self.status_code
+        except OSError:
+            self.status_code = "unreadable"
+            return DEFAULT_OPEN_SHORTCUT, DEFAULT_CLOSE_SHORTCUT, self.status_code
+        if len(raw) > MAX_SHORTCUT_BYTES:
+            self.status_code = "too_large"
+            return DEFAULT_OPEN_SHORTCUT, DEFAULT_CLOSE_SHORTCUT, self.status_code
+        try:
+            document = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object)
+        except (UnicodeDecodeError, json.JSONDecodeError, _DuplicateKeyError):
+            self.status_code = "corrupt"
+            return DEFAULT_OPEN_SHORTCUT, DEFAULT_CLOSE_SHORTCUT, self.status_code
+        if not isinstance(document, dict) or set(document) != {
+            "schema_version", "open_palette", "close_palette"
+        } or type(document.get("schema_version")) is not int or document["schema_version"] != SHORTCUT_SCHEMA_VERSION:
+            self.status_code = "invalid_fields"
+            return DEFAULT_OPEN_SHORTCUT, DEFAULT_CLOSE_SHORTCUT, self.status_code
+        opened = normalize_app_shortcut(document["open_palette"], action="open_palette")
+        closed = normalize_app_shortcut(document["close_palette"], action="close_palette")
+        if opened is None or closed is None or opened.casefold() == closed.casefold():
+            self.status_code = "invalid_fields"
+            return DEFAULT_OPEN_SHORTCUT, DEFAULT_CLOSE_SHORTCUT, self.status_code
+        self.status_code = "loaded"
+        return opened, closed, self.status_code
+
+    def save(self, open_palette: str, close_palette: str) -> tuple[bool, str, str, str]:
+        opened = normalize_app_shortcut(open_palette, action="open_palette")
+        closed = normalize_app_shortcut(close_palette, action="close_palette")
+        if opened is None or closed is None or opened.casefold() == closed.casefold():
+            return False, open_palette, close_palette, "invalid_fields"
+        if self.path is None or self.root_dir is None:
+            return False, opened, closed, "path_unavailable"
+        raw = (json.dumps({"schema_version": SHORTCUT_SCHEMA_VERSION,
+                           "open_palette": opened, "close_palette": closed},
+                          ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+        if len(raw) > MAX_SHORTCUT_BYTES:
+            return False, opened, closed, "too_large"
+        temporary: str | None = None
+        try:
+            self.root_dir.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(mode="wb", dir=self.root_dir,
+                    prefix=".shortcuts-", suffix=".tmp", delete=False) as stream:
+                temporary = stream.name
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, self.path)
+            temporary = None
+            self.status_code = "saved"
+            return True, opened, closed, self.status_code
+        except OSError:
+            self.status_code = "save_failed"
+            return False, opened, closed, self.status_code
+        finally:
+            if temporary is not None:
+                try:
+                    Path(temporary).unlink(missing_ok=True)
+                except OSError:
+                    pass
 
 
 @dataclass(frozen=True)
@@ -172,6 +298,7 @@ class SettingsPreferenceService(QObject):
     themeChanged = Signal(str)
     densityChanged = Signal(str)
     storageChanged = Signal()
+    shortcutsChanged = Signal()
 
     def __init__(
         self,
@@ -184,6 +311,9 @@ class SettingsPreferenceService(QObject):
         self._theme = loaded.theme
         self._density = loaded.density
         self._status_code = loaded.status_code
+        self.shortcut_store = ShortcutPreferenceStore(self.store.root_dir)
+        (self._open_palette_shortcut, self._close_palette_shortcut,
+         self._shortcut_status_code) = self.shortcut_store.load()
 
     @Property(str, notify=themeChanged)
     def theme(self) -> str:
@@ -192,6 +322,28 @@ class SettingsPreferenceService(QObject):
     @Property(str, notify=densityChanged)
     def density(self) -> str:
         return self._density
+
+    @Property(str, notify=shortcutsChanged)
+    def openPaletteShortcut(self) -> str:
+        return self._open_palette_shortcut
+
+    @Property(str, notify=shortcutsChanged)
+    def closePaletteShortcut(self) -> str:
+        return self._close_palette_shortcut
+
+    @Property(str, notify=shortcutsChanged)
+    def shortcutStatus(self) -> str:
+        return {
+            "missing": "快捷键文件尚不存在；当前使用应用内默认组合。",
+            "loaded": "已读取 V2 专属应用内快捷键；不注册系统全局热键。",
+            "saved": "快捷键已保存并应用于当前掌灯窗口。",
+            "path_unavailable": "快捷键目录不可用；当前窗口组合未更改。",
+            "unreadable": "快捷键文件无法读取；使用安全默认值。",
+            "corrupt": "快捷键文件损坏；使用安全默认值并保留原文件。",
+            "invalid_fields": "快捷键字段无效或冲突；使用安全默认值并保留原文件。",
+            "too_large": "快捷键文件超过限制；使用安全默认值并保留原文件。",
+            "save_failed": "快捷键未保存；当前窗口仍使用上一次已应用组合。",
+        }.get(self._shortcut_status_code, "快捷键状态未知；当前窗口保持原组合。")
 
     @Property(str, notify=storageChanged)
     def statusCode(self) -> str:
@@ -251,6 +403,34 @@ class SettingsPreferenceService(QObject):
         self.storageChanged.emit()
         return result.success
 
+    @Slot(str, str, result="QVariantMap")
+    def validateShortcuts(self, open_palette: str, close_palette: str) -> dict[str, object]:
+        opened = normalize_app_shortcut(open_palette, action="open_palette")
+        closed = normalize_app_shortcut(close_palette, action="close_palette")
+        if opened is None or closed is None:
+            return {"success": False, "message": "快捷键格式不受支持；未注册或保存。"}
+        if opened.casefold() == closed.casefold():
+            return {"success": False, "message": "存在冲突：两个掌灯操作不能使用同一组合。"}
+        return {"success": True, "open": opened, "close": closed,
+                "message": "没有冲突；保存前仍只是草稿，快捷键仅作用于掌灯窗口。"}
+
+    @Slot(str, str, result=bool)
+    def saveShortcuts(self, open_palette: str, close_palette: str) -> bool:
+        valid = self.validateShortcuts(open_palette, close_palette)
+        if not valid["success"]:
+            self._shortcut_status_code = "invalid_fields"
+            self.shortcutsChanged.emit()
+            return False
+        result, opened, closed, status = self.shortcut_store.save(
+            str(valid["open"]), str(valid["close"]),
+        )
+        self._shortcut_status_code = status
+        if result:
+            self._open_palette_shortcut = opened
+            self._close_palette_shortcut = closed
+        self.shortcutsChanged.emit()
+        return bool(result)
+
     @Slot(str, result=bool)
     def setTheme(self, value: str) -> bool:
         if value not in VALID_THEMES:
@@ -279,4 +459,7 @@ class SettingsPreferenceService(QObject):
         if self._density != DEFAULT_DENSITY:
             self._density = DEFAULT_DENSITY
             self.densityChanged.emit(self._density)
-        return self._save_current()
+        appearance_saved = self._save_current()
+        shortcuts_saved = self.saveShortcuts(DEFAULT_OPEN_SHORTCUT, DEFAULT_CLOSE_SHORTCUT)
+        return bool(appearance_saved and shortcuts_saved)
+

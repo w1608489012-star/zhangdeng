@@ -8,8 +8,13 @@ Item {
     id: root
     objectName: "favoritesPage"
     signal navigate(string route)
+    signal navigateTarget(string route, string kind, string token)
+    readonly property var favoritesBridge: typeof favoritesStore !== "undefined" ? favoritesStore : null
     property var favoriteEntries: []
+    property var candidateRows: []
+    property string selectedCandidateToken: ""
     property string statusText: "常用入口仅保存在本次页面会话；当前没有已添加入口。"
+    property string selectedRoute: "home"
     readonly property var choices: [
         {route:"home",label:"工作台"}, {route:"workspace",label:"工作空间"},
         {route:"files",label:"文件工具"}, {route:"device",label:"设备监测"},
@@ -20,18 +25,38 @@ Item {
         {route:"quick-control",label:"快捷控制"}, {route:"skills-catalog",label:"通用技能目录"},
         {route:"clipboard",label:"剪贴板文本"}
     ]
-    property string selectedRoute: "home"
+
+    function syncPersistentState() {
+        if (!favoritesBridge)
+            return
+        favoriteEntries = favoritesBridge.entries
+        candidateRows = favoritesBridge.candidates
+        statusText = favoritesBridge.status
+        if (candidateRows.length > 0 && selectedCandidateToken.length === 0)
+            selectedCandidateToken = String(candidateRows[0].token)
+    }
+
+    Component.onCompleted: syncPersistentState()
+    Connections {
+        target: root.favoritesBridge
+        function onChanged() { root.syncPersistentState() }
+    }
 
     function selectSection(value) {
         if (value === "add") {
             addFavoriteDialog.open()
             return true
         }
-        if (value === "list")
-            return true
-        return false
+        return value === "list"
     }
+
     function addSelected() {
+        if (favoritesBridge) {
+            const saved = favoritesBridge.addCandidate(selectedCandidateToken)
+            syncPersistentState()
+            addFavoriteDialog.close()
+            return Boolean(saved)
+        }
         for (var i = 0; i < favoriteEntries.length; i++) {
             if (favoriteEntries[i].route === selectedRoute) {
                 statusText = "该入口已在当前会话常用列表中。"
@@ -47,7 +72,13 @@ Item {
         addFavoriteDialog.close()
         return true
     }
+
     function moveFavorite(index, delta) {
+        if (favoritesBridge) {
+            const moved = favoritesBridge.move(index, delta)
+            syncPersistentState()
+            return Boolean(moved)
+        }
         var target = index + delta
         if (target < 0 || target >= favoriteEntries.length)
             return false
@@ -59,13 +90,49 @@ Item {
         statusText = "常用入口顺序已在本次会话更新。"
         return true
     }
+
     function removeFavorite(index) {
+        if (favoritesBridge) {
+            const removed = favoritesBridge.remove(index)
+            syncPersistentState()
+            return Boolean(removed)
+        }
         if (index < 0 || index >= favoriteEntries.length)
             return false
         var copy = favoriteEntries.slice(0)
         var removed = copy.splice(index, 1)[0]
         favoriteEntries = copy
         statusText = "已从本次会话移除“" + removed.label + "”；原页面与权限未更改。"
+        return true
+    }
+
+    function renameFavorite(index, label) {
+        if (favoritesBridge) {
+            const renamed = favoritesBridge.rename(index, String(label))
+            syncPersistentState()
+            return Boolean(renamed)
+        }
+        if (index < 0 || index >= favoriteEntries.length || String(label).trim().length < 1)
+            return false
+        var copy = favoriteEntries.slice(0)
+        copy[index] = Object.assign({}, copy[index], {label: String(label).trim()})
+        favoriteEntries = copy
+        statusText = "常用入口名称已在本次会话更新。"
+        return true
+    }
+
+    function openFavorite(index) {
+        if (!favoritesBridge) {
+            if (index >= 0 && index < favoriteEntries.length)
+                navigate(favoriteEntries[index].route)
+            return index >= 0 && index < favoriteEntries.length
+        }
+        const item = favoritesBridge.resolve(index)
+        if (!item || !item.available) {
+            statusText = item && item.availability ? String(item.availability) : "入口已失效；没有导航。"
+            return false
+        }
+        navigateTarget(String(item.route), String(item.kind), String(item.token))
         return true
     }
 
@@ -90,7 +157,9 @@ Item {
                 Layout.fillWidth: true
                 Layout.leftMargin: Theme.Palette.pageMargin
                 Layout.rightMargin: Theme.Palette.pageMargin
-                text: "选择、排序和移除只改变本次页面会话中的入口列表。当前尚无常用入口偏好存储；导航仍由统一守卫处理，不改变目标权限。"
+                text: root.favoritesBridge
+                    ? root.favoritesBridge.diskStatus + " 收藏仅保存入口身份与显示名称；打开目标仍经过页面安全守卫，不授予权限。"
+                    : "选择、排序和移除只改变本次页面会话中的入口列表。当前页面不连接持久化收藏；导航仍由统一守卫处理，不改变目标权限。"
             }
             SectionCard {
                 Layout.fillWidth: true
@@ -103,7 +172,7 @@ Item {
                     objectName: "favoritesEmptyState"
                     visible: root.favoriteEntries.length === 0
                     Layout.fillWidth: true
-                    text: "本次会话尚未添加入口。"
+                    text: root.favoritesBridge ? "还没有已保存的常用入口。" : "本次会话尚未添加入口。"
                     color: Theme.Palette.textMuted
                 }
                 Repeater {
@@ -113,8 +182,38 @@ Item {
                         required property int index
                         objectName: "favoriteRow_" + index
                         Layout.fillWidth: true
-                        Label { Layout.fillWidth: true; text: modelData.label; color: Theme.Palette.textPrimary; elide: Text.ElideRight }
-                        Button { objectName: "openFavorite_" + index; text: "打开"; onClicked: root.navigate(modelData.route) }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            TextField {
+                                id: labelEditor
+                                objectName: "favoriteLabel_" + index
+                                Layout.fillWidth: true
+                                visible: Boolean(root.favoritesBridge)
+                                text: modelData.label
+                                maximumLength: 120
+                            }
+                            Label {
+                                visible: !root.favoritesBridge
+                                Layout.fillWidth: true
+                                text: modelData.label
+                                color: Theme.Palette.textPrimary
+                                elide: Text.ElideRight
+                            }
+                            Label {
+                                visible: Boolean(root.favoritesBridge)
+                                Layout.fillWidth: true
+                                text: modelData.source + " · " + modelData.availability
+                                color: modelData.available ? Theme.Palette.textMuted : Theme.Palette.warningText
+                                wrapMode: Text.Wrap
+                            }
+                        }
+                        Button {
+                            objectName: "saveFavoriteLabel_" + index
+                            visible: Boolean(root.favoritesBridge)
+                            text: "保存名称"
+                            onClicked: root.renameFavorite(index, labelEditor.text)
+                        }
+                        Button { objectName: "openFavorite_" + index; text: "打开"; enabled: !root.favoritesBridge || modelData.available; onClicked: root.openFavorite(index) }
                         Button { objectName: "favoriteUp_" + index; text: "上移"; enabled: index > 0; onClicked: root.moveFavorite(index, -1) }
                         Button { objectName: "favoriteDown_" + index; text: "下移"; enabled: index < root.favoriteEntries.length - 1; onClicked: root.moveFavorite(index, 1) }
                         Button { objectName: "removeFavorite_" + index; text: "移除"; onClicked: root.removeFavorite(index) }
@@ -135,19 +234,36 @@ Item {
         standardButtons: Dialog.NoButton
         contentItem: ColumnLayout {
             spacing: 8
-            Label { Layout.fillWidth: true; text: "选择要加入本次会话常用列表的掌灯页面。该操作不授予权限或执行目标。"; color: Theme.Palette.textBody; wrapMode: Text.Wrap }
+            Label {
+                Layout.fillWidth: true
+                text: root.favoritesBridge
+                    ? "选择功能入口、当前工作空间或个人技能卡。收藏只保存入口身份和显示名称，不授权、不启动目标。"
+                    : "选择要加入本次会话常用列表的掌灯页面。该操作不授予权限或执行目标。"
+                color: Theme.Palette.textBody
+                wrapMode: Text.Wrap
+            }
             ComboBox {
                 objectName: "favoriteRouteChoice"
                 Layout.fillWidth: true
-                model: root.choices
+                model: root.favoritesBridge ? root.candidateRows : root.choices
                 textRole: "label"
-                onActivated: root.selectedRoute = root.choices[currentIndex].route
+                onActivated: {
+                    if (root.favoritesBridge && root.candidateRows[currentIndex])
+                        root.selectedCandidateToken = String(root.candidateRows[currentIndex].token)
+                    else if (root.choices[currentIndex])
+                        root.selectedRoute = root.choices[currentIndex].route
+                }
+                Component.onCompleted: {
+                    if (root.favoritesBridge && root.candidateRows.length > 0)
+                        root.selectedCandidateToken = String(root.candidateRows[0].token)
+                }
             }
         }
         footer: RowLayout {
             Button { objectName: "cancelAddFavorite"; text: "取消"; onClicked: addFavoriteDialog.close() }
             Item { Layout.fillWidth: true }
-            Button { objectName: "confirmAddFavorite"; text: "添加到本次会话"; highlighted: true; onClicked: root.addSelected() }
+            Button { objectName: "confirmAddFavorite"; text: root.favoritesBridge ? "保存常用入口" : "添加到本次会话"; highlighted: true; onClicked: root.addSelected() }
         }
     }
 }
+

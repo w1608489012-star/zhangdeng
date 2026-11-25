@@ -13,15 +13,20 @@ Item {
         target: root.preferenceService
         function onThemeChanged(value) { Theme.Palette.themeMode = value }
         function onDensityChanged(value) { Theme.Palette.densityMode = value }
+        function onShortcutsChanged() {
+            if (!root.shortcutDraftDirty)
+                root.loadCurrentShortcuts()
+        }
     }
     property string selectedCategory: "appearance"
     property string statusMessage: ""
     readonly property string currentTheme: Theme.Palette.themeMode
     readonly property string currentDensity: Theme.Palette.densityMode
     readonly property int categoryCount: categoryRepeater.count
-    property string shortcutOpenPaletteDraft: "Ctrl+K"
-    property string shortcutClosePaletteDraft: "Esc"
+    property string shortcutOpenPaletteDraft: preferenceService ? preferenceService.openPaletteShortcut : "Ctrl+K"
+    property string shortcutClosePaletteDraft: preferenceService ? preferenceService.closePaletteShortcut : "Escape"
     property string shortcutDraftMessage: "尚未检查快捷键草稿。"
+    property bool shortcutDraftDirty: false
     property var categories: [
         { id: "appearance", label: "外观与操作" },
         { id: "shortcuts", label: "快捷键编辑" },
@@ -41,6 +46,16 @@ Item {
         }
         return false
     }
+
+    function loadCurrentShortcuts() {
+        if (!preferenceService)
+            return
+        shortcutOpenPaletteDraft = String(preferenceService.openPaletteShortcut || "Ctrl+K")
+        shortcutClosePaletteDraft = String(preferenceService.closePaletteShortcut || "Escape")
+        shortcutDraftDirty = false
+    }
+
+    Component.onCompleted: loadCurrentShortcuts()
 
     function modeName() {
         if (shell.sessionMode === "isolated_knowledgelab") return "私人资料隔离实验"
@@ -145,6 +160,12 @@ Item {
     }
 
     function validateShortcutDrafts() {
+        if (preferenceService && preferenceService.validateShortcuts) {
+            const checked = preferenceService.validateShortcuts(
+                shortcutOpenPaletteDraft, shortcutClosePaletteDraft)
+            shortcutDraftMessage = String(checked.message || "快捷键校验完成。")
+            return Boolean(checked.success)
+        }
         const openKey = normalizedShortcut(shortcutOpenPaletteDraft)
         const closeKey = normalizedShortcut(shortcutClosePaletteDraft)
         if (!validShortcut(shortcutOpenPaletteDraft) || !validShortcut(shortcutClosePaletteDraft)) {
@@ -159,10 +180,31 @@ Item {
         return true
     }
 
+    function saveShortcutDrafts() {
+        if (!validateShortcutDrafts())
+            return false
+        if (!preferenceService || !preferenceService.saveShortcuts) {
+            shortcutDraftMessage = "当前没有安全的快捷键保存服务；草稿未应用。"
+            return false
+        }
+        if (!preferenceService.saveShortcuts(shortcutOpenPaletteDraft, shortcutClosePaletteDraft)) {
+            shortcutDraftMessage = preferenceService.shortcutStatus
+            return false
+        }
+        loadCurrentShortcuts()
+        shortcutDraftMessage = preferenceService.shortcutStatus
+        return true
+    }
+
     function cancelShortcutDrafts() {
-        shortcutOpenPaletteDraft = "Ctrl+K"
-        shortcutClosePaletteDraft = "Esc"
-        shortcutDraftMessage = "草稿已取消；当前快捷键保持为 Ctrl+K 与 Esc。"
+        if (preferenceService)
+            loadCurrentShortcuts()
+        else {
+            shortcutOpenPaletteDraft = "Ctrl+K"
+            shortcutClosePaletteDraft = "Esc"
+        }
+        shortcutDraftDirty = false
+        shortcutDraftMessage = "草稿已取消；已恢复到当前已应用快捷键。"
     }
 
     ColumnLayout {
@@ -542,35 +584,37 @@ Item {
                             objectName: "shortcutDraftScopeNotice"
                             warning: true
                             Layout.fillWidth: true
-                            text: "这里只编辑本页临时草稿并检查草稿间冲突；不会注册系统热键、不会保存或更改当前快捷键，也不会修改 Windows 设置。当前应用窗口仍使用 Ctrl+K 打开快捷命令、Esc 关闭快捷命令。"
+                            text: "这里只编辑掌灯应用内快捷键；不会注册系统热键（包括全局热键）或修改 Windows 设置。草稿不会保存或更改当前快捷键，只有显式点击“保存并应用”后才生效。当前值：打开 "
+                                + (root.preferenceService ? root.preferenceService.openPaletteShortcut : "Ctrl+K")
+                                + "，关闭 " + (root.preferenceService ? root.preferenceService.closePaletteShortcut : "Escape") + "。"
                         }
                         SettingsRow {
                             objectName: "shortcutOpenPaletteRow"
                             title: "打开快捷命令"
-                            description: "当前应用窗口快捷键：Ctrl+K。下方输入只用于草稿校验。"
-                            statusText: "当前值：Ctrl+K"
+                            description: "仅在掌灯窗口内打开快捷命令，不注册系统全局热键。"
+                            statusText: "当前值：" + (root.preferenceService ? root.preferenceService.openPaletteShortcut : "Ctrl+K")
                             controlWidth: 210
                             TextField {
                                 objectName: "shortcutOpenPaletteDraft"
                                 text: root.shortcutOpenPaletteDraft
                                 maximumLength: 32
                                 selectByMouse: true
-                                onTextChanged: root.shortcutOpenPaletteDraft = text
+                                onTextChanged: { root.shortcutOpenPaletteDraft = text; root.shortcutDraftDirty = true }
                                 Layout.fillWidth: true
                             }
                         }
                         SettingsRow {
                             objectName: "shortcutClosePaletteRow"
                             title: "关闭快捷命令"
-                            description: "当前应用窗口快捷键：Esc。下方输入只用于草稿校验。"
-                            statusText: "当前值：Esc"
+                            description: "仅在快捷命令面板打开时关闭面板。"
+                            statusText: "当前值：" + (root.preferenceService ? root.preferenceService.closePaletteShortcut : "Escape")
                             controlWidth: 210
                             TextField {
                                 objectName: "shortcutClosePaletteDraft"
                                 text: root.shortcutClosePaletteDraft
                                 maximumLength: 32
                                 selectByMouse: true
-                                onTextChanged: root.shortcutClosePaletteDraft = text
+                                onTextChanged: { root.shortcutClosePaletteDraft = text; root.shortcutDraftDirty = true }
                                 Layout.fillWidth: true
                             }
                         }
@@ -595,6 +639,20 @@ Item {
                                 objectName: "cancelShortcutDrafts"
                                 text: "取消草稿"
                                 onClicked: root.cancelShortcutDrafts()
+                            }
+                            Button {
+                                objectName: "saveShortcutDrafts"
+                                text: "保存并应用"
+                                enabled: Boolean(root.preferenceService && root.preferenceService.saveShortcuts)
+                                highlighted: true
+                                onClicked: root.saveShortcutDrafts()
+                            }
+                            Label {
+                                objectName: "shortcutPersistenceStatus"
+                                visible: Boolean(root.preferenceService)
+                                text: root.preferenceService ? root.preferenceService.shortcutStatus : ""
+                                color: Theme.Palette.infoText
+                                wrapMode: Text.Wrap
                             }
                         }
                     }
@@ -799,7 +857,7 @@ Item {
             spacing: 12
             Label {
                 objectName: "restoreSettingsScope"
-                text: "确认后将主题和内容密度恢复为浅色/标准，并保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、文件、数据库或其他配置。若保存失败，当前窗口仍恢复默认，但下次启动无法恢复该变更。"
+                text: "确认后将主题和内容密度恢复为浅色/标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape，分别保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件、数据库或其他配置。若任一保存失败，当前显示值仍生效，但对应设置可能无法在下次启动恢复。"
                 color: Theme.Palette.textBody
                 font.pixelSize: 11
                 wrapMode: Text.Wrap
@@ -819,6 +877,8 @@ Item {
                     onClicked: {
                         if (root.preferenceService) {
                             root.preferenceService.restoreDefaults()
+                            root.shortcutDraftMessage = root.preferenceService.shortcutStatus
+                            root.loadCurrentShortcuts()
                         } else {
                             Theme.Palette.themeMode = "light"
                             Theme.Palette.densityMode = "standard"
@@ -842,3 +902,4 @@ Item {
         text: Theme.Palette.densityMode === "compact" ? "紧凑" : "标准"
     }
 }
+

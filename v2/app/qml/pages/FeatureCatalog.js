@@ -16,9 +16,9 @@ var groups = [
         key: "workspace", title: "工作空间", subtitle: "配置编辑与启动前计划属于不同的显式操作。",
         items: [
             { id: "workspace-clipboard", label: "工作空间与剪贴板", kind: "页面 / 中心", route: "workspace", capability: "workspace", partial: true, detail: "工作空间配置页面已接入；剪贴板功能未接入。" },
-            { id: "workspace-clipboard-text", label: "剪贴板文本", kind: "页面", route: "clipboard", capability: "", partial: true, detail: "仅在用户明确点击后读取一次纯文本；不监听、不写入或记录正文。" },
-            { id: "workspace-favorite-add", label: "添加常用入口", kind: "对话框", route: "favorites", section: "add", capability: "", partial: true, detail: "可添加当前会话常用入口；尚未持久化，不改变目标权限。" },
-            { id: "workspace-favorites", label: "常用入口", kind: "页面", route: "favorites", section: "list", capability: "", partial: true, detail: "支持本次会话内添加、排序、移除和导航；关闭后不保留。" },
+            { id: "workspace-clipboard-text", label: "剪贴板文本", kind: "页面", route: "clipboard", capability: "", partial: true, detail: "仅按用户操作读取受限纯文本；支持快照校验复制及二次确认清空，不监听或保存正文。" },
+            { id: "workspace-favorite-add", label: "添加常用入口", kind: "对话框", route: "favorites", section: "add", capability: "", partial: true, detail: "可收藏功能入口、已接入工作空间和个人技能对象；保存到独立 V2 收藏文件，不改变权限。" },
+            { id: "workspace-favorites", label: "常用入口", kind: "页面", route: "favorites", section: "list", capability: "", partial: true, detail: "支持重启恢复、重命名、排序、移除、失效提示和守卫内导航；收藏不授予执行权限。" },
             { id: "workspace-launch-preview", label: "工作空间启动前计划", kind: "对话框 / 预览", route: "workspace", capability: "plan", partial: true, detail: "只在显式计划实验中生成隔离预览；不会启动目标。" }
         ]
     },
@@ -85,10 +85,11 @@ var groups = [
         ]
     },
     {
-        key: "settings_management", title: "设置与管理", subtitle: "本基线保留设置状态入口；未接入的控制项不显示为可操作开关。",
+        key: "settings_management", title: "设置与管理", subtitle: "界面偏好与掌灯应用内快捷键可在 V2 专属文件保存；未接入项不会显示为可操作开关。",
         items: [
-            { id: "settings", label: "设置与状态", kind: "页面", route: "settings", capability: "", partial: true, detail: "当前会话已接入主题、密度和快捷键草稿；未接入项会明确标注，不写入 V1 设置。" },
-            { id: "settings-shortcut-editor", label: "快捷键编辑", kind: "分类", route: "settings", settingsCategory: "shortcuts", capability: "", partial: true, detail: "打开设置中心的快捷键分类；支持格式与冲突校验，草稿不注册系统热键、不持久化。" }
+            { id: "settings", label: "设置与状态", kind: "页面", route: "settings", capability: "", partial: true, detail: "主题、密度和快捷键草稿可编辑；显式保存后两项掌灯窗口快捷键会持久化并生效；不注册系统热键或写入 V1 设置。" },
+            { id: "settings-shortcut-editor", label: "快捷键编辑", kind: "分类", route: "settings", settingsCategory: "shortcuts", capability: "", partial: true, detail: "打开快捷键分类；仅作用于掌灯窗口，保存时校验冲突；不注册系统全局热键。" }
         ]
     }
 ];
+

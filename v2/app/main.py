@@ -549,6 +549,11 @@ def main() -> int:
         personal_skills.set_adapter(skill_adapter)
         personal_skills.bind_workspace_execution(workspace_execution)
 
+    from domain.favorites import FavoritesBridge, FavoritesStore
+    favorites_store = FavoritesBridge(
+        FavoritesStore(preferences.store.root_dir), workspace_core, personal_skills,
+    )
+
     navigator = None
     if options.dev_isolated_db:
         from super_brain.quick_commands import QuickCommandService
@@ -616,6 +621,7 @@ def main() -> int:
     engine.rootContext().setContextProperty("clipboardReader", clipboard_reader)
     engine.rootContext().setContextProperty("skillCatalog", skill_catalog)
     engine.rootContext().setContextProperty("personalSkills", personal_skills)
+    engine.rootContext().setContextProperty("favoritesStore", favorites_store)
     engine.rootContext().setContextProperty("automationRules", automation_rules)
     engine.rootContext().setContextProperty("workflowCenter", workflow_center)
     qml_path = Path(__file__).resolve().parent / "qml" / "App.qml"
@@ -680,3 +686,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

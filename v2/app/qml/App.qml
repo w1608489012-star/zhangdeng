@@ -34,6 +34,8 @@ ApplicationWindow {
     property string pendingWorkflowRoute: ""
     property string pendingAutomationRoute: ""
     property string automationCloseIntentToken: ""
+    property string pendingFavoriteRoute: ""
+    property string pendingFavoriteToken: ""
 
     Component.onCompleted: {
         if (typeof preferences !== "undefined" && preferences) {
@@ -74,6 +76,45 @@ ApplicationWindow {
             return false
         }
         return shell.navigate(route)
+    }
+
+    function finishPendingFavoriteTarget() {
+        if (pendingFavoriteToken.length === 0 || shell.currentPage !== pendingFavoriteRoute)
+            return false
+        const token = pendingFavoriteToken
+        pendingFavoriteToken = ""
+        pendingFavoriteRoute = ""
+        const item = (typeof favoritesStore !== "undefined" && favoritesStore)
+            ? favoritesStore.resolveToken(token) : null
+        if (!item || !item.available) {
+            if (typeof favoritesStore !== "undefined" && favoritesStore)
+                favoritesStore.refreshTargets()
+            return false
+        }
+        if (item.kind !== "route")
+            return Boolean(favoritesStore.selectTarget(token))
+        return true
+    }
+
+    function openFavoriteTarget(route, kind, token) {
+        if (typeof favoritesStore === "undefined" || !favoritesStore)
+            return requestNavigate(route)
+        const item = favoritesStore.resolveToken(token)
+        if (!item || !item.available || item.route !== route || item.kind !== kind)
+            return false
+        pendingFavoriteRoute = route
+        pendingFavoriteToken = token
+        const before = shell.currentPage
+        if (!requestNavigate(route)) {
+            if (pendingKnowledgeRoute !== route) {
+                pendingFavoriteRoute = ""
+                pendingFavoriteToken = ""
+            }
+            return false
+        }
+        if (before === route && shell.currentPage === route)
+            return finishPendingFavoriteTarget()
+        return true
     }
 
     function requestPageSection(route, section) {
@@ -253,6 +294,7 @@ ApplicationWindow {
             } else {
                 Qt.callLater(window.syncDevicePageLifecycle)
             }
+            Qt.callLater(window.finishPendingFavoriteTarget)
         }
     }
 
@@ -1031,7 +1073,10 @@ ApplicationWindow {
     } }
     Component { id: skillsCatalogComponent; SkillsCatalogPage { onNavigate: function(route) { window.requestNavigate(route) } } }
     Component { id: clipboardComponent; ClipboardPage { onNavigate: function(route) { window.requestNavigate(route) } } }
-    Component { id: favoritesComponent; FavoritesPage { onNavigate: function(route) { window.requestNavigate(route) } } }
+    Component { id: favoritesComponent; FavoritesPage {
+        onNavigate: function(route) { window.requestNavigate(route) }
+        onNavigateTarget: function(route, kind, token) { window.openFavoriteTarget(route, kind, token) }
+    } }
     Component { id: allComponent; AllFeaturesPage {
         onOpenFeature: function(route) { window.requestNavigate(route) }
         onOpenFeatureSection: function(route, section) { window.requestPageSection(route, section) }
@@ -1042,13 +1087,15 @@ ApplicationWindow {
 
     Shortcut {
         objectName: "commandPaletteShortcut"
-        sequence: "Ctrl+K"
+        sequence: (typeof preferences !== "undefined" && preferences)
+            ? preferences.openPaletteShortcut : "Ctrl+K"
         context: Qt.ApplicationShortcut
         onActivated: window.openCommandPalette()
     }
     Shortcut {
         objectName: "commandPaletteEscapeShortcut"
-        sequence: "Escape"
+        sequence: (typeof preferences !== "undefined" && preferences)
+            ? preferences.closePaletteShortcut : "Escape"
         context: Qt.ApplicationShortcut
         enabled: commandNav.paletteOpen
         onActivated: commandNav.closePalette()
@@ -1264,3 +1311,4 @@ ApplicationWindow {
         }
     }
 }
+

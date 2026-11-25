@@ -1,0 +1,54 @@
+...F......                                                               [100%]
+================================== FAILURES ===================================
+____ test_favorites_persist_reorder_rename_and_keep_full_ids_inside_python ____
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_favorites_persist_reorder0')
+
+    def test_favorites_persist_reorder_rename_and_keep_full_ids_inside_python(tmp_path):
+        workspace_id = "ws-stable-00000000000000000001"
+        skill_id = "skill-stable-00000000000000000002"
+        workspace = SimpleNamespace(workspace_id=workspace_id, name="合成工作空间", version=3, enabled=True)
+        core = _WorkspaceCore(workspace)
+        skills = _SkillTargets(skill_id)
+        store = FavoritesStore(tmp_path)
+        bridge = FavoritesBridge(store, core, skills)
+    
+        workspace_candidate = next(row for row in bridge.candidates if row["kind"] == "workspace")
+        skill_candidate = next(row for row in bridge.candidates if row["kind"] == "skill")
+        assert "target_id" not in workspace_candidate and "target_id" not in skill_candidate
+        assert bridge.addCandidate(workspace_candidate["token"])
+        bridge.refreshTargets()
+        skill_candidate = next(row for row in bridge.candidates if row["kind"] == "skill")
+        assert bridge.addCandidate(skill_candidate["token"])
+        assert bridge.move(1, -1)
+        workspace_index = next(
+            index for index, row in enumerate(bridge.entries) if row["kind"] == "workspace"
+        )
+        assert bridge.rename(workspace_index, "常用工作区")
+    
+        workspace_entry = next(row for row in bridge.entries if row["kind"] == "workspace")
+        assert "target_id" not in workspace_entry
+        assert "workspace_id" not in workspace_entry
+        assert workspace_entry["available"] is True
+        assert bridge.selectTarget(workspace_entry["token"])
+        assert core.editor.selected_workspace_id == workspace_id
+    
+        skill_entry = next(row for row in bridge.entries if row["kind"] == "skill")
+        assert bridge.selectTarget(skill_entry["token"])
+        assert skills.selected == skill_id
+        disk = json.loads((tmp_path / "favorites.json").read_text(encoding="utf-8"))
+        assert len(disk["entries"]) == 2
+        assert all(set(item) == {"kind", "target_id", "label"} for item in disk["entries"])
+    
+        restarted = FavoritesBridge(FavoritesStore(tmp_path), core, skills)
+        assert [entry["label"] for entry in restarted.entries] == ["合成技能", "常用工作区"]
+        workspace.workspace_id = "changed-identity"
+        restarted.refreshTargets()
+>       assert restarted.resolve(0)["available"] is False
+E       assert True is False
+
+v2\app\tests\test_product_realuse10.py:268: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_product_realuse10.py::test_favorites_persist_reorder_rename_and_keep_full_ids_inside_python
+1 failed, 9 passed in 1.02s
+

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261125T014832542752Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "run",
+  "scope": "product_realuse10",
+  "status": "BLOCKED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": "preflight",
+  "counts": {},
+  "collected_node_count": 0,
+  "durations_seconds": {},
+  "exit_code": 2,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {},
+  "source": {},
+  "evidence_files": {
+    "preflight_log": "v2/tools/evidence/ee01-20261125T014832542752Z-preflight.log"
+  },
+  "failure_reason": {
+    "code": "source_hash",
+    "message": "reviewed source hash changed: v2/app/tests/test_product_realuse10.py"
+  }
+}
+
