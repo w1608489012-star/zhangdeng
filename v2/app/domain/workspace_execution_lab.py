@@ -555,6 +555,13 @@ class WorkspaceExecutionLabAdapter:
         from super_brain.launcher import WindowsApplicationLauncher
         return WindowsApplicationLauncher(observation_milliseconds=250)
 
+    def make_workflow_launcher(self):
+        """Create the same pinned V1 launcher used by user-selected workspace runs."""
+        if (not self.enabled or not self.fixture or not self.fixture.get("user_selected")
+                or self.user_application_adapter is None):
+            raise RuntimeError("workflow workspace launch requires the persistent selected-application authorization gate")
+        return _PinnedWorkspaceLauncher(self.user_application_adapter, self._make_launcher())
+
     def _execute_worker(self, request, launcher) -> None:
         try:
             if self.fixture and self.fixture.get("user_selected"):

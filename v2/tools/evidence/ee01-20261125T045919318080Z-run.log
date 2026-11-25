@@ -1,0 +1,28 @@
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+_ test_workflow_lab_composes_only_with_explicit_persistent_workspace_session __
+
+    def test_workflow_lab_composes_only_with_explicit_persistent_workspace_session():
+>       from main import resolve_session_mode
+E       ModuleNotFoundError: No module named 'main'
+
+v2\app\tests\test_product_realuse12.py:11: ModuleNotFoundError
+_______ test_cross_module_runner_requires_explicit_opt_in_and_launcher ________
+
+    def test_cross_module_runner_requires_explicit_opt_in_and_launcher():
+>       from domain.workflow_manual_run import ApprovedWorkflowRunner
+E       ModuleNotFoundError: No module named 'domain'
+
+v2\app\tests\test_product_realuse12.py:32: ModuleNotFoundError
+___________ test_workflow_adapter_exposes_bound_approval_resolution ___________
+
+    def test_workflow_adapter_exposes_bound_approval_resolution():
+>       from domain.workflow_center_lab import WorkflowCenterLabAdapter
+E       ModuleNotFoundError: No module named 'domain'
+
+v2\app\tests\test_product_realuse12.py:40: ModuleNotFoundError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_product_realuse12.py::test_workflow_lab_composes_only_with_explicit_persistent_workspace_session
+FAILED v2/app/tests/test_product_realuse12.py::test_cross_module_runner_requires_explicit_opt_in_and_launcher
+FAILED v2/app/tests/test_product_realuse12.py::test_workflow_adapter_exposes_bound_approval_resolution
+3 failed in 0.13s

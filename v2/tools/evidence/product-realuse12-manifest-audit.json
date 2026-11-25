@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "fadbac2352b775389bf4f4795d04ea9c3a751e5f",
+  "baseline_tree": "a64f56106bb2358840b066f80ba312a92aa51b27",
+  "parent_approved_node_arrays_exact": true,
+  "parent_scope_count": 30,
+  "parent_approved_node_count": 1309,
+  "product_realuse12_node_count": 11,
+  "combined_approved_node_count": 1320,
+  "mismatched_parent_node_arrays": [],
+  "parent_scope_non_source_contract_changes": [],
+  "existing_scope_source_hashes_updated_for_touched_shared_files": true,
+  "static_only_scopes": {
+    "v2_full": "static_only",
+    "knowledge": "static_only",
+    "app_security": "static_only",
+    "v1_safe": "static_only",
+    "v09_safe": "static_only"
+  }
+}

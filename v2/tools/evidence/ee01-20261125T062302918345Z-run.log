@@ -1,0 +1,55 @@
+...........E                                                             [100%]
+=================================== ERRORS ====================================
+_ ERROR at teardown of test_workflow_center_qml_exposes_search_category_and_copies_only_to_draft _
+
+request = <SubRequest 'linked_session' for <Function test_workflow_center_qml_exposes_search_category_and_copies_only_to_draft>>
+
+    @pytest.fixture
+    def linked_session(request):
+        evidence_root = REPOSITORY_ROOT / "v2" / "tools" / "evidence"
+        root = Path(tempfile.mkdtemp(prefix="product-realuse12-", dir=evidence_root))
+        local_app_data = root / "local-app-data"
+        local_app_data.mkdir()
+        session = None
+        workflow = None
+        try:
+            session = PersistentSession(local_app_data)
+            session._p12_processes = []
+            target_kind = getattr(request, "param", "quick_exit")
+            if target_kind == "smoke":
+                target_source, target_hash, target_name = FIXTURE_EXE, FIXTURE_SHA256, "HarmlessTimedSmoke.exe"
+            else:
+                target_source, target_hash, target_name = QUICK_EXIT_EXE, QUICK_EXIT_SHA256, "HarmlessQuickExit.exe"
+            assert __import__("hashlib").sha256(target_source.read_bytes()).hexdigest() == target_hash
+            target_path = root / "synthetic-apps" / target_name
+            session.add_test_app(target_source, target_path)
+    
+            from domain.workflow_center_lab import WorkflowCenterLabAdapter
+    
+            workflow = WorkflowCenterLabAdapter(
+                session.core, manual_run_enabled=True, cross_module_enabled=True,
+            )
+            workflow.bind_workspace_execution(session.execution)
+            assert workflow.cross_module_enabled
+            yield root, session, workflow
+        finally:
+            if workflow is not None:
+                if workflow._execution_pending:
+                    workflow.cancel_execution_intent(workflow._execution_pending["token"])
+                if workflow._pending:
+                    workflow.cancel_intent(workflow._pending["token"])
+                if workflow._current_run_id:
+                    run = workflow._service.run(workflow._current_run_id)
+                    if run and run.get("state") in {"queued", "running", "awaiting_approval"}:
+                        workflow._service.cancel(workflow._current_run_id)
+                assert not workflow.unresolved, workflow.status
+>               assert workflow.close(), workflow.status
+E               AssertionError: 存在未保存的工作流草稿；请明确继续编辑或放弃草稿。
+E               assert False
+E                +  where False = <bound method WorkflowCenterLabAdapter.close of <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x0000023C036AD9D0>>()
+E                +    where <bound method WorkflowCenterLabAdapter.close of <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x0000023C036AD9D0>> = <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x0000023C036AD9D0>.close
+
+v2\app\tests\test_product_realuse12.py:84: AssertionError
+=========================== short test summary info ===========================
+ERROR v2/app/tests/test_product_realuse12.py::test_workflow_center_qml_exposes_search_category_and_copies_only_to_draft
+11 passed, 1 error in 19.44s

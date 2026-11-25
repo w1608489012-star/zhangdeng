@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261125T062407000549Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "verify",
+  "scope": "product_realuse12",
+  "status": "VERIFIED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": null,
+  "counts": {},
+  "collected_node_count": 11,
+  "durations_seconds": {
+    "collection": 1.297
+  },
+  "exit_code": 0,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_product_realuse12.py::test_workflow_lab_composes_only_with_explicit_persistent_workspace_session",
+      "v2/app/tests/test_product_realuse12.py::test_cross_module_runner_requires_explicit_opt_in_and_launcher",
+      "v2/app/tests/test_product_realuse12.py::test_workflow_adapter_exposes_bound_approval_resolution",
+      "v2/app/tests/test_product_realuse12.py::test_v1_workflow_service_records_are_visible_in_the_shared_workflow_center",
+      "v2/app/tests/test_product_realuse12.py::test_workspace_flow_waits_for_v1_approval_and_rejection_cancels_its_child_plan",
+      "v2/app/tests/test_product_realuse12.py::test_approved_workspace_flow_uses_v1_launcher_and_independent_sqlite_facts",
+      "v2/app/tests/test_product_realuse12.py::test_automation_v2_action_gate_does_not_dispatch_workflows",
+      "v2/app/tests/test_product_realuse12.py::test_workflow_center_search_category_and_copy_are_isolated_until_confirmation",
+      "v2/app/tests/test_product_realuse12.py::test_approved_workspace_workflow_completes_through_v1_and_reads_process_facts[smoke]",
+      "v2/app/tests/test_product_realuse12.py::test_personal_skill_materialization_enters_manual_workflow_only_after_independent_authorization",
+      "v2/app/tests/test_product_realuse12.py::test_workflow_center_qml_exposes_search_category_and_copies_only_to_draft"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_product_realuse12.py": "573f71337c441aab7e24bbd7e4e4d203ef86e25e30c633deb8f15dd3454ff59f",
+      "v2/app/tests/test_product_realuse04.py": "cb3b6f8dfefbc54482bdd06854d41716148ddf1de2a1d59efe16652111dc406b",
+      "v2/app/main.py": "0e13ae0d919be691ebb2e82d69e4908f0d5a90d015d48b89ce794f7ff1568494",
+      "v2/app/domain/workflow_center_lab.py": "7623ccb518fe9e671f4a6ff502372eccc8e8e8c4e4f4c5d3fbf5b4ae292e5f8e",
+      "v2/app/domain/workflow_manual_run.py": "3cf11fa518e9d7eb415d655730990fdcd8d5d7ac0b8442e5e6462ec2ccf0b14c",
+      "v2/app/workflow_center_bridge.py": "08e1033c4c1b488d79dcb1077f1d6a42529a290d4b25193f78d8406156e1f6b4",
+      "v2/app/domain/workspace_execution_lab.py": "abfe01d719add5e13b175d85561054b0a314ecddca584c494b7b89ce0ba93fbf",
+      "v2/app/qml/pages/WorkflowCenterPage.qml": "1674d08a583c5bd794115181deb34701ac1d73d27a481db56ae11d27538566d6",
+      "src/super_brain/workflow.py": "7df6207b07cf205ec4ed7ecf2db3ed05226e2aaf868da8ad562064ec15dc4325",
+      "src/super_brain/automation.py": "03002b59d53973e549216c5cc062d06b0a8f40aa40c53a55ba91b04b173f9349",
+      "src/super_brain/tasking.py": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "src/super_brain/permissions.py": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
+      "src/super_brain/coordination.py": "a4b3d2f2184c5c5ab7b8d125215e9bde0e114bb6b8e5c2e0a74d797039210d5e",
+      "src/super_brain/applications.py": "7f0186a2178571b08deb1f5e325fa0e67c29ab280f1e35923ca022a6a3816e4d",
+      "src/super_brain/launcher.py": "98c29c63dde973ea0830cf29e4abb1b0ae1277a2deda874a40ef47669e0c88ec",
+      "v2/tools/test_runner.py": "d050f5e240f2cbe5fdf10bbddc9f2d79a2c21ec3b2b62c33487b39c9a1449c8a"
+    },
+    "safety_plugin_sha256": "fed80d0487a43129692008203b9562d3e92f5891e310ae9d18ef56a599f9a496",
+    "runner_sha256_canonical": "d050f5e240f2cbe5fdf10bbddc9f2d79a2c21ec3b2b62c33487b39c9a1449c8a"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261125T062407000549Z-collect.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0
+}

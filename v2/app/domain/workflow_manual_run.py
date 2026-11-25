@@ -29,25 +29,51 @@ class _DenyAllLauncher:
 class ApprovedWorkflowRunner(WorkflowRunner):
     ALLOWED_TYPES = frozenset({"device_status", "diagnostic_summary", "execution_summary"})
 
-    def __init__(self, database_path: str | Path) -> None:
-        self._approved_snapshots: dict[str, tuple[str, int, tuple[tuple[str, str], ...]]] = {}
-        super().__init__(Path(database_path), launcher=_DenyAllLauncher())
+    CROSS_MODULE_TYPES = frozenset({
+        "workspace_check", "authorized_targets_check", "approval", "workspace_launch",
+    })
 
-    @classmethod
-    def _approved_definition(cls, definition: Any, store: Any) -> dict[str, Any] | None:
+    def __init__(self, database_path: str | Path, *, cross_module_enabled: bool = False,
+                 launcher: Any | None = None) -> None:
+        self.cross_module_enabled = bool(cross_module_enabled)
+        self._allowed_types = set(self.ALLOWED_TYPES)
+        if self.cross_module_enabled:
+            self._allowed_types.update(self.CROSS_MODULE_TYPES)
+        self._approved_snapshots: dict[str, tuple[str, int, tuple[tuple[str, str], ...]]] = {}
+        # The default remains a hard deny. A real launcher must be explicitly
+        # supplied by the persistent V2 user-application authorization adapter.
+        super().__init__(Path(database_path), launcher=launcher or _DenyAllLauncher())
+
+    @staticmethod
+    def _approved_definition(definition: Any, store: Any, *,
+                             cross_module_enabled: bool = False) -> dict[str, Any] | None:
         if not isinstance(definition, dict) or set(definition) != {"on_failure", "steps"}:
             return None
         steps = definition.get("steps")
         if not isinstance(steps, list) or not 2 <= len(steps) <= 8:
             return None
-        if any(not isinstance(step, dict) or set(step) != {"id", "type"}
-               or step.get("type") not in cls.ALLOWED_TYPES for step in steps):
+        allowed_types = set(ApprovedWorkflowRunner.ALLOWED_TYPES)
+        if cross_module_enabled:
+            allowed_types.update(ApprovedWorkflowRunner.CROSS_MODULE_TYPES)
+        if any(not isinstance(step, dict) or step.get("type") not in allowed_types for step in steps):
             return None
         try:
             canonical = validate_definition(definition, store)
         except Exception:
             return None
-        return canonical if canonical == definition else None
+        if canonical != definition:
+            return None
+        if not cross_module_enabled and any(
+                step.get("type") in ApprovedWorkflowRunner.CROSS_MODULE_TYPES for step in steps):
+            return None
+        # Workspace launch may only occur in the exact V1 approval pair. The
+        # V1 validator enforces adjacency and shared workspace identity.
+        launches = [step for step in steps if step.get("type") == "workspace_launch"]
+        if launches and (not cross_module_enabled or len(launches) != 1):
+            return None
+        if any(step.get("type") == "approval" for step in steps) and not launches:
+            return None
+        return canonical
 
     @staticmethod
     def _decode(value: Any) -> dict[str, Any] | None:
@@ -78,7 +104,9 @@ class ApprovedWorkflowRunner(WorkflowRunner):
             self._cancel_before_dispatch(service, run_id)
             return None
         definition = self._decode(row["definition_json"])
-        canonical = self._approved_definition(definition, service.store)
+        canonical = self._approved_definition(
+            definition, service.store, cross_module_enabled=self.cross_module_enabled,
+        )
         if canonical is None:
             self._cancel_before_dispatch(service, run_id)
             return None
@@ -93,7 +121,13 @@ class ApprovedWorkflowRunner(WorkflowRunner):
             "SELECT step_id, workflow_version, step_type, step_json FROM workflow_run_steps "
             "WHERE run_id = ? ORDER BY step_order", (run_id,),
         ).fetchall()
-        expected = tuple((str(step["id"]), str(step["type"])) for step in canonical["steps"])
+        # Persist an exact, canonical signature for every step. Cross-module
+        # approval/launch steps carry target identity and prompt fields that
+        # must remain bound to the immutable V1 run snapshot.
+        expected = tuple(
+            (str(step["id"]), json.dumps(step, ensure_ascii=False, sort_keys=True, separators=(",", ":")))
+            for step in canonical["steps"]
+        )
         actual: list[tuple[str, str]] = []
         if len(step_rows) != len(expected):
             self._cancel_before_dispatch(service, run_id)
@@ -106,12 +140,27 @@ class ApprovedWorkflowRunner(WorkflowRunner):
                     or step_json != approved):
                 self._cancel_before_dispatch(service, run_id)
                 return None
-            actual.append((str(item["step_id"]), str(item["step_type"])))
+            actual.append((str(item["step_id"]), json.dumps(
+                step_json, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+            )))
         if tuple(actual) != expected:
             self._cancel_before_dispatch(service, run_id)
             return None
         self._approved_snapshots[run_id] = (str(row["workflow_id"]), int(row["workflow_version"]), expected)
         return super()._claim_run(service, run_id, lock)
+
+    def _matches_approved_step(self, run_id: str, step: Mapping[str, Any]) -> bool:
+        approved = self._approved_snapshots.get(run_id)
+        if approved is None:
+            return False
+        step_id = str(step.get("id", ""))
+        expected = next((entry for entry in approved[2] if entry[0] == step_id), None)
+        if expected is None:
+            return False
+        try:
+            return dict(step) == json.loads(expected[1])
+        except (TypeError, ValueError, json.JSONDecodeError):
+            return False
 
     def _begin_step(self, service: WorkflowService, run_id: str, step: Mapping[str, Any],
                     lock: Any, generation: int) -> bool:
@@ -131,11 +180,11 @@ class ApprovedWorkflowRunner(WorkflowRunner):
         valid = bool(
             approved is not None and row is not None and step_row is not None and expected is not None
             and (str(row["workflow_id"]), int(row["workflow_version"])) == approved[:2]
-            and str(step.get("type", "")) in self.ALLOWED_TYPES
-            and dict(step) == {"id": expected[0], "type": expected[1]}
+            and str(step.get("type", "")) in self._allowed_types
+            and self._matches_approved_step(run_id, step)
             and (str(step_row["step_id"]), str(step_row["step_type"]), int(step_row["workflow_version"]))
-                == (expected[0], expected[1], approved[1])
-            and current_step == {"id": expected[0], "type": expected[1]}
+                == (expected[0], str(step.get("type", "")), approved[1])
+            and current_step == dict(step)
         )
         if not valid:
             self._cancel_before_dispatch(service, run_id)
@@ -144,10 +193,12 @@ class ApprovedWorkflowRunner(WorkflowRunner):
         return super()._begin_step(service, run_id, step, lock, generation)
 
     def _execute_readonly(self, tasks: Any, step: Mapping[str, Any]) -> dict[str, Any]:
-        if (step.get("type") not in {"device_status", "diagnostic_summary"}
-                or set(step) != {"id", "type"}):
-            raise WorkflowAuthorizationError("此隔离模式拒绝未批准的只读步骤")
-        return super()._execute_readonly(tasks, step)
+        kind = str(step.get("type", ""))
+        if kind in {"device_status", "diagnostic_summary"} and set(step) == {"id", "type"}:
+            return super()._execute_readonly(tasks, step)
+        if self.cross_module_enabled and kind in {"workspace_check", "authorized_targets_check"}:
+            return super()._execute_readonly(tasks, step)
+        raise WorkflowAuthorizationError("此隔离模式拒绝未批准的只读步骤")
 
     def _commit_local_activity(self, service: WorkflowService, run_id: str,
                                step: Mapping[str, Any], lock: Any, generation: int) -> None:
@@ -155,8 +206,26 @@ class ApprovedWorkflowRunner(WorkflowRunner):
             raise WorkflowAuthorizationError("此隔离模式仅允许写入 V1 本地执行摘要")
         super()._commit_local_activity(service, run_id, step, lock, generation)
 
-    def _execute_workspace_launch(self, *_args: Any, **_kwargs: Any) -> str:
-        raise WorkflowAuthorizationError("此隔离模式禁止工作空间启动")
+    def _execute_workspace_launch(self, *args: Any, **kwargs: Any) -> str:
+        if not self.cross_module_enabled or isinstance(self.launcher, _DenyAllLauncher):
+            raise WorkflowAuthorizationError("工作空间启动未通过持久会话的 V2 应用身份执行门")
+        if len(args) < 4 or not isinstance(args[2], str) or not isinstance(args[3], Mapping):
+            raise WorkflowAuthorizationError("工作空间启动缺少可核验的运行或步骤身份")
+        run_id, step = args[2], args[3]
+        if (step.get("type") != "workspace_launch"
+                or set(step) != {"id", "type", "workspace_id"}
+                or not self._matches_approved_step(run_id, step)):
+            raise WorkflowAuthorizationError("工作空间启动步骤与本次已核验的运行快照不一致")
+        return super()._execute_workspace_launch(*args, **kwargs)
 
-    def _await_approval(self, *_args: Any, **_kwargs: Any) -> None:
-        raise WorkflowAuthorizationError("此隔离模式禁止工作流审批执行")
+    def _await_approval(self, *args: Any, **kwargs: Any) -> None:
+        if not self.cross_module_enabled:
+            raise WorkflowAuthorizationError("此隔离模式禁止工作流审批执行")
+        if len(args) < 3 or not isinstance(args[1], str) or not isinstance(args[2], Mapping):
+            raise WorkflowAuthorizationError("审批步骤缺少可核验的运行或步骤身份")
+        run_id, step = args[1], args[2]
+        if (step.get("type") != "approval"
+                or set(step) != {"id", "type", "workspace_id", "prompt"}
+                or not self._matches_approved_step(run_id, step)):
+            raise WorkflowAuthorizationError("审批步骤与本次已核验的运行快照不一致")
+        return super()._await_approval(*args, **kwargs)

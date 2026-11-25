@@ -10,15 +10,22 @@ from PySide6.QtCore import Property, QObject, QThread, Signal, Slot
 class _WorkflowRunThread(QThread):
     completed = Signal(str, object)
 
-    def __init__(self, database_path: Path, run_id: str, parent=None):
+    def __init__(self, database_path: Path, run_id: str, *, cross_module_enabled=False,
+                 launcher_factory=None, parent=None):
         super().__init__(parent)
         self._database_path = Path(database_path)
         self._run_id = str(run_id)
+        self._cross_module_enabled = bool(cross_module_enabled)
+        self._launcher_factory = launcher_factory
 
     def run(self) -> None:
         try:
             from domain.workflow_manual_run import ApprovedWorkflowRunner
-            result = ApprovedWorkflowRunner(self._database_path).run_to_checkpoint(self._run_id)
+            launcher = self._launcher_factory() if self._cross_module_enabled and self._launcher_factory else None
+            result = ApprovedWorkflowRunner(
+                self._database_path, cross_module_enabled=self._cross_module_enabled,
+                launcher=launcher,
+            ).run_to_checkpoint(self._run_id)
         except BaseException:
             result = {"run_id": self._run_id, "state": "unknown"}
         self.completed.emit(self._run_id, result)
@@ -60,6 +67,44 @@ class WorkflowCenterBridge(QObject):
     @Property(bool, notify=changed)
     def manualRunEnabled(self) -> bool:
         return bool(self._adapter and self._adapter.manual_run_enabled)
+
+    @Property(bool, notify=changed)
+    def crossModuleEnabled(self) -> bool:
+        return bool(self._adapter and self._adapter.cross_module_enabled)
+
+    @Property(bool, notify=changed)
+    def canResumeApprovedRun(self) -> bool:
+        return bool(self._adapter and self._adapter.can_resume_approved_run)
+
+    @Property("QVariantList", notify=changed)
+    def stepTypes(self) -> list[dict]:
+        return self._adapter.step_types if self._adapter else []
+
+    @Property("QVariantList", notify=changed)
+    def workspaces(self) -> list[dict]:
+        return self._adapter.available_workspaces if self._adapter else []
+
+    @Property("QVariant", notify=changed)
+    def pendingApproval(self):
+        return self._adapter.pending_approval if self._adapter else None
+
+    @Property(str, notify=changed)
+    def pendingApprovalStatus(self) -> str:
+        return self._adapter.pending_approval_status if self._adapter else "当前模式未接入工作流审批。"
+
+    def bind_workspace_execution(self, adapter) -> None:
+        if self._adapter:
+            self._adapter.bind_workspace_execution(adapter)
+        self.changed.emit()
+
+    @Slot(str, result=str)
+    def workspaceLabel(self, workspace_id: str) -> str:
+        if not self._adapter:
+            return "工作空间不可用"
+        for item in self._adapter.available_workspaces:
+            if str(item.get("workspace_id")) == str(workspace_id):
+                return str(item.get("name", "工作空间"))
+        return "工作空间身份待核验"
 
     @Property(bool, notify=changed)
     def runnerBusy(self) -> bool:
@@ -142,6 +187,25 @@ class WorkflowCenterBridge(QObject):
         result = bool(self._adapter and self._adapter.refresh())
         if self._adapter and self._adapter.manual_run_enabled:
             self._adapter.refresh_runs()
+            self._adapter.refresh_pending_approval()
+        self.changed.emit()
+        return result
+
+    @Slot(str, result=bool)
+    def setSearchQuery(self, value: str) -> bool:
+        result = bool(self._adapter and self._adapter.set_search_query(value))
+        self.changed.emit()
+        return result
+
+    @Slot(str, result=bool)
+    def setCategoryFilter(self, value: str) -> bool:
+        result = bool(self._adapter and self._adapter.set_category_filter(value))
+        self.changed.emit()
+        return result
+
+    @Slot(result=bool)
+    def beginCopySelected(self) -> bool:
+        result = bool(self._adapter and self._adapter.begin_copy_selected())
         self.changed.emit()
         return result
 
@@ -188,7 +252,12 @@ class WorkflowCenterBridge(QObject):
         if not self._adapter or self._worker is not None or not run_id:
             return
         self._adapter.set_runner_busy(True)
-        worker = _WorkflowRunThread(self._adapter.database_path, run_id, self)
+        worker = _WorkflowRunThread(
+            self._adapter.database_path, run_id,
+            cross_module_enabled=self._adapter.cross_module_enabled,
+            launcher_factory=self._adapter._launcher_factory,
+            parent=self,
+        )
         worker.completed.connect(self._runner_completed)
         worker.finished.connect(self._runner_thread_finished)
         worker.finished.connect(worker.deleteLater)
@@ -205,6 +274,7 @@ class WorkflowCenterBridge(QObject):
         if self._adapter:
             self._worker_result = result if isinstance(result, dict) else {"state": "unknown"}
             self._adapter.record_runner_result(run_id, self._worker_result)
+            self._adapter.refresh_pending_approval()
         self.changed.emit()
 
     @Slot()
@@ -226,6 +296,31 @@ class WorkflowCenterBridge(QObject):
         result = bool(self._adapter and self._adapter.cancel_run(run_id))
         self.changed.emit()
         return result
+
+    @Slot(str, str, str, bool, result=bool)
+    def decideApproval(self, approval_id: str, run_id: str, plan_version: str, approved: bool) -> bool:
+        result = bool(self._adapter and self._adapter.decide_approval(
+            approval_id, run_id, plan_version, approved,
+        ))
+        if result and approved and self._adapter:
+            self._start_runner(str(run_id))
+        self.changed.emit()
+        return result
+
+    @Slot(result=bool)
+    def refreshApprovals(self) -> bool:
+        result = bool(self._adapter and self._adapter.refresh_pending_approval())
+        self.changed.emit()
+        return result
+
+    @Slot(result=bool)
+    def resumeApprovedRun(self) -> bool:
+        if not self._adapter or not self._adapter.can_resume_approved_run:
+            return False
+        run_id = self._adapter.current_run_id
+        self._start_runner(run_id)
+        self.changed.emit()
+        return bool(self._worker)
 
     @Slot(str, result=bool)
     def selectWorkflow(self, workflow_id: str) -> bool:
@@ -254,6 +349,12 @@ class WorkflowCenterBridge(QObject):
     @Slot(str, result=bool)
     def addStep(self, step_type: str) -> bool:
         result = bool(self._adapter and self._adapter.add_draft_step(step_type))
+        self.changed.emit()
+        return result
+
+    @Slot(str, str, result=bool)
+    def addWorkspaceFlow(self, workspace_id: str, prompt: str) -> bool:
+        result = bool(self._adapter and self._adapter.add_workspace_flow(workspace_id, prompt))
         self.changed.emit()
         return result
 

@@ -12,6 +12,11 @@ Item {
     property string intentToken: ""
     property string executionIntentToken: ""
     property string executionOperation: ""
+    property string approvalId: ""
+    property string approvalRunId: ""
+    property string approvalPlanVersion: ""
+    property bool approvalDecision: false
+    property string workspaceApprovalPrompt: "确认后按已保存顺序启动当前已授权应用"
     property string newStepChoice: "device_status"
     property var stepOptions: [
         {type: "device_status", label: "设备状态摘要"},
@@ -23,7 +28,35 @@ Item {
         for (var i = 0; i < stepOptions.length; ++i)
             if (stepOptions[i].type === type)
                 return stepOptions[i].label
+        if (type === "workspace_check") return "核对工作空间"
+        if (type === "authorized_targets_check") return "核对目标授权"
+        if (type === "approval") return "等待人工审批"
+        if (type === "workspace_launch") return "按授权启动工作空间"
         return "不支持的步骤"
+    }
+    function prepareApprovalDecision(approved) {
+        var item = workflowCenter.pendingApproval
+        if (!item || !workflowCenter.crossModuleEnabled)
+            return false
+        approvalId = item.approval_id
+        approvalRunId = item.run_id
+        approvalPlanVersion = item.plan_version
+        approvalDecision = approved
+        workflowApprovalConfirmation.open()
+        return true
+    }
+    function decideApproval() {
+        var id = approvalId
+        var runId = approvalRunId
+        var planVersion = approvalPlanVersion
+        var approved = approvalDecision
+        approvalId = ""
+        approvalRunId = ""
+        approvalPlanVersion = ""
+        workflowApprovalConfirmation.close()
+        var ok = workflowCenter.decideApproval(id, runId, planVersion, approved)
+        workflowCenter.refreshRuns()
+        return ok
     }
     function selectSection(value) {
         if (["workflows", "editor", "preview"].indexOf(value) < 0)
@@ -171,9 +204,11 @@ Item {
                 Layout.rightMargin: Theme.Palette.pageMargin
                 warning: !workflowCenter.enabled || workflowCenter.unresolved
                 text: workflowCenter.enabled
-                      ? (workflowCenter.manualRunEnabled
-                         ? "隔离手动运行模式：只有用户分别确认授权与运行后，V1 才处理三类批准的本地步骤；不启动外部程序、工作空间或自动调度。"
-                         : "仅管理隔离数据库中的工作流定义。保存后的配置仍停用且未经授权；当前未开放授权、调度或运行。")
+                      ? (workflowCenter.crossModuleEnabled
+                         ? "持久隔离会话：工作流使用 V1 运行器。工作空间启动需先授权工作流，再逐项核对应用身份与权限，并在运行中单独人工审批；不会自动批准后续步骤。"
+                         : (workflowCenter.manualRunEnabled
+                            ? "隔离手动运行模式：只有用户分别确认授权与运行后，V1 才处理批准的本地步骤；不启动外部程序、工作空间或自动调度。"
+                            : "仅管理隔离数据库中的工作流定义。保存后的配置仍停用且未经授权；当前未开放授权、调度或运行。"))
                       : "当前模式未接入隔离工作流配置；不会读取正式工作流数据。"
             }
             SectionCard {
@@ -226,13 +261,33 @@ Item {
                             Button { objectName: "refreshWorkflows"; text: "刷新"; enabled: workflowCenter.enabled; onClicked: workflowCenter.refresh() }
                             Button { objectName: "newWorkflow"; text: "新建工作流"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: { if (workflowCenter.beginNew()) root.selectedSection = "editor" } }
                         }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            TextField {
+                                objectName: "workflowSearch"
+                                Layout.fillWidth: true
+                                placeholderText: "搜索名称、说明或步骤"
+                                onTextEdited: workflowCenter.setSearchQuery(text)
+                            }
+                            ComboBox {
+                                objectName: "workflowCategory"
+                                model: [
+                                    {id:"all",label:"全部分类"},
+                                    {id:"local",label:"本地摘要"},
+                                    {id:"workspace",label:"工作空间审批"},
+                                    {id:"combined",label:"跨模块"}
+                                ]
+                                textRole: "label"
+                                onActivated: workflowCenter.setCategoryFilter(model[index].id)
+                            }
+                        }
                         Repeater {
                             model: workflowCenter.items
                             delegate: Button {
                                 required property var modelData
                                 objectName: "workflowRow_" + index
                                 Layout.fillWidth: true
-                                text: modelData.name + "  ·  v" + modelData.version + "  ·  "
+                                text: modelData.name + "  ·  " + modelData.category_label + " · v" + modelData.version + "  ·  "
                                       + (modelData.supported ? (modelData.step_summary || "步骤摘要缺失") : "包含本页不支持的步骤")
                                       + (workflowCenter.manualRunEnabled
                                          ? (modelData.enabled && modelData.authorized ? "  ·  已启用 / 已授权" : "  ·  停用 / 未授权")
@@ -271,6 +326,7 @@ Item {
                                 wrapMode: Text.Wrap
                             }
                             Button { objectName: "editSelectedWorkflow"; text: "继续编辑"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: root.selectedSection = "editor" }
+                            Button { objectName: "copySelectedWorkflow"; text: "复制为草稿"; enabled: workflowCenter.enabled && !workflowCenter.unresolved && !workflowCenter.dirty; onClicked: { if (workflowCenter.beginCopySelected()) root.selectedSection = "editor" } }
                             Button { objectName: "deleteSelectedWorkflow"; text: "软删除"; enabled: workflowCenter.enabled && !workflowCenter.dirty && !workflowCenter.unresolved; onClicked: root.prepareDelete() }
                         }
                         Flow {
@@ -308,6 +364,76 @@ Item {
                             Layout.fillWidth: true
                             title: "运行历史（只读）"
                             subtitle: "读取 V1 隔离 SQLite 运行、步骤、事件和结果；选择历史不会重新运行。"
+                            StatusNotice {
+                                objectName: "workflowApprovalStatus"
+                                visible: workflowCenter.crossModuleEnabled
+                                Layout.fillWidth: true
+                                warning: Boolean(workflowCenter.pendingApproval)
+                                text: workflowCenter.pendingApproval
+                                      ? workflowCenter.pendingApprovalStatus
+                                      : workflowCenter.pendingApprovalStatus
+                            }
+                            SectionCard {
+                                objectName: "workflowPendingApproval"
+                                visible: workflowCenter.crossModuleEnabled && Boolean(workflowCenter.pendingApproval)
+                                Layout.fillWidth: true
+                                title: "待人工审批"
+                                subtitle: "批准只处理此审批步骤；V1 随后还会重新核验工作空间版本、应用身份与权限。"
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: workflowCenter.pendingApproval
+                                          ? workflowCenter.pendingApproval.workflow_name + " · v"
+                                            + workflowCenter.pendingApproval.workflow_version
+                                            + " · " + workflowCenter.pendingApproval.workspace_name
+                                            + " · 工作空间 v" + workflowCenter.pendingApproval.workspace_version
+                                          : ""
+                                    color: Theme.Palette.textPrimary
+                                    wrapMode: Text.Wrap
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    text: workflowCenter.pendingApproval
+                                          ? workflowCenter.pendingApproval.prompt
+                                            + "\n目标：" + workflowCenter.pendingApproval.targets.map(function(x) {
+                                                return x.name + "（" + x.state + "）"
+                                              }).join("、")
+                                            + "\n权限：" + workflowCenter.pendingApproval.required_permissions.join("、")
+                                            + "\n到期：" + workflowCenter.pendingApproval.expires_at_utc
+                                          : ""
+                                    color: Theme.Palette.textBody
+                                    wrapMode: Text.Wrap
+                                }
+                                Flow {
+                                    Layout.fillWidth: true
+                                    spacing: 8
+                                    Button {
+                                        objectName: "approveWorkflowWorkspaceStep"
+                                        text: "审核并批准此启动步骤"
+                                        enabled: workflowCenter.crossModuleEnabled && workflowCenter.pendingApproval
+                                                 && !workflowCenter.unresolved && !workflowCenter.runnerBusy
+                                        onClicked: root.prepareApprovalDecision(true)
+                                    }
+                                    Button {
+                                        objectName: "rejectWorkflowWorkspaceStep"
+                                        text: "拒绝并取消本次运行"
+                                        enabled: workflowCenter.crossModuleEnabled && workflowCenter.pendingApproval
+                                                 && !workflowCenter.unresolved && !workflowCenter.runnerBusy
+                                        onClicked: root.prepareApprovalDecision(false)
+                                    }
+                                    Button {
+                                        objectName: "refreshWorkflowApprovals"
+                                        text: "刷新审批状态"
+                                        onClicked: workflowCenter.refreshApprovals()
+                                    }
+                                }
+                            }
+                            Button {
+                                objectName: "resumeApprovedWorkflowRun"
+                                visible: workflowCenter.crossModuleEnabled && workflowCenter.canResumeApprovedRun
+                                text: "继续处理已批准步骤"
+                                enabled: !workflowCenter.runnerBusy
+                                onClicked: workflowCenter.resumeApprovedRun()
+                            }
                             RowLayout {
                                 Layout.fillWidth: true
                                 Label {
@@ -402,7 +528,14 @@ Item {
                             text: workflowCenter.draftDescription
                             onTextChanged: if (activeFocus) workflowCenter.setDraftDescription(text)
                         }
-                        Label { Layout.fillWidth: true; text: "步骤限制为 V1 已定义的 2–8 项确定性只读摘要；工作流启动、审批和其他步骤不会在此保存。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                        Label {
+                            Layout.fillWidth: true
+                            text: workflowCenter.crossModuleEnabled
+                                  ? "可添加经 V1 校验的本地摘要，或将一个已授权工作空间作为“检查 → 人工审批 → 启动”固定步骤组。生成运行请求不等于批准；每个外部启动仍需单独审批。"
+                                  : "当前仅允许 V1 已定义的本地摘要步骤；工作空间启动、审批和其他步骤不会在此模式保存。"
+                            color: Theme.Palette.textMuted
+                            wrapMode: Text.Wrap
+                        }
                         RowLayout {
                             Layout.fillWidth: true
                             ComboBox {
@@ -414,6 +547,57 @@ Item {
                                 onActivated: root.newStepChoice = model[index].type
                             }
                             Button { objectName: "addWorkflowDraftStep"; text: "添加步骤"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: workflowCenter.addStep(root.newStepChoice) }
+                        }
+                        SectionCard {
+                            objectName: "workflowWorkspaceFlowEditor"
+                            visible: workflowCenter.crossModuleEnabled
+                            Layout.fillWidth: true
+                            title: "添加受控工作空间步骤"
+                            subtitle: "选择完整工作空间身份。编辑时重新核验应用登记、文件身份与各自启动权限。"
+                            ColumnLayout {
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                ComboBox {
+                                    id: workspaceFlowChoice
+                                    objectName: "workflowWorkspaceChoice"
+                                    Layout.fillWidth: true
+                                    model: workflowCenter.workspaces
+                                    textRole: "label"
+                                    valueRole: "workspace_id"
+                                    enabled: workflowCenter.crossModuleEnabled && !workflowCenter.unresolved
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    visible: workspaceFlowChoice.currentIndex >= 0
+                                    text: workspaceFlowChoice.currentIndex >= 0
+                                          ? workflowCenter.workspaces[workspaceFlowChoice.currentIndex].reason
+                                            + (workflowCenter.workspaces[workspaceFlowChoice.currentIndex].targets.length
+                                               ? " · 目标：" + workflowCenter.workspaces[workspaceFlowChoice.currentIndex].targets.join("、") : "")
+                                          : "没有可选工作空间"
+                                    color: workspaceFlowChoice.currentIndex >= 0
+                                           && !workflowCenter.workspaces[workspaceFlowChoice.currentIndex].available
+                                           ? Theme.Palette.warningStatus : Theme.Palette.textMuted
+                                    wrapMode: Text.Wrap
+                                }
+                                TextField {
+                                    objectName: "workflowWorkspaceApprovalPrompt"
+                                    Layout.fillWidth: true
+                                    placeholderText: "本次启动审批提示（1 至 300 字）"
+                                    text: root.workspaceApprovalPrompt
+                                    enabled: workflowCenter.crossModuleEnabled && !workflowCenter.unresolved
+                                    onTextEdited: root.workspaceApprovalPrompt = text
+                                }
+                                Button {
+                                    objectName: "addWorkspaceApprovalLaunchSteps"
+                                    text: "添加检查、审批和启动步骤"
+                                    enabled: workflowCenter.crossModuleEnabled && workspaceFlowChoice.currentIndex >= 0
+                                             && workflowCenter.workspaces[workspaceFlowChoice.currentIndex].available
+                                             && !workflowCenter.unresolved
+                                    onClicked: workflowCenter.addWorkspaceFlow(
+                                                   workspaceFlowChoice.currentValue,
+                                                   root.workspaceApprovalPrompt)
+                                }
+                            }
                         }
                         Repeater {
                             model: workflowCenter.draftSteps
@@ -462,6 +646,39 @@ Item {
     }
 
     Dialog {
+        id: workflowApprovalConfirmation
+        objectName: "workflowApprovalConfirmation"
+        modal: true
+        title: root.approvalDecision ? "确认批准工作空间启动步骤" : "确认拒绝并取消本次运行"
+        width: Math.min(root.width - 40, 560)
+        anchors.centerIn: Overlay.overlay
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.NoAutoClose
+        contentItem: ColumnLayout {
+            spacing: 8
+            Label {
+                Layout.fillWidth: true
+                text: workflowCenter.pendingApproval
+                      ? "工作流：" + workflowCenter.pendingApproval.workflow_name
+                        + " · 工作空间：" + workflowCenter.pendingApproval.workspace_name
+                        + " · 目标：" + workflowCenter.pendingApproval.targets.map(function(x) { return x.name }).join("、")
+                        + (root.approvalDecision
+                           ? "\n批准仅放行此审批步骤。V1 会再次检查版本、权限和文件身份；如果计划变化，将要求重新审批。"
+                           : "\n拒绝将取消当前工作流剩余步骤，不会启动任何目标。")
+                      : "审批已失效；没有处理"
+                color: Theme.Palette.textPrimary
+                wrapMode: Text.Wrap
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 8
+                Button { objectName: "confirmWorkflowApproval"; text: root.approvalDecision ? "确认批准" : "确认拒绝"; onClicked: root.decideApproval() }
+                Button { objectName: "cancelWorkflowApproval"; text: "返回"; onClicked: workflowApprovalConfirmation.close() }
+            }
+        }
+    }
+
+    Dialog {
         id: workflowExecutionConfirmation
         objectName: "workflowExecutionConfirmation"
         modal: true
@@ -490,6 +707,18 @@ Item {
                       : ""
                 color: Theme.Palette.textMuted
                 wrapMode: Text.WrapAnywhere
+            }
+            Repeater {
+                model: workflowCenter.executionPreview ? workflowCenter.executionPreview.workspace_plans : []
+                delegate: Label {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    text: "工作空间：" + modelData.name + " · v" + modelData.version
+                          + " · 应用：" + modelData.targets.join("、")
+                          + " · 运行时另需人工审批"
+                    color: Theme.Palette.warningStatus
+                    wrapMode: Text.Wrap
+                }
             }
             Repeater {
                 model: workflowCenter.executionPreview ? workflowCenter.executionPreview.steps : []

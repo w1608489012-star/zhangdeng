@@ -74,10 +74,14 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
     persistent_automation_session = bool(
         automation_lab and workspace_user_app_lab and persistent_app_workspace_lab
     )
+    persistent_workflow_session = bool(
+        workflow_lab and workspace_user_app_lab and persistent_app_workspace_lab
+    )
     if automation_once_schedule_lab and persistent_automation_session:
         raise ValueError("automation-once-schedule is a standalone mode; use --dev-automation-schedule in the persistent session")
     workspace_labs = (bool(plan_lab), bool(file_lab), bool(device_lab and not persistent_device_session), bool(app_lab), bool(window_lab),
-                      bool(skill_lab), bool(automation_lab and not persistent_automation_session), bool(workflow_lab),
+                      bool(skill_lab), bool(automation_lab and not persistent_automation_session),
+                      bool(workflow_lab and not persistent_workflow_session),
                       bool(workspace_execution_lab), bool(workspace_user_app_lab))
     persistent_knowledge_session = bool(
         knowledge_lab and workspace_user_app_lab and persistent_app_workspace_lab
@@ -101,6 +105,8 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
             return "isolated_automation_manual_run_lab"
         return "isolated_automationlab"
     if workflow_lab:
+        if persistent_workflow_session:
+            return "isolated_persistent_app_workspace"
         if workflow_manual_run_lab:
             return "isolated_workflow_manual_run_lab"
         return "isolated_workflowlab"
@@ -203,7 +209,7 @@ def main() -> int:
     parser.add_argument("--dev-automation-once-schedule", action="store_true", help="enable one authorized local one-time schedule while this isolated application session is running; requires isolated-db, automation-lab and automation-manual-run")
     parser.add_argument("--dev-automation-schedule", action="store_true", help="enable explicitly authorized local once/daily/weekly rules in the REALUSE04 persistent V2 session; requires isolated-db, workspace-user-app-lab, app-workspace-persistent, automation-lab and automation-manual-run")
     parser.add_argument("--dev-workflow-lab", action="store_true", help="enable isolated disabled workflow configuration; requires --dev-isolated-db and excludes every other lab")
-    parser.add_argument("--dev-workflow-manual-run", action="store_true", help="enable explicitly confirmed V1 manual runs of approved local steps; requires --dev-isolated-db and --dev-workflow-lab")
+    parser.add_argument("--dev-workflow-manual-run", action="store_true", help="enable explicitly confirmed V1 manual runs; standalone local steps, or cross-module steps only with the persistent user-app workspace session")
     options, qt_args = parser.parse_known_args(sys.argv[1:])
     if options.dev_plan_lab and not options.dev_isolated_db:
         parser.error("--dev-plan-lab requires --dev-isolated-db")
@@ -254,6 +260,8 @@ def main() -> int:
         parser.error("--dev-workflow-lab requires --dev-isolated-db")
     if options.dev_workflow_manual_run and not options.dev_workflow_lab:
         parser.error("--dev-workflow-manual-run requires --dev-workflow-lab")
+    if options.dev_workflow_lab and options.dev_workspace_user_app_lab and not options.dev_app_workspace_persistent:
+        parser.error("--dev-workflow-lab may join the user-app workspace session only with --dev-app-workspace-persistent")
     persistent_knowledge_session = bool(
         options.dev_knowledge_lab and options.dev_workspace_user_app_lab and options.dev_app_workspace_persistent
     )
@@ -263,10 +271,14 @@ def main() -> int:
     persistent_automation_session = bool(
         options.dev_automation_lab and options.dev_workspace_user_app_lab and options.dev_app_workspace_persistent
     )
+    persistent_workflow_session = bool(
+        options.dev_workflow_lab and options.dev_workspace_user_app_lab and options.dev_app_workspace_persistent
+    )
     exclusive_labs = (bool(options.dev_file_lab), bool(options.dev_plan_lab),
                       bool(options.dev_device_lab and not persistent_device_session),
                       bool(options.dev_app_lab), bool(options.dev_window_lab), bool(options.dev_skill_lab),
-                      bool(options.dev_automation_lab and not persistent_automation_session), bool(options.dev_workflow_lab),
+                      bool(options.dev_automation_lab and not persistent_automation_session),
+                      bool(options.dev_workflow_lab and not persistent_workflow_session),
                       bool(options.dev_workspace_execution_lab), bool(options.dev_workspace_user_app_lab))
     if sum(exclusive_labs) > 1 or (options.dev_knowledge_lab and sum(exclusive_labs) and not persistent_knowledge_session):
         parser.error("--dev-workspace-execution-lab and every other experiment mode are mutually exclusive")
@@ -404,6 +416,7 @@ def main() -> int:
             from domain.workflow_center_lab import WorkflowCenterLabAdapter
             workflow_adapter = WorkflowCenterLabAdapter.create_isolated(
                 workspace_core, manual_run_enabled=options.dev_workflow_manual_run,
+                cross_module_enabled=bool(persistent_workflow_session and options.dev_workflow_manual_run),
             )
             workspace_core.register_resource_closer(workflow_adapter.close)
         except Exception:
@@ -575,6 +588,8 @@ def main() -> int:
             workspace_core._user_application_adapter = user_application_adapter
     from workspace_execution_bridge import WorkspaceExecutionBridge
     workspace_execution = WorkspaceExecutionBridge(workspace_execution_adapter, plan_preview)
+    if options.dev_workflow_lab and workflow_adapter is not None and workspace_execution_adapter is not None:
+        workflow_center.bind_workspace_execution(workspace_execution_adapter)
     if options.dev_personal_skill_lab:
         from domain.personal_skill_lab import PersonalSkillLabAdapter
         skill_adapter = PersonalSkillLabAdapter.create_persistent(

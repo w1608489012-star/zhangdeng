@@ -20,11 +20,18 @@ class WorkflowCenterLabAdapter:
         "diagnostic_summary": "本地诊断摘要",
         "execution_summary": "执行记录摘要",
     }
+    CROSS_MODULE_STEP_TYPES = {
+        "workspace_check": "核对工作空间",
+        "authorized_targets_check": "核对目标授权",
+        "approval": "等待人工审批",
+        "workspace_launch": "按授权启动工作空间",
+    }
     MIN_STEPS = 2
     MAX_STEPS = 8
     INTENT_TTL_SECONDS = 300
 
-    def __init__(self, workspace_core, *, clock=time.monotonic, manual_run_enabled: bool = False):
+    def __init__(self, workspace_core, *, clock=time.monotonic, manual_run_enabled: bool = False,
+                 cross_module_enabled: bool = False):
         if workspace_core is None or not workspace_core.isolated_database_path:
             raise WorkflowCenterError("工作流配置仅能在隔离数据库中使用")
         self.workspace_core = workspace_core
@@ -52,6 +59,8 @@ class WorkflowCenterLabAdapter:
         self._service = WorkflowService(self.store, self.tasks)
         self._clock = clock
         self._items: list[dict[str, Any]] = []
+        self._search_query = ""
+        self._category_filter = "all"
         self._selected_id = ""
         self._selected_version = 0
         self._selected: dict[str, Any] | None = None
@@ -62,6 +71,11 @@ class WorkflowCenterLabAdapter:
         self._pending: dict[str, Any] | None = None
         self._unresolved: dict[str, Any] | None = None
         self._manual_run_enabled = bool(manual_run_enabled)
+        self._cross_module_enabled = bool(cross_module_enabled and manual_run_enabled)
+        self._workspace_execution_adapter = None
+        self._launcher_factory = None
+        self._pending_approval_snapshot = None
+        self._pending_approval_status = "当前没有待处理的工作流审批。"
         self._execution_pending: dict[str, Any] | None = None
         self._execution_unresolved: dict[str, Any] | None = None
         self._runner_busy = False
@@ -76,8 +90,139 @@ class WorkflowCenterLabAdapter:
         self.refresh()
 
     @classmethod
-    def create_isolated(cls, workspace_core, *, manual_run_enabled: bool = False):
-        return cls(workspace_core, manual_run_enabled=manual_run_enabled)
+    def create_isolated(cls, workspace_core, *, manual_run_enabled: bool = False,
+                        cross_module_enabled: bool = False):
+        return cls(workspace_core, manual_run_enabled=manual_run_enabled,
+                   cross_module_enabled=cross_module_enabled)
+
+    @property
+    def cross_module_enabled(self) -> bool:
+        return self._cross_module_enabled and not self._closed
+
+    @property
+    def allowed_step_types(self) -> dict[str, str]:
+        result = dict(self.ALLOWED_STEP_TYPES)
+        if self.cross_module_enabled:
+            result.update(self.CROSS_MODULE_STEP_TYPES)
+        return result
+
+    def bind_workspace_execution(self, adapter) -> None:
+        if not self.cross_module_enabled:
+            return
+        if (adapter is None or not getattr(adapter, "fixture", None)
+                or not adapter.fixture.get("user_selected")
+                or getattr(adapter, "user_application_adapter", None) is None):
+            self._status = "跨模块工作流未连接持久会话中的用户应用身份门；工作空间步骤保持锁定。"
+            return
+        self._workspace_execution_adapter = adapter
+        self._launcher_factory = adapter.make_workflow_launcher
+        self._status = "工作流已接入同一持久隔离会话；工作空间步骤仍需逐项授权及独立审批。"
+
+    @property
+    def step_types(self) -> list[dict[str, str]]:
+        return [{"type": key, "label": value} for key, value in self.allowed_step_types.items()]
+
+    def _workspace_target_records(self, workspace_id: str) -> tuple[dict[str, Any] | None, str]:
+        if not self.cross_module_enabled or self._workspace_execution_adapter is None:
+            return None, "本会话未接入受控的用户应用身份核验。"
+        try:
+            workspace_row = self.store.workspace(str(workspace_id))
+            workspace = dict(workspace_row) if workspace_row is not None else None
+            if workspace is None or not bool(workspace.get("enabled")):
+                return None, "所选工作空间不存在或已停用。"
+            items = [dict(item) for item in self.store.workspace_items(str(workspace_id))]
+            from super_brain.automation import WorkspaceService
+            if not items or len(items) > int(WorkspaceService.MAX_ITEMS):
+                return None, "工作空间为空或超出 V1 目标数量限制。"
+            app_adapter = self._workspace_execution_adapter.user_application_adapter
+            targets = []
+            for item in items:
+                if str(item.get("target_type")) != "application":
+                    return None, "仅允许已登记应用构成的工作空间。"
+                target_id = int(item["target_id"])
+                app_adapter._assert_registered_target(
+                    target_id=target_id, require_authorized=True, verify_content=True,
+                )
+                target_row = self.store.get_application_target(target_id)
+                target = dict(target_row) if target_row is not None else None
+                if (target is None or not bool(target["enabled"])
+                        or str(target["executable_path"]) != str(app_adapter._record(target_id)["path"])
+                        or str(target["canonical_path"]) != str(app_adapter._record(target_id)["canonical"])):
+                    return None, "目标登记身份与工作空间事实不一致。"
+                grant = self.tasks.permissions.check_application_launch("app.launch", target_id)
+                if (str(grant.executable_path) != str(target["executable_path"])
+                        or str(grant.canonical_path) != str(target["canonical_path"])):
+                    return None, "应用启动权限与登记身份不一致。"
+                targets.append({
+                    "target_id": target_id,
+                    "name": str(target.get("display_name", "已登记应用")),
+                    "authorized": True,
+                })
+            return {
+                "workspace_id": str(workspace_id),
+                "name": str(workspace.get("name", "未命名工作空间")),
+                "version": int(workspace.get("version", 0)),
+                "targets": targets,
+            }, ""
+        except Exception:
+            return None, "工作空间身份、应用文件或启动授权无法核验；工作流步骤保持阻断。"
+
+    @property
+    def available_workspaces(self) -> list[dict[str, Any]]:
+        if not self.cross_module_enabled or self._workspace_execution_adapter is None:
+            return []
+        try:
+            rows = [dict(row) for row in self.store.workspaces(limit=101)]
+            if len(rows) > 100:
+                self._pending_approval_status = "工作空间数量超出安全展示上限。"
+                return []
+            result = []
+            for row in rows:
+                workspace_id = str(row["workspace_id"])
+                items = [dict(item) for item in self.store.workspace_items(workspace_id)]
+                target_names = []
+                available = bool(row.get("enabled")) and bool(items)
+                reason = ""
+                for item in items:
+                    target_row = (self.store.get_application_target(int(item["target_id"]))
+                              if str(item.get("target_type")) == "application" else None)
+                    target = dict(target_row) if target_row is not None else None
+                    if target is None or not bool(target["enabled"]):
+                        available = False
+                        reason = "含有未启用或非应用目标"
+                        break
+                    try:
+                        grant = self.tasks.permissions.check_application_launch(
+                            "app.launch", int(item["target_id"]),
+                        )
+                        if (str(grant.executable_path) != str(target["executable_path"])
+                                or str(grant.canonical_path) != str(target["canonical_path"])):
+                            available = False
+                            reason = "登记身份与启动权限不一致"
+                            break
+                    except Exception:
+                        available = False
+                        reason = "应用启动权限不可用"
+                        break
+                    target_names.append(str(target.get("display_name", "已登记应用")))
+                if not row.get("enabled"):
+                    reason = "工作空间已停用"
+                result.append({
+                    "workspace_id": workspace_id,
+                    "label": (str(row.get("name", "未命名工作空间")) + " · v"
+                              + str(row.get("version", 0)) + " · #" + workspace_id[:8]),
+                    "name": str(row.get("name", "未命名工作空间")),
+                    "version": int(row.get("version", 0)),
+                    "enabled": bool(row.get("enabled", False)),
+                    "available": available,
+                    "reason": reason or ("目标与启动权限可用；加入草稿时将重新核验文件身份。" if available
+                                          else "没有可用的已授权应用目标"),
+                    "targets": target_names,
+                })
+            return result
+        except Exception:
+            self._pending_approval_status = "工作空间列表读取失败；没有显示为空。"
+            return []
 
     @property
     def enabled(self) -> bool:
@@ -136,6 +281,19 @@ class WorkflowCenterLabAdapter:
     @property
     def run_history(self) -> list[dict[str, Any]]:
         return copy.deepcopy(self._run_history)
+
+    @property
+    def can_resume_approved_run(self) -> bool:
+        if (not self.cross_module_enabled or not self._launcher_factory or self._runner_busy
+                or self.unresolved or not self._current_run_id):
+            return False
+        try:
+            run = self._service.run(self._current_run_id)
+            events = self._service.events(self._current_run_id)
+            return bool(run and run.get("state") == "queued" and events
+                        and str(events[-1].get("event_name")) == "approval_approved")
+        except Exception:
+            return False
 
     @property
     def has_active_run(self) -> bool:
@@ -219,11 +377,43 @@ class WorkflowCenterLabAdapter:
         return "工作流状态已核验，可以安全关闭。"
 
     def list_items(self) -> list[dict[str, Any]]:
-        return [self._public_item(row) for row in self._items]
+        items = [self._public_item(row) for row in self._items]
+        query = self._search_query.casefold()
+        category = self._category_filter
+        result = []
+        for item in items:
+            haystack = " ".join((item["name"], item["description"],
+                                 item["step_summary"], item["category_label"])).casefold()
+            if query and query not in haystack:
+                continue
+            if category != "all" and item["category"] != category:
+                continue
+            result.append(item)
+        return result
+
+    def set_search_query(self, value: str) -> bool:
+        query = str(value or "")
+        if len(query) > 120 or "\x00" in query:
+            self._status = "工作流搜索条件无效；请使用不超过 120 个字符的文字。"
+            return False
+        self._search_query = query.strip()
+        return True
+
+    def set_category_filter(self, value: str) -> bool:
+        category = str(value or "")
+        if category not in {"all", "local", "workspace", "combined"}:
+            self._status = "工作流分类无效；列表保持原样。"
+            return False
+        self._category_filter = category
+        return True
 
     def _public_item(self, row: dict[str, Any]) -> dict[str, Any]:
         definition = row.get("definition") or {"steps": []}
         steps = definition.get("steps", []) if isinstance(definition, dict) else []
+        step_types = {str(step.get("type")) for step in steps if isinstance(step, dict)}
+        has_workspace = bool(step_types & set(self.CROSS_MODULE_STEP_TYPES))
+        has_local = bool(step_types & set(self.ALLOWED_STEP_TYPES))
+        category = "combined" if has_workspace and has_local else ("workspace" if has_workspace else "local")
         return {
             "workflow_id": str(row["workflow_id"]), "name": str(row.get("name", "")),
             "description": str(row.get("description", "")),
@@ -233,7 +423,9 @@ class WorkflowCenterLabAdapter:
             "step_summary": "、".join(self.ALLOWED_STEP_TYPES.get(step.get("type"), "不可编辑步骤")
                                      for step in steps if isinstance(step, dict)),
             "step_count": len(steps),
-            "supported": all(isinstance(step, dict) and step.get("type") in self.ALLOWED_STEP_TYPES
+            "category": category,
+            "category_label": {"local": "本地摘要", "workspace": "工作空间审批", "combined": "跨模块"}[category],
+            "supported": all(isinstance(step, dict) and step.get("type") in self.allowed_step_types
                              and set(step) == {"id", "type"} for step in steps),
         }
 
@@ -289,6 +481,46 @@ class WorkflowCenterLabAdapter:
         self._status = "已载入已保存的停用配置，可继续编辑并另存为新版本。"
         return True
 
+    def begin_copy_selected(self) -> bool:
+        if (self._closed or self.unresolved or self._pending is not None
+                or self._execution_pending is not None or self.dirty or self._list_error
+                or self._selected is None or not self._selected_id):
+            self._status = "请先选择未修改且状态已核验的工作流，再创建副本草稿。"
+            return False
+        try:
+            source = self._service.get_workflow(self._selected_id)
+        except Exception:
+            self._status = "复制前读取失败；没有创建草稿或写入。"
+            return False
+        if (source is None or str(source.get("workflow_id")) != self._selected_id
+                or int(source.get("version", 0)) != self._selected_version
+                or self._row_signature(source) != self._row_signature(self._selected)
+                or bool(source.get("enabled")) or source.get("authorized_version") is not None):
+            self._status = "源工作流身份、版本或授权状态已变化；没有创建副本。"
+            return False
+        steps = source.get("definition", {}).get("steps", [])
+        if (not isinstance(steps, list) or not all(isinstance(step, dict) for step in steps)
+                or any(step.get("type") not in self.allowed_step_types for step in steps)):
+            self._status = "源工作流包含当前会话不支持的步骤；没有创建副本。"
+            return False
+        if not self.begin_new():
+            return False
+        suffix = "（副本）"
+        original_name = str(source.get("name", ""))
+        self._draft_name = original_name[:max(0, 100 - len(suffix))] + suffix
+        self._draft_description = str(source.get("description", ""))
+        self._draft_steps = []
+        for index, step in enumerate(copy.deepcopy(steps), start=1):
+            cloned = dict(step)
+            cloned["id"] = f"copy_step_{index:02d}"
+            self._draft_steps.append(cloned)
+        self._selected = None
+        self._selected_id = ""
+        self._selected_version = 0
+        self._draft_baseline = None
+        self._status = "副本草稿已建立；源配置未更改，确认保存预览前不会写入新配置。"
+        return True
+
     def _load_selected(self, row: dict[str, Any]) -> None:
         self._selected = copy.deepcopy(row)
         self._selected_id = str(row["workflow_id"])
@@ -323,7 +555,7 @@ class WorkflowCenterLabAdapter:
         self._draft_description = str(value)
 
     def add_draft_step(self, step_type: str) -> bool:
-        if step_type not in self.ALLOWED_STEP_TYPES or len(self._draft_steps) >= self.MAX_STEPS:
+        if step_type not in self.allowed_step_types or len(self._draft_steps) >= self.MAX_STEPS:
             self._status = "步骤类型不受支持或已达到最多 8 步。"
             return False
         used = {step["id"] for step in self._draft_steps}
@@ -331,6 +563,56 @@ class WorkflowCenterLabAdapter:
         while f"step_{number:02d}" in used:
             number += 1
         self._draft_steps.append({"id": f"step_{number:02d}", "type": step_type})
+        return True
+
+    def add_workspace_flow(self, workspace_id: str, prompt: str) -> bool:
+        if (not self.cross_module_enabled or not self._launcher_factory
+                or self._closed or self.unresolved or self._pending is not None
+                or self._execution_pending is not None or self._list_error):
+            self._status = "工作空间型步骤仅在持久隔离会话中可用；当前状态未通过安全核验。"
+            return False
+        text = str(prompt).strip()
+        if not text or len(text) > 300 or "\x00" in text:
+            self._status = "审批提示必须为 1 至 300 个字符。"
+            return False
+        snapshot, reason = self._workspace_target_records(str(workspace_id))
+        if snapshot is None:
+            self._status = reason
+            return False
+        if len(self._draft_steps) + 3 > self.MAX_STEPS:
+            self._status = "添加工作空间检查、审批与启动步骤后会超过 V1 的 8 步上限。"
+            return False
+        if any(step.get("type") in {"approval", "workspace_launch"} for step in self._draft_steps):
+            self._status = "一个工作流仅允许本批支持的一组人工审批和工作空间启动。"
+            return False
+        used = {str(step.get("id", "")) for step in self._draft_steps}
+        next_id = 1
+        ids = []
+        while len(ids) < 3:
+            candidate = f"workspace_{next_id:02d}"
+            next_id += 1
+            if candidate not in used and candidate not in ids:
+                ids.append(candidate)
+        added = [
+            {"id": ids[0], "type": "workspace_check", "workspace_id": str(workspace_id)},
+            {"id": ids[1], "type": "approval", "workspace_id": str(workspace_id), "prompt": text},
+            {"id": ids[2], "type": "workspace_launch", "workspace_id": str(workspace_id)},
+        ]
+        candidate = copy.deepcopy(self._draft_steps) + added
+        try:
+            from super_brain.workflow import validate_definition
+            canonical = validate_definition({"on_failure": "stop", "steps": candidate}, self.store)
+        except Exception:
+            self._status = "V1 未接受该工作空间步骤组合；草稿未改变。"
+            return False
+        if canonical["steps"] != candidate:
+            self._status = "V1 规范化后的步骤与草稿不一致；草稿未改变。"
+            return False
+        self._draft_steps = candidate
+        self._status = (
+            f"已添加工作空间“{snapshot['name']}”的检查、人工审批和启动步骤。"
+            "实际启动仍需工作流授权、逐项应用授权及一次性审批。"
+        )
         return True
 
     def remove_draft_step(self, index: int) -> bool:
@@ -387,8 +669,17 @@ class WorkflowCenterLabAdapter:
             raise WorkflowCenterError("工作流名称须为 1 至 100 个字符。")
         if len(self._draft_description.strip()) > 500:
             raise WorkflowCenterError("工作流说明不得超过 500 个字符。")
-        if any(step.get("type") not in self.ALLOWED_STEP_TYPES for step in self._draft_steps):
-            raise WorkflowCenterError("仅允许设备状态、诊断摘要和执行记录摘要步骤。")
+        if any(step.get("type") not in self.allowed_step_types for step in self._draft_steps):
+            raise WorkflowCenterError("当前会话仅允许经核验的工作流步骤；当前定义中存在不允许的步骤。")
+        if any(step.get("type") in self.CROSS_MODULE_STEP_TYPES for step in self._draft_steps):
+            if not self._cross_module_enabled or not self._launcher_factory:
+                raise WorkflowCenterError("工作空间步骤尚未绑定持久会话中的应用身份执行门。")
+            workspace_ids = sorted({str(step.get("workspace_id", "")) for step in self._draft_steps
+                                     if step.get("type") in self.CROSS_MODULE_STEP_TYPES})
+            for workspace_id in workspace_ids:
+                snapshot, reason = self._workspace_target_records(workspace_id)
+                if snapshot is None:
+                    raise WorkflowCenterError(reason)
         from super_brain.workflow import WorkflowValidationError, validate_definition
 
         try:
@@ -398,7 +689,8 @@ class WorkflowCenterLabAdapter:
 
     def _draft_tuple(self) -> tuple[Any, ...]:
         return (self._draft_name.strip(), self._draft_description.strip(),
-                tuple((step.get("id"), step.get("type")) for step in self._draft_steps))
+                tuple(json.dumps(step, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+                      for step in self._draft_steps))
 
     def _snapshot(self) -> dict[str, Any]:
         # A fresh V1 service object reads the same isolated store. The commit is
@@ -817,7 +1109,7 @@ class WorkflowCenterLabAdapter:
         except Exception:
             canonical = None
         if (canonical is None or canonical != definition
-                or any(step.get("type") not in self.ALLOWED_STEP_TYPES for step in canonical["steps"])):
+                or any(step.get("type") not in self.allowed_step_types for step in canonical["steps"])):
             self._status = "工作流包含本实验不允许的步骤；没有写入。"
             return ""
         enabled = bool(row.get("enabled"))
@@ -844,10 +1136,31 @@ class WorkflowCenterLabAdapter:
             self._status = "运行状态读取失败；没有创建运行。"
             return ""
         token = secrets.token_urlsafe(24)
+        workspace_plans = []
+        if operation == "run" and any(step.get("type") == "workspace_launch"
+                                      for step in canonical["steps"]):
+            if not self._cross_module_enabled or not self._launcher_factory:
+                self._status = "工作空间执行门未连接；没有生成运行确认。"
+                return ""
+            workspace_ids = sorted({str(step["workspace_id"]) for step in canonical["steps"]
+                                     if step.get("type") == "workspace_launch"})
+            for target_workspace_id in workspace_ids:
+                snapshot, reason = self._workspace_target_records(target_workspace_id)
+                if snapshot is None:
+                    self._status = reason + "；没有生成运行确认。"
+                    return ""
+                workspace_plans.append({
+                    "workspace_id": snapshot["workspace_id"],
+                    "name": snapshot["name"],
+                    "version": snapshot["version"],
+                    "targets": [item["name"] for item in snapshot["targets"]],
+                    "approval_required": True,
+                })
         preview = {
             "operation": operation, "token": token,
             "workflow_id": str(workflow_id), "name": str(row["name"]),
             "version": expected_version, "steps": copy.deepcopy(canonical["steps"]),
+            "workspace_plans": workspace_plans,
             "enabled_before": enabled, "authorized_version_before": authorized,
             "enabled_after": operation == "enable" or (enabled and operation == "run"),
             "authorized_version_after": expected_version if operation in {"enable", "run"} else None,
@@ -856,7 +1169,9 @@ class WorkflowCenterLabAdapter:
                                        else ["workflow_config_events"]),
             "state": ({"enable": "确认后只启用并授权此版本；不会启动运行。",
                        "disable": "确认后停用并撤销当前版本授权。",
-                       "run": "再次明确确认后，由 V1 运行器处理批准的本地步骤；不启动外部程序。"}[operation]),
+                       "run": ("再次明确确认后，由 V1 运行器处理已核验步骤；工作空间启动需在运行中再次人工审批。"
+                        if any(step.get("type") == "workspace_launch" for step in canonical["steps"])
+                        else "再次明确确认后，由 V1 运行器处理批准的本地步骤；不启动外部程序。")}[operation]),
         }
         self._execution_pending = {
             "token": token, "operation": operation, "id": str(workflow_id),
@@ -1089,6 +1404,15 @@ class WorkflowCenterLabAdapter:
         pending = self._execution_unresolved
         if pending is None:
             return True
+        if pending.get("phase") == "approval_readback":
+            if not self._review_approval_decision(pending, independent=True):
+                self._status = "审批只读回读仍不能唯一证明结果；UNKNOWN 与关闭保护继续保留。"
+                return False
+            self._execution_unresolved = None
+            self._current_run_id = str(pending["run_id"])
+            self.refresh_runs()
+            self._status = "V1 SQLite 已唯一核实审批结果；未再次处理审批。"
+            return True
         if pending.get("phase") == "runner_readback":
             try:
                 run, events = self._read_run_independent(pending["run_id"])
@@ -1141,15 +1465,260 @@ class WorkflowCenterLabAdapter:
     def refresh_runs(self) -> bool:
         if not self.manual_run_enabled:
             self._run_history = []
+            self._pending_approval_snapshot = None
             return False
         try:
             self._run_history = self._service.list_runs(
                 workflow_id=self._selected_id or None, limit=50, summary_only=True,
             )
+            self.refresh_pending_approval()
         except Exception:
             self._status = "运行历史读取失败；不能把错误显示为空历史。"
             return False
         return True
+
+    @property
+    def pending_approval(self) -> dict[str, Any] | None:
+        return copy.deepcopy(self._pending_approval_snapshot)
+
+    @property
+    def pending_approval_status(self) -> str:
+        return self._pending_approval_status
+
+    def refresh_pending_approval(self) -> bool:
+        if not self.cross_module_enabled:
+            self._pending_approval_snapshot = None
+            self._pending_approval_status = "当前会话没有跨模块审批入口。"
+            return False
+        try:
+            rows = self._service.pending_approvals()
+            if len(rows) > 1:
+                self._pending_approval_snapshot = None
+                self._pending_approval_status = "待审批记录超过安全处理上限；没有展示或处理审批。"
+                return False
+            if not rows:
+                self._pending_approval_snapshot = None
+                self._pending_approval_status = "当前没有待处理的工作流审批。"
+                return True
+            row = rows[0]
+            run_id = str(row["run_id"])
+            run = self._service.run(run_id)
+            if (run is None or run.get("state") != "awaiting_approval"
+                    or str(run.get("workflow_id", "")) == ""
+                    or int(run.get("workflow_version", 0)) != int(row["workflow_version"])):
+                self._pending_approval_snapshot = None
+                self._pending_approval_status = "审批与运行身份、版本或状态不一致；保持阻断。"
+                return False
+            target = row.get("target") if isinstance(row.get("target"), dict) else {}
+            workspace_id = str(target.get("workspace_id", ""))
+            workspace_row = self.store.workspace(workspace_id)
+            workspace = dict(workspace_row) if workspace_row is not None else None
+            if (workspace is None or not bool(workspace.get("enabled"))
+                    or int(workspace.get("version", 0)) != int(target.get("workspace_version", -1))):
+                self._pending_approval_snapshot = None
+                self._pending_approval_status = "审批所绑定的工作空间版本已变化；保持阻断。"
+                return False
+            workspace_items = [dict(item) for item in self.store.workspace_items(workspace_id)]
+            raw_items = target.get("items", [])
+            if not isinstance(raw_items, list) or len(raw_items) != len(workspace_items):
+                self._pending_approval_snapshot = None
+                self._pending_approval_status = "审批计划中的目标数量与当前工作空间不一致；保持阻断。"
+                return False
+            if any(
+                int(raw.get("item_index", -1)) != index
+                or int(raw.get("target_id", -1)) != int(item["target_id"])
+                or str(raw.get("target_type", "")) != str(item["target_type"])
+                for index, (raw, item) in enumerate(zip(raw_items, workspace_items))
+            ):
+                self._pending_approval_snapshot = None
+                self._pending_approval_status = "审批目标身份或顺序已变化；保持阻断。"
+                return False
+            steps = run.get("steps", [])
+            step = next((item for item in steps if str(item.get("step_id")) == str(row["step_id"])), None)
+            if (step is None or step.get("step_type") != "approval"
+                    or step.get("state") != "awaiting_approval"
+                    or step.get("step") != row.get("step")):
+                self._pending_approval_snapshot = None
+                self._pending_approval_status = "待审批步骤与不可变运行快照不一致；保持阻断。"
+                return False
+            self._pending_approval_snapshot = {
+                "approval_id": str(row["approval_id"]),
+                "run_id": run_id,
+                "workflow_id": str(run["workflow_id"]),
+                "workflow_name": str(row.get("workflow_name", run.get("workflow_name", ""))),
+                "workflow_version": int(row["workflow_version"]),
+                "step_id": str(row["step_id"]),
+                "plan_version": str(row["plan_version"]),
+                "expires_at_utc": str(row["expires_at_utc"]),
+                "prompt": str(row.get("step", {}).get("prompt", "")),
+                "workspace_name": str(workspace.get("name", "工作空间")),
+                "workspace_id": workspace_id,
+                "workspace_version": int(workspace.get("version", 0)),
+                "targets": [
+                    {"name": str(target_item.get("display_name", "已登记应用")),
+                     "state": str(target_item.get("state", "unknown"))}
+                    for target_item in raw_items
+                ],
+                "required_permissions": [
+                    str(value) for value in row.get("required_permissions", [])
+                    if isinstance(value, str)
+                ],
+            }
+            self._pending_approval_status = "V1 已生成一次性工作空间审批；当前尚未批准或启动。"
+            return True
+        except Exception:
+            self._pending_approval_snapshot = None
+            self._pending_approval_status = "待审批信息读取失败；状态未知，不能显示为空或继续审批。"
+            return False
+
+    def decide_approval(self, approval_id: str, run_id: str, plan_version: str,
+                        approved: bool) -> bool:
+        if (not self.cross_module_enabled or type(approved) is not bool
+                or self.unresolved or self._runner_busy or self._execution_pending is not None):
+            self._status = "当前状态不允许处理工作流审批。"
+            return False
+        if not self.refresh_pending_approval():
+            self._status = self._pending_approval_status
+            return False
+        pending = self._pending_approval_snapshot
+        if (pending is None or str(approval_id) != pending["approval_id"]
+                or str(run_id) != pending["run_id"]
+                or str(plan_version) != pending["plan_version"]):
+            self._status = "审批身份或计划版本已变化；没有批准或拒绝。"
+            return False
+        try:
+            row = self.store.connection.execute(
+                "SELECT status, consumed_at_utc, run_id, workflow_version, plan_version, target_json "
+                "FROM workflow_approvals WHERE approval_id=?", (pending["approval_id"],),
+            ).fetchone()
+            run = self._service.run(pending["run_id"])
+            workflow = self._service.get_workflow(pending["workflow_id"])
+            if (row is None or row["status"] != "pending" or row["consumed_at_utc"] is not None
+                    or str(row["run_id"]) != pending["run_id"]
+                    or int(row["workflow_version"]) != pending["workflow_version"]
+                    or str(row["plan_version"]) != pending["plan_version"]
+                    or run is None or run.get("state") != "awaiting_approval"
+                    or workflow is None or not bool(workflow["enabled"])
+                    or workflow.get("authorized_version") != pending["workflow_version"]
+                    or int(workflow["version"]) != pending["workflow_version"]
+                    or run.get("definition") != workflow.get("definition")):
+                self._status = "审批、运行或授权事实已变化；旧确认已失效。"
+                return False
+            target = json.loads(str(row["target_json"]))
+            if str(target.get("workspace_id", "")) != pending["workspace_id"]:
+                self._status = "审批目标与当前工作空间不一致；没有写入。"
+                return False
+            fresh_workspace, reason = self._workspace_target_records(pending["workspace_id"])
+            target_items = target.get("items")
+            if (fresh_workspace is None or not isinstance(target_items, list)
+                    or len(target_items) != len(fresh_workspace["targets"])
+                    or any(int(target_item.get("target_id", -1)) != int(current_item["target_id"])
+                           or str(target_item.get("display_name", "")) != str(current_item["name"])
+                           for target_item, current_item in zip(target_items, fresh_workspace["targets"]))):
+                self._status = reason or "审批所绑定的应用身份、权限或文件状态已变化；没有批准。"
+                return False
+        except Exception:
+            self._status = "审批前独立事实核验失败；没有处理审批。"
+            return False
+        self._execution_unresolved = {
+            "phase": "approval_readback", "approval_id": pending["approval_id"],
+            "run_id": pending["run_id"], "plan_version": pending["plan_version"],
+            "approved": approved, "workflow_id": pending["workflow_id"],
+            "workflow_version": pending["workflow_version"],
+            "workspace_run_id": str(target.get("preview_run_id", "")),
+            "workspace_task_id": str(target.get("preview_task_id", "")),
+        }
+        try:
+            returned_run = self._service.decide_approval(
+                pending["approval_id"], approved=approved, decided_by="user",
+            )
+            if str(returned_run) != pending["run_id"]:
+                raise RuntimeError("V1 returned a different workflow run identity")
+        except Exception:
+            self._status = "V1 审批响应不确定；只读核验前保持 UNKNOWN，不能重复决定。"
+            self._pending_approval_snapshot = None
+            return False
+        if not approved:
+            try:
+                # V1 rejection ends the workflow run but does not own the
+                # child workspace preview. Cancel that exact unstarted V1
+                # plan so a rejected workflow cannot leave a pending launch.
+                from super_brain.automation import WorkspaceService
+                child_run_id = str(target.get("preview_run_id", ""))
+                if not child_run_id:
+                    raise RuntimeError("approval preview has no child workspace run identity")
+                WorkspaceService(self.tasks).cancel(child_run_id)
+            except Exception:
+                self._status = "拒绝已提交，但工作空间预览取消尚未核验；保持 UNKNOWN，禁止继续或关闭。"
+                self._pending_approval_snapshot = None
+                return False
+        if not self._review_approval_decision(self._execution_unresolved, independent=True):
+            return False
+        # The exact approval (and, on rejection, its child plan cancellation)
+        # has now been independently reconciled. Release only this intent's
+        # UNKNOWN marker; unrelated unresolved runs remain blocking.
+        self._execution_unresolved = None
+        self._pending_approval_snapshot = None
+        self._pending_approval_status = "审批结果已由 V1 SQLite 独立核验。"
+        self._current_run_id = pending["run_id"]
+        self.refresh_runs()
+        self._status = ("V1 已记录明确批准；运行仍须由受控工作线程继续，并再次核验目标权限。"
+                        if approved else "V1 已记录明确拒绝；未启动工作空间。")
+        return True
+
+    def _review_approval_decision(self, intent: dict[str, Any], *, independent: bool) -> bool:
+        try:
+            if independent:
+                from super_brain.storage import LocalStore
+                store = LocalStore(self.database_path)
+            else:
+                store = self.store
+            try:
+                row = store.connection.execute(
+                    "SELECT status, consumed_at_utc, run_id, workflow_version, plan_version "
+                    "FROM workflow_approvals WHERE approval_id=?", (intent["approval_id"],),
+                ).fetchone()
+                run = store.connection.execute(
+                    "SELECT state, workflow_id, workflow_version FROM workflow_runs WHERE run_id=?",
+                    (intent["run_id"],),
+                ).fetchone()
+                events = store.connection.execute(
+                    "SELECT event_name, details_json FROM workflow_events WHERE run_id=? ORDER BY event_id",
+                    (intent["run_id"],),
+                ).fetchall()
+                expected_status = "approved" if intent["approved"] else "rejected"
+                expected_run = "queued" if intent["approved"] else "cancelled"
+                if (row is None or run is None or row["status"] != expected_status
+                        or row["consumed_at_utc"] is not None or str(row["run_id"]) != intent["run_id"]
+                        or int(row["workflow_version"]) != int(intent["workflow_version"])
+                        or str(row["plan_version"]) != intent["plan_version"]
+                        or str(run["workflow_id"]) != intent["workflow_id"]
+                        or int(run["workflow_version"]) != int(intent["workflow_version"])
+                        or str(run["state"]) != expected_run):
+                    return False
+                names = [str(item["event_name"]) for item in events]
+                expected_event = "approval_approved" if intent["approved"] else "approval_rejected"
+                if names.count(expected_event) != 1:
+                    return False
+                if not intent["approved"] and intent.get("workspace_run_id"):
+                    child = store.connection.execute(
+                        "SELECT state, task_id FROM workspace_runs WHERE run_id=?",
+                        (intent["workspace_run_id"],),
+                    ).fetchone()
+                    child_task = (store.connection.execute(
+                        "SELECT status FROM tasks WHERE task_id=?",
+                        (intent.get("workspace_task_id", ""),),
+                    ).fetchone() if intent.get("workspace_task_id") else None)
+                    if (child is None or str(child["state"]) != "cancelled"
+                            or str(child["task_id"]) != str(intent.get("workspace_task_id", ""))
+                            or child_task is None or str(child_task["status"]) != "cancelled"):
+                        return False
+                return True
+            finally:
+                if independent:
+                    store.close()
+        except Exception:
+            return False
 
     def select_run(self, run_id: str) -> bool:
         if not self.manual_run_enabled or self.unresolved or self._execution_pending is not None:

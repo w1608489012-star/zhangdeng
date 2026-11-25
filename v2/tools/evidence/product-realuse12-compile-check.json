@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "command_scope": "v2/app compileall",
+  "python": "3.12.4 isolated environment",
+  "status": "PASS",
+  "exit_code": 0,
+  "native_git_metadata": "BLOCKED: source export has no .git directory",
+  "git_diff_check": "BLOCKED: no native .git directory"
+}
