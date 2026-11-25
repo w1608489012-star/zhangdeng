@@ -100,7 +100,7 @@ EE01 摘要仍把工具基线记为 `50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4`�
 
 对工作区保存的基线清单与本批清单做逐项、有序比较：父清单 **1,292** 个批准节点全部保持不变；仅新增 `product_realuse11` 的 **17** 个精确节点，总计 **1,309**。五个静态范围仍标记 `static_only`，未执行。清单以 UTF-8 JSON 解析成功。
 
-代码与测试提交后，需从 GitHub 远端读取完整 JSON，检查 UTF-8/JSON、节点数组、SHA 和 Tree；该回读完成结果随最终交付回执报告，不以本地文件核验替代。
+已在实现提交和报告提交后的 GitHub 分支头 `4ebb7215c02bb7c573e5c4704cfadd79a9b94895`（Tree `64a01f5835444e48f5bc8f17cffe7a20ae156593`）完成远端回读：递归 Tree 未截断；本批58个目标路径均存在且其 blob SHA 与写入对象一致。远端 `approved_nodes.json` 与 `test_scopes.json` 均完整 UTF-8 解码并解析为 JSON。将远端清单与指定父提交文件逐数组、逐顺序比较，1,292 个旧节点完全相同；新增范围17项；总计1,309项；五个静态范围仍是 `static_only`。远端报告 Blob SHA 为 `fe92b8e1ad7ca12b27f7912b98d71f7cff9b0616`。随后仅再更新本报告的远端核验说明；其最终报告 Blob、Commit 和 Tree 将在最终交付回读中核验。
 
 ## 性能、GUI 与剩余边界
 
@@ -112,4 +112,4 @@ EE01 摘要仍把工具基线记为 `50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4`�
 
 ## 变更路径
 
-源码、QML、测试（包括 `test_test_runner.py` 的精确范围守卫回归）、EE01 清单与原始证据已进入上述实现提交；本报告作为其子提交进入同一分支。由于本工作目录没有原生 Git 元数据，使用 GitHub API 创建 Commit/Tree 并以预期 SHA 更新分支引用；这不是原生 Git push。最终 Commit/Tree 将在报告提交后从 GitHub 回读并在交付回执中给出。
+源码、QML、测试（包括 `test_test_runner.py` 的精确范围守卫回归）、EE01 清单与原始证据已进入上述实现提交；本报告作为其子提交进入同一分支。由于本工作目录没有原生 Git 元数据，使用 GitHub API 创建 Commit/Tree 并以预期 SHA 更新分支引用；这不是原生 Git push。报告最终 Commit/Tree 与 Blob 将在报告提交后从 GitHub 回读，并由交付回执给出最终分支 SHA。
