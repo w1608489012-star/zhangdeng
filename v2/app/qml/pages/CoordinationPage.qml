@@ -8,11 +8,23 @@ Item {
     id: root
     objectName: "coordinationInsightsPage"
     signal navigate(string route)
+    signal navigateTarget(string route, string targetId, string targetType, string runId, string section)
     property string selectedSection: "tasks"
     property string scenarioName: ""
-    property string scenarioCondition: ""
-    property string scenarioSuggestion: ""
-    property string scenarioStatus: "情境服务未接入；草稿仅留在当前页面。"
+    property string scenarioDescription: ""
+    property string scenarioId: ""
+    property int scenarioVersion: 0
+    property var draftItems: []
+    property string savedDraftSignature: ""
+    property string scenarioStatus: "情境服务未接入；页面草稿不会保存到本地服务。"
+    property string actionStatus: ""
+    property var conditionOptions: [
+        { label: "不附加设备条件", key: "" },
+        { label: "供电状态", key: "power_state" },
+        { label: "设备状态", key: "device_state" },
+        { label: "任务队列拥挤", key: "queue_congested" },
+        { label: "已配置目标", key: "targets_configured" }
+    ]
 
     function selectSection(value) {
         if (["tasks", "insights", "proactive", "scenarios", "scenario-editor"].indexOf(value) < 0)
@@ -20,126 +32,83 @@ Item {
         selectedSection = value
         return true
     }
-    function validateScenario() {
-        if (!scenarioName.trim() || !scenarioCondition.trim() || !scenarioSuggestion.trim()) {
-            scenarioStatus = "请填写名称、条件和建议内容；草稿未保存或触发。"
-            return false
-        }
-        scenarioStatus = "草稿字段完整；没有已连接的规则保存或建议触发服务。"
-        return true
-    }
-    function cancelScenario() {
-        scenarioName = ""
-        scenarioCondition = ""
-        scenarioSuggestion = ""
-        scenarioStatus = "情境草稿已取消；没有创建任务、提醒或建议事实。"
+
+    function draftSignature() {
+        return JSON.stringify([scenarioId, scenarioVersion, scenarioName, scenarioDescription,
+                               draftItems, conditionsForSave()])
     }
 
-    ScrollView {
-        objectName: "coordinationPageScroll"
-        anchors.fill: parent
-        clip: true
-        contentWidth: availableWidth
-        ColumnLayout {
-            width: parent.width
-            spacing: Theme.Palette.contentSpacing
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
-                Layout.topMargin: Theme.Palette.pageMargin
-                Label { Layout.fillWidth: true; text: "协调与洞察"; color: Theme.Palette.textPrimary; font.pixelSize: 24; font.weight: Font.DemiBold }
-                Button { objectName: "coordinationBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
-            }
-            StatusNotice {
-                objectName: "coordinationServiceNotice"
-                Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
-                warning: true
-                text: "当前未连接任务协调、洞察或情境建议服务。界面会区分不可读取与无记录；建议不等于确认或执行许可。"
-            }
-            SectionCard {
-                Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
-                title: "任务、建议与情境"
-                subtitle: "来源证据和推测分开展示；当前没有连接可核验的任务事实来源。"
-                Flow {
-                    Layout.fillWidth: true
-                    spacing: 7
-                    Repeater {
-                        model: [
-                            {id:"tasks",label:"任务协调"}, {id:"insights",label:"只读洞察"},
-                            {id:"proactive",label:"主动协调"}, {id:"scenarios",label:"情境目录"},
-                            {id:"scenario-editor",label:"情境规则草稿"}
-                        ]
-                        delegate: Button {
-                            required property var modelData
-                            objectName: "coordinationTab_" + modelData.id
-                            text: modelData.label
-                            checkable: true
-                            checked: root.selectedSection === modelData.id
-                            onClicked: root.selectSection(modelData.id)
-                        }
-                    }
-                }
-                Item {
-                    visible: ["tasks", "insights", "proactive", "scenarios"].indexOf(root.selectedSection) >= 0
-                    Layout.fillWidth: true
-                    implicitHeight: coordinationStatusColumn.implicitHeight
-                    ColumnLayout {
-                        id: coordinationStatusColumn
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        spacing: 8
-                        StatusNotice {
-                            objectName: "coordinationEvidenceStatus"
-                            Layout.fillWidth: true
-                            warning: true
-                            text: root.selectedSection === "tasks"
-                                ? "任务协调：任务事实服务未连接；状态未知，不能以空列表断言没有任务。"
-                                : root.selectedSection === "insights"
-                                    ? "只读洞察：证据来源未连接；没有生成诊断、趋势结论或情境推测。"
-                                    : root.selectedSection === "proactive"
-                                        ? "主动协调：建议策略服务未接入；没有自动创建待办、计划或权限。"
-                                        : "情境目录：没有连接已保存的情境规则；当前不是空目录的确认结果。"
-                        }
-                        Label {
-                            objectName: "coordinationInferenceBoundary"
-                            Layout.fillWidth: true
-                            text: "建议状态：未生成 · 来源证据：不可用 · 用户确认：未发生 · 执行许可：未授予"
-                            color: Theme.Palette.textMuted
-                            wrapMode: Text.Wrap
-                        }
-                    }
-                }
-                Item {
-                    visible: root.selectedSection === "scenario-editor"
-                    Layout.fillWidth: true
-                    implicitHeight: scenarioEditor.implicitHeight
-                    ColumnLayout {
-                        id: scenarioEditor
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        spacing: 8
-                        Label { text: "情境规则本地草稿"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }
-                        TextField { objectName: "scenarioDraftName"; Layout.fillWidth: true; placeholderText: "情境名称"; text: root.scenarioName; onTextEdited: root.scenarioName = text }
-                        TextArea { objectName: "scenarioDraftCondition"; Layout.fillWidth: true; Layout.preferredHeight: 75; placeholderText: "条件草稿（不会触发）"; text: root.scenarioCondition; wrapMode: TextEdit.Wrap; onTextChanged: if (activeFocus) root.scenarioCondition = text }
-                        TextArea { objectName: "scenarioDraftSuggestion"; Layout.fillWidth: true; Layout.preferredHeight: 75; placeholderText: "建议草稿（不代表事实或许可）"; text: root.scenarioSuggestion; wrapMode: TextEdit.Wrap; onTextChanged: if (activeFocus) root.scenarioSuggestion = text }
-                        Label { objectName: "scenarioDraftStatus"; Layout.fillWidth: true; text: root.scenarioStatus; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
-                        Flow {
-                            Layout.fillWidth: true
-                            spacing: 8
-                            Button { objectName: "validateScenarioDraft"; text: "校验草稿"; onClicked: root.validateScenario() }
-                            Button { objectName: "cancelScenarioDraft"; text: "取消草稿"; onClicked: root.cancelScenario() }
-                            Button { objectName: "saveScenarioDisabled"; text: "保存规则（未接入）"; enabled: false }
-                            Button { objectName: "triggerScenarioDisabled"; text: "触发建议（未接入）"; enabled: false }
-                        }
-                    }
-                }
-            }
-            Item { Layout.preferredHeight: 16 }
-        }
+    function syncDraftDirty() {
+        scenarioInsight.setDraftDirty(draftSignature() !== savedDraftSignature)
     }
-}
+
+    function stateLabel(value) {
+        const labels = {
+            recommended: "符合条件的建议", caution: "建议需谨慎查看", unknown: "证据未知",
+            not_matched: "当前不匹配", disabled: "已停用", unavailable: "目标不可用",
+            "scenario.recommended": "符合条件的建议", "scenario.severe": "设备候选事项",
+            "scenario.unknown": "状态未知", "scenario.not_matched": "当前不匹配",
+            "scenario.disabled": "已停用", "workflow.awaiting_approval": "等待审批",
+            "workflow.failed": "工作流失败", "workflow.needs_review": "需要核查",
+            "workflow.unknown": "状态未知", "workflow.running": "工作流运行中",
+            "workflow.queued": "等待资源处理", "workflow.completed": "已有完成记录",
+            "workflow.cancelled": "已取消", "workflow.skipped": "已跳过",
+            "automation.awaiting_confirmation": "等待确认", "automation.failed": "自动化失败",
+            "automation.unknown": "状态未知", "automation.completed": "已有完成记录",
+            "automation.cancelled": "已取消", "automation.skipped": "已跳过"
+        }
+        return labels[String(value || "")] || String(value || "状态未知")
+    }
+
+    function beginNewScenario() {
+        scenarioId = ""
+        scenarioVersion = 0
+        scenarioName = ""
+        scenarioDescription = ""
+        draftItems = []
+        conditionType.currentIndex = 0
+        conditionValue.currentIndex = 0
+        savedDraftSignature = draftSignature()
+        scenarioInsight.setDraftDirty(false)
+        scenarioStatus = "新情境卡草稿；尚未保存，也不会触发建议。"
+        selectSection("scenario-editor")
+    }
+
+    function editScenario(card) {
+        scenarioId = String(card.scenarioId || "")
+        scenarioVersion = Number(card.version || 0)
+        scenarioName = String(card.name || "")
+        scenarioDescription = String(card.description || "")
+        draftItems = (card.items || []).map(function (item) {
+            return { target_type: String(item.targetType), target_id: String(item.targetId) }
+        })
+        const conditions = card.conditions || {}
+        const keys = Object.keys(conditions)
+        conditionType.currentIndex = 0
+        if (keys.length) {
+            for (let index = 0; index < conditionOptions.length; index++) {
+                if (conditionOptions[index].key === keys[0]) {
+                    conditionType.currentIndex = index
+                    break
+                }
+            }
+            Qt.callLater(function () {
+                const value = conditions[keys[0]]
+                for (let index = 0; index < conditionValue.model.length; index++) {
+                    if (conditionValue.model[index].value === value) {
+                        conditionValue.currentIndex = index
+                        break
+                    }
+                }
+                root.savedDraftSignature = root.draftSignature()
+                scenarioInsight.setDraftDirty(false)
+            })
+        } else {
+            savedDraftSignature = draftSignature()
+            scenarioInsight.setDraftDirty(false)
+        }
+        scenarioStatus = "正在编辑已保存版本 v" + scenarioVersion + "；保存时会按版本核验。"
+        selectSection("scenario-editor")
+    }
+
+    function 

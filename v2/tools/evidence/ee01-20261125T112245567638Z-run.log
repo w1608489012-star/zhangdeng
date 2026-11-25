@@ -1,0 +1,26 @@
+.....F                                                                   [100%]
+================================== FAILURES ===================================
+_ test_main_wires_services_only_for_persistent_session_and_page_has_live_controls _
+
+    def test_main_wires_services_only_for_persistent_session_and_page_has_live_controls():
+        root = Path(__file__).resolve().parents[1]
+        main = (root / "main.py").read_text(encoding="utf-8")
+        page = (root / "qml" / "pages" / "CoordinationPage.qml").read_text(encoding="utf-8")
+        assert "if options.dev_app_workspace_persistent:" in main
+        assert "ScenarioInsightLabAdapter" in main and "scenarioInsight" in main
+        assert "scenarioInsight.refresh()" in page
+        assert "saveScenarioCard" in page and "resolveScenarioRoute" in page
+        assert "scenarioAdvice" not in main
+>       assert "parent.modelData.enabled" not in page
+E       assert 'parent.modelData.enabled' not in 'import QtQu...\n    }\n}\n'
+E         'parent.modelData.enabled' is contained here:
+E           n { text: parent.modelData.enabled ? "停用" : "启用"; enabled: scenarioInsight.enabled; onClicked: { scenarioInsight.setCardEnabled(parent.modelData.scenarioId, parent.modelData.version, !parent.modelData.enabled); scenarioInsight.refreshCards() } }
+E         ?           ++++++++++++++++++++++++
+E                                           Button { text: parent.modelData.proactiveEnabled ? "关闭主动建议" : "开启主动建议"; enabled: scenarioInsight.enabled && parent.modelData.enabled; onClicked: scenarioInsight.setProactiveEnabled(parent.modelData.scenarioId, !paren...
+E         
+E         ...Full output truncated (89 lines hidden), use '-vv' to show
+
+v2\app\tests\test_product_realuse14.py:247: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_product_realuse14.py::test_main_wires_services_only_for_persistent_session_and_page_has_live_controls
+1 failed, 5 passed in 1.90s
