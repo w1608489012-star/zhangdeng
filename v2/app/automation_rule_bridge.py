@@ -11,10 +11,23 @@ class AutomationRuleBridge(QObject):
     def __init__(self, adapter=None, parent=None):
         super().__init__(parent)
         self._adapter = adapter
+        self._workflow_center = None
         self._schedule_timer = QTimer(self)
         self._schedule_timer.setInterval(1000)
         self._schedule_timer.timeout.connect(self._on_schedule_timeout)
         self.changed.connect(self._sync_schedule_timer)
+
+    def bind_workflow_center(self, workflow_center) -> bool:
+        if (not self._adapter or not self._adapter.workflow_link_available
+                or workflow_center is None or not workflow_center.automationSourceEnabled):
+            return False
+        if not workflow_center.bind_automation_source(self._adapter):
+            return False
+        if not self._adapter.bind_workflow_center_bridge(workflow_center):
+            return False
+        self._workflow_center = workflow_center
+        self.changed.emit()
+        return True
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
@@ -39,6 +52,22 @@ class AutomationRuleBridge(QObject):
     @Property(bool, notify=changed)
     def scheduleMode(self) -> bool:
         return bool(self._adapter and getattr(self._adapter, "schedule_mode_enabled", False))
+
+    @Property(bool, notify=changed)
+    def workflowLinkEnabled(self) -> bool:
+        return bool(self._adapter and self._adapter.workflow_service_bound)
+
+    @Property("QVariantList", notify=changed)
+    def workflowOptions(self) -> list[dict]:
+        return self._adapter.workflow_options if self.workflowLinkEnabled else []
+
+    @Property(str, notify=changed)
+    def draftWorkflowId(self) -> str:
+        return self._adapter.draft_workflow_id if self._adapter else ""
+
+    @Property(int, notify=changed)
+    def draftWorkflowVersion(self) -> int:
+        return self._adapter.draft_workflow_version if self._adapter else 0
 
     @Property(bool, notify=changed)
     def scheduleListenerActive(self) -> bool:
@@ -127,6 +156,12 @@ class AutomationRuleBridge(QObject):
             self._schedule_timer.stop()
             return
         result = self._adapter.take_schedule_worker_result()
+        if result and result.get("status") == "workflow_requested" and self._workflow_center:
+            workflow_run_id = self._adapter.workflow_run_for_automation(str(result.get("runId", "")))
+            if workflow_run_id:
+                self._workflow_center.startAutomationRun(workflow_run_id)
+            else:
+                self._adapter.note_workflow_link_not_dispatchable(str(result.get("runId", "")))
         if result is None and not self._adapter.schedule_worker_active:
             self._adapter.schedule_tick()
         self.changed.emit()
@@ -194,6 +229,13 @@ class AutomationRuleBridge(QObject):
     @Property(str, notify=changed)
     def draftActionContent(self) -> str:
         return self._adapter.draft_action_content if self._adapter else ""
+
+    @Slot(str, int, result=bool)
+    def setDraftWorkflowTarget(self, workflow_id: str, version: int) -> bool:
+        ok = bool(self._adapter and self._workflow_center
+                  and self._adapter.set_draft_workflow_target(str(workflow_id), int(version)))
+        self.changed.emit()
+        return ok
 
     @Property(bool, notify=changed)
     def globalEnabled(self) -> bool:
@@ -332,6 +374,16 @@ class AutomationRuleBridge(QObject):
     @Slot(str, result=bool)
     def confirmManualRun(self, token: str) -> bool:
         ok = bool(self._adapter and self._adapter.confirm_manual_run(token))
+        if (ok and self._adapter and self._adapter.current_run_action_type == "start_workflow"
+                and self._workflow_center):
+            workflow_run_id = self._adapter.workflow_run_for_automation(self._adapter.current_run_id)
+            if workflow_run_id:
+                if not self._workflow_center.startAutomationRun(workflow_run_id):
+                    self._adapter.note_workflow_link_not_dispatchable(self._adapter.current_run_id)
+                    ok = False
+            else:
+                self._adapter.note_workflow_link_not_dispatchable(self._adapter.current_run_id)
+                ok = False
         self.changed.emit()
         return ok
 

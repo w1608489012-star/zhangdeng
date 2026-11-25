@@ -568,9 +568,41 @@ Item {
                             objectName: "automationLabActionType"
                             visible: root.automationBridge.manualRunEnabled
                             Layout.fillWidth: true
-                            model: ["本地记录", "隔离历史摘要"]
-                            currentIndex: root.automationBridge.draftActionType === "diagnostic_summary" ? 1 : 0
-                            onActivated: root.automationBridge.setDraftActionType(index === 0 ? "record_event" : "diagnostic_summary")
+                            model: root.automationBridge.workflowLinkEnabled
+                                ? ["本地记录", "隔离历史摘要", "请求已授权工作流"]
+                                : ["本地记录", "隔离历史摘要"]
+                            currentIndex: root.automationBridge.draftActionType === "start_workflow" ? 2
+                                : (root.automationBridge.draftActionType === "diagnostic_summary" ? 1 : 0)
+                            onActivated: root.automationBridge.setDraftActionType(
+                                index === 0 ? "record_event" : (index === 1 ? "diagnostic_summary" : "start_workflow"))
+                        }
+                        ComboBox {
+                            objectName: "automationWorkflowBinding"
+                            visible: root.automationBridge.workflowLinkEnabled
+                                && root.automationBridge.draftActionType === "start_workflow"
+                            Layout.fillWidth: true
+                            model: root.automationBridge.workflowOptions
+                            textRole: "label"
+                            currentIndex: {
+                                for (var i = 0; i < root.automationBridge.workflowOptions.length; ++i) {
+                                    if (root.automationBridge.workflowOptions[i].workflowId
+                                            === root.automationBridge.draftWorkflowId)
+                                        return i
+                                }
+                                return -1
+                            }
+                            onActivated: {
+                                var option = root.automationBridge.workflowOptions[index]
+                                root.automationBridge.setDraftWorkflowTarget(option.workflowId, option.version)
+                            }
+                        }
+                        StatusNotice {
+                            objectName: "automationWorkflowBoundaryNotice"
+                            visible: root.automationBridge.workflowLinkEnabled
+                                && root.automationBridge.draftActionType === "start_workflow"
+                            Layout.fillWidth: true
+                            warning: true
+                            text: "自动化只请求所选版本的工作流；不会代替工作流授权或人工审批。工作空间、应用及其他外部副作用仍由原有独立权限门控制。"
                         }
                         TextField {
                             objectName: "automationLabActionTitle"

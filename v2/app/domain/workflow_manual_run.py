@@ -34,8 +34,9 @@ class ApprovedWorkflowRunner(WorkflowRunner):
     })
 
     def __init__(self, database_path: str | Path, *, cross_module_enabled: bool = False,
-                 launcher: Any | None = None) -> None:
+                 automation_source_enabled: bool = False, launcher: Any | None = None) -> None:
         self.cross_module_enabled = bool(cross_module_enabled)
+        self.automation_source_enabled = bool(automation_source_enabled)
         self._allowed_types = set(self.ALLOWED_TYPES)
         if self.cross_module_enabled:
             self._allowed_types.update(self.CROSS_MODULE_TYPES)
@@ -100,7 +101,10 @@ class ApprovedWorkflowRunner(WorkflowRunner):
         row = connection.execute("SELECT * FROM workflow_runs WHERE run_id = ?", (run_id,)).fetchone()
         if row is None:
             return None
-        if str(row["source_kind"]) != "manual":
+        source_kind = str(row["source_kind"])
+        if source_kind != "manual" and not (
+                source_kind == "automation" and self.automation_source_enabled
+                and self._automation_provenance_matches(service, row)):
             self._cancel_before_dispatch(service, run_id)
             return None
         definition = self._decode(row["definition_json"])
@@ -149,6 +153,92 @@ class ApprovedWorkflowRunner(WorkflowRunner):
         self._approved_snapshots[run_id] = (str(row["workflow_id"]), int(row["workflow_version"]), expected)
         return super()._claim_run(service, run_id, lock)
 
+    def _automation_provenance_matches(self, service: WorkflowService, workflow_run: Mapping[str, Any]) -> bool:
+        """Require a completed, authorized V1 rule occurrence and its exact V1 link facts."""
+        if not self.automation_source_enabled:
+            return False
+        workflow_run = dict(workflow_run)
+        connection = service.store.connection
+        source_run_id = str(workflow_run.get("source_id", ""))
+        rule_run_id = str(workflow_run.get("source_rule_run_id", ""))
+        rule_id = str(workflow_run.get("source_rule_id", ""))
+        if (not source_run_id or source_run_id != rule_run_id or not rule_id
+                or str(workflow_run.get("source_kind")) != "automation"):
+            return False
+        automation_run = connection.execute(
+            "SELECT * FROM automation_runs WHERE run_id=?", (source_run_id,),
+        ).fetchone()
+        rule = connection.execute(
+            "SELECT * FROM automation_rules WHERE rule_id=?", (rule_id,),
+        ).fetchone()
+        settings = connection.execute(
+            "SELECT enabled FROM automation_settings WHERE singleton_id=1",
+        ).fetchone()
+        skill = connection.execute(
+            "SELECT enabled FROM skills WHERE skill_id='automation.rules'",
+        ).fetchone()
+        activities = connection.execute(
+            "SELECT activity_type,payload_json FROM automation_activities WHERE run_id=? LIMIT 2",
+            (source_run_id,),
+        ).fetchall()
+        source_links = connection.execute(
+            "SELECT run_id FROM workflow_runs WHERE source_kind='automation' AND source_id=? LIMIT 2",
+            (source_run_id,),
+        ).fetchall()
+        if (automation_run is None or rule is None or settings is None or not bool(settings["enabled"])
+                or skill is None or not bool(skill["enabled"]) or len(activities) != 1
+                or len(source_links) != 1 or str(source_links[0]["run_id"]) != str(workflow_run["run_id"])):
+            return False
+        if (str(automation_run["state"]) != "completed"
+                or str(automation_run["rule_id"]) != rule_id
+                or int(automation_run["rule_version"]) != int(workflow_run.get("source_rule_version") or 0)
+                or int(rule["version"]) != int(automation_run["rule_version"])
+                or rule["authorized_version"] != rule["version"]
+                or not bool(rule["enabled"]) or rule["deleted_at_utc"] is not None
+                or int(workflow_run.get("source_rule_version") or 0) != int(rule["version"])):
+            return False
+        try:
+            from super_brain.automation_rules import validate_definition as validate_automation_definition
+            definition = json.loads(str(rule["definition_json"]))
+            canonical_rule = validate_automation_definition(definition, service.store)
+            result = json.loads(str(automation_run["result_json"] or "{}"))
+            payload = json.loads(str(activities[0]["payload_json"] or "{}"))
+            trigger_evidence = json.loads(str(automation_run["trigger_evidence_json"] or "{}"))
+        except Exception:
+            return False
+        action = canonical_rule.get("action", {})
+        trigger = canonical_rule.get("trigger", {})
+        workflow_definition = self._decode(workflow_run["definition_json"])
+        if (canonical_rule != definition or set(action) != {"type", "workflow_id", "workflow_version"}
+                or action.get("type") != "start_workflow"
+                or action.get("workflow_id") != str(workflow_run["workflow_id"])
+                or type(action.get("workflow_version")) is not int
+                or action.get("workflow_version") != int(workflow_run["workflow_version"])
+                or result.get("action_type") != "start_workflow"
+                or str(activities[0]["activity_type"]) != "record_event"
+                or payload != {"workflow_run_id": str(workflow_run["run_id"])}
+                or str(workflow_run.get("source_id")) != source_run_id
+                or workflow_definition is None):
+            return False
+        trigger_kind = str(automation_run["trigger_kind"])
+        if trigger_kind == "manual":
+            if trigger != {"type": "manual"} or trigger_evidence != {"source": "user_interface"}:
+                return False
+        elif trigger_kind == "schedule":
+            occurrence = str(automation_run["dedupe_key"] or "")
+            if (trigger.get("type") != "schedule" or not occurrence.startswith("schedule:")
+                    or trigger_evidence.get("local_occurrence_key") != occurrence[len("schedule:"):]):
+                return False
+        else:
+            return False
+        current_workflow = service.get_workflow(str(workflow_run["workflow_id"]))
+        return bool(
+            current_workflow is not None and bool(current_workflow["enabled"])
+            and current_workflow.get("authorized_version") == int(workflow_run["workflow_version"])
+            and int(current_workflow["version"]) == int(workflow_run["workflow_version"])
+            and current_workflow.get("definition") == workflow_definition
+        )
+
     def _matches_approved_step(self, run_id: str, step: Mapping[str, Any]) -> bool:
         approved = self._approved_snapshots.get(run_id)
         if approved is None:
@@ -167,7 +257,7 @@ class ApprovedWorkflowRunner(WorkflowRunner):
         approved = self._approved_snapshots.get(run_id)
         connection = service.store.connection
         row = connection.execute(
-            "SELECT workflow_id, workflow_version FROM workflow_runs WHERE run_id = ?", (run_id,),
+            "SELECT * FROM workflow_runs WHERE run_id = ?", (run_id,),
         ).fetchone()
         step_row = connection.execute(
             "SELECT step_id, workflow_version, step_type, step_json FROM workflow_run_steps "
@@ -177,7 +267,14 @@ class ApprovedWorkflowRunner(WorkflowRunner):
         expected = None
         if approved is not None:
             expected = next((entry for entry in approved[2] if entry[0] == str(step.get("id", ""))), None)
+        source_valid = bool(row is not None and (
+            str(row["source_kind"]) == "manual"
+            or (str(row["source_kind"]) == "automation" and self.automation_source_enabled
+                and self._automation_provenance_matches(service, row))
+        ))
         valid = bool(
+            source_valid
+            and
             approved is not None and row is not None and step_row is not None and expected is not None
             and (str(row["workflow_id"]), int(row["workflow_version"])) == approved[:2]
             and str(step.get("type", "")) in self._allowed_types

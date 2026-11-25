@@ -21,6 +21,7 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
     _STATUS_LABELS = {
         "waiting_authorization": "等待授权", "waiting_time": "等待到点",
         "waiting_resource": "等待资源准入", "completed": "已完成",
+        "workflow_requested": "已请求工作流运行，尚未代表工作流完成",
         "missed": "已错过", "skipped": "已跳过", "failed": "已失败",
         "cancelled": "已取消", "unknown": "UNKNOWN，需要只读核查",
         "timezone_changed": "本机时区变化，旧确认已阻断",
@@ -28,7 +29,8 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
     }
 
     def __init__(self, tasks, store, *, database_path, manual_run_enabled: bool = False,
-                 schedule_execution_enabled: bool = False, clock=None) -> None:
+                 schedule_execution_enabled: bool = False, workflow_link_enabled: bool = False,
+                 clock=None) -> None:
         if tasks is None or store is None or tasks.store is not store:
             raise ValueError("持久化自动化必须共享 REALUSE04 的 TaskService 与 LocalStore")
         self._database_path = Path(database_path).resolve(strict=True)
@@ -36,11 +38,16 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
             raise ValueError("自动化数据库身份与持久化工作空间不一致")
         if schedule_execution_enabled and not manual_run_enabled:
             raise ValueError("日程执行许可必须依赖显式自动化执行许可")
+        if type(workflow_link_enabled) is not bool or (workflow_link_enabled and not (
+                manual_run_enabled and schedule_execution_enabled)):
+            raise ValueError("工作流联动许可需要手动执行与持久化日程许可")
         from domain.automation_persistent_schedule import PersistentScheduleAutomationService
 
         # Validate existing definitions and install only V2 guard triggers before
         # the base adapter revokes the previous session's global authorization.
-        self._schedule_service = PersistentScheduleAutomationService(store, tasks)
+        self._schedule_service = PersistentScheduleAutomationService(
+            store, tasks, workflow_link_enabled=workflow_link_enabled,
+        )
         self._clock = clock or time.time
         self._activation_epoch = float(self._clock())
         self._timezone_signature: tuple[Any, ...] | None = None
@@ -60,6 +67,7 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
         super().__init__(
             tasks, store, manual_run_enabled=manual_run_enabled,
             schedule_mode_enabled=True, schedule_execution_enabled=schedule_execution_enabled,
+            workflow_link_enabled=workflow_link_enabled,
         )
         self.service = self._schedule_service
         self._schedule_service.release_worker_after_shutdown()
@@ -201,9 +209,20 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
             if row is not None and row["authorized_version"] == int(row["version"]):
                 definition = deepcopy(row["definition"])
                 if definition.get("trigger", {}).get("type") == "schedule":
+                    binding = self._workflow_binding_snapshot(self.store.connection, row)
+                    action = definition.get("action", {})
+                    if action.get("type") == "start_workflow" and (
+                            not self.workflow_link_enabled or not isinstance(binding, dict)
+                            or not binding.get("available")
+                            or not self._schedule_service._workflow_binding_is_current(binding)):
+                        self._session_rule_authorizations.pop(rule_id, None)
+                        self._listener_requested = False
+                        self._schedule_status_code = "waiting_authorization"
+                        self._schedule_status = "定时工作流绑定未通过当前身份、版本与授权复核；本次会话不会派发。"
+                        return
                     self._session_rule_authorizations[rule_id] = {
                         "rule_id": rule_id, "version": int(row["version"]),
-                        "definition": definition,
+                        "definition": definition, "workflow_binding": deepcopy(binding),
                     }
                     self._timezone_signature = local_timezone_signature()
                     self._activation_epoch = float(self._clock())
@@ -268,7 +287,16 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
                     or session["definition"] != definition
                     or row["authorized_version"] != int(row["version"])):
                 return {}
-            snapshots[rule_id] = deepcopy(session)
+            current = deepcopy(session)
+            if definition.get("action", {}).get("type") == "start_workflow":
+                binding = self._workflow_binding_snapshot(self.store.connection, row)
+                if (not self.workflow_link_enabled or not isinstance(binding, dict)
+                        or not binding.get("available")
+                        or binding != session.get("workflow_binding")
+                        or not self._schedule_service._workflow_binding_is_current(binding)):
+                    return {}
+                current["workflow_binding"] = binding
+            snapshots[rule_id] = current
         return snapshots if enabled_schedule_ids == set(snapshots) else {}
 
     def _set_schedule_status(self, code: str, message: str, run_id: str = "") -> dict[str, Any]:
@@ -323,6 +351,7 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
         service = None
         keep_resources = False
         anchor: dict[str, Any] | None = None
+        claimed_run_id = ""
         result: dict[str, Any] = {"status": "unknown", "runId": ""}
         phase = "open_isolated_database"
         try:
@@ -331,7 +360,9 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
             store = LocalStore(self._database_path)
             tasks = TaskService(store, sample_interval_seconds=10)
             from domain.automation_persistent_schedule import PersistentScheduleAutomationService
-            service = PersistentScheduleAutomationService(store, tasks)
+            service = PersistentScheduleAutomationService(
+                store, tasks, workflow_link_enabled=self.workflow_link_enabled,
+            )
             phase = "verify_authorized_rules"
             if not service.global_enabled():
                 return {"status": "waiting_authorization", "runId": "", "anchor": None}
@@ -416,11 +447,17 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
                     return {"status": "waiting_resource", "runId": str(row["run_id"]), "anchor": anchor}
                 if str(claimed) != str(row["run_id"]):
                     return {"status": "unknown", "runId": str(claimed), "anchor": anchor}
+                claimed_run_id = str(claimed)
                 phase = "execute_v1_local_action"
                 service.execute_action(str(claimed))
                 phase = "verify_v1_run_facts"
                 facts = service.read_run_facts(str(claimed), expected=snapshot)
                 state = str(facts["run"]["state"])
+                if facts.get("workflowRequestState"):
+                    return {
+                        "status": "unknown", "runId": str(claimed), "facts": facts,
+                        "anchor": anchor, "workflow_run_id": str(facts.get("workflowRunId") or ""),
+                    }
                 if state in {"claimed", "running", "unknown"}:
                     keep_resources = bool(service._owned_run_ids)
                     return {"status": "unknown", "runId": str(claimed), "facts": facts,
@@ -431,7 +468,8 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
                 return {"status": state, "runId": str(new_facts[-1]["run_id"]), "anchor": anchor}
             return {"status": "waiting_time", "runId": "", "anchor": anchor}
         except Exception as exc:
-            result = {"status": "unknown", "runId": "", "diagnostic": type(exc).__name__,
+            result = {"status": "unknown", "runId": claimed_run_id,
+                      "diagnostic": type(exc).__name__,
                       "phase": phase, "anchor": anchor}
             if service is not None and service._owned_run_ids:
                 keep_resources = True
@@ -477,6 +515,10 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
             self._recovery_resources = result["recovery_resources"]
         code = str(result.get("status", "unknown"))
         run_id = str(result.get("runId", ""))
+        if (code == "completed" and self.workflow_link_enabled
+                and isinstance(result.get("facts"), dict)
+                and result["facts"].get("workflowRunId")):
+            code = "workflow_requested"
         if result.get("resource_close_failed"):
             code = "unknown"
         if code == "unknown":
@@ -486,7 +528,9 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
             return self._set_schedule_status("unknown", "V1 运行结果或资源关闭未能核验；禁止重放，仅允许独立只读复核。", run_id)
         self._schedule_run_id = run_id or self._schedule_run_id
         recommended_poll = self._recommended_poll()
-        if code in {"completed", "failed", "missed", "skipped", "cancelled"} and recommended_poll is None:
+        if code == "workflow_requested" or (
+                code in {"completed", "failed", "missed", "skipped", "cancelled"}
+                and recommended_poll is None):
             # V1 has no future occurrence (for example, a consumed once rule).
             # Stop the timer instead of retaining a needless idle poll.
             self._listener_requested = False
@@ -495,6 +539,7 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
             self._next_schedule_poll_seconds = 1 if code == "waiting_resource" else int(recommended_poll or 60)
         messages = {
             "completed": "V1 occurrence、运行事件与本地活动已独立回读；只确认本地记录动作。",
+            "workflow_requested": "V1 occurrence 与唯一工作流请求已独立回读；工作流步骤、审批和最终结果仍在单独核验。",
             "failed": "V1 记录本地动作失败；没有自动重试。",
             "missed": "V1 按本机时间、停用时间及迟到宽限记录为错过；没有补执行。",
             "skipped": "V1 记录为跳过；没有执行动作。",
@@ -618,6 +663,32 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
                         ).fetchone()[0]) - int(anchor["before_activity_count"])
                         != int(facts["activity"] is not None)):
                     raise RuntimeError("事件、活动与唯一 occurrence 事实不一致")
+                request_state = str(facts.get("workflowRequestState", ""))
+                if request_state == "queued":
+                    self._schedule_status = (
+                        "只读核验发现唯一已提交的工作流请求，但自动化响应丢失；请求仍排队，"
+                        "UNKNOWN 锁定且禁止重放。请在工作流中心显式取消该未执行请求后再复核。"
+                    )
+                    self._schedule_run_id = run_id
+                    self._current_run_id = run_id
+                    return False
+                if request_state == "cancelled":
+                    if state != "failed":
+                        raise RuntimeError("已取消的孤立工作流与自动化运行状态不一致")
+                    self._schedule_unresolved = None
+                    self._schedule_run_id = run_id
+                    self._current_run_id = run_id
+                    self._schedule_status_code = "failed"
+                    self._schedule_status = (
+                        "只读事实确认自动化请求失败，唯一关联的排队工作流已由用户取消，"
+                        "所有步骤均未执行；没有重放。"
+                    )
+                    return True
+                if request_state:
+                    self._schedule_status = "关联工作流仍处于未知或活动状态；UNKNOWN 与关闭保护继续保留。"
+                    self._schedule_run_id = run_id
+                    self._current_run_id = run_id
+                    return False
                 trigger = snapshot["definition"]["trigger"]
                 if trigger["schedule_kind"] == "once":
                     expected_occurrence = "once:" + trigger["local_datetime"]

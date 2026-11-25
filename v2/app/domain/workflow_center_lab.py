@@ -31,7 +31,7 @@ class WorkflowCenterLabAdapter:
     INTENT_TTL_SECONDS = 300
 
     def __init__(self, workspace_core, *, clock=time.monotonic, manual_run_enabled: bool = False,
-                 cross_module_enabled: bool = False):
+                 cross_module_enabled: bool = False, automation_source_enabled: bool = False):
         if workspace_core is None or not workspace_core.isolated_database_path:
             raise WorkflowCenterError("工作流配置仅能在隔离数据库中使用")
         self.workspace_core = workspace_core
@@ -72,6 +72,9 @@ class WorkflowCenterLabAdapter:
         self._unresolved: dict[str, Any] | None = None
         self._manual_run_enabled = bool(manual_run_enabled)
         self._cross_module_enabled = bool(cross_module_enabled and manual_run_enabled)
+        if type(automation_source_enabled) is not bool or (automation_source_enabled and not manual_run_enabled):
+            raise WorkflowCenterError("自动化来源执行许可必须依赖明确的工作流手动执行许可")
+        self._automation_source_enabled = bool(automation_source_enabled)
         self._workspace_execution_adapter = None
         self._launcher_factory = None
         self._pending_approval_snapshot = None
@@ -91,9 +94,15 @@ class WorkflowCenterLabAdapter:
 
     @classmethod
     def create_isolated(cls, workspace_core, *, manual_run_enabled: bool = False,
-                        cross_module_enabled: bool = False):
+                        cross_module_enabled: bool = False,
+                        automation_source_enabled: bool = False):
         return cls(workspace_core, manual_run_enabled=manual_run_enabled,
-                   cross_module_enabled=cross_module_enabled)
+                   cross_module_enabled=cross_module_enabled,
+                   automation_source_enabled=automation_source_enabled)
+
+    @property
+    def automation_source_enabled(self) -> bool:
+        return bool(self._automation_source_enabled and self.manual_run_enabled and not self._closed)
 
     @property
     def cross_module_enabled(self) -> bool:

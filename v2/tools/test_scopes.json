@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
-  "runner_sha256_canonical": "d050f5e240f2cbe5fdf10bbddc9f2d79a2c21ec3b2b62c33487b39c9a1449c8a",
-  "approved_nodes_sha256": "11dac1d5893a18020223eafd25be34570bebf498067d76911572804868f235f0",
+  "runner_sha256_canonical": "6ffc79afa6b31bb11c5023e2339f6ee340e36fd09c9454c9d86a4bfed2a64de1",
+  "approved_nodes_sha256": "e06c569cc9fcf1a2fa65d241a18d5a40060116063bee18ba7fc2bc27d68f3fe0",
   "pytest_config_sha256": "713f986ee48be06ad4bff2a700d39514a9f69e34b3547af52366c0a274e30e5b",
   "safety_plugin": {
     "path": "v2/app/evidence/knowledge_core02_test_safety.py",
@@ -401,7 +401,7 @@
         "v2/app/shell_bridge.py": "a56236be819c030df1ab1e64d435c08ab52abfd77cf4d3b8b01a2da8149317ae",
         "v2/app/workspace_core_bridge.py": "8820530a2d978797853901f9cff210ad2e5564beaf2d3dc19013a2e0f425e645",
         "v2/app/automation_rule_bridge.py": "df4166019811fdaf243c776754efa87cda40c78e1d6c277bea8d0a4b5725f850",
-        "v2/app/domain/automation_rule_lab.py": "05428938ade7be1a334c77d8d60da3437faaf74c9af0e2336d6bee70e1e0fa3f",
+        "v2/app/domain/automation_rule_lab.py": "ac122073f6f77009807dce5c44f8e14e92b59b8a0679d9fde51f9881f17bd4f3",
         "v2/app/qml/pages/AutomationPage.qml": "397897c1c1e0016698a65a8ab814671ed849b9973a5bfaa9efe90bc20bbdb4f7",
         "src/super_brain/automation_rules.py": "ade88bb7acc88f78b8cef8360d89ed44bf82da157e78e93eb50036e6d378f86a",
         "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
@@ -418,7 +418,7 @@
       "source_sha256": {
         "v2/app/tests/test_function_closure02.py": "ecd24f06a0329322f71745e24900bb1b794f6bcc6a12c3f0295d98e632c7586c",
         "v2/app/domain/workflow_center_lab.py": "7623ccb518fe9e671f4a6ff502372eccc8e8e8c4e4f4c5d3fbf5b4ae292e5f8e",
-        "v2/app/workflow_center_bridge.py": "08e1033c4c1b488d79dcb1077f1d6a42529a290d4b25193f78d8406156e1f6b4",
+        "v2/app/workflow_center_bridge.py": "c0a9bcaacd73eb9a5568583f8ab2ad8997101a1ec3a44d7cee14453e1c0d201d",
         "v2/app/main.py": "0e13ae0d919be691ebb2e82d69e4908f0d5a90d015d48b89ce794f7ff1568494",
         "v2/app/shell_bridge.py": "a56236be819c030df1ab1e64d435c08ab52abfd77cf4d3b8b01a2da8149317ae",
         "v2/app/qml/pages/WorkflowCenterPage.qml": "1674d08a583c5bd794115181deb34701ac1d73d27a481db56ae11d27538566d6",
@@ -441,7 +441,7 @@
         "v2/app/tests/test_function_closure03.py": "def5eb93526c53cbf5d5b31747630641e86976c59c0a4be9e9d6879b9a738f17",
         "v2/app/main.py": "0e13ae0d919be691ebb2e82d69e4908f0d5a90d015d48b89ce794f7ff1568494",
         "v2/app/shell_bridge.py": "a56236be819c030df1ab1e64d435c08ab52abfd77cf4d3b8b01a2da8149317ae",
-        "v2/app/workflow_center_bridge.py": "08e1033c4c1b488d79dcb1077f1d6a42529a290d4b25193f78d8406156e1f6b4",
+        "v2/app/workflow_center_bridge.py": "c0a9bcaacd73eb9a5568583f8ab2ad8997101a1ec3a44d7cee14453e1c0d201d",
         "v2/app/domain/workflow_center_lab.py": "7623ccb518fe9e671f4a6ff502372eccc8e8e8c4e4f4c5d3fbf5b4ae292e5f8e",
         "v2/app/domain/workflow_manual_run.py": "3cf11fa518e9d7eb415d655730990fdcd8d5d7ac0b8442e5e6462ec2ccf0b14c",
         "v2/app/qml/pages/WorkflowCenterPage.qml": "1674d08a583c5bd794115181deb34701ac1d73d27a481db56ae11d27538566d6",
@@ -471,9 +471,9 @@
         "src/super_brain/worker_lock.py": "63cf12392b625312385efa1d9a27d280ff49cd2b4ae38dc614e7654f21da866a",
         "v2/app/qml/App.qml": "c28d603ac48af764b052ecd229a038478c785a725152481c4e053d1c43467d01",
         "src/super_brain/trends.py": "9121439eb606a2643386f3515e15478820a4175a7219197a9fd71fd96096c8c6",
-        "v2/app/domain/automation_rule_lab.py": "05428938ade7be1a334c77d8d60da3437faaf74c9af0e2336d6bee70e1e0fa3f",
+        "v2/app/domain/automation_rule_lab.py": "ac122073f6f77009807dce5c44f8e14e92b59b8a0679d9fde51f9881f17bd4f3",
         "v2/app/domain/automation_manual_execution.py": "16fa1a7d72304c611f789024ce4f711fd813e015fcf43f2beaac85599872a11c",
-        "v2/tools/test_runner.py": "d050f5e240f2cbe5fdf10bbddc9f2d79a2c21ec3b2b62c33487b39c9a1449c8a"
+        "v2/tools/test_runner.py": "6ffc79afa6b31bb11c5023e2339f6ee340e36fd09c9454c9d86a4bfed2a64de1"
       },
       "files": [
         "v2/app/tests/test_function_closure04.py"
@@ -489,11 +489,11 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_function_closure05.py": "1962b45ea2ca5f158780da1c37ed151c3b52df975b026ad6b5361ddbda5045f4",
-        "v2/tools/test_runner.py": "d050f5e240f2cbe5fdf10bbddc9f2d79a2c21ec3b2b62c33487b39c9a1449c8a",
+        "v2/tools/test_runner.py": "6ffc79afa6b31bb11c5023e2339f6ee340e36fd09c9454c9d86a4bfed2a64de1",
         "v2/app/main.py": "0e13ae0d919be691ebb2e82d69e4908f0d5a90d015d48b89ce794f7ff1568494",
         "v2/app/shell_bridge.py": "a56236be819c030df1ab1e64d435c08ab52abfd77cf4d3b8b01a2da8149317ae",
         "v2/app/automation_rule_bridge.py": "df4166019811fdaf243c776754efa87cda40c78e1d6c277bea8d0a4b5725f850",
-        "v2/app/domain/automation_rule_lab.py": "05428938ade7be1a334c77d8d60da3437faaf74c9af0e2336d6bee70e1e0fa3f",
+        "v2/app/domain/automation_rule_lab.py": "ac122073f6f77009807dce5c44f8e14e92b59b8a0679d9fde51f9881f17bd4f3",
         "v2/app/domain/automation_once_schedule.py": "96aad5d28d4ba3cdde49529e924505698278441d5e7114e7758eb365e259681d",
         "v2/app/domain/automation_once_schedule_lab.py": "0cb6a5538eefa1abe856a47b877130b96d2f737b453b0fe5bf56629dc24e3b61",
         "v2/app/workspace_core_bridge.py": "8820530a2d978797853901f9cff210ad2e5564beaf2d3dc19013a2e0f425e645",
@@ -529,7 +529,7 @@
         "v2/app/workspace_core_bridge.py": "8820530a2d978797853901f9cff210ad2e5564beaf2d3dc19013a2e0f425e645",
         "v2/app/workspace_execution_bridge.py": "ba0d12ec261f2d80ac27962326467947d33ebf2a93f5c484699deb369ef3ff57",
         "v2/app/workspace_history_bridge.py": "eba9ea0b694614513f0a62d6e50286c8cd337614c8c367bad1b105fd96f91e45",
-        "v2/tools/test_runner.py": "d050f5e240f2cbe5fdf10bbddc9f2d79a2c21ec3b2b62c33487b39c9a1449c8a"
+        "v2/tools/test_runner.py": "6ffc79afa6b31bb11c5023e2339f6ee340e36fd09c9454c9d86a4bfed2a64de1"
       }
     },
     "product_realuse02": {
@@ -547,7 +547,7 @@
         "v2/app/domain/user_application_workspace_lab.py": "61bc51aadeb8bdc7742042aa508e6a9cee5375a65a0730782b1f844692468631",
         "v2/app/user_application_workspace_bridge.py": "753457e5c2dd3e9e515525190235ace9ba5e0a9cec1754e4a9662c9e017b12c4",
         "v2/app/tests/test_product_realuse02.py": "1a32b4e3f5684d645d79dddb5e8cbc2e24206c0134e1d4ca7f482ee4b0d12112",
-        "v2/tools/test_runner.py": "d050f5e240f2cbe5fdf10bbddc9f2d79a2c21ec3b2b62c33487b39c9a1449c8a",
+        "v2/tools/test_runner.py": "6ffc79afa6b31bb11c5023e2339f6ee340e36fd09c9454c9d86a4bfed2a64de1",
         "v2/app/domain/workspace_core.py": "fdbc10c0ad72fcfc5c5081c133e5d6bca6cde61ba2ca88529227cd525cb508e4",
         "v2/app/domain/plan_preview.py": "a6d7bfbe1b3e4673b84cfcce375861c62ac564173bcd89c0e2314813f3a99a85",
         "v2/app/domain/workspace_coordination.py": "518823582dc2378be8790bf994f07a15a220b16ece420bb76f3e7c01eedebbe8",
@@ -579,7 +579,7 @@
         "src/super_brain/tasking.py": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
         "src/super_brain/launcher.py": "98c29c63dde973ea0830cf29e4abb1b0ae1277a2deda874a40ef47669e0c88ec",
         "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
-        "v2/tools/test_runner.py": "d050f5e240f2cbe5fdf10bbddc9f2d79a2c21ec3b2b62c33487b39c9a1449c8a"
+        "v2/tools/test_runner.py": "6ffc79afa6b31bb11c5023e2339f6ee340e36fd09c9454c9d86a4bfed2a64de1"
       }
     },
     "product_realuse03": {
@@ -602,7 +602,7 @@
         "src/super_brain/permissions.py": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
         "src/super_brain/tasking.py": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
         "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
-        "v2/tools/test_runner.py": "d050f5e240f2cbe5fdf10bbddc9f2d79a2c21ec3b2b62c33487b39c9a1449c8a"
+        "v2/tools/test_runner.py": "6ffc79afa6b31bb11c5023e2339f6ee340e36fd09c9454c9d86a4bfed2a64de1"
       }
     },
     "product_realuse04": {
@@ -634,7 +634,7 @@
         "src/super_brain/launcher.py": "98c29c63dde973ea0830cf29e4abb1b0ae1277a2deda874a40ef47669e0c88ec",
         "src/super_brain/coordination.py": "a4b3d2f2184c5c5ab7b8d125215e9bde0e114bb6b8e5c2e0a74d797039210d5e",
         "src/super_brain/worker_lock.py": "63cf12392b625312385efa1d9a27d280ff49cd2b4ae38dc614e7654f21da866a",
-        "v2/tools/test_runner.py": "d050f5e240f2cbe5fdf10bbddc9f2d79a2c21ec3b2b62c33487b39c9a1449c8a"
+        "v2/tools/test_runner.py": "6ffc79afa6b31bb11c5023e2339f6ee340e36fd09c9454c9d86a4bfed2a64de1"
       }
     },
     "product_realuse05": {
@@ -647,7 +647,7 @@
       "source_sha256": {
         "v2/app/tests/test_product_realuse05.py": "06d3ba304d0fa7ce5ca22883d264130159b377fcb8b602493e78e09e52957388",
         "v2/app/evidence/knowledge_core02_children/product_realuse05_window.py": "449b80a473e5b05e9a716c05a3eab91e6c2c1b79dcee0d7f675b8ba4f0c663ae",
-        "v2/tools/test_runner.py": "d050f5e240f2cbe5fdf10bbddc9f2d79a2c21ec3b2b62c33487b39c9a1449c8a",
+        "v2/tools/test_runner.py": "6ffc79afa6b31bb11c5023e2339f6ee340e36fd09c9454c9d86a4bfed2a64de1",
         "v2/app/main.py": "0e13ae0d919be691ebb2e82d69e4908f0d5a90d015d48b89ce794f7ff1568494",
         "v2/app/window_switch_bridge.py": "43b8b927ec54ca4f4638e9559a08fd63571776084de0ad0111726706f618719c",
         "v2/app/domain/window_switch_lab.py": "8b94f2f6379f747b4ecfac5764196c9f739f09b9b1bc3796497f2dbd1c67dbf6",
@@ -684,7 +684,7 @@
         "v2/app/tests/test_product_realuse06.py": "1e42f3995d324f62c50333a5ed4bfd6dd5226ab54c3773d9bbe53140ba7460a4",
         "v2/app/domain/persistent_app_workspace.py": "152f354142c7449fe0e475246724c11af4b714997de92b7d9ab8990ad7d14885",
         "v2/app/shell_bridge.py": "a56236be819c030df1ab1e64d435c08ab52abfd77cf4d3b8b01a2da8149317ae",
-        "v2/tools/test_runner.py": "d050f5e240f2cbe5fdf10bbddc9f2d79a2c21ec3b2b62c33487b39c9a1449c8a",
+        "v2/tools/test_runner.py": "6ffc79afa6b31bb11c5023e2339f6ee340e36fd09c9454c9d86a4bfed2a64de1",
         "v2/app/file_search_bridge.py": "7ee10fa2919629a934fba392c7bed13f43a1775de3715400db150463d1fccc92",
         "v2/app/domain/file_search.py": "618affde3fff532e50ff9393f784e433e5d75642eef7826aa58c9ef31babdc5b",
         "v2/app/main.py": "0e13ae0d919be691ebb2e82d69e4908f0d5a90d015d48b89ce794f7ff1568494"
@@ -699,7 +699,7 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_product_realuse07.py": "be798722ff1f8f52d518489e85339a89c5de110bd3a2a5aaaf112e9faf6ab9fd",
-        "v2/tools/test_runner.py": "d050f5e240f2cbe5fdf10bbddc9f2d79a2c21ec3b2b62c33487b39c9a1449c8a",
+        "v2/tools/test_runner.py": "6ffc79afa6b31bb11c5023e2339f6ee340e36fd09c9454c9d86a4bfed2a64de1",
         "v2/app/main.py": "0e13ae0d919be691ebb2e82d69e4908f0d5a90d015d48b89ce794f7ff1568494",
         "v2/app/domain/personal_knowledge_lab.py": "1dbf09d1636a4ebcd4d0c418ec9fe588a05970d4e61200bede68e6ec05dcb236",
         "v2/app/domain/persistent_file_directories.py": "133e56d0efc408dec1196309a788d85c29fcb90a5a77de72c1b516be482e71f1",
@@ -752,7 +752,7 @@
         "src/super_brain/launcher.py": "98c29c63dde973ea0830cf29e4abb1b0ae1277a2deda874a40ef47669e0c88ec",
         "src/super_brain/coordination.py": "a4b3d2f2184c5c5ab7b8d125215e9bde0e114bb6b8e5c2e0a74d797039210d5e",
         "src/super_brain/skills.py": "d183c4f8449d47f72b762aec01d80e53ed28fe568abcd218ec05548c5cc6416d",
-        "v2/tools/test_runner.py": "d050f5e240f2cbe5fdf10bbddc9f2d79a2c21ec3b2b62c33487b39c9a1449c8a"
+        "v2/tools/test_runner.py": "6ffc79afa6b31bb11c5023e2339f6ee340e36fd09c9454c9d86a4bfed2a64de1"
       }
     },
     "product_realuse09": {
@@ -785,7 +785,7 @@
         "src/super_brain/device_profile.py": "409e8f98e50d3e64e75a4b1775189270141c686a58cdf909623bb654bf5d70b3",
         "src/super_brain/trends.py": "9121439eb606a2643386f3515e15478820a4175a7219197a9fd71fd96096c8c6",
         "src/super_brain/diagnostics.py": "a9761eb38a6c06987c63ffaf730aaff46e4a2176f7895f5e38d793a0ba3e4c6c",
-        "v2/tools/test_runner.py": "d050f5e240f2cbe5fdf10bbddc9f2d79a2c21ec3b2b62c33487b39c9a1449c8a"
+        "v2/tools/test_runner.py": "6ffc79afa6b31bb11c5023e2339f6ee340e36fd09c9454c9d86a4bfed2a64de1"
       }
     },
     "product_realuse10": {
@@ -828,19 +828,19 @@
       "forbidden_signatures": [],
       "source_sha256": {
         "v2/app/tests/test_product_realuse11.py": "00d51e28d68eeb31a4659b4971992fa7cf926e182177dd586feba728f56c9ed2",
-        "v2/app/main.py": "0e13ae0d919be691ebb2e82d69e4908f0d5a90d015d48b89ce794f7ff1568494",
-        "v2/app/automation_rule_bridge.py": "df4166019811fdaf243c776754efa87cda40c78e1d6c277bea8d0a4b5725f850",
-        "v2/app/domain/automation_rule_lab.py": "05428938ade7be1a334c77d8d60da3437faaf74c9af0e2336d6bee70e1e0fa3f",
-        "v2/app/domain/automation_persistent_lab.py": "48a54f641e4adfbc00afac72ca765946e0d38b1cb80a960129bf872828181a58",
-        "v2/app/domain/automation_persistent_schedule.py": "7a4a808e0c6b153d098f0ced012a10e2a052fd62b039fb5363c929388446470a",
+        "v2/app/main.py": "e3c90831436a00ba8955108a15280e844b8c21ff215199dba6d20c9e60a7c924",
+        "v2/app/automation_rule_bridge.py": "69162f369095648fc58cd2305b4dbb48203c6cedf874b5024d958b62ac5716d9",
+        "v2/app/domain/automation_rule_lab.py": "ac122073f6f77009807dce5c44f8e14e92b59b8a0679d9fde51f9881f17bd4f3",
+        "v2/app/domain/automation_persistent_lab.py": "327c97948289b3d78e8cd7d0b81dd4beb1a36e500f1e5cde52021f166830fc22",
+        "v2/app/domain/automation_persistent_schedule.py": "4af7c16bbb077259ccdfcee009fe44957c23143990faa5b9491810fed689eec1",
         "v2/app/domain/automation_once_schedule.py": "96aad5d28d4ba3cdde49529e924505698278441d5e7114e7758eb365e259681d",
-        "v2/app/qml/pages/AutomationPage.qml": "397897c1c1e0016698a65a8ab814671ed849b9973a5bfaa9efe90bc20bbdb4f7",
+        "v2/app/qml/pages/AutomationPage.qml": "f40cd4902d7ed00a78c274f8a556cad860e89645a02c3587296a8c3525237967",
         "src/super_brain/automation_rules.py": "ade88bb7acc88f78b8cef8360d89ed44bf82da157e78e93eb50036e6d378f86a",
         "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
         "src/super_brain/coordination.py": "a4b3d2f2184c5c5ab7b8d125215e9bde0e114bb6b8e5c2e0a74d797039210d5e",
         "src/super_brain/worker_lock.py": "63cf12392b625312385efa1d9a27d280ff49cd2b4ae38dc614e7654f21da866a",
-        "v2/app/domain/automation_manual_execution.py": "16fa1a7d72304c611f789024ce4f711fd813e015fcf43f2beaac85599872a11c",
-        "v2/tools/test_runner.py": "d050f5e240f2cbe5fdf10bbddc9f2d79a2c21ec3b2b62c33487b39c9a1449c8a",
+        "v2/app/domain/automation_manual_execution.py": "f4ccef2ba5d2a649110de401d66dd090913fceb0af28f9af2c2a7eed66c6f861",
+        "v2/tools/test_runner.py": "6ffc79afa6b31bb11c5023e2339f6ee340e36fd09c9454c9d86a4bfed2a64de1",
         "v2/app/evidence/knowledge_core02_test_safety.py": "fed80d0487a43129692008203b9562d3e92f5891e310ae9d18ef56a599f9a496",
         "v2/app/domain/automation_once_schedule_lab.py": "0cb6a5538eefa1abe856a47b877130b96d2f737b453b0fe5bf56629dc24e3b61"
       }
@@ -855,10 +855,10 @@
       "source_sha256": {
         "v2/app/tests/test_product_realuse12.py": "573f71337c441aab7e24bbd7e4e4d203ef86e25e30c633deb8f15dd3454ff59f",
         "v2/app/tests/test_product_realuse04.py": "cb3b6f8dfefbc54482bdd06854d41716148ddf1de2a1d59efe16652111dc406b",
-        "v2/app/main.py": "0e13ae0d919be691ebb2e82d69e4908f0d5a90d015d48b89ce794f7ff1568494",
-        "v2/app/domain/workflow_center_lab.py": "7623ccb518fe9e671f4a6ff502372eccc8e8e8c4e4f4c5d3fbf5b4ae292e5f8e",
-        "v2/app/domain/workflow_manual_run.py": "3cf11fa518e9d7eb415d655730990fdcd8d5d7ac0b8442e5e6462ec2ccf0b14c",
-        "v2/app/workflow_center_bridge.py": "08e1033c4c1b488d79dcb1077f1d6a42529a290d4b25193f78d8406156e1f6b4",
+        "v2/app/main.py": "e3c90831436a00ba8955108a15280e844b8c21ff215199dba6d20c9e60a7c924",
+        "v2/app/domain/workflow_center_lab.py": "a359c7216e3385aed28607262daa1dd1b7bc01f1ebc4f3ac87a6e6e36b0bb38c",
+        "v2/app/domain/workflow_manual_run.py": "a3ad8f6b367ffff8b76daf72ce33f89b59e244ab62a7c6c0fb7247f70224d93c",
+        "v2/app/workflow_center_bridge.py": "c0a9bcaacd73eb9a5568583f8ab2ad8997101a1ec3a44d7cee14453e1c0d201d",
         "v2/app/domain/workspace_execution_lab.py": "abfe01d719add5e13b175d85561054b0a314ecddca584c494b7b89ce0ba93fbf",
         "v2/app/qml/pages/WorkflowCenterPage.qml": "1674d08a583c5bd794115181deb34701ac1d73d27a481db56ae11d27538566d6",
         "src/super_brain/workflow.py": "7df6207b07cf205ec4ed7ecf2db3ed05226e2aaf868da8ad562064ec15dc4325",
@@ -869,7 +869,41 @@
         "src/super_brain/coordination.py": "a4b3d2f2184c5c5ab7b8d125215e9bde0e114bb6b8e5c2e0a74d797039210d5e",
         "src/super_brain/applications.py": "7f0186a2178571b08deb1f5e325fa0e67c29ab280f1e35923ca022a6a3816e4d",
         "src/super_brain/launcher.py": "98c29c63dde973ea0830cf29e4abb1b0ae1277a2deda874a40ef47669e0c88ec",
-        "v2/tools/test_runner.py": "d050f5e240f2cbe5fdf10bbddc9f2d79a2c21ec3b2b62c33487b39c9a1449c8a"
+        "v2/tools/test_runner.py": "6ffc79afa6b31bb11c5023e2339f6ee340e36fd09c9454c9d86a4bfed2a64de1",
+        "v2/app/domain/automation_rule_lab.py": "ac122073f6f77009807dce5c44f8e14e92b59b8a0679d9fde51f9881f17bd4f3"
+      }
+    },
+    "product_realuse13": {
+      "execution": "approved",
+      "root_kind": "repo",
+      "expected_node_count": 8,
+      "files": [
+        "v2/app/tests/test_product_realuse13.py"
+      ],
+      "source_sha256": {
+        "v2/app/tests/test_product_realuse13.py": "88f7347bd7b0e4270a4ce82f0c096d01d651ec4f9c5919068f9fdef76ad613b4",
+        "v2/app/tests/test_product_realuse04.py": "cb3b6f8dfefbc54482bdd06854d41716148ddf1de2a1d59efe16652111dc406b",
+        "v2/app/main.py": "e3c90831436a00ba8955108a15280e844b8c21ff215199dba6d20c9e60a7c924",
+        "v2/app/domain/automation_rule_lab.py": "ac122073f6f77009807dce5c44f8e14e92b59b8a0679d9fde51f9881f17bd4f3",
+        "v2/app/domain/automation_manual_execution.py": "f4ccef2ba5d2a649110de401d66dd090913fceb0af28f9af2c2a7eed66c6f861",
+        "v2/app/domain/automation_persistent_lab.py": "327c97948289b3d78e8cd7d0b81dd4beb1a36e500f1e5cde52021f166830fc22",
+        "v2/app/domain/automation_persistent_schedule.py": "4af7c16bbb077259ccdfcee009fe44957c23143990faa5b9491810fed689eec1",
+        "v2/app/domain/workflow_center_lab.py": "a359c7216e3385aed28607262daa1dd1b7bc01f1ebc4f3ac87a6e6e36b0bb38c",
+        "v2/app/domain/workflow_manual_run.py": "a3ad8f6b367ffff8b76daf72ce33f89b59e244ab62a7c6c0fb7247f70224d93c",
+        "v2/app/automation_rule_bridge.py": "69162f369095648fc58cd2305b4dbb48203c6cedf874b5024d958b62ac5716d9",
+        "v2/app/workflow_center_bridge.py": "c0a9bcaacd73eb9a5568583f8ab2ad8997101a1ec3a44d7cee14453e1c0d201d",
+        "v2/app/qml/pages/AutomationPage.qml": "f40cd4902d7ed00a78c274f8a556cad860e89645a02c3587296a8c3525237967",
+        "v2/app/qml/pages/WorkflowCenterPage.qml": "1674d08a583c5bd794115181deb34701ac1d73d27a481db56ae11d27538566d6",
+        "src/super_brain/automation_rules.py": "ade88bb7acc88f78b8cef8360d89ed44bf82da157e78e93eb50036e6d378f86a",
+        "src/super_brain/workflow.py": "7df6207b07cf205ec4ed7ecf2db3ed05226e2aaf868da8ad562064ec15dc4325",
+        "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
+        "src/super_brain/tasking.py": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+        "src/super_brain/permissions.py": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+        "src/super_brain/coordination.py": "a4b3d2f2184c5c5ab7b8d125215e9bde0e114bb6b8e5c2e0a74d797039210d5e",
+        "src/super_brain/worker_lock.py": "63cf12392b625312385efa1d9a27d280ff49cd2b4ae38dc614e7654f21da866a",
+        "src/super_brain/applications.py": "7f0186a2178571b08deb1f5e325fa0e67c29ab280f1e35923ca022a6a3816e4d",
+        "src/super_brain/launcher.py": "98c29c63dde973ea0830cf29e4abb1b0ae1277a2deda874a40ef47669e0c88ec",
+        "v2/tools/test_runner.py": "6ffc79afa6b31bb11c5023e2339f6ee340e36fd09c9454c9d86a4bfed2a64de1"
       }
     }
   }

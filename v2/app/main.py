@@ -41,13 +41,14 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
                          automation_manual_run_lab: bool = False,
                          automation_once_schedule_lab: bool = False,
                          automation_schedule_lab: bool = False,
+                          automation_workflow_link_lab: bool = False,
                          workspace_execution_lab: bool = False,
                          workspace_user_app_lab: bool = False,
                          persistent_app_workspace_lab: bool = False,
                          personal_skill_lab: bool = False,
                          window_management_lab: bool = False) -> SessionMode:
     """Describe the actual services selected by the application entry flags."""
-    if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab or skill_lab or automation_lab or workflow_lab or workflow_manual_run_lab or automation_manual_run_lab or automation_once_schedule_lab or automation_schedule_lab or workspace_execution_lab or workspace_user_app_lab or persistent_app_workspace_lab or window_management_lab) and not isolated_db:
+    if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab or skill_lab or automation_lab or workflow_lab or workflow_manual_run_lab or automation_manual_run_lab or automation_once_schedule_lab or automation_schedule_lab or automation_workflow_link_lab or workspace_execution_lab or workspace_user_app_lab or persistent_app_workspace_lab or window_management_lab) and not isolated_db:
         raise ValueError("lab modes require the isolated workspace database")
     if app_execution_lab and not app_lab:
         raise ValueError("app-execution-lab requires --dev-app-lab")
@@ -60,6 +61,11 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
     if automation_schedule_lab and not (automation_lab and automation_manual_run_lab
             and workspace_user_app_lab and persistent_app_workspace_lab):
         raise ValueError("automation-schedule requires the persistent V2 session, automation-lab and automation-manual-run")
+    if automation_workflow_link_lab and not (
+            isolated_db and automation_lab and automation_manual_run_lab and automation_schedule_lab
+            and workflow_lab and workflow_manual_run_lab and workspace_user_app_lab
+            and persistent_app_workspace_lab):
+        raise ValueError("automation-workflow-link requires the complete isolated persistent automation/workflow session")
     if automation_schedule_lab and automation_once_schedule_lab:
         raise ValueError("automation-schedule and automation-once-schedule are mutually exclusive")
     if persistent_app_workspace_lab and not workspace_user_app_lab:
@@ -208,6 +214,7 @@ def main() -> int:
     parser.add_argument("--dev-automation-manual-run", action="store_true", help="enable explicitly confirmed V1 manual runs of approved local actions; requires --dev-isolated-db and --dev-automation-lab")
     parser.add_argument("--dev-automation-once-schedule", action="store_true", help="enable one authorized local one-time schedule while this isolated application session is running; requires isolated-db, automation-lab and automation-manual-run")
     parser.add_argument("--dev-automation-schedule", action="store_true", help="enable explicitly authorized local once/daily/weekly rules in the REALUSE04 persistent V2 session; requires isolated-db, workspace-user-app-lab, app-workspace-persistent, automation-lab and automation-manual-run")
+    parser.add_argument("--dev-automation-workflow-link", action="store_true", help="enable explicit automation-to-workflow linkage only with the isolated persistent automation and workflow execution permits")
     parser.add_argument("--dev-workflow-lab", action="store_true", help="enable isolated disabled workflow configuration; requires --dev-isolated-db and excludes every other lab")
     parser.add_argument("--dev-workflow-manual-run", action="store_true", help="enable explicitly confirmed V1 manual runs; standalone local steps, or cross-module steps only with the persistent user-app workspace session")
     options, qt_args = parser.parse_known_args(sys.argv[1:])
@@ -252,6 +259,12 @@ def main() -> int:
             options.dev_isolated_db and options.dev_automation_lab and options.dev_automation_manual_run
             and options.dev_workspace_user_app_lab and options.dev_app_workspace_persistent):
         parser.error("--dev-automation-schedule requires the isolated persistent workspace session, automation-lab and automation-manual-run")
+    if options.dev_automation_workflow_link and not (
+            options.dev_isolated_db and options.dev_automation_lab and options.dev_automation_manual_run
+            and options.dev_automation_schedule and options.dev_workflow_lab
+            and options.dev_workflow_manual_run and options.dev_workspace_user_app_lab
+            and options.dev_app_workspace_persistent):
+        parser.error("--dev-automation-workflow-link requires isolated-db, automation-lab, automation-manual-run, automation-schedule, workflow-lab, workflow-manual-run, workspace-user-app-lab and app-workspace-persistent")
     if options.dev_automation_schedule and options.dev_automation_once_schedule:
         parser.error("--dev-automation-schedule and --dev-automation-once-schedule are mutually exclusive")
     if options.dev_automation_once_schedule and options.dev_app_workspace_persistent:
@@ -296,6 +309,7 @@ def main() -> int:
         automation_manual_run_lab=options.dev_automation_manual_run,
         automation_once_schedule_lab=options.dev_automation_once_schedule,
         automation_schedule_lab=options.dev_automation_schedule,
+        automation_workflow_link_lab=options.dev_automation_workflow_link,
         workflow_lab=options.dev_workflow_lab,
         workflow_manual_run_lab=options.dev_workflow_manual_run,
         workspace_execution_lab=options.dev_workspace_execution_lab,
@@ -394,6 +408,7 @@ def main() -> int:
                     database_path=workspace_core.isolated_database_path,
                     manual_run_enabled=options.dev_automation_manual_run,
                     schedule_execution_enabled=options.dev_automation_schedule,
+                    workflow_link_enabled=options.dev_automation_workflow_link,
                 )
             else:
                 from domain.automation_rule_lab import AutomationRuleLabAdapter
@@ -417,6 +432,7 @@ def main() -> int:
             workflow_adapter = WorkflowCenterLabAdapter.create_isolated(
                 workspace_core, manual_run_enabled=options.dev_workflow_manual_run,
                 cross_module_enabled=bool(persistent_workflow_session and options.dev_workflow_manual_run),
+                automation_source_enabled=options.dev_automation_workflow_link,
             )
             workspace_core.register_resource_closer(workflow_adapter.close)
         except Exception:
@@ -424,6 +440,14 @@ def main() -> int:
             raise
     from workflow_center_bridge import WorkflowCenterBridge
     workflow_center = WorkflowCenterBridge(workflow_adapter)
+    if (options.dev_automation_workflow_link and automation_adapter is not None
+            and workflow_adapter is not None):
+        if not automation_adapter.bind_workflow_center_service(workflow_adapter._service):
+            workspace_core.close()
+            raise RuntimeError("自动化与工作流未能绑定到同一隔离数据库服务")
+        if not automation_rules.bind_workflow_center(workflow_center):
+            workspace_core.close()
+            raise RuntimeError("自动化与工作流执行 Bridge 未能绑定到同一隔离会话")
     install_workflow_navigation_guard(bridge, workflow_center)
     app_adapter = None
     if options.dev_app_lab:

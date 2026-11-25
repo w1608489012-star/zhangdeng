@@ -1,0 +1,51 @@
+.......F                                                                 [100%]
+================================== FAILURES ===================================
+_ test_schedule_workflow_commit_response_loss_stays_unknown_until_readonly_cancel_review _
+
+link_lab = (WindowsPath('<REPO_ROOT>/v2/tools/evidence/realuse13-2214635eb89e48a7b0e62c9bfb5bc451.sq...x000001444D8E18E0>, <domain.automation_persistent_lab.PersistentAutomationRuleLabAdapter object at 0x000001444D8E2B40>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001444D8E0C20>
+
+    def test_schedule_workflow_commit_response_loss_stays_unknown_until_readonly_cancel_review(link_lab, monkeypatch):
+        database, store, tasks, workflows, automation = link_lab
+        workflow_id = _create_enabled_workflow(workflows)
+        scheduled_at = (datetime.now() + timedelta(minutes=2)).replace(second=0, microsecond=0)
+        rule_id = _create_link_rule(
+            automation, workflow_id, trigger="schedule",
+            scheduled_at=scheduled_at.strftime("%Y-%m-%dT%H:%M"),
+        )
+        _authorize_rule(automation, rule_id)
+        row = automation.service.get_rule(rule_id)
+        from super_brain.automation_rules import _local_epoch
+        parsed = datetime.strptime(row["definition"]["trigger"]["local_datetime"], "%Y-%m-%dT%H:%M")
+        due_epoch = _local_epoch(parsed)
+        assert due_epoch is not None
+        from datetime import timezone
+        import super_brain.automation_rules as automation_rules
+        monkeypatch.setattr(
+            automation_rules, "_utc_iso",
+            lambda epoch=None: datetime.fromtimestamp(
+                float(due_epoch + 1 if epoch is None else epoch), timezone.utc,
+            ).isoformat(timespec="seconds"),
+        )
+    
+        from super_brain.workflow import WorkflowService
+        original = WorkflowService.start_from_automation
+    
+        def commit_then_lose_response(service, *, rule_run_id):
+            original(service, rule_run_id=rule_run_id)
+            raise RuntimeError("injected committed workflow response loss")
+    
+        monkeypatch.setattr(WorkflowService, "start_from_automation", commit_then_lose_response)
+        result = automation.process_due_for_test(
+            now_epoch=due_epoch + 1, activation_epoch=due_epoch - 30,
+        )
+>       assert result["status"] == "unknown", result
+E       AssertionError: {'runId': '861c9ebc-843b-4a4c-ad8d-c42f726e0e36', 'status': 'failed'}
+E       assert 'failed' == 'unknown'
+E         - unknown
+E         + failed
+
+v2\app\tests\test_product_realuse13.py:438: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_product_realuse13.py::test_schedule_workflow_commit_response_loss_stays_unknown_until_readonly_cancel_review
+1 failed, 7 passed in 13.62s

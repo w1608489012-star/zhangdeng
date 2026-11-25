@@ -28,23 +28,32 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
     APPROVED_KINDS = frozenset({"once", "daily", "weekly"})
     GUARD_PREFIX = "v2_product_realuse11_"
 
-    def __init__(self, store, tasks=None, config=None) -> None:
-        super().__init__(store, tasks, config)
+    def __init__(self, store, tasks=None, config=None, *, workflow_link_enabled: bool = False) -> None:
+        super().__init__(store, tasks, config, workflow_link_enabled=workflow_link_enabled)
+        self.workflow_link_enabled = bool(workflow_link_enabled)
         self._armed_schedule: dict[str, Any] | None = None
         self._guards_ready = False
         self._install_or_verify_guards()
 
-    @classmethod
-    def _guard_sql(cls) -> dict[str, str]:
+    def _guard_sql(self) -> dict[str, str]:
+        cls = type(self)
+        action_literals = "'record_event','diagnostic_summary','start_workflow'" if self.workflow_link_enabled else "'record_event','diagnostic_summary'"
         valid_rule = """json_valid(NEW.definition_json) != 1 OR
             json_extract(NEW.definition_json, '$.trigger.type') NOT IN ('manual','schedule') OR
-            json_extract(NEW.definition_json, '$.action.type') NOT IN ('record_event','diagnostic_summary') OR
-            NEW.action_type_v8 NOT IN ('record_event','diagnostic_summary') OR
+            json_extract(NEW.definition_json, '$.action.type') NOT IN ({actions}) OR
+            NEW.action_type_v8 NOT IN ({actions}) OR
+            (json_extract(NEW.definition_json, '$.action.type')='start_workflow' AND NOT EXISTS (
+              SELECT 1 FROM workflows w WHERE w.workflow_id=json_extract(NEW.definition_json, '$.action.workflow_id')
+                AND w.deleted_at_utc IS NULL AND w.enabled=1
+                AND w.version=json_extract(NEW.definition_json, '$.action.workflow_version')
+                AND w.authorized_version=w.version
+            )) OR
             (json_extract(NEW.definition_json, '$.trigger.type')='schedule' AND
              (json_extract(NEW.definition_json, '$.trigger.schedule_kind') NOT IN ('once','daily','weekly') OR
               json_extract(NEW.definition_json, '$.trigger.timezone') IS NOT 'local'))"""
+        valid_rule = valid_rule.format(actions=action_literals)
         valid_run = """NEW.trigger_kind NOT IN ('manual','schedule') OR
-            NEW.action_type_v8 NOT IN ('record_event','diagnostic_summary') OR
+            NEW.action_type_v8 NOT IN ({actions}) OR
             NOT EXISTS (
               SELECT 1 FROM automation_rules r
               WHERE r.rule_id=NEW.rule_id AND r.deleted_at_utc IS NULL
@@ -56,7 +65,7 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
                      (NEW.trigger_kind='schedule' AND r.trigger_type='schedule'
                       AND json_extract(r.definition_json, '$.trigger.type')='schedule'
                       AND json_extract(r.definition_json, '$.trigger.schedule_kind') IN ('once','daily','weekly')))
-            )"""
+            )""".format(actions=action_literals)
         return {
             cls.GUARD_PREFIX + "rule_insert": f"""CREATE TRIGGER {cls.GUARD_PREFIX}rule_insert
                 BEFORE INSERT ON automation_rules WHEN ({valid_rule})
@@ -91,11 +100,16 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
         existing = {str(row["name"]): str(row["sql"] or "") for row in connection.execute(
             f"SELECT name,sql FROM sqlite_master WHERE type='trigger' AND name IN ({placeholders})", names,
         ).fetchall()}
-        if existing and (set(existing) != set(expected) or any(
-            self._normalize_sql(existing[name]) != self._normalize_sql(expected[name]) for name in expected
-        )):
-            raise RuntimeError("持久化自动化隔离约束缺失或已改变；执行保持关闭")
         self.validate_database_scope()
+        if existing and (set(existing) != set(expected) or any(
+            self._normalize_sql(existing.get(name, "")) != self._normalize_sql(expected[name]) for name in expected
+        )):
+            # These are V2-owned guard triggers. Replace only after the entire
+            # current rule set has been checked against this session's scope.
+            with _immediate(connection):
+                for name in names:
+                    connection.execute(f"DROP TRIGGER IF EXISTS {name}")
+            existing = {}
         if not existing:
             with _immediate(connection):
                 for statement in expected.values():
@@ -132,7 +146,23 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
             raise RuntimeError("持久化规则超过核验上限；自动执行保持关闭")
         for row in rules:
             try:
-                definition = validate_definition(json.loads(str(row["definition_json"])), self.store)
+                raw_definition = json.loads(str(row["definition_json"]))
+                if (not self.workflow_link_enabled
+                        and isinstance(raw_definition, dict)
+                        and isinstance(raw_definition.get("action"), dict)
+                        and raw_definition["action"].get("type") == "start_workflow"):
+                    action = raw_definition["action"]
+                    trigger = raw_definition.get("trigger", {})
+                    if (set(action) != {"type", "workflow_id", "workflow_version"}
+                            or not isinstance(action.get("workflow_id"), str)
+                            or type(action.get("workflow_version")) is not int
+                            or trigger.get("type") not in {"manual", "schedule"}):
+                        raise ValueError("invalid stored workflow binding")
+                    # Stored definitions remain browsable while the explicit
+                    # link permit is off; the narrower trigger and the V2
+                    # adapter both reject new or executable workflow actions.
+                    continue
+                definition = validate_definition(raw_definition, self.store)
                 trigger = definition["trigger"]
                 action = definition["action"]
                 if (definition.get("concurrency", {}).get("policy") not in {"skip", "queue"}
@@ -157,8 +187,38 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
                 or snapshot.get("definition", {}).get("action", {}).get("type") not in self.APPROVED_ACTIONS
                 or not occurrence_key):
             raise ValueError("定时派发不符合已批准范围")
+        action = snapshot["definition"]["action"]
+        if action.get("type") == "start_workflow":
+            binding = snapshot.get("workflow_binding")
+            if (not self.workflow_link_enabled or not isinstance(binding, dict)
+                    or not binding.get("available") or binding.get("workflow_id") != action.get("workflow_id")
+                    or binding.get("version") != action.get("workflow_version")
+                    or not self._workflow_binding_is_current(binding)):
+                raise ValueError("工作流绑定身份、版本或授权在定时派发前已变化")
         self._armed_schedule = {**deepcopy(snapshot), "run_id": str(run_id),
                                 "occurrence_key": str(occurrence_key)}
+
+    def _workflow_binding_is_current(self, binding: dict[str, Any]) -> bool:
+        try:
+            row = self.store.connection.execute(
+                "SELECT workflow_id,name,version,enabled,authorized_version,deleted_at_utc "
+                "FROM workflows WHERE workflow_id=?", (str(binding["workflow_id"]),),
+            ).fetchone()
+            version = int(binding["version"])
+            definition_row = self.store.connection.execute(
+                "SELECT definition_json FROM workflow_versions WHERE workflow_id=? AND version=?",
+                (str(binding["workflow_id"]), version),
+            ).fetchone()
+            definition = json.loads(str(definition_row["definition_json"])) if definition_row else None
+            return bool(
+                row is not None and definition_row is not None and row["deleted_at_utc"] is None
+                and bool(row["enabled"]) and int(row["version"]) == version
+                and row["authorized_version"] == version
+                and str(row["name"]) == str(binding["name"])
+                and definition == binding["definition"]
+            )
+        except Exception:
+            return False
 
     def claim_next(self, *, now_epoch: float | None = None):
         armed = self._armed_schedule
@@ -206,6 +266,8 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
             and isinstance(evidence, dict)
             and evidence.get("local_occurrence_key") == armed["occurrence_key"]
         )
+        if valid and armed["definition"]["action"]["type"] == "start_workflow":
+            valid = self._workflow_binding_is_current(armed.get("workflow_binding", {}))
         if valid:
             live = self.store.connection.execute(
                 "SELECT * FROM automation_rules WHERE rule_id=? AND deleted_at_utc IS NULL",
@@ -248,6 +310,67 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
             )
         self._release_owned_run(run_id)
         self._armed_schedule = None
+
+    def _read_unacknowledged_workflow_request(
+        self, connection: sqlite3.Connection, automation_run_id: str, expected: dict[str, Any],
+    ) -> dict[str, str] | None:
+        """Find a V1 workflow request committed before its automation response was lost."""
+        links = connection.execute(
+            "SELECT * FROM workflow_runs WHERE source_kind='automation' AND source_id=? "
+            "ORDER BY rowid LIMIT 2", (str(automation_run_id),),
+        ).fetchall()
+        if not links:
+            return None
+        if len(links) != 1 or not self.workflow_link_enabled:
+            raise RuntimeError("automation-to-workflow link is missing, duplicated, or not licensed")
+        link = dict(links[0])
+        binding = expected.get("workflow_binding")
+        definition = binding.get("definition") if isinstance(binding, dict) else None
+        if (not isinstance(binding, dict) or not binding.get("available")
+                or str(link["workflow_id"]) != str(binding.get("workflow_id"))
+                or int(link["workflow_version"]) != int(binding.get("version", 0))
+                or str(link["source_rule_id"]) != str(expected["rule_id"])
+                or int(link["source_rule_version"]) != int(expected["version"])
+                or str(link["source_rule_run_id"]) != str(automation_run_id)
+                or json.loads(str(link["definition_json"])) != definition):
+            raise RuntimeError("unacknowledged workflow request differs from the authorized binding")
+        steps = connection.execute(
+            "SELECT step_id,step_order,workflow_version,step_type,step_json,state "
+            "FROM workflow_run_steps WHERE run_id=? ORDER BY step_order", (str(link["run_id"]),),
+        ).fetchall()
+        expected_steps = definition.get("steps", []) if isinstance(definition, dict) else []
+        if len(steps) != len(expected_steps) or any(
+            int(item["step_order"]) != index
+            or int(item["workflow_version"]) != int(binding["version"])
+            or str(item["step_id"]) != str(step.get("id"))
+            or str(item["step_type"]) != str(step.get("type"))
+            or json.loads(str(item["step_json"])) != step
+            or str(item["state"]) not in {"pending", "running", "completed", "failed", "cancelled", "skipped", "unknown"}
+            for index, (item, step) in enumerate(zip(steps, expected_steps))
+        ):
+            raise RuntimeError("unacknowledged V1 workflow step snapshot is incomplete or mismatched")
+        events = connection.execute(
+            "SELECT event_name,state FROM workflow_events WHERE run_id=? ORDER BY rowid",
+            (str(link["run_id"]),),
+        ).fetchall()
+        if not events or str(events[0]["event_name"]) != "run_created" or str(events[0]["state"]) != "queued":
+            raise RuntimeError("unacknowledged V1 workflow has no matching creation event")
+        step_states = {str(item["state"]) for item in steps}
+        if str(link["state"]) == "queued" and (
+                [str(item["event_name"]) for item in events] != ["run_created"]
+                or step_states != {"pending"}):
+            raise RuntimeError("queued unacknowledged workflow has unexpected execution facts")
+        if str(link["state"]) == "cancelled" and (
+                [str(item["event_name"]) for item in events]
+                != ["run_created", "run_cancelled_before_next_step"]
+                or str(events[-1]["state"]) != "cancelled"
+                or step_states != {"cancelled"}):
+            raise RuntimeError("cancelled unacknowledged workflow has unexpected step facts")
+        if connection.execute(
+            "SELECT COUNT(*) FROM workflow_activities WHERE run_id=?", (str(link["run_id"]),),
+        ).fetchone()[0]:
+            raise RuntimeError("unacknowledged nonterminal workflow unexpectedly has an activity")
+        return {"run_id": str(link["run_id"]), "state": str(link["state"])}
 
     def read_run_facts(self, run_id: str, *, expected: dict[str, Any]) -> dict[str, Any]:
         path = Path(self.store.database_path).resolve(strict=True)
@@ -328,22 +451,74 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
                     or names == ["scheduled_run_queued", "run_claimed", "action_started",
                                  "v2_schedule_dispatch_rejected"]):
                 raise RuntimeError("skipped occurrence event sequence is unknown")
+            workflow_run_id = ""
+            workflow_request_state = ""
             if state == "completed":
+                action_type = expected["definition"]["action"]["type"]
                 if (not activity or activity["run_id"] != run_id
-                        or activity["activity_type"] != expected["definition"]["action"]["type"]
+                        or activity["activity_type"] != ("record_event" if action_type == "start_workflow" else action_type)
                         or names[-1:] != ["action_completed"]):
                     raise RuntimeError("V1 completion, event, and activity facts disagree")
                 result = json.loads(str(run["result_json"] or "{}"))
                 if result.get("activity_persisted") is not True:
                     raise RuntimeError("V1 result does not prove an activity write")
-                if expected["definition"]["action"]["type"] == "record_event":
+                if action_type == "record_event":
                     action = expected["definition"]["action"]
                     if activity["title"] != action["title"] or activity["content"] != action["note"]:
                         raise RuntimeError("V1 event content differs from the authorized local action")
+                elif action_type == "start_workflow":
+                    try:
+                        payload = json.loads(str(activity["payload_json"]))
+                    except (TypeError, ValueError, json.JSONDecodeError) as exc:
+                        raise RuntimeError("V1 workflow request activity payload is invalid") from exc
+                    workflow_run_id = str(payload.get("workflow_run_id", ""))
+                    links = connection.execute(
+                        "SELECT * FROM workflow_runs WHERE source_kind='automation' AND source_id=? ORDER BY rowid LIMIT 2",
+                        (run_id,),
+                    ).fetchall()
+                    binding = expected.get("workflow_binding")
+                    if (not self.workflow_link_enabled or len(links) != 1 or not workflow_run_id
+                            or str(links[0]["run_id"]) != workflow_run_id
+                            or not isinstance(binding, dict) or not binding.get("available")
+                            or str(links[0]["workflow_id"]) != str(binding["workflow_id"])
+                            or int(links[0]["workflow_version"]) != int(binding["version"])
+                            or str(links[0]["source_rule_id"]) != str(expected["rule_id"])
+                            or int(links[0]["source_rule_version"]) != int(expected["version"])
+                            or str(links[0]["source_rule_run_id"]) != run_id
+                            or str(links[0]["state"]) != "queued"
+                            or payload != {"workflow_run_id": workflow_run_id}):
+                        raise RuntimeError("V1 workflow linkage is missing, ambiguous, or mismatched")
+                    steps = connection.execute(
+                        "SELECT step_id,step_order,workflow_version,step_type,step_json,state "
+                        "FROM workflow_run_steps WHERE run_id=? ORDER BY step_order", (workflow_run_id,),
+                    ).fetchall()
+                    definition = binding["definition"]
+                    if len(steps) != len(definition.get("steps", [])) or any(
+                        int(item["step_order"]) != index
+                        or int(item["workflow_version"]) != int(binding["version"])
+                        or str(item["step_id"]) != str(step.get("id"))
+                        or str(item["step_type"]) != str(step.get("type"))
+                        or json.loads(str(item["step_json"])) != step
+                        or str(item["state"]) != "pending"
+                        for index, (item, step) in enumerate(zip(steps, definition.get("steps", [])))
+                    ):
+                        raise RuntimeError("V1 workflow step snapshot differs from the authorized definition")
+                    workflow_events = connection.execute(
+                        "SELECT event_name,state FROM workflow_events WHERE run_id=? ORDER BY rowid",
+                        (workflow_run_id,),
+                    ).fetchall()
+                    if len(workflow_events) != 1 or workflow_events[0]["event_name"] != "run_created" or workflow_events[0]["state"] != "queued":
+                        raise RuntimeError("V1 workflow request has an inconsistent creation event")
+            elif expected["definition"]["action"]["type"] == "start_workflow":
+                request = self._read_unacknowledged_workflow_request(connection, run_id, expected)
+                if request is not None:
+                    workflow_run_id = request["run_id"]
+                    workflow_request_state = request["state"]
             elif state in {"queued", "missed", "skipped", "cancelled"} and activity is not None:
                 raise RuntimeError("non-completed schedule unexpectedly has an activity")
             return {"run": run, "events": events, "activity": activity,
-                    "occurrenceKey": occurrence}
+                    "occurrenceKey": occurrence, "workflowRunId": workflow_run_id,
+                    "workflowRequestState": workflow_request_state}
         finally:
             connection.rollback()
             connection.close()

@@ -33,7 +33,8 @@ class AutomationRuleLabAdapter:
 
     def __init__(self, tasks, store, *, manual_run_enabled: bool = False,
                  once_schedule_enabled: bool = False, schedule_mode_enabled: bool = False,
-                 schedule_execution_enabled: bool = False) -> None:
+                 schedule_execution_enabled: bool = False,
+                 workflow_link_enabled: bool = False) -> None:
         from super_brain.automation_rules import AutomationRuleService
 
         if tasks is None or store is None or tasks.store is not store:
@@ -42,9 +43,16 @@ class AutomationRuleLabAdapter:
         self.store = store
         if type(manual_run_enabled) is not bool:
             raise ValueError("manual_run_enabled must be an explicit boolean")
+        if type(workflow_link_enabled) is not bool or (workflow_link_enabled and not manual_run_enabled):
+            raise ValueError("workflow_link_enabled requires the explicit manual automation execution permit")
         if type(once_schedule_enabled) is not bool or (once_schedule_enabled and not manual_run_enabled):
             raise ValueError("once_schedule_enabled requires the explicitly isolated automation execution service")
         self.manual_run_enabled = manual_run_enabled
+        self.workflow_link_enabled = workflow_link_enabled
+        self._workflow_service = None
+        self._workflow_bridge = None
+        self._draft_workflow_id = ""
+        self._draft_workflow_version = 0
         self.once_schedule_enabled = once_schedule_enabled
         self.schedule_mode_enabled = bool(once_schedule_enabled or schedule_mode_enabled)
         self.schedule_execution_enabled = bool(schedule_execution_enabled)
@@ -53,7 +61,9 @@ class AutomationRuleLabAdapter:
         if manual_run_enabled:
             from domain.automation_manual_execution import ManualAutomationRuleService
 
-            self.service = ManualAutomationRuleService(store, tasks)
+            self.service = ManualAutomationRuleService(
+                store, tasks, workflow_link_enabled=workflow_link_enabled,
+            )
         else:
             self.service = AutomationRuleService(store, tasks)
         self._closed = False
@@ -172,6 +182,13 @@ class AutomationRuleLabAdapter:
         return self._current_run_id
 
     @property
+    def current_run_action_type(self) -> str:
+        intent = self._current_run_intent or {}
+        definition = intent.get("definition", {})
+        action = definition.get("action", {}) if isinstance(definition, dict) else {}
+        return str(action.get("type", "")) if isinstance(action, dict) else ""
+
+    @property
     def current_run(self) -> dict[str, Any] | None:
         if not self._current_run_id or self._closed:
             return None
@@ -203,6 +220,81 @@ class AutomationRuleLabAdapter:
     @property
     def draft_action_content(self) -> str:
         return self._draft_action_content
+
+    @property
+    def workflow_link_available(self) -> bool:
+        return bool(self.workflow_link_enabled and self.manual_run_enabled and not self._closed)
+
+    @property
+    def workflow_service_bound(self) -> bool:
+        return bool(self.workflow_link_available and self._workflow_service is not None)
+
+    @property
+    def draft_workflow_id(self) -> str:
+        return self._draft_workflow_id
+
+    @property
+    def draft_workflow_version(self) -> int:
+        return self._draft_workflow_version
+
+    @property
+    def workflow_options(self) -> list[dict[str, Any]]:
+        if not self.workflow_link_available or self._workflow_service is None:
+            return []
+        try:
+            rows = self._workflow_service.list_workflows(limit=200)
+        except Exception:
+            return []
+        result = []
+        for item in rows:
+            workflow_id = str(item.get("workflow_id", ""))
+            version = int(item.get("version", 0) or 0)
+            workflow = self._workflow_service.get_workflow(workflow_id) if workflow_id else None
+            if (workflow is None or not bool(workflow.get("enabled"))
+                    or workflow.get("authorized_version") != version
+                    or int(workflow.get("version", 0)) != version):
+                continue
+            steps = workflow.get("definition", {}).get("steps", [])
+            result.append({
+                "workflowId": workflow_id, "version": version,
+                "label": f'{workflow.get("name", "工作流")} · v{version}',
+                "steps": [dict(step) for step in steps],
+            })
+        return result
+
+    def bind_workflow_center_service(self, service) -> bool:
+        if (not self.workflow_link_available or service is None
+                or getattr(service, "store", None) is not self.store):
+            self._status = "自动化工作流联动许可未启用，或服务不属于当前隔离数据库。"
+            return False
+        self._workflow_service = service
+        return True
+
+    def bind_workflow_center_bridge(self, bridge) -> bool:
+        if (not self.workflow_link_available or bridge is None
+                or not getattr(bridge, "automationSourceEnabled", False)
+                or getattr(bridge, "_adapter", None) is None
+                or getattr(bridge._adapter, "store", None) is not self.store
+                or self._workflow_service is not getattr(bridge._adapter, "_service", None)):
+            self._status = "工作流 Bridge 与自动化服务未绑定到同一隔离数据库；联动保持关闭。"
+            return False
+        self._workflow_bridge = bridge
+        return True
+
+    def set_draft_workflow_target(self, workflow_id: str, version: int) -> bool:
+        if (not self.workflow_link_available or self._workflow_service is None
+                or self._closed or self.unresolved or self._draft_action_type != "start_workflow"):
+            self._status = "只有在显式联动模式下才能选择已授权工作流。"
+            return False
+        workflow = self._workflow_service.get_workflow(str(workflow_id))
+        if (workflow is None or type(version) is not int or int(workflow.get("version", 0)) != version
+                or not bool(workflow.get("enabled")) or workflow.get("authorized_version") != version):
+            self._status = "所选工作流不存在、已停用、已改版或尚未授权。"
+            return False
+        self._draft_workflow_id = str(workflow_id)
+        self._draft_workflow_version = version
+        self._update_dirty()
+        return True
 
     @property
     def manual_preview(self) -> dict[str, Any] | None:
@@ -467,10 +559,16 @@ class AutomationRuleLabAdapter:
     def set_draft_action_type(self, value: str) -> bool:
         if self._closed or self.unresolved or not (self.manual_run_enabled or self.schedule_mode_enabled):
             return False
-        if value not in {"record_event", "diagnostic_summary"}:
-            self._status = "本实验仅允许本地记录和隔离历史摘要；已拒绝其他动作。"
+        allowed = {"record_event", "diagnostic_summary"}
+        if self.workflow_link_available:
+            allowed.add("start_workflow")
+        if value not in allowed:
+            self._status = "当前实验拒绝工作流动作；需要单独启用联动许可并重新核验。"
             return False
         self._draft_action_type = value
+        if value != "start_workflow":
+            self._draft_workflow_id = ""
+            self._draft_workflow_version = 0
         if value == "diagnostic_summary":
             self._draft_action_title = "隔离历史摘要"
             self._draft_action_content = ""
@@ -540,7 +638,7 @@ class AutomationRuleLabAdapter:
                 and trigger.get("schedule_kind") in {"once", "daily", "weekly"}
             )
             if (not trigger_ok
-                    or definition["action"].get("type") not in {"record_event", "diagnostic_summary"}):
+                    or definition["action"].get("type") not in self._allowed_action_types()):
                 self._status = "当前实验仅支持已明确许可的触发方式和本地动作。"
                 return ""
             if self.schedule_mode_enabled and trigger.get("type") == "schedule" \
@@ -689,7 +787,7 @@ class AutomationRuleLabAdapter:
                 and trigger.get("schedule_kind") in {"once", "daily", "weekly"})
         )
         if (not trigger_ok
-                or definition["action"].get("type") not in {"record_event", "diagnostic_summary"}):
+                or definition["action"].get("type") not in self._allowed_action_types()):
             self._manual_status = "当前规则超出本实验触发或动作许可；没有变更授权。"
             return ""
         if bool(row["enabled"]) is enabled and (not enabled or row["authorized_version"] == row["version"]):
@@ -740,9 +838,18 @@ class AutomationRuleLabAdapter:
                 or rule["version"] != self._selected_version
                 or rule["rule_id"] != self._selected_id
                 or definition.get("trigger") != {"type": "manual"}
-                or definition.get("action", {}).get("type") not in {"record_event", "diagnostic_summary"}):
+                or definition.get("action", {}).get("type") not in self._allowed_action_types()):
             self._manual_status = "规则版本、授权或本地动作定义未通过复核；没有创建预览。"
             return ""
+        workflow_binding = before.get("workflow_binding")
+        if definition.get("action", {}).get("type") == "start_workflow":
+            action = definition["action"]
+            if (not self.workflow_link_available or self._workflow_service is None
+                    or not isinstance(workflow_binding, dict) or not workflow_binding.get("available")
+                    or workflow_binding.get("workflow_id") != action.get("workflow_id")
+                    or workflow_binding.get("version") != action.get("workflow_version")):
+                self._manual_status = "绑定工作流的身份、版本或独立授权无效；没有创建运行预览。"
+                return ""
         if before["active_run_ids"]:
             self._manual_status = "隔离数据库已有未终结规则运行；完成复核前不创建新的运行。"
             return ""
@@ -751,9 +858,20 @@ class AutomationRuleLabAdapter:
             "ruleId": rule["rule_id"], "ruleName": rule["name"], "version": rule["version"],
             "trigger": "manual", "triggerLabel": "手动触发（不会自动调度）",
             "action": deepcopy(definition["action"]),
-            "expectedLocalEffects": ["一条 V1 运行记录", "一条运行事件链", "动作对应的一条本地活动"],
-            "externalEffects": "不启动应用、不操作文件、不启动工作流、不产生权限消费",
+            "expectedLocalEffects": ["一条 V1 自动化运行记录", "一条运行事件链", "一条动作活动记录"],
+            "externalEffects": "不启动应用、不操作文件、不产生权限消费",
         }
+        if definition["action"]["type"] == "start_workflow":
+            preview["workflow"] = {
+                "workflowId": workflow_binding["workflow_id"],
+                "name": workflow_binding["name"], "version": workflow_binding["version"],
+                "steps": deepcopy(workflow_binding["definition"].get("steps", [])),
+            }
+            preview["expectedLocalEffects"].extend([
+                "V1 start_from_automation 创建唯一版本化工作流运行",
+                "工作流消费者再次核验来源、版本与授权",
+            ])
+            preview["externalEffects"] = "本次仅请求 V1 工作流运行；审批步骤仍等待用户确认，自动化不会批准或启动外部目标。"
         self._manual_pending = {"token": token, "generation": self._generation,
                                 "rule_id": rule["rule_id"], "version": rule["version"],
                                 "definition": deepcopy(definition), "before": before,
@@ -963,6 +1081,9 @@ class AutomationRuleLabAdapter:
             if state == "completed" else
             "V1 手动运行已结束：" + self._display_state_label(state) + "；未显示为成功。"
         )
+        if state == "completed" and pending["definition"]["action"]["type"] == "start_workflow":
+            self._manual_status_code = "workflow_requested"
+            self._manual_status = "V1 已提交并核验唯一工作流请求；工作流步骤及审批尚未完成。"
         self.refresh_history()
         return state == "completed"
 
@@ -1008,6 +1129,27 @@ class AutomationRuleLabAdapter:
             self._manual_unresolved = None
             self._manual_status_code = "waiting_admission"
             self._manual_status = "只读复核唯一找回已提交的 V1 运行；未重试、未领取、未执行。可在页面显式继续。"
+            self.refresh_history()
+            return True
+        if phase == "workflow_link_readback":
+            pending = pending_record.get("intent")
+            run_id = str(pending_record.get("run_id") or "")
+            if not isinstance(pending, dict) or not run_id:
+                self._manual_status = "工作流请求核验缺少原操作锚点；UNKNOWN 继续阻断。"
+                return False
+            try:
+                candidates, row, events, activity = self._read_manual_run_snapshot(pending)
+                linked_id = self.workflow_run_for_automation(run_id)
+                if candidates != [run_id] or row is None or not linked_id:
+                    self._manual_status = "工作流来源、授权或运行身份仍无法唯一核验；UNKNOWN 保留。"
+                    return False
+                self._verify_terminal_manual_run(pending, run_id, row, events, activity)
+            except Exception:
+                self._manual_status = "工作流链接只读复核失败；UNKNOWN 与关闭保护继续保留。"
+                return False
+            self._manual_unresolved = None
+            self._manual_status_code = "workflow_requested"
+            self._manual_status = "只读复核确认唯一工作流请求；没有重复创建，工作流仍需独立执行核验。"
             self.refresh_history()
             return True
         run_id = str(pending_record.get("run_id") or "")
@@ -1357,6 +1499,12 @@ class AutomationRuleLabAdapter:
             or self._draft_definition() != self._saved_definition
         )
 
+    def _allowed_action_types(self) -> set[str]:
+        result = {"record_event", "diagnostic_summary"}
+        if self.workflow_link_available:
+            result.add("start_workflow")
+        return result
+
     def _load_draft_definition(self, definition: dict[str, Any]) -> None:
         action = definition.get("action", {}) if isinstance(definition, dict) else {}
         trigger = definition.get("trigger", {}) if isinstance(definition, dict) else {}
@@ -1371,6 +1519,9 @@ class AutomationRuleLabAdapter:
         self._draft_action_type = str(action.get("type", "record_event"))
         self._draft_action_title = str(action.get("title", "本地记录"))
         self._draft_action_content = str(action.get("note", ""))
+        self._draft_workflow_id = str(action.get("workflow_id", ""))
+        version = action.get("workflow_version", 0)
+        self._draft_workflow_version = int(version) if type(version) is int else 0
 
     def _draft_definition(self) -> dict[str, Any]:
         definition = deepcopy(self._saved_definition)
@@ -1396,6 +1547,12 @@ class AutomationRuleLabAdapter:
             }
         elif self._draft_action_type == "diagnostic_summary":
             definition["action"] = {"type": "diagnostic_summary"}
+        elif (self._draft_action_type == "start_workflow" and self.workflow_link_available
+              and self._draft_workflow_id and self._draft_workflow_version > 0):
+            definition["action"] = {
+                "type": "start_workflow", "workflow_id": self._draft_workflow_id,
+                "workflow_version": self._draft_workflow_version,
+            }
         else:
             # The validator will reject unknown types; never persist a widened action.
             definition["action"] = {"type": str(self._draft_action_type)}
@@ -1650,12 +1807,16 @@ class AutomationRuleLabAdapter:
             for table in (
                 "automation_run_events", "automation_activities", "coordination_jobs",
                 "coordination_decisions",
-                "tasks", "task_events", "workspace_runs", "workflow_runs", "permission_audit",
+                "tasks", "task_events", "workspace_runs", "workflow_runs",
+                "workflow_run_steps", "workflow_events", "workflow_activities",
+                "workflow_config_events", "permission_audit",
             ):
                 counts[table] = int(connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0])
             counts["automation_runs"] = len(run_ids)
+            workflow_binding = self._workflow_binding_snapshot(connection, rule)
             return {
                 "rule": rule,
+                "workflow_binding": workflow_binding,
                 "global_enabled": bool(settings and settings["enabled"]),
                 "run_ids": run_ids,
                 "queued_run_ids": queued,
@@ -1664,6 +1825,42 @@ class AutomationRuleLabAdapter:
                                     if key not in {"automation_run_events", "automation_activities", "automation_runs"}},
                 "counts": counts,
             }
+
+    def _workflow_binding_snapshot(self, connection, rule: dict[str, Any] | None) -> dict[str, Any] | None:
+        if rule is None:
+            return None
+        action = rule.get("definition", {}).get("action", {})
+        if action.get("type") != "start_workflow":
+            return None
+        if not self.workflow_link_available:
+            return {"available": False}
+        workflow_id = str(action.get("workflow_id", ""))
+        version = action.get("workflow_version")
+        if type(version) is not int or not workflow_id:
+            return {"available": False}
+        row = connection.execute(
+            "SELECT workflow_id,name,version,enabled,authorized_version,deleted_at_utc "
+            "FROM workflows WHERE workflow_id=?", (workflow_id,),
+        ).fetchone()
+        definition_row = connection.execute(
+            "SELECT definition_json FROM workflow_versions WHERE workflow_id=? AND version=?",
+            (workflow_id, version),
+        ).fetchone()
+        if row is None or definition_row is None:
+            return {"available": False, "workflow_id": workflow_id, "version": version}
+        try:
+            definition = json.loads(str(definition_row["definition_json"]))
+        except (TypeError, ValueError, json.JSONDecodeError):
+            return {"available": False, "workflow_id": workflow_id, "version": version}
+        return {
+            "available": bool(not row["deleted_at_utc"] and row["enabled"]
+                               and int(row["version"]) == version
+                               and row["authorized_version"] == version),
+            "workflow_id": str(row["workflow_id"]), "name": str(row["name"]),
+            "version": int(row["version"]), "enabled": bool(row["enabled"]),
+            "authorized_version": row["authorized_version"],
+            "definition": definition,
+        }
 
     def _read_manual_run_snapshot(self, pending: dict[str, Any]):
         before_ids = set(pending["before"]["run_ids"])
@@ -1719,6 +1916,26 @@ class AutomationRuleLabAdapter:
                     activity["payload"] = self._json_object(activity.get("payload_json"))
                 elif raw_activity:
                     activity = {"duplicate_activity_count": len(raw_activity)}
+                linked_id = (str(activity.get("payload", {}).get("workflow_run_id", ""))
+                             if isinstance(activity, dict) else "")
+                if linked_id:
+                    links = connection.execute(
+                        "SELECT * FROM workflow_runs WHERE source_kind='automation' AND source_id=? "
+                        "ORDER BY rowid LIMIT 2", (candidates[0],),
+                    ).fetchall()
+                    if len(links) == 1 and str(links[0]["run_id"]) == linked_id:
+                        linked = dict(links[0])
+                        linked["steps"] = [dict(item) for item in connection.execute(
+                            "SELECT step_id,step_order,workflow_version,step_type,step_json,state "
+                            "FROM workflow_run_steps WHERE run_id=? ORDER BY step_order", (linked_id,),
+                        ).fetchall()]
+                        linked["events"] = [dict(item) for item in connection.execute(
+                            "SELECT event_name,state,step_id FROM workflow_events "
+                            "WHERE run_id=? ORDER BY rowid", (linked_id,),
+                        ).fetchall()]
+                        run["linked_workflow"] = linked
+                    else:
+                        run["linked_workflow"] = {"ambiguous": True}
             return candidates, run, events, activity
 
     def _verify_manual_request(self, pending: dict[str, Any], run_id: str) -> None:
@@ -1788,8 +2005,13 @@ class AutomationRuleLabAdapter:
         if state == "completed":
             if names != ["manual_run_requested", "run_claimed", "action_started", "action_completed"]:
                 raise RuntimeError("completed manual run event chain is inconsistent")
-            if (activity is None or str(activity.get("activity_type"))
-                    != pending["definition"]["action"]["type"]):
+            action_type = pending["definition"]["action"]["type"]
+            if action_type == "start_workflow":
+                if (activity is None or str(activity.get("activity_type")) != "record_event"
+                        or (row.get("result") or {}).get("action_type") != "start_workflow"):
+                    raise RuntimeError("completed automation workflow request lacks its V1 action activity")
+                self._verify_linked_workflow_snapshot(pending, run_id, activity, row)
+            elif (activity is None or str(activity.get("activity_type")) != action_type):
                 raise RuntimeError("completed manual run has no matching V1 activity")
             if not any(item.get("decision") == "claimed"
                        and item.get("reason_code") == "priority_and_resource_admitted"
@@ -1799,7 +2021,8 @@ class AutomationRuleLabAdapter:
                 if (activity.get("title") != pending["definition"]["action"].get("title")
                         or activity.get("content") != pending["definition"]["action"].get("note")):
                     raise RuntimeError("local activity does not match the confirmed action")
-            elif self._json_object(activity.get("payload_json")) != {"source": "local_health_history"}:
+            elif (action_type == "diagnostic_summary"
+                  and self._json_object(activity.get("payload_json")) != {"source": "local_health_history"}):
                 raise RuntimeError("diagnostic summary did not identify its isolated history source")
         elif state == "skipped":
             if names[-1] not in {"v2_manual_dispatch_rejected", "claim_rejected_stale_rule",
@@ -1825,8 +2048,16 @@ class AutomationRuleLabAdapter:
         if not self._external_counts_match_request(
             pending["before"]["external_counts"], after["external_counts"],
             allow_claim=claimed_decisions,
+            workflow_steps=(len(pending.get("before", {}).get("workflow_binding", {}).get("definition", {}).get("steps", []))
+                            if pending["definition"]["action"]["type"] == "start_workflow" and state == "completed" else 0),
+            workflow_created=bool(pending["definition"]["action"]["type"] == "start_workflow" and state == "completed"),
         ):
-            raise RuntimeError("manual local action changed an unapproved external or task table")
+            before_counts = pending["before"]["external_counts"]
+            after_counts = after["external_counts"]
+            changed = {key: [before_counts.get(key, 0), after_counts.get(key, 0)]
+                       for key in sorted(set(before_counts) | set(after_counts))
+                       if before_counts.get(key, 0) != after_counts.get(key, 0)}
+            raise RuntimeError(f"manual local action changed outside its verified database boundary: {changed}")
         expected_runs = pending["before"]["counts"]["automation_runs"] + 1
         if after["counts"]["automation_runs"] != expected_runs:
             raise RuntimeError("unexpected automation run count after manual action")
@@ -1835,11 +2066,251 @@ class AutomationRuleLabAdapter:
         ):
             raise RuntimeError("automation activity count does not match verified terminal state")
 
+    def _verify_linked_workflow_snapshot(self, pending: dict[str, Any], automation_run_id: str,
+                                         activity: dict[str, Any], run: dict[str, Any]) -> None:
+        action = pending["definition"]["action"]
+        binding = pending["before"].get("workflow_binding")
+        linked = run.get("linked_workflow")
+        workflow_id = str(action.get("workflow_id", ""))
+        workflow_version = int(action.get("workflow_version", 0))
+        if (not isinstance(binding, dict) or not binding.get("available")
+                or not isinstance(linked, dict) or linked.get("ambiguous")
+                or activity.get("payload") != {"workflow_run_id": str(linked.get("run_id", ""))}
+                or str(linked.get("source_kind")) != "automation"
+                or str(linked.get("source_id")) != automation_run_id
+                or str(linked.get("source_rule_id")) != pending["rule_id"]
+                or str(linked.get("source_rule_run_id")) != automation_run_id
+                or int(linked.get("source_rule_version", 0)) != int(pending["version"])
+                or str(linked.get("workflow_id")) != workflow_id
+                or int(linked.get("workflow_version", 0)) != workflow_version
+                or str(linked.get("state")) != "queued"):
+            raise RuntimeError("V1 automation-to-workflow identity or initial state mismatch")
+        try:
+            definition = json.loads(str(linked.get("definition_json", "")))
+        except (TypeError, ValueError, json.JSONDecodeError) as exc:
+            raise RuntimeError("V1 linked workflow definition is unreadable") from exc
+        expected_definition = binding.get("definition")
+        if definition != expected_definition:
+            raise RuntimeError("V1 linked workflow definition differs from the confirmed binding")
+        expected_steps = expected_definition.get("steps", [])
+        actual_steps = linked.get("steps", [])
+        if len(actual_steps) != len(expected_steps):
+            raise RuntimeError("V1 linked workflow step count differs from the bound definition")
+        for order, (actual, expected) in enumerate(zip(actual_steps, expected_steps)):
+            try:
+                stored_step = json.loads(str(actual.get("step_json", "")))
+            except (TypeError, ValueError, json.JSONDecodeError) as exc:
+                raise RuntimeError("V1 linked workflow step is unreadable") from exc
+            if (int(actual.get("step_order", -1)) != order
+                    or int(actual.get("workflow_version", 0)) != workflow_version
+                    or str(actual.get("step_id")) != str(expected.get("id"))
+                    or str(actual.get("step_type")) != str(expected.get("type"))
+                    or str(actual.get("state")) != "pending"
+                    or stored_step != expected):
+                raise RuntimeError("V1 linked workflow step identity or order mismatch")
+        events = linked.get("events", [])
+        if len(events) != 1 or events[0].get("event_name") != "run_created" or events[0].get("state") != "queued":
+            raise RuntimeError("V1 linked workflow does not have one consistent creation event")
+
+    def workflow_run_for_automation(self, automation_run_id: str, *, allow_approved_resume: bool = False) -> str:
+        """Return one bound V1 workflow run after independent source readback.
+
+        New dispatches must be untouched queued runs. A resume is separately
+        admitted only when the latest durable transition is a user approval for
+        this exact run and the immutable step snapshot remains intact.
+        """
+        if not self.workflow_link_available or self._closed:
+            return ""
+        with self._readonly_connection() as connection:
+            connection.execute("BEGIN")
+            run = connection.execute(
+                "SELECT * FROM automation_runs WHERE run_id=?", (str(automation_run_id),),
+            ).fetchone()
+            if run is None or str(run["state"]) != "completed" or str(
+                    run["action_type_v8"] or run["action_type"]) != "start_workflow":
+                return ""
+            rule = connection.execute(
+                "SELECT * FROM automation_rules WHERE rule_id=? AND deleted_at_utc IS NULL",
+                (str(run["rule_id"]),),
+            ).fetchone()
+            settings = connection.execute(
+                "SELECT enabled FROM automation_settings WHERE singleton_id=1",
+            ).fetchone()
+            automation_skill = connection.execute(
+                "SELECT enabled FROM skills WHERE skill_id='automation.rules'",
+            ).fetchone()
+            workflow_skill = connection.execute(
+                "SELECT enabled FROM skills WHERE skill_id='workflow.engine'",
+            ).fetchone()
+            run_events = connection.execute(
+                "SELECT event_name,state FROM automation_run_events WHERE run_id=? ORDER BY event_id",
+                (str(automation_run_id),),
+            ).fetchall()
+            activity = connection.execute(
+                "SELECT * FROM automation_activities WHERE run_id=? ORDER BY activity_id LIMIT 2",
+                (str(automation_run_id),),
+            ).fetchall()
+            links = connection.execute(
+                "SELECT * FROM workflow_runs WHERE source_kind='automation' AND source_id=? ORDER BY rowid LIMIT 2",
+                (str(automation_run_id),),
+            ).fetchall()
+            trigger_kind = str(run["trigger_kind"]) if run is not None else ""
+            expected_event_names = (
+                ["manual_run_requested", "run_claimed", "action_started", "action_completed"]
+                if trigger_kind == "manual" else
+                ["scheduled_run_queued", "run_claimed", "action_started", "action_completed"]
+                if trigger_kind == "schedule" else []
+            )
+            if (len(activity) != 1 or len(links) != 1 or rule is None or settings is None
+                    or not settings["enabled"] or automation_skill is None or not automation_skill["enabled"]
+                    or workflow_skill is None or not workflow_skill["enabled"]
+                    or not expected_event_names
+                    or [str(item["event_name"]) for item in run_events] != expected_event_names
+                    or any(str(item["state"]) != state for item, state in zip(
+                        run_events, ("queued", "claimed", "running", "completed"),
+                    ))):
+                return ""
+            try:
+                definition = json.loads(str(rule["definition_json"]))
+                payload = json.loads(str(activity[0]["payload_json"]))
+                result = json.loads(str(run["result_json"] or "{}"))
+                trigger_evidence = json.loads(str(run["trigger_evidence_json"] or "{}"))
+                from super_brain.automation_rules import validate_definition
+                canonical_definition = validate_definition(definition, self.store)
+            except (TypeError, ValueError, json.JSONDecodeError):
+                return ""
+            except Exception:
+                return ""
+            action = definition.get("action", {}) if isinstance(definition, dict) else {}
+            trigger = definition.get("trigger", {}) if isinstance(definition, dict) else {}
+            linked = links[0]
+            if (not bool(rule["enabled"]) or rule["authorized_version"] != rule["version"]
+                    or int(rule["version"]) != int(run["rule_version"])
+                    or canonical_definition != definition
+                    or str(action.get("type")) != "start_workflow"
+                    or str(action.get("type")) != str(run["action_type_v8"] or run["action_type"])
+                    or str(action.get("workflow_id")) != str(linked["workflow_id"])
+                    or int(action.get("workflow_version", 0)) != int(linked["workflow_version"])
+                    or str(linked["source_rule_id"]) != str(rule["rule_id"])
+                    or int(linked["source_rule_version"]) != int(rule["version"])
+                    or str(linked["source_rule_run_id"]) != str(automation_run_id)
+                    or str(linked["state"]) != "queued"
+                    or str(activity[0]["activity_type"]) != "record_event"
+                    or str(run["result_json"] or "") == ""
+                    or result.get("action_type") != "start_workflow"
+                    or result.get("activity_persisted") is not True
+                    or payload != {"workflow_run_id": str(linked["run_id"])}):
+                return ""
+            if trigger_kind == "manual":
+                if trigger != {"type": "manual"} or trigger_evidence != {"source": "user_interface"}:
+                    return ""
+            elif trigger_kind == "schedule":
+                occurrence = str(run["dedupe_key"] or "")
+                if (trigger.get("type") != "schedule" or not occurrence.startswith("schedule:")
+                        or trigger_evidence.get("local_occurrence_key") != occurrence[len("schedule:") :]):
+                    return ""
+            else:
+                return ""
+            workflow = connection.execute(
+                "SELECT version,enabled,authorized_version,deleted_at_utc FROM workflows WHERE workflow_id=?",
+                (str(linked["workflow_id"]),),
+            ).fetchone()
+            if (workflow is None or workflow["deleted_at_utc"] is not None or not workflow["enabled"]
+                    or workflow["authorized_version"] != workflow["version"]
+                    or int(workflow["version"]) != int(linked["workflow_version"])):
+                return ""
+            steps = connection.execute(
+                "SELECT step_id,step_order,workflow_version,step_type,step_json,state "
+                "FROM workflow_run_steps WHERE run_id=? ORDER BY step_order", (str(linked["run_id"]),),
+            ).fetchall()
+            definition_row = connection.execute(
+                "SELECT definition_json FROM workflow_versions WHERE workflow_id=? AND version=?",
+                (str(linked["workflow_id"]), int(linked["workflow_version"])),
+            ).fetchone()
+            events = connection.execute(
+                "SELECT event_name,state,details_json FROM workflow_events WHERE run_id=? ORDER BY rowid",
+                (str(linked["run_id"]),),
+            ).fetchall()
+            try:
+                workflow_definition = json.loads(str(definition_row["definition_json"])) if definition_row else None
+            except (TypeError, ValueError, json.JSONDecodeError):
+                return ""
+            expected_steps = workflow_definition.get("steps", []) if isinstance(workflow_definition, dict) else []
+            if (workflow_definition is None or len(steps) != len(expected_steps)
+                    or any(int(item["step_order"]) != index
+                           or int(item["workflow_version"]) != int(linked["workflow_version"])
+                           or str(item["step_id"]) != str(step.get("id"))
+                           or str(item["step_type"]) != str(step.get("type"))
+                           or json.loads(str(item["step_json"])) != step
+                           or str(item["state"]) not in ({"completed", "pending"} if allow_approved_resume else {"pending"})
+                           for index, (item, step) in enumerate(zip(steps, expected_steps)))
+                    or not events or str(events[0]["event_name"]) != "run_created"
+                    or str(events[0]["state"]) != "queued"):
+                return ""
+            if allow_approved_resume:
+                latest = events[-1]
+                if (str(latest["event_name"]) != "approval_approved"
+                        or str(latest["state"]) != "queued"
+                        or not any(str(item["event_name"]) == "approval_checkpoint_created"
+                                   and str(item["state"]) == "awaiting_approval" for item in events)):
+                    return ""
+                try:
+                    approval_identity = json.loads(str(latest["details_json"] or "{}"))
+                except (TypeError, ValueError, json.JSONDecodeError):
+                    return ""
+                approval_id = str(approval_identity.get("approval_id", ""))
+                approval = connection.execute(
+                    "SELECT run_id,workflow_version,status,consumed_at_utc FROM workflow_approvals "
+                    "WHERE approval_id=?", (approval_id,),
+                ).fetchone()
+                if (not approval_id or approval is None
+                        or str(approval["run_id"]) != str(linked["run_id"])
+                        or int(approval["workflow_version"]) != int(linked["workflow_version"])
+                        or str(approval["status"]) != "approved"
+                        or approval["consumed_at_utc"] is not None):
+                    return ""
+            elif (len(events) != 1 or str(events[0]["event_name"]) != "run_created"
+                    or str(events[0]["state"]) != "queued"):
+                return ""
+            return str(linked["run_id"])
+
+    def automation_source_is_current(self, automation_run_id: str) -> str:
+        """Alias used by the workflow bridge to revalidate a single V1 link."""
+        return self.workflow_run_for_automation(str(automation_run_id))
+
+    def note_workflow_link_not_dispatchable(self, automation_run_id: str) -> None:
+        if getattr(self, "_schedule_run_id", "") == str(automation_run_id):
+            self._listener_requested = False
+            self._schedule_unresolved = {
+                "run_id": str(automation_run_id), "phase": "workflow_link_readback",
+            }
+            self._schedule_status_code = "unknown"
+            self._schedule_status = "定时工作流请求无法由独立来源事实唯一核验；禁止重放并保留资源保护。"
+            return
+        if not self.workflow_link_available:
+            return
+        if self.current_run_action_type == "start_workflow":
+            self._manual_unresolved = {
+                "intent": deepcopy(self._current_run_intent),
+                "run_id": str(automation_run_id), "phase": "workflow_link_readback",
+            }
+            self._manual_status_code = "unknown"
+            self._manual_status = "V1 自动化请求已记录，但工作流链接当前无法独立核验；禁止重放并保留关闭保护。"
+
     @staticmethod
     def _external_counts_match_request(before: dict[str, int], after: dict[str, int], *,
-                                       allow_claim: bool = False) -> bool:
+                                       allow_claim: bool = False, workflow_created: bool = False,
+                                       workflow_steps: int = 0) -> bool:
         expected = dict(before)
         expected["coordination_jobs"] = expected.get("coordination_jobs", 0) + 1
+        if workflow_created:
+            # V1 records one coordination job for the automation occurrence
+            # and another for the linked workflow run.
+            expected["coordination_jobs"] += 1
+            expected["workflow_runs"] = expected.get("workflow_runs", 0) + 1
+            expected["workflow_run_steps"] = expected.get("workflow_run_steps", 0) + int(workflow_steps)
+            expected["workflow_events"] = expected.get("workflow_events", 0) + 1
+            expected["workflow_config_events"] = expected.get("workflow_config_events", 0) + 1
         decisions_before = expected.get("coordination_decisions", 0)
         decisions_after = after.get("coordination_decisions", decisions_before)
         if allow_claim:

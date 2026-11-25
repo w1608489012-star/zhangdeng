@@ -1382,6 +1382,16 @@
       "v2/app/tests/test_product_realuse12.py::test_approved_workspace_workflow_completes_through_v1_and_reads_process_facts[smoke]",
       "v2/app/tests/test_product_realuse12.py::test_personal_skill_materialization_enters_manual_workflow_only_after_independent_authorization",
       "v2/app/tests/test_product_realuse12.py::test_workflow_center_qml_exposes_search_category_and_copies_only_to_draft"
+    ],
+    "product_realuse13": [
+      "v2/app/tests/test_product_realuse13.py::test_automation_workflow_link_flag_requires_complete_isolated_modes",
+      "v2/app/tests/test_product_realuse13.py::test_manual_automation_creates_one_v1_workflow_and_runs_steps_with_independent_facts",
+      "v2/app/tests/test_product_realuse13.py::test_automation_source_runner_requires_opt_in_and_rechecks_revocation",
+      "v2/app/tests/test_product_realuse13.py::test_workflow_version_change_invalidates_automation_rule_binding",
+      "v2/app/tests/test_product_realuse13.py::test_once_schedule_creates_one_workflow_source_and_is_idempotent",
+      "v2/app/tests/test_product_realuse13.py::test_automation_triggered_workspace_workflow_waits_for_approval_before_launch",
+      "v2/app/tests/test_product_realuse13.py::test_automation_qml_exposes_only_bound_authorized_workflow_choices",
+      "v2/app/tests/test_product_realuse13.py::test_schedule_workflow_commit_response_loss_stays_unknown_until_readonly_cancel_review"
     ]
   }
 }
