@@ -996,18 +996,31 @@ class AutomationRuleLabAdapter:
             self._manual_status_code = "waiting_admission"
             self._manual_status = "队列中存在其他未决运行；不会让 V1 领取非本次预览对应的任务。"
             return False
+        failed_step = "arm_dispatch"
         try:
             self.service.arm_dispatch(
                 run_id=run_id, rule_id=pending["rule_id"],
                 version=pending["version"], definition=pending["definition"],
             )
+            failed_step = "claim_next"
             claimed_id = self.service.claim_next()
-        except Exception:
+        except Exception as exc:
             self.service.disarm_dispatch()
+            last = exc.__traceback__
+            while last is not None and last.tb_next is not None:
+                last = last.tb_next
+            failure_site = (
+                f"{last.tb_frame.f_code.co_name}:{last.tb_lineno}" if last is not None else "unknown"
+            )
             self._manual_unresolved = {"intent": deepcopy(pending), "run_id": run_id,
-                                       "phase": "claim_or_execute_exception"}
+                                       "phase": "claim_or_execute_exception",
+                                       "failure_category": type(exc).__name__,
+                                       "failure_step": failed_step, "failure_site": failure_site}
             self._manual_status_code = "unknown"
-            self._manual_status = "V1 领取链异常；未确认结果前禁止重复运行。"
+            self._manual_status = (
+                "V1 领取链异常（" + type(exc).__name__ + "；" + failed_step
+                + "）；未确认结果前禁止重复运行。"
+            )
             return False
         if claimed_id is None:
             self.service.disarm_dispatch()

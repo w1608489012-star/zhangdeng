@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261125T125813216344Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "verify",
+  "scope": "function_closure05",
+  "status": "VERIFIED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": null,
+  "counts": {},
+  "collected_node_count": 15,
+  "durations_seconds": {
+    "collection": 0.938
+  },
+  "exit_code": 0,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_function_closure05.py::test_once_schedule_mode_requires_all_four_flags_and_excludes_other_labs",
+      "v2/app/tests/test_function_closure05.py::test_once_schedule_adapter_saves_disabled_v1_rule_and_requires_two_level_consent",
+      "v2/app/tests/test_function_closure05.py::test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite",
+      "v2/app/tests/test_function_closure05.py::test_repeated_wakeup_and_clock_reversal_do_not_repeat_or_fire_early",
+      "v2/app/tests/test_function_closure05.py::test_v1_global_schedule_scan_and_fifo_contract_are_recorded_for_scope_gate",
+      "v2/app/tests/test_function_closure05.py::test_schedule_database_guard_rejects_second_schedule_and_manual_queue_injection",
+      "v2/app/tests/test_function_closure05.py::test_schedule_unknown_never_retries_and_close_waits_for_readonly_review",
+      "v2/app/tests/test_function_closure05.py::test_schedule_timezone_change_invalidates_old_consent_and_qml_explains_auto_execution",
+      "v2/app/tests/test_function_closure05.py::test_once_schedule_uses_v1_resource_admission_and_late_wakeup_is_missed",
+      "v2/app/tests/test_function_closure05.py::test_reopened_authorized_schedule_requires_new_timezone_consent_and_never_replays",
+      "v2/app/tests/test_function_closure05.py::test_v1_nonexistent_local_time_is_saved_with_warning_then_missed_without_shift",
+      "v2/app/tests/test_function_closure05.py::test_schedule_qtimer_close_waits_for_worker_result_and_releases_resources",
+      "v2/app/tests/test_function_closure05.py::test_once_schedule_qml_exposes_local_time_authorization_and_runtime_state",
+      "v2/app/tests/test_function_closure05.py::test_authorized_once_schedule_runs_v1_diagnostic_summary_from_isolated_history",
+      "v2/app/tests/test_function_closure05.py::test_disabling_authorized_rule_skips_queued_occurrence_without_dispatch"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_function_closure05.py": "1962b45ea2ca5f158780da1c37ed151c3b52df975b026ad6b5361ddbda5045f4",
+      "v2/tools/test_runner.py": "24d494819f158b2cf1c6a063b08028109f04c8c44e21d4a5a02535efd976ea62",
+      "v2/app/main.py": "5d5c428b326fc0db364924240a9eaa3c66acef60ef377852bd998cccf59ced2d",
+      "v2/app/shell_bridge.py": "89083c5c73dcffefb7e77a04903a3918113efc8ca4ce7c41d2619517e19b699d",
+      "v2/app/automation_rule_bridge.py": "69162f369095648fc58cd2305b4dbb48203c6cedf874b5024d958b62ac5716d9",
+      "v2/app/domain/automation_rule_lab.py": "662b189479f3811b3a14ef0248eaef867d2279ad343c6ac84c82d1a347b7e41f",
+      "v2/app/domain/automation_once_schedule.py": "96aad5d28d4ba3cdde49529e924505698278441d5e7114e7758eb365e259681d",
+      "v2/app/domain/automation_once_schedule_lab.py": "0cb6a5538eefa1abe856a47b877130b96d2f737b453b0fe5bf56629dc24e3b61",
+      "v2/app/workspace_core_bridge.py": "8820530a2d978797853901f9cff210ad2e5564beaf2d3dc19013a2e0f425e645",
+      "v2/app/qml/pages/AutomationPage.qml": "f40cd4902d7ed00a78c274f8a556cad860e89645a02c3587296a8c3525237967",
+      "src/super_brain/automation_rules.py": "ade88bb7acc88f78b8cef8360d89ed44bf82da157e78e93eb50036e6d378f86a",
+      "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
+      "src/super_brain/tasking.py": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "src/super_brain/coordination.py": "a4b3d2f2184c5c5ab7b8d125215e9bde0e114bb6b8e5c2e0a74d797039210d5e",
+      "src/super_brain/worker_lock.py": "63cf12392b625312385efa1d9a27d280ff49cd2b4ae38dc614e7654f21da866a",
+      "v2/app/evidence/knowledge_core02_test_safety.py": "fed80d0487a43129692008203b9562d3e92f5891e310ae9d18ef56a599f9a496",
+      "v2/app/qml/App.qml": "966ab8389bc919685536fe9acea09883ac564d29861d6f59145dea37d45172e7"
+    },
+    "safety_plugin_sha256": "fed80d0487a43129692008203b9562d3e92f5891e310ae9d18ef56a599f9a496",
+    "runner_sha256_canonical": "24d494819f158b2cf1c6a063b08028109f04c8c44e21d4a5a02535efd976ea62"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261125T125813216344Z-collect.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0
+}

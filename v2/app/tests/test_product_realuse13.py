@@ -6,7 +6,7 @@ harmless REALUSE04 test target and the V1 workspace execution service.
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
@@ -218,7 +218,7 @@ def _remove_owned_target_root_after_exit(root, session, timeout=30):
             time.sleep(0.25)
 
 
-def test_automation_workflow_link_flag_requires_complete_isolated_modes():
+def test_automation_workflow_link_flag_requires_complete_isolated_modes(tmp_path):
     from main import resolve_session_mode
     import inspect
 
@@ -237,6 +237,33 @@ def test_automation_workflow_link_flag_requires_complete_isolated_modes():
         invalid[key] = False
         with pytest.raises(ValueError):
             resolve_session_mode(**invalid)
+
+    # The narrow V2 dispatcher must mirror the mode-level permit: a normal
+    # manual runner stays local-action-only, while an explicitly licensed
+    # runner can carry a workflow action to V1's start_from_automation gate.
+    from domain.automation_manual_execution import ManualAutomationRuleService
+    from super_brain.storage import LocalStore
+    from super_brain.tasking import TaskService
+
+    store = LocalStore(tmp_path / "manual-workflow-gate.sqlite")
+    tasks = TaskService(store, sample_interval_seconds=10)
+    services = []
+    try:
+        local_only = ManualAutomationRuleService(store, tasks)
+        services.append(local_only)
+        assert not local_only.workflow_link_enabled
+        assert "start_workflow" not in local_only.dispatchable_actions
+
+        workflow_linked = ManualAutomationRuleService(
+            store, tasks, workflow_link_enabled=True,
+        )
+        services.append(workflow_linked)
+        assert workflow_linked.workflow_link_enabled
+        assert "start_workflow" in workflow_linked.dispatchable_actions
+    finally:
+        for service in services:
+            service.release_worker_after_shutdown()
+        store.close()
 
 
 def test_manual_automation_creates_one_v1_workflow_and_runs_steps_with_independent_facts(link_lab):
@@ -474,18 +501,34 @@ def test_automation_triggered_workspace_workflow_waits_for_approval_before_launc
     from domain.automation_persistent_lab import PersistentAutomationRuleLabAdapter
     from domain.workflow_manual_run import ApprovedWorkflowRunner
     from super_brain.workflow import WorkflowService
+    from super_brain.models import Sample
+    from super_brain.worker_lock import WorkerFileLock
 
     root = REPOSITORY_ROOT / "v2" / "tools" / "evidence"
     root.mkdir(parents=True, exist_ok=True)
-    temporary = Path(tempfile.mkdtemp(prefix="realuse13-workspace-", dir=root))
+    temporary = Path(tempfile.mkdtemp(prefix="p13-", dir=root))
     local = temporary / "local-app-data"
     local.mkdir(parents=True)
+    database = local / "ZhangdengV2-Lab" / "product-realuse04" / "workspace.sqlite3"
+    assert len(str(WorkerFileLock(database).path)) < 260
     session = None
     workflows_adapter = None
     automation = None
     try:
         session = PersistentSession(local)
         session._p13_processes = []
+        # Resource admission is exercised through V1 CoordinationService. Give
+        # this isolated test database two fresh, explicitly synthetic normal
+        # samples so the real admission contract can be tested deterministically.
+        sample_now = datetime.now(timezone.utc).replace(microsecond=0)
+        for seconds_ago in (2, 1):
+            collected = sample_now - timedelta(seconds=seconds_ago)
+            session.core.tasks.store.record_sample(Sample(
+                collected_at=collected, monotonic_seconds=time.monotonic() - seconds_ago,
+                cpu_name="synthetic-test-resource", cpu_percent=1.0,
+                cpu_frequency_ghz=2.5, memory_total_bytes=1024,
+                memory_percent=1.0, power_state="plugged_in",
+            ))
         assert hashlib.sha256(FIXTURE_EXE.read_bytes()).hexdigest() == FIXTURE_SHA256
         session.add_test_app(
             FIXTURE_EXE, temporary / "synthetic-apps" / "HarmlessWorkflowTarget.exe",
@@ -531,7 +574,23 @@ def test_automation_triggered_workspace_workflow_waits_for_approval_before_launc
             pending = pending_record["intent"]
             run_id = pending_record.get("run_id", "")
             _candidates, row, events, activity = automation._read_manual_run_snapshot(pending)
-            automation._verify_terminal_manual_run(pending, run_id, row, events, activity)
+            try:
+                automation._verify_terminal_manual_run(pending, run_id, row, events, activity)
+            except Exception as exc:
+                queue = row.get("coordination_job") if row else None
+                pytest.fail(
+                    "manual workflow request did not reach a verified terminal state: "
+                    f"phase={pending_record.get('phase')!r}; "
+                    f"failure_category={pending_record.get('failure_category')!r}; "
+                    f"failure_step={pending_record.get('failure_step')!r}; "
+                    f"failure_site={pending_record.get('failure_site')!r}; "
+                    f"exception={type(exc).__name__}; "
+                    f"run_state={row.get('state') if row else None!r}; "
+                    f"queue_state={queue.get('state') if queue else None!r}; "
+                    f"wait_reason={queue.get('wait_reason') if queue else None!r}; "
+                    f"latest_decision={queue.get('latest_decision') if queue else None!r}; "
+                    f"manual_status={automation.manual_status!r}"
+                )
         assert accepted, automation.manual_status
         automation_run_id = automation.current_run_id
         linked = _linked_run(session.core.tasks.store, automation_run_id)
@@ -593,7 +652,22 @@ def test_automation_triggered_workspace_workflow_waits_for_approval_before_launc
                 automation.cancel_draft()
             if automation.unresolved:
                 assert automation.review_unresolved() or automation.review_schedule_unknown_readonly()
-            assert automation.close()
+            active = automation._manual_active_rows()
+            if active:
+                assert all(row["state"] == "queued" for row in active), active
+                assert len(active) == 1, active
+                queued_rule_id = str(active[0]["rule_id"])
+                assert automation.select_rule(queued_rule_id)
+                revoke = automation.prepare_rule_toggle(queued_rule_id, False)
+                assert revoke and automation.confirm_intent(revoke), automation.manual_status
+                assert automation._manual_active_rows() == []
+            assert automation.close(), (
+                f"close rejected: status={automation.status!r}; "
+                f"manual_status={automation.manual_status!r}; "
+                f"schedule_status={automation.schedule_status!r}; "
+                f"current_run_id={automation.current_run_id!r}; "
+                f"active_runs={automation._manual_active_rows()!r}"
+            )
         if workflows_adapter is not None:
             if workflows_adapter._pending:
                 workflows_adapter.cancel_intent(workflows_adapter._pending["token"])

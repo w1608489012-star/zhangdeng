@@ -166,7 +166,7 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
                 trigger = definition["trigger"]
                 action = definition["action"]
                 if (definition.get("concurrency", {}).get("policy") not in {"skip", "queue"}
-                        or action.get("type") not in self.APPROVED_ACTIONS
+                        or action.get("type") not in self.dispatchable_actions
                         or str(row["action_type_v8"]) != str(action["type"])
                         or str(row["trigger_type"]) != str(trigger["type"])
                         or (trigger["type"] == "schedule" and trigger.get("schedule_kind") not in self.APPROVED_KINDS)):
@@ -184,7 +184,7 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
             raise RuntimeError("自动化隔离约束不可用")
         if (not run_id or not isinstance(snapshot, dict)
                 or snapshot.get("definition", {}).get("trigger", {}).get("type") != "schedule"
-                or snapshot.get("definition", {}).get("action", {}).get("type") not in self.APPROVED_ACTIONS
+                or snapshot.get("definition", {}).get("action", {}).get("type") not in self.dispatchable_actions
                 or not occurrence_key):
             raise ValueError("定时派发不符合已批准范围")
         action = snapshot["definition"]["action"]
@@ -262,7 +262,7 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
             and claimed.get("trigger_kind") == "schedule"
             and claimed.get("definition") == armed["definition"]
             and claimed.get("action") == armed["definition"].get("action")
-            and claimed.get("action", {}).get("type") in self.APPROVED_ACTIONS
+            and claimed.get("action", {}).get("type") in self.dispatchable_actions
             and isinstance(evidence, dict)
             and evidence.get("local_occurrence_key") == armed["occurrence_key"]
         )

@@ -45,9 +45,12 @@ def qapp():
 @pytest.fixture
 def linked_session(request):
     evidence_root = REPOSITORY_ROOT / "v2" / "tools" / "evidence"
-    root = Path(tempfile.mkdtemp(prefix="product-realuse12-", dir=evidence_root))
+    root = Path(tempfile.mkdtemp(prefix="p12-", dir=evidence_root))
     local_app_data = root / "local-app-data"
     local_app_data.mkdir()
+    from super_brain.worker_lock import WorkerFileLock
+    database = local_app_data / "ZhangdengV2-Lab" / "product-realuse04" / "workspace.sqlite3"
+    assert len(str(WorkerFileLock(database).path)) < 260
     session = None
     workflow = None
     try:

@@ -1,0 +1,384 @@
+FEEEEFEE                                                                 [100%]
+=================================== ERRORS ====================================
+_ ERROR at setup of test_manual_automation_creates_one_v1_workflow_and_runs_steps_with_independent_facts _
+
+    @pytest.fixture
+    def link_lab():
+        from super_brain.storage import LocalStore
+        from super_brain.tasking import TaskService
+        from super_brain.worker_lock import WorkerFileLock
+        from super_brain.skills import WORKFLOW_ENGINE_SKILL
+        from super_brain.workflow import WorkflowService
+        from domain.automation_persistent_lab import PersistentAutomationRuleLabAdapter
+    
+        root = REPOSITORY_ROOT / "v2" / "tools" / "evidence"
+        root.mkdir(parents=True, exist_ok=True)
+        database = root / f"realuse13-{uuid.uuid4().hex}.sqlite"
+        assert len(str(WorkerFileLock(database).path)) < 240
+        store = LocalStore(database)
+        tasks = TaskService(store, sample_interval_seconds=10)
+        manifest = WORKFLOW_ENGINE_SKILL
+        store.upsert_builtin_skill(
+            skill_id=manifest.skill_id, name=manifest.name, version=manifest.version,
+            purpose=manifest.purpose, permissions=list(manifest.permissions),
+            requires_network=manifest.requires_network, essential=manifest.essential,
+            high_resource=manifest.high_resource,
+        )
+        if not store.get_skill(manifest.skill_id)["enabled"]:
+            store.set_skill_enabled(manifest.skill_id, True)
+        workflows = WorkflowService(store, tasks)
+>       automation = PersistentAutomationRuleLabAdapter(
+            tasks, store, database_path=database, manual_run_enabled=True,
+            schedule_execution_enabled=True, workflow_link_enabled=True,
+        )
+
+v2\app\tests\test_product_realuse13.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\domain\automation_persistent_lab.py:48: in __init__
+    self._schedule_service = PersistentScheduleAutomationService(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.automation_persistent_schedule.PersistentScheduleAutomationService object at 0x0000021616F60740>
+store = <super_brain.storage.LocalStore object at 0x0000021616D99E80>
+tasks = <super_brain.tasking.TaskService object at 0x0000021616F627B0>
+config = None
+
+    def __init__(self, store, tasks=None, config=None, *, workflow_link_enabled: bool = False) -> None:
+>       super().__init__(store, tasks, config, workflow_link_enabled=workflow_link_enabled)
+E       TypeError: ManualAutomationRuleService.__init__() got an unexpected keyword argument 'workflow_link_enabled'
+
+v2\app\domain\automation_persistent_schedule.py:32: TypeError
+_ ERROR at setup of test_automation_source_runner_requires_opt_in_and_rechecks_revocation _
+
+    @pytest.fixture
+    def link_lab():
+        from super_brain.storage import LocalStore
+        from super_brain.tasking import TaskService
+        from super_brain.worker_lock import WorkerFileLock
+        from super_brain.skills import WORKFLOW_ENGINE_SKILL
+        from super_brain.workflow import WorkflowService
+        from domain.automation_persistent_lab import PersistentAutomationRuleLabAdapter
+    
+        root = REPOSITORY_ROOT / "v2" / "tools" / "evidence"
+        root.mkdir(parents=True, exist_ok=True)
+        database = root / f"realuse13-{uuid.uuid4().hex}.sqlite"
+        assert len(str(WorkerFileLock(database).path)) < 240
+        store = LocalStore(database)
+        tasks = TaskService(store, sample_interval_seconds=10)
+        manifest = WORKFLOW_ENGINE_SKILL
+        store.upsert_builtin_skill(
+            skill_id=manifest.skill_id, name=manifest.name, version=manifest.version,
+            purpose=manifest.purpose, permissions=list(manifest.permissions),
+            requires_network=manifest.requires_network, essential=manifest.essential,
+            high_resource=manifest.high_resource,
+        )
+        if not store.get_skill(manifest.skill_id)["enabled"]:
+            store.set_skill_enabled(manifest.skill_id, True)
+        workflows = WorkflowService(store, tasks)
+>       automation = PersistentAutomationRuleLabAdapter(
+            tasks, store, database_path=database, manual_run_enabled=True,
+            schedule_execution_enabled=True, workflow_link_enabled=True,
+        )
+
+v2\app\tests\test_product_realuse13.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\domain\automation_persistent_lab.py:48: in __init__
+    self._schedule_service = PersistentScheduleAutomationService(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.automation_persistent_schedule.PersistentScheduleAutomationService object at 0x0000021616F902F0>
+store = <super_brain.storage.LocalStore object at 0x0000021616F62360>
+tasks = <super_brain.tasking.TaskService object at 0x0000021616F62A80>
+config = None
+
+    def __init__(self, store, tasks=None, config=None, *, workflow_link_enabled: bool = False) -> None:
+>       super().__init__(store, tasks, config, workflow_link_enabled=workflow_link_enabled)
+E       TypeError: ManualAutomationRuleService.__init__() got an unexpected keyword argument 'workflow_link_enabled'
+
+v2\app\domain\automation_persistent_schedule.py:32: TypeError
+_ ERROR at setup of test_workflow_version_change_invalidates_automation_rule_binding _
+
+    @pytest.fixture
+    def link_lab():
+        from super_brain.storage import LocalStore
+        from super_brain.tasking import TaskService
+        from super_brain.worker_lock import WorkerFileLock
+        from super_brain.skills import WORKFLOW_ENGINE_SKILL
+        from super_brain.workflow import WorkflowService
+        from domain.automation_persistent_lab import PersistentAutomationRuleLabAdapter
+    
+        root = REPOSITORY_ROOT / "v2" / "tools" / "evidence"
+        root.mkdir(parents=True, exist_ok=True)
+        database = root / f"realuse13-{uuid.uuid4().hex}.sqlite"
+        assert len(str(WorkerFileLock(database).path)) < 240
+        store = LocalStore(database)
+        tasks = TaskService(store, sample_interval_seconds=10)
+        manifest = WORKFLOW_ENGINE_SKILL
+        store.upsert_builtin_skill(
+            skill_id=manifest.skill_id, name=manifest.name, version=manifest.version,
+            purpose=manifest.purpose, permissions=list(manifest.permissions),
+            requires_network=manifest.requires_network, essential=manifest.essential,
+            high_resource=manifest.high_resource,
+        )
+        if not store.get_skill(manifest.skill_id)["enabled"]:
+            store.set_skill_enabled(manifest.skill_id, True)
+        workflows = WorkflowService(store, tasks)
+>       automation = PersistentAutomationRuleLabAdapter(
+            tasks, store, database_path=database, manual_run_enabled=True,
+            schedule_execution_enabled=True, workflow_link_enabled=True,
+        )
+
+v2\app\tests\test_product_realuse13.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\domain\automation_persistent_lab.py:48: in __init__
+    self._schedule_service = PersistentScheduleAutomationService(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.automation_persistent_schedule.PersistentScheduleAutomationService object at 0x0000021616FACB60>
+store = <super_brain.storage.LocalStore object at 0x0000021616F91910>
+tasks = <super_brain.tasking.TaskService object at 0x0000021616F917F0>
+config = None
+
+    def __init__(self, store, tasks=None, config=None, *, workflow_link_enabled: bool = False) -> None:
+>       super().__init__(store, tasks, config, workflow_link_enabled=workflow_link_enabled)
+E       TypeError: ManualAutomationRuleService.__init__() got an unexpected keyword argument 'workflow_link_enabled'
+
+v2\app\domain\automation_persistent_schedule.py:32: TypeError
+_ ERROR at setup of test_once_schedule_creates_one_workflow_source_and_is_idempotent _
+
+    @pytest.fixture
+    def link_lab():
+        from super_brain.storage import LocalStore
+        from super_brain.tasking import TaskService
+        from super_brain.worker_lock import WorkerFileLock
+        from super_brain.skills import WORKFLOW_ENGINE_SKILL
+        from super_brain.workflow import WorkflowService
+        from domain.automation_persistent_lab import PersistentAutomationRuleLabAdapter
+    
+        root = REPOSITORY_ROOT / "v2" / "tools" / "evidence"
+        root.mkdir(parents=True, exist_ok=True)
+        database = root / f"realuse13-{uuid.uuid4().hex}.sqlite"
+        assert len(str(WorkerFileLock(database).path)) < 240
+        store = LocalStore(database)
+        tasks = TaskService(store, sample_interval_seconds=10)
+        manifest = WORKFLOW_ENGINE_SKILL
+        store.upsert_builtin_skill(
+            skill_id=manifest.skill_id, name=manifest.name, version=manifest.version,
+            purpose=manifest.purpose, permissions=list(manifest.permissions),
+            requires_network=manifest.requires_network, essential=manifest.essential,
+            high_resource=manifest.high_resource,
+        )
+        if not store.get_skill(manifest.skill_id)["enabled"]:
+            store.set_skill_enabled(manifest.skill_id, True)
+        workflows = WorkflowService(store, tasks)
+>       automation = PersistentAutomationRuleLabAdapter(
+            tasks, store, database_path=database, manual_run_enabled=True,
+            schedule_execution_enabled=True, workflow_link_enabled=True,
+        )
+
+v2\app\tests\test_product_realuse13.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\domain\automation_persistent_lab.py:48: in __init__
+    self._schedule_service = PersistentScheduleAutomationService(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.automation_persistent_schedule.PersistentScheduleAutomationService object at 0x0000021616FAD940>
+store = <super_brain.storage.LocalStore object at 0x0000021616FAE6F0>
+tasks = <super_brain.tasking.TaskService object at 0x0000021616FAF6B0>
+config = None
+
+    def __init__(self, store, tasks=None, config=None, *, workflow_link_enabled: bool = False) -> None:
+>       super().__init__(store, tasks, config, workflow_link_enabled=workflow_link_enabled)
+E       TypeError: ManualAutomationRuleService.__init__() got an unexpected keyword argument 'workflow_link_enabled'
+
+v2\app\domain\automation_persistent_schedule.py:32: TypeError
+_ ERROR at setup of test_automation_qml_exposes_only_bound_authorized_workflow_choices _
+
+    @pytest.fixture
+    def link_lab():
+        from super_brain.storage import LocalStore
+        from super_brain.tasking import TaskService
+        from super_brain.worker_lock import WorkerFileLock
+        from super_brain.skills import WORKFLOW_ENGINE_SKILL
+        from super_brain.workflow import WorkflowService
+        from domain.automation_persistent_lab import PersistentAutomationRuleLabAdapter
+    
+        root = REPOSITORY_ROOT / "v2" / "tools" / "evidence"
+        root.mkdir(parents=True, exist_ok=True)
+        database = root / f"realuse13-{uuid.uuid4().hex}.sqlite"
+        assert len(str(WorkerFileLock(database).path)) < 240
+        store = LocalStore(database)
+        tasks = TaskService(store, sample_interval_seconds=10)
+        manifest = WORKFLOW_ENGINE_SKILL
+        store.upsert_builtin_skill(
+            skill_id=manifest.skill_id, name=manifest.name, version=manifest.version,
+            purpose=manifest.purpose, permissions=list(manifest.permissions),
+            requires_network=manifest.requires_network, essential=manifest.essential,
+            high_resource=manifest.high_resource,
+        )
+        if not store.get_skill(manifest.skill_id)["enabled"]:
+            store.set_skill_enabled(manifest.skill_id, True)
+        workflows = WorkflowService(store, tasks)
+>       automation = PersistentAutomationRuleLabAdapter(
+            tasks, store, database_path=database, manual_run_enabled=True,
+            schedule_execution_enabled=True, workflow_link_enabled=True,
+        )
+
+v2\app\tests\test_product_realuse13.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\domain\automation_persistent_lab.py:48: in __init__
+    self._schedule_service = PersistentScheduleAutomationService(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.automation_persistent_schedule.PersistentScheduleAutomationService object at 0x0000021616FAC0B0>
+store = <super_brain.storage.LocalStore object at 0x0000021616FAE300>
+tasks = <super_brain.tasking.TaskService object at 0x0000021616FAC7D0>
+config = None
+
+    def __init__(self, store, tasks=None, config=None, *, workflow_link_enabled: bool = False) -> None:
+>       super().__init__(store, tasks, config, workflow_link_enabled=workflow_link_enabled)
+E       TypeError: ManualAutomationRuleService.__init__() got an unexpected keyword argument 'workflow_link_enabled'
+
+v2\app\domain\automation_persistent_schedule.py:32: TypeError
+_ ERROR at setup of test_schedule_workflow_commit_response_loss_stays_unknown_until_readonly_cancel_review _
+
+    @pytest.fixture
+    def link_lab():
+        from super_brain.storage import LocalStore
+        from super_brain.tasking import TaskService
+        from super_brain.worker_lock import WorkerFileLock
+        from super_brain.skills import WORKFLOW_ENGINE_SKILL
+        from super_brain.workflow import WorkflowService
+        from domain.automation_persistent_lab import PersistentAutomationRuleLabAdapter
+    
+        root = REPOSITORY_ROOT / "v2" / "tools" / "evidence"
+        root.mkdir(parents=True, exist_ok=True)
+        database = root / f"realuse13-{uuid.uuid4().hex}.sqlite"
+        assert len(str(WorkerFileLock(database).path)) < 240
+        store = LocalStore(database)
+        tasks = TaskService(store, sample_interval_seconds=10)
+        manifest = WORKFLOW_ENGINE_SKILL
+        store.upsert_builtin_skill(
+            skill_id=manifest.skill_id, name=manifest.name, version=manifest.version,
+            purpose=manifest.purpose, permissions=list(manifest.permissions),
+            requires_network=manifest.requires_network, essential=manifest.essential,
+            high_resource=manifest.high_resource,
+        )
+        if not store.get_skill(manifest.skill_id)["enabled"]:
+            store.set_skill_enabled(manifest.skill_id, True)
+        workflows = WorkflowService(store, tasks)
+>       automation = PersistentAutomationRuleLabAdapter(
+            tasks, store, database_path=database, manual_run_enabled=True,
+            schedule_execution_enabled=True, workflow_link_enabled=True,
+        )
+
+v2\app\tests\test_product_realuse13.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v2\app\domain\automation_persistent_lab.py:48: in __init__
+    self._schedule_service = PersistentScheduleAutomationService(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <domain.automation_persistent_schedule.PersistentScheduleAutomationService object at 0x0000021616F93770>
+store = <super_brain.storage.LocalStore object at 0x0000021616F62990>
+tasks = <super_brain.tasking.TaskService object at 0x0000021616F63C20>
+config = None
+
+    def __init__(self, store, tasks=None, config=None, *, workflow_link_enabled: bool = False) -> None:
+>       super().__init__(store, tasks, config, workflow_link_enabled=workflow_link_enabled)
+E       TypeError: ManualAutomationRuleService.__init__() got an unexpected keyword argument 'workflow_link_enabled'
+
+v2\app\domain\automation_persistent_schedule.py:32: TypeError
+================================== FAILURES ===================================
+_____ test_automation_workflow_link_flag_requires_complete_isolated_modes _____
+
+tmp_path = WindowsPath('<TEST_TEMP>/pytest-of-unknown/pytest-0/test_automation_workflow_link_0')
+
+    def test_automation_workflow_link_flag_requires_complete_isolated_modes(tmp_path):
+        from main import resolve_session_mode
+        import inspect
+    
+        assert "automation_workflow_link_lab" in inspect.signature(resolve_session_mode).parameters
+        required = dict(
+            isolated_db=True, plan_lab=False, automation_lab=True, automation_manual_run_lab=True,
+            automation_schedule_lab=True, workflow_lab=True, workflow_manual_run_lab=True,
+            workspace_user_app_lab=True, persistent_app_workspace_lab=True,
+            automation_workflow_link_lab=True,
+        )
+        assert resolve_session_mode(**required) == "isolated_persistent_app_workspace"
+        for key in ("isolated_db", "automation_lab", "automation_manual_run_lab",
+                    "automation_schedule_lab", "workflow_lab", "workflow_manual_run_lab",
+                    "workspace_user_app_lab", "persistent_app_workspace_lab"):
+            invalid = dict(required)
+            invalid[key] = False
+            with pytest.raises(ValueError):
+                resolve_session_mode(**invalid)
+    
+        # The narrow V2 dispatcher must mirror the mode-level permit: a normal
+        # manual runner stays local-action-only, while an explicitly licensed
+        # runner can carry a workflow action to V1's start_from_automation gate.
+        from domain.automation_manual_execution import ManualAutomationRuleService
+        from super_brain.storage import LocalStore
+        from super_brain.tasking import TaskService
+    
+        store = LocalStore(tmp_path / "manual-workflow-gate.sqlite")
+        tasks = TaskService(store, sample_interval_seconds=10)
+        services = []
+        try:
+            local_only = ManualAutomationRuleService(store, tasks)
+            services.append(local_only)
+>           assert not local_only.workflow_link_enabled
+E           AttributeError: 'ManualAutomationRuleService' object has no attribute 'workflow_link_enabled'
+
+v2\app\tests\test_product_realuse13.py:254: AttributeError
+_ test_automation_triggered_workspace_workflow_waits_for_approval_before_launch _
+
+    def test_automation_triggered_workspace_workflow_waits_for_approval_before_launch():
+        from domain.workflow_center_lab import WorkflowCenterLabAdapter
+        from domain.automation_persistent_lab import PersistentAutomationRuleLabAdapter
+        from domain.workflow_manual_run import ApprovedWorkflowRunner
+        from super_brain.workflow import WorkflowService
+    
+        root = REPOSITORY_ROOT / "v2" / "tools" / "evidence"
+        root.mkdir(parents=True, exist_ok=True)
+        temporary = Path(tempfile.mkdtemp(prefix="realuse13-workspace-", dir=root))
+        local = temporary / "local-app-data"
+        local.mkdir(parents=True)
+        session = None
+        workflows_adapter = None
+        automation = None
+        try:
+            session = PersistentSession(local)
+            session._p13_processes = []
+>           assert hashlib.sha256(FIXTURE_EXE.read_bytes()).hexdigest() == FIXTURE_SHA256
+
+v2\app\tests\test_product_realuse13.py:516: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<WINDOWS_PATH> in read_bytes
+    with self.open(mode='rb') as f:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<REPO_ROOT>/v2/app/evidence/test_targets/workspace_launch_smoke.exe')
+mode = 'rb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: '<WINDOWS_PATH>
+
+<WINDOWS_PATH> FileNotFoundError
+=========================== short test summary info ===========================
+ERROR v2/app/tests/test_product_realuse13.py::test_manual_automation_creates_one_v1_workflow_and_runs_steps_with_independent_facts
+ERROR v2/app/tests/test_product_realuse13.py::test_automation_source_runner_requires_opt_in_and_rechecks_revocation
+ERROR v2/app/tests/test_product_realuse13.py::test_workflow_version_change_invalidates_automation_rule_binding
+ERROR v2/app/tests/test_product_realuse13.py::test_once_schedule_creates_one_workflow_source_and_is_idempotent
+ERROR v2/app/tests/test_product_realuse13.py::test_automation_qml_exposes_only_bound_authorized_workflow_choices
+ERROR v2/app/tests/test_product_realuse13.py::test_schedule_workflow_commit_response_loss_stays_unknown_until_readonly_cancel_review
+FAILED v2/app/tests/test_product_realuse13.py::test_automation_workflow_link_flag_requires_complete_isolated_modes
+FAILED v2/app/tests/test_product_realuse13.py::test_automation_triggered_workspace_workflow_waits_for_approval_before_launch
+2 failed, 6 errors in 1.77s

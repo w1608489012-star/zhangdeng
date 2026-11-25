@@ -1,0 +1,6 @@
+PRODUCT-REALUSE14-FIX01 compileall evidence
+Timestamp (client locale): 2026-11-25
+Command: D:\codex\skill-core01-validation01-env01\venv\Scripts\python.exe -B -m compileall -q v2/app
+Python: 3.12.4
+Exit code: 0
+Result: PASS

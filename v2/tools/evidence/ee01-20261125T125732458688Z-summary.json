@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261125T125732458688Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "verify",
+  "scope": "function_closure02",
+  "status": "VERIFIED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": null,
+  "counts": {},
+  "collected_node_count": 17,
+  "durations_seconds": {
+    "collection": 1.14
+  },
+  "exit_code": 0,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_function_closure02.py::test_workflow_lab_requires_isolation_and_excludes_every_other_lab",
+      "v2/app/tests/test_function_closure02.py::test_adapter_uses_real_v1_service_and_only_isolated_workflow_registration",
+      "v2/app/tests/test_function_closure02.py::test_preview_cancel_and_replay_have_zero_configuration_or_run_writes",
+      "v2/app/tests/test_function_closure02.py::test_create_persists_disabled_definition_versions_events_and_independent_readback",
+      "v2/app/tests/test_function_closure02.py::test_edit_increments_version_and_stale_preview_cannot_overwrite_newer_version",
+      "v2/app/tests/test_function_closure02.py::test_expired_confirmation_has_no_write_and_does_not_poison_the_next_preview",
+      "v2/app/tests/test_function_closure02.py::test_unchanged_content_does_not_create_another_version",
+      "v2/app/tests/test_function_closure02.py::test_soft_delete_keeps_history_and_never_creates_runs",
+      "v2/app/tests/test_function_closure02.py::test_v1_definition_validation_rejects_unapproved_steps_fields_and_bad_order",
+      "v2/app/tests/test_function_closure02.py::test_post_write_unknown_recovers_by_independent_readback_without_replaying",
+      "v2/app/tests/test_function_closure02.py::test_prewrite_read_failure_is_unknown_then_read_only_proves_no_write_and_allows_close",
+      "v2/app/tests/test_function_closure02.py::test_qml_save_preview_cancel_and_confirm_use_bridge_without_execution",
+      "v2/app/tests/test_function_closure02.py::test_close_preflight_blocks_unknown_pending_and_dirty_until_explicit_resolution",
+      "v2/app/tests/test_function_closure02.py::test_qml_close_unknown_stays_open_until_readonly_review_then_closes",
+      "v2/app/tests/test_function_closure02.py::test_qml_dirty_draft_close_requires_continue_or_explicit_discard",
+      "v2/app/tests/test_function_closure02.py::test_qml_pending_preview_close_requires_explicit_cancel_before_draft_choice",
+      "v2/app/tests/test_function_closure02.py::test_shell_ctrl_k_and_source_return_cannot_bypass_workflow_leave_guard"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_function_closure02.py": "ecd24f06a0329322f71745e24900bb1b794f6bcc6a12c3f0295d98e632c7586c",
+      "v2/app/domain/workflow_center_lab.py": "a359c7216e3385aed28607262daa1dd1b7bc01f1ebc4f3ac87a6e6e36b0bb38c",
+      "v2/app/workflow_center_bridge.py": "c0a9bcaacd73eb9a5568583f8ab2ad8997101a1ec3a44d7cee14453e1c0d201d",
+      "v2/app/main.py": "5d5c428b326fc0db364924240a9eaa3c66acef60ef377852bd998cccf59ced2d",
+      "v2/app/shell_bridge.py": "89083c5c73dcffefb7e77a04903a3918113efc8ca4ce7c41d2619517e19b699d",
+      "v2/app/qml/pages/WorkflowCenterPage.qml": "1674d08a583c5bd794115181deb34701ac1d73d27a481db56ae11d27538566d6",
+      "v2/app/qml/App.qml": "966ab8389bc919685536fe9acea09883ac564d29861d6f59145dea37d45172e7",
+      "v2/app/workspace_core_bridge.py": "8820530a2d978797853901f9cff210ad2e5564beaf2d3dc19013a2e0f425e645",
+      "src/super_brain/workflow.py": "7df6207b07cf205ec4ed7ecf2db3ed05226e2aaf868da8ad562064ec15dc4325",
+      "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
+      "src/super_brain/skills.py": "d183c4f8449d47f72b762aec01d80e53ed28fe568abcd218ec05548c5cc6416d",
+      "v2/app/command_nav_bridge.py": "c01ccabc862e47a89a627b7799d80b4cd8669911a19b40014d1ee052d2d8c252"
+    },
+    "safety_plugin_sha256": "fed80d0487a43129692008203b9562d3e92f5891e310ae9d18ef56a599f9a496",
+    "runner_sha256_canonical": "24d494819f158b2cf1c6a063b08028109f04c8c44e21d4a5a02535efd976ea62"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261125T125732458688Z-collect.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0
+}

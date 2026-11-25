@@ -23,10 +23,20 @@ class ManualAutomationRuleService(AutomationRuleService):
 
     APPROVED_ACTIONS = frozenset({"record_event", "diagnostic_summary"})
 
-    def __init__(self, store, tasks=None, config=None) -> None:
+    def __init__(self, store, tasks=None, config=None, *, workflow_link_enabled: bool = False) -> None:
+        if type(workflow_link_enabled) is not bool:
+            raise ValueError("workflow_link_enabled must be an explicit boolean")
         super().__init__(store, tasks, config)
+        self.workflow_link_enabled = workflow_link_enabled
         self._approved_dispatch: dict[str, Any] | None = None
         self.dispatch_rejection = ""
+
+    @property
+    def dispatchable_actions(self) -> frozenset[str]:
+        """Keep workflow dispatch behind the explicit V2 cross-module permit."""
+        if not self.workflow_link_enabled:
+            return self.APPROVED_ACTIONS
+        return self.APPROVED_ACTIONS | {"start_workflow"}
 
     def arm_dispatch(self, *, run_id: str, rule_id: str, version: int,
                      definition: dict[str, Any]) -> None:
@@ -35,8 +45,11 @@ class ManualAutomationRuleService(AutomationRuleService):
                 or not isinstance(definition, dict)
                 or definition.get("trigger") != {"type": "manual"}
                 or not isinstance(action, dict)
-                or action.get("type") not in self.APPROVED_ACTIONS):
+                or action.get("type") not in self.dispatchable_actions):
             raise ValueError("manual dispatch definition is outside the approved local action set")
+        if (action.get("type") == "start_workflow"
+                and not self._workflow_action_is_current(action)):
+            raise ValueError("workflow link is not enabled, authorized, or current")
         self._approved_dispatch = {
             "run_id": run_id,
             "rule_id": rule_id,
@@ -92,7 +105,7 @@ class ManualAutomationRuleService(AutomationRuleService):
             and definition.get("trigger") == {"type": "manual"}
             and isinstance(claimed.get("action"), dict)
             and claimed["action"] == definition.get("action")
-            and claimed["action"].get("type") in self.APPROVED_ACTIONS
+            and claimed["action"].get("type") in self.dispatchable_actions
         )
         if valid:
             valid = self._live_dispatch_matches(approved, claimed, str(run_id))
@@ -126,6 +139,10 @@ class ManualAutomationRuleService(AutomationRuleService):
             run_evidence = json.loads(str(run["trigger_evidence_json"] or "{}"))
         except (ValueError, TypeError, json.JSONDecodeError):
             return False
+        action = live_definition.get("action", {}) if isinstance(live_definition, dict) else {}
+        if (action.get("type") == "start_workflow"
+                and not self._workflow_action_is_current(action)):
+            return False
         return bool(
             str(rule["rule_id"]) == approved["rule_id"]
             and int(rule["version"]) == approved["version"]
@@ -133,7 +150,7 @@ class ManualAutomationRuleService(AutomationRuleService):
             and rule["authorized_version"] == approved["version"]
             and live_definition == approved["definition"]
             and live_definition.get("trigger") == {"type": "manual"}
-            and live_definition.get("action", {}).get("type") in self.APPROVED_ACTIONS
+            and live_definition.get("action", {}).get("type") in self.dispatchable_actions
             and live_scope == _authorization_scope(live_definition["action"])
             and str(run["run_id"]) == run_id
             and str(run["rule_id"]) == approved["rule_id"]
@@ -147,6 +164,30 @@ class ManualAutomationRuleService(AutomationRuleService):
             and run_id in self._owned_run_ids
             and _run_worker_id_tx(self.store.connection, run_id) == self._worker_lock.worker_id
         )
+
+    def _workflow_action_is_current(self, action: dict[str, Any]) -> bool:
+        """Recheck the exact V1 workflow version and its independent authorization."""
+        if (not self.workflow_link_enabled or not isinstance(action, dict)
+                or set(action) != {"type", "workflow_id", "workflow_version"}
+                or action.get("type") != "start_workflow"
+                or not isinstance(action.get("workflow_id"), str)
+                or type(action.get("workflow_version")) is not int
+                or action["workflow_version"] < 1):
+            return False
+        try:
+            from super_brain.workflow import WorkflowService, validate_definition as validate_workflow
+
+            workflow = WorkflowService(self.store, self.tasks).get_workflow(action["workflow_id"])
+            if (workflow is None or workflow.get("definition_error") is not None
+                    or not bool(workflow.get("enabled"))
+                    or workflow.get("authorized_version") != action["workflow_version"]
+                    or type(workflow.get("version")) is not int
+                    or workflow["version"] != action["workflow_version"]):
+                return False
+            definition = workflow.get("definition")
+            return validate_workflow(definition, self.store) == definition
+        except Exception:
+            return False
 
     def _reject_dispatch(self, run_id: str, reason: str) -> None:
         try:
