@@ -103,20 +103,34 @@ class DeviceMonitorBridge(QObject):
         *,
         enabled: bool,
         database_path: Path | None,
+        isolated_root: Path | None = None,
         sampler_factory=None,
         sample_interval_seconds: int = 10,
+        preference_store=None,
+        persistent_session: bool = False,
+        preference_status: str = "volatile",
         timer_interval_ms: int | None = None,
         parent=None,
     ) -> None:
         super().__init__(parent)
         self._enabled = bool(enabled)
         self._database_path = Path(database_path) if database_path is not None else None
+        self._cleanup_service = None
+        if self._enabled and self._database_path is not None and isolated_root is not None:
+            from domain.device_history_cleanup import DeviceHistoryCleanupService
+            self._cleanup_service = DeviceHistoryCleanupService(
+                self._database_path, Path(isolated_root),
+            )
+        self._cleanup_preview: dict = {}
         if self._enabled and self._database_path is None:
             raise ValueError("设备实验模式必须绑定临时隔离数据库")
         self._sampler_factory = sampler_factory or _default_sampler_factory
         self._sample_interval_seconds = int(sample_interval_seconds)
-        if self._sample_interval_seconds < 1:
-            raise ValueError("采样间隔必须为正整数秒")
+        if not 5 <= self._sample_interval_seconds <= 3600:
+            raise ValueError("采样间隔必须在 5 到 3600 秒之间")
+        self._preference_store = preference_store
+        self._persistent_session = bool(persistent_session)
+        self._preference_status = str(preference_status)
         self._timer = QTimer(self)
         self._timer.setInterval(
             int(timer_interval_ms) if timer_interval_ms is not None
@@ -143,6 +157,8 @@ class DeviceMonitorBridge(QObject):
         self._closed = False
         if not self._enabled:
             self._status = "当前模式不会读取设备数据；需要显式启动隔离设备实验。"
+        elif self._persistent_session:
+            self._status = "设备实验已加入 V2 持久化隔离会话；尚未采样。点击“开始监测”后才读取本机指标。"
         else:
             self._status = "设备实验已准备；尚未采样。点击“开始监测”后才读取本机指标。"
 
@@ -154,6 +170,12 @@ class DeviceMonitorBridge(QObject):
     def modeNotice(self) -> str:
         if not self._enabled:
             return "默认演示与其它实验模式不会读取设备数据。"
+        if self._persistent_session:
+            return (
+                "设备监测已显式加入 V2 持久化隔离会话，并复用同一 SQLite；默认不采样。"
+                "只有手动开始或刷新后才读取本机只读指标。采样间隔偏好只保存在 V2 隔离目录，"
+                "不写入 V1 配置；不会读取个人目录、联网或执行系统操作。"
+            )
         return (
             "本次设备实验只写入临时隔离数据库。开始或刷新后才调用本机只读接口；"
             "不读取个人目录、网络或序列号，不执行诊断、启动或文件操作。"
@@ -205,6 +227,36 @@ class DeviceMonitorBridge(QObject):
     @Property(int, notify=changed)
     def intervalSeconds(self) -> int:
         return self._sample_interval_seconds
+
+    @Property(str, notify=changed)
+    def intervalPreferenceStatus(self) -> str:
+        return {
+            "loaded": "已从 V2 隔离偏好恢复",
+            "saved": "已保存到 V2 隔离偏好",
+            "missing": "使用默认间隔；尚未保存偏好",
+            "corrupt": "偏好损坏；本次使用默认间隔",
+            "invalid": "偏好值无效；本次使用默认间隔",
+            "too_large": "偏好文件超过读取限制；本次使用默认间隔",
+            "unsafe_path": "偏好路径不安全；本次使用默认间隔",
+            "unreadable": "偏好无法读取；本次使用默认间隔",
+            "save_failed": "本次间隔已生效，但未能保存到下次启动",
+            "volatile": "仅本次临时实验生效，退出后不保留",
+        }.get(self._preference_status, "偏好状态未知")
+
+    @Property(bool, notify=changed)
+    def historyCleanupUnknown(self) -> bool:
+        return bool(self._cleanup_service and self._cleanup_service.unresolved)
+
+    @Property(str, notify=changed)
+    def historyCleanupStatus(self) -> str:
+        return (
+            self._cleanup_service.status if self._cleanup_service is not None
+            else "当前模式没有可清理的设备历史。"
+        )
+
+    @Property("QVariantMap", notify=changed)
+    def historyCleanupPreview(self) -> dict:
+        return dict(self._cleanup_preview)
 
     @Property(int, notify=changed)
     def sampleCount(self) -> int:
@@ -309,6 +361,82 @@ class DeviceMonitorBridge(QObject):
                 self._state = "failed"
                 self._status = f"暂停采样时发生错误：{type(exc).__name__}。"
         self.changed.emit()
+
+    @Slot(int, result=bool)
+    def setSampleInterval(self, seconds: int) -> bool:
+        if (not self._enabled or self._closed or self._timer.isActive()
+                or self._sample_in_progress or self.historyCleanupUnknown
+                or isinstance(seconds, bool)
+                or not isinstance(seconds, int) or not 5 <= seconds <= 3600):
+            return False
+        value = int(seconds)
+        if value == self._sample_interval_seconds:
+            return True
+        # MonitorController keeps its own rule configuration. Close a paused
+        # session before changing it so the next explicit start owns one fresh
+        # V1 controller with the new configured interval.
+        if self._session is not None:
+            try:
+                self._session.close()
+                self._session = None
+            except Exception as exc:
+                self._status = f"无法安全重建 V1 采样控制器（{type(exc).__name__}）；间隔未改变。"
+                self.changed.emit()
+                return False
+        self._sample_interval_seconds = value
+        self._timer.setInterval(value * 1000)
+        if self._preference_store is None:
+            self._preference_status = "volatile"
+        else:
+            self._preference_status = (
+                "saved" if self._preference_store.save(value) else "save_failed"
+            )
+        self._status = (
+            f"采样间隔已改为约每 {value} 秒；{self.intervalPreferenceStatus}。"
+            "此项更改不会开始采样。"
+        )
+        self.changed.emit()
+        return True
+
+    @Slot(int, result="QVariantMap")
+    def previewHistoryCleanup(self, retention_days: int) -> dict:
+        if (self._cleanup_service is None or self._closed or self._timer.isActive()
+                or self._sample_in_progress or self.historyCleanupUnknown):
+            self._cleanup_preview = {}
+            status = "请先暂停监测并解决未核验状态；没有生成清理预览。"
+            if self._cleanup_service is not None:
+                self._cleanup_service.status = status
+            self.changed.emit()
+            return {"token": "", "count": 0, "hasMore": False, "status": status}
+        try:
+            self._cleanup_preview = self._cleanup_service.preview(int(retention_days))
+        except Exception as exc:
+            self._cleanup_preview = {}
+            self._cleanup_service.status = f"无法安全读取清理范围（{type(exc).__name__}）；没有删除记录。"
+        self.changed.emit()
+        return dict(self._cleanup_preview)
+
+    @Slot(str, bool, result="QVariantMap")
+    def confirmHistoryCleanup(self, token: str, confirmed: bool) -> dict:
+        if self._cleanup_service is None or self._closed:
+            return {"status": "blocked", "message": "当前模式没有清理权限；数据库未改变。"}
+        if self._timer.isActive() or self._sample_in_progress:
+            return {"status": "blocked", "message": "监测仍在运行；本次没有清理样本。"}
+        result = self._cleanup_service.confirm(str(token), confirmed=bool(confirmed))
+        self._cleanup_preview = {}
+        self.changed.emit()
+        return result
+
+    @Slot(result="QVariantMap")
+    def recheckHistoryCleanup(self) -> dict:
+        if self._cleanup_service is None:
+            return {"status": "blocked", "message": "当前模式没有清理核验状态。"}
+        result = self._cleanup_service.recheck()
+        self.changed.emit()
+        return result
+
+    def prepareClose(self) -> bool:
+        return self._cleanup_service is None or self._cleanup_service.can_close()
 
     @Slot()
     def refreshProfile(self) -> None:
@@ -543,6 +671,8 @@ class DeviceMonitorBridge(QObject):
     def shutdown(self) -> None:
         if self._closed:
             return
+        if not self.prepareClose():
+            raise RuntimeError("device_history_cleanup_unresolved")
         self._closed = True
         self._timer.stop()
         if self._session is not None:

@@ -62,7 +62,10 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
         raise ValueError("window-management requires the REALUSE04 persistent user-app workspace session")
     if personal_skill_lab and not (workspace_user_app_lab and persistent_app_workspace_lab):
         raise ValueError("personal-skill-lab requires the REALUSE04 persistent user-app workspace session")
-    workspace_labs = (bool(plan_lab), bool(file_lab), bool(device_lab), bool(app_lab), bool(window_lab),
+    persistent_device_session = bool(
+        device_lab and workspace_user_app_lab and persistent_app_workspace_lab
+    )
+    workspace_labs = (bool(plan_lab), bool(file_lab), bool(device_lab and not persistent_device_session), bool(app_lab), bool(window_lab),
                       bool(skill_lab), bool(automation_lab), bool(workflow_lab),
                       bool(workspace_execution_lab), bool(workspace_user_app_lab))
     persistent_knowledge_session = bool(
@@ -207,6 +210,8 @@ def main() -> int:
         parser.error("--dev-file-lab requires --dev-isolated-db")
     if options.dev_device_lab and not options.dev_isolated_db:
         parser.error("--dev-device-lab requires --dev-isolated-db")
+    if options.dev_device_lab and options.dev_workspace_user_app_lab and not options.dev_app_workspace_persistent:
+        parser.error("--dev-device-lab may join the user-app workspace only with --dev-app-workspace-persistent")
     if options.dev_app_lab and not options.dev_isolated_db:
         parser.error("--dev-app-lab requires --dev-isolated-db")
     if options.dev_app_execution_lab and not options.dev_app_lab:
@@ -230,7 +235,11 @@ def main() -> int:
     persistent_knowledge_session = bool(
         options.dev_knowledge_lab and options.dev_workspace_user_app_lab and options.dev_app_workspace_persistent
     )
-    exclusive_labs = (bool(options.dev_file_lab), bool(options.dev_plan_lab), bool(options.dev_device_lab),
+    persistent_device_session = bool(
+        options.dev_device_lab and options.dev_workspace_user_app_lab and options.dev_app_workspace_persistent
+    )
+    exclusive_labs = (bool(options.dev_file_lab), bool(options.dev_plan_lab),
+                      bool(options.dev_device_lab and not persistent_device_session),
                       bool(options.dev_app_lab), bool(options.dev_window_lab), bool(options.dev_skill_lab),
                       bool(options.dev_automation_lab), bool(options.dev_workflow_lab),
                       bool(options.dev_workspace_execution_lab), bool(options.dev_workspace_user_app_lab))
@@ -418,14 +427,31 @@ def main() -> int:
     from device_monitor_bridge import DeviceMonitorBridge
     from device_history_bridge import DeviceHistoryBridge
 
+    device_preferences = None
+    sample_interval_seconds = 10
+    preference_status = "volatile"
+    if options.dev_device_lab and persistent_device_session:
+        from domain.device_monitor_preferences import DeviceMonitorPreferenceStore
+
+        device_preferences = DeviceMonitorPreferenceStore(workspace_core.isolated_root)
+        preference = device_preferences.load()
+        sample_interval_seconds = preference.interval_seconds
+        preference_status = preference.status
     device_monitor = DeviceMonitorBridge(
         enabled=options.dev_device_lab,
         database_path=workspace_core.isolated_database_path if options.dev_device_lab else None,
+        isolated_root=workspace_core.isolated_root if options.dev_device_lab else None,
+        sample_interval_seconds=sample_interval_seconds,
+        preference_store=device_preferences,
+        persistent_session=persistent_device_session,
+        preference_status=preference_status,
     )
     bridge.attach_device_monitor(device_monitor)
     device_history = DeviceHistoryBridge(
         enabled=options.dev_device_lab,
         database_path=workspace_core.isolated_database_path if options.dev_device_lab else None,
+        sample_interval_seconds=sample_interval_seconds,
+        persistent_session=persistent_device_session,
     )
     bridge.attach_device_history(device_history)
     if options.dev_device_lab:
@@ -435,6 +461,7 @@ def main() -> int:
         device_core04 = DeviceCore04Bridge(DeviceCore04Adapter(
             isolated_root=workspace_core.isolated_root,
             database_path=workspace_core.isolated_database_path,
+            sample_interval_seconds=sample_interval_seconds,
         ))
     else:
         from device_core04_bridge import DeviceCore04Bridge
@@ -603,6 +630,8 @@ def main() -> int:
             raise RuntimeError("窗口实验仍有未核验任务；临时数据库尚未关闭。")
         app_catalog.invalidateOnShutdown()
         device_monitor.pauseMonitoring()
+        if not device_monitor.prepareClose():
+            raise RuntimeError("设备历史清理结果仍未核验；隔离 SQLite 尚未关闭。")
         device_monitor.shutdown()
         plan_preview.shutdown()
         file_rename_preview.shutdown()

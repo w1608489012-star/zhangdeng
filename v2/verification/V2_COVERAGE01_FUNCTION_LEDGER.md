@@ -134,4 +134,17 @@ MMLR 代号承接 43 项矩阵：W=隔离工作空间链；N=快捷导航；F=�
 | #21 调用预览 | 已实现待验（受限子集） | 工作空间型仅生成隔离空间配置；Core02工作流型每次明确选择目标、确认只生成停用未授权配置并独立回读，不执行步骤。
 | Core01 运行验收 | PASS，保留1项SKIP | EE01执行20节点：19 PASS、0 FAIL、0 ERROR、1 SKIP（当前 Windows 账户不能创建测试 symlink）；QML仅offscreen，真GUI NOT_RUN。
 | Core02 运行验收 | PASS | EE01执行21节点：21 PASS、0 FAIL、0 ERROR、0 SKIP；包括QML offscreen交互、SQLite独立回读与 UNKNOWN恢复。`efficiency_smoke` 为15/15 PASS。
-| MMLR | Model及Lighting在隔离测试范围有证据；Material沿用既有组件但视觉未�
+| MMLR | Model及Lighting在隔离测试范围有证据；Material沿用既有组件但视觉未验；Rendering为程序性offscreen PASS | 没有Windows可见GUI、DPI或人工鼠标键盘验收；没有离屏截图冒充可见验收。V03B `UNRESOLVED`、FILE-CORE03 `LOCKED`。
+
+## PRODUCT-REALUSE09 更新（2026-11-25）
+
+| 责任 | 状态 | 本批证据与限制 |
+|---|---|---|
+| #7 设备档案与监测 | 已实现待验 | V1 只读 sampler、monitor 与 LocalStore 接入 REALUSE04 持久会话；采样显式启动、单一定时器、暂停/恢复；间隔仅写入 V2 隔离偏好。未接入正式用户数据库。 |
+| #8 历史趋势 | 已实现待验 | V1 TrendAnalyzer；样本查询 12,000 条、图表 1,000 点有界；候选事件与健康记录统计截断时显示最近窗口/下限。 |
+| #9 本地诊断 | 已实现待验 | 复用 DEVICE-CORE04 DiagnosticsService 的隔离接线；当前批未进行可见窗口操作或重新跑原静态范围诊断测试。 |
+| #13/#14 健康问题与记录 | 已实现待验 | 隔离库新增人工观察和笔记可在服务/新 Bridge 会话回读；清理 UNKNOWN 会阻止修改采样间隔，直至只读复核。 |
+| 运行及资源观察 | 部分通过 | 一次 Windows 只读采样耗时 7.922 ms；12,005样本/10,005事件合成夹具历史查询 7.588 ms。单一采样后工作集为 74,940,416→76,148,736 字节，未回落；不能据此证明内存卸载。Bridge 的计时器/会话关闭断言通过，但持续运行资源趋势仍未验证。单机单次观察，不外推生产保证。 |
+| 测试 | PASS | EE01 `product_realuse09` 9/9 PASS；`efficiency_smoke` 15/15 PASS。两者均通过命名入口。五个 `static_only` 范围未运行。 |
+| 可见界面 | NOT_RUN | 本批未取得真实 Windows GUI 操作授权；offscreen QML/数据测试不抵扣窗口、尺寸、DPI、键鼠及视觉验收。 |
+| 长期保留策略 | PARTIAL | 可对过期采样执行独立预览、取消或确认清理；没有自动清理。事件和健康记录仍需明确长期保留/归档策略。 |

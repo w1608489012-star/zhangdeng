@@ -102,12 +102,36 @@ Item {
                         enabled: shell.deviceEnabled && shell.deviceMonitoring
                         onClicked: shell.pauseDeviceMonitoring()
                     }
+                    ComboBox {
+                        objectName: "deviceSampleIntervalSelector"
+                        model: [
+                            { display: "每 5 秒", seconds: 5 },
+                            { display: "每 10 秒", seconds: 10 },
+                            { display: "每 30 秒", seconds: 30 },
+                            { display: "每 60 秒", seconds: 60 },
+                            { display: "每 5 分钟", seconds: 300 },
+                            { display: "每 15 分钟", seconds: 900 },
+                            { display: "每 60 分钟", seconds: 3600 }
+                        ]
+                        currentIndex: {
+                            const values = [5, 10, 30, 60, 300, 900, 3600]
+                            const index = values.indexOf(shell.deviceIntervalSeconds)
+                            return index >= 0 ? index : 1
+                        }
+                        textRole: "display"
+                        displayText: model[currentIndex].display
+                        enabled: shell.deviceEnabled && !shell.deviceMonitoring
+                        onActivated: function(index) {
+                            shell.setDeviceSampleInterval(model[index].seconds)
+                        }
+                    }
                     Label {
                         objectName: "deviceIntervalLabel"
-                        text: "约每 " + shell.deviceIntervalSeconds + " 秒一次"
+                        text: shell.deviceIntervalPreferenceStatus
                         color: Theme.Palette.textSubtle
                         font.pixelSize: 10
                         Layout.fillWidth: true
+                        wrapMode: Text.Wrap
                     }
                 }
 

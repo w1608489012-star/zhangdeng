@@ -134,3 +134,14 @@ APP-CORE-CLOSURE01 更新：APP01—04 隔离链有限收口；V2 全量 401 PAS
 - 本批 V2 全量 401 PASS/6 SKIP；APP01—04+收口 107 PASS/2 SKIP；指定 V1 相关 244 PASS/6 SKIP（本次运行多出的一个 Tk 相关 skip 因当前环境缺少 `ttk/button.tcl`）；V09 50 PASS/30 SKIP。
 - APP04 定向测试实际为 36 项；原报告的第 37 项是全量日志中的 runtime-import 测试，报告计数已在本台账勘误。APP03/04 非门禁语料 804 项（22 FAIL/767 PASS/15 SKIP）保持未归因，不归咎本批，也不销账。
 - 43 个稳定 UI ID 与基线完全相同且唯一。真实 Windows 可见 GUI、DPI、人工焦点和窗口交互均 NOT_RUN；offscreen 结果不抵扣该验收。
+
+## PRODUCT-REALUSE09 增量（2026-11-25）
+
+- 稳定 ID #7、#8、#9、#13、#14 责任编号保持原样；本批没有新增或删减 UI 身份。
+- #7 设备档案/实时监测：在 REALUSE04 持久工作空间会话中接入 V1 sampler、monitor 与 LocalStore；间隔偏好限于当前 V2 隔离目录；启动不自动采样；刷新未取得的旧事实继续标为历史未核实。
+- #8 趋势：V1 TrendAnalyzer 仍为分析源；查询最多读取最近 12,000 个样本、图表最多 1,000 点，并保留缺测/空档信息。大样本测试有界。
+- #9 本地诊断：沿用 DEVICE-CORE04 的 V1 DiagnosticsService 接线，使用当前隔离会话数据库和隔离输出目录；本批没有运行可见诊断 GUI。
+- #13/#14 健康问题与记录：复用现有隔离 SQLite 记录流程；本批验证人工观察、笔记、重新读取及 UNKNOWN 清理守卫。问题确认、记录解决仍按既有状态合同，不代表硬件故障已修复。
+- 本批 Model/数据与限额有程序测试；Material 沿用设备页组件，未重做视觉；Lighting 对历史下限、候选事件窗口和清理 UNKNOWN 给出准确区分；Rendering 为 offscreen 程序验证，Windows 可见验收 NOT_RUN。
+- EE01：继承 1,273 个父节点（27 个范围的有序列表逐范围与远端父清单比对），增加 9 个本批节点，总数 1,282；五个 `static_only` 范围未开放。`product_realuse09` 9/9 PASS，`efficiency_smoke` 15/15 PASS。
+- 性能观察只代表一次受控 Windows 只读采样（7.922 ms）及一次隔离 12,005 样本/10,005 事件夹具查询（7.588 ms）；不作为长期生产性能保证。采样后工作集未回落到起始值，不能据此宣称内存已释放。长期数据库仅有样本记录的显式预览/确认清理，事件与健康记录尚无自动保留策略。

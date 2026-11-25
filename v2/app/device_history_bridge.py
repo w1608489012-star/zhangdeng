@@ -18,6 +18,7 @@ class _HistoryWorker(QRunnable):
     def __init__(
         self, request_id: int, generation: int, selection_epoch: int, kind: str,
         database_path: Path, case_id: int | None, signals: _HistoryWorkerSignals,
+        sample_interval_seconds: int,
         cancel_event: threading.Event,
     ):
         super().__init__()
@@ -29,12 +30,16 @@ class _HistoryWorker(QRunnable):
         self.database_path = Path(database_path)
         self.case_id = case_id
         self.signals = signals
+        self.sample_interval_seconds = int(sample_interval_seconds)
         self.cancel_event = cancel_event
 
     @Slot()
     def run(self) -> None:
         try:
-            service = DeviceHistoryService(self.database_path, cancel_event=self.cancel_event)
+            service = DeviceHistoryService(
+                self.database_path, sample_interval_seconds=self.sample_interval_seconds,
+                cancel_event=self.cancel_event,
+            )
             if self.kind == "snapshot":
                 result = service.load_snapshot()
                 if self.case_id is not None:
@@ -58,12 +63,16 @@ class DeviceHistoryBridge(QObject):
         *,
         enabled: bool,
         database_path: Path | None,
+        sample_interval_seconds: int = 10,
+        persistent_session: bool = False,
         synthetic_fixture: bool = False,
         parent=None,
     ) -> None:
         super().__init__(parent)
         self._enabled = bool(enabled)
         self._database_path = Path(database_path) if database_path is not None else None
+        self._sample_interval_seconds = max(1, int(sample_interval_seconds))
+        self._persistent_session = bool(persistent_session)
         if self._enabled and self._database_path is None:
             raise ValueError("设备历史必须绑定临时隔离数据库")
         self._synthetic_fixture = bool(synthetic_fixture)
@@ -117,7 +126,12 @@ class DeviceHistoryBridge(QObject):
     def sourceLabel(self) -> str:
         if not self._enabled:
             return "当前模式未启用设备历史"
-        return "合成测试夹具" if self._synthetic_fixture else "隔离设备实验 · 本地记录"
+        if self._synthetic_fixture:
+            return "合成测试夹具"
+        return (
+            "V2 持久化隔离会话 · 本地记录"
+            if self._persistent_session else "隔离设备实验 · 本地记录"
+        )
 
     @Property("QVariantMap", notify=changed)
     def trendSummary(self) -> dict:
@@ -354,7 +368,7 @@ class DeviceHistoryBridge(QObject):
         signals = _HistoryWorkerSignals(self)
         worker = _HistoryWorker(
             request_id, self._generation, epoch, kind, self._database_path,
-            case_id, signals, self._cancel_event,
+            case_id, signals, self._sample_interval_seconds, self._cancel_event,
         )
         signals.finished.connect(self._queue_worker_result, Qt.ConnectionType.QueuedConnection)
         self._worker_signals = signals
@@ -458,9 +472,15 @@ class DeviceHistoryBridge(QObject):
         shown = len(self._health_cases)
         limited = bool(snapshot.get("health_cases_limited"))
         read_ms = float(self._summary.get("read_duration_ms", 0.0))
+        case_total_label = f"至少 {total}" if limited else str(total)
+        sample_count = int(self._summary.get("sample_count", 0))
+        if self._summary.get("history_sample_limited"):
+            sample_label = f"最近最多 {sample_count} 条采样"
+        else:
+            sample_label = f"{sample_count} 条采样"
         self._status = (
-            f"历史只读刷新完成：{self._summary.get('sample_count', 0)} 条采样、"
-            f"{total} 条健康记录（显示 {shown}{'，列表已截取' if limited else ''}），"
+            f"历史只读刷新完成：{sample_label}、"
+            f"{case_total_label} 条健康记录（显示 {shown}{'，列表已截取' if limited else ''}），"
             f"查询 {read_ms:.1f} ms。未创建任务或改变历史。"
         )
         selected_detail = snapshot.get("selected_detail") if include_selected else None

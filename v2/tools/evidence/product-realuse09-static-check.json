@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "parent_commit": "94df6df52c29047e7e8ad207236a66b55b0b7119",
+  "parent_tree": "f41628219b21a471b5272f345615601a1a4fc575",
+  "compileall": {
+    "command": "python -m compileall -q v2/app",
+    "python": "3.12.4",
+    "exit_code": 0,
+    "status": "PASS"
+  },
+  "targeted_whitespace_scan": {
+    "status": "PASS",
+    "files_scanned": 18,
+    "trailing_whitespace_lines": 0
+  },
+  "ui_matrix": {
+    "stable_ids": 43,
+    "status": "PASS"
+  },
+  "approved_nodes": {
+    "parent_nodes_inherited": 1273,
+    "new_nodes": 9,
+    "total_nodes": 1282,
+    "static_only_unchanged": true
+  },
+  "native_git_diff_check": "BLOCKED: exported source directory has no .git metadata"
+}

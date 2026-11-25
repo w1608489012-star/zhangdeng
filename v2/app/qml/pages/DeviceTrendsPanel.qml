@@ -7,6 +7,7 @@ import "../theme" as Theme
 Item {
     id: root
     objectName: "deviceTrendsPanel"
+    property int cleanupRetentionDays: 90
 
     ScrollView {
         anchors.fill: parent
@@ -60,6 +61,52 @@ Item {
             }
 
             SectionCard {
+                objectName: "deviceHistoryCleanupCard"
+                Layout.fillWidth: true
+                Layout.leftMargin: 24
+                Layout.rightMargin: 24
+                title: "设备历史保留"
+                subtitle: "不会自动删除历史。清理只作用于预览中明确列出的旧采样，其他设备档案、候选事件和健康记录保留。"
+                RowLayout {
+                    Layout.fillWidth: true
+                    ComboBox {
+                        objectName: "deviceHistoryRetentionSelector"
+                        model: [30, 90, 180, 365]
+                        currentIndex: [30, 90, 180, 365].indexOf(root.cleanupRetentionDays)
+                        displayText: "保留 " + root.cleanupRetentionDays + " 天"
+                        onActivated: function(index) {
+                            root.cleanupRetentionDays = model[index]
+                        }
+                    }
+                    Button {
+                        objectName: "deviceHistoryCleanupPreviewButton"
+                        text: "预览清理范围"
+                        enabled: shell.deviceHistoryEnabled && !shell.deviceHistoryLoading
+                            && !shell.deviceMonitoring && !shell.deviceHistoryCleanupUnknown
+                        onClicked: {
+                            const preview = shell.previewDeviceHistoryCleanup(root.cleanupRetentionDays)
+                            if (preview.token) cleanupDialog.open()
+                        }
+                    }
+                    Button {
+                        objectName: "deviceHistoryCleanupRecheckButton"
+                        visible: shell.deviceHistoryCleanupUnknown
+                        text: "只读核验清理结果"
+                        enabled: !shell.deviceMonitoring && !shell.deviceHistoryLoading
+                        onClicked: shell.recheckDeviceHistoryCleanup()
+                    }
+                }
+                Label {
+                    objectName: "deviceHistoryCleanupStatus"
+                    text: shell.deviceHistoryCleanupStatus
+                    color: shell.deviceHistoryCleanupUnknown ? Theme.Palette.warningStatus : Theme.Palette.textMuted
+                    font.pixelSize: 11
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+            }
+
+            SectionCard {
                 objectName: "deviceTrendSummaryCard"
                 Layout.fillWidth: true
                 Layout.leftMargin: 24
@@ -72,7 +119,8 @@ Item {
                     if (!s.sample_count)
                         return "暂无样本；没有伪造趋势或用 0 填补缺失。"
                     return s.first_sample + " UTC 至 " + s.last_sample
-                        + " UTC · " + s.sample_count + " 条原始样本"
+                        + " UTC · " + (s.history_sample_limited ? "最近最多 " : "")
+                        + s.sample_count + " 条原始样本"
                 }
                 Label {
                     objectName: "deviceTrendDataCounts"
@@ -112,7 +160,23 @@ Item {
                 Label {
                     objectName: "deviceTrendSampleLimitNotice"
                     visible: Boolean(shell.deviceTrendSummary.sample_series_limited)
-                    text: "图表仅展示均匀抽样的有限点；统计仍基于完整隔离会话历史。"
+                        || Boolean(shell.deviceTrendSummary.history_sample_limited)
+                    text: {
+                        const s = shell.deviceTrendSummary
+                        if (s.history_sample_limited)
+                            return "趋势统计仅分析最近最多 " + s.history_sample_limit
+                                + " 条样本；更旧样本未纳入。图表再从该范围均匀抽样为最多 1000 点。"
+                        return "统计覆盖当前样本；图表仅展示最多 1000 个均匀抽样点。"
+                    }
+                    color: Theme.Palette.textSubtle
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+                Label {
+                    objectName: "deviceTrendEventLimitNotice"
+                    visible: Boolean(shell.deviceTrendSummary.history_event_limited)
+                    text: "候选事件统计只涵盖最近最多 10000 条；更早事件未纳入，不代表没有发生。"
                     color: Theme.Palette.textSubtle
                     font.pixelSize: 10
                     wrapMode: Text.Wrap
@@ -275,7 +339,9 @@ Item {
                 Label {
                     visible: Number(shell.deviceTrendSummary.event_count || 0)
                         > (shell.deviceTrendSummary.candidate_events || []).length
-                    text: "候选事件详情已截取；总次数覆盖完整历史。"
+                    text: shell.deviceTrendSummary.history_event_limited
+                        ? "候选事件统计仅分析最近最多 10000 条；更旧事件未纳入。详情另限最近 50 条。"
+                        : "候选事件详情已截取；当前已分析事件范围内的计数有效。"
                     color: Theme.Palette.textSubtle
                     font.pixelSize: 10
                     Layout.fillWidth: true
@@ -305,6 +371,42 @@ Item {
                     font.pixelSize: 10
                     Layout.fillWidth: true
                 }
+            }
+        }
+    }
+
+    Dialog {
+        id: cleanupDialog
+        objectName: "deviceHistoryCleanupConfirmation"
+        modal: true
+        title: "确认清理旧设备样本"
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        property string confirmationToken: ""
+        onOpened: confirmationToken = shell.deviceHistoryCleanupPreview.token || ""
+        onAccepted: {
+            shell.confirmDeviceHistoryCleanup(confirmationToken, true)
+            confirmationToken = ""
+        }
+        onRejected: {
+            if (confirmationToken)
+                shell.confirmDeviceHistoryCleanup(confirmationToken, false)
+            confirmationToken = ""
+        }
+        contentItem: ColumnLayout {
+            Label {
+                text: {
+                    const p = shell.deviceHistoryCleanupPreview
+                    return "将删除早于 " + (p.cutoffUtc || "未知时间") + " 的 "
+                        + (p.count || 0) + " 条最早采样。"
+                        + (p.hasMore ? "更旧记录不会包含在本次确认内。" : "")
+                }
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            Label {
+                text: "本次只删除设备采样行；不会删除档案事实、规则候选事件、诊断记录、人工健康记录或任务审计。确认后无法撤销。"
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
             }
         }
     }

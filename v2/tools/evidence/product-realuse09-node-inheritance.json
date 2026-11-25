@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "parent_commit": "94df6df52c29047e7e8ad207236a66b55b0b7119",
+  "parent_tree": "f41628219b21a471b5272f345615601a1a4fc575",
+  "comparison_source": "GitHub approved_nodes.json fetched at exact parent commit; ordered scope arrays compared by per-scope count and SHA-256",
+  "inherited_scope_count": 27,
+  "inherited_node_count": 1273,
+  "inherited_scope_checks": {
+    "v2_full": {
+      "count": 479,
+      "ordered_nodes_sha256": "750c7c152847ab46f115a69b616d3b4645b9898df3cd66338fdbc59a6979786d"
+    },
+    "knowledge": {
+      "count": 62,
+      "ordered_nodes_sha256": "91d2920f1dfe33e8d83ab32e1b4dbc703372083660bf31f838fa48d10ffbd344"
+    },
+    "app_security": {
+      "count": 104,
+      "ordered_nodes_sha256": "94a09d4cdb12e97e299fc0736ffeb3b35ae8f1e0513a1773a8c3eed512338594"
+    },
+    "v1_safe": {
+      "count": 277,
+      "ordered_nodes_sha256": "9d55282d2d5765ab8d8605dde5da3e0fc85581a4dbf757b04dc9d2d6f8014087"
+    },
+    "v09_safe": {
+      "count": 80,
+      "ordered_nodes_sha256": "34ae59a6a4fc0e503006de844475fcd5280f824b1264acb67828ce86e05ca27e"
+    },
+    "efficiency_smoke": {
+      "count": 15,
+      "ordered_nodes_sha256": "01634109511f95328723b6c5f068e710e0735f004cbb2220433fd77f91965bd2"
+    },
+    "skill_core01": {
+      "count": 20,
+      "ordered_nodes_sha256": "468f6aab36e167223861bf8928ac98efe6f6f51250fcbddcd486b8636f6362d0"
+    },
+    "skill_core02": {
+      "count": 21,
+      "ordered_nodes_sha256": "cd87a6b38f77cbbdb6671e07616ec37db59fed6381f841d7681b724627b03ea3"
+    },
+    "skill_visible_fix01": {
+      "count": 6,
+      "ordered_nodes_sha256": "c6620c1a72d8ba1e33bef9684bcdb351b2bb1cce0c7e1b2974d60cc1204bf7d9"
+    },
+    "gui_closure01": {
+      "count": 12,
+      "ordered_nodes_sha256": "25177d582784efec8f0f96126ed05ff9b60c71a81161da20887633b8b7f80712"
+    },
+    "gui_closure02": {
+      "count": 15,
+      "ordered_nodes_sha256": "3fce60a344f68d82b52f3c2329418606566e24be6f0f875461e774b2bdaeb960"
+    },
+    "gui_closure03": {
+      "count": 10,
+      "ordered_nodes_sha256": "a3cd6fc06880918b699cc8eb2292cc21510e690459fc3f1be2e7a008289673e4"
+    },
+    "gui_closure04": {
+      "count": 13,
+      "ordered_nodes_sha256": "44da7964b9c65c1c6a4d1b4c23ed1f5bb278a4481af54e276d1e878271a5c4f0"
+    },
+    "function_closure01": {
+      "count": 12,
+      "ordered_nodes_sha256": "96c89bfe9328aef9df3391c0ccb5a92342080458c1ef70f815e10c0b34c0a8a8"
+    },
+    "function_closure02": {
+      "count": 17,
+      "ordered_nodes_sha256": "cdca6157222041d7a7d73359a008762397e3aeff1c3c44d0081dd96608d947cf"
+    },
+    "function_closure03": {
+      "count": 20,
+      "ordered_nodes_sha256": "808f5991353da996e02a4b689fa8a42ba5266e8691fe590ba225b13f5ba871dc"
+    },
+    "function_closure04": {
+      "count": 18,
+      "ordered_nodes_sha256": "68af54019ed10ed17e574af11905817d0b42b2018273cd2724e70cbacf367091"
+    },
+    "function_closure05": {
+      "count": 15,
+      "ordered_nodes_sha256": "0a8dd5e14c1be51d0f4a62a555bb6c042859c7e2f7d70290301e73e9ea645fd2"
+    },
+    "product_realuse01": {
+      "count": 7,
+      "ordered_nodes_sha256": "707312fb62edb9e8f1e374a473ec9bd1cf18e6140914fae854bea475badfe922"
+    },
+    "product_realuse02": {
+      "count": 8,
+      "ordered_nodes_sha256": "ad37cff111adfa6535f02651dfe9acd381211929dc31373211f8f89f42fed523"
+    },
+    "product_realuse02_fix01": {
+      "count": 6,
+      "ordered_nodes_sha256": "3573a73d38acd66c7354585bbdea22b34aa040ffd03c74ca066219f48fb8c852"
+    },
+    "product_realuse03": {
+      "count": 9,
+      "ordered_nodes_sha256": "06fb001dde34810e80cd95939e3f9f53b5b0169bb3cbc1ea22d02881a7949532"
+    },
+    "product_realuse04": {
+      "count": 9,
+      "ordered_nodes_sha256": "13bf4e124aafd57f1a217b18b5f79a1973269982113f5bd0100b070577992849"
+    },
+    "product_realuse05": {
+      "count": 7,
+      "ordered_nodes_sha256": "fdd4418e21d2bfe9936b3195e73b83470461a00917d6b163460cdc9d4dd56ecf"
+    },
+    "product_realuse06": {
+      "count": 8,
+      "ordered_nodes_sha256": "145a6e818b2304fee6f25f10be90c760ae962e85af46f2a5e1defb0b79b059b3"
+    },
+    "product_realuse07": {
+      "count": 14,
+      "ordered_nodes_sha256": "40abb08195aa4adf49159606a935a11e857ec1e082002772b4ab65b406494743"
+    },
+    "product_realuse08": {
+      "count": 9,
+      "ordered_nodes_sha256": "9be8ed94d19b4e4db2776dec3a06dfdf3448d6b9108d0f566def9ab09db62ded"
+    }
+  },
+  "added_scope": "product_realuse09",
+  "added_node_count": 9,
+  "new_total_node_count": 1282,
+  "static_only_unchanged": true
+}

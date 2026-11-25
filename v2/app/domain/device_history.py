@@ -23,15 +23,20 @@ MAX_CASE_OCCURRENCES = 100
 MAX_CANDIDATE_EVENTS = 50
 MAX_EVENT_DAYS = 90
 MAX_TREND_POINTS = 1000
+MAX_HISTORY_SAMPLES = 12_000
+MAX_HISTORY_EVENTS = 10_000
 _TREND_METRICS = ("cpu_percent", "cpu_frequency_ghz", "memory_percent")
 
 
 class BoundedRows:
-    """Expose a true total while iterating only the requested recent rows."""
+    """Expose a bounded count marker while iterating only recent rows."""
 
-    def __init__(self, total_count: int, rows: Iterable[sqlite3.Row]) -> None:
+    def __init__(
+        self, total_count: int, rows: Iterable[sqlite3.Row], *, total_is_lower_bound: bool = False,
+    ) -> None:
         self.total_count = max(0, int(total_count))
         self.rows = tuple(rows)
+        self.total_is_lower_bound = bool(total_is_lower_bound)
 
     def __len__(self) -> int:
         return self.total_count
@@ -73,51 +78,56 @@ class ReadOnlyLocalStore(LocalStore):
 
     def health_cases(self, unresolved_only: bool = False) -> BoundedRows:
         where = "WHERE c.status != 'resolved'" if unresolved_only else ""
-        total = int(self.connection.execute(
-            f"SELECT COUNT(*) FROM health_cases c {where}"
-        ).fetchone()[0])
-        rows = self.connection.execute(
+        bounded = self.connection.execute(
             f"""SELECT c.*,
-                       (SELECT COUNT(*) FROM health_case_occurrences o
-                        WHERE o.health_case_id = c.id) AS occurrence_count
+                       (SELECT COUNT(*) FROM (
+                            SELECT 1 FROM health_case_occurrences o
+                            WHERE o.health_case_id = c.id LIMIT ?
+                        )) AS occurrence_count
                 FROM health_cases c {where}
                 ORDER BY c.updated_at_utc DESC, c.id DESC LIMIT ?""",
-            (MAX_HEALTH_CASES,),
+            (MAX_CASE_OCCURRENCES + 1, MAX_HEALTH_CASES + 1),
         ).fetchall()
-        return BoundedRows(total, rows)
+        rows = bounded[:MAX_HEALTH_CASES]
+        lower_bound = len(bounded) > MAX_HEALTH_CASES
+        total = MAX_HEALTH_CASES + 1 if lower_bound else len(rows)
+        return BoundedRows(total, rows, total_is_lower_bound=lower_bound)
 
     def case_occurrences(self, health_case_id: int | None = None) -> BoundedRows:
         if health_case_id is None:
-            total = int(self.connection.execute(
-                "SELECT COUNT(*) FROM health_case_occurrences"
-            ).fetchone()[0])
-            rows = self.connection.execute(
+            bounded = self.connection.execute(
                 """SELECT * FROM health_case_occurrences
                    ORDER BY occurred_at_utc DESC, id DESC LIMIT ?""",
-                (MAX_CASE_OCCURRENCES,),
+                (MAX_CASE_OCCURRENCES + 1,),
             ).fetchall()
         else:
-            total = int(self.connection.execute(
-                "SELECT COUNT(*) FROM health_case_occurrences WHERE health_case_id = ?",
-                (health_case_id,),
-            ).fetchone()[0])
-            rows = self.connection.execute(
+            bounded = self.connection.execute(
                 """SELECT * FROM health_case_occurrences WHERE health_case_id = ?
                    ORDER BY occurred_at_utc, id LIMIT ?""",
-                (health_case_id, MAX_CASE_OCCURRENCES),
+                (health_case_id, MAX_CASE_OCCURRENCES + 1),
             ).fetchall()
-        return BoundedRows(total, rows)
+        rows = bounded[:MAX_CASE_OCCURRENCES]
+        lower_bound = len(bounded) > MAX_CASE_OCCURRENCES
+        total = MAX_CASE_OCCURRENCES + 1 if lower_bound else len(rows)
+        return BoundedRows(total, rows, total_is_lower_bound=lower_bound)
 
     def event_statistics(self) -> tuple[int, dict[str, int]]:
-        total = int(self.connection.execute(
-            "SELECT COUNT(*) FROM anomaly_events"
-        ).fetchone()[0])
+        recent = self.connection.execute(
+            """SELECT id, started_at_utc FROM anomaly_events
+               ORDER BY started_at_utc DESC, id DESC LIMIT ?""",
+            (MAX_HISTORY_EVENTS + 1,),
+        ).fetchall()
+        limited = len(recent) > MAX_HISTORY_EVENTS
+        recent = recent[:MAX_HISTORY_EVENTS]
+        total = MAX_HISTORY_EVENTS + 1 if limited else len(recent)
+        if not recent:
+            return total, {}
         rows = self.connection.execute(
-            """SELECT day, count FROM (
-                   SELECT substr(started_at_utc, 1, 10) AS day, COUNT(*) AS count
-                   FROM anomaly_events GROUP BY day ORDER BY day DESC LIMIT ?
-               ) ORDER BY day""",
-            (MAX_EVENT_DAYS,),
+            """SELECT day, COUNT(*) AS count FROM (
+                    SELECT substr(started_at_utc, 1, 10) AS day FROM anomaly_events
+                    ORDER BY started_at_utc DESC, id DESC LIMIT ?
+                ) GROUP BY day ORDER BY day DESC LIMIT ?""",
+            (MAX_HISTORY_EVENTS, MAX_EVENT_DAYS),
         )
         return total, {str(row["day"]): int(row["count"]) for row in rows}
 
@@ -139,7 +149,8 @@ class DeviceHistoryService:
         try:
             self._check_cancelled()
             store.connection.execute("BEGIN")
-            analyzer = TrendAnalyzer(store, self.sample_interval_seconds)
+            trend_store = _BoundedTrendStore(store)
+            analyzer = TrendAnalyzer(trend_store, self.sample_interval_seconds)
             raw = analyzer.summarize()
             self._check_cancelled()
             event_total = int(raw["event_count"])
@@ -171,8 +182,14 @@ class DeviceHistoryService:
             summary["event_count"] = event_total
             summary["event_distribution_by_day"] = event_days
             summary["event_distribution_limited"] = event_days_limited
-            summary["unresolved_case_count"] = len(store.health_cases(unresolved_only=True))
+            summary["history_sample_limited"] = trend_store.sample_limited
+            summary["history_sample_limit"] = MAX_HISTORY_SAMPLES
+            summary["history_event_limited"] = trend_store.event_limited
+            unresolved_cases = store.health_cases(unresolved_only=True)
+            summary["unresolved_case_count"] = unresolved_cases.total_count
+            summary["unresolved_case_count_lower_bound"] = unresolved_cases.total_is_lower_bound
             summary["health_cases_limited"] = cases.total_count > len(visible_cases)
+            summary["health_case_count_lower_bound"] = cases.total_is_lower_bound
             summary["candidate_events"] = [
                 _candidate_event(row, index)
                 for index, row in enumerate(raw["events"][:MAX_CANDIDATE_EVENTS], start=1)
@@ -181,6 +198,29 @@ class DeviceHistoryService:
             format_source = dict(raw)
             format_source["event_distribution_by_day"] = event_days
             formatted_text = analyzer.format_text(format_source)
+            if summary["unresolved_case_count_lower_bound"]:
+                formatted_text = formatted_text.replace(
+                    f"还有 {summary['unresolved_case_count']} 条未解决或待观察的健康记录。",
+                    f"至少有 {MAX_HEALTH_CASES} 条未解决或待观察的健康记录；数量统计已达到显示上限。",
+                )
+            if "次数及日期分布涵盖全部历史。" in formatted_text:
+                formatted_text = formatted_text.replace(
+                    "次数及日期分布涵盖全部历史。",
+                    f"事件次数及日期分布仅涵盖最近最多 {MAX_HISTORY_EVENTS} 条记录。",
+                )
+            limit_notes = []
+            if trend_store.sample_limited:
+                limit_notes.append(
+                    f"采样统计仅分析最近 {MAX_HISTORY_SAMPLES} 条样本；更旧样本未纳入。"
+                )
+            if trend_store.event_limited:
+                limit_notes.append(
+                    f"事件统计仅分析最近 {MAX_HISTORY_EVENTS} 条事件；更旧事件未纳入。"
+                )
+            if event_days_limited:
+                limit_notes.append(f"按日事件分布只显示最近 {MAX_EVENT_DAYS} 天。")
+            if limit_notes:
+                formatted_text += "\n数据范围限制：" + "；".join(limit_notes) + "。"
             summary["formatted_text"] = formatted_text[:16000]
             summary["formatted_text_limited"] = len(formatted_text) > 16000
             summary["read_duration_ms"] = (time.perf_counter() - started) * 1000.0
@@ -208,10 +248,11 @@ class DeviceHistoryService:
             if row is None:
                 raise LookupError("所选健康记录已不存在或超出当前可见范围")
             notes = store.health_notes(numeric_id, limit=MAX_HEALTH_NOTES)
-            note_total = int(store.connection.execute(
-                "SELECT COUNT(*) FROM health_notes WHERE health_case_id = ?",
-                (numeric_id,),
-            ).fetchone()[0])
+            note_probe = store.connection.execute(
+                "SELECT id FROM health_notes WHERE health_case_id = ? ORDER BY id DESC LIMIT ?",
+                (numeric_id, MAX_HEALTH_NOTES + 1),
+            ).fetchall()
+            notes_limited = len(note_probe) > MAX_HEALTH_NOTES
             occurrences = store.case_occurrences(numeric_id)
             diagnostics = store.connection.execute(
                 """SELECT provider, result, occurred_at_utc, provenance,
@@ -223,7 +264,8 @@ class DeviceHistoryService:
             return {
                 "case": _case_detail_item(row),
                 "notes": [_note_item(note) for note in notes[:MAX_HEALTH_NOTES]],
-                "notes_limited": note_total > min(note_total, MAX_HEALTH_NOTES),
+                "notes_limited": notes_limited,
+                "notes_count_lower_bound": MAX_HEALTH_NOTES + 1 if notes_limited else len(note_probe),
                 "occurrences": [_occurrence_item(item) for item in occurrences.rows],
                 "occurrences_total": occurrences.total_count,
                 "occurrences_limited": occurrences.total_count > len(occurrences.rows),
@@ -238,6 +280,97 @@ class DeviceHistoryService:
     def _check_cancelled(self) -> None:
         if self.cancel_event is not None and self.cancel_event.is_set():
             raise InterruptedError("历史只读读取已取消")
+
+
+class _BoundedTrendStore:
+    """TrendAnalyzer facade whose sample and event reads have hard SQL limits."""
+
+    def __init__(self, store: ReadOnlyLocalStore) -> None:
+        self.store = store
+        self.connection = store.connection
+        self.sample_limited = self._has_older_sample()
+        self.event_limited = self._has_older_event()
+
+    def _has_older_sample(self) -> bool:
+        return self.connection.execute(
+            """SELECT 1 FROM samples
+               ORDER BY collected_at_utc DESC, id DESC LIMIT 1 OFFSET ?""",
+            (MAX_HISTORY_SAMPLES,),
+        ).fetchone() is not None
+
+    def _has_older_event(self) -> bool:
+        return self.connection.execute(
+            """SELECT 1 FROM anomaly_events
+               ORDER BY started_at_utc DESC, id DESC LIMIT 1 OFFSET ?""",
+            (MAX_HISTORY_EVENTS,),
+        ).fetchone() is not None
+
+    def sample_aggregates(self):
+        return self.connection.execute(
+            """SELECT COUNT(*) AS total,
+                      COUNT(CASE WHEN cpu_percent BETWEEN 0 AND 100 THEN 1 END) AS cpu_count,
+                      AVG(CASE WHEN cpu_percent BETWEEN 0 AND 100 THEN cpu_percent END) AS cpu_average,
+                      MIN(CASE WHEN cpu_percent BETWEEN 0 AND 100 THEN cpu_percent END) AS cpu_minimum,
+                      MAX(CASE WHEN cpu_percent BETWEEN 0 AND 100 THEN cpu_percent END) AS cpu_maximum,
+                      COUNT(CASE WHEN cpu_frequency_ghz BETWEEN 0.1 AND 10 THEN 1 END) AS frequency_count,
+                      AVG(CASE WHEN cpu_frequency_ghz BETWEEN 0.1 AND 10 THEN cpu_frequency_ghz END) AS frequency_average,
+                      MIN(CASE WHEN cpu_frequency_ghz BETWEEN 0.1 AND 10 THEN cpu_frequency_ghz END) AS frequency_minimum,
+                      MAX(CASE WHEN cpu_frequency_ghz BETWEEN 0.1 AND 10 THEN cpu_frequency_ghz END) AS frequency_maximum,
+                      COUNT(CASE WHEN memory_percent BETWEEN 0 AND 100 THEN 1 END) AS memory_count,
+                      AVG(CASE WHEN memory_percent BETWEEN 0 AND 100 THEN memory_percent END) AS memory_average,
+                      MIN(CASE WHEN memory_percent BETWEEN 0 AND 100 THEN memory_percent END) AS memory_minimum,
+                      MAX(CASE WHEN memory_percent BETWEEN 0 AND 100 THEN memory_percent END) AS memory_maximum,
+                      SUM(CASE WHEN cpu_percent IS NULL THEN 1 ELSE 0 END) AS cpu_missing,
+                      SUM(CASE WHEN cpu_frequency_ghz IS NULL THEN 1 ELSE 0 END) AS frequency_missing,
+                      SUM(CASE WHEN memory_total_bytes IS NULL THEN 1 ELSE 0 END) AS memory_total_missing,
+                      SUM(CASE WHEN memory_percent IS NULL THEN 1 ELSE 0 END) AS memory_missing,
+                      SUM(CASE WHEN cpu_percent IS NOT NULL AND cpu_percent NOT BETWEEN 0 AND 100 THEN 1 ELSE 0 END) AS cpu_invalid,
+                      SUM(CASE WHEN cpu_frequency_ghz IS NOT NULL AND cpu_frequency_ghz NOT BETWEEN 0.1 AND 10 THEN 1 ELSE 0 END) AS frequency_invalid,
+                      SUM(CASE WHEN memory_percent IS NOT NULL AND memory_percent NOT BETWEEN 0 AND 100 THEN 1 ELSE 0 END) AS memory_invalid,
+                      SUM(CASE WHEN memory_total_bytes IS NOT NULL AND memory_total_bytes <= 0 THEN 1 ELSE 0 END) AS memory_total_invalid,
+                      SUM(CASE WHEN power_state = 'unknown' THEN 1 ELSE 0 END) AS power_unknown,
+                      SUM(CASE WHEN power_state NOT IN ('plugged_in', 'unplugged', 'unknown') THEN 1 ELSE 0 END) AS power_invalid,
+                      MIN(collected_at_utc) AS first_sample, MAX(collected_at_utc) AS last_sample
+                 FROM (SELECT collected_at_utc, cpu_percent, cpu_frequency_ghz, memory_percent,
+                              memory_total_bytes, power_state
+                         FROM samples ORDER BY collected_at_utc DESC, id DESC LIMIT ?)""",
+            (MAX_HISTORY_SAMPLES,),
+        ).fetchone()
+
+    def iter_samples(self):
+        return self.connection.execute(
+            """SELECT collected_at_utc, cpu_percent, cpu_frequency_ghz, memory_percent,
+                      memory_total_bytes, power_state, unavailable_reasons_json
+                 FROM (SELECT id, collected_at_utc, cpu_percent, cpu_frequency_ghz,
+                              memory_total_bytes, memory_percent, power_state, unavailable_reasons_json
+                         FROM samples ORDER BY collected_at_utc DESC, id DESC LIMIT ?)
+                 ORDER BY collected_at_utc, id""",
+            (MAX_HISTORY_SAMPLES,),
+        )
+
+    def event_statistics(self):
+        total = int(self.connection.execute(
+            """SELECT COUNT(*) FROM (SELECT id FROM anomaly_events
+                 ORDER BY started_at_utc DESC, id DESC LIMIT ?)""",
+            (MAX_HISTORY_EVENTS,),
+        ).fetchone()[0])
+        rows = self.connection.execute(
+            """SELECT day, COUNT(*) AS count FROM (
+                    SELECT substr(started_at_utc, 1, 10) AS day FROM anomaly_events
+                    ORDER BY started_at_utc DESC, id DESC LIMIT ?
+                 ) GROUP BY day ORDER BY day DESC LIMIT ?""",
+            (MAX_HISTORY_EVENTS, MAX_EVENT_DAYS),
+        )
+        return total, {str(row["day"]): int(row["count"]) for row in rows}
+
+    def report_events(self, limit: int = 500):
+        return self.connection.execute(
+            """SELECT * FROM anomaly_events ORDER BY started_at_utc DESC, id DESC LIMIT ?""",
+            (min(MAX_CANDIDATE_EVENTS, max(0, int(limit))),),
+        )
+
+    def health_cases(self, unresolved_only: bool = False):
+        return self.store.health_cases(unresolved_only=unresolved_only)
 
 
 def _chart_series(rows: Iterable[sqlite3.Row], sample_count: int, interval: int) -> list[dict]:

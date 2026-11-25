@@ -38,7 +38,9 @@ from super_brain.config import config_path as v1_config_path
 from domain.device_history import ReadOnlyLocalStore
 
 MAX_REPORT_SAMPLES = 5000
+MAX_REPORT_EVENTS = 10_000
 MAX_REPORT_CASES = 500
+MAX_REPORT_NOTES = 5000
 MAX_REPORT_FACTS = 32
 MAX_DIAGNOSTIC_MODULE_NAME = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
 _FACT_KEYS = (
@@ -52,11 +54,15 @@ _PROVENANCE = ("automatic", "manual", "inferred")
 class DeviceCore04Adapter:
     """Use only the current temporary database and output folder."""
 
-    def __init__(self, *, isolated_root: Path, database_path: Path) -> None:
+    def __init__(
+        self, *, isolated_root: Path, database_path: Path,
+        sample_interval_seconds: int = 10,
+    ) -> None:
         self.isolated_root = Path(isolated_root).resolve(strict=True)
         self.database_path = Path(database_path).resolve(strict=True)
         if not self.database_path.is_file() or not _is_within(self.database_path, self.isolated_root):
             raise ValueError("设备自检必须绑定当前隔离 SQLite")
+        self.sample_interval_seconds = max(1, int(sample_interval_seconds))
         self.data_dir = self.isolated_root / "v2-local-diagnostics-scope"
         self.output_dir = self.isolated_root / "device-core04-output"
         self._health_preview_token: str | None = None
@@ -277,24 +283,37 @@ class DeviceCore04Adapter:
             connection, cancel_event,
             event_window_anchor=generated_at,
         )
-        summary = TrendAnalyzer(bounded_store, sample_interval_seconds=10).summarize()
+        summary = TrendAnalyzer(
+            bounded_store, sample_interval_seconds=self.sample_interval_seconds,
+        ).summarize()
         self._check_cancel(cancel_event)
-        total_samples = int(connection.execute("SELECT COUNT(*) FROM samples").fetchone()[0])
+        sample_probe = int(connection.execute(
+            "SELECT COUNT(*) FROM (SELECT id FROM samples ORDER BY collected_at_utc DESC, id DESC LIMIT ?)",
+            (MAX_REPORT_SAMPLES + 1,),
+        ).fetchone()[0])
+        sample_total_limited = sample_probe > MAX_REPORT_SAMPLES
+        sample_total = min(sample_probe, MAX_REPORT_SAMPLES)
         facts = self._read_device_fact_sources(connection, cancel_event)
         health_counts = self._read_health_counts(connection, cancel_event)
         event_statuses = {key: 0 for key in ("active", "ended", "interrupted")}
-        for row in connection.execute(
-                "SELECT status, COUNT(*) AS total FROM anomaly_events GROUP BY status"):
+        recent_event_statuses = connection.execute(
+            """SELECT status FROM anomaly_events
+               ORDER BY started_at_utc DESC, id DESC LIMIT ?""",
+            (MAX_REPORT_EVENTS + 1,),
+        ).fetchall()
+        event_statuses_limited = len(recent_event_statuses) > MAX_REPORT_EVENTS
+        for row in recent_event_statuses[:MAX_REPORT_EVENTS]:
             if str(row["status"]) in event_statuses:
-                event_statuses[str(row["status"])] = int(row["total"] or 0)
+                event_statuses[str(row["status"])] += 1
         return {
             "generatedAtUtc": _safe_time(generated_at.isoformat()),
             "sampleRangeStart": _safe_time(summary.get("first_sample")),
             "sampleRangeEnd": _safe_time(summary.get("last_sample")),
             "sampleCount": int(summary.get("sample_count", 0)),
-            "sampleTotal": total_samples,
+            "sampleTotal": sample_total,
+            "sampleTotalAtLeast": sample_total_limited,
             "sampleLimit": MAX_REPORT_SAMPLES,
-            "sampleLimited": total_samples > int(summary.get("sample_count", 0)),
+            "sampleLimited": sample_total_limited or sample_total > int(summary.get("sample_count", 0)),
             "cpuValid": int(summary["cpu_percent"]["count"]),
             "cpuMissing": int(summary["missing_counts"]["cpu_percent"]),
             "cpuAverage": summary["cpu_percent"]["average"],
@@ -313,7 +332,8 @@ class DeviceCore04Adapter:
             "gapCount": int(summary["gap_count"]),
             "largestGapSeconds": summary["largest_gap_seconds"],
             "candidateEventCount": int(summary["event_count"]),
-            "candidateEventsLimited": bool(summary["events_limited"]),
+            "candidateEventsLimited": bool(summary["events_limited"] or event_statuses_limited),
+            "candidateEventStatusesLimited": event_statuses_limited,
             "candidateEventStatuses": event_statuses,
             "powerChangeCount": int(summary["power_change_count"]),
             "powerCounts": {
@@ -327,7 +347,9 @@ class DeviceCore04Adapter:
                 "设备型号值、序列号、文件路径或原始日志。"
             ),
             "scope": (
-                f"趋势使用最近最多 {MAX_REPORT_SAMPLES} 条隔离样本；记录状态按隔离数据库聚合。"
+                f"趋势使用最近最多 {MAX_REPORT_SAMPLES} 条隔离样本；候选事件状态最多统计最近 "
+                f"{MAX_REPORT_EVENTS} 条事件；健康记录最多统计最近 {MAX_REPORT_CASES} 条记录及 "
+                f"{MAX_REPORT_NOTES} 条笔记。超过这些范围时按下限显示。"
             ),
         }
 
@@ -380,24 +402,20 @@ class DeviceCore04Adapter:
 
     @staticmethod
     def _read_device_fact_sources(connection, cancel_event: threading.Event) -> list[dict[str, str]]:
-        placeholders = ",".join("?" for _ in _FACT_KEYS)
-        rows = connection.execute(
-            f"SELECT fact_key, provenance, recorded_at_utc FROM ("
-            f"SELECT fact_key, provenance, recorded_at_utc, "
-            f"ROW_NUMBER() OVER (PARTITION BY fact_key ORDER BY recorded_at_utc DESC, id DESC) AS position "
-            f"FROM device_facts WHERE fact_key IN ({placeholders})"
-            f") WHERE position = 1 ORDER BY fact_key LIMIT ?",
-            (*_FACT_KEYS, MAX_REPORT_FACTS),
-        ).fetchall()
-        if cancel_event.is_set():
-            raise DiagnosticCancelled("diagnostic_cancelled")
-        latest: set[str] = set()
+        rows = []
+        for key in _FACT_KEYS[:MAX_REPORT_FACTS]:
+            if cancel_event.is_set():
+                raise DiagnosticCancelled("diagnostic_cancelled")
+            row = connection.execute(
+                "SELECT fact_key, provenance, recorded_at_utc FROM device_facts "
+                "WHERE fact_key = ? ORDER BY recorded_at_utc DESC, id DESC LIMIT 1",
+                (key,),
+            ).fetchone()
+            if row is not None:
+                rows.append(row)
         result = []
         for row in rows:
             key = str(row["fact_key"])
-            if key in latest:
-                continue
-            latest.add(key)
             result.append({
                 "label": fact_label(key),
                 "source": provenance_label(str(row["provenance"])),
@@ -408,31 +426,42 @@ class DeviceCore04Adapter:
     @staticmethod
     def _read_health_counts(connection, cancel_event: threading.Event) -> dict[str, object]:
         case_rows = connection.execute(
-            "SELECT status, provenance, COUNT(*) AS total FROM health_cases GROUP BY status, provenance"
+            """SELECT status, provenance FROM health_cases
+               ORDER BY updated_at_utc DESC, id DESC LIMIT ?""",
+            (MAX_REPORT_CASES + 1,),
         ).fetchall()
-        note_row = connection.execute(
-            "SELECT SUM(CASE WHEN note_kind = 'question' AND resolved_at_utc IS NULL THEN 1 ELSE 0 END) AS pending, "
-            "SUM(CASE WHEN note_kind = 'question' AND resolved_at_utc IS NOT NULL THEN 1 ELSE 0 END) AS confirmed "
-            "FROM health_notes"
-        ).fetchone()
+        cases_limited = len(case_rows) > MAX_REPORT_CASES
+        case_rows = case_rows[:MAX_REPORT_CASES]
+        note_rows = connection.execute(
+            """SELECT note_kind, resolved_at_utc FROM health_notes
+               ORDER BY id DESC LIMIT ?""",
+            (MAX_REPORT_NOTES + 1,),
+        ).fetchall()
+        notes_limited = len(note_rows) > MAX_REPORT_NOTES
+        note_rows = note_rows[:MAX_REPORT_NOTES]
         if cancel_event.is_set():
             raise DiagnosticCancelled("diagnostic_cancelled")
         statuses = {key: 0 for key in _CASE_STATES}
         sources = {key: 0 for key in _PROVENANCE}
         total = 0
         for row in case_rows:
-            count = int(row["total"] or 0)
-            total += count
+            total += 1
             if str(row["status"]) in statuses:
-                statuses[str(row["status"])] += count
+                statuses[str(row["status"])] += 1
             if str(row["provenance"]) in sources:
-                sources[str(row["provenance"])] += count
+                sources[str(row["provenance"])] += 1
+        pending = sum(1 for row in note_rows
+                      if row["note_kind"] == "question" and row["resolved_at_utc"] is None)
+        confirmed = sum(1 for row in note_rows
+                        if row["note_kind"] == "question" and row["resolved_at_utc"] is not None)
         return {
             "total": total,
+            "totalAtLeast": cases_limited,
             "statuses": statuses,
             "sources": sources,
-            "pendingQuestions": int(note_row["pending"] or 0),
-            "confirmedQuestions": int(note_row["confirmed"] or 0),
+            "questionsWindowLimited": notes_limited,
+            "pendingQuestions": pending,
+            "confirmedQuestions": confirmed,
         }
 
 
@@ -492,14 +521,20 @@ class _BoundedTrendStore:
         )
 
     def event_statistics(self):
-        total = int(self.connection.execute("SELECT COUNT(*) FROM anomaly_events").fetchone()[0])
+        probe = self.connection.execute(
+            """SELECT id FROM anomaly_events ORDER BY started_at_utc DESC, id DESC LIMIT ?""",
+            (MAX_REPORT_EVENTS + 1,),
+        ).fetchall()
+        self.event_limited = len(probe) > MAX_REPORT_EVENTS
+        total = min(len(probe), MAX_REPORT_EVENTS)
         since = (self.event_window_anchor - timedelta(days=90)).isoformat(timespec="seconds")
         by_day = {
             str(row["day"]): int(row["count"])
             for row in self.connection.execute(
-                """SELECT substr(started_at_utc, 1, 10) AS day, COUNT(*) AS count
-                     FROM anomaly_events WHERE started_at_utc >= ?
-                     GROUP BY day ORDER BY day DESC LIMIT 90""", (since,)
+                """SELECT day, COUNT(*) AS count FROM (
+                       SELECT substr(started_at_utc, 1, 10) AS day FROM anomaly_events
+                       WHERE started_at_utc >= ? ORDER BY started_at_utc DESC, id DESC LIMIT ?
+                   ) GROUP BY day ORDER BY day DESC LIMIT 90""", (since, MAX_REPORT_EVENTS)
             )
         }
         return total, dict(sorted(by_day.items()))
@@ -543,18 +578,32 @@ def _health_report_html(preview: dict[str, object]) -> str:
         f"<tr><th>{label}</th><td>{int(health['statuses'][key])}</td></tr>"
         for key, label in status_labels
     )
+    sample_range_label = (
+        f"最近最多 {int(preview['sampleLimit'])} 条中的 {int(preview['sampleCount'])} 条；"
+        f"样本总量至少 {int(preview['sampleTotal'])} 条"
+        if preview.get("sampleTotalAtLeast") else
+        f"{int(preview['sampleCount'])} / {int(preview['sampleTotal'])} 条"
+    )
+    event_limit_label = (
+        f"（状态仅统计最近 {MAX_REPORT_EVENTS} 条）"
+        if preview.get("candidateEventStatusesLimited") else ""
+    )
+    health_limit_label = (
+        f"（健康记录计数限最近 {MAX_REPORT_CASES} 条；问题计数限最近 {MAX_REPORT_NOTES} 条笔记）"
+        if health.get("totalAtLeast") or health.get("questionsWindowLimited") else ""
+    )
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>掌灯设备健康报告</title>
 <style>body{{font-family:Segoe UI,Microsoft YaHei,sans-serif;max-width:920px;margin:32px auto;padding:0 20px;color:#173041}}h1,h2{{color:#14666a}}table{{border-collapse:collapse;width:100%;margin:12px 0 24px}}th,td{{border:1px solid #cbd8dc;padding:8px;text-align:left}}.note{{background:#edf5f4;padding:12px;border-radius:8px}}small{{color:#526a73}}</style>
 </head><body><h1>设备健康报告</h1><p>生成时间（UTC）：{esc(preview['generatedAtUtc'])}</p>
 <p>{esc(preview['scope'])}</p><h2>历史范围</h2><p>{esc(preview['sampleRangeStart'])} 至 {esc(preview['sampleRangeEnd'])}；
-纳入 {int(preview['sampleCount'])} / {int(preview['sampleTotal'])} 条样本。</p>
+{esc(sample_range_label)}。</p>
 <h2>指标摘要</h2><table><thead><tr><th>指标</th><th>有效数量</th><th>缺失数量</th><th>有效值统计</th></tr></thead><tbody>{metric_rows}</tbody></table>
 <p>采样空档：{int(preview['gapCount'])} 处；最大 {esc(preview['largestGapSeconds'])} 秒。供电变化：{int(preview['powerChangeCount'])} 次。供电状态计数：插电 {int(preview['powerCounts']['plugged_in'])}，未插电 {int(preview['powerCounts']['unplugged'])}，未知 {int(preview['powerCounts']['unknown'])}。</p>
-<p>规则候选异常：{int(preview['candidateEventCount'])} 条；活动 {int(preview['candidateEventStatuses']['active'])}，已结束 {int(preview['candidateEventStatuses']['ended'])}，中断 {int(preview['candidateEventStatuses']['interrupted'])}。候选记录不是已确诊故障。</p>
+<p>规则候选异常：{int(preview['candidateEventCount'])} 条；活动 {int(preview['candidateEventStatuses']['active'])}，已结束 {int(preview['candidateEventStatuses']['ended'])}，中断 {int(preview['candidateEventStatuses']['interrupted'])}{esc(event_limit_label)}。候选记录不是已确诊故障。</p>
 <h2>设备档案来源</h2><table><thead><tr><th>事实类别</th><th>来源类型</th><th>记录时间 UTC</th></tr></thead><tbody>{fact_rows}</tbody></table>
 <h2>健康记录状态</h2><table><tbody>{status_rows}</tbody></table>
-<p>待确认问题 {int(health['pendingQuestions'])} 项；已确认问题 {int(health['confirmedQuestions'])} 项。</p>
+<p>最近最多 {MAX_REPORT_NOTES} 条笔记中的待确认问题 {int(health['pendingQuestions'])} 项、已确认问题 {int(health['confirmedQuestions'])} 项{esc(health_limit_label)}。</p>
 <p>记录来源分类：自动采集 {int(health['sources']['automatic'])} 项、人工记录 {int(health['sources']['manual'])} 项、推断记录 {int(health['sources']['inferred'])} 项。</p>
 <p class="note">{esc(preview['interpretation'])}</p><small>此文件为离线 HTML 汇总。未包含原始笔记、设备型号值、序列号、路径或日志；不会联网或自动打开。</small>
 </body></html>"""
