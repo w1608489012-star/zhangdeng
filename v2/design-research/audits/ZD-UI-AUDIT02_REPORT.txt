@@ -1,0 +1,143 @@
+掌灯 V2｜ZD-UI-AUDIT02 第二次独立设计审计报告
+
+审计编号：ZD-UI-AUDIT02
+审计日期：2026-11-25
+审计角色：独立产品设计、用户体验与技术可行性审计专家（Antigravity）
+当前唯一主原型：zhangdeng-v2-four-dimensional-v13.zip 内 zhangdeng-v2-four-dimensional-v13.html（SHA-256 3278F5BAD26A6B8EC670F039D896C1F63A68DB750AD2611DDF3FBF5BFD17AFF9）
+历史对照基线：V0.12、V0.5、V1.8 研究档案、ZD-UI-AUDIT01_REPORT
+任务红线：只读审计、证据核验、隔离分析；不修改正式仓库或 QML、不冻结、不施工。
+最终审计裁定：条件通过（76.0 / 100，较 AUDIT01 提升 +14.5 分） —— V0.13 已从早期概念稿显著演进为具备用户视觉与核心任务裁决条件的高成熟度研究样机，但因私有仓库源码核验仍 BLOCKED、Windows QML/DPI/真机性能仍 NOT_RUN、且本次在 V0.13 新发现 4 项 P1 与 6 项 P2 问题，仍不构成设计冻结或正式工程施工授权。
+
+1. 材料校验、脚本核验与工程基线
+1.1 压缩包与嵌套校验和全量核验（已核实事实）
+
+本次输入包 ZD-UI-AUDIT02-Antigravity.zip（8,805,207 字节，SHA-256 A941F5ED16C3433B4AAD06C4869822B8FCDA073D6438F26FEB3B695C1C539011）及内部两套版本包全部完成字节级 SHA-256 独立复算：
+
+校验清单	条目数	结果	说明
+外层 SHA256SUMS.txt	7	7/7 PASS	含 V1.8.docx、v12.zip、v13.zip、v05.zip、AUDIT01_REPORT.txt、TASK.md、README.md
+v12.zip 内 SHA256SUMS.txt	35	35/35 PASS	历史对照包完整无篡改
+v13.zip 内 SHA256SUMS.txt	40	40/40 PASS	含 v13.html、test_browser.py、test_consistency.py、4 份 JSON 结果、7 份文档及 22 张截图
+1.2 自动化脚本检查与复跑状态
+脚本代码审计（已核实事实）：逐行检查 v13/test_browser.py（109 行，22 组断言）与 v13/test_consistency.py（34 行，43 ID 键盘导航 + 双尺寸 50 次 Tab 弹窗焦锁 + 34 控件对比度抽测 + 跨模块返回反例）：
+均已移除旧版 /mnt/data/ 硬编码，改为相对路径 Path(__file__).resolve().parent 与 shutil.which 自动查找浏览器；
+test-results.json 与 test-results-v12-replay.json 均为 22/22 PASS；consistency-results-v12.json 明确记录了父版红例（workspace_favorite_then_unrelated_knowledge_stale_return: true），consistency-results.json 记录了 V0.13 转绿（false）且 page_errors: []；
+脚本局限发现：test_browser.py 未开启 reduced_motion='reduce' 且在 shortcut-edit.png 截图前未等待 160ms 弹窗入场动画结束，导致交付的 shortcut-edit.png 处于半透明叠影状态（见 N-P2-6）；test_consistency.py 的对比度抽测仅覆 5 页 34 个启用按钮/输入/下拉，未覆盖 .resume 渐变背景次文本等区域（见 N-P2-1）。
+本环境实时复跑状态：BLOCKED
+环境事实：本只读 Windows 沙箱未安装 Playwright / Node.js，Python 为微软商店占位桩（无访问权限），Chrome DevTools MCP 未连接，且沙箱策略禁止直接拉起独立 Chromium 子进程。
+审计口径：不虚构脚本复跑通过；本次所有结论均建立在 V0.12/V0.13 完整 HTML/CSS/JS 逐行源码比对 + 22 张交付实拍截图逐帧核查 + 全量 28 组色值精确 WCAG 2.2 数学复算 + 交付 JSON 日志交叉核验之上。
+1.3 工程基线核验状态（严格分列，不以旧充新）
+基线项	信息	独立审计状态	说明
+主设计方宣称最新基线	w1608489012-star/zhangdeng
+REALUSE11→12 ahead 2；REALUSE12→13 identical
+比较基线 284717a0d724bf0e2be1469887586e4675904b5d	BLOCKED	审计包明确不附带私有仓库源码或凭证，且本沙箱无私有 GitHub 访问权限。遵照红线，不索要令牌，不以早期本地历史快照冒充 284717a0... 核验。
+V1.8 宣称的 REALUSE12 工程事实	工作流隔离手动运行与技能模板联动、自动化派发仍阻断、Palette.qml 支持动态 themeMode/densityMode、43 ID 集合一致	UNVERIFIED（主设计方单边记录）	独立审计无权限直连源码复核 FeatureCatalog.js、Palette.qml、CoordinationPage.qml、SettingsPage.qml 及 PRODUCT_REALUSE12_REPORT.md，全部保持待源码对账。
+真实业务与原生 GUI	工作流自动化联动锁定；Windows 可见 GUI、DPI、读屏、长期性能	NOT_RUN / LOCKED	HTML 仅为离线内存设计样机，不代表真实执行或原生验收。
+2. AUDIT01 原 19 项问题逐项复审表（3 P0 / 8 P1 / 5 P2 / 3 P3）
+
+状态分类严格限定为：已修 / 部分修 / 未修 / 无法核验。
+
+原编号	原问题概述	复审状态	V0.13 独立核验依据与剩余缺口
+P0-1	私有源码基线与 43 项源码核验阻断	无法核验	主设计方单边核对至 REALUSE12/13（284717a0...），但独立审计源码访问依然 BLOCKED，且原始 43 项矩阵与全部权限/路由合同尚未完成逐项对账。
+P0-2	自动化 UNKNOWN 守卫漏洞与一键清除	部分修	原型侧已修：v13.html L57 在 unknown===true 时正确禁用触发/星期/日期/时间/动作/保存/单条授权与重新开启总开关，保留“关闭总开关”停止路径；只读核查 仅弹说明窗不再清除 UNKNOWN。缺口：真实后端 UNKNOWN 持久化与只读审计回读仍 NOT_RUN/BLOCKED。
+P0-3	具象角色躯干图形带来的第三方权益风险	部分修	原型侧显著缓解：v13.html L48 已移除 V0.5 的蓝躯干+白腹+红项圈+金铃铛角色剪影，替换为抽象几何口袋+工具卡片+星芒符号（pocket-symbol）并恢复原创灯火标（icons.lamp），成功保留用户认可的四次元蓝白红金氛围。说明：本审计不作法律侵权定性；具体 Steam 壁纸仍未确认，若未来对外分发仍需独立核实第三方素材/商标边界并由用户视觉裁决。
+P1-1	主原型滞后三轮，第 9 轮 5 项 P1 未修	已修	v13.html 已全面同步第 9–11 轮合同并修复全部 5 项第 9 轮反例（工作空间草稿与首页单源同步、自动化四触发器字段、命令面板首焦 #cmdq、文件无匹配文案+清筛选、浅色主按钮 #076ba8 达 5.71:1）。
+P1-2	控件边框对比度严重不达标（1.24:1）	部分修	引入 --control（浅 #70879b / 深 #7891a8），实算输入/下拉/次按钮边框对填充色达 3.73:1（浅）/ 4.47:1（深），34 项抽测启用控件文本最低 5.71:1。缺口：新发现浅色首页 .resume 渐变右侧次文 #5e7182 on #d9effe 仅 4.26:1（见 N-P2-1），且全站悬停/禁用/原生高对比度未全覆盖。
+P1-3	900×650 图文重叠、折叠栏无提示、#setnav 缺 aria-label	已修	home-900.png 证实口袋卡片改为网格布局无压字；.nav button 与 #setnav 均补齐 title 与 aria-label；14 路由双尺寸无横向溢出。（注：新引入的 h1 原生黑框焦点另列 N-P1-1；真实 DPI/读屏仍 NOT_RUN。）
+P1-4	Ctrl+K 键盘选单缺失与 43 项检索不足	部分修	首焦入框、支持 ArrowDown/Up/Enter、43 项英文 ID 仅键盘导航通过、双尺寸命令面板 50 次 Tab 不越界。缺口：尚未覆盖中文口语别名与对象级（工作空间/技能）直搜，且自定义 Shift+数字 快捷键存在 e.key 失配（见 N-P2-4）。
+P1-5	表单数据保护、输入稳定与跨模块返回	部分修	工作空间空名禁止保存、离页三选一守卫、恢复已保存版本、文件输入不覆盖及 Enter 搜索、以及 V0.12 工作空间→私人资料跨页残留均已修复。缺口：新发现对象收藏同页切/删对象后返回残留（N-P1-3）、自动化脏草稿无离页守卫/校验无字段报错/弹窗遮罩误触丢草稿（N-P1-4）。
+P1-6	权限授予确认边界退化	部分修	文件搜索/定位、自动化总开关/单条授权、资料正文读取、工作流授权/运行/审批均恢复独立二次确认弹窗。缺口：撤销正文同意 一键顺带清缓存违背“撤权与清缓存分离”合同（见 N-P1-2）；真实后端权限持久化未验。
+P1-7	设置/太阳图标撞脸、列位着色缺陷	已修	icons.settings 已替换为标准齿轮（L36），与 icons.sun 清晰区分；.tool 已改为按 data-kind 业务语义绑定图标底色（L3），收藏重排不跳色。（Fluent System Icons 正式引入与 MIT 声明留待 QML 阶段。）
+P1-8	Qt 6.8 样式策略与 Windows QML Spike	未修	遵守“不施工”纪律，QML Spike 合理保持 NOT_RUN；V1.8 指出已有动态 Palette.qml 可评估复用，但独立源码核验 BLOCKED，工程落地风险尚未实测解除。
+P2-1	界面泄露内部代号 FILE-CORE03	已修	文件页已改为“真实批量重命名暂未开放”。
+P2-2	英文眉题占位导致 1366×768 首页裁切	已修	已隐藏 .eyebrow、页头紧凑化，home-light.png / home-dark.png 首屏完整无底部裁切。
+P2-3	文件次级标签与 8 个模块占位深化	部分修	文件三标签及设备、应用、资料、技能、剪贴板、收藏、工作流、协调、设置均已建立代表性交互；但仍有 13+ 项受限视图待深化且导航通过≠业务覆盖。
+P2-4	密度切换无状态、美式 12 小时制时间	已修	设置页已拆为明确“舒适 / 紧凑”控制并显示当前状态，.compact 联动表格/导航/输入/列表；自动化时间改为 24 小时制输入。
+P2-5	文档版本漂移与脚本硬编码路径	部分修	V0.13 脚本路径已跨平台化；但 v13.html 侧栏底角仍写 V0.12 · 主题候选（见 N-P2-3），且 shortcut-edit.png 存在动画半帧竞态（见 N-P2-6）。
+P3-1	统一权限状态条组件	已修	全站已统一采用 .row.permission 状态条规范。
+P3-2	命令面板分组与对象级检索	未修	可选增强项；当前 43 项为单列平铺，尚未支持搜索具体工作空间/技能对象。
+P3-3	轻装饰强度开关	未修	可选增强项；合理延后至用户视觉裁决后评估。
+3. 重点反例复核与 43 项责任深度核查
+3.1 V0.12 → V0.13 核心跨页残留反例验证（已核实事实）
+V0.12 红例复现（源码 + 日志双重证实）：在 v12.html L184–187 中，对象收藏的“返回收藏来源”按钮判定条件为 ['workspace','knowledge'].includes(page)，且 goBase12 仅在离开这两个页面时才清除 lab12.back。因此，从收藏打开 object:workspace:1（workspace）后再跳转至无关的 personal-knowledge（属于 knowledge）时，旧返回按钮继续残留；consistency-results-v12.json L661 实证 "workspace_favorite_then_unrelated_knowledge_stale_return": true。
+V0.13 转绿验证（源码 + 日志双重证实）：v13.html L183–187 新增 lab12.backTarget = [page, activeId]，渲染条件收紧为 lab12.backTarget?.[0] === page && lab12.backTarget?.[1] === activeId，且 goBase12 在正常切离目标 (page, activeId) 时清除上下文（保留草稿拦截态）；consistency-results.json L685 实证返回 false。
+独立深挖新反例：如第 4 节 N-P1-3 所证，当从收藏打开 object:skill:1 后在同页 knowledge / personal-skills 内切换至另一技能或删除原技能时，因 lab12.backTarget 未绑定 objectId 且列表点击直接调用 render()，旧“返回收藏来源”按钮仍会错误残留。
+3.2 V0.13 43 项责任全量核查摘要（导航通过 ≠ 业务覆盖）
+
+经核查 responsibility（L31）、routes（L32）、groupFor（L59）、responsibility-navigation.json（43/43 PASS）及全部页面函数：
+
+责任分组（项数）	V0.13 代表性模拟深度	核心状态/安全/返回核查结论	源码对账状态
+工作台/导航/命令/快捷控制（4 项：home, navigation, quick-commands, quick-control）	首页同步、43 项目录、全键盘命令面板、快捷控制入口	导航闭环清晰；命令面板仅 43 项静态责任、未含对象检索	BLOCKED
+工作空间/收藏/剪贴板（5 项：workspace-*）	空间草稿离页守卫/版本递增/独立预览；对象+功能收藏排序/失效；剪贴板显式读取/快照竞态/离页作废	亮眼：剪贴板确认期再次核验快照 clipRevision 防竞态非常扎实；缺陷：对象收藏同页切对象返回残留（N-P1-3）	BLOCKED
+文件工具（3 项：files, file-task-details, file-rename-preview）	三标签恢复；搜索/定位双授权确认、输入稳定、空态、会话任务详情、前缀非法字符校验与离页作废预览	达标：真实重命名持续锁定，无内部代号泄漏；非完整 Windows 文件名冲突校验（已诚实标注）	BLOCKED
+设备监测（5 项：device-*, diagnostics, health-*）	显式开始/暂停/恢复采样、无后台定时器、趋势缺测留空、摘要生成、人工观察确认与候选异常分离	达标：未采样清晰展示 — 与原因，无虚假曲线或修复承诺	BLOCKED
+应用与窗口（5 项：running-windows*, skills-apps-tasks* 4 项）	显式读取应用/窗口替身、详情预览、真实启动/前台切换锁定、通用技能只读目录互跳	局限：skills-apps-tasks-tasks、running-windows-workspaces、skills-apps-tasks-skills 仍为受限提示视图，需后续对照源码深化	BLOCKED
+私人资料与个人技能（6 项：personal-*, skills-apps-tasks-skills）	闪记内存增改删；索引目录+正文双层授权；技能新建/复制/启停/版本绑定/生成工作流草稿	发现 P1 缺陷：撤销正文同意 一键自动清空缓存，违背“撤权与缓存清理分离核验”合同（N-P1-2）	BLOCKED
+自动化（5 项：automation-*）	四标签（含 空间计划 锁定提示）；四触发器字段、会话总开关/单条授权确认、UNKNOWN 全锁+保留停止	发现 P1 缺陷：ruleDirty 切页无草稿守卫、一次性/时间校验失败禁用保存但无字段报错（N-P1-4）；活动/运行记录 仍为空态占位	BLOCKED
+工作流（3 项：workflow*）	受限步骤添加/移除/排序+检查→审批→启动顺序校验、改配置撤权、人工审批批准/拒绝与空间版本复核、运行历史、来源技能绑定与失效保护	亮眼：来源技能精准绑定到具体已保存工作流而非最后访问态，自动化触发保持禁用；小缺陷：步骤弹窗“添加只读步骤”无按钮边框且步骤 1 裁切（N-P2-2）	BLOCKED
+任务协调与情境（5 项：coordination, insights, proactive-coordination, scenarios, scenario-editor）	协调/洞察/主动协调/目录诚实展示来源未接入；情境草稿三字段校验、取消确认、切页保留、保存与触发锁定	达标：严守非 AI、不造假计数、不解释执行底线	BLOCKED
+设置与快捷键（2 项：settings, settings-shortcut-editor）	浅深切换、舒适/紧凑双控、快捷键冲突/保留键校验与恢复默认（不删收藏/数据）	小缺陷：Shift+数字 快捷键受 DOM e.key 影响可能无法触发（N-P2-4）	BLOCKED
+
+关键结论：43 项责任在 V0.13 中已实现 100% 索引可达（较 V0.5 的 4 模块大幅跃升），但其中仍有 13+ 项属于受限提示/空态视图，且因源码 BLOCKED，索引导航 43/43 PASS 绝不等于 43 项业务功能与后端契约验收通过。
+
+4. 本次审计新发现问题清单（另独立编号 N-P1 / N-P2）
+新增 P1｜建议在进入用户正式裁决/定稿前修正（共 4 项）
+N-P1-1 页面切换强制聚焦 <h1> 产生全宽生硬默认黑框，破坏现代感与视觉层次
+位置：v13.html L2（:focus-visible 未含 h1）、L37（<h1 tabindex="-1">）、L41/L183–187（h1.focus()）；实拍证据：home-900.png、device.png、apps.png。
+证据：三张交付截图中，工作台、设备监测、应用与窗口 标题周围均出现横跨容器的粗黑锯齿默认焦点框。
+影响：每次鼠标点击导航切页都会闪现突兀黑框，严重削弱刚建立起来的精致桌面视觉质感。
+建议修正方式：增加 h1[tabindex="-1"]:focus { outline: none }（仅保留 :focus-visible 的细蓝轻轮廓或供读屏静默接管焦点），同时确保鼠标点击切页不触发刺眼黑框。
+验收条件：鼠标切页零突兀黑框；键盘导航切页焦点仍可落入主内容且不丢失键盘序。
+N-P1-2 私人资料“撤销正文同意”自动清空索引缓存，违背“撤权与清缓存分离”合同
+位置：v13.html L89（knowledgeUI，personal-knowledge-index）。
+证据：撤销目录搜索 仅置 ext.indexValid=false 而保留 ext.indexBuilt=true（提示缓存待独立清理）；但紧邻的 撤销正文同意 回调写为 ext.bodyConsent=false;ext.indexBuilt=false;ext.indexValid=false;extDone()，直接一键清除缓存。
+影响：与 V1.7 第 26 页安全合同（“撤权立即阻止访问；缓存清理必须独立核验，不能声称已阻止访问就已删除缓存”）及同页 撤销目录搜索 行为自相矛盾。
+建议修正方式：撤销正文同意 仅置 ext.bodyConsent=false; ext.indexValid=false;，保留 ext.indexBuilt 为 true 并展示“正文访问已阻止；模拟缓存尚未清理”，强制经 清理模拟缓存 独立确认清除。
+验收条件：撤销任一层权限后均立即阻止摘要查看，且缓存状态保持“待独立清理”直至用户显式执行清理并确认。
+N-P1-3 对象收藏“返回收藏来源”在同页切换或删除对象后仍然残留
+位置：v13.html L106（左侧技能列表点击）、L105（deleteSkill）、L183–187（lab12.backTarget）。
+证据：lab12.backTarget 仅记录 [page, activeId] 而未绑定具体对象 ID（如 skillId）。从收藏打开 object:skill:1 后，若在左侧列表点选另一技能或删除原技能并自动切换至其余技能，因未经过 go() 且 (page, activeId) 未变，返回收藏来源 按钮错误滞留在无关对象页面。
+建议修正方式：将 lab12.backTarget 扩展为 {page, activeId, objectKey}，在切换技能、删除技能或切离对象时比对当前对象键，不匹配即清除返回上下文。
+验收条件：从对象收藏进入后，切换至同页其他对象或删除原对象，“返回收藏来源”按钮立即消失。
+N-P1-4 自动化草稿缺离页守卫与字段校验提示，且弹窗编辑器遮罩误触直接丢草稿
+位置：v13.html L21（overlay onclick）、L41（go() 仅守卫 workspace）、L56–57（automation() validRule）。
+证据：① 自动化修改规则后 ruleDirty=true 但切页无守卫；② 一次性规则未填日期/填过去时间或输入非 HH:MM（如 9:00）时，“保存为停用规则”静默变灰且无任何字段级错误提示；③ 闪记/技能/工作流步骤/快捷键模态框点击外部遮罩或按 Esc 直接销毁未保存输入。
+建议修正方式：为自动化必填字段补齐贴近字段的校验提示；评估为自动化脏草稿及模态编辑脏态增加放弃确认或禁用点击遮罩误关。
+验收条件：自动化任一非法字段均有明确文字原因说明；编辑型弹窗点击空白遮罩不会静默丢失已键入内容。
+新增 P2｜需要进一步优化的问题（共 6 项）
+编号	位置	证据与问题	建议修正与验收条件
+N-P2-1	v13.html L6 & L14（.resume）	浅色模式 .resume 背景渐变右端为 --soft（#d9effe），其上次文本 --mut（#5e7182）实算对比度 4.2612:1 < 4.5:1（被 test_consistency.py 抽测漏掉）	加深浅色 --mut 至 #526575（对 #d9effe 可达 ≥5.0:1）或减淡 .resume 渐变终点色；复算全站次文 ≥4.5:1
+N-P2-2	v13.html L51/57/84/94/95/115/175；workflow-steps.png	7 处按钮（6 个弹窗 关闭 与 wfAdd“添加只读步骤”）漏写 class="secondary" 呈无边框裸字；workflow-steps.png 步骤 1 在 180px 滚窗顶部被裁切半行	补齐 .secondary 类统一按钮视觉；调整 #wfSteps 高度与默认滚动顶对齐，截图确认首项完整
+N-P2-3	v13.html L21；全部 V0.13 截图	侧栏左下角版本标注仍显示 <small>V0.12 · 主题候选</small>，与标题 V0.13 冲突	统一改为与交付版本一致的单一常量
+N-P2-4	v13.html L130–132	shortcutError 允许 Ctrl+Shift+[0-9]，但 eventChord 读 e.key（Windows 按 Shift+1 得 !），导致已保存的数字组合热键无法触发	在原型中限制仅允许字母或改用 e.code（Digit0–Digit9/KeyA–KeyZ），并在 Qt 阶段以 QKeySequence 原生校验为准
+N-P2-5	v13.html L60–187	7 层原型补丁叠加产生 3 段死代码与 go() 切离对象时的双重 render()，继续叠加易生隐蔽状态竞态	若继续迭代 V0.14，建议将补丁合并整理为清晰单层状态渲染函数（仅限原型，不动正式工程）
+N-P2-6	v13/shortcut-edit.png & test_browser.py L81	test_browser.py 未启用 reduced_motion='reduce' 且截图前未等 160ms 入场动画结束，导致 shortcut-edit.png 呈半透明叠影	测试脚本统一启用 reduced_motion='reduce' 或等待动画结束再截图，确保交付视觉证据清晰准确
+5. 评分变化对比与证据充分度（沿用 AUDIT01 同权 100 分制）
+
+可比较性说明：两次审计严格沿用相同 9 维 100 分权重，且坚持不因自动化测试数量增加自动加分。因本次在私有源码（BLOCKED）、实时浏览器复跑（BLOCKED）、用户视觉裁决与 Windows 原生 QML/DPI/性能（NOT_RUN）四项上仍无新增独立实测证据，相关维度严格设限、绝不虚报满分。
+
+维度	满分	AUDIT01 (V0.5)	AUDIT02 (V0.13)	变化	证据充分度	变化核心依据
+现代审美	15	9.5	11.5	+2.0	中（22 截图+CSS；DPI 未测）	去英文眉题、深蓝渐变侧栏、紧凑首屏零裁切、清晰控件边框与齿轮图标大幅提质；扣分因 h1 黑框、wfAdd 裸按钮与 .resume 次文 4.26:1
+主题与品牌辨识度	10	5.5	8.0	+2.5	中（壁纸未确认；用户未裁决）	既保留用户认可的蓝白红金四次元与口袋入口氛围，又去除了角色躯干剪影、回归原创“掌灯”标；扣分因壁纸未确认、版本标漏改及待用户裁决
+信息架构	15	10.5	12.0	+1.5	中（源码/用户效率未测）	首页右侧升级为“紧凑口袋搜索入口+本机可信状态”，全 14 路由建清晰页签、43 项全入目录；扣分因缺对象级检索、同页切对象返回残留
+交互体验	15	7.5	11.0	+3.5	中（源码+截图+日志；复跑阻断）	修复第 9 轮全部 4 项交互 P1、文件输入稳定、43 ID 键盘导航、V0.12 跨页残留及丰富核心交互；扣分因 h1 黑框、自动化草稿/校验与同页对象返回新反例
+功能责任覆盖	10	5.0	6.5	+1.5	低（私有源码 BLOCKED）	从 4 模块扩至全 14 路由实质样机与 43/43 索引可达；但因源码 BLOCKED 无法独立核对真实权限/路由、且 13+ 项仍为受限视图，严格限分
+安全与可信状态	15	11.5	13.0	+1.5	中高（后端实现 BLOCKED）	UNKNOWN 全锁+保留停止+不可模拟清除、二次授权确认、剪贴板快照竞态校验、工作流版本撤权与审批复核表现出色；扣分因 撤销正文同意 自动清缓存（N-P1-2）
+无障碍与个性化	5	2.0	3.5	+1.5	中（原生读屏/DPI NOT_RUN）	主按钮 5.71:1、控件边框 ≥3.73:1、折叠导航补齐名称/提示、50 次弹窗 Tab 锁焦、快捷键编辑与紧凑模式落地；扣分因 .resume 4.26:1 与 h1 焦点样式缺失
+技术可行性与性能	10	6.0	6.0	0.0	低（源码 BLOCKED；Spike NOT_RUN）	未开展 Windows QML Spike 且无法独立核验 REALUSE12 Palette.qml 动态能力，无新增原生性能/DPI 证据，严格维持原分
+研究及证据质量	5	4.0	4.5	+0.5	高	整改账本诚实、保留红绿例对照、脚本可移植且不擅自改分/销项；仅扣 0.5 分因 V0.12 底角漏改与 shortcut-edit.png 动画半帧
+合计	100	61.5	76.0	+14.5	中（受源码与真机边界约束）	真实设计质量显著跃升，同时严守未验证项不虚涨底线
+6. 仍需修正项与下一步收敛路径
+6.1 建议在交用户最终视觉裁决前完成（V0.14 轻量修补）
+消除 h1 强制聚焦黑框（N-P1-1）与补齐 7 处 .secondary 按钮类及 shortcut-edit.png 清晰重截（N-P2-2、N-P2-6）；
+修复 撤销正文同意 顺带清缓存漏洞（N-P1-2），与 撤销目录搜索 及安全合同保持严格一致；
+修复对象收藏同页切/删对象后“返回收藏来源”残留（N-P1-3），把 objectKey 纳入 backTarget；
+补齐自动化校验字段级错误提示与脏草稿保护（N-P1-4）；
+顺手修复浅色 .resume 次文对比度（N-P2-1）、侧栏底角版本号 V0.12→V0.14（N-P2-3）与 Shift+数字 热键键码逻辑（N-P2-4）。
+6.2 迈向设计冻结前不可绕过的四道外部证据门
+用户视觉与体验裁决：请用户基于四次元蓝天/星夜新视觉（原创灯火标 + 深蓝侧栏 + 抽象口袋入口）明确表态是否满意、是否仍需调整主题浓度或补充具体壁纸期望；
+解除 P0-1 独立源码阻断：在受控环境提供 284717a0...（或最新 HEAD）的只读快照，独立完成 FeatureCatalog.js、全部权限/路由合同及 Palette.qml 动态主题能力的逐项对账；
+补齐中文别名检索与剩余 13+ 受限视图深化设计；
+Windows 11 Qt 6.8 QML Spike（NOT_RUN）：实测 100%/125%/150% DPI、原生键盘/读屏、现有 Palette.qml 动态切换能力及真实冷启动/内存/延迟基线。
+7. 最终审计裁定
+独立裁定：条件通过（76.0 / 100）
+结论声明：V0.13 相比 V0.5 取得了实质性的视觉、主题、交互与安全合同进步，成功把“四次元蓝白红金主题氛围”与“专业本地桌面效率工具”结合到了较高水准；但在清零本次 N-P1-1–N-P1-4、完成用户最终视觉裁决、解除 P0-1 私有仓库独立源码核验阻断以及通过 Windows 11 QML Spike 之前，不得冻结设计，不构成任何工程施工授权。
