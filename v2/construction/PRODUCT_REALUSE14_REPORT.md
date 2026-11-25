@@ -83,3 +83,5 @@ REALUSE13 必要关联回归另行如实记录：`verify product_realuse13`（`2
 - REALUSE13 核对与关联回归：`ee01-20261125T112909466999Z-collect.log`、`...-summary.json`；`ee01-20261125T112021446219Z-collect.log`、`...-run.log`、`...-summary.json`。
 
 最终分支 Commit 与 Tree SHA：以提交后从 GitHub 重新读取的分支 HEAD 为准，详见交付消息。
+
+远端逐文件回读发现首次分块 Base64 上传的边界对齐错误；为避免错误内容保留，未将首次树作为最终交付。已以非强制更正提交 `1268996aa4a8cd91037666637deaceb6aa61d13b`（tree `27a07cc7563bda1df4a0426127bbce7b8a343ab9`）作为后续修正，28 个修改文件的 Git blob SHA 与本地原始字节逐项一致；远端递归 Tree 完整且未截断。本报告随后续文档提交更新；最终分支 HEAD 和 Tree 仍以本批提交后回读结果为准。
