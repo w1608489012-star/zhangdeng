@@ -38,6 +38,10 @@ Commands from repository root:
   python v2/tools/test_runner.py run product_realuse09
   python v2/tools/test_runner.py verify product_realuse10
   python v2/tools/test_runner.py run product_realuse10
+  python v2/tools/test_runner.py verify product_realuse11
+  python v2/tools/test_runner.py run product_realuse11
+  python v2/tools/test_runner.py verify product_realuse11
+  python v2/tools/test_runner.py run product_realuse11
 
 Caller-supplied pytest options, paths and shell commands are never accepted.
 """
@@ -66,10 +70,10 @@ CATALOG_PATH = TOOLS / "test_scopes.json"
 INVENTORY_PATH = TOOLS / "approved_nodes.json"
 PYTEST_CONFIG = TOOLS / "pytest-locked.ini"
 SAFETY_PLUGIN = "v2/app/evidence/knowledge_core02_test_safety.py"
-EXPECTED_CATALOG_SHA256 = "fd2e3b35f9e63a992015721ef0e30b99e6553b2b36e99bf89d8564956cfa469d"
+EXPECTED_CATALOG_SHA256 = "8e29c0ea05c29ab499696123437666264f63dbfb823d39c30ebaaf18800326c7"
 BASELINE_SHA = "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4"
-SCOPE_IDS = frozenset({"efficiency_smoke", "v2_full", "knowledge", "app_security", "v1_safe", "v09_safe", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10"})
-RUN_SCOPES = frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10"})
+SCOPE_IDS = frozenset({"efficiency_smoke", "v2_full", "knowledge", "app_security", "v1_safe", "v09_safe", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11"})
+RUN_SCOPES = frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01", "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04", "function_closure01", "function_closure02", "function_closure03", "function_closure04", "function_closure05", "product_realuse01", "product_realuse02", "product_realuse02_fix01", "product_realuse03", "product_realuse04", "product_realuse05", "product_realuse06", "product_realuse07", "product_realuse08", "product_realuse09", "product_realuse10", "product_realuse11"})
 FORBIDDEN_V1 = frozenset({
     "tests/test_sb005e_navigation.py::test_real_tk_navigation_returns_to_source_and_escape_keeps_parent_alive",
     "tests/test_sb005e_navigation.py::test_navigation_layout_adapts_and_keeps_full_selected_name_and_status",

@@ -14,6 +14,8 @@ Item {
     property string ruleName: ""
     property string ruleTrigger: "手动条件草稿"
     property string ruleCondition: ""
+    property string ruleSearch: ""
+    property string ruleCategory: "all"
     property string draftStatus: "规则服务未连接；当前内容仅为本地草稿。"
     property string pendingAuthorizationToken: ""
     property string pendingManualRunToken: ""
@@ -22,6 +24,33 @@ Item {
         if (["rules", "editor", "activity", "runs", "plan"].indexOf(value) < 0)
             return false
         selectedSection = value
+        return true
+    }
+    function scheduleDraftSummary() {
+        if (!automationBridge || automationBridge.draftTriggerType !== "schedule")
+            return "手动触发"
+        if (automationBridge.draftScheduleKind === "once")
+            return "一次性 · " + automationBridge.draftScheduleLocalDateTime + "（本机时间）"
+        if (automationBridge.draftScheduleKind === "daily")
+            return "每日 · " + automationBridge.draftScheduleLocalTime + "（本机时间）"
+        return "每周 · " + automationBridge.draftScheduleWeekdays + " · "
+            + automationBridge.draftScheduleLocalTime + "（本机时间；周一为 0）"
+    }
+    function ruleMatches(item) {
+        var categories = { manual: "手动", once: "一次性", daily: "每日", weekly: "每周" }
+        if (root.ruleCategory !== "all" && item.category !== categories[root.ruleCategory])
+            return false
+        var needle = root.ruleSearch.trim().toLocaleLowerCase()
+        return !needle || String(item.name).toLocaleLowerCase().indexOf(needle) >= 0
+            || String(item.description).toLocaleLowerCase().indexOf(needle) >= 0
+            || String(item.category).toLocaleLowerCase().indexOf(needle) >= 0
+    }
+    function copyRule(ruleId) {
+        if (!automationLabEnabled || automationBridge.unresolved || automationBridge.dirty)
+            return false
+        if (!automationBridge.copyRule(ruleId))
+            return false
+        root.selectSection("editor")
         return true
     }
     function validateDraft() {
@@ -64,24 +93,27 @@ Item {
         pendingAuthorizationToken = token
         ruleConfirmDialog.intentToken = token
         ruleConfirmDialog.intentKind = "authorization"
-        ruleConfirmDialog.previewSummary = enabled
-            ? (root.automationBridge.scheduleMode
-                ? (ruleAuthorization
-                    ? ("规则：“" + (root.automationBridge.selectedDetail ? root.automationBridge.selectedDetail.name : "未知规则")
-                        + "” · v" + root.automationBridge.selectedVersion
-                        + "\n本机计划时间：" + root.automationBridge.scheduleLocalDateTime
-                        + "\n本机时区：" + root.automationBridge.scheduleTimezone
-                        + "\n动作：" + (root.automationBridge.selectedDetail
-                            && root.automationBridge.selectedDetail.definition.action.type === "record_event"
-                            ? root.automationBridge.selectedDetail.definition.action.title + " · "
-                                + root.automationBridge.selectedDetail.definition.action.note
-                            : "隔离历史诊断摘要")
-                        + "\n授权后，到点将自动执行此本地动作，无需再次点击。仅限本次隔离数据库及程序运行期间。"
-                        + (root.automationBridge.scheduleOccurrenceWarning
-                            ? "\n" + root.automationBridge.scheduleOccurrenceWarning : ""))
-                    : "将仅开启自动化总开关，不会启用任何规则或立即执行。仍需单独选择并授权指定的一次性规则；授权后，到点将自动执行该本地动作。")
-                : "将明确启用自动化总开关或当前规则授权。启用总开关不会启用全部规则；启用规则不会自动触发。")
-            : "将按 V1 原有授权服务停用总开关或当前规则；排队项可能被跳过。不会启动新任务。"
+        var detail = root.automationBridge.selectedDetail
+        if (!enabled) {
+            ruleConfirmDialog.previewSummary = "将按 V1 原有授权服务停用总开关或当前规则；排队项可能被跳过。不会启动新任务。"
+        } else if (!root.automationBridge.scheduleMode) {
+            ruleConfirmDialog.previewSummary = "将明确启用自动化总开关或当前规则授权。启用总开关不会启用全部规则；手动运行仍须逐次预览和确认。"
+        } else if (!ruleAuthorization) {
+            ruleConfirmDialog.previewSummary = "将仅开启自动化总开关，不会启用任何规则或立即执行。每条规则仍须单独授权。"
+        } else if (detail && detail.definition.trigger.type === "schedule") {
+            ruleConfirmDialog.previewSummary = "规则：“" + detail.name + "” · v" + detail.version
+                + "\n触发条件：" + root.scheduleDraftSummary()
+                + "\n本机时区：" + root.automationBridge.scheduleTimezone
+                + "\n动作：" + (detail.definition.action.type === "record_event"
+                    ? detail.definition.action.title + " · " + detail.definition.action.note
+                    : "隔离历史诊断摘要")
+                + "\n授权后，规则会在本程序运行期间到点自动执行，无需再次点击。"
+                + (root.automationBridge.scheduleOccurrenceWarning
+                    ? "\n" + root.automationBridge.scheduleOccurrenceWarning : "")
+        } else {
+            ruleConfirmDialog.previewSummary = "规则：“" + (detail ? detail.name : "未知规则")
+                + "”当前为手动触发；不会由本机定时器自动执行。"
+        }
         ruleConfirmDialog.open()
     }
     function openManualRunPreview() {
@@ -132,8 +164,8 @@ Item {
                 Layout.leftMargin: Theme.Palette.pageMargin
                 Layout.rightMargin: Theme.Palette.pageMargin
                 warning: true
-                text: root.automationBridge.scheduleMode
-                    ? "一次性定时隔离实验：只允许本机单次日期时间和本地记录/隔离历史摘要。需分别授权总开关与规则；授权后到点将自动执行本地动作。仅程序运行期间监听，关闭期间错过的日程不补执行。无通知、文件操作、应用启动、联网或后台常驻。"
+                        text: root.automationBridge.scheduleMode
+                    ? "本机定时隔离实验：支持一次性、每日和每周规则，以及本地记录/隔离历史摘要。总开关与每条规则分别授权；授权后，到点将自动执行本地动作。仅掌灯运行期间检查，不提供关闭期间的后台调度或补执行。无通知、文件操作、应用启动、联网或后台常驻。"
                     : root.automationBridge.manualRunEnabled
                         ? "隔离手动执行实验：仅逐次手动触发已授权的本地记录或隔离历史摘要。没有定时器、设备监听器或后台消费者；不启动应用、操作文件、执行工作流或读取正式规则。"
                         : "隔离规则配置已接入。自动化总开关及规则保持关闭；这里只保存受限配置，不调度、不触发、不发送通知、不执行工作流或启动应用。"
@@ -197,7 +229,7 @@ Item {
                             }
                             Button {
                                 objectName: "automationStartNewRule"
-                                text: root.automationBridge.scheduleMode ? "新建一次性定时规则" : "新建禁用规则"
+                                text: root.automationBridge.scheduleMode ? "新建规则" : "新建禁用规则"
                                 enabled: !root.automationBridge.unresolved
                                 onClicked: {
                                     if (root.automationBridge.beginNewRule())
@@ -205,19 +237,40 @@ Item {
                                 }
                             }
                         }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            TextField {
+                                objectName: "automationRuleSearch"
+                                Layout.fillWidth: true
+                                placeholderText: "搜索规则名称或说明"
+                                text: root.ruleSearch
+                                onTextEdited: root.ruleSearch = text
+                            }
+                            ComboBox {
+                                objectName: "automationRuleCategory"
+                                model: ["全部", "手动", "一次性", "每日", "每周"]
+                                currentIndex: ["all", "manual", "once", "daily", "weekly"].indexOf(root.ruleCategory)
+                                onActivated: root.ruleCategory = ["all", "manual", "once", "daily", "weekly"][index]
+                            }
+                        }
                         Label {
                             Layout.fillWidth: true
-                            text: root.automationBridge.items.length
-                                ? "隔离配置（" + root.automationBridge.items.length + "）"
-                                : "当前没有已保存规则；空列表来自隔离数据库回读。"
+                            text: root.automationBridge.searchRules(root.ruleSearch, root.ruleCategory).length
+                                ? "隔离规则（显示 " + root.automationBridge.searchRules(root.ruleSearch, root.ruleCategory).length
+                                    + " / " + root.automationBridge.items.length + "）"
+                                : root.automationBridge.items.length
+                                    ? "没有符合当前搜索和分类的规则。"
+                                    : "当前没有已保存规则；空列表来自隔离数据库回读。"
                             color: Theme.Palette.textPrimary
                             wrapMode: Text.Wrap
                         }
                         Repeater {
+                            objectName: "automationRulesRepeater"
                             model: root.automationBridge.items
                             delegate: RowLayout {
                                 required property var modelData
                                 Layout.fillWidth: true
+                                visible: root.ruleMatches(modelData)
                                 Button {
                                     objectName: "automationRuleItem_" + modelData.ruleId
                                     Layout.fillWidth: true
@@ -241,6 +294,12 @@ Item {
                                         }
                                     }
                                 }
+                                Button {
+                                    objectName: "automationCopyRule"
+                                    text: "复制"
+                                    enabled: !root.automationBridge.unresolved && !root.automationBridge.dirty
+                                    onClicked: root.copyRule(modelData.ruleId)
+                                }
                             }
                         }
                         StatusNotice {
@@ -249,7 +308,7 @@ Item {
                             warning: true
                             text: "隔离自动化总开关：" + (root.automationBridge.globalEnabled
                                 ? (root.automationBridge.scheduleMode
-                                    ? "已明确开启；仍须单独授权一次性规则，授权后到点自动执行。"
+                                    ? "已明确开启；仍须单独授权每条定时规则，授权后到点自动执行。"
                                     : root.automationBridge.manualRunEnabled
                                         ? "已明确开启；仅允许逐次手动触发，不会自动调度。"
                                         : "异常开启；配置模式下新写入应被阻断。")
@@ -287,7 +346,7 @@ Item {
                                 Layout.fillWidth: true
                                 text: "本机时区：" + root.automationBridge.scheduleTimezone
                                     + "\n计划时间：" + (root.automationBridge.scheduleNextLocalTime || root.automationBridge.scheduleLocalDateTime)
-                                    + "\n仅当前程序运行期间监听；停机错过不补执行。"
+                                    + "\n仅当前程序运行期间检查；停机期间没有后台调度，错过后不补执行。"
                                 color: Theme.Palette.textSecondary
                                 wrapMode: Text.Wrap
                             }
@@ -435,14 +494,14 @@ Item {
                             Layout.fillWidth: true
                             title: "固定规则定义"
                             subtitle: root.automationBridge.scheduleMode
-                                ? "仅支持本机一次性日程；V1 负责到期识别、去重、准入、锁与本地动作。"
+                                ? "V1 负责手动、一次性、每日和每周触发的定义校验、日程去重、协调准入、执行锁与本地动作。"
                                 : root.automationBridge.manualRunEnabled
                                     ? "仅允许手动触发的本地记录或隔离历史摘要；不开放脚本、通知或外部动作。"
                                     : "手动触发 → 本地记录；没有自由表达式或可执行脚本。"
                             Label {
                                 Layout.fillWidth: true
                                 text: root.automationBridge.scheduleMode
-                                    ? "只允许 schedule/once、本机时间以及本地记录或隔离历史摘要。启用前必须确认：授权后，到点将自动执行本地动作；不会启动外部程序或操作文件。"
+                                    ? "仅支持手动、schedule/once、schedule/daily、schedule/weekly；动作限本地记录或隔离历史摘要。启用前会展示触发条件和动作，并明确告知授权后会在程序运行期间自动执行。不会启动外部程序或操作文件。"
                                     : root.automationBridge.manualRunEnabled
                                         ? "诊断摘要只使用隔离库中的本地历史，不是正式设备诊断。运行需分别授权总开关、规则，并在预览后再次手动确认。"
                                         : "定义只保存在临时数据库。单条规则禁用，自动化总开关关闭，不会调度或运行。"
@@ -450,18 +509,58 @@ Item {
                                 wrapMode: Text.Wrap
                             }
                         }
+                        ComboBox {
+                            objectName: "automationTriggerType"
+                            visible: root.automationBridge.scheduleMode
+                            Layout.fillWidth: true
+                            model: ["手动触发", "本机定时"]
+                            currentIndex: root.automationBridge.draftTriggerType === "schedule" ? 1 : 0
+                            onActivated: root.automationBridge.setDraftTriggerType(index === 0 ? "manual" : "schedule")
+                        }
+                        ComboBox {
+                            objectName: "automationScheduleKind"
+                            visible: root.automationBridge.scheduleMode
+                                && root.automationBridge.draftTriggerType === "schedule"
+                            Layout.fillWidth: true
+                            model: ["一次性", "每日", "每周"]
+                            currentIndex: ["once", "daily", "weekly"].indexOf(root.automationBridge.draftScheduleKind)
+                            onActivated: root.automationBridge.setDraftScheduleKind(["once", "daily", "weekly"][index])
+                        }
                         TextField {
                             objectName: "automationOnceScheduleDateTime"
                             visible: root.automationBridge.scheduleMode
+                                && root.automationBridge.draftTriggerType === "schedule"
+                                && root.automationBridge.draftScheduleKind === "once"
                             Layout.fillWidth: true
                             placeholderText: "YYYY-MM-DDTHH:MM（本机时间）"
                             text: root.automationBridge.draftScheduleLocalDateTime
                             onTextEdited: root.automationBridge.setDraftScheduleLocalDateTime(text)
                         }
+                        TextField {
+                            objectName: "automationScheduleLocalTime"
+                            visible: root.automationBridge.scheduleMode
+                                && root.automationBridge.draftTriggerType === "schedule"
+                                && root.automationBridge.draftScheduleKind !== "once"
+                            Layout.fillWidth: true
+                            placeholderText: "HH:MM（本机时间，24小时制）"
+                            text: root.automationBridge.draftScheduleLocalTime
+                            onTextEdited: root.automationBridge.setDraftScheduleLocalTime(text)
+                        }
+                        TextField {
+                            objectName: "automationScheduleWeekdays"
+                            visible: root.automationBridge.scheduleMode
+                                && root.automationBridge.draftTriggerType === "schedule"
+                                && root.automationBridge.draftScheduleKind === "weekly"
+                            Layout.fillWidth: true
+                            placeholderText: "星期序号，例如 0,2,4（周一为 0）"
+                            text: root.automationBridge.draftScheduleWeekdays
+                            onTextEdited: root.automationBridge.setDraftScheduleWeekdays(text)
+                        }
                         Label {
                             visible: root.automationBridge.scheduleMode
+                                && root.automationBridge.draftTriggerType === "schedule"
                             Layout.fillWidth: true
-                            text: "保存只建立禁用配置。总开关和规则分别授权后，本程序才会唤醒；V1 的20秒迟到宽限、错过状态和日程去重保持生效。"
+                            text: "保存只建立禁用配置。总开关与规则分别授权后，本程序才会唤醒；V1 的20秒迟到宽限、错过状态、时区换算和日程去重保持生效。"
                             color: Theme.Palette.textSecondary
                             wrapMode: Text.Wrap
                         }
@@ -670,14 +769,14 @@ Item {
                         + "”（v" + root.automationBridge.selectedVersion + "）。V1 会保留历史记录和审计；不会删除运行记录或执行动作。"
                     : "规则名称：“" + root.automationBridge.draftName + "”\n说明：" + root.automationBridge.draftDescription
                         + "\n定义：" + (root.automationBridge.scheduleMode
-                            ? "本机一次性日程 " + root.automationBridge.draftScheduleLocalDateTime + " → " + root.automationBridge.draftActionType
+                            ? root.scheduleDraftSummary() + " → " + root.automationBridge.draftActionType
                             : root.automationBridge.manualRunEnabled
                                 ? root.automationBridge.draftActionType : "手动触发 → 本地记录（固定）") + "\n版本："
                         + (root.automationBridge.selectedRuleId
                             ? "v" + root.automationBridge.selectedVersion + " → v" + (root.automationBridge.selectedVersion + 1)
                             : "新建 v1")
                         + (root.automationBridge.scheduleMode
-                            ? "\n此时只保存禁用规则配置；仍需分别明确授权总开关与规则。授权后，到点将自动执行本地动作。"
+                            ? "\n此时只保存禁用规则配置；仍需分别明确授权总开关与规则。定时规则获授权后，到点会在本程序运行期间自动执行本地动作。"
                             : root.automationBridge.manualRunEnabled
                                 ? "\n仅保存本次隔离规则配置，不会自动触发。"
                                 : "\n仅写入本次隔离 SQLite；总开关关闭、规则禁用，不创建运行、计划或通知。")

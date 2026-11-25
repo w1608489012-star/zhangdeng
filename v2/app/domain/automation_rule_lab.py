@@ -32,7 +32,8 @@ class AutomationRuleLabAdapter:
     )
 
     def __init__(self, tasks, store, *, manual_run_enabled: bool = False,
-                 once_schedule_enabled: bool = False) -> None:
+                 once_schedule_enabled: bool = False, schedule_mode_enabled: bool = False,
+                 schedule_execution_enabled: bool = False) -> None:
         from super_brain.automation_rules import AutomationRuleService
 
         if tasks is None or store is None or tasks.store is not store:
@@ -45,6 +46,10 @@ class AutomationRuleLabAdapter:
             raise ValueError("once_schedule_enabled requires the explicitly isolated automation execution service")
         self.manual_run_enabled = manual_run_enabled
         self.once_schedule_enabled = once_schedule_enabled
+        self.schedule_mode_enabled = bool(once_schedule_enabled or schedule_mode_enabled)
+        self.schedule_execution_enabled = bool(schedule_execution_enabled)
+        if self.schedule_execution_enabled and not manual_run_enabled:
+            raise ValueError("schedule execution requires the explicit local automation execution permit")
         if manual_run_enabled:
             from domain.automation_manual_execution import ManualAutomationRuleService
 
@@ -62,6 +67,11 @@ class AutomationRuleLabAdapter:
         self._draft_action_type = "record_event"
         self._draft_action_title = self.fixed_definition["action"]["title"]
         self._draft_action_content = self.fixed_definition["action"]["note"]
+        self._draft_trigger_type = "manual"
+        self._draft_schedule_kind = "once"
+        self._draft_schedule_local_time = "09:00"
+        self._draft_schedule_weekdays = [0]
+        self._draft_schedule_local_datetime = self._future_default_datetime()
         self._dirty = False
         self._generation = 0
         self._pending: dict[str, Any] | None = None
@@ -222,11 +232,16 @@ class AutomationRuleLabAdapter:
         if row is None or int(row["version"]) != self._selected_version:
             return None
         trigger = row["definition"].get("trigger", {})
-        trigger_label = (
-            "本机一次性 " + str(trigger.get("local_datetime", ""))
-            if trigger.get("type") == "schedule" and trigger.get("schedule_kind") == "once"
-            else "手动触发"
-        )
+        if trigger.get("type") == "schedule":
+            kind = str(trigger.get("schedule_kind", ""))
+            trigger_label = {
+                "once": "本机一次性 " + str(trigger.get("local_datetime", "")),
+                "daily": "每日 " + str(trigger.get("local_time", "")) + "（本机时间）",
+                "weekly": "每周 " + ",".join(str(x) for x in trigger.get("weekdays", []))
+                          + " · " + str(trigger.get("local_time", "")) + "（本机时间）",
+            }.get(kind, "定时触发（需复核）")
+        else:
+            trigger_label = "手动触发"
         return {
             "ruleId": self._selected_id,
             "name": str(row["name"]),
@@ -244,6 +259,8 @@ class AutomationRuleLabAdapter:
             return []
         result = []
         for row in self.service.list_rules():
+            trigger = row["definition"].get("trigger", {})
+            kind = str(trigger.get("schedule_kind", "manual"))
             result.append({
                 "ruleId": str(row["rule_id"]),
                 "shortId": str(row["rule_id"])[:8],
@@ -257,8 +274,54 @@ class AutomationRuleLabAdapter:
                     if bool(row["enabled"])
                     else "已停用"
                 ),
+                "category": {"once": "一次性", "daily": "每日", "weekly": "每周"}.get(
+                    kind, "手动" if trigger.get("type") == "manual" else "未识别"
+                ),
+                "trigger": deepcopy(trigger),
             })
         return result
+
+    def search_rules(self, query: str = "", category: str = "all") -> list[dict[str, Any]]:
+        """Filter the already bounded V1 rule list without issuing writes."""
+        if self._closed:
+            return []
+        needle = str(query or "").strip().casefold()
+        category = str(category or "all")
+        items = self.list_items()
+        if category not in {"all", "manual", "once", "daily", "weekly"}:
+            return []
+        return [item for item in items
+                if (category == "all" or item["category"] == {
+                    "manual": "手动", "once": "一次性", "daily": "每日", "weekly": "每周",
+                }[category])
+                and (not needle or needle in item["name"].casefold()
+                     or needle in item["description"].casefold()
+                     or needle in item["category"].casefold())]
+
+    def copy_rule(self, rule_id: str) -> bool:
+        """Start a disabled, unbound draft copy of one current rule."""
+        if self._closed or self.unresolved or self._pending or self._manual_pending or self._dirty:
+            self._status = "当前草稿、确认或未决操作未结束；没有复制规则。"
+            return False
+        try:
+            row = self.service.get_rule(str(rule_id))
+        except sqlite3.Error:
+            self._status = "规则读取失败；没有创建副本草稿。"
+            return False
+        if row is None:
+            self._status = "原规则已不存在或已删除；没有创建副本草稿。"
+            return False
+        self._generation += 1
+        self._selected_id = ""
+        self._selected_version = 0
+        self._saved_name = self._saved_description = ""
+        self._saved_definition = deepcopy(self.fixed_definition)
+        self._draft_name = (str(row["name"]) + " - 副本")[:100]
+        self._draft_description = str(row["description"])
+        self._load_draft_definition(deepcopy(row["definition"]))
+        self._dirty = True
+        self._status = "已载入副本草稿；保存后会创建一条默认停用且未经授权的新规则。"
+        return True
 
     def select_rule(self, rule_id: str) -> bool:
         if self._closed or self.unresolved or self._pending or self._dirty:
@@ -312,9 +375,81 @@ class AutomationRuleLabAdapter:
         self._draft_name = ""
         self._draft_description = ""
         self._dirty = False
-        self._status = ("新规则草稿：固定为本机一次性日程和获准本地动作，确认前不会写入。"
+        self._status = ("新规则草稿：确认后仅保存为禁用配置；日程与动作须在受控模式中另行授权。"
                         if self.once_schedule_enabled else
                         "新规则草稿：固定为手动触发和本地记录，确认前不会写入。")
+        return True
+
+    @staticmethod
+    def _future_default_datetime() -> str:
+        from datetime import datetime, timedelta
+        return (datetime.now() + timedelta(minutes=10)).replace(second=0, microsecond=0).strftime("%Y-%m-%dT%H:%M")
+
+    @property
+    def draft_trigger_type(self) -> str:
+        return self._draft_trigger_type
+
+    @property
+    def draft_schedule_kind(self) -> str:
+        return self._draft_schedule_kind
+
+    @property
+    def draft_schedule_local_time(self) -> str:
+        return self._draft_schedule_local_time
+
+    @property
+    def draft_schedule_weekdays(self) -> str:
+        return ",".join(str(day) for day in self._draft_schedule_weekdays)
+
+    @property
+    def draft_schedule_local_datetime(self) -> str:
+        return self._draft_schedule_local_datetime
+
+    def set_draft_trigger_type(self, value: str) -> bool:
+        if self._closed or self.unresolved or not self.schedule_mode_enabled:
+            return False
+        if value not in {"manual", "schedule"}:
+            self._status = "当前仅支持手动或本机定时触发；其他触发条件暂未接入。"
+            return False
+        self._draft_trigger_type = value
+        self._update_dirty()
+        return True
+
+    def set_draft_schedule_kind(self, value: str) -> bool:
+        if self._closed or self.unresolved or not self.schedule_mode_enabled:
+            return False
+        if value not in {"once", "daily", "weekly"}:
+            self._status = "仅支持一次性、每日或每周本机时间；未保存其他条件。"
+            return False
+        self._draft_schedule_kind = value
+        self._update_dirty()
+        return True
+
+    def set_draft_schedule_local_datetime(self, value: str) -> None:
+        if self._closed or self.unresolved or not self.schedule_mode_enabled:
+            return
+        self._draft_schedule_local_datetime = value if isinstance(value, str) else ""
+        self._update_dirty()
+
+    def set_draft_schedule_local_time(self, value: str) -> None:
+        if self._closed or self.unresolved or not self.schedule_mode_enabled:
+            return
+        self._draft_schedule_local_time = value if isinstance(value, str) else ""
+        self._update_dirty()
+
+    def set_draft_schedule_weekdays(self, value: str) -> bool:
+        if self._closed or self.unresolved or not self.schedule_mode_enabled:
+            return False
+        try:
+            weekdays = [int(part.strip()) for part in str(value).split(",") if part.strip()]
+        except (TypeError, ValueError):
+            self._status = "每周日期请使用 0 至 6 的逗号分隔数字；周一为 0。"
+            return False
+        if not weekdays or any(day < 0 or day > 6 for day in weekdays):
+            self._status = "每周日期必须是 0 至 6 的非空列表；周一为 0。"
+            return False
+        self._draft_schedule_weekdays = sorted(set(weekdays))
+        self._update_dirty()
         return True
 
     def set_draft_name(self, value: str) -> None:
@@ -330,7 +465,7 @@ class AutomationRuleLabAdapter:
         self._update_dirty()
 
     def set_draft_action_type(self, value: str) -> bool:
-        if self._closed or self.unresolved or not self.manual_run_enabled:
+        if self._closed or self.unresolved or not (self.manual_run_enabled or self.schedule_mode_enabled):
             return False
         if value not in {"record_event", "diagnostic_summary"}:
             self._status = "本实验仅允许本地记录和隔离历史摘要；已拒绝其他动作。"
@@ -346,13 +481,15 @@ class AutomationRuleLabAdapter:
         return True
 
     def set_draft_action_title(self, value: str) -> None:
-        if self._closed or self.unresolved or not self.manual_run_enabled or self._draft_action_type != "record_event":
+        if (self._closed or self.unresolved or not (self.manual_run_enabled or self.schedule_mode_enabled)
+                or self._draft_action_type != "record_event"):
             return
         self._draft_action_title = value if isinstance(value, str) else ""
         self._update_dirty()
 
     def set_draft_action_content(self, value: str) -> None:
-        if self._closed or self.unresolved or not self.manual_run_enabled or self._draft_action_type != "record_event":
+        if (self._closed or self.unresolved or not (self.manual_run_enabled or self.schedule_mode_enabled)
+                or self._draft_action_type != "record_event"):
             return
         self._draft_action_content = value if isinstance(value, str) else ""
         self._update_dirty()
@@ -397,15 +534,17 @@ class AutomationRuleLabAdapter:
         schedule_warning = ""
         try:
             definition = validate_definition(self._draft_definition(), self.store)
-            trigger_ok = (
-                definition["trigger"] == {"type": "manual"}
-                or (self.once_schedule_enabled and self._is_allowed_once_schedule(definition["trigger"]))
+            trigger = definition["trigger"]
+            trigger_ok = trigger == {"type": "manual"} or bool(
+                self.schedule_mode_enabled and trigger.get("type") == "schedule"
+                and trigger.get("schedule_kind") in {"once", "daily", "weekly"}
             )
             if (not trigger_ok
                     or definition["action"].get("type") not in {"record_event", "diagnostic_summary"}):
                 self._status = "当前实验仅支持已明确许可的触发方式和本地动作。"
                 return ""
-            if self.once_schedule_enabled:
+            if self.schedule_mode_enabled and trigger.get("type") == "schedule" \
+                    and trigger.get("schedule_kind") == "once":
                 _occurrence_key, due_epoch = self.service._once_occurrence(definition["trigger"])
                 if due_epoch is None:
                     from datetime import datetime
@@ -434,9 +573,11 @@ class AutomationRuleLabAdapter:
             "name": name, "description": description, "definition": definition,
             "before": before,
         }
-        self._status = ("请确认保存一次性本机日程。规则仍保持停用；授权前不会创建日程运行。"
+        self._status = ("请确认保存本机定时规则配置。规则保持停用；保存不会授权或创建运行。"
                         + schedule_warning
                         if self.once_schedule_enabled else
+                        "请确认保存规则配置。配置保持禁用；必须分别确认总开关与规则授权后才会触发。"
+                        if self.schedule_mode_enabled else
                         "请确认：仅保存本次隔离规则配置；不会自动调度或触发动作。"
                         if self.manual_run_enabled else
                         "请确认：仅在本次隔离数据库保存禁用规则配置；不启用、不调度、不执行。")
@@ -539,9 +680,13 @@ class AutomationRuleLabAdapter:
         except Exception:
             self._manual_status = "V1 拒绝了当前规则定义；没有变更授权。"
             return ""
-        trigger_ok = (
-            definition["trigger"] == {"type": "manual"}
-            or (self.once_schedule_enabled and self._is_allowed_once_schedule(definition["trigger"]))
+        trigger = definition["trigger"]
+        trigger_ok = bool(
+            (trigger == {"type": "manual"} and self.manual_run_enabled)
+            or (trigger.get("type") == "schedule" and self.once_schedule_enabled
+                and self._is_allowed_once_schedule(trigger))
+            or (trigger.get("type") == "schedule" and self.schedule_execution_enabled
+                and trigger.get("schedule_kind") in {"once", "daily", "weekly"})
         )
         if (not trigger_ok
                 or definition["action"].get("type") not in {"record_event", "diagnostic_summary"}):
@@ -1214,13 +1359,36 @@ class AutomationRuleLabAdapter:
 
     def _load_draft_definition(self, definition: dict[str, Any]) -> None:
         action = definition.get("action", {}) if isinstance(definition, dict) else {}
+        trigger = definition.get("trigger", {}) if isinstance(definition, dict) else {}
+        self._draft_trigger_type = str(trigger.get("type", "manual"))
+        self._draft_schedule_kind = str(trigger.get("schedule_kind", "once"))
+        self._draft_schedule_local_datetime = str(
+            trigger.get("local_datetime", self._future_default_datetime())
+        )
+        self._draft_schedule_local_time = str(trigger.get("local_time", "09:00"))
+        days = trigger.get("weekdays", [0])
+        self._draft_schedule_weekdays = sorted({int(x) for x in days if type(x) is int and 0 <= x <= 6}) or [0]
         self._draft_action_type = str(action.get("type", "record_event"))
         self._draft_action_title = str(action.get("title", "本地记录"))
         self._draft_action_content = str(action.get("note", ""))
 
     def _draft_definition(self) -> dict[str, Any]:
         definition = deepcopy(self._saved_definition)
-        definition["trigger"] = {"type": "manual"}
+        if self.schedule_mode_enabled and self._draft_trigger_type == "schedule":
+            if self._draft_schedule_kind == "once":
+                definition["trigger"] = {
+                    "type": "schedule", "schedule_kind": "once",
+                    "local_datetime": self._draft_schedule_local_datetime, "timezone": "local",
+                }
+            else:
+                definition["trigger"] = {
+                    "type": "schedule", "schedule_kind": self._draft_schedule_kind,
+                    "local_time": self._draft_schedule_local_time, "timezone": "local",
+                    **({"weekdays": list(self._draft_schedule_weekdays)}
+                       if self._draft_schedule_kind == "weekly" else {}),
+                }
+        else:
+            definition["trigger"] = {"type": "manual"}
         if self._draft_action_type == "record_event":
             definition["action"] = {
                 "type": "record_event", "title": self._draft_action_title,

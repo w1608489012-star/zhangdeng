@@ -69,6 +69,10 @@ class AutomationOnceScheduleLabAdapter(AutomationRuleLabAdapter):
         self._next_schedule_poll_seconds = 60
         self._draft_schedule_local_datetime = self._future_default()
         super().__init__(tasks, store, manual_run_enabled=True, once_schedule_enabled=True)
+        # This adapter's editor is specifically for a one-time schedule; do not
+        # expose a manual-trigger draft that hides the only supported time field.
+        self._draft_trigger_type = "schedule"
+        self._draft_schedule_kind = "once"
         self.service = OnceScheduleAutomationService(store, tasks)
         self._schedule_service: OnceScheduleAutomationService = self.service
         # A previously authorized local schedule has no durable V2 proof of the
@@ -99,7 +103,13 @@ class AutomationOnceScheduleLabAdapter(AutomationRuleLabAdapter):
 
     @property
     def schedule_mode_enabled(self) -> bool:
-        return True
+        return bool(getattr(self, "_schedule_mode_enabled", True))
+
+    @schedule_mode_enabled.setter
+    def schedule_mode_enabled(self, value: bool) -> None:
+        # Preserve AutomationRuleLabAdapter's initialization contract while
+        # keeping the explicit one-shot adapter's mode visible to its base.
+        self._schedule_mode_enabled = bool(value)
 
     @property
     def schedule_listener_active(self) -> bool:

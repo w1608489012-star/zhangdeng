@@ -65,6 +65,28 @@ class AutomationRuleBridge(QObject):
         return self._adapter.draft_schedule_local_datetime if self.scheduleMode else ""
 
     @Property(str, notify=changed)
+    def draftTriggerType(self) -> str:
+        return self._adapter.draft_trigger_type if self._adapter else "manual"
+
+    @Property(str, notify=changed)
+    def draftScheduleKind(self) -> str:
+        return self._adapter.draft_schedule_kind if self.scheduleMode else "once"
+
+    @Property(str, notify=changed)
+    def draftScheduleLocalTime(self) -> str:
+        return self._adapter.draft_schedule_local_time if self.scheduleMode else ""
+
+    @Property(str, notify=changed)
+    def draftScheduleWeekdays(self) -> str:
+        if not self.scheduleMode:
+            return ""
+        return self._adapter.draft_schedule_weekdays
+
+    @Property(str, notify=changed)
+    def scheduleLocalDateTime(self) -> str:
+        return self._adapter.draft_schedule_local_datetime if self.scheduleMode else ""
+
+    @Property(str, notify=changed)
     def scheduleTimezone(self) -> str:
         return self._adapter.schedule_timezone if self.scheduleMode else ""
 
@@ -253,6 +275,42 @@ class AutomationRuleBridge(QObject):
             self._adapter.set_draft_schedule_local_datetime(value)
         self.changed.emit()
 
+    @Slot(str, result=bool)
+    def setDraftTriggerType(self, value: str) -> bool:
+        ok = bool(self._adapter and self._adapter.set_draft_trigger_type(value))
+        self.changed.emit()
+        return ok
+
+    @Slot(str, result=bool)
+    def setDraftScheduleKind(self, value: str) -> bool:
+        ok = bool(self.scheduleMode and self._adapter.set_draft_schedule_kind(value))
+        self.changed.emit()
+        return ok
+
+    @Slot(str, result=bool)
+    def setDraftScheduleLocalTime(self, value: str) -> bool:
+        if not self.scheduleMode:
+            return False
+        self._adapter.set_draft_schedule_local_time(value)
+        self.changed.emit()
+        return True
+
+    @Slot(str, result=bool)
+    def setDraftScheduleWeekdays(self, value: str) -> bool:
+        ok = bool(self.scheduleMode and self._adapter.set_draft_schedule_weekdays(value))
+        self.changed.emit()
+        return ok
+
+    @Slot(str, str, result="QVariantList")
+    def searchRules(self, query: str, category: str) -> list[dict]:
+        return self._adapter.search_rules(query, category) if self._adapter else []
+
+    @Slot(str, result=bool)
+    def copyRule(self, rule_id: str) -> bool:
+        ok = bool(self._adapter and self._adapter.copy_rule(rule_id))
+        self.changed.emit()
+        return ok
+
     @Slot(bool, result=str)
     def prepareGlobalToggle(self, enabled: bool) -> str:
         token = self._adapter.prepare_global_toggle(enabled) if self._adapter else ""
@@ -359,10 +417,7 @@ class AutomationRuleBridge(QObject):
 
     @Slot(result=bool)
     def reviewUnresolved(self) -> bool:
-        if self.scheduleMode and self._adapter.unresolved:
-            ok = bool(self._adapter.review_schedule_unknown_readonly())
-        else:
-            ok = bool(self._adapter and self._adapter.review_unresolved())
+        ok = bool(self._adapter and self._adapter.review_unresolved())
         self.changed.emit()
         return ok
 

@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261125T040208806520Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "BLOCKED: exported source directory has no .git metadata",
+  "action": "verify",
+  "scope": "efficiency_smoke",
+  "status": "VERIFIED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": null,
+  "counts": {},
+  "collected_node_count": 15,
+  "durations_seconds": {
+    "collection": 0.906
+  },
+  "exit_code": 0,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_knowledge_core02_safety.py::test_unknown_python_c_and_shell_child_are_denied_without_execution",
+      "v2/app/tests/test_knowledge_core02_safety.py::test_trusted_helper_requires_exact_path_hash_cwd_and_environment",
+      "v2/tools/tests/test_test_runner.py::test_unknown_scope_and_arbitrary_cli_arguments_are_rejected",
+      "v2/tools/tests/test_test_runner.py::test_static_only_scope_cannot_be_run",
+      "v2/tools/tests/test_test_runner.py::test_forbidden_tk_base_and_parameterized_nodes_are_rejected",
+      "v2/tools/tests/test_test_runner.py::test_unapproved_file_is_rejected_even_if_node_is_in_expected_list",
+      "v2/tools/tests/test_test_runner.py::test_parameterized_inventory_count_and_duplicates_are_checked",
+      "v2/tools/tests/test_test_runner.py::test_missing_or_tampered_manifest_is_rejected_before_use",
+      "v2/tools/tests/test_test_runner.py::test_runner_blocks_forbidden_collected_node_before_pytest",
+      "v2/tools/tests/test_test_runner.py::test_safety_plugin_digest_mismatch_is_rejected_without_execution",
+      "v2/tools/tests/test_test_runner.py::test_trusted_v09_script_hash_mismatch_is_rejected",
+      "v2/tools/tests/test_test_runner.py::test_child_environment_rejects_qt_pytest_and_import_path_injection",
+      "v2/tools/tests/test_test_runner.py::test_failure_skip_counts_and_exit_code_are_preserved",
+      "v2/tools/tests/test_test_runner.py::test_collection_or_missing_dependency_never_becomes_pass",
+      "v2/tools/tests/test_test_runner.py::test_missing_dependency_is_a_preflight_block"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_knowledge_core02_safety.py": "053ea1f259facd30b5483b4b83bb990fded34aaa0578c55cf2ee48380439251a",
+      "v2/tools/tests/test_test_runner.py": "f439e0d98af810e7e55ada98af0049e462e660bd748503125527cc22b3bf5696"
+    },
+    "safety_plugin_sha256": "fed80d0487a43129692008203b9562d3e92f5891e310ae9d18ef56a599f9a496",
+    "runner_sha256_canonical": "96664862e46128054f2aa176334ebfa594bf506ba045ed4a394336be828d8339"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261125T040208806520Z-collect.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0
+}

@@ -23,7 +23,7 @@ def test_static_only_scope_cannot_be_run():
         runner.select_scope(catalog, "v2_full", "run")
 
 
-def test_skill_core01_is_the_only_newly_authorized_named_scope():
+def test_named_scope_allowlist_keeps_all_static_ranges_closed():
     """Keep the explicit approved scope set and all static ranges closed."""
     approved = frozenset({"efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01",
                           "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04",
@@ -31,7 +31,8 @@ def test_skill_core01_is_the_only_newly_authorized_named_scope():
                           "function_closure04", "function_closure05", "product_realuse01",
                           "product_realuse02", "product_realuse02_fix01", "product_realuse03",
                           "product_realuse04", "product_realuse05", "product_realuse06",
-                          "product_realuse07", "product_realuse08", "product_realuse09"})
+                          "product_realuse07", "product_realuse08", "product_realuse09",
+                          "product_realuse10", "product_realuse11"})
     assert runner.RUN_SCOPES == approved
     assert runner.SCOPE_IDS == approved | frozenset({"v2_full", "knowledge", "app_security", "v1_safe", "v09_safe"})
     for scope in approved:

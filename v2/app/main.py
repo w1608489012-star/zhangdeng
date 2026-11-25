@@ -40,13 +40,14 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
                          workflow_manual_run_lab: bool = False,
                          automation_manual_run_lab: bool = False,
                          automation_once_schedule_lab: bool = False,
+                         automation_schedule_lab: bool = False,
                          workspace_execution_lab: bool = False,
                          workspace_user_app_lab: bool = False,
                          persistent_app_workspace_lab: bool = False,
                          personal_skill_lab: bool = False,
                          window_management_lab: bool = False) -> SessionMode:
     """Describe the actual services selected by the application entry flags."""
-    if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab or skill_lab or automation_lab or workflow_lab or workflow_manual_run_lab or automation_manual_run_lab or automation_once_schedule_lab or workspace_execution_lab or workspace_user_app_lab or persistent_app_workspace_lab or window_management_lab) and not isolated_db:
+    if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab or skill_lab or automation_lab or workflow_lab or workflow_manual_run_lab or automation_manual_run_lab or automation_once_schedule_lab or automation_schedule_lab or workspace_execution_lab or workspace_user_app_lab or persistent_app_workspace_lab or window_management_lab) and not isolated_db:
         raise ValueError("lab modes require the isolated workspace database")
     if app_execution_lab and not app_lab:
         raise ValueError("app-execution-lab requires --dev-app-lab")
@@ -56,6 +57,11 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
         raise ValueError("automation-manual-run-lab requires --dev-automation-lab")
     if automation_once_schedule_lab and not (automation_lab and automation_manual_run_lab):
         raise ValueError("automation-once-schedule requires --dev-automation-lab and --dev-automation-manual-run")
+    if automation_schedule_lab and not (automation_lab and automation_manual_run_lab
+            and workspace_user_app_lab and persistent_app_workspace_lab):
+        raise ValueError("automation-schedule requires the persistent V2 session, automation-lab and automation-manual-run")
+    if automation_schedule_lab and automation_once_schedule_lab:
+        raise ValueError("automation-schedule and automation-once-schedule are mutually exclusive")
     if persistent_app_workspace_lab and not workspace_user_app_lab:
         raise ValueError("persistent-app-workspace requires --dev-workspace-user-app-lab")
     if window_management_lab and not (workspace_user_app_lab and persistent_app_workspace_lab):
@@ -65,8 +71,13 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
     persistent_device_session = bool(
         device_lab and workspace_user_app_lab and persistent_app_workspace_lab
     )
+    persistent_automation_session = bool(
+        automation_lab and workspace_user_app_lab and persistent_app_workspace_lab
+    )
+    if automation_once_schedule_lab and persistent_automation_session:
+        raise ValueError("automation-once-schedule is a standalone mode; use --dev-automation-schedule in the persistent session")
     workspace_labs = (bool(plan_lab), bool(file_lab), bool(device_lab and not persistent_device_session), bool(app_lab), bool(window_lab),
-                      bool(skill_lab), bool(automation_lab), bool(workflow_lab),
+                      bool(skill_lab), bool(automation_lab and not persistent_automation_session), bool(workflow_lab),
                       bool(workspace_execution_lab), bool(workspace_user_app_lab))
     persistent_knowledge_session = bool(
         knowledge_lab and workspace_user_app_lab and persistent_app_workspace_lab
@@ -84,6 +95,8 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
     if automation_lab:
         if automation_once_schedule_lab:
             return "isolated_automation_once_schedule_lab"
+        if persistent_automation_session:
+            return "isolated_persistent_app_workspace"
         if automation_manual_run_lab:
             return "isolated_automation_manual_run_lab"
         return "isolated_automationlab"
@@ -188,6 +201,7 @@ def main() -> int:
     parser.add_argument("--dev-automation-lab", action="store_true", help="enable isolated disabled-rule configuration; requires --dev-isolated-db and excludes every other lab")
     parser.add_argument("--dev-automation-manual-run", action="store_true", help="enable explicitly confirmed V1 manual runs of approved local actions; requires --dev-isolated-db and --dev-automation-lab")
     parser.add_argument("--dev-automation-once-schedule", action="store_true", help="enable one authorized local one-time schedule while this isolated application session is running; requires isolated-db, automation-lab and automation-manual-run")
+    parser.add_argument("--dev-automation-schedule", action="store_true", help="enable explicitly authorized local once/daily/weekly rules in the REALUSE04 persistent V2 session; requires isolated-db, workspace-user-app-lab, app-workspace-persistent, automation-lab and automation-manual-run")
     parser.add_argument("--dev-workflow-lab", action="store_true", help="enable isolated disabled workflow configuration; requires --dev-isolated-db and excludes every other lab")
     parser.add_argument("--dev-workflow-manual-run", action="store_true", help="enable explicitly confirmed V1 manual runs of approved local steps; requires --dev-isolated-db and --dev-workflow-lab")
     options, qt_args = parser.parse_known_args(sys.argv[1:])
@@ -228,6 +242,14 @@ def main() -> int:
         parser.error("--dev-automation-manual-run requires --dev-isolated-db and --dev-automation-lab")
     if options.dev_automation_once_schedule and (not options.dev_isolated_db or not options.dev_automation_lab or not options.dev_automation_manual_run):
         parser.error("--dev-automation-once-schedule requires --dev-isolated-db, --dev-automation-lab and --dev-automation-manual-run")
+    if options.dev_automation_schedule and not (
+            options.dev_isolated_db and options.dev_automation_lab and options.dev_automation_manual_run
+            and options.dev_workspace_user_app_lab and options.dev_app_workspace_persistent):
+        parser.error("--dev-automation-schedule requires the isolated persistent workspace session, automation-lab and automation-manual-run")
+    if options.dev_automation_schedule and options.dev_automation_once_schedule:
+        parser.error("--dev-automation-schedule and --dev-automation-once-schedule are mutually exclusive")
+    if options.dev_automation_once_schedule and options.dev_app_workspace_persistent:
+        parser.error("--dev-automation-once-schedule is standalone; use --dev-automation-schedule in the persistent session")
     if options.dev_workflow_lab and not options.dev_isolated_db:
         parser.error("--dev-workflow-lab requires --dev-isolated-db")
     if options.dev_workflow_manual_run and not options.dev_workflow_lab:
@@ -238,10 +260,13 @@ def main() -> int:
     persistent_device_session = bool(
         options.dev_device_lab and options.dev_workspace_user_app_lab and options.dev_app_workspace_persistent
     )
+    persistent_automation_session = bool(
+        options.dev_automation_lab and options.dev_workspace_user_app_lab and options.dev_app_workspace_persistent
+    )
     exclusive_labs = (bool(options.dev_file_lab), bool(options.dev_plan_lab),
                       bool(options.dev_device_lab and not persistent_device_session),
                       bool(options.dev_app_lab), bool(options.dev_window_lab), bool(options.dev_skill_lab),
-                      bool(options.dev_automation_lab), bool(options.dev_workflow_lab),
+                      bool(options.dev_automation_lab and not persistent_automation_session), bool(options.dev_workflow_lab),
                       bool(options.dev_workspace_execution_lab), bool(options.dev_workspace_user_app_lab))
     if sum(exclusive_labs) > 1 or (options.dev_knowledge_lab and sum(exclusive_labs) and not persistent_knowledge_session):
         parser.error("--dev-workspace-execution-lab and every other experiment mode are mutually exclusive")
@@ -258,6 +283,7 @@ def main() -> int:
         automation_lab=options.dev_automation_lab,
         automation_manual_run_lab=options.dev_automation_manual_run,
         automation_once_schedule_lab=options.dev_automation_once_schedule,
+        automation_schedule_lab=options.dev_automation_schedule,
         workflow_lab=options.dev_workflow_lab,
         workflow_manual_run_lab=options.dev_workflow_manual_run,
         workspace_execution_lab=options.dev_workspace_execution_lab,
@@ -348,6 +374,14 @@ def main() -> int:
                 automation_adapter = AutomationOnceScheduleLabAdapter(
                     workspace_core.tasks, workspace_core.tasks.store,
                     database_path=workspace_core.isolated_database_path,
+                )
+            elif persistent_automation_session:
+                from domain.automation_persistent_lab import PersistentAutomationRuleLabAdapter
+                automation_adapter = PersistentAutomationRuleLabAdapter(
+                    workspace_core.tasks, workspace_core.tasks.store,
+                    database_path=workspace_core.isolated_database_path,
+                    manual_run_enabled=options.dev_automation_manual_run,
+                    schedule_execution_enabled=options.dev_automation_schedule,
                 )
             else:
                 from domain.automation_rule_lab import AutomationRuleLabAdapter
