@@ -83,7 +83,7 @@ RED 与 GREEN 的完整原始日志及 JSON 摘要均随分支保存。中间曾
 ## 未完成与边界
 
 - REALUSE13/14 的程序回归已通过，但没有执行 Windows 可见 GUI、DPI、鼠标/键盘验收。
-- 远端源码一致性只有在本报告提交后从 GitHub 最终 Tree 回读逐文件核实才完成；若回读 SHA 不符，结果保持 BLOCKED，不以本地测试替代。
+- 远端回读：实施提交 `d05988c83845974390fc4b5ac4d9311265afd673` 的 Tree `787071638456eda103f4c51ca38e9e4dae175c7f` 已从 GitHub 按提交 SHA 回读。改动的 7 个源码/测试/清单文件、报告、来源清单及最终 REALUSE13/14 原始摘要与运行日志均与上传 Blob SHA 一致；未修改的 `approved_nodes.json` 远端 Blob 为父版 `24de3a29a93ee6c26e09c3d4fb437450a6020817`。因此最终源码回读：PASS。
 - 其他自动化/工作流长期验收债务仍按既有台账保留；本批没有扩展或销账功能。
 - V1 `src/`、`main` 与旧 V1 测试未修改；未访问正式用户数据、未做真实外部执行。
 
@@ -91,4 +91,4 @@ RED 与 GREEN 的完整原始日志及 JSON 摘要均随分支保存。中间曾
 
 父 Commit/Tree：`d2235ab37ae18892818e9f1ffa66655ecfb1aa48` / `0ea852620a32ba0759f95be104e3e778f865fe29`。
 
-最终独立分支：`v2-product-realuse14-fix01`。本目录缺少 `.git`，以 GitHub API 创建提交并更新该分支（非强制；期望头 SHA 为上述父 Commit）；这不是原生 Git push。最终 Commit、Tree SHA 和 GitHub 逐文件回读结果在完成 API 提交后记录于交付消息。
+最终独立分支：`v2-product-realuse14-fix01`。实施提交：`d05988c83845974390fc4b5ac4d9311265afd673`，Tree：`787071638456eda103f4c51ca38e9e4dae175c7f`；远端源码与证据文件回读均匹配。为将回读结果写入本报告，分支随后会有一个仅更新报告的非强制提交；最终分支 HEAD 与 Tree SHA 在交付消息给出。本目录缺少 `.git`，提交和 ref 更新由 GitHub API 完成，不是原生 Git commit/push。
