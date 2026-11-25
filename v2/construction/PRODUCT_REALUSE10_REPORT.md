@@ -17,7 +17,7 @@
 
 ### 收藏与常用入口
 
-- 新增 V2 独立 `favorites.json` 存储，位于 `%LOCALAPPDATA%\\ZhangdengV2-Lab\\` 下；使用有界读取、原子替换和模式版本校验。
+- 新增 V2 独立 `favorites.json` 存储，位于 `%LOCALAPPDATA%\ZhangdengV2-Lab\` 下；使用有界读取、原子替换和模式版本校验。
 - 只保存入口类型、目标稳定身份和显示名称，不保存权限、任务、审计或私人内容。存储与主业务 SQLite、私人资料数据库分离；该功能不授予或扩大目标权限。
 - 支持添加、重复项阻止、改名、排序、移除、重启读取及失效目标提示。工作空间和技能目标先由 Python 侧重新核验；QML 只接触临时不透明 token，不接收完整身份 ID。
 - 首页与常用入口页面共用此状态。收藏对象失效时不能通过收藏动作恢复其权限或执行资格。
@@ -60,7 +60,7 @@
 - GREEN 专项核验与执行：`v2/tools/evidence/ee01-20261125T015446361697Z-*`、`ee01-20261125T015454870086Z-*`
 - GREEN 相关回归：`v2/tools/evidence/ee01-20261125T015457852964Z-*`、`ee01-20261125T015501122912Z-*`、`ee01-20261125T015505234730Z-*`、`ee01-20261125T015509668207Z-*`
 
-上述日志中的 Python 路径使用 `<ISOLATED_PYTHON>`，临时测试路径使用 `<TEST_TEMP>`；未包含用户剪贴板或私人资料内容。最终专项摘要记录运行源码 SHA-256、测试清单与运行器哈希。新清单 SHA-256：`fd2e3b35f9e63a992015721ef0e30b99e6553b2b36e99bf89d8564956cfa469d`；安全运行器规范化 SHA-256：`b61887a1c867b8ebb13cf24e8fe6255b713983f673ed277e132c44f3f937f5bb`。
+上述日志中的 Python 路径使用 `<ISOLATED_PYTHON>`，临时测试路径使用 `<TEST_TEMP>`；未包含用户剪贴板或私人资料内容。最终专项摘要记录运行源码 SHA-256、测试清单与运行器哈希。`v2/tools/test_scopes.json` SHA-256：`fd2e3b35f9e63a992015721ef0e30b99e6553b2b36e99bf89d8564956cfa469d`；`v2/tools/approved_nodes.json` SHA-256：`6ca4225ebd9f01bff2b0270b0a0a00f3930258b054fc13aa59cf72b0ef442956`；安全运行器规范化 SHA-256：`b61887a1c867b8ebb13cf24e8fe6255b713983f673ed277e132c44f3f937f5bb`。
 
 `compileall -q v2/app` 通过。相关 V2 Python 源码空白检查未发现行尾空格。原生 `git diff --check` 与 Git 工作树状态检查为 **BLOCKED**：交付工作区没有 `.git` 元数据；之前原生远端获取也因网络 DNS 环境失败。本次远端变更通过 GitHub Git Data API 创建提交和条件更新分支引用，不能称为原生 Git push。
 
@@ -98,4 +98,5 @@
 - V1 保持冻结；V03B 仍为 **UNRESOLVED**；FILE-CORE03 仍为 **LOCKED**。
 
 完成后停止本批工作，不合并、不发布、不启动下一批。
+
 
