@@ -83,6 +83,6 @@
 
 ## Git 交付身份
 
-本地源代码目录为 GitHub 导出副本，没有 `.git`，故原生 Git checkout/status/diff/push 均为 **BLOCKED**。远端分支在施工前为指定父 Commit/Tree。本批通过 GitHub Git Data API 在指定独立分支上创建父提交受保护的提交，并在完成后重新读取分支、Commit、Tree 与关键 Blob；该方式不是原生 `git push`。最终 Commit、Tree 与远端读取核验结果由交付消息给出。
+本地源代码目录为 GitHub 导出副本，没有 `.git`，故原生 Git checkout/status/diff/push 均为 **BLOCKED**。远端分支在施工前为指定父 Commit/Tree。源码、测试、覆盖台账、报告初版及证据提交为 Commit `281d29357a47c6083a482a83aee944e8032bc81e`，Tree `ccb8d1d47c16bc9280bee2807e109aa67afd6530`，父 Commit 为指定基线 `94df6df52c29047e7e8ad207236a66b55b0b7119`。本批通过 GitHub Git Data API 创建提交并按预期父 SHA 更新分支；这不是原生 `git push`。为记录此身份而产生的报告补记提交仅改报告，最终分支 HEAD/Tree 在交付消息中给出。
 
 回退锚点：父 Commit `94df6df52c29047e7e8ad207236a66b55b0b7119`。不合并、不发布。
