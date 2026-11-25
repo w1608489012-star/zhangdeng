@@ -97,4 +97,405 @@ class ScenarioInsightLabAdapter:
         )
         self.insight_service = LocalInsightService(self.database_path, insight_config, now=now)
         self._last_recommendations: dict[str, Any] = {}
-        self._last_s
+        self._last_snapshot: dict[str, Any] = self._empty_snapshot("尚未读取本地状态；未知不表示没有待处理事项。")
+        self._last_insights: dict[str, Any] = self._empty_insights()
+        self.last_refresh_ms = 0.0
+
+    @property
+    def enabled(self) -> bool:
+        return not self._closed
+
+    @property
+    def status(self) -> str:
+        return str(self._last_snapshot.get("status", "状态未知"))
+
+    @property
+    def home_summary(self) -> str:
+        if self._closed:
+            return "当前会话已关闭；没有读取协调与洞察数据。"
+        snapshot = self._last_snapshot
+        if not snapshot.get("readable", False):
+            return "本地待处理状态未知；打开协调与洞察页面后可手动刷新核验。"
+        items = list(snapshot.get("homeCandidates", ()))[:3]
+        if not items:
+            return "本次已读取本地协调记录；暂无活动提醒，这不表示设备或任务整体正常。"
+        return " · ".join(str(item.get("title", "待核验事项"))[:60] for item in items)
+
+    def _assert_owner(self) -> None:
+        if self._closed:
+            raise RuntimeError("情境服务已关闭")
+        if threading.get_ident() != self._owner_thread:
+            raise RuntimeError("V1 情境业务连接只能由其所属界面线程访问")
+
+    def _check_scope(self) -> None:
+        root = self.isolated_root.resolve(strict=True)
+        database = self.database_path.resolve(strict=True)
+        data_dir = self.data_dir.resolve(strict=True)
+        if (database != Path(self.store.database_path).resolve(strict=True)
+                or not database.is_relative_to(root) or not data_dir.is_relative_to(root)):
+            raise RuntimeError("持久化会话身份或目录范围已变化；拒绝继续访问")
+
+    def cards(self) -> list[dict[str, Any]]:
+        self._assert_owner()
+        self._check_scope()
+        result = []
+        for row in self.scenarios.list_cards()[:MAX_CARDS]:
+            try:
+                conditions = json.loads(str(row.get("conditions_json", "{}")))
+                if not isinstance(conditions, dict):
+                    conditions = {}
+            except (TypeError, ValueError, json.JSONDecodeError):
+                conditions = {}
+            result.append({
+                "scenarioId": str(row["scenario_id"]), "name": str(row["name"]),
+                "description": str(row["description"]), "version": int(row["version"]),
+                "enabled": bool(row["enabled"]),
+                "proactiveEnabled": bool(row.get("proactive_enabled", False)),
+                "conditions": conditions,
+                "items": [{
+                    "itemOrder": int(item["item_order"]),
+                    "targetType": str(item["target_type"]),
+                    "targetId": str(item["target_id"]),
+                } for item in row.get("items", ())[:16]],
+            })
+        return result
+
+    def targets(self) -> list[dict[str, Any]]:
+        self._assert_owner()
+        self._check_scope()
+        return [{
+            "targetType": item.target_type, "targetId": item.target_id,
+            "label": item.label[:100], "available": bool(item.available),
+        } for item in self.scenarios.available_targets()[:MAX_TARGETS]]
+
+    def save_card(
+        self, name: str, description: str, items: list[dict[str, Any]],
+        conditions: dict[str, Any], *, scenario_id: str = "", expected_version: int = 0,
+    ) -> dict[str, Any]:
+        self._assert_owner()
+        self._check_scope()
+        if not isinstance(items, list) or len(items) > 16:
+            raise ValueError("情境入口数量超出当前 V1 上限")
+        normalized = [(str(item.get("target_type", "")), str(item.get("target_id", "")))
+                      for item in items if isinstance(item, dict)]
+        if len(normalized) != len(items):
+            raise ValueError("情境入口格式无效")
+        if scenario_id:
+            version = self.scenarios.update_card(
+                scenario_id, expected_version, name, description, normalized, conditions,
+            )
+            actual_id = scenario_id
+        else:
+            actual_id = self.scenarios.create_card(name, description, normalized, conditions)
+            version = 1
+        row = self.store.scenario_card(actual_id)
+        if (row is None or str(row["scenario_id"]) != actual_id
+                or int(row["version"]) != version
+                or str(row["name"]) != name.strip()):
+            raise RuntimeError("保存后的情境卡无法由 V1 数据库独立回读；请刷新核验")
+        self._last_recommendations.pop(actual_id, None)
+        return self._card_view(row)
+
+    @staticmethod
+    def _card_view(row: dict[str, Any]) -> dict[str, Any]:
+        try:
+            conditions = json.loads(str(row.get("conditions_json", "{}")))
+        except (TypeError, ValueError, json.JSONDecodeError):
+            conditions = {}
+        if not isinstance(conditions, dict):
+            conditions = {}
+        return {
+            "scenarioId": str(row["scenario_id"]), "name": str(row["name"]),
+            "description": str(row["description"]), "version": int(row["version"]),
+            "enabled": bool(row["enabled"]),
+            "proactiveEnabled": bool(row.get("proactive_enabled", False)),
+            "conditions": conditions,
+            "items": [{"itemOrder": int(i["item_order"]), "targetType": str(i["target_type"]),
+                       "targetId": str(i["target_id"])} for i in row.get("items", ())[:16]],
+        }
+
+    def set_card_enabled(self, scenario_id: str, expected_version: int, enabled: bool) -> int:
+        self._assert_owner()
+        self._check_scope()
+        result = self.scenarios.set_enabled(scenario_id, expected_version, enabled)
+        self._last_recommendations.pop(scenario_id, None)
+        return result
+
+    def set_proactive_enabled(self, scenario_id: str, enabled: bool) -> bool:
+        self._assert_owner()
+        self._check_scope()
+        if type(enabled) is not bool:
+            raise ValueError("主动建议状态必须是明确布尔值")
+        row = self.store.scenario_card(scenario_id)
+        if row is None or not bool(row["enabled"]):
+            raise ValueError("情境卡已失效或停用；没有更改主动建议状态")
+        self.advice.set_card_enabled(scenario_id, enabled)
+        self._last_recommendations.pop(scenario_id, None)
+        return bool(self.store.scenario_card(scenario_id).get("proactive_enabled", False))
+
+    def delete_card(self, scenario_id: str, expected_version: int, *, user_confirmed: bool) -> bool:
+        self._assert_owner()
+        self._check_scope()
+        self.scenarios.delete_card(scenario_id, expected_version, user_confirmed=user_confirmed)
+        self._last_recommendations.pop(scenario_id, None)
+        return self.store.scenario_card(scenario_id) is None
+
+    def refresh(self) -> dict[str, Any]:
+        self._assert_owner()
+        self._check_scope()
+        started = time.perf_counter()
+        try:
+            evaluation = self.advice.evaluate_and_revalidate("manual_refresh", manual_view=True)
+            self._last_recommendations = {item.scenario_id: item for item in evaluation.recommendations}
+            # Scenario advice and proactive freshness must use one clock
+            # snapshot. Apart from deterministic tests, this also avoids
+            # inconsistent expiry decisions if the system clock changes
+            # between the two bounded reads.
+            coordination_now = self._now() if self._now is not None else datetime.now(timezone.utc)
+            snapshot = self.coordination.refresh(evaluation, now=coordination_now)
+            self._last_insights = self.insights()
+            self._last_snapshot = self._snapshot_view(snapshot, evaluation)
+            self._last_snapshot["status"] = snapshot.status or (
+                "本地事实已重新读取；建议不会自动执行。" if self._last_snapshot["readable"]
+                else "本地状态读取不完整；未知不表示没有待处理事项。"
+            )
+        except (OSError, sqlite3.Error, ValueError, TypeError, KeyError, RuntimeError):
+            self._last_snapshot = self._empty_snapshot(
+                "本地状态读取失败或结构未知；没有显示为无记录，也未执行任何建议。"
+            )
+        finally:
+            self.last_refresh_ms = max(0.0, (time.perf_counter() - started) * 1000.0)
+        return self.snapshot()
+
+    def _snapshot_view(self, snapshot, evaluation) -> dict[str, Any]:
+        recommendations = [self._recommendation_view(item) for item in evaluation.recommendations[:MAX_RECOMMENDATIONS]]
+        candidates = [self._candidate_view(item) for item in snapshot.candidates[:MAX_CANDIDATES]]
+        history = [self._ledger_view(item) for item in snapshot.history[:MAX_HISTORY]]
+        return {
+            "readable": not bool(snapshot.status and ("失败" in snapshot.status or "未知" in snapshot.status)),
+            "status": str(snapshot.status or ""),
+            "recommendations": recommendations,
+            "candidates": candidates,
+            "homeCandidates": [self._candidate_view(item) for item in snapshot.home_candidates[:3]],
+            "history": history,
+            "paused": bool(snapshot.paused), "doNotDisturb": bool(snapshot.do_not_disturb),
+            "workflowAttention": bool(snapshot.preferences.workflow_attention),
+            "automationAttention": bool(snapshot.preferences.automation_attention),
+            "truncatedCount": int(snapshot.truncated_count),
+            "evidenceExpired": bool(evaluation.evidence_expired),
+            "activeCardCount": int(evaluation.active_card_count),
+        }
+
+    @staticmethod
+    def _recommendation_view(item) -> dict[str, Any]:
+        evidence = item.evidence
+        return {
+            "scenarioId": item.scenario_id, "name": item.name[:48],
+            "description": item.description[:240], "version": int(item.version),
+            "enabled": bool(item.enabled), "proactiveEnabled": bool(item.proactive_enabled),
+            "state": str(item.state), "reasons": [str(x)[:320] for x in item.reasons[:16]],
+            "conditions": dict(item.conditions),
+            "evidence": {
+                "capturedAtUtc": str(evidence.captured_at_utc)[:48],
+                "sampleTimeUtc": str(evidence.sample_time_utc or "")[:48],
+                "sampleAgeSeconds": evidence.sample_age_seconds,
+                "powerState": str(evidence.power_state), "deviceState": str(evidence.device_state),
+                "queueCongested": evidence.queue_congested,
+                "queueWaiting": evidence.queue_waiting, "queueCapacity": evidence.queue_capacity,
+            },
+            "items": [{
+                "itemOrder": int(x.item_order), "targetType": str(x.target_type),
+                "targetId": str(x.target_id), "label": str(x.label)[:100],
+                "state": str(x.state), "reason": str(x.reason)[:320],
+                "targetVersion": x.target_version,
+                "permissionState": str(x.permission_state)[:80],
+            } for x in item.items[:16]],
+        }
+
+    @staticmethod
+    def _candidate_view(item) -> dict[str, Any]:
+        return {
+            "sourceKind": str(item.source_kind), "signature": str(item.signature),
+            "title": str(item.title)[:100], "stateCode": str(item.state_code),
+            "priority": str(item.priority), "freshness": str(item.freshness),
+            "evidenceTime": str(item.evidence_time or "")[:48],
+            "why": str(item.why)[:320], "nextRoute": str(item.next_route),
+        }
+
+    @staticmethod
+    def _ledger_view(item) -> dict[str, Any]:
+        return {
+            "sourceKind": str(item.source_kind), "signature": str(item.signature),
+            "stateCode": str(item.state_code), "priority": str(item.priority),
+            "freshness": str(item.freshness), "evidenceTime": str(item.evidence_time or "")[:48],
+            "firstSeenUtc": str(item.first_seen_utc)[:48], "lastSeenUtc": str(item.last_seen_utc)[:48],
+            "disposition": str(item.disposition), "snoozeUntilUtc": str(item.snooze_until_utc or "")[:48],
+        }
+
+    def snapshot(self) -> dict[str, Any]:
+        self._assert_owner()
+        return {
+            **self._last_snapshot,
+            "refreshMs": round(self.last_refresh_ms, 3),
+            "insights": self._last_insights,
+        }
+
+    def _empty_snapshot(self, status: str) -> dict[str, Any]:
+        return {
+            "readable": False, "status": status, "recommendations": [], "candidates": [],
+            "homeCandidates": [], "history": [], "paused": False, "doNotDisturb": False,
+            "workflowAttention": False, "automationAttention": False, "truncatedCount": 0,
+            "evidenceExpired": False, "activeCardCount": 0,
+        }
+
+    @staticmethod
+    def _empty_insights() -> dict[str, Any]:
+        return {
+            "brief": {"state": "unknown", "items": [],
+                      "notices": ["尚未读取本地摘要；未生成诊断结论。"],
+                      "unavailableReason": ""},
+            "device": {"state": "unknown", "summary": "尚未读取设备解释。",
+                       "evidence": [], "limitations": [], "nextSteps": []},
+        }
+
+    def insights(self) -> dict[str, Any]:
+        self._assert_owner()
+        self._check_scope()
+        brief = self.insight_service.today_brief()
+        device = self.insight_service.explain_device()
+        return {
+            "brief": {
+                "state": str(brief.state),
+                "items": [{
+                    "itemId": str(item.item_id), "category": str(item.category)[:40],
+                    "title": str(item.title)[:100], "summary": str(item.summary)[:320],
+                    "timestampUtc": str(item.timestamp_utc or "")[:48],
+                    "sourceId": str(item.source_id or "")[:64], "entryPoint": str(item.entry_point)[:40],
+                } for item in brief.items[:5]],
+                "notices": [str(item)[:240] for item in brief.notices[:12]],
+                "unavailableReason": str(brief.unavailable_reason)[:240],
+            },
+            "device": {
+                "state": str(device.state), "summary": str(device.current_summary)[:320],
+                "sampleTimeUtc": str(device.current_sample_time_utc or "")[:48],
+                "sampleAgeSeconds": device.sample_age_seconds,
+                "eventStatus": str(device.event_status or ""),
+                "eventSummary": str(device.event_summary)[:320],
+                "evidence": [str(item)[:240] for item in device.evidence_lines[:12]],
+                "limitations": [str(item)[:240] for item in device.limitations[:12]],
+                "nextSteps": [str(item)[:240] for item in device.next_steps[:12]],
+                "unavailableReason": str(device.unavailable_reason)[:240],
+            },
+        }
+
+    def explain_device(self) -> dict[str, Any]:
+        """Return V1's bounded read-only device explanation without normalization loss."""
+        self._assert_owner()
+        self._check_scope()
+        item = self.insight_service.explain_device()
+        return {
+            "state": str(item.state),
+            "summary": str(item.current_summary)[:320],
+            "sampleId": item.current_sample_id,
+            "sampleTimeUtc": str(item.current_sample_time_utc or "")[:48],
+            "sampleAgeSeconds": item.sample_age_seconds,
+            "eventId": item.event_id,
+            "eventStatus": str(item.event_status or ""),
+            "eventStartedAtUtc": str(item.event_started_at_utc or "")[:48],
+            "eventDetectedAtUtc": str(item.event_detected_at_utc or "")[:48],
+            "eventEndedAtUtc": str(item.event_ended_at_utc or "")[:48],
+            "eventSummary": str(item.event_summary)[:320],
+            "evidence": [str(value)[:240] for value in item.evidence_lines[:12]],
+            "limitations": [str(value)[:240] for value in item.limitations[:12]],
+            "nextSteps": [str(value)[:240] for value in item.next_steps[:12]],
+            "unavailableReason": str(item.unavailable_reason)[:240],
+        }
+
+    def set_global_controls(self, *, paused: bool | None = None,
+                            do_not_disturb: bool | None = None) -> dict[str, bool]:
+        self._assert_owner()
+        self._check_scope()
+        return self.advice.set_global(paused=paused, do_not_disturb=do_not_disturb)
+
+    def set_subscription(self, source: str, enabled: bool) -> dict[str, bool]:
+        self._assert_owner()
+        self._check_scope()
+        result = self.coordination.set_subscription(source, enabled)
+        return {"workflow_attention": bool(result.workflow_attention),
+                "automation_attention": bool(result.automation_attention)}
+
+    def set_disposition(self, signature: str, disposition: str, minutes: int = 60) -> dict[str, Any]:
+        self._assert_owner()
+        self._check_scope()
+        if disposition not in {"active", "ignored", "snoozed", "resolved"}:
+            raise ValueError("提醒处理状态无效")
+        candidate = self.coordination.candidate_for(signature)
+        if candidate is None:
+            raise ValueError("提醒已变化；请刷新后重新选择")
+        if candidate.source_kind == "scenario" and disposition == "resolved":
+            raise ValueError("情境建议可忽略或稍后提醒；底层状态须由原业务页面确认")
+        self.coordination.set_disposition(signature, disposition, minutes=minutes)
+        # Source-level dispositions (notably scenario ignore/snooze) are
+        # persisted by their V1 owner. Re-read that owner before returning so
+        # the page cannot keep showing an already-dismissed candidate.
+        snapshot = self.refresh()
+        return {
+            "status": str(snapshot.get("status", "")),
+            "history": list(snapshot.get("history", ())[:MAX_HISTORY]),
+        }
+
+    def resolve_attention_route(self, signature: str) -> dict[str, Any]:
+        self._assert_owner()
+        self._check_scope()
+        resolved = self.coordination.resolve_route(signature)
+        if not resolved.allowed:
+            return {"allowed": False, "reason": str(resolved.reason)[:240]}
+        route = {"workflow_center": "workflow-center", "automation_center": "automation",
+                 "scenario_center": "coordination"}.get(resolved.route or "")
+        if route is None:
+            return {"allowed": False, "reason": "原业务入口无法映射；没有执行或改变状态。"}
+        return {"allowed": True, "route": route,
+                "targetId": str(resolved.target_id or "")[:128],
+                "runId": str(resolved.run_id or "")[:128],
+                "section": "scenarios" if resolved.route == "scenario_center" else "",
+                "reason": str(resolved.reason)[:240]}
+
+    def resolve_scenario_route(self, scenario_id: str, item_order: int) -> dict[str, Any]:
+        self._assert_owner()
+        self._check_scope()
+        if type(item_order) is not int or not 0 <= item_order < 16:
+            return {"allowed": False, "reason": "入口选择无效；没有导航。"}
+        recommendation = self._last_recommendations.get(scenario_id)
+        if recommendation is None:
+            return {"allowed": False, "reason": "建议快照已过期；请重新刷新后选择。"}
+        result = self.scenarios.revalidate_route(recommendation, item_order)
+        if not result.allowed:
+            return {"allowed": False, "reason": str(result.reason)[:240]}
+        if result.target_type == "feature":
+            route = _FEATURE_ROUTES.get(str(result.target_id))
+        elif result.target_type == "workspace":
+            route = "workspace"
+        elif result.target_type == "workflow":
+            route = "workflow-center"
+        else:
+            route = None
+        if route is None:
+            return {"allowed": False, "reason": "目标没有已核验的本地页面入口；没有执行或改变状态。"}
+        return {"allowed": True, "route": route,
+                "targetId": str(result.target_id or "")[:128], "targetType": str(result.target_type or ""),
+                "reason": str(result.reason)[:240]}
+
+    def snapshot_for_route(self, signature: str) -> dict[str, Any]:
+        result = self.resolve_attention_route(signature)
+        if result.get("allowed"):
+            result["signature"] = signature
+        return result
+
+    def close(self) -> bool:
+        if self._closed:
+            return True
+        self._closed = True
+        self._last_recommendations.clear()
+        self._last_snapshot = self._empty_snapshot("当前情境服务已关闭。")
+        self._last_insights = self._empty_insights()
+        return True

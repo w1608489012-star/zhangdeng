@@ -135,4 +135,129 @@ class ScenarioInsightBridge(QObject):
             return {"ok": False, "message": self._error}
         try:
             result = self._adapter.save_card(
-                str(name), str(description), list(items), dict(condit
+                str(name), str(description), list(items), dict(conditions),
+                scenario_id=str(scenario_id), expected_version=int(expected_version),
+            )
+            self._adapter.cards()
+            self._error = ""
+            self.changed.emit()
+            return {"ok": True, "card": result, "message": "情境卡已保存并从本地服务回读。"}
+        except Exception as exc:
+            message = str(exc)
+            self._error = message[:200] if len(message) < 200 and "\\" not in message else "保存失败；请刷新核对版本与状态。"
+            self.changed.emit()
+            return {"ok": False, "message": self._error}
+
+    @Slot(str, int, bool, result=bool)
+    def setCardEnabled(self, scenario_id: str, version: int, enabled: bool) -> bool:
+        try:
+            if not self.enabled:
+                raise RuntimeError("当前模式未连接情境服务")
+            self._adapter.set_card_enabled(str(scenario_id), int(version), bool(enabled))
+            self._adapter.cards()
+            self._error = "情境卡状态已更新；这不会授予执行权限。"
+            ok = True
+        except Exception:
+            self._error = "状态更新失败或版本已变化；请刷新后核对。"
+            ok = False
+        self.changed.emit()
+        return ok
+
+    @Slot(str, bool, result=bool)
+    def setProactiveEnabled(self, scenario_id: str, enabled: bool) -> bool:
+        try:
+            if not self.enabled:
+                raise RuntimeError("当前模式未连接情境服务")
+            self._adapter.set_proactive_enabled(str(scenario_id), bool(enabled))
+            self._adapter.cards()
+            self._error = "主动建议状态已更新；建议不会自动执行。"
+            ok = True
+        except Exception:
+            self._error = "主动建议状态未更改；请刷新并检查卡片是否仍启用。"
+            ok = False
+        self.changed.emit()
+        return ok
+
+    @Slot(str, int, bool, result=bool)
+    def deleteScenarioCard(self, scenario_id: str, version: int, confirmed: bool) -> bool:
+        try:
+            if not self.enabled:
+                raise RuntimeError("当前模式未连接情境服务")
+            self._adapter.delete_card(str(scenario_id), int(version), user_confirmed=bool(confirmed))
+            self._adapter.cards()
+            self._error = "情境卡已删除并回读确认。"
+            ok = True
+        except Exception:
+            self._error = "删除未完成或结果未知；请刷新核对，不要重复确认。"
+            ok = False
+        self.changed.emit()
+        return ok
+
+    @Slot(bool, bool, result=bool)
+    def setGlobalControls(self, paused: bool, do_not_disturb: bool) -> bool:
+        try:
+            if not self.enabled:
+                raise RuntimeError("当前模式未连接情境服务")
+            self._adapter.set_global_controls(paused=bool(paused), do_not_disturb=bool(do_not_disturb))
+            self._adapter.refresh()
+            self._error = "全局建议控制已保存；没有处理底层任务。"
+            ok = True
+        except Exception:
+            self._error = "全局控制保存或回读失败；状态需核验。"
+            ok = False
+        self.changed.emit()
+        return ok
+
+    @Slot(str, bool, result=bool)
+    def setSubscription(self, source: str, enabled: bool) -> bool:
+        try:
+            if not self.enabled:
+                raise RuntimeError("当前模式未连接情境服务")
+            self._adapter.set_subscription(str(source), bool(enabled))
+            self._adapter.refresh()
+            self._error = "来源关注状态已保存；不改变来源任务状态。"
+            ok = True
+        except Exception:
+            self._error = "来源关注状态保存失败；请刷新核对。"
+            ok = False
+        self.changed.emit()
+        return ok
+
+    @Slot(str, str, int, result=bool)
+    def setDisposition(self, signature: str, disposition: str, minutes: int) -> bool:
+        try:
+            if not self.enabled:
+                raise RuntimeError("当前模式未连接协调服务")
+            result = self._adapter.set_disposition(str(signature), str(disposition), int(minutes))
+            if disposition == "resolved" and not result.get("history"):
+                raise ValueError("没有读取到更新后的状态记录")
+            self._error = "提醒状态已更新；忽略或稍后提醒不等于来源问题已解决。"
+            ok = True
+        except Exception:
+            self._error = "提醒状态未确认；来源事实未被更改。请刷新核验。"
+            ok = False
+        self.changed.emit()
+        return ok
+
+    @Slot(str, result="QVariant")
+    def resolveAttentionRoute(self, signature: str):
+        if not self.enabled:
+            return {"allowed": False, "reason": "当前模式没有本地协调服务；没有导航。"}
+        try:
+            return self._adapter.resolve_attention_route(str(signature))
+        except Exception:
+            return {"allowed": False, "reason": "来源状态无法重新核验；没有导航或执行。"}
+
+    @Slot(str, int, result="QVariant")
+    def resolveScenarioRoute(self, scenario_id: str, item_order: int):
+        if not self.enabled:
+            return {"allowed": False, "reason": "当前模式没有情境服务；没有导航。"}
+        try:
+            return self._adapter.resolve_scenario_route(str(scenario_id), int(item_order))
+        except Exception:
+            return {"allowed": False, "reason": "情境证据或目标身份无法重新核验；没有导航或执行。"}
+
+    @Slot()
+    def clearError(self) -> None:
+        self._error = ""
+        self.changed.emit()

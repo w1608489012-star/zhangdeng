@@ -111,4 +111,419 @@ Item {
         selectSection("scenario-editor")
     }
 
-    function 
+    function cancelScenario() {
+        scenarioId = ""
+        scenarioVersion = 0
+        scenarioName = ""
+        scenarioDescription = ""
+        draftItems = []
+        scenarioStatus = "草稿已取消；没有创建建议或任务。"
+        selectSection("scenarios")
+    }
+
+    function addTarget() {
+        if (scenarioTarget.currentIndex < 0 || scenarioTarget.currentIndex >= scenarioInsight.targets.length)
+            return
+        const selected = scenarioInsight.targets[scenarioTarget.currentIndex]
+        const items = draftItems.slice(0)
+        for (let index = 0; index < items.length; index++) {
+            if (items[index].target_type === selected.targetType && items[index].target_id === selected.targetId) {
+                scenarioStatus = "同一目标不能重复添加。"
+                return
+            }
+        }
+        items.push({ target_type: String(selected.targetType), target_id: String(selected.targetId) })
+        draftItems = items
+        syncDraftDirty()
+        scenarioStatus = "目标已加入草稿；尚未保存。"
+    }
+
+    function removeTarget(index) {
+        const items = draftItems.slice(0)
+        if (index < 0 || index >= items.length)
+            return
+        items.splice(index, 1)
+        draftItems = items
+        syncDraftDirty()
+    }
+
+    function targetLabel(item) {
+        const options = scenarioInsight.targets
+        for (let index = 0; index < options.length; index++) {
+            if (options[index].targetType === item.target_type && options[index].targetId === item.target_id)
+                return options[index].label + (options[index].available ? "" : "（当前不可用）")
+        }
+        return item.target_type + " · " + item.target_id + "（需重新核验）"
+    }
+
+    function conditionsForSave() {
+        const option = conditionOptions[conditionType.currentIndex]
+        if (!option || option.key === "")
+            return {}
+        const selected = conditionValue.model[conditionValue.currentIndex]
+        if (!selected)
+            return {}
+        const result = {}
+        result[option.key] = selected.value
+        return result
+    }
+
+    function saveScenario() {
+        if (!scenarioName.trim() || draftItems.length === 0) {
+            scenarioStatus = "请填写名称并至少添加一个入口；尚未保存。"
+            return
+        }
+        const result = scenarioInsight.saveScenarioCard(
+            scenarioName, scenarioDescription, draftItems, conditionsForSave(), scenarioId, scenarioVersion
+        )
+        scenarioStatus = String(result.message || "保存状态需核验。")
+        if (result.ok) {
+            scenarioId = String(result.card.scenarioId)
+            scenarioVersion = Number(result.card.version)
+            savedDraftSignature = draftSignature()
+            scenarioInsight.setDraftDirty(false)
+            scenarioInsight.refreshCards()
+            selectSection("scenarios")
+        }
+    }
+
+    function openScenarioTarget(card, item) {
+        const result = scenarioInsight.resolveScenarioRoute(card.scenarioId, item.itemOrder)
+        if (!result.allowed) {
+            actionStatus = String(result.reason || "目标已变化；没有导航或执行。")
+            return
+        }
+        navigateTarget(String(result.route), String(result.targetId || ""),
+                       String(result.targetType || "feature"), "", "")
+    }
+
+    function openAttention(candidate) {
+        const result = scenarioInsight.resolveAttentionRoute(candidate.signature)
+        if (!result.allowed) {
+            actionStatus = String(result.reason || "来源已变化；没有导航或执行。")
+            return
+        }
+        navigateTarget(String(result.route), String(result.targetId || ""),
+                       String(candidate.sourceKind || ""), String(result.runId || ""),
+                       String(result.section || ""))
+    }
+
+    function updateDisposition(candidate, disposition) {
+        const ok = scenarioInsight.setDisposition(candidate.signature, disposition, 60)
+        actionStatus = scenarioInsight.lastError || (ok ? "状态已更新。" : "状态未核验。")
+    }
+
+    Component.onCompleted: {
+        if (scenarioInsight.enabled)
+            scenarioInsight.refreshCards()
+    }
+
+    Dialog {
+        id: deleteConfirmation
+        objectName: "scenarioDeleteConfirmation"
+        modal: true
+        title: "删除情境卡？"
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        Label {
+            width: Math.min(root.width - 72, 460)
+            wrapMode: Text.Wrap
+            text: "将删除选中的情境卡配置。它不会删除工作空间、工作流或其他目标。"
+            color: Theme.Palette.textPrimary
+        }
+        onAccepted: {
+            const card = root.pendingDeleteCard
+            if (card)
+                root.scenarioStatus = scenarioInsight.deleteScenarioCard(card.scenarioId, card.version, true)
+                    ? "情境卡已删除并经读取核对。" : scenarioInsight.lastError
+            root.pendingDeleteCard = null
+            scenarioInsight.refreshCards()
+        }
+        onRejected: root.pendingDeleteCard = null
+    }
+    property var pendingDeleteCard: null
+
+    ScrollView {
+        objectName: "coordinationPageScroll"
+        anchors.fill: parent
+        clip: true
+        contentWidth: availableWidth
+        ColumnLayout {
+            width: parent.width
+            spacing: Theme.Palette.contentSpacing
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.Palette.pageMargin
+                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.topMargin: Theme.Palette.pageMargin
+                Label { Layout.fillWidth: true; text: "协调与洞察"; color: Theme.Palette.textPrimary; font.pixelSize: 24; font.weight: Font.DemiBold }
+                Button { objectName: "coordinationRefresh"; text: "刷新本地状态"; enabled: scenarioInsight.enabled; onClicked: { scenarioInsight.refresh(); actionStatus = scenarioInsight.status } }
+                Button { objectName: "coordinationBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
+            }
+            StatusNotice {
+                objectName: "coordinationServiceNotice"
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.Palette.pageMargin
+                Layout.rightMargin: Theme.Palette.pageMargin
+                warning: !scenarioInsight.enabled || !scenarioInsight.snapshot.readable
+                text: scenarioInsight.status + " 建议只提供入口，不是授权或执行。"
+            }
+            Label {
+                objectName: "coordinationActionStatus"
+                visible: root.actionStatus.length > 0 || scenarioInsight.lastError.length > 0
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.Palette.pageMargin
+                Layout.rightMargin: Theme.Palette.pageMargin
+                wrapMode: Text.Wrap
+                color: Theme.Palette.warningStatus
+                text: root.actionStatus.length > 0 ? root.actionStatus : scenarioInsight.lastError
+            }
+            SectionCard {
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.Palette.pageMargin
+                Layout.rightMargin: Theme.Palette.pageMargin
+                title: "任务、建议与情境"
+                subtitle: "事实和规则推断分开显示；所有建议都须回到原业务入口复核。"
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 7
+                    Repeater {
+                        model: [
+                            {id:"tasks",label:"待处理事项"}, {id:"insights",label:"本地洞察"},
+                            {id:"proactive",label:"主动协调"}, {id:"scenarios",label:"情境卡"},
+                            {id:"scenario-editor",label:"编辑情境卡"}
+                        ]
+                        delegate: Button {
+                            required property var modelData
+                            objectName: "coordinationTab_" + modelData.id
+                            text: modelData.label
+                            checkable: true
+                            checked: root.selectedSection === modelData.id
+                            onClicked: root.selectSection(modelData.id)
+                        }
+                    }
+                }
+
+                ColumnLayout {
+                    visible: root.selectedSection === "tasks"
+                    Layout.fillWidth: true
+                    Label { Layout.fillWidth: true; wrapMode: Text.Wrap; color: Theme.Palette.textMuted; text: "以下仅列出已订阅的工作流或自动化事项；这不是完整任务表。" }
+                    Repeater {
+                        model: scenarioInsight.candidates.filter(function(item) { return item.sourceKind !== "scenario" })
+                        delegate: Rectangle {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            implicitHeight: attentionCard.implicitHeight + 22
+                            radius: 10
+                            color: Theme.Palette.surface
+                            border.color: Theme.Palette.borderSoft
+                            ColumnLayout {
+                                id: attentionCard
+                                anchors.fill: parent
+                                anchors.margins: 10
+                                Label { Layout.fillWidth: true; text: modelData.title + " · " + root.stateLabel(modelData.stateCode); color: Theme.Palette.textPrimary; font.weight: Font.DemiBold; wrapMode: Text.Wrap }
+                                Label { Layout.fillWidth: true; text: modelData.why; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                                Button { text: "重新核验并打开来源"; onClicked: root.openAttention(modelData) }
+                            }
+                        }
+                    }
+                    Label { visible: scenarioInsight.snapshot.readable && scenarioInsight.candidates.filter(function(item) { return item.sourceKind !== "scenario" }).length === 0; text: "当前未读取到已订阅的待处理事项；这不代表整个任务系统无待办。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                }
+
+                ColumnLayout {
+                    visible: root.selectedSection === "insights"
+                    Layout.fillWidth: true
+                    Label { Layout.fillWidth: true; text: "设备说明（V1 本地只读服务）"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }
+                    Label { objectName: "localDeviceInsightSummary"; Layout.fillWidth: true; text: scenarioInsight.insights.device ? scenarioInsight.insights.device.summary : "尚未刷新；状态未知。"; color: Theme.Palette.dataText; wrapMode: Text.Wrap }
+                    Label { Layout.fillWidth: true; text: "设备结论状态：" + root.stateLabel(scenarioInsight.insights.device ? scenarioInsight.insights.device.state : "unknown") + "。候选异常不等于确诊故障。"; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
+                    Repeater { model: scenarioInsight.insights.device ? scenarioInsight.insights.device.evidence || [] : []; delegate: Label { required property string modelData; Layout.fillWidth: true; text: "证据：" + modelData; color: Theme.Palette.textMuted; wrapMode: Text.Wrap } }
+                    Label { Layout.fillWidth: true; text: "今日摘要"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }
+                    Repeater {
+                        model: scenarioInsight.insights.brief ? scenarioInsight.insights.brief.items || [] : []
+                        delegate: Rectangle {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            implicitHeight: briefText.implicitHeight + 20
+                            radius: 8
+                            color: Theme.Palette.surfaceInfo
+                            Label { id: briefText; anchors.fill: parent; anchors.margins: 10; text: modelData.title + "\n" + modelData.summary + (modelData.timestampUtc ? "\n记录时间（UTC）：" + modelData.timestampUtc : ""); color: Theme.Palette.infoText; wrapMode: Text.Wrap }
+                        }
+                    }
+                    Repeater { model: scenarioInsight.insights.brief ? scenarioInsight.insights.brief.notices || [] : []; delegate: Label { required property string modelData; Layout.fillWidth: true; text: modelData; color: Theme.Palette.textMuted; wrapMode: Text.Wrap } }
+                    Label { visible: scenarioInsight.snapshot.readable && scenarioInsight.insights.brief && scenarioInsight.insights.brief.items.length === 0; Layout.fillWidth: true; text: "本次摘要没有可显示的条目；请结合明示的未知或不可用说明判断。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                }
+
+                ColumnLayout {
+                    visible: root.selectedSection === "proactive"
+                    Layout.fillWidth: true
+                    Flow {
+                        Layout.fillWidth: true
+                        CheckBox { objectName: "coordinationPaused"; text: "暂停建议更新"; checked: scenarioInsight.snapshot.paused; enabled: scenarioInsight.enabled; onToggled: scenarioInsight.setGlobalControls(checked, scenarioInsight.snapshot.doNotDisturb) }
+                        CheckBox { objectName: "coordinationDoNotDisturb"; text: "免打扰"; checked: scenarioInsight.snapshot.doNotDisturb; enabled: scenarioInsight.enabled; onToggled: scenarioInsight.setGlobalControls(scenarioInsight.snapshot.paused, checked) }
+                        CheckBox { objectName: "workflowAttentionSubscription"; text: "关注工作流"; checked: scenarioInsight.snapshot.workflowAttention; enabled: scenarioInsight.enabled; onToggled: scenarioInsight.setSubscription("workflow", checked) }
+                        CheckBox { objectName: "automationAttentionSubscription"; text: "关注自动化"; checked: scenarioInsight.snapshot.automationAttention; enabled: scenarioInsight.enabled; onToggled: scenarioInsight.setSubscription("automation", checked) }
+                    }
+                    Repeater {
+                        model: scenarioInsight.candidates
+                        delegate: Rectangle {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            implicitHeight: proactiveCard.implicitHeight + 22
+                            radius: 10
+                            color: Theme.Palette.surface
+                            border.color: Theme.Palette.borderSoft
+                            ColumnLayout {
+                                id: proactiveCard
+                                anchors.fill: parent
+                                anchors.margins: 10
+                                Label { Layout.fillWidth: true; text: modelData.title + " · " + root.stateLabel(modelData.stateCode); color: Theme.Palette.textPrimary; font.weight: Font.DemiBold; wrapMode: Text.Wrap }
+                                Label { Layout.fillWidth: true; text: "重要程度：" + modelData.priority + " · 证据时效：" + modelData.freshness + (modelData.evidenceTime ? " · " + modelData.evidenceTime : ""); color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                                Label { Layout.fillWidth: true; text: modelData.why; color: Theme.Palette.dataText; wrapMode: Text.Wrap }
+                                Flow {
+                                    Layout.fillWidth: true
+                                    spacing: 6
+                                    Button { text: "重新核验并打开"; onClicked: root.openAttention(modelData) }
+                                    Button { text: "忽略提醒"; onClicked: root.updateDisposition(modelData, "ignored") }
+                                    Button { text: "稍后提醒"; onClicked: root.updateDisposition(modelData, "snoozed") }
+                                    Button { visible: modelData.sourceKind !== "scenario"; text: "标记已处理"; onClicked: root.updateDisposition(modelData, "resolved") }
+                                }
+                            }
+                        }
+                    }
+                    Label { visible: scenarioInsight.snapshot.readable && scenarioInsight.candidates.length === 0; Layout.fillWidth: true; text: "本地来源本次没有活动提醒；来源仍由各自模块管理。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                    Label { text: "最近处理状态"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }
+                    Repeater {
+                        model: scenarioInsight.history
+                        delegate: Label {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            text: root.stateLabel(modelData.stateCode) + " · " + modelData.disposition + " · " + modelData.freshness
+                            color: Theme.Palette.textMuted
+                            wrapMode: Text.Wrap
+                        }
+                    }
+                    Label { visible: scenarioInsight.snapshot.truncatedCount > 0; text: "部分历史超出当前有界展示，未全部载入。"; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
+                }
+
+                ColumnLayout {
+                    visible: root.selectedSection === "scenarios"
+                    Layout.fillWidth: true
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Label { Layout.fillWidth: true; text: "情境卡 · 最多显示当前 V1 服务上限内记录"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                        Button { objectName: "newScenarioCard"; text: "新建情境卡"; enabled: scenarioInsight.enabled; onClicked: root.beginNewScenario() }
+                        Button { text: "刷新目录"; enabled: scenarioInsight.enabled; onClicked: scenarioInsight.refreshCards() }
+                    }
+                    Repeater {
+                        model: scenarioInsight.cards
+                        delegate: SectionCard {
+                            id: scenarioCardDelegate
+                            required property var modelData
+                            Layout.fillWidth: true
+                            title: modelData.name + " · v" + modelData.version
+                            subtitle: modelData.description + "\n规则状态：" + (modelData.enabled ? "启用" : "停用") + " · 主动建议：" + (modelData.proactiveEnabled ? "开启" : "关闭")
+                            Label { Layout.fillWidth: true; text: "条件：" + JSON.stringify(modelData.conditions || {}); color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                            Repeater {
+                                model: modelData.items || []
+                                delegate: Label {
+                                    required property var modelData
+                                    required property int index
+                                    Layout.fillWidth: true
+                                    text: "入口 " + (modelData.itemOrder + 1) + "：" + root.targetLabel({target_type:modelData.targetType,target_id:modelData.targetId})
+                                    color: Theme.Palette.dataText
+                                    wrapMode: Text.Wrap
+                                }
+                            }
+                            Flow {
+                                Layout.fillWidth: true
+                                spacing: 6
+                                Button { text: "编辑"; onClicked: root.editScenario(scenarioCardDelegate.modelData) }
+                                Button { text: scenarioCardDelegate.modelData.enabled ? "停用" : "启用"; enabled: scenarioInsight.enabled; onClicked: { scenarioInsight.setCardEnabled(scenarioCardDelegate.modelData.scenarioId, scenarioCardDelegate.modelData.version, !scenarioCardDelegate.modelData.enabled); scenarioInsight.refreshCards() } }
+                                Button { text: scenarioCardDelegate.modelData.proactiveEnabled ? "关闭主动建议" : "开启主动建议"; enabled: scenarioInsight.enabled && scenarioCardDelegate.modelData.enabled; onClicked: scenarioInsight.setProactiveEnabled(scenarioCardDelegate.modelData.scenarioId, !scenarioCardDelegate.modelData.proactiveEnabled) }
+                                Button { text: "删除…"; enabled: scenarioInsight.enabled; onClicked: { root.pendingDeleteCard = scenarioCardDelegate.modelData; deleteConfirmation.open() } }
+                            }
+                            Label { visible: scenarioInsight.snapshot.readable; Layout.fillWidth: true; text: "本次建议状态：" + root.stateLabel(root.recommendationState(scenarioCardDelegate.modelData.scenarioId)); color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
+                            Repeater {
+                                model: root.recommendationItems(scenarioCardDelegate.modelData.scenarioId)
+                                delegate: RowLayout {
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    Label { Layout.fillWidth: true; text: "证据状态：" + root.stateLabel(modelData.state) + " · " + modelData.label + "\n" + modelData.reason; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                                    Button { text: "重新核验并打开"; enabled: modelData.state === "available"; onClicked: root.openScenarioTarget(scenarioCardDelegate.modelData, modelData) }
+                                }
+                            }
+                        }
+                    }
+                    Label { visible: scenarioInsight.enabled && scenarioInsight.cards.length === 0; text: "当前没有已保存情境卡；目录读取与刷新状态见上方。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                }
+
+                ColumnLayout {
+                    visible: root.selectedSection === "scenario-editor"
+                    Layout.fillWidth: true
+                    Label { text: root.scenarioId.length ? "编辑已保存情境卡 v" + root.scenarioVersion : "新情境卡草稿"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }
+                    TextField { objectName: "scenarioDraftName"; Layout.fillWidth: true; placeholderText: "情境名称"; text: root.scenarioName; onTextEdited: root.scenarioName = text }
+                    TextArea { objectName: "scenarioDraftDescription"; Layout.fillWidth: true; Layout.preferredHeight: 64; placeholderText: "说明（不代表事实或执行许可）"; text: root.scenarioDescription; wrapMode: TextEdit.Wrap; onTextChanged: if (activeFocus) root.scenarioDescription = text }
+                    Label { text: "条件配置（由 V1 固定字段校验，不执行自由表达式）"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        ComboBox { id: conditionType; objectName: "scenarioConditionType"; Layout.fillWidth: true; model: root.conditionOptions; textRole: "label"; onCurrentIndexChanged: conditionValue.currentIndex = 0 }
+                        ComboBox {
+                            id: conditionValue
+                            objectName: "scenarioConditionValue"
+                            Layout.fillWidth: true
+                            model: {
+                                const selected = root.conditionOptions[conditionType.currentIndex]
+                                if (!selected || selected.key === "") return [{label:"无",value:false}]
+                                if (selected.key === "power_state") return [{label:"已接电",value:"plugged_in"},{label:"未接电",value:"unplugged"}]
+                                if (selected.key === "device_state") return [{label:"正常状态",value:"normal"},{label:"严重候选状态",value:"severe"}]
+                                return [{label:"否",value:false},{label:"是",value:true}]
+                            }
+                            textRole: "label"
+                        }
+                    }
+                    Label { text: "入口目标"; color: Theme.Palette.textMuted }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        ComboBox { id: scenarioTarget; objectName: "scenarioTargetSelector"; Layout.fillWidth: true; model: scenarioInsight.targets; textRole: "label"; enabled: scenarioInsight.enabled }
+                        Button { objectName: "addScenarioTarget"; text: "添加入口"; enabled: scenarioInsight.enabled; onClicked: root.addTarget() }
+                    }
+                    Repeater {
+                        model: root.draftItems
+                        delegate: RowLayout {
+                            required property var modelData
+                            required property int index
+                            Layout.fillWidth: true
+                            Label { Layout.fillWidth: true; text: (index + 1) + ". " + root.targetLabel(modelData); color: Theme.Palette.dataText; wrapMode: Text.Wrap }
+                            Button { text: "上移"; enabled: index > 0; onClicked: { const copy = root.draftItems.slice(0); const item = copy[index]; copy[index] = copy[index - 1]; copy[index - 1] = item; root.draftItems = copy } }
+                            Button { text: "下移"; enabled: index < root.draftItems.length - 1; onClicked: { const copy = root.draftItems.slice(0); const item = copy[index]; copy[index] = copy[index + 1]; copy[index + 1] = item; root.draftItems = copy } }
+                            Button { text: "移除"; onClicked: root.removeTarget(index) }
+                        }
+                    }
+                    Label { objectName: "scenarioDraftStatus"; Layout.fillWidth: true; text: root.scenarioStatus; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        Button { objectName: "cancelScenarioDraft"; text: "取消草稿"; onClicked: root.cancelScenario() }
+                        Button { objectName: "saveScenarioCard"; text: "保存情境卡"; enabled: scenarioInsight.enabled; onClicked: root.saveScenario() }
+                    }
+                    Label { Layout.fillWidth: true; text: "保存或启用情境卡只影响本地建议；打开目标仍会重新核验，不会启动或批准任何操作。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                }
+            }
+            Item { Layout.preferredHeight: 16 }
+        }
+    }
+
+    function recommendationFor(scenario_id) {
+        const rows = scenarioInsight.recommendations
+        for (let index = 0; index < rows.length; index++)
+            if (rows[index].scenarioId === scenario_id) return rows[index]
+        return null
+    }
+    function recommendationState(scenario_id) {
+        const row = recommendationFor(scenario_id)
+        return row ? row.state : "unknown"
+    }
+    function recommendationItems(scenario_id) {
+        const row = recommendationFor(scenario_id)
+        return row ? row.items : []
+    }
+}

@@ -51,4 +51,35 @@
 | `ee01-20261125T112245567638Z` | RED | 5 passed / 1 failed。QML 委托中的 `parent.modelData` 上下文不成立；改为显式委托对象身份，并通过 offscreen 页面加载复验。 |
 | `ee01-20261125T112523825287Z` | RED | 5 passed / 1 failed。功能目录仍使用旧“未接入”状态；更新了与实际持久化会话一致的部分能力说明。 |
 | `ee01-20261125T112920657157Z` | VERIFY | EE01 核对 6 个精确节点、源码哈希与守卫通过；未执行测试。 |
-| `ee01-20261125T112623395642Z` | GREEN | 6 passed，0 failed、0 error、0 skipped，退出码 0；收集 1.016 秒，执行 2.922 秒。该执行包含真�
+| `ee01-20261125T112623395642Z` | GREEN | 6 passed，0 failed、0 error、0 skipped，退出码 0；收集 1.016 秒，执行 2.922 秒。该执行包含真实隔离 SQLite 与 V1 服务事实核验，以及 QML offscreen 加载。 |
+
+专项范围没有失败后放宽断言。EE01 批准节点由父版 1,328 增至 1,334，增量仅为上述 6 个节点；`v2_full`、`knowledge`、`app_security`、`v1_safe`、`v09_safe` 五个 `static_only` 范围保持锁定且未运行。原范围数组与父版逐项比较通过；审批节点文件 SHA-256：`654b6680e058cbcd992aee8cccb8dd726f590db7ec89fada30a7347913d0b7c8`。EE01 runner SHA-256：`24d494819f158b2cf1c6a063b08028109f04c8c44e21d4a5a02535efd976ea62`。 既有 REALUSE13 的 `automation_manual_execution.py` 源码 pin 与父版最初快照不一致；已根据 GitHub 父版 blob `03bde9310c8eab1c1c087bcf451ea76a6c837ff2` 重新校准对应的 EE01 SHA-256 pin `16fa1a7d72304c611f789024ce4f711fd813e015fcf43f2beaac85599872a11c`，未修改该范围的节点或执行许可。
+
+REALUSE13 必要关联回归另行如实记录：`verify product_realuse13`（`20261125T112909466999Z`）精确收集 8 个既有节点并通过，未执行；`run product_realuse13`（`20261125T112021446219Z`）为 **1 passed / 1 failed / 6 errors，退出码 1**。失败集中于父版 `automation_persistent_schedule.py` 将 `workflow_link_enabled` 传给不接受该参数的 `ManualAutomationRuleService.__init__`：六个 fixture setup 报错，一个自动化触发工作流审批用例失败。该问题属于既有 REALUSE13 范围，本批未改动或隐藏它。测试运行期间将此前 API 快照未包含的合成 EXE fixture 按父版 blob 恢复到本地副本并核验 blob SHA；未将该文件列入本批改动。
+
+其他检查：`compileall -q v2/app` **PASS**。本批无专用性能基准；6 节点运行时长只代表该隔离测试环境，不作为产品响应时间结论。EE01 的有界读取/展示与 V1 有界洞察查询得到程序核验，但没有多规则长时间运行或真实系统资源测量。
+
+## MMLR 与验收状态
+
+- **Model — PASS（程序范围）：** V1 服务和隔离 SQLite 是业务事实来源；身份、版本、证据时效及来源状态被核验。未通过自动化或工作流执行建议。
+- **Material — PARTIAL：** 沿用现有微光公共组件和协调页，没有新增视觉体系；本批没有进行 Windows 尺寸、主题或可读性实测。
+- **Lighting — PASS（程序范围）：** 未知、过期、不可用、提醒处理和只读导航状态有不同反馈；提醒忽略不会把来源业务事实标记为解决。
+- **Rendering — NOT_RUN：** 本批只运行 Qt offscreen 程序测试，没有启动 Windows 可见窗口、导出真实截图或检查 DPI/鼠标键盘。offscreen 结果不替代实机验收。
+
+## 文件范围与限制
+
+相对于指定父快照变更的既有文件：`v2/app/main.py`、`v2/app/qml/App.qml`、`v2/app/qml/pages/CoordinationPage.qml`、`v2/app/qml/pages/FeatureCatalog.js`、`v2/app/qml/pages/HomePage.qml`、`v2/tools/approved_nodes.json`、`v2/tools/test_runner.py`、`v2/tools/test_scopes.json`。新增：`v2/app/domain/scenario_insight_lab.py`、`v2/app/scenario_insight_bridge.py`、`v2/app/tests/test_product_realuse14.py`、本报告及下列证据文件。V1 `src/`、V1 原有测试、正式数据、外部资源均未修改或访问。
+
+本批未实现/未验收：通用多条件编辑器、自动定时/后台建议、建议自动执行、全模块长期性能测量、Windows 可见 GUI 与设计方向定稿。REALUSE13 的每日/每周触发工作流、自动化来源审批拒绝/超时/等待撤权、资源冲突与重启恢复、文件搜索工作流步骤责任继续保留，未因本批销账。V03B 仍为 **UNRESOLVED**，FILE-CORE03 仍为 **LOCKED**。
+
+本报告对应的代码与测试均以指定父 SHA 为唯一父提交。因无 `.git`，本地原生 `git diff --check`/push 状态为 **BLOCKED**；下述文件将通过 GitHub API 对象写入并以期望父 SHA 更新该独立分支。最终 GitHub Commit/Tree 由提交后远端回读确认，并在本批交付记录中给出；没有将 API 写入称为原生 Git push。
+
+## 脱敏原始证据
+
+所有文件来自 EE01 原始运行/收集记录及结构化摘要；本地绝对路径已由安全运行器脱敏。以下证据随分支提交：
+
+- RED：`v2/tools/evidence/ee01-20261125T110206132373Z-run.log`、`...-summary.json`；`ee01-20261125T112245567638Z-run.log`、`...-summary.json`；`ee01-20261125T112523825287Z-run.log`、`...-summary.json`。
+- GREEN：`v2/tools/evidence/ee01-20261125T112623395642Z-collect.log`、`...-run.log`、`...-summary.json`。
+- REALUSE13 核对与关联回归：`ee01-20261125T112909466999Z-collect.log`、`...-summary.json`；`ee01-20261125T112021446219Z-collect.log`、`...-run.log`、`...-summary.json`。
+
+最终分支 Commit 与 Tree SHA：以提交后从 GitHub 重新读取的分支 HEAD 为准，详见交付消息。

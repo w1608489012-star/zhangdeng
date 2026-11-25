@@ -113,4 +113,167 @@ def test_scenario_cards_crud_versions_and_reopen_through_v1_store(tmp_path):
             assert json.loads(row["conditions_json"]) == {"power_state": "plugged_in"}
             assert row["items"][0]["target_id"] == "coordination.center"
             reopened.delete_scenario_card(created["scenarioId"], 4, user_confirmed=True)
-            assert reopened.scenario_card(created["sc
+            assert reopened.scenario_card(created["scenarioId"]) is None
+        finally:
+            reopened.close()
+    finally:
+        automation.release_worker_after_shutdown()
+        store.close()
+
+
+def test_evidence_missing_is_unknown_and_fresh_match_is_navigation_only(tmp_path):
+    from domain.scenario_insight_lab import ScenarioInsightLabAdapter
+
+    store, core, workflows, automation, data_dir = _services(tmp_path)
+    adapter = ScenarioInsightLabAdapter(
+        core, data_dir=data_dir, persistent_session=True,
+        workflow_service=workflows, automation_service=automation,
+        now=lambda: NOW,
+    )
+    try:
+        card = adapter.save_card(
+            "供电状态检查", "只读建议", [{"target_type": "feature", "target_id": "device.home"}],
+            {"power_state": "plugged_in"},
+        )
+        missing = adapter.refresh()
+        assert next(item for item in missing["recommendations"]
+                    if item["scenarioId"] == card["scenarioId"])["state"] == "unknown"
+        _sample(store)
+        before = {
+            "tasks": store.connection.execute("SELECT COUNT(*) FROM tasks").fetchone()[0],
+            "workspace_runs": store.connection.execute("SELECT COUNT(*) FROM workspace_runs").fetchone()[0],
+            "workflow_runs": store.connection.execute("SELECT COUNT(*) FROM workflow_runs").fetchone()[0],
+        }
+        fresh = adapter.refresh()
+        recommendation = next(item for item in fresh["recommendations"]
+                              if item["scenarioId"] == card["scenarioId"])
+        assert recommendation["state"] == "recommended"
+        route = adapter.resolve_scenario_route(card["scenarioId"], 0)
+        assert route["allowed"] and route["route"] == "device"
+        after = {
+            "tasks": store.connection.execute("SELECT COUNT(*) FROM tasks").fetchone()[0],
+            "workspace_runs": store.connection.execute("SELECT COUNT(*) FROM workspace_runs").fetchone()[0],
+            "workflow_runs": store.connection.execute("SELECT COUNT(*) FROM workflow_runs").fetchone()[0],
+        }
+        assert after == before
+    finally:
+        adapter.close()
+        automation.release_worker_after_shutdown()
+        store.close()
+
+
+def test_proactive_controls_and_dispositions_are_persisted_and_do_not_resolve_source(tmp_path):
+    from domain.scenario_insight_lab import ScenarioInsightLabAdapter
+
+    store, core, workflows, automation, data_dir = _services(tmp_path)
+    adapter = ScenarioInsightLabAdapter(
+        core, data_dir=data_dir, persistent_session=True,
+        workflow_service=workflows, automation_service=automation,
+        now=lambda: NOW,
+    )
+    try:
+        card = adapter.save_card(
+            "本地建议", "只进入功能页面", [{"target_type": "feature", "target_id": "device.home"}],
+            {"power_state": "plugged_in"},
+        )
+        assert adapter.set_proactive_enabled(card["scenarioId"], True)
+        adapter.set_global_controls(paused=False, do_not_disturb=False)
+        _sample(store)
+        snapshot = adapter.refresh()
+        scenario_candidates = [item for item in snapshot["candidates"]
+                               if item["sourceKind"] == "scenario"]
+        assert scenario_candidates
+        candidate = scenario_candidates[0]
+        result = adapter.set_disposition(candidate["signature"], "ignored")
+        assert result["status"] == "状态来自本地规则与现有服务；没有自动执行。"
+        persisted = store.scenario_advice_state(card["scenarioId"])
+        assert persisted["ignored_signature"] == persisted["evidence_signature"]
+        assert not any(item["signature"] == candidate["signature"]
+                       for item in adapter.snapshot()["candidates"])
+        assert next(item for item in adapter.snapshot()["recommendations"]
+                    if item["scenarioId"] == card["scenarioId"])["state"] == "recommended"
+        assert store.scenario_card(card["scenarioId"])["enabled"] == 1
+        assert store.connection.execute("SELECT COUNT(*) FROM tasks").fetchone()[0] == 0
+        assert adapter.set_subscription("workflow", True)["workflow_attention"] is True
+        assert adapter.set_subscription("automation", True)["automation_attention"] is True
+        adapter.close()
+        preferences, error = adapter.coordination.preferences.load()
+        assert error is None and preferences.workflow_attention and preferences.automation_attention
+    finally:
+        automation.release_worker_after_shutdown()
+        store.close()
+
+
+def test_local_insight_matches_independent_sqlite_facts_and_is_bounded(tmp_path):
+    from domain.scenario_insight_lab import ScenarioInsightLabAdapter
+
+    store, core, workflows, automation, data_dir = _services(tmp_path)
+    adapter = ScenarioInsightLabAdapter(
+        core, data_dir=data_dir, persistent_session=True,
+        workflow_service=workflows, automation_service=automation, now=lambda: NOW,
+    )
+    try:
+        _sample(store)
+        before = store.connection.execute("SELECT COUNT(*) FROM tasks").fetchone()[0]
+        payload = adapter.insights()
+        assert payload["brief"]["state"] in {"available", "partial", "unknown", "empty"}
+        assert isinstance(payload["brief"]["items"], list)
+        assert len(payload["brief"]["items"]) <= 5
+        independent = LocalInsightService(store.database_path, MonitorConfig(), now=lambda: NOW).today_brief()
+        assert payload["brief"]["state"] == independent.state
+        assert [item["itemId"] for item in payload["brief"]["items"]] == [
+            item.item_id for item in independent.items
+        ]
+        explanation = adapter.explain_device()
+        expected_explanation = LocalInsightService(store.database_path, MonitorConfig(), now=lambda: NOW).explain_device()
+        assert explanation["state"] == expected_explanation.state == "no_current_candidate"
+        assert "Synthetic CPU" not in json.dumps(payload, ensure_ascii=False)
+        assert store.connection.execute("SELECT COUNT(*) FROM tasks").fetchone()[0] == before
+    finally:
+        adapter.close()
+        automation.release_worker_after_shutdown()
+        store.close()
+
+
+def test_main_wires_services_only_for_persistent_session_and_page_has_live_controls():
+    root = Path(__file__).resolve().parents[1]
+    main = (root / "main.py").read_text(encoding="utf-8")
+    page = (root / "qml" / "pages" / "CoordinationPage.qml").read_text(encoding="utf-8")
+    catalog = (root / "qml" / "pages" / "FeatureCatalog.js").read_text(encoding="utf-8")
+    assert "if options.dev_app_workspace_persistent:" in main
+    assert "ScenarioInsightLabAdapter" in main and "scenarioInsight" in main
+    assert "scenarioInsight.refresh()" in page
+    assert "saveScenarioCard" in page and "resolveScenarioRoute" in page
+    assert "scenarioAdvice" not in main
+    assert "parent.modelData.enabled" not in page
+    assert "parent.modelData.proactiveEnabled" not in page
+    assert "parent.parent.modelData" not in page
+    assert "scenarioCardDelegate.modelData.enabled" in page
+    assert "scenarioCardDelegate.modelData.scenarioId" in page
+    assert "任务事实服务未接入" not in catalog
+    assert "V1 本地设备说明与今日摘要" in catalog and "主动协调服务尚未接入" not in catalog
+    assert "情境建议目录" in catalog and "目录数据未接入" not in catalog
+
+    assert os.environ.get("QT_QPA_PLATFORM") == "offscreen"
+    assert os.environ.get("QT_QUICK_BACKEND") == "software"
+    from PySide6.QtCore import QObject, QUrl
+    from PySide6.QtGui import QGuiApplication
+    from PySide6.QtQml import QQmlApplicationEngine
+    from PySide6.QtQuickControls2 import QQuickStyle
+    from scenario_insight_bridge import ScenarioInsightBridge
+
+    QQuickStyle.setStyle("Basic")
+    app = QGuiApplication.instance() or QGuiApplication([])
+    engine = QQmlApplicationEngine()
+    bridge = ScenarioInsightBridge(None)
+    engine.rootContext().setContextProperty("scenarioInsight", bridge)
+    engine.addImportPath(str(root / "qml"))
+    page_path = root / "qml" / "pages" / "CoordinationPage.qml"
+    engine.load(QUrl.fromLocalFile(str(page_path)))
+    assert engine.rootObjects(), "真实候选 CoordinationPage.qml 必须可加载"
+    page_object = engine.rootObjects()[0]
+    assert page_object.objectName() == "coordinationInsightsPage"
+    assert page_object.findChild(QObject, "scenarioDraftName") is not None
+    assert bridge.enabled is False
+    engine.deleteLater()
+    app.processEvents()

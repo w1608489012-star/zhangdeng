@@ -43,4 +43,53 @@ var groups = [
     {
         key: "apps_windows", title: "应用与窗口", subtitle: "隔离应用登记、固定替身与窗口实验；不启动程序或操作真实桌面。",
         items: [
-            { id: "running-windows", label: "运行窗口", kind: "页面", route: "running-windows", capability: "windows", partial: true, detail: "仅固定窗口�
+            { id: "running-windows", label: "运行窗口", kind: "页面", route: "running-windows", capability: "windows", partial: true, detail: "仅固定窗口替身与隔离运行视图，不枚举真实桌面。" },
+            { id: "running-windows-workspaces", label: "工作空间运行视图", kind: "标签", route: "running-windows", capability: "windows", partial: true, detail: "显示固定替身运行状态，不启动未运行应用。" },
+            { id: "skills-apps-tasks", label: "技能、应用与任务中心", kind: "页面 / 中心", route: "apps", capability: "apps", partial: true, detail: "目前只有受限的隔离应用登记与相关记录子集。" },
+            { id: "skills-apps-tasks-apps", label: "应用登记", kind: "标签", route: "apps", capability: "apps", partial: true, detail: "仅使用不可运行的合成应用文件与隔离数据库。" },
+            { id: "skills-apps-tasks-skills", label: "通用技能目录", kind: "标签", route: "skills-catalog", capability: "", partial: true, detail: "只读展示随应用审核的内置技能声明；启用状态未知、执行资格未核验，不能从目录启动技能。" },
+            { id: "skills-apps-tasks-tasks", label: "任务与权限记录中心", kind: "标签", route: "apps", capability: "apps", partial: true, detail: "只覆盖部分隔离应用/窗口事实；不是全局任务或权限中心。" }
+        ]
+    },
+    {
+        key: "knowledge_skills", title: "资料与技能", subtitle: "私人资料库与技能卡仅在各自明确隔离实验中连接。",
+        items: [
+            { id: "personal-knowledge", label: "私人闪记与资料库", kind: "页面", route: "personal-knowledge", capability: "knowledge", partial: true, detail: "仅使用本次隔离私人资料库，不读取真实个人资料。" },
+            { id: "personal-knowledge-index", label: "本地文本索引", kind: "标签", route: "personal-knowledge", capability: "knowledge", partial: true, detail: "目录与正文读取须分别授权，并限定合成来源。" },
+            { id: "personal-skill-editor", label: "个人技能卡编辑器", kind: "编辑器", route: "personal-skills", capability: "skills", partial: true, detail: "个人技能卡使用固定受控模板；不运行工作流。" },
+            { id: "personal-skill-invocation-preview", label: "个人技能调用预览", kind: "对话框 / 预览", route: "personal-skills", capability: "skills", partial: true, detail: "只生成隔离配置；不启动工作空间或应用。" },
+            { id: "personal-skills", label: "个人技能卡", kind: "页面", route: "personal-skills", capability: "skills", partial: true, detail: "仅在技能卡隔离实验中加载合成技能卡。" }
+        ]
+    },
+    {
+        key: "automation_workflows", title: "自动化与工作流", subtitle: "本批只登记已有状态，不把启动前计划或技能卡配置生成当成自动化完成。",
+        items: [
+            { id: "automation-rule-editor", label: "自动化规则编辑器", kind: "编辑器", route: "automation", section: "editor", capability: "", partial: true, detail: "提供本地草稿与校验；规则保存、授权、启停和触发服务未接入。" },
+            { id: "automation-rules", label: "自动化规则中心", kind: "页面", route: "automation", section: "rules", capability: "", partial: true, detail: "规则目录显示服务未连接；可进入规则草稿，不会假报持久化记录。" },
+            { id: "automation-rules-activity", label: "自动化活动记录", kind: "标签", route: "automation", section: "activity", capability: "", partial: true, detail: "活动来源服务未接入；当前显示不可读取状态，不代表没有活动。" },
+            { id: "automation-rules-runs", label: "自动化运行记录", kind: "标签", route: "automation", section: "runs", capability: "", partial: true, detail: "运行历史服务未接入；不生成模拟运行记录。" },
+            { id: "automation-workspace-plan", label: "规则触发的工作空间计划", kind: "对话框 / 预览", route: "automation", section: "plan", capability: "", partial: true, detail: "规则触发链未接入；独立于用户主动生成的工作空间计划。" },
+            { id: "workflow", label: "工作流中心", kind: "页面", route: "workflow-center", section: "workflows", capability: "", partial: true, detail: "提供工作流草稿与只读状态说明；持久化、审批与运行服务未接入。" },
+            { id: "workflow-approval-preview", label: "工作流审批预览", kind: "对话框 / 预览", route: "workflow-center", section: "preview", capability: "", partial: true, detail: "仅预览当前本地草稿步骤；不是批准、授权或运行。" },
+            { id: "workflow-editor", label: "工作流编辑器", kind: "编辑器", route: "workflow-center", section: "editor", capability: "", partial: true, detail: "支持固定本地草稿步骤编辑与排序；不能保存或执行工作流。" }
+        ]
+    },
+    {
+        key: "coordination_suggestions", title: "协调与建议", subtitle: "本地建议和只读洞察不会授予权限或自动执行。",
+        items: [
+            { id: "coordination", label: "任务协调", kind: "页面", route: "coordination", section: "tasks", capability: "", partial: true, detail: "显示已订阅的工作流或自动化候选事项；不是完整任务列表，空列表不代表无待办。" },
+            { id: "insights", label: "只读洞察", kind: "页面", route: "coordination", section: "insights", capability: "", partial: true, detail: "显式持久化会话中读取 V1 本地设备说明与今日摘要；证据未知时不会显示为正常。" },
+            { id: "proactive-coordination", label: "主动协调", kind: "页面", route: "coordination", section: "proactive", capability: "", partial: true, detail: "持久化会话接入 V1 主动协调与本地提醒状态；来源需用户订阅，忽略不等于解决。" },
+            { id: "scenario-editor", label: "情境规则编辑器", kind: "编辑器", route: "coordination", section: "scenario-editor", capability: "", partial: true, detail: "持久化会话中使用 V1 情境卡版本、固定条件校验与目标身份核验；建议只导航，不授权或执行。" },
+            { id: "scenarios", label: "情境建议目录", kind: "页面", route: "coordination", section: "scenarios", capability: "", partial: true, detail: "持久化会话读取 V1 情境卡与基于本地新鲜证据的建议；默认模式不读取业务数据。" }
+        ]
+    },
+    {
+        key: "settings_management", title: "设置与管理", subtitle: "界面偏好与掌灯应用内快捷键可在 V2 专属文件保存；未接入项不会显示为可操作开关。",
+        items: [
+            { id: "settings", label: "设置与状态", kind: "页面", route: "settings", capability: "", partial: true, detail: "主题、密度和快捷键草稿可编辑；显式保存后两项掌灯窗口快捷键会持久化并生效；不注册系统热键或写入 V1 设置。" },
+            { id: "settings-shortcut-editor", label: "快捷键编辑", kind: "分类", route: "settings", settingsCategory: "shortcuts", capability: "", partial: true, detail: "打开快捷键分类；仅作用于掌灯窗口，保存时校验冲突；不注册系统全局热键。" }
+        ]
+    }
+];
+
