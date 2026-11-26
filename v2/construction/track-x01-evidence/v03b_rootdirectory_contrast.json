@@ -1,0 +1,59 @@
+{
+  "check": "TRACK_X01_V03B_ROOTDIRECTORY_CONTRAST",
+  "started_at": "2026-11-26 13:30:53 +0800 Asia/Shanghai (UTC+8)",
+  "temp_root": "C:\\Users\\16084\\AppData\\Local\\Temp",
+  "filesystem": "NTFS",
+  "variants": [
+    {
+      "mode": "v1_root_parent_relative_name",
+      "ok": true,
+      "ntstatus": 0,
+      "ntstatus_hex": "0x00000000",
+      "winerror": 0,
+      "source_exists_after": false,
+      "dest_exists_after": true,
+      "filename_form": "relative_name",
+      "root_directory": "parent_handle"
+    },
+    {
+      "mode": "doc_root_null_relative_name",
+      "ok": true,
+      "ntstatus": 0,
+      "ntstatus_hex": "0x00000000",
+      "winerror": 0,
+      "source_exists_after": false,
+      "dest_exists_after": true,
+      "filename_form": "relative_name",
+      "root_directory": "NULL"
+    },
+    {
+      "mode": "doc_root_null_full_path",
+      "ok": false,
+      "ntstatus": -1073741773,
+      "ntstatus_hex": "0xC0000033",
+      "winerror": 123,
+      "source_exists_after": true,
+      "dest_exists_after": false,
+      "filename_form": "full_path",
+      "root_directory": "NULL"
+    }
+  ],
+  "finished_at": "2026-11-26 13:30:53 +0800 Asia/Shanghai (UTC+8)",
+  "interpretation": {
+    "v1_style_ok": true,
+    "v1_style_ntstatus": "0x00000000",
+    "any_null_root_ok": true,
+    "null_root_results": {
+      "doc_root_null_relative_name": {
+        "ok": true,
+        "ntstatus": "0x00000000"
+      },
+      "doc_root_null_full_path": {
+        "ok": false,
+        "ntstatus": "0xC0000033"
+      }
+    },
+    "root_directory_nonnull_is_sufficient_cause": false,
+    "note": "CONFIRMED only if V1-style fails with 0xC0000008 while a NULL-root variant succeeds on the same desktop, handles, and access flags."
+  }
+}
