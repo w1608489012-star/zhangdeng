@@ -1,0 +1,16 @@
+{
+  "run": 38,
+  "failures": [],
+  "errors": [],
+  "skipped": [
+    {
+      "test": "test_directory_registration_refuses_files_roots_unc_and_reparse_points",
+      "reason": "this platform cannot create test symlinks"
+    },
+    {
+      "test": "test_search_skips_symbolic_links_and_rejects_directory_escape",
+      "reason": "this platform cannot create test symlinks"
+    }
+  ],
+  "successful": true
+}

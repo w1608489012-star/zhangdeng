@@ -1,0 +1,988 @@
+{
+  "check": "TRACK_X01_HWND_CROSS_PROCESS_DIAG",
+  "started_at": "2026-11-26 13:15:42 +0800 Asia/Shanghai (UTC+8)",
+  "host": {
+    "pid": 20944,
+    "tid": 24692,
+    "session_id": 6,
+    "window_station": "WinSta0",
+    "desktop": "Default",
+    "integrity_sid": "S-1-16-8192",
+    "elevated": null,
+    "appcontainer": false,
+    "is_token_restricted": false,
+    "qt_qpa_platform": null,
+    "executable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+    "argv": [
+      "v2\\construction\\track-x01-evidence\\hwnd_cross_process_diag.py"
+    ],
+    "time": "2026-11-26 13:15:42 +0800 Asia/Shanghai (UTC+8)"
+  },
+  "cases": {
+    "native_A_create_no_window": {
+      "create_no_window": true,
+      "launcher_pid": 20944,
+      "child_popen_pid": 21952,
+      "ready": {
+        "event": "READY",
+        "label": "A",
+        "hwnd": 262880,
+        "hwnd_hex": "0x402e0",
+        "self_find_hwnd": 262880,
+        "class_name": "ZhangdengTrackX01NativeA",
+        "title": "TrackX01 合成测试窗口 A",
+        "pid": 22604,
+        "tid": 23276,
+        "session_id": 6,
+        "window_station": "WinSta0",
+        "desktop": "Default",
+        "integrity_sid": "S-1-16-8192",
+        "elevated": null,
+        "appcontainer": false,
+        "is_token_restricted": false,
+        "qt_qpa_platform": null,
+        "executable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+        "argv": [
+          "D:\\codex\\zhangdeng-track-x01\\v2\\construction\\track-x01-evidence\\hwnd_cross_process_diag.py",
+          "--native-child",
+          "A"
+        ],
+        "time": "2026-11-26 13:15:42 +0800 Asia/Shanghai (UTC+8)"
+      },
+      "session_compare": {
+        "host_session": 6,
+        "child_session": 6,
+        "host_station": "WinSta0",
+        "child_station": "WinSta0",
+        "host_desktop": "Default",
+        "child_desktop": "Default",
+        "same_session": true,
+        "same_desktop": true
+      },
+      "inspect_reported_hwnd": {
+        "hwnd_value": 262880,
+        "hwnd_hex": "0x402e0",
+        "is_window": true,
+        "visible": true,
+        "typed_argtypes_owner_pid": 22604,
+        "typed_argtypes_tid": 23276,
+        "bare_windll_owner_pid": 22604,
+        "bare_windll_ok": true,
+        "bare_windll_error": 0
+      },
+      "enum_by_child_pid": [
+        {
+          "hwnd": 262880,
+          "hwnd_hex": "0x402e0",
+          "pid": 22604,
+          "tid": 23276,
+          "class": "ZhangdengTrackX01NativeA",
+          "title": "TrackX01 合成测试窗口 A",
+          "visible": true,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        },
+        {
+          "hwnd": 5048684,
+          "hwnd_hex": "0x4d096c",
+          "pid": 22604,
+          "tid": 23276,
+          "class": "MSCTFIME UI",
+          "title": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "has_owner": true,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        },
+        {
+          "hwnd": 131998,
+          "hwnd_hex": "0x2039e",
+          "pid": 22604,
+          "tid": 23276,
+          "class": "IME",
+          "title": "Default IME",
+          "visible": false,
+          "iconic": false,
+          "has_owner": true,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        }
+      ],
+      "enum_by_launcher_pid": [],
+      "enum_by_class_prefix": [
+        {
+          "hwnd": 262880,
+          "hwnd_hex": "0x402e0",
+          "pid": 22604,
+          "tid": 23276,
+          "class": "ZhangdengTrackX01NativeA",
+          "title": "TrackX01 合成测试窗口 A",
+          "visible": true,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        }
+      ],
+      "enum_by_title": [
+        {
+          "hwnd": 262880,
+          "hwnd_hex": "0x402e0",
+          "pid": 22604,
+          "tid": 23276,
+          "class": "ZhangdengTrackX01NativeA",
+          "title": "TrackX01 合成测试窗口 A",
+          "visible": true,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        }
+      ],
+      "attribution": {
+        "reported_hwnd_owner_is_child": true,
+        "enum_by_child_pid_found_reported_hwnd": true,
+        "enum_by_launcher_pid_found_reported_hwnd": false,
+        "launcher_pid_equals_child_pid": false
+      },
+      "operations": {
+        "hwnd": 262880,
+        "expected_pid": 22604,
+        "minimize_called": true,
+        "is_iconic_after_minimize": true,
+        "restore_called": true,
+        "is_iconic_after_restore": false,
+        "visible_after_restore": true,
+        "set_foreground_return": true,
+        "foreground_hwnd": 262880,
+        "foreground_pid": 22604,
+        "foreground_is_target": true,
+        "foreground_status": "PASS"
+      },
+      "close": {
+        "window_gone_or_process_exited": true,
+        "process_exit": 0,
+        "old_hwnd_is_window_after": false
+      },
+      "status": "OK"
+    },
+    "native_B_create_no_window": {
+      "create_no_window": true,
+      "launcher_pid": 20944,
+      "child_popen_pid": 5192,
+      "ready": {
+        "event": "READY",
+        "label": "B",
+        "hwnd": 2296038,
+        "hwnd_hex": "0x2308e6",
+        "self_find_hwnd": 2296038,
+        "class_name": "ZhangdengTrackX01NativeB",
+        "title": "TrackX01 合成测试窗口 B",
+        "pid": 23704,
+        "tid": 14368,
+        "session_id": 6,
+        "window_station": "WinSta0",
+        "desktop": "Default",
+        "integrity_sid": "S-1-16-8192",
+        "elevated": null,
+        "appcontainer": false,
+        "is_token_restricted": false,
+        "qt_qpa_platform": null,
+        "executable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+        "argv": [
+          "D:\\codex\\zhangdeng-track-x01\\v2\\construction\\track-x01-evidence\\hwnd_cross_process_diag.py",
+          "--native-child",
+          "B"
+        ],
+        "time": "2026-11-26 13:15:43 +0800 Asia/Shanghai (UTC+8)"
+      },
+      "session_compare": {
+        "host_session": 6,
+        "child_session": 6,
+        "host_station": "WinSta0",
+        "child_station": "WinSta0",
+        "host_desktop": "Default",
+        "child_desktop": "Default",
+        "same_session": true,
+        "same_desktop": true
+      },
+      "inspect_reported_hwnd": {
+        "hwnd_value": 2296038,
+        "hwnd_hex": "0x2308e6",
+        "is_window": true,
+        "visible": true,
+        "typed_argtypes_owner_pid": 23704,
+        "typed_argtypes_tid": 14368,
+        "bare_windll_owner_pid": 23704,
+        "bare_windll_ok": true,
+        "bare_windll_error": 0
+      },
+      "enum_by_child_pid": [
+        {
+          "hwnd": 2296038,
+          "hwnd_hex": "0x2308e6",
+          "pid": 23704,
+          "tid": 14368,
+          "class": "ZhangdengTrackX01NativeB",
+          "title": "TrackX01 合成测试窗口 B",
+          "visible": true,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        },
+        {
+          "hwnd": 5114220,
+          "hwnd_hex": "0x4e096c",
+          "pid": 23704,
+          "tid": 14368,
+          "class": "MSCTFIME UI",
+          "title": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "has_owner": true,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        },
+        {
+          "hwnd": 328416,
+          "hwnd_hex": "0x502e0",
+          "pid": 23704,
+          "tid": 14368,
+          "class": "IME",
+          "title": "Default IME",
+          "visible": false,
+          "iconic": false,
+          "has_owner": true,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        }
+      ],
+      "enum_by_launcher_pid": [],
+      "enum_by_class_prefix": [
+        {
+          "hwnd": 2296038,
+          "hwnd_hex": "0x2308e6",
+          "pid": 23704,
+          "tid": 14368,
+          "class": "ZhangdengTrackX01NativeB",
+          "title": "TrackX01 合成测试窗口 B",
+          "visible": true,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        }
+      ],
+      "enum_by_title": [
+        {
+          "hwnd": 2296038,
+          "hwnd_hex": "0x2308e6",
+          "pid": 23704,
+          "tid": 14368,
+          "class": "ZhangdengTrackX01NativeB",
+          "title": "TrackX01 合成测试窗口 B",
+          "visible": true,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        }
+      ],
+      "attribution": {
+        "reported_hwnd_owner_is_child": true,
+        "enum_by_child_pid_found_reported_hwnd": true,
+        "enum_by_launcher_pid_found_reported_hwnd": false,
+        "launcher_pid_equals_child_pid": false
+      },
+      "operations": {
+        "status": "SKIPPED_NO_CONFIRMED_OWNERSHIP_OR_NOT_REQUESTED"
+      },
+      "close": {
+        "window_gone_or_process_exited": true,
+        "process_exit": 0,
+        "old_hwnd_is_window_after": false
+      },
+      "status": "OK"
+    },
+    "native_A_visible_console_flag": {
+      "create_no_window": false,
+      "launcher_pid": 20944,
+      "child_popen_pid": 20220,
+      "ready": {
+        "event": "READY",
+        "label": "C",
+        "hwnd": 88737644,
+        "hwnd_hex": "0x54a076c",
+        "self_find_hwnd": 88737644,
+        "class_name": "ZhangdengTrackX01NativeC",
+        "title": "TrackX01 合成测试窗口 C",
+        "pid": 22404,
+        "tid": 10884,
+        "session_id": 6,
+        "window_station": "WinSta0",
+        "desktop": "Default",
+        "integrity_sid": "S-1-16-8192",
+        "elevated": null,
+        "appcontainer": false,
+        "is_token_restricted": false,
+        "qt_qpa_platform": null,
+        "executable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+        "argv": [
+          "D:\\codex\\zhangdeng-track-x01\\v2\\construction\\track-x01-evidence\\hwnd_cross_process_diag.py",
+          "--native-child",
+          "C"
+        ],
+        "time": "2026-11-26 13:15:43 +0800 Asia/Shanghai (UTC+8)"
+      },
+      "session_compare": {
+        "host_session": 6,
+        "child_session": 6,
+        "host_station": "WinSta0",
+        "child_station": "WinSta0",
+        "host_desktop": "Default",
+        "child_desktop": "Default",
+        "same_session": true,
+        "same_desktop": true
+      },
+      "inspect_reported_hwnd": {
+        "hwnd_value": 88737644,
+        "hwnd_hex": "0x54a076c",
+        "is_window": true,
+        "visible": true,
+        "typed_argtypes_owner_pid": 22404,
+        "typed_argtypes_tid": 10884,
+        "bare_windll_owner_pid": 22404,
+        "bare_windll_ok": true,
+        "bare_windll_error": 0
+      },
+      "enum_by_child_pid": [
+        {
+          "hwnd": 88737644,
+          "hwnd_hex": "0x54a076c",
+          "pid": 22404,
+          "tid": 10884,
+          "class": "ZhangdengTrackX01NativeC",
+          "title": "TrackX01 合成测试窗口 C",
+          "visible": true,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        },
+        {
+          "hwnd": 3934084,
+          "hwnd_hex": "0x3c0784",
+          "pid": 22404,
+          "tid": 10884,
+          "class": "MSCTFIME UI",
+          "title": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "has_owner": true,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        },
+        {
+          "hwnd": 2361574,
+          "hwnd_hex": "0x2408e6",
+          "pid": 22404,
+          "tid": 10884,
+          "class": "IME",
+          "title": "Default IME",
+          "visible": false,
+          "iconic": false,
+          "has_owner": true,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        }
+      ],
+      "enum_by_launcher_pid": [],
+      "enum_by_class_prefix": [
+        {
+          "hwnd": 88737644,
+          "hwnd_hex": "0x54a076c",
+          "pid": 22404,
+          "tid": 10884,
+          "class": "ZhangdengTrackX01NativeC",
+          "title": "TrackX01 合成测试窗口 C",
+          "visible": true,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        }
+      ],
+      "enum_by_title": [
+        {
+          "hwnd": 88737644,
+          "hwnd_hex": "0x54a076c",
+          "pid": 22404,
+          "tid": 10884,
+          "class": "ZhangdengTrackX01NativeC",
+          "title": "TrackX01 合成测试窗口 C",
+          "visible": true,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        }
+      ],
+      "attribution": {
+        "reported_hwnd_owner_is_child": true,
+        "enum_by_child_pid_found_reported_hwnd": true,
+        "enum_by_launcher_pid_found_reported_hwnd": false,
+        "launcher_pid_equals_child_pid": false
+      },
+      "operations": {
+        "status": "SKIPPED_NO_CONFIRMED_OWNERSHIP_OR_NOT_REQUESTED"
+      },
+      "close": {
+        "window_gone_or_process_exited": true,
+        "process_exit": 0,
+        "old_hwnd_is_window_after": false
+      },
+      "status": "OK"
+    },
+    "distinguish_two_same_app_instances": {
+      "ready_D": {
+        "event": "READY",
+        "label": "D",
+        "hwnd": 328608,
+        "hwnd_hex": "0x503a0",
+        "self_find_hwnd": 328608,
+        "class_name": "ZhangdengTrackX01NativeD",
+        "title": "TrackX01 合成测试窗口 D",
+        "pid": 24152,
+        "tid": 16012,
+        "session_id": 6,
+        "window_station": "WinSta0",
+        "desktop": "Default",
+        "integrity_sid": "S-1-16-8192",
+        "elevated": null,
+        "appcontainer": false,
+        "is_token_restricted": false,
+        "qt_qpa_platform": null,
+        "executable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+        "argv": [
+          "D:\\codex\\zhangdeng-track-x01\\v2\\construction\\track-x01-evidence\\hwnd_cross_process_diag.py",
+          "--native-child",
+          "D"
+        ],
+        "time": "2026-11-26 13:15:44 +0800 Asia/Shanghai (UTC+8)"
+      },
+      "ready_E": {
+        "event": "READY",
+        "label": "E",
+        "hwnd": 88803180,
+        "hwnd_hex": "0x54b076c",
+        "self_find_hwnd": 88803180,
+        "class_name": "ZhangdengTrackX01NativeE",
+        "title": "TrackX01 合成测试窗口 E",
+        "pid": 23344,
+        "tid": 19332,
+        "session_id": 6,
+        "window_station": "WinSta0",
+        "desktop": "Default",
+        "integrity_sid": "S-1-16-8192",
+        "elevated": null,
+        "appcontainer": false,
+        "is_token_restricted": false,
+        "qt_qpa_platform": null,
+        "executable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+        "argv": [
+          "D:\\codex\\zhangdeng-track-x01\\v2\\construction\\track-x01-evidence\\hwnd_cross_process_diag.py",
+          "--native-child",
+          "E"
+        ],
+        "time": "2026-11-26 13:15:44 +0800 Asia/Shanghai (UTC+8)"
+      },
+      "enum_both": [
+        {
+          "hwnd": 88803180,
+          "hwnd_hex": "0x54b076c",
+          "pid": 23344,
+          "tid": 19332,
+          "class": "ZhangdengTrackX01NativeE",
+          "title": "TrackX01 合成测试窗口 E",
+          "visible": true,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        },
+        {
+          "hwnd": 328608,
+          "hwnd_hex": "0x503a0",
+          "pid": 24152,
+          "tid": 16012,
+          "class": "ZhangdengTrackX01NativeD",
+          "title": "TrackX01 合成测试窗口 D",
+          "visible": true,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        }
+      ],
+      "distinct_hwnds": true,
+      "distinct_pids": true,
+      "both_found": true,
+      "status": "PASS"
+    },
+    "official_realuse05_fixture_A": {
+      "startup": "READY:1116028:1116028:A",
+      "child_popen_pid": 24380,
+      "reported_hwnd": 1116028,
+      "self_find": 1116028,
+      "inspect": {
+        "hwnd_value": 1116028,
+        "hwnd_hex": "0x11077c",
+        "is_window": true,
+        "visible": true,
+        "typed_argtypes_owner_pid": 14572,
+        "typed_argtypes_tid": 10924,
+        "bare_windll_owner_pid": 14572,
+        "bare_windll_ok": true,
+        "bare_windll_error": 0
+      },
+      "enum_by_child_pid": [],
+      "enum_by_class": [
+        {
+          "hwnd": 1116028,
+          "hwnd_hex": "0x11077c",
+          "pid": 14572,
+          "tid": 10924,
+          "class": "ZhangdengRealuse05FixtureA",
+          "title": "Zhangdeng REALUSE05 控制测试窗口 A",
+          "visible": true,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        }
+      ],
+      "parent_owner_matches": false,
+      "parent_found_hwnd": 0,
+      "self_find_matches": true,
+      "status": "FAIL_ATTRIBUTION"
+    },
+    "official_realuse05_fixture_B": {
+      "startup": "READY:1247100:1247100:B",
+      "child_popen_pid": 25988,
+      "reported_hwnd": 1247100,
+      "self_find": 1247100,
+      "inspect": {
+        "hwnd_value": 1247100,
+        "hwnd_hex": "0x13077c",
+        "is_window": true,
+        "visible": true,
+        "typed_argtypes_owner_pid": 22876,
+        "typed_argtypes_tid": 10936,
+        "bare_windll_owner_pid": 22876,
+        "bare_windll_ok": true,
+        "bare_windll_error": 0
+      },
+      "enum_by_child_pid": [],
+      "enum_by_class": [
+        {
+          "hwnd": 1247100,
+          "hwnd_hex": "0x13077c",
+          "pid": 22876,
+          "tid": 10936,
+          "class": "ZhangdengRealuse05FixtureB",
+          "title": "Zhangdeng REALUSE05 控制测试窗口 B",
+          "visible": true,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        }
+      ],
+      "parent_owner_matches": false,
+      "parent_found_hwnd": 0,
+      "self_find_matches": true,
+      "status": "FAIL_ATTRIBUTION"
+    },
+    "qt_child_windows_platform": {
+      "create_no_window": true,
+      "launcher_pid": 20944,
+      "child_popen_pid": 3764,
+      "ready": {
+        "event": "READY",
+        "kind": "qt",
+        "requested_platform": "windows",
+        "qt_platform": "windows",
+        "window_visible": true,
+        "hwnd": 656096,
+        "hwnd_hex": "0xa02e0",
+        "title": "TrackX01 Qt 合成窗口 Windows",
+        "pid": 9352,
+        "tid": 12508,
+        "session_id": 6,
+        "window_station": "WinSta0",
+        "desktop": "Default",
+        "integrity_sid": "S-1-16-8192",
+        "elevated": null,
+        "appcontainer": false,
+        "is_token_restricted": false,
+        "qt_qpa_platform": null,
+        "executable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+        "argv": [
+          "D:\\codex\\zhangdeng-track-x01\\v2\\construction\\track-x01-evidence\\hwnd_cross_process_diag.py",
+          "--qt-child",
+          "windows",
+          "TrackX01 Qt 合成窗口 Windows"
+        ],
+        "time": "2026-11-26 13:15:44 +0800 Asia/Shanghai (UTC+8)",
+        "pid_after_show": 9352
+      },
+      "session_compare": {
+        "host_session": 6,
+        "child_session": 6,
+        "host_station": "WinSta0",
+        "child_station": "WinSta0",
+        "host_desktop": "Default",
+        "child_desktop": "Default",
+        "same_session": true,
+        "same_desktop": true
+      },
+      "inspect_reported_hwnd": {
+        "hwnd_value": 656096,
+        "hwnd_hex": "0xa02e0",
+        "is_window": true,
+        "visible": true,
+        "typed_argtypes_owner_pid": 9352,
+        "typed_argtypes_tid": 12508,
+        "bare_windll_owner_pid": 9352,
+        "bare_windll_ok": true,
+        "bare_windll_error": 0
+      },
+      "enum_by_child_pid": [
+        {
+          "hwnd": 656096,
+          "hwnd_hex": "0xa02e0",
+          "pid": 9352,
+          "tid": 12508,
+          "class": "Qt683QWindowIcon",
+          "title": "TrackX01 Qt 合成窗口 Windows",
+          "visible": true,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        },
+        {
+          "hwnd": 1312636,
+          "hwnd_hex": "0x14077c",
+          "pid": 9352,
+          "tid": 12508,
+          "class": "Qt683ScreenChangeObserverWindow",
+          "title": "",
+          "visible": false,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        },
+        {
+          "hwnd": 5376364,
+          "hwnd_hex": "0x52096c",
+          "pid": 9352,
+          "tid": 12508,
+          "class": "MSCTFIME UI",
+          "title": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "has_owner": true,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        },
+        {
+          "hwnd": 3410166,
+          "hwnd_hex": "0x3408f6",
+          "pid": 9352,
+          "tid": 12508,
+          "class": "IME",
+          "title": "Default IME",
+          "visible": false,
+          "iconic": false,
+          "has_owner": true,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        }
+      ],
+      "enum_by_launcher_pid": [],
+      "enum_by_title": [
+        {
+          "hwnd": 656096,
+          "hwnd_hex": "0xa02e0",
+          "pid": 9352,
+          "tid": 12508,
+          "class": "Qt683QWindowIcon",
+          "title": "TrackX01 Qt 合成窗口 Windows",
+          "visible": true,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        }
+      ],
+      "attribution": {
+        "reported_hwnd_owner_is_child": true,
+        "enum_by_child_pid_found_reported_hwnd": true,
+        "enum_by_launcher_pid_found_reported_hwnd": false,
+        "launcher_pid_equals_child_pid": false
+      },
+      "operations": {
+        "hwnd": 656096,
+        "expected_pid": 9352,
+        "minimize_called": true,
+        "is_iconic_after_minimize": true,
+        "restore_called": true,
+        "is_iconic_after_restore": false,
+        "visible_after_restore": true,
+        "set_foreground_return": true,
+        "foreground_hwnd": 656096,
+        "foreground_pid": 9352,
+        "foreground_is_target": true,
+        "foreground_status": "PASS"
+      },
+      "close": {
+        "window_gone_or_process_exited": true,
+        "process_exit": 1,
+        "old_hwnd_is_window_after": false
+      },
+      "status": "OK"
+    },
+    "qt_child_offscreen_contrast_not_acceptance": {
+      "create_no_window": true,
+      "launcher_pid": 20944,
+      "child_popen_pid": 10156,
+      "ready": {
+        "event": "READY",
+        "kind": "qt",
+        "requested_platform": "offscreen",
+        "qt_platform": "offscreen",
+        "window_visible": true,
+        "hwnd": 1,
+        "hwnd_hex": "0x1",
+        "title": "TrackX01 Qt offscreen",
+        "pid": 9376,
+        "tid": 1336,
+        "session_id": 6,
+        "window_station": "WinSta0",
+        "desktop": "Default",
+        "integrity_sid": "S-1-16-8192",
+        "elevated": null,
+        "appcontainer": false,
+        "is_token_restricted": false,
+        "qt_qpa_platform": "offscreen",
+        "executable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+        "argv": [
+          "D:\\codex\\zhangdeng-track-x01\\v2\\construction\\track-x01-evidence\\hwnd_cross_process_diag.py",
+          "--qt-child",
+          "offscreen",
+          "TrackX01 Qt offscreen"
+        ],
+        "time": "2026-11-26 13:15:46 +0800 Asia/Shanghai (UTC+8)",
+        "pid_after_show": 9376
+      },
+      "session_compare": {
+        "host_session": 6,
+        "child_session": 6,
+        "host_station": "WinSta0",
+        "child_station": "WinSta0",
+        "host_desktop": "Default",
+        "child_desktop": "Default",
+        "same_session": true,
+        "same_desktop": true
+      },
+      "inspect_reported_hwnd": {
+        "hwnd_value": 1,
+        "hwnd_hex": "0x1",
+        "is_window": false,
+        "visible": false,
+        "typed_argtypes_owner_pid": 0,
+        "typed_argtypes_tid": 0,
+        "bare_windll_owner_pid": 4294967295,
+        "bare_windll_ok": true,
+        "bare_windll_error": 0
+      },
+      "enum_by_child_pid": [],
+      "enum_by_launcher_pid": [],
+      "attribution": {
+        "reported_hwnd_owner_is_child": false,
+        "enum_by_child_pid_found_reported_hwnd": false,
+        "enum_by_launcher_pid_found_reported_hwnd": false,
+        "launcher_pid_equals_child_pid": false
+      },
+      "operations": {
+        "status": "SKIPPED_NO_CONFIRMED_OWNERSHIP_OR_NOT_REQUESTED"
+      },
+      "close": {
+        "status": "TERMINATED_WITHOUT_CONFIRMED_OWNERSHIP_CLOSE"
+      },
+      "status": "OK"
+    },
+    "qt_inprocess_windows_platform": {
+      "note": "same-process Qt window, equivalent process model to official launcher",
+      "qt_platform": "windows",
+      "visible": true,
+      "hwnd": 1181986,
+      "pid": 20944,
+      "inspect": {
+        "hwnd_value": 1181986,
+        "hwnd_hex": "0x120922",
+        "is_window": true,
+        "visible": true,
+        "typed_argtypes_owner_pid": 20944,
+        "typed_argtypes_tid": 24692,
+        "bare_windll_owner_pid": 20944,
+        "bare_windll_ok": true,
+        "bare_windll_error": 0
+      },
+      "enum_by_this_pid": [
+        {
+          "hwnd": 1181986,
+          "hwnd_hex": "0x120922",
+          "pid": 20944,
+          "tid": 24692,
+          "class": "Qt683QWindowIcon",
+          "title": "TrackX01 Qt 同进程合成窗口",
+          "visible": true,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        },
+        {
+          "hwnd": 3475702,
+          "hwnd_hex": "0x3508f6",
+          "pid": 20944,
+          "tid": 24692,
+          "class": "Qt683ScreenChangeObserverWindow",
+          "title": "",
+          "visible": false,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        },
+        {
+          "hwnd": 1770136,
+          "hwnd_hex": "0x1b0298",
+          "pid": 20944,
+          "tid": 24692,
+          "class": "MSCTFIME UI",
+          "title": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "has_owner": true,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        },
+        {
+          "hwnd": 656288,
+          "hwnd_hex": "0xa03a0",
+          "pid": 20944,
+          "tid": 24692,
+          "class": "IME",
+          "title": "Default IME",
+          "visible": false,
+          "iconic": false,
+          "has_owner": true,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        }
+      ],
+      "enum_by_title": [
+        {
+          "hwnd": 1181986,
+          "hwnd_hex": "0x120922",
+          "pid": 20944,
+          "tid": 24692,
+          "class": "Qt683QWindowIcon",
+          "title": "TrackX01 Qt 同进程合成窗口",
+          "visible": true,
+          "iconic": false,
+          "has_owner": false,
+          "is_window": true,
+          "_enum_ok": true,
+          "_enum_error": 0
+        }
+      ],
+      "attribution_pass": true,
+      "bare_pid_matches_typed": true,
+      "operations": {
+        "hwnd": 1181986,
+        "expected_pid": 20944,
+        "minimize_called": true,
+        "is_iconic_after_minimize": true,
+        "restore_called": true,
+        "is_iconic_after_restore": false,
+        "visible_after_restore": true,
+        "set_foreground_return": true,
+        "foreground_hwnd": 1181986,
+        "foreground_pid": 20944,
+        "foreground_is_target": true,
+        "foreground_status": "PASS"
+      },
+      "status": "PASS"
+    }
+  },
+  "preexisting_zhangdeng_windows": [],
+  "summary": {
+    "host_is_winsta0_default": true,
+    "official_fixture_A": "FAIL_ATTRIBUTION",
+    "official_fixture_B": "FAIL_ATTRIBUTION",
+    "native_create_no_window_A_attr": {
+      "reported_hwnd_owner_is_child": true,
+      "enum_by_child_pid_found_reported_hwnd": true,
+      "enum_by_launcher_pid_found_reported_hwnd": false,
+      "launcher_pid_equals_child_pid": false
+    },
+    "distinguish_two_instances": "PASS",
+    "qt_child": {
+      "reported_hwnd_owner_is_child": true,
+      "enum_by_child_pid_found_reported_hwnd": true,
+      "enum_by_launcher_pid_found_reported_hwnd": false,
+      "launcher_pid_equals_child_pid": false
+    },
+    "qt_inprocess": "PASS",
+    "qt_offscreen_is_not_acceptance": true,
+    "preexisting_zhangdeng_window_count": 0
+  },
+  "finished_at": "2026-11-26 13:15:47 +0800 Asia/Shanghai (UTC+8)"
+}

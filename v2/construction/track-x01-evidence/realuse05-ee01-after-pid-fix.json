@@ -1,0 +1,17 @@
+{
+  "time": "2026-11-26 13:24:40 +0800 Asia/Shanghai (UTC+8)",
+  "ee01_run_id": "20261126T052212981876Z",
+  "counts": {
+    "passed": 4,
+    "failed": 3,
+    "skipped": 0
+  },
+  "note": "HWND host attribution now works (_require_shared_fixture_windows passed; minimize of fixture A succeeded). The 3 remaining failures are RegisteredApplicationWindowBackend.refresh seeing 0 windows.",
+  "image_path_probe": {
+    "registered_python": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+    "window_owner_python": "C:\\Users\\16084\\anaconda3\\python.exe",
+    "registered_pythonw": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\pythonw.exe",
+    "window_owner_pythonw": "C:\\Users\\16084\\anaconda3\\pythonw.exe",
+    "relation": "venv Scripts python.exe/pythonw.exe is a launcher; the window is owned by a child process whose image is the Anaconda base interpreter."
+  }
+}

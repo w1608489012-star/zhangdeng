@@ -1,0 +1,20 @@
+{
+  "written_at": "2026-11-26 15:01:00 +0800 Asia/Shanghai (UTC+8)",
+  "branch": "v2-final-track-x01",
+  "specified_parent": "45d48fa277775cf53ad74811b5c4c19ddf32f9ed",
+  "specified_parent_tree": "90aa82c72bcd4556945fc8b750eab429d5fefd4c",
+  "report": {
+    "path": "v2/construction/FINAL_TRACK_X01_IDENTITY_VERIFY_REPORT.md",
+    "bytes": 5214,
+    "newline": "LF",
+    "sha256": "A367FC9D94814E1053F175B47B20FC488C31CDBAD65BBC72ED248AA1D95731CF",
+    "box_copy": "/workspace/final-track-x01/FINAL_TRACK_X01_IDENTITY_VERIFY_REPORT.md"
+  },
+  "fix_commit": {
+    "commit": "fc463da6e4176e35784c90edac4ce77c8e081d16",
+    "tree": "95f844bf2112a2b0aeb259eb928f9de34f6fa980",
+    "parent": "45d48fa277775cf53ad74811b5c4c19ddf32f9ed",
+    "subject": "fix(v2): verify parent/child process creation times before inheriting registration"
+  },
+  "note": "This identity file is committed as a child of fc463da6e4176e35784c90edac4ce77c8e081d16 so the report SHA-256 stays stable."
+}

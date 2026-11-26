@@ -1,0 +1,29 @@
+{
+  "time": "2026-11-26 13:17:41 +0800 Asia/Shanghai (UTC+8)",
+  "venv_python": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "venv_python_bytes": 269072,
+  "pyvenv_home": "C:\\Users\\16084\\anaconda3",
+  "observation": "subprocess.Popen([venv_python, ...]) yields a launcher python.exe whose child is the interpreter that actually runs the script and owns HWND. Popen.pid is the launcher, not the window owner.",
+  "example": {
+    "popen_pid": 24608,
+    "interpreter_pid": 10420,
+    "interpreter_ppid": 24608,
+    "related": [
+      {
+        "pid": 24608,
+        "ppid": 15116,
+        "exe": "python.exe"
+      },
+      {
+        "pid": 2604,
+        "ppid": 24608,
+        "exe": "conhost.exe"
+      },
+      {
+        "pid": 10420,
+        "ppid": 24608,
+        "exe": "python.exe"
+      }
+    ]
+  }
+}

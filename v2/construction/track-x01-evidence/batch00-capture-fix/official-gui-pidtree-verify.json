@@ -1,0 +1,140 @@
+{
+  "started_at": "2026-11-26 14:17:43 +0800 Asia/Shanghai (UTC+8)",
+  "official_launcher": "C:\\Users\\16084\\AppData\\Local\\final-batch00-official-gui\\v2\\verification\\final-batch00\\launch_real_windows_gui.py",
+  "tool": "drive_official_wsl_gui_pidtree.py",
+  "note": "Acceptance-tool verification only; not a full REM-011/012 pass of a future FIX01 bundle.",
+  "window_opened": true,
+  "operated": true,
+  "screenshots": [
+    {
+      "ok": true,
+      "method": "printwindow",
+      "path": "D:\\codex\\zhangdeng-track-x01\\v2\\construction\\track-x01-evidence\\batch00-capture-fix\\screenshots\\01-official-open-printwindow.bmp",
+      "bytes": 4452398,
+      "width": 1381,
+      "height": 806,
+      "rect": [
+        0,
+        0,
+        1381,
+        806
+      ],
+      "likely_blank": false,
+      "nonzero_samples": 276474,
+      "scope": "target_window_only"
+    },
+    {
+      "ok": true,
+      "method": "printwindow",
+      "path": "D:\\codex\\zhangdeng-track-x01\\v2\\construction\\track-x01-evidence\\batch00-capture-fix\\screenshots\\02-official-after-operate-printwindow.bmp",
+      "bytes": 4452398,
+      "width": 1381,
+      "height": 806,
+      "rect": [
+        0,
+        0,
+        1381,
+        806
+      ],
+      "likely_blank": false,
+      "nonzero_samples": 276474,
+      "scope": "target_window_only"
+    }
+  ],
+  "status": "PASS",
+  "popen_pid": 13948,
+  "popen_image": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "process_tree": {
+    "pids": {
+      "13948": 4832,
+      "15496": 13948
+    },
+    "popen_pid": 13948,
+    "window_owner_pid": 15496,
+    "owner_is_popen": false,
+    "owner_is_descendant": true
+  },
+  "windows_seen": [
+    {
+      "hwnd": 3932896,
+      "visible": true,
+      "title": "掌灯 V2 · UI施工候选",
+      "class_name": "Qt683QWindowIcon",
+      "w": 1381,
+      "h": 806,
+      "rect": [
+        0,
+        0,
+        1381,
+        806
+      ],
+      "owner_pid": 15496,
+      "owner_image": "C:\\Users\\16084\\anaconda3\\python.exe",
+      "owner_created": 134401474633041479,
+      "in_launcher_tree": true
+    }
+  ],
+  "window": {
+    "hwnd": 3932896,
+    "visible": true,
+    "title": "掌灯 V2 · UI施工候选",
+    "class_name": "Qt683QWindowIcon",
+    "w": 1381,
+    "h": 806,
+    "rect": [
+      0,
+      0,
+      1381,
+      806
+    ],
+    "owner_pid": 15496,
+    "owner_image": "C:\\Users\\16084\\anaconda3\\python.exe",
+    "owner_created": 134401474633041479,
+    "in_launcher_tree": true
+  },
+  "clicks": [
+    {
+      "client": [
+        80,
+        140
+      ],
+      "screen": [
+        87,
+        170
+      ]
+    },
+    {
+      "client": [
+        80,
+        200
+      ],
+      "screen": [
+        87,
+        230
+      ]
+    },
+    {
+      "client": [
+        80,
+        260
+      ],
+      "screen": [
+        87,
+        290
+      ]
+    },
+    {
+      "client": [
+        80,
+        320
+      ],
+      "screen": [
+        87,
+        350
+      ]
+    }
+  ],
+  "launcher_exit": 0,
+  "nonblank_screenshot": true,
+  "finished_at": "2026-11-26 14:17:48 +0800 Asia/Shanghai (UTC+8)"
+}
