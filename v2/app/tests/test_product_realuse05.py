@@ -29,6 +29,88 @@ WINDOW_HELPER = APP_ROOT / "evidence" / "knowledge_core02_children" / "product_r
 PYTHONW = Path(sys.executable).with_name("pythonw.exe")
 
 
+def _process_parent_map():
+    """Return {pid: (ppid, exe)} for a live Toolhelp snapshot."""
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+
+    class PROCESSENTRY32W(ctypes.Structure):
+        _fields_ = [
+            ("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD),
+            ("th32ProcessID", wintypes.DWORD), ("th32DefaultHeapID", ctypes.c_size_t),
+            ("th32ModuleID", wintypes.DWORD), ("cntThreads", wintypes.DWORD),
+            ("th32ParentProcessID", wintypes.DWORD), ("pcPriClassBase", ctypes.c_long),
+            ("dwFlags", wintypes.DWORD), ("szExeFile", wintypes.WCHAR * 260),
+        ]
+
+    kernel32.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
+    kernel32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+    kernel32.Process32FirstW.argtypes = [wintypes.HANDLE, ctypes.POINTER(PROCESSENTRY32W)]
+    kernel32.Process32FirstW.restype = wintypes.BOOL
+    kernel32.Process32NextW.argtypes = [wintypes.HANDLE, ctypes.POINTER(PROCESSENTRY32W)]
+    kernel32.Process32NextW.restype = wintypes.BOOL
+    kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel32.CloseHandle.restype = wintypes.BOOL
+    snapshot = kernel32.CreateToolhelp32Snapshot(0x00000002, 0)
+    invalid = ctypes.c_void_p(-1).value
+    if not snapshot or ctypes.cast(snapshot, ctypes.c_void_p).value == invalid:
+        return {}
+    mapping = {}
+    try:
+        entry = PROCESSENTRY32W()
+        entry.dwSize = ctypes.sizeof(entry)
+        ok = bool(kernel32.Process32FirstW(snapshot, ctypes.byref(entry)))
+        while ok:
+            mapping[int(entry.th32ProcessID)] = (
+                int(entry.th32ParentProcessID), str(entry.szExeFile),
+            )
+            ok = bool(kernel32.Process32NextW(snapshot, ctypes.byref(entry)))
+    finally:
+        kernel32.CloseHandle(snapshot)
+    return mapping
+
+
+def _descendant_pids(root_pid: int) -> set[int]:
+    mapping = _process_parent_map()
+    found = {int(root_pid)}
+    changed = True
+    while changed:
+        changed = False
+        for pid, (ppid, _exe) in mapping.items():
+            if ppid in found and pid not in found:
+                found.add(pid)
+                changed = True
+    return found
+
+
+def _fixture_owner_pid(process) -> int:
+    cached = getattr(process, "_fixture_owner_pid", None)
+    if cached:
+        return int(cached)
+    allowed = _descendant_pids(process.pid)
+    status = str(getattr(process, "_window_fixture_status", ""))
+    parts = status.split(":")
+    if len(parts) >= 5 and parts[0] == "READY":
+        try:
+            reported = int(parts[4])
+        except ValueError:
+            reported = 0
+        if reported in allowed:
+            process._fixture_owner_pid = reported
+            return reported
+    python_descendants = [
+        pid for pid, (_ppid, exe) in _process_parent_map().items()
+        if pid in allowed and pid != int(process.pid)
+        and exe.lower() in {"python.exe", "pythonw.exe"}
+    ]
+    if len(python_descendants) == 1:
+        process._fixture_owner_pid = python_descendants[0]
+        return python_descendants[0]
+    process._fixture_owner_pid = int(process.pid)
+    return int(process.pid)
+
+
+
+
 @pytest.fixture
 def isolated_app_data_root():
     evidence_root = REPOSITORY_ROOT / "v2" / "tools" / "evidence"
@@ -174,13 +256,14 @@ def _owned_window_facts(process):
     return {
         "startup": status,
         "child_pid": int(process.pid),
+        "owner_pid": int(_fixture_owner_pid(process)),
         "parent_owner_pid": int(owner.value),
         "self_find_matches": self_find_value == hwnd_value,
         "parent_is_window": bool(user32.IsWindow(hwnd)),
         "parent_visible": bool(user32.IsWindowVisible(hwnd)),
-        "parent_owner_matches": int(owner.value) == int(process.pid),
+        "parent_owner_matches": int(owner.value) == int(_fixture_owner_pid(process)),
         "parent_thread_id": thread_id,
-        "parent_found_hwnd": _find_owned_window(process.pid, process._window_fixture_label),
+        "parent_found_hwnd": _find_owned_window(_fixture_owner_pid(process), process._window_fixture_label),
     }
 
 
@@ -240,13 +323,34 @@ def _close_owned_window(pid: int, label: str, timeout: float = 8.0):
 
 
 def _cleanup_fixture_process(process):
+    owner_pid = _fixture_owner_pid(process)
     if process.poll() is None:
-        _close_owned_window(process.pid, process._window_fixture_label, timeout=0.25)
+        _close_owned_window(owner_pid, process._window_fixture_label, timeout=0.25)
+    if process.poll() is None and owner_pid != int(process.pid):
+        # The venv launcher may outlive or fail to close the interpreter child.
+        _terminate_pid(owner_pid)
     if process.poll() is None:
         # This Popen handle belongs only to our fixed, reviewed test fixture.
         process.terminate()
         process.wait(timeout=5)
     assert process.poll() is not None, "owned test fixture did not exit during teardown"
+
+
+def _terminate_pid(pid: int) -> None:
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel32.OpenProcess.restype = wintypes.HANDLE
+    kernel32.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]
+    kernel32.TerminateProcess.restype = wintypes.BOOL
+    kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+    PROCESS_TERMINATE = 0x0001
+    handle = kernel32.OpenProcess(PROCESS_TERMINATE, False, int(pid))
+    if not handle:
+        return
+    try:
+        kernel32.TerminateProcess(handle, 1)
+    finally:
+        kernel32.CloseHandle(handle)
 
 
 def _wait_for_windows(adapter, expected: int, timeout: float = 12.0):
@@ -359,7 +463,7 @@ def test_window_search_workspace_identity_preview_and_v1_switch_are_real(isolate
         target_ids = _register_two_apps(core, registration)
         processes = [_spawn_window(Path(sys.executable), "A"), _spawn_window(PYTHONW, "B")]
         _require_shared_fixture_windows(processes)
-        assert _minimize_owned_window(processes[0].pid, "A"), "could not minimize the exact controlled test window"
+        assert _minimize_owned_window(_fixture_owner_pid(processes[0]), "A"), "could not minimize the exact controlled test window"
         backend = RegisteredApplicationWindowBackend(registration)
         adapter = WindowSwitchLabAdapter(
             core.tasks, isolated_root=core.isolated_root, fixture=None,
@@ -403,7 +507,7 @@ def test_window_search_workspace_identity_preview_and_v1_switch_are_real(isolate
         else:
             assert task["status"] == "failed"
             assert adapter.last_result["state"] == "verified_live_failure"
-        assert _owned_window_is_minimized(processes[0].pid, "A") is False
+        assert _owned_window_is_minimized(_fixture_owner_pid(processes[0]), "A") is False
         assert core.tasks.store.connection.execute(
             "SELECT COUNT(*) FROM tasks WHERE skill_id='desktop.window.switch'"
         ).fetchone()[0] == 1
@@ -438,7 +542,7 @@ def test_closed_window_invalidates_old_preview_without_creating_task(isolated_ap
         before = core.tasks.store.connection.execute(
             "SELECT COUNT(*) FROM tasks WHERE skill_id='desktop.window.switch'"
         ).fetchone()[0]
-        _close_owned_window(processes[0].pid, processes[0]._window_fixture_label)
+        _close_owned_window(_fixture_owner_pid(processes[0]), processes[0]._window_fixture_label)
         processes[0].wait(timeout=8)
         assert not adapter.confirm_switch(adapter.preview["token"])
         assert core.tasks.store.connection.execute(
