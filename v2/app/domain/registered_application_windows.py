@@ -36,6 +36,7 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
         self._enumeration_count = 0
         self._process_states: dict[int, str] = {}
         self._process_identities: dict[int, tuple[int, str, int]] = {}
+        self._bind_refusal = ""
 
     @property
     def scenario(self) -> str:
@@ -203,6 +204,8 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
         skipped = 0
         parents: dict[int, int] = {}
         pending: dict[int, tuple[str, int]] = {}
+        self._process_identities = {}
+        self._bind_refusal = ""
         try:
             entry = PROCESSENTRY32W()
             entry.dwSize = ctypes.sizeof(entry)
@@ -227,6 +230,7 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
                         if target is not None:
                             target_id = int(target["target_id"])
                             candidates[pid] = (path, created, target)
+                            self._process_identities[pid] = (int(created), path, target_id)
                             if states.get(target_id) != "unknown":
                                 states[target_id] = "process_no_window"
                         else:
@@ -239,7 +243,9 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
         # Attach only processes that have a live registered ancestor in this snapshot.
         # A same-image interpreter with no such ancestor is left unbound.
         for pid, (path, created) in pending.items():
-            bound = self._registered_ancestor_target(pid, parents, candidates)
+            bound = self._registered_ancestor_target(
+                pid, parents, candidates, child_created=created,
+            )
             if bound is None:
                 continue
             target_id = int(bound["target_id"])
@@ -253,7 +259,11 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
         process_id: int,
         parents: dict[int, int],
         candidates: dict[int, tuple[str, int, dict]],
+        child_created: int | None = None,
     ) -> dict | None:
+        if int(process_id) not in parents:
+            self._bind_refusal = "进程树断裂，无法确认祖先关系"
+            return None
         ancestor = int(parents.get(int(process_id), 0) or 0)
         seen: set[int] = {int(process_id)}
         found: list[dict] = []
@@ -261,7 +271,15 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
             seen.add(ancestor)
             row = candidates.get(ancestor)
             if row is not None:
-                found.append(row[2])
+                _ancestor_path, ancestor_created, target = row
+                if child_created is not None:
+                    ok, reason = self._creation_relationship_ok(
+                        child_created, ancestor_created, ancestor_created,
+                    )
+                    if not ok:
+                        self._bind_refusal = reason
+                        return None
+                found.append(target)
                 break
             ancestor = int(parents.get(ancestor, 0) or 0)
         ids = {int(item["target_id"]) for item in found}
@@ -311,20 +329,57 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
         # interpreters must not inherit another process's registration.
         return self._target_for_exact_or_samefile(value)
 
+    def _creation_relationship_ok(
+        self,
+        child_created: int,
+        ancestor_created: int,
+        recorded_ancestor_created: int | None = None,
+    ) -> tuple[bool, str]:
+        """Require a comparable parent/child timeline; detect ancestor PID reuse."""
+        try:
+            child_stamp = int(child_created)
+            ancestor_stamp = int(ancestor_created)
+        except (TypeError, ValueError):
+            return False, "祖先或子进程创建时间不可比较"
+        if child_stamp <= 0 or ancestor_stamp <= 0:
+            return False, "祖先或子进程创建时间不可确认"
+        if recorded_ancestor_created is not None:
+            try:
+                recorded = int(recorded_ancestor_created)
+            except (TypeError, ValueError):
+                return False, "已记录的祖先创建时间不可比较"
+            if recorded != ancestor_stamp:
+                return False, "祖先进程创建时间与登记记录不一致，可能已发生 PID 复用"
+        if child_stamp < ancestor_stamp:
+            return False, "子进程创建时间早于已登记祖先，时间关系异常"
+        return True, ""
+
     def _target_for_process(self, process_id: int, path: str, created: int) -> dict | None:
         """Bind one live PID and its creation stamp to a registered application."""
+        self._bind_refusal = ""
         if not process_id or not path:
+            self._bind_refusal = "窗口进程身份不完整"
             return None
         live = self._process_identity(int(process_id))
         if live is None:
+            self._bind_refusal = "窗口进程身份不可确认"
             return None
         live_path, live_created = live
-        if int(live_created) != int(created):
+        try:
+            if int(live_created) != int(created):
+                self._bind_refusal = "窗口进程创建时间与登记身份不一致，可能已发生 PID 复用"
+                return None
+        except (TypeError, ValueError):
+            self._bind_refusal = "窗口进程创建时间不可比较"
             return None
         if not self._same_image_path(path, live_path):
+            self._bind_refusal = "窗口进程映像与登记身份不一致"
             return None
         direct = self._target_for_exact_or_samefile(live_path)
         if direct is not None:
+            self._process_identities[int(process_id)] = (
+                int(live_created), live_path, int(direct["target_id"]),
+            )
             return direct
         return self._target_for_registered_descendant(int(process_id), live_path, int(live_created))
 
@@ -335,13 +390,16 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
 
         The window owner's PID and process_created are re-checked first. Ancestor
         lookup starts from this PID alone; other processes that happen to share
-        the same image path are never consulted. If the registered ancestor has
-        exited, the PID was reused, or the binding would be ambiguous, the
-        operation is refused.
+        the same image path are never consulted. The live ancestor creation
+        stamp is compared with any previously recorded stamp and with the
+        child's process_created. If the registered ancestor has exited, its
+        PID was reused, the parent/child timeline is inverted or incomparable,
+        or the binding would be ambiguous, the operation is refused.
         """
-        del path, created  # already verified by _target_for_process
+        del path  # image already verified by _target_for_process
         parents = self._process_parent_map()
-        if not parents:
+        if not parents or int(process_id) not in parents:
+            self._bind_refusal = "进程树断裂，无法确认祖先关系"
             return None
         found: list[dict] = []
         ancestor = int(parents.get(int(process_id), 0) or 0)
@@ -351,10 +409,27 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
             live = self._process_identity(ancestor)
             if live is None:
                 # Hole in the tree (exit or access denied): fail closed.
+                self._bind_refusal = "祖先身份不可确认或进程树断裂"
                 break
-            ancestor_path, _ancestor_created = live
+            ancestor_path, ancestor_created = live
+            recorded_created = None
+            cached = self._process_identities.get(int(ancestor))
+            if cached is not None:
+                recorded_created, recorded_path, _target_id = cached
+                if recorded_path and not self._same_image_path(recorded_path, ancestor_path):
+                    self._bind_refusal = "祖先进程映像与登记记录不一致，可能已发生 PID 复用"
+                    return None
+            ok, reason = self._creation_relationship_ok(
+                created, ancestor_created, recorded_created,
+            )
+            if not ok:
+                self._bind_refusal = reason
+                return None
             target = self._target_for_exact_or_samefile(ancestor_path)
             if target is not None:
+                self._process_identities[int(ancestor)] = (
+                    int(ancestor_created), ancestor_path, int(target["target_id"]),
+                )
                 found.append(target)
                 break
             ancestor = int(parents.get(ancestor, 0) or 0)
@@ -420,10 +495,8 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
             identity.process_id, identity.executable_path, identity.process_created,
         )
         if target is None:
-            return WindowSwitchResult(
-                False, "stale_window_identity",
-                detail="无法确认该窗口进程与已登记应用之间的有效祖先关系，已拒绝操作",
-            )
+            detail = self._bind_refusal or "无法确认该窗口进程与已登记应用之间的有效祖先关系，已拒绝操作"
+            return WindowSwitchResult(False, "stale_window_identity", detail=detail)
         target_id = int(target["target_id"])
         if not self._application_adapter.validate_file_fingerprint(target_id):
             return WindowSwitchResult(False, "stale_window_identity", detail="应用文件身份或内容指纹已变化")

@@ -1,0 +1,73 @@
+{
+  "check": "TRACK_X01_IDENTITY_VERIFY_ANCESTOR_CREATED",
+  "started_at": "2026-11-26 14:59:29 +0800 Asia/Shanghai (UTC+8)",
+  "cases": [
+    {
+      "name": "legitimate_descendant_child_created_after_ancestor",
+      "expected_bind": true,
+      "bound": {
+        "target_id": 101,
+        "path": "C:\\synthetic\\trackx01-identity\\Scripts\\python.exe"
+      },
+      "refusal": "",
+      "pass": true
+    },
+    {
+      "name": "legitimate_descendant_equal_created_tick",
+      "expected_bind": true,
+      "bound": {
+        "target_id": 101,
+        "path": "C:\\synthetic\\trackx01-identity\\Scripts\\python.exe"
+      },
+      "refusal": "",
+      "pass": true
+    },
+    {
+      "name": "time_inverted_child_created_before_ancestor",
+      "expected_bind": false,
+      "bound": null,
+      "refusal": "子进程创建时间早于已登记祖先，时间关系异常",
+      "pass": true
+    },
+    {
+      "name": "ancestor_pid_reused_recorded_created_differs",
+      "expected_bind": false,
+      "bound": null,
+      "refusal": "祖先进程创建时间与登记记录不一致，可能已发生 PID 复用",
+      "pass": true
+    },
+    {
+      "name": "ancestor_exited_or_unconfirmable",
+      "expected_bind": false,
+      "bound": null,
+      "refusal": "祖先身份不可确认或进程树断裂",
+      "pass": true
+    },
+    {
+      "name": "process_tree_broken_child_missing",
+      "expected_bind": false,
+      "bound": null,
+      "refusal": "进程树断裂，无法确认祖先关系",
+      "pass": true
+    },
+    {
+      "name": "creation_time_uncomparable_zero",
+      "expected_bind": false,
+      "bound": null,
+      "refusal": "祖先或子进程创建时间不可确认",
+      "pass": true
+    },
+    {
+      "name": "registered_launcher_itself_still_binds",
+      "expected_bind": true,
+      "bound": {
+        "target_id": 101,
+        "path": "C:\\synthetic\\trackx01-identity\\Scripts\\python.exe"
+      },
+      "refusal": "",
+      "pass": true
+    }
+  ],
+  "all_pass": true,
+  "finished_at": "2026-11-26 14:59:29 +0800 Asia/Shanghai (UTC+8)"
+}

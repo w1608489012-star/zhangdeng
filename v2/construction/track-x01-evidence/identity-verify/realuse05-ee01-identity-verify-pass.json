@@ -1,0 +1,15 @@
+{
+  "time": "2026-11-26 15:00:04 +0800 Asia/Shanghai (UTC+8)",
+  "ee01_run_id": "20261126T065948612133Z",
+  "status": "PASS",
+  "counts": {
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+  },
+  "duration_seconds": 4.0,
+  "source_sha256_registered_application_windows": "b71edd0fe1a83e716634d46add56b7103570a98b8f2fe7a189764a0cbe292ca9",
+  "catalog_sha256": "411717a1dff9a12da3b0fba323d2b44fd6c58bfbce5bb92edea697b1870599fe",
+  "runner_canonical_sha256": "24d494819f158b2cf1c6a063b08028109f04c8c44e21d4a5a02535efd976ea62"
+}
