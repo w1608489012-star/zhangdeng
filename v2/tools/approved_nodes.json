@@ -1050,7 +1050,7 @@
       "v2/app/tests/test_skill_core01.py::test_atomic_write_error_preserves_template_and_business_rows",
       "v2/app/tests/test_skill_core01.py::SkillQmlInteractionTests::test_qml_create_select_edit_preview_cancel_confirm_and_workspace_readback",
       "v2/app/tests/test_skill_core01.py::test_skill_route_is_registered_and_not_a_workflow_route",
-      "v2/tools/tests/test_test_runner.py::test_skill_core01_is_the_only_newly_authorized_named_scope"
+      "v2/tools/tests/test_test_runner.py::test_approved_scope_matrix_preserves_all_approved_and_static_only_ranges"
     ],
     "skill_core02": [
       "v2/app/tests/test_skill_core02.py::test_fixed_templates_are_v1_workflow_cards_and_workspace_cards_remain_visible",

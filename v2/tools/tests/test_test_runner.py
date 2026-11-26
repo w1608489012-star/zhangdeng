@@ -42,13 +42,28 @@ def test_named_scope_allowlist_keeps_all_static_ranges_closed():
             runner.select_scope({"scopes": {static_scope: {"execution": "static_only"}}}, static_scope, "run")
 
 
-def test_skill_core02_is_explicitly_approved_without_widening_other_scopes():
-    assert "function_closure02" in runner.RUN_SCOPES
-    assert "v2_full" not in runner.RUN_SCOPES
-    assert "knowledge" not in runner.RUN_SCOPES
-    assert "app_security" not in runner.RUN_SCOPES
-    assert "v1_safe" not in runner.RUN_SCOPES
-    assert "v09_safe" not in runner.RUN_SCOPES
+def test_approved_scope_matrix_preserves_all_approved_and_static_only_ranges():
+    approved = frozenset({
+        "efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01",
+        "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04",
+        "function_closure01", "function_closure02", "function_closure03",
+        "function_closure04", "function_closure05", "product_realuse01",
+        "product_realuse02", "product_realuse02_fix01", "product_realuse03",
+        "product_realuse04", "product_realuse05", "product_realuse06",
+        "product_realuse07", "product_realuse08", "product_realuse09",
+        "product_realuse10", "product_realuse11", "product_realuse12",
+        "product_realuse13", "product_realuse14",
+    })
+    static_only = frozenset({"v2_full", "knowledge", "app_security", "v1_safe", "v09_safe"})
+    assert runner.RUN_SCOPES == approved
+    assert runner.SCOPE_IDS == approved | static_only
+    assert len(approved) == 28
+    assert len(static_only) == 5
+    for scope in approved:
+        assert runner.select_scope({"scopes": {scope: {"execution": "approved"}}}, scope, "run")["execution"] == "approved"
+    for scope in static_only:
+        with pytest.raises(runner.RunnerError, match="inventory-only"):
+            runner.select_scope({"scopes": {scope: {"execution": "static_only"}}}, scope, "run")
 
 
 def test_forbidden_tk_base_and_parameterized_nodes_are_rejected():

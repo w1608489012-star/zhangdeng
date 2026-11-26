@@ -138,7 +138,10 @@ class TestGuiClosure01:
             "pages/AllFeaturesPage.qml": "2ffe6baaad3616fd84b62c86a7cfd646ad71060932272f4f7913ca82eb8dbab6",
             "pages/FeatureCatalog.js": "f741554f7386662855b6b285e9f33c44a14513408bfe7df6cc42b6a2e120425e",
             "pages/HomePage.qml": "de090d5e06c4c152eac211b12abe703ea8b89dbbbb30e6e6d0242e816b2cc355",
-            "App.qml": "72e28787a550e4ceadf51ca2857af631aaecf5b6fe39254c4f2c364ccffc2738",
+            # App.qml has since gained the reviewed scenario/session wiring. Its
+            # navigation and shortcut contracts are asserted below, while this
+            # digest pins the current integrated shell source.
+            "App.qml": "966ab8389bc919685536fe9acea09883ac564d29861d6f59145dea37d45172e7",
             "components/Sidebar.qml": "42e4083ffdfe260623c9e529e3cb5cf97e412e14f5d3a9620a97adcbeb3c9d81",
         }
         for relative, digest in expected.items():
@@ -286,7 +289,9 @@ class TestGuiClosure01:
         assert "onOpenCommands: window.openCommandPalette()" in app_qml
         assert 'skillBridge.unresolved' in app_qml
         assert 'knowledgeBridge.dirty' in app_qml
-        assert 'sequence: "Ctrl+K"' in app_qml
+        assert 'preferences.openPaletteShortcut : "Ctrl+K"' in app_qml
+        assert 'preferences.closePaletteShortcut : "Escape"' in app_qml
+        assert "context: Qt.ApplicationShortcut" in app_qml
         assert "onActivated: window.openCommandPalette()" in app_qml
 
     def test_sidebar_keeps_nested_feature_routes_under_their_parent_section(self):
@@ -302,8 +307,8 @@ class TestGuiClosure01:
         assert "function quickEntryNote(route)" in home_qml
         assert "fileSearch.enabled" in home_qml
         assert "shell.deviceEnabled" in home_qml
-        assert "主题与密度可保存到 V2 专属偏好" in home_qml
-        assert "快捷键编辑仅校验草稿" in home_qml
+        assert "主题、密度与掌灯窗口快捷键可保存到 V2 专属偏好" in home_qml
+        assert "不注册系统全局热键" in home_qml
 
     def test_home_quick_entry_status_changes_with_experiment_bridges(self):
         engine = QQmlApplicationEngine()
@@ -358,7 +363,8 @@ class TestGuiClosure01:
             shell.set_session_mode("isolated_persistent_app_workspace")
             assert "持久化文件搜索已接入" in page.quickEntryNote("files")
             assert "重命名执行保持锁定" in page.quickEntryNote("files")
-            assert page.quickEntryNote("settings").startswith("主题与密度可保存到 V2 专属偏好")
+            assert page.quickEntryNote("settings").startswith("主题、密度与掌灯窗口快捷键可保存到 V2 专属偏好")
+            assert "不注册系统全局热键" in page.quickEntryNote("settings")
             shell.set_enabled(True)
             assert page.quickEntryNote("device") == "设备监测已开始"
         finally:
