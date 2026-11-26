@@ -313,4 +313,3 @@ class PersistentFileDirectoryRegistry:
 
     def close(self) -> None:
         self._closed = True
-

@@ -389,4 +389,3 @@ def test_persistent_qml_exposes_registration_consent_and_location_without_rename
         bridge.shutdown()
         page.deleteLater()
         engine.deleteLater()
-

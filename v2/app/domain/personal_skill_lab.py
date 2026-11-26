@@ -2053,4 +2053,3 @@ class PersonalSkillLabAdapter:
             self._state = "unknown"
             self._status = "工作流原操作的独立只读回读失败；原状态仍未知，所有写入继续阻断。"
             return False
-

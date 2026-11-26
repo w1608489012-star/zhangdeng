@@ -462,4 +462,3 @@ class SettingsPreferenceService(QObject):
         appearance_saved = self._save_current()
         shortcuts_saved = self.saveShortcuts(DEFAULT_OPEN_SHORTCUT, DEFAULT_CLOSE_SHORTCUT)
         return bool(appearance_saved and shortcuts_saved)
-

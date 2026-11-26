@@ -15,7 +15,7 @@ var groups = [
     {
         key: "workspace", title: "工作空间", subtitle: "配置编辑与启动前计划属于不同的显式操作。",
         items: [
-            { id: "workspace-clipboard", label: "工作空间与剪贴板", kind: "页面 / 中心", route: "workspace", capability: "workspace", partial: true, detail: "工作空间配置页面已接入；剪贴板功能未接入。" },
+            { id: "workspace-clipboard", label: "工作空间与剪贴板", kind: "页面 / 中心", route: "workspace", capability: "workspace", partial: true, detail: "工作空间配置与受限剪贴板文本页面均已接入；两者各自核验当前会话能力。" },
             { id: "workspace-clipboard-text", label: "剪贴板文本", kind: "页面", route: "clipboard", capability: "", partial: true, detail: "仅按用户操作读取受限纯文本；支持快照校验复制及二次确认清空，不监听或保存正文。" },
             { id: "workspace-favorite-add", label: "添加常用入口", kind: "对话框", route: "favorites", section: "add", capability: "", partial: true, detail: "可收藏功能入口、已接入工作空间和个人技能对象；保存到独立 V2 收藏文件，不改变权限。" },
             { id: "workspace-favorites", label: "常用入口", kind: "页面", route: "favorites", section: "list", capability: "", partial: true, detail: "支持重启恢复、重命名、排序、移除、失效提示和守卫内导航；收藏不授予执行权限。" },
@@ -25,9 +25,9 @@ var groups = [
     {
         key: "files", title: "文件", subtitle: "仅在文件隔离实验中使用合成目录；没有真实重命名执行入口。",
         items: [
-            { id: "file-rename-preview", label: "重命名预览", kind: "对话框 / 预览", route: "files", capability: "files", partial: true, detail: "仅合成文件预览与安全取消，真实重命名未开放。" },
-            { id: "file-task-details", label: "文件任务详情", kind: "对话框", route: "files", capability: "files", partial: true, detail: "只读展示当前隔离文件会话中已核验的任务事实。" },
-            { id: "files", label: "文件工具", kind: "页面", route: "files", capability: "files", partial: true, detail: "只读搜索、合成文件预览与历史；不操作个人目录。" }
+            { id: "file-rename-preview", label: "重命名预览", kind: "对话框 / 预览", route: "files", capability: "file-rename-preview", partial: true, detail: "仅明确启用的合成目录可生成预览；真实重命名执行保持锁定。" },
+            { id: "file-task-details", label: "文件任务详情", kind: "对话框", route: "files", capability: "file-history", partial: true, detail: "只读展示当前会话中已核验的文件任务事实；未接入或读取失败不代表没有记录。" },
+            { id: "files", label: "文件工具", kind: "页面", route: "files", capability: "file-search", partial: true, detail: "支持只读文件名与元数据搜索；持久化会话逐项核验用户选择的目录与授权。不会读取正文或执行重命名。" }
         ]
     },
     {
@@ -64,14 +64,14 @@ var groups = [
     {
         key: "automation_workflows", title: "自动化与工作流", subtitle: "本批只登记已有状态，不把启动前计划或技能卡配置生成当成自动化完成。",
         items: [
-            { id: "automation-rule-editor", label: "自动化规则编辑器", kind: "编辑器", route: "automation", section: "editor", capability: "", partial: true, detail: "提供本地草稿与校验；规则保存、授权、启停和触发服务未接入。" },
-            { id: "automation-rules", label: "自动化规则中心", kind: "页面", route: "automation", section: "rules", capability: "", partial: true, detail: "规则目录显示服务未连接；可进入规则草稿，不会假报持久化记录。" },
-            { id: "automation-rules-activity", label: "自动化活动记录", kind: "标签", route: "automation", section: "activity", capability: "", partial: true, detail: "活动来源服务未接入；当前显示不可读取状态，不代表没有活动。" },
-            { id: "automation-rules-runs", label: "自动化运行记录", kind: "标签", route: "automation", section: "runs", capability: "", partial: true, detail: "运行历史服务未接入；不生成模拟运行记录。" },
-            { id: "automation-workspace-plan", label: "规则触发的工作空间计划", kind: "对话框 / 预览", route: "automation", section: "plan", capability: "", partial: true, detail: "规则触发链未接入；独立于用户主动生成的工作空间计划。" },
-            { id: "workflow", label: "工作流中心", kind: "页面", route: "workflow-center", section: "workflows", capability: "", partial: true, detail: "提供工作流草稿与只读状态说明；持久化、审批与运行服务未接入。" },
+            { id: "automation-rule-editor", label: "自动化规则编辑器", kind: "编辑器", route: "automation", section: "editor", capability: "", partial: true, detail: "支持受限隔离会话中的规则草稿与校验；保存、手动运行或一次性调度仅在各自明确启用的实验中开放。" },
+            { id: "automation-rules", label: "自动化规则中心", kind: "页面", route: "automation", section: "rules", capability: "", partial: true, detail: "已连接的隔离服务可显示本地规则配置；未连接或读取状态未知时，不以空列表声称没有规则。" },
+            { id: "automation-rules-activity", label: "自动化活动记录", kind: "标签", route: "automation", section: "activity", capability: "", partial: true, detail: "只显示已连接自动化服务回读的本地活动；未接入或读取失败不代表没有活动。" },
+            { id: "automation-rules-runs", label: "自动化运行记录", kind: "标签", route: "automation", section: "runs", capability: "", partial: true, detail: "仅呈现当前会话已回读的运行事实；运行能力受独立实验开关、授权与手动确认约束。" },
+            { id: "automation-workspace-plan", label: "规则触发的工作空间计划", kind: "对话框 / 预览", route: "automation", section: "plan", capability: "", partial: true, detail: "自动化规则触发工作空间计划当前未接入；这与用户显式生成的启动前计划相互独立。" },
+            { id: "workflow", label: "工作流中心", kind: "页面", route: "workflow-center", section: "workflows", capability: "", partial: true, detail: "明确启用的隔离会话可配置或手动运行受限工作流；保存、审批与运行各有独立版本和授权核验。" },
             { id: "workflow-approval-preview", label: "工作流审批预览", kind: "对话框 / 预览", route: "workflow-center", section: "preview", capability: "", partial: true, detail: "仅预览当前本地草稿步骤；不是批准、授权或运行。" },
-            { id: "workflow-editor", label: "工作流编辑器", kind: "编辑器", route: "workflow-center", section: "editor", capability: "", partial: true, detail: "支持固定本地草稿步骤编辑与排序；不能保存或执行工作流。" }
+            { id: "workflow-editor", label: "工作流编辑器", kind: "编辑器", route: "workflow-center", section: "editor", capability: "", partial: true, detail: "支持固定步骤草稿编辑与排序；仅明确启用的隔离工作流会话可保存配置，手动运行仍需独立授权与确认。" }
         ]
     },
     {

@@ -26,11 +26,12 @@ Item {
             return workspaceCore.enabled ? "继续查看当前隔离工作空间" : "工作空间页面可查看演示状态"
         }
         if (route === "files") {
-            var fileLabReady = typeof fileSearch !== "undefined" && fileSearch.enabled
-                && typeof fileRenamePreview !== "undefined" && fileRenamePreview.enabled
-                && typeof fileTaskHistory !== "undefined" && fileTaskHistory.enabled
-            return fileLabReady ? "本次合成文件实验可用；不执行重命名"
-                : "仅文件隔离实验连接合成目录；当前未启用"
+            var searchReady = typeof fileSearch !== "undefined" && fileSearch.enabled
+            if (!searchReady)
+                return "当前会话未接入文件搜索；打开页面可查看真实状态"
+            return fileSearch.persistentMode
+                ? "持久化文件搜索已接入；目录与授权逐项核验，重命名执行保持锁定"
+                : "本次合成目录只读搜索可用；不执行重命名"
         }
         if (route === "device") {
             return shell.deviceEnabled ? shell.deviceStatusSummary

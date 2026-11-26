@@ -1400,4 +1400,3 @@ class FileSearchAdapter:
         self._future = None
         self._cancel_event = None
         self._context = None
-

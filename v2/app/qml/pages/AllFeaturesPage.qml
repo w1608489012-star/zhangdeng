@@ -25,10 +25,12 @@ Item {
                 || (typeof workspaceCore !== "undefined" && workspaceCore.enabled)
         if (name === "plan")
             return typeof planPreview !== "undefined" && planPreview.enabled
-        if (name === "files")
+        if (name === "file-search")
             return typeof fileSearch !== "undefined" && fileSearch.enabled
-                && typeof fileRenamePreview !== "undefined" && fileRenamePreview.enabled
-                && typeof fileTaskHistory !== "undefined" && fileTaskHistory.enabled
+        if (name === "file-rename-preview")
+            return typeof fileRenamePreview !== "undefined" && fileRenamePreview.enabled
+        if (name === "file-history")
+            return typeof fileTaskHistory !== "undefined" && fileTaskHistory.enabled
         if (name === "device")
             return typeof shell !== "undefined" && shell.deviceEnabled
         if (name === "device-report")
@@ -47,7 +49,9 @@ Item {
     function capabilityLabel(name) {
         if (name === "workspace") return "工作空间会话"
         if (name === "plan") return "启动前计划实验"
-        if (name === "files") return "文件实验"
+        if (name === "file-search") return "只读文件搜索"
+        if (name === "file-rename-preview") return "合成文件预览"
+        if (name === "file-history") return "文件任务历史"
         if (name === "device" || name === "device-report") return "设备实验"
         if (name === "apps") return "应用实验"
         if (name === "windows") return "窗口实验"

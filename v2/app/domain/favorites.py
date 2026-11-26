@@ -530,4 +530,3 @@ class FavoritesBridge(QObject):
     def refreshTargets(self) -> None:
         self._refresh_candidates()
         self.changed.emit()
-

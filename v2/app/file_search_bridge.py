@@ -329,4 +329,3 @@ class FileSearchBridge(QObject):
     def _start_polling_if_needed(self) -> None:
         if self.adapter is not None and not self._closed and self.adapter.busy and not self._timer.isActive():
             self._timer.start()
-

@@ -58,96 +58,71 @@ Item {
     Component.onCompleted: loadCurrentShortcuts()
 
     function modeName() {
-        if (shell.sessionMode === "isolated_knowledgelab") return "私人资料隔离实验"
-        if (shell.sessionMode === "isolated_skilllab") return "个人技能隔离实验"
-        if (shell.sessionMode === "isolated_devicelab") return "设备隔离实验"
-        if (shell.sessionMode === "isolated_applab") return "应用登记隔离实验"
-        if (shell.sessionMode === "isolated_app_execution_lab") return "应用模拟演练"
-        if (shell.sessionMode === "isolated_windowlab") return "窗口模拟隔离实验"
-        if (shell.sessionMode === "isolated_filelab") return "临时文件实验"
-        if (shell.sessionMode === "isolated_planlab") return "启动前计划实验"
-        if (shell.sessionMode === "isolated_workspace") return "临时 SQLite 工作空间实验"
-        return "默认演示模式"
+        return typeof shell !== "undefined" && shell ? shell.modeLabel : "当前会话状态未知"
     }
 
     function modeSummary() {
-        if (shell.sessionMode === "isolated_knowledgelab")
-            return "私人资料仅保存在独立临时资料库；只使用合成文本，不扫描个人目录、不读取剪贴板或联网。"
-        if (shell.sessionMode === "isolated_skilllab")
-            return "个人技能仅使用隔离数据库和合成目标；生成配置不会启动应用、工作空间或工作流。"
-        if (shell.sessionMode === "isolated_devicelab")
-            return "设备服务只在用户显式操作时采集允许的本地只读指标；不运行系统修复或外部程序。"
-        if (shell.sessionMode === "isolated_applab")
-            return "只登记不可运行的合成应用目标；不扫描应用、不启动程序或修改系统。"
-        if (shell.sessionMode === "isolated_app_execution_lab")
-            return "只使用固定测试替身记录模拟结果；不启动真实应用或进程。"
-        if (shell.sessionMode === "isolated_windowlab")
-            return "只使用固定合成窗口替身；不扫描、激活、恢复或切换真实 Windows 窗口。"
-        if (shell.sessionMode === "isolated_filelab")
-            return "使用专属临时数据库与合成目录。搜索只读取文件名和元数据，预览与取消核验写入临时记录；不读取正文、不确认执行、不修改文件。"
-        if (shell.sessionMode === "isolated_planlab")
-            return "使用临时 SQLite。保存、生成计划和取消核验会写入本次会话数据；不授权、不启动程序。"
-        if (shell.sessionMode === "isolated_workspace")
-            return "使用临时 SQLite 工作空间数据；保存会写入本次会话，正常关闭后清理。未接入正式数据库或个人文件。"
-        return "仅显示内存中的合成示例，不连接数据库、不读取个人文件、不授权或执行。"
+        return typeof shell !== "undefined" && shell ? shell.modeNotice : "当前会话状态尚未连接。"
     }
 
     function workspaceStatus() {
-        if (shell.sessionMode === "demo")
-            return workspaceCore.enabled ? "服务已连接，但默认演示模式不开放" : "默认演示模式 · 尚未接入"
-        return workspaceCore.enabled ? "当前隔离会话可用" : "工作空间服务尚未接入当前会话"
+        const currentShell = typeof shell !== "undefined" ? shell : null
+        const currentWorkspace = typeof workspaceCore !== "undefined" ? workspaceCore : null
+        if (currentShell && currentShell.sessionMode === "demo")
+            return currentWorkspace && currentWorkspace.enabled
+                ? "服务已连接，但默认演示模式不开放" : "默认演示模式 · 尚未接入"
+        return currentWorkspace && currentWorkspace.enabled
+            ? "当前会话可用" : "工作空间服务尚未接入当前会话"
     }
 
     function planStatus() {
-        if (shell.sessionMode === "isolated_planlab" && planPreview.enabled)
-            return "当前启动前计划实验可用"
-        if (planPreview.enabled)
-            return "桥接已存在，但当前运行模式不开放"
+        const connected = typeof planPreview !== "undefined" && planPreview && planPreview.enabled
+        if (connected)
+            return "启动前计划服务已接入当前会话；具体操作仍按本会话授权流程核验"
         return "尚未接入当前会话"
     }
 
     function fileStatus() {
-        if (shell.sessionMode === "isolated_filelab" && fileSearch.enabled)
-            return "当前临时文件实验可用"
-        if (fileSearch.enabled)
-            return "桥接已存在，但当前运行模式不开放"
+        const search = typeof fileSearch !== "undefined" ? fileSearch : null
+        if (search && search.enabled)
+            return search.persistentMode
+                ? "持久化文件搜索已接入；目录与授权需逐项核验"
+                : "合成目录只读搜索已接入；显式操作才会搜索"
         return "尚未接入当前会话"
     }
 
     function renameStatus() {
-        if (shell.sessionMode === "isolated_filelab" && fileRenamePreview.enabled)
-            return "仅可生成并核查临时预览，不会修改文件"
-        if (fileRenamePreview.enabled)
-            return "桥接已存在，但当前运行模式不开放"
-        return "尚未接入当前会话"
+        const preview = typeof fileRenamePreview !== "undefined" ? fileRenamePreview : null
+        if (preview && preview.enabled)
+            return "仅合成目录可生成预览；真实重命名执行保持锁定"
+        return "真实重命名能力保持锁定；预览未接入当前会话"
     }
 
     function historyStatus() {
-        if (shell.sessionMode === "isolated_filelab" && fileTaskHistory.enabled)
-            return "临时文件任务历史可只读查看"
-        if (shell.sessionMode === "isolated_planlab" && workspaceHistory.enabled)
-            return "临时工作空间任务历史可只读查看"
+        if (typeof fileTaskHistory !== "undefined" && fileTaskHistory && fileTaskHistory.enabled)
+            return "文件任务历史已接入当前会话 · 只读"
+        if (typeof workspaceHistory !== "undefined" && workspaceHistory && workspaceHistory.enabled)
+            return "工作空间任务历史已接入当前会话 · 只读"
         return "尚未接入当前会话"
     }
 
     function deviceStatus() {
         const connected = typeof deviceCore04 !== "undefined" && deviceCore04
             && deviceCore04.enabled
-        if (shell.sessionMode === "isolated_devicelab" && connected)
-            return "当前设备隔离实验已接入"
         if (connected)
-            return "设备服务已存在，但当前会话未开放"
+            return "设备只读服务已接入；采样需由用户显式操作"
         return "当前会话尚未接入设备监测"
     }
 
     function applicationStatus() {
         const connected = typeof appCatalog !== "undefined" && appCatalog && appCatalog.enabled
-        if (shell.sessionMode === "isolated_applab" && connected)
+        const sessionMode = typeof shell !== "undefined" && shell ? shell.sessionMode : ""
+        if (sessionMode === "isolated_applab" && connected)
             return "当前合成应用登记实验已接入；不启动应用"
-        if (shell.sessionMode === "isolated_app_execution_lab" && connected)
+        if (sessionMode === "isolated_app_execution_lab" && connected)
             return "当前为隔离演练模式；不启动真实应用"
         if (connected)
-            return "应用服务已存在，但当前会话未开放"
+            return "应用登记服务已接入；程序启动仍需独立操作与权限核验"
         return "当前会话尚未接入应用登记"
     }
 
@@ -671,29 +646,31 @@ Item {
                         SettingsRow {
                             objectName: "settingsWorkspaceStatus"
                             title: "工作空间列表与保存"
-                            description: shell.sessionMode === "demo"
+                            description: typeof shell !== "undefined" && shell && shell.sessionMode === "demo"
                                 ? "默认演示数据保存在内存中，不会提交到正式配置。"
                                 : "本次隔离实验可能写入临时工作空间数据库；关闭应用后清理。"
                             statusText: root.workspaceStatus()
-                            statusColor: workspaceCore.enabled && shell.sessionMode !== "demo"
+                            statusColor: typeof workspaceCore !== "undefined" && workspaceCore && workspaceCore.enabled
+                                && !(typeof shell !== "undefined" && shell && shell.sessionMode === "demo")
                                 ? Theme.Palette.successText : Theme.Palette.textSubtle
                         }
                         SettingsRow {
                             objectName: "settingsPlanStatus"
                             title: "启动前计划"
-                            description: planPreview.enabled
+                            description: typeof planPreview !== "undefined" && planPreview && planPreview.enabled
                                 ? "显式生成或取消会写入临时任务、计划和审计；不会启动程序。"
                                 : "设置中心不会生成或取消计划，也不会请求授权。"
                             statusText: root.planStatus()
-                            statusColor: planPreview.enabled && shell.sessionMode === "isolated_planlab"
+                            statusColor: typeof planPreview !== "undefined" && planPreview && planPreview.enabled
                                 ? Theme.Palette.successText : Theme.Palette.textSubtle
                         }
                         SettingsRow {
                             title: "工作空间任务历史"
                             description: "历史详情按原有服务只读读取，不在浏览时创建任务。"
-                            statusText: workspaceHistory.enabled && shell.sessionMode === "isolated_planlab"
-                                ? "仅计划实验可用 · 只读" : "尚未接入当前会话"
-                            statusColor: workspaceHistory.enabled ? Theme.Palette.successText : Theme.Palette.textSubtle
+                            statusText: typeof workspaceHistory !== "undefined" && workspaceHistory && workspaceHistory.enabled
+                                ? "工作空间任务历史已接入当前会话 · 只读" : "尚未接入当前会话"
+                            statusColor: typeof workspaceHistory !== "undefined" && workspaceHistory && workspaceHistory.enabled
+                                ? Theme.Palette.successText : Theme.Palette.textSubtle
                         }
                         Label {
                             text: "未保存草稿和未解决计划的切换保护仍由工作空间页面处理；本页不会绕过保护。"
@@ -720,7 +697,7 @@ Item {
                             title: "只读文件搜索"
                             description: "搜索范围和授权状态由文件工具再次核验；仅显示文件名和元数据。"
                             statusText: root.fileStatus()
-                            statusColor: fileSearch.enabled && shell.sessionMode === "isolated_filelab"
+                            statusColor: typeof fileSearch !== "undefined" && fileSearch && fileSearch.enabled
                                 ? Theme.Palette.successText : Theme.Palette.textSubtle
                         }
                         SettingsRow {
@@ -728,15 +705,15 @@ Item {
                             title: "重命名预览"
                             description: "只在明确启用的合成目录生成预览并核查取消；不确认执行。"
                             statusText: root.renameStatus()
-                            statusColor: fileRenamePreview.enabled && shell.sessionMode === "isolated_filelab"
-                                ? Theme.Palette.successText : Theme.Palette.textSubtle
+                            statusColor: typeof fileRenamePreview !== "undefined" && fileRenamePreview && fileRenamePreview.enabled
+                                ? Theme.Palette.infoText : Theme.Palette.warningText
                         }
                         SettingsRow {
                             title: "文件任务历史"
                             description: "读取搜索、预览与取消记录；查看过程不新增任务或写入记录。"
-                            statusText: fileTaskHistory.enabled && shell.sessionMode === "isolated_filelab"
-                                ? "临时文件实验可用 · 只读" : "尚未接入当前会话"
-                            statusColor: fileTaskHistory.enabled && shell.sessionMode === "isolated_filelab"
+                            statusText: typeof fileTaskHistory !== "undefined" && fileTaskHistory && fileTaskHistory.enabled
+                                ? "文件任务历史已接入当前会话 · 只读" : "尚未接入当前会话"
+                            statusColor: typeof fileTaskHistory !== "undefined" && fileTaskHistory && fileTaskHistory.enabled
                                 ? Theme.Palette.successText : Theme.Palette.textSubtle
                         }
                     }
@@ -768,7 +745,8 @@ Item {
                             title: "历史与审计"
                             description: "只有实验模式下已接入的历史页面可以查看对应临时记录。"
                             statusText: root.historyStatus()
-                            statusColor: workspaceHistory.enabled || fileTaskHistory.enabled
+                            statusColor: (typeof workspaceHistory !== "undefined" && workspaceHistory && workspaceHistory.enabled)
+                                || (typeof fileTaskHistory !== "undefined" && fileTaskHistory && fileTaskHistory.enabled)
                                 ? Theme.Palette.infoText : Theme.Palette.textSubtle
                         }
                     }
@@ -789,8 +767,7 @@ Item {
                             title: "设备监测与系统资源"
                             description: "状态来自当前会话中的设备服务；设置页不会启动采样或自检。"
                             statusText: root.deviceStatus()
-                            statusColor: shell.sessionMode === "isolated_devicelab"
-                                && typeof deviceCore04 !== "undefined" && deviceCore04 && deviceCore04.enabled
+                            statusColor: typeof deviceCore04 !== "undefined" && deviceCore04 && deviceCore04.enabled
                                 ? Theme.Palette.successText : Theme.Palette.textSubtle
                         }
                         SettingsRow {
@@ -798,7 +775,7 @@ Item {
                             title: "应用与权限管理"
                             description: "状态来自当前会话的应用登记桥接；本页不扫描、授权或启动应用。"
                             statusText: root.applicationStatus()
-                            statusColor: shell.sessionMode === "isolated_applab"
+                            statusColor: typeof shell !== "undefined" && shell && shell.sessionMode === "isolated_applab"
                                 && typeof appCatalog !== "undefined" && appCatalog && appCatalog.enabled
                                 ? Theme.Palette.successText : Theme.Palette.textSubtle
                         }
@@ -902,4 +879,3 @@ Item {
         text: Theme.Palette.densityMode === "compact" ? "紧凑" : "标准"
     }
 }
-

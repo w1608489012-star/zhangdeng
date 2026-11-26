@@ -16,6 +16,7 @@ Item {
     property int scenarioVersion: 0
     property var draftItems: []
     property string savedDraftSignature: ""
+    property bool suppressDraftTracking: false
     property string scenarioStatus: "情境服务未接入；页面草稿不会保存到本地服务。"
     property string actionStatus: ""
     property var conditionOptions: [
@@ -39,6 +40,8 @@ Item {
     }
 
     function syncDraftDirty() {
+        if (suppressDraftTracking)
+            return
         scenarioInsight.setDraftDirty(draftSignature() !== savedDraftSignature)
     }
 
@@ -61,6 +64,7 @@ Item {
     }
 
     function beginNewScenario() {
+        suppressDraftTracking = true
         scenarioId = ""
         scenarioVersion = 0
         scenarioName = ""
@@ -69,12 +73,14 @@ Item {
         conditionType.currentIndex = 0
         conditionValue.currentIndex = 0
         savedDraftSignature = draftSignature()
+        suppressDraftTracking = false
         scenarioInsight.setDraftDirty(false)
         scenarioStatus = "新情境卡草稿；尚未保存，也不会触发建议。"
         selectSection("scenario-editor")
     }
 
     function editScenario(card) {
+        suppressDraftTracking = true
         scenarioId = String(card.scenarioId || "")
         scenarioVersion = Number(card.version || 0)
         scenarioName = String(card.name || "")
@@ -92,19 +98,21 @@ Item {
                     break
                 }
             }
+            const selectedConditionValue = conditions[keys[0]]
             Qt.callLater(function () {
-                const value = conditions[keys[0]]
                 for (let index = 0; index < conditionValue.model.length; index++) {
-                    if (conditionValue.model[index].value === value) {
+                    if (conditionValue.model[index].value === selectedConditionValue) {
                         conditionValue.currentIndex = index
                         break
                     }
                 }
                 root.savedDraftSignature = root.draftSignature()
+                root.suppressDraftTracking = false
                 scenarioInsight.setDraftDirty(false)
             })
         } else {
             savedDraftSignature = draftSignature()
+            suppressDraftTracking = false
             scenarioInsight.setDraftDirty(false)
         }
         scenarioStatus = "正在编辑已保存版本 v" + scenarioVersion + "；保存时会按版本核验。"
@@ -112,13 +120,33 @@ Item {
     }
 
     function cancelScenario() {
+        suppressDraftTracking = true
         scenarioId = ""
         scenarioVersion = 0
         scenarioName = ""
         scenarioDescription = ""
         draftItems = []
+        conditionType.currentIndex = 0
+        conditionValue.currentIndex = 0
+        savedDraftSignature = draftSignature()
+        suppressDraftTracking = false
+        scenarioInsight.setDraftDirty(false)
         scenarioStatus = "草稿已取消；没有创建建议或任务。"
         selectSection("scenarios")
+    }
+
+    function moveTarget(index, offset) {
+        const destination = index + offset
+        if (index < 0 || destination < 0 || index >= draftItems.length
+                || destination >= draftItems.length || Math.abs(offset) !== 1)
+            return false
+        const items = draftItems.slice(0)
+        const item = items[index]
+        items[index] = items[destination]
+        items[destination] = item
+        draftItems = items
+        syncDraftDirty()
+        return true
     }
 
     function addTarget() {
@@ -460,12 +488,12 @@ Item {
                     visible: root.selectedSection === "scenario-editor"
                     Layout.fillWidth: true
                     Label { text: root.scenarioId.length ? "编辑已保存情境卡 v" + root.scenarioVersion : "新情境卡草稿"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }
-                    TextField { objectName: "scenarioDraftName"; Layout.fillWidth: true; placeholderText: "情境名称"; text: root.scenarioName; onTextEdited: root.scenarioName = text }
-                    TextArea { objectName: "scenarioDraftDescription"; Layout.fillWidth: true; Layout.preferredHeight: 64; placeholderText: "说明（不代表事实或执行许可）"; text: root.scenarioDescription; wrapMode: TextEdit.Wrap; onTextChanged: if (activeFocus) root.scenarioDescription = text }
+                    TextField { objectName: "scenarioDraftName"; Layout.fillWidth: true; placeholderText: "情境名称"; text: root.scenarioName; onTextEdited: { root.scenarioName = text; root.syncDraftDirty() } }
+                    TextArea { objectName: "scenarioDraftDescription"; Layout.fillWidth: true; Layout.preferredHeight: 64; placeholderText: "说明（不代表事实或执行许可）"; text: root.scenarioDescription; wrapMode: TextEdit.Wrap; onTextChanged: if (activeFocus && !root.suppressDraftTracking) { root.scenarioDescription = text; root.syncDraftDirty() } }
                     Label { text: "条件配置（由 V1 固定字段校验，不执行自由表达式）"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
                     RowLayout {
                         Layout.fillWidth: true
-                        ComboBox { id: conditionType; objectName: "scenarioConditionType"; Layout.fillWidth: true; model: root.conditionOptions; textRole: "label"; onCurrentIndexChanged: conditionValue.currentIndex = 0 }
+                        ComboBox { id: conditionType; objectName: "scenarioConditionType"; Layout.fillWidth: true; model: root.conditionOptions; textRole: "label"; onCurrentIndexChanged: { conditionValue.currentIndex = 0; root.syncDraftDirty() } }
                         ComboBox {
                             id: conditionValue
                             objectName: "scenarioConditionValue"
@@ -478,6 +506,7 @@ Item {
                                 return [{label:"否",value:false},{label:"是",value:true}]
                             }
                             textRole: "label"
+                            onCurrentIndexChanged: root.syncDraftDirty()
                         }
                     }
                     Label { text: "入口目标"; color: Theme.Palette.textMuted }
@@ -493,8 +522,8 @@ Item {
                             required property int index
                             Layout.fillWidth: true
                             Label { Layout.fillWidth: true; text: (index + 1) + ". " + root.targetLabel(modelData); color: Theme.Palette.dataText; wrapMode: Text.Wrap }
-                            Button { text: "上移"; enabled: index > 0; onClicked: { const copy = root.draftItems.slice(0); const item = copy[index]; copy[index] = copy[index - 1]; copy[index - 1] = item; root.draftItems = copy } }
-                            Button { text: "下移"; enabled: index < root.draftItems.length - 1; onClicked: { const copy = root.draftItems.slice(0); const item = copy[index]; copy[index] = copy[index + 1]; copy[index + 1] = item; root.draftItems = copy } }
+                            Button { objectName: "scenarioTargetMoveUp_" + index; text: "上移"; enabled: index > 0; onClicked: root.moveTarget(index, -1) }
+                            Button { objectName: "scenarioTargetMoveDown_" + index; text: "下移"; enabled: index < root.draftItems.length - 1; onClicked: root.moveTarget(index, 1) }
                             Button { text: "移除"; onClicked: root.removeTarget(index) }
                         }
                     }

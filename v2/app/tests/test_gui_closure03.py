@@ -214,7 +214,7 @@ def test_settings_center_has_real_categories_live_preferences_and_mode_statuses(
         'objectName: "densityStandardButton"', 'objectName: "densityCompactButton"',
         'objectName: "settingsWorkspaceStatus"', 'objectName: "settingsFileStatus"',
         'objectName: "settingsSafetyNotice"', 'objectName: "restoreSettingsDialog"',
-        "isolated_filelab", "isolated_planlab",
+        "shell.modeLabel", "shell.modeNotice", "fileSearch.persistentMode",
     ):
         assert marker in source
     assert "Pages.PlaceholderPage" not in source
@@ -236,7 +236,7 @@ def test_settings_shortcut_editor_is_draft_only_with_conflict_and_cancel_feedbac
 def test_settings_module_statuses_follow_the_active_isolated_mode(qapp):
     for mode, device_expected, app_expected in (
         ("demo", "尚未接入设备监测", "尚未接入应用登记"),
-        ("isolated_devicelab", "当前设备隔离实验已接入", "当前会话尚未接入应用登记"),
+        ("isolated_devicelab", "设备只读服务已接入", "当前会话尚未接入应用登记"),
         ("isolated_applab", "当前会话尚未接入设备监测", "当前合成应用登记实验已接入"),
     ):
         engine, _component, window = _settings_window(qapp, mode=mode)

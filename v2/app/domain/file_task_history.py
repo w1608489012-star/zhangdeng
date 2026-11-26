@@ -791,4 +791,3 @@ class FileTaskHistoryAdapter:
         self._entries = ()
         self._keys = {}
         self._selected = {}
-

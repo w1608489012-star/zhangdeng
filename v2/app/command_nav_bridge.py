@@ -257,4 +257,3 @@ class CommandNavigationBridge(QObject):
         if self._blocked_navigation_action:
             self._blocked_navigation_action = ""
             self.changed.emit()
-

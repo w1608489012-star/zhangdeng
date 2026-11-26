@@ -1,0 +1,306 @@
+{
+  "format": "FINAL-BATCH00 REM-009 pin audit",
+  "baseline_commit": "b0fd819fcf17b450e22f37f4c3d9d46eb2b8408b",
+  "baseline_tree": "8185443da4bb967ade64423c5f6afc6f1af3b4bf",
+  "tail_pollution": {
+    "scope_ids": [
+      "skill_core01",
+      "skill_core02",
+      "skill_visible_fix01",
+      "gui_closure04",
+      "product_realuse01",
+      "product_realuse04",
+      "product_realuse06",
+      "product_realuse07",
+      "product_realuse08",
+      "product_realuse09",
+      "product_realuse10"
+    ],
+    "pin_drift_entries": 27,
+    "unique_files": 14,
+    "items": [
+      {
+        "path": "v2/app/clipboard_read_bridge.py",
+        "baseline_git_blob_sha1": "975bdde6cea85d6f95346d72f2e868312dbdb650",
+        "baseline_sha256": "b17d4dc3d913ddc8f98ea844efe3f136575bb6f7cf3c9e76e5157b0ba868ce74",
+        "baseline_tail_hex": "0a0d0a",
+        "removed_hex": "0d0a",
+        "repaired_sha256": "a7bde7ded5286bb7762502f295f6cdbeb91f60970df3c3b497c34a5cfaebf96a",
+        "matching_baseline_scopes": [
+          "gui_closure04",
+          "product_realuse10"
+        ]
+      },
+      {
+        "path": "v2/app/command_nav_bridge.py",
+        "baseline_git_blob_sha1": "727ac50ee291637228526ca2ca42c82dc474475f",
+        "baseline_sha256": "c01ccabc862e47a89a627b7799d80b4cd8669911a19b40014d1ee052d2d8c252",
+        "baseline_tail_hex": "0a0d0a",
+        "removed_hex": "0d0a",
+        "repaired_sha256": "4338e9a2acc71e0d867301e9d894f4be5271f13f0cbbd1c3764d9f35a87099c1",
+        "matching_baseline_scopes": [
+          "product_realuse01",
+          "product_realuse10"
+        ]
+      },
+      {
+        "path": "v2/app/domain/favorites.py",
+        "baseline_git_blob_sha1": "e98073ea087b79685e7fd98239da97691496198f",
+        "baseline_sha256": "6ea415cb5f46594cf73e4febb5048cac3f96dfcdfcb3c979bda62c87d0e2bb20",
+        "baseline_tail_hex": "0a0d0a",
+        "removed_hex": "0d0a",
+        "repaired_sha256": "29f783626f1334473e921e4740f7ca478f774db00fc5362634f0b67e66f68b92",
+        "matching_baseline_scopes": [
+          "product_realuse10"
+        ]
+      },
+      {
+        "path": "v2/app/domain/file_search.py",
+        "baseline_git_blob_sha1": "8f9f28999deba5219851e1f0324c18798e960937",
+        "baseline_sha256": "d1163b8a67569cf37f4fa89607bb465544d2b2afe88e6be4221bbcd9ab775b55",
+        "baseline_tail_hex": "0a0d0a",
+        "removed_hex": "0d0a",
+        "repaired_sha256": "618affde3fff532e50ff9393f784e433e5d75642eef7826aa58c9ef31babdc5b",
+        "matching_baseline_scopes": [
+          "product_realuse06",
+          "product_realuse07"
+        ]
+      },
+      {
+        "path": "v2/app/domain/file_task_history.py",
+        "baseline_git_blob_sha1": "87ecb117f2b5577c2cbaa2369d0258ff63e8e57f",
+        "baseline_sha256": "d50d8bb0dc9861010a6dad035710cc8fe9480fb82b7c76217f3bc3af58975af7",
+        "baseline_tail_hex": "0a0d0a",
+        "removed_hex": "0d0a",
+        "repaired_sha256": "74fa7f29549972f972c82e946b08a3807fd14328d84c3b824206ee1a7cd5b8ec",
+        "matching_baseline_scopes": [
+          "product_realuse06"
+        ]
+      },
+      {
+        "path": "v2/app/domain/persistent_file_directories.py",
+        "baseline_git_blob_sha1": "982882e433b736dd0fe74743bb767b0d148d7ec2",
+        "baseline_sha256": "60686bcda738ad984cc3c5da3b7359753d74bf118cfba86d609ffd66ed0585e7",
+        "baseline_tail_hex": "0a0d0a",
+        "removed_hex": "0d0a",
+        "repaired_sha256": "133e56d0efc408dec1196309a788d85c29fcb90a5a77de72c1b516be482e71f1",
+        "matching_baseline_scopes": [
+          "product_realuse06",
+          "product_realuse07"
+        ]
+      },
+      {
+        "path": "v2/app/domain/personal_skill_lab.py",
+        "baseline_git_blob_sha1": "891978e789ddf02777fd8076ecea8a8543a3448b",
+        "baseline_sha256": "cd278f554977d21e172947e8f78c0e40257158ccdc1297515cc69600eb1e28e0",
+        "baseline_tail_hex": "0a0d0a",
+        "removed_hex": "0d0a",
+        "repaired_sha256": "77d60a02d9ae21341842ca93c1c616c24230ec6e6e507862a221a5eddf926e47",
+        "matching_baseline_scopes": [
+          "skill_core01",
+          "skill_core02",
+          "skill_visible_fix01",
+          "product_realuse08",
+          "product_realuse10"
+        ]
+      },
+      {
+        "path": "v2/app/domain/settings_preferences.py",
+        "baseline_git_blob_sha1": "4f59c50797f53fd3b23a1c9c16d2179c44baaec2",
+        "baseline_sha256": "aae17a1d6d589980e7fc1a93004c4601efd201f01459fd7ee6d47d4fbd22df82",
+        "baseline_tail_hex": "0a0d0a",
+        "removed_hex": "0d0a",
+        "repaired_sha256": "f1f238ee68a1d7491e8852c39578acd1dc2c98eeefe8a409b3a5ddb36a2f43df",
+        "matching_baseline_scopes": [
+          "product_realuse10"
+        ]
+      },
+      {
+        "path": "v2/app/file_search_bridge.py",
+        "baseline_git_blob_sha1": "962c2bb0d64ed9de6dad270b92b52a54f1ba8b8b",
+        "baseline_sha256": "5e00cbb69f844d96a248c55ccf79983640451b3cc0f7701467a4f749d28dd267",
+        "baseline_tail_hex": "0a0d0a",
+        "removed_hex": "0d0a",
+        "repaired_sha256": "7ee10fa2919629a934fba392c7bed13f43a1775de3715400db150463d1fccc92",
+        "matching_baseline_scopes": [
+          "product_realuse06",
+          "product_realuse07"
+        ]
+      },
+      {
+        "path": "v2/app/personal_skill_bridge.py",
+        "baseline_git_blob_sha1": "d92417dec25b0444838c36984003810aabbb8d94",
+        "baseline_sha256": "7539f1bc08ba362f1e134867ee57912528df23833c2165e571faeb7fe8336f0f",
+        "baseline_tail_hex": "0a0d0a",
+        "removed_hex": "0d0a",
+        "repaired_sha256": "64afa0084a532c26230a7cfabb3dd7c94bd11eebbe0c1e4cb0b7991684e5faf1",
+        "matching_baseline_scopes": [
+          "skill_core01",
+          "skill_core02",
+          "skill_visible_fix01",
+          "product_realuse08",
+          "product_realuse10"
+        ]
+      },
+      {
+        "path": "v2/app/qml/pages/ClipboardPage.qml",
+        "baseline_git_blob_sha1": "826e2dd57533dac2ab759225b94e33fa3d9fd9b5",
+        "baseline_sha256": "8088c1bf05b2853c358c547d44066db9ea5234d6e517420a6f72f49e5c96c8cb",
+        "baseline_tail_hex": "0a0d0a",
+        "removed_hex": "0d0a",
+        "repaired_sha256": "6b86bb87a8e116fc7a88b256ee10304a5aee5ea6535972a193d699c3111a75d5",
+        "matching_baseline_scopes": [
+          "product_realuse10"
+        ]
+      },
+      {
+        "path": "v2/app/qml/pages/FavoritesPage.qml",
+        "baseline_git_blob_sha1": "e6720347c08bae9b0bb9cfa1ea6fbf20c8c37f71",
+        "baseline_sha256": "71840f3dfbfc7b9462bf95eba7a8d4b3fc584cd03db7953e39b514fd733a01e8",
+        "baseline_tail_hex": "0a0d0a",
+        "removed_hex": "0d0a",
+        "repaired_sha256": "fe6efc1cb000b14b270ec5deeaca28b0231e5e1ddd06c18930a28f0aece0a8a2",
+        "matching_baseline_scopes": [
+          "product_realuse10"
+        ]
+      },
+      {
+        "path": "v2/app/qml/pages/SettingsPage.qml",
+        "baseline_git_blob_sha1": "1e64dc3098cbafc610e7dc15d366941ae1fec385",
+        "baseline_sha256": "88e1d48e5231851d8aea9b2a5e9bd94e479d20bc11db81d583dc8af8b732412f",
+        "baseline_tail_hex": "0a0d0a",
+        "removed_hex": "0d0a",
+        "repaired_sha256": "5f7973ee9c7fa88dcec18cd77f8226a6da8517a0628450e3b5f39028a79d77c3",
+        "matching_baseline_scopes": [
+          "product_realuse10"
+        ]
+      },
+      {
+        "path": "v2/app/tests/test_product_realuse06.py",
+        "baseline_git_blob_sha1": "7872b6dba79d62798f98c5fbd4cb768735b0fca3",
+        "baseline_sha256": "779f52fb316471e62e2186e703eb5762ea0dc5b74a7a7b8fff05e0d157a977bb",
+        "baseline_tail_hex": "0a0d0a",
+        "removed_hex": "0d0a",
+        "repaired_sha256": "1e42f3995d324f62c50333a5ed4bfd6dd5226ab54c3773d9bbe53140ba7460a4",
+        "matching_baseline_scopes": [
+          "product_realuse06"
+        ]
+      }
+    ]
+  },
+  "reviewed_pin_updates": [
+    {
+      "scope": "skill_core01",
+      "path": "v2/app/shell_bridge.py",
+      "baseline_sha256": "a56236be819c030df1ab1e64d435c08ab52abfd77cf4d3b8b01a2da8149317ae",
+      "current_sha256": "89083c5c73dcffefb7e77a04903a3918113efc8ca4ce7c41d2619517e19b699d"
+    },
+    {
+      "scope": "skill_core02",
+      "path": "v2/app/shell_bridge.py",
+      "baseline_sha256": "a56236be819c030df1ab1e64d435c08ab52abfd77cf4d3b8b01a2da8149317ae",
+      "current_sha256": "89083c5c73dcffefb7e77a04903a3918113efc8ca4ce7c41d2619517e19b699d"
+    },
+    {
+      "scope": "gui_closure01",
+      "path": "v2/app/tests/test_gui_closure01.py",
+      "baseline_sha256": "589e47aaf4dbc5f4895e9a533bcbebe8ab23509dae6f14bf207c717fb9ca4785",
+      "current_sha256": "5027bb96aa2571f0a83f94242f2e7b1e7c2dfc24dff82d9f45f8c8e2b34d2689"
+    },
+    {
+      "scope": "gui_closure02",
+      "path": "v2/app/tests/test_gui_closure02.py",
+      "baseline_sha256": "7c807772dd62e1cea5f387be7861aef08bf028d261b3957566eb9b12010ead35",
+      "current_sha256": "7835f1d91b8c8f90cf52fc30f86ccce817891da53927b4d5006253a96afa6f67"
+    },
+    {
+      "scope": "gui_closure03",
+      "path": "v2/app/tests/test_gui_closure03.py",
+      "baseline_sha256": "cdc81594970b2bbf74ecb474b3b05bacbb556298fde8c92ca35b1408680f007c",
+      "current_sha256": "23a4953e7b57898584a353a66e16a1530e1f202c8263cba33dcc349b1dbf971e"
+    },
+    {
+      "scope": "gui_closure04",
+      "path": "v2/app/tests/test_gui_closure04.py",
+      "baseline_sha256": "9b6d2be08d46dea9a5765d51fd678ecfe69c2e287c237a0b72b336525c0b4a83",
+      "current_sha256": "ed7259b02a48a6c86a0ed6fbad11c4fcf8fd29de6099f55a44ec6e163f5d074a"
+    },
+    {
+      "scope": "function_closure02",
+      "path": "v2/app/command_nav_bridge.py",
+      "baseline_sha256": "c01ccabc862e47a89a627b7799d80b4cd8669911a19b40014d1ee052d2d8c252",
+      "current_sha256": "4338e9a2acc71e0d867301e9d894f4be5271f13f0cbbd1c3764d9f35a87099c1"
+    },
+    {
+      "scope": "product_realuse01",
+      "path": "v2/app/shell_bridge.py",
+      "baseline_sha256": "a56236be819c030df1ab1e64d435c08ab52abfd77cf4d3b8b01a2da8149317ae",
+      "current_sha256": "89083c5c73dcffefb7e77a04903a3918113efc8ca4ce7c41d2619517e19b699d"
+    },
+    {
+      "scope": "product_realuse04",
+      "path": "v2/app/shell_bridge.py",
+      "baseline_sha256": "a56236be819c030df1ab1e64d435c08ab52abfd77cf4d3b8b01a2da8149317ae",
+      "current_sha256": "89083c5c73dcffefb7e77a04903a3918113efc8ca4ce7c41d2619517e19b699d"
+    },
+    {
+      "scope": "product_realuse06",
+      "path": "v2/app/shell_bridge.py",
+      "baseline_sha256": "a56236be819c030df1ab1e64d435c08ab52abfd77cf4d3b8b01a2da8149317ae",
+      "current_sha256": "89083c5c73dcffefb7e77a04903a3918113efc8ca4ce7c41d2619517e19b699d"
+    },
+    {
+      "scope": "product_realuse09",
+      "path": "v2/app/shell_bridge.py",
+      "baseline_sha256": "a56236be819c030df1ab1e64d435c08ab52abfd77cf4d3b8b01a2da8149317ae",
+      "current_sha256": "89083c5c73dcffefb7e77a04903a3918113efc8ca4ce7c41d2619517e19b699d"
+    },
+    {
+      "scope": "product_realuse10",
+      "path": "v2/app/shell_bridge.py",
+      "baseline_sha256": "a56236be819c030df1ab1e64d435c08ab52abfd77cf4d3b8b01a2da8149317ae",
+      "current_sha256": "89083c5c73dcffefb7e77a04903a3918113efc8ca4ce7c41d2619517e19b699d"
+    },
+    {
+      "scope": "product_realuse10",
+      "path": "v2/app/qml/pages/SettingsPage.qml",
+      "baseline_sha256": "5f7973ee9c7fa88dcec18cd77f8226a6da8517a0628450e3b5f39028a79d77c3",
+      "current_sha256": "541f2a1a34755c67125b12be3c1b9c6deadfb51ae3588e06d6305d9a330016eb"
+    },
+    {
+      "scope": "product_realuse10",
+      "path": "v2/app/qml/pages/FeatureCatalog.js",
+      "baseline_sha256": "a37cb96be512cbd3f273ed8ff3f1a025e96de966d2667ae5eea703ac61c7cbf0",
+      "current_sha256": "f741554f7386662855b6b285e9f33c44a14513408bfe7df6cc42b6a2e120425e"
+    },
+    {
+      "scope": "product_realuse10",
+      "path": "v2/app/qml/pages/HomePage.qml",
+      "baseline_sha256": "d1205643b56856174ddc9b69cc6bd45f9813996f9d75373ae0e3458a1678f142",
+      "current_sha256": "de090d5e06c4c152eac211b12abe703ea8b89dbbbb30e6e6d0242e816b2cc355"
+    },
+    {
+      "scope": "product_realuse14",
+      "path": "v2/app/qml/pages/CoordinationPage.qml",
+      "baseline_sha256": "0b151cf383798afd46c11407ab5fc8547d790f85e6cf535624850c7d13be8782",
+      "current_sha256": "837726a1f0090938634355abb8ad545ec4f689abc294d9387c54f469180f1149"
+    },
+    {
+      "scope": "product_realuse14",
+      "path": "v2/app/qml/pages/HomePage.qml",
+      "baseline_sha256": "d1205643b56856174ddc9b69cc6bd45f9813996f9d75373ae0e3458a1678f142",
+      "current_sha256": "de090d5e06c4c152eac211b12abe703ea8b89dbbbb30e6e6d0242e816b2cc355"
+    },
+    {
+      "scope": "product_realuse14",
+      "path": "v2/app/qml/pages/FeatureCatalog.js",
+      "baseline_sha256": "a37cb96be512cbd3f273ed8ff3f1a025e96de966d2667ae5eea703ac61c7cbf0",
+      "current_sha256": "f741554f7386662855b6b285e9f33c44a14513408bfe7df6cc42b6a2e120425e"
+    }
+  ],
+  "integrity_anchors": {
+    "runner_sha256_canonical": "24d494819f158b2cf1c6a063b08028109f04c8c44e21d4a5a02535efd976ea62",
+    "catalog_sha256": "13a19c573db046d7998a9a6c019a4fcd2c9477a38d3b3c57fcf9a0bc0a1666bf",
+    "approved_nodes_sha256": "654b6680e058cbcd992aee8cccb8dd726f590db7ec89fada30a7347913d0b7c8"
+  }
+}

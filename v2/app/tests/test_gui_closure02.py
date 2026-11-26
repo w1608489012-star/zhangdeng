@@ -73,7 +73,8 @@ def test_window_workspace_rows_wrap_and_selection_is_bound_to_current_token():
     start = source.index('objectName: "runtimeWorkspace_"')
     end = source.index('objectName: "syntheticWindowList"')
     block = source[start:end]
-    assert "highlighted: modelData.token === root.lab.selectedToken" in block
+    assert "highlighted: modelData.token === root.lab.selectedWorkspaceToken" in block
+    assert "highlighted: modelData.token === root.lab.selectedToken" not in block
     assert "contentItem: ColumnLayout" in block
     assert "wrapMode: Text.Wrap" in block
     assert 'objectName: "windowLabActionFlow"' in source

@@ -3,13 +3,15 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import re
 import sys
 
 import pytest
-from PySide6.QtCore import QObject, QCoreApplication, QUrl, Slot
+from PySide6.QtCore import QObject, QCoreApplication, QUrl, Slot, Qt
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent
 from PySide6.QtQuickControls2 import QQuickStyle
+from PySide6.QtTest import QTest
 
 APP_ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY_ROOT = APP_ROOT.parents[1]
@@ -40,12 +42,17 @@ def qapp():
 
 
 def _window(qapp, component_name: str, width: int = 700, height: int = 500,
-            *, skill_catalog=None, clipboard=None, workflow_center=None):
+            *, skill_catalog=None, clipboard=None, workflow_center=None,
+            scenario_insight=None):
     engine = QQmlApplicationEngine()
     context = engine.rootContext()
     context.setContextProperty("skillCatalog", skill_catalog)
     context.setContextProperty("clipboardReader", clipboard)
     context.setContextProperty("workflowCenter", workflow_center or WorkflowCenterBridge(None))
+    if scenario_insight is None:
+        from scenario_insight_bridge import ScenarioInsightBridge
+        scenario_insight = ScenarioInsightBridge(None)
+    context.setContextProperty("scenarioInsight", scenario_insight)
     engine.addImportPath(str(APP_ROOT / "qml"))
     source = f'''\
 import QtQuick
@@ -102,7 +109,16 @@ def test_feature_catalog_routes_all_18_responsibilities_and_has_current_settings
     assert 'id: "skills-apps-tasks-skills", label: "通用技能目录", kind: "标签", route: "skills-catalog"' in source
     assert 'id: "settings-shortcut-editor", label: "快捷键编辑", kind: "分类", route: "settings", settingsCategory: "shortcuts"' in source
     assert "主题、密度和快捷键草稿" in source
+    assert 'capability: "file-search"' in source
+    assert 'capability: "file-rename-preview"' in source
+    assert 'capability: "file-history"' in source
+    assert "只读文件名与元数据搜索" in source
+    assert "真实重命名执行保持锁定" in source
+    assert "回读的本地活动" in source
+    assert "手动运行仍需独立授权与确认" in source
     assert "设置偏好与持久化不属于本分支基线" not in source
+    ids = re.findall(r'\bid:\s*"([^"]+)"', source)
+    assert len(ids) == 43 and len(set(ids)) == 43
 
 
 def test_settings_shortcut_directory_entry_requests_one_category_navigation(qapp):
@@ -224,6 +240,89 @@ def test_coordination_separates_unavailable_evidence_from_scenario_draft(qapp):
         assert not bool(_find(window, "triggerScenarioDisabled").property("enabled"))
         _find(window, "cancelScenarioDraft").click()
         assert str(_find(window, "scenarioDraftName").property("text")) == ""
+    finally:
+        _close(engine, window)
+
+    from scenario_insight_bridge import ScenarioInsightBridge
+
+    class DraftAdapter:
+        enabled = True
+        status = "合成隔离情境服务"
+
+        def cards(self):
+            return []
+
+        def targets(self):
+            return [{"targetType": "feature", "targetId": "files",
+                     "label": "合成文件入口", "available": True}]
+
+        def snapshot(self):
+            return ScenarioInsightBridge._empty_snapshot()
+
+        def save_card(self, *args, **kwargs):
+            raise OSError("synthetic save failure")
+
+    bridge = ScenarioInsightBridge(DraftAdapter())
+    engine, _component, window = _window(qapp, "CoordinationPage", scenario_insight=bridge)
+    try:
+        page = _find(window, "coordinationInsightsPage")
+        page.beginNewScenario()
+        assert not bridge.dirty
+
+        name = _find(window, "scenarioDraftName")
+        name.forceActiveFocus()
+        QTest.keyClicks(name, "测试情境")
+        QCoreApplication.processEvents()
+        assert bridge.dirty
+        page.cancelScenario()
+        assert not bridge.dirty
+
+        page.beginNewScenario()
+        description = _find(window, "scenarioDraftDescription")
+        description.forceActiveFocus()
+        QTest.keyClicks(description, "仅限合成说明")
+        QCoreApplication.processEvents()
+        assert bridge.dirty
+        page.cancelScenario()
+
+        page.beginNewScenario()
+        _find(window, "scenarioConditionType").setProperty("currentIndex", 1)
+        QCoreApplication.processEvents()
+        assert bridge.dirty
+        _find(window, "scenarioConditionValue").setProperty("currentIndex", 1)
+        QCoreApplication.processEvents()
+        assert bridge.dirty
+        page.cancelScenario()
+
+        page.beginNewScenario()
+        _find(window, "addScenarioTarget").click()
+        QCoreApplication.processEvents()
+        assert bridge.dirty and len(page.property("draftItems")) == 1
+        page.setProperty("draftItems", [
+            {"target_type": "feature", "target_id": "files"},
+            {"target_type": "feature", "target_id": "workspace"},
+        ])
+        QCoreApplication.processEvents()
+        page.syncDraftDirty()
+        assert bridge.dirty
+        _find(window, "scenarioTargetMoveUp_1").click()
+        QCoreApplication.processEvents()
+        assert page.property("draftItems")[0]["target_id"] == "workspace"
+        assert bridge.dirty
+        page.removeTarget(0)
+        assert len(page.property("draftItems")) == 1 and bridge.dirty
+
+        page.setProperty("scenarioName", "保存失败时保留")
+        page.syncDraftDirty()
+        assert bridge.dirty
+        page.saveScenario()
+        assert bridge.dirty
+
+        app_source = (APP_ROOT / "qml/App.qml").read_text(encoding="utf-8")
+        assert "scenarioInsight && scenarioInsight.dirty" in app_source
+        assert 'objectName: "coordinationDraftNavigationDialog"' in app_source
+        assert 'objectName: "continueScenarioEditing"' in app_source
+        assert 'objectName: "discardScenarioDraftAndContinue"' in app_source
     finally:
         _close(engine, window)
 

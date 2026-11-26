@@ -28,6 +28,7 @@ class _Context(QObject):
         self._enabled = enabled
         self._session_mode = session_mode
         self._device_summary = "设备状态未知"
+        self._persistent_mode = False
 
     def set_enabled(self, value: bool):
         self._enabled = value
@@ -35,6 +36,10 @@ class _Context(QObject):
 
     def set_session_mode(self, value: str):
         self._session_mode = value
+        self.changed.emit()
+
+    def set_persistent_mode(self, value: bool):
+        self._persistent_mode = value
         self.changed.emit()
 
     def set_values(self, **values):
@@ -72,6 +77,10 @@ class _Context(QObject):
     @Property(bool, notify=changed)
     def deviceEnabled(self):
         return self._enabled
+
+    @Property(bool, notify=changed)
+    def persistentMode(self):
+        return self._persistent_mode
 
 
 class TestGuiClosure01:
@@ -126,9 +135,9 @@ class TestGuiClosure01:
 
     def test_reviewed_qml_sources_match_the_tested_ui_blobs(self):
         expected = {
-            "pages/AllFeaturesPage.qml": "6b1e9046596c6a8fbe501ffd88a080ae9aebcde090c316b812b6cef4d1588557",
-            "pages/FeatureCatalog.js": "2618ee3458d1928f640a6ddbff7d54b5af851d63005869df6f303819ccbaf363",
-            "pages/HomePage.qml": "4a163c7717ea970ea709b7f099dddf4a602a027108fc10186e8b8b7e0c99500b",
+            "pages/AllFeaturesPage.qml": "2ffe6baaad3616fd84b62c86a7cfd646ad71060932272f4f7913ca82eb8dbab6",
+            "pages/FeatureCatalog.js": "f741554f7386662855b6b285e9f33c44a14513408bfe7df6cc42b6a2e120425e",
+            "pages/HomePage.qml": "de090d5e06c4c152eac211b12abe703ea8b89dbbbb30e6e6d0242e816b2cc355",
             "App.qml": "72e28787a550e4ceadf51ca2857af631aaecf5b6fe39254c4f2c364ccffc2738",
             "components/Sidebar.qml": "42e4083ffdfe260623c9e529e3cb5cf97e412e14f5d3a9620a97adcbeb3c9d81",
         }
@@ -215,6 +224,12 @@ class TestGuiClosure01:
 
         self.context["shell"].set_session_mode("isolated_filelab")
         self.context["fileSearch"].set_enabled(True)
+        QCoreApplication.processEvents()
+        assert "本次实验可用" in str(file_status.property("text"))
+        rename_status = self._find("featureStatus_file-rename-preview")
+        history_status = self._find("featureStatus_file-task-details")
+        assert "隔离实验专用" in str(rename_status.property("text"))
+        assert "隔离实验专用" in str(history_status.property("text"))
         self.context["fileRenamePreview"].set_enabled(True)
         self.context["fileTaskHistory"].set_enabled(True)
         QCoreApplication.processEvents()
@@ -338,9 +353,11 @@ class TestGuiClosure01:
             assert "当前未启用" in page.quickEntryNote("files")
             shell.set_session_mode("isolated_filelab")
             bridges["fileSearch"].set_enabled(True)
-            bridges["fileRenamePreview"].set_enabled(True)
-            bridges["fileTaskHistory"].set_enabled(True)
-            assert "本次合成文件实验可用" in page.quickEntryNote("files")
+            assert "只读搜索可用" in page.quickEntryNote("files")
+            bridges["fileSearch"].set_persistent_mode(True)
+            shell.set_session_mode("isolated_persistent_app_workspace")
+            assert "持久化文件搜索已接入" in page.quickEntryNote("files")
+            assert "重命名执行保持锁定" in page.quickEntryNote("files")
             assert page.quickEntryNote("settings").startswith("主题与密度可保存到 V2 专属偏好")
             shell.set_enabled(True)
             assert page.quickEntryNote("device") == "设备监测已开始"

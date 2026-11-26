@@ -250,4 +250,3 @@ class PersonalSkillBridge(QObject):
             self._bridge_error = True
             self._status = "技能卡状态无法安全读取；本次操作已阻止，请刷新复核。"
             return False
-

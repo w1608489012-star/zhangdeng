@@ -81,4 +81,3 @@ class ClipboardReadBridge(QObject):
     @Slot(str, result="QVariant")
     def clearClipboard(self, token: str) -> dict[str, object]:
         return self._write_from_snapshot(token, "")
-
