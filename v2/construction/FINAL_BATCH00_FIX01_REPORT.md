@@ -1,34 +1,45 @@
 # FINAL-BATCH00-FIX01 修复与交付报告
 
-## 结论
+## 范围与状态
 
-本批修复集中在测试合同与来源身份核验；没有修改产品业务源码、V1 或锁定 runner 的业务门禁。Windows 专属回归及 REM-011/012 可见 GUI 验收由 Grok Bot 执行，本报告不把静态检查称为 Windows 运行通过。
+本报告依据 `/tmp/final-batch00-windows-evidence/` 中的权威摘要和完整失败日志整理。证据包 48 个文件的 SHA-256 均通过；实际判定为 23 PASS、4 FAIL、1 BLOCKED，忽略旧包装器造成的无效重试记录。
+
+FIX01 的五个范围已修复并形成提交。Windows 范围回归、28 范围完整回归及 REM-011/012 实际桌面 GUI 由 Grok Bot 执行；本报告不将静态检查写作运行通过。
 
 ## 五个范围
 
-| 范围 | 发现及处置 | 保留的合同 |
+| 范围 | 根因判定与修复 | 合同保留 |
 |---|---|---|
-| `skill_core01` | `approved_nodes.json` 中包含不存在的节点 `test_skill_core01_is_the_only_newly_authorized_named_scope`。已用新节点 `test_approved_scope_matrix_preserves_all_approved_and_static_only_ranges` 替换，测试实际断言完整的 28 个 approved 范围与 5 个 static_only 范围。 | scope 仍为 20 节点；没有删除测试或扩大授权。全清单仍 1,334 节点。 |
-| `skill_visible_fix01` | 旧 UI pin 对应 `c292846` 时的个人技能页。与现行 `PersonalSkillsPage.qml` 做版本差异核对后，确认后续变化是持久工作空间绑定、搜索/类别筛选/排序及相应调用说明；其他四个 pinned UI 文件内容未变。更新这一个 SHA-256。 | 保留原 6 个节点与五份 UI 身份检查；测试行为断言没有放宽。 |
-| `gui_closure01` | 旧 Home 文案仍声称快捷键只作草稿，和当前 Settings 实际支持的 V2 偏好保存不符；快捷键也由当前偏好服务动态提供。更新为准确的应用内快捷键/全局热键合同。`App.qml` 整文件身份已从 `e2ec794` 后发生集成变化，审阅当前 shell 变更后将 pin 更新到现行 blob，并检查动态 Ctrl+K/Escape、应用级作用域及导航守卫。 | 维持 43 个 UI ID 和原 12 节点；不把快捷键描述成系统全局热键。 |
-| `gui_closure03` | 当前提交已包含状态文案合同修正：Settings 仅在 `deviceCore04.enabled` 时报告“设备只读服务已接入”；未连接时说明“当前会话尚未接入设备监测”。对应测试对 demo、device lab、app lab 三种模式分别核对。 | 仅测试合同，无业务状态扩张。该修正已存在于 FINAL-BATCH00 基线，本 FIX01 保留并静态复核。 |
-| `gui_closure04` | 当前测试 helper 为 CoordinationPage 显式注入 `ScenarioInsightBridge`；未提供时创建禁用 bridge，另用合成 `DraftAdapter` 测试草稿/保存失败状态。检查表明缺失的是测试上下文对象，不是产品建议数据。 | 维持 13 节点；合成 evidence 保持隔离，失败保存仍断言 dirty 状态保留。该接线已存在于 FINAL-BATCH00 基线，本 FIX01 保留并静态复核。 |
+| `skill_core01` | 批准节点名 `test_skill_core01_is_the_only_newly_authorized_named_scope` 在测试源码中被改名，导致收集阻断。恢复该精确节点名，并在节点内保留完整 28 approved / 5 static_only 矩阵断言。 | 节点总数不变；锁定 runner 门禁未改。 |
+| `skill_visible_fix01` | 5 个节点均在 QML 加载前被过期的 `PersonalSkillsPage.qml` SHA pin 拦截。既有 FIX01 已审阅持久工作空间绑定、搜索、类别筛选和排序等源码变化，更新对应来源 pin；未删行为断言或放宽检查。 | 保留原 6 个节点和五份 QML 身份检查。 |
+| `gui_closure01` | 失败由过期合同造成：快捷键现从 V2 偏好读取并限定为应用内快捷键；Home 当前使用明确的“未接入文件搜索”文案；App shell 已增加经审阅的会话接线。保留现有快捷键、导航及身份合同，并将缺失状态断言改为核对当前完整文案。 | 12 个节点、43 个稳定 UI ID 不变；不注册系统全局热键。 |
+| `gui_closure03` | `SettingsPage.qml` 通过 `fileStatus()` 的局部 `search` 引用读取 `persistentMode`；原断言要求不符合实现的 `fileSearch.persistentMode` 字面字符串。修正结构合同以检查实际 helper 和持久模式分支。 | 10 个节点不变，设备服务状态门禁不变。 |
+| `gui_closure04` | 四个主要页面状态没有统一的可见证据状态对象，原测试确实无法找到 `coordinationEvidenceStatus`。在协调页增加状态标签：区分本地证据已读取与不可用/尚未读取，并保留“建议需回到来源复核”的边界；测试检查各主要分区中的禁用合成情境状态。 | 13 个节点不变；情境服务未连接时仍不能保存或触发草稿。 |
 
-## 验证
+## Windows 包装器
 
-- `python3 v2/tools/test_runner.py list`：PASS；锁定清单及 runner/catalog 锚点可读，33 个范围保持原分类。
-- 静态结构核验：PASS；五个范围的源码 SHA、节点总数及函数/类节点名均匹配。
-- 清单计数：PASS；28 approved、5 static_only、1,334 批准节点；`FeatureCatalog.js` 有 43 个互异稳定 ID。
-- 修改 Python 文件 `py_compile`：PASS。
-- `git -c core.whitespace=cr-at-eol diff --check`：PASS。`test_scopes.json` 保持仓库既有 CRLF；未改换行策略。
-- 五个范围的 pytest/Windows 回归、完整 28 范围 Windows 回归及真实 GUI：本批未运行，交由 Grok Bot。
+Windows PowerShell 5.1 包装器使用 `Start-Process -Wait -PassThru` 等待进程，再刷新进程对象并记录真实 `ExitCode`。结构化 runner JSON 仍是范围状态的权威来源，进程退出码单独记录；已通过且属于同一 Bundle Commit 的范围继续跳过，不会被无条件重跑。没有修改锁定 runner 的业务门禁。
 
-## 工具边界与历史
+`windows_acceptance_summary.py --self-test` 使用无害模拟结果覆盖 PASS、FAIL、BLOCKED、ERROR、SKIP 与混合结果：各状态计数准确，退出码逻辑为 PASS/SKIP=0、FAIL=1、BLOCKED/ERROR=2，严重状态优先级为 ERROR、BLOCKED、FAIL。Windows PowerShell 实机验证留给 Grok Bot。
 
-Windows 验收工具四文件独立提交：`e5e8c02dcf67ccd4f845119d6423c9372e74beec`。FIX01 业务测试合同和锁定清单更新另行提交，不与工具变更混在一个提交中。旧提交、原始验收日志及历史截图证据均保留。
+## 静态与合同核验
 
-当前分支：`v2-final-batch00`。FIX01 Commit、Tree、Parent、Bundle 文件与 SHA-256 以 Bundle 核验回执为准；这些最终对象身份不在包含自身的报告中自引用。
+- `python3 v2/tools/test_runner.py list`：PASS；28 approved 与 5 static_only 范围可读，来源与清单锚点匹配。
+- 批准节点清单：1,334 个总节点；28 个 approved 范围共 332 节点；5 个 static_only 保持关闭。
+- `FeatureCatalog.js`：43 个互异稳定 ID。
+- 修改后的 Python 文件通过 `py_compile`。
+- `git -c core.whitespace=cr-at-eol diff --check`：PASS；`test_scopes.json` 保留原有 CRLF。
+- Windows 运行回归及真实 GUI：未在 WSL 执行，等待 Grok Bot 原生验收。
 
-## 冻结边界
+## 提交与工具边界
 
-V1/main、FILE-CORE03 与五个 static_only 范围保持冻结。没有开启 Batch 01。完成 Bundle 交付后停止，等待 Grok Bot 验收。
+- Windows 验收准备工具仍单独保留在历史提交 `e5e8c02dcf67ccd4f845119d6423c9372e74beec`。
+- PS 退出码修复独立提交：`36f9bfff2552a17bcb29f15605cf0b71c422bcdc`。
+- 五范围修复提交：`64283ccdc80519bc24b2ddcf1d5cfd66f1580116`。
+- 分支：`v2-final-batch00`；原施工基线：`1d4aa31de981805b7e745043e9155b2c8e47b207`。
+
+## Track X 集成状态
+
+指定候选为 `v2-final-track-x01` / `48205b73eb163731ca7ab11ef262bff56e9f5beb`。本地原生 Git 获取入口失败后没有继续排查网络，已请求 Grok Bot Bundle 的 WSL 可读路径。收到并核验 Bundle 前，不宣称 Track X 已集成，也不生成最终集成 Bundle。
+
+收到 Bundle 后需逐项协调共享测试、清单及源码身份，并补齐多层祖先链逐级父子创建时间核验与中间层 PID 复用确定性反例。REM-005 保持 MITIGATED、V03B 保持 UNRESOLVED、FILE-CORE03 保持 LOCKED；V1/main、28 个 approved 范围与 5 个 static_only 范围保持冻结。Batch 01 不启动，不合并 main，不发布。
