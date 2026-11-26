@@ -38,7 +38,7 @@ foreach ($scope in $Scopes) {
         $argumentLine = '"{0}" run "{1}"' -f $runner, $scope
         $process = Start-Process -FilePath $Python `
             -ArgumentList $argumentLine `
-            -WorkingDirectory $repo -PassThru -RedirectStandardOutput $stdoutPath `
+            -WorkingDirectory $repo -PassThru -Wait -RedirectStandardOutput $stdoutPath `
             -RedirectStandardError $stderrPath
         $process.WaitForExit()
         $process.Refresh()
