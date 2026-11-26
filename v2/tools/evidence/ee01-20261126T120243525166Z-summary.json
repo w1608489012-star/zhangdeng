@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261126T120243525166Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "PRESENT_NOT_VERIFIED",
+  "action": "verify",
+  "scope": "product_realuse07",
+  "status": "VERIFIED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": null,
+  "counts": {},
+  "collected_node_count": 14,
+  "durations_seconds": {
+    "collection": 1.204
+  },
+  "exit_code": 0,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_product_realuse07.py::test_body_and_directory_revocation_clear_v1_private_cache_and_drop_results",
+      "v2/app/tests/test_product_realuse07.py::test_directory_identity_replacement_blocks_old_index_results",
+      "v2/app/tests/test_product_realuse07.py::test_existing_private_database_is_read_only_checked_and_corruption_is_preserved",
+      "v2/app/tests/test_product_realuse07.py::test_file_registration_and_search_grant_do_not_authorize_private_body_read",
+      "v2/app/tests/test_product_realuse07.py::test_flash_notes_create_edit_delete_survive_new_persistent_session",
+      "v2/app/tests/test_product_realuse07.py::test_index_cancel_calls_v1_service_and_reports_cancelled_partial_result",
+      "v2/app/tests/test_product_realuse07.py::test_persistent_knowledge_mode_only_joins_realuse04_session",
+      "v2/app/tests/test_product_realuse07.py::test_persistent_knowledge_qml_loads_registered_directory_mode_without_fixed_paths",
+      "v2/app/tests/test_product_realuse07.py::test_refresh_reindexes_changed_synthetic_text_without_publishing_old_match",
+      "v2/app/tests/test_product_realuse07.py::test_v1_index_search_keeps_source_unchanged_and_private_text_out_of_main_store",
+      "v2/app/tests/test_product_realuse07.py::test_explicit_directory_revoke_clears_cache_and_both_permissions",
+      "v2/app/tests/test_product_realuse07.py::test_flash_note_search_returns_matching_private_summary",
+      "v2/app/tests/test_product_realuse07.py::test_flash_note_unknown_blocks_close_until_read_only_recovery",
+      "v2/app/tests/test_product_realuse07.py::test_index_readback_unknown_blocks_close_until_read_only_v1_recovery"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_product_realuse07.py": "be798722ff1f8f52d518489e85339a89c5de110bd3a2a5aaaf112e9faf6ab9fd",
+      "v2/tools/test_runner.py": "24d494819f158b2cf1c6a063b08028109f04c8c44e21d4a5a02535efd976ea62",
+      "v2/app/main.py": "5d5c428b326fc0db364924240a9eaa3c66acef60ef377852bd998cccf59ced2d",
+      "v2/app/domain/personal_knowledge_lab.py": "1dbf09d1636a4ebcd4d0c418ec9fe588a05970d4e61200bede68e6ec05dcb236",
+      "v2/app/domain/persistent_file_directories.py": "133e56d0efc408dec1196309a788d85c29fcb90a5a77de72c1b516be482e71f1",
+      "v2/app/domain/file_search.py": "618affde3fff532e50ff9393f784e433e5d75642eef7826aa58c9ef31babdc5b",
+      "v2/app/domain/persistent_app_workspace.py": "152f354142c7449fe0e475246724c11af4b714997de92b7d9ab8990ad7d14885",
+      "v2/app/workspace_core_bridge.py": "8820530a2d978797853901f9cff210ad2e5564beaf2d3dc19013a2e0f425e645",
+      "v2/app/file_search_bridge.py": "7ee10fa2919629a934fba392c7bed13f43a1775de3715400db150463d1fccc92",
+      "v2/app/personal_knowledge_bridge.py": "66b0a09ba85af97777ad64320833a96295bddf78ebe3f8f3143a2e4746f54a83",
+      "src/super_brain/personal_knowledge.py": "b00079a5802e98b347175f062cd076e2fcded1be0a606ffbe5b516e47106b54f",
+      "src/super_brain/file_operations.py": "8efd4bf1cb26ee6f6b5f5f812a3e2114667a17d7cc11cb37a845863697c8fc82",
+      "src/super_brain/permissions.py": "f3116102c19646209fca033b4d030622003ca54a9e707b266cdc33ec2dea50a7",
+      "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
+      "v2/app/qml/pages/PersonalKnowledgePage.qml": "77c5c8f395825f418e232af451b8dbee3f244e2b892dd86f9eae867c5cfc4dcd"
+    },
+    "safety_plugin_sha256": "fed80d0487a43129692008203b9562d3e92f5891e310ae9d18ef56a599f9a496",
+    "runner_sha256_canonical": "24d494819f158b2cf1c6a063b08028109f04c8c44e21d4a5a02535efd976ea62"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261126T120243525166Z-collect.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0
+}

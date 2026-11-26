@@ -1,0 +1,3 @@
+{"args": ["--dev-isolated-db", "--dev-workspace-user-app-lab", "--dev-app-workspace-persistent", "--dev-window-size", "900x650"], "entry": "v2/app/main.py", "event": "launch", "evidence_dir_separate": true, "isolated_local_app_data_selected": true, "run_id": "20261126T121522Z-ff83799c", "source_root_separate": true, "utc": "2026-11-26T12:15:23.233+00:00"}
+{"event": "real_qt_window_check", "isolated_local_app_data_selected": true, "qt_logical_size": [900, 650], "qt_platform": "windows", "qt_platform_env": null, "utc": "2026-11-26T12:15:25.804+00:00", "window_title": "\u638c\u706f V2 \u00b7 UI\u65bd\u5de5\u5019\u9009", "window_visible": true}
+{"event": "visible_window_gate", "status": "PASS", "utc": "2026-11-26T12:15:25.805+00:00"}

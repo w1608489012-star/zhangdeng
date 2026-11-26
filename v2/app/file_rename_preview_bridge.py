@@ -24,7 +24,7 @@ class FileRenamePreviewBridge(QObject):
         if self.search_bridge is not None:
             self.search_bridge.changed.connect(self._on_search_changed)
         if self.shell is not None:
-            self.shell.set_navigation_guard(self._before_navigation)
+            self.shell.add_navigation_guard(self._before_navigation)
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:

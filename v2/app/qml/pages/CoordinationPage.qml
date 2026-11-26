@@ -55,6 +55,29 @@ Item {
     }
     function insightLastError() { return hasScenarioInsight() ? String(scenarioInsight.lastError || "") : "" }
 
+    function positionScenarioTargetPopup() {
+        const popup = scenarioTarget.popup
+        const popupHost = popup ? popup.parent : null
+        if (!popupHost)
+            return
+
+        const targetTop = scenarioTarget.mapToItem(popupHost, 0, 0)
+        const targetBottom = scenarioTarget.mapToItem(popupHost, 0, scenarioTarget.height)
+        const availableBelow = Math.max(0, popupHost.height - targetBottom.y - 8)
+        const availableAbove = Math.max(0, targetTop.y - 8)
+        const desiredHeight = Math.min(Math.max(popup.implicitHeight, 160), 320)
+        const showBelow = availableBelow >= desiredHeight || availableBelow >= availableAbove
+        const available = showBelow ? availableBelow : availableAbove
+        const popupHeight = Math.min(desiredHeight, available)
+        if (popupHeight <= 0)
+            return
+
+        popup.height = popupHeight
+        popup.y = showBelow ? targetBottom.y : targetTop.y - popupHeight
+        const targetLeft = scenarioTarget.mapToItem(popupHost, 0, 0).x
+        popup.x = Math.max(8, Math.min(targetLeft, popupHost.width - popup.width - 8))
+    }
+
     function markDraftDirty(value) {
         if (hasScenarioInsight())
             scenarioInsight.setDraftDirty(value)
@@ -584,7 +607,18 @@ Item {
                     Label { text: "入口目标"; color: Theme.Palette.textMuted }
                     RowLayout {
                         Layout.fillWidth: true
-                        ComboBox { id: scenarioTarget; objectName: "scenarioTargetSelector"; Layout.fillWidth: true; model: root.insightTargets(); textRole: "label"; enabled: root.scenarioServiceEnabled() }
+                        ComboBox {
+                            id: scenarioTarget
+                            objectName: "scenarioTargetSelector"
+                            Layout.fillWidth: true
+                            model: root.insightTargets()
+                            textRole: "label"
+                            enabled: root.scenarioServiceEnabled()
+                            Component.onCompleted: {
+                                popup.objectName = "scenarioTargetPopup"
+                                popup.parent = Overlay.overlay
+                            }
+                        }
                         Button { objectName: "addScenarioTarget"; text: "添加入口"; enabled: root.scenarioServiceEnabled(); onClicked: root.addTarget() }
                     }
                     Repeater {
@@ -611,6 +645,11 @@ Item {
             }
             Item { Layout.preferredHeight: 16 }
         }
+    }
+
+    Connections {
+        target: scenarioTarget.popup
+        function onOpened() { Qt.callLater(root.positionScenarioTargetPopup) }
     }
 
     function recommendationFor(scenario_id) {

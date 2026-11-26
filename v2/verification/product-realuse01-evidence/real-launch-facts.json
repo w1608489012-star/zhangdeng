@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "captured_at_utc": "2026-11-23T11:55:40.087965+00:00",
+  "captured_at_utc": "2026-11-26T12:05:40.126824+00:00",
   "scope": "product_realuse01",
   "interaction": "Qt Quick offscreen mouse clicks through the workspace page; not visible GUI acceptance",
   "target_sha256": "db374c2e6db8c372bd6393be5fad02c7dede91be960f17f4c61d1b5488540907",
   "v1_launcher": "WindowsApplicationLauncher/CreateProcessW",
   "process": {
-    "process_id": 19320,
+    "process_id": 12248,
     "image_matches_fixed_target": true,
     "active_at_independent_readback": true,
     "exited_before_resource_close": true

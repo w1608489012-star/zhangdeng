@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "<CANDIDATE_WORKTREE>\v2\verification\final-batch00\launch_real_windows_gui.py", line 149, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<CANDIDATE_WORKTREE>\v2\verification\final-batch00\launch_real_windows_gui.py", line 139, in main
+    exit_code = int(app_main.main())
+                    ^^^^^^^^^^^^^^^
+  File "<CANDIDATE_WORKTREE>\v2\app\main.py", line 329, in main
+    create_persistent_app_workspace_bridge(
+  File "<CANDIDATE_WORKTREE>\v2\app\workspace_core_bridge.py", line 570, in create_persistent_app_workspace_bridge
+    root = resolve_persistent_data_root(local_app_data_root)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<CANDIDATE_WORKTREE>\v2\app\domain\persistent_app_workspace.py", line 200, in resolve_persistent_data_root
+    _check_windows_acl(directory)
+  File "<CANDIDATE_WORKTREE>\v2\app\domain\persistent_app_workspace.py", line 154, in _check_windows_acl
+    raise PersistentWorkspaceError("�־û�Ŀ¼���������û�д�룻�Ѿܾ��򿪡�")
+domain.persistent_app_workspace.PersistentWorkspaceError: �־û�Ŀ¼���������û�д�룻�Ѿܾ��򿪡�

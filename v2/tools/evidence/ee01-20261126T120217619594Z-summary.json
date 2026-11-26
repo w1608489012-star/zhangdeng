@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261126T120217619594Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "PRESENT_NOT_VERIFIED",
+  "action": "verify",
+  "scope": "gui_closure01",
+  "status": "VERIFIED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": null,
+  "counts": {},
+  "collected_node_count": 12,
+  "durations_seconds": {
+    "collection": 1.032
+  },
+  "exit_code": 0,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_page_loads_without_qml_warnings",
+      "v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_directory_renders_all_43_stable_responsibilities_once",
+      "v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_directory_has_the_nine_task_groups",
+      "v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_isolated_capability_status_tracks_the_active_session",
+      "v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_unconnected_entries_show_status_without_claiming_a_route",
+      "v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_activation_uses_navigation_palette_or_status_without_side_effects",
+      "v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_command_directory_entry_uses_the_existing_palette_signal",
+      "v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_navigation_is_routed_through_the_existing_shell_guard",
+      "v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_home_quick_entry_copy_is_derived_from_session_capabilities",
+      "v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_home_quick_entry_status_changes_with_experiment_bridges",
+      "v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_reviewed_qml_sources_match_the_tested_ui_blobs",
+      "v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_sidebar_keeps_nested_feature_routes_under_their_parent_section"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/tests/test_gui_closure01.py": "bd511ce5507c1f353f51eb6f5865a7689dde25e111576f6c84095ba21a507508"
+    },
+    "safety_plugin_sha256": "fed80d0487a43129692008203b9562d3e92f5891e310ae9d18ef56a599f9a496",
+    "runner_sha256_canonical": "24d494819f158b2cf1c6a063b08028109f04c8c44e21d4a5a02535efd976ea62"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261126T120217619594Z-collect.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0
+}

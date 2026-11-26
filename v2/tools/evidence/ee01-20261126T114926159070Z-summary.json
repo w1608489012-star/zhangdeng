@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261126T114926159070Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "PRESENT_NOT_VERIFIED",
+  "action": "run",
+  "scope": "product_realuse14",
+  "status": "FAIL",
+  "execution_status": "FAIL",
+  "failure_phase": "execution",
+  "counts": {
+    "passed": 5,
+    "failed": 1,
+    "skipped": 0,
+    "error": 0,
+    "xfailed": 0,
+    "xpassed": 0
+  },
+  "collected_node_count": 6,
+  "durations_seconds": {
+    "collection": 0.953,
+    "execution": 3.141
+  },
+  "exit_code": 1,
+  "skip_reasons": [],
+  "failure_nodes": [
+    "v2/app/tests/test_product_realuse14.py::test_main_wires_services_only_for_persistent_session_and_page_has_live_controls"
+  ],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_product_realuse14.py::test_scenario_insight_adapter_requires_explicit_persistent_session_and_matching_store",
+      "v2/app/tests/test_product_realuse14.py::test_scenario_cards_crud_versions_and_reopen_through_v1_store",
+      "v2/app/tests/test_product_realuse14.py::test_evidence_missing_is_unknown_and_fresh_match_is_navigation_only",
+      "v2/app/tests/test_product_realuse14.py::test_proactive_controls_and_dispositions_are_persisted_and_do_not_resolve_source",
+      "v2/app/tests/test_product_realuse14.py::test_local_insight_matches_independent_sqlite_facts_and_is_bounded",
+      "v2/app/tests/test_product_realuse14.py::test_main_wires_services_only_for_persistent_session_and_page_has_live_controls"
+    ],
+    "run": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "-q",
+      "-ra",
+      "v2/app/tests/test_product_realuse14.py::test_scenario_insight_adapter_requires_explicit_persistent_session_and_matching_store",
+      "v2/app/tests/test_product_realuse14.py::test_scenario_cards_crud_versions_and_reopen_through_v1_store",
+      "v2/app/tests/test_product_realuse14.py::test_evidence_missing_is_unknown_and_fresh_match_is_navigation_only",
+      "v2/app/tests/test_product_realuse14.py::test_proactive_controls_and_dispositions_are_persisted_and_do_not_resolve_source",
+      "v2/app/tests/test_product_realuse14.py::test_local_insight_matches_independent_sqlite_facts_and_is_bounded",
+      "v2/app/tests/test_product_realuse14.py::test_main_wires_services_only_for_persistent_session_and_page_has_live_controls"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/main.py": "5d5c428b326fc0db364924240a9eaa3c66acef60ef377852bd998cccf59ced2d",
+      "v2/app/scenario_insight_bridge.py": "3c39de585f110cc26898c5a4316a99edf03b0530906cd92b9193834c3ad2e9af",
+      "v2/app/domain/scenario_insight_lab.py": "95c1e5e54e834daa32b3b80b1a620406b68fe35e8b46cfd8ac6e8516e1acb545",
+      "v2/app/qml/App.qml": "966ab8389bc919685536fe9acea09883ac564d29861d6f59145dea37d45172e7",
+      "v2/app/qml/pages/CoordinationPage.qml": "1e1983548784961930b47dc946d72911438d24cead986891e1811d93cb297f4c",
+      "v2/app/qml/pages/HomePage.qml": "de090d5e06c4c152eac211b12abe703ea8b89dbbbb30e6e6d0242e816b2cc355",
+      "v2/app/qml/pages/FeatureCatalog.js": "f741554f7386662855b6b285e9f33c44a14513408bfe7df6cc42b6a2e120425e",
+      "v2/app/file_rename_preview_bridge.py": "12f3b8967e23adb689576463ccbe399431f9a63af22a8ca11358e64a08fa2912",
+      "v2/app/shell_bridge.py": "89083c5c73dcffefb7e77a04903a3918113efc8ca4ce7c41d2619517e19b699d",
+      "v2/app/tests/test_product_realuse14.py": "1685e485201e0f904bf542201864f3fd7b3f4a31425516888670b796f9825849",
+      "src/super_brain/automation.py": "03002b59d53973e549216c5cc062d06b0a8f40aa40c53a55ba91b04b173f9349",
+      "src/super_brain/automation_rules.py": "ade88bb7acc88f78b8cef8360d89ed44bf82da157e78e93eb50036e6d378f86a",
+      "src/super_brain/config.py": "abf63950166a7dad3a9e4b8cf85a0a16f882f0af755aa9595491411571b391d6",
+      "src/super_brain/diagnostics.py": "a9761eb38a6c06987c63ffaf730aaff46e4a2176f7895f5e38d793a0ba3e4c6c",
+      "src/super_brain/insights.py": "2cc8066cb19985846cd2a698571d27f8edb5d8701ed4bbb4cd9c266883c434ca",
+      "src/super_brain/models.py": "6843ef65246a7d38be4d9c019b66a438ba3e966f5f5cf489301d248ca8eec0ce",
+      "src/super_brain/navigation.py": "18ca2a53841ef524ffdef22497786a494ca7470c1be8d09d332e33ec07d9b500",
+      "src/super_brain/proactive_coordination.py": "b996847e2b333bab91a0d284363f848120d0dfbc116e66405a8a07c441fd767f",
+      "src/super_brain/resource_policy.py": "3a4c0a3262a9ac86fa1748d5783dec7cee49f3de83a0ab05699ba2b3831d1d5a",
+      "src/super_brain/scenario_advice.py": "565da24771200ac194f656f4415d7fc377986648c02ed8e78d3c1624a614854d",
+      "src/super_brain/scenarios.py": "eb4f722779cdc090c774caba30d1d2448d06690c0c02a3343b5937323d292391",
+      "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
+      "src/super_brain/tasking.py": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "src/super_brain/workflow.py": "7df6207b07cf205ec4ed7ecf2db3ed05226e2aaf868da8ad562064ec15dc4325",
+      "v2/tools/test_runner.py": "24d494819f158b2cf1c6a063b08028109f04c8c44e21d4a5a02535efd976ea62"
+    },
+    "safety_plugin_sha256": "fed80d0487a43129692008203b9562d3e92f5891e310ae9d18ef56a599f9a496",
+    "runner_sha256_canonical": "24d494819f158b2cf1c6a063b08028109f04c8c44e21d4a5a02535efd976ea62"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261126T114926159070Z-collect.log",
+    "run_log": "v2/tools/evidence/ee01-20261126T114926159070Z-run.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0,
+  "accounted_node_count": 6,
+  "duration_seconds": 3.141
+}

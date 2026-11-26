@@ -1,0 +1,5 @@
+Desktop launch evidence (2026-11-26)
+- The launcher rejected a D:\codex handoff child folder because its inherited ACL allowed broad write access. No ACL or Windows setting was changed.
+- A fresh, specifically authorized isolated user-profile data directory was then used. Runtime evidence reports native Qt platform "windows", visible window true, logical size 900x650, and visible_window_gate PASS (run 20261126T121522Z-ff83799c).
+- The Computer Use call was then stopped by the user pressing physical Escape; no further Computer Use call was made. No post-fix UIA interaction or screenshot was captured.
+- Read-only Get-Process lookup found PID 21552 absent and zero processes from the pinned Python interpreter. CIM query was denied by the client; no broader process enumeration or termination was attempted.

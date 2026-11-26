@@ -235,7 +235,7 @@ def test_local_insight_matches_independent_sqlite_facts_and_is_bounded(tmp_path)
         store.close()
 
 
-def test_main_wires_services_only_for_persistent_session_and_page_has_live_controls():
+def test_main_wires_services_only_for_persistent_session_and_page_has_live_controls(tmp_path):
     root = Path(__file__).resolve().parents[1]
     main = (root / "main.py").read_text(encoding="utf-8")
     page = (root / "qml" / "pages" / "CoordinationPage.qml").read_text(encoding="utf-8")
@@ -256,24 +256,101 @@ def test_main_wires_services_only_for_persistent_session_and_page_has_live_contr
 
     assert os.environ.get("QT_QPA_PLATFORM") == "offscreen"
     assert os.environ.get("QT_QUICK_BACKEND") == "software"
-    from PySide6.QtCore import QObject, QUrl
+    from PySide6.QtCore import QMetaObject, QObject, QPointF, QUrl
     from PySide6.QtGui import QGuiApplication
-    from PySide6.QtQml import QQmlApplicationEngine
+    from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent
+    from PySide6.QtQuick import QQuickWindow
     from PySide6.QtQuickControls2 import QQuickStyle
+    from PySide6.QtTest import QTest
     from scenario_insight_bridge import ScenarioInsightBridge
+    from domain.scenario_insight_lab import ScenarioInsightLabAdapter
+    from file_rename_preview_bridge import FileRenamePreviewBridge
+    from shell_bridge import ShellBridge
 
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication.instance() or QGuiApplication([])
+    store, core, workflows, automation, data_dir = _services(tmp_path)
+    adapter = ScenarioInsightLabAdapter(
+        core, data_dir=data_dir, persistent_session=True,
+        workflow_service=workflows, automation_service=automation,
+        now=lambda: NOW,
+    )
     engine = QQmlApplicationEngine()
-    bridge = ScenarioInsightBridge(None)
+    bridge = ScenarioInsightBridge(adapter, parent=engine)
+    window = None
+    popup = None
     engine.rootContext().setContextProperty("scenarioInsight", bridge)
     engine.addImportPath(str(root / "qml"))
     page_path = root / "qml" / "pages" / "CoordinationPage.qml"
-    engine.load(QUrl.fromLocalFile(str(page_path)))
-    assert engine.rootObjects(), "真实候选 CoordinationPage.qml 必须可加载"
-    page_object = engine.rootObjects()[0]
-    assert page_object.objectName() == "coordinationInsightsPage"
-    assert page_object.findChild(QObject, "scenarioDraftName") is not None
-    assert bridge.enabled is False
-    engine.deleteLater()
-    app.processEvents()
+    component = QQmlComponent(engine)
+    source = '''
+import QtQuick
+import QtQuick.Controls
+import "pages"
+Window {
+    visible: true
+    width: 900
+    height: 650
+    CoordinationPage { anchors.fill: parent }
+}
+'''
+    component.setData(
+        source.encode("utf-8"),
+        QUrl.fromLocalFile(str(root / "qml" / "TestHarness.qml")),
+    )
+    try:
+        window = component.create()
+        assert window is not None, (
+            "真实候选 CoordinationPage.qml 必须可加载；"
+            f"QML errors: {[error.toString() for error in component.errors()]}"
+        )
+        page_object = window.findChild(QObject, "coordinationInsightsPage")
+        assert page_object is not None
+        assert page_object.findChild(QObject, "scenarioDraftName") is not None
+        assert bridge.enabled is True
+        assert page_object.selectSection("scenario-editor")
+        page_object.beginNewScenario()
+        app.processEvents()
+        selector = page_object.findChild(QObject, "scenarioTargetSelector")
+        assert selector is not None and bool(selector.property("enabled"))
+        popup = window.findChild(QObject, "scenarioTargetPopup")
+        assert popup is not None
+        assert QMetaObject.invokeMethod(popup, "open")
+        app.processEvents()
+        app.processEvents()
+        QTest.qWait(40)
+        popup_parent = popup.property("parent")
+        assert popup_parent is not None
+        target_top = selector.mapToItem(popup_parent, QPointF(0, 0)).y()
+        target_bottom = selector.mapToItem(
+            popup_parent, QPointF(0, selector.height())
+        ).y()
+        popup_top = float(popup.property("y"))
+        popup_bottom = popup_top + float(popup.property("height"))
+        assert popup_top >= 0 and popup_bottom <= float(popup_parent.property("height")), (
+            f"popup must stay within its host: y={popup_top}, height={popup.property('height')}, "
+            f"hostHeight={popup_parent.property('height')}"
+        )
+        assert min(abs(popup_top - target_bottom), abs(popup_bottom - target_top)) <= 3, (
+            f"scenario target popup is detached from its selector: "
+            f"popup=({popup_top},{popup_bottom}), selector=({target_top},{target_bottom})"
+        )
+
+        shell = ShellBridge("demo")
+        shell.set_navigation_guard(lambda: False)
+        blocked = []
+        shell.navigationBlocked.connect(lambda source, target: blocked.append((source, target)))
+        FileRenamePreviewBridge(None, None, shell)
+        assert shell.navigate("coordination") is False
+        assert shell.currentPage == "home"
+        assert blocked == [("home", "coordination")]
+    finally:
+        if popup is not None and bool(popup.property("visible")):
+            popup.close()
+        if window is not None:
+            window.close()
+        engine.deleteLater()
+        adapter.close()
+        automation.release_worker_after_shutdown()
+        store.close()
+        app.processEvents()
