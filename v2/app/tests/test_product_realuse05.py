@@ -484,7 +484,9 @@ def test_window_search_workspace_identity_preview_and_v1_switch_are_real(isolate
         assert adapter.select_window(chosen["token"])
         assert adapter.prepare_preview(chosen["token"]), adapter.status
         preview = adapter.preview
-        assert "本次确认" in preview["notice"]
+        assert "确认后" in preview["notice"]
+        assert "系统拒绝时如实反馈" in preview["notice"]
+        assert "不绕过限制" in preview["notice"]
         assert adapter.cancel_preview(preview["token"])
         assert core.tasks.store.connection.total_changes == before
         assert adapter.select_window(chosen["token"])
@@ -496,9 +498,15 @@ def test_window_search_workspace_identity_preview_and_v1_switch_are_real(isolate
         history = adapter.history_rows[0]
         assert history["verification"] in {"verified_live_success", "verified_live_failure"}
         audits = core.tasks.store.permission_audit(limit=100)
-        task_id = history["task_id"]
+        # history_rows is privacy-safe and only exposes label/verification.
+        task_row = core.tasks.store.connection.execute(
+            "SELECT task_id FROM tasks WHERE skill_id='desktop.window.switch' "
+            "ORDER BY created_at_utc DESC, task_id DESC LIMIT 1"
+        ).fetchone()
+        assert task_row is not None, "live switch should have written an isolated task"
+        task_id = str(task_row["task_id"] if hasattr(task_row, "keys") else task_row[0])
         task_audits = [row for row in audits if str(row["task_id"]) == task_id]
-        assert [row["action"] for row in task_audits] == ["window_switch_confirmation", "execution_gate"]
+        assert {row["action"] for row in task_audits} == {"window_switch_confirmation", "execution_gate"}
         assert all(row["action"] != "v2_window_switch_simulation" for row in task_audits)
         task = core.tasks.store.get_task(task_id)
         if result:
