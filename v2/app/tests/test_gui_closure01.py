@@ -355,7 +355,7 @@ class TestGuiClosure01:
         QCoreApplication.processEvents()
         try:
             assert warnings == []
-            assert "当前未启用" in page.quickEntryNote("files")
+            assert page.quickEntryNote("files") == "当前会话未接入文件搜索；打开页面可查看真实状态"
             shell.set_session_mode("isolated_filelab")
             bridges["fileSearch"].set_enabled(True)
             assert "只读搜索可用" in page.quickEntryNote("files")

@@ -214,7 +214,8 @@ def test_settings_center_has_real_categories_live_preferences_and_mode_statuses(
         'objectName: "densityStandardButton"', 'objectName: "densityCompactButton"',
         'objectName: "settingsWorkspaceStatus"', 'objectName: "settingsFileStatus"',
         'objectName: "settingsSafetyNotice"', 'objectName: "restoreSettingsDialog"',
-        "shell.modeLabel", "shell.modeNotice", "fileSearch.persistentMode",
+        "shell.modeLabel", "shell.modeNotice", "function fileStatus()",
+        "return search.persistentMode",
     ):
         assert marker in source
     assert "Pages.PlaceholderPage" not in source

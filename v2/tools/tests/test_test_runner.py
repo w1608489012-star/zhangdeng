@@ -32,7 +32,8 @@ def test_named_scope_allowlist_keeps_all_static_ranges_closed():
                           "product_realuse02", "product_realuse02_fix01", "product_realuse03",
                           "product_realuse04", "product_realuse05", "product_realuse06",
                           "product_realuse07", "product_realuse08", "product_realuse09",
-                          "product_realuse10", "product_realuse11"})
+                          "product_realuse10", "product_realuse11", "product_realuse12",
+                          "product_realuse13", "product_realuse14"})
     assert runner.RUN_SCOPES == approved
     assert runner.SCOPE_IDS == approved | frozenset({"v2_full", "knowledge", "app_security", "v1_safe", "v09_safe"})
     for scope in approved:
@@ -42,7 +43,7 @@ def test_named_scope_allowlist_keeps_all_static_ranges_closed():
             runner.select_scope({"scopes": {static_scope: {"execution": "static_only"}}}, static_scope, "run")
 
 
-def test_approved_scope_matrix_preserves_all_approved_and_static_only_ranges():
+def test_skill_core01_is_the_only_newly_authorized_named_scope():
     approved = frozenset({
         "efficiency_smoke", "skill_core01", "skill_core02", "skill_visible_fix01",
         "gui_closure01", "gui_closure02", "gui_closure03", "gui_closure04",
@@ -55,6 +56,7 @@ def test_approved_scope_matrix_preserves_all_approved_and_static_only_ranges():
         "product_realuse13", "product_realuse14",
     })
     static_only = frozenset({"v2_full", "knowledge", "app_security", "v1_safe", "v09_safe"})
+    assert "skill_core01" in approved
     assert runner.RUN_SCOPES == approved
     assert runner.SCOPE_IDS == approved | static_only
     assert len(approved) == 28

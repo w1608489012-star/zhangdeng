@@ -226,7 +226,8 @@ def test_coordination_separates_unavailable_evidence_from_scenario_draft(qapp):
         for section in ("tasks", "insights", "proactive", "scenarios"):
             assert page.selectSection(section)
             QCoreApplication.processEvents()
-            assert _find(window, "coordinationEvidenceStatus")
+            evidence_status = _find(window, "coordinationEvidenceStatus")
+            assert "本地证据不可用或尚未读取" in str(evidence_status.property("text"))
         assert page.selectSection("scenario-editor")
         page.setProperty("scenarioName", "合成情境")
         page.setProperty("scenarioCondition", "状态条件草稿")

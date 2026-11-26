@@ -296,6 +296,18 @@ Item {
                 text: scenarioInsight.status + " 建议只提供入口，不是授权或执行。"
             }
             Label {
+                objectName: "coordinationEvidenceStatus"
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.Palette.pageMargin
+                Layout.rightMargin: Theme.Palette.pageMargin
+                wrapMode: Text.Wrap
+                color: scenarioInsight.snapshot.readable
+                    ? Theme.Palette.textMuted : Theme.Palette.warningStatus
+                text: scenarioInsight.snapshot.readable
+                    ? "本地证据已读取；建议仍需回到来源复核。"
+                    : "本地证据不可用或尚未读取：" + scenarioInsight.status
+            }
+            Label {
                 objectName: "coordinationActionStatus"
                 visible: root.actionStatus.length > 0 || scenarioInsight.lastError.length > 0
                 Layout.fillWidth: true
