@@ -652,7 +652,7 @@
         "v2/app/main.py": "5d5c428b326fc0db364924240a9eaa3c66acef60ef377852bd998cccf59ced2d",
         "v2/app/window_switch_bridge.py": "43b8b927ec54ca4f4638e9559a08fd63571776084de0ad0111726706f618719c",
         "v2/app/domain/window_switch_lab.py": "8b94f2f6379f747b4ecfac5764196c9f739f09b9b1bc3796497f2dbd1c67dbf6",
-        "v2/app/domain/registered_application_windows.py": "c1dcda69d3005c23999f73005f84b6ad7f926dbfeca3d9ad99f3b4334e2d058f",
+        "v2/app/domain/registered_application_windows.py": "04c566efc4c896eb563d1146753e63a66087df288d7ebab6b2028f18a1bc4210",
         "v2/app/domain/user_application_workspace_lab.py": "61bc51aadeb8bdc7742042aa508e6a9cee5375a65a0730782b1f844692468631",
         "v2/app/qml/pages/WindowSwitchPage.qml": "674ad4240ccdb7497de3de6e59bbce4ba33e1fd5b1f52035bdc8e02f4e19ed4b",
         "v2/app/qml/pages/WorkspaceCorePage.qml": "e413a266824f1ff93d9f9dd8c23cdfdc7ed2fdd4807311c995df13f9df14a901",

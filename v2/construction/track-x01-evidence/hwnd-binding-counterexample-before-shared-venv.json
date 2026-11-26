@@ -1,0 +1,79 @@
+{
+  "check": "TRACK_X01_FIX01_HWND_BINDING_COUNTEREXAMPLE",
+  "started_at": "2026-11-26 14:10:47 +0800 Asia/Shanghai (UTC+8)",
+  "registered_launcher": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "unrelated_interpreter": "C:\\Users\\16084\\anaconda3\\python.exe",
+  "cases": {
+    "path_only_same_image_unrelated": {
+      "api": "_target_for_path(unrelated_image)",
+      "bound": {
+        "target_id": 101,
+        "path": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe"
+      },
+      "risk_reproduced": true
+    },
+    "target_for_identity_unrelated": {
+      "bound": {
+        "target_id": 101,
+        "path": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe"
+      },
+      "risk_reproduced": true
+    },
+    "target_for_identity_owned_descendant": {
+      "bound": {
+        "target_id": 101,
+        "path": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe"
+      },
+      "legitimate_bind": true
+    },
+    "activate_unrelated_same_image": {
+      "succeeded": true,
+      "category": "foreground_confirmed",
+      "detail": "Windows 已确认目标窗口为前台窗口",
+      "risk_reproduced": true
+    },
+    "enumerate_does_not_list_unrelated": {
+      "enumeration_ok": true,
+      "titles": [
+        "TrackX01Fix01 合成窗口-同映像无关进程",
+        "TrackX01Fix01 合成窗口-已登记子进程"
+      ],
+      "owned_listed": true,
+      "unrelated_listed": true
+    },
+    "ancestor_exited": {
+      "launcher_pid": 25696,
+      "child_pid": 24564,
+      "child_still_alive": false,
+      "bound_after": null,
+      "target_for_identity_after": null,
+      "fail_closed": true
+    }
+  },
+  "owned": {
+    "hwnd": 5900534,
+    "process_id": 24564,
+    "thread_id": 9624,
+    "process_created": 134401470471167823,
+    "executable_path": "C:\\Users\\16084\\anaconda3\\python.exe",
+    "class_name": "TrackX01Fix01Owned",
+    "title": "TrackX01Fix01 合成窗口-已登记子进程",
+    "os_pid": 24564,
+    "ppid": 25696,
+    "popen_pid": 25696
+  },
+  "unrelated": {
+    "hwnd": 2425250,
+    "process_id": 17692,
+    "thread_id": 13960,
+    "process_created": 134401470472529388,
+    "executable_path": "C:\\Users\\16084\\anaconda3\\python.exe",
+    "class_name": "TrackX01Fix01Unrelated",
+    "title": "TrackX01Fix01 合成窗口-同映像无关进程",
+    "os_pid": 17692,
+    "ppid": 26120,
+    "popen_pid": 17692
+  },
+  "risk_reproduced": true,
+  "finished_at": "2026-11-26 14:10:48 +0800 Asia/Shanghai (UTC+8)"
+}

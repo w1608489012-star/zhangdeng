@@ -113,10 +113,10 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
                 if process is None:
                     # Do not open unrelated processes or read their window text.
                     return True
-                path, created, target = process
-                target = self._target_for_path(path)
+                path, created, _snapshot_target = process
+                # Re-bind this specific HWND owner PID; never by image path alone.
+                target = self._target_for_process(pid, path, created)
                 if target is None:
-                    # Filter before calling GetWindowTextW.
                     return True
                 if not user32.IsWindowEnabled(hwnd):
                     operable, reason = False, "窗口当前不可操作"
@@ -236,17 +236,10 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
                 return None
         finally:
             kernel32.CloseHandle(snapshot)
-        # Attach venv-launched interpreter children to the registered launcher.
+        # Attach only processes that have a live registered ancestor in this snapshot.
+        # A same-image interpreter with no such ancestor is left unbound.
         for pid, (path, created) in pending.items():
-            ancestor = int(parents.get(pid, 0) or 0)
-            seen: set[int] = {int(pid)}
-            bound = None
-            while ancestor and ancestor not in seen:
-                seen.add(ancestor)
-                if ancestor in candidates:
-                    bound = candidates[ancestor][2]
-                    break
-                ancestor = int(parents.get(ancestor, 0) or 0)
+            bound = self._registered_ancestor_target(pid, parents, candidates)
             if bound is None:
                 continue
             target_id = int(bound["target_id"])
@@ -255,10 +248,43 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
                 states[target_id] = "process_no_window"
         return candidates, states, skipped
 
+    def _registered_ancestor_target(
+        self,
+        process_id: int,
+        parents: dict[int, int],
+        candidates: dict[int, tuple[str, int, dict]],
+    ) -> dict | None:
+        ancestor = int(parents.get(int(process_id), 0) or 0)
+        seen: set[int] = {int(process_id)}
+        found: list[dict] = []
+        while ancestor and ancestor not in seen:
+            seen.add(ancestor)
+            row = candidates.get(ancestor)
+            if row is not None:
+                found.append(row[2])
+                break
+            ancestor = int(parents.get(ancestor, 0) or 0)
+        ids = {int(item["target_id"]) for item in found}
+        return found[0] if len(ids) == 1 else None
+
     def target_for_identity(self, identity: WindowIdentity) -> dict | None:
         if not self._identity_matches(identity):
             return None
-        return self._target_for_path(identity.executable_path)
+        return self._target_for_process(
+            identity.process_id, identity.executable_path, identity.process_created,
+        )
+
+    def _same_image_path(self, left: str, right: str) -> bool:
+        if not left or not right:
+            return False
+        if ntpath.normcase(ntpath.normpath(left)) == ntpath.normcase(ntpath.normpath(right)):
+            return True
+        if os.name != "nt":
+            return False
+        try:
+            return os.path.samefile(left, right)
+        except (OSError, ValueError):
+            return False
 
     def _target_for_exact_or_samefile(self, value: str) -> dict | None:
         if not value:
@@ -281,52 +307,62 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
         return matches[0] if len(matches) == 1 else None
 
     def _target_for_path(self, value: str) -> dict | None:
-        direct = self._target_for_exact_or_samefile(value)
+        # Path-only lookup never attaches descendants. Same-image unrelated
+        # interpreters must not inherit another process's registration.
+        return self._target_for_exact_or_samefile(value)
+
+    def _target_for_process(self, process_id: int, path: str, created: int) -> dict | None:
+        """Bind one live PID and its creation stamp to a registered application."""
+        if not process_id or not path:
+            return None
+        live = self._process_identity(int(process_id))
+        if live is None:
+            return None
+        live_path, live_created = live
+        if int(live_created) != int(created):
+            return None
+        if not self._same_image_path(path, live_path):
+            return None
+        direct = self._target_for_exact_or_samefile(live_path)
         if direct is not None:
             return direct
-        if os.name != "nt":
-            return None
-        return self._target_for_registered_descendant(value)
+        return self._target_for_registered_descendant(int(process_id), live_path, int(live_created))
 
-    def _target_for_registered_descendant(self, value: str) -> dict | None:
-        """Bind a venv-launched interpreter image to its registered launcher.
+    def _target_for_registered_descendant(
+        self, process_id: int, path: str, created: int,
+    ) -> dict | None:
+        """Bind a venv-launched interpreter only if THIS PID has a live registered ancestor.
 
-        On this Windows venv, python.exe/pythonw.exe under Scripts is a launcher
-        whose child (the window owner) has the base interpreter image path.
-        Only ancestor processes that already match a registered target are used;
-        unrelated interpreters are not accepted.
+        The window owner's PID and process_created are re-checked first. Ancestor
+        lookup starts from this PID alone; other processes that happen to share
+        the same image path are never consulted. If the registered ancestor has
+        exited, the PID was reused, or the binding would be ambiguous, the
+        operation is refused.
         """
-        listing = self._process_parent_images()
-        if not listing:
+        del path, created  # already verified by _target_for_process
+        parents = self._process_parent_map()
+        if not parents:
             return None
-        parent, images = listing
-        matched_pids: list[int] = []
-        want = ntpath.normcase(ntpath.normpath(value))
-        for pid, path in images.items():
-            if ntpath.normcase(ntpath.normpath(path)) == want:
-                matched_pids.append(pid)
-                continue
-            try:
-                if os.path.samefile(value, path):
-                    matched_pids.append(pid)
-            except (OSError, ValueError):
-                continue
         found: list[dict] = []
-        for pid in matched_pids:
-            ancestor = int(pid)
-            seen: set[int] = set()
-            while ancestor and ancestor not in seen:
-                seen.add(ancestor)
-                target = self._target_for_exact_or_samefile(images.get(ancestor, ""))
-                if target is not None:
-                    found.append(target)
-                    break
-                ancestor = int(parent.get(ancestor, 0) or 0)
+        ancestor = int(parents.get(int(process_id), 0) or 0)
+        seen: set[int] = {int(process_id)}
+        while ancestor and ancestor not in seen:
+            seen.add(ancestor)
+            live = self._process_identity(ancestor)
+            if live is None:
+                # Hole in the tree (exit or access denied): fail closed.
+                break
+            ancestor_path, _ancestor_created = live
+            target = self._target_for_exact_or_samefile(ancestor_path)
+            if target is not None:
+                found.append(target)
+                break
+            ancestor = int(parents.get(ancestor, 0) or 0)
         ids = {int(row["target_id"]) for row in found}
         return found[0] if len(ids) == 1 else None
 
-    def _process_parent_images(self) -> tuple[dict[int, int], dict[int, str]] | None:
-        """Snapshot PID, parent PID, and image path for live processes."""
+    def _process_parent_map(self) -> dict[int, int] | None:
+        """Snapshot PID -> parent PID only. Image paths are queried per ancestor."""
         import ctypes
         from ctypes import wintypes
 
@@ -354,7 +390,6 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
         next_item.argtypes = [wintypes.HANDLE, ctypes.POINTER(PROCESSENTRY32W)]
         first.restype = next_item.restype = wintypes.BOOL
         parent: dict[int, int] = {}
-        images: dict[int, str] = {}
         try:
             entry = PROCESSENTRY32W()
             entry.dwSize = ctypes.sizeof(entry)
@@ -362,17 +397,13 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
             count = 0
             while ok and count < 10000:
                 count += 1
-                pid = int(entry.th32ProcessID)
-                parent[pid] = int(entry.th32ParentProcessID)
-                identity = self._process_identity(pid)
-                if identity is not None:
-                    images[pid] = identity[0]
+                parent[int(entry.th32ProcessID)] = int(entry.th32ParentProcessID)
                 ok = bool(next_item(snapshot, ctypes.byref(entry)))
             if count >= 10000 and ok:
                 return None
         finally:
             kernel32.CloseHandle(snapshot)
-        return parent, images
+        return parent
 
     def current_window(self, identity: WindowIdentity) -> WindowInfo | None:
         listing = self.enumerate_windows()
@@ -383,9 +414,16 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
 
     def activate_window(self, identity: WindowIdentity) -> WindowSwitchResult:
         self._activation_count += 1
-        target = self._target_for_path(identity.executable_path)
+        if not self._identity_matches(identity):
+            return WindowSwitchResult(False, "stale_window_identity", detail="窗口已关闭或身份发生变化")
+        target = self._target_for_process(
+            identity.process_id, identity.executable_path, identity.process_created,
+        )
         if target is None:
-            return WindowSwitchResult(False, "stale_window_identity", detail="应用登记身份已失效")
+            return WindowSwitchResult(
+                False, "stale_window_identity",
+                detail="无法确认该窗口进程与已登记应用之间的有效祖先关系，已拒绝操作",
+            )
         target_id = int(target["target_id"])
         if not self._application_adapter.validate_file_fingerprint(target_id):
             return WindowSwitchResult(False, "stale_window_identity", detail="应用文件身份或内容指纹已变化")
