@@ -1,0 +1,50 @@
+{
+  "written_at": "2026-11-26 13:36:15 +0800 Asia/Shanghai (UTC+8)",
+  "branch": "v2-final-track-x01",
+  "worktree": "D:\\codex\\zhangdeng-track-x01",
+  "origin": "https://github.com/w1608489012-star/zhangdeng.git",
+  "push": {
+    "result": "success_non_force_new_branch",
+    "remote_ref": "refs/heads/v2-final-track-x01",
+    "remote_commit_at_first_push": "5a5b8ede6a7a6b771d0a55e94014712ce70792c1",
+    "remote_main_unchanged": "1b2fe97f697d04ca09b9af5c2d5e71e4d1da236a",
+    "force": false
+  },
+  "report": {
+    "path": "v2/construction/FINAL_TRACK_X01_REPORT.md",
+    "bytes": 25317,
+    "sha256": "9AD557EBE41C3319F0FD974CF2568FD146A54F8402367F861DF88A41F93E8013",
+    "box_copy": "/workspace/final-track-x01/FINAL_TRACK_X01_REPORT.md"
+  },
+  "baseline": {
+    "commit": "b0fd819fcf17b450e22f37f4c3d9d46eb2b8408b",
+    "tree": "8185443da4bb967ade64423c5f6afc6f1af3b4bf"
+  },
+  "commits": [
+    {
+      "commit": "927a37caf8394dbcada97e86b71ce2630061ec9f",
+      "tree": "c01e47f64016715e7dba81c9d7080c1403386e4d",
+      "parent": "b0fd819fcf17b450e22f37f4c3d9d46eb2b8408b",
+      "subject": "docs(v2): save Track X HWND cross-process diagnostic evidence"
+    },
+    {
+      "commit": "31420983bb067747d0e3ee2a22dc6ef3f77b42be",
+      "tree": "797d15088e53526492adcba488b63549e224efd6",
+      "parent": "927a37caf8394dbcada97e86b71ce2630061ec9f",
+      "subject": "fix(v2): attribute REALUSE05 HWNDs to venv interpreter child PIDs"
+    },
+    {
+      "commit": "acdef348ec9893b9dd6acec2fd1d4e6fca8493a4",
+      "tree": "073665daf246cb70bcc774ef8891bfa026c83792",
+      "parent": "31420983bb067747d0e3ee2a22dc6ef3f77b42be",
+      "subject": "fix(v2): map venv-launched interpreter windows to registered apps"
+    },
+    {
+      "commit": "5a5b8ede6a7a6b771d0a55e94014712ce70792c1",
+      "tree": "fb4f139e1e28f20b2e9d7c6b39fcfe4f913498a0",
+      "parent": "acdef348ec9893b9dd6acec2fd1d4e6fca8493a4",
+      "subject": "docs(v2): record Track X HWND fix and V03B standard-desktop diagnostics"
+    }
+  ],
+  "note": "This identity file is committed as a child of 5a5b8ede6a7a6b771d0a55e94014712ce70792c1. The first non-force push published that report commit. The child commit SHA is obtained after this file is added."
+}
