@@ -73,7 +73,7 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_knowledge_core02_safety.py": "053ea1f259facd30b5483b4b83bb990fded34aaa0578c55cf2ee48380439251a",
-        "v2/tools/tests/test_test_runner.py": "9e028a8a8dc9ffb950fc8addc3a14a8a5682f3a83a77b74b289340e8d973fdfc"
+        "v2/tools/tests/test_test_runner.py": "cdb252297db4b71ba8ae7e155798f042b8e7c3569939fdd6e9c2aac6906095f7"
       }
     },
     "knowledge": {
@@ -97,7 +97,7 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_skill_core01.py": "f5d9ff4695b33d52349e9daa9199ebada04fea999549240f2404f6728cdfde24",
-        "v2/tools/tests/test_test_runner.py": "9e028a8a8dc9ffb950fc8addc3a14a8a5682f3a83a77b74b289340e8d973fdfc",
+        "v2/tools/tests/test_test_runner.py": "cdb252297db4b71ba8ae7e155798f042b8e7c3569939fdd6e9c2aac6906095f7",
         "v2/app/main.py": "5d5c428b326fc0db364924240a9eaa3c66acef60ef377852bd998cccf59ced2d",
         "v2/app/shell_bridge.py": "89083c5c73dcffefb7e77a04903a3918113efc8ca4ce7c41d2619517e19b699d",
         "v2/app/domain/workspace_state.py": "43dc51b46c4c516ce5414087387da49322292b6f784bee1e42b96689ad2513e6",
@@ -283,7 +283,7 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_skill_core02.py": "d24801956a8474b68691b4b9d8e925d222dbb1ba0cc09462dcb9111c3824eefb",
-        "v2/tools/tests/test_test_runner.py": "9e028a8a8dc9ffb950fc8addc3a14a8a5682f3a83a77b74b289340e8d973fdfc",
+        "v2/tools/tests/test_test_runner.py": "cdb252297db4b71ba8ae7e155798f042b8e7c3569939fdd6e9c2aac6906095f7",
         "v2/app/domain/personal_skill_lab.py": "77d60a02d9ae21341842ca93c1c616c24230ec6e6e507862a221a5eddf926e47",
         "v2/app/personal_skill_bridge.py": "64afa0084a532c26230a7cfabb3dd7c94bd11eebbe0c1e4cb0b7991684e5faf1",
         "v2/app/main.py": "5d5c428b326fc0db364924240a9eaa3c66acef60ef377852bd998cccf59ced2d",
@@ -382,7 +382,7 @@
         "v2/app/tests/test_gui_closure04.py"
       ],
       "source_sha256": {
-        "v2/app/tests/test_gui_closure04.py": "7d790e3d617e3e5b952b2dc6717c7dcff179c7ff18b0226ec5d724c744d1395b",
+        "v2/app/tests/test_gui_closure04.py": "d58c7972d8a0dbfdaedb84ed103fbf8f7cae4bc5a5d5934d0e3134a541c44957",
         "v2/app/main.py": "5d5c428b326fc0db364924240a9eaa3c66acef60ef377852bd998cccf59ced2d",
         "v2/app/domain/workspace_state.py": "43dc51b46c4c516ce5414087387da49322292b6f784bee1e42b96689ad2513e6",
         "v2/app/clipboard_read_bridge.py": "a7bde7ded5286bb7762502f295f6cdbeb91f60970df3c3b497c34a5cfaebf96a",

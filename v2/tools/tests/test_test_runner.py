@@ -61,11 +61,43 @@ def test_skill_core01_is_the_only_newly_authorized_named_scope():
     assert runner.SCOPE_IDS == approved | static_only
     assert len(approved) == 28
     assert len(static_only) == 5
+    catalog, inventory = runner.load_manifests()
+    scope = runner.select_scope(catalog, "skill_core01", "run")
+    assert scope["execution"] == "approved"
+    assert scope["expected_node_count"] == len(inventory["scopes"]["skill_core01"]) == 20
+    assert (
+        "v2/tools/tests/test_test_runner.py::test_skill_core01_is_the_only_newly_authorized_named_scope"
+        in inventory["scopes"]["skill_core01"]
+    )
     for scope in approved:
         assert runner.select_scope({"scopes": {scope: {"execution": "approved"}}}, scope, "run")["execution"] == "approved"
     for scope in static_only:
         with pytest.raises(runner.RunnerError, match="inventory-only"):
             runner.select_scope({"scopes": {scope: {"execution": "static_only"}}}, scope, "run")
+
+
+def test_skill_core02_is_explicitly_approved_without_widening_other_scopes():
+    catalog, inventory = runner.load_manifests()
+    scope = runner.select_scope(catalog, "skill_core02", "run")
+    assert scope["execution"] == "approved"
+    assert scope["expected_node_count"] == len(inventory["scopes"]["skill_core02"]) == 21
+    assert (
+        "v2/tools/tests/test_test_runner.py::test_skill_core02_is_explicitly_approved_without_widening_other_scopes"
+        in inventory["scopes"]["skill_core02"]
+    )
+    assert catalog["scopes"]["skill_core01"]["execution"] == "approved"
+    assert catalog["scopes"]["skill_core01"]["expected_node_count"] == 20
+    assert {name for name, item in catalog["scopes"].items()
+            if item["execution"] == "approved"} == runner.RUN_SCOPES
+    assert len(catalog["scopes"]) == 33
+    assert not {"v2_full", "knowledge", "app_security", "v1_safe", "v09_safe"} & runner.RUN_SCOPES
+    for scope_id in ("v2_full", "knowledge", "app_security", "v1_safe", "v09_safe"):
+        with pytest.raises(runner.RunnerError, match="inventory-only"):
+            runner.select_scope(
+                {"scopes": {scope_id: {"execution": "static_only"}}}, scope_id, "run",
+            )
+    with pytest.raises(runner.RunnerError, match="unknown scope"):
+        runner.select_scope(catalog, "unapproved_scope", "run")
 
 
 def test_forbidden_tk_base_and_parameterized_nodes_are_rejected():

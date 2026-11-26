@@ -43,8 +43,12 @@ def qapp():
 
 def _window(qapp, component_name: str, width: int = 700, height: int = 500,
             *, skill_catalog=None, clipboard=None, workflow_center=None,
-            scenario_insight=None):
+            scenario_insight=None, qml_warnings=None):
     engine = QQmlApplicationEngine()
+    if qml_warnings is not None:
+        engine.warnings.connect(lambda errors: qml_warnings.extend(
+            error.toString() for error in errors
+        ))
     context = engine.rootContext()
     context.setContextProperty("skillCatalog", skill_catalog)
     context.setContextProperty("clipboardReader", clipboard)
@@ -220,7 +224,8 @@ def test_workflow_draft_order_preview_and_cancel_are_local_only(qapp):
 
 
 def test_coordination_separates_unavailable_evidence_from_scenario_draft(qapp):
-    engine, _component, window = _window(qapp, "CoordinationPage")
+    warnings = []
+    engine, _component, window = _window(qapp, "CoordinationPage", qml_warnings=warnings)
     try:
         page = _find(window, "coordinationInsightsPage")
         for section in ("tasks", "insights", "proactive", "scenarios"):
@@ -229,16 +234,14 @@ def test_coordination_separates_unavailable_evidence_from_scenario_draft(qapp):
             evidence_status = _find(window, "coordinationEvidenceStatus")
             assert "本地证据不可用或尚未读取" in str(evidence_status.property("text"))
         assert page.selectSection("scenario-editor")
+        page.beginNewScenario()
         page.setProperty("scenarioName", "合成情境")
-        page.setProperty("scenarioCondition", "状态条件草稿")
-        page.setProperty("scenarioSuggestion", "建议草稿")
+        page.setProperty("scenarioDescription", "状态条件与建议均为草稿")
         QCoreApplication.processEvents()
         assert str(_find(window, "scenarioDraftName").property("text")) == "合成情境"
-        _find(window, "validateScenarioDraft").click()
-        QCoreApplication.processEvents()
-        assert "没有已连接" in str(_find(window, "scenarioDraftStatus").property("text"))
-        assert not bool(_find(window, "saveScenarioDisabled").property("enabled"))
-        assert not bool(_find(window, "triggerScenarioDisabled").property("enabled"))
+        assert "尚未保存" in str(_find(window, "scenarioDraftStatus").property("text"))
+        assert not bool(_find(window, "saveScenarioCard").property("enabled"))
+        assert not any("TypeError" in warning for warning in warnings), warnings
         _find(window, "cancelScenarioDraft").click()
         assert str(_find(window, "scenarioDraftName").property("text")) == ""
     finally:
@@ -246,86 +249,96 @@ def test_coordination_separates_unavailable_evidence_from_scenario_draft(qapp):
 
     from scenario_insight_bridge import ScenarioInsightBridge
 
-    class DraftAdapter:
-        enabled = True
-        status = "合成隔离情境服务"
+    import tempfile
+    from workspace_core_bridge import create_persistent_app_workspace_bridge
+    from domain.scenario_insight_lab import ScenarioInsightLabAdapter
 
-        def cards(self):
-            return []
+    with tempfile.TemporaryDirectory(prefix="gui-closure04-isolated-") as local_data:
+        core = create_persistent_app_workspace_bridge(
+            REPOSITORY_ROOT, local_app_data_root=Path(local_data),
+        )
+        adapter = ScenarioInsightLabAdapter(
+            core, data_dir=core.isolated_root / "scenario-insight",
+            persistent_session=True,
+        )
+        core.register_resource_closer(adapter.close)
+        assert adapter.enabled
+        assert adapter.database_path.is_relative_to(core.isolated_root)
+        targets = adapter.targets()
+        assert len(targets) >= 2, "实际隔离情境服务应提供两个合成入口"
+        adapter.save_card = lambda *args, **kwargs: (_ for _ in ()).throw(
+            OSError("synthetic save failure")
+        )
+        bridge = ScenarioInsightBridge(adapter)
+        warnings = []
+        engine, _component, window = _window(
+            qapp, "CoordinationPage", scenario_insight=bridge, qml_warnings=warnings,
+        )
+        try:
+            page = _find(window, "coordinationInsightsPage")
+            page.beginNewScenario()
+            assert not bridge.dirty
 
-        def targets(self):
-            return [{"targetType": "feature", "targetId": "files",
-                     "label": "合成文件入口", "available": True}]
+            name = _find(window, "scenarioDraftName")
+            name.forceActiveFocus()
+            QTest.keyClicks(name, "测试情境")
+            QCoreApplication.processEvents()
+            assert bridge.dirty
+            page.cancelScenario()
+            assert not bridge.dirty
 
-        def snapshot(self):
-            return ScenarioInsightBridge._empty_snapshot()
+            page.beginNewScenario()
+            description = _find(window, "scenarioDraftDescription")
+            description.forceActiveFocus()
+            QTest.keyClicks(description, "仅限合成说明")
+            QCoreApplication.processEvents()
+            assert bridge.dirty
+            page.cancelScenario()
 
-        def save_card(self, *args, **kwargs):
-            raise OSError("synthetic save failure")
+            page.beginNewScenario()
+            _find(window, "scenarioConditionType").setProperty("currentIndex", 1)
+            QCoreApplication.processEvents()
+            assert bridge.dirty
+            _find(window, "scenarioConditionValue").setProperty("currentIndex", 1)
+            QCoreApplication.processEvents()
+            assert bridge.dirty
+            page.cancelScenario()
 
-    bridge = ScenarioInsightBridge(DraftAdapter())
-    engine, _component, window = _window(qapp, "CoordinationPage", scenario_insight=bridge)
-    try:
-        page = _find(window, "coordinationInsightsPage")
-        page.beginNewScenario()
-        assert not bridge.dirty
+            page.beginNewScenario()
+            _find(window, "addScenarioTarget").click()
+            QCoreApplication.processEvents()
+            assert bridge.dirty and len(page.property("draftItems")) == 1
+            first_target, second_target = bridge.targets[:2]
+            page.setProperty("draftItems", [
+                {"target_type": first_target["targetType"], "target_id": first_target["targetId"]},
+                {"target_type": second_target["targetType"], "target_id": second_target["targetId"]},
+            ])
+            QCoreApplication.processEvents()
+            page.syncDraftDirty()
+            assert bridge.dirty
+            _find(window, "scenarioTargetMoveUp_1").click()
+            QCoreApplication.processEvents()
+            assert page.property("draftItems")[0]["target_id"] == second_target["targetId"]
+            assert bridge.dirty
+            page.removeTarget(0)
+            assert len(page.property("draftItems")) == 1 and bridge.dirty
 
-        name = _find(window, "scenarioDraftName")
-        name.forceActiveFocus()
-        QTest.keyClicks(name, "测试情境")
-        QCoreApplication.processEvents()
-        assert bridge.dirty
-        page.cancelScenario()
-        assert not bridge.dirty
+            page.setProperty("scenarioName", "保存失败时保留")
+            page.syncDraftDirty()
+            assert bridge.dirty
+            page.saveScenario()
+            assert bridge.dirty
+            assert "synthetic save failure" in str(_find(window, "scenarioDraftStatus").property("text"))
+            assert not any("TypeError" in warning for warning in warnings), warnings
 
-        page.beginNewScenario()
-        description = _find(window, "scenarioDraftDescription")
-        description.forceActiveFocus()
-        QTest.keyClicks(description, "仅限合成说明")
-        QCoreApplication.processEvents()
-        assert bridge.dirty
-        page.cancelScenario()
-
-        page.beginNewScenario()
-        _find(window, "scenarioConditionType").setProperty("currentIndex", 1)
-        QCoreApplication.processEvents()
-        assert bridge.dirty
-        _find(window, "scenarioConditionValue").setProperty("currentIndex", 1)
-        QCoreApplication.processEvents()
-        assert bridge.dirty
-        page.cancelScenario()
-
-        page.beginNewScenario()
-        _find(window, "addScenarioTarget").click()
-        QCoreApplication.processEvents()
-        assert bridge.dirty and len(page.property("draftItems")) == 1
-        page.setProperty("draftItems", [
-            {"target_type": "feature", "target_id": "files"},
-            {"target_type": "feature", "target_id": "workspace"},
-        ])
-        QCoreApplication.processEvents()
-        page.syncDraftDirty()
-        assert bridge.dirty
-        _find(window, "scenarioTargetMoveUp_1").click()
-        QCoreApplication.processEvents()
-        assert page.property("draftItems")[0]["target_id"] == "workspace"
-        assert bridge.dirty
-        page.removeTarget(0)
-        assert len(page.property("draftItems")) == 1 and bridge.dirty
-
-        page.setProperty("scenarioName", "保存失败时保留")
-        page.syncDraftDirty()
-        assert bridge.dirty
-        page.saveScenario()
-        assert bridge.dirty
-
-        app_source = (APP_ROOT / "qml/App.qml").read_text(encoding="utf-8")
-        assert "scenarioInsight && scenarioInsight.dirty" in app_source
-        assert 'objectName: "coordinationDraftNavigationDialog"' in app_source
-        assert 'objectName: "continueScenarioEditing"' in app_source
-        assert 'objectName: "discardScenarioDraftAndContinue"' in app_source
-    finally:
-        _close(engine, window)
+            app_source = (APP_ROOT / "qml/App.qml").read_text(encoding="utf-8")
+            assert "scenarioInsight && scenarioInsight.dirty" in app_source
+            assert 'objectName: "coordinationDraftNavigationDialog"' in app_source
+            assert 'objectName: "continueScenarioEditing"' in app_source
+            assert 'objectName: "discardScenarioDraftAndContinue"' in app_source
+        finally:
+            _close(engine, window)
+            core.close()
 
 
 def test_quick_control_reuses_existing_routes_and_command_palette_signal_once(qapp):

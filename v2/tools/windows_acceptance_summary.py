@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import tempfile
 from typing import Any
 
 STATUSES = {"PASS", "FAIL", "BLOCKED", "ERROR", "SKIP"}
@@ -29,6 +30,23 @@ def aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
     return {"status": overall, "exit_code": exit_code, "counts": counts, "results": normalized}
 
 
+def read_result(path: Path) -> dict[str, Any]:
+    value = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(value, dict):
+        raise ValueError("runner result must be a JSON object")
+    return value
+
+
+def read_results(paths: list[Path]) -> list[dict[str, Any]]:
+    rows = []
+    for path in paths:
+        try:
+            rows.append(read_result(path))
+        except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+            rows.append({"scope": path.stem, "status": "ERROR", "error": type(exc).__name__})
+    return rows
+
+
 def self_test() -> None:
     cases = [
         ([{"status": "PASS"}], "PASS", 0),
@@ -50,6 +68,19 @@ def self_test() -> None:
     # A pass stays counted once; the aggregator never schedules or retries work.
     mixed = aggregate([{"scope": "already-passed", "status": "PASS"}])
     assert mixed["counts"]["PASS"] == 1 and len(mixed["results"]) == 1
+    with tempfile.TemporaryDirectory(prefix="acceptance-summary-") as temporary:
+        root = Path(temporary)
+        plain = root / "plain.json"
+        bom = root / "bom.json"
+        invalid = root / "invalid.json"
+        payload = '{"scope":"synthetic","status":"PASS"}'
+        plain.write_text(payload, encoding="utf-8")
+        bom.write_bytes(b"\xef\xbb\xbf" + payload.encode("utf-8"))
+        invalid.write_text('{"status":', encoding="utf-8")
+        assert read_result(plain) == read_result(bom)
+        assert aggregate(read_results([bom]))["status"] == "PASS"
+        invalid_result = aggregate(read_results([invalid]))
+        assert invalid_result["status"] == "ERROR" and invalid_result["exit_code"] == 2
 
 
 def main() -> int:
@@ -59,15 +90,10 @@ def main() -> int:
     args = parser.parse_args()
     if args.self_test:
         self_test()
-        print(json.dumps({"status": "PASS", "cases": 6, "exit_logic": "verified"}))
+        print(json.dumps({"status": "PASS", "cases": 9, "exit_logic": "verified",
+                          "utf8_bom": "accepted", "invalid_json": "ERROR"}))
         return 0
-    rows = []
-    for path in args.results:
-        try:
-            rows.append(json.loads(path.read_text(encoding="utf-8")))
-        except (OSError, json.JSONDecodeError) as exc:
-            rows.append({"scope": path.stem, "status": "ERROR", "error": type(exc).__name__})
-    result = aggregate(rows)
+    result = aggregate(read_results(args.results))
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
     return result["exit_code"]
 
