@@ -382,7 +382,7 @@
         "v2/app/tests/test_gui_closure04.py"
       ],
       "source_sha256": {
-        "v2/app/tests/test_gui_closure04.py": "d58c7972d8a0dbfdaedb84ed103fbf8f7cae4bc5a5d5934d0e3134a541c44957",
+        "v2/app/tests/test_gui_closure04.py": "4ce6b97c3d06f9cff41f20c3c5b8c9cfa3ccc1674e80d4ba6be29143c02577b5",
         "v2/app/main.py": "5d5c428b326fc0db364924240a9eaa3c66acef60ef377852bd998cccf59ced2d",
         "v2/app/domain/workspace_state.py": "43dc51b46c4c516ce5414087387da49322292b6f784bee1e42b96689ad2513e6",
         "v2/app/clipboard_read_bridge.py": "a7bde7ded5286bb7762502f295f6cdbeb91f60970df3c3b497c34a5cfaebf96a",
@@ -919,7 +919,7 @@
         "v2/app/scenario_insight_bridge.py": "3c39de585f110cc26898c5a4316a99edf03b0530906cd92b9193834c3ad2e9af",
         "v2/app/domain/scenario_insight_lab.py": "95c1e5e54e834daa32b3b80b1a620406b68fe35e8b46cfd8ac6e8516e1acb545",
         "v2/app/qml/App.qml": "966ab8389bc919685536fe9acea09883ac564d29861d6f59145dea37d45172e7",
-        "v2/app/qml/pages/CoordinationPage.qml": "baf7f58e6bf6de22f35f4fed287f4c196575404b8bd647285f043f34049c6d67",
+        "v2/app/qml/pages/CoordinationPage.qml": "a8cd57a89f11aed4b9d4acc9779894ec0b0a33527fd754ab6e0d8818738976de",
         "v2/app/qml/pages/HomePage.qml": "de090d5e06c4c152eac211b12abe703ea8b89dbbbb30e6e6d0242e816b2cc355",
         "v2/app/qml/pages/FeatureCatalog.js": "f741554f7386662855b6b285e9f33c44a14513408bfe7df6cc42b6a2e120425e",
         "v2/app/tests/test_product_realuse14.py": "3b9022f805530494b76d112f540db3342c23585ba154239b55b6347da019e612",
