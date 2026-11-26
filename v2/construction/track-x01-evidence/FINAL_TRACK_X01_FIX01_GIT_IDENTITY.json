@@ -1,0 +1,28 @@
+{
+  "written_at": "2026-11-26 14:19:29 +0800 Asia/Shanghai (UTC+8)",
+  "branch": "v2-final-track-x01",
+  "worktree": "D:\\codex\\zhangdeng-track-x01",
+  "origin": "https://github.com/w1608489012-star/zhangdeng.git",
+  "report": {
+    "path": "v2/construction/FINAL_TRACK_X01_FIX01_REPORT.md",
+    "bytes": 13619,
+    "sha256": "84F174D3D1968235E41DEA828C5612A55F07286D814140F59F6344EB1FC2219F",
+    "box_copy": "/workspace/final-track-x01/FINAL_TRACK_X01_FIX01_REPORT.md"
+  },
+  "specified_parent": "c910c9ff72e52afa3b48891ece42d11f64e7b688",
+  "commits": [
+    {
+      "commit": "77f3cd6199d2c4138c33b1712ddb7b61f0e45c3b",
+      "tree": "dced540558f6b3bea706afdb8a9045c16f14be18",
+      "parent": "c910c9ff72e52afa3b48891ece42d11f64e7b688",
+      "subject": "fix(v2): bind registered windows to owner PID and live ancestry"
+    },
+    {
+      "commit": "a3b09f38745e80162bc321ed3123cebf11727d2a",
+      "tree": "35fb8f6e4bdd83eec9a8e49af26c9d0df9624091",
+      "parent": "77f3cd6199d2c4138c33b1712ddb7b61f0e45c3b",
+      "subject": "docs(v2): record Track X FIX01 window-binding, capture-tool, and preflight evidence"
+    }
+  ],
+  "note": "Identity file is committed as a child of a3b09f38745e80162bc321ed3123cebf11727d2a so the report SHA-256 stays stable."
+}
