@@ -23,6 +23,21 @@ from super_brain.windowing import (
 
 
 _MAX_WINDOWS = 200
+_SYSTEM_AUXILIARY_WINDOW_CLASSES = frozenset({
+    "uac input indicator",
+    "uac_inputindicatoroverlaywnd",
+})
+
+
+def is_known_system_auxiliary_window_class(class_name: str) -> bool:
+    """Match only the two observed Windows 11 IME indicator window classes.
+
+    The indicator can be injected into a registered application's process and
+    otherwise looks like a visible, unowned top-level window. Filtering is by
+    exact class name only; ordinary application windows remain eligible even
+    when their caption is empty.
+    """
+    return str(class_name).casefold() in _SYSTEM_AUXILIARY_WINDOW_CLASSES
 
 
 class RegisteredApplicationWindowBackend(WindowsWindowBackend):
@@ -114,6 +129,12 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
                 if process is None:
                     # Do not open unrelated processes or read their window text.
                     return True
+                class_buffer = ctypes.create_unicode_buffer(512)
+                if not user32.GetClassNameW(hwnd, class_buffer, len(class_buffer)):
+                    skipped += 1
+                    return True
+                if is_known_system_auxiliary_window_class(class_buffer.value):
+                    return True
                 path, created, _snapshot_target = process
                 # Re-bind this specific HWND owner PID; never by image path alone.
                 target = self._target_for_process(pid, path, created)
@@ -123,10 +144,6 @@ class RegisteredApplicationWindowBackend(WindowsWindowBackend):
                     operable, reason = False, "窗口当前不可操作"
                 else:
                     operable, reason = True, "可尝试切换"
-                class_buffer = ctypes.create_unicode_buffer(512)
-                if not user32.GetClassNameW(hwnd, class_buffer, len(class_buffer)):
-                    skipped += 1
-                    return True
                 title_length = max(0, int(user32.GetWindowTextLengthW(hwnd)))
                 title_buffer = ctypes.create_unicode_buffer(min(title_length + 1, 32768))
                 user32.GetWindowTextW(hwnd, title_buffer, len(title_buffer))

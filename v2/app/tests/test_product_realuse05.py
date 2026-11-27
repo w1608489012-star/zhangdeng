@@ -19,7 +19,10 @@ if str(APP_ROOT) not in sys.path:
 if str(REPOSITORY_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT / "src"))
 
-from domain.registered_application_windows import RegisteredApplicationWindowBackend
+from domain.registered_application_windows import (
+    RegisteredApplicationWindowBackend,
+    is_known_system_auxiliary_window_class,
+)
 from domain.user_application_workspace_lab import UserSelectedApplicationAdapter
 from domain.window_switch_lab import WindowSwitchLabAdapter
 from main import resolve_session_mode
@@ -157,6 +160,28 @@ def _spawn_window(executable: Path, label: str):
     process._fixture_stdout_buffer = b""
     process._window_fixture_status = _wait_for_fixture_startup(process)
     return process
+
+
+def _fixture_hwnd(process) -> int:
+    parts = str(process._window_fixture_status).split(":")
+    if len(parts) < 4 or parts[0] != "READY":
+        raise AssertionError(f"controlled fixture did not report its HWND: {process._window_fixture_status}")
+    return int(parts[1])
+
+
+def _set_fixture_window_title(process, label: str, title: str) -> None:
+    """Change only the title of the exact HWND created by the pinned helper."""
+    hwnd = _fixture_hwnd(process)
+    owner = wintypes.DWORD()
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, wintypes.LPDWORD]
+    user32.GetWindowThreadProcessId.restype = wintypes.DWORD
+    user32.SetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPCWSTR]
+    user32.SetWindowTextW.restype = wintypes.BOOL
+    assert _find_owned_window(_fixture_owner_pid(process), label) == hwnd
+    user32.GetWindowThreadProcessId(wintypes.HWND(hwnd), ctypes.byref(owner))
+    assert int(owner.value) == _fixture_owner_pid(process), "fixture HWND owner changed"
+    assert user32.SetWindowTextW(wintypes.HWND(hwnd), title), "could not update the controlled fixture caption"
 
 
 def _wait_for_fixture_startup(process, timeout: float = 3.0) -> str:
@@ -462,6 +487,7 @@ def test_window_search_workspace_identity_preview_and_v1_switch_are_real(isolate
     try:
         target_ids = _register_two_apps(core, registration)
         processes = [_spawn_window(Path(sys.executable), "A"), _spawn_window(PYTHONW, "B")]
+        _set_fixture_window_title(processes[1], "B", "")
         _require_shared_fixture_windows(processes)
         assert _minimize_owned_window(_fixture_owner_pid(processes[0]), "A"), "could not minimize the exact controlled test window"
         backend = RegisteredApplicationWindowBackend(registration)
@@ -472,6 +498,21 @@ def test_window_search_workspace_identity_preview_and_v1_switch_are_real(isolate
         adapter.set_page_active(True)
         _wait_for_windows(adapter, 2)
         assert len({row["token"] for row in adapter.window_rows}) == len(adapter.window_rows)
+        enumerated = [entry.info for entry in adapter._entries.values()]
+        expected_hwnds = {_fixture_hwnd(process) for process in processes}
+        actual_hwnds = {info.identity.hwnd for info in enumerated}
+        assert actual_hwnds == expected_hwnds, (
+            "live window list must contain exactly the two controlled fixture HWNDs; "
+            f"actual={[(info.identity.hwnd, info.identity.process_id, info.identity.class_name, info.title) for info in enumerated]}"
+        )
+        assert is_known_system_auxiliary_window_class("UAC Input Indicator")
+        assert is_known_system_auxiliary_window_class("UAC_InputIndicatorOverlayWnd")
+        blank_caption = next(info for info in enumerated if info.identity.hwnd == _fixture_hwnd(processes[1]))
+        assert blank_caption.title == "", "a legitimate registered application window may have no title"
+        assert not is_known_system_auxiliary_window_class(blank_caption.identity.class_name), (
+            "the exact-class filter must keep an ordinary registered window class; "
+            "an empty caption is not an exclusion criterion"
+        )
         chosen = next(row for row in adapter.window_rows if row["application_name"].casefold() == "python")
         assert chosen["minimized"] is True
         adapter.set_search_query(chosen["application_name"])
