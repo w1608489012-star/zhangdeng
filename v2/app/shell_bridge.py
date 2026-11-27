@@ -8,13 +8,19 @@ from PySide6.QtCore import QObject, Property, Signal, Slot
 
 from domain.workspace_state import ROUTES, WorkspaceState, load_fixture
 
-SessionMode = Literal["demo", "isolated_workspace", "isolated_planlab", "isolated_workspace_execution_lab", "isolated_workspace_user_app_lab", "isolated_persistent_app_workspace", "isolated_filelab", "isolated_devicelab", "isolated_applab", "isolated_app_execution_lab", "isolated_windowlab", "isolated_knowledgelab", "isolated_skilllab", "isolated_automationlab", "isolated_automation_manual_run_lab", "isolated_automation_once_schedule_lab", "isolated_workflowlab", "isolated_workflow_manual_run_lab"]
+SessionMode = Literal["demo", "product", "isolated_workspace", "isolated_planlab", "isolated_workspace_execution_lab", "isolated_workspace_user_app_lab", "isolated_persistent_app_workspace", "isolated_filelab", "isolated_devicelab", "isolated_applab", "isolated_app_execution_lab", "isolated_windowlab", "isolated_knowledgelab", "isolated_skilllab", "isolated_automationlab", "isolated_automation_manual_run_lab", "isolated_automation_once_schedule_lab", "isolated_workflowlab", "isolated_workflow_manual_run_lab"]
 
 _SESSION_MODE_COPY: dict[SessionMode, tuple[str, str, str]] = {
     "demo": (
         "演示数据",
         "当前展示合成示例，仅保存在内存；不连接正式用户数据库、不读取个人文件，也不授权或执行。",
         "内存中的合成示例",
+    ),
+    "product": (
+        "本地产品会话",
+        "当前使用掌灯 V2 专属本地数据。工作空间、应用登记、文件授权、设备历史、私人资料、技能、自动化和工作流共用受控会话；私人资料仍使用独立数据库。"
+        "不会自动启动应用、运行工作流、派发定时规则或开始设备监测；剪贴板只在你明确操作时读取。各项实际操作仍须经过对应授权和确认。",
+        "本地持久化 · 按需操作 · 不自动执行",
     ),
     "isolated_workspace": (
         "临时测试数据",
@@ -133,6 +139,9 @@ class ShellBridge(QObject):
         self.workspace = WorkspaceState.from_fixture(self.fixture)
         self._current_page = "home"
         self._navigation_guard = None
+        self._navigation_guards: dict[int, object] = {}
+        self._navigation_guard_revision = 0
+        self._prepared_navigation: tuple[str, str, int] | None = None
         self._device_monitor = None
         self._device_history = None
 
@@ -507,45 +516,83 @@ class ShellBridge(QObject):
     def navigate(self, route: str) -> bool:
         if route not in ROUTES:
             return False
-        if route != self._current_page and self._navigation_guard is not None:
-            if not self._navigation_guard():
-                self.navigationBlocked.emit(self._current_page, route)
-                return False
+        if route != self._current_page and not self._allow_navigation(route):
+            self.navigationBlocked.emit(self._current_page, route)
+            return False
         self._current_page = route
+        self._prepared_navigation = None
         self.currentPageChanged.emit()
         self.changed.emit()
+        return True
+
+    def _allow_navigation(self, route: str) -> bool:
+        guards = ([self._navigation_guard] if self._navigation_guard is not None else [])
+        guards.extend(self._navigation_guards.values())
+        for guard in tuple(guards):
+            try:
+                if not bool(guard()):
+                    return False
+            except Exception:
+                # Navigation safety checks fail closed.
+                return False
         return True
 
     def prepare_navigation(self, route: str) -> bool:
         """Run the page-leave guard before a bridge performs its own state change."""
         if route not in ROUTES:
             return False
-        if route == self._current_page or self._navigation_guard is None:
+        if route == self._current_page:
+            self._prepared_navigation = (self._current_page, route, self._navigation_guard_revision)
             return True
-        if not self._navigation_guard():
+        if not self._allow_navigation(route):
+            self._prepared_navigation = None
             self.navigationBlocked.emit(self._current_page, route)
             return False
+        self._prepared_navigation = (self._current_page, route, self._navigation_guard_revision)
+        return True
+
+    def navigate_prepared(self, route: str) -> bool:
+        """Commit one immediately prechecked navigation without re-running guards."""
+        prepared = self._prepared_navigation
+        self._prepared_navigation = None
+        if (route not in ROUTES or prepared is None
+                or prepared != (self._current_page, route, self._navigation_guard_revision)):
+            return False
+        self._current_page = route
+        self.currentPageChanged.emit()
+        self.changed.emit()
         return True
 
     def set_navigation_guard(self, guard) -> None:
         """Install a narrow owner-side check before leaving a stateful page."""
         self._navigation_guard = guard
+        self._navigation_guard_revision += 1
+        self._prepared_navigation = None
 
-    def add_navigation_guard(self, guard) -> None:
-        """Compose an additional owner guard without replacing an existing lab guard."""
+    def add_navigation_guard(self, guard):
+        """Compose a removable owner guard without allowing duplicate registration."""
         if guard is None:
-            return
-        previous = self._navigation_guard
-        if previous is None:
-            self._navigation_guard = guard
-            return
-        if previous is guard:
-            return
+            return lambda: None
+        key = id(guard)
+        existing = self._navigation_guards.get(key)
+        if existing is guard:
+            return lambda: None
+        self._navigation_guards[key] = guard
+        self._navigation_guard_revision += 1
+        self._prepared_navigation = None
+        removed = False
 
-        def combined() -> bool:
-            return bool(previous()) and bool(guard())
+        def remove() -> None:
+            nonlocal removed
+            if removed:
+                return
+            removed = True
+            if self._navigation_guards.get(key) is guard:
+                del self._navigation_guards[key]
+                self._navigation_guard_revision += 1
+                self._prepared_navigation = None
 
-        self._navigation_guard = combined
+        return remove
 
     @Slot(str)
     def editName(self, value: str) -> None:

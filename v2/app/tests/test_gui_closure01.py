@@ -141,7 +141,7 @@ class TestGuiClosure01:
             # App.qml has since gained the reviewed scenario/session wiring. Its
             # navigation and shortcut contracts are asserted below, while this
             # digest pins the current integrated shell source.
-            "App.qml": "966ab8389bc919685536fe9acea09883ac564d29861d6f59145dea37d45172e7",
+            "App.qml": "0c326a7b88edb69d01e1ca1a07608a7ea4ce2d750c169553b9d024deae96eb43",
             "components/Sidebar.qml": "42e4083ffdfe260623c9e529e3cb5cf97e412e14f5d3a9620a97adcbeb3c9d81",
         }
         for relative, digest in expected.items():

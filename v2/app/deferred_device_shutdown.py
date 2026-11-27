@@ -8,6 +8,7 @@ from PySide6.QtCore import QObject, Property, QTimer, Signal
 
 class DeferredDeviceShutdown(QObject):
     waitingTooLong = Signal()
+    cleanupFailed = Signal(str)
     changed = Signal()
 
     def __init__(
@@ -48,7 +49,12 @@ class DeferredDeviceShutdown(QObject):
         return "waiting" if self._requested else "idle"
 
     def request_shutdown(self) -> None:
-        if self._complete or self._requested:
+        if self._complete:
+            return
+        if self._failed:
+            self._failed = False
+            self._warned = False
+        if self._requested:
             return
         self._requested = True
         self._started_at = time.monotonic()
@@ -72,6 +78,8 @@ class DeferredDeviceShutdown(QObject):
                     raise RuntimeError("an isolated resource owner refused to close")
             except Exception:
                 self._failed = True
+                self._requested = False
+                self.cleanupFailed.emit("关闭检查未完成；掌灯已保留业务数据库与资源，请检查状态后重试。")
                 self.changed.emit()
                 return
             self._complete = True
@@ -98,7 +106,10 @@ class DeferredDeviceShutdown(QObject):
             if self.close_resources() is False:
                 raise RuntimeError("an isolated resource owner refused to close")
         except Exception:
+            self._timer.stop()
             self._failed = True
+            self._requested = False
+            self.cleanupFailed.emit("关闭检查未完成；掌灯已保留业务数据库与资源，请检查状态后重试。")
             self.changed.emit()
             return False
         self._timer.stop()

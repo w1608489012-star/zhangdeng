@@ -200,7 +200,7 @@ class CommandNavigationBridge(QObject):
         if decision.navigated:
             if self.workspace_core is not None:
                 self.workspace_core.set_navigation_status(decision.message)
-            if self.shell is not None and not self.shell.navigate("workspace"):
+            if self.shell is not None and not self.shell.navigate_prepared("workspace"):
                 self.changed.emit()
                 return
             self._return_available = True
@@ -225,7 +225,7 @@ class CommandNavigationBridge(QObject):
             self.changed.emit()
             return
         self._blocked_navigation_action = ""
-        if self.shell is not None and not self.shell.navigate(route):
+        if self.shell is not None and not self.shell.navigate_prepared(route):
             self.changed.emit()
             return
         self.navigator.open_palette(route)

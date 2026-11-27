@@ -544,9 +544,9 @@ def create_isolated_bridge(
 
 
 def create_persistent_app_workspace_bridge(
-    repository_root, *, local_app_data_root=None,
+    repository_root, *, local_app_data_root=None, profile: str = "lab",
 ) -> WorkspaceCoreBridge:
-    """Open the dedicated V2 app-data store for explicit app-workspace mode.
+    """Open a guarded V2 app-data store for the product or retained lab profile.
 
     Tests may inject a temporary LocalAppData parent. Production callers use
     the current user's LOCALAPPDATA and cannot choose an arbitrary database.
@@ -559,7 +559,7 @@ def create_persistent_app_workspace_bridge(
         sys.path.insert(0, source)
 
     from domain.persistent_app_workspace import (
-        DATABASE_NAME, META_SCHEMA_VERSION, META_TABLE, PersistentDataLease,
+        DATABASE_NAME, PersistentDataLease,
         PersistentWorkspaceError, WORKSPACE_DESCRIPTION, WORKSPACE_NAME,
         resolve_persistent_data_root,
     )
@@ -567,8 +567,10 @@ def create_persistent_app_workspace_bridge(
     from super_brain.storage import LocalStore
     from super_brain.tasking import TaskService
 
-    root = resolve_persistent_data_root(local_app_data_root)
-    lease = PersistentDataLease(root)
+    root = resolve_persistent_data_root(local_app_data_root, profile=profile)
+    lease = PersistentDataLease(root, profile=profile)
+    meta_table = lease.meta_table
+    meta_schema_version = lease.meta_schema_version
     path = root / DATABASE_NAME
     new_database = not path.exists()
     store = None
@@ -582,18 +584,18 @@ def create_persistent_app_workspace_bridge(
             )
             with store.connection:
                 store.connection.execute(
-                    f"CREATE TABLE {META_TABLE} ("
+                    f"CREATE TABLE {meta_table} ("
                     "schema_version INTEGER NOT NULL, workspace_id TEXT NOT NULL UNIQUE)"
                 )
                 store.connection.execute(
-                    f"INSERT INTO {META_TABLE}(schema_version, workspace_id) VALUES (?, ?)",
-                    (META_SCHEMA_VERSION, workspace_id),
+                    f"INSERT INTO {meta_table}(schema_version, workspace_id) VALUES (?, ?)",
+                    (meta_schema_version, workspace_id),
                 )
         else:
             rows = store.connection.execute(
-                f"SELECT schema_version, workspace_id FROM {META_TABLE} LIMIT 2"
+                f"SELECT schema_version, workspace_id FROM {meta_table} LIMIT 2"
             ).fetchall()
-            if (len(rows) != 1 or int(rows[0]["schema_version"]) != META_SCHEMA_VERSION
+            if (len(rows) != 1 or int(rows[0]["schema_version"]) != meta_schema_version
                     or not str(rows[0]["workspace_id"])):
                 raise PersistentWorkspaceError("持久化身份标记无法复核；原数据保持不变并拒绝写入。")
             workspace_id = str(rows[0]["workspace_id"])
@@ -615,6 +617,9 @@ def create_persistent_app_workspace_bridge(
             editor, tasks=tasks, user_application_fixture=fixture,
             persistent_mode=True,
             persistence_status=(
+                "已打开掌灯 V2 本地产品数据；业务设置和历史会保留。"
+                "应用身份与授权会在本次会话重新核验，不恢复旧确认或执行状态。"
+                if profile == "product" else
                 "已打开 V2 专属本地数据库；工作空间与历史会保留。"
                 "应用身份与授权会在本次会话重新核验，不恢复旧确认或执行状态。"
             ),

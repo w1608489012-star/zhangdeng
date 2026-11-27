@@ -30,6 +30,48 @@ from application_execution_lab_bridge import ApplicationExecutionLabBridge
 from personal_knowledge_bridge import PersonalKnowledgeBridge
 from clipboard_read_bridge import ClipboardReadBridge
 from skill_catalog_bridge import SkillCatalogBridge
+from session_lifecycle import SessionLifecycleCoordinator
+
+
+_DEVELOPMENT_MODE_FIELDS = (
+    "dev_isolated_db", "dev_plan_lab", "dev_workspace_execution_lab",
+    "dev_workspace_user_app_lab", "dev_app_workspace_persistent",
+    "dev_window_management", "dev_file_lab", "dev_device_lab", "dev_app_lab",
+    "dev_app_execution_lab", "dev_window_lab", "dev_knowledge_lab",
+    "dev_skill_lab", "dev_personal_skill_lab", "dev_automation_lab",
+    "dev_automation_manual_run", "dev_automation_once_schedule",
+    "dev_automation_schedule", "dev_automation_workflow_link",
+    "dev_workflow_lab", "dev_workflow_manual_run",
+)
+
+
+def apply_startup_profile(options, parser=None) -> bool:
+    """Select a real persistent profile by default; demos and labs stay explicit."""
+    requested_development = any(bool(getattr(options, name, False)) for name in _DEVELOPMENT_MODE_FIELDS)
+    requested_development = requested_development or getattr(options, "dev_window_size", None) is not None
+    if options.demo_shell and requested_development:
+        if parser is not None:
+            parser.error("--demo-shell cannot be combined with a development or lab option")
+        raise ValueError("--demo-shell cannot be combined with a development or lab option")
+    product_mode = not options.demo_shell and not requested_development
+    options.product_mode = product_mode
+    if not product_mode:
+        return False
+
+    # This is the normal product composition profile, not a dev flag exposed to
+    # the user. Each service is present in one persistent LocalStore session;
+    # risky actions still require their existing per-action authorization.
+    for name in _DEVELOPMENT_MODE_FIELDS:
+        setattr(options, name, False)
+    for name in (
+        "dev_isolated_db", "dev_workspace_user_app_lab", "dev_app_workspace_persistent",
+        "dev_device_lab", "dev_knowledge_lab", "dev_personal_skill_lab",
+        "dev_automation_lab", "dev_automation_manual_run", "dev_automation_schedule",
+        "dev_automation_workflow_link", "dev_workflow_lab", "dev_workflow_manual_run",
+        "dev_window_management",
+    ):
+        setattr(options, name, True)
+    return True
 
 
 def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = False,
@@ -46,7 +88,8 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
                          workspace_user_app_lab: bool = False,
                          persistent_app_workspace_lab: bool = False,
                          personal_skill_lab: bool = False,
-                         window_management_lab: bool = False) -> SessionMode:
+                         window_management_lab: bool = False,
+                         product_mode: bool = False) -> SessionMode:
     """Describe the actual services selected by the application entry flags."""
     if (plan_lab or file_lab or device_lab or app_lab or window_lab or knowledge_lab or skill_lab or automation_lab or workflow_lab or workflow_manual_run_lab or automation_manual_run_lab or automation_once_schedule_lab or automation_schedule_lab or automation_workflow_link_lab or workspace_execution_lab or workspace_user_app_lab or persistent_app_workspace_lab or window_management_lab) and not isolated_db:
         raise ValueError("lab modes require the isolated workspace database")
@@ -94,6 +137,8 @@ def resolve_session_mode(*, isolated_db: bool, plan_lab: bool, file_lab: bool = 
     )
     if sum(workspace_labs) > 1 or (knowledge_lab and sum(workspace_labs) and not persistent_knowledge_session):
         raise ValueError("workspace-execution-lab and all other experimental modes are mutually exclusive")
+    if product_mode:
+        return "product"
     if app_execution_lab:
         return "isolated_app_execution_lab"
     if app_lab:
@@ -204,6 +249,10 @@ def main() -> int:
         metavar="WIDTHxHEIGHT",
         help="set the Qt logical window size for a visible isolated check (for example 900x650)",
     )
+    parser.add_argument(
+        "--demo-shell", action="store_true",
+        help="open the synthetic in-memory demo shell instead of the persistent local product profile",
+    )
     parser.add_argument("--dev-app-lab", action="store_true", help="enable synthetic isolated application registry and permission management; requires --dev-isolated-db and excludes other labs")
     parser.add_argument("--dev-app-execution-lab", action="store_true", help="enable fixed test-substitute execution; requires --dev-isolated-db and --dev-app-lab")
     parser.add_argument("--dev-window-lab", action="store_true", help="enable fixed synthetic windows and simulated switching; requires --dev-isolated-db and excludes other labs")
@@ -218,6 +267,7 @@ def main() -> int:
     parser.add_argument("--dev-workflow-lab", action="store_true", help="enable isolated disabled workflow configuration; requires --dev-isolated-db and excludes every other lab")
     parser.add_argument("--dev-workflow-manual-run", action="store_true", help="enable explicitly confirmed V1 manual runs; standalone local steps, or cross-module steps only with the persistent user-app workspace session")
     options, qt_args = parser.parse_known_args(sys.argv[1:])
+    product_mode = apply_startup_profile(options, parser)
     if options.dev_plan_lab and not options.dev_isolated_db:
         parser.error("--dev-plan-lab requires --dev-isolated-db")
     if options.dev_workspace_execution_lab and not options.dev_isolated_db:
@@ -317,17 +367,25 @@ def main() -> int:
         persistent_app_workspace_lab=options.dev_app_workspace_persistent,
         personal_skill_lab=options.dev_personal_skill_lab,
         window_management_lab=options.dev_window_management,
+        product_mode=product_mode,
     )
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0], *qt_args])
     app.setQuitOnLastWindowClosed(False)
-    from domain.settings_preferences import SettingsPreferenceService
-    preferences = SettingsPreferenceService()
+    from domain.settings_preferences import PreferenceStore, SettingsPreferenceService
+    if product_mode:
+        from domain.persistent_app_workspace import resolve_persistent_data_root
+
+        product_data_root = resolve_persistent_data_root(profile="product")
+        preferences = SettingsPreferenceService(PreferenceStore(root_dir=product_data_root))
+    else:
+        preferences = SettingsPreferenceService()
     engine = QQmlApplicationEngine()
     bridge = ShellBridge(session_mode=session_mode)
     workspace_core = (
         create_persistent_app_workspace_bridge(
             Path(__file__).resolve().parents[2],
+            profile="product" if product_mode else "lab",
         ) if options.dev_app_workspace_persistent else
         create_isolated_bridge(
             Path(__file__).resolve().parents[2],
@@ -366,8 +424,10 @@ def main() -> int:
             workspace_core.close()
             raise
     personal_knowledge = PersonalKnowledgeBridge(knowledge_adapter)
-    clipboard_reader = ClipboardReadBridge()
-    skill_catalog = SkillCatalogBridge()
+    clipboard_reader = ClipboardReadBridge(tasks=workspace_core.tasks)
+    skill_catalog = SkillCatalogBridge(
+        workspace_core.tasks.router.registry if workspace_core.tasks is not None else None,
+    )
     bridge.add_navigation_guard(
         lambda: not (
             bridge.currentPage == "personal-knowledge"
@@ -379,6 +439,7 @@ def main() -> int:
         try:
             from domain.personal_skill_lab import PersonalSkillLabAdapter
             skill_adapter = PersonalSkillLabAdapter.create_isolated(workspace_core)
+            workspace_core.register_resource_closer(skill_adapter.close)
         except BaseException:
             workspace_core.close()
             raise
@@ -641,6 +702,7 @@ def main() -> int:
         skill_adapter = PersonalSkillLabAdapter.create_persistent(
             workspace_core, workspace_execution_adapter, workspace_coordinator,
         )
+        workspace_core.register_resource_closer(skill_adapter.close)
         personal_skills.set_adapter(skill_adapter)
         personal_skills.bind_workspace_execution(workspace_execution)
 
@@ -721,27 +783,58 @@ def main() -> int:
     engine.rootContext().setContextProperty("workflowCenter", workflow_center)
     engine.rootContext().setContextProperty("scenarioInsight", scenario_insight)
     qml_path = Path(__file__).resolve().parent / "qml" / "App.qml"
-    def close_resources() -> None:
-        if not workspace_execution.prepareClose():
-            raise RuntimeError("工作空间进程或 UNKNOWN 结果仍未核验；临时数据库尚未关闭。")
-        if not app_launch_preview.invalidateOnShutdown():
-            raise RuntimeError("应用预览仍有未核验任务；临时数据库尚未关闭。")
-        if not app_execution_lab.invalidateOnShutdown():
-            raise RuntimeError("模拟执行仍有未核验任务；临时数据库尚未关闭。")
-        if not window_switch_lab.prepareClose():
-            raise RuntimeError("窗口实验仍有未核验任务；临时数据库尚未关闭。")
+    lifecycle = SessionLifecycleCoordinator()
+    for name, check in (
+        ("clipboard", clipboard_reader.prepareClose),
+        ("workspace-execution", workspace_execution.prepareClose),
+        ("application-launch", app_launch_preview.invalidateOnShutdown),
+        ("application-execution", app_execution_lab.invalidateOnShutdown),
+        ("window-switch", window_switch_lab.prepareClose),
+        ("device-monitor", device_monitor.prepareClose),
+        ("personal-knowledge", personal_knowledge.prepareClose),
+        ("personal-skills", personal_skills.prepareClose),
+        ("workflow", workflow_center.prepareClose),
+        # This is the last gate because an allowed result stops the timer.
+        ("automation", automation_rules.prepareClose),
+    ):
+        lifecycle.add_check(name, check)
+
+    def close_clipboard() -> bool:
+        if not clipboard_reader.close():
+            raise RuntimeError("剪贴板本地操作尚未完成；业务数据库仍保持打开。")
+        return True
+
+    def close_device_services() -> bool:
         app_catalog.invalidateOnShutdown()
         device_monitor.pauseMonitoring()
         if not device_monitor.prepareClose():
             raise RuntimeError("设备历史清理结果仍未核验；隔离 SQLite 尚未关闭。")
         device_monitor.shutdown()
+        return True
+
+    def close_read_services() -> bool:
         plan_preview.shutdown()
         file_rename_preview.shutdown()
         file_search.shutdown()
         file_task_history.shutdown()
         if not personal_knowledge.close():
             raise RuntimeError("私人资料仍有未解决状态或工作线程；隔离资源尚未关闭。")
-        workspace_core.close()
+        return True
+
+    lifecycle.add_closer("clipboard", close_clipboard)
+    lifecycle.add_closer("device-services", close_device_services)
+    lifecycle.add_closer("read-services", close_read_services)
+    lifecycle.add_closer("workspace-resource-owner", workspace_core.close)
+
+    def close_resources() -> bool:
+        result = lifecycle.close()
+        if not result.success:
+            print(
+                f"V2 关闭协调停在 {result.component or result.state}；相关数据和资源仍保持打开。",
+                file=sys.stderr,
+            )
+            return False
+        return True
 
     shutdown = DeferredDeviceShutdown(
         app,
@@ -753,6 +846,16 @@ def main() -> int:
         resources_ready=lambda: personal_knowledge.shutdownReady,
         parent=app,
     )
+
+    def restore_window_after_shutdown_failure(message: str) -> None:
+        roots = engine.rootObjects()
+        if not roots:
+            return
+        root = roots[0]
+        root.setProperty("shutdownStatus", str(message))
+        root.show()
+
+    shutdown.cleanupFailed.connect(restore_window_after_shutdown_failure)
     shutdown.waitingTooLong.connect(
         lambda: print("V2 仍在等待只读任务退出；隔离数据库及临时目录保持打开。", file=sys.stderr)
     )

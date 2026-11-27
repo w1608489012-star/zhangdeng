@@ -382,12 +382,18 @@ def test_quick_command_non_workspace_selection_routes_only_to_reviewed_page():
 
     class _Shell:
         currentPage = "home"
+        prepared_calls = 0
 
         def navigate(self, route):
             self.currentPage = route
             return True
 
         def prepare_navigation(self, _route):
+            return True
+
+        def navigate_prepared(self, route):
+            self.prepared_calls += 1
+            self.currentPage = route
             return True
 
     navigator = _Navigator()
@@ -400,6 +406,7 @@ def test_quick_command_non_workspace_selection_routes_only_to_reviewed_page():
     assert bridge.returnAvailable is True
     bridge.returnToSearch()
     assert shell.currentPage == "home"
+    assert shell.prepared_calls == 1
     assert bridge.paletteOpen is True
 
 

@@ -10,10 +10,63 @@ Item {
     signal navigate(string route)
     property string displayedText: ""
     property string snapshotToken: ""
+    property string transformPreviewToken: ""
+    property var selectedTransformOperations: []
     property string statusText: "尚未读取剪贴板。"
     readonly property var bridge: typeof clipboardReader !== "undefined" ? clipboardReader : null
 
+    function setTransformOperation(operationId, checked) {
+        var next = selectedTransformOperations.slice(0)
+        var index = next.indexOf(operationId)
+        if (checked && index < 0) next.push(operationId)
+        if (!checked && index >= 0) next.splice(index, 1)
+        selectedTransformOperations = next
+        if (transformPreviewToken.length > 0) {
+            if (bridge && bridge.cancelTransformPreview)
+                bridge.cancelTransformPreview(transformPreviewToken)
+            transformPreviewToken = ""
+            statusText = "转换选择已变化；旧预览失效，没有写回剪贴板。"
+        }
+    }
+
+    function previewTransform() {
+        if (!bridge || !bridge.previewTransform || snapshotToken.length === 0) {
+            statusText = "请先主动读取纯文本，再生成转换预览。"
+            return false
+        }
+        const result = bridge.previewTransform(snapshotToken, selectedTransformOperations)
+        if (!result || !result.success) {
+            statusText = result && result.message ? String(result.message) : "转换预览失败；剪贴板未改变。"
+            return false
+        }
+        displayedText = String(result.text || "")
+        transformPreviewToken = String(result.preview_token || "")
+        statusText = "转换预览（" + Number(result.input_bytes || 0) + " → "
+            + Number(result.output_bytes || 0) + " 字节）；尚未写回剪贴板。"
+        return true
+    }
+
+    function confirmTransform() {
+        if (!bridge || !bridge.confirmTransformPreview || transformPreviewToken.length === 0) {
+            transformConfirmDialog.close()
+            statusText = "转换预览已过期；没有写回剪贴板。"
+            return false
+        }
+        const token = transformPreviewToken
+        transformPreviewToken = ""
+        const accepted = Boolean(bridge.confirmTransformPreview(token))
+        transformConfirmDialog.close()
+        statusText = bridge.status || (accepted
+            ? "已确认写回；正在读取本地任务结果。"
+            : "写回没有启动；请查看状态，系统不会自动重试。")
+        snapshotToken = ""
+        return accepted
+    }
+
     function invalidateSnapshot() {
+        if (bridge && bridge.cancelTransformPreview && transformPreviewToken.length > 0)
+            bridge.cancelTransformPreview(transformPreviewToken)
+        transformPreviewToken = ""
         if (bridge && bridge.discardSnapshot && snapshotToken.length > 0)
             bridge.discardSnapshot(snapshotToken)
         snapshotToken = ""
@@ -29,6 +82,7 @@ Item {
         if (result && result.success) {
             displayedText = String(result.text || "")
             snapshotToken = String(result.snapshot_token || "")
+            transformPreviewToken = ""
             statusText = "已按本次点击读取纯文本（" + Number(result.byte_count || 0)
                 + " 字节）；内容仅在当前页面内存显示。"
             return true
@@ -129,6 +183,63 @@ Item {
                     Button { objectName: "clearClipboardDisplay"; text: "清除本页显示"; enabled: root.displayedText.length > 0; onClicked: root.clearDisplayedText() }
                 }
             }
+            SectionCard {
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.Palette.pageMargin
+                Layout.rightMargin: Theme.Palette.pageMargin
+                title: "本地文本转换"
+                subtitle: "只处理上方这次主动读取的纯文本；选择顺序按固定服务规则执行。预览不会写回，确认时会再次核对剪贴板快照。"
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Repeater {
+                        model: root.bridge && root.bridge.transformEnabled
+                            ? root.bridge.operationOptions : []
+                        delegate: CheckBox {
+                            required property var modelData
+                            objectName: "clipboardTransform_" + modelData.id
+                            text: modelData.label
+                            checked: root.selectedTransformOperations.indexOf(modelData.id) >= 0
+                            onToggled: root.setTransformOperation(modelData.id, checked)
+                        }
+                    }
+                }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Button {
+                        objectName: "previewClipboardTransform"
+                        text: "生成转换预览"
+                        enabled: Boolean(root.bridge && root.bridge.transformEnabled && root.snapshotToken.length > 0)
+                        highlighted: true
+                        onClicked: root.previewTransform()
+                    }
+                    Button {
+                        objectName: "confirmClipboardTransform"
+                        text: "确认写回转换结果…"
+                        enabled: root.transformPreviewToken.length > 0
+                        onClicked: transformConfirmDialog.open()
+                    }
+                    Button {
+                        objectName: "cancelClipboardTransform"
+                        text: "取消转换预览"
+                        enabled: root.transformPreviewToken.length > 0
+                        onClicked: {
+                            if (root.bridge && root.bridge.cancelTransformPreview)
+                                root.bridge.cancelTransformPreview(root.transformPreviewToken)
+                            root.transformPreviewToken = ""
+                            root.statusText = "已取消转换预览；剪贴板未改变。"
+                        }
+                    }
+                }
+                Label {
+                    objectName: "clipboardTransformStatus"
+                    Layout.fillWidth: true
+                    text: root.bridge && root.bridge.status ? String(root.bridge.status) : root.statusText
+                    color: Theme.Palette.infoText
+                    wrapMode: Text.Wrap
+                }
+            }
             Item { Layout.preferredHeight: 16 }
         }
     }
@@ -155,6 +266,29 @@ Item {
             Button { objectName: "cancelClearClipboard"; text: "取消"; onClicked: clearClipboardDialog.close() }
             Item { Layout.fillWidth: true }
             Button { objectName: "applyClearClipboard"; text: "确认清空"; highlighted: true; onClicked: root.confirmClearClipboard() }
+        }
+    }
+
+    Dialog {
+        id: transformConfirmDialog
+        objectName: "clipboardTransformConfirmation"
+        modal: true
+        focus: true
+        title: "确认写回转换结果"
+        width: Math.min(root.width - 40, 520)
+        anchors.centerIn: Overlay.overlay
+        standardButtons: Dialog.NoButton
+        contentItem: Label {
+            objectName: "clipboardTransformConfirmationNotice"
+            width: parent.width
+            wrapMode: Text.Wrap
+            color: Theme.Palette.warningText
+            text: "确认后将用预览文本替换剪贴板内容。写入前会再次核对原内容未变化；任务记录只保存操作名称与字节数，不保存正文。"
+        }
+        footer: RowLayout {
+            Button { objectName: "cancelClipboardTransformConfirmation"; text: "返回修改"; onClicked: transformConfirmDialog.close() }
+            Item { Layout.fillWidth: true }
+            Button { objectName: "applyClipboardTransform"; text: "确认写回"; highlighted: true; onClicked: root.confirmTransform() }
         }
     }
 }

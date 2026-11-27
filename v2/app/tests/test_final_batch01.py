@@ -1,0 +1,396 @@
+"""FINAL-BATCH01 synthetic contracts: product composition, migration and shutdown."""
+from __future__ import annotations
+
+import hashlib
+import os
+from pathlib import Path
+import sys
+from types import SimpleNamespace
+
+import pytest
+
+APP_ROOT = Path(__file__).resolve().parents[1]
+REPOSITORY_ROOT = APP_ROOT.parents[1]
+for candidate in (APP_ROOT, REPOSITORY_ROOT / "src"):
+    if str(candidate) not in sys.path:
+        sys.path.insert(0, str(candidate))
+
+from clipboard_read_bridge import ClipboardReadBridge
+from domain.data_migration import MigrationError, ProfileMigrationService
+from domain.favorites import FavoritesStore
+from domain.persistent_app_workspace import PRODUCT_PROFILE_LAYOUT, resolve_persistent_data_root
+from domain.settings_preferences import PreferenceStore, ShortcutPreferenceStore
+from main import _DEVELOPMENT_MODE_FIELDS, apply_startup_profile, resolve_session_mode
+from session_lifecycle import SessionLifecycleCoordinator
+from shell_bridge import ShellBridge
+from super_brain.automation import WorkspaceService
+from super_brain.clipboard import ClipboardOperationError, make_snapshot
+from super_brain.personal_knowledge import PersonalKnowledgeService
+from super_brain.storage import LocalStore
+from super_brain.tasking import TaskService
+
+
+def _make_v1_source(root: Path, *, with_private: bool = False) -> tuple[Path, str]:
+    root.mkdir(parents=True)
+    # V1's real default_data_dir stores the primary database at this filename.
+    database = root / "super-brain.sqlite3"
+    store = LocalStore(database)
+    try:
+        tasks = TaskService(store, 10)
+        workspace_id = WorkspaceService(tasks).create_workspace(
+            "Synthetic workspace", "synthetic only", [],
+        )
+    finally:
+        store.close()
+    if with_private:
+        service = PersonalKnowledgeService(database, root)
+        service.save_note("Synthetic note", "synthetic body", ("sample",), "test fixture")
+    from super_brain.config import write_default_config
+    write_default_config(root / "config.ini")
+    from super_brain.ui_preferences import DEFAULT_PREFERENCES, save_preferences
+    from dataclasses import replace
+    save_preferences(root / "ui-preferences.json", replace(
+        DEFAULT_PREFERENCES, theme="dark", density="compact",
+    ))
+    (root / "personal-skill-templates.json").write_text(
+        '{"schema_version":1,"cards":[]}\n', encoding="utf-8",
+    )
+    return root, workspace_id
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _short_test_root(tmp_path: Path, name: str) -> Path:
+    """Keep Windows paths short while remaining under EE01's private temp root."""
+    root = tmp_path.parents[2] / ("b01-" + name)
+    root.mkdir()
+    return root
+
+
+def test_normal_launch_selects_persistent_product_profile_without_enabling_unsafe_background_actions():
+    options = SimpleNamespace(demo_shell=False, dev_window_size=None, **{
+        field: False for field in _DEVELOPMENT_MODE_FIELDS
+    })
+    assert apply_startup_profile(options) is True
+    assert options.product_mode is True
+    assert options.dev_isolated_db is True
+    assert options.dev_app_workspace_persistent is True
+    assert options.dev_personal_skill_lab is True
+    assert options.dev_knowledge_lab is True
+    assert options.dev_device_lab is True
+    assert options.dev_automation_schedule is True
+    assert options.dev_automation_workflow_link is True
+    assert options.dev_file_lab is False
+    assert resolve_session_mode(
+        isolated_db=True, plan_lab=False, workspace_user_app_lab=True,
+        persistent_app_workspace_lab=True, personal_skill_lab=True,
+        window_management_lab=True, device_lab=True, knowledge_lab=True,
+        automation_lab=True, automation_manual_run_lab=True,
+        automation_schedule_lab=True, automation_workflow_link_lab=True,
+        workflow_lab=True, workflow_manual_run_lab=True, product_mode=True,
+    ) == "product"
+    assert PRODUCT_PROFILE_LAYOUT["product"][0] != PRODUCT_PROFILE_LAYOUT["lab"][0]
+
+
+def test_explicit_demo_remains_nonpersistent_and_conflicting_dev_flags_are_rejected():
+    options = SimpleNamespace(demo_shell=True, dev_window_size=None, **{
+        field: False for field in _DEVELOPMENT_MODE_FIELDS
+    })
+    assert apply_startup_profile(options) is False
+    assert options.product_mode is False
+    options.dev_skill_lab = True
+    with pytest.raises(ValueError, match="cannot be combined"):
+        apply_startup_profile(options)
+
+
+def test_session_lifecycle_gates_cleanup_and_resumes_only_unfinished_closers():
+    calls: list[str] = []
+    state = {"allowed": False, "fail_once": True}
+    lifecycle = SessionLifecycleCoordinator()
+    lifecycle.add_check("safety", lambda: state["allowed"])
+    lifecycle.add_closer("first", lambda: calls.append("first") or True)
+
+    def second():
+        calls.append("second")
+        if state["fail_once"]:
+            state["fail_once"] = False
+            return False
+        return True
+
+    lifecycle.add_closer("second", second)
+    assert lifecycle.close().component == "safety"
+    assert calls == []
+    state["allowed"] = True
+    assert lifecycle.close().component == "second"
+    assert calls == ["first", "second"]
+    assert lifecycle.close().success
+    assert calls == ["first", "second", "second"]
+    assert lifecycle.close().success
+    assert calls == ["first", "second", "second"]
+
+
+def test_navigation_guard_is_composed_deduplicated_removable_and_prepared_once():
+    shell = ShellBridge(session_mode="product")
+    calls: list[str] = []
+
+    def guard():
+        calls.append("guard")
+        return True
+
+    remove = shell.add_navigation_guard(guard)
+    shell.add_navigation_guard(guard)
+    assert shell.navigate("files")
+    assert calls == ["guard"]
+    assert shell.prepare_navigation("settings")
+    assert shell.navigate_prepared("settings")
+    assert calls == ["guard", "guard"]
+    assert shell.prepare_navigation("workspace")
+    shell.add_navigation_guard(lambda: True)
+    assert not shell.navigate_prepared("workspace")
+    remove()
+    remove()
+    assert shell.navigate("home")
+    assert shell.currentPage == "home"
+
+
+def test_product_and_lab_roots_use_distinct_guarded_storage_leases(tmp_path):
+    local_app_data = _short_test_root(tmp_path, "roots") / "local-app-data"
+    local_app_data.mkdir()
+    product = resolve_persistent_data_root(local_app_data, profile="product")
+    lab = resolve_persistent_data_root(local_app_data, profile="lab")
+    assert product != lab
+    assert product.is_relative_to(local_app_data)
+    assert lab.is_relative_to(local_app_data)
+    assert product.name == "profile"
+    assert lab.name == "product-realuse04"
+
+
+def test_product_profile_composes_file_search_and_private_knowledge_with_separate_storage(tmp_path):
+    from domain.file_search import FileSearchAdapter
+    from domain.personal_knowledge_lab import create_persistent_knowledge_adapter
+    from domain.persistent_app_workspace import PersistentWorkspaceError
+    from domain.persistent_file_directories import PersistentFileDirectoryRegistry
+    from workspace_core_bridge import create_persistent_app_workspace_bridge
+
+    root = _short_test_root(tmp_path, "compose")
+    local_app_data = root / "local-app-data"
+    local_app_data.mkdir()
+    core = create_persistent_app_workspace_bridge(
+        REPOSITORY_ROOT, local_app_data_root=local_app_data, profile="product",
+    )
+    workspace_id = core.editor.selected_workspace_id
+    try:
+        registry = PersistentFileDirectoryRegistry(
+            core.tasks, core.tasks.store, isolated_root=core.isolated_root,
+            database_path=core.isolated_database_path,
+        )
+        core.register_resource_closer(registry.close)
+        file_search = FileSearchAdapter(
+            core.tasks, core.tasks.store, isolated_root=core.isolated_root,
+            database_path=core.isolated_database_path, directory_registry=registry,
+        )
+        core.register_resource_closer(file_search.close)
+        knowledge = create_persistent_knowledge_adapter(core, registry)
+        assert file_search.persistent_mode
+        assert file_search.directory_registry is registry
+        assert registry.tasks is core.tasks and registry.store is core.tasks.store
+        assert knowledge._directory_registry is registry
+        assert knowledge._database_path != core.isolated_database_path
+        assert knowledge._database_path.is_relative_to(core.isolated_root)
+        assert not knowledge._database_path.exists()
+        with pytest.raises(PersistentWorkspaceError):
+            create_persistent_app_workspace_bridge(
+                REPOSITORY_ROOT, local_app_data_root=local_app_data, profile="product",
+            )
+    finally:
+        core.close()
+    reopened = create_persistent_app_workspace_bridge(
+        REPOSITORY_ROOT, local_app_data_root=local_app_data, profile="product",
+    )
+    try:
+        assert reopened.editor.selected_workspace_id == workspace_id
+        assert len(reopened.editor.workspaces) == 1
+    finally:
+        reopened.close()
+
+
+def test_builtin_skill_registry_state_change_requires_one_use_confirmation(tmp_path):
+    from skill_catalog_bridge import SkillCatalogBridge
+
+    store = LocalStore(tmp_path / "workspace.sqlite3")
+    tasks = TaskService(store, 10)
+    bridge = SkillCatalogBridge(tasks.router.registry)
+    try:
+        assert len(bridge.items) == 9
+        assert bridge.connected
+        row = next(item for item in bridge.items if item["skill_id"] == "file.search")
+        assert row["route"] == "files"
+        store.set_skill_enabled("file.search", False)
+        prepared = bridge.prepareStateChange("file.search", True)
+        assert prepared["success"] and prepared["token"]
+        assert bridge.confirmStateChange(prepared["token"])
+        assert bool(store.get_skill("file.search")["enabled"])
+        assert not bridge.confirmStateChange(prepared["token"])
+        bridge.prepareStateChange("file.search", False)
+        assert bridge.prepareClose()
+    finally:
+        store.close()
+
+
+def test_clipboard_conversion_is_explicit_audited_and_never_logs_text(qapp, tmp_path):
+    class SyntheticClipboard:
+        def __init__(self):
+            self.text = "synthetic secret"
+            self.reads = 0
+
+        def read_snapshot(self):
+            self.reads += 1
+            return make_snapshot(self.text)
+
+        def write_if_unchanged(self, expected_digest, replacement):
+            if make_snapshot(self.text).digest != expected_digest:
+                raise ClipboardOperationError("changed", "changed")
+            self.text = replacement
+
+    store = LocalStore(tmp_path / "workspace.sqlite3")
+    tasks = TaskService(store, 10)
+    backend = SyntheticClipboard()
+    bridge = ClipboardReadBridge(lambda: backend, tasks=tasks)
+    try:
+        assert backend.reads == 0
+        result = bridge.readText()
+        assert result["success"] and backend.reads == 1
+        preview = bridge.previewTransform(result["snapshot_token"], ["uppercase"])
+        assert preview["success"] and preview["text"] == "SYNTHETIC SECRET"
+        task_id = str(preview["task_id"])
+        assert bridge.confirmTransformPreview(preview["preview_token"])
+        assert bridge._thread_pool.waitForDone(5_000)
+        qapp.processEvents()
+        assert backend.text == "SYNTHETIC SECRET"
+        assert store.get_task(task_id)["status"] == "completed"
+        recorded = repr([tuple(row) for row in store.task_events(task_id)]) + repr(
+            [tuple(row) for row in store.permission_audit(50)]
+        )
+        assert "synthetic secret" not in recorded
+        assert len(bridge.operationOptions) == 11
+        assert bridge.prepareClose()
+    finally:
+        bridge.close()
+        store.close()
+
+
+def test_migration_preview_cancel_and_source_change_are_zero_overwrite(tmp_path):
+    root = _short_test_root(tmp_path, "cancel")
+    source, _workspace_id = _make_v1_source(root / "selected-v1")
+    database = source / "super-brain.sqlite3"
+    before = _sha(database)
+    local_app_data = root / "local-app-data"
+    local_app_data.mkdir()
+    service = ProfileMigrationService(local_app_data, REPOSITORY_ROOT)
+    preview = service.preview(source)
+    assert "super-brain.sqlite3" in preview.artifact_names
+    assert service.cancel(preview.token)
+    assert _sha(database) == before
+    assert not (local_app_data / "ZhangdengV2" / "profile").exists()
+
+    stale = service.preview(source)
+    (source / "favorites.json").write_text("{}", encoding="utf-8")
+    result = service.confirm(stale.token, user_confirmed=True)
+    assert result["success"] is False
+    assert result["state"] == "failed"
+    assert _sha(database) == before
+    assert not (local_app_data / "ZhangdengV2" / "profile").exists()
+
+
+def test_migration_copies_verified_main_private_and_configuration_assets_then_reopens(tmp_path):
+    root = _short_test_root(tmp_path, "copy")
+    source, workspace_id = _make_v1_source(root / "selected-v1", with_private=True)
+    main_before = _sha(source / "super-brain.sqlite3")
+    private_path = source / "personal-knowledge.sqlite3"
+    private_before = _sha(private_path)
+    assert ShortcutPreferenceStore(source).save("Alt+J", "Escape")[0]
+    assert FavoritesStore(source).save([{"kind": "route", "target_id": "files", "label": "文件"}]).success
+    config_before = {name: _sha(source / name) for name in (
+        "ui-preferences.json", "config.ini", "personal-skill-templates.json",
+        "shortcuts.json", "favorites.json",
+    )}
+    local_app_data = root / "local-app-data"
+    local_app_data.mkdir()
+    service = ProfileMigrationService(local_app_data, REPOSITORY_ROOT)
+    preview = service.preview(source)
+    result = service.confirm(preview.token, user_confirmed=True)
+    if result["success"] is not True:
+        pytest.fail("migration failure context: " + repr({
+            key: result.get(key) for key in (
+            "failure_phase", "failure_kind", "failure_artifact", "failure_operation",
+            "failure_source_exists", "failure_parent_exists", "failure_path_length",
+            "failure_winerror", "failure_code",
+            )
+        }))
+    assert result["state"] == "migrated"
+    target = local_app_data / "ZhangdengV2" / "profile"
+    assert (target / "migration-backups" / "source-workspace.sqlite3").is_file()
+    assert (target / "migration-backups" / "source-personal-knowledge.sqlite3").is_file()
+    assert (target / "migration-backups" / "source-assets" / "ui-preferences.json").is_file()
+    assert (target / "migration-backups" / "source-assets" / "config.ini").is_file()
+    assert _sha(source / "super-brain.sqlite3") == main_before
+    assert _sha(private_path) == private_before
+    assert {name: _sha(source / name) for name in config_before} == config_before
+
+    from workspace_core_bridge import create_persistent_app_workspace_bridge
+    core = create_persistent_app_workspace_bridge(REPOSITORY_ROOT, local_app_data_root=local_app_data,
+                                                  profile="product")
+    try:
+        assert core.editor.selected_workspace_id == workspace_id
+        assert (target / "workspace.sqlite3").is_file()
+        ledger = core.tasks.store.connection.execute(
+            "SELECT COUNT(*) FROM v2_migration_ledger"
+        ).fetchone()[0]
+        assert ledger == 1
+        assert PreferenceStore(target).load().theme == "dark"
+        assert ShortcutPreferenceStore(target).load()[:2] == ("Alt+J", "Escape")
+        assert FavoritesStore(target).load().entries[0]["target_id"] == "files"
+    finally:
+        core.close()
+    migrated_private = PersonalKnowledgeService(
+        target / "workspace.sqlite3", target / "app-data" / "knowledge",
+    )
+    assert len(migrated_private.list_notes()) == 1
+    from domain.device_monitor_preferences import DeviceMonitorPreferenceStore
+    assert DeviceMonitorPreferenceStore(target).load().interval_seconds == 10
+    assert (target / "app-data" / "personal-skills" / "personal-skill-templates.json").is_file()
+
+
+def test_migration_failure_rolls_back_owned_stage_and_never_overwrites_existing_profile(tmp_path, monkeypatch):
+    root = _short_test_root(tmp_path, "rollback")
+    source, _workspace_id = _make_v1_source(root / "selected-v1")
+    local_app_data = root / "local-app-data"
+    local_app_data.mkdir()
+    service = ProfileMigrationService(local_app_data, REPOSITORY_ROOT)
+    preview = service.preview(source)
+    monkeypatch.setattr(service, "_migrate_and_verify_main", lambda *_args: (_ for _ in ()).throw(RuntimeError()))
+    result = service.confirm(preview.token, user_confirmed=True)
+    assert result["success"] is False
+    assert result["state"] == "failed"
+    parent = local_app_data / "ZhangdengV2"
+    assert not (parent / ".profile-migration.lock").exists()
+    assert not any(item.name.startswith(".p-") for item in parent.iterdir())
+    assert not (parent / "profile").exists()
+
+    target = parent / "profile"
+    target.mkdir()
+    sentinel = target / "owned-by-user.txt"
+    sentinel.write_text("preserve", encoding="utf-8")
+    with pytest.raises(MigrationError, match="already exists|已存在"):
+        service.preview(source)
+    assert sentinel.read_text(encoding="utf-8") == "preserve"
+
+
+@pytest.fixture(scope="module")
+def qapp():
+    from PySide6.QtGui import QGuiApplication
+
+    assert os.environ.get("QT_QPA_PLATFORM") == "offscreen"
+    return QGuiApplication.instance() or QGuiApplication(["final-batch01-tests"])

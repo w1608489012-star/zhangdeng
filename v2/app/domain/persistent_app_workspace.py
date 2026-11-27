@@ -24,6 +24,10 @@ DATABASE_NAME = "workspace.sqlite3"
 LOCK_NAME = "session.lock"
 META_TABLE = "v2_product_realuse04_meta"
 META_SCHEMA_VERSION = 1
+PRODUCT_PROFILE_LAYOUT = {
+    "lab": (PRODUCT_DIRECTORY, MODE_DIRECTORY, META_TABLE, META_SCHEMA_VERSION),
+    "product": ("ZhangdengV2", "profile", "v2_product_profile_meta", 1),
+}
 WORKSPACE_NAME = "本机应用工作空间"
 WORKSPACE_DESCRIPTION = "由掌灯 V2 独立持久化实验模式管理；启动目标仍须重新核验并逐次确认。"
 
@@ -176,8 +180,12 @@ def _verify_write_access(root: Path) -> None:
         raise PersistentWorkspaceError("持久化目录无法完成受控写入核验；已拒绝打开。") from exc
 
 
-def resolve_persistent_data_root(local_app_data_root: str | Path | None = None) -> Path:
-    """Resolve the one permitted V2 data root; an injected parent is test-only."""
+def resolve_persistent_data_root(
+    local_app_data_root: str | Path | None = None, *, profile: str = "lab",
+) -> Path:
+    """Resolve a guarded V2 data root; injected parents are test-only."""
+    if profile not in PRODUCT_PROFILE_LAYOUT:
+        raise PersistentWorkspaceError("持久化数据类型不受支持；已拒绝打开。")
     raw = local_app_data_root if local_app_data_root is not None else os.environ.get("LOCALAPPDATA")
     if not raw:
         raise PersistentWorkspaceError("Windows 本地应用数据位置不可用；未创建持久化数据。")
@@ -189,8 +197,11 @@ def resolve_persistent_data_root(local_app_data_root: str | Path | None = None) 
         raise PersistentWorkspaceError("本地应用数据位置不是目录；已拒绝。")
     if not base.exists():
         raise PersistentWorkspaceError("本地应用数据位置不存在；不会自行创建用户配置根目录。")
-    product = base / PRODUCT_DIRECTORY
-    mode = product / MODE_DIRECTORY
+    product_name, mode_name, _meta_table, _schema_version = PRODUCT_PROFILE_LAYOUT[profile]
+    product = base / product_name
+    if profile == "product" and (product / ".profile-migration.lock").exists():
+        raise PersistentWorkspaceError("本地资料迁移正在进行；产品数据库保持关闭。")
+    mode = product / mode_name
     for directory in (product, mode):
         if directory.exists() and not directory.is_dir():
             raise PersistentWorkspaceError("持久化目录路径已被非目录占用；已拒绝。")
@@ -205,7 +216,11 @@ def resolve_persistent_data_root(local_app_data_root: str | Path | None = None) 
 class PersistentDataLease:
     """Single-process owner; close releases the lock but retains all data files."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, *, profile: str = "lab"):
+        if profile not in PRODUCT_PROFILE_LAYOUT:
+            raise PersistentWorkspaceError("持久化数据类型不受支持；已拒绝打开。")
+        self.profile = profile
+        _product_name, _mode_name, self.meta_table, self.meta_schema_version = PRODUCT_PROFILE_LAYOUT[profile]
         self.root = root
         self.database_path = root / DATABASE_NAME
         self.lock_path = root / LOCK_NAME
@@ -255,19 +270,19 @@ class PersistentDataLease:
                 checks = [str(row[0]) for row in connection.execute("PRAGMA quick_check").fetchall()]
                 version = int(connection.execute("PRAGMA user_version").fetchone()[0])
                 meta = connection.execute(
-                    "SELECT name FROM sqlite_master WHERE type='table' AND name=?", (META_TABLE,),
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name=?", (self.meta_table,),
                 ).fetchone()
                 if meta is None:
                     raise PersistentWorkspaceError(
                         "现有数据库没有本模式的身份标记；原数据保持不变并拒绝接管。"
                     )
-                columns = [str(row[1]) for row in connection.execute(f"PRAGMA table_info({META_TABLE})")]
+                columns = [str(row[1]) for row in connection.execute(f"PRAGMA table_info({self.meta_table})")]
                 if columns != ["schema_version", "workspace_id"]:
                     raise PersistentWorkspaceError("持久化模式标记结构不受支持；原数据保持不变。")
                 markers = connection.execute(
-                    f"SELECT schema_version, workspace_id FROM {META_TABLE} LIMIT 2"
+                    f"SELECT schema_version, workspace_id FROM {self.meta_table} LIMIT 2"
                 ).fetchall()
-                if (len(markers) != 1 or int(markers[0][0]) != META_SCHEMA_VERSION
+                if (len(markers) != 1 or int(markers[0][0]) != self.meta_schema_version
                         or not str(markers[0][1])):
                     raise PersistentWorkspaceError("持久化模式标记缺失或版本不受支持；原数据保持不变。")
                 workspace = connection.execute(
@@ -304,7 +319,7 @@ class PersistentDataLease:
                 checks = [str(row[0]) for row in connection.execute("PRAGMA quick_check").fetchall()]
                 version = int(connection.execute("PRAGMA user_version").fetchone()[0])
                 marker = connection.execute(
-                    f"SELECT schema_version, workspace_id FROM {META_TABLE} LIMIT 2"
+                    f"SELECT schema_version, workspace_id FROM {self.meta_table} LIMIT 2"
                 ).fetchall()
                 workspaces = connection.execute(
                     "SELECT workspace_id FROM workspaces WHERE workspace_id=? LIMIT 2",
@@ -319,7 +334,7 @@ class PersistentDataLease:
         from super_brain.storage import SCHEMA_VERSION
         if (checks != ["ok"] or version != int(SCHEMA_VERSION)
                 or len(marker) != 1
-                or int(marker[0][0]) != META_SCHEMA_VERSION
+                or int(marker[0][0]) != self.meta_schema_version
                 or str(marker[0][1]) != str(expected_workspace_id)
                 or len(workspaces) != 1):
             raise PersistentWorkspaceError(

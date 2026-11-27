@@ -65,6 +65,10 @@ Item {
         return typeof shell !== "undefined" && shell ? shell.modeNotice : "当前会话状态尚未连接。"
     }
 
+    function isProductSession() {
+        return typeof shell !== "undefined" && shell && shell.sessionMode === "product"
+    }
+
     function workspaceStatus() {
         const currentShell = typeof shell !== "undefined" ? shell : null
         const currentWorkspace = typeof workspaceCore !== "undefined" ? workspaceCore : null
@@ -116,6 +120,8 @@ Item {
 
     function applicationStatus() {
         const connected = typeof appCatalog !== "undefined" && appCatalog && appCatalog.enabled
+        const selectedApps = typeof workspaceUserApplication !== "undefined"
+            && workspaceUserApplication && workspaceUserApplication.enabled
         const sessionMode = typeof shell !== "undefined" && shell ? shell.sessionMode : ""
         if (sessionMode === "isolated_applab" && connected)
             return "当前合成应用登记实验已接入；不启动应用"
@@ -123,6 +129,8 @@ Item {
             return "当前为隔离演练模式；不启动真实应用"
         if (connected)
             return "应用登记服务已接入；程序启动仍需独立操作与权限核验"
+        if (sessionMode === "product" && selectedApps)
+            return "本机应用登记与工作空间执行已接入；目标每次按身份、授权和确认复核"
         return "当前会话尚未接入应用登记"
     }
 
@@ -646,9 +654,11 @@ Item {
                         SettingsRow {
                             objectName: "settingsWorkspaceStatus"
                             title: "工作空间列表与保存"
-                            description: typeof shell !== "undefined" && shell && shell.sessionMode === "demo"
-                                ? "默认演示数据保存在内存中，不会提交到正式配置。"
-                                : "本次隔离实验可能写入临时工作空间数据库；关闭应用后清理。"
+                            description: root.isProductSession()
+                                ? "工作空间保存在掌灯 V2 专属本机数据库；启动仍需独立预览和逐次确认。"
+                                : (typeof shell !== "undefined" && shell && shell.sessionMode === "demo"
+                                    ? "默认演示数据保存在内存中，不会提交到本机配置。"
+                                    : "本次隔离实验可能写入临时工作空间数据库；关闭应用后清理。")
                             statusText: root.workspaceStatus()
                             statusColor: typeof workspaceCore !== "undefined" && workspaceCore && workspaceCore.enabled
                                 && !(typeof shell !== "undefined" && shell && shell.sessionMode === "demo")
@@ -737,8 +747,9 @@ Item {
                         }
                         SettingsRow {
                             title: "程序启动与文件修改"
-                            description: "本批次没有实际启动或文件修改入口。"
-                            statusText: "真实执行未开放"
+                            description: "应用启动需要身份核验、对应授权与本次确认；文件重命名继续锁定。"
+                            statusText: root.isProductSession()
+                                ? "按需启动需确认 · 文件写入仍锁定" : "真实执行未开放"
                             statusColor: Theme.Palette.textSubtle
                         }
                         SettingsRow {
@@ -794,7 +805,9 @@ Item {
                         }
                         SettingsRow {
                             title: "偏好保存"
-                            description: "保存到 %LOCALAPPDATA%\\ZhangdengV2-Lab\\preferences.json；仅含版本号、主题和内容密度。演示、文件与计划模式共用界面偏好，业务数据仍彼此隔离。"
+                            description: root.isProductSession()
+                                ? "界面偏好保存在 V2 专属本机资料区；只含主题、密度与应用内快捷键。"
+                                : "隔离实验界面偏好保存在 V2 实验资料区；只含主题、密度与应用内快捷键。"
                             statusText: root.preferenceService ? root.preferenceService.diskStatus : "偏好服务未连接"
                             statusColor: Theme.Palette.infoText
                         }
@@ -809,6 +822,13 @@ Item {
                             description: "本设置中心没有日志导出或清理入口。"
                             statusText: "尚未接入"
                             statusColor: Theme.Palette.textSubtle
+                        }
+                        SettingsRow {
+                            objectName: "settingsMigrationStatus"
+                            title: "导入旧版本地资料"
+                            description: "迁移须在首次正常启动前执行。离线迁移助手只处理经你明确选择目录中的固定数据清单，会先预览、保留数据库备份并验证新副本；不会删除或修改来源。"
+                            statusText: "需用户显式选择来源并二次确认"
+                            statusColor: Theme.Palette.infoText
                         }
                     }
                 }

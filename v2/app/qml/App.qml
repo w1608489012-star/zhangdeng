@@ -18,6 +18,7 @@ ApplicationWindow {
     font.family: "Microsoft YaHei"
     property var focusBeforeCommandPalette: null
     property bool closeAuthorizedByLab: false
+    property string shutdownStatus: ""
     property var executionLabBridge: (typeof appExecution !== "undefined" && appExecution !== null) ? appExecution : null
     property var launchPreviewBridge: (typeof appLaunchPreview !== "undefined" && appLaunchPreview !== null) ? appLaunchPreview : null
     property var windowSwitchBridge: (typeof windowSwitchLab !== "undefined" && windowSwitchLab !== null) ? windowSwitchLab : null
@@ -258,6 +259,10 @@ ApplicationWindow {
             allowed = workflowBridge.prepareClose() && allowed
         if (automationBridge && automationBridge.enabled)
             allowed = automationBridge.prepareClose() && allowed
+        if (clipboardReader && clipboardReader.prepareClose)
+            allowed = clipboardReader.prepareClose() && allowed
+        if (skillCatalog && skillCatalog.connected)
+            allowed = skillCatalog.prepareClose() && allowed
         if (!allowed && automationBridge && automationBridge.scheduleMode)
             automationBridge.resumeScheduleListener()
         return allowed
@@ -1129,6 +1134,16 @@ ApplicationWindow {
             TopBar {
                 Layout.fillWidth: true
                 onOpenSearch: window.openCommandPalette()
+            }
+            StatusNotice {
+                objectName: "shutdownResourceNotice"
+                visible: window.shutdownStatus.length > 0
+                Layout.fillWidth: true
+                Layout.leftMargin: 12
+                Layout.rightMargin: 12
+                Layout.topMargin: 8
+                warning: true
+                text: window.shutdownStatus
             }
             Loader {
                 id: pageLoader
