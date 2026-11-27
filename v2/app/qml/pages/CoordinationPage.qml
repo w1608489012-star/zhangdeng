@@ -55,6 +55,63 @@ Item {
     }
     function insightLastError() { return hasScenarioInsight() ? String(scenarioInsight.lastError || "") : "" }
 
+    onWidthChanged: dismissScenarioTargetPopup()
+    onHeightChanged: dismissScenarioTargetPopup()
+
+    function dismissScenarioTargetPopup() {
+        const popup = scenarioTarget.popup
+        if (popup && popup.visible)
+            popup.close()
+    }
+
+    function positionScenarioTargetPopup() {
+        const popup = scenarioTarget.popup
+        if (!popup)
+            return
+        if (!popup.parent && Overlay.overlay)
+            popup.parent = Overlay.overlay
+        const popupHost = popup.parent
+        if (!popupHost || popupHost.width <= 0 || popupHost.height <= 0)
+            return
+
+        const margin = 8
+        const maxWidth = Math.max(0, popupHost.width - margin * 2)
+        if (maxWidth <= 0)
+            return
+
+        const targetTop = scenarioTarget.mapToItem(popupHost, 0, 0)
+        const targetBottom = scenarioTarget.mapToItem(popupHost, 0, scenarioTarget.height)
+        const popupWidth = Math.min(Math.max(120, scenarioTarget.width), maxWidth)
+        popup.width = popupWidth
+
+        const clampedTopY = Math.max(margin, Math.min(targetTop.y, popupHost.height - margin))
+        const clampedBottomY = Math.max(margin, Math.min(targetBottom.y, popupHost.height - margin))
+        const availableBelow = Math.max(0, popupHost.height - clampedBottomY - margin)
+        const availableAbove = Math.max(0, clampedTopY - margin)
+
+        const listItem = popup.contentItem
+        const paddingY = (popup.topPadding || 0) + (popup.bottomPadding || 0)
+        const rawContentHeight = (listItem && typeof listItem.contentHeight === "number"
+                                  && listItem.contentHeight > 0)
+            ? listItem.contentHeight + paddingY
+            : popup.implicitHeight
+        const contentHeight = rawContentHeight > 0 ? rawContentHeight : 40
+        const desiredHeight = Math.min(Math.max(contentHeight, 40), 320)
+        const showBelow = availableBelow >= desiredHeight || availableBelow >= availableAbove
+        const available = showBelow ? availableBelow : availableAbove
+        const popupHeight = Math.min(desiredHeight, available)
+        if (popupHeight <= 0)
+            return
+
+        popup.height = popupHeight
+        const rawY = showBelow ? clampedBottomY : clampedTopY - popupHeight
+        const maxY = Math.max(margin, popupHost.height - popupHeight - margin)
+        popup.y = Math.max(margin, Math.min(rawY, maxY))
+
+        const maxX = Math.max(margin, popupHost.width - popupWidth - margin)
+        popup.x = Math.max(margin, Math.min(targetTop.x, maxX))
+    }
+
     function markDraftDirty(value) {
         if (hasScenarioInsight())
             scenarioInsight.setDraftDirty(value)
@@ -331,6 +388,7 @@ Item {
     property var pendingDeleteCard: null
 
     ScrollView {
+        id: coordinationScroll
         objectName: "coordinationPageScroll"
         anchors.fill: parent
         clip: true
@@ -584,7 +642,19 @@ Item {
                     Label { text: "入口目标"; color: Theme.Palette.textMuted }
                     RowLayout {
                         Layout.fillWidth: true
-                        ComboBox { id: scenarioTarget; objectName: "scenarioTargetSelector"; Layout.fillWidth: true; model: root.insightTargets(); textRole: "label"; enabled: root.scenarioServiceEnabled() }
+                        ComboBox {
+                            id: scenarioTarget
+                            objectName: "scenarioTargetSelector"
+                            Layout.fillWidth: true
+                            model: root.insightTargets()
+                            textRole: "label"
+                            enabled: root.scenarioServiceEnabled()
+                            Component.onCompleted: {
+                                popup.objectName = "scenarioTargetPopup"
+                                if (Overlay.overlay)
+                                    popup.parent = Overlay.overlay
+                            }
+                        }
                         Button { objectName: "addScenarioTarget"; text: "添加入口"; enabled: root.scenarioServiceEnabled(); onClicked: root.addTarget() }
                     }
                     Repeater {
@@ -611,6 +681,26 @@ Item {
             }
             Item { Layout.preferredHeight: 16 }
         }
+    }
+
+    Connections {
+        target: scenarioTarget.popup
+        function onAboutToShow() { root.positionScenarioTargetPopup() }
+        function onOpened() { Qt.callLater(root.positionScenarioTargetPopup) }
+    }
+
+    Connections {
+        target: coordinationScroll.contentItem
+        ignoreUnknownSignals: true
+        function onContentYChanged() { root.dismissScenarioTargetPopup() }
+        function onContentXChanged() { root.dismissScenarioTargetPopup() }
+    }
+
+    Connections {
+        target: scenarioTarget.popup ? scenarioTarget.popup.parent : null
+        ignoreUnknownSignals: true
+        function onWidthChanged() { root.dismissScenarioTargetPopup() }
+        function onHeightChanged() { root.dismissScenarioTargetPopup() }
     }
 
     function recommendationFor(scenario_id) {

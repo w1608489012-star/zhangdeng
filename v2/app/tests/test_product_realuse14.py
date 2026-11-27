@@ -235,7 +235,7 @@ def test_local_insight_matches_independent_sqlite_facts_and_is_bounded(tmp_path)
         store.close()
 
 
-def test_main_wires_services_only_for_persistent_session_and_page_has_live_controls():
+def test_main_wires_services_only_for_persistent_session_and_page_has_live_controls(tmp_path):
     root = Path(__file__).resolve().parents[1]
     main = (root / "main.py").read_text(encoding="utf-8")
     page = (root / "qml" / "pages" / "CoordinationPage.qml").read_text(encoding="utf-8")
@@ -256,24 +256,295 @@ def test_main_wires_services_only_for_persistent_session_and_page_has_live_contr
 
     assert os.environ.get("QT_QPA_PLATFORM") == "offscreen"
     assert os.environ.get("QT_QUICK_BACKEND") == "software"
-    from PySide6.QtCore import QObject, QUrl
+    import time
+    from unittest.mock import patch
+    from PySide6.QtCore import QMetaObject, QObject, QPointF, QUrl
     from PySide6.QtGui import QGuiApplication
-    from PySide6.QtQml import QQmlApplicationEngine
+    from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent
     from PySide6.QtQuickControls2 import QQuickStyle
+    from PySide6.QtTest import QTest
+    from command_nav_bridge import CommandNavigationBridge
+    from domain.file_rename_preview import FileRenamePreviewAdapter
+    from domain.file_search import FileSearchAdapter
+    from domain.scenario_insight_lab import ScenarioInsightLabAdapter
+    from file_rename_preview_bridge import FileRenamePreviewBridge
+    from file_search_bridge import FileSearchBridge
+    from file_task_history_bridge import FileTaskHistoryBridge
+    from plan_preview_bridge import PlanPreviewBridge
     from scenario_insight_bridge import ScenarioInsightBridge
+    from shell_bridge import ShellBridge
+    from workspace_core_bridge import create_isolated_bridge
+    from workspace_history_bridge import WorkspaceHistoryBridge
 
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication.instance() or QGuiApplication([])
+    store, core, workflows, automation, data_dir = _services(tmp_path)
+    adapter = ScenarioInsightLabAdapter(
+        core, data_dir=data_dir, persistent_session=True,
+        workflow_service=workflows, automation_service=automation,
+        now=lambda: NOW,
+    )
     engine = QQmlApplicationEngine()
-    bridge = ScenarioInsightBridge(None)
+    bridge = ScenarioInsightBridge(adapter, parent=engine)
+    window = None
+    popup = None
+    app_engine = None
+    app_window = None
+    file_core = None
+    file_search = None
+    rename_adapter = None
+    search_bridge = None
+    rename_bridge = None
+    unrelated_rename_bridge = None
     engine.rootContext().setContextProperty("scenarioInsight", bridge)
     engine.addImportPath(str(root / "qml"))
-    page_path = root / "qml" / "pages" / "CoordinationPage.qml"
-    engine.load(QUrl.fromLocalFile(str(page_path)))
-    assert engine.rootObjects(), "真实候选 CoordinationPage.qml 必须可加载"
-    page_object = engine.rootObjects()[0]
-    assert page_object.objectName() == "coordinationInsightsPage"
-    assert page_object.findChild(QObject, "scenarioDraftName") is not None
-    assert bridge.enabled is False
-    engine.deleteLater()
-    app.processEvents()
+    component = QQmlComponent(engine)
+    source = '''
+import QtQuick
+import QtQuick.Controls
+ApplicationWindow {
+    visible: true
+    width: 1366
+    height: 768
+    Loader {
+        anchors.fill: parent
+        source: "pages/CoordinationPage.qml"
+    }
+}
+'''
+    component.setData(
+        source.encode("utf-8"),
+        QUrl.fromLocalFile(str(root / "qml" / "TestHarness.qml")),
+    )
+    try:
+        window = component.create()
+        assert window is not None, (
+            "真实候选 CoordinationPage.qml 必须可加载；"
+            f"QML errors: {[error.toString() for error in component.errors()]}"
+        )
+        app.processEvents()
+        page_object = window.findChild(QObject, "coordinationInsightsPage")
+        assert page_object is not None
+        assert page_object.findChild(QObject, "scenarioDraftName") is not None
+        assert bridge.enabled is True
+        assert page_object.selectSection("scenario-editor")
+        page_object.beginNewScenario()
+        app.processEvents()
+        selector = page_object.findChild(QObject, "scenarioTargetSelector")
+        assert selector is not None and bool(selector.property("enabled"))
+        popup = window.findChild(QObject, "scenarioTargetPopup")
+        assert popup is not None
+        scroll = page_object.findChild(QObject, "coordinationPageScroll")
+        flick = scroll.property("contentItem") if scroll is not None else None
+        assert flick is not None
+
+        def open_and_check_popup(width: int, height: int, *, scroll_y: float | None = None,
+                                 require_attached: bool = True):
+            if bool(popup.property("visible")):
+                popup.close()
+                app.processEvents()
+            window.resize(width, height)
+            app.processEvents()
+            QTest.qWait(25)
+            if scroll_y is not None:
+                flick.setProperty("contentY", float(scroll_y))
+                app.processEvents()
+                QTest.qWait(20)
+            assert QMetaObject.invokeMethod(popup, "open")
+            app.processEvents()
+            app.processEvents()
+            QTest.qWait(40)
+            assert bool(popup.property("visible")) is True
+            popup_parent = popup.property("parent")
+            assert popup_parent is not None
+            host_w = float(popup_parent.property("width"))
+            host_h = float(popup_parent.property("height"))
+            px = float(popup.property("x"))
+            py = float(popup.property("y"))
+            pw = float(popup.property("width"))
+            ph = float(popup.property("height"))
+            assert px >= 8 - 0.5 and px + pw <= host_w - 8 + 0.5, (
+                f"popup horizontal overflow at {width}x{height}: x={px}, width={pw}, hostWidth={host_w}"
+            )
+            assert py >= 8 - 0.5 and py + ph <= host_h - 8 + 0.5, (
+                f"popup vertical overflow at {width}x{height}: y={py}, height={ph}, hostHeight={host_h}"
+            )
+            target_top = selector.mapToItem(popup_parent, QPointF(0, 0)).y()
+            target_bottom = selector.mapToItem(popup_parent, QPointF(0, selector.height())).y()
+            if require_attached:
+                assert min(abs(py - target_bottom), abs((py + ph) - target_top)) <= 3, (
+                    f"scenario target popup is detached at {width}x{height}: "
+                    f"popup=({py},{py + ph}), selector=({target_top},{target_bottom})"
+                )
+            return px, py, pw, ph
+
+        # 1366x768 & 900x650: content-driven height (>160, <=320) and bounds
+        _px1, _py1, _pw1, ph_1366 = open_and_check_popup(1366, 768, scroll_y=0.0)
+        assert 160 < ph_1366 <= 320, f"expected content-driven height in (160, 320], got {ph_1366}"
+        _px2, _py2, _pw2, ph_900 = open_and_check_popup(900, 650, scroll_y=0.0)
+        assert 160 < ph_900 <= 320, f"expected content-driven height in (160, 320], got {ph_900}"
+
+        # Scroll while open dismisses stale popup; re-open at scrolled position stays attached & bounded
+        flick.setProperty("contentY", 120.0)
+        app.processEvents()
+        QTest.qWait(25)
+        assert bool(popup.property("visible")) is False, "scrolling must dismiss open overlay popup"
+        open_and_check_popup(900, 650, scroll_y=120.0)
+
+        # Window resize while open dismisses stale popup; re-open at new size stays attached & bounded
+        window.resize(1366, 768)
+        app.processEvents()
+        QTest.qWait(25)
+        assert bool(popup.property("visible")) is False, "resizing window must dismiss open overlay popup"
+        open_and_check_popup(1366, 768, scroll_y=0.0)
+
+        # Edge positions: compact height & selector scrolled past top edge remain clamped inside host
+        open_and_check_popup(900, 520, scroll_y=0.0)
+        open_and_check_popup(900, 520, scroll_y=600.0, require_attached=False)
+        popup.close()
+        app.processEvents()
+
+        # Real composed navigation guards: real ScenarioInsightBridge + real isolated FileRenamePreviewAdapter + App.qml dialog
+        file_core = create_isolated_bridge(REPOSITORY_ROOT, include_file_fixture=True)
+        file_search = FileSearchAdapter(
+            file_core.tasks, file_core.tasks.store,
+            isolated_root=file_core.isolated_root,
+            database_path=file_core.isolated_database_path,
+        )
+        rename_adapter = FileRenamePreviewAdapter(
+            file_core.tasks, file_core.tasks.store, file_search,
+            isolated_root=file_core.isolated_root,
+        )
+        shell = ShellBridge("isolated_persistent_app_workspace")
+        shell.add_navigation_guard(
+            lambda: not (shell.currentPage == "coordination" and bridge.dirty)
+        )
+        search_bridge = FileSearchBridge(file_search, shell)
+        rename_bridge = FileRenamePreviewBridge(rename_adapter, search_bridge, shell)
+        blocked = []
+        shell.navigationBlocked.connect(lambda source, target: blocked.append((source, target)))
+
+        app_engine = QQmlApplicationEngine()
+        command_nav = CommandNavigationBridge(workspace_core=file_core, shell=shell)
+        plan_preview = PlanPreviewBridge()
+        workspace_history = WorkspaceHistoryBridge()
+        file_history = FileTaskHistoryBridge(None)
+        app_engine._retained_context_objects = (
+            shell, file_core, command_nav, plan_preview, workspace_history,
+            bridge, search_bridge, rename_bridge, file_history,
+        )
+        ctx = app_engine.rootContext()
+        ctx.setContextProperty("shell", shell)
+        ctx.setContextProperty("workspaceCore", file_core)
+        ctx.setContextProperty("commandNav", command_nav)
+        ctx.setContextProperty("planPreview", plan_preview)
+        ctx.setContextProperty("workspaceHistory", workspace_history)
+        ctx.setContextProperty("scenarioInsight", bridge)
+        ctx.setContextProperty("fileSearch", search_bridge)
+        ctx.setContextProperty("fileRenamePreview", rename_bridge)
+        ctx.setContextProperty("fileTaskHistory", file_history)
+        app_engine.addImportPath(str(root / "qml"))
+        app_engine.load(QUrl.fromLocalFile(str(root / "qml" / "App.qml")))
+        assert app_engine.rootObjects(), "App.qml must load for navigation guard dialog verification"
+        app_window = app_engine.rootObjects()[0]
+        app_window.show()
+        app.processEvents()
+        QTest.qWait(30)
+
+        # 1) Scenario dirty blocks leaving coordination & opens real App.qml dialog
+        assert shell.navigate("coordination") is True
+        app.processEvents()
+        bridge.setDraftDirty(True)
+        assert shell.navigate("home") is False
+        assert shell.currentPage == "coordination"
+        assert blocked[-1] == ("coordination", "home")
+        app.processEvents()
+        QTest.qWait(25)
+        dialog = app_window.findChild(QObject, "coordinationDraftNavigationDialog")
+        assert dialog is not None and bool(dialog.property("visible")) is True
+        continue_btn = app_window.findChild(QObject, "continueScenarioEditing")
+        assert continue_btn is not None
+        assert QMetaObject.invokeMethod(continue_btn, "click")
+        app.processEvents()
+        assert bool(dialog.property("visible")) is False
+        assert shell.currentPage == "coordination" and bridge.dirty is True
+
+        # Confirm discard in dialog completes legal navigation to home
+        assert shell.navigate("home") is False
+        app.processEvents()
+        QTest.qWait(25)
+        assert bool(dialog.property("visible")) is True
+        discard_btn = app_window.findChild(QObject, "discardScenarioDraftAndContinue")
+        assert discard_btn is not None
+        assert QMetaObject.invokeMethod(discard_btn, "click")
+        app.processEvents()
+        QTest.qWait(35)
+        assert bridge.dirty is False
+        assert shell.currentPage == "home"
+
+        # 2) File page blocking state blocks leaving files & keeps UNKNOWN/unresolved safety intact
+        rename_dir = next(
+            row for row in file_search._directories
+            if Path(row.canonical_path).name == "rename-preview"
+        )
+        assert file_search.select_directory(rename_dir.selection_index)
+        assert file_search.start_search()
+        deadline = time.monotonic() + 10
+        while file_search.busy and time.monotonic() < deadline:
+            file_search.poll()
+            time.sleep(0.005)
+        file_search.poll()
+        assert not file_search.busy
+        alpha_key = next(
+            row["selection_key"] for row in file_search.results if row["name"] == "alpha.txt"
+        )
+        assert file_search.toggle_result_selection(alpha_key, True)
+        assert shell.navigate("files") is True
+        assert rename_adapter.generate_preview() is True
+        assert rename_bridge.hasCurrentPlan is True
+
+        unrelated_shell = ShellBridge("isolated_persistent_app_workspace")
+        unrelated_rename_bridge = FileRenamePreviewBridge(rename_adapter, search_bridge, unrelated_shell)
+        with patch.object(file_core.tasks, "cancel_file_plan", return_value=None):
+            # 3) Unrelated page (home -> settings) must NOT be blocked by file guard
+            assert unrelated_shell.currentPage == "home"
+            assert unrelated_shell.navigate("settings") is True
+            assert unrelated_shell.currentPage == "settings"
+            # 2b) Leaving files page MUST be blocked when cancellation cannot be verified
+            assert shell.navigate("home") is False
+            assert shell.currentPage == "files"
+            assert blocked[-1] == ("files", "home")
+            assert rename_bridge.lifecycle == "unknown"
+            assert rename_adapter.has_unresolved_plan is True
+
+        # 4) Legal navigation on files cancels preview cleanly and transitions to home
+        assert shell.navigate("home") is True
+        assert shell.currentPage == "home"
+        assert rename_bridge.lifecycle == "cancelled"
+        assert rename_bridge.cancellationVerified is True
+    finally:
+        if popup is not None and bool(popup.property("visible")):
+            popup.close()
+        if window is not None:
+            window.close()
+        if app_window is not None:
+            app_window.close()
+        if unrelated_rename_bridge is not None:
+            unrelated_rename_bridge.shutdown()
+        if rename_bridge is not None:
+            rename_bridge.shutdown()
+        if search_bridge is not None:
+            search_bridge.shutdown()
+        if rename_adapter is not None:
+            rename_adapter.close()
+        if file_search is not None:
+            file_search.close()
+        if file_core is not None:
+            file_core.close()
+        if app_engine is not None:
+            app_engine.deleteLater()
+        engine.deleteLater()
+        adapter.close()
+        automation.release_worker_after_shutdown()
+        store.close()
+        app.processEvents()
