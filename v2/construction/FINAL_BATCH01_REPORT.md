@@ -5,11 +5,13 @@
 - 分支：`v2-final-batch01`
 - 父提交：`8b64d414bd8bf9e124df98cc44cd75b553e0ad2b`
 - 父 Tree：`2f6548b47055e3d5585b16cf6e8743df72738368`
+- 产品施工提交：`003136908c278dae2bf873d30935d00578296b34`
+- 产品施工 Tree：`9ba05313da7aa571f8fc26e277cae44f9159fa23`
 - 已验收产品源码锚点：`ec559e8a7366e84de56606fe5c5b742ae4405585`
 - 工作目录：`D:\codex\zhangdeng-final-batch01`
 - 运行证据归档：`D:\codex\handoff\final-batch01-evidence-20261127`
 
-本批使用原生 Git 工作树。报告提交后，最终 Commit、Tree、Parent 和可恢复 Bundle 身份以本地交付回执为准。未推送 GitHub、未合并、未发布。V1/main 未修改。
+本批使用原生 Git 工作树。上列产品施工提交包含功能、测试、清单和本报告初稿；随后仅对本报告补录该产品提交身份。最终报告提交、Tree、Parent 和可恢复 Bundle 身份以本地交付回执为准。未推送 GitHub、未合并、未发布。V1/main 未修改。
 
 ## 总体结论
 
@@ -85,4 +87,4 @@
 
 ## 回退锚点
 
-产品源码回退锚点为已验收源码提交 `ec559e8a7366e84de56606fe5c5b742ae4405585`。新分支从归档 HEAD `8b64d414bd8bf9e124df98cc44cd75b553e0ad2b` 创建；本批提交仅位于 `v2-final-batch01`。恢复时应检出该父提交，而非覆盖或改写 Batch 00 历史。最终本地 Commit/Tree 与 Bundle 校验信息在交付回执记录。
+产品源码回退锚点为已验收源码提交 `ec559e8a7366e84de56606fe5c5b742ae4405585`。产品施工提交 `003136908c278dae2bf873d30935d00578296b34`（Tree `9ba05313da7aa571f8fc26e277cae44f9159fa23`）的直接父提交为归档 HEAD `8b64d414bd8bf9e124df98cc44cd75b553e0ad2b`。最终报告提交只补录此身份；本批历史仅位于 `v2-final-batch01`。恢复时应检出父提交，而非覆盖或改写 Batch 00 历史。最终报告提交/Tree 与 Bundle 校验信息在交付回执记录。
