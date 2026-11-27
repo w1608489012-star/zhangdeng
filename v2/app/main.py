@@ -205,6 +205,14 @@ def install_workflow_navigation_guard(shell, workflow_bridge) -> None:
     shell.add_navigation_guard(allow_navigation)
 
 
+def install_scenario_navigation_guard(shell, scenario_bridge):
+    """Apply the actual scenario-draft state to every ShellBridge route."""
+    def allow_navigation() -> bool:
+        return not (shell.currentPage == "coordination" and scenario_bridge.dirty)
+
+    return shell.add_navigation_guard(allow_navigation)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="掌灯 V2 Qt Quick shell", add_help=False)
     parser.add_argument(
@@ -427,6 +435,7 @@ def main() -> int:
     clipboard_reader = ClipboardReadBridge(tasks=workspace_core.tasks)
     skill_catalog = SkillCatalogBridge(
         workspace_core.tasks.router.registry if workspace_core.tasks is not None else None,
+        tasks=workspace_core.tasks, shell=bridge,
     )
     bridge.add_navigation_guard(
         lambda: not (
@@ -617,9 +626,7 @@ def main() -> int:
             raise
     from scenario_insight_bridge import ScenarioInsightBridge
     scenario_insight = ScenarioInsightBridge(scenario_insight_adapter)
-    bridge.add_navigation_guard(
-        lambda: not (bridge.currentPage == "coordination" and scenario_insight.dirty)
-    )
+    install_scenario_navigation_guard(bridge, scenario_insight)
     plan_adapter = None
     history_adapter = None
     if options.dev_isolated_db and (options.dev_plan_lab or options.dev_workspace_execution_lab or options.dev_workspace_user_app_lab):

@@ -47,6 +47,16 @@ Item {
         actionStatus = "已取消技能状态变更；没有写入。"
         skillStateDialog.close()
     }
+
+    function invokeSkill(skillId) {
+        if (!skillCatalog || !skillCatalog.invokeSkill) {
+            actionStatus = "统一技能调用入口不可用；没有执行操作。"
+            return
+        }
+        const result = skillCatalog.invokeSkill(String(skillId || ""))
+        actionStatus = result && result.message
+            ? String(result.message) : "技能路由结果未知；没有重试。"
+    }
     ScrollView {
         objectName: "skillsCatalogScroll"
         anchors.fill: parent
@@ -101,8 +111,9 @@ Item {
                             Button {
                                 visible: Boolean(modelData.route)
                                 objectName: "openSkillRoute_" + modelData.skill_id
-                                text: "打开对应功能页"
-                                onClicked: root.navigate(String(modelData.route))
+                                text: modelData.invocation_available === false
+                                    ? "调用不可用" : "进入统一调用流程"
+                                onClicked: root.invokeSkill(modelData.skill_id)
                             }
                         }
                     }

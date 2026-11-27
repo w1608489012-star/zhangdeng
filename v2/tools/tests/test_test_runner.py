@@ -53,13 +53,13 @@ def test_skill_core01_is_the_only_newly_authorized_named_scope():
         "product_realuse04", "product_realuse05", "product_realuse06",
         "product_realuse07", "product_realuse08", "product_realuse09",
         "product_realuse10", "product_realuse11", "product_realuse12",
-        "product_realuse13", "product_realuse14",
+        "product_realuse13", "product_realuse14", "final_batch01",
     })
     static_only = frozenset({"v2_full", "knowledge", "app_security", "v1_safe", "v09_safe"})
     assert "skill_core01" in approved
     assert runner.RUN_SCOPES == approved
     assert runner.SCOPE_IDS == approved | static_only
-    assert len(approved) == 28
+    assert len(approved) == 29
     assert len(static_only) == 5
     catalog, inventory = runner.load_manifests()
     scope = runner.select_scope(catalog, "skill_core01", "run")
@@ -89,7 +89,7 @@ def test_skill_core02_is_explicitly_approved_without_widening_other_scopes():
     assert catalog["scopes"]["skill_core01"]["expected_node_count"] == 20
     assert {name for name, item in catalog["scopes"].items()
             if item["execution"] == "approved"} == runner.RUN_SCOPES
-    assert len(catalog["scopes"]) == 33
+    assert len(catalog["scopes"]) == 34
     assert not {"v2_full", "knowledge", "app_security", "v1_safe", "v09_safe"} & runner.RUN_SCOPES
     for scope_id in ("v2_full", "knowledge", "app_security", "v1_safe", "v09_safe"):
         with pytest.raises(runner.RunnerError, match="inventory-only"):

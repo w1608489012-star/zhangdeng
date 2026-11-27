@@ -73,7 +73,7 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_knowledge_core02_safety.py": "053ea1f259facd30b5483b4b83bb990fded34aaa0578c55cf2ee48380439251a",
-        "v2/tools/tests/test_test_runner.py": "cdb252297db4b71ba8ae7e155798f042b8e7c3569939fdd6e9c2aac6906095f7"
+        "v2/tools/tests/test_test_runner.py": "97ec22c89f9c6bdaed1b7678c4bf080630799e20ea03f412aed7471fcd56ffeb"
       }
     },
     "knowledge": {
@@ -97,8 +97,8 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_skill_core01.py": "f5d9ff4695b33d52349e9daa9199ebada04fea999549240f2404f6728cdfde24",
-        "v2/tools/tests/test_test_runner.py": "cdb252297db4b71ba8ae7e155798f042b8e7c3569939fdd6e9c2aac6906095f7",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/tools/tests/test_test_runner.py": "97ec22c89f9c6bdaed1b7678c4bf080630799e20ea03f412aed7471fcd56ffeb",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/shell_bridge.py": "3efb1f904efc018b60d07f90cb72a87a7e4cc09535c4e66b269f8609555205d5",
         "v2/app/domain/workspace_state.py": "43dc51b46c4c516ce5414087387da49322292b6f784bee1e42b96689ad2513e6",
         "v2/app/personal_skill_bridge.py": "64afa0084a532c26230a7cfabb3dd7c94bd11eebbe0c1e4cb0b7991684e5faf1",
@@ -283,10 +283,10 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_skill_core02.py": "d24801956a8474b68691b4b9d8e925d222dbb1ba0cc09462dcb9111c3824eefb",
-        "v2/tools/tests/test_test_runner.py": "cdb252297db4b71ba8ae7e155798f042b8e7c3569939fdd6e9c2aac6906095f7",
+        "v2/tools/tests/test_test_runner.py": "97ec22c89f9c6bdaed1b7678c4bf080630799e20ea03f412aed7471fcd56ffeb",
         "v2/app/domain/personal_skill_lab.py": "77d60a02d9ae21341842ca93c1c616c24230ec6e6e507862a221a5eddf926e47",
         "v2/app/personal_skill_bridge.py": "64afa0084a532c26230a7cfabb3dd7c94bd11eebbe0c1e4cb0b7991684e5faf1",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/shell_bridge.py": "3efb1f904efc018b60d07f90cb72a87a7e4cc09535c4e66b269f8609555205d5",
         "v2/app/workspace_core_bridge.py": "3e8c6fbba669b95bf53c4af6100a7a03aafebbe297608d38a0807ecb0fa8153e",
         "v2/app/tests/test_skill_core01.py": "f5d9ff4695b33d52349e9daa9199ebada04fea999549240f2404f6728cdfde24",
@@ -383,10 +383,10 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_gui_closure04.py": "4ce6b97c3d06f9cff41f20c3c5b8c9cfa3ccc1674e80d4ba6be29143c02577b5",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/domain/workspace_state.py": "43dc51b46c4c516ce5414087387da49322292b6f784bee1e42b96689ad2513e6",
         "v2/app/clipboard_read_bridge.py": "0b5e8218f23f9c16a2d0e3874cdc15f457e5302d93c3d49c6894b850968d824a",
-        "v2/app/skill_catalog_bridge.py": "9f2c61b0af466ce0980cda75912161acc91cf30dce183549fc0fb3fb92011254"
+        "v2/app/skill_catalog_bridge.py": "13584e2f5ae954ec8ba2d7eb966217d10dd08f4ddf7f01637c77e929c59e54be"
       }
     },
     "function_closure01": {
@@ -398,7 +398,7 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_function_closure01.py": "495c981545767e911d6c55cfba8bb820819fa16055edac30b903f59ce1a24f3e",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/shell_bridge.py": "3efb1f904efc018b60d07f90cb72a87a7e4cc09535c4e66b269f8609555205d5",
         "v2/app/workspace_core_bridge.py": "3e8c6fbba669b95bf53c4af6100a7a03aafebbe297608d38a0807ecb0fa8153e",
         "v2/app/automation_rule_bridge.py": "69162f369095648fc58cd2305b4dbb48203c6cedf874b5024d958b62ac5716d9",
@@ -420,7 +420,7 @@
         "v2/app/tests/test_function_closure02.py": "ecd24f06a0329322f71745e24900bb1b794f6bcc6a12c3f0295d98e632c7586c",
         "v2/app/domain/workflow_center_lab.py": "a359c7216e3385aed28607262daa1dd1b7bc01f1ebc4f3ac87a6e6e36b0bb38c",
         "v2/app/workflow_center_bridge.py": "c0a9bcaacd73eb9a5568583f8ab2ad8997101a1ec3a44d7cee14453e1c0d201d",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/shell_bridge.py": "3efb1f904efc018b60d07f90cb72a87a7e4cc09535c4e66b269f8609555205d5",
         "v2/app/qml/pages/WorkflowCenterPage.qml": "1674d08a583c5bd794115181deb34701ac1d73d27a481db56ae11d27538566d6",
         "v2/app/qml/App.qml": "0c326a7b88edb69d01e1ca1a07608a7ea4ce2d750c169553b9d024deae96eb43",
@@ -440,7 +440,7 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_function_closure03.py": "def5eb93526c53cbf5d5b31747630641e86976c59c0a4be9e9d6879b9a738f17",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/shell_bridge.py": "3efb1f904efc018b60d07f90cb72a87a7e4cc09535c4e66b269f8609555205d5",
         "v2/app/workflow_center_bridge.py": "c0a9bcaacd73eb9a5568583f8ab2ad8997101a1ec3a44d7cee14453e1c0d201d",
         "v2/app/domain/workflow_center_lab.py": "a359c7216e3385aed28607262daa1dd1b7bc01f1ebc4f3ac87a6e6e36b0bb38c",
@@ -461,7 +461,7 @@
         "v2/app/workspace_core_bridge.py": "3e8c6fbba669b95bf53c4af6100a7a03aafebbe297608d38a0807ecb0fa8153e",
         "src/super_brain/automation_rules.py": "ade88bb7acc88f78b8cef8360d89ed44bf82da157e78e93eb50036e6d378f86a",
         "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "src/super_brain/skills.py": "d183c4f8449d47f72b762aec01d80e53ed28fe568abcd218ec05548c5cc6416d",
         "v2/app/tests/test_function_closure04.py": "e1b5c9761d2e7e6bf1695da9226793d46b9750ca3ab9545aa87f729bb141fe99",
         "src/super_brain/coordination.py": "a4b3d2f2184c5c5ab7b8d125215e9bde0e114bb6b8e5c2e0a74d797039210d5e",
@@ -491,7 +491,7 @@
       "source_sha256": {
         "v2/app/tests/test_function_closure05.py": "1962b45ea2ca5f158780da1c37ed151c3b52df975b026ad6b5361ddbda5045f4",
         "v2/tools/test_runner.py": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/shell_bridge.py": "3efb1f904efc018b60d07f90cb72a87a7e4cc09535c4e66b269f8609555205d5",
         "v2/app/automation_rule_bridge.py": "69162f369095648fc58cd2305b4dbb48203c6cedf874b5024d958b62ac5716d9",
         "v2/app/domain/automation_rule_lab.py": "662b189479f3811b3a14ef0248eaef867d2279ad343c6ac84c82d1a347b7e41f",
@@ -521,7 +521,7 @@
         "v2/app/domain/workspace_coordination.py": "518823582dc2378be8790bf994f07a15a220b16ece420bb76f3e7c01eedebbe8",
         "v2/app/domain/workspace_core.py": "fdbc10c0ad72fcfc5c5081c133e5d6bca6cde61ba2ca88529227cd525cb508e4",
         "v2/app/domain/workspace_execution_lab.py": "abfe01d719add5e13b175d85561054b0a314ecddca584c494b7b89ce0ba93fbf",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/plan_preview_bridge.py": "5b7166635be1f18818a9077dc73fdba821a785e2b2e3bdfad7e71765b5997a2e",
         "v2/app/qml/App.qml": "0c326a7b88edb69d01e1ca1a07608a7ea4ce2d750c169553b9d024deae96eb43",
         "v2/app/qml/pages/WorkspaceCorePage.qml": "e413a266824f1ff93d9f9dd8c23cdfdc7ed2fdd4807311c995df13f9df14a901",
@@ -541,7 +541,7 @@
         "v2/app/tests/test_product_realuse02.py"
       ],
       "source_sha256": {
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/workspace_core_bridge.py": "3e8c6fbba669b95bf53c4af6100a7a03aafebbe297608d38a0807ecb0fa8153e",
         "v2/app/domain/workspace_execution_lab.py": "abfe01d719add5e13b175d85561054b0a314ecddca584c494b7b89ce0ba93fbf",
         "v2/app/qml/pages/WorkspaceCorePage.qml": "e413a266824f1ff93d9f9dd8c23cdfdc7ed2fdd4807311c995df13f9df14a901",
@@ -615,7 +615,7 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_product_realuse04.py": "cb3b6f8dfefbc54482bdd06854d41716148ddf1de2a1d59efe16652111dc406b",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/shell_bridge.py": "3efb1f904efc018b60d07f90cb72a87a7e4cc09535c4e66b269f8609555205d5",
         "v2/app/workspace_core_bridge.py": "3e8c6fbba669b95bf53c4af6100a7a03aafebbe297608d38a0807ecb0fa8153e",
         "v2/app/domain/persistent_app_workspace.py": "81535957219593354c6c3d75a6a555e2140abb57460c07a56f7be67b19287919",
@@ -649,7 +649,7 @@
         "v2/app/tests/test_product_realuse05.py": "886c11ac784551a10b8d2fa184e3486b13d6df10fe950f5466fcf0c4c6905b02",
         "v2/app/evidence/knowledge_core02_children/product_realuse05_window.py": "449b80a473e5b05e9a716c05a3eab91e6c2c1b79dcee0d7f675b8ba4f0c663ae",
         "v2/tools/test_runner.py": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/window_switch_bridge.py": "43b8b927ec54ca4f4638e9559a08fd63571776084de0ad0111726706f618719c",
         "v2/app/domain/window_switch_lab.py": "8b94f2f6379f747b4ecfac5764196c9f739f09b9b1bc3796497f2dbd1c67dbf6",
         "v2/app/domain/registered_application_windows.py": "009511d1624bf5635759e5a99e71c2ee88eefd4aa92855d9ad9db578ac260682",
@@ -688,7 +688,7 @@
         "v2/tools/test_runner.py": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
         "v2/app/file_search_bridge.py": "7ee10fa2919629a934fba392c7bed13f43a1775de3715400db150463d1fccc92",
         "v2/app/domain/file_search.py": "618affde3fff532e50ff9393f784e433e5d75642eef7826aa58c9ef31babdc5b",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc"
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b"
       }
     },
     "product_realuse07": {
@@ -701,7 +701,7 @@
       "source_sha256": {
         "v2/app/tests/test_product_realuse07.py": "be798722ff1f8f52d518489e85339a89c5de110bd3a2a5aaaf112e9faf6ab9fd",
         "v2/tools/test_runner.py": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/domain/personal_knowledge_lab.py": "1dbf09d1636a4ebcd4d0c418ec9fe588a05970d4e61200bede68e6ec05dcb236",
         "v2/app/domain/persistent_file_directories.py": "133e56d0efc408dec1196309a788d85c29fcb90a5a77de72c1b516be482e71f1",
         "v2/app/domain/file_search.py": "618affde3fff532e50ff9393f784e433e5d75642eef7826aa58c9ef31babdc5b",
@@ -728,7 +728,7 @@
         "v2/app/tests/test_product_realuse04.py": "cb3b6f8dfefbc54482bdd06854d41716148ddf1de2a1d59efe16652111dc406b",
         "v2/app/tests/test_skill_core01.py": "f5d9ff4695b33d52349e9daa9199ebada04fea999549240f2404f6728cdfde24",
         "v2/app/tests/test_skill_core02.py": "d24801956a8474b68691b4b9d8e925d222dbb1ba0cc09462dcb9111c3824eefb",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/personal_skill_bridge.py": "64afa0084a532c26230a7cfabb3dd7c94bd11eebbe0c1e4cb0b7991684e5faf1",
         "v2/app/workspace_core_bridge.py": "3e8c6fbba669b95bf53c4af6100a7a03aafebbe297608d38a0807ecb0fa8153e",
         "v2/app/workspace_execution_bridge.py": "ba0d12ec261f2d80ac27962326467947d33ebf2a93f5c484699deb369ef3ff57",
@@ -765,7 +765,7 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_product_realuse09.py": "4c101bb8a1b7d126559e8f7db99f673e5c24e442b465a50453dca9a95f21fe5f",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/shell_bridge.py": "3efb1f904efc018b60d07f90cb72a87a7e4cc09535c4e66b269f8609555205d5",
         "v2/app/device_monitor_bridge.py": "688c93267ef8b962dc7634e44653bb58acc0deaac3d53a8b45ac7bfcd38bdcf3",
         "v2/app/device_history_bridge.py": "fcaa08202911fd51952a7bb44b648a8e9c32cb0761bea3f284a6104893eb1e2f",
@@ -808,7 +808,7 @@
         "v2/app/domain/workspace_state.py": "43dc51b46c4c516ce5414087387da49322292b6f784bee1e42b96689ad2513e6",
         "v2/app/workspace_core_bridge.py": "3e8c6fbba669b95bf53c4af6100a7a03aafebbe297608d38a0807ecb0fa8153e",
         "v2/app/shell_bridge.py": "3efb1f904efc018b60d07f90cb72a87a7e4cc09535c4e66b269f8609555205d5",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/qml/App.qml": "0c326a7b88edb69d01e1ca1a07608a7ea4ce2d750c169553b9d024deae96eb43",
         "v2/app/qml/pages/SettingsPage.qml": "94a4a016493242a737c8c356d97012f2f423fccd8159849809363042b2568e77",
         "v2/app/qml/pages/FavoritesPage.qml": "fe6efc1cb000b14b270ec5deeaca28b0231e5e1ddd06c18930a28f0aece0a8a2",
@@ -829,7 +829,7 @@
       "forbidden_signatures": [],
       "source_sha256": {
         "v2/app/tests/test_product_realuse11.py": "00d51e28d68eeb31a4659b4971992fa7cf926e182177dd586feba728f56c9ed2",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/automation_rule_bridge.py": "69162f369095648fc58cd2305b4dbb48203c6cedf874b5024d958b62ac5716d9",
         "v2/app/domain/automation_rule_lab.py": "662b189479f3811b3a14ef0248eaef867d2279ad343c6ac84c82d1a347b7e41f",
         "v2/app/domain/automation_persistent_lab.py": "327c97948289b3d78e8cd7d0b81dd4beb1a36e500f1e5cde52021f166830fc22",
@@ -856,7 +856,7 @@
       "source_sha256": {
         "v2/app/tests/test_product_realuse12.py": "b34e5751bb397689e05efb768561968f5e330e57869b89fa4698b60444cab82f",
         "v2/app/tests/test_product_realuse04.py": "cb3b6f8dfefbc54482bdd06854d41716148ddf1de2a1d59efe16652111dc406b",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/domain/workflow_center_lab.py": "a359c7216e3385aed28607262daa1dd1b7bc01f1ebc4f3ac87a6e6e36b0bb38c",
         "v2/app/domain/workflow_manual_run.py": "a3ad8f6b367ffff8b76daf72ce33f89b59e244ab62a7c6c0fb7247f70224d93c",
         "v2/app/workflow_center_bridge.py": "c0a9bcaacd73eb9a5568583f8ab2ad8997101a1ec3a44d7cee14453e1c0d201d",
@@ -884,7 +884,7 @@
       "source_sha256": {
         "v2/app/tests/test_product_realuse13.py": "77887d22f6d3fed4eae32ef37e20ed8ac05bc8e3db78053c3b59c7d6ab1da422",
         "v2/app/tests/test_product_realuse04.py": "cb3b6f8dfefbc54482bdd06854d41716148ddf1de2a1d59efe16652111dc406b",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/domain/automation_rule_lab.py": "662b189479f3811b3a14ef0248eaef867d2279ad343c6ac84c82d1a347b7e41f",
         "v2/app/domain/automation_manual_execution.py": "bc52994f8b69416fb0a799a4c46e071bd62f2faf8ad86eac2b403080e04294b5",
         "v2/app/domain/automation_persistent_lab.py": "327c97948289b3d78e8cd7d0b81dd4beb1a36e500f1e5cde52021f166830fc22",
@@ -915,7 +915,7 @@
         "v2/app/tests/test_product_realuse14.py"
       ],
       "source_sha256": {
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/scenario_insight_bridge.py": "3c39de585f110cc26898c5a4316a99edf03b0530906cd92b9193834c3ad2e9af",
         "v2/app/domain/scenario_insight_lab.py": "95c1e5e54e834daa32b3b80b1a620406b68fe35e8b46cfd8ac6e8516e1acb545",
         "v2/app/qml/App.qml": "0c326a7b88edb69d01e1ca1a07608a7ea4ce2d750c169553b9d024deae96eb43",
@@ -950,15 +950,15 @@
         "v2/app/tests/test_final_batch01.py"
       ],
       "source_sha256": {
-        "v2/app/tests/test_final_batch01.py": "a4688240fc996e2f95d6f0085dd06c163a34d9cc1096a50f4761f086db9c1313",
-        "v2/app/main.py": "f60a84320649330bb1f8980ab8e3ef84888780de6137ae1254fd1f01bdf256bc",
+        "v2/app/tests/test_final_batch01.py": "3e4e40ca4fffcfb034c0eba3efefcb0520f930654099e6ff06ffb97407c207e7",
+        "v2/app/main.py": "6ce56fdb3bb2129ab670f42662c34dab4eaa390c66900b31cc07a71780c5536b",
         "v2/app/session_lifecycle.py": "f0c95142f90e9e12ca78d026156f9e707408ffaa20fda4917f05e3eb4e20a66b",
         "v2/app/shell_bridge.py": "3efb1f904efc018b60d07f90cb72a87a7e4cc09535c4e66b269f8609555205d5",
         "v2/app/command_nav_bridge.py": "b559f192aa85aec65c8bddfc97575e669313087369f663768868198e586180d6",
         "v2/app/workspace_core_bridge.py": "3e8c6fbba669b95bf53c4af6100a7a03aafebbe297608d38a0807ecb0fa8153e",
         "v2/app/deferred_device_shutdown.py": "7a04a56df5c5b5a4d0ec1dc6d70efedfb12768f8a3787fe932cbcf4c868d66f6",
         "v2/app/clipboard_read_bridge.py": "0b5e8218f23f9c16a2d0e3874cdc15f457e5302d93c3d49c6894b850968d824a",
-        "v2/app/skill_catalog_bridge.py": "9f2c61b0af466ce0980cda75912161acc91cf30dce183549fc0fb3fb92011254",
+        "v2/app/skill_catalog_bridge.py": "13584e2f5ae954ec8ba2d7eb966217d10dd08f4ddf7f01637c77e929c59e54be",
         "v2/app/domain/persistent_app_workspace.py": "81535957219593354c6c3d75a6a555e2140abb57460c07a56f7be67b19287919",
         "v2/app/domain/data_migration.py": "62ec555dd3ad751a1c1a8dcdff208c441ebaba31f83711c64380f9ad71b58501",
         "v2/app/domain/device_monitor_preferences.py": "93c29118e7142cc28b0be76b3086d899c1ee0c79359a5f06d09058981ede644a",
@@ -971,7 +971,7 @@
         "v2/app/qml/App.qml": "0c326a7b88edb69d01e1ca1a07608a7ea4ce2d750c169553b9d024deae96eb43",
         "v2/app/qml/pages/ClipboardPage.qml": "8383d5494e1c659b2cf405ac532b5aaa9439892e4a27bce015e843c3c076bd47",
         "v2/app/qml/pages/SettingsPage.qml": "94a4a016493242a737c8c356d97012f2f423fccd8159849809363042b2568e77",
-        "v2/app/qml/pages/SkillsCatalogPage.qml": "f83b2398a494f437851f3691ac3f55371965e6c6fc56eca3c11d0693149f13a5",
+        "v2/app/qml/pages/SkillsCatalogPage.qml": "03a655a1b9052bdb501ea0ac450fb816c5932a4e548fae41532b9d68f0cb5bc5",
         "v2/tools/migrate_profile.py": "0f237203347b0d16dc8be77e99be05b4f3c40cc43eba957d3d3c8f38ba270ff3",
         "v2/tools/test_runner.py": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
         "v2/app/evidence/knowledge_core02_test_safety.py": "fed80d0487a43129692008203b9562d3e92f5891e310ae9d18ef56a599f9a496",

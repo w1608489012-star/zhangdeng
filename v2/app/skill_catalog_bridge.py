@@ -26,11 +26,25 @@ class SkillCatalogBridge(QObject):
         "desktop.window.switch": ("running-windows", "真实窗口切换仍需目标身份和逐次确认。"),
     }
 
-    def __init__(self, registry=None, parent=None):
+    def __init__(self, registry=None, parent=None, *, tasks=None, shell=None):
         super().__init__(parent)
-        self._registry = registry
+        self._tasks = tasks
+        self._registry = registry if registry is not None else getattr(tasks, "skills", None)
+        self._shell = shell
         self._pending: dict[str, tuple[object, bool, bool]] = {}
         self._status = "随应用提供的技能声明；启停不会授予操作权限。"
+
+    def bind_invocation(self, *, tasks, shell) -> None:
+        """Bind the existing V1 task/permission owner and guarded V2 shell route."""
+        if tasks is None or shell is None:
+            raise ValueError("技能调用入口需要现有 TaskService 与 ShellBridge")
+        registry = getattr(tasks, "skills", None)
+        if registry is None or (self._registry is not None and self._registry is not registry):
+            raise ValueError("技能注册表与任务服务身份不一致")
+        self._tasks = tasks
+        self._registry = registry
+        self._shell = shell
+        self.changed.emit()
 
     @Property(bool, notify=changed)
     def connected(self) -> bool:
@@ -71,6 +85,7 @@ class SkillCatalogBridge(QObject):
                     "enabled": bool(registered.enabled),
                     "route": route,
                     "route_status": "可定位到对应功能页；不在目录中执行" if route else "暂未接入页面入口",
+                    "invocation_available": bool(route and manifest.skill_id != "file.rename"),
                 })
             self._status = (
                 "状态来自 V1 SkillRegistry。启用只表示技能已登记可用；"
@@ -79,6 +94,128 @@ class SkillCatalogBridge(QObject):
             return rows
         except Exception:
             self._status = "技能注册状态读取失败；没有变更任何技能。"
+            return []
+
+    @Slot(str, result="QVariant")
+    def invokeSkill(self, skill_id: str) -> dict[str, object]:
+        """Enter the existing module service flow after V1 registration checks.
+
+        This deliberately routes to the module page instead of performing an
+        operation. That page collects the concrete target and calls its V1
+        PermissionService-backed operation, which owns the actual task/audit.
+        """
+        if self._tasks is None or self._registry is None or self._shell is None:
+            result = {"ok": False, "state": "unavailable", "message": "统一技能调用入口未连接；没有执行操作。"}
+            self._status = result["message"]
+            self.changed.emit()
+            return result
+        skill_id = str(skill_id or "")
+        route, boundary = self._ROUTES.get(skill_id, ("", "没有已审核的功能入口。"))
+        if not route:
+            result = {"ok": False, "state": "unavailable", "message": boundary}
+            self._status = result["message"]
+            self.changed.emit()
+            return result
+        if skill_id == "file.rename":
+            result = {
+                "ok": False, "state": "locked", "route": route,
+                "message": "FILE-CORE03 仍锁定；统一入口拒绝重命名调用。",
+            }
+            self._status = result["message"]
+            self.changed.emit()
+            return result
+        try:
+            registered = self._tasks.router.resolve(skill_id)
+            manifest = registered.manifest
+            permissions = tuple(manifest.permissions)
+            if (not permissions or manifest.requires_network
+                    or any(item == "network" or item.startswith("network.") for item in permissions)
+                    or getattr(self._tasks, "permissions", None) is None):
+                raise ValueError("权限声明或 PermissionService 不可用")
+        except Exception:
+            result = {
+                "ok": False, "state": "denied", "route": route,
+                "message": "技能已停用、注册状态未知或本地权限服务不可用；没有导航或调用。",
+            }
+            self._status = result["message"]
+            self.changed.emit()
+            return result
+        if not self._shell.navigate(route):
+            result = {
+                "ok": False, "state": "navigation_blocked", "route": route,
+                "message": "当前页面的未保存或未决状态阻止了技能路由；没有执行操作。",
+            }
+            self._status = result["message"]
+            self.changed.emit()
+            return result
+        permission_text = "、".join(permissions)
+        result = {
+            "ok": True, "state": "awaiting_target_and_permission_check",
+            "route": route,
+            "message": (
+                f"已打开“{manifest.name}”的现有功能入口。尚未授权或执行；"
+                f"选择具体目标后，业务服务须通过 V1 PermissionService 重新核验“{permission_text}”，"
+                "并在需要时再次确认。"
+            ),
+            "skill_id": skill_id,
+        }
+        self._status = result["message"]
+        self.changed.emit()
+        return result
+
+    @Slot(str, result="QVariantList")
+    def taskHistory(self, skill_id: str) -> list[dict[str, object]]:
+        """Read a bounded, redacted view of real V1 tasks and audit events."""
+        if self._tasks is None or self._registry is None:
+            self._status = "任务审计读取不可用；没有展示合成历史。"
+            self.changed.emit()
+            return []
+        try:
+            manifest = self._registry.get(str(skill_id)).manifest
+            store = self._tasks.store
+            connection = store.connection
+            task_rows = connection.execute(
+                """SELECT task_id, skill_id, status, created_at_utc
+                   FROM tasks WHERE skill_id = ?
+                   ORDER BY created_at_utc DESC, task_id DESC LIMIT ?""",
+                (manifest.skill_id, 21),
+            ).fetchall()
+            history = []
+            for task in task_rows[:20]:
+                task_id = str(task["task_id"])
+                events = connection.execute(
+                    """SELECT event_name, occurred_at_utc FROM task_events
+                       WHERE task_id = ? ORDER BY occurred_at_utc DESC, id DESC LIMIT ?""",
+                    (task_id, 12),
+                ).fetchall()
+                audits = connection.execute(
+                    """SELECT permission, action, decision, occurred_at_utc
+                       FROM permission_audit WHERE task_id = ?
+                       ORDER BY occurred_at_utc DESC, id DESC LIMIT ?""",
+                    (task_id, 12),
+                ).fetchall()
+                history.append({
+                    "task_id": task_id,
+                    "skill_id": manifest.skill_id,
+                    "status": str(task["status"]),
+                    "created_at_utc": str(task["created_at_utc"]),
+                    "events": [{
+                        "name": str(row["event_name"]),
+                        "at_utc": str(row["occurred_at_utc"]),
+                    } for row in reversed(events)],
+                    "permission_audit": [{
+                        "permission": str(row["permission"]),
+                        "action": str(row["action"]),
+                        "decision": str(row["decision"]),
+                        "at_utc": str(row["occurred_at_utc"]),
+                    } for row in reversed(audits)],
+                })
+            self._status = "任务与权限记录来自 V1 SQLite；路径、正文和结果载荷已省略。"
+            if len(task_rows) > 20:
+                history.append({"skill_id": manifest.skill_id, "truncated": True})
+            return history
+        except Exception:
+            self._status = "V1 任务或审计读取失败；没有将未知状态显示为空成功记录。"
             return []
 
     @Slot(str, bool, result="QVariant")

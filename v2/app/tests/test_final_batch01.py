@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 from pathlib import Path
 import sys
@@ -20,7 +21,10 @@ from domain.data_migration import MigrationError, ProfileMigrationService
 from domain.favorites import FavoritesStore
 from domain.persistent_app_workspace import PRODUCT_PROFILE_LAYOUT, resolve_persistent_data_root
 from domain.settings_preferences import PreferenceStore, ShortcutPreferenceStore
-from main import _DEVELOPMENT_MODE_FIELDS, apply_startup_profile, resolve_session_mode
+from main import (
+    _DEVELOPMENT_MODE_FIELDS, apply_startup_profile,
+    install_scenario_navigation_guard, resolve_session_mode,
+)
 from session_lifecycle import SessionLifecycleCoordinator
 from shell_bridge import ShellBridge
 from super_brain.automation import WorkspaceService
@@ -107,9 +111,9 @@ def test_explicit_demo_remains_nonpersistent_and_conflicting_dev_flags_are_rejec
 
 def test_session_lifecycle_gates_cleanup_and_resumes_only_unfinished_closers():
     calls: list[str] = []
-    state = {"allowed": False, "fail_once": True}
+    state = {"unknown": True, "fail_once": True}
     lifecycle = SessionLifecycleCoordinator()
-    lifecycle.add_check("safety", lambda: state["allowed"])
+    lifecycle.add_check("unknown-operation", lambda: not state["unknown"])
     lifecycle.add_closer("first", lambda: calls.append("first") or True)
 
     def second():
@@ -120,9 +124,10 @@ def test_session_lifecycle_gates_cleanup_and_resumes_only_unfinished_closers():
         return True
 
     lifecycle.add_closer("second", second)
-    assert lifecycle.close().component == "safety"
+    assert lifecycle.close().component == "unknown-operation"
     assert calls == []
-    state["allowed"] = True
+    # A read-only result review resolves the gate; no operation is replayed.
+    state["unknown"] = False
     assert lifecycle.close().component == "second"
     assert calls == ["first", "second"]
     assert lifecycle.close().success
@@ -154,6 +159,60 @@ def test_navigation_guard_is_composed_deduplicated_removable_and_prepared_once()
     assert shell.navigate("home")
     assert shell.currentPage == "home"
 
+    from scenario_insight_bridge import ScenarioInsightBridge
+    scenario = ScenarioInsightBridge(None)
+    remove_scenario_guard = install_scenario_navigation_guard(shell, scenario)
+    blocked = []
+    shell.navigationBlocked.connect(lambda current, target: blocked.append((current, target)))
+    assert shell.navigate("coordination")
+    scenario.setDraftDirty(True)
+    assert not shell.navigate("files")
+    assert shell.currentPage == "coordination"
+    assert blocked == [("coordination", "files")]
+    # The QML save path clears dirty only after the service reports success.
+    scenario.setDraftDirty(False)
+    assert shell.navigate("files")
+    assert shell.navigate("coordination")
+    scenario.setDraftDirty(True)
+    close_gate = SessionLifecycleCoordinator()
+    close_gate.add_check("scenario-draft", lambda: not scenario.dirty)
+    assert close_gate.close().component == "scenario-draft"
+    assert close_gate.state == "blocked"
+    # This is the same explicit discard state transition used by the close dialog.
+    scenario.setDraftDirty(False)
+    assert close_gate.close().success
+    remove_scenario_guard()
+
+    from command_nav_bridge import CommandNavigationBridge
+    quick_calls: list[str] = []
+    remove_quick_guard = shell.add_navigation_guard(
+        lambda: quick_calls.append("guard") or True,
+    )
+    quick_navigator = SimpleNamespace(
+        selected_result=SimpleNamespace(is_workspace=True),
+        source_route="home",
+        confirm_selection=lambda: SimpleNamespace(navigated=True, message="read-only route"),
+        open_palette=lambda route: setattr(quick_navigator, "source_route", route),
+    )
+    quick_commands = CommandNavigationBridge(navigator=quick_navigator, shell=shell)
+    quick_commands.confirmSelection()
+    assert shell.currentPage == "workspace"
+    assert quick_calls == ["guard"]
+    quick_commands.returnToSearch()
+    assert shell.currentPage == "home"
+    assert quick_calls == ["guard", "guard"]
+    remove_quick_guard()
+
+    app_qml = Path(__file__).resolve().parents[1] / "qml" / "App.qml"
+    coordination_qml = Path(__file__).resolve().parents[1] / "qml" / "pages" / "CoordinationPage.qml"
+    app_source = app_qml.read_text(encoding="utf-8")
+    coordination_source = coordination_qml.read_text(encoding="utf-8")
+    assert 'scenarioInsight && scenarioInsight.dirty' in app_source
+    assert 'window.discardCoordinationDraft()' in app_source
+    assert 'scenarioInsight.setDraftDirty(false)' in app_source
+    assert 'if (result.ok)' in coordination_source
+    assert 'markDraftDirty(false)' in coordination_source
+
 
 def test_product_and_lab_roots_use_distinct_guarded_storage_leases(tmp_path):
     local_app_data = _short_test_root(tmp_path, "roots") / "local-app-data"
@@ -181,7 +240,20 @@ def test_product_profile_composes_file_search_and_private_knowledge_with_separat
         REPOSITORY_ROOT, local_app_data_root=local_app_data, profile="product",
     )
     workspace_id = core.editor.selected_workspace_id
+    pending_task_id = "batch01-pending-task-reopen"
+    unknown_task_id = "batch01-unknown-task-reopen"
     try:
+        core.tasks.store.create_task(pending_task_id, "file.search", origin="user")
+        # Persist a synthetic unresolved launch outcome using the real V1 task
+        # service contract; no launcher or target process is invoked.
+        core.tasks.store.create_task(unknown_task_id, "app.launch", origin="user")
+        core.tasks.store.transition_task(
+            unknown_task_id, "running", event_name="synthetic_launch_started",
+        )
+        core.tasks.mark_launch_unknown(unknown_task_id)
+        before_unknown = core.tasks.store.get_task(unknown_task_id)
+        assert before_unknown["status"] == "failed"
+        assert json.loads(str(before_unknown["result_json"]))["outcome"] == "unknown_needs_review"
         registry = PersistentFileDirectoryRegistry(
             core.tasks, core.tasks.store, isolated_root=core.isolated_root,
             database_path=core.isolated_database_path,
@@ -204,6 +276,7 @@ def test_product_profile_composes_file_search_and_private_knowledge_with_separat
             create_persistent_app_workspace_bridge(
                 REPOSITORY_ROOT, local_app_data_root=local_app_data, profile="product",
             )
+        assert core.tasks.store.get_task(pending_task_id)["status"] == "pending"
     finally:
         core.close()
     reopened = create_persistent_app_workspace_bridge(
@@ -212,27 +285,96 @@ def test_product_profile_composes_file_search_and_private_knowledge_with_separat
     try:
         assert reopened.editor.selected_workspace_id == workspace_id
         assert len(reopened.editor.workspaces) == 1
+        assert reopened.tasks.store.get_task(pending_task_id)["status"] == "pending"
+        after_unknown = reopened.tasks.store.get_task(unknown_task_id)
+        assert after_unknown["status"] == "failed"
+        assert json.loads(str(after_unknown["result_json"]))["outcome"] == "unknown_needs_review"
+        assert reopened.tasks.store.task_events(unknown_task_id)[-1]["event_name"] == "launch_outcome_unknown"
+        assert reopened.tasks.store.connection.execute("SELECT COUNT(*) FROM workflow_runs").fetchone()[0] == 0
+        assert reopened.tasks.store.connection.execute("SELECT COUNT(*) FROM workspace_runs").fetchone()[0] == 0
     finally:
         reopened.close()
 
 
 def test_builtin_skill_registry_state_change_requires_one_use_confirmation(tmp_path):
     from skill_catalog_bridge import SkillCatalogBridge
+    from super_brain.file_operations import FileSearchOptions
+    from super_brain.permissions import PermissionDenied
 
     store = LocalStore(tmp_path / "workspace.sqlite3")
     tasks = TaskService(store, 10)
-    bridge = SkillCatalogBridge(tasks.router.registry)
+    shell = ShellBridge(session_mode="product")
+    bridge = SkillCatalogBridge(tasks.router.registry, tasks=tasks, shell=shell)
     try:
         assert len(bridge.items) == 9
         assert bridge.connected
+        assert {item["skill_id"] for item in bridge.items} == {
+            "app.launch", "file.search", "file.rename", "workspace.launch",
+            "filesystem.open_directory", "clipboard.transform_text", "automation.rules",
+            "workflow.engine", "desktop.window.switch",
+        }
+        assert all(item["route"] for item in bridge.items)
         row = next(item for item in bridge.items if item["skill_id"] == "file.search")
         assert row["route"] == "files"
         store.set_skill_enabled("file.search", False)
+        denied = bridge.invokeSkill("file.search")
+        assert denied["state"] == "denied"
+        assert shell.currentPage == "home"
         prepared = bridge.prepareStateChange("file.search", True)
         assert prepared["success"] and prepared["token"]
         assert bridge.confirmStateChange(prepared["token"])
         assert bool(store.get_skill("file.search")["enabled"])
         assert not bridge.confirmStateChange(prepared["token"])
+        routed = bridge.invokeSkill("file.search")
+        assert routed["ok"] and routed["state"] == "awaiting_target_and_permission_check"
+        assert shell.currentPage == "files"
+        assert store.list_tasks() == []
+        assert bridge.invokeSkill("file.rename")["state"] == "locked"
+
+        # A route is only a handoff. The existing V1 operation service still
+        # refuses a target whose exact directory grant is absent.
+        unauthorized = tmp_path / "unauthorized-search"
+        unauthorized.mkdir()
+        directory_id = tasks.register_file_directory(
+            str(unauthorized), allow_search=False, allow_rename=False,
+            allow_open_directory=True,
+        )
+        with pytest.raises(PermissionDenied):
+            tasks.prepare_file_search(directory_id, FileSearchOptions(
+                keyword="needle", extensions=(".txt",), sort_by="name", page=1, page_size=20,
+            ))
+        assert store.list_tasks() == []
+
+        source = tmp_path / "authorized-search"
+        source.mkdir()
+        (source / "needle.txt").write_text("synthetic content", encoding="utf-8")
+        directory_id = tasks.register_file_directory(
+            str(source), allow_search=True, allow_rename=False,
+        )
+        request = tasks.prepare_file_search(directory_id, FileSearchOptions(
+            keyword="needle", extensions=(".txt",), sort_by="name", page=1, page_size=20,
+        ))
+        report = tasks.execute_file_search_request(request)
+        task_id = request.authorization.task_id
+        tasks.finish_file_search(task_id, report)
+        history = bridge.taskHistory("file.search")
+        assert len(history) == 1
+        assert history[0]["task_id"] == task_id
+        assert history[0]["status"] == "completed"
+        assert {event["name"] for event in history[0]["events"]} >= {
+            "task_created", "file_search_requested", "file_search_queued", "file_search_completed",
+        }
+        assert history[0]["permission_audit"]
+        assert "target_path" not in history[0] and "result_json" not in history[0]
+        assert str(source) not in repr(history)
+        assert "synthetic content" not in repr(history)
+        skill_catalog_qml = Path(__file__).resolve().parents[1] / "qml" / "pages" / "SkillsCatalogPage.qml"
+        skill_catalog_source = skill_catalog_qml.read_text(encoding="utf-8")
+        assert "root.invokeSkill(modelData.skill_id)" in skill_catalog_source
+        assert "skillCatalog.invokeSkill" in skill_catalog_source
+        store.set_skill_enabled("file.search", False)
+        assert bridge.invokeSkill("file.search")["state"] == "denied"
+        assert bridge.taskHistory("file.search")[0]["task_id"] == task_id
         bridge.prepareStateChange("file.search", False)
         assert bridge.prepareClose()
     finally:
