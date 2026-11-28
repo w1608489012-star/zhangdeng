@@ -1,17 +1,43 @@
 # FINAL-BATCH02 施工报告
 
-> **云端接手更新（2026-11-28）**：总控已恢复 REM-007、014—023、026—028 的逐项原文要求。当前逐项要求、已有证据与待做事项以同目录 [`FINAL_BATCH02_CLOUD_HANDOFF.md`](FINAL_BATCH02_CLOUD_HANDOFF.md) 为准。本报告下方 A/B/C 进度及29范围统计是较早施工快照，不代表最新工作树的最终回归结果。快捷键兼容和情境简报导航已有新的定向 GREEN；在当前最终提交上尚未重跑29范围全回归。批次仍为 **PARTIAL / IN PROGRESS**。
+> **云端施工续更（2026-11-28）**：本次从指定基线 Commit `aa1174e2e9bb03f9bdbcf00dabe73e7a0ce10d62` / Tree `597f30fb1f66322fd87cdf97dc1acb57121ae386` 逐项核对 14 项 REM。所需功能链已在基线源码中，故未重做已完成实现或改动 V1/测试清单；逐项源码入口、既有证据和本次验证状态见下表。云端 EE01 预检因缺少锁定测试依赖而在收集前阻断，0 个测试执行；这不是 PASS 或 SKIP。29 范围最终回归及 Windows 原生验收按要求留给本机。
 
 ## 交付身份与结论
 
-- 分支：`v2-final-batch02`
+- 基线分支：`v2-final-batch02`（Commit `aa1174e2e9bb03f9bdbcf00dabe73e7a0ce10d62` / Tree `597f30fb1f66322fd87cdf97dc1acb57121ae386`）
+- 独立云端施工分支：`cloud/final-batch02-rem-completion`，从以上精确基线创建；不移动 `v2-final-batch02`。
 - 施工父提交（归档 HEAD）：`9e77fa693f8db57664074bdca56cc73c0a78b58c`
 - 父 Tree：`aebf87d472da8427e669c53f24a6b1ed2e1fb3e2`
 - 已验收产品源码锚点：`fb91248c17a4f4a0fb78cd482407b02d096b042e`，Tree `181960c9c517259b732ed0f6545e803bfdab325d`
-- 本地当前施工快照 Commit/Tree/Parent：交接提交后在回执记录；GitHub 分支和远端 SHA 必须另行核实。
+- 本次报告提交的 Commit/Tree/Parent 与 Bundle SHA-256 在最终交付回执中记录。
 - V1 `main`/`src` 未修改；未调用 Computer Use，未访问正式数据库、真实私人目录或系统剪贴板。
 
-**批次结论：PARTIAL。** 先前快照的五条新增功能链及29个范围结果已由总控接受。之后仍有定向施工及源文件变更；因此这些历史全回归结果不替代最终源码快照回归。程序回归 PASS 不代表真实 Windows GUI 或全部产品要求 PASS。
+**云端源码施工：COMPLETE。Batch 02：仍待 Windows 验收与最终回归。** 本次确认 14 项 REM 对应功能和测试节点均已存在于指定源码基线；没有新产品代码缺口需要重施工。以前的回归只作为历史证据，不代替本次源码快照验证。程序回归 PASS 也不代表真实 Windows GUI 或全部产品要求 PASS。
+
+## 14 项 REM 实现与验证状态
+
+“既有结果”指交接资料记录的历史 Windows 定向运行，不计为本次云端运行。本次验证状态统一为 **NOT_RUN**：云端是 Linux / Python 3.12.14，EE01 `verify product_realuse13` 在预检阶段以 `dependency_missing` 退出，收集数 0（Run ID `20261128T133907452983Z`）；运行器锁定 pytest 7.4.4、PySide6 6.8.3，并要求 Windows 运行时变量。没有直接调用 pytest、没有把环境变量伪装成 Windows，也没有修改断言。原始 29 范围最终回归未执行。
+
+| 责任 | 基线已有实现与定向覆盖 | 既有运行记录（历史） | 本次状态 / 保留边界 |
+|---|---|---|---|
+| REM-007 | `automation_rule_lab.py`、`workflow_center_lab.py`、`workflow_manual_run.py` 持久化来源与版本身份；审批拒绝/过期、撤权/改版、WorkerFileLock、CoordinationService 准入和显式只读恢复由 `test_product_realuse13.py` 覆盖。恢复候选不会自行启动。 | `product_realuse13` 22 PASS，Run `20261128T105217935825Z`（交接记录）。 | NOT_RUN。当前 runner 在依赖预检阶段阻断；UNKNOWN 仍只读核验，禁止自动重试。 |
+| REM-014 | `scenario_insight_lab.py` / `scenario_insight_bridge.py` 与 `CoordinationPage.qml` 提供只读任务、事件、权限审计、审批统计、类型/状态筛选、P0/P1/P2 队列、并发上限/暂缓原因及设备告警确认/静默；`test_product_realuse14.py` 检查隔离 SQLite 与页面控件。 | `product_realuse14` 9 PASS，Run `20261128T120749555902Z`（交接记录）。 | NOT_RUN。当前快照未重跑；不触碰正式数据库。 |
+| REM-015 | `application_catalog.py`、`application_direct_launch.py`、`application_launch_preview.py` 与 `AppsPage.qml` 分离登记、逐次授权、预览、执行和进程回读；测试覆盖取消、失败、快速退出和 UNKNOWN。 | `product_realuse02` 8 PASS，Run `20261128T033328042028Z`；`product_realuse02_fix01` 6 PASS，Run `20261128T033408095999Z`。 | NOT_RUN。仅使用合成目标；真实 Windows UI 和用户第三方应用保留本机验收。 |
+| REM-016 | `workspace_core.py`、`workspace_execution_lab.py` 支持多工作空间及应用/获准目录混排、逐项身份/授权核验、顺序执行、未开始项取消和部分结果；混排 SQLite 事实由 `test_product_realuse04.py` 覆盖，多应用持久化由 `test_product_realuse03.py` 覆盖。 | `product_realuse03` 9 PASS，Run `20261128T033604703569Z`；`product_realuse04` 9 PASS，Run `20261128T033828135557Z`。 | NOT_RUN。目录入口不扩大搜索、写入或授权范围。 |
+| REM-017 | `automation_persistent_schedule.py`、`automation_once_schedule.py`、`device_monitor.py` 接入 Daily/Weekly 去重、错过时间/时区失效及 V1 设备事件；待确认工作空间计划保持未授权。 | `product_realuse13` 22 PASS，Run `20261128T105217935825Z`；旧快照 `function_closure05` 15 PASS，Run `20261128T033249981333Z`。 | NOT_RUN。操作系统通知没有证据，不宣称接通；DST/重启实际回归留本机。 |
+| REM-018 | `workflow_center_lab.py` 接入 V1 `notification` / `record_event` 本地活动和两套离线示例；工作流步骤仍由 V1 定义验证。`WorkflowCenterPage.qml` 明示本地提醒不发送系统通知。 | `product_realuse13` 22 PASS，Run `20261128T105217935825Z`；旧快照 `product_realuse12` 11 PASS，Run `20261128T034043009203Z`。 | NOT_RUN。任意脚本及未经完整权限/恢复合同验证的文件整理步骤保持不可用。 |
+| REM-019 | `personal_knowledge_lab.py` / `PersonalKnowledgePage.qml` 要求独立目录搜索权、正文权、文件身份与每次打开确认；测试覆盖撤权、缓存清理、身份替换和原件打开。 | 旧快照 `product_realuse07` 15 PASS，Run `20261128T033935622447Z`。 | NOT_RUN。剪贴板只形成私有草稿；Windows 文件关联打开留本机验收。 |
+| REM-020 | `personal_skill_lab.py` 基于 V1 `validate_definition()` 支持 2—8 步；生成 V1 配置默认停用、未授权。`test_product_realuse08.py`、`test_skill_core02.py` 覆盖持久化、版本冲突、排序与非法类型。 | 旧快照 `product_realuse08` 9 PASS，Run `20261128T033947945167Z`。 | NOT_RUN。技能生成本身不取得执行授权，不自动执行。 |
+| REM-021 | `command_navigation.py`、`ui_feature_commands.py`、`CommandNavigationBridge` 提供 Ctrl+K、审核过的中文入口与确定性路由；`test_product_realuse10.py` 验证快速控制调用既有协调偏好服务且导航无执行副作用。 | `product_realuse10` 12 PASS，Run `20261128T121655760993Z`（交接记录）。 | NOT_RUN。Shift+数字输入法和真实桌面键盘验收留本机。 |
+| REM-022 | `scenario_insight_bridge.py` 订阅工作流、自动化和设备业务事件，用单次计时器至少节流 5 秒、无轮询；洞察提供结论/依据/时效/限制/安全下一步及独立预览，`CoordinationPage.qml` 重新核验来源。 | `product_realuse14` 9 PASS，Run `20261128T120749555902Z`（交接记录）。 | NOT_RUN。事件过期、来源失效和真实交互验收留本机；洞察不授权、不自动执行。 |
+| REM-023 | `file_search.py` / `FilesPage.qml` 提供大小、UTC 修改时间和扩展名建议；获准目录定位先核权限，`file_rename_preview.py` 只保存预览规则，不真实重命名。 | 旧快照 `product_realuse06` 8 PASS / 1 SKIP，Run `20261128T033928743822Z`。 | NOT_RUN。历史 symlink SKIP 保留；Explorer 路径及重解析点行为留 Windows，FILE-CORE03 继续 LOCKED。 |
+| REM-026 | `favorites.py` 迁移 V1 应用/目录收藏并持续核验目标权限与身份；快捷键由 `settings_preferences.py` 的应用内 Qt 序列处理，`product_realuse10` 覆盖收藏和快捷入口。 | `product_realuse10` 12 PASS，Run `20261128T121655760993Z`（交接记录）。 | NOT_RUN。中文输入法及真实桌面键码留本机；过期收藏只标记/移除，不恢复授权。 |
+| REM-027 | `settings_preferences.py`、`device_monitor_preferences.py`、`CoordinationPage.qml` 提供九类搜索、数据目录只读状态、设备间隔及暂停/勿扰服务同步和局部默认值。 | `product_realuse10` 12 PASS，Run `20261128T121655760993Z`（交接记录）。 | NOT_RUN。服务状态不明时保留 UNKNOWN；不重置业务数据。 |
+| REM-028 | `DeviceSelfCheckPanel.qml` 明确区分脱敏 ZIP 与本机离线健康 HTML：ZIP 由固定字段白名单生成；HTML 汇总完整可读范围内的趋势与健康状态（最多 5,000 条样本、10,000 条事件、500 条健康记录、5,000 条笔记），不导出原始笔记正文、型号、序列号、路径或日志。`device_core04.py` 支持用户选址、独占新建、内容回读和覆盖拒绝；`test_product_realuse09.py` 覆盖隔离数据导出。 | 旧快照 `product_realuse09` 9 PASS，Run `20261128T034028667922Z`。 | NOT_RUN。真实保存路径对话框待 Windows 验收；不自动上传。 |
+
+所有“旧快照”结果只保留作交接证据，不能替代本次未执行的批准范围运行。当前云端没有删除、改写或增加批准节点；五个 `static_only` 范围仍锁定。Windows 原生验收和 29 个 approved 范围最终完整回归集中留待本机执行。
+
+本次预检 JSON 与日志按交接规则外置于 `/workspace/scratch/final_batch02_ee01/`；JSON SHA-256 为 `9c4397d2a57cb19fad708fe2d97602e79f5850c90486d4436efae7b3d2144240`，日志 SHA-256 为 `173e3671fc84709c1bbf92eaa50f5900c8663f02ebb1f1237dfeef934ab7d49c`。这些文件记录的是预检阻断，不含 pytest 运行结果。
 
 ## 需求与整改责任映射
 
