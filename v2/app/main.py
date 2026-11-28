@@ -7,6 +7,14 @@ from pathlib import Path
 import argparse
 import re
 
+# Support direct execution from the repository root without requiring callers
+# to configure PYTHONPATH. Keep this before importing any bridge that imports
+# the frozen V1 package under src/.
+_REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+_V1_SOURCE_ROOT = _REPOSITORY_ROOT / "src"
+if _V1_SOURCE_ROOT.is_dir() and str(_V1_SOURCE_ROOT) not in sys.path:
+    sys.path.insert(0, str(_V1_SOURCE_ROOT))
+
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQuickControls2 import QQuickStyle
@@ -216,6 +224,9 @@ def install_scenario_navigation_guard(shell, scenario_bridge):
 def main() -> int:
     parser = argparse.ArgumentParser(description="掌灯 V2 Qt Quick shell", add_help=False)
     parser.add_argument(
+        "--batch01-import-probe", action="store_true", help=argparse.SUPPRESS,
+    )
+    parser.add_argument(
         "--dev-isolated-db",
         action="store_true",
         help="open the workspace page against a fresh temporary V1 LocalStore database",
@@ -275,6 +286,9 @@ def main() -> int:
     parser.add_argument("--dev-workflow-lab", action="store_true", help="enable isolated disabled workflow configuration; requires --dev-isolated-db and excludes every other lab")
     parser.add_argument("--dev-workflow-manual-run", action="store_true", help="enable explicitly confirmed V1 manual runs; standalone local steps, or cross-module steps only with the persistent user-app workspace session")
     options, qt_args = parser.parse_known_args(sys.argv[1:])
+    if options.batch01_import_probe:
+        print("V2 bootstrap imports available")
+        return 0
     product_mode = apply_startup_profile(options, parser)
     if options.dev_plan_lab and not options.dev_isolated_db:
         parser.error("--dev-plan-lab requires --dev-isolated-db")
@@ -380,7 +394,8 @@ def main() -> int:
     QQuickStyle.setStyle("Basic")
     app = QGuiApplication([sys.argv[0], *qt_args])
     app.setQuitOnLastWindowClosed(False)
-    from domain.settings_preferences import PreferenceStore, SettingsPreferenceService
+    from domain.settings_preferences import PreferenceStore
+    from domain.settings_preferences import SettingsPreferenceService
     if product_mode:
         from domain.persistent_app_workspace import resolve_persistent_data_root
 
@@ -793,6 +808,7 @@ def main() -> int:
     lifecycle = SessionLifecycleCoordinator()
     for name, check in (
         ("clipboard", clipboard_reader.prepareClose),
+        ("skill-catalog", skill_catalog.prepareClose),
         ("workspace-execution", workspace_execution.prepareClose),
         ("application-launch", app_launch_preview.invalidateOnShutdown),
         ("application-execution", app_execution_lab.invalidateOnShutdown),

@@ -138,10 +138,9 @@ class TestGuiClosure01:
             "pages/AllFeaturesPage.qml": "2ffe6baaad3616fd84b62c86a7cfd646ad71060932272f4f7913ca82eb8dbab6",
             "pages/FeatureCatalog.js": "f741554f7386662855b6b285e9f33c44a14513408bfe7df6cc42b6a2e120425e",
             "pages/HomePage.qml": "de090d5e06c4c152eac211b12abe703ea8b89dbbbb30e6e6d0242e816b2cc355",
-            # App.qml has since gained the reviewed scenario/session wiring. Its
-            # navigation and shortcut contracts are asserted below, while this
-            # digest pins the current integrated shell source.
-            "App.qml": "0c326a7b88edb69d01e1ca1a07608a7ea4ce2d750c169553b9d024deae96eb43",
+            # Pin the integrated shell with the Batch01 close guards; its
+            # navigation and shortcut contracts are asserted below.
+            "App.qml": "e06bda89216b05bd1eea4c4ac133623254047b1d22808dd0f2e420f02613c69c",
             "components/Sidebar.qml": "42e4083ffdfe260623c9e529e3cb5cf97e412e14f5d3a9620a97adcbeb3c9d81",
         }
         for relative, digest in expected.items():

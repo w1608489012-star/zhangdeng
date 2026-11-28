@@ -28,6 +28,8 @@ from domain.settings_preferences import (
     SettingsPreferenceService,
 )
 from super_brain.clipboard import ClipboardOperationError, make_snapshot
+from super_brain.storage import LocalStore
+from super_brain.tasking import TaskService
 
 
 @pytest.fixture(scope="module")
@@ -306,33 +308,54 @@ def test_favorites_qml_uses_persistent_store_and_exposes_only_opaque_target_toke
         _close(engine, window)
 
 
-def test_clipboard_bridge_requires_explicit_snapshot_and_rejects_stale_copy_or_clear():
+def test_clipboard_bridge_requires_explicit_snapshot_and_rejects_stale_copy_or_clear(tmp_path):
     clipboard = _ClipboardFixture("synthetic clipboard only")
-    bridge = ClipboardReadBridge(backend_factory=lambda: clipboard)
-    assert clipboard.read_count == 0 and clipboard.writes == []
-    first = bridge.readText()
-    assert first["success"] and clipboard.read_count == 1
-    copied = bridge.copyPreview(first["snapshot_token"])
-    assert copied["success"] and clipboard.writes == ["synthetic clipboard only"]
-    replay = bridge.clearClipboard(first["snapshot_token"])
-    assert replay["success"] is False and replay["code"] == "stale_preview"
+    store = LocalStore(tmp_path / "workspace.sqlite3")
+    bridge = ClipboardReadBridge(backend_factory=lambda: clipboard, tasks=TaskService(store, 10))
+    try:
+        assert clipboard.read_count == 0 and clipboard.writes == []
+        first = bridge.readText()
+        assert first["success"] and clipboard.read_count == 1
+        read_task = bridge.lastTaskId
+        assert store.get_task(read_task)["status"] == "completed"
+        copied = bridge.copyPreview(first["snapshot_token"])
+        assert copied["success"] and clipboard.writes == ["synthetic clipboard only"]
+        copy_task = bridge.lastTaskId
+        assert store.get_task(copy_task)["status"] == "completed"
+        replay = bridge.clearClipboard(first["snapshot_token"])
+        assert replay["success"] is False
+        assert replay["code"] == "confirmation_required"
 
-    second = bridge.readText()
-    clipboard.text = "changed elsewhere"
-    refused = bridge.clearClipboard(second["snapshot_token"])
-    assert refused["success"] is False and refused["code"] == "changed"
-    assert clipboard.text == "changed elsewhere"
-    assert clipboard.writes == ["synthetic clipboard only"]
+        second = bridge.readText()
+        clipboard.text = "changed elsewhere"
+        clear_intent = bridge.prepareClearClipboard(second["snapshot_token"])
+        assert clear_intent["success"] is True
+        refused = bridge.clearClipboard(
+            second["snapshot_token"], clear_intent["confirmation_token"],
+        )
+        assert refused["success"] is False and refused["code"] == "changed"
+        assert clipboard.text == "changed elsewhere"
+        assert clipboard.writes == ["synthetic clipboard only"]
 
-    third = bridge.readText()
-    assert bridge.discardSnapshot(third["snapshot_token"])
-    assert bridge.clearClipboard(third["snapshot_token"])["success"] is False
-    assert clipboard.writes == ["synthetic clipboard only"]
+        third = bridge.readText()
+        assert bridge.discardSnapshot(third["snapshot_token"])
+        clear_intent = bridge.prepareClearClipboard(third["snapshot_token"])
+        assert clear_intent["success"] is False
+        assert bridge.clearClipboard(third["snapshot_token"], "old-token")["success"] is False
+        assert clipboard.writes == ["synthetic clipboard only"]
+        audit = store.permission_audit(100)
+        assert any(row["task_id"] == read_task and row["decision"] == "completed" for row in audit)
+        assert any(row["task_id"] == copy_task and row["decision"] == "completed" for row in audit)
+        assert "synthetic clipboard only" not in repr([tuple(row) for row in audit])
+    finally:
+        bridge.close()
+        store.close()
 
 
-def test_clipboard_qml_clear_requires_second_confirmation_and_copy_is_explicit(qapp):
+def test_clipboard_qml_clear_requires_second_confirmation_and_copy_is_explicit(qapp, tmp_path):
     clipboard = _ClipboardFixture("synthetic UI clipboard")
-    bridge = ClipboardReadBridge(backend_factory=lambda: clipboard)
+    store = LocalStore(tmp_path / "workspace.sqlite3")
+    bridge = ClipboardReadBridge(backend_factory=lambda: clipboard, tasks=TaskService(store, 10))
     engine, _component, window = _window(qapp, "ClipboardPage", clipboard=bridge)
     try:
         assert clipboard.read_count == 0
@@ -355,6 +378,8 @@ def test_clipboard_qml_clear_requires_second_confirmation_and_copy_is_explicit(q
         assert str(_find(window, "clipboardTextContent").property("text")) == ""
     finally:
         _close(engine, window)
+        bridge.close()
+        store.close()
 
 
 def test_quick_command_non_workspace_selection_routes_only_to_reviewed_page():

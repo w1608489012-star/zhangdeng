@@ -123,3 +123,42 @@
 ## 回退锚点
 
 产品源码回退锚点为已验收源码提交 `ec559e8a7366e84de56606fe5c5b742ae4405585`。产品施工提交 `003136908c278dae2bf873d30935d00578296b34`（Tree `9ba05313da7aa571f8fc26e277cae44f9159fa23`）的直接父提交为归档 HEAD `8b64d414bd8bf9e124df98cc44cd75b553e0ad2b`；本次集中收尾保留 `6a098848371ccfad4ad467b821bd5c39d6a0b53e` 为回退锚点，新增内容仅在独立 Batch 01 分支。恢复时不得覆盖或改写 Batch 00 历史。最终提交/Tree 与 Bundle 校验信息在交付回执记录。
+
+
+## FINAL-BATCH01-FIX01 集中修复收尾（2026-11-28）
+
+修复起点为本地分支 `v2-final-batch01` 的 `eaaf5ae5eb81ce77bfdfece1ea0fddda90d8d7c6`（Tree `bc9ceb8fa22dc9639b271da40835261cafbad219`，Parent `900d0a1099b3faee896ef26f06c85476275bfc68`）。该提交在本机精确检出。未推送、未合并、未发布；未使用 Computer Use；V1 `src/` 与原有 V1 测试未修改。
+
+### 七项责任处理
+
+| 问题 | 结果 | 修复和证据 |
+|---|---|---|
+| BLOCK-01 正常启动导入顺序 | PASS（启动引导） | `main.py` 在 Bridge 导入前将仓库 `src/` 加入模块搜索路径。`final_batch01` 通过真实 Python 子进程直接执行 `v2/app/main.py`，移除 `PYTHONPATH` 后仍能完成产品启动引导模块导入。完整可见窗口启动未在本轮执行，记为 NOT_RUN。 |
+| BLOCK-02 关闭保护 | PASS（程序合同） | `App.qml` 以安全的 `typeof` 检查处理旧实验模式中可能不存在的 `clipboardReader` / `skillCatalog` 对象；统一生命周期协调器注册 `skill_catalog.prepareClose`。UNKNOWN、活动任务及其他现有关闭门禁仍保留。FINAL-BATCH01、WORKFLOW-03/04 与 GUI-01 offscreen 回归通过。 |
+| BLOCK-03 SettingsPreferences 导入合同 | PASS | 在 `main.py` 保留 `PreferenceStore` 与 `SettingsPreferenceService` 的独立导入形式；没有删除或放宽调用断言。最终全量的 `final_batch01`（11/11）及 `product_realuse10`（10/10）通过。 |
+| BLOCK-04 迁移 CLI 模块路径 | PASS（合成隔离数据） | 独立 CLI 现在加入 `v2/app` 与冻结 V1 `src/` 两个导入根。测试以真实 Windows 子进程和固定 CLI 脚本运行确认流程，在临时 `LOCALAPPDATA` 与合成 V1 SQLite 上迁移。独立回读核验备份、目标完整性及源数据未改变；不访问真实用户资料。ConPTY 仅承载该隔离 CLI 的标准输入输出，不执行 Shell 命令。 |
+| BLOCK-05 剪贴板权限与审计 | PASS（替身测试） | `readText`、`copyPreview`、`clearClipboard` 的直接业务入口均创建真实 V1 任务并消费 `PermissionService` 一次性本地授权；技能停用或权限缺失时拒绝。拒绝、成功及结果状态由 V1 TaskService/SQLite 事实回读。审计只记录操作类型和安全类别，不含正文；清空继续绑定读取快照、短期单次确认令牌和界面二次确认。使用合成剪贴板，不读写真实系统剪贴板。 |
+| P2-01 目录身份选择 | PASS | 测试依 `registry_key == first_key` 选择准确目录，不再依赖随机返回顺序。`product_realuse06` 全量范围通过，保留既有 Windows symlink 能力 SKIP。 |
+| P2-02 关闭责任一致性 | PASS | `skillCatalog.prepareClose` 纳入现有 `SessionLifecycleCoordinator` 并由 `App.qml` 在兼容性检查后调用；测试核对 UNKNOWN / 未解决保护、检查失败保留资源以及允许关闭的既有路径，没有扩大生命周期架构。 |
+
+测试没有把直接导航描述成技能执行，没有把剪贴板读取/复制/清空的请求当作成功回执。未授权拒绝路径确认系统替身没有读/写副作用；允许路径确认独立任务与权限审计回读。剪贴板正文未出现在任务事件和权限审计断言结果中。
+
+### 最终安全清单与源码身份
+
+`approved_nodes.json` 与修复父提交逐字节相同；原 1,345 项清单库存、343 个可执行节点身份、29 个批准执行范围及五个 `static_only` 范围均保留。没有增删批准节点，也没有开放 `v2_full`、`knowledge`、`app_security`、`v1_safe` 或 `v09_safe`。测试范围文件仅同步本批实际修改源码的精确 SHA-256，并与安全插件及 EE01 Runner 的摘要链相互匹配；格式恢复为基线 CRLF，避免将整份清单/安全插件表现成无关换行重写。追踪的 REALUSE09 性能 JSON 和 REALUSE01 进程事实 JSON 在测试执行后均恢复为父提交内容；本次环境测量副本留在本地证据归档。
+
+### 最终回归
+
+此前一次最终候选全范围诊断在默认临时路径下出现工作流锁路径 `FileNotFoundError` 与清理 `WinError 32`，且 GUI-01 暴露了一个落后的 `App.qml` SHA 固定值。根因是受限桌面把过长临时路径映射到不存在的父目录；同一工作流代码和节点在施工令允许的进程级私有短 TEMP/TMP 下重新运行通过。GUI-01 修正的是测试源码身份固定值，原有行为断言未改变。原始 RED 日志继续保留，不被本次结果覆盖。
+
+最终候选使用 本机受控短路径目录作为仅对该回归进程生效的 TEMP/TMP，通过 EE01 命名入口依次运行全部29个批准范围；五个静态范围未执行。结果为 **341 PASS、0 FAIL、0 ERROR、2 SKIP**（343 个执行结果）。两个 SKIP 仅为既有 Windows 符号链接能力限制，分别位于 `product_realuse06` 与 `skill_core01`，未新增跳过。三个先前失败工作流范围独立复验分别为 `function_closure03` 20/20、`function_closure04` 18/18、`function_closure05` 15/15；最终一轮分别为 `20261128T011834588459Z`、`20261128T011844234761Z`、`20261128T011849956315Z`。最终 GUI-01 为12/12（`20261128T011857771927Z`），REALUSE06 为7 PASS / 1既有SKIP（`20261128T012610942946Z`），REALUSE10 为10/10（`20261128T012717103185Z`），FINAL-BATCH01 为11/11（`20261128T011813999294Z`）。完整29范围逐项结果、退出码、运行 ID 与对应原始日志见下方私有本地证据归档。
+
+最终来源核验 `verify` 对受影响的12个命名范围通过，使用 Python 3.12.4、pytest 7.4.4、PySide6 6.8.3，Qt offscreen。`compileall` 与 `git diff --check` 在提交前执行；最终源码编译和空白检查状态见交付回执。没有完整 Windows 可见 GUI 验收。
+
+原失败与最终绿色证据均保存在本机私有目录 本机私有交付证据归档目录，归档包含原始日志/摘要及 SHA-256 清单；当前清单摘要待交付回执列明。日志不随产品源码提交，不上传。此归档保留了初始 RED、默认 TEMP 全量回归异常、短 TEMP 定向复测及最终29范围运行。
+
+### 修改边界与交付身份
+
+本次只修改 V2 启动、关闭与剪贴板连接、迁移 CLI 搜索路径、对应隔离测试/精确 EE01 来源哈希及测试报告。`approved_nodes.json` 未变，五个静态范围继续锁定。V1/main 保持冻结；FILE-CORE03 继续 LOCKED；V03B 继续 UNRESOLVED；REM-005 继续 MITIGATED。真实剪贴板、真实用户数据、真实窗口 GUI 均未访问。
+
+修复源码提交与报告记录提交的精确 Commit、Tree、Parent、可恢复 Bundle 路径及哈希在最终交付回执中给出；记录仅指向本分支，不改写 Batch 00 历史。

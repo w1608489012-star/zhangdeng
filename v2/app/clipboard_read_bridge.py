@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import secrets
+import time
+import uuid
 from typing import Callable
 
 from PySide6.QtCore import QObject, Property, QRunnable, QThreadPool, Signal, Slot
@@ -42,6 +44,8 @@ class ClipboardReadBridge(QObject):
         super().__init__(parent)
         self._backend_factory = backend_factory or self._default_backend
         self._snapshots: dict[str, object] = {}
+        self._clear_intents: dict[str, tuple[str, str, float]] = {}
+        self._clear_intent_ttl_seconds = 45.0
         self._tasks = tasks
         self._clipboard_service = None
         self._transform_previews: dict[str, object] = {}
@@ -89,27 +93,156 @@ class ClipboardReadBridge(QObject):
 
     @Slot(result="QVariant")
     def readText(self) -> dict[str, object]:
+        task_id = self._begin_direct_operation("clipboard.read")
+        if not task_id:
+            return {"success": False, "code": "authorization_denied",
+                    "message": self._status}
         try:
             from super_brain.clipboard import ClipboardOperationError
 
             snapshot = self._backend_factory().read_snapshot()
+            if not self._finish_direct_operation(task_id, "clipboard.read", True, "read_completed"):
+                self._snapshots.clear()
+                return {"success": False, "code": "result_unknown",
+                        "message": self._status}
             token = secrets.token_urlsafe(24)
             self._snapshots.clear()
+            self._clear_intents.clear()
             self._snapshots[token] = snapshot
             self._status = "已按用户请求读取一次纯文本；正文仅在当前界面内存中。"
+            self._last_task_id = task_id
+            self.changed.emit()
             return {
                 "success": True, "text": snapshot.text,
                 "byte_count": snapshot.byte_count, "snapshot_token": token,
             }
         except ClipboardOperationError as exc:
+            if not self._finish_direct_operation(task_id, "clipboard.read", False, exc.category):
+                self._snapshots.clear()
+                return {"success": False, "code": "result_unknown", "message": self._status}
             self._snapshots.clear()
-            self._status = str(exc)
-            return {"success": False, "code": exc.category, "message": str(exc)}
+            self._status = self._safe_clipboard_message(exc.category)
+            self.changed.emit()
+            return {"success": False, "code": exc.category, "message": self._status}
         except Exception:
+            if not self._finish_direct_operation(task_id, "clipboard.read", False, "read_failed"):
+                self._snapshots.clear()
+                return {"success": False, "code": "result_unknown", "message": self._status}
             self._snapshots.clear()
             self._status = "系统剪贴板暂不可读取；没有显示内容。"
+            self.changed.emit()
             return {"success": False, "code": "read_failed",
                     "message": "系统剪贴板暂不可读取；没有显示内容。"}
+
+    @staticmethod
+    def _safe_clipboard_message(category: str) -> str:
+        messages = {
+            "unsupported_format": "剪贴板当前不是受支持的纯文本格式。",
+            "too_large": "剪贴板文本超过本工具的大小限制。",
+            "empty_input": "剪贴板文本为空；没有创建转换预览。",
+            "changed": "剪贴板内容已变化；没有覆盖新内容。",
+            "open_failed": "剪贴板当前不可用；没有修改内容。",
+        }
+        return messages.get(str(category), "剪贴板操作未能安全完成；请重新读取核验。")
+
+    def _begin_direct_operation(self, action: str) -> str:
+        """Create an audited task and consume the V1 one-use permission gate."""
+        tasks = self._tasks
+        if tasks is None:
+            self._status = "剪贴板操作不可用；没有访问系统剪贴板。"
+            self.changed.emit()
+            return ""
+        task_id = str(uuid.uuid4())
+        store = tasks.store
+        self._last_task_id = task_id
+        try:
+            store.create_task(task_id, "clipboard.transform_text", origin="user")
+            store.transition_task(
+                task_id, "awaiting_authorization", event_name="clipboard_operation_requested",
+                details={"operation": action},
+            )
+            authorization = tasks.permissions.issue_local_operation(
+                task_id, "clipboard.transform_text", "clipboard.transform_text",
+                user_confirmed=True,
+            )
+        except Exception:
+            self._fail_unclaimed_task(task_id, action, "authorization_denied")
+            self._status = "剪贴板技能已停用、权限不足或任务状态已变化；没有访问系统剪贴板。"
+            self.changed.emit()
+            return ""
+
+        try:
+            store.record_permission_decision(
+                task_id=task_id, skill_id="clipboard.transform_text",
+                permission="clipboard.transform_text", target_id=None,
+                action=action, decision="approved",
+                reason="用户在剪贴板页面主动发起本次操作；正文不写入审计。",
+                details={"operation": action},
+            )
+            store.transition_task(
+                task_id, "pending", event_name="clipboard_operation_authorized",
+                authorization_decision="approved", details={"operation": action},
+            )
+            tasks.permissions.claim_local_operation(authorization)
+            self._status = "已通过技能和权限复核；正在执行本次剪贴板操作。"
+            self.changed.emit()
+            return task_id
+        except Exception:
+            current = store.get_task(task_id)
+            if current is not None and str(current["status"]) in {"pending", "awaiting_authorization"}:
+                self._fail_unclaimed_task(task_id, action, "authorization_gate_failed")
+            self._status = "剪贴板执行授权未能核验；没有发起本次系统操作。"
+            self.changed.emit()
+            return ""
+
+    def _fail_unclaimed_task(self, task_id: str, action: str, category: str) -> None:
+        if self._tasks is None:
+            return
+        store = self._tasks.store
+        try:
+            current = store.get_task(task_id)
+            if current is None or str(current["status"]) not in {"pending", "awaiting_authorization"}:
+                return
+            store.record_permission_decision(
+                task_id=task_id, skill_id="clipboard.transform_text",
+                permission="clipboard.transform_text", target_id=None,
+                action="execution_gate", decision="denied",
+                reason="剪贴板操作的技能或权限检查未通过；未访问系统剪贴板。",
+                details={"operation": action, "category": category},
+            )
+            store.transition_task(
+                task_id, "failed", event_name="clipboard_operation_denied",
+                authorization_decision="denied", failure_reason=category,
+                result={"operation": action, "category": category},
+                details={"operation": action, "category": category},
+            )
+        except Exception:
+            # The system clipboard is still untouched; callers fail closed.
+            return
+
+    def _finish_direct_operation(
+        self, task_id: str, action: str, succeeded: bool, category: str,
+    ) -> bool:
+        if self._tasks is None:
+            return False
+        safe_category = str(category)
+        if not safe_category.replace("_", "").isalnum():
+            safe_category = "operation_failed"
+        decision = "completed" if succeeded else "failed"
+        try:
+            self._tasks.store.record_permission_decision(
+                task_id=task_id, skill_id="clipboard.transform_text",
+                permission="clipboard.transform_text", target_id=None,
+                action=f"{action}_result", decision=decision,
+                reason="剪贴板操作结果已核验；正文不写入审计。",
+                details={"operation": action, "category": safe_category},
+            )
+            self._tasks.finish_local_operation(task_id, succeeded, safe_category)
+            return True
+        except Exception:
+            self._status = "剪贴板操作结果未知；请只读核验本地任务记录，不要重试。"
+            self.changed.emit()
+            return False
 
     @Slot(str, "QVariantList", result="QVariant")
     def previewTransform(self, snapshot_token: str, operations: list[str]) -> dict[str, object]:
@@ -223,6 +356,7 @@ class ClipboardReadBridge(QObject):
         for token in tuple(self._transform_previews):
             self.cancelTransformPreview(token)
         self._snapshots.clear()
+        self._clear_intents.clear()
         return True
 
     def close(self) -> bool:
@@ -233,38 +367,121 @@ class ClipboardReadBridge(QObject):
     @Slot(str, result=bool)
     def discardSnapshot(self, token: str) -> bool:
         """Invalidate a page-local preview without touching the system clipboard."""
-        return self._snapshots.pop(str(token), None) is not None
+        removed = self._snapshots.pop(str(token), None) is not None
+        self._discard_clear_intents(str(token))
+        return removed
 
-    def _write_from_snapshot(self, token: str, replacement: str) -> dict[str, object]:
-        snapshot = self._snapshots.pop(str(token), None)
+    def _discard_clear_intents(self, snapshot_token: str) -> None:
+        for confirmation, (bound_token, _digest, _expires) in tuple(self._clear_intents.items()):
+            if bound_token == snapshot_token:
+                self._clear_intents.pop(confirmation, None)
+
+    def _write_from_snapshot(
+        self, token: str, replacement: str, action: str,
+    ) -> dict[str, object]:
+        snapshot = self._snapshots.get(str(token))
         if snapshot is None:
+            self._record_denied_request(action, "stale_preview")
             return {"success": False, "code": "stale_preview",
                     "message": "预览已过期；请重新读取后再操作。"}
+        task_id = self._begin_direct_operation(action)
+        if not task_id:
+            self.discardSnapshot(str(token))
+            return {"success": False, "code": "authorization_denied",
+                    "message": self._status}
         try:
             from super_brain.clipboard import ClipboardOperationError
             self._backend_factory().write_if_unchanged(snapshot.digest, replacement)
-            self._status = "系统剪贴板已按当前有效预览更新。"
+            self._snapshots.pop(str(token), None)
+            if not self._finish_direct_operation(task_id, action, True, "write_completed"):
+                self._clear_intents = {
+                    key: value for key, value in self._clear_intents.items()
+                    if value[0] != str(token)
+                }
+                return {"success": False, "code": "result_unknown",
+                        "message": self._status}
+            self._status = "系统剪贴板已按当前有效预览更新；本地结果已记录。"
             self.changed.emit()
             return {"success": True, "code": "written",
-                    "message": "系统剪贴板已按当前有效预览更新。"}
+                    "message": "系统剪贴板已按当前有效预览更新；本地结果已记录。"}
         except ClipboardOperationError as exc:
-            self._status = str(exc)
+            self._snapshots.pop(str(token), None)
+            if not self._finish_direct_operation(task_id, action, False, exc.category):
+                return {"success": False, "code": "result_unknown", "message": self._status}
+            self._status = self._safe_clipboard_message(exc.category)
             self.changed.emit()
-            return {"success": False, "code": exc.category, "message": str(exc)}
+            return {"success": False, "code": exc.category, "message": self._status}
         except Exception:
-            self._status = "系统剪贴板未能安全更新；状态需要重新读取确认。"
+            self._snapshots.pop(str(token), None)
+            self._finish_direct_operation(task_id, action, False, "write_state_uncertain")
+            self._status = "系统剪贴板写入结果未知；请重新读取核验，系统不会自动重试。"
             self.changed.emit()
-            return {"success": False, "code": "write_failed",
-                    "message": "系统剪贴板未能安全更新；状态需要重新读取确认。"}
+            return {"success": False, "code": "write_state_uncertain",
+                    "message": self._status}
 
     @Slot(str, result="QVariant")
     def copyPreview(self, token: str) -> dict[str, object]:
         snapshot = self._snapshots.get(str(token))
         if snapshot is None:
+            self._record_denied_request("clipboard.copy_preview", "stale_preview")
             return {"success": False, "code": "stale_preview",
                     "message": "预览已过期；请重新读取后再操作。"}
-        return self._write_from_snapshot(str(token), snapshot.text)
+        return self._write_from_snapshot(str(token), snapshot.text, "clipboard.copy_preview")
 
     @Slot(str, result="QVariant")
-    def clearClipboard(self, token: str) -> dict[str, object]:
-        return self._write_from_snapshot(token, "")
+    def prepareClearClipboard(self, snapshot_token: str) -> dict[str, object]:
+        snapshot = self._snapshots.get(str(snapshot_token))
+        if snapshot is None:
+            return {"success": False, "code": "stale_preview",
+                    "message": "预览已过期；请重新读取后再操作。"}
+        now = time.monotonic()
+        for existing, (_snapshot, _digest, expires_at) in tuple(self._clear_intents.items()):
+            if expires_at <= now or _snapshot == str(snapshot_token):
+                self._clear_intents.pop(existing, None)
+        confirmation = secrets.token_urlsafe(32)
+        self._clear_intents[confirmation] = (
+            str(snapshot_token), str(snapshot.digest), now + self._clear_intent_ttl_seconds,
+        )
+        self._status = "已生成绑定当前剪贴板快照的一次性清空确认；尚未修改剪贴板。"
+        self.changed.emit()
+        return {"success": True, "confirmation_token": confirmation}
+
+    @Slot(str, result=bool)
+    def cancelClearClipboard(self, confirmation_token: str) -> bool:
+        return self._clear_intents.pop(str(confirmation_token), None) is not None
+
+    @Slot(str, result="QVariant")
+    @Slot(str, str, result="QVariant")
+    def clearClipboard(
+        self, token: str, confirmation_token: str = "",
+    ) -> dict[str, object]:
+        intent = self._clear_intents.pop(str(confirmation_token), None)
+        if not confirmation_token or intent is None:
+            self._record_denied_request("clipboard.clear", "confirmation_required")
+            return {"success": False, "code": "confirmation_required",
+                    "message": "清空需要本次弹窗确认；系统剪贴板未改变。"}
+        snapshot = self._snapshots.get(str(token))
+        if (intent[0] != str(token) or intent[2] <= time.monotonic()
+                or snapshot is None or intent[1] != str(snapshot.digest)):
+            self._record_denied_request("clipboard.clear", "stale_confirmation")
+            return {"success": False, "code": "stale_confirmation",
+                    "message": "清空确认已过期或目标内容变化；系统剪贴板未改变。"}
+        return self._write_from_snapshot(token, "", "clipboard.clear")
+
+    def _record_denied_request(self, action: str, category: str) -> None:
+        """Audit a rejected direct invocation without touching the OS clipboard."""
+        if self._tasks is None:
+            return
+        task_id = str(uuid.uuid4())
+        store = self._tasks.store
+        self._last_task_id = task_id
+        try:
+            store.create_task(task_id, "clipboard.transform_text", origin="user")
+            store.transition_task(
+                task_id, "awaiting_authorization", event_name="clipboard_operation_requested",
+                details={"operation": action},
+            )
+            self._fail_unclaimed_task(task_id, action, category)
+        except Exception:
+            self._status = "剪贴板操作被拒绝；本地记录暂不可用，系统剪贴板未改变。"
+            self.changed.emit()

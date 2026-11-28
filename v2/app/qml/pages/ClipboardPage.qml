@@ -10,6 +10,7 @@ Item {
     signal navigate(string route)
     property string displayedText: ""
     property string snapshotToken: ""
+    property string clearConfirmationToken: ""
     property string transformPreviewToken: ""
     property var selectedTransformOperations: []
     property string statusText: "尚未读取剪贴板。"
@@ -64,6 +65,7 @@ Item {
     }
 
     function invalidateSnapshot() {
+        cancelClearConfirmation()
         if (bridge && bridge.cancelTransformPreview && transformPreviewToken.length > 0)
             bridge.cancelTransformPreview(transformPreviewToken)
         transformPreviewToken = ""
@@ -112,12 +114,17 @@ Item {
     }
 
     function confirmClearClipboard() {
-        if (!bridge || !bridge.clearClipboard || snapshotToken.length === 0) {
+        if (!bridge || !bridge.clearClipboard || snapshotToken.length === 0
+                || clearConfirmationToken.length === 0) {
+            cancelClearConfirmation()
             clearClipboardDialog.close()
             statusText = "清空确认已过期；没有改动系统剪贴板。请重新读取。"
             return false
         }
-        const result = bridge.clearClipboard(snapshotToken)
+        const snapshot = snapshotToken
+        const confirmation = clearConfirmationToken
+        clearConfirmationToken = ""
+        const result = bridge.clearClipboard(snapshot, confirmation)
         snapshotToken = ""
         clearClipboardDialog.close()
         if (result && result.success) {
@@ -128,6 +135,29 @@ Item {
         statusText = result && result.message ? String(result.message)
             : "未能确认剪贴板清空结果；请重新读取核验。"
         return false
+    }
+
+    function requestClearClipboard() {
+        if (!bridge || !bridge.prepareClearClipboard || snapshotToken.length === 0) {
+            statusText = "清空预览已过期；没有改动系统剪贴板。请重新读取。"
+            return false
+        }
+        cancelClearConfirmation()
+        const prepared = bridge.prepareClearClipboard(snapshotToken)
+        if (!prepared || !prepared.success || !prepared.confirmation_token) {
+            statusText = prepared && prepared.message ? String(prepared.message)
+                : "无法准备本次清空确认；剪贴板未改变。"
+            return false
+        }
+        clearConfirmationToken = String(prepared.confirmation_token)
+        clearClipboardDialog.open()
+        return true
+    }
+
+    function cancelClearConfirmation() {
+        if (bridge && bridge.cancelClearClipboard && clearConfirmationToken.length > 0)
+            bridge.cancelClearClipboard(clearConfirmationToken)
+        clearConfirmationToken = ""
     }
 
     Component.onDestruction: invalidateSnapshot()
@@ -179,7 +209,7 @@ Item {
                     spacing: 8
                     Button { objectName: "readClipboardOnce"; text: "读取一次"; enabled: root.bridge !== null; highlighted: true; onClicked: root.readExplicitly() }
                     Button { objectName: "copyClipboardPreview"; text: "复制预览文本"; enabled: Boolean(root.bridge && root.bridge.copyPreview && root.snapshotToken.length > 0); onClicked: root.copyPreview() }
-                    Button { objectName: "confirmClearClipboard"; text: "清空系统剪贴板…"; enabled: Boolean(root.bridge && root.bridge.clearClipboard && root.snapshotToken.length > 0); onClicked: clearClipboardDialog.open() }
+                    Button { objectName: "confirmClearClipboard"; text: "清空系统剪贴板…"; enabled: Boolean(root.bridge && root.bridge.prepareClearClipboard && root.snapshotToken.length > 0); onClicked: root.requestClearClipboard() }
                     Button { objectName: "clearClipboardDisplay"; text: "清除本页显示"; enabled: root.displayedText.length > 0; onClicked: root.clearDisplayedText() }
                 }
             }
@@ -253,6 +283,7 @@ Item {
         width: Math.min(root.width - 40, 500)
         anchors.centerIn: Overlay.overlay
         standardButtons: Dialog.NoButton
+        onClosed: root.cancelClearConfirmation()
         contentItem: ColumnLayout {
             Label {
                 objectName: "clearClipboardScopeNotice"
@@ -263,7 +294,7 @@ Item {
             }
         }
         footer: RowLayout {
-            Button { objectName: "cancelClearClipboard"; text: "取消"; onClicked: clearClipboardDialog.close() }
+            Button { objectName: "cancelClearClipboard"; text: "取消"; onClicked: { root.cancelClearConfirmation(); clearClipboardDialog.close() } }
             Item { Layout.fillWidth: true }
             Button { objectName: "applyClearClipboard"; text: "确认清空"; highlighted: true; onClicked: root.confirmClearClipboard() }
         }

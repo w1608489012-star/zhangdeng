@@ -6,6 +6,8 @@ import json
 import os
 from pathlib import Path
 import sys
+import subprocess
+import secrets
 from types import SimpleNamespace
 
 import pytest
@@ -96,6 +98,18 @@ def test_normal_launch_selects_persistent_product_profile_without_enabling_unsaf
         workflow_lab=True, workflow_manual_run_lab=True, product_mode=True,
     ) == "product"
     assert PRODUCT_PROFILE_LAYOUT["product"][0] != PRODUCT_PROFILE_LAYOUT["lab"][0]
+    environment = dict(os.environ)
+    environment.pop("PYTHONPATH", None)
+    probe = subprocess.run(
+        [sys.executable, "-B", str(REPOSITORY_ROOT / "v2" / "app" / "main.py"),
+         "--batch01-import-probe"],
+        cwd=str(REPOSITORY_ROOT), env=environment, shell=False,
+        capture_output=True, text=True, encoding="utf-8", timeout=15,
+    )
+    assert probe.returncode == 0
+    assert "V2 bootstrap imports available" in probe.stdout
+    assert "No module named" not in probe.stderr
+    assert "No module named 'super_brain'" not in probe.stderr
 
 
 def test_explicit_demo_remains_nonpersistent_and_conflicting_dev_flags_are_rejected():
@@ -132,6 +146,11 @@ def test_session_lifecycle_gates_cleanup_and_resumes_only_unfinished_closers():
     assert calls == ["first", "second"]
     assert lifecycle.close().success
     assert calls == ["first", "second", "second"]
+    main_source = (APP_ROOT / "main.py").read_text(encoding="utf-8")
+    assert '("skill-catalog", skill_catalog.prepareClose)' in main_source
+    app_qml = (APP_ROOT / "qml" / "App.qml").read_text(encoding="utf-8")
+    assert 'typeof clipboardReader !== "undefined"' in app_qml
+    assert 'typeof skillCatalog !== "undefined"' in app_qml
     assert lifecycle.close().success
     assert calls == ["first", "second", "second"]
 
@@ -417,6 +436,111 @@ def test_clipboard_conversion_is_explicit_audited_and_never_logs_text(qapp, tmp_
         )
         assert "synthetic secret" not in recorded
         assert len(bridge.operationOptions) == 11
+        clipboard_before_denied_writes = backend.text
+        store.set_skill_enabled("clipboard.transform_text", False)
+        reads_before = backend.reads
+        denied_disabled = bridge.readText()
+        assert denied_disabled["success"] is False
+        assert denied_disabled["code"] == "authorization_denied"
+        assert backend.reads == reads_before
+        denied_task = store.get_task(bridge.lastTaskId)
+        assert denied_task["status"] == "failed"
+        denied_audit = [row for row in store.permission_audit(100)
+                        if row["task_id"] == bridge.lastTaskId]
+        assert denied_audit and any(row["decision"] == "denied" for row in denied_audit)
+        store.set_skill_enabled("clipboard.transform_text", True)
+        disabled_copy_snapshot = bridge.readText()
+        assert disabled_copy_snapshot["success"]
+        store.set_skill_enabled("clipboard.transform_text", False)
+        denied_copy = bridge.copyPreview(disabled_copy_snapshot["snapshot_token"])
+        assert denied_copy["success"] is False and denied_copy["code"] == "authorization_denied"
+        denied_copy_task_id = bridge.lastTaskId
+        store.set_skill_enabled("clipboard.transform_text", True)
+        disabled_clear_snapshot = bridge.readText()
+        disabled_clear_intent = bridge.prepareClearClipboard(
+            disabled_clear_snapshot["snapshot_token"],
+        )
+        assert disabled_clear_snapshot["success"] and disabled_clear_intent["success"]
+        store.set_skill_enabled("clipboard.transform_text", False)
+        denied_clear = bridge.clearClipboard(
+            disabled_clear_snapshot["snapshot_token"],
+            disabled_clear_intent["confirmation_token"],
+        )
+        assert denied_clear["success"] is False and denied_clear["code"] == "authorization_denied"
+        denied_clear_task_id = bridge.lastTaskId
+        assert backend.text == clipboard_before_denied_writes
+        for task_id in (denied_copy_task_id, denied_clear_task_id):
+            assert store.get_task(task_id)["status"] == "failed"
+            assert any(row["decision"] == "denied" for row in store.permission_audit(100)
+                       if row["task_id"] == task_id)
+
+        store.set_skill_enabled("clipboard.transform_text", True)
+        stored_permissions = store.connection.execute(
+            "SELECT permissions_json FROM skills WHERE skill_id = ?",
+            ("clipboard.transform_text",),
+        ).fetchone()[0]
+        missing_copy_snapshot = bridge.readText()
+        assert missing_copy_snapshot["success"]
+        store.connection.execute(
+            "UPDATE skills SET permissions_json = '[]' WHERE skill_id = ?",
+            ("clipboard.transform_text",),
+        )
+        store.connection.commit()
+        missing_permission_copy = bridge.copyPreview(
+            missing_copy_snapshot["snapshot_token"],
+        )
+        assert missing_permission_copy["success"] is False
+        assert missing_permission_copy["code"] == "authorization_denied"
+        missing_copy_task_id = bridge.lastTaskId
+
+        store.connection.execute(
+            "UPDATE skills SET permissions_json = ? WHERE skill_id = ?",
+            (stored_permissions, "clipboard.transform_text"),
+        )
+        store.connection.commit()
+        missing_clear_snapshot = bridge.readText()
+        missing_clear_intent = bridge.prepareClearClipboard(
+            missing_clear_snapshot["snapshot_token"],
+        )
+        assert missing_clear_snapshot["success"] and missing_clear_intent["success"]
+        store.connection.execute(
+            "UPDATE skills SET permissions_json = '[]' WHERE skill_id = ?",
+            ("clipboard.transform_text",),
+        )
+        store.connection.commit()
+        missing_permission_clear = bridge.clearClipboard(
+            missing_clear_snapshot["snapshot_token"],
+            missing_clear_intent["confirmation_token"],
+        )
+        assert missing_permission_clear["success"] is False
+        assert missing_permission_clear["code"] == "authorization_denied"
+        missing_clear_task_id = bridge.lastTaskId
+        reads_before = backend.reads
+        denied_missing_permission = bridge.readText()
+        assert denied_missing_permission["success"] is False
+        assert denied_missing_permission["code"] == "authorization_denied"
+        assert backend.reads == reads_before
+        missing_permission_task = store.get_task(bridge.lastTaskId)
+        assert missing_permission_task["status"] == "failed"
+        missing_permission_audit = [
+            row for row in store.permission_audit(100)
+            if row["task_id"] == bridge.lastTaskId
+        ]
+        assert missing_permission_audit and any(
+            row["action"] == "execution_gate" and row["decision"] == "denied"
+            for row in missing_permission_audit
+        )
+        assert backend.text == clipboard_before_denied_writes
+        for task_id in (missing_copy_task_id, missing_clear_task_id):
+            assert store.get_task(task_id)["status"] == "failed"
+            assert any(row["decision"] == "denied" for row in store.permission_audit(100)
+                       if row["task_id"] == task_id)
+        assert "synthetic secret" not in repr(store.task_events(100))
+        store.connection.execute(
+            "UPDATE skills SET permissions_json = ? WHERE skill_id = ?",
+            (stored_permissions, "clipboard.transform_text"),
+        )
+        store.connection.commit()
         assert bridge.prepareClose()
     finally:
         bridge.close()
@@ -460,18 +584,20 @@ def test_migration_copies_verified_main_private_and_configuration_assets_then_re
     )}
     local_app_data = root / "local-app-data"
     local_app_data.mkdir()
-    service = ProfileMigrationService(local_app_data, REPOSITORY_ROOT)
-    preview = service.preview(source)
-    result = service.confirm(preview.token, user_confirmed=True)
-    if result["success"] is not True:
-        pytest.fail("migration failure context: " + repr({
-            key: result.get(key) for key in (
-            "failure_phase", "failure_kind", "failure_artifact", "failure_operation",
-            "failure_source_exists", "failure_parent_exists", "failure_path_length",
-            "failure_winerror", "failure_code",
-            )
-        }))
-    assert result["state"] == "migrated"
+    marker = secrets.token_hex(24)
+    marker_path = root / ".final-batch01-cli-source-marker"
+    marker_path.write_text(marker, encoding="ascii")
+    helper = APP_ROOT / "evidence" / "knowledge_core02_children" / "final_batch01_migration_conpty.py"
+    child = subprocess.run(
+        [sys.executable, str(helper), str(source), str(local_app_data), marker],
+        cwd=str(REPOSITORY_ROOT), shell=False,
+        capture_output=True, text=True, encoding="utf-8", timeout=50,
+    )
+    assert child.returncode == 0, child.stderr or child.stdout
+    migration = json.loads(child.stdout)
+    assert migration["exit_code"] == 0
+    assert migration["confirmed"] is True
+    assert "状态：migrated" in migration["transcript"]
     target = local_app_data / "ZhangdengV2" / "profile"
     assert (target / "migration-backups" / "source-workspace.sqlite3").is_file()
     assert (target / "migration-backups" / "source-personal-knowledge.sqlite3").is_file()

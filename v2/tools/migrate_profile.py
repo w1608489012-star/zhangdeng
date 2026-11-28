@@ -21,9 +21,11 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     try:
         repository_root = Path(__file__).resolve().parents[2]
-        v2_root = repository_root / "v2"
-        if str(v2_root) not in sys.path:
-            sys.path.insert(0, str(v2_root))
+        # The migration domain lives in v2/app/domain and imports the frozen
+        # V1 package from src/. Make both roots visible for this standalone CLI.
+        for import_root in (repository_root / "v2" / "app", repository_root / "src"):
+            if import_root.is_dir() and str(import_root) not in sys.path:
+                sys.path.insert(0, str(import_root))
         from domain.data_migration import ProfileMigrationService
         service = ProfileMigrationService(
             os.environ.get("LOCALAPPDATA", ""), repository_root,

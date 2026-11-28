@@ -259,9 +259,11 @@ ApplicationWindow {
             allowed = workflowBridge.prepareClose() && allowed
         if (automationBridge && automationBridge.enabled)
             allowed = automationBridge.prepareClose() && allowed
-        if (clipboardReader && clipboardReader.prepareClose)
+        if (typeof clipboardReader !== "undefined" && clipboardReader
+                && clipboardReader.prepareClose)
             allowed = clipboardReader.prepareClose() && allowed
-        if (skillCatalog && skillCatalog.connected)
+        if (typeof skillCatalog !== "undefined" && skillCatalog
+                && skillCatalog.connected && skillCatalog.prepareClose)
             allowed = skillCatalog.prepareClose() && allowed
         if (!allowed && automationBridge && automationBridge.scheduleMode)
             automationBridge.resumeScheduleListener()

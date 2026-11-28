@@ -24,7 +24,9 @@ HELPER_HASHES = {
     "file_lab_adapter_init.py": "7fb9413f95d1b34f607aed4272345cbfee91df266b49d39194a4d1a697978f0f",
     "product_realuse04_reopen.py": "392950e1da5c3d813ffb64ce1467f872059502c81019858b9bb80db57614f556",
     "product_realuse05_window.py": "449b80a473e5b05e9a716c05a3eab91e6c2c1b79dcee0d7f675b8ba4f0c663ae",
+    "final_batch01_migration_conpty.py": "c8af1c0edf1b95903e25b6ca20e1378ac11b4744613b604b50d5bef18b517a1b",
 }
+FINAL_BATCH01_MAIN_SHA256 = "84e15c1a2c56ce16fd767cc1d8c1bcb260362a9d3580de17cec89b49f82db18b"
 PLAN_IMPORT_CODE_SHA256 = "6a5a2b528467659b77d0432f168bccee130e790ec6b13d5bc323adb92785d044"
 V09_CRASH_WORKER_SHA256 = "a6e33d2a0f170f9b1fb3f34f2c6b3ff091e4837d8bab563f9b33d1b19c22bf96"
 V09_NTFS_PROBE_SHA256 = "d114dc7efdc8d629917e4a4b2d799ba978d83f94a1ab8ddaa4d7262ffdc417d2"
@@ -91,6 +93,50 @@ def _safe_child(command, kwargs) -> bool:
         return False
     if _normalized(command[0]) != _normalized(sys.executable):
         return False
+
+    # Direct product-entry bootstrap probe: imports the real module graph, then
+    # intentionally exits at argparse without creating a Qt application/window.
+    main_script = APP_ROOT / "main.py"
+    if (len(command) == 4 and command[1] == "-B"
+            and _normalized(command[2]) == _normalized(main_script)
+            and _sha256(main_script) == FINAL_BATCH01_MAIN_SHA256
+            and command[3] == "--batch01-import-probe"):
+        return (
+            _normalized(kwargs.get("cwd", "")) == _normalized(REPOSITORY_ROOT)
+            and _safe_kwargs(kwargs, timeout=15, env_delta={"PYTHONPATH": None})
+        )
+
+    # Exact synthetic migration invocation through a private ConPTY helper.
+    migration_helper = CHILD_ROOT / "final_batch01_migration_conpty.py"
+    if (len(command) == 5 and _normalized(command[1]) == _normalized(migration_helper)
+            and _sha256(migration_helper) == HELPER_HASHES["final_batch01_migration_conpty.py"]):
+        try:
+            source = Path(str(command[2]))
+            local_app_data = Path(str(command[3]))
+            temp_root = Path(tempfile.gettempdir()).resolve(strict=True)
+            source_root = source.parent.resolve(strict=True)
+            local_root = local_app_data.parent.resolve(strict=True)
+            marker = source_root / ".final-batch01-cli-source-marker"
+            for candidate in (source, local_app_data, source_root):
+                current = candidate
+                while True:
+                    info = current.lstat()
+                    if current.is_symlink() or getattr(info, "st_file_attributes", 0) & 0x400:
+                        return False
+                    if current == temp_root or current.parent == current:
+                        break
+                    current = current.parent
+            return (
+                source_root == local_root and source_root.parent == temp_root
+                and source_root.name.startswith("b01-")
+                and source.name == "selected-v1" and local_app_data.name == "local-app-data"
+                and marker.is_file() and marker.read_text(encoding="ascii") == str(command[4])
+                and len(str(command[4])) == 48
+                and _normalized(kwargs.get("cwd", "")) == _normalized(REPOSITORY_ROOT)
+                and _safe_kwargs(kwargs, timeout=50, env_delta=None)
+            )
+        except (OSError, ValueError):
+            return False
 
     # Reviewed bounded inline import check. Any code or argument change fails closed.
     if (len(command) == 3 and command[1] == "-c"

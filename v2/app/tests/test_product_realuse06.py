@@ -141,7 +141,7 @@ def test_user_registration_is_separate_from_search_consent_and_persists_across_s
     first_selection = next(row for row in session.search._directories if row.registry_key == first_key)
     assert session.search.select_directory(first_selection.selection_index)
     session.grant("filesystem.search")
-    selected = next(row for row in session.search._directories if row.registry_key)
+    selected = next(row for row in session.search._directories if row.registry_key == first_key)
     assert selected.directory_id > 0 and selected.grant_enabled
     assert not selected.open_grant_enabled
 
