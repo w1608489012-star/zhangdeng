@@ -31,9 +31,9 @@ from personal_skill_bridge import PersonalSkillBridge
 from workspace_core_bridge import create_isolated_bridge
 
 QML_SOURCE_SHA256 = {
-    # Updated after reviewing the persistent workspace binding/search/sort additions
-    # introduced after the visible-UAT fix; the other four reviewed UI blobs match.
-    "v2/app/qml/pages/PersonalSkillsPage.qml": "560de199de46e735acc1cbda2b39b01cbed7964f0ec9a8c7346ecbe621c23f84",
+    # Updated after reviewing the Batch02 custom workflow editor additions;
+    # the other four reviewed UI blobs match.
+    "v2/app/qml/pages/PersonalSkillsPage.qml": "ffb958209045ce0e9073840e0deec96e3860e57d419717c724372975f1d4f46d",
     "v2/app/qml/components/SectionCard.qml": "195210ce1d7f945f6460ab9fe24e19c813e816343bd3d9a52172a01023ab9bce",
     "v2/app/qml/components/StatusNotice.qml": "fffb7fd6df92b0b9cf58125aedffeaace7325feede78302da46b6fa59ad936e9",
     "v2/app/qml/theme/Palette.qml": "d6c2a44e362e6011517263ae5c61042a6138231d887694b5a3e13143ecf4c916",
