@@ -8,6 +8,7 @@
 - 分支：`v2-final-batch02`
 - Batch 02 归档父提交：`9e77fa693f8db57664074bdca56cc73c0a78b58c`
 - Windows 本地接手前 Commit/Tree：`03fb12c9963e198ab43647a73f47a9e0a7bfb9bb` / `134c1eaf597aff66db13b1c996b7f596fb7a5345`
+- 已完成的源码交接检查点 Commit/Tree：`34f6911` / `e5152ebb31018393e1db1d78c941efa3b146e53e`，Parent `03fb12c9963e198ab43647a73f47a9e0a7bfb9bb`。最终随本文交付的本地提交及 GitHub 远端提交身份由交接回执记录。
 - 本文件提交身份：以本文件提交后的 GitHub/本地交付回执为准；不得在文件内猜写自身 Commit。
 - 本次已知最近定向回归：`product_realuse10`，12 PASS、0 FAIL、0 ERROR，Run ID `20261128T121655760993Z`；此前 `product_realuse14` 9 PASS（`20261128T120749555902Z`）、`product_realuse13` 22 PASS（`20261128T105217935825Z`）、`function_closure05`/工作流和设备、技能等定向证据仍在 EE01 运行摘要中。
 - **本批尚未完成。29 个批准范围的统一最终回归尚未在当前最终源码快照上执行；交接前按总控要求不重跑整批回归。**
@@ -140,4 +141,4 @@
 
 ## 本地原始证据归档
 
-本地 EE01 原始日志与 JSON 摘要位于 `v2/tools/evidence/`；原件必须保留。已将本机 2026-11-28 的 606 个 EE01 日志/摘要（2,469,154 字节）复制至 `D:\codex\handoff\final-batch02-cloud-handoff-20261128\evidence\`。SHA-256 清单位于同目录 `SHA256SUMS.json`，清单文件 SHA-256 为 `cfc81237d7548fc9e8160c5c664c3072a6f8bb932813169bad4416539eeb185f`。归档复制不改变源文件；这些运行产物不进入产品源码提交，也不包含用户资料或正式数据库。
+本地 EE01 原始日志与 JSON 摘要位于 `v2/tools/evidence/`；原件必须保留。已将本机 2026-11-28 的 606 个 EE01 日志/摘要（2,469,154 字节）复制至 `D:\codex\handoff\final-batch02-cloud-handoff-20261128\evidence\`。SHA-256 清单位于同目录 `SHA256SUMS.json`，清单文件 SHA-256 为 `cfc81237d7548fc9e8160c5c664c3072a6f8bb932813169bad4416539eeb185f`。交接时新增的原始日志保持在本地和外置归档，不添加到本次源码提交；已存在于较早本地 WIP 提交中的历史证据未改写。归档复制不改变源文件；日志仅为隔离合成测试记录，不含用户资料或正式数据库。
