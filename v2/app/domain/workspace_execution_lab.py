@@ -1225,12 +1225,19 @@ class WorkspaceExecutionLabAdapter:
             code = wintypes.DWORD()
             if not get_exit_code(handle, ctypes.byref(code)):
                 return None
+            if int(code.value) != _STILL_ACTIVE:
+                return {"active": False, "image_path": None}
             buffer = ctypes.create_unicode_buffer(32768)
             length = wintypes.DWORD(len(buffer))
             if not query_image(handle, 0, buffer, ctypes.byref(length)):
+                # The process may have exited after the first status read.
+                # Confirm that fact before treating the missing image as benign.
+                final_code = wintypes.DWORD()
+                if (get_exit_code(handle, ctypes.byref(final_code))
+                        and int(final_code.value) != _STILL_ACTIVE):
+                    return {"active": False, "image_path": None}
                 return None
-            return {"active": int(code.value) == _STILL_ACTIVE,
-                    "image_path": buffer.value}
+            return {"active": True, "image_path": buffer.value}
         finally:
             close_handle(handle)
 
