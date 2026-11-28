@@ -9,6 +9,14 @@ Item {
     property bool historySectionActive: sections.currentIndex > 0 && sections.currentIndex < 3
     property bool selfCheckActive: sections.currentIndex === 3
 
+    function selectSection(value) {
+        const indexes = { "monitor": 0, "trends": 1, "health": 2, "self-check": 3 }
+        if (!Object.prototype.hasOwnProperty.call(indexes, value))
+            return false
+        sections.currentIndex = indexes[value]
+        return true
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 0

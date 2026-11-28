@@ -48,6 +48,14 @@ _RUN_TASK_STATE = {
 _EVENT_LABELS = {
     "task_created": ("task_created", "创建了任务记录（尚未授权或执行）"),
     "workspace_plan_previewed": ("preview_created", "生成了启动前预览（未授权）"),
+    "workspace_plan_approved": ("authorization_granted", "用户已确认计划；各目标仍须通过独立执行关口"),
+    "local_operation_claimed": ("execution_claimed", "V1 执行关口已一次性领取任务"),
+    "local_operation_execution_denied": ("execution_denied", "V1 执行关口拒绝了任务"),
+    "workspace_preview_stale": ("preview_rejected", "预览提交时工作空间已变化"),
+    "workspace_authorization_failed": ("authorization_recheck_failed", "确认时权限或版本复核未通过"),
+    "workspace_run_finished": ("workspace_run_finished", "V1 工作空间执行链已结束"),
+    "workspace_run_cancelled": ("workspace_run_cancelled", "V1 工作空间执行链已取消"),
+    "workspace_worker_failed": ("workspace_worker_failed", "V1 工作空间执行线程报告失败"),
     "workspace_cancelled_before_execution": (
         "cancelled_before_execution", "记录了预执行取消",
     ),
@@ -538,7 +546,10 @@ class WorkspaceHistoryAdapter:
             issue = issue or "任务事件时间格式异常；需核查。"
         if any(audit.kind == "unknown" for audit in audits):
             issue = issue or "存在未识别审计记录；需核查。"
-        audit_shape_ok, preview_audit_count, cancel_audit_count = _audit_facts(audit_rows)
+        audit_facts = _audit_facts(audit_rows)
+        audit_shape_ok = bool(audit_facts["shape_ok"])
+        preview_audit_count = int(audit_facts["preview"])
+        cancel_audit_count = int(audit_facts["cancel"])
         if not audit_shape_ok:
             issue = issue or "审计状态未识别或互相冲突；需核查。"
 
@@ -553,7 +564,9 @@ class WorkspaceHistoryAdapter:
                     or task.get("started_at_utc") is not None
                     or task.get("ended_at_utc") is not None):
                 issue = issue or "待授权记录存在确认、启动或结束时间；需核查。"
-            if preview_audit_count != 1 or cancel_audit_count != 0:
+            if (preview_audit_count != 1 or cancel_audit_count != 0
+                    or audit_facts["confirmation"] or audit_facts["execution_gate"]
+                    or audit_facts["confirmation_recheck"]):
                 issue = issue or "预览审计缺失或取消审计状态不一致；需核查。"
         elif run_state == "cancelled" and task_state == "cancelled":
             cancel_events = [
@@ -580,6 +593,9 @@ class WorkspaceHistoryAdapter:
                 and bool(cancel_events)
                 and preview_audit_count == 1
                 and cancel_audit_count == 1
+                and audit_facts["confirmation"] == 0
+                and audit_facts["execution_gate"] == 0
+                and audit_facts["confirmation_recheck"] == 0
                 and audit_complete
             )
             if not no_execution:
@@ -587,6 +603,34 @@ class WorkspaceHistoryAdapter:
             else:
                 cancellation_verified = True
         elif run_state in _RUN_TASK_STATE and task_state == _RUN_TASK_STATE[run_state]:
+            if run_state in {"pending", "running", "completed", "partial_failure", "failed"}:
+                confirmed_count = int(audit_facts["confirmation"])
+                claim_count = int(audit_facts["execution_gate"])
+                recheck_count = int(audit_facts["confirmation_recheck"])
+                if run_state == "pending":
+                    valid_authorization_audits = (
+                        preview_audit_count == 1 and confirmed_count == 1
+                        and claim_count == 0 and recheck_count == 0
+                    )
+                elif run_state == "failed" and recheck_count == 1:
+                    valid_authorization_audits = (
+                        preview_audit_count == 1 and confirmed_count == 0
+                        and claim_count == 0
+                    )
+                elif run_state == "failed" and int(audit_facts["execution_gate_denied"]) == 1:
+                    valid_authorization_audits = (
+                        preview_audit_count == 1 and confirmed_count == 1
+                        and claim_count == 0 and recheck_count == 0
+                    )
+                else:
+                    valid_authorization_audits = (
+                        preview_audit_count == 1 and confirmed_count == 1
+                        and claim_count == 1 and recheck_count == 0
+                    )
+                if not valid_authorization_audits or cancel_audit_count:
+                    issue = issue or "执行授权、领取或复核审计与运行状态不一致；需核查。"
+                if not _execution_events_match(run, task, event_rows):
+                    issue = issue or "执行状态事件与任务、运行记录不一致；需核查。"
             if run_state == "pending" and (
                 run.get("confirmed_at_utc") is None or run.get("started_at_utc") is not None
                 or run.get("ended_at_utc") is not None or task.get("started_at_utc") is not None
@@ -753,6 +797,14 @@ def _audit_view(row: dict[str, Any]) -> HistoryAuditView:
         kind, label = "preview_recorded", "预检计划已记录；等待用户确认（未授权）。"
     elif permission_valid and action == "workspace_cancel" and decision == "denied":
         kind, label = "authorization_denied", "预执行取消时由 V1 拒绝授权。"
+    elif permission_valid and action == "workspace_user_confirmation" and decision == "approved":
+        kind, label = "user_confirmation", "用户明确确认了本次工作空间计划。"
+    elif permission_valid and action == "execution_gate" and decision == "approved":
+        kind, label = "execution_gate_approved", "V1 执行关口已复核并一次性领取。"
+    elif permission_valid and action == "execution_gate" and decision == "denied":
+        kind, label = "execution_gate_denied", "V1 执行关口拒绝了本次执行。"
+    elif permission_valid and action == "workspace_confirmation_recheck" and decision == "denied":
+        kind, label = "confirmation_recheck_denied", "确认时的权限或版本复核拒绝了操作。"
     else:
         kind, label = "unknown", "存在未识别审计记录；需核查。"
     if not valid:
@@ -760,9 +812,12 @@ def _audit_view(row: dict[str, Any]) -> HistoryAuditView:
     return HistoryAuditView(kind, occurred_at, label)
 
 
-def _audit_facts(rows: list[dict[str, Any]]) -> tuple[bool, int, int]:
-    preview_count = 0
-    cancel_count = 0
+def _audit_facts(rows: list[dict[str, Any]]) -> dict[str, int | bool]:
+    counts = {
+        "shape_ok": True, "preview": 0, "cancel": 0, "confirmation": 0,
+        "execution_gate": 0, "execution_gate_denied": 0,
+        "confirmation_recheck": 0,
+    }
     shape_ok = True
     for row in rows:
         action, decision = str(row.get("action") or ""), str(row.get("decision") or "")
@@ -771,16 +826,79 @@ def _audit_facts(rows: list[dict[str, Any]]) -> tuple[bool, int, int]:
                     or row.get("skill_id") != "workspace.launch"
                     or row.get("permission") != "workspace.launch"):
                 shape_ok = False
-            preview_count += 1
+            counts["preview"] = int(counts["preview"]) + 1
         elif action == "workspace_cancel":
             if (decision != "denied"
                     or row.get("skill_id") != "workspace.launch"
                     or row.get("permission") != "workspace.launch"):
                 shape_ok = False
-            cancel_count += 1
+            counts["cancel"] = int(counts["cancel"]) + 1
+        elif action == "workspace_user_confirmation":
+            if (decision != "approved" or row.get("skill_id") != "workspace.launch"
+                    or row.get("permission") != "workspace.launch"):
+                shape_ok = False
+            counts["confirmation"] = int(counts["confirmation"]) + 1
+        elif action == "execution_gate":
+            if row.get("skill_id") != "workspace.launch" or row.get("permission") != "workspace.launch":
+                shape_ok = False
+            if decision == "approved":
+                counts["execution_gate"] = int(counts["execution_gate"]) + 1
+            elif decision == "denied":
+                counts["execution_gate_denied"] = int(counts["execution_gate_denied"]) + 1
+            else:
+                shape_ok = False
+        elif action == "workspace_confirmation_recheck":
+            if (decision != "denied" or row.get("skill_id") != "workspace.launch"
+                    or row.get("permission") != "workspace.launch"):
+                shape_ok = False
+            counts["confirmation_recheck"] = int(counts["confirmation_recheck"]) + 1
         else:
             shape_ok = False
-    return shape_ok, preview_count, cancel_count
+    counts["shape_ok"] = shape_ok
+    return counts
+
+
+def _execution_events_match(run: dict[str, Any], task: dict[str, Any], rows: list[Any]) -> bool:
+    """Check the persisted V1 transition chain without inferring external effects."""
+    state = str(run.get("state") or "")
+    task_state = str(task.get("status") or "")
+    approved = [row for row in rows if str(row["event_name"]) == "workspace_plan_approved"]
+    claimed = [row for row in rows if str(row["event_name"]) == "local_operation_claimed"]
+    finished = [row for row in rows if str(row["event_name"]) == "workspace_run_finished"]
+    cancelled = [row for row in rows if str(row["event_name"]) == "workspace_run_cancelled"]
+    worker_failed = [row for row in rows if str(row["event_name"]) == "workspace_worker_failed"]
+    auth_failed = [row for row in rows if str(row["event_name"]) == "workspace_authorization_failed"]
+    gate_denied = [row for row in rows if str(row["event_name"]) == "local_operation_execution_denied"]
+    preview_stale = [row for row in rows if str(row["event_name"]) == "workspace_preview_stale"]
+    if state == "pending":
+        return (len(approved) == 1 and approved[0]["previous_status"] == "awaiting_authorization"
+                and approved[0]["status"] == "pending" and not claimed and not finished
+                and not cancelled and not worker_failed and not auth_failed and not gate_denied)
+    if state == "running":
+        return (len(approved) == 1 and len(claimed) == 1 and claimed[0]["previous_status"] == "pending"
+                and claimed[0]["status"] == "running" and not finished and not cancelled and not worker_failed)
+    if state == "completed":
+        return (len(approved) == 1 and len(claimed) == 1 and len(finished) == 1
+                and finished[0]["previous_status"] == "running" and finished[0]["status"] == "completed"
+                and not cancelled and not worker_failed and task_state == "completed")
+    if state == "partial_failure":
+        return (len(approved) == 1 and len(claimed) == 1
+                and ((len(finished) == 1 and finished[0]["previous_status"] == "running"
+                      and finished[0]["status"] == "failed" and not worker_failed)
+                     or (len(worker_failed) == 1 and worker_failed[0]["previous_status"] == "running"
+                         and worker_failed[0]["status"] == "failed" and not finished))
+                and not cancelled and task_state == "failed")
+    if state == "cancelled":
+        pre_execution = [row for row in rows if str(row["event_name"]) == "workspace_cancelled_before_execution"]
+        return (len(pre_execution) == 1 and pre_execution[0]["status"] == "cancelled"
+                and not claimed and not finished and not cancelled and task_state == "cancelled")
+    if state == "failed":
+        return ((len(auth_failed) == 1 and auth_failed[0]["previous_status"] == "awaiting_authorization"
+                 and auth_failed[0]["status"] == "failed" and not approved and not claimed)
+                or (len(gate_denied) == 1 and gate_denied[0]["previous_status"] == "pending"
+                    and gate_denied[0]["status"] == "failed" and len(approved) == 1 and not claimed)
+                or (len(preview_stale) == 1 and preview_stale[0]["status"] == "failed"))
+    return False
 
 
 def _run_status(state: str) -> str:

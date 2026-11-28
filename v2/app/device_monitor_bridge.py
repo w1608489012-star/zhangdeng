@@ -138,6 +138,7 @@ class DeviceMonitorBridge(QObject):
         )
         self._timer.timeout.connect(self._on_timeout)
         self._session = None
+        self._automation_event_handler = None
         self._state = "idle"
         self._status = ""
         self._profile_status = "尚未刷新设备档案。"
@@ -348,6 +349,12 @@ class DeviceMonitorBridge(QObject):
             self._status = f"无法开始本机采样：{type(exc).__name__}。"
             self._timer.stop()
         self.changed.emit()
+
+    def bind_automation_event_handler(self, handler) -> bool:
+        if not self._enabled or not callable(handler):
+            return False
+        self._automation_event_handler = handler
+        return True
 
     @Slot()
     def pauseMonitoring(self) -> None:
@@ -733,6 +740,16 @@ class DeviceMonitorBridge(QObject):
                 f"采样完成 · 间隔约 {self._sample_interval_seconds} 秒；"
                 "采样状态不构成诊断结论。"
             )
+            if self._automation_event_handler is not None and session.last_transition is not None:
+                try:
+                    self._automation_event_handler(
+                        session.previous_sample, sample, session.last_transition,
+                    )
+                except Exception:
+                    # Device monitoring remains accurate; event delivery failure
+                    # is reported by the automation owner and never inferred as
+                    # a completed rule run.
+                    pass
         except Exception as exc:
             self._timer.stop()
             if self._session is not None and not self._closed:

@@ -251,12 +251,26 @@ class FileSearchBridge(QObject):
         self.changed.emit()
         return result
 
+    @Slot(str, bool, result=bool)
+    def acceptOrganizationSuggestion(self, location_key: str, accepted: bool) -> bool:
+        result = bool(self.adapter and self.adapter.accept_organization_suggestion(location_key, accepted))
+        self.changed.emit()
+        return result
+
     @Slot(int)
     def selectDirectory(self, selection_index: int) -> None:
         if self.adapter is not None:
             self.adapter.select_directory(selection_index)
             self.changed.emit()
             self._start_polling_if_needed()
+
+    @Slot(str, result=bool)
+    def selectRegisteredDirectory(self, directory_key: str) -> bool:
+        if self.adapter is None:
+            return False
+        result = bool(self.adapter.select_registered_directory(str(directory_key)))
+        self.changed.emit()
+        return result
 
     @Slot(str, bool)
     def toggleResultSelection(self, selection_key: str, selected: bool) -> None:

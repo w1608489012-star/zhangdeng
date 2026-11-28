@@ -70,7 +70,7 @@ class WorkspaceExecutionLabAdapter:
         self._worker_error = False
         self._result: dict[str, Any] = {}
         self._close_blocked = False
-        self._expected_target_ids: tuple[int, ...] = ()
+        self._expected_target_ids: tuple[tuple[str, int], ...] = ()
         self._restored_recovery = False
         self._restored_run_ids: tuple[str, ...] = ()
         if persistent_restore and self.enabled:
@@ -166,8 +166,10 @@ class WorkspaceExecutionLabAdapter:
             return False
         if self.fixture and self.fixture.get("user_selected"):
             return bool(editor.saved.items and all(
-                item.target_type == "application" and self.user_application_adapter is not None
-                and self.user_application_adapter._record(int(item.target_id)) is not None
+                (item.target_type == "application" and self.user_application_adapter is not None
+                 and self.user_application_adapter._record(int(item.target_id)) is not None)
+                or (item.target_type == "directory"
+                    and self._expected_target_facts(int(item.target_id), "directory") is not None)
                 for item in editor.saved.items
             ))
         return bool(self.fixture and self.fixture.get("target_id") and len(editor.saved.items) == 1)
@@ -201,6 +203,10 @@ class WorkspaceExecutionLabAdapter:
             facts = self._current_process_facts()
             return facts is not None and facts.get("active") is not None
         for item in results:
+            if item.get("target_type") == "directory":
+                if item.get("shell_request_submitted") is None:
+                    return False
+                continue
             process_id = item.get("process_id")
             if not process_id:
                 if item.get("process_created") is None:
@@ -221,8 +227,10 @@ class WorkspaceExecutionLabAdapter:
         if self.plan.has_unresolved_plan:
             return False
         for item in self._result.get("item_results", ()):
+            if item.get("target_type") == "directory":
+                continue
             target_id = int(item["target_id"])
-            if not self._target_is_inside_owned_root(target_id):
+            if not self._target_is_inside_owned_root(target_id, str(item.get("target_type") or "application")):
                 continue
             if item.get("process_created") is None:
                 return False
@@ -243,8 +251,13 @@ class WorkspaceExecutionLabAdapter:
         # or waits for that external process.
         return True
 
-    def _target_is_inside_owned_root(self, target_id: int | None = None) -> bool:
+    def _target_is_inside_owned_root(self, target_id: int | None = None,
+                                     target_type: str = "application") -> bool:
         """Fail closed if path ownership cannot be established."""
+        # Directory targets are user-selected Explorer locations. V2 does not
+        # own their lifetime and must never treat them as a temporary executable.
+        if target_type == "directory":
+            return False
         try:
             root = Path(self.workspace_core.isolated_root).resolve(strict=True)
             record = self.user_application_adapter._record(target_id) if (
@@ -289,7 +302,7 @@ class WorkspaceExecutionLabAdapter:
                 digest.update(block)
         return digest.hexdigest()
 
-    def _assert_exact_fixture_workspace(self) -> tuple[str, int, tuple[int, ...], tuple[Any, ...]]:
+    def _assert_exact_fixture_workspace(self) -> tuple[str, int, tuple[tuple[str, int], ...], tuple[Any, ...]]:
         if not self.enabled:
             raise ValueError("此会话没有固定启动目标；没有生成计划。")
         editor = self.workspace_core.editor
@@ -306,16 +319,45 @@ class WorkspaceExecutionLabAdapter:
         if (snapshot.workspace_id != editor.selected_workspace_id or not snapshot.enabled
                 or snapshot.version != editor.version):
             raise ValueError("工作空间身份、启用状态或版本不一致。")
-        target_ids = tuple(int(item.target_id) for item in snapshot.items)
+        target_ids = tuple((str(item.target_type), int(item.target_id)) for item in snapshot.items)
         from super_brain.automation import WorkspaceService
         if (not target_ids or len(target_ids) > int(WorkspaceService.MAX_ITEMS)
-                or any(item.target_type != "application" for item in snapshot.items)):
-            raise ValueError("工作空间目标为空、超出 V1 合同或含有非应用项目；整体启动被阻断。")
+                or any(kind not in {"application", "directory"} for kind, _ in target_ids)
+                or (not fixture.get("user_selected") and any(kind != "application" for kind, _ in target_ids))):
+            raise ValueError("工作空间目标为空、超出 V1 合同或含有未开放项目；整体启动被阻断。")
         if len(set(target_ids)) != len(target_ids):
-            raise ValueError("工作空间含重复应用目标；V1 目标身份核验拒绝继续。")
+            raise ValueError("工作空间含重复目标；V1 目标身份核验拒绝继续。")
         target_signatures = []
         store = self.workspace_core.tasks.store
-        for target_id in target_ids:
+        for target_type, target_id in target_ids:
+            if target_type == "directory":
+                facts = self._expected_target_facts(target_id, "directory")
+                if facts is None:
+                    raise ValueError("目录身份、独立打开授权或登记状态已变化；整体启动被阻断。")
+                directory = store.get_file_directory(target_id)
+                grant_rows = store.connection.execute(
+                    "SELECT enabled, updated_at_utc FROM file_directory_grants "
+                    "WHERE directory_id=? AND skill_id='filesystem.open_directory' "
+                    "AND permission='filesystem.open_directory' ORDER BY id LIMIT 2",
+                    (target_id,),
+                ).fetchall()
+                if (directory is None or not bool(directory["enabled"])
+                        or str(directory["canonical_path"]) != facts["path"]
+                        or json.loads(str(directory["directory_identity_json"])) != facts["identity"]
+                        or len(grant_rows) != 1 or not bool(grant_rows[0]["enabled"])):
+                    raise ValueError("目录登记、身份或唯一打开授权与 V1 事实不一致；整体启动被阻断。")
+                authorized_path, _ = self.workspace_core.tasks.permissions.check_file_directory(
+                    "filesystem.open_directory", target_id, "filesystem.open_directory",
+                )
+                if str(authorized_path) != facts["path"]:
+                    raise ValueError("目录授权核验结果与预览身份不一致；整体启动被阻断。")
+                target_signatures.append((
+                    target_type, target_id, facts["path"],
+                    json.dumps(facts["identity"], sort_keys=True), facts["directory_key"],
+                    str(grant_rows[0]["updated_at_utc"]),
+                ))
+                continue
+
             if fixture.get("user_selected"):
                 adapter = self.user_application_adapter
                 if adapter is None:
@@ -371,7 +413,7 @@ class WorkspaceExecutionLabAdapter:
             ):
                 raise ValueError("逐项目标授权事实与最新审计不一致；整体启动被阻断。")
             target_signatures.append((
-                target_id, expected_path, expected_canonical,
+                target_type, target_id, expected_path, expected_canonical,
                 json.dumps(expected_identity, sort_keys=True), expected_hash,
                 str(grant_row[0]["updated_at_utc"]),
                 int(grant_facts["grant_epoch"]) if grant_facts else None,
@@ -408,10 +450,12 @@ class WorkspaceExecutionLabAdapter:
                 or tuple((item.target_type, int(item.target_id)) for item in preview.items)
                    != tuple((item.target_type, int(item.target_id))
                             for item in self.workspace_core.editor.saved.items)
-                or any(item.target_type != "application" or item.state != "ready"
+                or any(item.target_type not in {"application", "directory"} or item.state != "ready"
                        for item in preview.items)
                 or any(
-                    str(item.target_path) != str((self._expected_target_facts(int(item.target_id)) or {}).get("path", ""))
+                    str(item.target_path) != str((self._expected_target_facts(
+                        int(item.target_id), str(item.target_type),
+                    ) or {}).get("path", ""))
                     for item in preview.items
                 )):
             self._state = "failed"
@@ -422,7 +466,7 @@ class WorkspaceExecutionLabAdapter:
         self._token_signature = signature + (preview.run_id, preview.task_id)
         self._state = "awaiting_authorization"
         self._status = (
-            f"V1 已按工作空间保存顺序核对 {len(target_ids)} 个应用及各自权限。"
+            f"V1 已按工作空间保存顺序核对 {len(target_ids)} 个应用或目录目标及各自权限。"
             "计划已写入临时任务、逐项预检和审计记录；当前仍未执行。"
         )
         return True
@@ -605,8 +649,7 @@ class WorkspaceExecutionLabAdapter:
         state_map = {
             "completed": (
                 "execution_completed",
-                "V1 已确认所选应用进程曾创建；任务、运行、事件和审计已独立回读。"
-                "当前是否仍在运行请以进程状态为准；进程创建不表示应用已完全加载。"
+                "V1 已独立回读逐项目标结果；应用进程与目录 Shell 请求分别按其真实合同解释。"
                 if self.fixture.get("user_selected") else
                 "V1 已确认固定测试进程曾创建；任务、运行、事件和审计已独立回读。",
             ),
@@ -698,7 +741,7 @@ class WorkspaceExecutionLabAdapter:
             expected_ids = tuple(self._expected_target_ids)
             if not expected_ids or len(items) != len(expected_ids):
                 return None
-            if tuple(int(row["target_id"]) for row in items) != expected_ids:
+            if tuple((str(row["target_type"]), int(row["target_id"])) for row in items) != expected_ids:
                 return None
             if tuple(int(row["item_index"]) for row in items) != tuple(range(len(expected_ids))):
                 return None
@@ -746,12 +789,119 @@ class WorkspaceExecutionLabAdapter:
 
             outcomes: list[dict[str, Any]] = []
             for row in items:
+                target_type = str(row["target_type"])
                 target_id = int(row["target_id"])
-                expected = self._expected_target_facts(target_id)
-                if expected is None or str(row["target_type"]) != "application":
+                expected = self._expected_target_facts(target_id, target_type)
+                if expected is None or target_type not in {"application", "directory"}:
                     return None
                 if str(row["target_path"]) != expected["path"]:
                     return None
+                if target_type == "directory":
+                    if not self._verify_directory_target_facts(verify_store, target_id, expected):
+                        return None
+                else:
+                    live_target = verify_store.get_application_target(target_id)
+                    if (live_target is None
+                            or str(live_target["executable_path"]) != expected["path"]
+                            or str(live_target["canonical_path"]) != expected["canonical"]
+                            or json.loads(str(live_target["file_identity_json"])) != expected["identity"]):
+                        return None
+                    if self.fixture.get("user_selected"):
+                        binding = verify_store.connection.execute(
+                            "SELECT target_id, executable_path, canonical_path, file_identity_json, sha256, registration_pending "
+                            "FROM v2_selected_app_targets WHERE target_id=? LIMIT 2", (target_id,),
+                        ).fetchall()
+                        if (len(binding) != 1 or int(binding[0]["target_id"] or -1) != target_id
+                                or bool(binding[0]["registration_pending"])
+                                or str(binding[0]["executable_path"]) != expected["path"]
+                                or str(binding[0]["canonical_path"]) != expected["canonical"]
+                                or json.loads(str(binding[0]["file_identity_json"])) != expected["identity"]
+                                or not secrets.compare_digest(str(binding[0]["sha256"]), expected["sha256"])):
+                            return None
+                item_state = str(row["state"])
+                child_id = str(row["child_task_id"] or "")
+                outcome = {
+                    "item_index": int(row["item_index"]), "target_type": target_type,
+                    "target_id": target_id,
+                    "display_name": str(row["display_name"])[:120], "state": item_state,
+                    "process_created": None, "process_id": None,
+                    "process_active": None, "process_image_verified": False,
+                    "shell_request_submitted": None,
+                    "exit_code": None,
+                    "result_category": str(row["result_category"] or ""),
+                }
+                if item_state == "not_attempted":
+                    if child_id or row["request_submitted"] is not None or row["process_confirmed_running"] is not None:
+                        return None
+                    if target_type == "directory":
+                        outcome["shell_request_submitted"] = False
+                    else:
+                        outcome["process_created"] = False
+                        outcome["process_active"] = False
+                    outcomes.append(outcome)
+                    continue
+                if item_state == "unknown":
+                    outcomes.append(outcome)
+                    continue
+                if not child_id:
+                    return None
+                child = verify_store.get_task(child_id)
+                child_events = verify_store.task_events(child_id)
+                child_event_names = {str(event["event_name"]) for event in child_events}
+                child_audits = [audit for audit in audits if str(audit["task_id"]) == child_id]
+                if target_type == "directory":
+                    if (child is None or child["target_id"] is not None
+                            or str(child["skill_id"]) != "filesystem.open_directory"
+                            or os.path.normcase(str(child["target_path"] or ""))
+                               != os.path.normcase(expected["path"])):
+                        return None
+                    confirmed = False
+                    gate = False
+                    for audit in child_audits:
+                        try:
+                            details = json.loads(str(audit["details_json"] or "{}"))
+                        except (TypeError, ValueError, json.JSONDecodeError):
+                            return None
+                        if (str(audit["action"]) == "workspace_item_confirmation"
+                                and str(audit["decision"]) == "approved"
+                                and str(audit["permission"]) == "filesystem.open_directory"
+                                and int(details.get("directory_id", -1)) == target_id
+                                and str(details.get("workspace_run_id")) == request.run_id):
+                            confirmed = True
+                        if (str(audit["action"]) == "execution_gate"
+                                and str(audit["decision"]) == "approved"
+                                and str(audit["permission"]) == "filesystem.open_directory"
+                                and int(details.get("directory_id", -1)) == target_id):
+                            gate = True
+                    if not (confirmed and gate and "local_operation_claimed" in child_event_names):
+                        return None
+                    try:
+                        child_result = json.loads(str(child["result_json"] or "{}"))
+                    except (TypeError, ValueError, json.JSONDecodeError):
+                        return None
+                    if item_state == "completed":
+                        if (str(child["status"]) != "completed"
+                                or "local_operation_completed" not in child_event_names
+                                or not bool(row["request_submitted"])
+                                or row["process_confirmed_running"] is not None
+                                or child_result.get("category") != "shell_request_submitted"):
+                            return None
+                        outcome.update({"shell_request_submitted": True,
+                                        "result_category": "shell_request_submitted"})
+                    elif item_state == "failed":
+                        if (str(child["status"]) != "failed"
+                                or "local_operation_failed" not in child_event_names
+                                or bool(row["request_submitted"])
+                                or row["process_confirmed_running"] is not None
+                                or child_result.get("category") != "shell_request_failed"):
+                            return None
+                        outcome.update({"shell_request_submitted": False,
+                                        "result_category": "shell_request_failed"})
+                    else:
+                        return None
+                    outcomes.append(outcome)
+                    continue
+
                 live_target = verify_store.get_application_target(target_id)
                 if (live_target is None
                         or str(live_target["executable_path"]) != expected["path"]
@@ -774,7 +924,8 @@ class WorkspaceExecutionLabAdapter:
                 item_state = str(row["state"])
                 child_id = str(row["child_task_id"] or "")
                 outcome = {
-                    "item_index": int(row["item_index"]), "target_id": target_id,
+                    "item_index": int(row["item_index"]), "target_type": target_type,
+                    "target_id": target_id,
                     "display_name": str(row["display_name"])[:120], "state": item_state,
                     "process_created": None, "process_id": None,
                     "process_active": None, "process_image_verified": False,
@@ -931,7 +1082,49 @@ class WorkspaceExecutionLabAdapter:
         finally:
             verify_store.close()
 
-    def _expected_target_facts(self, target_id: int) -> dict[str, Any] | None:
+    def _expected_target_facts(self, target_id: int,
+                               target_type: str = "application") -> dict[str, Any] | None:
+        if target_type == "directory":
+            file_adapter = getattr(self.workspace_core, "_file_search_adapter", None)
+            registry = getattr(file_adapter, "directory_registry", None)
+            if registry is None:
+                return None
+            try:
+                record = next((item for item in registry.records()
+                               if int(item.get("v1_directory_id") or -1) == int(target_id)), None)
+                if record is None:
+                    return None
+                path, identity = registry.validate_record(record)
+                _search, open_grant, v1_enabled = registry.permission_states(record)
+                if not open_grant or not v1_enabled:
+                    return None
+                directory = self.workspace_core.tasks.store.get_file_directory(int(target_id))
+                if (directory is None or not bool(directory["enabled"])
+                        or os.path.normcase(str(directory["canonical_path"]))
+                           != os.path.normcase(str(path))
+                        or json.loads(str(directory["directory_identity_json"])) != identity.as_dict()):
+                    return None
+                grants = self.workspace_core.tasks.store.connection.execute(
+                    "SELECT enabled FROM file_directory_grants "
+                    "WHERE directory_id=? AND skill_id='filesystem.open_directory' "
+                    "AND permission='filesystem.open_directory' ORDER BY id LIMIT 2",
+                    (int(target_id),),
+                ).fetchall()
+                if len(grants) != 1 or not bool(grants[0]["enabled"]):
+                    return None
+                authorized, _ = self.workspace_core.tasks.permissions.check_file_directory(
+                    "filesystem.open_directory", int(target_id), "filesystem.open_directory",
+                )
+                if os.path.normcase(str(authorized)) != os.path.normcase(str(path)):
+                    return None
+                return {
+                    "path": str(path), "canonical": str(path),
+                    "identity": identity.as_dict(), "directory_key": str(record["key"]),
+                }
+            except (OSError, ValueError, TypeError, KeyError, RuntimeError):
+                return None
+        if target_type != "application":
+            return None
         if self.fixture.get("user_selected"):
             adapter = self.user_application_adapter
             record = adapter._record(target_id) if adapter is not None else None
@@ -945,6 +1138,50 @@ class WorkspaceExecutionLabAdapter:
                 "canonical": str(self.fixture["canonical_path"]),
                 "identity": json.loads(str(self.fixture["file_identity_json"])),
                 "sha256": str(self.fixture["sha256"])}
+
+    @staticmethod
+    def _verify_directory_target_facts(store, target_id: int,
+                                       expected: dict[str, Any]) -> bool:
+        """Independently verify V1 grants and V2 registration identity without opening the folder."""
+        try:
+            directory = store.get_file_directory(int(target_id))
+            if (directory is None or not bool(directory["enabled"])
+                    or os.path.normcase(str(directory["canonical_path"]))
+                       != os.path.normcase(str(expected["path"]))):
+                return False
+            actual_v1_identity = json.loads(str(directory["directory_identity_json"]))
+            grant_rows = store.connection.execute(
+                "SELECT enabled FROM file_directory_grants "
+                "WHERE directory_id=? AND skill_id='filesystem.open_directory' "
+                "AND permission='filesystem.open_directory' ORDER BY id LIMIT 2",
+                (int(target_id),),
+            ).fetchall()
+            if len(grant_rows) != 1 or not bool(grant_rows[0]["enabled"]):
+                return False
+            v2_rows = store.connection.execute(
+                "SELECT canonical_path, identity_json, active, requires_reauthorization, v1_directory_id "
+                "FROM v2_registered_file_directories WHERE v1_directory_id=? LIMIT 2",
+                (int(target_id),),
+            ).fetchall()
+            if (len(v2_rows) != 1 or not bool(v2_rows[0]["active"])
+                    or bool(v2_rows[0]["requires_reauthorization"])
+                    or int(v2_rows[0]["v1_directory_id"] or -1) != int(target_id)
+                    or os.path.normcase(str(v2_rows[0]["canonical_path"]))
+                       != os.path.normcase(str(expected["path"]))):
+                return False
+            stored_v2_identity = json.loads(str(v2_rows[0]["identity_json"]))
+            from super_brain.file_operations import validate_authorized_directory
+            current_path, current_identity = validate_authorized_directory(str(expected["path"]))
+            current = current_identity.as_dict()
+            return (
+                os.path.normcase(str(current_path)) == os.path.normcase(str(expected["path"]))
+                and current == expected["identity"]
+                and current == actual_v1_identity
+                and current == stored_v2_identity
+            )
+        except (OSError, ValueError, TypeError, KeyError, RuntimeError, json.JSONDecodeError):
+            return False
+
     @staticmethod
     def _is_v1_execution_gate_audit(row: Any, child_id: str, target_id: int) -> bool:
         """Match PermissionService.claim_application_launch's persisted audit contract."""
@@ -1015,7 +1252,9 @@ class WorkspaceExecutionLabAdapter:
             self._status = "启动计划仍待处理；请先明确取消并核验，临时数据库不会关闭。"
         elif self._result.get("item_results"):
             owned = [item for item in self._result["item_results"]
-                     if self._target_is_inside_owned_root(int(item["target_id"]))]
+                     if self._target_is_inside_owned_root(
+                         int(item["target_id"]), str(item.get("target_type") or "application"),
+                     )]
             if any(item.get("process_created") is None for item in owned):
                 self._status = "隔离目标进程事实不完整；拒绝清理其所在临时目录。"
             elif not self.process_status_known:

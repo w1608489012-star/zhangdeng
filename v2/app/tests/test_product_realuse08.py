@@ -155,11 +155,12 @@ def _qml_skill_page(adapter):
     engine = QQmlApplicationEngine()
     engine.addImportPath(str(APP_ROOT / "qml"))
     engine.rootContext().setContextProperty("personalSkills", bridge)
-    source = b'''import QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\nimport "pages"\nWindow { width: 1100; height: 760; visible: true; PersonalSkillsPage { anchors.fill: parent } }\n'''
+    source = b'''import QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\nimport "pages"\nWindow { width: 1100; height: 760; visible: true; PersonalSkillsPage { objectName: "personalSkillsPage"; anchors.fill: parent } }\n'''
+    warnings = []
+    engine.warnings.connect(lambda errors: warnings.extend(error.toString() for error in errors))
     engine.loadData(source, QUrl.fromLocalFile(str(APP_ROOT / "qml" / "realuse08-test.qml")))
-    roots = engine.rootObjects()
-    assert roots, "QML component did not produce a root window"
-    page = roots[0]
+    page = engine.rootObjects()[0] if engine.rootObjects() else None
+    assert page is not None, "QML engine did not create a root window: " + " | ".join(warnings)
     QCoreApplication.processEvents()
     return engine, page, bridge
 
@@ -531,6 +532,18 @@ def test_personal_skill_qml_search_category_and_persistent_binding_controls_offs
         QCoreApplication.processEvents()
         assert _qml_find(page, "skillWorkspaceBinding") is not None
         assert _qml_find(page, "personalSkillWorkspaceBindingChoice") is not None
+        kind = _qml_find(page, "skillTemplateKind")
+        kind.setProperty("currentIndex", 3)
+        QCoreApplication.processEvents()
+        assert _qml_find(page, "structuredWorkflowEditorNotice").property("visible") is True
+        assert len(session.skills._service.list_cards()) == 3
+        for _ in range(6):
+            _qml_find(page, "addSkillWorkflowStep").click()
+            QCoreApplication.processEvents()
+        skill_page = _qml_find(page, "personalSkillsPage")
+        assert len(skill_page.property("editWorkflowSteps").toVariant()) == 8
+        add_step = _qml_find(page, "addSkillWorkflowStep")
+        assert add_step.property("enabled") is False
     finally:
         if page is not None:
             page.close()
@@ -539,4 +552,115 @@ def test_personal_skill_qml_search_category_and_persistent_binding_controls_offs
         QCoreApplication.sendPostedEvents(None, QEvent.DeferredDelete)
         QCoreApplication.processEvents()
         session.close()
+
+
+def test_custom_skill_workflow_uses_v1_two_to_eight_step_contract_and_generates_disabled_config(test_root):
+    local_app_data = test_root / "local-app-data"
+    first = SkillSession(local_app_data)
+    try:
+        first.add_app(QUICK_EXIT_EXE, test_root / "synthetic-apps" / "SafeTarget.exe")
+        before_cards = len(first.skills._service.list_cards())
+        assert not first.skills.create_structured_workflow_card(
+            "非法单步模板", "必须拒绝", [{"id": "only", "type": "device_status"}], [],
+        )
+        nine_steps = [{"id": f"step_{index}", "type": "device_status"} for index in range(9)]
+        assert not first.skills.create_structured_workflow_card(
+            "非法九步模板", "必须拒绝", nine_steps, [],
+        )
+        assert len(first.skills._service.list_cards()) == before_cards
+
+        eight_steps = [
+            {"id": "device_a", "type": "device_status"},
+            {"id": "diagnostic_a", "type": "diagnostic_summary"},
+            {"id": "execution_a", "type": "execution_summary"},
+            {"id": "notice_a", "type": "notification", "title": "本地提醒", "message": "仅在隔离库保存"},
+            {"id": "event_a", "type": "record_event", "title": "本地记录", "note": "仅在隔离库保存"},
+            {"id": "device_b", "type": "device_status"},
+            {"id": "diagnostic_b", "type": "diagnostic_summary"},
+            {"id": "execution_b", "type": "execution_summary"},
+        ]
+        assert first.skills.create_structured_workflow_card(
+            "结构化技能", "支持 V1 合法的二至八步模板", eight_steps, [],
+        ), first.skills.status
+        card = first.skills._service.list_cards()[0]
+        assert card["kind"] == "workflow" and card["version"] == 1 and card["enabled"] is False
+        assert card["template"]["definition"]["steps"] == eight_steps
+
+        current = first.skills.selected_token
+        workspace_token = first.current_workspace_token()
+        workspace_id = first.skills._workspace_token_to_ref[workspace_token].workspace_id
+        workspace_steps = [
+            {"id": "workspace_check", "type": "workspace_check", "workspace_id": "$workspace_target"},
+            {"id": "approval", "type": "approval", "workspace_id": "$workspace_target",
+             "prompt": "检查并明确批准本次计划"},
+            {"id": "workspace_launch", "type": "workspace_launch", "workspace_id": "$workspace_target"},
+        ]
+        assert first.skills.update_structured_workflow_card(
+            current, "结构化技能", "绑定已保存工作空间", workspace_steps, [workspace_token],
+        ), first.skills.status
+        card = first.skills._service.list_cards()[0]
+        assert card["version"] == 2 and card["enabled"] is False
+        assert card["template"]["definition"]["steps"] == workspace_steps
+        assert card["bindings"][0]["workspace_id"] == workspace_id
+
+        selected_token = first.skills.selected_token
+        assert first.skills.set_enabled(selected_token, True), first.skills.status
+        selected_token = first.skills.selected_token
+        first.skills.set_page_active(True)
+        before = tuple(int(first.core.tasks.store.connection.execute(
+            f"SELECT COUNT(*) FROM {table}").fetchone()[0]) for table in (
+                "workflows", "workflow_versions", "workflow_config_events", "workflow_runs", "workspace_runs",
+            ))
+        assert not first.skills.prepare_invocation(selected_token, "自定义审批配置")
+        assert "明确选择" in first.skills.status
+        preview = first.skills.prepare_invocation(
+            selected_token, "自定义审批配置", workspace_token,
+        )
+        assert preview and preview["kind"] == "workflow"
+        assert any("人工审批" in step for step in preview["steps"])
+        assert first.skills.confirm_invocation(str(preview["token"])), first.skills.status
+        after = tuple(int(first.core.tasks.store.connection.execute(
+            f"SELECT COUNT(*) FROM {table}").fetchone()[0]) for table in (
+                "workflows", "workflow_versions", "workflow_config_events", "workflow_runs", "workspace_runs",
+            ))
+        assert after == (before[0] + 1, before[1] + 1, before[2] + 1, before[3], before[4])
+        with _readonly_database(Path(first.core.isolated_database_path)) as connection:
+            row = connection.execute(
+                "SELECT workflow_id,version,enabled,authorized_version FROM workflows WHERE name=?",
+                ("自定义审批配置",),
+            ).fetchone()
+            assert row is not None
+            assert (row["version"], row["enabled"], row["authorized_version"]) == (1, 0, None)
+            version = connection.execute(
+                "SELECT definition_json FROM workflow_versions WHERE workflow_id=? AND version=1",
+                (row["workflow_id"],),
+            ).fetchone()
+            definition = json.loads(version[0])
+            assert [step["type"] for step in definition["steps"]] == [
+                "workspace_check", "approval", "workspace_launch",
+            ]
+            assert all(step["workspace_id"] == workspace_id for step in definition["steps"])
+            assert connection.execute("SELECT COUNT(*) FROM workflow_runs").fetchone()[0] == 0
+            assert connection.execute("SELECT COUNT(*) FROM workspace_runs").fetchone()[0] == 0
+    finally:
+        first.close()
+
+    second = SkillSession(local_app_data)
+    try:
+        restored = next(row for row in second.skills.cards if row["name"] == "结构化技能")
+        assert restored["enabled"] and restored["version"] == 3
+        assert restored["templateKey"] == "custom"
+        assert restored["steps"] == ["检查工作空间", "等待人工审批",
+                                     "保存工作空间启动步骤定义（不自动执行）"]
+        record = next(card for card in second.skills._service.list_cards()
+                      if card["name"] == "结构化技能")
+        assert record["template"]["definition"]["steps"][1]["prompt"] == "检查并明确批准本次计划"
+        with _readonly_database(Path(second.core.isolated_database_path)) as connection:
+            workflow = connection.execute(
+                "SELECT version,enabled,authorized_version FROM workflows WHERE name=?",
+                ("自定义审批配置",),
+            ).fetchone()
+            assert workflow is not None and tuple(workflow) == (1, 0, None)
+    finally:
+        second.close()
 

@@ -210,6 +210,17 @@ class DeviceCore04Bridge(QObject):
 
     @Slot(str, bool)
     def createDiagnosticPackageForToken(self, token, confirmed):
+        self._createDiagnosticPackage(token, None, confirmed)
+
+    @Slot(str, str, bool)
+    def createDiagnosticPackageToPath(self, token, destination_path, confirmed):
+        if confirmed and not str(destination_path):
+            self._diagnostic_package_status = "必须先选择本地保存位置；没有创建文件。"
+            self.changed.emit()
+            return
+        self._createDiagnosticPackage(token, str(destination_path) if destination_path else None, confirmed)
+
+    def _createDiagnosticPackage(self, token, destination_path, confirmed):
         if (not self._enabled or self._closed or not self._page_active
                 or not token or token != self._diagnostic_snapshot_token
                 or self._diagnostic_snapshot is None):
@@ -223,6 +234,7 @@ class DeviceCore04Bridge(QObject):
         try:
             result = self._adapter.export_diagnostic_package(
                 self._diagnostic_snapshot, confirmed=True,
+                destination_path=destination_path,
             )
             self._diagnostic_snapshot_token = ""
             self._diagnostic_package_status = (
@@ -244,6 +256,17 @@ class DeviceCore04Bridge(QObject):
 
     @Slot(str, bool)
     def createHealthReportForToken(self, token, confirmed):
+        self._createHealthReport(token, None, confirmed)
+
+    @Slot(str, str, bool)
+    def createHealthReportToPath(self, token, destination_path, confirmed):
+        if confirmed and not str(destination_path):
+            self._health_report_status = "必须先选择本地保存位置；没有创建文件。"
+            self.changed.emit()
+            return
+        self._createHealthReport(token, str(destination_path) if destination_path else None, confirmed)
+
+    def _createHealthReport(self, token, destination_path, confirmed):
         if (not self._enabled or self._closed or not self._page_active
                 or not token or token != self._health_preview_token):
             self._health_report_status = "没有有效的健康报告预览；请重新预览。"
@@ -256,6 +279,7 @@ class DeviceCore04Bridge(QObject):
         try:
             result = self._adapter.export_health_report(
                 token, confirmed=True,
+                destination_path=destination_path,
             )
             self._health_preview_token = ""
             self._health_report_status = (

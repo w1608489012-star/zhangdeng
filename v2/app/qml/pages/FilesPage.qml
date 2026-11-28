@@ -455,6 +455,15 @@ Item {
                                     font.pixelSize: 10
                                     Layout.fillWidth: true
                                 }
+                                Label {
+                                    visible: fileSearch.persistentMode && !!modelData.organization_key
+                                    text: "整理建议：" + modelData.organization_suggestion
+                                        + (modelData.organization_adopted ? " · 已加入本次草稿" : "")
+                                    color: Theme.Palette.dataSecondary
+                                    font.pixelSize: 10
+                                    wrapMode: Text.Wrap
+                                    Layout.fillWidth: true
+                                }
                             }
                             CheckBox {
                                 objectName: "fileRenameSelection_" + index
@@ -463,6 +472,14 @@ Item {
                                 checked: modelData.selected
                                 text: "选择预览"
                                 onToggled: fileRenamePreview.toggleResultSelection(modelData.selection_key, checked)
+                            }
+                            Button {
+                                objectName: "fileOrganizationSuggestion_" + index
+                                visible: fileSearch.persistentMode && !!modelData.organization_key
+                                enabled: fileSearch.selectedSearchAuthorized && !fileSearch.busy
+                                text: modelData.organization_adopted ? "移出整理草稿" : "采纳建议"
+                                onClicked: fileSearch.acceptOrganizationSuggestion(
+                                    modelData.organization_key, !modelData.organization_adopted)
                             }
                             Button {
                                 objectName: "fileOpenContainingFolder_" + index
@@ -483,11 +500,15 @@ Item {
                 Layout.leftMargin: 24
                 Layout.rightMargin: 24
                 Layout.bottomMargin: 24
-                title: "安全重命名预览"
-                subtitle: "只使用当前搜索页的合成文件结果。选择项目和修改规则不会创建任务。"
+                title: "文件整理与重命名规则"
+                subtitle: fileSearch.persistentMode
+                    ? "整理建议按扩展名生成，只形成会话草稿。预览规则保存在本机设置；没有独立授权时不能生成预览，真实重命名仍保持锁定。"
+                    : "只使用当前搜索页的合成文件结果。选择项目和修改规则不会创建任务。"
 
                 Label {
-                    text: "预览权限独立于搜索授权；每次生成前都会由 V1 复核目录和文件身份。"
+                    text: fileSearch.persistentMode
+                        ? "建议由你逐项采纳；采纳不移动文件。重命名预览权限独立于搜索授权，并由 V1 逐次复核。"
+                        : "预览权限独立于搜索授权；每次生成前都会由 V1 复核目录和文件身份。"
                     color: Theme.Palette.textMuted
                     font.pixelSize: 10
                     wrapMode: Text.Wrap

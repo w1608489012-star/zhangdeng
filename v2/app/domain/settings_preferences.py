@@ -24,6 +24,10 @@ SHORTCUT_SCHEMA_VERSION = 1
 DEFAULT_OPEN_SHORTCUT = "Ctrl+K"
 DEFAULT_CLOSE_SHORTCUT = "Escape"
 MAX_SHORTCUT_BYTES = 1024
+_SHIFTED_DIGIT_SYMBOLS = {
+    "0": ")", "1": "!", "2": "@", "3": "#", "4": "$",
+    "5": "%", "6": "^", "7": "&", "8": "*", "9": "(",
+}
 
 
 def normalize_app_shortcut(value: object, *, action: str) -> str | None:
@@ -67,6 +71,20 @@ def normalize_app_shortcut(value: object, *, action: str) -> str | None:
     if canonical in reserved:
         return None
     return canonical
+
+
+def shortcut_sequences_for(value: str) -> list[str]:
+    """Include Qt's shifted-symbol keycode form for modified digit shortcuts."""
+    canonical = str(value)
+    parts = canonical.split("+")
+    aliases = [canonical]
+    if len(parts) >= 3 and "Shift" in parts[:-1] and parts[-1] in _SHIFTED_DIGIT_SYMBOLS:
+        shifted_parts = parts[:]
+        shifted_parts[-1] = _SHIFTED_DIGIT_SYMBOLS[parts[-1]]
+        alias = "+".join(shifted_parts)
+        if alias != canonical:
+            aliases.append(alias)
+    return aliases
 
 
 class ShortcutPreferenceStore:
@@ -326,6 +344,10 @@ class SettingsPreferenceService(QObject):
     @Property(str, notify=shortcutsChanged)
     def openPaletteShortcut(self) -> str:
         return self._open_palette_shortcut
+
+    @Property("QVariantList", notify=shortcutsChanged)
+    def openPaletteShortcutSequences(self) -> list[str]:
+        return shortcut_sequences_for(self._open_palette_shortcut)
 
     @Property(str, notify=shortcutsChanged)
     def closePaletteShortcut(self) -> str:

@@ -57,6 +57,10 @@ class UserApplicationWorkspaceBridge(QObject):
         return bool(self.adapter and self.adapter.can_authorize)
 
     @Property(bool, notify=changed)
+    def canAuthorizeStandalone(self):
+        return bool(self.adapter and self.adapter.can_authorize_standalone)
+
+    @Property(bool, notify=changed)
     def canRevoke(self):
         return bool(self.adapter and self.adapter.can_revoke)
 
@@ -87,6 +91,12 @@ class UserApplicationWorkspaceBridge(QObject):
     @Slot(result=bool)
     def authorizeSelectedTarget(self) -> bool:
         ok = bool(self.adapter and self.adapter.authorize_selected_target())
+        self.changed.emit()
+        return ok
+
+    @Slot(result=bool)
+    def authorizeSelectedTargetStandalone(self) -> bool:
+        ok = bool(self.adapter and self.adapter.authorize_selected_target_standalone())
         self.changed.emit()
         return ok
 

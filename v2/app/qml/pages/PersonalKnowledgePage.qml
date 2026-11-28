@@ -14,6 +14,8 @@ Item {
         personalKnowledge.setIndexViewActive(active)
         if (!active && indexAuthorizationDialog.visible)
             indexAuthorizationDialog.close()
+        if (!active && indexSourceOpenDialog.visible)
+            indexSourceOpenDialog.close()
         if (active && personalKnowledge.indexEnabled && personalKnowledge.indexSelectedAlias === "") {
             const directories = personalKnowledge.indexDirectories
             if (directories.length > 0)
@@ -28,6 +30,15 @@ Item {
         indexAuthorizationDialog.capturedToken = String(preview.token)
         indexAuthorizationDialog.capturedKind = kind
         indexAuthorizationDialog.open()
+    }
+
+    function openIndexedSourcePreview(resultToken) {
+        const preview = personalKnowledge.previewIndexSourceOpen(String(resultToken || ""))
+        if (!preview || !preview.token)
+            return
+        indexSourceOpenDialog.capturedPreview = JSON.parse(JSON.stringify(preview))
+        indexSourceOpenDialog.capturedToken = String(preview.token)
+        indexSourceOpenDialog.open()
     }
 
     Component.onCompleted: Qt.callLater(syncIndexTab)
@@ -570,6 +581,15 @@ Item {
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
+                        Button {
+                            objectName: "openAuthorizedKnowledgeSource"
+                            text: "确认后打开原件"
+                            enabled: personalKnowledge.persistentMode
+                                && personalKnowledge.indexStatus.bodyAuthorized
+                                && !personalKnowledge.busy && !personalKnowledge.indexUnresolved
+                                && Boolean(modelData.sourceToken)
+                            onClicked: root.openIndexedSourcePreview(modelData.sourceToken)
+                        }
                     }
                 }
             }
@@ -582,6 +602,64 @@ Item {
             text: "本地资料索引只在隔离知识实验或明确的 V2 持久会话中可用；当前模式不会登记目录或读取文件。"
             color: Theme.Palette.textMuted
             wrapMode: Text.Wrap
+        }
+    }
+
+    Dialog {
+        id: indexSourceOpenDialog
+        objectName: "knowledgeIndexSourceOpenDialog"
+        property string capturedToken: ""
+        property var capturedPreview: ({})
+        modal: true
+        focus: true
+        title: "确认打开资料原件？"
+        width: Math.min(root.width - 40, 520)
+        anchors.centerIn: Overlay.overlay
+        closePolicy: Popup.CloseOnEscape
+        onClosed: {
+            if (capturedToken.length > 0) {
+                personalKnowledge.cancelIndexSourceOpen(capturedToken)
+                capturedToken = ""
+            }
+            capturedPreview = ({})
+        }
+        contentItem: ColumnLayout {
+            Label {
+                Layout.fillWidth: true
+                text: "文件：" + (indexSourceOpenDialog.capturedPreview.fileName || "")
+                    + "\n登记目录内位置："
+                    + (indexSourceOpenDialog.capturedPreview.relativePath || "")
+                color: Theme.Palette.textPrimary
+                wrapMode: Text.Wrap
+                textFormat: Text.PlainText
+            }
+            Label {
+                Layout.fillWidth: true
+                text: "确认后将再次核验目录搜索授权、单独的正文同意与源文件身份，并请求 Windows 使用默认关联程序打开。该操作可能启动关联应用；不读取或保存新的正文，也不保证应用已完成加载。"
+                color: Theme.Palette.warningText
+                wrapMode: Text.Wrap
+            }
+        }
+        footer: RowLayout {
+            Button {
+                objectName: "cancelOpenKnowledgeSource"
+                text: "取消"
+                onClicked: indexSourceOpenDialog.close()
+            }
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "confirmOpenKnowledgeSource"
+                text: "确认打开原件"
+                highlighted: true
+                enabled: Boolean(indexSourceOpenDialog.capturedToken)
+                    && !personalKnowledge.busy && !personalKnowledge.indexUnresolved
+                onClicked: {
+                    const token = indexSourceOpenDialog.capturedToken
+                    indexSourceOpenDialog.capturedToken = ""
+                    personalKnowledge.confirmIndexSourceOpen(token)
+                    indexSourceOpenDialog.close()
+                }
+            }
         }
     }
 

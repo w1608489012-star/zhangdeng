@@ -7,7 +7,12 @@ from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
-from domain.workspace_core import WorkspaceEditor, WorkspaceRepository
+from domain.workspace_core import (
+    WorkspaceCoreError,
+    WorkspaceCoreSaveError,
+    WorkspaceEditor,
+    WorkspaceRepository,
+)
 
 
 class WorkspaceCoreBridge(QObject):
@@ -26,10 +31,20 @@ class WorkspaceCoreBridge(QObject):
         self._user_application_fixture = user_application_fixture
         self._persistent_mode = bool(persistent_mode)
         self._persistence_status = str(persistence_status)
+        self._workspace_execution_adapter = None
+        self._management_intent: dict[str, object] | None = None
+        self._management_unresolved = False
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
         return self.editor is not None
+
+    @Property(str, notify=changed)
+    def dataDirectoryPath(self) -> str:
+        """Read-only local data location for the settings status page."""
+        resource = getattr(self, "_isolated_resource", None)
+        root = getattr(resource, "root", None) if resource is not None else None
+        return str(root) if root is not None else ""
 
     @Property("QVariantList", notify=changed)
     def workspaces(self) -> list[dict[str, object]]:
@@ -75,6 +90,26 @@ class WorkspaceCoreBridge(QObject):
     def stale(self) -> bool:
         return bool(self.editor and self.editor.stale)
 
+    @Property(bool, notify=changed)
+    def managementUnresolved(self) -> bool:
+        return self._management_unresolved
+
+    @Property(bool, notify=changed)
+    def canManageWorkspaces(self) -> bool:
+        if (self.editor is None or self._management_unresolved or self.editor.dirty
+                or self.editor.stale):
+            return False
+        plan = getattr(self.coordinator, "plan_adapter", None)
+        if plan is not None and bool(getattr(plan, "has_unresolved_plan", False)):
+            return False
+        execution = self._workspace_execution_adapter
+        if execution is not None and bool(getattr(execution, "navigation_blocked", False)):
+            return False
+        registration = getattr(self, "_user_application_adapter", None)
+        if registration is not None and bool(getattr(registration, "unresolved", False)):
+            return False
+        return True
+
     @Property("QVariantList", notify=changed)
     def items(self) -> list[dict[str, object]]:
         if self.editor is None:
@@ -86,6 +121,34 @@ class WorkspaceCoreBridge(QObject):
         if self.editor is None:
             return []
         return [item.to_dict() for item in self.editor.selected_draft_items]
+
+    @Property("QVariantList", notify=changed)
+    def workspaceDirectoryTargets(self) -> list[dict[str, object]]:
+        adapter = getattr(self, "_file_search_adapter", None)
+        if adapter is None:
+            return []
+        result = []
+        try:
+            # Directory grants may change through the file page while this
+            # workspace page remains alive. Re-read registry identity and V1
+            # grants at the point the candidate list is requested instead of
+            # trusting FileSearchAdapter's last UI snapshot.
+            records = adapter._persistent_directory_records()
+        except Exception:
+            return []
+        for record in records:
+            if (not bool(getattr(record, "registered", False))
+                    or not bool(getattr(record, "enabled", False))
+                    or not bool(getattr(record, "identity_valid", False))
+                    or not bool(getattr(record, "open_grant_enabled", False))
+                    or bool(getattr(record, "requires_reauthorization", False))):
+                continue
+            result.append({
+                "directory_id": int(record.directory_id),
+                "label": str(record.label)[:100],
+                "status": "已登记且具有独立打开授权",
+            })
+        return result
 
     @Property(bool, notify=changed)
     def executionLabEnabled(self) -> bool:
@@ -179,11 +242,30 @@ class WorkspaceCoreBridge(QObject):
 
     def _user_draft_edit_allowed(self) -> bool:
         if (self.editor is None or self.editor.saved is None or self.editor.stale
-                or self.editor.selected_workspace_id != self.userApplicationWorkspaceId
-                or not self.editor.saved.enabled):
+                or not self.editor.saved.enabled or self._management_unresolved):
             return False
         plan = getattr(self.coordinator, "plan_adapter", None)
-        return not bool(plan and plan.has_unresolved_plan)
+        execution = self._workspace_execution_adapter
+        return not bool(plan and plan.has_unresolved_plan) and not bool(
+            execution and execution.navigation_blocked
+        )
+
+    def _target_view_is_registered(self, item) -> bool:
+        if self.tasks is None:
+            return False
+        if item.target_type == "application":
+            adapter = getattr(self, "_user_application_adapter", None)
+            return bool(adapter is not None and adapter._record(int(item.target_id)) is not None)
+        if item.target_type == "directory":
+            try:
+                return self.tasks.store.get_file_directory(int(item.target_id)) is not None
+            except Exception:
+                return False
+        return False
+
+    def set_file_search_adapter(self, adapter) -> None:
+        self._file_search_adapter = adapter
+        self.changed.emit()
 
     @Slot(int, int, result=bool)
     def moveDraftTarget(self, target_id: int, delta: int) -> bool:
@@ -193,16 +275,13 @@ class WorkspaceCoreBridge(QObject):
                 self.changed.emit()
             return False
         items = list(self.editor.selected_draft_items)
-        adapter = getattr(self, "_user_application_adapter", None)
-        if adapter is None or any(
-            item.target_type != "application" or adapter._record(int(item.target_id)) is None
-            for item in items
-        ):
+        if any(not self._target_view_is_registered(item) for item in items):
             self.editor.status = "草稿含有不属于本次明确登记的应用；没有调整顺序。"
             self.changed.emit()
             return False
+        target_type = "application"
         index = next((i for i, item in enumerate(items)
-                      if item.target_type == "application" and int(item.target_id) == int(target_id)), -1)
+                      if item.target_type == target_type and int(item.target_id) == int(target_id)), -1)
         destination = index + int(delta)
         if index < 0 or destination < 0 or destination >= len(items):
             return False
@@ -219,11 +298,7 @@ class WorkspaceCoreBridge(QObject):
                 self.changed.emit()
             return False
         items = list(self.editor.selected_draft_items)
-        adapter = getattr(self, "_user_application_adapter", None)
-        if adapter is None or any(
-            item.target_type != "application" or adapter._record(int(item.target_id)) is None
-            for item in items
-        ):
+        if any(not self._target_view_is_registered(item) for item in items):
             self.editor.status = "草稿含有不属于本次明确登记的应用；没有移除目标。"
             self.changed.emit()
             return False
@@ -233,6 +308,83 @@ class WorkspaceCoreBridge(QObject):
         if len(kept) == len(items):
             return False
         self.editor.edit_items(tuple(kept))
+        self.changed.emit()
+        return True
+
+    @Slot(str, int, int, result=bool)
+    def moveDraftTargetByType(self, target_type: str, target_id: int, delta: int) -> bool:
+        if not self._user_draft_edit_allowed() or delta not in {-1, 1}:
+            if self.editor is not None:
+                self.editor.status = "当前工作空间状态不允许调整目标顺序；未修改草稿。"
+                self.changed.emit()
+            return False
+        items = list(self.editor.selected_draft_items)
+        if any(not self._target_view_is_registered(item) for item in items):
+            self.editor.status = "草稿含有未登记目标；没有调整顺序。"
+            self.changed.emit()
+            return False
+        index = next((i for i, item in enumerate(items)
+                      if item.target_type == target_type and int(item.target_id) == int(target_id)), -1)
+        destination = index + int(delta)
+        if index < 0 or destination < 0 or destination >= len(items):
+            return False
+        items[index], items[destination] = items[destination], items[index]
+        self.editor.edit_items(tuple(items))
+        self.changed.emit()
+        return True
+
+    @Slot(str, int, result=bool)
+    def removeDraftTargetByType(self, target_type: str, target_id: int) -> bool:
+        if not self._user_draft_edit_allowed():
+            if self.editor is not None:
+                self.editor.status = "当前工作空间状态不允许移除目标；未修改草稿。"
+                self.changed.emit()
+            return False
+        items = list(self.editor.selected_draft_items)
+        if any(not self._target_view_is_registered(item) for item in items):
+            self.editor.status = "草稿含有未登记目标；没有移除配置。"
+            self.changed.emit()
+            return False
+        kept = [item for item in items if not (
+            item.target_type == target_type and int(item.target_id) == int(target_id)
+        )]
+        if len(kept) == len(items):
+            return False
+        self.editor.edit_items(tuple(kept))
+        self.changed.emit()
+        return True
+
+    @Slot(int, result=bool)
+    def addRegisteredDirectoryTarget(self, directory_id: int) -> bool:
+        if not self._user_draft_edit_allowed() or self.editor is None:
+            return False
+        adapter = getattr(self, "_file_search_adapter", None)
+        record = next((item for item in getattr(adapter, "_directories", ())
+                       if int(getattr(item, "directory_id", -1)) == int(directory_id)), None)
+        if (record is None or not bool(getattr(record, "registered", False))
+                or not bool(getattr(record, "enabled", False))
+                or not bool(getattr(record, "identity_valid", False))
+                or not bool(getattr(record, "open_grant_enabled", False))
+                or bool(getattr(record, "requires_reauthorization", False))):
+            self.editor.status = "该目录没有当前有效的独立打开授权；没有加入工作空间。"
+            self.changed.emit()
+            return False
+        items = tuple(self.editor.selected_draft_items)
+        if any(item.target_type == "directory" and int(item.target_id) == int(directory_id)
+               for item in items):
+            self.editor.status = "该目录已经位于当前草稿中；没有重复添加。"
+            self.changed.emit()
+            return False
+        from domain.workspace_core import WorkspaceTargetView
+        from super_brain.automation import WorkspaceService
+        if len(items) >= int(WorkspaceService.MAX_ITEMS):
+            self.editor.status = f"已达到 V1 工作空间目标数量上限 {WorkspaceService.MAX_ITEMS}；没有修改草稿。"
+            self.changed.emit()
+            return False
+        self.editor.edit_items(items + (WorkspaceTargetView(
+            "directory", int(directory_id), str(record.label), True, "available",
+        ),))
+        self.editor.status = f"已按顺序加入第 {len(items) + 1} 个已授权目录；尚未保存、重新核验或打开。"
         self.changed.emit()
         return True
 
@@ -259,6 +411,232 @@ class WorkspaceCoreBridge(QObject):
         if self.editor is not None:
             self.editor.discard_and_reload()
             self.changed.emit()
+
+    def set_execution_adapter(self, adapter) -> None:
+        self._workspace_execution_adapter = adapter
+        self.changed.emit()
+
+    def _management_ready(self) -> bool:
+        if not self.canManageWorkspaces:
+            if self.editor is not None:
+                self.editor.status = (
+                    "工作空间存在未保存草稿、过期状态、未决计划或活动操作；"
+                    "先保存、核验或结束当前操作。"
+                )
+                self.changed.emit()
+            return False
+        return True
+
+    def _refresh_and_select(self, workspace_id: str | None) -> bool:
+        editor = self.editor
+        if editor is None or not editor.refresh_workspaces():
+            return False
+        if workspace_id and editor.select_workspace(workspace_id):
+            return True
+        if editor.workspaces:
+            return editor.select_workspace(editor.workspaces[0].workspace_id)
+        editor.clear_selection("当前没有工作空间；可创建一个新的空白工作空间。")
+        return True
+
+    def _remember_management_intent(self, intent: dict[str, object]) -> None:
+        self._management_intent = intent
+
+    def _handle_management_error(self, exc: Exception) -> None:
+        if self.editor is None:
+            return
+        code = getattr(exc, "code", "")
+        if code == "management_uncertain":
+            self._management_unresolved = True
+            self.editor.status = str(getattr(exc, "public_message", "工作空间操作状态未知；需只读核验。"))
+        else:
+            self._management_intent = None
+            self.editor.status = str(getattr(exc, "public_message", "工作空间操作失败；没有报告成功。"))
+        self.changed.emit()
+
+    @Slot(str, str, result=bool)
+    def createWorkspace(self, name: str, description: str) -> bool:
+        if self.editor is None or not self._management_ready():
+            return False
+        before = {row.workspace_id for row in self.editor.repository.list_workspaces()}
+        self._remember_management_intent({
+            "kind": "create", "before": before, "name": str(name).strip(),
+            "description": str(description).strip(), "items": (),
+        })
+        try:
+            created = self.editor.repository.create_workspace(name, description)
+            if not self._refresh_and_select(created.workspace_id):
+                raise WorkspaceCoreSaveError(
+                    "工作空间已提交，但列表回读失败；请执行只读核验，不要重复创建。",
+                    "management_uncertain",
+                )
+            self.editor.status = f"已创建并回读工作空间 v{created.version}；尚未授予任何目标权限。"
+            self._management_intent = None
+            self._management_unresolved = False
+            self.changed.emit()
+            return True
+        except Exception as exc:
+            self._handle_management_error(exc)
+            return False
+
+    @Slot(str, result=bool)
+    def copySelectedWorkspace(self, name: str) -> bool:
+        if (self.editor is None or self.editor.saved is None
+                or not self._management_ready()):
+            return False
+        expected = self.editor.saved
+        before = {row.workspace_id for row in self.editor.repository.list_workspaces()}
+        self._remember_management_intent({
+            "kind": "copy", "before": before, "name": str(name).strip(),
+            "description": expected.description, "items": expected.items,
+            "expected": expected,
+        })
+        try:
+            copied = self.editor.repository.copy_workspace(expected, name)
+            if not self._refresh_and_select(copied.workspace_id):
+                raise WorkspaceCoreSaveError(
+                    "副本已提交，但列表回读失败；请只读核验，不要重复复制。",
+                    "management_uncertain",
+                )
+            self.editor.status = f"已复制为独立工作空间 v{copied.version}；权限仍由各目标单独控制。"
+            self._management_intent = None
+            self._management_unresolved = False
+            self.changed.emit()
+            return True
+        except Exception as exc:
+            self._handle_management_error(exc)
+            return False
+
+    @Slot(bool, result=bool)
+    def setSelectedWorkspaceEnabled(self, enabled: bool) -> bool:
+        if (self.editor is None or self.editor.saved is None
+                or not self._management_ready()):
+            return False
+        expected = self.editor.saved
+        self._remember_management_intent({
+            "kind": "enable", "expected": expected, "enabled": bool(enabled),
+        })
+        try:
+            updated = self.editor.repository.set_workspace_enabled(expected, bool(enabled))
+            if not self._refresh_and_select(updated.workspace_id):
+                raise WorkspaceCoreSaveError(
+                    "状态已提交，但回读失败；请只读核验，不要重复操作。", "management_uncertain",
+                )
+            self.editor.status = (
+                f"工作空间已{'启用' if enabled else '停用'}并回读 v{updated.version}；"
+                "目标权限没有改变。"
+            )
+            self._management_intent = None
+            self._management_unresolved = False
+            self.changed.emit()
+            return True
+        except Exception as exc:
+            self._handle_management_error(exc)
+            return False
+
+    @Slot(result=bool)
+    def deleteSelectedWorkspace(self) -> bool:
+        if (self.editor is None or self.editor.saved is None
+                or not self._management_ready()):
+            return False
+        expected = self.editor.saved
+        self._remember_management_intent({"kind": "delete", "expected": expected})
+        try:
+            self.editor.repository.delete_workspace(expected)
+            if not self._refresh_and_select(None):
+                raise WorkspaceCoreSaveError(
+                    "删除已提交，但列表回读失败；请只读核验。", "management_uncertain",
+                )
+            self.editor.status = "已删除工作空间配置；目标登记、权限及历史记录不由此删除。"
+            self._management_intent = None
+            self._management_unresolved = False
+            self.changed.emit()
+            return True
+        except Exception as exc:
+            self._handle_management_error(exc)
+            return False
+
+    @Slot(result=bool)
+    def recheckWorkspaceManagement(self) -> bool:
+        if self.editor is None or not self._management_unresolved or not self._management_intent:
+            return False
+        intent = self._management_intent
+        repository = self.editor.repository
+        try:
+            rows = repository.list_workspaces()
+            by_id = {row.workspace_id: row for row in rows}
+            kind = str(intent.get("kind", ""))
+            if kind in {"create", "copy"}:
+                before = set(intent.get("before", set()))
+                expected = intent.get("expected")
+                candidates = [row for row in rows if row.workspace_id not in before
+                              and row.name == intent.get("name")
+                              and row.description == intent.get("description")
+                              and row.enabled and row.version == 1
+                              and row.items == (tuple(expected.items) if expected is not None else ())
+                              and repository._audit_confirms(
+                                  "workspace_created", row.workspace_id,
+                                  item_count=len(row.items))]
+                if len(candidates) == 1:
+                    recovered_id = candidates[0].workspace_id
+                    self._management_unresolved = False
+                    self._management_intent = None
+                    self._refresh_and_select(recovered_id)
+                    self.editor.status = "只读核验确认唯一工作空间创建记录；没有重复创建。"
+                    self.changed.emit()
+                    return True
+                if not any(row.workspace_id not in before for row in rows):
+                    self._management_unresolved = False
+                    self._management_intent = None
+                    self._refresh_and_select(self.editor.selected_workspace_id)
+                    self.editor.status = "只读核验确认没有新增工作空间；原操作未提交，可重新操作。"
+                    self.changed.emit()
+                    return True
+            elif kind == "enable":
+                expected = intent.get("expected")
+                current = by_id.get(expected.workspace_id) if expected is not None else None
+                enabled = bool(intent.get("enabled"))
+                if current == expected:
+                    self._management_unresolved = False
+                    self._management_intent = None
+                    self._refresh_and_select(expected.workspace_id)
+                    self.editor.status = "只读核验确认原工作空间版本未变；状态操作未提交。"
+                    self.changed.emit()
+                    return True
+                if (current is not None and current.version == expected.version + 1
+                        and current.enabled is enabled and current.name == expected.name
+                        and current.description == expected.description and current.items == expected.items
+                        and repository._audit_confirms(
+                            "workspace_enabled" if enabled else "workspace_disabled",
+                            expected.workspace_id, version=current.version)):
+                    self._management_unresolved = False
+                    self._management_intent = None
+                    self._refresh_and_select(expected.workspace_id)
+                    self.editor.status = "只读核验确认工作空间状态及版本审计；没有重复操作。"
+                    self.changed.emit()
+                    return True
+            elif kind == "delete":
+                expected = intent.get("expected")
+                current = by_id.get(expected.workspace_id) if expected is not None else None
+                if current == expected:
+                    self._management_unresolved = False
+                    self._management_intent = None
+                    self._refresh_and_select(expected.workspace_id)
+                    self.editor.status = "只读核验确认工作空间仍存在；删除没有提交。"
+                    self.changed.emit()
+                    return True
+                if current is None and repository._audit_confirms(
+                        "workspace_deleted", expected.workspace_id, version=expected.version):
+                    self._management_unresolved = False
+                    self._management_intent = None
+                    self._refresh_and_select(None)
+                    self.editor.status = "只读核验确认删除审计；配置已删除，其他目标和历史未操作。"
+                    self.changed.emit()
+                    return True
+        except Exception:
+            pass
+        self.editor.status = "只读核验仍无法唯一证明原工作空间操作结果；UNKNOWN 保持锁定。"
+        self.changed.emit()
+        return False
 
     def set_navigation_status(self, message: str) -> None:
         if self.editor is not None:

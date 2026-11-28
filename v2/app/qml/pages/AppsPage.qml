@@ -20,6 +20,25 @@ Item {
             refreshHistory: function() {}, cancelPreview: function() {},
             confirmSimulation: function() {}, setPageActive: function() {}
         })
+    property var userApplicationBridge: (typeof workspaceUserApplication !== "undefined"
+        && workspaceUserApplication !== null) ? workspaceUserApplication : ({
+            enabled: false, registeredTargets: [], selectedTargetId: 0,
+            status: "当前会话未连接本机应用登记。",
+            canAuthorizeStandalone: false,
+            selectRegisteredTarget: function(_targetId) { return false }
+        })
+    property var directLaunchBridge: (typeof applicationDirectLaunch !== "undefined"
+        && applicationDirectLaunch !== null) ? applicationDirectLaunch : ({
+            enabled: false, canPrepare: false, previewOpen: false,
+            confirmationAvailable: false, busy: false, unresolved: false,
+            navigationBlocked: false, processCreated: false,
+            processActiveKnown: false, processActive: false, processId: 0,
+            state: "disabled", status: "普通演示模式未连接单应用启动服务。", preview: {},
+            preparePreview: function(_targetId) { return false },
+            confirm: function(_token, _acknowledge) { return false },
+            cancelPreview: function(_token) { return false },
+            recoverReadOnly: function() { return false }
+        })
 
     ScrollView {
         id: pageScroll
@@ -66,8 +85,10 @@ Item {
                     implicitHeight: modeLabel.implicitHeight + 12
                     Label {
                         id: modeLabel
-                        text: appCatalog.enabled ? "临时应用实验" : "功能演示"
-                        color: appCatalog.enabled ? Theme.Palette.warningMuted : Theme.Palette.textMuted
+                        text: appCatalog.enabled ? "临时应用实验"
+                            : root.userApplicationBridge.enabled ? "持久化会话" : "功能演示"
+                        color: appCatalog.enabled || root.userApplicationBridge.enabled
+                            ? Theme.Palette.warningMuted : Theme.Palette.textMuted
                         font.pixelSize: 10
                         anchors.centerIn: parent
                     }
@@ -85,11 +106,218 @@ Item {
                 Layout.leftMargin: 22
                 Layout.rightMargin: 22
                 warning: true
-                text: appCatalog.modeNotice
+                text: root.userApplicationBridge.enabled
+                    ? root.userApplicationBridge.status
+                        + " 应用登记与授权来自同一 V1 服务；登记不等于授权，授权也不等于启动。"
+                    : appCatalog.modeNotice
+            }
+
+            SectionCard {
+                objectName: "appRegisteredTargetsCard"
+                visible: root.userApplicationBridge.enabled
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                title: "已登记的本机应用"
+                subtitle: "每个目标都按当前文件身份和 V1 授权事实重新核验。独立启动和工作空间启动都须分别预览并逐次确认。"
+
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Button {
+                        objectName: "manageRegisteredAppsInWorkspace"
+                        text: "前往工作空间登记或管理授权"
+                        highlighted: true
+                        onClicked: root.navigate("workspace")
+                    }
+                }
+
+                Repeater {
+                    objectName: "appRegisteredTargets"
+                    model: root.userApplicationBridge.registeredTargets
+                    delegate: Rectangle {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        implicitHeight: registeredTargetColumn.implicitHeight + 18
+                        radius: 8
+                        color: Theme.Palette.surfaceSoft
+                        border.color: Theme.Palette.borderSubtle
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.margins: 9
+                            spacing: 10
+                            ColumnLayout {
+                                id: registeredTargetColumn
+                                Layout.fillWidth: true
+                                spacing: 3
+                                Label {
+                                    text: modelData.display_name || "未命名应用"
+                                    color: Theme.Palette.textPrimary
+                                    font.pixelSize: 11
+                                    font.weight: Font.DemiBold
+                                    wrapMode: Text.Wrap
+                                    Layout.fillWidth: true
+                                }
+                                Label {
+                                    text: modelData.authorized
+                                        ? "V1 目标启动授权已启用；仍需工作空间逐次确认。"
+                                        : (modelData.reason || "当前不可启动；请重新核验。")
+                                    color: modelData.authorized
+                                        ? Theme.Palette.dataSecondary : Theme.Palette.warningText
+                                    font.pixelSize: 10
+                                    wrapMode: Text.Wrap
+                                    Layout.fillWidth: true
+                                }
+                            }
+                            Button {
+                                objectName: "appRegisteredTargetSelect_" + modelData.target_id
+                                text: Number(modelData.target_id) === root.userApplicationBridge.selectedTargetId
+                                    ? "当前选中" : "选择"
+                                enabled: Number(modelData.target_id) !== root.userApplicationBridge.selectedTargetId
+                                onClicked: root.userApplicationBridge.selectRegisteredTarget(modelData.target_id)
+                            }
+                        }
+                    }
+                }
+
+                Label {
+                    visible: root.userApplicationBridge.registeredTargets.length === 0
+                    text: "没有已登记的本机应用。需要添加时，请在工作空间页面通过文件选择器逐个选择。"
+                    color: Theme.Palette.textSubtle
+                    font.pixelSize: 11
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+            }
+
+            SectionCard {
+                objectName: "appDirectLaunchCard"
+                visible: root.userApplicationBridge.enabled
+                Layout.fillWidth: true
+                Layout.leftMargin: 22
+                Layout.rightMargin: 22
+                title: "单应用独立启动"
+                subtitle: "使用 V1 TaskService、应用权限和 Windows 启动器；登记不等于授权，授权不等于本次启动。"
+
+                StatusNotice {
+                    objectName: "appDirectLaunchSafetyNotice"
+                    Layout.fillWidth: true
+                    warning: true
+                    text: "仅启动当前明确选择、已登记且文件身份重新核验的单个应用。不会使用工作空间启动路径，也不会自动重试。"
+                }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Button {
+                        objectName: "authorizeStandaloneApplication"
+                        text: "单独确认此应用的启动权限…"
+                        visible: root.userApplicationBridge.canAuthorizeStandalone
+                        enabled: root.userApplicationBridge.canAuthorizeStandalone
+                        onClicked: standalonePermissionConfirmation.open()
+                    }
+                    Button {
+                        objectName: "prepareDirectApplicationLaunch"
+                        text: "生成单应用启动预览"
+                        enabled: root.directLaunchBridge.canPrepare
+                                 && Number(root.userApplicationBridge.selectedTargetId) > 0
+                        highlighted: true
+                        onClicked: root.directLaunchBridge.preparePreview(
+                                       Number(root.userApplicationBridge.selectedTargetId))
+                    }
+                    Button {
+                        objectName: "confirmDirectApplicationLaunch"
+                        text: "审阅本次启动确认"
+                        visible: root.directLaunchBridge.confirmationAvailable
+                        enabled: root.directLaunchBridge.confirmationAvailable
+                        onClicked: directLaunchConfirmation.open()
+                    }
+                    Button {
+                        objectName: "cancelDirectApplicationPreview"
+                        text: "取消预览"
+                        visible: root.directLaunchBridge.previewOpen
+                        enabled: root.directLaunchBridge.previewOpen
+                        onClicked: root.directLaunchBridge.cancelPreview(
+                                       String(root.directLaunchBridge.preview.token || ""))
+                    }
+                    Button {
+                        objectName: "recoverDirectApplicationLaunch"
+                        text: "只读核验 UNKNOWN"
+                        visible: root.directLaunchBridge.unresolved
+                        enabled: root.directLaunchBridge.unresolved
+                        onClicked: root.directLaunchBridge.recoverReadOnly()
+                    }
+                }
+                GridLayout {
+                    objectName: "appDirectLaunchFacts"
+                    visible: root.directLaunchBridge.previewOpen
+                    columns: 2
+                    Layout.fillWidth: true
+                    Label { text: "本次目标"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label {
+                        objectName: "appDirectLaunchTarget"
+                        text: (root.directLaunchBridge.preview.name || "")
+                              + " · ID " + String(root.directLaunchBridge.preview.target_id || "")
+                        color: Theme.Palette.textBody
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Label { text: "身份与权限"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label {
+                        text: (root.directLaunchBridge.preview.identity_text || "") + "\n"
+                              + (root.directLaunchBridge.preview.permission_text || "")
+                        color: Theme.Palette.infoText
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Label { text: "资源状态"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label {
+                        text: root.directLaunchBridge.preview.resource_text || ""
+                        color: root.directLaunchBridge.preview.warning_required
+                            ? Theme.Palette.warningText : Theme.Palette.textBody
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Label { text: "任务结果"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label {
+                        objectName: "appDirectLaunchStatus"
+                        text: root.directLaunchBridge.status
+                        color: root.directLaunchBridge.unresolved
+                            ? Theme.Palette.warningText : Theme.Palette.textBody
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                }
+                Label {
+                    objectName: "appDirectLaunchLifecycle"
+                    visible: root.directLaunchBridge.state === "completed"
+                             || root.directLaunchBridge.state === "failed"
+                             || root.directLaunchBridge.unresolved
+                    text: root.directLaunchBridge.processCreated
+                        ? (root.directLaunchBridge.processActiveKnown
+                           ? (root.directLaunchBridge.processActive
+                              ? "已证明进程创建；当前仍运行。" : "已证明进程创建；当前已退出。")
+                           : "已证明进程创建；当前运行状态未知。")
+                        : (root.directLaunchBridge.unresolved
+                           ? "进程创建事实未知；不可重试。"
+                           : "V1 未确认进程创建。")
+                    color: root.directLaunchBridge.unresolved
+                        ? Theme.Palette.warningText : Theme.Palette.textMuted
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+                Label {
+                    objectName: "appDirectLaunchStatusNotice"
+                    text: root.directLaunchBridge.status
+                    color: root.directLaunchBridge.unresolved
+                        ? Theme.Palette.warningText : Theme.Palette.textMuted
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
             }
 
             SectionCard {
                 objectName: "appCatalogCandidateCard"
+                visible: !root.userApplicationBridge.enabled || appCatalog.enabled
                 Layout.fillWidth: true
                 Layout.leftMargin: 22
                 Layout.rightMargin: 22
@@ -878,6 +1106,154 @@ Item {
                 onClicked: root.executionBridge.confirmSimulation(
                                executionConfirmationDialog.openedToken,
                                executionWarningAcknowledgement.checked)
+            }
+        }
+    }
+
+    Dialog {
+        id: standalonePermissionConfirmation
+        objectName: "standaloneApplicationPermissionConfirmation"
+        modal: true
+        focus: true
+        dim: true
+        width: Math.min(root.width - 36, 500)
+        anchors.centerIn: Overlay.overlay
+        title: "单独确认应用启动权限"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        contentItem: ColumnLayout {
+            spacing: 10
+            Label {
+                text: "此操作只为当前已登记应用授予 V1 application.launch 权限。它不会启动应用；以后每次启动仍需重新生成预览并明确确认。"
+                color: Theme.Palette.textBody
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            Label {
+                text: root.userApplicationBridge.status
+                color: Theme.Palette.warningText
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+        }
+        footer: RowLayout {
+            spacing: 8
+            Button { text: "返回"; onClicked: standalonePermissionConfirmation.close() }
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "confirmStandaloneApplicationPermission"
+                text: "明确授予权限"
+                highlighted: true
+                enabled: root.userApplicationBridge.canAuthorizeStandalone
+                onClicked: {
+                    if (root.userApplicationBridge.authorizeSelectedTargetStandalone())
+                        standalonePermissionConfirmation.close()
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: directLaunchConfirmation
+        objectName: "directApplicationLaunchConfirmation"
+        property string openedToken: ""
+        property var openedPreview: ({})
+        modal: true
+        focus: true
+        dim: true
+        width: Math.min(root.width - 36, 540)
+        anchors.centerIn: Overlay.overlay
+        title: "确认本次单应用启动"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        onOpened: {
+            openedToken = root.directLaunchBridge.preview.token || ""
+            openedPreview = Object.assign({}, root.directLaunchBridge.preview)
+            directLaunchWarningAcknowledgement.checked = false
+        }
+        onRejected: {
+            if (openedToken.length > 0)
+                root.directLaunchBridge.cancelPreview(openedToken)
+        }
+        onClosed: {
+            if (openedToken.length > 0 && root.directLaunchBridge.previewOpen
+                    && root.directLaunchBridge.preview.token === openedToken)
+                root.directLaunchBridge.cancelPreview(openedToken)
+            openedToken = ""
+            openedPreview = ({})
+        }
+        Connections {
+            target: root.directLaunchBridge && root.directLaunchBridge.changed
+                ? root.directLaunchBridge : null
+            function onChanged() {
+                if (directLaunchConfirmation.visible && directLaunchConfirmation.openedToken.length > 0) {
+                    if (!root.directLaunchBridge.previewOpen) {
+                        directLaunchConfirmation.close()
+                    } else if (String(root.directLaunchBridge.preview.token || "")
+                               === directLaunchConfirmation.openedToken) {
+                        directLaunchConfirmation.openedPreview = Object.assign(
+                            {}, root.directLaunchBridge.preview)
+                    }
+                }
+            }
+        }
+        contentItem: ColumnLayout {
+            spacing: 10
+            Label {
+                objectName: "directApplicationLaunchConfirmationSummary"
+                text: (directLaunchConfirmation.openedPreview.name || "")
+                      + " · 目标 ID " + String(directLaunchConfirmation.openedPreview.target_id || "")
+                      + "\n\n" + (directLaunchConfirmation.openedPreview.identity_text || "")
+                      + "\n" + (directLaunchConfirmation.openedPreview.permission_text || "")
+                      + "\n" + (directLaunchConfirmation.openedPreview.execution_text || "")
+                color: Theme.Palette.textBody
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            StatusNotice {
+                objectName: "directApplicationLaunchResourceNotice"
+                Layout.fillWidth: true
+                warning: Boolean(directLaunchConfirmation.openedPreview.warning_required)
+                text: directLaunchConfirmation.openedPreview.resource_text || ""
+            }
+            CheckBox {
+                id: directLaunchWarningAcknowledgement
+                objectName: "directApplicationLaunchWarningAcknowledgement"
+                visible: Boolean(directLaunchConfirmation.openedPreview.warning_required)
+                text: "我已阅读资源状态；确认后将尝试创建本次应用进程。"
+                checked: false
+            }
+            Label {
+                text: "确认后 V1 会消费一次性授权并创建真实进程。掌灯不保证应用完成加载，也不会在失败或未知时自动重试。"
+                color: Theme.Palette.warningText
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+        }
+        footer: RowLayout {
+            spacing: 8
+            Button {
+                objectName: "directApplicationLaunchCancelButton"
+                text: "取消并核验"
+                onClicked: {
+                    root.directLaunchBridge.cancelPreview(directLaunchConfirmation.openedToken)
+                    directLaunchConfirmation.close()
+                }
+            }
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "directApplicationLaunchConfirmButton"
+                text: "明确确认并启动"
+                highlighted: true
+                enabled: root.directLaunchBridge.confirmationAvailable
+                         && (!Boolean(directLaunchConfirmation.openedPreview.warning_required)
+                             || directLaunchWarningAcknowledgement.checked)
+                onClicked: {
+                    if (root.directLaunchBridge.confirm(
+                            directLaunchConfirmation.openedToken,
+                            directLaunchWarningAcknowledgement.checked))
+                        directLaunchConfirmation.close()
+                }
             }
         }
     }

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 from pathlib import Path
 import sqlite3
@@ -429,6 +430,80 @@ def test_directory_identity_replacement_blocks_old_index_results(session):
     assert "IdentityNeedle" not in str(session.knowledge.index_results)
 
 
+def test_indexed_source_open_requires_one_confirmation_and_uses_v1_association_guard(session, monkeypatch):
+    from pathlib import Path
+    from super_brain import tasking as tasking_module
+
+    source = session.source_root / "approved-original.md"
+    source.write_text("Synthetic source that is never sent to a real application.", encoding="utf-8")
+    key = session.register_and_grant_search()
+    directory_id = _authorize_and_index(session, key)
+    assert session.search_index("Synthetic source")
+    row = session.knowledge.index_results[0]
+    assert row["fileName"] == source.name
+    assert set(row).issubset({"fileName", "relativePath", "snippet", "sourceToken"})
+    assert row.get("sourceToken")
+    assert str(source) not in str(row)
+
+    opened = []
+    monkeypatch.setattr(
+        tasking_module, "_open_local_text_file_with_association",
+        lambda path: opened.append(Path(path)),
+    )
+    preview = session.knowledge.preview_index_source_open(str(row["sourceToken"]))
+    assert preview.get("token")
+    assert preview["fileName"] == source.name
+    assert preview["relativePath"] == source.name
+    assert "Synthetic source that is never sent to a real application." not in json.dumps(preview, ensure_ascii=False)
+    assert session.knowledge.cancel_index_source_open(str(preview["token"]))
+    assert not session.knowledge.confirm_index_source_open(str(preview["token"]))
+    assert opened == []
+
+    second = session.knowledge.preview_index_source_open(str(row["sourceToken"]))
+    assert second.get("token")
+    assert session.knowledge.confirm_index_source_open(str(second["token"]))
+    assert opened == [source]
+    assert "已向 Windows 请求" in session.knowledge.status
+    assert not session.knowledge.confirm_index_source_open(str(second["token"]))
+    assert opened == [source]
+    assert session.store.get_file_directory(directory_id) is not None
+    assert source.read_text(encoding="utf-8").startswith("Synthetic source")
+
+
+def test_indexed_source_open_rechecks_file_identity_and_body_consent_at_confirmation(session, monkeypatch):
+    from super_brain import tasking as tasking_module
+
+    source = session.source_root / "change-before-open.txt"
+    source.write_text("OriginalSyntheticMarker", encoding="utf-8")
+    key = session.register_and_grant_search()
+    _authorize_and_index(session, key)
+    assert session.search_index("OriginalSyntheticMarker")
+    first = session.knowledge.index_results[0]
+    preview = session.knowledge.preview_index_source_open(str(first["sourceToken"]))
+    assert preview.get("token")
+    source.write_text("ReplacedSyntheticMarker", encoding="utf-8")
+    opened = []
+    monkeypatch.setattr(tasking_module, "_open_local_text_file_with_association", lambda path: opened.append(path))
+    assert not session.knowledge.confirm_index_source_open(str(preview["token"]))
+    assert opened == []
+    assert "没有打开原件" in session.knowledge.status
+
+    # Rebuild the cache and prepare another preview, then revoke the separate
+    # body consent. The older preview must no longer be consumable.
+    assert session.build_index(), session.knowledge.status
+    assert session.search_index("ReplacedSyntheticMarker")
+    second = session.knowledge.index_results[0]
+    body_preview = session.knowledge.preview_index_source_open(str(second["sourceToken"]))
+    assert body_preview.get("token")
+    revoke = session.knowledge.preview_index_body_revoke()
+    assert revoke.get("token")
+    assert session.knowledge.confirm_index_body_revoke(str(revoke["token"]))
+    assert session.drain_index()
+    assert not session.knowledge.confirm_index_source_open(str(body_preview["token"]))
+    assert opened == []
+    assert session.knowledge.index_status["bodyAuthorized"] is False
+
+
 def test_index_cancel_calls_v1_service_and_reports_cancelled_partial_result(session, monkeypatch):
     for index in range(32):
         (session.source_root / f"cancel-{index:02}.txt").write_text(
@@ -563,6 +638,8 @@ def test_persistent_knowledge_qml_loads_registered_directory_mode_without_fixed_
         assert "仅使用你在文件工具中登记并授予搜索权限" in qml
         assert 'text: personalKnowledge.persistentMode ? "已登记目录" : "固定实验目录"' in qml
         assert 'modelData.source_path' not in qml
+        assert page.findChild(QObject, "knowledgeIndexSourceOpenDialog") is not None
+        assert 'previewIndexSourceOpen' in qml and 'confirmIndexSourceOpen' in qml
     finally:
         page.deleteLater()
         engine.deleteLater()

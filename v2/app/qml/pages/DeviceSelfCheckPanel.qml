@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Dialogs
 import "../components"
 import "../theme" as Theme
 
@@ -9,6 +10,36 @@ Item {
     objectName: "deviceSelfCheckPanel"
     property string diagnosticConfirmationToken: ""
     property string healthConfirmationToken: ""
+    property string diagnosticOutputPath: ""
+    property string healthOutputPath: ""
+
+    FileDialog {
+        id: diagnosticSaveDialog
+        objectName: "diagnosticPackageSaveDialog"
+        title: "选择脱敏诊断包保存位置"
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "zip"
+        nameFilters: ["脱敏诊断包 (*.zip)"]
+        onAccepted: {
+            root.diagnosticOutputPath = selectedFile.toLocalFile()
+            root.diagnosticConfirmationToken = deviceCore04.diagnosticSnapshotToken
+            packageConfirm.open()
+        }
+    }
+
+    FileDialog {
+        id: healthSaveDialog
+        objectName: "healthReportSaveDialog"
+        title: "选择设备健康报告保存位置"
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "html"
+        nameFilters: ["离线健康报告 (*.html)"]
+        onAccepted: {
+            root.healthOutputPath = selectedFile.toLocalFile()
+            root.healthConfirmationToken = deviceCore04.healthReportPreviewToken
+            healthConfirm.open()
+        }
+    }
 
     function metricLine(name, valid, missing, average, minimum, maximum, unit) {
         const valueText = valid > 0 && average !== null && average !== undefined
@@ -25,8 +56,16 @@ Item {
         title: "创建脱敏诊断包？"
         standardButtons: Dialog.Ok | Dialog.Cancel
         onOpened: root.diagnosticConfirmationToken = deviceCore04.diagnosticSnapshotToken
-        onAccepted: deviceCore04.createDiagnosticPackageForToken(root.diagnosticConfirmationToken, true)
-        onRejected: deviceCore04.createDiagnosticPackageForToken(root.diagnosticConfirmationToken, false)
+        onAccepted: {
+            deviceCore04.createDiagnosticPackageToPath(
+                root.diagnosticConfirmationToken, root.diagnosticOutputPath, true)
+            root.diagnosticOutputPath = ""
+        }
+        onRejected: {
+            deviceCore04.createDiagnosticPackageToPath(
+                root.diagnosticConfirmationToken, root.diagnosticOutputPath, false)
+            root.diagnosticOutputPath = ""
+        }
         contentItem: ColumnLayout {
             width: Math.min(root.width - 48, 520)
             Label {
@@ -43,9 +82,9 @@ Item {
             }
             Label {
                 Layout.fillWidth: true
-                text: "只写入本次隔离实验临时目录，最大 "
+                text: "将独占新建用户选定的本地文件，不覆盖已有内容；最大 "
                     + (deviceCore04.diagnosticPackagePreview.maxPackageBytes || 0)
-                    + " 字节；不会上传或覆盖已有文件。"
+                    + " 字节；不会上传。\n目标文件：" + root.diagnosticOutputPath
                 wrapMode: Text.Wrap
                 color: Theme.Palette.warningText
             }
@@ -59,12 +98,21 @@ Item {
         title: "生成离线设备健康报告？"
         standardButtons: Dialog.Ok | Dialog.Cancel
         onOpened: root.healthConfirmationToken = deviceCore04.healthReportPreviewToken
-        onAccepted: deviceCore04.createHealthReportForToken(root.healthConfirmationToken, true)
-        onRejected: deviceCore04.createHealthReportForToken(root.healthConfirmationToken, false)
+        onAccepted: {
+            deviceCore04.createHealthReportToPath(
+                root.healthConfirmationToken, root.healthOutputPath, true)
+            root.healthOutputPath = ""
+        }
+        onRejected: {
+            deviceCore04.createHealthReportToPath(
+                root.healthConfirmationToken, root.healthOutputPath, false)
+            root.healthOutputPath = ""
+        }
         contentItem: Label {
             width: Math.min(root.width - 48, 520)
             text: "报告仅包含有界趋势、缺测与空档汇总、设备事实来源时间及健康记录状态。"
-                + "不含人工笔记正文、设备型号值、路径或日志。仅在本机隔离临时目录生成离线 HTML。"
+                + "不含人工笔记正文、设备型号值、路径或日志。将独占新建用户选定的本机 HTML 文件，不覆盖已有文件。\n目标文件："
+                + root.healthOutputPath
             wrapMode: Text.Wrap
             color: Theme.Palette.textPrimary
         }
@@ -151,10 +199,10 @@ Item {
                 }
                 Button {
                     objectName: "previewDiagnosticPackage"
-                    text: "查看诊断包内容并创建…"
+                    text: "选择位置并创建诊断包…"
                     enabled: deviceCore04.enabled && !deviceCore04.busy
                         && deviceCore04.diagnosticSummary.generatedAtUtc !== undefined
-                    onClicked: packageConfirm.open()
+                    onClicked: diagnosticSaveDialog.open()
                 }
                 Label {
                     objectName: "diagnosticPackageStatus"
@@ -260,10 +308,10 @@ Item {
                 }
                 Button {
                     objectName: "confirmDeviceHealthReport"
-                    text: "确认生成离线报告…"
+                    text: "选择位置并生成离线报告…"
                     enabled: deviceCore04.enabled && !deviceCore04.busy
                         && deviceCore04.healthReportPreview.sampleCount !== undefined
-                    onClicked: healthConfirm.open()
+                    onClicked: healthSaveDialog.open()
                 }
             }
         }

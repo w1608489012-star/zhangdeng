@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import Property, QObject, Signal, Slot
+import time
+
+from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 
 
 class ScenarioInsightBridge(QObject):
@@ -14,6 +16,54 @@ class ScenarioInsightBridge(QObject):
         self._status = "默认模式未连接情境与协调服务；不会读取正式数据。"
         self._error = ""
         self._draft_dirty = False
+        self._event_sources = []
+        self._event_refresh_timer = QTimer(self)
+        self._event_refresh_timer.setSingleShot(True)
+        self._event_refresh_timer.timeout.connect(self._refresh_after_business_event)
+        self._last_event_refresh_at = None
+
+    def bind_event_sources(self, *sources):
+        """Subscribe to committed service notifications without adding polling."""
+        self.unbind_event_sources()
+        for source in sources:
+            signal = getattr(source, "changed", None) if source is not None else None
+            if signal is None or not hasattr(signal, "connect"):
+                continue
+            try:
+                signal.connect(self._on_business_event)
+                self._event_sources.append((signal, self._on_business_event))
+            except (RuntimeError, TypeError):
+                continue
+
+    @Slot()
+    def _on_business_event(self):
+        if not self.enabled or self._event_refresh_timer.isActive():
+            return
+        now = time.monotonic()
+        delay_ms = 5000
+        if self._last_event_refresh_at is not None:
+            delay_ms = max(0, int(5000 - (now - self._last_event_refresh_at) * 1000))
+        self._event_refresh_timer.start(delay_ms)
+
+    @Slot()
+    def _refresh_after_business_event(self):
+        if not self.enabled:
+            return
+        self._last_event_refresh_at = time.monotonic()
+        self.refresh()
+
+    def unbind_event_sources(self):
+        self._event_refresh_timer.stop()
+        for signal, callback in self._event_sources:
+            try:
+                signal.disconnect(callback)
+            except (RuntimeError, TypeError):
+                pass
+        self._event_sources.clear()
+
+    @Slot()
+    def shutdown(self):
+        self.unbind_event_sources()
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
@@ -68,6 +118,23 @@ class ScenarioInsightBridge(QObject):
             self._error = "统一任务历史读取失败或状态未知；没有显示为空记录。"
             return []
 
+    @Property(str, notify=changed)
+    def taskHistoryTypeFilter(self) -> str:
+        return str(self._adapter.task_history_filter_type) if self.enabled else "全部类型"
+
+    @Property(str, notify=changed)
+    def taskHistoryStatusFilter(self) -> str:
+        return str(self._adapter.task_history_filter_status) if self.enabled else "全部状态"
+
+    @Property("QVariant", notify=changed)
+    def taskHistoryApprovalSummary(self):
+        if not self.enabled:
+            return {}
+        try:
+            return self._adapter.task_history_approval_summary
+        except Exception:
+            return {}
+
     @Property("QVariant", notify=changed)
     def selectedTask(self):
         if not self.enabled:
@@ -86,6 +153,35 @@ class ScenarioInsightBridge(QObject):
             return str(self._adapter.task_history_status)
         except Exception:
             return "统一任务历史状态未知；没有显示为空记录。"
+
+    @Property("QVariantList", notify=changed)
+    def coordinationJobs(self) -> list[dict]:
+        if not self.enabled:
+            return []
+        try:
+            return list(self._adapter.coordination_jobs)
+        except Exception:
+            self._error = "统一协调队列读取失败或状态未知；没有显示为空队列。"
+            return []
+
+    @Property("QVariantList", notify=changed)
+    def coordinationAlerts(self) -> list[dict]:
+        if not self.enabled:
+            return []
+        try:
+            return list(self._adapter.coordination_alerts)
+        except Exception:
+            self._error = "设备提醒读取失败或状态未知；没有显示为空记录。"
+            return []
+
+    @Property(str, notify=changed)
+    def coordinationStatus(self) -> str:
+        if not self.enabled:
+            return "当前会话未连接 V1 协调队列。"
+        try:
+            return str(self._adapter.coordination_status)
+        except Exception:
+            return "V1 协调状态未知；请刷新核验。"
 
     @Property(str, notify=changed)
     def lastError(self) -> str:
@@ -154,6 +250,65 @@ class ScenarioInsightBridge(QObject):
         except Exception:
             ok = False
             self._error = "统一任务历史读取失败或状态未知；没有显示为空记录。"
+        self.changed.emit()
+        return ok
+
+    @Slot(str, result=bool)
+    def setTaskHistoryTypeFilter(self, value: str) -> bool:
+        try:
+            ok = bool(self.enabled and self._adapter.set_task_history_filters(skill=str(value)))
+            self._error = "" if ok else "任务类型筛选值无效；当前列表保持不变。"
+        except Exception:
+            ok = False
+            self._error = "任务类型筛选不可用；当前列表保持不变。"
+        self.changed.emit()
+        return ok
+
+    @Slot(str, result=bool)
+    def setTaskHistoryStatusFilter(self, value: str) -> bool:
+        try:
+            ok = bool(self.enabled and self._adapter.set_task_history_filters(status=str(value)))
+            self._error = "" if ok else "任务状态筛选值无效；当前列表保持不变。"
+        except Exception:
+            ok = False
+            self._error = "任务状态筛选不可用；当前列表保持不变。"
+        self.changed.emit()
+        return ok
+
+    @Slot(result=bool)
+    def refreshCoordination(self) -> bool:
+        if not self.enabled:
+            self._error = "当前会话没有连接 V1 协调队列。"
+            self.changed.emit()
+            return False
+        try:
+            ok = bool(self._adapter.refresh_coordination())
+            self._error = "" if ok else self._adapter.coordination_status
+        except Exception:
+            ok = False
+            self._error = "协调队列刷新失败或结果未知；没有领取或执行任务。"
+        self.changed.emit()
+        return ok
+
+    @Slot(str, result=bool)
+    def acknowledgeCoordinationAlert(self, selection_key: str) -> bool:
+        try:
+            ok = bool(self.enabled and self._adapter.acknowledge_coordination_alert(str(selection_key)))
+            self._error = "设备提醒已确认并从 V1 回读。" if ok else "设备提醒未更新；请刷新核验。"
+        except Exception:
+            ok = False
+            self._error = "设备提醒确认失败或状态变化；请重新核验。"
+        self.changed.emit()
+        return ok
+
+    @Slot(str, result=bool)
+    def silenceCoordinationAlert(self, selection_key: str) -> bool:
+        try:
+            ok = bool(self.enabled and self._adapter.silence_coordination_alert(str(selection_key), 3600))
+            self._error = "设备提醒已按 V1 规则静默一小时并回读。" if ok else "设备提醒未静默；请刷新核验。"
+        except Exception:
+            ok = False
+            self._error = "设备提醒静默失败或状态变化；请重新核验。"
         self.changed.emit()
         return ok
 
@@ -324,6 +479,15 @@ class ScenarioInsightBridge(QObject):
             return self._adapter.resolve_scenario_route(str(scenario_id), int(item_order))
         except Exception:
             return {"allowed": False, "reason": "情境证据或目标身份无法重新核验；没有导航或执行。"}
+
+    @Slot(str, result="QVariant")
+    def resolveBriefRoute(self, item_id: str):
+        if not self.enabled:
+            return {"allowed": False, "reason": "当前模式没有本地简报服务；没有导航。"}
+        try:
+            return self._adapter.resolve_brief_route(str(item_id))
+        except Exception:
+            return {"allowed": False, "reason": "今日简报来源无法重新核验；没有导航或执行。"}
 
     @Slot()
     def clearError(self) -> None:

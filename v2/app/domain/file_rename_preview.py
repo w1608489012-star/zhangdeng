@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import json
 import os
 import threading
+import tempfile
 import unicodedata
 from pathlib import Path
 from typing import Any
@@ -25,6 +26,96 @@ _MAX_ITEMS = 20
 _ALLOWED_RULES = {"prefix", "suffix", "replace"}
 _CONTROL = {"Cc", "Cf", "Cs", "Co", "Cn"}
 _CANCEL_AUDIT = ("file.rename", "filesystem.rename", "user_cancel", "denied")
+_RULE_FILE = "file-rename-preview-rules.json"
+_RULE_SCHEMA_VERSION = 1
+_RULE_MAX_BYTES = 4096
+
+
+class FileRenameRulePreferenceStore:
+    """Persist only the user's preview rule; never stores paths or execution grants."""
+
+    def __init__(self, root_dir: str | Path | None):
+        self.root_dir = Path(root_dir) if root_dir is not None else None
+        self.path = self.root_dir / _RULE_FILE if self.root_dir is not None else None
+
+    @staticmethod
+    def _rule_from_document(document: object) -> RenameRule | None:
+        if not isinstance(document, dict) or set(document) != {
+            "schema_version", "mode", "value", "replacement",
+        } or type(document.get("schema_version")) is not int \
+                or document["schema_version"] != _RULE_SCHEMA_VERSION:
+            return None
+        mode, value, replacement = document.get("mode"), document.get("value"), document.get("replacement")
+        if (mode not in _ALLOWED_RULES or not isinstance(value, str)
+                or not isinstance(replacement, str) or len(value) > 80 or len(replacement) > 80
+                or any(unicodedata.category(char) in _CONTROL for char in value + replacement)
+                or mode == "replace" and not value):
+            return None
+        return RenameRule(mode, value, replacement)
+
+    def load(self) -> tuple[RenameRule | None, str]:
+        if self.path is None:
+            return None, "path_unavailable"
+        try:
+            if self.path.is_symlink():
+                return None, "untrusted_path"
+            with self.path.open("rb") as stream:
+                raw = stream.read(_RULE_MAX_BYTES + 1)
+        except FileNotFoundError:
+            return None, "missing"
+        except OSError:
+            return None, "unreadable"
+        if len(raw) > _RULE_MAX_BYTES:
+            return None, "too_large"
+        try:
+            document = json.loads(raw.decode("utf-8"))
+        except (UnicodeError, ValueError, json.JSONDecodeError):
+            return None, "corrupt"
+        rule = self._rule_from_document(document)
+        return (rule, "loaded") if rule is not None else (None, "invalid_fields")
+
+    def save(self, rule: RenameRule) -> tuple[bool, str]:
+        if self.path is None or self.root_dir is None:
+            return False, "path_unavailable"
+        if self._rule_from_document({
+            "schema_version": _RULE_SCHEMA_VERSION, "mode": rule.mode,
+            "value": rule.value, "replacement": rule.replacement,
+        }) is None:
+            return False, "invalid_fields"
+        temporary: str | None = None
+        try:
+            self.root_dir.mkdir(parents=True, exist_ok=True)
+            if self.root_dir.is_symlink() or self.path.is_symlink():
+                return False, "untrusted_path"
+            root = self.root_dir.resolve(strict=True)
+            if not root.is_dir() or self.path.parent.resolve(strict=True) != root:
+                return False, "untrusted_path"
+            raw = (json.dumps({
+                "schema_version": _RULE_SCHEMA_VERSION, "mode": rule.mode,
+                "value": rule.value, "replacement": rule.replacement,
+            }, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+            if len(raw) > _RULE_MAX_BYTES:
+                return False, "too_large"
+            with tempfile.NamedTemporaryFile(
+                mode="wb", dir=root, prefix=".file-rules-", suffix=".tmp", delete=False,
+            ) as stream:
+                temporary = stream.name
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+            if self.path.is_symlink() or self.path.parent.resolve(strict=True) != root:
+                return False, "untrusted_path"
+            os.replace(temporary, self.path)
+            temporary = None
+            return True, "saved"
+        except OSError:
+            return False, "save_failed"
+        finally:
+            if temporary is not None:
+                try:
+                    Path(temporary).unlink(missing_ok=True)
+                except OSError:
+                    pass
 
 
 @dataclass(frozen=True)
@@ -46,6 +137,7 @@ class FileRenamePreviewAdapter:
         search: FileSearchAdapter,
         *,
         isolated_root: str | Path,
+        rule_preference_store: FileRenameRulePreferenceStore | None = None,
     ) -> None:
         if tasks.store is not store or search.store is not store or search.tasks is not tasks:
             raise ValueError("file rename preview must share the file-search TaskService and LocalStore")
@@ -57,7 +149,9 @@ class FileRenamePreviewAdapter:
             raise ValueError("file rename preview requires the same isolated SQLite root")
         self._owner_thread = threading.get_ident()
         self._rule = RenameRule("prefix", "copy-", "")
+        self._rule_store = rule_preference_store
         self._rule_valid = True
+        self._rule_store_blocked = False
         self._active: _ActivePlan | None = None
         self._items: tuple[dict[str, str], ...] = ()
         self._lifecycle = "idle"
@@ -73,6 +167,15 @@ class FileRenamePreviewAdapter:
         self._closed = False
         self._locked_unknown = False
         self.search.set_plan_guard(self.guard_before_source_change)
+        if self._rule_store is not None:
+            saved, load_status = self._rule_store.load()
+            if saved is not None:
+                self._rule = saved
+                self._status = "已从掌灯本地设置恢复重命名预览规则；不保存目录或文件身份。"
+            elif load_status not in {"missing", "path_unavailable"}:
+                self._rule_valid = False
+                self._rule_store_blocked = True
+                self._status = "本地预览规则无法安全读取；原文件未更改，规则保存保持阻断。"
 
     def _assert_owner_thread(self) -> None:
         if threading.get_ident() != self._owner_thread:
@@ -177,6 +280,9 @@ class FileRenamePreviewAdapter:
         if self._locked_unknown:
             self._set_status("unknown", "临时任务记录不一致；本次实验已锁定，不能更改规则。")
             return False
+        if self._rule_store_blocked:
+            self._set_status("permission_denied", "本地规则文件状态无法核验；没有覆盖原文件。")
+            return False
         if not self.guard_before_source_change():
             self._set_status("unknown", "现有预览取消状态无法核实；重命名规则未更改。")
             return False
@@ -193,11 +299,19 @@ class FileRenamePreviewAdapter:
             self._rule_valid = False
             self._set_status("permission_denied", "查找内容不能为空；未生成计划。")
             return False
-        self._rule = RenameRule(mode, value, replacement)
+        candidate = RenameRule(mode, value, replacement)
+        if self._rule_store is not None:
+            saved, save_status = self._rule_store.save(candidate)
+            if not saved:
+                self._set_status("failed", "本地预览规则保存失败；当前规则保持不变。")
+                return False
+        self._rule = candidate
         self._rule_valid = True
         self._lifecycle = "idle"
         self._cancellation_verified = False
-        self._status = "规则已更新；当前没有待确认计划。点击生成预览后才写入临时计划。"
+        self._status = ("预览规则已保存到掌灯本地设置；当前没有待确认计划。"
+                        if self._rule_store is not None else
+                        "规则已更新；当前没有待确认计划。点击生成预览后才写入临时计划。")
         if self._historical_plan_version:
             self._status += f"最近历史计划版本 {self._historical_plan_version} 已取消并核验。"
         return True

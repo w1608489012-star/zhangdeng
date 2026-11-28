@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 
 class CommandNavigationBridge(QObject):
     changed = Signal()
+    featureNavigationRequested = Signal(str, str, str)
 
     # Reviewed page routes only. These IDs locate a page; they never call a
     # business service or consume execution permission.
@@ -174,6 +175,20 @@ class CommandNavigationBridge(QObject):
             self._blocked_navigation_action = "select"
             self.changed.emit()
             return
+        if selected is not None and getattr(selected, "target_type", None) == "ui_feature":
+            route = str(getattr(selected, "feature_route", "") or "")
+            section = str(getattr(selected, "feature_section", "") or "")
+            if not route:
+                self._status_override = "稳定功能入口无法核验；没有导航或调用业务服务。"
+            elif route == "commands":
+                self._status_override = "快捷命令面板已打开；可以继续输入中文功能名称。"
+            else:
+                self.featureNavigationRequested.emit(route, section, str(selected.name))
+                return
+            self._palette_open = False
+            self._restore_focus = True
+            self.changed.emit()
+            return
         if selected is not None and not selected.is_workspace:
             route = self._PAGE_ROUTES.get(selected.command_id)
             if route is None:
@@ -212,6 +227,20 @@ class CommandNavigationBridge(QObject):
     def closePalette(self) -> None:
         self._palette_open = False
         self._restore_focus = True
+        self._blocked_navigation_action = ""
+        self.changed.emit()
+
+    @Slot(bool, str)
+    def completeFeatureNavigation(self, succeeded: bool, label: str) -> None:
+        safe_label = str(label or "功能入口")[:96]
+        self._status_override = (
+            f"已定位到“{safe_label}”；本次只导航，功能仍按页面显示的状态和权限执行。"
+            if succeeded else
+            f"“{safe_label}”的导航请求未完成或被现有守卫阻止；没有调用业务操作。"
+        )
+        self._palette_open = False
+        self._restore_focus = bool(not succeeded)
+        self._return_available = bool(succeeded)
         self._blocked_navigation_action = ""
         self.changed.emit()
 

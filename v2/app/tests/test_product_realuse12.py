@@ -595,8 +595,15 @@ Window { width: 900; height: 650; visible: true; WorkflowCenterPage { anchors.fi
     QCoreApplication.processEvents()
     try:
         controls = {item.objectName(): item for item in window.findChildren(QObject)
-                    if item.objectName() in {"workflowSearch", "workflowCategory", "copySelectedWorkflow"}}
-        assert set(controls) == {"workflowSearch", "workflowCategory", "copySelectedWorkflow"}
+                    if item.objectName() in {
+                        "workflowSearch", "workflowCategory", "copySelectedWorkflow",
+                        "loadDeviceHealthWorkflowExample",
+                        "loadLocalHealthFollowupWorkflowExample",
+                    }}
+        assert set(controls) == {
+            "workflowSearch", "workflowCategory", "copySelectedWorkflow",
+            "loadDeviceHealthWorkflowExample", "loadLocalHealthFollowupWorkflowExample",
+        }
         assert bool(controls["copySelectedWorkflow"].property("visible"))
         before = int(session.core.tasks.store.connection.execute(
             "SELECT COUNT(*) FROM workflows WHERE deleted_at_utc IS NULL",
@@ -608,12 +615,84 @@ Window { width: 900; height: 650; visible: true; WorkflowCenterPage { anchors.fi
         assert int(session.core.tasks.store.connection.execute(
             "SELECT COUNT(*) FROM workflows WHERE deleted_at_utc IS NULL",
         ).fetchone()[0]) == before
-        assert adapter.cancel_draft()
+        assert bridge.cancelDraft()
+
+        assert bridge.beginNew()
+        QCoreApplication.processEvents()
+        assert adapter.can_load_offline_example
+        assert bridge.canLoadOfflineExample
+        assert bool(controls["loadDeviceHealthWorkflowExample"].property("visible"))
+        controls["loadDeviceHealthWorkflowExample"].click()
+        QCoreApplication.processEvents()
+        assert adapter.draft_name == "设备健康巡查"
+        assert [step["type"] for step in adapter.draft_steps] == [
+            "device_status", "diagnostic_summary", "execution_summary",
+        ]
+        assert adapter.validate_draft(), adapter.status
+        assert int(session.core.tasks.store.connection.execute(
+            "SELECT COUNT(*) FROM workflows WHERE deleted_at_utc IS NULL",
+        ).fetchone()[0]) == before
+        assert bridge.cancelDraft()
+
+        assert bridge.beginNew()
+        QCoreApplication.processEvents()
+        assert adapter.can_load_offline_example
+        assert bridge.canLoadOfflineExample
+        controls["loadLocalHealthFollowupWorkflowExample"].click()
+        QCoreApplication.processEvents()
+        assert adapter.draft_name == "健康巡查并记录本地跟进"
+        assert [step["type"] for step in adapter.draft_steps] == [
+            "device_status", "diagnostic_summary", "record_event", "execution_summary",
+        ]
+        assert adapter.validate_draft(), adapter.status
+        save_token = adapter.prepare_save()
+        assert save_token and adapter.confirm_intent(save_token), adapter.status
+        workflow_id = adapter.selected_workflow_id
+        saved = adapter._service.get_workflow(workflow_id)
+        assert saved is not None and not bool(saved["enabled"])
+        assert saved["authorized_version"] is None
+        run_id = _enable_and_start(adapter, workflow_id)
+
+        from domain.workflow_manual_run import ApprovedWorkflowRunner
+        from super_brain.tasking import TaskService
+        from super_brain.workflow import WorkflowService
+
+        runner_result = ApprovedWorkflowRunner(adapter.database_path).run_to_checkpoint(run_id)
+        assert runner_result["state"] == "completed", runner_result
+        assert adapter.record_runner_result(run_id, runner_result), adapter.status
+
+        reader = type(session.core.tasks.store)(session.core.isolated_database_path)
+        try:
+            read_tasks = TaskService(reader, sample_interval_seconds=10)
+            read_service = WorkflowService(reader, read_tasks)
+            run = read_service.run(run_id)
+            assert run is not None and run["state"] == "completed"
+            assert [step["step_type"] for step in run["steps"]] == [
+                "device_status", "diagnostic_summary", "record_event", "execution_summary",
+            ]
+            activity = reader.connection.execute(
+                "SELECT activity_type, title, content FROM workflow_activities "
+                "WHERE run_id=? AND step_id='followup'", (run_id,),
+            ).fetchone()
+            assert activity is not None
+            assert activity["activity_type"] == "record_event"
+            assert activity["title"] == "健康巡查已执行"
+            assert activity["content"].startswith("本地规则巡查完成")
+            assert int(reader.connection.execute(
+                "SELECT COUNT(*) FROM workflow_runs WHERE run_id=?", (run_id,),
+            ).fetchone()[0]) == 1
+        finally:
+            reader.close()
+        assert int(session.core.tasks.store.connection.execute(
+            "SELECT COUNT(*) FROM workflows WHERE deleted_at_utc IS NULL",
+        ).fetchone()[0]) == before + 1
     finally:
         window.close()
         QCoreApplication.processEvents()
         engine.deleteLater()
         QCoreApplication.processEvents()
+        if adapter.dirty and not adapter.unresolved:
+            assert adapter.cancel_draft(), adapter.status
 
 
 @pytest.mark.parametrize("linked_session", ["smoke"], indirect=True)

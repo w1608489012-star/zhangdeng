@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from super_brain.automation_rules import AutomationRuleService
+from super_brain.coordination import CoordinationService
 from super_brain.config import MonitorConfig, write_default_config
 from super_brain.insights import LocalInsightService
 from super_brain.proactive_coordination import ProactiveCoordinationService
@@ -31,6 +32,10 @@ MAX_HISTORY = 64
 MAX_TASK_HISTORY = 50
 MAX_TASK_EVENTS = 8
 MAX_TASK_AUDITS = 8
+TASK_HISTORY_TYPES = ("全部类型", "应用启动", "工作空间启动", "文件搜索", "文件预览",
+                      "工作流", "自动化规则", "设备监测", "私人资料", "本地任务")
+TASK_HISTORY_STATUSES = ("全部状态", "等待处理", "等待授权", "正在执行", "已完成记录",
+                         "失败记录", "已取消记录", "等待资源", "需核查")
 _FEATURE_ROUTES = {
     "device.home": "device", "device.profile": "device", "device.trends": "device",
     "device.health": "device", "device.report": "device", "files.center": "files",
@@ -110,7 +115,18 @@ class ScenarioInsightLabAdapter:
         self._task_history_salt = secrets.token_bytes(32)
         self._task_history: tuple[dict[str, Any], ...] = ()
         self._task_history_details: dict[str, dict[str, Any]] = {}
+        self._task_history_filter_type = "全部类型"
+        self._task_history_filter_status = "全部状态"
+        self._task_history_approval_summary: dict[str, int] = {
+            "pending": 0, "activePending": 0, "approved": 0,
+            "rejected": 0, "cancelled": 0, "expired": 0, "superseded": 0,
+        }
         self._selected_task: dict[str, Any] = {}
+        self._coordination_rows: tuple[dict[str, Any], ...] = ()
+        self._coordination_alerts: tuple[dict[str, Any], ...] = ()
+        self._coordination_job_ids: dict[str, int] = {}
+        self._coordination_alert_ids: dict[str, int] = {}
+        self.coordination_status = "尚未只读刷新统一协调队列。"
         self.task_history_status = "尚未读取统一任务历史；本页不会自动刷新。"
         self.last_refresh_ms = 0.0
 
@@ -302,11 +318,50 @@ class ScenarioInsightLabAdapter:
     @staticmethod
     def _recommendation_view(item) -> dict[str, Any]:
         evidence = item.evidence
+        state = str(item.state)
+        conclusion = {
+            "recommended": "本地规则条件匹配；这只是建议，不是执行许可。",
+            "caution": "条件匹配但存在需谨慎核验的事实；建议不构成执行许可。",
+            "not_matched": "当前本地事实不满足已保存条件。",
+            "unknown": "依据不足或已过期；不能解释为正常。",
+            "unavailable": "引用目标不可用；本建议不能作为操作入口。",
+            "disabled": "情境卡已停用；没有生成有效建议。",
+        }.get(state, "情境状态无法识别；请回到来源页面核验。")
+        reasons = [str(x)[:320] for x in item.reasons[:16]]
+        captured_at = str(evidence.captured_at_utc or "")[:48]
+        if evidence.sample_time_utc and evidence.sample_age_seconds is not None:
+            freshness = (
+                f"设备样本时间（UTC）：{str(evidence.sample_time_utc)[:48]}；"
+                f"读取时样本年龄 {max(0, int(evidence.sample_age_seconds))} 秒。"
+            )
+        else:
+            freshness = "本次评估没有可用设备采样时间；不据此推断设备正常。"
+        limitations = [str(evidence.device_reason or "本建议仅使用本地证据。")[0:240]]
+        limitations.extend(
+            f"{str(target.label)[:80]}：{str(target.reason)[:180]}"
+            for target in item.items[:8]
+            if str(target.state) in {"unknown", "unavailable", "attention"}
+        )
+        if not limitations:
+            limitations = ["建议不授权、不批准，也不自动执行目标操作。"]
+        available_targets = sum(1 for target in item.items if str(target.state) == "available")
+        safe_next_step = (
+            "如需继续，请逐个选择“重新核验并打开”回到原业务页面；该操作不会自动执行。"
+            if available_targets else "先打开原业务页面刷新事实与权限；在可用目标得到核验前不要执行。"
+        )
         return {
             "scenarioId": item.scenario_id, "name": item.name[:48],
             "description": item.description[:240], "version": int(item.version),
             "enabled": bool(item.enabled), "proactiveEnabled": bool(item.proactive_enabled),
-            "state": str(item.state), "reasons": [str(x)[:320] for x in item.reasons[:16]],
+            "state": state, "reasons": reasons,
+            "explanation": {
+                "conclusion": conclusion,
+                "basis": "；".join(reasons)[:1200] or "没有可用的条件评估说明。",
+                "timeliness": (f"证据读取时间（UTC）：{captured_at}。{freshness}"
+                               if captured_at else freshness),
+                "limitations": "；".join(limitations)[:1200],
+                "safeNextStep": safe_next_step,
+            },
             "conditions": dict(item.conditions),
             "evidence": {
                 "capturedAtUtc": str(evidence.captured_at_utc)[:48],
@@ -356,7 +411,38 @@ class ScenarioInsightLabAdapter:
     @property
     def task_history(self) -> tuple[dict[str, Any], ...]:
         self._assert_owner()
-        return self._task_history
+        return tuple(row for row in self._task_history
+                     if (self._task_history_filter_type == "全部类型"
+                         or row["skill"] == self._task_history_filter_type)
+                     and (self._task_history_filter_status == "全部状态"
+                          or row["status"] == self._task_history_filter_status))
+
+    @property
+    def task_history_filter_type(self) -> str:
+        return self._task_history_filter_type
+
+    @property
+    def task_history_filter_status(self) -> str:
+        return self._task_history_filter_status
+
+    @property
+    def task_history_approval_summary(self) -> dict[str, int]:
+        self._assert_owner()
+        return dict(self._task_history_approval_summary)
+
+    def set_task_history_filters(self, *, skill: str | None = None, status: str | None = None) -> bool:
+        self._assert_owner()
+        self._check_scope()
+        next_skill = self._task_history_filter_type if skill is None else str(skill)
+        next_status = self._task_history_filter_status if status is None else str(status)
+        if next_skill not in TASK_HISTORY_TYPES or next_status not in TASK_HISTORY_STATUSES:
+            return False
+        self._task_history_filter_type = next_skill
+        self._task_history_filter_status = next_status
+        selected_key = str(self._selected_task.get("selectionKey", ""))
+        if selected_key and not any(row["selectionKey"] == selected_key for row in self.task_history):
+            self._selected_task = {}
+        return True
 
     @property
     def selected_task(self) -> dict[str, Any]:
@@ -393,6 +479,27 @@ class ScenarioInsightLabAdapter:
             rows = self.store.list_tasks(limit=MAX_TASK_HISTORY)
             entries: list[dict[str, Any]] = []
             details_by_key: dict[str, dict[str, Any]] = {}
+            approval_summary = {"pending": 0, "activePending": 0, "approved": 0,
+                                "rejected": 0, "cancelled": 0, "expired": 0, "superseded": 0}
+            approval_statuses = set(approval_summary) - {"activePending"}
+            approval_rows = connection.execute(
+                "SELECT status, COUNT(*) AS amount FROM workflow_approvals GROUP BY status",
+            ).fetchall()
+            for approval_row in approval_rows:
+                state = str(approval_row["status"])
+                if state not in approval_statuses:
+                    raise sqlite3.DatabaseError("unknown approval state")
+                approval_summary[state] = int(approval_row["amount"])
+            now = self._now() if self._now is not None else datetime.now(timezone.utc)
+            if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
+                raise sqlite3.DatabaseError("approval clock is not timezone-aware")
+            now_utc = now.astimezone(timezone.utc).isoformat(timespec="microseconds")
+            approval_summary["activePending"] = int(connection.execute(
+                """SELECT COUNT(*) FROM workflow_approvals a
+                   JOIN workflow_runs r ON r.run_id=a.run_id
+                   WHERE a.status='pending' AND a.expires_at_utc>? AND r.state='awaiting_approval'""",
+                (now_utc,),
+            ).fetchone()[0])
             for row in rows:
                 task_id = str(row["task_id"])
                 task_key = hmac.new(self._task_history_salt, task_id.encode("utf-8"), hashlib.sha256).hexdigest()[:24]
@@ -474,11 +581,13 @@ class ScenarioInsightLabAdapter:
             self._task_history = ()
             self._task_history_details = {}
             self._selected_task = {}
+            self._task_history_approval_summary = {}
             self.task_history_status = "任务历史读取失败或结构未知；没有将未知显示为空记录。"
             return False
         previous_key = str(self._selected_task.get("selectionKey", ""))
         self._task_history = tuple(entries)
         self._task_history_details = details_by_key
+        self._task_history_approval_summary = approval_summary
         self._selected_task = dict(details_by_key.get(previous_key, {}))
         self.task_history_status = (
             f"已只读回读最近 {len(entries)} 条 V1 任务记录；事件与权限审计摘要已脱敏。"
@@ -497,6 +606,150 @@ class ScenarioInsightLabAdapter:
             return False
         self._selected_task = dict(item)
         return True
+
+    @property
+    def coordination_jobs(self) -> tuple[dict[str, Any], ...]:
+        self._assert_owner()
+        return self._coordination_rows
+
+    @property
+    def coordination_alerts(self) -> tuple[dict[str, Any], ...]:
+        self._assert_owner()
+        return self._coordination_alerts
+
+    @staticmethod
+    def _coordination_state_label(value: Any) -> str:
+        return {
+            "queued": "排队中", "deferred": "已暂缓", "waiting_authorization": "等待授权",
+            "waiting_approval": "等待审批", "claimed": "已领取", "running": "执行中",
+            "completed": "已完成", "failed": "失败", "cancelled": "已取消",
+            "expired": "已过期", "unknown": "需核查",
+        }.get(str(value), "需核查")
+
+    def refresh_coordination(self) -> bool:
+        """Read V1's real priority queue, limits and device alerts without exposing raw IDs."""
+        self._assert_owner()
+        self._check_scope()
+        connection = self.store.connection
+        savepoint = "coordination_read_snapshot"
+        connection.execute(f"SAVEPOINT {savepoint}")
+        before = int(connection.total_changes)
+        try:
+            service = CoordinationService(self.store, sample_interval_seconds=self.sample_interval_seconds)
+            settings = connection.execute(
+                "SELECT enabled, max_active, max_background, queue_capacity FROM coordination_settings WHERE singleton_id = 1"
+            ).fetchone()
+            if settings is None:
+                raise sqlite3.DatabaseError("coordination settings missing")
+            jobs = service.list_jobs(100)
+            alerts = service.list_alerts(50)
+            job_ids: dict[str, int] = {}
+            job_rows: list[dict[str, Any]] = []
+            job_types = {
+                "health.diagnostic_summary": "本地诊断摘要",
+                "workflow.run": "工作流任务", "workflow_step": "工作流步骤",
+                "automation.run": "自动化任务", "automation_action": "自动化动作",
+                "task.execution": "本地任务",
+            }
+            reason_labels = {
+                "higher_priority_waiting": "等待更高优先级任务",
+                "active_limit_reached": "达到并发上限",
+                "queue_capacity_reached": "等待队列达到容量",
+                "device_unknown": "设备证据未知",
+                "device_state_not_ready": "设备状态暂不满足准入",
+                "worker_lock_busy": "执行锁正被占用",
+                "authorization_required": "等待授权核验",
+                "approval_required": "等待人工审批",
+                "user_cancelled_before_start": "用户在开始前取消",
+                "task_expired": "已超过有效等待期限",
+            }
+            for row in jobs:
+                raw_id = int(row["queue_id"])
+                key = hmac.new(self._task_history_salt, f"queue:{raw_id}".encode(), hashlib.sha256).hexdigest()[:24]
+                job_ids[key] = raw_id
+                priority = int(row.get("priority", -1))
+                source = str(row.get("source_kind", ""))
+                reason = str(row.get("latest_decision", ""))
+                wait = str(row.get("wait_reason", ""))
+                job_rows.append({
+                    "selectionKey": key,
+                    "priority": priority if priority in {0, 1, 2} else -1,
+                    "priorityLabel": {0: "P0 · 用户请求", 1: "P1 · 自动化/工作流", 2: "P2 · 后台任务"}.get(priority, "优先级未知"),
+                    "sourceLabel": {"task": "用户任务", "automation": "自动化", "workflow": "工作流",
+                                    "maintenance": "维护任务", "assistant_background": "后台任务"}.get(source, "本地来源"),
+                    "jobLabel": job_types.get(str(row.get("job_type", "")), "本地协调任务"),
+                    "state": str(row.get("state", "unknown")) if str(row.get("state", "")) in {
+                        "queued", "deferred", "waiting_authorization", "waiting_approval", "claimed",
+                        "running", "completed", "failed", "cancelled", "expired", "unknown",
+                    } else "unknown",
+                    "stateLabel": self._coordination_state_label(row.get("state")),
+                    "waitReason": reason_labels.get(reason, reason_labels.get(wait, "资源状态需回到来源核验"))
+                        if reason or wait else "",
+                    "longWait": bool(row.get("long_wait_reason")),
+                })
+            alert_ids: dict[str, int] = {}
+            alert_rows: list[dict[str, Any]] = []
+            for row in alerts:
+                raw_id = int(row["alert_id"])
+                key = hmac.new(self._task_history_salt, f"alert:{raw_id}".encode(), hashlib.sha256).hexdigest()[:24]
+                alert_ids[key] = raw_id
+                state = str(row.get("state", "unknown"))
+                alert_rows.append({
+                    "selectionKey": key,
+                    "title": {"device_health": "设备候选异常", "device_power": "供电状态变化"}.get(
+                        str(row.get("category", "")), "本地设备提醒"),
+                    "state": state if state in {"new", "ongoing", "acknowledged", "silenced", "resolved", "unknown"} else "unknown",
+                    "stateLabel": {"new": "新提醒", "ongoing": "持续中", "acknowledged": "已确认",
+                                   "silenced": "已静默", "resolved": "已解除", "unknown": "状态未知"}.get(state, "状态未知"),
+                    "evidenceState": "可核验" if row.get("evidence_state") == "valid" else "证据未知",
+                    "occurrenceCount": max(1, int(row.get("occurrence_count", 1))),
+                })
+            if int(connection.total_changes) != before:
+                raise sqlite3.DatabaseError("coordination read changed SQLite data")
+            connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+            self._coordination_job_ids = job_ids
+            self._coordination_alert_ids = alert_ids
+            self._coordination_rows = tuple(job_rows)
+            self._coordination_alerts = tuple(alert_rows)
+            queued = sum(row["state"] in {"queued", "deferred", "waiting_authorization", "waiting_approval"} for row in job_rows)
+            active = sum(row["state"] in {"claimed", "running"} for row in job_rows)
+            self.coordination_status = (
+                f"V1 协调队列已只读核验：P0 {sum(x['priority'] == 0 for x in job_rows)}、"
+                f"P1 {sum(x['priority'] == 1 for x in job_rows)}、P2 {sum(x['priority'] == 2 for x in job_rows)}；"
+                f"排队 {queued}/{int(settings['queue_capacity'])}，活动 {active}/{int(settings['max_active'])}。"
+                f"协调器{'已启用' if bool(settings['enabled']) else '已停用'}；没有领取或执行任务。"
+            )
+            return True
+        except (sqlite3.Error, OSError, ValueError, TypeError, KeyError, RuntimeError):
+            try:
+                connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+                connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+            except sqlite3.Error:
+                pass
+            self._coordination_rows = ()
+            self._coordination_alerts = ()
+            self._coordination_job_ids = {}
+            self._coordination_alert_ids = {}
+            self.coordination_status = "V1 协调状态读取失败或结构未知；没有显示为空队列。"
+            return False
+
+    def acknowledge_coordination_alert(self, selection_key: str) -> bool:
+        self._assert_owner()
+        self._check_scope()
+        alert_id = self._coordination_alert_ids.get(str(selection_key))
+        if alert_id is None:
+            return False
+        CoordinationService(self.store, sample_interval_seconds=self.sample_interval_seconds).acknowledge_alert(alert_id)
+        return self.refresh_coordination()
+
+    def silence_coordination_alert(self, selection_key: str, seconds: int = 3600) -> bool:
+        self._assert_owner()
+        self._check_scope()
+        alert_id = self._coordination_alert_ids.get(str(selection_key))
+        if alert_id is None:
+            return False
+        CoordinationService(self.store, sample_interval_seconds=self.sample_interval_seconds).silence_alert(alert_id, seconds)
+        return self.refresh_coordination()
 
     def _empty_snapshot(self, status: str) -> dict[str, Any]:
         return {
@@ -544,6 +797,34 @@ class ScenarioInsightLabAdapter:
                 "nextSteps": [str(item)[:240] for item in device.next_steps[:12]],
                 "unavailableReason": str(device.unavailable_reason)[:240],
             },
+        }
+
+    def resolve_brief_route(self, item_id: str) -> dict[str, Any]:
+        """Re-read one brief item and return only its fixed, read-only module route."""
+        self._assert_owner()
+        self._check_scope()
+        if type(item_id) is not str or not item_id or len(item_id) > 64:
+            return {"allowed": False, "reason": "简报入口身份无效；没有导航。"}
+        try:
+            brief = self.insight_service.today_brief()
+        except Exception:
+            return {"allowed": False, "reason": "今日简报无法重新核验；没有导航。"}
+        item = next((row for row in brief.items if str(row.item_id) == item_id), None)
+        if item is None:
+            return {"allowed": False, "reason": "简报项目已变化或过期；请刷新后重新选择。"}
+        destinations = {
+            "health_records": ("device", "health"),
+            "device_trends": ("device", "trends"),
+            "coordination": ("coordination", "queue"),
+            "workflows": ("workflow-center", "workflows"),
+        }
+        destination = destinations.get(str(item.entry_point))
+        if destination is None:
+            return {"allowed": False, "reason": "该简报项目没有已核验的模块入口；没有导航或执行。"}
+        return {
+            "allowed": True, "route": destination[0], "section": destination[1],
+            "label": str(item.title)[:100],
+            "reason": "已从 V1 本地简报重新读取对应来源；这里只打开查看页面，不授权或执行。",
         }
 
     def explain_device(self) -> dict[str, Any]:

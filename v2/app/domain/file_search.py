@@ -139,6 +139,7 @@ class FileSearchAdapter:
         self._results: tuple[dict[str, object], ...] = ()
         self._selected_files: dict[str, _SelectedFile] = {}
         self._selected_keys: set[str] = set()
+        self._accepted_organization_suggestions: set[str] = set()
         self._plan_guard: Callable[[], bool] | None = None
         self._total_matches = 0
         self._scanned_entries = 0
@@ -206,7 +207,9 @@ class FileSearchAdapter:
 
     @property
     def rename_capability_enabled(self) -> bool:
-        return self.directory_registry is None
+        # Keep the preview-rule editor available in the persistent profile.
+        # Actual preview generation remains gated by the exact V1 directory grant.
+        return not self._closed
 
     @property
     def selected_open_directory_enabled(self) -> bool:
@@ -369,6 +372,7 @@ class FileSearchAdapter:
         self._results = ()
         self._selected_files.clear()
         self._selected_keys.clear()
+        self._accepted_organization_suggestions.clear()
         self._total_matches = 0
         self._scanned_entries = 0
         self._skipped_links = 0
@@ -581,6 +585,31 @@ class FileSearchAdapter:
         elif not self.busy:
             self._set_status("idle", "已选择" + record.label + "（" + record.to_dict()["scope_label"] + "）；点击搜索后才会读取元数据。")
         return True
+
+    def select_registered_directory(self, directory_key: str) -> bool:
+        """Select one previously registered directory after fresh identity/grant checks."""
+        self._assert_owner_thread()
+        if (self.directory_registry is None or type(directory_key) is not str
+                or not directory_key or not self.refresh_directories()):
+            return False
+        try:
+            registered = self.directory_registry.get(directory_key)
+            if (registered is None or not bool(registered.get("active"))
+                    or bool(registered.get("requires_reauthorization"))):
+                return False
+            search_granted, open_granted, _enabled = self.directory_registry.permission_states(registered)
+            if not (search_granted or open_granted):
+                return False
+            self.directory_registry.validate_path_identity(registered)
+            record = next(
+                (item for item in self._directories if item.registry_key == directory_key),
+                None,
+            )
+            if record is None or not record.identity_valid:
+                return False
+            return self.select_directory(record.selection_index)
+        except (OSError, RuntimeError, TypeError, ValueError):
+            return False
 
     def register_directory(self, raw_path: str) -> bool:
         self._assert_owner_thread()
@@ -1422,6 +1451,8 @@ class FileSearchAdapter:
             "name": self._safe_text(hit.name, 120),
             "relative_path": relative_name,
             "extension": self._safe_text(hit.extension or "（无扩展名）", 16),
+            "organization_suggestion": self._organization_category(hit.extension),
+            "organization_adopted": False,
             "size_bytes": max(0, int(hit.size)),
             "modified_at": hit.modified_at_utc.isoformat(timespec="seconds"),
             "selectable": bool(selected.to_dict()["rename_preview_enabled"]),
@@ -1439,7 +1470,61 @@ class FileSearchAdapter:
                 result["selection_key"] = key
             if selected.registered:
                 result["location_key"] = key
+                result["organization_key"] = key
+            elif selected.to_dict()["rename_preview_enabled"]:
+                result["organization_key"] = key
         return result
+
+    @staticmethod
+    def _organization_category(extension: object) -> str:
+        value = str(extension or "").casefold().lstrip(".")
+        categories = {
+            "图片": {"png", "jpg", "jpeg", "gif", "bmp", "webp", "svg"},
+            "视频": {"mp4", "mkv", "mov", "avi", "webm"},
+            "音频": {"mp3", "wav", "flac", "m4a", "ogg"},
+            "文档": {"pdf", "doc", "docx", "odt", "rtf"},
+            "表格": {"csv", "xls", "xlsx", "ods"},
+            "文本": {"txt", "md", "json", "xml", "yaml", "yml"},
+            "压缩包": {"zip", "7z", "rar", "tar", "gz"},
+        }
+        return next((label for label, extensions in categories.items() if value in extensions),
+                    "无扩展名" if not value else f".{value}")
+
+    def accept_organization_suggestion(self, location_key: str, accepted: bool) -> bool:
+        """Record a session-only choice; it never creates a directory or moves a file."""
+        self._assert_owner_thread()
+        if type(location_key) is not str or type(accepted) is not bool:
+            return False
+        record = self._selected_files.get(location_key)
+        selected = self._selected_directory()
+        if (record is None or selected is None or record.generation != self._generation
+                or record.directory_id != selected.directory_id
+                or record.directory_key != selected.registry_key):
+            self._set_status("permission_denied", "当前搜索结果已失效；没有采纳整理建议。")
+            return False
+        context = {"selection_index": selected.selection_index,
+                   "directory_id": record.directory_id}
+        try:
+            valid = (self._directory_still_matches(context)
+                     and file_identity(record.source_path) == record.identity
+                     and directory_identity(record.source_path.parent) == record.parent_identity)
+        except (OSError, ValueError, TypeError, PermissionDenied):
+            valid = False
+        if not valid:
+            self._set_status("permission_denied", "目录授权或文件身份变化；整理建议未采纳。")
+            return False
+        if accepted:
+            self._accepted_organization_suggestions.add(location_key)
+            self._set_status("completed", "已采纳为本次会话整理建议草稿；没有移动、重命名或修改文件。")
+        else:
+            self._accepted_organization_suggestions.discard(location_key)
+            self._set_status("idle", "已从本次会话整理建议草稿移除；没有修改文件。")
+        self._results = tuple({
+            **row,
+            "organization_adopted": str(row.get("organization_key", ""))
+            in self._accepted_organization_suggestions,
+        } for row in self._results)
+        return True
 
     def toggle_result_selection(self, selection_key: str, selected: bool) -> bool:
         self._assert_owner_thread()

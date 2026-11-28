@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+import json
 import sqlite3
 import threading
 from typing import Any
@@ -140,6 +141,212 @@ class WorkspaceRepository:
             (row for row in self.list_workspaces() if row.workspace_id == workspace_id),
             None,
         )
+
+    @staticmethod
+    def _validate_workspace_fields(name: str, description: str) -> tuple[str, str]:
+        if not isinstance(name, str) or not name.strip():
+            raise WorkspaceCoreValidationError("工作空间名称不能为空。", "empty_name")
+        normalized_name = name.strip()
+        if len(normalized_name) > 160:
+            raise WorkspaceCoreValidationError("工作空间名称不能超过 160 个字符。", "name_too_long")
+        if not isinstance(description, str):
+            raise WorkspaceCoreValidationError("工作空间说明格式无效。", "invalid_description")
+        return normalized_name, description.strip()
+
+    def _audit_confirms(
+        self, action: str, workspace_id: str, *, version: int | None = None,
+        item_count: int | None = None,
+    ) -> bool:
+        try:
+            for row in self.store.permission_audit(limit=5000):
+                if (str(row["skill_id"]) != "workspace.launch"
+                        or str(row["permission"]) != "workspace.configuration"
+                        or str(row["action"]) != action):
+                    continue
+                try:
+                    details = json.loads(str(row["details_json"] or "{}"))
+                except (TypeError, ValueError):
+                    continue
+                if str(details.get("workspace_id") or "") != workspace_id:
+                    continue
+                if version is not None and int(details.get("version", -1)) != version:
+                    continue
+                if item_count is not None and int(details.get("item_count", -1)) != item_count:
+                    continue
+                return True
+        except Exception:
+            return False
+        return False
+
+    def create_workspace(self, name: str, description: str) -> WorkspaceSnapshot:
+        """Create an empty V1 workspace and verify the committed row and audit."""
+        self._assert_owner_thread()
+        normalized_name, normalized_description = self._validate_workspace_fields(name, description)
+        before = {row.workspace_id for row in self.list_workspaces()}
+        connection = self.store.connection
+        if connection.in_transaction:
+            raise WorkspaceCoreSaveError("SQLite 尚有未结束事务；没有创建工作空间。", "transaction_already_open")
+        returned_id: str | None = None
+        call_error: Exception | None = None
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            returned_id = str(self.workspace_service.create_workspace(
+                normalized_name, normalized_description, [],
+            ))
+            if connection.in_transaction:
+                raise RuntimeError("V1 service did not commit workspace creation")
+        except Exception as exc:
+            call_error = exc
+            if connection.in_transaction:
+                connection.rollback()
+
+        try:
+            rows = self.list_workspaces()
+        except Exception as exc:
+            raise WorkspaceCoreSaveError(
+                "创建结果无法回读；状态未决，禁止重复创建，先重新核验工作空间列表。",
+                "management_uncertain",
+            ) from (call_error or exc)
+        created = [row for row in rows if row.workspace_id not in before]
+        candidates = [row for row in created if (
+            row.name == normalized_name and row.description == normalized_description
+            and row.enabled and row.version == 1 and not row.items
+            and self._audit_confirms("workspace_created", row.workspace_id, item_count=0)
+        )]
+        if returned_id and len(candidates) == 1 and candidates[0].workspace_id == returned_id:
+            return candidates[0]
+        if not returned_id and len(candidates) == 1:
+            # The V1 call may have committed before a post-commit callback failed.
+            return candidates[0]
+        if not created and call_error is not None:
+            raise WorkspaceCoreSaveError(
+                "V1 未创建工作空间；只读回读确认列表未变化。", "service_rejected"
+            ) from call_error
+        raise WorkspaceCoreSaveError(
+            "创建结果与唯一审计事实不一致；状态未决，禁止重复创建。",
+            "management_uncertain",
+        ) from call_error
+
+    def copy_workspace(self, expected: WorkspaceSnapshot, name: str) -> WorkspaceSnapshot:
+        """Copy a current workspace through V1 and independently verify the new row."""
+        self._assert_owner_thread()
+        normalized_name, _ = self._validate_workspace_fields(name, expected.description)
+        current = self.get_workspace(expected.workspace_id)
+        if current != expected:
+            raise WorkspaceCoreConflict("来源工作空间已变化；没有复制。", "source_changed")
+        before = {row.workspace_id for row in self.list_workspaces()}
+        connection = self.store.connection
+        if connection.in_transaction:
+            raise WorkspaceCoreSaveError("SQLite 尚有未结束事务；没有复制工作空间。", "transaction_already_open")
+        returned_id: str | None = None
+        call_error: Exception | None = None
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            returned_id = str(self.workspace_service.copy_workspace(expected.workspace_id, normalized_name))
+            if connection.in_transaction:
+                raise RuntimeError("V1 service did not commit workspace copy")
+        except Exception as exc:
+            call_error = exc
+            if connection.in_transaction:
+                connection.rollback()
+        try:
+            rows = self.list_workspaces()
+        except Exception as exc:
+            raise WorkspaceCoreSaveError(
+                "复制结果无法回读；状态未决，禁止重复复制。", "management_uncertain",
+            ) from (call_error or exc)
+        candidates = [row for row in rows if row.workspace_id not in before and (
+            row.name == normalized_name and row.description == expected.description
+            and row.enabled and row.version == 1 and row.items == expected.items
+            and self._audit_confirms(
+                "workspace_created", row.workspace_id, item_count=len(expected.items),
+            )
+        )]
+        if len(candidates) == 1 and (not returned_id or candidates[0].workspace_id == returned_id):
+            return candidates[0]
+        if not any(row.workspace_id not in before for row in rows) and call_error is not None:
+            raise WorkspaceCoreSaveError("V1 未复制工作空间；只读回读确认列表未变化。", "service_rejected") from call_error
+        raise WorkspaceCoreSaveError("复制结果无法唯一核验；状态未决，禁止重复复制。", "management_uncertain") from call_error
+
+    def set_workspace_enabled(
+        self, expected: WorkspaceSnapshot, enabled: bool,
+    ) -> WorkspaceSnapshot:
+        self._assert_owner_thread()
+        if not isinstance(enabled, bool):
+            raise WorkspaceCoreValidationError("工作空间状态无效。", "invalid_enabled_state")
+        current = self.get_workspace(expected.workspace_id)
+        if current != expected:
+            raise WorkspaceCoreConflict("工作空间版本或状态已变化；没有更改启停状态。", "state_changed")
+        if current.enabled is enabled:
+            return current
+        connection = self.store.connection
+        if connection.in_transaction:
+            raise WorkspaceCoreSaveError("SQLite 尚有未结束事务；没有更改工作空间状态。", "transaction_already_open")
+        call_error: Exception | None = None
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            self.workspace_service.set_workspace_enabled(expected.workspace_id, enabled)
+            if connection.in_transaction:
+                raise RuntimeError("V1 service did not commit workspace state change")
+        except Exception as exc:
+            call_error = exc
+            if connection.in_transaction:
+                connection.rollback()
+        try:
+            result = self.get_workspace(expected.workspace_id)
+        except Exception as exc:
+            raise WorkspaceCoreSaveError(
+                "启停结果无法回读；状态未决，禁止再次操作。", "management_uncertain",
+            ) from (call_error or exc)
+        if (result is not None and result.enabled is enabled
+                and result.version == expected.version + 1
+                and result.name == expected.name and result.description == expected.description
+                and result.items == expected.items
+                and self._audit_confirms("workspace_enabled" if enabled else "workspace_disabled",
+                                         expected.workspace_id, version=result.version)):
+            return result
+        if result == expected and call_error is not None:
+            raise WorkspaceCoreSaveError(
+                "V1 未更改工作空间状态；只读回读确认原版本仍在。", "service_rejected",
+            ) from call_error
+        raise WorkspaceCoreSaveError(
+            "启停结果与版本、审计事实不一致；状态未决，禁止重试。", "management_uncertain",
+        ) from call_error
+
+    def delete_workspace(self, expected: WorkspaceSnapshot) -> None:
+        self._assert_owner_thread()
+        current = self.get_workspace(expected.workspace_id)
+        if current != expected:
+            raise WorkspaceCoreConflict("工作空间版本或状态已变化；没有删除。", "state_changed")
+        connection = self.store.connection
+        if connection.in_transaction:
+            raise WorkspaceCoreSaveError("SQLite 尚有未结束事务；没有删除工作空间。", "transaction_already_open")
+        call_error: Exception | None = None
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            self.workspace_service.delete_workspace(expected.workspace_id)
+            if connection.in_transaction:
+                raise RuntimeError("V1 service did not commit workspace deletion")
+        except Exception as exc:
+            call_error = exc
+            if connection.in_transaction:
+                connection.rollback()
+        try:
+            result = self.get_workspace(expected.workspace_id)
+        except Exception as exc:
+            raise WorkspaceCoreSaveError(
+                "删除结果无法回读；状态未决，禁止重试。", "management_uncertain",
+            ) from (call_error or exc)
+        if result is None:
+            # V1 deletion writes its own durable workspace_deleted audit record.
+            if self._audit_confirms("workspace_deleted", expected.workspace_id, version=expected.version):
+                return
+            raise WorkspaceCoreSaveError("工作空间已不存在，但删除审计无法核验；状态未决。", "management_uncertain") from call_error
+        if result == expected and call_error is not None:
+            raise WorkspaceCoreSaveError(
+                "V1 拒绝删除；只读回读确认原工作空间仍存在。运行历史可能要求保留。", "service_rejected",
+            ) from call_error
+        raise WorkspaceCoreSaveError("删除后状态与预期不一致；状态未决，禁止重试。", "management_uncertain") from call_error
 
     @staticmethod
     def _check_current(
@@ -349,6 +556,15 @@ class WorkspaceEditor:
         self.draft_description = snapshot.description
         self.draft_items = snapshot.items
         self.stale = False
+
+    def clear_selection(self, message: str = "没有选中的工作空间。") -> None:
+        self.saved = None
+        self.selected_workspace_id = None
+        self.draft_name = ""
+        self.draft_description = ""
+        self.draft_items = ()
+        self.stale = False
+        self.status = message
 
     def refresh_workspaces(self) -> bool:
         try:

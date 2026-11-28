@@ -221,6 +221,24 @@ def install_scenario_navigation_guard(shell, scenario_bridge):
     return shell.add_navigation_guard(allow_navigation)
 
 
+def build_command_navigation(workspace_core, workspace_coordinator=None):
+    """Build the same reviewed navigation-only catalog in product and lab sessions."""
+    from super_brain.quick_commands import BuiltinCommandProvider, QuickCommandService
+    from domain.command_navigation import CommandNavigation
+    from domain.ui_feature_commands import StableUiFeatureCommandProvider
+
+    providers = (
+        BuiltinCommandProvider(workspace_core.tasks),
+        StableUiFeatureCommandProvider(),
+    )
+    return CommandNavigation(
+        QuickCommandService(workspace_core.tasks, providers=providers),
+        workspace_core.editor.repository,
+        workspace_core.editor,
+        workspace_coordinator=workspace_coordinator,
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="掌灯 V2 Qt Quick shell", add_help=False)
     parser.add_argument(
@@ -494,6 +512,7 @@ def main() -> int:
                     manual_run_enabled=options.dev_automation_manual_run,
                     schedule_execution_enabled=options.dev_automation_schedule,
                     workflow_link_enabled=options.dev_automation_workflow_link,
+                    device_event_enabled=options.dev_device_lab,
                 )
             else:
                 from domain.automation_rule_lab import AutomationRuleLabAdapter
@@ -603,6 +622,10 @@ def main() -> int:
         preference_status=preference_status,
     )
     bridge.attach_device_monitor(device_monitor)
+    if (automation_adapter is not None and getattr(automation_adapter, "device_event_enabled", False)
+            and not automation_rules.bind_device_monitor(device_monitor)):
+        workspace_core.close()
+        raise RuntimeError("自动化设备事件未能绑定到当前隔离采样服务")
     device_history = DeviceHistoryBridge(
         enabled=options.dev_device_lab,
         database_path=workspace_core.isolated_database_path if options.dev_device_lab else None,
@@ -641,6 +664,7 @@ def main() -> int:
             raise
     from scenario_insight_bridge import ScenarioInsightBridge
     scenario_insight = ScenarioInsightBridge(scenario_insight_adapter)
+    scenario_insight.bind_event_sources(automation_rules, workflow_center, device_monitor)
     install_scenario_navigation_guard(bridge, scenario_insight)
     plan_adapter = None
     history_adapter = None
@@ -690,6 +714,15 @@ def main() -> int:
             raise
     from user_application_workspace_bridge import UserApplicationWorkspaceBridge
     user_application_bridge = UserApplicationWorkspaceBridge(user_application_adapter)
+    from application_direct_launch_bridge import ApplicationDirectLaunchBridge
+    application_direct_launch_adapter = None
+    if user_application_adapter is not None:
+        from domain.application_direct_launch import ApplicationDirectLaunchAdapter
+        application_direct_launch_adapter = ApplicationDirectLaunchAdapter(
+            workspace_core.tasks, user_application_adapter,
+        )
+        workspace_core.register_resource_closer(application_direct_launch_adapter.close)
+    application_direct_launch = ApplicationDirectLaunchBridge(application_direct_launch_adapter)
 
     if options.dev_window_management:
         from domain.registered_application_windows import RegisteredApplicationWindowBackend
@@ -713,6 +746,7 @@ def main() -> int:
                               if options.dev_workspace_user_app_lab else None),
             persistent_restore=options.dev_app_workspace_persistent,
         )
+        workspace_core.set_execution_adapter(workspace_execution_adapter)
         if user_application_adapter is not None:
             workspace_core._user_application_adapter = user_application_adapter
     from workspace_execution_bridge import WorkspaceExecutionBridge
@@ -728,27 +762,18 @@ def main() -> int:
         personal_skills.set_adapter(skill_adapter)
         personal_skills.bind_workspace_execution(workspace_execution)
 
-    from domain.favorites import FavoritesBridge, FavoritesStore
-    favorites_store = FavoritesBridge(
-        FavoritesStore(preferences.store.root_dir), workspace_core, personal_skills,
-    )
-
     navigator = None
-    if options.dev_isolated_db:
-        from super_brain.quick_commands import QuickCommandService
-        from domain.command_navigation import CommandNavigation
-
-        navigator = CommandNavigation(
-            QuickCommandService(workspace_core.tasks),
-            workspace_core.editor.repository,
-            workspace_core.editor,
-            workspace_coordinator=workspace_coordinator,
-        )
+    if options.dev_isolated_db or product_mode:
+        navigator = build_command_navigation(workspace_core, workspace_coordinator)
     command_nav = CommandNavigationBridge(navigator, workspace_core, bridge)
     bridge.add_navigation_guard(
         lambda: not (bridge.currentPage == "workspace"
                      and workspace_execution.adapter is not None
                      and workspace_execution.adapter.navigation_blocked)
+    )
+    bridge.add_navigation_guard(
+        lambda: not (application_direct_launch.adapter is not None
+                     and application_direct_launch.adapter.navigation_blocked)
     )
     file_search_adapter = None
     file_rename_adapter = None
@@ -764,12 +789,19 @@ def main() -> int:
             database_path=workspace_core.isolated_database_path,
             directory_registry=directory_registry,
         )
+        workspace_core.set_file_search_adapter(file_search_adapter)
         workspace_core.register_resource_closer(file_search_adapter.close)
-        if options.dev_file_lab:
-            from domain.file_rename_preview import FileRenamePreviewAdapter
+        if options.dev_file_lab or product_mode:
+            from domain.file_rename_preview import (
+                FileRenamePreviewAdapter, FileRenameRulePreferenceStore,
+            )
             file_rename_adapter = FileRenamePreviewAdapter(
                 workspace_core.tasks, workspace_core.tasks.store, file_search_adapter,
                 isolated_root=workspace_core.isolated_root,
+                rule_preference_store=(
+                    FileRenameRulePreferenceStore(preferences.store.root_dir)
+                    if product_mode else None
+                ),
             )
             workspace_core.register_resource_closer(file_rename_adapter.close)
         file_task_history_adapter = FileTaskHistoryAdapter(
@@ -780,6 +812,14 @@ def main() -> int:
     file_search = FileSearchBridge(file_search_adapter, bridge)
     file_rename_preview = FileRenamePreviewBridge(file_rename_adapter, file_search, bridge)
     file_task_history = FileTaskHistoryBridge(file_task_history_adapter, file_search)
+    from domain.favorites import FavoritesBridge, FavoritesStore
+    favorites_store = FavoritesBridge(
+        FavoritesStore(preferences.store.root_dir), workspace_core, personal_skills,
+        application_adapter=user_application_adapter,
+        directory_registry=directory_registry,
+        file_search_adapter=file_search_adapter,
+        legacy_store=(workspace_core.tasks.store if product_mode else None),
+    )
     engine.rootContext().setContextProperty("preferences", preferences)
     engine.rootContext().setContextProperty("shell", bridge)
     engine.rootContext().setContextProperty("workspaceCore", workspace_core)
@@ -787,11 +827,13 @@ def main() -> int:
     engine.rootContext().setContextProperty("planPreview", plan_preview)
     engine.rootContext().setContextProperty("workspaceExecution", workspace_execution)
     engine.rootContext().setContextProperty("workspaceUserApplication", user_application_bridge)
+    engine.rootContext().setContextProperty("applicationDirectLaunch", application_direct_launch)
     engine.rootContext().setContextProperty("workspaceHistory", workspace_history)
     engine.rootContext().setContextProperty("fileSearch", file_search)
     engine.rootContext().setContextProperty("fileRenamePreview", file_rename_preview)
     engine.rootContext().setContextProperty("fileTaskHistory", file_task_history)
     engine.rootContext().setContextProperty("deviceCore04", device_core04)
+    engine.rootContext().setContextProperty("deviceMonitor", device_monitor)
     engine.rootContext().setContextProperty("appCatalog", app_catalog)
     engine.rootContext().setContextProperty("appLaunchPreview", app_launch_preview)
     engine.rootContext().setContextProperty("appExecution", app_execution_lab)
@@ -812,6 +854,7 @@ def main() -> int:
         ("workspace-execution", workspace_execution.prepareClose),
         ("application-launch", app_launch_preview.invalidateOnShutdown),
         ("application-execution", app_execution_lab.invalidateOnShutdown),
+        ("application-direct-launch", application_direct_launch.prepareClose),
         ("window-switch", window_switch_lab.prepareClose),
         ("device-monitor", device_monitor.prepareClose),
         ("personal-knowledge", personal_knowledge.prepareClose),
@@ -836,6 +879,7 @@ def main() -> int:
         return True
 
     def close_read_services() -> bool:
+        scenario_insight.shutdown()
         plan_preview.shutdown()
         file_rename_preview.shutdown()
         file_search.shutdown()

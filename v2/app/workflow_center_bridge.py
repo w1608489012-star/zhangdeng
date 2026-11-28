@@ -42,10 +42,10 @@ class WorkflowCenterBridge(QObject):
         self._automation_adapter = None
         self._worker = None
         self._worker_result = None
-        self._automation_queue: list[str] = []
+        self._automation_queue: list[tuple[str, bool, bool, bool]] = []
         self._automation_queued: set[str] = set()
-        self._automation_started: set[str] = set()
-        self._automation_resume_authorized: set[str] = set()
+        self._active_automation_run_id = ""
+        self._automation_recovery_candidates: list[dict] = []
 
     def bind_automation_source(self, adapter) -> bool:
         """Bind the read-only source verifier from the same isolated service graph."""
@@ -55,8 +55,48 @@ class WorkflowCenterBridge(QObject):
                 or getattr(adapter, "_workflow_service", None) is not self._adapter._service):
             return False
         self._automation_adapter = adapter
+        if self._adapter.manual_run_enabled:
+            self._adapter.refresh_pending_approval()
+            self._verify_pending_approval_source()
+        self._refresh_automation_recovery()
         self.changed.emit()
         return True
+
+    def _verify_pending_approval_source(self) -> bool:
+        """Keep an automation-linked approval visible only while its durable grant remains valid."""
+        if not self._adapter or not self._adapter.pending_approval:
+            return True
+        pending = self._adapter.pending_approval
+        try:
+            source = self._adapter.store.connection.execute(
+                "SELECT source_kind,source_id FROM workflow_runs WHERE run_id=?",
+                (str(pending["run_id"]),),
+            ).fetchone()
+            if source is None or str(source["source_kind"]) != "automation":
+                return True
+            if self._automation_adapter is None:
+                raise RuntimeError("automation source verifier is not bound")
+            verified = self._automation_adapter.workflow_run_for_automation(
+                str(source["source_id"]), allow_pending_approval=True,
+            )
+            if verified != str(pending["run_id"]):
+                raise RuntimeError("automation source authorization changed")
+            return True
+        except Exception:
+            self._adapter._pending_approval_snapshot = None
+            self._adapter._pending_approval_status = (
+                "自动化来源、规则授权或工作流版本无法独立核验；审批入口保持阻断。"
+            )
+            self._adapter._status = self._adapter._pending_approval_status
+            return False
+
+    def _refresh_automation_recovery(self) -> None:
+        if self._adapter and self._automation_adapter:
+            self._automation_recovery_candidates = self._adapter.automation_recovery_candidates(
+                self._automation_adapter,
+            )
+        else:
+            self._automation_recovery_candidates = []
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
@@ -73,6 +113,10 @@ class WorkflowCenterBridge(QObject):
     @Property(bool, notify=changed)
     def dirty(self) -> bool:
         return bool(self._adapter and self._adapter.dirty)
+
+    @Property(bool, notify=changed)
+    def canLoadOfflineExample(self) -> bool:
+        return bool(self._adapter and self._adapter.can_load_offline_example)
 
     @Property(bool, notify=changed)
     def hasPending(self) -> bool:
@@ -210,6 +254,8 @@ class WorkflowCenterBridge(QObject):
         if self._adapter and self._adapter.manual_run_enabled:
             self._adapter.refresh_runs()
             self._adapter.refresh_pending_approval()
+            self._verify_pending_approval_source()
+            self._refresh_automation_recovery()
         self.changed.emit()
         return result
 
@@ -270,7 +316,8 @@ class WorkflowCenterBridge(QObject):
         self.changed.emit()
         return result
 
-    def _start_runner(self, run_id: str, *, automation_source_enabled: bool = False) -> bool:
+    def _start_runner(self, run_id: str, *, automation_source_enabled: bool = False,
+                      approved_resume: bool = False) -> bool:
         if not self._adapter or self._worker is not None or not run_id:
             return False
         source = self._adapter.store.connection.execute(
@@ -278,7 +325,6 @@ class WorkflowCenterBridge(QObject):
         ).fetchone()
         source_kind = str(source["source_kind"]) if source is not None else ""
         if source_kind == "automation":
-            approved_resume = str(run_id) in self._automation_resume_authorized
             if (not automation_source_enabled or not self._adapter.automation_source_enabled
                     or not self._automation_run_is_current(
                         str(run_id), allow_approved_resume=approved_resume,
@@ -287,6 +333,8 @@ class WorkflowCenterBridge(QObject):
         elif source_kind != "manual" or automation_source_enabled:
             return False
         self._adapter.set_runner_busy(True)
+        self._adapter._current_run_id = str(run_id)
+        self._active_automation_run_id = str(run_id) if source_kind == "automation" else ""
         worker = _WorkflowRunThread(
             self._adapter.database_path, run_id,
             cross_module_enabled=self._adapter.cross_module_enabled,
@@ -302,10 +350,10 @@ class WorkflowCenterBridge(QObject):
             worker.start()
         except RuntimeError:
             self._worker = None
+            self._active_automation_run_id = ""
             self._adapter.set_runner_busy(False)
             self._adapter.runner_start_failed(run_id)
             return False
-        self._automation_resume_authorized.discard(str(run_id))
         return True
 
     def _automation_run_is_current(self, run_id: str, *, allow_approved_resume: bool = False) -> bool:
@@ -324,20 +372,23 @@ class WorkflowCenterBridge(QObject):
         except Exception:
             return False
 
-    def _queue_automation_run(self, run_id: str, *, approved_resume: bool = False) -> bool:
+    def _queue_automation_run(self, run_id: str, *, approved_resume: bool = False,
+                              explicit_recovery: bool = False,
+                              live_dispatch: bool = False) -> bool:
         run_id = str(run_id)
-        if approved_resume:
-            self._automation_resume_authorized.add(run_id)
+        # Every automation dispatch must originate from this session's freshly
+        # confirmed V1 callback or the explicit read-only recovery action. A
+        # failed candidate read must never make a persisted request dispatchable.
+        if not (explicit_recovery or live_dispatch):
+            return False
         if not self._automation_run_is_current(
                 run_id, allow_approved_resume=approved_resume):
-            self._automation_resume_authorized.discard(run_id)
             return False
-        if run_id in self._automation_queued or (run_id in self._automation_started and not approved_resume):
+        if run_id in self._automation_queued or self._active_automation_run_id == run_id:
             return True
         if len(self._automation_queue) >= 64:
-            self._automation_resume_authorized.discard(run_id)
             return False
-        self._automation_queue.append(run_id)
+        self._automation_queue.append((run_id, bool(approved_resume), bool(explicit_recovery), bool(live_dispatch)))
         self._automation_queued.add(run_id)
         self._drain_automation_queue()
         return True
@@ -345,20 +396,57 @@ class WorkflowCenterBridge(QObject):
     def _drain_automation_queue(self) -> None:
         if self._worker is not None or not self._automation_queue:
             return
-        run_id = self._automation_queue.pop(0)
+        run_id, approved_resume, explicit_recovery, live_dispatch = self._automation_queue.pop(0)
         self._automation_queued.discard(run_id)
-        if not self._start_runner(run_id, automation_source_enabled=True):
+        if not (explicit_recovery or live_dispatch):
+            return
+        if not self._start_runner(run_id, automation_source_enabled=True,
+                                  approved_resume=approved_resume):
             if self._adapter:
                 self._adapter.noteAutomationRunBlocked(run_id)
             return
-        self._automation_started.add(run_id)
 
-    @Slot(str, result=bool)
-    def startAutomationRun(self, run_id: str) -> bool:
+    def startAutomationRun(self, run_id: str, *, live_dispatch: bool = False) -> bool:
         """Queue exactly one V1 automation-sourced workflow on the sole workflow worker."""
-        ok = self._queue_automation_run(str(run_id))
+        ok = self._queue_automation_run(str(run_id), live_dispatch=bool(live_dispatch))
         self.changed.emit()
         return ok
+
+    @Property("QVariantList", notify=changed)
+    def automationRecoveryCandidates(self) -> list[dict]:
+        return list(self._automation_recovery_candidates)
+
+    @Property(str, notify=changed)
+    def automationRecoveryStatus(self) -> str:
+        return (self._adapter.automation_recovery_status if self._adapter
+                else "当前模式未接入自动化恢复状态。")
+
+    @Slot(str, result=bool)
+    def recoverAutomationRun(self, run_id: str) -> bool:
+        """Resume one cross-source run only after durable read-only verification and a user click."""
+        if (not self._adapter or self._worker is not None or self._adapter.dirty
+                or self._adapter.unresolved or self._adapter.execution_unresolved
+                or self._adapter._execution_pending is not None):
+            return False
+        candidate = self._adapter.verify_automation_recovery(str(run_id), self._automation_adapter)
+        if candidate is None:
+            self.changed.emit()
+            return False
+        approved_resume = candidate["recovery_kind"] == "approved_resume"
+        self._adapter._current_run_id = str(run_id)
+        self._adapter.refresh_runs()
+        self._adapter.select_run(str(run_id))
+        if not self._adapter.refresh_runs() or not self._adapter.select_run(str(run_id)):
+            self._adapter._status = "工作流恢复对象未能从当前只读历史中选中；没有继续执行。"
+            self.changed.emit()
+            return False
+        accepted = self._queue_automation_run(
+            str(run_id), approved_resume=approved_resume, explicit_recovery=True,
+        )
+        if accepted:
+            self._adapter._status = "重启后的工作流来源、授权、版本和步骤已由 V1 只读事实核验；本次用户明确选择继续处理。"
+        self.changed.emit()
+        return accepted
 
     @Slot(str, object)
     def _runner_completed(self, run_id: str, result: object) -> None:
@@ -366,6 +454,8 @@ class WorkflowCenterBridge(QObject):
             self._worker_result = result if isinstance(result, dict) else {"state": "unknown"}
             self._adapter.record_runner_result(run_id, self._worker_result)
             self._adapter.refresh_pending_approval()
+            self._verify_pending_approval_source()
+            self._refresh_automation_recovery()
         self.changed.emit()
 
     @Slot()
@@ -373,6 +463,7 @@ class WorkflowCenterBridge(QObject):
         if self._adapter:
             self._adapter.set_runner_busy(False)
         self._worker = None
+        self._active_automation_run_id = ""
         self._worker_result = None
         self.changed.emit()
         QTimer.singleShot(0, self._drain_automation_queue)
@@ -391,6 +482,10 @@ class WorkflowCenterBridge(QObject):
 
     @Slot(str, str, str, bool, result=bool)
     def decideApproval(self, approval_id: str, run_id: str, plan_version: str, approved: bool) -> bool:
+        if (not self._adapter or not self._adapter.refresh_pending_approval()
+                or not self._verify_pending_approval_source()):
+            self.changed.emit()
+            return False
         result = bool(self._adapter and self._adapter.decide_approval(
             approval_id, run_id, plan_version, approved,
         ))
@@ -399,15 +494,20 @@ class WorkflowCenterBridge(QObject):
                 "SELECT source_kind FROM workflow_runs WHERE run_id=?", (str(run_id),),
             ).fetchone()
             if source is not None and str(source["source_kind"]) == "automation":
-                self._queue_automation_run(str(run_id), approved_resume=True)
+                self._queue_automation_run(
+                    str(run_id), approved_resume=True, explicit_recovery=True,
+                )
             else:
                 self._start_runner(str(run_id))
+            self._refresh_automation_recovery()
         self.changed.emit()
         return result
 
     @Slot(result=bool)
     def refreshApprovals(self) -> bool:
         result = bool(self._adapter and self._adapter.refresh_pending_approval())
+        if result:
+            result = self._verify_pending_approval_source()
         self.changed.emit()
         return result
 
@@ -420,7 +520,9 @@ class WorkflowCenterBridge(QObject):
             "SELECT source_kind FROM workflow_runs WHERE run_id=?", (str(run_id),),
         ).fetchone()
         if source is not None and str(source["source_kind"]) == "automation":
-            self._queue_automation_run(run_id, approved_resume=True)
+            self._queue_automation_run(
+                run_id, approved_resume=True, explicit_recovery=True,
+            )
         else:
             self._start_runner(run_id)
         self.changed.emit()
@@ -435,6 +537,12 @@ class WorkflowCenterBridge(QObject):
     @Slot(result=bool)
     def beginNew(self) -> bool:
         result = bool(self._adapter and self._adapter.begin_new())
+        self.changed.emit()
+        return result
+
+    @Slot(str, result=bool)
+    def loadOfflineExample(self, example_id: str) -> bool:
+        result = bool(self._adapter and self._adapter.load_offline_example(example_id))
         self.changed.emit()
         return result
 
@@ -453,6 +561,12 @@ class WorkflowCenterBridge(QObject):
     @Slot(str, result=bool)
     def addStep(self, step_type: str) -> bool:
         result = bool(self._adapter and self._adapter.add_draft_step(step_type))
+        self.changed.emit()
+        return result
+
+    @Slot(int, str, str, result=bool)
+    def setDraftStepField(self, index: int, field: str, value: str) -> bool:
+        result = bool(self._adapter and self._adapter.set_draft_step_field(index, field, value))
         self.changed.emit()
         return result
 

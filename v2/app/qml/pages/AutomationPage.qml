@@ -37,7 +37,8 @@ Item {
             + automationBridge.draftScheduleLocalTime + "（本机时间；周一为 0）"
     }
     function ruleMatches(item) {
-        var categories = { manual: "手动", once: "一次性", daily: "每日", weekly: "每周" }
+        var categories = { manual: "手动", once: "一次性", daily: "每日", weekly: "每周",
+            device_event: "设备事件" }
         if (root.ruleCategory !== "all" && item.category !== categories[root.ruleCategory])
             return false
         var needle = root.ruleSearch.trim().toLocaleLowerCase()
@@ -106,10 +107,21 @@ Item {
                 + "\n本机时区：" + root.automationBridge.scheduleTimezone
                 + "\n动作：" + (detail.definition.action.type === "record_event"
                     ? detail.definition.action.title + " · " + detail.definition.action.note
-                    : "隔离历史诊断摘要")
+                    : (detail.definition.action.type === "notification"
+                        ? "应用内提醒 · " + detail.definition.action.title + " · " + detail.definition.action.message
+                        : (detail.definition.action.type === "workspace_confirmation"
+                            ? "仅创建待确认工作空间计划 · " + detail.definition.action.workspace_id
+                            : (detail.definition.action.type === "start_workflow"
+                                ? "请求已授权工作流 · " + detail.definition.action.workflow_id
+                                : "隔离历史诊断摘要"))))
                 + "\n授权后，规则会在本程序运行期间到点自动执行，无需再次点击。"
                 + (root.automationBridge.scheduleOccurrenceWarning
                     ? "\n" + root.automationBridge.scheduleOccurrenceWarning : "")
+        } else if (detail && detail.definition.trigger.type === "device_event") {
+            ruleConfirmDialog.previewSummary = "规则：“" + detail.name + "” · v" + detail.version
+                + "\n触发条件：V1 设备事件 " + detail.definition.trigger.event
+                + "\n动作：" + detail.definition.action.type
+                + "\n设备监测必须由用户显式开启；本规则不创建后台监听器。"
         } else {
             ruleConfirmDialog.previewSummary = "规则：“" + (detail ? detail.name : "未知规则")
                 + "”当前为手动触发；不会由本机定时器自动执行。"
@@ -248,9 +260,9 @@ Item {
                             }
                             ComboBox {
                                 objectName: "automationRuleCategory"
-                                model: ["全部", "手动", "一次性", "每日", "每周"]
-                                currentIndex: ["all", "manual", "once", "daily", "weekly"].indexOf(root.ruleCategory)
-                                onActivated: root.ruleCategory = ["all", "manual", "once", "daily", "weekly"][index]
+                                model: ["全部", "手动", "一次性", "每日", "每周", "设备事件"]
+                                currentIndex: ["all", "manual", "once", "daily", "weekly", "device_event"].indexOf(root.ruleCategory)
+                                onActivated: root.ruleCategory = ["all", "manual", "once", "daily", "weekly", "device_event"][index]
                             }
                         }
                         Label {
@@ -513,9 +525,31 @@ Item {
                             objectName: "automationTriggerType"
                             visible: root.automationBridge.scheduleMode
                             Layout.fillWidth: true
-                            model: ["手动触发", "本机定时"]
-                            currentIndex: root.automationBridge.draftTriggerType === "schedule" ? 1 : 0
-                            onActivated: root.automationBridge.setDraftTriggerType(index === 0 ? "manual" : "schedule")
+                            model: root.automationBridge.deviceEventEnabled
+                                ? ["手动触发", "本机定时", "设备事件"] : ["手动触发", "本机定时"]
+                            currentIndex: root.automationBridge.draftTriggerType === "schedule" ? 1
+                                : (root.automationBridge.draftTriggerType === "device_event" ? 2 : 0)
+                            onActivated: root.automationBridge.setDraftTriggerType(
+                                index === 0 ? "manual" : (index === 1 ? "schedule" : "device_event"))
+                        }
+                        ComboBox {
+                            objectName: "automationDeviceEvent"
+                            visible: root.automationBridge.deviceEventEnabled
+                                && root.automationBridge.draftTriggerType === "device_event"
+                            Layout.fillWidth: true
+                            model: ["持续异常开始", "持续异常解除", "供电状态变化"]
+                            currentIndex: ["severe_anomaly_started", "severe_anomaly_ended", "power_changed"]
+                                .indexOf(root.automationBridge.draftDeviceEvent)
+                            onActivated: root.automationBridge.setDraftDeviceEvent(
+                                ["severe_anomaly_started", "severe_anomaly_ended", "power_changed"][index])
+                        }
+                        Label {
+                            visible: root.automationBridge.deviceEventEnabled
+                                && root.automationBridge.draftTriggerType === "device_event"
+                            Layout.fillWidth: true
+                            text: "仅使用 V1 已验证的设备采样转变及事件去重。须显式启动设备监测并分别授权总开关与规则；不会后台持续监听。"
+                            color: Theme.Palette.textSecondary
+                            wrapMode: Text.Wrap
                         }
                         ComboBox {
                             objectName: "automationScheduleKind"
@@ -566,15 +600,57 @@ Item {
                         }
                         ComboBox {
                             objectName: "automationLabActionType"
-                            visible: root.automationBridge.manualRunEnabled
+                            visible: root.automationBridge.manualRunEnabled || root.automationBridge.scheduleMode
                             Layout.fillWidth: true
-                            model: root.automationBridge.workflowLinkEnabled
-                                ? ["本地记录", "隔离历史摘要", "请求已授权工作流"]
-                                : ["本地记录", "隔离历史摘要"]
-                            currentIndex: root.automationBridge.draftActionType === "start_workflow" ? 2
-                                : (root.automationBridge.draftActionType === "diagnostic_summary" ? 1 : 0)
-                            onActivated: root.automationBridge.setDraftActionType(
-                                index === 0 ? "record_event" : (index === 1 ? "diagnostic_summary" : "start_workflow"))
+                            model: root.automationBridge.scheduleMode
+                                ? (root.automationBridge.workflowLinkEnabled
+                                    ? ["本地记录", "隔离历史摘要", "应用内提醒", "工作空间待确认计划", "请求已授权工作流"]
+                                    : ["本地记录", "隔离历史摘要", "应用内提醒", "工作空间待确认计划"])
+                                : (root.automationBridge.workflowLinkEnabled
+                                    ? ["本地记录", "隔离历史摘要", "请求已授权工作流"]
+                                    : ["本地记录", "隔离历史摘要"])
+                            currentIndex: root.automationBridge.draftActionType === "start_workflow"
+                                ? (root.automationBridge.scheduleMode
+                                    ? (root.automationBridge.workflowLinkEnabled ? 4 : -1) : 2)
+                                : (root.automationBridge.draftActionType === "workspace_confirmation" ? 3
+                                    : (root.automationBridge.draftActionType === "notification" ? 2
+                                        : (root.automationBridge.draftActionType === "diagnostic_summary" ? 1 : 0)))
+                            onActivated: {
+                                var selected = "record_event"
+                                if (root.automationBridge.scheduleMode) {
+                                    selected = ["record_event", "diagnostic_summary", "notification",
+                                        "workspace_confirmation", "start_workflow"][index]
+                                } else {
+                                    selected = ["record_event", "diagnostic_summary", "start_workflow"][index]
+                                }
+                                root.automationBridge.setDraftActionType(selected)
+                            }
+                        }
+                        ComboBox {
+                            objectName: "automationWorkspaceConfirmationTarget"
+                            visible: root.automationBridge.scheduleMode
+                                && root.automationBridge.draftActionType === "workspace_confirmation"
+                            Layout.fillWidth: true
+                            model: root.automationBridge.workspaceOptions
+                            textRole: "label"
+                            currentIndex: {
+                                for (var i = 0; i < root.automationBridge.workspaceOptions.length; ++i) {
+                                    if (root.automationBridge.workspaceOptions[i].workspaceId
+                                            === root.automationBridge.draftWorkspaceId)
+                                        return i
+                                }
+                                return -1
+                            }
+                            onActivated: root.automationBridge.setDraftWorkspaceTarget(
+                                root.automationBridge.workspaceOptions[index].workspaceId)
+                        }
+                        StatusNotice {
+                            objectName: "automationWorkspaceConfirmationNotice"
+                            visible: root.automationBridge.scheduleMode
+                                && root.automationBridge.draftActionType === "workspace_confirmation"
+                            Layout.fillWidth: true
+                            warning: true
+                            text: "此动作只生成待确认工作空间计划。自动化不会授权或启动工作空间；实际启动仍须回到工作空间页面复核当前版本、权限并单独确认。"
                         }
                         ComboBox {
                             objectName: "automationWorkflowBinding"
@@ -607,19 +683,21 @@ Item {
                         TextField {
                             objectName: "automationLabActionTitle"
                             visible: (root.automationBridge.manualRunEnabled || root.automationBridge.scheduleMode)
-                                && root.automationBridge.draftActionType === "record_event"
+                                && ["record_event", "notification"].indexOf(root.automationBridge.draftActionType) >= 0
                             Layout.fillWidth: true
-                            placeholderText: "本地活动标题"
+                            placeholderText: root.automationBridge.draftActionType === "notification"
+                                ? "应用内提醒标题" : "本地活动标题"
                             text: root.automationBridge.draftActionTitle
                             onTextEdited: root.automationBridge.setDraftActionTitle(text)
                         }
                         TextArea {
                             objectName: "automationLabActionContent"
                             visible: (root.automationBridge.manualRunEnabled || root.automationBridge.scheduleMode)
-                                && root.automationBridge.draftActionType === "record_event"
+                                && ["record_event", "notification"].indexOf(root.automationBridge.draftActionType) >= 0
                             Layout.fillWidth: true
                             Layout.preferredHeight: 76
-                            placeholderText: "仅写入本地隔离活动记录"
+                            placeholderText: root.automationBridge.draftActionType === "notification"
+                                ? "应用内提醒正文；不会调用系统通知" : "仅写入本地隔离活动记录"
                             text: root.automationBridge.draftActionContent
                             wrapMode: TextEdit.Wrap
                             onTextChanged: if (activeFocus) root.automationBridge.setDraftActionContent(text)
@@ -730,6 +808,16 @@ Item {
                                     color: Theme.Palette.textSecondary
                                     wrapMode: Text.Wrap
                                 }
+                            }
+                            Button {
+                                objectName: "automationDeclineWorkspaceConfirmation"
+                                visible: root.automationBridge.runDetails
+                                    && root.automationBridge.runDetails.actionType === "workspace_confirmation"
+                                    && root.automationBridge.runDetails.state === "awaiting_confirmation"
+                                text: "明确拒绝待确认计划"
+                                enabled: !root.automationBridge.unresolved
+                                onClicked: root.automationBridge.declineWorkspaceConfirmation(
+                                    root.automationBridge.runDetails.runId)
                             }
                             Label {
                                 visible: root.automationBridge.runDetails

@@ -75,6 +75,106 @@ def test_scenario_insight_adapter_requires_explicit_persistent_session_and_match
         store.close()
 
 
+def test_coordination_page_reads_v1_priority_queue_and_controls_device_alerts(tmp_path):
+    from PySide6.QtCore import QObject, QUrl
+    from PySide6.QtGui import QGuiApplication
+    from PySide6.QtQml import QQmlComponent, QQmlEngine
+    from domain.scenario_insight_lab import ScenarioInsightLabAdapter
+    from scenario_insight_bridge import ScenarioInsightBridge
+    from super_brain.coordination import CoordinationService
+    from super_brain.models import AnomalyEvent, Sample
+
+    store, core, workflows, automation, data_dir = _services(tmp_path)
+    adapter = ScenarioInsightLabAdapter(
+        core, data_dir=data_dir, persistent_session=True,
+        workflow_service=workflows, automation_service=automation,
+    )
+    app = QGuiApplication.instance() or QGuiApplication(["coordination-queue-offscreen"])
+    engine = QQmlEngine()
+    page = None
+    try:
+        coordinator = CoordinationService(store, sample_interval_seconds=10)
+        coordinator.create_diagnostic_summary_job()
+        coordinator.create_background_diagnostic_summary_job()
+
+        automation.set_global_enabled(True, user_confirmed=True)
+        rule_id = automation.create_rule("队列测试", "本地测试规则", {
+            "trigger": {"type": "manual"},
+            "action": {"type": "record_event", "title": "合成活动", "note": "队列状态核验"},
+            "concurrency": {"policy": "skip", "cooldown_seconds": 0},
+        })
+        automation.set_rule_enabled(rule_id, True, 1, user_confirmed=True)
+        run_id = automation.request_manual_run(rule_id)
+        assert run_id
+
+        now = datetime.now(timezone.utc)
+        store.record_sample(Sample(
+            collected_at=now, monotonic_seconds=10.0, cpu_name="Synthetic CPU",
+            cpu_percent=96.0, cpu_frequency_ghz=0.5, memory_total_bytes=8 * 1024**3,
+            memory_percent=38.0, power_state="plugged_in",
+        ))
+        event_id = store.begin_event(AnomalyEvent(
+            now, now, {
+                "rule": "suspected_cpu_throttling", "average_cpu_percent": 96.0,
+                "average_cpu_threshold_percent": 80.0, "minimum_frequency_ghz": 0.5,
+                "frequency_threshold_ghz": 1.0,
+            },
+        ))
+        created_alert = coordinator.refresh_device_alert()["alert"]
+        assert created_alert and created_alert["state"] == "new"
+
+        before_read = int(store.connection.total_changes)
+        assert adapter.refresh_coordination()
+        assert int(store.connection.total_changes) == before_read
+        jobs = adapter.coordination_jobs
+        assert {row["priority"] for row in jobs} >= {0, 1, 2}
+        assert any(row["state"] == "queued" and row["priority"] == 1 for row in jobs)
+        assert "P0" in adapter.coordination_status and "P1" in adapter.coordination_status
+        assert all("selectionKey" in row and len(row["selectionKey"]) == 24 for row in jobs)
+        assert run_id not in repr(jobs) and rule_id not in repr(jobs)
+        assert all(set(row) == {
+            "selectionKey", "priority", "priorityLabel", "sourceLabel", "jobLabel", "state",
+            "stateLabel", "waitReason", "longWait",
+        } for row in jobs)
+
+        alerts = adapter.coordination_alerts
+        assert len(alerts) == 1 and alerts[0]["state"] == "new"
+        alert_key = alerts[0]["selectionKey"]
+        assert adapter.acknowledge_coordination_alert(alert_key)
+        row = store.connection.execute(
+            "SELECT state, acknowledged_at_utc FROM coordination_alerts WHERE alert_id = ?",
+            (created_alert["alert_id"],),
+        ).fetchone()
+        assert row["state"] == "acknowledged" and row["acknowledged_at_utc"]
+        assert adapter.silence_coordination_alert(alert_key, 3600)
+        row = store.connection.execute(
+            "SELECT state, silence_until_utc FROM coordination_alerts WHERE alert_id = ?",
+            (created_alert["alert_id"],),
+        ).fetchone()
+        assert row["state"] == "silenced" and row["silence_until_utc"]
+
+        bridge = ScenarioInsightBridge(adapter)
+        engine.rootContext().setContextProperty("scenarioInsight", bridge)
+        component = QQmlComponent(engine, QUrl.fromLocalFile(str(APP_ROOT / "qml" / "pages" / "CoordinationPage.qml")))
+        page = component.create(engine.rootContext())
+        assert page is not None, "CoordinationPage failed to load: " + " | ".join(
+            error.toString() for error in component.errors()
+        )
+        page.setProperty("selectedSection", "queue")
+        app.processEvents()
+        assert page.findChild(QObject, "coordinationQueueSection") is not None
+        assert page.findChild(QObject, "coordinationRefreshQueue") is not None
+        assert page.findChild(QObject, "coordinationQueueStatus") is not None
+    finally:
+        if page is not None:
+            page.deleteLater()
+        engine.deleteLater()
+        adapter.close()
+        automation.release_worker_after_shutdown()
+        store.close()
+        app.processEvents()
+
+
 def test_scenario_cards_crud_versions_and_reopen_through_v1_store(tmp_path):
     from domain.scenario_insight_lab import ScenarioInsightLabAdapter
 
@@ -426,6 +526,10 @@ ApplicationWindow {
         shell.navigationBlocked.connect(lambda source, target: blocked.append((source, target)))
 
         app_engine = QQmlApplicationEngine()
+        app_qml_errors = []
+        app_engine.warnings.connect(
+            lambda errors: app_qml_errors.extend(error.toString() for error in errors)
+        )
         command_nav = CommandNavigationBridge(workspace_core=file_core, shell=shell)
         plan_preview = PlanPreviewBridge()
         workspace_history = WorkspaceHistoryBridge()
@@ -446,7 +550,10 @@ ApplicationWindow {
         ctx.setContextProperty("fileTaskHistory", file_history)
         app_engine.addImportPath(str(root / "qml"))
         app_engine.load(QUrl.fromLocalFile(str(root / "qml" / "App.qml")))
-        assert app_engine.rootObjects(), "App.qml must load for navigation guard dialog verification"
+        assert app_engine.rootObjects(), (
+            "App.qml must load for navigation guard dialog verification: "
+            + " | ".join(app_qml_errors)
+        )
         app_window = app_engine.rootObjects()[0]
         app_window.show()
         app.processEvents()
@@ -568,6 +675,7 @@ def test_unified_task_history_is_read_only_redacted_and_flags_inconsistent_rows(
     page = None
     try:
         task_id = str(uuid.uuid4())
+        workflow_task_id = str(uuid.uuid4())
         private_body = "SYNTHETIC PRIVATE BODY MUST NOT APPEAR"
         private_path = r"C:\Users\16084\Documents\synthetic-secret.txt"
         store.create_task(task_id, "file.search", origin="user")
@@ -576,6 +684,43 @@ def test_unified_task_history_is_read_only_redacted_and_flags_inconsistent_rows(
             failure_reason=private_path,
             result={"private_body": private_body, "source_path": private_path},
             details={"private_body": private_body, "source_path": private_path},
+        )
+        store.create_task(workflow_task_id, "workflow.engine", origin="user")
+
+        # Seed the same V1 workflow/approval tables with a synthetic pending
+        # checkpoint. The history reader must count it without consuming or
+        # expiring the approval.
+        workspace_service = WorkspaceService(core.tasks)
+        workspace_id = workspace_service.create_workspace("合成审批目标", "只用于历史汇总", [])
+        workspace_service.set_workspace_enabled(workspace_id, True)
+        definition = {"on_failure": "stop", "steps": [
+            {"id": "check", "type": "workspace_check", "workspace_id": workspace_id},
+            {"id": "approve", "type": "approval", "workspace_id": workspace_id, "prompt": "合成审批"},
+            {"id": "launch", "type": "workspace_launch", "workspace_id": workspace_id},
+        ]}
+        workflow_id = workflows.create_workflow("合成待审批工作流", "只用于只读历史汇总", definition)
+        approval_run_id = str(uuid.uuid4())
+        created = NOW.isoformat(timespec="microseconds")
+        expires = (NOW.replace(minute=30)).isoformat(timespec="microseconds")
+        store.connection.execute(
+            """INSERT INTO workflow_runs
+               (run_id, workflow_id, workflow_name, workflow_version, definition_json,
+                source_kind, source_id, state, created_at_utc)
+               VALUES (?, ?, ?, 1, ?, 'manual', ?, 'awaiting_approval', ?)""",
+            (approval_run_id, workflow_id, "合成待审批工作流", json.dumps(definition), approval_run_id, created),
+        )
+        store.connection.execute(
+            """INSERT INTO workflow_run_steps
+               (run_id, step_id, step_order, workflow_version, step_type, step_json, state)
+               VALUES (?, 'approve', 1, 1, 'approval', ?, 'awaiting_approval')""",
+            (approval_run_id, json.dumps(definition["steps"][1])),
+        )
+        store.connection.execute(
+            """INSERT INTO workflow_approvals
+               (approval_id, run_id, step_id, workflow_version, plan_version, target_json,
+                required_permissions_json, status, requested_at_utc, expires_at_utc)
+               VALUES (?, ?, 'approve', 1, 'synthetic-plan-v1', '{}', '[]', 'pending', ?, ?)""",
+            (str(uuid.uuid4()), approval_run_id, created, expires),
         )
         before_read = int(store.connection.total_changes)
         assert adapter.refresh_task_history()
@@ -586,6 +731,14 @@ def test_unified_task_history_is_read_only_redacted_and_flags_inconsistent_rows(
         assert task_id not in repr(entry)
         assert private_body not in repr(entry)
         assert private_path not in repr(entry)
+        assert adapter.task_history_approval_summary["pending"] == 1
+        assert adapter.task_history_approval_summary["activePending"] == 1
+        assert adapter.set_task_history_filters(skill="工作流", status="等待处理")
+        assert len(adapter.task_history) == 1
+        assert adapter.task_history[0]["selectionKey"] != entry["selectionKey"]
+        assert not adapter.set_task_history_filters(skill="任意模块")
+        assert adapter.task_history_filter_type == "工作流"
+        assert adapter.set_task_history_filters(skill="全部类型", status="全部状态")
         assert adapter.select_task_history_item(entry["selectionKey"])
         detail = adapter.selected_task
         assert detail["events"][-1]["event"] == "synthetic_task_failed"
@@ -614,6 +767,9 @@ def test_unified_task_history_is_read_only_redacted_and_flags_inconsistent_rows(
         assert page.findChild(QObject, "coordinationTaskHistorySection") is not None
         assert page.findChild(QObject, "coordinationRefreshTaskHistory") is not None
         assert page.findChild(QObject, "coordinationTaskHistoryStatus") is not None
+        assert page.findChild(QObject, "coordinationTaskHistoryTypeFilter") is not None
+        assert page.findChild(QObject, "coordinationTaskHistoryStatusFilter") is not None
+        assert page.findChild(QObject, "coordinationTaskApprovalSummary") is not None
     finally:
         if page is not None:
             page.deleteLater()
@@ -625,7 +781,7 @@ def test_unified_task_history_is_read_only_redacted_and_flags_inconsistent_rows(
 
 
 def test_scenario_editor_saves_multiple_fixed_conditions_and_restores_them(tmp_path):
-    from PySide6.QtCore import QObject, QCoreApplication, QUrl
+    from PySide6.QtCore import QObject, QCoreApplication, QUrl, Signal
     from PySide6.QtGui import QGuiApplication
     from PySide6.QtQml import QQmlComponent, QQmlEngine
     from PySide6.QtQuickControls2 import QQuickStyle
@@ -640,6 +796,30 @@ def test_scenario_editor_saves_multiple_fixed_conditions_and_restores_them(tmp_p
         workflow_service=workflows, automation_service=automation, now=lambda: NOW,
     )
     bridge = ScenarioInsightBridge(adapter)
+    class _EventSource(QObject):
+        changed = Signal()
+
+    event_source = _EventSource()
+    bridge.bind_event_sources(event_source)
+    event_source.changed.emit()
+    assert bridge._event_refresh_timer.isSingleShot()
+    assert bridge._event_refresh_timer.isActive()
+    first_remaining = bridge._event_refresh_timer.remainingTime()
+    assert first_remaining > 0
+    event_source.changed.emit()
+    assert bridge._event_refresh_timer.isActive()
+    assert bridge._event_refresh_timer.remainingTime() <= first_remaining
+    bridge._event_refresh_timer.stop()
+    bridge._refresh_after_business_event()
+    assert bridge.snapshot["readable"] is True
+    assert bridge._last_event_refresh_at is not None
+    event_source.changed.emit()
+    assert bridge._event_refresh_timer.isActive()
+    assert bridge._event_refresh_timer.remainingTime() >= 4500
+    bridge.shutdown()
+    assert not bridge._event_refresh_timer.isActive()
+    event_source.changed.emit()
+    assert not bridge._event_refresh_timer.isActive()
     engine = QQmlEngine()
     qml_warnings = []
     engine.warnings.connect(lambda errors: qml_warnings.extend(error.toString() for error in errors))
@@ -729,6 +909,75 @@ Window {
         assert page.conditionsForSave().toVariant() == expected
         assert bridge.dirty is False
         assert json.loads(store.scenario_card(cards[0]["scenarioId"])["conditions_json"]) == expected
+        assert bridge.refresh()
+        recommendation = next(
+            row for row in bridge.recommendations
+            if row["scenarioId"] == cards[0]["scenarioId"]
+        )
+        assert set(recommendation["explanation"]) == {
+            "conclusion", "basis", "timeliness", "limitations", "safeNextStep",
+        }
+        assert all(recommendation["explanation"].values())
+
+        # A scenario target is prepared and previewed before any navigation,
+        # then re-read by the bridge again when the user explicitly confirms.
+        _sample(store)
+        route_card = adapter.save_card(
+            "合成入口预览", "只读导航建议",
+            [{"target_type": "feature", "target_id": "device.home"}],
+            {"power_state": "plugged_in"},
+        )
+        assert bridge.refresh()
+        page.setProperty("selectedSection", "scenarios")
+        QCoreApplication.processEvents()
+        route_button = find_qml_item(
+            f"scenarioTargetPreview_{route_card['scenarioId']}_0"
+        )
+        assert route_button is not None and bool(route_button.property("enabled"))
+        navigation = []
+        page.navigateTarget.connect(
+            lambda route, target_id, target_type, run_id, section:
+                navigation.append((route, target_id, target_type, run_id, section))
+        )
+        before_preview = store.connection.total_changes
+        route_button.click()
+        QCoreApplication.processEvents()
+        dialog = find_qml_item("scenarioTargetPreview")
+        cancel_preview = find_qml_item("scenarioTargetPreviewCancel")
+        confirm_preview = find_qml_item("scenarioTargetPreviewConfirm")
+        assert dialog is not None and bool(dialog.property("visible"))
+        assert cancel_preview is not None and confirm_preview is not None
+        assert store.connection.total_changes == before_preview
+        cancel_preview.click()
+        QCoreApplication.processEvents()
+        assert not bool(dialog.property("visible"))
+        assert navigation == []
+        assert store.connection.total_changes == before_preview
+        route_button.click()
+        QCoreApplication.processEvents()
+        assert bool(dialog.property("visible"))
+        confirm_preview.click()
+        QCoreApplication.processEvents()
+        assert navigation == [("device", "device.home", "feature", "", "")]
+        assert store.connection.total_changes == before_preview
+
+        # Today's brief routes are resolved from a fresh V1 brief read and
+        # navigate to a fixed read-only section without changing business data.
+        store.create_health_case(
+            "合成健康观察", "synthetic", evidence_source="fixture", created_at=NOW,
+        )
+        assert bridge.refresh()
+        stale = adapter.resolve_brief_route("no-such-brief-item")
+        assert stale["allowed"] is False
+        page.setProperty("selectedSection", "insights")
+        QCoreApplication.processEvents()
+        brief_button = find_qml_item("todayBriefEntry_health_cases")
+        assert brief_button is not None and bool(brief_button.property("enabled"))
+        before_brief_navigation = store.connection.total_changes
+        brief_button.click()
+        QCoreApplication.processEvents()
+        assert navigation[-1] == ("device", "", "brief", "", "health")
+        assert store.connection.total_changes == before_brief_navigation
     finally:
         window.close()
         QCoreApplication.processEvents()

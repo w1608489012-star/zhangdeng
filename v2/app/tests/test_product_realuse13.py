@@ -7,6 +7,7 @@ harmless REALUSE04 test target and the V1 workspace execution service.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -67,6 +68,7 @@ def link_lab():
     automation = PersistentAutomationRuleLabAdapter(
         tasks, store, database_path=database, manual_run_enabled=True,
         schedule_execution_enabled=True, workflow_link_enabled=True,
+        device_event_enabled=True,
     )
     assert automation.bind_workflow_center_service(workflows)
     try:
@@ -98,16 +100,22 @@ def _create_enabled_workflow(service, *, name="合成跨模块工作流", defini
     return workflow_id
 
 
-def _create_link_rule(adapter, workflow_id, version=1, *, trigger="manual", scheduled_at=None):
+def _create_link_rule(adapter, workflow_id, version=1, *, trigger="manual", scheduled_at=None,
+                      schedule_kind="once", schedule_local_time="09:00", schedule_weekdays="0"):
     assert adapter.begin_new()
     adapter.set_draft_name("自动触发隔离工作流")
     adapter.set_draft_description("只创建一个具有明确来源的 V1 工作流运行。")
     assert adapter.set_draft_trigger_type(trigger)
     if trigger == "schedule":
-        assert adapter.set_draft_schedule_kind("once")
-        adapter.set_draft_schedule_local_datetime(
-            scheduled_at or (datetime.now() - timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M")
-        )
+        assert adapter.set_draft_schedule_kind(schedule_kind)
+        if schedule_kind == "once":
+            adapter.set_draft_schedule_local_datetime(
+                scheduled_at or (datetime.now() - timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M")
+            )
+        else:
+            adapter.set_draft_schedule_local_time(schedule_local_time)
+            if schedule_kind == "weekly":
+                assert adapter.set_draft_schedule_weekdays(schedule_weekdays)
     assert adapter.set_draft_action_type("start_workflow")
     assert adapter.set_draft_workflow_target(workflow_id, version)
     token = adapter.prepare_save()
@@ -117,11 +125,42 @@ def _create_link_rule(adapter, workflow_id, version=1, *, trigger="manual", sche
 
 
 def _authorize_rule(adapter, rule_id):
-    token = adapter.prepare_global_toggle(True)
-    assert token and adapter.confirm_intent(token), adapter.manual_status
+    if not adapter.service.global_enabled():
+        token = adapter.prepare_global_toggle(True)
+        assert token and adapter.confirm_intent(token), adapter.manual_status
     assert adapter.select_rule(rule_id), adapter.status
     token = adapter.prepare_rule_toggle(rule_id, True)
     assert token and adapter.confirm_intent(token), adapter.manual_status
+
+
+def _create_device_event_rule(adapter, action_type, *, workspace_id="", event_type="power_changed"):
+    assert adapter.begin_new()
+    adapter.set_draft_name(f"设备事件 {action_type}")
+    adapter.set_draft_description("由隔离 V1 设备事件触发的合成规则。")
+    assert adapter.set_draft_trigger_type("device_event")
+    assert adapter.set_draft_device_event(event_type)
+    assert adapter.set_draft_action_type(action_type)
+    if action_type == "notification":
+        adapter.set_draft_action_title("合成设备提醒")
+        adapter.set_draft_action_content("仅在隔离数据库记录。")
+    elif action_type == "workspace_confirmation":
+        assert adapter.set_draft_workspace_target(workspace_id)
+    token = adapter.prepare_save()
+    assert token and adapter.confirm_intent(token), adapter.status
+    rule_id = adapter.selected_rule_id
+    _authorize_rule(adapter, rule_id)
+    return rule_id
+
+
+def _submit_device_observation(adapter, previous, sample, transition):
+    assert adapter.submit_device_observation(previous, sample, transition)
+    deadline = time.monotonic() + 10
+    while adapter.schedule_worker_active and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert not adapter.schedule_worker_active, "设备事件 worker 未在定向测试时限内结束"
+    result = adapter.take_schedule_worker_result()
+    assert result is not None
+    return result
 
 
 def _linked_run(store, automation_run_id):
@@ -155,6 +194,132 @@ def _bind_workflow_consumer(database, tasks, automation, *, cross_module=False,
     automation_bridge = AutomationRuleBridge(automation)
     assert automation_bridge.bind_workflow_center(workflow_bridge)
     return adapter, workflow_bridge, automation_bridge
+
+
+@contextmanager
+def _automation_approval_lab(label):
+    """Build an automation-sourced approval over one harmless isolated target."""
+    from domain.workflow_center_lab import WorkflowCenterLabAdapter
+    from domain.automation_persistent_lab import PersistentAutomationRuleLabAdapter
+    from workflow_center_bridge import WorkflowCenterBridge
+    from automation_rule_bridge import AutomationRuleBridge
+
+    temp_root = Path(tempfile.mkdtemp(
+        prefix=f"p13-{label}-", dir=Path(os.environ.get("TEMP", tempfile.gettempdir())),
+    ))
+    local = temp_root / "local-app-data"
+    local.mkdir(parents=True)
+    session = None
+    workflow_adapter = None
+    automation = None
+    bridge = None
+    automation_bridge = None
+    run_id = ""
+    try:
+        session = PersistentSession(local)
+        session._p13_processes = []
+        session.add_test_app(FIXTURE_EXE, temp_root / "synthetic-apps" / "ApprovalTarget.exe")
+        workflow_adapter = WorkflowCenterLabAdapter(
+            session.core, manual_run_enabled=True, cross_module_enabled=True,
+            automation_source_enabled=True,
+        )
+        workflow_adapter.bind_workspace_execution(session.execution)
+        workspace_id = str(session.fixture["workspace_id"])
+        assert workflow_adapter.begin_new()
+        workflow_adapter.set_draft_name(f"{label}审批工作流")
+        workflow_adapter.set_draft_description("仅用于验证跨来源审批门，不会启动合成应用。")
+        assert workflow_adapter.set_draft_steps([{"id": "check", "type": "device_status"}])
+        assert workflow_adapter.add_workspace_flow(workspace_id, f"确认 {label} 计划")
+        save = workflow_adapter.prepare_save()
+        assert save and workflow_adapter.confirm_intent(save), workflow_adapter.status
+        workflow_id = str(workflow_adapter.selected_workflow_id)
+        enable = workflow_adapter.prepare_enable(workflow_id, 1)
+        assert enable and workflow_adapter.confirm_execution(enable), workflow_adapter.status
+
+        automation = PersistentAutomationRuleLabAdapter(
+            session.core.tasks, session.core.tasks.store,
+            database_path=session.core.isolated_database_path,
+            manual_run_enabled=True, schedule_execution_enabled=True,
+            workflow_link_enabled=True,
+        )
+        assert automation.bind_workflow_center_service(workflow_adapter._service)
+        bridge = WorkflowCenterBridge(workflow_adapter)
+        automation_bridge = AutomationRuleBridge(automation)
+        assert automation_bridge.bind_workflow_center(bridge)
+        rule_id = _create_link_rule(automation, workflow_id)
+        _authorize_rule(automation, rule_id)
+        token = automation.prepare_manual_run()
+        assert token
+        accepted = automation_bridge.confirmManualRun(token)
+        if not accepted and automation._manual_unresolved:
+            unresolved = automation._manual_unresolved
+            pending_intent = unresolved["intent"]
+            failed_run_id = unresolved.get("run_id", "")
+            _candidates, row, events, activity = automation._read_manual_run_snapshot(
+                pending_intent,
+            )
+            if row is not None and row.get("state") not in {"completed", "failed", "skipped", "cancelled", "missed"}:
+                raise AssertionError(
+                    "workflow-linked automation did not reach a verified terminal handoff: "
+                    f"phase={unresolved.get('phase')} "
+                    f"step={unresolved.get('failure_step')} "
+                    f"category={unresolved.get('failure_category')} "
+                    f"site={unresolved.get('failure_site')} state={row.get('state')}"
+                )
+            automation._verify_terminal_manual_run(
+                pending_intent, failed_run_id, row, events, activity,
+            )
+        assert accepted, automation.manual_status
+        linked = _linked_run(session.core.tasks.store, automation.current_run_id)
+        assert len(linked) == 1
+        run_id = str(linked[0]["run_id"])
+        _wait_for_workflow_bridge(bridge, run_id, expected_state="awaiting_approval")
+        assert workflow_adapter.refresh_pending_approval()
+        pending = workflow_adapter.pending_approval
+        assert pending and pending["run_id"] == run_id
+        yield {
+            "temp_root": temp_root, "session": session,
+            "workflow_adapter": workflow_adapter, "bridge": bridge,
+            "automation": automation, "automation_bridge": automation_bridge,
+            "workflow_id": workflow_id, "rule_id": rule_id,
+            "run_id": run_id, "pending": pending,
+        }
+    finally:
+        if session is not None and workflow_adapter is not None:
+            store = session.core.tasks.store
+            if run_id:
+                try:
+                    approval = store.connection.execute(
+                        "SELECT target_json FROM workflow_approvals WHERE run_id=? "
+                        "ORDER BY requested_at_utc DESC LIMIT 1", (run_id,),
+                    ).fetchone()
+                    run = workflow_adapter._service.run(run_id)
+                    if run and run["state"] in {"queued", "running", "awaiting_approval"}:
+                        workflow_adapter._service.cancel(run_id)
+                    if approval:
+                        target = json.loads(str(approval["target_json"]))
+                        child_id = str(target.get("preview_run_id", ""))
+                        child = store.workspace_run(child_id) if child_id else None
+                        if child and child["state"] in {"awaiting_authorization", "pending"}:
+                            from super_brain.automation import WorkspaceService
+                            WorkspaceService(session.core.tasks).cancel(child_id)
+                except Exception as exc:
+                    raise AssertionError(
+                        f"isolated approval teardown could not verify safe cancellation: {type(exc).__name__}"
+                    ) from exc
+        if automation is not None:
+            if automation.unresolved:
+                assert automation.review_unresolved() or automation.review_schedule_unknown_readonly()
+            assert automation.close(), automation.status
+        if workflow_adapter is not None:
+            if workflow_adapter.unresolved:
+                assert workflow_adapter.review_unresolved(), workflow_adapter.status
+            assert not workflow_adapter.unresolved
+            assert workflow_adapter.close(), workflow_adapter.status
+        if session is not None:
+            assert session._p13_processes == []
+            session.close()
+        shutil.rmtree(temp_root, ignore_errors=False)
 
 
 def _wait_for_workflow_bridge(bridge, run_id, expected_state="completed", timeout=15):
@@ -194,7 +359,7 @@ def _wait_for_workflow_bridge(bridge, run_id, expected_state="completed", timeou
     raise AssertionError(
         f"workflow bridge did not reach {expected_state}; actual={row['state'] if row else 'missing'}; "
         f"worker={bridge._worker is not None}; queued={bridge._automation_queue}; "
-        f"started={sorted(bridge._automation_started)}; linked_readback={linked}; "
+        f"active_run={bridge._active_automation_run_id}; linked_readback={linked}; "
         f"events={events}; coordination={coordination}"
     )
 
@@ -418,11 +583,75 @@ def test_once_schedule_creates_one_workflow_source_and_is_idempotent(link_lab, m
     try:
         workflow_run_id = automation.workflow_run_for_automation(automation_run_id)
         assert workflow_run_id
-        assert workflow_bridge.startAutomationRun(workflow_run_id)
+        assert workflow_bridge.startAutomationRun(workflow_run_id, live_dispatch=True)
         _wait_for_workflow_bridge(workflow_bridge, workflow_run_id)
         assert store.connection.execute(
             "SELECT state FROM workflow_runs WHERE run_id=?", (workflow_run_id,),
         ).fetchone()["state"] == "completed"
+        assert len(_linked_run(store, automation_run_id)) == 1
+    finally:
+        assert workflow_adapter.close()
+
+
+@pytest.mark.parametrize("schedule_kind", ["daily", "weekly"])
+def test_recurring_schedule_creates_one_bound_workflow_occurrence_and_is_idempotent(
+        link_lab, monkeypatch, schedule_kind):
+    database, store, tasks, workflows, automation = link_lab
+    workflow_id = _create_enabled_workflow(workflows, name=f"{schedule_kind} 隔离工作流")
+    due_local = (datetime.now() + timedelta(minutes=2)).replace(second=0, microsecond=0)
+    rule_id = _create_link_rule(
+        automation, workflow_id, trigger="schedule", schedule_kind=schedule_kind,
+        schedule_local_time=due_local.strftime("%H:%M"),
+        schedule_weekdays=str(due_local.weekday()),
+    )
+    _authorize_rule(automation, rule_id)
+    row = automation.service.get_rule(rule_id)
+    trigger = row["definition"]["trigger"]
+    assert trigger["schedule_kind"] == schedule_kind and trigger["timezone"] == "local"
+    if schedule_kind == "weekly":
+        assert trigger["weekdays"] == [due_local.weekday()]
+    from super_brain.automation_rules import _local_epoch
+    due_epoch = _local_epoch(due_local)
+    assert due_epoch is not None
+    from datetime import timezone
+    import super_brain.automation_rules as automation_rules
+    monkeypatch.setattr(
+        automation_rules, "_utc_iso",
+        lambda epoch=None: datetime.fromtimestamp(
+            float(due_epoch + 1 if epoch is None else epoch), timezone.utc,
+        ).isoformat(timespec="seconds"),
+    )
+
+    result = automation.process_due_for_test(
+        now_epoch=due_epoch + 1, activation_epoch=due_epoch - 30,
+    )
+    assert result["status"] in {"workflow_requested", "completed"}, result
+    automation_run_id = str(result["runId"])
+    linked = _linked_run(store, automation_run_id)
+    assert len(linked) == 1
+    workflow_run_id = str(linked[0]["run_id"])
+    assert linked[0]["workflow_id"] == workflow_id
+    assert int(linked[0]["workflow_version"]) == 1
+    assert linked[0]["state"] == "queued"
+    replay = automation.process_due_for_test(
+        now_epoch=due_epoch + 2, activation_epoch=due_epoch - 30,
+    )
+    assert replay["status"] != "unknown"
+    assert store.connection.execute(
+        "SELECT COUNT(*) FROM automation_runs WHERE rule_id=?", (rule_id,),
+    ).fetchone()[0] == 1
+    assert store.connection.execute(
+        "SELECT COUNT(*) FROM workflow_runs WHERE source_kind='automation' AND source_id=?",
+        (automation_run_id,),
+    ).fetchone()[0] == 1
+    workflow_adapter, workflow_bridge, _automation_bridge = _bind_workflow_consumer(
+        database, tasks, automation,
+    )
+    try:
+        assert workflow_bridge.startAutomationRun(workflow_run_id, live_dispatch=True)
+        _wait_for_workflow_bridge(workflow_bridge, workflow_run_id)
+        readback = workflows.run(workflow_run_id)
+        assert readback and readback["state"] == "completed"
         assert len(_linked_run(store, automation_run_id)) == 1
     finally:
         assert workflow_adapter.close()
@@ -750,3 +979,629 @@ def test_automation_qml_exposes_only_bound_authorized_workflow_choices(link_lab)
         window.close()
         engine.deleteLater()
         QCoreApplication.processEvents()
+
+
+def test_restart_requires_durable_readonly_verification_before_automation_workflow_resume(link_lab):
+    database, store, tasks, workflows, automation = link_lab
+    workflow_id = _create_enabled_workflow(workflows, name="重启恢复的隔离工作流")
+    rule_id = _create_link_rule(automation, workflow_id)
+    _authorize_rule(automation, rule_id)
+    automation._capture_manual_facts(rule_id)
+    token = automation.prepare_manual_run()
+    assert token and automation.confirm_manual_run(token), automation.manual_status
+    automation_run_id = automation.current_run_id
+    linked = _linked_run(store, automation_run_id)
+    assert len(linked) == 1 and linked[0]["state"] == "queued"
+    workflow_run_id = str(linked[0]["run_id"])
+
+    # Reconstruct the V2 adapter and bridge over the same isolated database.
+    # Recovery must be discoverable from V1 facts but must not start by itself.
+    workflow_adapter, workflow_bridge, _automation_bridge = _bind_workflow_consumer(
+        database, tasks, automation,
+    )
+    try:
+        candidates = workflow_bridge.automationRecoveryCandidates
+        assert len(candidates) == 1
+        assert candidates[0]["run_id"] == workflow_run_id
+        assert candidates[0]["recovery_kind"] == "queued_request"
+        assert workflow_bridge._worker is None
+        assert store.connection.execute(
+            "SELECT state FROM workflow_runs WHERE run_id=?", (workflow_run_id,),
+        ).fetchone()["state"] == "queued"
+
+        # An old queued link cannot be dispatched again by a replayed bridge
+        # callback; only the explicit read-only recovery action may resume it.
+        assert not workflow_bridge.startAutomationRun(workflow_run_id)
+        assert workflow_bridge._worker is None
+
+        assert workflow_bridge.recoverAutomationRun(workflow_run_id)
+        _wait_for_workflow_bridge(workflow_bridge, workflow_run_id, expected_state="completed")
+        assert store.connection.execute(
+            "SELECT COUNT(*) FROM workflow_runs WHERE source_kind='automation' AND source_id=?",
+            (automation_run_id,),
+        ).fetchone()[0] == 1
+        assert store.connection.execute(
+            "SELECT COUNT(*) FROM workflow_activities WHERE run_id=?", (workflow_run_id,),
+        ).fetchone()[0] == 1
+        assert workflow_bridge.automationRecoveryCandidates == []
+    finally:
+        assert workflow_adapter.close()
+
+
+def test_automation_workflow_notification_and_record_event_are_real_local_activities(link_lab):
+    database, store, tasks, workflows, automation = link_lab
+    definition = {
+        "on_failure": "stop",
+        "steps": [
+            {"id": "device", "type": "device_status"},
+            {"id": "notify", "type": "notification", "title": "合成提醒", "message": "本地提醒内容"},
+            {"id": "event", "type": "record_event", "title": "合成事件", "note": "本地事件内容"},
+            {"id": "summary", "type": "execution_summary"},
+        ],
+    }
+    workflow_id = _create_enabled_workflow(workflows, name="本地活动步骤工作流", definition=definition)
+    rule_id = _create_link_rule(automation, workflow_id)
+    _authorize_rule(automation, rule_id)
+    workflow_adapter, workflow_bridge, automation_bridge = _bind_workflow_consumer(
+        database, tasks, automation,
+    )
+    try:
+        token = automation.prepare_manual_run()
+        assert token and automation.manual_preview["workflow"]["workflowId"] == workflow_id
+        accepted = automation_bridge.confirmManualRun(token)
+        if not accepted and automation._manual_unresolved:
+            pending = automation._manual_unresolved["intent"]
+            run_id = automation._manual_unresolved.get("run_id", "")
+            _candidates, row, events, activity = automation._read_manual_run_snapshot(pending)
+            automation._verify_terminal_manual_run(pending, run_id, row, events, activity)
+        assert accepted, automation.manual_status
+        automation_run_id = automation.current_run_id
+        linked = _linked_run(store, automation_run_id)
+        assert len(linked) == 1
+        run_id = str(linked[0]["run_id"])
+        _wait_for_workflow_bridge(workflow_bridge, run_id)
+
+        import sqlite3
+        reader = sqlite3.connect(Path(database).resolve().as_uri() + "?mode=ro", uri=True)
+        reader.row_factory = sqlite3.Row
+        try:
+            run = reader.execute(
+                "SELECT state,source_kind,source_id FROM workflow_runs WHERE run_id=?", (run_id,),
+            ).fetchone()
+            assert dict(run) == {"state": "completed", "source_kind": "automation", "source_id": automation_run_id}
+            steps = reader.execute(
+                "SELECT step_id,step_type,state,workflow_version FROM workflow_run_steps "
+                "WHERE run_id=? ORDER BY step_order", (run_id,),
+            ).fetchall()
+            assert [(row["step_id"], row["step_type"], row["state"], row["workflow_version"])
+                    for row in steps] == [
+                ("device", "device_status", "completed", 1),
+                ("notify", "notification", "completed", 1),
+                ("event", "record_event", "completed", 1),
+                ("summary", "execution_summary", "completed", 1),
+            ]
+            activities = reader.execute(
+                "SELECT step_id,activity_type,title,content FROM workflow_activities "
+                "WHERE run_id=? ORDER BY activity_id", (run_id,),
+            ).fetchall()
+            assert [tuple(row) for row in activities] == [
+                ("notify", "notification", "合成提醒", "本地提醒内容"),
+                ("event", "record_event", "合成事件", "本地事件内容"),
+                ("summary", "summary", "工作流执行摘要", "已完成 3 步；失败 0 步；共 4 步。"),
+            ]
+            assert reader.execute("SELECT COUNT(*) FROM workspace_runs").fetchone()[0] == 0
+        finally:
+            reader.close()
+    finally:
+        assert workflow_adapter.close()
+
+
+def test_restart_rehydrates_pending_automation_approval_and_revocation_blocks_decision():
+    from domain.workflow_center_lab import WorkflowCenterLabAdapter
+    from domain.automation_persistent_lab import PersistentAutomationRuleLabAdapter
+    from super_brain.workflow import WorkflowService
+    from super_brain.models import Sample
+    from super_brain.worker_lock import WorkerFileLock
+
+    root = REPOSITORY_ROOT / "v2" / "tools" / "evidence"
+    root.mkdir(parents=True, exist_ok=True)
+    temporary = Path(tempfile.mkdtemp(prefix="p13-approval-restart-", dir=root))
+    local = temporary / "local-app-data"
+    local.mkdir(parents=True)
+    database = local / "ZhangdengV2-Lab" / "product-realuse04" / "workspace.sqlite3"
+    assert len(str(WorkerFileLock(database).path)) < 260
+    session = None
+    workflows_adapter = None
+    restarted_adapter = None
+    automation = None
+    workflow_bridges = []
+    try:
+        session = PersistentSession(local)
+        session._p13_processes = []
+        sample_now = datetime.now(timezone.utc).replace(microsecond=0)
+        for seconds_ago in (2, 1):
+            collected = sample_now - timedelta(seconds=seconds_ago)
+            session.core.tasks.store.record_sample(Sample(
+                collected_at=collected, monotonic_seconds=time.monotonic() - seconds_ago,
+                cpu_name="synthetic-approval-restart", cpu_percent=1.0,
+                cpu_frequency_ghz=2.5, memory_total_bytes=1024,
+                memory_percent=1.0, power_state="plugged_in",
+            ))
+        session.add_test_app(FIXTURE_EXE, temporary / "synthetic-apps" / "ApprovalTarget.exe")
+        workflows_adapter = WorkflowCenterLabAdapter(
+            session.core, manual_run_enabled=True, cross_module_enabled=True,
+            automation_source_enabled=True,
+        )
+        workflows_adapter.bind_workspace_execution(session.execution)
+        workspace_id = str(session.fixture["workspace_id"])
+        assert workflows_adapter.begin_new()
+        workflows_adapter.set_draft_name("重启后待审批工作流")
+        workflows_adapter.set_draft_description("合成目标只进入待审批状态。")
+        assert workflows_adapter.set_draft_steps([{"id": "check", "type": "device_status"}])
+        assert workflows_adapter.add_workspace_flow(workspace_id, "重启恢复审批身份")
+        save = workflows_adapter.prepare_save()
+        assert save and workflows_adapter.confirm_intent(save), workflows_adapter.status
+        workflow_id = workflows_adapter.selected_workflow_id
+        enable = workflows_adapter.prepare_enable(workflow_id, 1)
+        assert enable and workflows_adapter.confirm_execution(enable)
+
+        automation = PersistentAutomationRuleLabAdapter(
+            session.core.tasks, session.core.tasks.store,
+            database_path=session.core.isolated_database_path,
+            manual_run_enabled=True, schedule_execution_enabled=True,
+            workflow_link_enabled=True,
+        )
+        assert automation.bind_workflow_center_service(workflows_adapter._service)
+        from workflow_center_bridge import WorkflowCenterBridge
+        from automation_rule_bridge import AutomationRuleBridge
+        first_bridge = WorkflowCenterBridge(workflows_adapter)
+        workflow_bridges.append(first_bridge)
+        automation_bridge = AutomationRuleBridge(automation)
+        assert automation_bridge.bind_workflow_center(first_bridge)
+        rule_id = _create_link_rule(automation, workflow_id)
+        _authorize_rule(automation, rule_id)
+        token = automation.prepare_manual_run()
+        assert token
+        accepted = automation_bridge.confirmManualRun(token)
+        if not accepted and automation._manual_unresolved:
+            pending_intent = automation._manual_unresolved["intent"]
+            failed_run_id = automation._manual_unresolved.get("run_id", "")
+            _candidates, row, events, activity = automation._read_manual_run_snapshot(pending_intent)
+            automation._verify_terminal_manual_run(pending_intent, failed_run_id, row, events, activity)
+        assert accepted, automation.manual_status
+        automation_run_id = automation.current_run_id
+        linked = _linked_run(session.core.tasks.store, automation_run_id)
+        assert len(linked) == 1
+        run_id = str(linked[0]["run_id"])
+        _wait_for_workflow_bridge(first_bridge, run_id, expected_state="awaiting_approval")
+        assert session.core.tasks.store.connection.execute(
+            "SELECT COUNT(*) FROM workspace_runs",
+        ).fetchone()[0] == 1
+
+        # Rebuild the V2 adapter and bridge over the same persisted SQLite facts.
+        restarted_adapter = WorkflowCenterLabAdapter(
+            session.core, manual_run_enabled=True, cross_module_enabled=True,
+            automation_source_enabled=True,
+        )
+        restarted_adapter.bind_workspace_execution(session.execution)
+        assert automation.bind_workflow_center_service(restarted_adapter._service)
+        restarted_bridge = WorkflowCenterBridge(restarted_adapter)
+        workflow_bridges.append(restarted_bridge)
+        restarted_automation_bridge = AutomationRuleBridge(automation)
+        assert restarted_automation_bridge.bind_workflow_center(restarted_bridge)
+        pending = restarted_bridge.pendingApproval
+        assert pending and pending["run_id"] == run_id
+        assert pending["approval_id"]
+        assert session.core.tasks.store.connection.execute(
+            "SELECT status FROM workflow_approvals WHERE approval_id=?", (pending["approval_id"],),
+        ).fetchone()["status"] == "pending"
+
+        assert automation.select_rule(rule_id)
+        revoke = automation.prepare_rule_toggle(rule_id, False)
+        assert revoke and automation.confirm_intent(revoke), automation.manual_status
+        assert not restarted_bridge.refreshApprovals()
+        assert restarted_bridge.pendingApproval is None
+        assert not restarted_bridge.decideApproval(
+            pending["approval_id"], run_id, pending["plan_version"], True,
+        )
+        assert session._p13_processes == []
+
+        # Clean the persisted approval and its exact unstarted workspace preview through V1.
+        approval_row = session.core.tasks.store.connection.execute(
+            "SELECT target_json FROM workflow_approvals WHERE approval_id=?", (pending["approval_id"],),
+        ).fetchone()
+        approval_target = json.loads(str(approval_row["target_json"]))
+        assert restarted_adapter._service.cancel(run_id) == "cancelled"
+        from super_brain.automation import WorkspaceService
+        WorkspaceService(session.core.tasks).cancel(str(approval_target["preview_run_id"]))
+        assert session.core.tasks.store.workspace_run(
+            str(approval_target["preview_run_id"]),
+        )["state"] == "cancelled"
+        assert session.core.tasks.store.connection.execute(
+            "SELECT status FROM workflow_approvals WHERE approval_id=?", (pending["approval_id"],),
+        ).fetchone()["status"] == "cancelled"
+    finally:
+        if automation is not None:
+            if automation.unresolved:
+                assert automation.review_unresolved() or automation.review_schedule_unknown_readonly()
+            assert automation.close(), automation.status
+        for adapter in (restarted_adapter, workflows_adapter):
+            if adapter is not None:
+                assert not adapter.unresolved
+                assert adapter.close()
+        if session is not None:
+            assert session._p13_processes == []
+            session.close()
+        shutil.rmtree(temporary, ignore_errors=False)
+
+
+def test_device_event_mixed_local_activity_and_workspace_request_are_reported_per_run(link_lab):
+    _database, store, tasks, _workflows, automation = link_lab
+    from super_brain.automation import WorkspaceService
+    from super_brain.models import Sample
+    from super_brain.rules import RuleTransition
+
+    workspace_id = WorkspaceService(tasks).create_workspace("事件待确认目标", "空的合成工作空间", [])
+    notification_rule = _create_device_event_rule(automation, "notification")
+    workspace_rule = _create_device_event_rule(
+        automation, "workspace_confirmation", workspace_id=workspace_id,
+    )
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    previous = Sample(
+        collected_at=now - timedelta(seconds=1), monotonic_seconds=1.0,
+        cpu_name="synthetic-device-event", power_state="plugged_in",
+    )
+    sample = Sample(
+        collected_at=now, monotonic_seconds=2.0,
+        cpu_name="synthetic-device-event", power_state="unplugged",
+    )
+
+    result = _submit_device_observation(automation, previous, sample, RuleTransition())
+    assert result["status"] == "partial", result
+    runs = store.connection.execute(
+        "SELECT run_id,rule_id,rule_version,trigger_kind,state FROM automation_runs "
+        "WHERE rule_id IN (?,?) ORDER BY rowid", (notification_rule, workspace_rule),
+    ).fetchall()
+    assert len(runs) == 2
+    assert {(row["rule_id"], row["state"]) for row in runs} == {
+        (notification_rule, "completed"), (workspace_rule, "awaiting_confirmation"),
+    }
+    assert all(int(row["rule_version"]) == 1 and row["trigger_kind"] == "device_event" for row in runs)
+    run_ids = [str(row["run_id"]) for row in runs]
+    activities = {
+        row["run_id"]: dict(row) for row in store.connection.execute(
+            "SELECT run_id,activity_type,title,payload_json FROM automation_activities "
+            "WHERE run_id IN (?,?)", tuple(run_ids),
+        ).fetchall()
+    }
+    assert len(activities) == 2
+    # V1 intentionally groups device-event notifications into one local
+    # record activity. The original rule identity remains in the run row;
+    # grouped content is not emitted as a desktop/system notification.
+    grouped = next(item for item in activities.values() if item["title"] == "设备提醒已归并")
+    assert grouped["activity_type"] == "record_event"
+    assert json.loads(grouped["payload_json"]) == {
+        "alert_grouped": True, "event_type": "power_changed",
+    }
+    assert sum(item["activity_type"] == "workspace_confirmation" for item in activities.values()) == 1
+    assert store.connection.execute("SELECT COUNT(*) FROM workspace_runs").fetchone()[0] == 0
+
+    before = (
+        store.connection.execute("SELECT COUNT(*) FROM automation_runs").fetchone()[0],
+        store.connection.execute("SELECT COUNT(*) FROM automation_activities").fetchone()[0],
+    )
+    repeated = _submit_device_observation(automation, previous, sample, RuleTransition())
+    assert repeated["status"] == "waiting_resource"
+    assert (
+        store.connection.execute("SELECT COUNT(*) FROM automation_runs").fetchone()[0],
+        store.connection.execute("SELECT COUNT(*) FROM automation_activities").fetchone()[0],
+    ) == before
+
+    request = next(row for row in runs if row["state"] == "awaiting_confirmation")
+    assert automation.decline_workspace_confirmation(str(request["run_id"]))
+    assert automation.service.run(str(request["run_id"]))["state"] == "cancelled"
+    assert store.connection.execute("SELECT COUNT(*) FROM workspace_runs").fetchone()[0] == 0
+
+
+def test_device_event_revocation_at_dispatch_is_durably_skipped_without_unknown(link_lab, monkeypatch):
+    _database, store, tasks, _workflows, automation = link_lab
+    from super_brain.automation_rules import AutomationRuleService
+    from super_brain.models import Sample
+    from super_brain.rules import RuleTransition
+
+    rule_id = _create_device_event_rule(automation, "record_event")
+    original = AutomationRuleService.begin_action
+    mutations = []
+
+    def revoke_after_v1_claim(service, run_id, *args, **kwargs):
+        claimed = original(service, run_id, *args, **kwargs)
+        if claimed and claimed.get("trigger_kind") == "device_event":
+            service.store.connection.execute(
+                "UPDATE automation_rules SET enabled=0,authorized_version=NULL WHERE rule_id=?",
+                (rule_id,),
+            )
+            service.store.connection.commit()
+            mutations.append(str(run_id))
+        return claimed
+
+    monkeypatch.setattr(AutomationRuleService, "begin_action", revoke_after_v1_claim)
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    previous = Sample(collected_at=now - timedelta(seconds=1), monotonic_seconds=1.0,
+                      cpu_name="synthetic-device-event", power_state="plugged_in")
+    sample = Sample(collected_at=now, monotonic_seconds=2.0,
+                    cpu_name="synthetic-device-event", power_state="unplugged")
+    result = _submit_device_observation(automation, previous, sample, RuleTransition())
+
+    assert len(mutations) == 1
+    run_id = mutations[0]
+    assert result["status"] == "skipped", result
+    run = automation.service.run(run_id)
+    assert run is not None and run["state"] == "skipped"
+    assert run.get("activity") is None
+    assert not automation.unresolved
+    assert automation.prepare_close()
+
+
+@pytest.mark.parametrize("event_type", ["severe_anomaly_started", "severe_anomaly_ended"])
+def test_device_event_routes_verified_v1_anomaly_start_and_end(link_lab, event_type):
+    _database, store, _tasks, _workflows, automation = link_lab
+    from datetime import timedelta
+    from super_brain.config import MonitorConfig
+    from super_brain.models import Sample
+    from super_brain.rules import CpuThrottlingRule, RuleTransition
+
+    rule_id = _create_device_event_rule(
+        automation, "record_event", event_type=event_type,
+    )
+    # Match the actual persisted V1 AutomationRuleService defaults exactly:
+    # 10-second samples across its full 60-second observation window.
+    monitor_rule = CpuThrottlingRule(MonitorConfig(
+        sample_interval_seconds=10, observation_window_seconds=60,
+        max_frequency_ghz=0.60, min_average_cpu_percent=10.0,
+    ))
+    event_offset = 60 if event_type == "severe_anomaly_started" else 70
+    started_at = (
+        datetime.now(timezone.utc).replace(microsecond=0)
+        - timedelta(seconds=event_offset)
+    )
+    samples = [
+        Sample(
+            collected_at=started_at + timedelta(seconds=offset),
+            monotonic_seconds=100.0 + offset, cpu_name="synthetic-cpu",
+            cpu_percent=10.0,
+            cpu_frequency_ghz=0.5,
+            power_state="plugged_in",
+        )
+        for offset in range(0, 61, 10)
+    ]
+    first = monitor_rule.ingest(samples[0])
+    assert first.started is None and first.ended_at is None
+    start_transition = RuleTransition()
+    for sample in samples[1:7]:
+        start_transition = monitor_rule.ingest(sample)
+    assert start_transition.started is not None
+    if event_type == "severe_anomaly_ended":
+        end_transition = monitor_rule.ingest(Sample(
+            collected_at=samples[-1].collected_at + timedelta(seconds=10),
+            monotonic_seconds=samples[-1].monotonic_seconds + 10,
+            cpu_name="synthetic-cpu", cpu_percent=0.0, cpu_frequency_ghz=0.5,
+            power_state="unplugged",
+        ))
+        assert end_transition.ended_at is not None
+        assert end_transition.end_reason == "power_unplugged"
+    if event_type == "severe_anomaly_started":
+        previous, sample, transition = samples[5], samples[6], start_transition
+    else:
+        previous = samples[6]
+        sample = Sample(
+            collected_at=samples[-1].collected_at + timedelta(seconds=10),
+            monotonic_seconds=samples[-1].monotonic_seconds + 10,
+            cpu_name="synthetic-cpu", cpu_percent=0.0, cpu_frequency_ghz=0.5,
+            power_state="unplugged",
+        )
+        transition = end_transition
+    result = _submit_device_observation(automation, previous, sample, transition)
+    assert result["status"] == "completed", result
+    rows = store.connection.execute(
+        "SELECT run_id,trigger_kind,state,trigger_evidence_json FROM automation_runs WHERE rule_id=?",
+        (rule_id,),
+    ).fetchall()
+    assert len(rows) == 1
+    assert rows[0]["trigger_kind"] == "device_event" and rows[0]["state"] == "completed"
+    assert json.loads(str(rows[0]["trigger_evidence_json"]))["event"] == event_type
+    activities = store.connection.execute(
+        "SELECT activity_type,payload_json FROM automation_activities WHERE run_id=?",
+        (str(rows[0]["run_id"]),),
+    ).fetchall()
+    assert len(activities) == 1 and activities[0]["activity_type"] == "record_event"
+    assert json.loads(str(activities[0]["payload_json"]))["recorded_locally"] is True
+
+
+def test_automation_workflow_worker_lock_contention_stays_queued_until_explicit_recovery(link_lab, monkeypatch):
+    database, store, _tasks, workflows, automation = link_lab
+    workflow_id = _create_enabled_workflow(workflows, name="锁冲突隔离工作流")
+    rule_id = _create_link_rule(automation, workflow_id)
+    _authorize_rule(automation, rule_id)
+    token = automation.prepare_manual_run()
+    assert token and automation.confirm_manual_run(token), automation.manual_status
+    automation_run_id = automation.current_run_id
+    linked = _linked_run(store, automation_run_id)
+    assert len(linked) == 1 and linked[0]["state"] == "queued"
+    workflow_run_id = str(linked[0]["run_id"])
+
+    from domain.workflow_manual_run import ApprovedWorkflowRunner
+    from super_brain.worker_lock import WorkerFileLock
+    import super_brain.worker_lock as worker_lock_module
+    from types import SimpleNamespace
+
+    blocker = WorkerFileLock(Path(database))
+    assert blocker.acquire()
+    try:
+        # The real lock and file handle remain in use; only the generated ID
+        # is fixed so the runner attempts the exact identity held by blocker.
+        with monkeypatch.context() as scoped:
+            scoped.setattr(
+                worker_lock_module.uuid, "uuid4",
+                lambda: SimpleNamespace(hex=blocker.worker_id),
+            )
+            blocked = ApprovedWorkflowRunner(
+                database, automation_source_enabled=True,
+            ).run_to_checkpoint(workflow_run_id)
+        assert blocked["state"] == "owned_elsewhere"
+        run = workflows.run(workflow_run_id)
+        assert run and run["state"] == "queued"
+        assert [step["state"] for step in run["steps"]] == ["pending", "pending"]
+        assert [event["event_name"] for event in workflows.events(workflow_run_id)] == ["run_created"]
+        assert store.connection.execute(
+            "SELECT COUNT(*) FROM workflow_activities WHERE run_id=?", (workflow_run_id,),
+        ).fetchone()[0] == 0
+    finally:
+        blocker.release()
+
+    # Lock release does not silently dispatch a retry. An explicit V1 runner
+    # call can subsequently claim the same still-queued source-linked run.
+    assert workflows.run(workflow_run_id)["state"] == "queued"
+    recovered = ApprovedWorkflowRunner(
+        database, automation_source_enabled=True,
+    ).run_to_checkpoint(workflow_run_id)
+    assert recovered["state"] == "completed"
+    assert len(_linked_run(store, automation_run_id)) == 1
+    assert store.connection.execute(
+        "SELECT COUNT(*) FROM workflow_activities WHERE run_id=?", (workflow_run_id,),
+    ).fetchone()[0] == 1
+
+
+def test_automation_workflow_coordination_refusal_is_durable_and_not_success(link_lab):
+    database, store, _tasks, workflows, automation = link_lab
+    workflow_id = _create_enabled_workflow(workflows, name="协调拒绝隔离工作流")
+    rule_id = _create_link_rule(automation, workflow_id)
+    _authorize_rule(automation, rule_id)
+    from super_brain.coordination import CoordinationService
+    from domain.workflow_manual_run import ApprovedWorkflowRunner
+
+    coordinator = CoordinationService(store)
+    blocker_id = ""
+    workflow_run_id = ""
+    try:
+        token = automation.prepare_manual_run()
+        assert token and automation.confirm_manual_run(token), automation.manual_status
+        automation_run_id = automation.current_run_id
+        linked = _linked_run(store, automation_run_id)
+        assert len(linked) == 1 and linked[0]["state"] == "queued"
+        workflow_run_id = str(linked[0]["run_id"])
+        blocker_id = coordinator.create_diagnostic_summary_job()
+        result = ApprovedWorkflowRunner(
+            database, automation_source_enabled=True,
+        ).run_to_checkpoint(workflow_run_id)
+        assert result["state"] == "queued"
+        run = workflows.run(workflow_run_id)
+        assert run and run["state"] == "queued"
+        assert [step["state"] for step in run["steps"]] == ["pending", "pending"]
+        decisions = store.connection.execute(
+            """SELECT d.reason_code FROM coordination_decisions d
+                 JOIN coordination_jobs j USING(queue_id)
+                WHERE j.source_kind='workflow' AND j.source_id=?
+                ORDER BY d.decision_id""", (workflow_run_id,),
+        ).fetchall()
+        assert decisions and decisions[-1]["reason_code"] == "higher_priority_waiting"
+        assert [event["event_name"] for event in workflows.events(workflow_run_id)] == ["run_created"]
+        assert store.connection.execute(
+            "SELECT COUNT(*) FROM workflow_activities WHERE run_id=?", (workflow_run_id,),
+        ).fetchone()[0] == 0
+    finally:
+        if blocker_id:
+            assert coordinator.cancel_job(blocker_id)
+    completed = ApprovedWorkflowRunner(
+        database, automation_source_enabled=True,
+    ).run_to_checkpoint(workflow_run_id)
+    assert completed["state"] == "completed"
+    assert store.connection.execute(
+        "SELECT COUNT(*) FROM workflow_activities WHERE run_id=?", (workflow_run_id,),
+    ).fetchone()[0] == 1
+
+
+def test_automation_workspace_approval_rejection_cancels_only_its_preview():
+    with _automation_approval_lab("reject") as lab:
+        session = lab["session"]
+        adapter = lab["workflow_adapter"]
+        bridge = lab["bridge"]
+        pending = lab["pending"]
+        run_id = lab["run_id"]
+        assert bridge.decideApproval(
+            pending["approval_id"], run_id, pending["plan_version"], False,
+        ), adapter.status
+        approval = session.core.tasks.store.connection.execute(
+            "SELECT status,decision_reason,target_json FROM workflow_approvals WHERE approval_id=?",
+            (pending["approval_id"],),
+        ).fetchone()
+        target = json.loads(str(approval["target_json"]))
+        run = adapter._service.run(run_id)
+        child = session.core.tasks.store.workspace_run(target["preview_run_id"])
+        task = session.core.tasks.store.get_task(target["preview_task_id"])
+        assert tuple(approval[:2]) == ("rejected", "user_rejected")
+        assert run and run["state"] == "cancelled"
+        assert child and child["state"] == "cancelled"
+        assert task and task["status"] == "cancelled"
+        assert session._p13_processes == []
+
+
+def test_automation_workspace_approval_expiry_cancels_unstarted_child_plan():
+    with _automation_approval_lab("expiry") as lab:
+        session = lab["session"]
+        adapter = lab["workflow_adapter"]
+        bridge = lab["bridge"]
+        pending = lab["pending"]
+        run_id = lab["run_id"]
+        approval_id = pending["approval_id"]
+        expiry_epoch = datetime.fromisoformat(pending["expires_at_utc"]).timestamp() + 1
+
+        # V1 performs the real expiry transition under a deterministic clock;
+        # V2 must reconcile only this approval's immutable child-plan identity.
+        assert adapter._service.pending_approvals(now_epoch=expiry_epoch) == []
+        assert bridge.refreshApprovals(), f"{adapter.status}; {adapter.pending_approval_status}"
+        assert bridge.pendingApproval is None
+        approval = session.core.tasks.store.connection.execute(
+            "SELECT status,decision_reason,target_json FROM workflow_approvals WHERE approval_id=?",
+            (approval_id,),
+        ).fetchone()
+        target = json.loads(str(approval["target_json"]))
+        run = adapter._service.run(run_id)
+        child = session.core.tasks.store.workspace_run(target["preview_run_id"])
+        task = session.core.tasks.store.get_task(target["preview_task_id"])
+        events = adapter._service.events(run_id)
+        assert tuple(approval[:2]) == ("expired", "approval_expired")
+        assert run and run["state"] == "needs_review" and run["failure_reason"] == "approval_expired"
+        assert child and child["state"] == "cancelled"
+        assert task and task["status"] == "cancelled"
+        assert [event["event_name"] for event in events].count("approval_expired") == 1
+        assert adapter.prepare_close(), adapter.status
+        assert session._p13_processes == []
+
+
+def test_automation_workspace_approval_workflow_version_change_invalidates_old_decision():
+    with _automation_approval_lab("version") as lab:
+        session = lab["session"]
+        adapter = lab["workflow_adapter"]
+        bridge = lab["bridge"]
+        pending = lab["pending"]
+        run_id = lab["run_id"]
+        workflow = adapter._service.get_workflow(lab["workflow_id"])
+        assert workflow and int(workflow["version"]) == 1
+        version = adapter._service.update_workflow(
+            lab["workflow_id"], 1, workflow["name"], workflow["description"],
+            workflow["definition"],
+        )
+        assert version == 2
+        assert bridge.refreshApprovals()
+        assert bridge.pendingApproval is None
+        assert not bridge.decideApproval(
+            pending["approval_id"], run_id, pending["plan_version"], True,
+        )
+        approval = session.core.tasks.store.connection.execute(
+            "SELECT status,decision_reason FROM workflow_approvals WHERE approval_id=?",
+            (pending["approval_id"],),
+        ).fetchone()
+        run = adapter._service.run(run_id)
+        assert tuple(approval) == ("superseded", "workflow_version_changed")
+        assert run and run["state"] == "skipped" and run["failure_reason"] == "workflow_version_changed"
+        assert session._p13_processes == []

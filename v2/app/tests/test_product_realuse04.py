@@ -140,6 +140,71 @@ def test_persistent_workspace_survives_close_and_reopen_without_seeding_duplicat
         assert workspace_id and saved is not None and saved.version == 1
         database = first.isolated_database_path
         assert database and database.is_file()
+
+        # The normal V2 workspace page exposes CRUD over V1 WorkspaceService;
+        # each result is re-read before the bridge reports success.
+        assert first.canManageWorkspaces
+        assert first.createWorkspace("隔离新建工作空间", "由用户操作建立的空白配置。")
+        created = first.editor.saved
+        assert created is not None and created.workspace_id != workspace_id
+        assert created.name == "隔离新建工作空间" and created.version == 1
+        assert created.enabled is True and created.items == ()
+
+        assert first.copySelectedWorkspace("隔离工作空间副本")
+        copied = first.editor.saved
+        assert copied is not None and copied.workspace_id not in {workspace_id, created.workspace_id}
+        assert copied.name == "隔离工作空间副本" and copied.version == 1
+        assert copied.items == created.items and copied.enabled is True
+
+        assert first.setSelectedWorkspaceEnabled(False)
+        disabled = first.editor.saved
+        assert disabled is not None and disabled.version == 2 and disabled.enabled is False
+        assert first.setSelectedWorkspaceEnabled(True)
+        enabled = first.editor.saved
+        assert enabled is not None and enabled.version == 3 and enabled.enabled is True
+
+        assert first.deleteSelectedWorkspace()
+        assert all(row.workspace_id != copied.workspace_id for row in first.editor.workspaces)
+        assert first.tasks.store.workspace(copied.workspace_id) is None
+        assert first.tasks.store.workspace(workspace_id) is not None
+        assert first.tasks.store.workspace(created.workspace_id) is not None
+
+        # An unsaved draft blocks structural operations instead of silently
+        # changing selection or discarding the user's edits.
+        assert first.editor.select_workspace(created.workspace_id)
+        first.editor.edit_name("未保存的空白空间草稿")
+        assert first.editor.dirty and not first.canManageWorkspaces
+        assert not first.createWorkspace("不应创建", "草稿期间不得写入。")
+        assert first.editor.dirty
+        assert first.editor.reload_selected(discard_draft=True)
+        assert first.editor.saved.name == "隔离新建工作空间"
+        assert first.deleteSelectedWorkspace()
+        assert first.tasks.store.workspace(created.workspace_id) is None
+
+        independent = sqlite3.connect(database)
+        try:
+            rows = independent.execute(
+                "SELECT workspace_id, name, version, enabled FROM workspaces ORDER BY workspace_id"
+            ).fetchall()
+            assert rows == [(workspace_id, saved.name, saved.version, 1)]
+            actions = [row[0] for row in independent.execute(
+                "SELECT action FROM permission_audit WHERE skill_id='workspace.launch' "
+                "AND permission='workspace.configuration' ORDER BY id"
+            ).fetchall()]
+            assert "workspace_created" in actions
+            assert "workspace_enabled" in actions and "workspace_disabled" in actions
+            assert "workspace_deleted" in actions
+        finally:
+            independent.close()
+
+        qml = (APP_ROOT / "qml" / "pages" / "WorkspaceCorePage.qml").read_text(encoding="utf-8")
+        for object_name in (
+            'objectName: "createWorkspace"', 'objectName: "copyWorkspace"',
+            'objectName: "toggleWorkspaceEnabled"', 'objectName: "deleteWorkspace"',
+            'objectName: "workspaceManagementDialog"', 'objectName: "workspaceEnabledDialog"',
+            'objectName: "deleteWorkspaceDialog"', 'objectName: "recheckWorkspaceManagement"',
+        ):
+            assert object_name in qml
     finally:
         first.close()
     assert database.is_file(), "persistent close removed the database"
@@ -159,25 +224,159 @@ def test_two_registered_apps_and_permissions_are_rehydrated_and_identity_is_rech
     target_root = test_root / "synthetic-apps"
     first = PersistentSession(local_app_data)
     try:
+        assert hashlib.sha256(QUICK_EXIT_EXE.read_bytes()).hexdigest() == QUICK_EXIT_SHA256
+        fixture_workspace_id = first.fixture["workspace_id"]
+        assert first.core.createWorkspace("第二个持久空间", "用于验证应用可绑定到非默认空间。")
+        workspace_id = first.core.editor.selected_workspace_id
+        assert workspace_id and workspace_id != fixture_workspace_id
         first_ids = [
-            first.add_test_app(FIXTURE_EXE, target_root / "one" / "SafeTestOne.exe"),
-            first.add_test_app(FIXTURE_EXE, target_root / "two" / "SafeTestTwo.exe"),
+            first.add_test_app(QUICK_EXIT_EXE, target_root / "one" / "SafeTestOne.exe"),
+            first.add_test_app(QUICK_EXIT_EXE, target_root / "two" / "SafeTestTwo.exe"),
         ]
         assert first.core.editor.version == 3
         assert [item.target_id for item in first.core.editor.saved.items] == first_ids
+        from domain.file_search import FileSearchAdapter
+        from domain.persistent_file_directories import PersistentFileDirectoryRegistry
+
+        synthetic_directory = test_root / "synthetic-authorized-directory"
+        synthetic_directory.mkdir()
+        registry = PersistentFileDirectoryRegistry(
+            first.core.tasks, first.core.tasks.store,
+            isolated_root=first.core.isolated_root,
+            database_path=first.core.isolated_database_path,
+        )
+        key = registry.register(str(synthetic_directory), recursive=False)
+        directory_id = registry.grant(key, "filesystem.search")
+        registry.grant(key, "filesystem.open_directory")
+        file_adapter = FileSearchAdapter(
+            first.core.tasks, first.core.tasks.store,
+            isolated_root=first.core.isolated_root,
+            database_path=first.core.isolated_database_path,
+            directory_registry=registry,
+        )
+        first.core.register_resource_closer(registry.close)
+        first.core.register_resource_closer(file_adapter.close)
+        first.core.set_file_search_adapter(file_adapter)
+        assert any(int(row["directory_id"]) == directory_id
+                   for row in first.core.workspaceDirectoryTargets)
+        assert first.core.addRegisteredDirectoryTarget(directory_id)
+        assert first.core.editor.dirty
+        assert first.core.moveDraftTargetByType("directory", directory_id, -1)
+        assert first.core.editor.save()
+        expected_items = first.core.editor.saved.items
+        assert [(item.target_type, item.target_id) for item in expected_items] == [
+            ("application", first_ids[0]), ("directory", directory_id),
+            ("application", first_ids[1]),
+        ]
+        assert first.core.editor.version == 4
+        assert registry.revoke(key, "filesystem.open_directory")
+        assert not any(int(row["directory_id"]) == directory_id
+                       for row in first.core.workspaceDirectoryTargets)
+        assert not first.core.addRegisteredDirectoryTarget(directory_id)
+        assert not first.core.editor.dirty
+        assert registry.grant(key, "filesystem.open_directory") == directory_id
+        assert any(int(row["directory_id"]) == directory_id
+                   for row in first.core.workspaceDirectoryTargets)
         database = first.core.isolated_database_path
-        workspace_id = first.fixture["workspace_id"]
     finally:
         first.close()
 
     second = PersistentSession(local_app_data)
     try:
-        assert second.core.editor.selected_workspace_id == workspace_id
-        assert [item.target_id for item in second.core.editor.saved.items] == first_ids
+        from domain.file_search import FileSearchAdapter
+        from domain.persistent_file_directories import PersistentFileDirectoryRegistry
+        registry = PersistentFileDirectoryRegistry(
+            second.core.tasks, second.core.tasks.store,
+            isolated_root=second.core.isolated_root,
+            database_path=second.core.isolated_database_path,
+        )
+        file_adapter = FileSearchAdapter(
+            second.core.tasks, second.core.tasks.store,
+            isolated_root=second.core.isolated_root,
+            database_path=second.core.isolated_database_path,
+            directory_registry=registry,
+        )
+        second.core.register_resource_closer(registry.close)
+        second.core.register_resource_closer(file_adapter.close)
+        second.core.set_file_search_adapter(file_adapter)
+        assert second.core.editor.selected_workspace_id == fixture_workspace_id
+        assert second.core.editor.select_workspace(workspace_id)
+        assert [(item.target_type, item.target_id) for item in second.core.editor.saved.items] == [
+            ("application", first_ids[0]), ("directory", directory_id),
+            ("application", first_ids[1]),
+        ]
         restored = {item["target_id"]: item for item in second.registration.registered_targets}
         assert set(restored) == set(first_ids)
         assert all(restored[target_id]["authorized"] for target_id in first_ids)
         assert all(restored[target_id]["available"] for target_id in first_ids)
+
+        # Exercise the real V1 ordered mixed-target worker with only fixed,
+        # harmless quick-exit test applications. Replace only the final OS
+        # Shell handoff so the test verifies authorization, ordering and facts
+        # without opening a visible Explorer window.
+        assert hashlib.sha256(QUICK_EXIT_EXE.read_bytes()).hexdigest() == QUICK_EXIT_SHA256
+        from super_brain.launcher import WindowsApplicationLauncher
+        execution_order = []
+
+        class RecordingLauncher:
+            def __init__(self):
+                self.delegate = WindowsApplicationLauncher(observation_milliseconds=250)
+
+            def launch(self, authorization):
+                target_id = int(authorization.application.target_id)
+                execution_order.append(("application", target_id))
+                return self.delegate.launch(authorization)
+
+        second.execution._launcher_factory = RecordingLauncher
+        service = second.plan_adapter.workspace_service
+        original_directory_open = service._request_directory_open
+        service._request_directory_open = lambda path: execution_order.append(("directory", str(path)))
+        try:
+            assert second.core.tasks.store.workspace_runs(workspace_id, limit=20) == []
+            assert second.execution.prepare_preview(), second.execution.status
+            token = second.execution.issue_confirmation()
+            assert token and second.execution.confirm_and_start(token), second.execution.status
+            assert not second.execution.confirm_and_start(token)
+            deadline = time.monotonic() + 70
+            while second.execution._worker is not None and second.execution._worker.is_alive() \
+                    and time.monotonic() < deadline:
+                QTest.qWait(50)
+            assert second.execution.poll(), second.execution.status
+            assert second.execution.state == "partial_success", second.execution.status
+            assert execution_order == [
+                ("application", first_ids[0]),
+                ("directory", str(synthetic_directory.resolve())),
+                ("application", first_ids[1]),
+            ]
+            results = second.execution.result["item_results"]
+            assert [(item["target_type"], int(item["target_id"])) for item in results] == [
+                ("application", first_ids[0]), ("directory", directory_id),
+                ("application", first_ids[1]),
+            ]
+            assert [item["state"] for item in results] == ["failed", "completed", "failed"]
+            assert all(item["process_created"] is True and item["exit_code"] == 0
+                       and item["process_active"] is False for item in (results[0], results[2]))
+            assert results[1]["shell_request_submitted"] is True
+            assert second.execution.result["state"] == "partial_success"
+            reader = type(second.core.tasks.store)(second.core.isolated_database_path)
+            try:
+                runs = reader.workspace_runs(workspace_id, limit=20)
+                assert len(runs) == 1 and runs[0]["state"] == "partial_failure"
+                persisted_items = reader.workspace_run_items(str(runs[0]["run_id"]))
+                assert [(row["target_type"], int(row["target_id"])) for row in persisted_items] == [
+                    ("application", first_ids[0]), ("directory", directory_id),
+                    ("application", first_ids[1]),
+                ]
+                assert int(persisted_items[1]["request_submitted"]) == 1
+                assert persisted_items[1]["process_confirmed_running"] is None
+                directory_child = reader.get_task(str(persisted_items[1]["child_task_id"]))
+                assert directory_child["skill_id"] == "filesystem.open_directory"
+                assert json.loads(str(directory_child["result_json"]))["category"] == "shell_request_submitted"
+            finally:
+                reader.close()
+        finally:
+            service._request_directory_open = original_directory_open
+
         assert second.registration.select_registered_target(first_ids[0])
         assert second.registration.revoke_selected_target(), second.registration.status
         (target_root / "two" / "SafeTestTwo.exe").write_bytes(b"replacement synthetic executable")
@@ -187,19 +386,30 @@ def test_two_registered_apps_and_permissions_are_rehydrated_and_identity_is_rech
         assert changed[first_ids[1]]["authorized"] is False
         assert changed[first_ids[0]]["available"] is True
         assert changed[first_ids[0]]["authorized"] is False
-        assert len(second.core.tasks.store.workspace_runs(workspace_id, limit=20)) == 0
+        # Identity and permission changes after a completed mixed run do not
+        # erase or duplicate the persisted run.
+        assert len(second.core.tasks.store.workspace_runs(workspace_id, limit=20)) == 1
     finally:
         second.close()
 
     third = PersistentSession(local_app_data)
     try:
+        assert third.core.editor.select_workspace(workspace_id)
         restored = {item["target_id"]: item for item in third.registration.registered_targets}
         assert restored[first_ids[0]]["available"] is True
         assert restored[first_ids[0]]["authorized"] is False
         assert restored[first_ids[1]]["available"] is False
         assert restored[first_ids[1]]["authorized"] is False
         assert third.execution.prepare_preview() is False
-        assert len(third.core.tasks.store.workspace_runs(workspace_id, limit=20)) == 0
+        assert third.history_adapter.refresh(workspace_id)
+        assert len(third.history_adapter.runs) == 1
+        assert third.history_adapter.select_run(0, expected_workspace_id=workspace_id)
+        assert third.history_adapter.detail.consistency == "consistent_recorded_state"
+        assert third.history_adapter.detail.run_state == "partial_failure"
+        assert [item.state for item in third.history_adapter.detail.items] == [
+            "failed", "completed", "failed",
+        ]
+        assert len(third.core.tasks.store.workspace_runs(workspace_id, limit=20)) == 1
     finally:
         third.close()
     assert database.is_file()

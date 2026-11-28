@@ -236,6 +236,40 @@ class ProductRealUse09Tests(unittest.TestCase):
         finally:
             session.close()
 
+    def test_user_selected_report_exports_are_exclusive_and_do_not_create_lab_output(self):
+        adapter = DeviceCore04Adapter(isolated_root=self.root, database_path=self.database)
+        snapshot = adapter.run_local_diagnostics(threading.Event())
+        selected_dir = self.root / "user-selected-export"
+        selected_dir.mkdir()
+        zip_path = selected_dir / "synthetic-diagnostics.zip"
+        package = adapter.export_diagnostic_package(
+            snapshot, confirmed=True, destination_path=zip_path,
+        )
+        self.assertEqual(package["filename"], zip_path.name)
+        self.assertTrue(zip_path.is_file())
+        self.assertFalse(adapter.output_dir.exists())
+        original_zip = zip_path.read_bytes()
+        with self.assertRaises(FileExistsError):
+            adapter.export_diagnostic_package(
+                snapshot, confirmed=True, destination_path=zip_path,
+            )
+        self.assertEqual(zip_path.read_bytes(), original_zip)
+
+        health_path = selected_dir / "synthetic-health.html"
+        token, preview = adapter.preview_health_report(threading.Event())
+        self.assertIn("scope", preview)
+        health = adapter.export_health_report(
+            token, confirmed=True, destination_path=health_path,
+        )
+        self.assertEqual(health["filename"], health_path.name)
+        self.assertTrue(health_path.is_file())
+        original_html = health_path.read_bytes()
+        self.assertIn(b"<!doctype html>", original_html.lower())
+        next_token, _ = adapter.preview_health_report(threading.Event())
+        with self.assertRaises(FileExistsError):
+            adapter.export_health_report(next_token, confirmed=True, destination_path=health_path)
+        self.assertEqual(health_path.read_bytes(), original_html)
+
     def test_large_history_reads_are_bounded_and_report_limits_are_honest(self):
         start = datetime.now(timezone.utc) - timedelta(days=2)
         samples = []
