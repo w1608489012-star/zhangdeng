@@ -773,7 +773,7 @@
         "v2/app/tests/test_product_realuse09.py"
       ],
       "source_sha256": {
-        "v2/app/tests/test_product_realuse09.py": "557905247f36448380c0ddbbe8c8efeb765141295bf6037a9b271ec13a3a1c77",
+        "v2/app/tests/test_product_realuse09.py": "70b206943196d3ff1121ce4496d3b2b1b7c8fb0e986eb0d180079399f6c935cc",
         "v2/app/main.py": "c7b3eed622a29b347ee88518bd3e80336d914e904cafd6b0e2ac3cca75d50444",
         "v2/app/shell_bridge.py": "3efb1f904efc018b60d07f90cb72a87a7e4cc09535c4e66b269f8609555205d5",
         "v2/app/device_monitor_bridge.py": "5a5e3167da188e08dccf677c8e8a8566d5c93deee30d1c6d633e81b375fa687e",
@@ -784,7 +784,7 @@
         "v2/app/domain/device_history.py": "1903196622992275e700459420f9f6f4cd6ad7079b26f1bf85d6afe800e1751d",
         "v2/app/domain/device_history_cleanup.py": "46fae26eaf929e4874bf79b22c4d12b7eea1b5cc9b161d4d249a5cff15831bd1",
         "v2/app/domain/device_core04.py": "8e97352a5fd613b278c610f8e394daf9db01636dfa1906125d1bce09aede4bf7",
-        "v2/app/qml/pages/DeviceSelfCheckPanel.qml": "180314a24116c0ee54dbf40afd706d4f144cf40c2513d599d67db6bb730da210",
+        "v2/app/qml/pages/DeviceSelfCheckPanel.qml": "dedddf0b776465528e9895b6eccbb7ce79577e55ef4f3a1df1a204770c5835ab",
         "v2/app/qml/pages/DeviceLivePanel.qml": "3ff59e0a813f4eb4a44cc1df45d49cd2d89aab84fc4f1b68986cfdc422098db8",
         "v2/app/qml/pages/DeviceTrendsPanel.qml": "66eecc5cfd26baa1ec9b39069566f79c105ec6fb123dbb904266223712c31a74",
         "src/super_brain/sampler.py": "c92e3a76b589f85f0228f876057868c3b4681689f667cec835aa7c5d9c207f92",
