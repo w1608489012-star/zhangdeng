@@ -85,7 +85,7 @@ def _normalize_entries(value: object) -> tuple[dict[str, str], ...] | None:
         if kind == "route":
             if not isinstance(target_id, str) or target_id not in ROUTES:
                 return None
-        elif kind in {"workspace", "skill"}:
+        elif kind in {"workspace", "skill", "application", "directory"}:
             if not _valid_id(target_id):
                 return None
         else:
@@ -198,22 +198,29 @@ class FavoritesBridge(QObject):
 
     changed = Signal()
 
-    def __init__(self, store: FavoritesStore, workspace_core=None, personal_skills=None, parent=None):
+    def __init__(self, store: FavoritesStore, workspace_core=None, personal_skills=None,
+                 application_adapter=None, directory_registry=None, file_search_adapter=None,
+                 legacy_store=None, parent=None):
         super().__init__(parent)
         self.store = store
         self.workspace_core = workspace_core
         self.personal_skills = personal_skills
+        self.application_adapter = application_adapter
+        self.directory_registry = directory_registry
+        self.file_search_adapter = file_search_adapter
         loaded = store.load()
         self._entries = list(loaded.entries)
         self._status_code = loaded.status_code
         self._status = self._status_label(loaded.status_code)
+        if loaded.status_code == "missing" and legacy_store is not None:
+            self._import_legacy_favorites(legacy_store)
         self._entry_refs: dict[str, tuple[str, str]] = {}
         self._entry_tokens: dict[tuple[str, str], str] = {}
         self._candidate_refs: dict[str, dict[str, str]] = {}
         self._candidate_rows: list[dict[str, object]] = []
         self._refresh_entry_refs()
         self._refresh_candidates()
-        for source in (workspace_core, personal_skills):
+        for source in (workspace_core, personal_skills, application_adapter, file_search_adapter):
             signal = getattr(source, "changed", None) if source is not None else None
             if signal is not None and hasattr(signal, "connect"):
                 signal.connect(self.refreshTargets)
@@ -276,6 +283,41 @@ class FavoritesBridge(QObject):
                         "kind": "skill", "_target_id": str(row["target_id"]), "route": "personal-skills",
                         "label": self._safe_label(row.get("name", "个人技能卡")),
                         "source": f"个人技能卡 · v{int(row.get('version', 0))}",
+                    })
+            except Exception:
+                pass
+        applications = self.application_adapter
+        if applications is not None and bool(getattr(applications, "enabled", False)):
+            try:
+                for row in applications.registered_targets:
+                    rows.append({
+                        "kind": "application", "_target_id": str(row["target_id"]),
+                        "route": "workspace", "label": self._safe_label(row.get("display_name", "本机应用")),
+                        "source": ("本机应用 · 已重新核验"
+                                   if row.get("available") else "本机应用 · 身份需核查"),
+                    })
+            except Exception:
+                pass
+        registry = self.directory_registry
+        if registry is not None:
+            try:
+                for record in registry.records():
+                    if not bool(record.get("active")):
+                        continue
+                    key = str(record.get("key", ""))
+                    search, open_directory, _enabled = registry.permission_states(record)
+                    if not key or not (search or open_directory):
+                        continue
+                    # V1 favorites use the numeric file_directory ID. Keep that
+                    # stable identity at the V2 boundary so migration and a new
+                    # directory favorite resolve to the same entry.
+                    directory_id = record.get("v1_directory_id")
+                    rows.append({
+                        "kind": "directory",
+                        "_target_id": str(directory_id) if directory_id is not None else key,
+                        "route": "files",
+                        "label": self._safe_label(record.get("display_name", "本机目录")),
+                        "source": "授权目录 · 搜索" if search else "授权目录 · 定位",
                     })
             except Exception:
                 pass
@@ -347,6 +389,53 @@ class FavoritesBridge(QObject):
                 "可打开查看；启用不代表获得执行授权" if current.get("enabled")
                 else "技能卡当前停用；收藏不改变权限"
             )
+        if kind == "application":
+            adapter = self.application_adapter
+            if adapter is None or not bool(getattr(adapter, "enabled", False)):
+                return False, "本机应用服务未接入当前会话", "保留收藏；当前无法核验目标"
+            try:
+                current = next(
+                    (row for row in adapter.registered_targets
+                     if str(row.get("target_id")) == target_id),
+                    None,
+                )
+            except Exception:
+                current = None
+            if current is None:
+                return False, "登记应用已不存在或无法读取", "目标失效；可移除收藏"
+            if not bool(current.get("available")):
+                return False, "应用文件身份或内容指纹无法核验", str(current.get("reason", "目标失效"))
+            authorized = bool(current.get("launch_authorized", current.get("authorized", False)))
+            return True, "本机应用登记 · 身份已重新核验", (
+                "可打开应用管理；启动仍需本次预览与确认"
+                if authorized else "当前没有有效启动授权；收藏不会授予权限"
+            )
+        if kind == "directory":
+            registry = self.directory_registry
+            search_adapter = self.file_search_adapter
+            if registry is None or search_adapter is None:
+                return False, "授权目录服务未接入当前会话", "保留收藏；当前无法核验目标"
+            try:
+                record = registry.get(target_id)
+                if record is None and target_id.isdigit():
+                    record = next(
+                        (row for row in registry.records()
+                         if row.get("v1_directory_id") == int(target_id)),
+                        None,
+                    )
+                if record is None:
+                    return False, "登记目录已不存在", "目标失效；可移除收藏"
+                if not bool(record.get("active")) or bool(record.get("requires_reauthorization")):
+                    return False, "目录已停用或需要重新授权", "收藏不会恢复目录权限"
+                search, open_directory, _enabled = registry.permission_states(record)
+                if not (search or open_directory):
+                    return False, "目录搜索和定位权限均未启用", "请回到文件页面单独管理授权"
+                registry.validate_path_identity(record)
+            except Exception:
+                return False, "目录身份或权限无法复核", "状态未知；没有读取目录内容"
+            return True, "本机授权目录 · 身份已重新核验", (
+                "可打开文件页面；搜索与定位仍分别受原权限控制"
+            )
         return False, "入口类型未知", "拒绝使用"
 
     def _present(self, item: dict[str, str]) -> dict[str, object]:
@@ -355,7 +444,8 @@ class FavoritesBridge(QObject):
         return {
             "token": token, "kind": item["kind"],
             "route": item["target_id"] if item["kind"] == "route" else
-                     ("workspace" if item["kind"] == "workspace" else "personal-skills"),
+                     {"workspace": "workspace", "skill": "personal-skills",
+                      "application": "workspace", "directory": "files"}.get(item["kind"], "all"),
             "label": item["label"], "source": source, "availability": state,
             "available": bool(available),
         }
@@ -401,7 +491,7 @@ class FavoritesBridge(QObject):
 
     @Slot(str, str, result=bool)
     def addTarget(self, kind: str, target_id: str) -> bool:
-        if kind not in {"workspace", "skill"}:
+        if kind not in {"workspace", "skill", "application", "directory"}:
             self._status = "对象类型不受支持；没有写入。"
             self.changed.emit()
             return False
@@ -484,6 +574,24 @@ class FavoritesBridge(QObject):
                             and editor.version == current.version)
             elif kind == "skill":
                 selected = bool(self.personal_skills.selectByStableId(target_id))
+            elif kind == "application":
+                selected = bool(
+                    self.application_adapter
+                    and self.application_adapter.select_registered_target(int(target_id))
+                )
+            elif kind == "directory":
+                key = target_id
+                if key.isdigit() and self.directory_registry is not None:
+                    record = next(
+                        (row for row in self.directory_registry.records()
+                         if row.get("v1_directory_id") == int(key)),
+                        None,
+                    )
+                    key = str(record["key"]) if record is not None else ""
+                selected = bool(
+                    key and self.file_search_adapter
+                    and self.file_search_adapter.select_registered_directory(key)
+                )
             else:
                 selected = kind == "route"
         except Exception:
@@ -530,3 +638,57 @@ class FavoritesBridge(QObject):
     def refreshTargets(self) -> None:
         self._refresh_candidates()
         self.changed.emit()
+
+    def _import_legacy_favorites(self, legacy_store) -> None:
+        """Copy recognized V1 favorites once without mutating their source rows."""
+        try:
+            total = int(legacy_store.favorite_count())
+            if total > MAX_FAVORITE_ENTRIES:
+                self._status = (
+                    f"V1 收藏共有 {total} 项，超过当前导入上限；原记录保持不变，未作部分迁移。"
+                )
+                return
+            rows = list(legacy_store.favorites(limit=MAX_FAVORITE_ENTRIES + 1))
+            if len(rows) != total:
+                self._status = "V1 收藏列表读取不完整；原记录保持不变，没有迁移。"
+                return
+            imported: list[dict[str, str]] = []
+            skipped = 0
+            for row in rows:
+                if not bool(row["enabled"]):
+                    continue
+                kind = str(row["target_type"])
+                if kind not in {"application", "directory", "workspace", "skill"}:
+                    skipped += 1
+                    continue
+                target_id = str(row["target_id"])
+                if not _valid_id(target_id):
+                    skipped += 1
+                    continue
+                imported.append({
+                    "kind": kind, "target_id": target_id,
+                    "label": self._safe_label(row["label"]),
+                })
+            normalized = _normalize_entries(imported)
+            if normalized is None:
+                self._status = "V1 收藏身份或字段不一致；原记录保持不变，没有迁移。"
+                return
+            if not normalized:
+                if skipped:
+                    self._status = (
+                        f"未迁移 {skipped} 项旧版命令收藏；它们仍保留在 V1，不会被执行。"
+                    )
+                return
+            result = self.store.save(normalized)
+            if not result.success:
+                self._status_code = result.status_code
+                self._status = self._status_label(result.status_code) + " V1 原收藏未更改。"
+                return
+            self._entries = list(normalized)
+            self._status_code = "loaded"
+            self._status = (
+                f"已将 {len(normalized)} 项旧版收藏复制到 V2；V1 原记录保留，收藏不改变权限。"
+                + (f" {skipped} 项不支持的旧命令收藏仍留在 V1。" if skipped else "")
+            )
+        except Exception:
+            self._status = "V1 收藏读取失败或状态未知；没有更改源记录，也没有部分迁移。"

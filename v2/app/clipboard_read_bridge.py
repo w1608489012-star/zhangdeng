@@ -429,6 +429,17 @@ class ClipboardReadBridge(QObject):
         return self._write_from_snapshot(str(token), snapshot.text, "clipboard.copy_preview")
 
     @Slot(str, result="QVariant")
+    def snapshotTextForPrivateImport(self, token: str) -> dict[str, object]:
+        """Return only the already-read in-memory snapshot; this never rereads the OS clipboard."""
+        snapshot = self._snapshots.get(str(token))
+        if snapshot is None:
+            return {"success": False, "message": "读取快照已过期；没有导入内容，请重新明确读取。"}
+        text = getattr(snapshot, "text", None)
+        if not isinstance(text, str) or not text.strip():
+            return {"success": False, "message": "当前快照不是可导入的非空纯文本。"}
+        return {"success": True, "text": text}
+
+    @Slot(str, result="QVariant")
     def prepareClearClipboard(self, snapshot_token: str) -> dict[str, object]:
         snapshot = self._snapshots.get(str(snapshot_token))
         if snapshot is None:

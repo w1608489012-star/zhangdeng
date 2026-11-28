@@ -77,6 +77,8 @@ class AutomationRuleLabAdapter:
         self._draft_action_type = "record_event"
         self._draft_action_title = self.fixed_definition["action"]["title"]
         self._draft_action_content = self.fixed_definition["action"]["note"]
+        self._draft_workspace_id = ""
+        self._draft_device_event = "severe_anomaly_started"
         self._draft_trigger_type = "manual"
         self._draft_schedule_kind = "once"
         self._draft_schedule_local_time = "09:00"
@@ -222,6 +224,24 @@ class AutomationRuleLabAdapter:
         return self._draft_action_content
 
     @property
+    def draft_workspace_id(self) -> str:
+        return self._draft_workspace_id
+
+    @property
+    def workspace_options(self) -> list[dict[str, Any]]:
+        if self._closed:
+            return []
+        try:
+            rows = self.store.workspaces(limit=100)
+        except Exception:
+            return []
+        return [{
+            "workspaceId": str(row["workspace_id"]),
+            "version": int(row["version"]),
+            "label": f"{str(row['name'])} · v{int(row['version'])} · {str(row['workspace_id'])[:8]}",
+        } for row in rows if bool(row["enabled"])][:100]
+
+    @property
     def workflow_link_available(self) -> bool:
         return bool(self.workflow_link_enabled and self.manual_run_enabled and not self._closed)
 
@@ -332,6 +352,8 @@ class AutomationRuleLabAdapter:
                 "weekly": "每周 " + ",".join(str(x) for x in trigger.get("weekdays", []))
                           + " · " + str(trigger.get("local_time", "")) + "（本机时间）",
             }.get(kind, "定时触发（需复核）")
+        elif trigger.get("type") == "device_event":
+            trigger_label = "设备事件：" + str(trigger.get("event", "未知事件"))
         else:
             trigger_label = "手动触发"
         return {
@@ -366,9 +388,10 @@ class AutomationRuleLabAdapter:
                     if bool(row["enabled"])
                     else "已停用"
                 ),
-                "category": {"once": "一次性", "daily": "每日", "weekly": "每周"}.get(
-                    kind, "手动" if trigger.get("type") == "manual" else "未识别"
-                ),
+                "category": ("设备事件" if trigger.get("type") == "device_event" else
+                             {"once": "一次性", "daily": "每日", "weekly": "每周"}.get(
+                                 kind, "手动" if trigger.get("type") == "manual" else "未识别"
+                             )),
                 "trigger": deepcopy(trigger),
             })
         return result
@@ -380,12 +403,14 @@ class AutomationRuleLabAdapter:
         needle = str(query or "").strip().casefold()
         category = str(category or "all")
         items = self.list_items()
-        if category not in {"all", "manual", "once", "daily", "weekly"}:
+        if category not in {"all", "manual", "once", "daily", "weekly", "device_event"}:
             return []
+        labels = {
+            "manual": "手动", "once": "一次性", "daily": "每日", "weekly": "每周",
+            "device_event": "设备事件",
+        }
         return [item for item in items
-                if (category == "all" or item["category"] == {
-                    "manual": "手动", "once": "一次性", "daily": "每日", "weekly": "每周",
-                }[category])
+                if (category == "all" or item["category"] == labels[category])
                 and (not needle or needle in item["name"].casefold()
                      or needle in item["description"].casefold()
                      or needle in item["category"].casefold())]
@@ -500,10 +525,25 @@ class AutomationRuleLabAdapter:
     def set_draft_trigger_type(self, value: str) -> bool:
         if self._closed or self.unresolved or not self.schedule_mode_enabled:
             return False
-        if value not in {"manual", "schedule"}:
-            self._status = "当前仅支持手动或本机定时触发；其他触发条件暂未接入。"
+        if value not in {"manual", "schedule", "device_event"} or (
+                value == "device_event" and not bool(getattr(self, "device_event_enabled", False))):
+            self._status = "当前仅开放已获得本机设备事件许可的手动、日程或设备事件触发。"
             return False
         self._draft_trigger_type = value
+        self._update_dirty()
+        return True
+
+    @property
+    def draft_device_event(self) -> str:
+        return self._draft_device_event
+
+    def set_draft_device_event(self, value: str) -> bool:
+        allowed = {"severe_anomaly_started", "severe_anomaly_ended", "power_changed"}
+        if (self._closed or self.unresolved or not self.schedule_mode_enabled
+                or not bool(getattr(self, "device_event_enabled", False)) or value not in allowed):
+            self._status = "设备事件类型不在 V1 允许范围内；没有保存。"
+            return False
+        self._draft_device_event = value
         self._update_dirty()
         return True
 
@@ -560,7 +600,10 @@ class AutomationRuleLabAdapter:
         if self._closed or self.unresolved or not (self.manual_run_enabled or self.schedule_mode_enabled):
             return False
         allowed = {"record_event", "diagnostic_summary"}
-        if self.workflow_link_available:
+        if (self.schedule_mode_enabled and self._draft_trigger_type in {"schedule", "device_event"}
+                and bool(getattr(self, "extended_actions_enabled", False))):
+            allowed.update({"notification", "workspace_confirmation"})
+        if self.workflow_link_available and self._draft_trigger_type in {"manual", "schedule"}:
             allowed.add("start_workflow")
         if value not in allowed:
             self._status = "当前实验拒绝工作流动作；需要单独启用联动许可并重新核验。"
@@ -569,28 +612,45 @@ class AutomationRuleLabAdapter:
         if value != "start_workflow":
             self._draft_workflow_id = ""
             self._draft_workflow_version = 0
-        if value == "diagnostic_summary":
+        if value in {"diagnostic_summary", "workspace_confirmation"}:
             self._draft_action_title = "隔离历史摘要"
             self._draft_action_content = ""
-        elif self._saved_definition.get("action", {}).get("type") != "record_event":
+        elif self._saved_definition.get("action", {}).get("type") not in {"record_event", "notification"}:
             self._draft_action_title = "本地记录"
             self._draft_action_content = "仅写入本次隔离活动记录。"
+        if value != "workspace_confirmation":
+            self._draft_workspace_id = ""
         self._update_dirty()
         return True
 
     def set_draft_action_title(self, value: str) -> None:
         if (self._closed or self.unresolved or not (self.manual_run_enabled or self.schedule_mode_enabled)
-                or self._draft_action_type != "record_event"):
+                or self._draft_action_type not in {"record_event", "notification"}):
             return
         self._draft_action_title = value if isinstance(value, str) else ""
         self._update_dirty()
 
     def set_draft_action_content(self, value: str) -> None:
         if (self._closed or self.unresolved or not (self.manual_run_enabled or self.schedule_mode_enabled)
-                or self._draft_action_type != "record_event"):
+                or self._draft_action_type not in {"record_event", "notification"}):
             return
         self._draft_action_content = value if isinstance(value, str) else ""
         self._update_dirty()
+
+    def set_draft_workspace_target(self, workspace_id: str) -> bool:
+        if (self._closed or self.unresolved or not self.schedule_mode_enabled
+                or self._draft_action_type != "workspace_confirmation"):
+            return False
+        try:
+            row = self.store.workspace(str(workspace_id))
+        except Exception:
+            row = None
+        if row is None or not bool(row["enabled"]):
+            self._status = "目标工作空间当前不可用；没有保存绑定。"
+            return False
+        self._draft_workspace_id = str(workspace_id)
+        self._update_dirty()
+        return True
 
     def cancel_draft(self) -> bool:
         if self._closed or self.unresolved:
@@ -636,7 +696,9 @@ class AutomationRuleLabAdapter:
             trigger_ok = trigger == {"type": "manual"} or bool(
                 self.schedule_mode_enabled and trigger.get("type") == "schedule"
                 and trigger.get("schedule_kind") in {"once", "daily", "weekly"}
-            )
+            ) or bool(self.schedule_mode_enabled and getattr(self, "device_event_enabled", False)
+                      and trigger.get("type") == "device_event"
+                      and trigger.get("event") in {"severe_anomaly_started", "severe_anomaly_ended", "power_changed"})
             if (not trigger_ok
                     or definition["action"].get("type") not in self._allowed_action_types()):
                 self._status = "当前实验仅支持已明确许可的触发方式和本地动作。"
@@ -785,6 +847,11 @@ class AutomationRuleLabAdapter:
                 and self._is_allowed_once_schedule(trigger))
             or (trigger.get("type") == "schedule" and self.schedule_execution_enabled
                 and trigger.get("schedule_kind") in {"once", "daily", "weekly"})
+            or (trigger.get("type") == "device_event" and self.schedule_execution_enabled
+                and bool(getattr(self, "device_event_enabled", False))
+                and trigger.get("event") in {
+                    "severe_anomaly_started", "severe_anomaly_ended", "power_changed",
+                })
         )
         if (not trigger_ok
                 or definition["action"].get("type") not in self._allowed_action_types()):
@@ -801,12 +868,19 @@ class AutomationRuleLabAdapter:
                          "expected_enabled": enabled,
                          "queued_run_ids": [item["run_id"] for item in active_rows
                                             if item["state"] == "queued" and item["rule_id"] == str(rule_id)]}
-        self._manual_status = (
-            ("请明确确认授权此规则及当前本机时区。授权后，到点将自动执行本地动作，无需再次点击运行。"
-             if self.once_schedule_enabled else
-             "请确认仅授权此规则当前版本及其本地动作；不会自动触发。")
-            if enabled else "请确认停用此规则并撤销当前版本授权；不会启动任何任务。"
-        )
+        trigger_type = trigger.get("type")
+        if not enabled:
+            self._manual_status = "请确认停用此规则并撤销当前版本授权；不会启动任何任务。"
+        elif trigger_type == "device_event":
+            self._manual_status = (
+                "请确认仅授权此规则当前版本和指定设备事件。设备监测运行期间，符合条件的事件会触发本地动作。"
+            )
+        elif trigger_type == "schedule" and self.schedule_execution_enabled:
+            self._manual_status = (
+                "请明确确认授权此规则及当前本机时区。到达计划时间后将自动执行允许的本地动作。"
+            )
+        else:
+            self._manual_status = "请确认仅授权此规则当前版本及其本地动作；不会自动触发。"
         return token
 
     def cancel_manual_run(self, token: str) -> bool:
@@ -1268,6 +1342,117 @@ class AutomationRuleLabAdapter:
         self._run_details = details
         return deepcopy(details)
 
+    def decline_workspace_confirmation(self, run_id: str) -> bool:
+        """Explicitly decline a V1-created workspace request; never starts a workspace."""
+        if self._closed or self.unresolved:
+            self._manual_status = "存在未决状态；不能处理工作空间请求。"
+            return False
+        run_id = str(run_id)
+        try:
+            before = self._workspace_request_facts(run_id)
+        except Exception:
+            self._manual_unresolved = {"operation": "workspace_request_decline", "run_id": run_id,
+                                       "phase": "prewrite_read"}
+            self._manual_status_code = "unknown"
+            self._manual_status = "待确认计划读取失败；UNKNOWN 锁定，不能提交拒绝或启动请求。"
+            return False
+        if before is None or before["run"]["state"] != "awaiting_confirmation":
+            self._manual_status = "该待确认计划已处理或目标身份无效；没有写入。"
+            return False
+        try:
+            self.service.resolve_workspace_request(run_id, accepted=False)
+        except Exception:
+            try:
+                after = self._workspace_request_facts(run_id)
+            except Exception:
+                after = None
+            if after is None or after != before:
+                self._manual_unresolved = {"operation": "workspace_request_decline", "run_id": run_id,
+                                           "before": before, "phase": "write_result_unknown"}
+                self._manual_status_code = "unknown"
+                self._manual_status = "拒绝请求的提交结果无法确认；UNKNOWN 锁定，仅允许独立只读核验。"
+                return False
+            self._manual_status_code = "request_rejected"
+            self._manual_status = "V1 未提交拒绝；只读事实确认待确认状态未变。没有重复提交。"
+            return False
+        try:
+            after = self._workspace_request_facts(run_id)
+            if (after is None or after["run"]["state"] != "cancelled"
+                    or after["events"][:-1] != before["events"]
+                    or not after["events"] or after["events"][-1]["event_name"] != "workspace_request_declined"
+                    or not after["activity"].get("acknowledged_at_utc")):
+                raise RuntimeError("拒绝后的 V1 事实不完整")
+        except Exception:
+            self._manual_unresolved = {"operation": "workspace_request_decline", "run_id": run_id,
+                                       "before": before, "phase": "write_readback_unknown"}
+            self._manual_status_code = "unknown"
+            self._manual_status = "拒绝记录已提交但回读无法确认；UNKNOWN 锁定。"
+            return False
+        self._manual_status_code = "cancelled"
+        self._manual_status = "已按 V1 记录用户拒绝；没有启动工作空间。"
+        self.refresh_history()
+        return True
+
+    def _workspace_request_facts(self, run_id: str) -> dict[str, Any] | None:
+        with self._readonly_connection() as connection:
+            run_row = connection.execute(
+                "SELECT run_id,rule_id,rule_version,trigger_kind,action_type,action_type_v8,state "
+                "FROM automation_runs WHERE run_id=?", (run_id,),
+            ).fetchone()
+            if run_row is None or str(run_row["action_type_v8"] or "") != "workspace_confirmation":
+                return None
+            if (int(run_row["rule_version"]) < 1
+                    or str(run_row["trigger_kind"]) not in {"manual", "schedule", "device_event"}
+                    or str(run_row["action_type"]) != "workspace_confirmation"):
+                return None
+            activity_row = connection.execute(
+                "SELECT run_id,activity_type,title,content,payload_json,acknowledged_at_utc "
+                "FROM automation_activities WHERE run_id=?", (run_id,),
+            ).fetchone()
+            events = [dict(row) for row in connection.execute(
+                "SELECT previous_state,state,event_name FROM automation_run_events "
+                "WHERE run_id=? ORDER BY event_id", (run_id,),
+            ).fetchall()]
+            if activity_row is None:
+                return None
+            activity = dict(activity_row)
+            try:
+                payload = json.loads(str(activity["payload_json"] or "{}"))
+            except (TypeError, ValueError, json.JSONDecodeError):
+                return None
+            if (not isinstance(payload, dict) or set(payload) != {"workspace_id"}
+                    or not isinstance(payload.get("workspace_id"), str)
+                    or not payload["workspace_id"]):
+                return None
+            workspace_id = payload["workspace_id"]
+            workspace = connection.execute(
+                "SELECT workspace_id,version,enabled FROM workspaces WHERE workspace_id=?",
+                (workspace_id,),
+            ).fetchone()
+            if (not isinstance(workspace, sqlite3.Row) or workspace is None
+                    or payload != {"workspace_id": workspace_id}
+                    or activity["activity_type"] != "workspace_confirmation"):
+                return None
+            state = str(run_row["state"])
+            if state == "awaiting_confirmation" and (
+                    not events or events[-1]["event_name"] != "user_confirmation_requested"
+                    or events[-1]["state"] != "awaiting_confirmation"
+                    or activity["acknowledged_at_utc"] is not None):
+                return None
+            if state == "cancelled" and (
+                    not events or events[-1]["event_name"] != "workspace_request_declined"
+                    or events[-1]["state"] != "cancelled"
+                    or activity["acknowledged_at_utc"] is None):
+                return None
+            if state not in {"awaiting_confirmation", "cancelled"}:
+                return None
+            # V1 stores the immutable target in the action activity, not on the
+            # automation_runs row. Do not join the current rule definition:
+            # it may have changed after this already-created request.
+            definition = {"action": {"type": "workspace_confirmation", "workspace_id": workspace_id}}
+            return {"run": dict(run_row), "events": events, "activity": activity,
+                    "workspace": dict(workspace), "definition": definition}
+
     def confirm_intent(self, token: str) -> bool:
         pending = self._pending
         if pending is None or str(token) != pending["token"]:
@@ -1514,7 +1699,10 @@ class AutomationRuleLabAdapter:
 
     def _allowed_action_types(self) -> set[str]:
         result = {"record_event", "diagnostic_summary"}
-        if self.workflow_link_available:
+        if (self.schedule_mode_enabled and self._draft_trigger_type in {"schedule", "device_event"}
+                and bool(getattr(self, "extended_actions_enabled", False))):
+            result.update({"notification", "workspace_confirmation"})
+        if self.workflow_link_available and self._draft_trigger_type in {"manual", "schedule"}:
             result.add("start_workflow")
         return result
 
@@ -1531,14 +1719,19 @@ class AutomationRuleLabAdapter:
         self._draft_schedule_weekdays = sorted({int(x) for x in days if type(x) is int and 0 <= x <= 6}) or [0]
         self._draft_action_type = str(action.get("type", "record_event"))
         self._draft_action_title = str(action.get("title", "本地记录"))
-        self._draft_action_content = str(action.get("note", ""))
+        self._draft_action_content = str(action.get("note", action.get("message", "")))
+        self._draft_workspace_id = str(action.get("workspace_id", ""))
+        self._draft_device_event = str(trigger.get("event", "severe_anomaly_started"))
         self._draft_workflow_id = str(action.get("workflow_id", ""))
         version = action.get("workflow_version", 0)
         self._draft_workflow_version = int(version) if type(version) is int else 0
 
     def _draft_definition(self) -> dict[str, Any]:
         definition = deepcopy(self._saved_definition)
-        if self.schedule_mode_enabled and self._draft_trigger_type == "schedule":
+        if self.schedule_mode_enabled and self._draft_trigger_type == "device_event" \
+                and bool(getattr(self, "device_event_enabled", False)):
+            definition["trigger"] = {"type": "device_event", "event": self._draft_device_event}
+        elif self.schedule_mode_enabled and self._draft_trigger_type == "schedule":
             if self._draft_schedule_kind == "once":
                 definition["trigger"] = {
                     "type": "schedule", "schedule_kind": "once",
@@ -1560,6 +1753,18 @@ class AutomationRuleLabAdapter:
             }
         elif self._draft_action_type == "diagnostic_summary":
             definition["action"] = {"type": "diagnostic_summary"}
+        elif (self._draft_action_type == "notification" and self._allowed_action_types()
+              and self._draft_trigger_type in {"schedule", "device_event"}):
+            definition["action"] = {
+                "type": "notification", "title": self._draft_action_title,
+                "message": self._draft_action_content,
+            }
+        elif (self._draft_action_type == "workspace_confirmation" and self._allowed_action_types()
+              and self._draft_trigger_type in {"schedule", "device_event"}
+              and self._draft_workspace_id):
+            definition["action"] = {
+                "type": "workspace_confirmation", "workspace_id": self._draft_workspace_id,
+            }
         elif (self._draft_action_type == "start_workflow" and self.workflow_link_available
               and self._draft_workflow_id and self._draft_workflow_version > 0):
             definition["action"] = {
@@ -2055,7 +2260,7 @@ class AutomationRuleLabAdapter:
             if activity is not None:
                 raise RuntimeError("non-executed terminal manual run unexpectedly created activity")
         else:
-            raise RuntimeError("manual run is not in a verifiable terminal state")
+            raise RuntimeError(f"manual run is not in a verifiable terminal state: {state}")
         claimed_decisions = any(item.get("decision") == "claimed" for item in decisions)
         after = self._capture_manual_facts(pending["rule_id"])
         if not self._external_counts_match_request(
@@ -2125,14 +2330,16 @@ class AutomationRuleLabAdapter:
         if len(events) != 1 or events[0].get("event_name") != "run_created" or events[0].get("state") != "queued":
             raise RuntimeError("V1 linked workflow does not have one consistent creation event")
 
-    def workflow_run_for_automation(self, automation_run_id: str, *, allow_approved_resume: bool = False) -> str:
+    def workflow_run_for_automation(self, automation_run_id: str, *, allow_approved_resume: bool = False,
+                                    allow_pending_approval: bool = False) -> str:
         """Return one bound V1 workflow run after independent source readback.
 
         New dispatches must be untouched queued runs. A resume is separately
         admitted only when the latest durable transition is a user approval for
         this exact run and the immutable step snapshot remains intact.
         """
-        if not self.workflow_link_available or self._closed:
+        if (not self.workflow_link_available or self._closed
+                or (allow_approved_resume and allow_pending_approval)):
             return ""
         with self._readonly_connection() as connection:
             connection.execute("BEGIN")
@@ -2207,7 +2414,8 @@ class AutomationRuleLabAdapter:
                     or str(linked["source_rule_id"]) != str(rule["rule_id"])
                     or int(linked["source_rule_version"]) != int(rule["version"])
                     or str(linked["source_rule_run_id"]) != str(automation_run_id)
-                    or str(linked["state"]) != "queued"
+                    or str(linked["state"]) != (
+                        "awaiting_approval" if allow_pending_approval else "queued")
                     or str(activity[0]["activity_type"]) != "record_event"
                     or str(run["result_json"] or "") == ""
                     or result.get("action_type") != "start_workflow"
@@ -2255,12 +2463,37 @@ class AutomationRuleLabAdapter:
                            or str(item["step_id"]) != str(step.get("id"))
                            or str(item["step_type"]) != str(step.get("type"))
                            or json.loads(str(item["step_json"])) != step
-                           or str(item["state"]) not in ({"completed", "pending"} if allow_approved_resume else {"pending"})
+                           or str(item["state"]) not in (
+                               {"completed", "pending", "awaiting_approval"}
+                               if allow_pending_approval else
+                               {"completed", "pending"} if allow_approved_resume else {"pending"})
                            for index, (item, step) in enumerate(zip(steps, expected_steps)))
                     or not events or str(events[0]["event_name"]) != "run_created"
                     or str(events[0]["state"]) != "queued"):
                 return ""
-            if allow_approved_resume:
+            if allow_pending_approval:
+                latest = events[-1] if events else None
+                if (latest is None or str(latest["event_name"]) != "approval_checkpoint_created"
+                        or str(latest["state"]) != "awaiting_approval"):
+                    return ""
+                try:
+                    approval_identity = json.loads(str(latest["details_json"] or "{}"))
+                except (TypeError, ValueError, json.JSONDecodeError):
+                    return ""
+                approval_id = str(approval_identity.get("approval_id", ""))
+                approval = connection.execute(
+                    "SELECT run_id,step_id,workflow_version,plan_version,status,consumed_at_utc "
+                    "FROM workflow_approvals WHERE approval_id=?", (approval_id,),
+                ).fetchone()
+                awaiting_steps = [item for item in steps if str(item["state"]) == "awaiting_approval"]
+                if (not approval_id or approval is None or len(awaiting_steps) != 1
+                        or str(approval["run_id"]) != str(linked["run_id"])
+                        or str(approval["step_id"]) != str(awaiting_steps[0]["step_id"])
+                        or int(approval["workflow_version"]) != int(linked["workflow_version"])
+                        or str(approval["plan_version"]) != str(approval_identity.get("plan_version", ""))
+                        or str(approval["status"]) != "pending" or approval["consumed_at_utc"] is not None):
+                    return ""
+            elif allow_approved_resume:
                 latest = events[-1]
                 if (str(latest["event_name"]) != "approval_approved"
                         or str(latest["state"]) != "queued"

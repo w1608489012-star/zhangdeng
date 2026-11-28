@@ -132,6 +132,10 @@ class PersonalKnowledgeLabAdapter:
             "fileCount": 0, "textBytes": 0, "reason": "正文索引仅在明确授权后可用。",
         }
         self._index_results: list[dict[str, str]] = []
+        # Source-opening authority is kept only for the current result snapshot.
+        # The paths and file identities never cross the QML boundary.
+        self._index_open_targets: dict[str, dict[str, object]] = {}
+        self._index_open_intent: dict[str, object] = {}
         self._index_query = ""
         self._index_view_active = False
         self._index_intent: dict[str, object] = {}
@@ -413,7 +417,7 @@ class PersonalKnowledgeLabAdapter:
         try:
             records = registry.records()
         except BaseException:
-            self._index_results.clear()
+            self._clear_index_results()
             self._index_roots.clear()
             self._index_root_identities.clear()
             self._index_directory_ids.clear()
@@ -447,14 +451,14 @@ class PersonalKnowledgeLabAdapter:
             next_records[key] = dict(record)
         if self._index_selected_alias and self._index_selected_alias not in next_roots:
             self._index_selected_alias = ""
-            self._index_results.clear()
+            self._clear_index_results()
             self._index_query = ""
             self._clear_index_intent()
             self._index_generation += 1
         if (self._index_roots != next_roots or self._index_root_identities != next_identities
                 or self._index_directory_ids != next_directory_ids
                 or self._persistent_index_records != next_records):
-            self._index_results.clear()
+            self._clear_index_results()
             self._index_query = ""
             self._clear_index_intent()
             self._index_generation += 1
@@ -1054,6 +1058,138 @@ class PersonalKnowledgeLabAdapter:
     def index_results(self) -> tuple[dict[str, str], ...]:
         return tuple(dict(row) for row in self._index_results)
 
+    def _clear_index_results(self) -> None:
+        self._index_results.clear()
+        self._index_open_targets.clear()
+        self._index_open_intent.clear()
+
+    def preview_index_source_open(self, result_token: str) -> dict[str, object]:
+        """Prepare one explicit, short-lived source-open confirmation."""
+        self._assert_owner()
+        self._assert_not_busy()
+        self._assert_mutation_allowed()
+        if (not self._persistent_mode or not self._index_view_active
+                or not self._index_status.get("bodyAuthorized") or not result_token):
+            self._status = "当前私人资料结果不可打开；请重新核验目录与正文授权。"
+            return {}
+        target = self._index_open_targets.get(str(result_token))
+        visible = next((row for row in self._index_results
+                        if row.get("sourceToken") == str(result_token)), None)
+        if (target is None or visible is None
+                or str(target.get("alias", "")) != self._index_selected_alias
+                or int(target.get("generation", -1)) != self._index_generation):
+            self._status = "该搜索结果已过期；没有打开原件，请重新搜索。"
+            return {}
+        try:
+            facts = self._index_facts(self._index_selected_alias)
+            if (not facts["search_authorized"] or not facts["body_authorized"]
+                    or facts["auth_version"] != target.get("auth_version")):
+                raise KnowledgeLabError("authorization_changed", "目录或正文授权已变化。")
+            candidate = self._service.validate_source_for_open(
+                int(target["directory_id"]), str(target["source_path"]),
+            )
+            if candidate.suffix.casefold() not in {".txt", ".md", ".csv"}:
+                raise KnowledgeLabError("source_type", "只允许打开已授权索引的 TXT、MD 或 CSV 原件。")
+            token = secrets.token_urlsafe(32)
+            self._index_open_intent = {
+                "token": token,
+                "result_token": str(result_token),
+                "alias": self._index_selected_alias,
+                "directory_id": int(target["directory_id"]),
+                "source_path": str(candidate),
+                "identity": target["identity"],
+                "auth_version": facts["auth_version"],
+                "generation": self._index_generation,
+                "expires_at": time.monotonic() + 90.0,
+            }
+            self._status = "请确认通过 Windows 文件关联打开此条已授权索引原件；可能启动关联应用。"
+            return {
+                "token": token,
+                "fileName": str(visible.get("fileName", "")),
+                "relativePath": str(visible.get("relativePath", "")),
+                "operation": "open_indexed_source",
+                "expiresInSeconds": 90,
+                "warning": "将重新核验目录搜索授权、正文同意及文件身份；不会记录正文。",
+            }
+        except BaseException:
+            self._index_open_intent.clear()
+            self._status = "目录授权、正文同意或源文件身份无法核验；没有打开原件。"
+            return {}
+
+    def cancel_index_source_open(self, token: str) -> bool:
+        self._assert_owner()
+        if token and token == self._index_open_intent.get("token"):
+            self._index_open_intent.clear()
+            self._status = "已取消打开原件；没有调用 Windows 文件关联。"
+            return True
+        return False
+
+    def confirm_index_source_open(self, token: str) -> bool:
+        """Consume one confirmation and delegate the protected handoff to V1."""
+        self._assert_owner()
+        self._assert_not_busy()
+        self._assert_mutation_allowed()
+        intent = self._index_open_intent
+        if not intent or not token or token != intent.get("token"):
+            self._status = "原件打开确认已过期、替换或重复使用；没有打开文件。"
+            return False
+        # Consume before any external handoff so a duplicate click cannot reopen it.
+        consumed = dict(intent)
+        self._index_open_intent.clear()
+        if (time.monotonic() > float(consumed.get("expires_at", 0.0))
+                or not self._index_view_active
+                or str(consumed.get("alias", "")) != self._index_selected_alias
+                or int(consumed.get("generation", -1)) != self._index_generation
+                or not any(row.get("sourceToken") == consumed.get("result_token")
+                           for row in self._index_results)):
+            self._status = "原件打开确认已过期或搜索结果变化；没有打开文件。"
+            return False
+        target = self._index_open_targets.get(str(consumed.get("result_token", "")))
+        if target is None:
+            self._status = "原件打开目标已失效；没有打开文件。"
+            return False
+        handoff_attempted = False
+        try:
+            facts = self._index_facts(str(consumed["alias"]))
+            if (not facts["search_authorized"] or not facts["body_authorized"]
+                    or facts["auth_version"] != consumed.get("auth_version")
+                    or target.get("auth_version") != consumed.get("auth_version")):
+                self._status = "目录搜索授权或正文同意已变化；没有打开原件。"
+                return False
+            candidate = self._service.validate_source_for_open(
+                int(consumed["directory_id"]), str(consumed["source_path"]),
+            )
+            if candidate.suffix.casefold() not in {".txt", ".md", ".csv"}:
+                self._status = "文件类型不属于允许的索引原件；没有打开文件。"
+                return False
+            expected_identity = target["identity"]
+            tasks = self._tasks
+            if tasks is None or not hasattr(tasks, "open_authorized_indexed_text_file"):
+                self._status = "V1 文件关联打开服务不可用；没有打开原件。"
+                return False
+            directory_id = int(consumed["directory_id"])
+            service = self._service
+            handoff_attempted = True
+            tasks.open_authorized_indexed_text_file(
+                directory_id, str(candidate), expected_identity=expected_identity,
+                second_layer_guard=lambda root, checked, recursive, authorization_connection:
+                    service.source_open_guard(
+                        directory_id, root, checked, expected_identity, recursive,
+                        authorization_connection,
+                    ),
+            )
+            self._status = "已向 Windows 请求使用文件关联打开原件；未确认关联应用是否完成加载。"
+            return True
+        except BaseException:
+            # The one-shot token stays consumed. A failed handoff never triggers
+            # an automatic retry and the UI receives no local path or body text.
+            self._status = (
+                "打开请求失败或结果无法确认；未自动重试，请按需重新搜索并检查系统状态。"
+                if handoff_attempted else
+                "授权或文件身份复核失败；没有打开原件，请重新搜索并核验目录状态。"
+            )
+            return False
+
     @property
     def index_confirmation(self) -> dict[str, object]:
         return {
@@ -1128,7 +1264,7 @@ class PersonalKnowledgeLabAdapter:
         if alias != self._index_selected_alias or self._persistent_mode:
             self._clear_index_intent()
             self._index_generation += 1
-            self._index_results.clear()
+            self._clear_index_results()
             self._index_query = ""
         self._index_selected_alias = alias
         if self._index_unresolved:
@@ -1251,7 +1387,7 @@ class PersonalKnowledgeLabAdapter:
                     "reason": "目录搜索权限已登记；读取正文仍需第二次单独授权。",
                 }
             self._settle_index_operation(anchor, {"outcome": "registered", "directoryId": directory_id}, post)
-            self._index_results.clear()
+            self._clear_index_results()
             self._status = "第一层目录搜索权限已登记；正文索引仍关闭，来源文件未读取。"
             return True
         except BaseException:
@@ -1313,7 +1449,7 @@ class PersonalKnowledgeLabAdapter:
                 raise KnowledgeLabError("body_consent", "正文授权回读不一致。")
             self._index_status = self._index_status_value(status)
             self._index_status["reason"] = "正文授权已保存；尚未读取文件正文。请主动开始建立索引。"
-            self._index_results.clear()
+            self._clear_index_results()
             self._settle_index_operation(anchor, {"outcome": "consent_enabled", "directoryId": directory_id}, post)
             self._status = "正文授权已单独记录；尚未启动索引或读取来源文件。"
             return True
@@ -1365,7 +1501,7 @@ class PersonalKnowledgeLabAdapter:
         if active and self._persistent_mode:
             self._refresh_persistent_index_roots()
         if not active:
-            self._index_results.clear()
+            self._clear_index_results()
             self._index_query = ""
             self._index_generation += 1
             if not self._index_unresolved:
@@ -1381,12 +1517,12 @@ class PersonalKnowledgeLabAdapter:
         if not self._require_index_view():
             return False
         if not isinstance(query, str) or len(query) > MAX_QUERY_CHARS:
-            self._index_results.clear()
+            self._clear_index_results()
             self._index_query = ""
             self._status = "本地查询最多 120 个字符；旧结果已清除。"
             return False
         if query != self._index_query:
-            self._index_results.clear()
+            self._clear_index_results()
             self._index_query = query
             self._index_generation += 1
         return True
@@ -1438,7 +1574,7 @@ class PersonalKnowledgeLabAdapter:
         self._assert_owner()
         self._assert_not_busy()
         if not self._require_index_view():
-            self._index_results.clear()
+            self._clear_index_results()
             self._index_query = ""
             return False
         if self._index_unresolved:
@@ -1449,7 +1585,7 @@ class PersonalKnowledgeLabAdapter:
             facts = self._index_facts(alias)
             directory_id = int(facts["directory_id"] or 0)
             if not directory_id or not facts["search_authorized"]:
-                self._index_results.clear()
+                self._clear_index_results()
                 self._index_query = ""
                 cache_rows = int(facts["cache_rows"])
                 self._index_status = {
@@ -1462,7 +1598,7 @@ class PersonalKnowledgeLabAdapter:
                 self._status = "目录搜索授权未开启；正文访问已阻止，缓存事实已单独显示。"
                 return True
             if not facts["body_authorized"]:
-                self._index_results.clear()
+                self._clear_index_results()
                 self._index_query = ""
                 cache_rows = int(facts["cache_rows"])
                 self._index_status = {
@@ -1475,7 +1611,7 @@ class PersonalKnowledgeLabAdapter:
                 self._status = "正文授权不可用；旧命中已清除，未返回任何索引内容。"
                 return True
         except KnowledgeLabError as exc:
-            self._index_results.clear()
+            self._clear_index_results()
             self._index_query = ""
             self._index_status = {
                 "state": "blocked", "bodyAuthorized": False,
@@ -1483,7 +1619,7 @@ class PersonalKnowledgeLabAdapter:
             }
             self._status = exc.public_message
             return False
-        self._index_results.clear()
+        self._clear_index_results()
         self._index_query = ""
         return self._submit_index_job(
             "status", lambda: self._service.index_status(directory_id),
@@ -1560,19 +1696,19 @@ class PersonalKnowledgeLabAdapter:
         self._assert_not_busy()
         self._assert_mutation_allowed()
         if not self._require_index_view():
-            self._index_results.clear()
+            self._clear_index_results()
             self._index_query = ""
             return False
         if not self._require_fresh_index_status():
-            self._index_results.clear()
+            self._clear_index_results()
             self._index_query = ""
             return False
         if not isinstance(query, str) or len(query) > MAX_QUERY_CHARS:
-            self._index_results.clear()
+            self._clear_index_results()
             self._index_query = ""
             self._status = "本地查询最多 120 个字符；没有保存查询词。"
             return False
-        self._index_results.clear()
+        self._clear_index_results()
         if not query.strip():
             self._index_query = ""
             self._status = "请输入查询词；没有读取索引正文。"
@@ -1589,7 +1725,7 @@ class PersonalKnowledgeLabAdapter:
                 if watch is not None:
                     watch.close()
                     watch = None
-                self._index_results.clear()
+                self._clear_index_results()
                 self._index_query = ""
                 self._status = "正文搜索需要第二层独立授权；查询尚未发送给索引服务。"
                 return False
@@ -1603,7 +1739,7 @@ class PersonalKnowledgeLabAdapter:
                     watch.close()
                 except sqlite3.Error:
                     pass
-            self._index_results.clear()
+            self._clear_index_results()
             self._index_query = ""
             # Do not leave a previously true authorization badge visible after
             # the first-layer directory grant or its identity has changed.
@@ -1685,7 +1821,7 @@ class PersonalKnowledgeLabAdapter:
             self._status = "目录身份已变化；未提交正文撤权。"
             return False
         anchor = self._begin_index_operation("revoke_body", alias, facts)
-        self._index_results.clear()
+        self._clear_index_results()
         self._index_query = ""
         self._index_status.update({
             "state": "unknown", "bodyAuthorized": False,
@@ -1754,7 +1890,7 @@ class PersonalKnowledgeLabAdapter:
             self._status = "目录身份已变化；未提交目录撤权。"
             return False
         anchor = self._begin_index_operation("revoke_directory", alias, facts)
-        self._index_results.clear()
+        self._clear_index_results()
         self._index_query = ""
         self._index_status.update({
             "state": "unknown", "bodyAuthorized": False,
@@ -1779,7 +1915,7 @@ class PersonalKnowledgeLabAdapter:
                 raise KnowledgeLabError("directory_permission", "目录搜索授权仍然有效。")
             anchor["permission_after_revoke"] = post_revoke["permission_version"]
             anchor["receipt"] = {"outcome": "permission_revoked", "directoryId": directory_id}
-            self._index_results.clear()
+            self._clear_index_results()
         except BaseException:
             self._retain_index_unknown(
                 anchor, {"outcome": "revoke_write_unverified", "directoryId": directory_id},
@@ -1868,7 +2004,7 @@ class PersonalKnowledgeLabAdapter:
         attempt_id = secrets.token_urlsafe(18)
         attempts.append({"attempt_id": attempt_id, "outcome": "pending", "cache_rows_before": facts["cache_rows"]})
         operation["receipt"] = {"outcome": "cleanup_retry_pending", "attempt_id": attempt_id}
-        self._index_results.clear()
+        self._clear_index_results()
         self._index_query = ""
 
         def retry_cleanup():
@@ -1954,7 +2090,7 @@ class PersonalKnowledgeLabAdapter:
                 + "原操作回执已保留，后续访问保持阻断。"
             ),
         })
-        self._index_results.clear()
+        self._clear_index_results()
         self._index_query = ""
 
     def _try_index_facts(self, alias):
@@ -1993,7 +2129,7 @@ class PersonalKnowledgeLabAdapter:
                             attempt["outcome"] = "worker_raised"
                 self._status = "资料写入线程异常；原操作对象与结果证据已保留，继续阻止读取和切换。"
             else:
-                self._index_results.clear()
+                self._clear_index_results()
                 self._index_status.update({
                     "state": "unknown", "bodyAuthorized": False,
                     "reason": "资料读取或状态查询异常；已隐藏旧结果并阻止正文展示。",
@@ -2008,7 +2144,7 @@ class PersonalKnowledgeLabAdapter:
         if kind == "search":
             if not context_current:
                 self._clear_index_job_watch()
-                self._index_results.clear()
+                self._clear_index_results()
                 self._index_query = ""
                 self._status = "搜索结果已过期或索引页已离开；旧正文已清除。"
                 return False
@@ -2019,7 +2155,7 @@ class PersonalKnowledgeLabAdapter:
                 self._clear_index_job_watch()
                 current = self._try_index_facts(alias)
                 cache_rows = int(current.get("cache_rows", 0)) if isinstance(current, dict) else 0
-                self._index_results.clear()
+                self._clear_index_results()
                 self._index_query = ""
                 self._index_status = {
                     "state": "stale", "bodyAuthorized": False,
@@ -2032,7 +2168,7 @@ class PersonalKnowledgeLabAdapter:
                 current = self._index_facts(alias)
             except KnowledgeLabError as exc:
                 self._clear_index_job_watch()
-                self._index_results.clear()
+                self._clear_index_results()
                 self._index_status.update({
                     "state": "blocked", "bodyAuthorized": False,
                     "reason": exc.public_message,
@@ -2041,7 +2177,7 @@ class PersonalKnowledgeLabAdapter:
                 return False
             if self._watch_changed(self._index_job_watch, self._index_job_watch_version):
                 self._clear_index_job_watch()
-                self._index_results.clear()
+                self._clear_index_results()
                 self._index_query = ""
                 self._index_status = {
                     "state": "stale", "bodyAuthorized": False,
@@ -2053,7 +2189,7 @@ class PersonalKnowledgeLabAdapter:
             if (not current["search_authorized"] or not current["body_authorized"]
                     or current["auth_version"] != auth_version):
                 self._clear_index_job_watch()
-                self._index_results.clear()
+                self._clear_index_results()
                 state = "blocked" if not current["search_authorized"] else "not_authorized"
                 reason = (
                     "目录权限或正文同意已变化；搜索访问已阻止，"
@@ -2068,6 +2204,8 @@ class PersonalKnowledgeLabAdapter:
                 return False
             self._clear_index_job_watch()
             safe_rows = []
+            self._index_open_targets.clear()
+            self._index_open_intent.clear()
             root = self._index_roots.get(alias)
             for hit in result.hits[:MAX_INDEX_RESULTS]:
                 try:
@@ -2076,11 +2214,23 @@ class PersonalKnowledgeLabAdapter:
                     parts = PurePosixPath(relative)
                     if not relative or parts.is_absolute() or ".." in parts.parts:
                         continue
-                    safe_rows.append({
+                    row = {
                         "fileName": str(hit.file_name)[:180],
                         "relativePath": relative[:300],
                         "snippet": str(hit.snippet)[:MAX_INDEX_SNIPPET_CHARS],
-                    })
+                    }
+                    if self._persistent_mode and path.suffix.casefold() in {".txt", ".md", ".csv"}:
+                        source_token = secrets.token_urlsafe(32)
+                        self._index_open_targets[source_token] = {
+                            "alias": alias,
+                            "directory_id": int(hit.directory_id),
+                            "source_path": str(path),
+                            "identity": hit.identity,
+                            "auth_version": auth_version,
+                            "generation": generation,
+                        }
+                        row["sourceToken"] = source_token
+                    safe_rows.append(row)
                 except (OSError, ValueError, TypeError):
                     continue
             self._index_results = safe_rows
@@ -2093,13 +2243,13 @@ class PersonalKnowledgeLabAdapter:
 
         if kind == "status":
             if not context_current or self._index_unresolved:
-                self._index_results.clear()
+                self._clear_index_results()
                 self._index_query = ""
                 return False
             try:
                 current = self._index_facts(alias)
             except BaseException:
-                self._index_results.clear()
+                self._clear_index_results()
                 self._index_query = ""
                 self._index_status.update({
                     "state": "blocked", "bodyAuthorized": False,
@@ -2110,7 +2260,7 @@ class PersonalKnowledgeLabAdapter:
             if (not current["search_authorized"] or not current["body_authorized"]
                     or current["auth_version"] != auth_version):
                 cache_rows = int(current["cache_rows"])
-                self._index_results.clear()
+                self._clear_index_results()
                 self._index_query = ""
                 self._index_status = {
                     "state": "not_authorized", "bodyAuthorized": False,
@@ -2129,7 +2279,7 @@ class PersonalKnowledgeLabAdapter:
             except (AttributeError, TypeError, ValueError):
                 stats_match = False
             if not stats_match:
-                self._index_results.clear()
+                self._clear_index_results()
                 self._index_query = ""
                 self._index_status = {
                     "state": "unknown", "bodyAuthorized": False,
@@ -2239,7 +2389,7 @@ class PersonalKnowledgeLabAdapter:
             }
             self._status = "撤权或缓存清理未能完整核验；访问状态与缓存事实已分开保留。"
             return False
-        self._index_results.clear()
+        self._clear_index_results()
         self._index_status = {
             "state": "not_authorized", "bodyAuthorized": False,
             "fileCount": 0, "textBytes": 0,
@@ -2322,7 +2472,7 @@ class PersonalKnowledgeLabAdapter:
                 self._settle_index_operation(operation, receipt, facts)
                 self._status = "原撤权操作、授权状态及缓存清理回执一致；未决状态已核验。"
                 return True
-        self._index_results.clear()
+        self._clear_index_results()
         self._index_status.update({
             "state": "unknown", "bodyAuthorized": False,
             "fileCount": int(facts["cache_rows"]), "textBytes": 0,
@@ -2622,7 +2772,7 @@ class PersonalKnowledgeLabAdapter:
             if self._index_cancel_event is not None:
                 self._index_cancel_event.set()
             self._index_generation += 1
-            self._index_results.clear()
+            self._clear_index_results()
             self._status = "本地资料操作仍在结束；页面切换已阻止，结果不会覆盖其他选择。"
             return False
         if self.dirty:
@@ -2640,7 +2790,7 @@ class PersonalKnowledgeLabAdapter:
         self._token_to_id.clear()
         self._query = ""
         self._index_generation += 1
-        self._index_results.clear()
+        self._clear_index_results()
         self._index_query = ""
         self._clear_index_intent()
         self._index_view_active = False
@@ -2750,6 +2900,31 @@ class PersonalKnowledgeLabAdapter:
         self._draft = _Draft("", "", (), "")
         self._state = "draft"
         self._status = "新建草稿已打开；确认保存前不会写入。"
+        return True
+
+    def import_clipboard_text_to_draft(self, text: str) -> bool:
+        """Prepare an explicitly imported clipboard snapshot as an unsaved note draft."""
+        self._assert_owner()
+        self._assert_not_busy()
+        if self.unresolved or self._index_unresolved:
+            raise KnowledgeLabError("unresolved", "私人资料操作仍需只读核验；没有替换当前草稿。")
+        if self.dirty:
+            raise KnowledgeLabError("dirty", "当前闪记有未保存修改；请先保存或明确放弃。")
+        if not isinstance(text, str) or not text.strip():
+            raise KnowledgeLabError("invalid", "剪贴板导入仅接受非空纯文本。")
+        try:
+            body_size = len(text.encode("utf-8", errors="strict"))
+        except UnicodeEncodeError:
+            raise KnowledgeLabError("invalid", "剪贴板内容无法安全导入。") from None
+        if body_size > MAX_NOTE_BODY_BYTES:
+            raise KnowledgeLabError("too_large", "剪贴板文本超过闪记正文的 64 KiB 限制。")
+        if not self.new_note():
+            raise KnowledgeLabError("dirty", "当前闪记状态不允许替换；没有导入正文。")
+        self.edit_draft(
+            body=text,
+            source_note="用户从掌灯剪贴板页显式导入；保存前仍为未保存草稿。",
+        )
+        self._status = "剪贴板文本已载入闪记草稿；请检查内容并通过保存预览确认后才会写入。"
         return True
 
     def discard_draft(self) -> bool:
@@ -3506,7 +3681,7 @@ class PersonalKnowledgeLabAdapter:
         # after its Future has been consumed. Release it before the owner
         # closes the shared database and removes a temporary session root.
         self._clear_index_job_watch()
-        self._index_results.clear()
+        self._clear_index_results()
         if self._abandoned_for_close:
             self._unknown_intent = None
             self._uncertain_receipt = None

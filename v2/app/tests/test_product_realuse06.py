@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sys
 import tempfile
@@ -21,6 +22,7 @@ if str(REPOSITORY_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT / "src"))
 
 from domain.file_search import FileSearchAdapter  # noqa: E402
+from domain.file_rename_preview import FileRenamePreviewAdapter, FileRenameRulePreferenceStore  # noqa: E402
 from domain.file_task_history import FileTaskHistoryAdapter  # noqa: E402
 from domain.persistent_file_directories import PersistentFileDirectoryRegistry  # noqa: E402
 from file_search_bridge import FileSearchBridge  # noqa: E402
@@ -336,6 +338,60 @@ def test_history_reads_only_registered_search_facts_without_database_writes(sess
     assert "未包含路径" in session.history.status
 
 
+def test_search_applies_size_and_utc_modified_time_filters_without_source_changes(session):
+    now = datetime.now(timezone.utc)
+    samples = {
+        "small-recent.txt": (b"ab", now.timestamp()),
+        "match-recent.txt": (b"12345", now.timestamp()),
+        "large-recent.txt": (b"1234567890", now.timestamp()),
+        "match-old.txt": (b"abcde", (now - timedelta(days=2)).timestamp()),
+    }
+    for name, (body, modified) in samples.items():
+        path = session.selected_root / name
+        path.write_bytes(body)
+        os.utime(path, (modified, modified))
+    before_files = file_facts(session.selected_root)
+    session.register()
+    session.grant("filesystem.search")
+
+    session.search.update_metadata_filters(
+        "3", "7",
+        (now - timedelta(hours=1)).isoformat(),
+        (now + timedelta(hours=1)).isoformat(),
+    )
+    before_tasks = int(session.store.connection.execute("SELECT count(*) FROM tasks").fetchone()[0])
+    assert session.search.start_search(), session.search.status
+    deadline = time.monotonic() + 10
+    while session.search.busy and time.monotonic() < deadline:
+        session.search.poll()
+        time.sleep(0.005)
+    session.search.poll()
+    assert session.search.lifecycle == "completed", session.search.status
+    assert [row["name"] for row in session.search.results] == ["match-recent.txt"]
+    assert int(session.store.connection.execute("SELECT count(*) FROM tasks").fetchone()[0]) == before_tasks + 1
+    match = session.search.results[0]
+    assert match["organization_suggestion"] == "文本"
+    assert not match["organization_adopted"]
+    before_adoption_tasks = int(session.store.connection.execute("SELECT count(*) FROM tasks").fetchone()[0])
+    assert session.search.accept_organization_suggestion(str(match["organization_key"]), True)
+    assert session.search.results[0]["organization_adopted"]
+    assert "没有移动" in session.search.status
+    assert session.search.accept_organization_suggestion(str(match["organization_key"]), False)
+    assert not session.search.results[0]["organization_adopted"]
+    assert int(session.store.connection.execute("SELECT count(*) FROM tasks").fetchone()[0]) == before_adoption_tasks
+    assert file_facts(session.selected_root) == before_files
+
+    session.search.update_metadata_filters("9", "2", "", "")
+    before_invalid = int(session.store.connection.execute("SELECT count(*) FROM tasks").fetchone()[0])
+    assert not session.search.start_search()
+    assert session.search.lifecycle == "permission_denied"
+    assert int(session.store.connection.execute("SELECT count(*) FROM tasks").fetchone()[0]) == before_invalid
+
+    session.search.update_metadata_filters("", "", "2026-11-28T00:00:00", "")
+    assert not session.search.start_search()
+    assert int(session.store.connection.execute("SELECT count(*) FROM tasks").fetchone()[0]) == before_invalid
+
+
 def test_registered_paths_reject_traversal_reparse_and_v2_data_area(session):
     with pytest.raises((ValueError, OSError)):
         session.registry.register(str(session.core.isolated_root))
@@ -359,13 +415,36 @@ def test_persistent_qml_exposes_registration_consent_and_location_without_rename
     os.environ.setdefault("QT_QUICK_BACKEND", "software")
     from PySide6.QtCore import QObject, QUrl
     from PySide6.QtGui import QGuiApplication
+    from PySide6.QtQuick import QQuickWindow
     from PySide6.QtQml import QQmlComponent, QQmlEngine
 
     app = QGuiApplication.instance() or QGuiApplication(["product-realuse06-offscreen"])
     assert app is not None
+    (session.selected_root / "plan.txt").write_text("synthetic", encoding="utf-8")
+    session.register()
+    session.grant("filesystem.search")
+    session.search_for()
+    assert len(session.search.results) == 1
+    assert session.search.results[0]["organization_key"]
+    preference_store = FileRenameRulePreferenceStore(session.base / "preferences")
+    rename_adapter = FileRenamePreviewAdapter(
+        session.core.tasks, session.store, session.search,
+        isolated_root=session.core.isolated_root,
+        rule_preference_store=preference_store,
+    )
+    assert rename_adapter.set_rule("suffix", "-review", "")
+    rename_adapter.close()
+    rename_adapter = FileRenamePreviewAdapter(
+        session.core.tasks, session.store, session.search,
+        isolated_root=session.core.isolated_root,
+        rule_preference_store=preference_store,
+    )
+    assert rename_adapter.rule_mode == "suffix"
+    assert rename_adapter.rule.value == "-review"
+    assert not rename_adapter.can_generate
     shell = ShellBridge(session_mode="isolated_persistent_app_workspace")
     bridge = FileSearchBridge(session.search, shell)
-    rename = FileRenamePreviewBridge(None, bridge, shell)
+    rename = FileRenamePreviewBridge(rename_adapter, bridge, shell)
     history = FileTaskHistoryBridge(session.history, bridge)
     engine = QQmlEngine()
     context = engine.rootContext()
@@ -376,16 +455,43 @@ def test_persistent_qml_exposes_registration_consent_and_location_without_rename
     page = component.create(context)
     if page is None:
         pytest.fail("FilesPage.qml failed to load: " + "\n".join(item.toString() for item in component.errors()))
+    window = QQuickWindow()
+    window.resize(960, 800)
+    page.setParentItem(window.contentItem())
+    page.setProperty("width", 960)
+    page.setProperty("height", 800)
+    window.show()
+    app.processEvents()
+    scroll = page.findChild(QObject, "fileSearchScrollView")
+    flickable = scroll.property("contentItem") if scroll is not None else None
+    if flickable is not None:
+        flickable.setProperty("contentY", 10000)
+    app.processEvents()
     try:
         assert bridge.persistentMode
-        assert not bridge.renameCapabilityEnabled
+        assert bridge.renameCapabilityEnabled
         assert page.objectName() == "filesPage"
         assert page.findChild(QObject, "fileDirectoryRegisterButton") is not None
         assert page.findChild(QObject, "fileSearchPermissionButton") is not None
+        assert page.findChild(QObject, "fileSearchMinimumSizeInput") is not None
+        assert page.findChild(QObject, "fileSearchMaximumSizeInput") is not None
+        assert page.findChild(QObject, "fileSearchModifiedAfterInput") is not None
+        assert page.findChild(QObject, "fileSearchModifiedBeforeInput") is not None
         assert page.findChild(QObject, "fileDirectoryPicker") is not None
+        assert page.findChild(QObject, "fileRenameRuleGrid") is not None
+        generate = page.findChild(QObject, "fileRenameGenerateButton")
+        assert generate is not None and not bool(generate.property("enabled"))
+        assert "fileOrganizationSuggestion_" in (APP_ROOT / "qml" / "pages" / "FilesPage.qml").read_text(encoding="utf-8")
+        organization_key = str(session.search.results[0]["organization_key"])
+        assert bridge.acceptOrganizationSuggestion(organization_key, True)
+        assert bridge.results[0]["organization_adopted"]
+        assert bridge.acceptOrganizationSuggestion(organization_key, False)
+        assert not bridge.results[0]["organization_adopted"]
     finally:
         history.shutdown()
         rename.shutdown()
         bridge.shutdown()
+        window.close()
+        window.deleteLater()
         page.deleteLater()
         engine.deleteLater()

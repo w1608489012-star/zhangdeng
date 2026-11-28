@@ -312,3 +312,124 @@ def verify_application_task(
             "status": task_status, "authorization_decision": authorization,
             "execution_attempted": attempted, "created_at": str(task["created_at_utc"]),
             "events": [x[2] for x in event_facts], "result_category": ""}
+
+
+def verify_real_application_launch_task(
+    store, task_id: str, target_id: int, canonical_path: str, executable_path: str,
+) -> dict[str, object]:
+    """Independently verify one real V1 app.launch task and its ordered evidence."""
+    try:
+        task, events, audits = _snapshot(store, task_id)
+    except (OSError, sqlite3.Error, ValueError, RuntimeError):
+        return {"verified": False, "reason": "任务一致快照不可读取"}
+    if task is None or len(events) >= _READ_LIMIT or len(audits) >= _READ_LIMIT:
+        return {"verified": False, "reason": "任务记录缺失或超过核验上限"}
+    try:
+        if not (
+            str(task["task_id"]) == task_id
+            and str(task["skill_id"]) == _SKILL
+            and task["target_id"] is not None and int(task["target_id"]) == target_id
+            and str(task["origin"]) == "user"
+            and str(task["target_path"]) == executable_path
+        ):
+            return {"verified": False, "reason": "任务身份或目标路径不一致"}
+        event_rows = [
+            (None if row["previous_status"] is None else str(row["previous_status"]),
+             str(row["status"]), str(row["event_name"]), _details(row["details_json"]))
+            for row in events
+        ]
+        audit_rows = [
+            (str(row["task_id"]), str(row["skill_id"]), str(row["permission"]),
+             int(row["target_id"]) if row["target_id"] is not None else None,
+             str(row["action"]), str(row["decision"]), _details(row["details_json"]))
+            for row in audits
+        ]
+    except (KeyError, TypeError, ValueError):
+        return {"verified": False, "reason": "任务事件或审计结构损坏"}
+    if any(row[3] is None for row in event_rows) or any(row[6] is None for row in audit_rows):
+        return {"verified": False, "reason": "任务事件或审计详情损坏"}
+    common_events = [
+        (None, "pending", "task_created", {"skill_id": _SKILL, "origin": "user", "target_id": target_id}),
+        ("pending", "awaiting_authorization", "preview_created", {"command_id": _SKILL}),
+    ]
+    if len(event_rows) < 2 or any(
+        (got[0], got[1], got[2]) != (expected[0], expected[1], expected[2])
+        or any(got[3].get(key) != value for key, value in expected[3].items())
+        for got, expected in zip(event_rows[:2], common_events)
+    ):
+        return {"verified": False, "reason": "V1 任务起始事件链不一致"}
+    common_audits = [
+        ("preflight", "awaiting_user_confirmation"),
+        ("user_confirmation", "approved"),
+        ("execution_gate", "approved"),
+    ]
+    if len(audit_rows) != 3 or any(
+        row[0] != task_id or row[1] != _SKILL or row[2] != _PERMISSION
+        or row[3] != target_id or (row[4], row[5]) != expected
+        or row[6].get("canonical_path") != canonical_path
+        for row, expected in zip(audit_rows, common_audits)
+    ):
+        return {"verified": False, "reason": "V1 权限审计链不一致"}
+    if len(event_rows) < 3 or (
+        event_rows[2][0], event_rows[2][1], event_rows[2][2]
+    ) != ("awaiting_authorization", "pending", "execution_approved_waiting"):
+        return {"verified": False, "reason": "V1 本次确认事件缺失"}
+    if (event_rows[2][3].get("target_path") != executable_path
+            or str(task["authorization_decision"]) != "approved"):
+        return {"verified": False, "reason": "V1 确认目标或权限状态不一致"}
+    if len(event_rows) == 3 and str(task["status"]) == "pending":
+        return {"verified": True, "state": "pending", "label": "等待 V1 执行准入",
+                "execution_attempted": False, "process_created": False, "process_id": None,
+                "process_active": False}
+    claimed = ("pending", "running", "execution_attempt_claimed")
+    if len(event_rows) < 4 or event_rows[3][:3] != claimed or event_rows[3][3].get("target_id") != target_id:
+        return {"verified": False, "reason": "V1 一次性执行门事实缺失"}
+    if task["execution_attempted_at_utc"] is None:
+        return {"verified": False, "reason": "执行门事件与 V1 消费标记不一致"}
+    if len(event_rows) == 4 and str(task["status"]) == "running":
+        return {"verified": True, "state": "running", "label": "V1 执行中；结果尚未落盘",
+                "execution_attempted": True, "process_created": None, "process_id": None,
+                "process_active": None}
+    if len(event_rows) != 5:
+        return {"verified": False, "reason": "V1 终止事件数量不一致"}
+    terminal = event_rows[-1]
+    result = _details(task["result_json"])
+    if result is None:
+        return {"verified": False, "reason": "V1 终止任务缺少结构化结果"}
+    event_name = terminal[2]
+    status = str(task["status"])
+    if event_name == "launch_outcome_unknown" and status == "failed":
+        if (terminal[:3] != ("running", "failed", "launch_outcome_unknown")
+                or result.get("launch_request") != "unknown"
+                or result.get("outcome") != "unknown_needs_review"):
+            return {"verified": False, "reason": "UNKNOWN 事件与结果事实不一致"}
+        return {"verified": True, "state": "unknown", "label": "UNKNOWN：需只读核查，不会重试",
+                "execution_attempted": True, "process_created": None, "process_id": None,
+                "process_active": None}
+    if status == "completed" and event_name == "launch_request_completed":
+        pid = result.get("process_id")
+        if (terminal[:3] != ("running", "completed", "launch_request_completed")
+                or result.get("launch_request") != "submitted"
+                or result.get("process_confirmed_running") is not True
+                or type(pid) is not int or pid <= 0):
+            return {"verified": False, "reason": "已完成状态与进程创建结果不一致"}
+        return {"verified": True, "state": "completed", "label": "已核验创建进程",
+                "execution_attempted": True, "process_created": True, "process_id": pid,
+                "process_active": None, "exit_code": result.get("exit_code")}
+    if status == "failed" and event_name == "launch_not_confirmed":
+        pid = result.get("process_id")
+        if terminal[:3] != ("running", "failed", "launch_not_confirmed"):
+            return {"verified": False, "reason": "启动失败事件链不一致"}
+        if result.get("launch_request") == "not_submitted" and result.get("process_confirmed_running") is False:
+            if pid is not None:
+                return {"verified": False, "reason": "未提交启动却出现进程身份"}
+            return {"verified": True, "state": "failed", "label": "V1 已核验未提交启动",
+                    "execution_attempted": True, "process_created": False, "process_id": None,
+                    "process_active": False}
+        if (result.get("launch_request") == "submitted"
+                and result.get("process_confirmed_running") is False
+                and type(pid) is int and pid > 0):
+            return {"verified": True, "state": "failed", "label": "进程已创建但未确认仍在运行",
+                    "execution_attempted": True, "process_created": True, "process_id": pid,
+                    "process_active": None, "exit_code": result.get("exit_code")}
+    return {"verified": False, "reason": "V1 任务、事件、权限或执行结果事实矛盾"}

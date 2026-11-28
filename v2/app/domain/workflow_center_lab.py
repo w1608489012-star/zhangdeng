@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import secrets
+import sqlite3
 import time
 from pathlib import Path
 from typing import Any
@@ -19,6 +20,8 @@ class WorkflowCenterLabAdapter:
         "device_status": "设备状态摘要",
         "diagnostic_summary": "本地诊断摘要",
         "execution_summary": "执行记录摘要",
+        "notification": "本地提醒记录（不发送系统通知）",
+        "record_event": "本地事件记录",
     }
     CROSS_MODULE_STEP_TYPES = {
         "workspace_check": "核对工作空间",
@@ -87,6 +90,7 @@ class WorkflowCenterLabAdapter:
         self._selected_run: dict[str, Any] | None = None
         self._selected_run_events: list[dict[str, Any]] = []
         self._run_history: list[dict[str, Any]] = []
+        self._automation_recovery_status = "自动化来源恢复状态尚未核验。"
         self._status = "隔离工作流配置已连接；新配置默认停用且未经授权。"
         self._list_error = False
         self._closed = False
@@ -292,6 +296,114 @@ class WorkflowCenterLabAdapter:
         return copy.deepcopy(self._run_history)
 
     @property
+    def automation_recovery_status(self) -> str:
+        return self._automation_recovery_status
+
+    def verify_automation_recovery(self, run_id: str, source_adapter) -> dict[str, Any] | None:
+        """Read-only validation for a queued linked run; never auto-dispatches."""
+        if (not self.automation_source_enabled or source_adapter is None or self._closed
+                or not getattr(source_adapter, "workflow_link_available", False)):
+            return None
+        connection = None
+        try:
+            path = Path(self.database_path).resolve(strict=True)
+            connection = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=0.5)
+            connection.row_factory = sqlite3.Row
+            connection.execute("BEGIN")
+            row = connection.execute(
+                "SELECT run_id,workflow_id,workflow_name,workflow_version,source_kind,source_id,state "
+                "FROM workflow_runs WHERE run_id=?", (str(run_id),),
+            ).fetchone()
+            if (row is None or str(row["source_kind"]) != "automation"
+                    or str(row["state"]) != "queued"):
+                return None
+            events = connection.execute(
+                "SELECT event_name,state FROM workflow_events WHERE run_id=? ORDER BY rowid",
+                (str(run_id),),
+            ).fetchall()
+            names = [str(item["event_name"]) for item in events]
+            if names == ["run_created"]:
+                recovery_kind = "queued_request"
+                allow_approved_resume = False
+            elif (names and names[0] == "run_created" and names[-1] == "approval_approved"
+                  and any(str(item["event_name"]) == "approval_checkpoint_created"
+                          and str(item["state"]) == "awaiting_approval" for item in events)):
+                recovery_kind = "approved_resume"
+                allow_approved_resume = True
+            else:
+                return None
+            source_run_id = str(row["source_id"])
+            verified_id = source_adapter.workflow_run_for_automation(
+                source_run_id, allow_approved_resume=allow_approved_resume,
+            )
+            if verified_id != str(row["run_id"]):
+                return None
+            steps = connection.execute(
+                "SELECT state FROM workflow_run_steps WHERE run_id=? ORDER BY step_order",
+                (str(run_id),),
+            ).fetchall()
+            step_states = [str(item["state"]) for item in steps]
+            if recovery_kind == "queued_request" and (not steps or any(state != "pending" for state in step_states)):
+                return None
+            if recovery_kind == "approved_resume" and any(
+                    state not in {"pending", "completed"} for state in step_states):
+                return None
+            return {
+                "run_id": str(row["run_id"]), "workflow_id": str(row["workflow_id"]),
+                "workflow_name": str(row["workflow_name"]),
+                "workflow_version": int(row["workflow_version"]),
+                "state": "queued", "recovery_kind": recovery_kind,
+                "label": ("待显式继续的自动化工作流请求" if recovery_kind == "queued_request"
+                          else "已持久批准、待显式继续的工作流步骤"),
+            }
+        except Exception:
+            return None
+        finally:
+            if connection is not None:
+                try:
+                    connection.rollback()
+                finally:
+                    connection.close()
+
+    def automation_recovery_candidates(self, source_adapter) -> list[dict[str, Any]]:
+        if (not self.automation_source_enabled or source_adapter is None
+                or not getattr(source_adapter, "workflow_link_available", False) or self._closed):
+            self._automation_recovery_status = "当前会话未接入自动化来源；没有恢复候选。"
+            return []
+        connection = None
+        try:
+            path = Path(self.database_path).resolve(strict=True)
+            connection = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=0.5)
+            connection.row_factory = sqlite3.Row
+            connection.execute("BEGIN")
+            rows = connection.execute(
+                "SELECT run_id FROM workflow_runs WHERE source_kind='automation' AND state='queued' "
+                "ORDER BY rowid DESC LIMIT 33"
+            ).fetchall()
+            if len(rows) > 32:
+                self._automation_recovery_status = "自动化恢复候选超过安全核验上限；未展示或继续任何运行。"
+                return []
+            items = []
+            for row in rows:
+                candidate = self.verify_automation_recovery(str(row["run_id"]), source_adapter)
+                if candidate is not None:
+                    items.append(candidate)
+            self._automation_recovery_status = (
+                "已通过只读事实核验自动化来源和审批状态；恢复仍需逐项明确选择。"
+                if items else "没有可安全恢复的自动化工作流运行。"
+            )
+            return items
+        except Exception:
+            self._automation_recovery_status = "自动化恢复状态读取失败；不能据此认定没有待处理运行。"
+            return []
+        finally:
+            if connection is not None:
+                try:
+                    connection.rollback()
+                finally:
+                    connection.close()
+
+    @property
     def can_resume_approved_run(self) -> bool:
         if (not self.cross_module_enabled or not self._launcher_factory or self._runner_busy
                 or self.unresolved or not self._current_run_id):
@@ -317,9 +429,49 @@ class WorkflowCenterLabAdapter:
 
     def _has_unresolved_run(self) -> bool:
         try:
-            return bool(self.store.connection.execute(
-                "SELECT 1 FROM workflow_runs WHERE state IN ('unknown','needs_review') LIMIT 1"
-            ).fetchone())
+            if self.store.connection.execute(
+                    "SELECT 1 FROM workflow_runs WHERE state='unknown' LIMIT 1").fetchone():
+                return True
+            runs = self.store.connection.execute(
+                "SELECT run_id,workflow_version,failure_reason FROM workflow_runs "
+                "WHERE state='needs_review' ORDER BY started_at_utc,run_id LIMIT 51"
+            ).fetchall()
+            # Refuse an unbounded recovery scan. Non-expiry review states stay
+            # blocking; only an expired approval whose child plan is already
+            # independently proven cancelled is a known terminal outcome.
+            if len(runs) > 50:
+                return True
+            for run in runs:
+                if str(run["failure_reason"] or "") != "approval_expired":
+                    return True
+                approvals = self.store.connection.execute(
+                    "SELECT approval_id,step_id,workflow_version,plan_version,target_json "
+                    "FROM workflow_approvals WHERE run_id=? AND status='expired' "
+                    "AND decision_reason='approval_expired' ORDER BY approval_id LIMIT 2",
+                    (str(run["run_id"]),),
+                ).fetchall()
+                if len(approvals) != 1:
+                    return True
+                approval = approvals[0]
+                target = json.loads(str(approval["target_json"]))
+                if not isinstance(target, dict):
+                    return True
+                pending = {
+                    "approval_id": str(approval["approval_id"]),
+                    "run_id": str(run["run_id"]),
+                    "step_id": str(approval["step_id"]),
+                    "workflow_version": int(approval["workflow_version"]),
+                    "plan_version": str(approval["plan_version"]),
+                    "workspace_id": str(target.get("workspace_id", "")),
+                    "workspace_version": int(target.get("workspace_version", -1)),
+                    "workspace_run_id": str(target.get("preview_run_id", "")),
+                    "workspace_task_id": str(target.get("preview_task_id", "")),
+                }
+                if (not pending["workspace_id"] or pending["workspace_version"] < 1
+                        or not pending["workspace_run_id"] or not pending["workspace_task_id"]
+                        or not self._review_expired_approval_cleanup(pending, independent=True)):
+                    return True
+            return False
         except Exception:
             return True
 
@@ -434,9 +586,22 @@ class WorkflowCenterLabAdapter:
             "step_count": len(steps),
             "category": category,
             "category_label": {"local": "本地摘要", "workspace": "工作空间审批", "combined": "跨模块"}[category],
-            "supported": all(isinstance(step, dict) and step.get("type") in self.allowed_step_types
-                             and set(step) == {"id", "type"} for step in steps),
+            "supported": self._definition_is_supported(definition),
         }
+
+    def _definition_is_supported(self, definition: Any) -> bool:
+        if not isinstance(definition, dict):
+            return False
+        steps = definition.get("steps")
+        if not isinstance(steps, list) or any(
+                not isinstance(step, dict) or step.get("type") not in self.allowed_step_types
+                for step in steps):
+            return False
+        try:
+            from super_brain.workflow import validate_definition
+            return validate_definition(definition, self.store) == definition
+        except Exception:
+            return False
 
     def refresh(self) -> bool:
         if self._closed:
@@ -571,7 +736,27 @@ class WorkflowCenterLabAdapter:
         number = 1
         while f"step_{number:02d}" in used:
             number += 1
-        self._draft_steps.append({"id": f"step_{number:02d}", "type": step_type})
+        step = {"id": f"step_{number:02d}", "type": step_type}
+        if step_type in {"notification", "record_event"}:
+            step["title"] = "本地提醒" if step_type == "notification" else "本地事件"
+            step["message" if step_type == "notification" else "note"] = "请编辑此本地记录内容。"
+        self._draft_steps.append(step)
+        return True
+
+    def set_draft_step_field(self, index: int, field: str, value: str) -> bool:
+        if not 0 <= int(index) < len(self._draft_steps):
+            return False
+        step = self._draft_steps[int(index)]
+        allowed = {
+            "notification": {"title": 100, "message": 1000},
+            "record_event": {"title": 100, "note": 1000},
+        }.get(str(step.get("type")), {})
+        limit = allowed.get(str(field))
+        if limit is None or not isinstance(value, str) or len(value) > limit or "\x00" in value:
+            self._status = "本地记录字段无效或超过长度限制；草稿保持不变。"
+            return False
+        step[str(field)] = value
+        self._status = "本地工作流步骤草稿已更新；尚未保存或执行。"
         return True
 
     def add_workspace_flow(self, workspace_id: str, prompt: str) -> bool:
@@ -642,6 +827,55 @@ class WorkflowCenterLabAdapter:
         if not isinstance(steps, list) or len(steps) > self.MAX_STEPS:
             return False
         self._draft_steps = copy.deepcopy(steps)
+        return True
+
+    @property
+    def can_load_offline_example(self) -> bool:
+        initial_steps = [
+            {"id": "step_01", "type": "device_status"},
+            {"id": "step_02", "type": "diagnostic_summary"},
+        ]
+        return bool(
+            not self._closed and not self.unresolved and self._pending is None
+            and self._selected is None and not self._selected_id and self._draft_baseline is None
+            and not self._draft_name and not self._draft_description
+            and self._draft_steps in ([], initial_steps)
+        )
+
+    def load_offline_example(self, example_id: str) -> bool:
+        """Load a V1-authored offline example into a clean new draft only."""
+        if not self.can_load_offline_example:
+            self._status = "先新建空白工作流草稿；已有选择、输入或未决操作均不会被示例覆盖。"
+            return False
+        factories = {
+            "device_health": "device_health_example",
+            "local_health_followup": "local_health_followup_example",
+        }
+        factory_name = factories.get(str(example_id))
+        if factory_name is None:
+            self._status = "此离线示例不存在或未获准；草稿保持不变。"
+            return False
+        try:
+            from super_brain import workflow_examples
+            from super_brain.workflow import validate_definition
+
+            name, description, definition = getattr(workflow_examples, factory_name)()
+            validated = validate_definition(definition, self.store)
+            steps = copy.deepcopy(validated["steps"])
+        except Exception as exc:
+            self._status = "V1 离线示例校验失败。示例未载入，草稿保持不变。"
+            return False
+        if not (self.MIN_STEPS <= len(steps) <= self.MAX_STEPS):
+            self._status = "V1 离线示例步骤数不符合工作流限制；草稿保持不变。"
+            return False
+        self._selected = None
+        self._selected_id = ""
+        self._selected_version = 0
+        self._draft_name = str(name)
+        self._draft_description = str(description)
+        self._draft_steps = steps
+        self._draft_baseline = None
+        self._status = "V1 离线示例已载入新草稿；保存仍需预览和明确确认，配置保持停用且未经授权。"
         return True
 
     def cancel_draft(self) -> bool:
@@ -1413,6 +1647,15 @@ class WorkflowCenterLabAdapter:
         pending = self._execution_unresolved
         if pending is None:
             return True
+        if pending.get("phase") == "expired_approval_cleanup":
+            if not self._review_expired_approval_cleanup(pending, independent=True):
+                self._status = "过期审批对应的工作空间预览尚未由独立 SQLite 事实证明已取消；UNKNOWN 与关闭保护继续保留。"
+                return False
+            self._execution_unresolved = None
+            self._current_run_id = str(pending["run_id"])
+            self.refresh_runs()
+            self._status = "已只读核实过期审批及其未启动工作空间预览均已安全终止；未执行或重放目标。"
+            return True
         if pending.get("phase") == "approval_readback":
             if not self._review_approval_decision(pending, independent=True):
                 self._status = "审批只读回读仍不能唯一证明结果；UNKNOWN 与关闭保护继续保留。"
@@ -1501,6 +1744,10 @@ class WorkflowCenterLabAdapter:
             return False
         try:
             rows = self._service.pending_approvals()
+            if not self._reconcile_expired_approval_previews():
+                self._pending_approval_snapshot = None
+                self._pending_approval_status = self._status
+                return False
             if len(rows) > 1:
                 self._pending_approval_snapshot = None
                 self._pending_approval_status = "待审批记录超过安全处理上限；没有展示或处理审批。"
@@ -1578,6 +1825,159 @@ class WorkflowCenterLabAdapter:
         except Exception:
             self._pending_approval_snapshot = None
             self._pending_approval_status = "待审批信息读取失败；状态未知，不能显示为空或继续审批。"
+            return False
+
+    def _reconcile_expired_approval_previews(self) -> bool:
+        """Cancel only the exact V1 workspace preview owned by an expired approval.
+
+        V1 durably expires the workflow approval, but that workflow does not own
+        the child workspace preview lifecycle.  Reconcile the child using the
+        immutable approval target, and require a separate connection readback.
+        """
+        rows = self.store.connection.execute(
+            """SELECT approval_id, run_id, step_id, workflow_version, plan_version, target_json
+                 FROM workflow_approvals
+                WHERE status='expired' AND decision_reason='approval_expired'
+                ORDER BY decided_at_utc, approval_id LIMIT 50"""
+        ).fetchall()
+        for row in rows:
+            approval_id, run_id = str(row["approval_id"]), str(row["run_id"])
+            try:
+                target = json.loads(str(row["target_json"]))
+                if not isinstance(target, dict):
+                    raise ValueError("approval target is not an object")
+                workspace_id = str(target.get("workspace_id", ""))
+                workspace_run_id = str(target.get("preview_run_id", ""))
+                workspace_task_id = str(target.get("preview_task_id", ""))
+                workspace_version = int(target.get("workspace_version", -1))
+                if not all((workspace_id, workspace_run_id, workspace_task_id)) or workspace_version < 1:
+                    raise ValueError("approval target identity is incomplete")
+                run = self._service.run(run_id)
+                step = next((item for item in (run or {}).get("steps", [])
+                             if str(item.get("step_id")) == str(row["step_id"])), None)
+                expiry_events = [event for event in self._service.events(run_id)
+                                 if str(event.get("event_name")) == "approval_expired"
+                                 and str(event.get("details_json", ""))]
+                if (run is None or run.get("state") != "needs_review"
+                        or int(run.get("workflow_version", -1)) != int(row["workflow_version"])
+                        or run.get("failure_reason") != "approval_expired"
+                        or step is None or step.get("step_type") != "approval"
+                        or step.get("state") != "needs_review"
+                        or str(step.get("step", {}).get("workspace_id", "")) != workspace_id
+                        or len(expiry_events) != 1):
+                    raise ValueError("expired approval facts do not match the run snapshot")
+                details = json.loads(str(expiry_events[0]["details_json"]))
+                if (str(expiry_events[0].get("step_id", "")) != str(row["step_id"])
+                        or details.get("approval_id") != approval_id):
+                    raise ValueError("approval expiry event identity does not match")
+                child_row = self.store.workspace_run(workspace_run_id)
+                task_row = self.store.get_task(workspace_task_id)
+                child = dict(child_row) if child_row is not None else None
+                task = dict(task_row) if task_row is not None else None
+                if (child is None or task is None
+                        or str(child.get("run_id", "")) != workspace_run_id
+                        or str(child.get("task_id", "")) != workspace_task_id
+                        or str(child.get("workspace_id", "")) != workspace_id
+                        or int(child.get("workspace_version", -1)) != workspace_version
+                        or str(task.get("task_id", "")) != workspace_task_id):
+                    raise ValueError("child workspace preview identity does not match approval")
+                if str(child.get("state", "")) in {"awaiting_authorization", "pending"}:
+                    if str(task.get("status", "")) not in {"awaiting_authorization", "pending"}:
+                        raise ValueError("workspace preview task is not safely cancellable")
+                    from super_brain.automation import WorkspaceService
+                    # V1's cancel contract returns None. Its return value is not
+                    # a success/failure signal; prove the outcome through the
+                    # independent SQLite readback below instead.
+                    WorkspaceService(self.tasks).cancel(workspace_run_id)
+                elif str(child.get("state", "")) != "cancelled" or str(task.get("status", "")) != "cancelled":
+                    raise ValueError("workspace preview is no longer an unstarted cancellable plan")
+                pending = {
+                    "phase": "expired_approval_cleanup", "approval_id": approval_id,
+                    "run_id": run_id, "step_id": str(row["step_id"]),
+                    "workflow_version": int(row["workflow_version"]),
+                    "plan_version": str(row["plan_version"]),
+                    "workspace_id": workspace_id, "workspace_version": workspace_version,
+                    "workspace_run_id": workspace_run_id, "workspace_task_id": workspace_task_id,
+                }
+                if not self._review_expired_approval_cleanup(pending, independent=True):
+                    self._execution_unresolved = pending
+                    self._status = "审批已过期，但对应工作空间预览的取消结果未能独立核实；UNKNOWN 与关闭保护继续保留。"
+                    return False
+            except Exception as exc:
+                self._execution_unresolved = {
+                    "phase": "expired_approval_cleanup", "approval_id": approval_id,
+                    "run_id": run_id, "step_id": str(row["step_id"]),
+                    "workflow_version": int(row["workflow_version"]),
+                    "plan_version": str(row["plan_version"]),
+                }
+                self._status = ("审批已过期，但其目标身份或取消结果无法安全核验（"
+                                + type(exc).__name__ + "）；UNKNOWN 与关闭保护继续保留。")
+                return False
+        return self._execution_unresolved is None or self._execution_unresolved.get("phase") != "expired_approval_cleanup"
+
+    def _review_expired_approval_cleanup(self, pending: dict[str, Any], *, independent: bool) -> bool:
+        try:
+            if independent:
+                from super_brain.storage import LocalStore
+                store = LocalStore(self.database_path)
+            else:
+                store = self.store
+            try:
+                approval = store.connection.execute(
+                    "SELECT status,decision_reason,run_id,step_id,workflow_version,plan_version,target_json "
+                    "FROM workflow_approvals WHERE approval_id=?", (pending["approval_id"],),
+                ).fetchone()
+                run = store.connection.execute(
+                    "SELECT state,workflow_version,failure_reason FROM workflow_runs WHERE run_id=?",
+                    (pending["run_id"],),
+                ).fetchone()
+                step = store.connection.execute(
+                    "SELECT step_type,state,step_json FROM workflow_run_steps WHERE run_id=? AND step_id=?",
+                    (pending["run_id"], pending["step_id"]),
+                ).fetchone()
+                events = store.connection.execute(
+                    "SELECT step_id,event_name,details_json FROM workflow_events WHERE run_id=? ORDER BY event_id",
+                    (pending["run_id"],),
+                ).fetchall()
+                child = store.workspace_run(pending.get("workspace_run_id", ""))
+                task = store.get_task(pending.get("workspace_task_id", ""))
+                if (approval is None or run is None or step is None or child is None or task is None
+                        or approval["status"] != "expired"
+                        or approval["decision_reason"] != "approval_expired"
+                        or str(approval["run_id"]) != str(pending["run_id"])
+                        or str(approval["step_id"]) != str(pending["step_id"])
+                        or int(approval["workflow_version"]) != int(pending["workflow_version"])
+                        or str(approval["plan_version"]) != str(pending["plan_version"])
+                        or int(run["workflow_version"]) != int(pending["workflow_version"])
+                        or run["state"] != "needs_review" or run["failure_reason"] != "approval_expired"
+                        or step["step_type"] != "approval" or step["state"] != "needs_review"
+                        or str(child["run_id"]) != str(pending["workspace_run_id"])
+                        or str(child["task_id"]) != str(pending["workspace_task_id"])
+                        or str(child["workspace_id"]) != str(pending["workspace_id"])
+                        or int(child["workspace_version"]) != int(pending["workspace_version"])
+                        or child["state"] != "cancelled" or task["status"] != "cancelled"):
+                    return False
+                step_data = json.loads(str(step["step_json"]))
+                target = json.loads(str(approval["target_json"]))
+                if (step_data.get("workspace_id") != pending["workspace_id"]
+                        or target.get("workspace_id") != pending["workspace_id"]
+                        or target.get("preview_run_id") != pending["workspace_run_id"]
+                        or target.get("preview_task_id") != pending["workspace_task_id"]
+                        or int(target.get("workspace_version", -1)) != int(pending["workspace_version"])):
+                    return False
+                expiry_events = []
+                for event in events:
+                    if str(event["event_name"]) != "approval_expired":
+                        continue
+                    details = json.loads(str(event["details_json"]))
+                    if (str(event["step_id"]) == str(pending["step_id"])
+                            and details.get("approval_id") == str(pending["approval_id"])):
+                        expiry_events.append(event)
+                return len(expiry_events) == 1
+            finally:
+                if independent:
+                    store.close()
+        except Exception:
             return False
 
     def decide_approval(self, approval_id: str, run_id: str, plan_version: str,

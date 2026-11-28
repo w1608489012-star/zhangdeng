@@ -70,6 +70,8 @@ class DeviceMonitorSession:
         self.closed = False
         self.sample_count = 0
         self.last_sample = None
+        self.previous_sample = None
+        self.last_transition = None
         self.last_sample_duration_ms = 0.0
         self._last_append_receipt: tuple[int, str, str, int] | None = None
 
@@ -82,7 +84,9 @@ class DeviceMonitorSession:
         result = self.monitor.tick()
         if result is None:
             return None
-        sample, _transition = result
+        sample, transition = result
+        self.previous_sample = self.last_sample
+        self.last_transition = transition
         self.sample_count += 1
         self.last_sample = sample
         return sample

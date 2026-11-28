@@ -10,6 +10,7 @@ Item {
     objectName: "workspaceCorePage"
     property string historyWorkspaceId: ""
     property string executionConfirmToken: ""
+    property bool pendingWorkspaceEnabled: true
     property var executionLab: (typeof workspaceExecution !== "undefined" && workspaceExecution !== null)
         ? workspaceExecution
         : ({ enabled: false, state: "disabled", status: "当前模式没有工作空间启动能力。",
@@ -47,6 +48,15 @@ Item {
         if (targetType === "application") return "应用"
         if (targetType === "directory") return "文件夹"
         return "未识别目标"
+    }
+
+    function draftHasDirectory(directoryId) {
+        for (let i = 0; i < workspaceCore.draftItems.length; ++i) {
+            const item = workspaceCore.draftItems[i]
+            if (item.target_type === "directory" && Number(item.target_id) === Number(directoryId))
+                return true
+        }
+        return false
     }
 
     function safeStatus(value) {
@@ -203,6 +213,62 @@ Item {
                     title: "选择工作空间"
                     subtitle: workspaceCore.workspaces.length + " 个空间；按编号区分同名空间。"
 
+                    Flow {
+                        objectName: "workspaceManagementActions"
+                        Layout.fillWidth: true
+                        spacing: 6
+                        Button {
+                            objectName: "createWorkspace"
+                            text: "新建"
+                            enabled: workspaceCore.canManageWorkspaces
+                            onClicked: {
+                                workspaceManagementDialog.isCopy = false
+                                workspaceManagementDialog.open()
+                            }
+                        }
+                        Button {
+                            objectName: "copyWorkspace"
+                            text: "复制"
+                            enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
+                            onClicked: {
+                                workspaceManagementDialog.isCopy = true
+                                workspaceManagementDialog.nameText = workspaceCore.savedName + "（副本）"
+                                workspaceManagementDialog.descriptionText = workspaceCore.savedDescription
+                                workspaceManagementDialog.open()
+                            }
+                        }
+                        Button {
+                            objectName: "toggleWorkspaceEnabled"
+                            text: workspaceCore.selectedEnabled ? "停用" : "启用"
+                            enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
+                            onClicked: {
+                                root.pendingWorkspaceEnabled = !workspaceCore.selectedEnabled
+                                workspaceEnabledDialog.open()
+                            }
+                        }
+                        Button {
+                            objectName: "deleteWorkspace"
+                            text: "删除"
+                            enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
+                            onClicked: deleteWorkspaceDialog.open()
+                        }
+                    }
+
+                    StatusNotice {
+                        objectName: "workspaceManagementUnknownNotice"
+                        visible: workspaceCore.managementUnresolved
+                        Layout.fillWidth: true
+                        warning: true
+                        text: "工作空间管理结果未知；暂停新建、复制、启停和删除。请先执行只读核验。"
+                    }
+
+                    Button {
+                        objectName: "recheckWorkspaceManagement"
+                        visible: workspaceCore.managementUnresolved
+                        text: "只读核验管理结果"
+                        onClicked: workspaceCore.recheckWorkspaceManagement()
+                    }
+
                     Repeater {
                         model: workspaceCore.workspaces
                         delegate: Button {
@@ -223,7 +289,8 @@ Item {
                                     Layout.fillWidth: true
                                 }
                                 Label {
-                                    text: "v" + modelData.version + " · 编号 " + String(modelData.workspace_id).slice(0, 8)
+                                    text: "v" + modelData.version + " · " + (modelData.enabled ? "启用" : "停用")
+                                        + " · 编号 " + String(modelData.workspace_id).slice(0, 8)
                                     color: Theme.Palette.dataSecondary
                                     font.pixelSize: 10
                                     elide: Text.ElideMiddle
@@ -335,30 +402,54 @@ Item {
                                         verticalAlignment: Text.AlignVCenter
                                     }
                                     Button {
-                                        objectName: "moveWorkspaceTargetUp_" + modelData.target_id
+                                        objectName: "moveWorkspaceTargetUp_" + modelData.target_type + "_" + modelData.target_id
                                         visible: workspaceCore.userApplicationLabEnabled
-                                            && modelData.target_type === "application"
+                                            && workspaceCore.draftItems.length > 1
                                         text: "上移"
                                         enabled: index > 0 && !workspaceCore.stale
-                                        onClicked: workspaceCore.moveDraftTarget(modelData.target_id, -1)
+                                        onClicked: workspaceCore.moveDraftTargetByType(modelData.target_type,
+                                                                                       modelData.target_id, -1)
                                     }
                                     Button {
-                                        objectName: "moveWorkspaceTargetDown_" + modelData.target_id
+                                        objectName: "moveWorkspaceTargetDown_" + modelData.target_type + "_" + modelData.target_id
                                         visible: workspaceCore.userApplicationLabEnabled
-                                            && modelData.target_type === "application"
+                                            && workspaceCore.draftItems.length > 1
                                         text: "下移"
                                         enabled: index < workspaceCore.draftItems.length - 1 && !workspaceCore.stale
-                                        onClicked: workspaceCore.moveDraftTarget(modelData.target_id, 1)
+                                        onClicked: workspaceCore.moveDraftTargetByType(modelData.target_type,
+                                                                                       modelData.target_id, 1)
                                     }
                                     Button {
-                                        objectName: "removeWorkspaceTarget_" + modelData.target_id
+                                        objectName: "removeWorkspaceTarget_" + modelData.target_type + "_" + modelData.target_id
                                         visible: workspaceCore.userApplicationLabEnabled
-                                            && modelData.target_type === "application"
                                         text: "移除"
                                         enabled: !workspaceCore.stale
-                                        onClicked: workspaceCore.removeDraftTarget(modelData.target_id)
+                                        onClicked: workspaceCore.removeDraftTargetByType(modelData.target_type,
+                                                                                         modelData.target_id)
                                     }
                                 }
+                            }
+                        }
+                        Label {
+                            objectName: "workspaceAuthorizedDirectoriesTitle"
+                            visible: workspaceCore.userApplicationLabEnabled
+                                && workspaceCore.workspaceDirectoryTargets.length > 0
+                            text: "可加入的已授权目录"
+                            color: Theme.Palette.textBody
+                            font.pixelSize: 11
+                        }
+                        Repeater {
+                            model: workspaceCore.userApplicationLabEnabled
+                                ? workspaceCore.workspaceDirectoryTargets : []
+                            delegate: Button {
+                                required property var modelData
+                                objectName: "addWorkspaceDirectory_" + modelData.directory_id
+                                Layout.fillWidth: true
+                                text: (root.draftHasDirectory(modelData.directory_id) ? "已加入 · " : "加入 · ")
+                                    + modelData.label + "（授权有效）"
+                                enabled: !root.draftHasDirectory(modelData.directory_id)
+                                    && !workspaceCore.stale
+                                onClicked: workspaceCore.addRegisteredDirectoryTarget(modelData.directory_id)
                             }
                         }
                         Label {
@@ -786,9 +877,14 @@ Item {
                                     anchors.margins: 9
                                     text: (Number(modelData.item_index) + 1) + ". " + modelData.display_name
                                         + " · " + root.stateLabel(modelData.state)
-                                        + (modelData.process_created === true
-                                            ? (modelData.process_active === true ? " · 当前运行" : " · 已创建进程")
-                                            : modelData.process_created === false ? " · 未创建进程" : " · 需核查")
+                                        + (modelData.target_type === "directory"
+                                            ? (modelData.shell_request_submitted === true
+                                                ? " · 已提交打开请求（不代表资源管理器已就绪）"
+                                                : modelData.shell_request_submitted === false
+                                                    ? " · 未提交打开请求" : " · 需核查")
+                                            : modelData.process_created === true
+                                                ? (modelData.process_active === true ? " · 当前运行" : " · 已创建进程")
+                                                : modelData.process_created === false ? " · 未创建进程" : " · 需核查")
                                     color: modelData.state === "completed"
                                         ? Theme.Palette.successText : Theme.Palette.textBody
                                     font.pixelSize: 11
@@ -1070,6 +1166,134 @@ Item {
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: workspaceManagementDialog
+        objectName: "workspaceManagementDialog"
+        property bool isCopy: false
+        property string nameText: ""
+        property string descriptionText: ""
+        modal: true
+        focus: true
+        title: isCopy ? "复制工作空间" : "新建工作空间"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.CloseOnEscape
+        width: Math.min(root.width - 40, 520)
+        anchors.centerIn: Overlay.overlay
+        contentItem: ColumnLayout {
+            Label { text: "名称"; color: Theme.Palette.textBody }
+            TextField {
+                objectName: "workspaceManagementNameInput"
+                Layout.fillWidth: true
+                text: workspaceManagementDialog.nameText
+                selectByMouse: true
+                onTextEdited: workspaceManagementDialog.nameText = text
+            }
+            Label { text: "说明"; color: Theme.Palette.textBody }
+            TextArea {
+                objectName: "workspaceManagementDescriptionInput"
+                Layout.fillWidth: true
+                Layout.preferredHeight: 90
+                text: workspaceManagementDialog.descriptionText
+                wrapMode: TextArea.Wrap
+                selectByMouse: true
+                onTextChanged: if (activeFocus) workspaceManagementDialog.descriptionText = text
+            }
+            Label {
+                Layout.fillWidth: true
+                text: workspaceManagementDialog.isCopy
+                    ? "副本仅复制配置目标，不授予目标权限，也不会启动应用。"
+                    : "新建的工作空间为空且不授予任何目标权限。"
+                color: Theme.Palette.textMuted
+                wrapMode: Text.Wrap
+            }
+        }
+        footer: RowLayout {
+            Item { Layout.fillWidth: true }
+            Button { text: "取消"; onClicked: workspaceManagementDialog.close() }
+            Button {
+                objectName: "confirmWorkspaceManagement"
+                text: workspaceManagementDialog.isCopy ? "确认复制" : "创建"
+                highlighted: true
+                enabled: workspaceManagementDialog.nameText.trim().length > 0
+                onClicked: {
+                    if (workspaceManagementDialog.isCopy)
+                        workspaceCore.copySelectedWorkspace(workspaceManagementDialog.nameText)
+                    else
+                        workspaceCore.createWorkspace(workspaceManagementDialog.nameText,
+                                                      workspaceManagementDialog.descriptionText)
+                    workspaceManagementDialog.close()
+                }
+            }
+        }
+        onOpened: {
+            if (!isCopy) {
+                nameText = ""
+                descriptionText = ""
+            }
+        }
+    }
+
+    Dialog {
+        id: workspaceEnabledDialog
+        objectName: "workspaceEnabledDialog"
+        modal: true
+        focus: true
+        title: root.pendingWorkspaceEnabled ? "启用此工作空间？" : "停用此工作空间？"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.CloseOnEscape
+        width: Math.min(root.width - 40, 500)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            text: root.pendingWorkspaceEnabled
+                ? "启用只恢复工作空间配置的可用状态，不会授予应用或目录权限，也不会启动任何目标。"
+                : "停用会使新预览拒绝该工作空间；已启动的外部应用不会被关闭。"
+            color: Theme.Palette.textBody
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Item { Layout.fillWidth: true }
+            Button { text: "取消"; onClicked: workspaceEnabledDialog.close() }
+            Button {
+                objectName: "confirmWorkspaceEnabledChange"
+                text: root.pendingWorkspaceEnabled ? "确认启用" : "确认停用"
+                highlighted: true
+                onClicked: {
+                    workspaceCore.setSelectedWorkspaceEnabled(root.pendingWorkspaceEnabled)
+                    workspaceEnabledDialog.close()
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: deleteWorkspaceDialog
+        objectName: "deleteWorkspaceDialog"
+        modal: true
+        focus: true
+        title: "删除此工作空间？"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.CloseOnEscape
+        width: Math.min(root.width - 40, 520)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            text: "将删除“" + workspaceCore.savedName + "”的配置。应用登记、目录权限及既有历史不会由此删除；若 V1 数据关系要求保留关联记录，删除会被拒绝。"
+            color: Theme.Palette.textBody
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Item { Layout.fillWidth: true }
+            Button { text: "保留"; onClicked: deleteWorkspaceDialog.close() }
+            Button {
+                objectName: "confirmDeleteWorkspace"
+                text: "确认删除配置"
+                onClicked: {
+                    workspaceCore.deleteSelectedWorkspace()
+                    deleteWorkspaceDialog.close()
                 }
             }
         }

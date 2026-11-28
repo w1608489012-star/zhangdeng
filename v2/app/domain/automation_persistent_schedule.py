@@ -25,21 +25,39 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
     """V1 scheduler/worker with a V2-local action and schedule gate."""
 
     APPROVED_ACTIONS = frozenset({"record_event", "diagnostic_summary"})
+    EXTENDED_LOCAL_ACTIONS = frozenset({"notification", "workspace_confirmation"})
     APPROVED_KINDS = frozenset({"once", "daily", "weekly"})
     GUARD_PREFIX = "v2_product_realuse11_"
 
-    def __init__(self, store, tasks=None, config=None, *, workflow_link_enabled: bool = False) -> None:
+    def __init__(self, store, tasks=None, config=None, *, workflow_link_enabled: bool = False,
+                 extended_actions_enabled: bool = False, device_events_enabled: bool = False) -> None:
         super().__init__(store, tasks, config, workflow_link_enabled=workflow_link_enabled)
         self.workflow_link_enabled = bool(workflow_link_enabled)
+        self.extended_actions_enabled = bool(extended_actions_enabled)
+        self.device_events_enabled = bool(device_events_enabled)
         self._armed_schedule: dict[str, Any] | None = None
+        self._armed_device_event: dict[str, Any] | None = None
         self._guards_ready = False
         self._install_or_verify_guards()
 
+    @property
+    def dispatchable_actions(self) -> frozenset[str]:
+        actions = set(super().dispatchable_actions)
+        if self.extended_actions_enabled:
+            actions.update(self.EXTENDED_LOCAL_ACTIONS)
+        return frozenset(actions)
+
     def _guard_sql(self) -> dict[str, str]:
         cls = type(self)
-        action_literals = "'record_event','diagnostic_summary','start_workflow'" if self.workflow_link_enabled else "'record_event','diagnostic_summary'"
+        actions = set(self.APPROVED_ACTIONS)
+        if self.extended_actions_enabled:
+            actions.update(self.EXTENDED_LOCAL_ACTIONS)
+        if self.workflow_link_enabled:
+            actions.add("start_workflow")
+        action_literals = ",".join("'" + item + "'" for item in sorted(actions))
+        trigger_literals = "'manual','schedule','device_event'" if self.device_events_enabled else "'manual','schedule'"
         valid_rule = """json_valid(NEW.definition_json) != 1 OR
-            json_extract(NEW.definition_json, '$.trigger.type') NOT IN ('manual','schedule') OR
+            json_extract(NEW.definition_json, '$.trigger.type') NOT IN ({triggers}) OR
             json_extract(NEW.definition_json, '$.action.type') NOT IN ({actions}) OR
             NEW.action_type_v8 NOT IN ({actions}) OR
             (json_extract(NEW.definition_json, '$.action.type')='start_workflow' AND NOT EXISTS (
@@ -50,9 +68,13 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
             )) OR
             (json_extract(NEW.definition_json, '$.trigger.type')='schedule' AND
              (json_extract(NEW.definition_json, '$.trigger.schedule_kind') NOT IN ('once','daily','weekly') OR
-              json_extract(NEW.definition_json, '$.trigger.timezone') IS NOT 'local'))"""
-        valid_rule = valid_rule.format(actions=action_literals)
-        valid_run = """NEW.trigger_kind NOT IN ('manual','schedule') OR
+              json_extract(NEW.definition_json, '$.trigger.timezone') IS NOT 'local')) OR
+            (json_extract(NEW.definition_json, '$.trigger.type')='device_event' AND
+             json_extract(NEW.definition_json, '$.trigger.event') NOT IN
+              ('severe_anomaly_started','severe_anomaly_ended','power_changed'))"""
+        valid_rule = valid_rule.format(actions=action_literals, triggers=trigger_literals)
+        run_triggers = "'manual','schedule','device_event'" if self.device_events_enabled else "'manual','schedule'"
+        valid_run = """NEW.trigger_kind NOT IN ({triggers}) OR
             NEW.action_type_v8 NOT IN ({actions}) OR
             NOT EXISTS (
               SELECT 1 FROM automation_rules r
@@ -64,8 +86,12 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
                       AND json_extract(r.definition_json, '$.trigger.type')='manual') OR
                      (NEW.trigger_kind='schedule' AND r.trigger_type='schedule'
                       AND json_extract(r.definition_json, '$.trigger.type')='schedule'
-                      AND json_extract(r.definition_json, '$.trigger.schedule_kind') IN ('once','daily','weekly')))
-            )""".format(actions=action_literals)
+                      AND json_extract(r.definition_json, '$.trigger.schedule_kind') IN ('once','daily','weekly')) OR
+                     (NEW.trigger_kind='device_event' AND r.trigger_type='device_event'
+                      AND json_extract(r.definition_json, '$.trigger.type')='device_event'
+                      AND json_extract(r.definition_json, '$.trigger.event') IN
+                        ('severe_anomaly_started','severe_anomaly_ended','power_changed')))
+            )""".format(actions=action_literals, triggers=run_triggers)
         return {
             cls.GUARD_PREFIX + "rule_insert": f"""CREATE TRIGGER {cls.GUARD_PREFIX}rule_insert
                 BEFORE INSERT ON automation_rules WHEN ({valid_rule})
@@ -165,10 +191,14 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
                 definition = validate_definition(raw_definition, self.store)
                 trigger = definition["trigger"]
                 action = definition["action"]
+                allowed_triggers = {"manual", "schedule"}
+                if self.device_events_enabled:
+                    allowed_triggers.add("device_event")
                 if (definition.get("concurrency", {}).get("policy") not in {"skip", "queue"}
                         or action.get("type") not in self.dispatchable_actions
                         or str(row["action_type_v8"]) != str(action["type"])
                         or str(row["trigger_type"]) != str(trigger["type"])
+                        or trigger["type"] not in allowed_triggers
                         or (trigger["type"] == "schedule" and trigger.get("schedule_kind") not in self.APPROVED_KINDS)):
                     raise ValueError("outside allowlist")
             except Exception as exc:
@@ -221,6 +251,30 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
             return False
 
     def claim_next(self, *, now_epoch: float | None = None):
+        event = self._armed_device_event
+        if event is not None:
+            if not self._guards_ready or not self._guards_present():
+                return None
+            rows = self.store.connection.execute(
+                "SELECT run_id FROM automation_runs WHERE state='queued' ORDER BY rowid LIMIT 501"
+            ).fetchall()
+            queued_ids = [str(row["run_id"]) for row in rows]
+            if (len(rows) > 500 or not queued_ids or queued_ids[0] != event["run_id"]
+                    or any(run_id not in event["allowed_queued_ids"] for run_id in queued_ids)):
+                return None
+            run = self.store.connection.execute(
+                "SELECT * FROM automation_runs WHERE run_id=?", (event["run_id"],),
+            ).fetchone()
+            evidence = json.loads(str(run["trigger_evidence_json"] or "{}")) if run else {}
+            if (run is None or str(run["rule_id"]) != event["rule_id"]
+                    or int(run["rule_version"]) != int(event["version"])
+                    or str(run["trigger_kind"]) != "device_event"
+                    or str(run["dedupe_key"]) != event["dedupe_key"]
+                    or str(run["action_type_v8"] or run["action_type"])
+                    != str(event["definition"]["action"]["type"])
+                    or evidence != event["evidence"]):
+                return None
+            return AutomationRuleService.claim_next(self, now_epoch=now_epoch)
         armed = self._armed_schedule
         if armed is None:
             return super().claim_next(now_epoch=now_epoch)
@@ -243,7 +297,76 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
             return None
         return AutomationRuleService.claim_next(self, now_epoch=now_epoch)
 
+    def arm_device_event_dispatch(self, *, run_id: str, snapshot: dict[str, Any],
+                                  evidence: dict[str, Any], dedupe_key: str,
+                                  allowed_queued_ids: list[str]) -> None:
+        if not self._guards_ready or not self._guards_present():
+            raise RuntimeError("自动化隔离约束不可用")
+        definition = snapshot.get("definition") if isinstance(snapshot, dict) else None
+        if (not self.device_events_enabled or not run_id or not isinstance(definition, dict)
+                or definition.get("trigger", {}).get("type") != "device_event"
+                or definition.get("action", {}).get("type") not in self.dispatchable_actions
+                or not isinstance(evidence, dict)
+                or evidence.get("event") != definition["trigger"].get("event")
+                or not str(dedupe_key).startswith("device:")
+                or not str(run_id) in {str(item) for item in allowed_queued_ids}):
+            raise ValueError("设备事件派发不符合当前 V2 授权快照")
+        self._armed_device_event = {
+            "run_id": str(run_id), "rule_id": str(snapshot["rule_id"]),
+            "version": int(snapshot["version"]), "definition": deepcopy(definition),
+            "evidence": deepcopy(evidence), "dedupe_key": str(dedupe_key),
+            "allowed_queued_ids": tuple(str(item) for item in allowed_queued_ids),
+        }
+
+    def disarm_device_event_dispatch(self) -> None:
+        self._armed_device_event = None
+
     def begin_action(self, run_id: str, *, now_epoch: float | None = None):
+        event = self._armed_device_event
+        if event is not None:
+            try:
+                claimed = AutomationRuleService.begin_action(self, run_id, now_epoch=now_epoch)
+            except RuleAuthorizationError:
+                if (event["run_id"] != str(run_id) or run_id not in self._owned_run_ids
+                        or not self._worker_lock.held):
+                    raise
+                self._reject_device_dispatch(str(run_id))
+                return None
+            if claimed is None:
+                return None
+            evidence = claimed.get("trigger_evidence") or {}
+            valid = bool(
+                self._guards_ready and self._guards_present()
+                and str(claimed.get("run_id")) == event["run_id"] == str(run_id)
+                and str(claimed.get("rule_id")) == event["rule_id"]
+                and int(claimed.get("rule_version", 0)) == int(event["version"])
+                and claimed.get("trigger_kind") == "device_event"
+                and claimed.get("definition") == event["definition"]
+                and claimed.get("action") == event["definition"].get("action")
+                and claimed.get("action", {}).get("type") in self.dispatchable_actions
+                and evidence == event["evidence"]
+            )
+            live = self.store.connection.execute(
+                "SELECT version,definition_json,enabled,authorized_version,deleted_at_utc "
+                "FROM automation_rules WHERE rule_id=?", (event["rule_id"],),
+            ).fetchone()
+            if live is not None:
+                try:
+                    current = validate_definition(json.loads(str(live["definition_json"])), self.store)
+                except Exception:
+                    valid = False
+                else:
+                    valid = bool(valid and int(live["version"]) == int(event["version"])
+                                 and bool(live["enabled"]) and live["authorized_version"] == int(event["version"])
+                                 and live["deleted_at_utc"] is None and current == event["definition"]
+                                 and self.global_enabled())
+            else:
+                valid = False
+            if valid:
+                self._armed_device_event = None
+                return claimed
+            self._reject_device_dispatch(str(run_id))
+            return None
         if self._armed_schedule is None:
             return super().begin_action(run_id, now_epoch=now_epoch)
         armed = self._armed_schedule
@@ -292,8 +415,22 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
         if valid:
             self._armed_schedule = None
             return claimed
-        self._reject_schedule_dispatch(str(run_id))
-        return None
+
+    def _reject_device_dispatch(self, run_id: str) -> None:
+        with _immediate(self.store.connection):
+            row = self.store.connection.execute(
+                "SELECT state FROM automation_runs WHERE run_id=?", (run_id,),
+            ).fetchone()
+            if (row is None or row["state"] != "running" or not self._worker_lock.held
+                    or run_id not in self._owned_run_ids
+                    or _run_worker_id_tx(self.store.connection, run_id) != self._worker_lock.worker_id):
+                raise RuntimeError("拒绝不匹配的设备事件运行，但当前 worker 已不再持有该任务")
+            _transition_run_tx(
+                self.store.connection, run_id, "skipped", "v2_device_event_dispatch_rejected",
+                {"external_action_dispatched": False}, ended_at_utc=_utc_iso(),
+            )
+        self._release_owned_run(run_id)
+        self._armed_device_event = None
 
     def _reject_schedule_dispatch(self, run_id: str) -> None:
         with _immediate(self.store.connection):
@@ -416,7 +553,7 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
                     != expected["definition"]["action"]["type"]
                     or str(run["dedupe_key"]) != "schedule:" + occurrence
                     or evidence.get("local_occurrence_key") != occurrence
-                    or str(run["state"]) not in {"queued", "claimed", "running", "completed", "failed", "skipped", "cancelled", "missed", "unknown"}):
+                    or str(run["state"]) not in {"queued", "claimed", "running", "awaiting_confirmation", "completed", "failed", "skipped", "cancelled", "missed", "unknown"}):
                 raise RuntimeError("V1 scheduled run identity or state mismatch")
             names = [str(event["event_name"]) for event in events]
             state = str(run["state"])
@@ -443,6 +580,9 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
             if state == "completed" and names != [
                     "scheduled_run_queued", "run_claimed", "action_started", "action_completed"]:
                 raise RuntimeError("completed occurrence event sequence is incomplete or contradictory")
+            if state == "awaiting_confirmation" and names != [
+                    "scheduled_run_queued", "run_claimed", "action_started", "user_confirmation_requested"]:
+                raise RuntimeError("workspace request event sequence is incomplete or contradictory")
             if state == "failed" and names != [
                     "scheduled_run_queued", "run_claimed", "action_started", "action_failed"]:
                 raise RuntimeError("failed occurrence event sequence is incomplete or contradictory")
@@ -453,11 +593,13 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
                 raise RuntimeError("skipped occurrence event sequence is unknown")
             workflow_run_id = ""
             workflow_request_state = ""
-            if state == "completed":
+            if state in {"completed", "awaiting_confirmation"}:
                 action_type = expected["definition"]["action"]["type"]
+                expected_activity = ("record_event" if action_type == "start_workflow" else action_type)
                 if (not activity or activity["run_id"] != run_id
-                        or activity["activity_type"] != ("record_event" if action_type == "start_workflow" else action_type)
-                        or names[-1:] != ["action_completed"]):
+                        or activity["activity_type"] != expected_activity
+                        or names[-1:] != (["user_confirmation_requested"] if state == "awaiting_confirmation"
+                                          else ["action_completed"])):
                     raise RuntimeError("V1 completion, event, and activity facts disagree")
                 result = json.loads(str(run["result_json"] or "{}"))
                 if result.get("activity_persisted") is not True:
@@ -466,6 +608,19 @@ class PersistentScheduleAutomationService(ManualAutomationRuleService):
                     action = expected["definition"]["action"]
                     if activity["title"] != action["title"] or activity["content"] != action["note"]:
                         raise RuntimeError("V1 event content differs from the authorized local action")
+                elif action_type == "notification":
+                    action = expected["definition"]["action"]
+                    if (activity["title"] != action["title"]
+                            or activity["content"] != action["message"]
+                            or json.loads(str(activity["payload_json"] or "{}"))
+                            != {"presentation": "persistent_in_app_activity"}):
+                        raise RuntimeError("V1 notification activity differs from authorized in-app content")
+                elif action_type == "workspace_confirmation":
+                    action = expected["definition"]["action"]
+                    if (state != "awaiting_confirmation" or activity["title"] != "等待用户确认的工作空间启动"
+                            or json.loads(str(activity["payload_json"] or "{}"))
+                            != {"workspace_id": action["workspace_id"]}):
+                        raise RuntimeError("V1 workspace confirmation request differs from authorized target")
                 elif action_type == "start_workflow":
                     try:
                         payload = json.loads(str(activity["payload_json"]))

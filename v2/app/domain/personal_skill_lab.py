@@ -584,12 +584,16 @@ class PersonalSkillLabAdapter:
                     "token": token, "name": self._safe_text(card["name"]),
                     "description": self._safe_text(card["description"]),
                     "kind": ("设备信息整理" if template_key == "device_info" else
-                             "工作空间审批" if template_key == "workspace_approval" else "工作流型（不支持）"),
+                             "工作空间审批" if template_key == "workspace_approval" else
+                             "结构化工作流模板" if template_key == "custom" else "工作流型（不支持）"),
                     "typeKey": "workflow", "templateKey": template_key or "unsupported",
                     "enabled": bool(card["enabled"]), "available": available,
                     "reason": self._safe_text(status.get("reason", "")) if not available else "",
                     "targets": targets, "steps": step_rows, "version": version,
                     "approvalPrompt": self._workflow_approval_prompt(card, template_key),
+                    "requiresWorkspace": self._workflow_steps_require_workspace(
+                        card["template"]["definition"]["steps"]
+                    ) if template_key else False,
                     "updatedAt": str(card.get("updated_at_utc", "")),
                 }
             else:
@@ -642,7 +646,7 @@ class PersonalSkillLabAdapter:
         if card.get("kind") == "workflow":
             key = self._workflow_template_key(card)
             if key is None:
-                raise SkillLabError("template_unsupported", "此工作流不属于本批允许的固定模板，不能在 V2 编辑或调用。")
+                raise SkillLabError("template_unsupported", "此工作流不符合 V1 结构化步骤合同，不能在 V2 编辑或调用。")
             workspace_tokens = []
             for binding in card.get("bindings", []):
                 workspace_tokens.append(self._token_for_workspace_binding(binding))
@@ -651,6 +655,7 @@ class PersonalSkillLabAdapter:
                 "description": str(card["description"]), "templateKey": key,
                 "approvalPrompt": self._workflow_approval_prompt(card, key),
                 "workspaceTokens": workspace_tokens, "targets": [],
+                "workflowSteps": copy.deepcopy(card["template"]["definition"]["steps"]),
             }
         if card.get("kind") != "workspace":
             raise SkillLabError("kind_blocked", "当前技能卡类型不可编辑。")
@@ -674,11 +679,33 @@ class PersonalSkillLabAdapter:
         self._assert_mutable()
         try:
             template = self._fixed_workflow_template(template_key, approval_prompt)
-            workspace_ids = self._resolve_workspace_tokens(workspace_tokens or [],
-                                                          required=template_key == "workspace_approval")
-            created = self._service.create_workflow_card(name, description, template, workspace_ids)
+            return self.create_structured_workflow_card(
+                name, description, template["steps"], workspace_tokens or [],
+                fixed_template_key=template_key,
+            )
+        except Exception as exc:
+            self._status = self._error_message(exc, "工作流技能卡未能保存；原配置保持不变。")
+            self._state = "error"
+            return False
+
+    def create_structured_workflow_card(self, name: str, description: str,
+                                        steps: list[dict[str, Any]],
+                                        workspace_tokens: list[str] | None = None,
+                                        *, fixed_template_key: str = "custom") -> bool:
+        """Create a closed V1 workflow template from structured fields only."""
+        self._assert_mutable()
+        try:
+            template = self._normalize_skill_workflow_template(steps)
+            workspace_ids = self._resolve_workspace_tokens(
+                workspace_tokens or [], required=self._workflow_steps_require_workspace(template["steps"]),
+            )
+            self._validate_skill_workflow_template(template, workspace_ids)
+            created = self._service.create_workflow_card(
+                name, description, template, workspace_ids,
+            )
             selected = self._token_for_card(str(created["card_id"]), int(created["version"]))
-            self._status = "固定工作流技能卡已保存为停用版本；没有执行任何步骤。"
+            label = "固定" if fixed_template_key in {"device_info", "workspace_approval"} else "结构化"
+            self._status = f"{label}工作流技能卡已保存为停用版本；没有执行任何步骤。"
             self.refresh(selected)
             return True
         except Exception as exc:
@@ -712,6 +739,56 @@ class PersonalSkillLabAdapter:
             self._state = "conflict" if "版本" in str(exc) or "变化" in str(exc) else "error"
             self._status = self._error_message(exc, "工作流技能卡未能保存；请重新读取当前版本。")
             return False
+
+    def update_structured_workflow_card(self, token: str, name: str, description: str,
+                                        steps: list[dict[str, Any]],
+                                        workspace_tokens: list[str] | None = None) -> bool:
+        self._assert_mutable()
+        try:
+            card, card_id = self._resolve_card(token)
+            if card.get("kind") != "workflow":
+                raise SkillLabError("kind_blocked", "当前技能卡不是工作流模板。")
+            template = self._normalize_skill_workflow_template(steps)
+            workspace_ids = self._resolve_workspace_tokens(
+                workspace_tokens or [], required=self._workflow_steps_require_workspace(template["steps"]),
+            )
+            self._validate_skill_workflow_template(template, workspace_ids)
+            bindings = [{"workspace_id": workspace_id} for workspace_id in workspace_ids]
+            updated = self._service.update_card(
+                card_id, int(card["version"]), name, description,
+                {"definition": template}, bindings,
+            )
+            self._invalidate_pending(card_id)
+            selected = self._token_for_card(card_id, int(updated["version"]))
+            self._status = "工作流技能卡已保存为新停用版本；旧预览失效，没有执行步骤。"
+            self.refresh(selected)
+            return True
+        except Exception as exc:
+            self.refresh(token)
+            self._state = "conflict" if "版本" in str(exc) or "变化" in str(exc) else "error"
+            self._status = self._error_message(exc, "工作流技能卡未能保存；请重新读取当前版本。")
+            return False
+
+    @staticmethod
+    def _workflow_steps_require_workspace(steps: list[dict[str, Any]]) -> bool:
+        return any("workspace_id" in step for step in steps)
+
+    def _normalize_skill_workflow_template(self, steps: list[dict[str, Any]]) -> dict[str, Any]:
+        if not isinstance(steps, list):
+            raise SkillLabError("template_invalid", "步骤必须通过受限字段编辑器提交。")
+        from super_brain.personal_skill_templates import PersonalSkillTemplateError
+        try:
+            return self._service._normalize_workflow_template({"on_failure": "stop", "steps": steps})
+        except PersonalSkillTemplateError as exc:
+            raise SkillLabError("template_invalid", str(exc)) from None
+
+    def _validate_skill_workflow_template(self, template: dict[str, Any], workspace_ids: list[str]) -> None:
+        from super_brain.personal_skill_templates import PersonalSkillTemplateError
+        bindings = [{"workspace_id": item} for item in workspace_ids]
+        try:
+            self._service._validate_workflow_template(template, bindings)
+        except PersonalSkillTemplateError as exc:
+            raise SkillLabError("template_invalid", str(exc)) from None
 
     def _fixed_workflow_template(self, template_key: str, approval_prompt: str) -> dict[str, Any]:
         from super_brain.personal_skill_templates import (
@@ -795,12 +872,23 @@ class PersonalSkillLabAdapter:
             if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 300:
                 return None
             return "workspace_approval"
-        return None
+        bindings = card.get("bindings", [])
+        try:
+            template = self._normalize_skill_workflow_template(steps)
+            workspace_ids = [str(item.get("workspace_id", "")) for item in bindings]
+            self._validate_skill_workflow_template(template, workspace_ids)
+            return "custom"
+        except Exception:
+            return None
 
     def _workflow_approval_prompt(self, card: dict[str, Any], template_key: str | None) -> str:
         if template_key != "workspace_approval":
             return ""
         return self._safe_text(card["template"]["definition"]["steps"][1].get("prompt", ""))
+
+    @staticmethod
+    def _workflow_steps_require_workspace(steps: list[dict[str, Any]]) -> bool:
+        return any(isinstance(step, dict) and "workspace_id" in step for step in steps)
 
     def _workflow_step_summaries(self, card: dict[str, Any], template_key: str | None) -> list[str]:
         if template_key == "device_info":
@@ -808,7 +896,17 @@ class PersonalSkillLabAdapter:
         if template_key == "workspace_approval":
             prompt = self._workflow_approval_prompt(card, template_key)
             return ["检查工作空间配置", "等待人工审批：" + prompt, "保存工作空间启动步骤定义（不执行）"]
-        return ["包含不受支持步骤；调用已阻止"]
+        if template_key == "custom":
+            labels = {
+                "device_status": "设备状态摘要", "diagnostic_summary": "本地诊断摘要",
+                "execution_summary": "执行记录摘要", "notification": "本地提醒记录",
+                "record_event": "本地事件记录", "workspace_check": "检查工作空间",
+                "authorized_targets_check": "检查目标授权", "approval": "等待人工审批",
+                "workspace_launch": "保存工作空间启动步骤定义（不自动执行）",
+            }
+            return [labels.get(str(step.get("type", "")), "不符合 V1 合同的步骤")
+                    for step in card["template"]["definition"]["steps"]]
+        return ["包含不符合 V1 合同的步骤；调用已阻止"]
 
     def _token_for_workspace(self, workspace_id: str, version: int,
                              revision: str | None, available: bool) -> str:
@@ -1279,7 +1377,7 @@ class PersonalSkillLabAdapter:
         try:
             card, card_id = self._resolve_card(token)
             if card.get("kind") == "workflow" and self._workflow_template_key(card) is None and enabled:
-                raise SkillLabError("template_unsupported", "仅允许启用本批审核过的固定工作流模板。")
+                raise SkillLabError("template_unsupported", "此工作流技能不符合 V1 结构化步骤合同，不能启用。")
             updated = self._service.set_card_enabled(card_id, int(card["version"]), bool(enabled))
             if self._persistent_workspace_binding and card.get("kind") == "workspace":
                 try:
@@ -1389,13 +1487,16 @@ class PersonalSkillLabAdapter:
             elif card.get("kind") == "workflow":
                 template_key = self._workflow_template_key(card)
                 if template_key is None:
-                    raise SkillLabError("template_unsupported", "工作流步骤不属于本批固定模板；调用已阻止。")
+                    raise SkillLabError("template_unsupported", "工作流步骤不符合 V1 结构化模板合同；调用已阻止。")
                 selected_workspace_id = None
                 binding_snapshot = tuple(
                     (str(binding["workspace_id"]), int(binding["version"]), str(binding["revision"]))
                     for binding in card.get("bindings", [])
                 )
-                if template_key == "workspace_approval":
+                requires_workspace = self._workflow_steps_require_workspace(
+                    card["template"]["definition"]["steps"]
+                )
+                if requires_workspace:
                     selected = self._workspace_token_to_ref.get(str(workspace_token))
                     if selected is None or not selected.available or not selected.revision:
                         raise SkillLabError("workspace_required", "每次预览都必须明确选择一个当前可用的绑定工作空间。")
@@ -1406,7 +1507,7 @@ class PersonalSkillLabAdapter:
                         raise SkillLabError("workspace_changed", "所选工作空间不属于当前技能卡版本或目标已变化。")
                     selected_workspace_id = selected.workspace_id
                 elif workspace_token:
-                    raise SkillLabError("workspace_unexpected", "设备信息整理模板不接受工作空间选择。")
+                    raise SkillLabError("workspace_unexpected", "此技能模板不需要工作空间；请移除当前选择。")
                 from super_brain.workflow import validate_definition
                 resolved_definition = self._service._resolve_workflow_definition(
                     card["template"]["definition"], selected_workspace_id,

@@ -27,7 +27,12 @@ class _DenyAllLauncher:
 
 
 class ApprovedWorkflowRunner(WorkflowRunner):
-    ALLOWED_TYPES = frozenset({"device_status", "diagnostic_summary", "execution_summary"})
+    # notification and record_event are V1 local SQLite activity steps. They do
+    # not call Windows notification APIs, open files, or launch programs.
+    ALLOWED_TYPES = frozenset({
+        "device_status", "diagnostic_summary", "execution_summary",
+        "notification", "record_event",
+    })
 
     CROSS_MODULE_TYPES = frozenset({
         "workspace_check", "authorized_targets_check", "approval", "workspace_launch",
@@ -299,8 +304,16 @@ class ApprovedWorkflowRunner(WorkflowRunner):
 
     def _commit_local_activity(self, service: WorkflowService, run_id: str,
                                step: Mapping[str, Any], lock: Any, generation: int) -> None:
-        if step.get("type") != "execution_summary" or set(step) != {"id", "type"}:
-            raise WorkflowAuthorizationError("此隔离模式仅允许写入 V1 本地执行摘要")
+        kind = str(step.get("type", ""))
+        valid = (
+            kind == "execution_summary" and set(step) == {"id", "type"}
+        ) or (
+            kind == "notification" and set(step) == {"id", "type", "title", "message"}
+        ) or (
+            kind == "record_event" and set(step) == {"id", "type", "title", "note"}
+        )
+        if not valid:
+            raise WorkflowAuthorizationError("此隔离模式拒绝不符合 V1 本地活动字段合同的步骤")
         super()._commit_local_activity(service, run_id, step, lock, generation)
 
     def _execute_workspace_launch(self, *args: Any, **kwargs: Any) -> str:

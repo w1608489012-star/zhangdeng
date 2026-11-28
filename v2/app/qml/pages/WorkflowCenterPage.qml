@@ -21,7 +21,9 @@ Item {
     property var stepOptions: [
         {type: "device_status", label: "设备状态摘要"},
         {type: "diagnostic_summary", label: "本地诊断摘要"},
-        {type: "execution_summary", label: "执行记录摘要"}
+        {type: "execution_summary", label: "执行记录摘要"},
+        {type: "notification", label: "本地提醒记录（不发送系统通知）"},
+        {type: "record_event", label: "本地事件记录"}
     ]
 
     function stepLabel(type) {
@@ -32,6 +34,8 @@ Item {
         if (type === "authorized_targets_check") return "核对目标授权"
         if (type === "approval") return "等待人工审批"
         if (type === "workspace_launch") return "按授权启动工作空间"
+        if (type === "notification") return "本地提醒记录（不发送系统通知）"
+        if (type === "record_event") return "本地事件记录"
         return "不支持的步骤"
     }
     function prepareApprovalDecision(approved) {
@@ -374,6 +378,41 @@ Item {
                                       : workflowCenter.pendingApprovalStatus
                             }
                             SectionCard {
+                                objectName: "automationWorkflowRecovery"
+                                visible: workflowCenter.automationSourceEnabled
+                                Layout.fillWidth: true
+                                title: "重启后待核验的自动化工作流"
+                                subtitle: "只读核对 V1 自动化来源、授权、版本、审批和步骤事实；不会自动继续。继续处理需要你逐项明确选择。"
+                                StatusNotice {
+                                    objectName: "automationWorkflowRecoveryStatus"
+                                    Layout.fillWidth: true
+                                    warning: workflowCenter.automationRecoveryCandidates.length > 0
+                                    text: workflowCenter.automationRecoveryStatus
+                                }
+                                Repeater {
+                                    model: workflowCenter.automationRecoveryCandidates
+                                    delegate: RowLayout {
+                                        required property var modelData
+                                        Layout.fillWidth: true
+                                        Label {
+                                            Layout.fillWidth: true
+                                            text: modelData.workflow_name + " · v" + modelData.workflow_version
+                                                  + " · " + modelData.label + " · " + modelData.state
+                                            color: Theme.Palette.textBody
+                                            wrapMode: Text.Wrap
+                                        }
+                                        Button {
+                                            objectName: "recoverAutomationWorkflowRun"
+                                            text: "只读核验后继续"
+                                            enabled: !workflowCenter.runnerBusy && !workflowCenter.unresolved
+                                                     && !workflowCenter.executionUnresolved
+                                                     && !workflowCenter.dirty
+                                            onClicked: workflowCenter.recoverAutomationRun(modelData.run_id)
+                                        }
+                                    }
+                                }
+                            }
+                            SectionCard {
                                 objectName: "workflowPendingApproval"
                                 visible: workflowCenter.crossModuleEnabled && Boolean(workflowCenter.pendingApproval)
                                 Layout.fillWidth: true
@@ -528,11 +567,34 @@ Item {
                             text: workflowCenter.draftDescription
                             onTextChanged: if (activeFocus) workflowCenter.setDraftDescription(text)
                         }
+                        SectionCard {
+                            objectName: "workflowOfflineExamples"
+                            visible: workflowCenter.canLoadOfflineExample
+                            Layout.fillWidth: true
+                            title: "V1 内置离线示例"
+                            subtitle: "只载入经过 V1 定义校验的步骤草稿；保存需另行预览确认，载入不会授权或运行。"
+                            Flow {
+                                Layout.fillWidth: true
+                                spacing: 8
+                                Button {
+                                    objectName: "loadDeviceHealthWorkflowExample"
+                                    text: "设备健康巡查"
+                                    enabled: workflowCenter.canLoadOfflineExample
+                                    onClicked: workflowCenter.loadOfflineExample("device_health")
+                                }
+                                Button {
+                                    objectName: "loadLocalHealthFollowupWorkflowExample"
+                                    text: "健康巡查并记录本地跟进"
+                                    enabled: workflowCenter.canLoadOfflineExample
+                                    onClicked: workflowCenter.loadOfflineExample("local_health_followup")
+                                }
+                            }
+                        }
                         Label {
                             Layout.fillWidth: true
                             text: workflowCenter.crossModuleEnabled
-                                  ? "可添加经 V1 校验的本地摘要，或将一个已授权工作空间作为“检查 → 人工审批 → 启动”固定步骤组。生成运行请求不等于批准；每个外部启动仍需单独审批。"
-                                  : "当前仅允许 V1 已定义的本地摘要步骤；工作空间启动、审批和其他步骤不会在此模式保存。"
+                                  ? "可添加经 V1 校验的摘要和本地记录，或将一个已授权工作空间作为“检查 → 人工审批 → 启动”固定步骤组。提醒仅写入本地活动；不发送系统通知。生成运行请求不等于批准；每个外部启动仍需单独审批。"
+                                  : "当前允许 V1 已定义的本地摘要与本地活动步骤；提醒仅写入隔离数据库，不发送系统通知。工作空间步骤仍需持久会话和独立权限。"
                             color: Theme.Palette.textMuted
                             wrapMode: Text.Wrap
                         }
@@ -601,15 +663,39 @@ Item {
                         }
                         Repeater {
                             model: workflowCenter.draftSteps
-                            delegate: RowLayout {
+                            delegate: ColumnLayout {
                                 required property var modelData
                                 required property int index
                                 objectName: "workflowDraftStep_" + index
                                 Layout.fillWidth: true
-                                Label { Layout.fillWidth: true; text: (index + 1) + ". " + root.stepLabel(modelData.type) + "  [" + modelData.id + "]"; color: Theme.Palette.textBody; wrapMode: Text.Wrap }
-                                Button { objectName: "workflowStepUp_" + index; text: "上移"; enabled: index > 0 && !workflowCenter.unresolved; onClicked: workflowCenter.moveStep(index, -1) }
-                                Button { objectName: "workflowStepDown_" + index; text: "下移"; enabled: index < workflowCenter.draftSteps.length - 1 && !workflowCenter.unresolved; onClicked: workflowCenter.moveStep(index, 1) }
-                                Button { objectName: "workflowStepRemove_" + index; text: "移除"; enabled: workflowCenter.draftSteps.length > 2 && !workflowCenter.unresolved; onClicked: workflowCenter.removeStep(index) }
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    Label { Layout.fillWidth: true; text: (index + 1) + ". " + root.stepLabel(modelData.type) + "  [" + modelData.id + "]"; color: Theme.Palette.textBody; wrapMode: Text.Wrap }
+                                    Button { objectName: "workflowStepUp_" + index; text: "上移"; enabled: index > 0 && !workflowCenter.unresolved; onClicked: workflowCenter.moveStep(index, -1) }
+                                    Button { objectName: "workflowStepDown_" + index; text: "下移"; enabled: index < workflowCenter.draftSteps.length - 1 && !workflowCenter.unresolved; onClicked: workflowCenter.moveStep(index, 1) }
+                                    Button { objectName: "workflowStepRemove_" + index; text: "移除"; enabled: workflowCenter.draftSteps.length > 2 && !workflowCenter.unresolved; onClicked: workflowCenter.removeStep(index) }
+                                }
+                                TextField {
+                                    objectName: "workflowLocalActivityTitle_" + index
+                                    Layout.fillWidth: true
+                                    visible: modelData.type === "notification" || modelData.type === "record_event"
+                                    placeholderText: "本地记录标题（最多 100 字）"
+                                    text: modelData.title || ""
+                                    enabled: !workflowCenter.unresolved
+                                    onTextEdited: workflowCenter.setDraftStepField(index, "title", text)
+                                }
+                                TextArea {
+                                    objectName: "workflowLocalActivityContent_" + index
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 64
+                                    visible: modelData.type === "notification" || modelData.type === "record_event"
+                                    placeholderText: modelData.type === "notification" ? "本地提醒内容（最多 1000 字）" : "事件记录内容（最多 1000 字）"
+                                    text: modelData.type === "notification" ? (modelData.message || "") : (modelData.note || "")
+                                    wrapMode: TextEdit.Wrap
+                                    enabled: !workflowCenter.unresolved
+                                    onTextChanged: if (activeFocus) workflowCenter.setDraftStepField(
+                                                       index, modelData.type === "notification" ? "message" : "note", text)
+                                }
                             }
                         }
                         Label { objectName: "workflowDraftStatus"; Layout.fillWidth: true; text: workflowCenter.status; color: workflowCenter.unresolved ? Theme.Palette.warningStatus : Theme.Palette.textMuted; wrapMode: Text.Wrap }

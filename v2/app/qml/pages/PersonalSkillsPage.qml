@@ -14,7 +14,9 @@ Item {
     property bool creating: true
     property var editTargetTokens: []
     property var editWorkspaceTokens: []
+    property var editWorkflowSteps: []
     property string editorTypeKey: "workspace"
+    property string newWorkflowStepType: "device_status"
     property string deleteToken: ""
     property string invocationToken: ""
     property bool invocationConsumed: false
@@ -64,6 +66,64 @@ Item {
             if (rows[index].token === token) return rows[index].available
         return false
     }
+    function workflowStepsRequireWorkspace(steps) {
+        for (let index = 0; index < steps.length; index++)
+            if (steps[index] && steps[index].workspace_id !== undefined) return true
+        return false
+    }
+    function makeWorkflowStep(stepType, stepId) {
+        const step = { id: stepId, type: stepType }
+        if (["workspace_check", "authorized_targets_check", "approval", "workspace_launch"].indexOf(stepType) >= 0)
+            step.workspace_id = "$workspace_target"
+        if (stepType === "approval") step.prompt = "请核对目标与权限后再决定是否继续。"
+        if (stepType === "notification" || stepType === "record_event") {
+            step.title = stepType === "notification" ? "本地提醒" : "本地事件"
+            step[stepType === "notification" ? "message" : "note"] = "请编辑此本地记录内容。"
+        }
+        return step
+    }
+    function addWorkflowStep() {
+        if (editWorkflowSteps.length >= 8) return
+        let number = 1
+        let candidate = "skill_step_" + number
+        while (editWorkflowSteps.some(function(item) { return item.id === candidate })) {
+            number++
+            candidate = "skill_step_" + number
+        }
+        editWorkflowSteps = editWorkflowSteps.concat([makeWorkflowStep(newWorkflowStepType, candidate)])
+    }
+    function setWorkflowStepType(index, stepType) {
+        if (index < 0 || index >= editWorkflowSteps.length) return
+        let copy = editWorkflowSteps.slice()
+        copy[index] = makeWorkflowStep(stepType, String(copy[index].id))
+        editWorkflowSteps = copy
+        if (!workflowStepsRequireWorkspace(copy)) editWorkspaceTokens = []
+    }
+    function setWorkflowStepField(index, field, value) {
+        if (index < 0 || index >= editWorkflowSteps.length) return
+        let copy = editWorkflowSteps.slice()
+        let step = Object.assign({}, copy[index])
+        if (["title", "message", "note", "prompt"].indexOf(field) < 0) return
+        step[field] = value
+        copy[index] = step
+        editWorkflowSteps = copy
+    }
+    function moveWorkflowStep(index, delta) {
+        const target = index + delta
+        if (target < 0 || target >= editWorkflowSteps.length) return
+        let copy = editWorkflowSteps.slice()
+        const item = copy[index]
+        copy[index] = copy[target]
+        copy[target] = item
+        editWorkflowSteps = copy
+    }
+    function removeWorkflowStep(index) {
+        if (editWorkflowSteps.length <= 2) return
+        let copy = editWorkflowSteps.slice()
+        copy.splice(index, 1)
+        editWorkflowSteps = copy
+        if (!workflowStepsRequireWorkspace(copy)) editWorkspaceTokens = []
+    }
     function workspaceLabel(token) {
         const rows = personalSkills.workspaceChoices
         for (let index = 0; index < rows.length; index++)
@@ -81,6 +141,7 @@ Item {
         editApprovalPrompt.text = "请检查启动计划并决定是否继续。"
         editTargetTokens = []
         editWorkspaceTokens = []
+        editWorkflowSteps = []
         boundWorkspaceChoice.currentIndex = -1
         editDialog.open()
         editName.forceActiveFocus()
@@ -92,13 +153,14 @@ Item {
         if (!draft || !draft.token) return
         creating = false
         editingToken = draft.token
-        editorTypeKey = draft.templateKey || "workspace"
+        editorTypeKey = draft.templateKey === "custom" ? "custom_workflow" : (draft.templateKey || "workspace")
         templateCombo.currentIndex = editorTypeKey === "workspace" ? 0
-            : (editorTypeKey === "device_info" ? 1 : 2)
+            : (editorTypeKey === "device_info" ? 1 : (editorTypeKey === "custom_workflow" ? 3 : 2))
         editName.text = draft.name || ""
         editDescription.text = draft.description || ""
         editTargetTokens = draft.targets || []
         editWorkspaceTokens = draft.workspaceTokens || []
+        editWorkflowSteps = draft.workflowSteps || []
         boundWorkspaceChoice.currentIndex = -1
         const boundToken = String(draft.workspaceToken || "")
         for (let index = 0; index < personalSkills.workspaceChoices.length; index++) {
@@ -117,7 +179,7 @@ Item {
         const preview = card.typeKey === "workflow"
             ? personalSkills.prepareWorkflowInvocation(
                   card.token, outputName.text,
-                  card.templateKey === "workspace_approval" ? String(workflowWorkspace.currentValue || "") : "")
+                  card.requiresWorkspace ? String(workflowWorkspace.currentValue || "") : "")
             : personalSkills.prepareInvocation(card.token,
                   personalSkills.persistentWorkspaceBinding ? "" : outputName.text)
         if (!preview || !preview.token) return
@@ -145,6 +207,12 @@ Item {
                 succeeded = personalSkills.createCard(editName.text, editDescription.text, editTargetTokens)
             else
                 succeeded = personalSkills.updateCard(editingToken, editName.text, editDescription.text, editTargetTokens)
+        } else if (editorTypeKey === "custom_workflow") {
+            succeeded = creating
+                ? personalSkills.createStructuredWorkflowCard(
+                      editName.text, editDescription.text, editWorkflowSteps, editWorkspaceTokens)
+                : personalSkills.updateStructuredWorkflowCard(
+                      editingToken, editName.text, editDescription.text, editWorkflowSteps, editWorkspaceTokens)
         } else if (creating) {
             succeeded = personalSkills.createWorkflowCard(
                 editorTypeKey, editName.text, editDescription.text,
@@ -369,7 +437,7 @@ Item {
                         ComboBox {
                             id: workflowWorkspace
                             objectName: "workflowWorkspaceChoice"
-                            visible: root.selectedCard() && root.selectedCard().typeKey === "workflow" && root.selectedCard().templateKey === "workspace_approval"
+                            visible: root.selectedCard() && root.selectedCard().typeKey === "workflow" && root.selectedCard().requiresWorkspace
                             enabled: visible && personalSkills.writable && root.selectedCard().enabled && root.selectedCard().available
                             Layout.fillWidth: true
                             model: personalSkills.workspaceChoices
@@ -387,7 +455,7 @@ Item {
                                     && (personalSkills.persistentWorkspaceBinding && root.selectedCard().typeKey === "workspace"
                                         ? (!personalSkills.workspaceExecutionActive || !["starting", "running", "unknown", "awaiting_authorization"].includes(personalSkills.state))
                                         : outputName.text.trim().length > 0)
-                                    && (root.selectedCard().typeKey !== "workflow" || root.selectedCard().templateKey !== "workspace_approval" || (workflowWorkspace.currentIndex >= 0 && root.workspaceAvailable(String(workflowWorkspace.currentValue || ""))))
+                                    && (root.selectedCard().typeKey !== "workflow" || !root.selectedCard().requiresWorkspace || (workflowWorkspace.currentIndex >= 0 && root.workspaceAvailable(String(workflowWorkspace.currentValue || ""))))
                                 onClicked: root.openInvocation()
                                 Keys.onReturnPressed: function(event) { event.accepted = true; root.openInvocation() }
                                 Keys.onEnterPressed: function(event) { event.accepted = true; root.openInvocation() }
@@ -430,25 +498,142 @@ Item {
                 id: templateCombo
                 objectName: "skillTemplateKind"
                 Layout.fillWidth: true
-                model: ["工作空间型", "设备信息整理", "工作空间审批"]
+                model: ["工作空间型", "设备信息整理", "工作空间审批", "自定义 V1 工作流（2–8 步）"]
                 enabled: root.creating
                 onCurrentIndexChanged: {
-                    root.editorTypeKey = templateCombo.currentIndex === 0 ? "workspace" : (templateCombo.currentIndex === 1 ? "device_info" : "workspace_approval")
+                    root.editorTypeKey = templateCombo.currentIndex === 0 ? "workspace"
+                        : (templateCombo.currentIndex === 1 ? "device_info"
+                           : (templateCombo.currentIndex === 2 ? "workspace_approval" : "custom_workflow"))
                     root.editTargetTokens = []
                     root.editWorkspaceTokens = []
+                    if (root.editorTypeKey === "custom_workflow")
+                        root.editWorkflowSteps = [root.makeWorkflowStep("device_status", "step_device"),
+                                                  root.makeWorkflowStep("diagnostic_summary", "step_summary")]
                 }
             }
             TextField { id: editName; objectName: "skillEditorName"; Layout.fillWidth: true; placeholderText: "技能卡名称"; maximumLength: 100 }
             TextArea { id: editDescription; objectName: "skillEditorDescription"; Layout.fillWidth: true; Layout.preferredHeight: 75; placeholderText: "说明（可留空）"; wrapMode: TextEdit.Wrap }
             Label { visible: root.editorTypeKey === "device_info"; text: "固定步骤：读取已有设备状态 → 诊断摘要。本批只保存步骤定义，不读取设备信息或运行步骤。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap; Layout.fillWidth: true }
             TextArea { id: editApprovalPrompt; objectName: "skillApprovalPrompt"; visible: root.editorTypeKey === "workspace_approval"; Layout.fillWidth: true; Layout.preferredHeight: 64; placeholderText: "工作空间审批提示语（最多 300 字）"; wrapMode: TextEdit.Wrap }
+            Label {
+                objectName: "structuredWorkflowEditorNotice"
+                visible: root.editorTypeKey === "custom_workflow"
+                text: "步骤类型与字段受 V1 白名单校验；本页只保存模板定义。提醒和事件写入本地活动，不发送系统通知。工作空间步骤仅生成配置，仍需原有独立授权与审批。"
+                color: Theme.Palette.textMuted
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            RowLayout {
+                visible: root.editorTypeKey === "custom_workflow"
+                Layout.fillWidth: true
+                ComboBox {
+                    id: workflowTemplateStepChoice
+                    objectName: "skillWorkflowStepChoice"
+                    Layout.fillWidth: true
+                    textRole: "label"
+                    valueRole: "type"
+                    model: [
+                        {type:"device_status",label:"设备状态摘要"},
+                        {type:"diagnostic_summary",label:"本地诊断摘要"},
+                        {type:"execution_summary",label:"执行记录摘要"},
+                        {type:"notification",label:"本地提醒记录"},
+                        {type:"record_event",label:"本地事件记录"},
+                        {type:"workspace_check",label:"检查工作空间"},
+                        {type:"authorized_targets_check",label:"检查目标授权"},
+                        {type:"approval",label:"人工审批"},
+                        {type:"workspace_launch",label:"工作空间启动步骤定义"}
+                    ]
+                    onActivated: root.newWorkflowStepType = model[index].type
+                }
+                Button {
+                    objectName: "addSkillWorkflowStep"
+                    text: "添加步骤"
+                    enabled: root.editWorkflowSteps.length < 8
+                    onClicked: root.addWorkflowStep()
+                }
+            }
+            Repeater {
+                model: root.editorTypeKey === "custom_workflow" ? root.editWorkflowSteps : []
+                delegate: ColumnLayout {
+                    required property var modelData
+                    required property int index
+                    objectName: "skillWorkflowTemplateStep_" + index
+                    Layout.fillWidth: true
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Label { Layout.fillWidth: true; text: (index + 1) + ". " + modelData.type + " · " + modelData.id; color: Theme.Palette.textBody; wrapMode: Text.Wrap }
+                        Button { text: "上移"; enabled: index > 0; onClicked: root.moveWorkflowStep(index, -1) }
+                        Button { text: "下移"; enabled: index < root.editWorkflowSteps.length - 1; onClicked: root.moveWorkflowStep(index, 1) }
+                        Button { text: "移除"; enabled: root.editWorkflowSteps.length > 2; onClicked: root.removeWorkflowStep(index) }
+                    }
+                    ComboBox {
+                        objectName: "skillWorkflowStepType_" + index
+                        Layout.fillWidth: true
+                        textRole: "label"
+                        valueRole: "type"
+                        model: workflowTemplateStepChoice.model
+                        currentIndex: {
+                            for (let option = 0; option < model.length; option++)
+                                if (model[option].type === modelData.type) return option
+                            return -1
+                        }
+                        onActivated: root.setWorkflowStepType(index, model[index].type)
+                    }
+                    TextField {
+                        objectName: "skillWorkflowStepTitle_" + index
+                        Layout.fillWidth: true
+                        visible: modelData.type === "notification" || modelData.type === "record_event"
+                        text: modelData.title || ""
+                        placeholderText: "记录标题（最多 100 字）"
+                        maximumLength: 100
+                        onTextEdited: root.setWorkflowStepField(index, "title", text)
+                    }
+                    TextArea {
+                        objectName: "skillWorkflowStepContent_" + index
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 60
+                        visible: modelData.type === "notification" || modelData.type === "record_event"
+                        text: modelData.type === "notification" ? (modelData.message || "") : (modelData.note || "")
+                        placeholderText: modelData.type === "notification" ? "本地提醒内容（最多 1000 字）" : "事件内容（最多 1000 字）"
+                        wrapMode: TextEdit.Wrap
+                        onTextChanged: {
+                            if (!activeFocus)
+                                return
+                            if (text.length > 1000) {
+                                text = text.slice(0, 1000)
+                                return
+                            }
+                            root.setWorkflowStepField(
+                                index, modelData.type === "notification" ? "message" : "note", text)
+                        }
+                    }
+                    TextArea {
+                        objectName: "skillWorkflowStepPrompt_" + index
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 60
+                        visible: modelData.type === "approval"
+                        text: modelData.prompt || ""
+                        placeholderText: "审批提示（最多 300 字）"
+                        wrapMode: TextEdit.Wrap
+                        onTextChanged: {
+                            if (!activeFocus)
+                                return
+                            if (text.length > 300) {
+                                text = text.slice(0, 300)
+                                return
+                            }
+                            root.setWorkflowStepField(index, "prompt", text)
+                        }
+                    }
+                }
+            }
             Label { text: "目标旁会标明本实验预置的 V1 权限；选择目标只编辑模板，不新增或撤销权限。"; color: Theme.Palette.textMuted; font.pixelSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }
             RowLayout {
                 Layout.fillWidth: true
                 ComboBox { id: targetCombo; objectName: "skillTargetChoice"; visible: root.editorTypeKey === "workspace" && !personalSkills.persistentWorkspaceBinding; Layout.fillWidth: true; model: personalSkills.targetChoices; textRole: "displayLabel"; valueRole: "token" }
                 Button { objectName: "addSkillTarget"; visible: root.editorTypeKey === "workspace" && !personalSkills.persistentWorkspaceBinding; text: "添加"; enabled: targetCombo.currentIndex >= 0 && root.targetAvailable(String(targetCombo.currentValue || "")) && root.editTargetTokens.indexOf(String(targetCombo.currentValue || "")) < 0; onClicked: root.editTargetTokens = root.editTargetTokens.concat([String(targetCombo.currentValue)]) }
-                ComboBox { id: editorWorkspaceChoice; objectName: "skillWorkspaceChoice"; visible: root.editorTypeKey === "workspace_approval"; Layout.fillWidth: true; model: personalSkills.workspaceChoices; textRole: "label"; valueRole: "token" }
-                Button { objectName: "addSkillWorkspace"; visible: root.editorTypeKey === "workspace_approval"; text: "绑定"; enabled: editorWorkspaceChoice.currentIndex >= 0 && root.workspaceAvailable(String(editorWorkspaceChoice.currentValue || "")) && root.editWorkspaceTokens.indexOf(String(editorWorkspaceChoice.currentValue || "")) < 0; onClicked: root.editWorkspaceTokens = root.editWorkspaceTokens.concat([String(editorWorkspaceChoice.currentValue)]) }
+                ComboBox { id: editorWorkspaceChoice; objectName: "skillWorkspaceChoice"; visible: root.editorTypeKey === "workspace_approval" || (root.editorTypeKey === "custom_workflow" && root.workflowStepsRequireWorkspace(root.editWorkflowSteps)); Layout.fillWidth: true; model: personalSkills.workspaceChoices; textRole: "label"; valueRole: "token" }
+                Button { objectName: "addSkillWorkspace"; visible: root.editorTypeKey === "workspace_approval" || (root.editorTypeKey === "custom_workflow" && root.workflowStepsRequireWorkspace(root.editWorkflowSteps)); text: "绑定"; enabled: editorWorkspaceChoice.currentIndex >= 0 && root.workspaceAvailable(String(editorWorkspaceChoice.currentValue || "")) && root.editWorkspaceTokens.indexOf(String(editorWorkspaceChoice.currentValue || "")) < 0; onClicked: root.editWorkspaceTokens = root.editWorkspaceTokens.concat([String(editorWorkspaceChoice.currentValue)]) }
             }
             ComboBox {
                 id: boundWorkspaceChoice
@@ -482,7 +667,7 @@ Item {
             ListView {
                 id: editWorkspaceList
                 objectName: "skillEditorWorkspaceBindings"
-                visible: root.editorTypeKey === "workspace_approval"
+                visible: root.editorTypeKey === "workspace_approval" || (root.editorTypeKey === "custom_workflow" && root.workflowStepsRequireWorkspace(root.editWorkflowSteps))
                 Layout.fillWidth: true; Layout.preferredHeight: 100; clip: true
                 model: root.editWorkspaceTokens
                 delegate: RowLayout {
@@ -498,7 +683,23 @@ Item {
         footer: RowLayout {
             Label { text: personalSkills.status; color: Theme.Palette.warningText; wrapMode: Text.Wrap; Layout.fillWidth: true }
             Button { text: "取消"; onClicked: editDialog.close() }
-            Button { objectName: "savePersonalSkill"; text: "保存技能卡"; highlighted: true; enabled: editName.text.trim().length > 0 && (root.editorTypeKey === "workspace" ? (personalSkills.persistentWorkspaceBinding ? boundWorkspaceChoice.currentIndex >= 0 && root.workspaceAvailable(String(boundWorkspaceChoice.currentValue || "")) : root.editTargetTokens.length > 0 && root.editTargetTokens.length <= 30) : (root.editorTypeKey === "device_info" || (root.editorTypeKey === "workspace_approval" && root.editWorkspaceTokens.length > 0 && root.editWorkspaceTokens.length <= 30 && editApprovalPrompt.text.trim().length > 0))); onClicked: root.saveCard() }
+            Button {
+                objectName: "savePersonalSkill"
+                text: "保存技能卡"
+                highlighted: true
+                enabled: editName.text.trim().length > 0 && (root.editorTypeKey === "workspace"
+                    ? (personalSkills.persistentWorkspaceBinding
+                       ? boundWorkspaceChoice.currentIndex >= 0 && root.workspaceAvailable(String(boundWorkspaceChoice.currentValue || ""))
+                       : root.editTargetTokens.length > 0 && root.editTargetTokens.length <= 30)
+                    : (root.editorTypeKey === "device_info"
+                       || (root.editorTypeKey === "workspace_approval" && root.editWorkspaceTokens.length > 0
+                           && root.editWorkspaceTokens.length <= 30 && editApprovalPrompt.text.trim().length > 0)
+                       || (root.editorTypeKey === "custom_workflow" && root.editWorkflowSteps.length >= 2
+                           && root.editWorkflowSteps.length <= 8
+                           && (!root.workflowStepsRequireWorkspace(root.editWorkflowSteps)
+                                || (root.editWorkspaceTokens.length > 0 && root.editWorkspaceTokens.length <= 30)))))
+                onClicked: root.saveCard()
+            }
         }
     }
 

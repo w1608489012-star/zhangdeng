@@ -77,6 +77,14 @@ class WorkspaceExecutionBridge(QObject):
         if result.get("state") == "unknown":
             return "至少一个目标结果无法独立核实；整体保持未知并阻止重试。已确认项目仍按项显示。"
         if result.get("state") == "completed":
+            items = result.get("item_results", ())
+            directory_items = [item for item in items if item.get("target_type") == "directory"]
+            app_items = [item for item in items if item.get("target_type") == "application"]
+            if directory_items:
+                return (f"V1 已独立回读 {result.get('target_count')} 个目标。"
+                        f"应用项 {sum(1 for item in app_items if item.get('process_created') is True)} 项已证明创建进程；"
+                        f"目录项 {sum(1 for item in directory_items if item.get('shell_request_submitted') is True)} 项已提交 Windows Shell 请求，"
+                        "不代表资源管理器已经就绪。进程创建也不代表应用已完全加载。")
             if result.get("target_count", 1) > 1:
                 return (f"V1 已独立核验全部 {result.get('target_count')} 个应用进程曾创建；"
                         "当前运行状态逐项显示。进程创建不表示应用已完全加载。")

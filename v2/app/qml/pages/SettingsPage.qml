@@ -19,23 +19,67 @@ Item {
         }
     }
     property string selectedCategory: "appearance"
+    property string categorySearch: ""
     property string statusMessage: ""
     readonly property string currentTheme: Theme.Palette.themeMode
     readonly property string currentDensity: Theme.Palette.densityMode
     readonly property int categoryCount: categoryRepeater.count
+    readonly property int categoryTotalCount: categories.length
     property string shortcutOpenPaletteDraft: preferenceService ? preferenceService.openPaletteShortcut : "Ctrl+K"
     property string shortcutClosePaletteDraft: preferenceService ? preferenceService.closePaletteShortcut : "Escape"
     property string shortcutDraftMessage: "尚未检查快捷键草稿。"
     property bool shortcutDraftDirty: false
     property var categories: [
-        { id: "appearance", label: "外观与操作" },
-        { id: "shortcuts", label: "快捷键编辑" },
-        { id: "workspace", label: "工作空间" },
-        { id: "files", label: "文件与记录" },
-        { id: "security", label: "权限与安全" },
-        { id: "system", label: "设备与应用" },
-        { id: "advanced", label: "高级与恢复" }
+        { id: "appearance", label: "外观与操作", keywords: "主题 浅色 深色 密度 标准 紧凑 外观" },
+        { id: "shortcuts", label: "快捷键编辑", keywords: "快捷键 ctrl k esc 输入 冲突" },
+        { id: "workspace", label: "工作空间", keywords: "工作区 应用 目标 启动 配置" },
+        { id: "files", label: "文件与记录", keywords: "目录 文件 搜索 历史 重命名 预览" },
+        { id: "security", label: "权限与安全", keywords: "权限 授权 安全 撤销 确认 隐私" },
+        { id: "system", label: "设备与应用", keywords: "设备 监测 采样 CPU 电池 应用" },
+        { id: "advanced", label: "高级与恢复", keywords: "恢复 默认 迁移 诊断 窗口 缩放" },
+        { id: "coordination", label: "协调与提醒", keywords: "协调 情境 建议 暂停 免打扰 提醒 工作流 自动化" },
+        { id: "storage", label: "数据与隐私", keywords: "数据 数据目录 存储 数据库 私人资料 本地 路径" }
     ]
+
+    function filteredCategories() {
+        const query = String(categorySearch || "").trim().toLowerCase()
+        if (!query)
+            return categories
+        return categories.filter(function(category) {
+            return (category.label + " " + category.keywords).toLowerCase().indexOf(query) >= 0
+        })
+    }
+
+    function applyCategorySearch(query) {
+        categorySearch = String(query || "")
+        const matches = filteredCategories()
+        if (matches.length > 0 && !matches.some(function(category) { return category.id === selectedCategory }))
+            selectedCategory = matches[0].id
+    }
+
+    function coordinationSnapshot() {
+        if (typeof scenarioInsight === "undefined" || !scenarioInsight || !scenarioInsight.snapshot)
+            return ({ paused: false, doNotDisturb: false })
+        return scenarioInsight.snapshot
+    }
+
+    function updateCoordinationControls(paused, doNotDisturb) {
+        if (typeof scenarioInsight === "undefined" || !scenarioInsight || !scenarioInsight.enabled) {
+            statusMessage = "协调服务未接入；没有保存设置。"
+            return
+        }
+        if (!scenarioInsight.setGlobalControls(Boolean(paused), Boolean(doNotDisturb)))
+            statusMessage = "协调设置未确认保存；请核验当前状态。"
+        else
+            statusMessage = "协调控制已与当前会话同步；不会处理底层任务。"
+    }
+
+    function dataDirectoryStatus() {
+        const core = typeof workspaceCore !== "undefined" ? workspaceCore : null
+        if (!core || !core.dataDirectoryPath)
+            return "当前会话未连接可显示的数据目录。"
+        return String(core.dataDirectoryPath)
+    }
 
     function selectCategory(categoryId) {
         for (var index = 0; index < categories.length; index++) {
@@ -290,9 +334,17 @@ Item {
                         Layout.leftMargin: 7
                         Layout.bottomMargin: 2
                     }
+                    TextField {
+                        objectName: "settingsCategorySearch"
+                        Layout.fillWidth: true
+                        placeholderText: "搜索设置关键词"
+                        text: root.categorySearch
+                        onTextChanged: if (text !== root.categorySearch) root.applyCategorySearch(text)
+                        Accessible.name: "搜索九类设置"
+                    }
                     Repeater {
                         id: categoryRepeater
-                        model: root.categories
+                        model: root.filteredCategories()
                         delegate: Button {
                             required property var modelData
                             objectName: modelData.id === "shortcuts" ? "settingsShortcuts"
@@ -320,6 +372,14 @@ Item {
                             }
                             onClicked: root.selectedCategory = modelData.id
                         }
+                    }
+                    Label {
+                        objectName: "settingsCategorySearchEmpty"
+                        visible: root.categorySearch.trim().length > 0 && categoryRepeater.count === 0
+                        text: "没有匹配的设置分类。"
+                        color: Theme.Palette.textMuted
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
                     }
                     Item { Layout.fillHeight: true }
                 }
@@ -782,6 +842,34 @@ Item {
                                 ? Theme.Palette.successText : Theme.Palette.textSubtle
                         }
                         SettingsRow {
+                            objectName: "settingsDeviceInterval"
+                            title: "设备采样间隔"
+                            description: "只调整已接入设备服务的采样间隔，不会开始或恢复监测；运行中或状态未核实时不可修改。"
+                            statusText: typeof deviceMonitor !== "undefined" && deviceMonitor
+                                ? deviceMonitor.intervalSeconds + " 秒 · " + deviceMonitor.intervalPreferenceStatus
+                                : "设备监测服务未接入"
+                            statusColor: typeof deviceMonitor !== "undefined" && deviceMonitor && deviceMonitor.enabled
+                                ? Theme.Palette.infoText : Theme.Palette.textSubtle
+                            SpinBox {
+                                objectName: "settingsDeviceIntervalValue"
+                                from: 5
+                                to: 3600
+                                stepSize: 5
+                                editable: true
+                                value: typeof deviceMonitor !== "undefined" && deviceMonitor
+                                    ? deviceMonitor.intervalSeconds : 10
+                                enabled: typeof deviceMonitor !== "undefined" && deviceMonitor
+                                    && deviceMonitor.enabled && !deviceMonitor.monitoring
+                                    && !deviceMonitor.historyCleanupUnknown
+                                onValueModified: {
+                                    if (!deviceMonitor.setSampleInterval(value)) {
+                                        value = deviceMonitor.intervalSeconds
+                                        root.statusMessage = deviceMonitor.status
+                                    }
+                                }
+                            }
+                        }
+                        SettingsRow {
                             objectName: "settingsApplicationStatus"
                             title: "应用与权限管理"
                             description: "状态来自当前会话的应用登记桥接；本页不扫描、授权或启动应用。"
@@ -828,6 +916,83 @@ Item {
                             title: "导入旧版本地资料"
                             description: "迁移须在首次正常启动前执行。离线迁移助手只处理经你明确选择目录中的固定数据清单，会先预览、保留数据库备份并验证新副本；不会删除或修改来源。"
                             statusText: "需用户显式选择来源并二次确认"
+                            statusColor: Theme.Palette.infoText
+                        }
+                    }
+
+                    ColumnLayout {
+                        visible: root.selectedCategory === "coordination"
+                        Layout.fillWidth: true
+                        spacing: Theme.Palette.compactDensity ? 5 : 8
+                        Label {
+                            text: "协调与提醒"
+                            color: Theme.Palette.textPrimary
+                            font.pixelSize: 16
+                            font.weight: Font.DemiBold
+                            Layout.fillWidth: true
+                        }
+                        Label {
+                            text: "这些选项与协调中心共用同一偏好事实；暂停或免打扰只影响提醒展示，不授权、取消或完成底层任务。"
+                            color: Theme.Palette.textMuted
+                            wrapMode: Text.Wrap
+                            Layout.fillWidth: true
+                        }
+                        SettingsRow {
+                            objectName: "settingsCoordinationControls"
+                            title: "协调状态"
+                            description: "更改后立即写入当前已接入的协调服务，并由同一服务回读。"
+                            statusText: typeof scenarioInsight !== "undefined" && scenarioInsight
+                                ? scenarioInsight.status : "协调服务未接入"
+                            statusColor: typeof scenarioInsight !== "undefined" && scenarioInsight && scenarioInsight.enabled
+                                ? Theme.Palette.infoText : Theme.Palette.textSubtle
+                            CheckBox {
+                                objectName: "settingsPauseSuggestions"
+                                text: "暂停建议更新"
+                                checked: root.coordinationSnapshot().paused
+                                enabled: typeof scenarioInsight !== "undefined" && scenarioInsight && scenarioInsight.enabled
+                                onToggled: root.updateCoordinationControls(checked, root.coordinationSnapshot().doNotDisturb)
+                            }
+                            CheckBox {
+                                objectName: "settingsDoNotDisturb"
+                                text: "免打扰"
+                                checked: root.coordinationSnapshot().doNotDisturb
+                                enabled: typeof scenarioInsight !== "undefined" && scenarioInsight && scenarioInsight.enabled
+                                onToggled: root.updateCoordinationControls(root.coordinationSnapshot().paused, checked)
+                            }
+                        }
+                        Label {
+                            objectName: "settingsCoordinationActionStatus"
+                            visible: root.statusMessage.length > 0
+                            text: root.statusMessage
+                            color: Theme.Palette.infoText
+                            wrapMode: Text.Wrap
+                            Layout.fillWidth: true
+                        }
+                    }
+
+                    ColumnLayout {
+                        visible: root.selectedCategory === "storage"
+                        Layout.fillWidth: true
+                        spacing: Theme.Palette.compactDensity ? 5 : 8
+                        Label {
+                            text: "数据与隐私"
+                            color: Theme.Palette.textPrimary
+                            font.pixelSize: 16
+                            font.weight: Font.DemiBold
+                            Layout.fillWidth: true
+                        }
+                        SettingsRow {
+                            objectName: "settingsDataDirectory"
+                            title: "当前业务数据目录（只读）"
+                            description: "显示由当前持久会话持有的数据目录；本页不移动、迁移、清理或修改数据库。私人资料仍由独立资料库服务管理。"
+                            statusText: root.dataDirectoryStatus()
+                            statusColor: root.dataDirectoryStatus().indexOf("未连接") >= 0
+                                ? Theme.Palette.textSubtle : Theme.Palette.infoText
+                        }
+                        SettingsRow {
+                            title: "偏好数据"
+                            description: "主题、密度与应用内快捷键保存在 V2 专属偏好文件中，与业务数据库分开。"
+                            statusText: root.preferenceService ? root.preferenceService.diskStatus : "偏好服务未连接"
                             statusColor: Theme.Palette.infoText
                         }
                     }

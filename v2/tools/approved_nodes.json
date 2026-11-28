@@ -1299,7 +1299,8 @@
       "v2/app/tests/test_product_realuse06.py::test_search_cancel_is_verified_and_never_changes_source_files",
       "v2/app/tests/test_product_realuse06.py::test_history_reads_only_registered_search_facts_without_database_writes",
       "v2/app/tests/test_product_realuse06.py::test_registered_paths_reject_traversal_reparse_and_v2_data_area",
-      "v2/app/tests/test_product_realuse06.py::test_persistent_qml_exposes_registration_consent_and_location_without_rename_controls"
+      "v2/app/tests/test_product_realuse06.py::test_persistent_qml_exposes_registration_consent_and_location_without_rename_controls",
+      "v2/app/tests/test_product_realuse06.py::test_search_applies_size_and_utc_modified_time_filters_without_source_changes"
     ],
     "product_realuse07": [
       "v2/app/tests/test_product_realuse07.py::test_body_and_directory_revocation_clear_v1_private_cache_and_drop_results",
@@ -1315,7 +1316,10 @@
       "v2/app/tests/test_product_realuse07.py::test_explicit_directory_revoke_clears_cache_and_both_permissions",
       "v2/app/tests/test_product_realuse07.py::test_flash_note_search_returns_matching_private_summary",
       "v2/app/tests/test_product_realuse07.py::test_flash_note_unknown_blocks_close_until_read_only_recovery",
-      "v2/app/tests/test_product_realuse07.py::test_index_readback_unknown_blocks_close_until_read_only_v1_recovery"
+      "v2/app/tests/test_product_realuse07.py::test_index_readback_unknown_blocks_close_until_read_only_v1_recovery",
+      "v2/app/tests/test_product_realuse07.py::test_explicit_clipboard_import_becomes_private_note_draft_before_confirmed_save",
+      "v2/app/tests/test_product_realuse07.py::test_indexed_source_open_requires_one_confirmation_and_uses_v1_association_guard",
+      "v2/app/tests/test_product_realuse07.py::test_indexed_source_open_rechecks_file_identity_and_body_consent_at_confirmation"
     ],
     "product_realuse08": [
       "v2/app/tests/test_product_realuse08.py::test_personal_skill_mode_requires_same_persistent_user_app_session_and_remains_exclusive",
@@ -1326,7 +1330,8 @@
       "v2/app/tests/test_product_realuse08.py::test_workflow_template_persists_and_only_generates_disabled_unauthorized_v1_config",
       "v2/app/tests/test_product_realuse08.py::test_skill_binding_sidecar_is_bounded_and_corruption_blocks_calls_without_paths",
       "v2/app/tests/test_product_realuse08.py::test_v1_skill_change_is_reported_as_committed_when_binding_sidecar_write_fails",
-      "v2/app/tests/test_product_realuse08.py::test_personal_skill_qml_search_category_and_persistent_binding_controls_offscreen"
+      "v2/app/tests/test_product_realuse08.py::test_personal_skill_qml_search_category_and_persistent_binding_controls_offscreen",
+      "v2/app/tests/test_product_realuse08.py::test_custom_skill_workflow_uses_v1_two_to_eight_step_contract_and_generates_disabled_config"
     ],
     "product_realuse09": [
       "v2/app/tests/test_product_realuse09.py::ProductRealUse09Tests::test_device_lab_joins_only_the_explicit_persistent_workspace_session",
@@ -1337,7 +1342,8 @@
       "v2/app/tests/test_product_realuse09.py::ProductRealUse09Tests::test_history_cleanup_cancel_and_confirm_touch_only_previewed_samples",
       "v2/app/tests/test_product_realuse09.py::ProductRealUse09Tests::test_cleanup_unknown_blocks_interval_change_until_readonly_recheck",
       "v2/app/tests/test_product_realuse09.py::ProductRealUse09Tests::test_real_readonly_sample_history_query_and_resource_observations",
-      "v2/app/tests/test_product_realuse09.py::ProductRealUse09Tests::test_qml_interval_display_and_history_limit_notices_match_actual_ranges"
+      "v2/app/tests/test_product_realuse09.py::ProductRealUse09Tests::test_qml_interval_display_and_history_limit_notices_match_actual_ranges",
+      "v2/app/tests/test_product_realuse09.py::ProductRealUse09Tests::test_user_selected_report_exports_are_exclusive_and_do_not_create_lab_output"
     ],
     "product_realuse10": [
       "v2/app/tests/test_product_realuse10.py::test_shortcut_preferences_validate_persist_and_restore_only_app_local_values",
@@ -1349,7 +1355,9 @@
       "v2/app/tests/test_product_realuse10.py::test_clipboard_qml_clear_requires_second_confirmation_and_copy_is_explicit",
       "v2/app/tests/test_product_realuse10.py::test_quick_command_non_workspace_selection_routes_only_to_reviewed_page",
       "v2/app/tests/test_product_realuse10.py::test_unreviewed_quick_command_has_no_route_or_business_side_effect",
-      "v2/app/tests/test_product_realuse10.py::test_main_wires_persistent_favorites_and_keeps_private_data_boundaries_explicit"
+      "v2/app/tests/test_product_realuse10.py::test_main_wires_persistent_favorites_and_keeps_private_data_boundaries_explicit",
+      "v2/app/tests/test_product_realuse10.py::test_quick_control_shortcut_and_coordination_controls_use_existing_preference_service",
+      "v2/app/tests/test_product_realuse10.py::test_settings_searches_nine_categories_and_syncs_real_session_controls"
     ],
     "product_realuse11": [
       "v2/app/tests/test_product_realuse11.py::test_persistent_mode_requires_persistent_session_and_all_execution_flags",
@@ -1391,7 +1399,21 @@
       "v2/app/tests/test_product_realuse13.py::test_once_schedule_creates_one_workflow_source_and_is_idempotent",
       "v2/app/tests/test_product_realuse13.py::test_automation_triggered_workspace_workflow_waits_for_approval_before_launch",
       "v2/app/tests/test_product_realuse13.py::test_automation_qml_exposes_only_bound_authorized_workflow_choices",
-      "v2/app/tests/test_product_realuse13.py::test_schedule_workflow_commit_response_loss_stays_unknown_until_readonly_cancel_review"
+      "v2/app/tests/test_product_realuse13.py::test_schedule_workflow_commit_response_loss_stays_unknown_until_readonly_cancel_review",
+      "v2/app/tests/test_product_realuse13.py::test_restart_requires_durable_readonly_verification_before_automation_workflow_resume",
+      "v2/app/tests/test_product_realuse13.py::test_automation_workflow_notification_and_record_event_are_real_local_activities",
+      "v2/app/tests/test_product_realuse13.py::test_restart_rehydrates_pending_automation_approval_and_revocation_blocks_decision",
+      "v2/app/tests/test_product_realuse13.py::test_device_event_mixed_local_activity_and_workspace_request_are_reported_per_run",
+      "v2/app/tests/test_product_realuse13.py::test_device_event_revocation_at_dispatch_is_durably_skipped_without_unknown",
+      "v2/app/tests/test_product_realuse13.py::test_automation_workflow_worker_lock_contention_stays_queued_until_explicit_recovery",
+      "v2/app/tests/test_product_realuse13.py::test_automation_workflow_coordination_refusal_is_durable_and_not_success",
+      "v2/app/tests/test_product_realuse13.py::test_automation_workspace_approval_rejection_cancels_only_its_preview",
+      "v2/app/tests/test_product_realuse13.py::test_automation_workspace_approval_expiry_cancels_unstarted_child_plan",
+      "v2/app/tests/test_product_realuse13.py::test_automation_workspace_approval_workflow_version_change_invalidates_old_decision",
+      "v2/app/tests/test_product_realuse13.py::test_recurring_schedule_creates_one_bound_workflow_occurrence_and_is_idempotent[daily]",
+      "v2/app/tests/test_product_realuse13.py::test_recurring_schedule_creates_one_bound_workflow_occurrence_and_is_idempotent[weekly]",
+      "v2/app/tests/test_product_realuse13.py::test_device_event_routes_verified_v1_anomaly_start_and_end[severe_anomaly_started]",
+      "v2/app/tests/test_product_realuse13.py::test_device_event_routes_verified_v1_anomaly_start_and_end[severe_anomaly_ended]"
     ],
     "product_realuse14": [
       "v2/app/tests/test_product_realuse14.py::test_scenario_insight_adapter_requires_explicit_persistent_session_and_matching_store",
@@ -1399,7 +1421,10 @@
       "v2/app/tests/test_product_realuse14.py::test_evidence_missing_is_unknown_and_fresh_match_is_navigation_only",
       "v2/app/tests/test_product_realuse14.py::test_proactive_controls_and_dispositions_are_persisted_and_do_not_resolve_source",
       "v2/app/tests/test_product_realuse14.py::test_local_insight_matches_independent_sqlite_facts_and_is_bounded",
-      "v2/app/tests/test_product_realuse14.py::test_main_wires_services_only_for_persistent_session_and_page_has_live_controls"
+      "v2/app/tests/test_product_realuse14.py::test_main_wires_services_only_for_persistent_session_and_page_has_live_controls",
+      "v2/app/tests/test_product_realuse14.py::test_unified_task_history_is_read_only_redacted_and_flags_inconsistent_rows",
+      "v2/app/tests/test_product_realuse14.py::test_scenario_editor_saves_multiple_fixed_conditions_and_restores_them",
+      "v2/app/tests/test_product_realuse14.py::test_coordination_page_reads_v1_priority_queue_and_controls_device_alerts"
     ],
     "final_batch01": [
       "v2/app/tests/test_final_batch01.py::test_normal_launch_selects_persistent_product_profile_without_enabling_unsafe_background_actions",

@@ -25,6 +25,8 @@ class CommandSearchResult:
     unavailable_reason: str
     route_intent: str | None
     pinned: bool
+    feature_route: str | None = None
+    feature_section: str | None = None
 
     @property
     def is_workspace(self) -> bool:
@@ -40,7 +42,14 @@ class CommandSearchResult:
             if self.route_intent == "prepare_workspace":
                 availability += " “准备”只用于定位配置，不代表授权执行。"
         elif self.catalog_enabled:
-            availability = "本批未接入此功能，不执行。"
+            if self.target_type == "ui_feature":
+                detail = _safe_text(self.purpose)
+                availability = (
+                    "已登记页面入口；这里只执行导航，具体功能状态、权限和确认要求以目标页面为准。"
+                    + (f" {detail}" if detail else "")
+                )
+            else:
+                availability = "本批未接入此功能，不执行。"
         else:
             reason = _safe_text(self.unavailable_reason) or "目录状态受限"
             availability = f"受限：{reason}；本批未接入，不执行。"
@@ -59,7 +68,14 @@ class CommandSearchResult:
             "pinned": self.pinned,
             "is_workspace": self.is_workspace,
             "availability": availability,
-            "selection_label": "查看配置" if self.is_workspace else "本批未接入",
+            "selection_label": (
+                "查看配置" if self.is_workspace else
+                "打开分类" if self.target_type == "ui_feature" and self.feature_section else
+                "定位页面" if self.target_type == "ui_feature" else
+                "本批未接入"
+            ),
+            "feature_route": self.feature_route or "",
+            "feature_section": self.feature_section or "",
         }
 
 
@@ -116,6 +132,15 @@ class CommandNavigation:
 
     @staticmethod
     def _map_command(command: QuickCommand) -> CommandSearchResult:
+        feature_route = None
+        feature_section = None
+        if command.action == "ui_feature" and command.target_id is not None:
+            from domain.ui_feature_commands import ui_feature_by_id
+            feature = ui_feature_by_id(str(command.target_id))
+            if feature is None:
+                raise ValueError("功能目录入口已失效")
+            feature_route = str(feature["route"])
+            feature_section = str(feature.get("section") or feature.get("settingsCategory") or "")
         workspace_id = (
             str(command.target_id)
             if command.target_type == "workspace" and command.target_id is not None
@@ -146,6 +171,8 @@ class CommandNavigation:
             unavailable_reason=_safe_text(command.unavailable_reason),
             route_intent=route_intent,
             pinned=bool(command.pinned),
+            feature_route=feature_route,
+            feature_section=feature_section,
         )
 
     @property

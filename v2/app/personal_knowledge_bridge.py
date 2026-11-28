@@ -275,6 +275,30 @@ class PersonalKnowledgeBridge(QObject):
         self._start_index_poll()
         return bool(result)
 
+    @Slot(str, result="QVariantMap")
+    def previewIndexSourceOpen(self, resultToken: str) -> dict[str, object]:
+        result = self._safe_call(
+            lambda: self._adapter.preview_index_source_open(resultToken),
+        ) if self._adapter else {}
+        self.changed.emit()
+        return dict(result or {})
+
+    @Slot(str, result=bool)
+    def confirmIndexSourceOpen(self, token: str) -> bool:
+        result = self._safe_call(
+            lambda: self._adapter.confirm_index_source_open(token),
+        ) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(str, result=bool)
+    def cancelIndexSourceOpen(self, token: str) -> bool:
+        result = self._safe_call(
+            lambda: self._adapter.cancel_index_source_open(token),
+        ) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
     @Slot(str, result=bool)
     def setIndexQuery(self, query: str) -> bool:
         result = self._safe_call(lambda: self._adapter.set_index_query(query)) if self._adapter else False
@@ -350,6 +374,14 @@ class PersonalKnowledgeBridge(QObject):
     @Slot(bool)
     def newNote(self, discardDirty: bool = False) -> bool:
         result = self._safe_call(lambda: self._adapter.new_note(discard_dirty=discardDirty)) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(str, result=bool)
+    def importClipboardDraft(self, text: str) -> bool:
+        result = self._safe_call(
+            lambda: self._adapter.import_clipboard_text_to_draft(str(text))
+        ) if self._adapter else False
         self.changed.emit()
         return bool(result)
 

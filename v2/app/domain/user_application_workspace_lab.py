@@ -274,7 +274,7 @@ class UserSelectedApplicationAdapter:
     def can_add_to_workspace(self) -> bool:
         if not self.registered or self._editor is None or self._editor.saved is None:
             return False
-        if (self._editor.selected_workspace_id != self._fixture.get("workspace_id")
+        if (self._editor.selected_workspace_id is None
                 or self._editor.stale or not self._editor.saved.enabled):
             return False
         return not any(x.target_type == "application" and int(x.target_id) == int(self._target_id)
@@ -285,13 +285,30 @@ class UserSelectedApplicationAdapter:
         if not self.registered or self._editor is None or self._editor.saved is None:
             return False
         saved = self._editor.saved
-        if (self._editor.selected_workspace_id != self._fixture.get("workspace_id")
+        if (self._editor.selected_workspace_id is None
                 or self._editor.dirty or self._editor.stale
                 or not any(x.target_type == "application" and x.target_id == self._target_id
                            for x in saved.items)):
             return False
         facts = self._read_target_facts(self._target_id)
         return bool(facts and not facts["target"]["enabled"] and facts["grant"] is False)
+
+    @property
+    def can_authorize_standalone(self) -> bool:
+        """Whether a registered app can receive an explicit app-page launch grant."""
+        if not self.registered or self._unresolved or not self.validate_file_fingerprint(self._target_id):
+            return False
+        try:
+            self._assert_registered_target(
+                target_id=int(self._target_id), require_authorized=False,
+            )
+        except Exception:
+            return False
+        facts = self._read_target_facts(int(self._target_id))
+        # sqlite3 returns 0/1 here, not Python's singleton False/True. Compare
+        # the persisted state semantically so an actually disabled target can
+        # receive its explicit standalone grant.
+        return bool(facts and not bool(facts["target"]["enabled"]) and facts["grant"] is False)
 
     @property
     def can_revoke(self) -> bool:
@@ -725,7 +742,7 @@ class UserSelectedApplicationAdapter:
         self._assert_owner()
         with self._lock:
             if not self.registered or not self.can_add_to_workspace:
-                self._status = "请选择专用隔离工作空间并解决草稿、版本或未决状态。"
+                self._status = "请选择一个已保存且启用的工作空间，并解决版本或权限未决状态。"
                 return False
             try:
                 self._assert_registered_target(target_id=int(self._target_id), require_authorized=False)
@@ -776,6 +793,33 @@ class UserSelectedApplicationAdapter:
             self._unresolved = True
             self._unknown_operation = "authorize"
             self._status = "授权结果未能核实；UNKNOWN，禁止预览和启动。"
+            return False
+
+    def authorize_selected_target_standalone(self) -> bool:
+        """Explicitly grant the existing V1 per-app permission without workspace membership."""
+        self._assert_owner()
+        with self._lock:
+            if not self.can_authorize_standalone:
+                self._status = "仅已登记、文件身份可复核且尚未授权的应用可单独确认启动权限。"
+                return False
+            target_id = int(self._target_id)
+            try:
+                self._assert_registered_target(
+                    target_id=target_id, require_authorized=False,
+                )
+                self._tasks.set_application_enabled(target_id, True)
+            except Exception:
+                # The V1 write may have committed before a response was lost.
+                # Resolve only by an independent exact target/grant/audit read.
+                pass
+            facts = self._read_target_facts(target_id)
+            if (facts and bool(facts["target"]["enabled"]) and facts["grant"] is True
+                    and self.validate_file_fingerprint(target_id)):
+                self._status = "已单独确认 V1 应用启动权限并回读；每次启动仍须预览和再次确认。"
+                return True
+            self._unresolved = True
+            self._unknown_operation = "authorize"
+            self._status = "单应用授权结果未能核实；UNKNOWN，禁止启动。"
             return False
 
     def revoke_selected_target(self) -> bool:

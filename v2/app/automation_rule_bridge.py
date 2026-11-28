@@ -12,6 +12,7 @@ class AutomationRuleBridge(QObject):
         super().__init__(parent)
         self._adapter = adapter
         self._workflow_center = None
+        self._device_monitor = None
         self._schedule_timer = QTimer(self)
         self._schedule_timer.setInterval(1000)
         self._schedule_timer.timeout.connect(self._on_schedule_timeout)
@@ -28,6 +29,19 @@ class AutomationRuleBridge(QObject):
         self._workflow_center = workflow_center
         self.changed.emit()
         return True
+
+    def bind_device_monitor(self, device_monitor) -> bool:
+        if (not self._adapter or not self._adapter.device_event_enabled
+                or device_monitor is None
+                or not device_monitor.bind_automation_event_handler(self._on_device_observation)):
+            return False
+        self._device_monitor = device_monitor
+        return True
+
+    def _on_device_observation(self, previous, sample, transition) -> None:
+        if self._adapter and self._adapter.device_event_enabled:
+            self._adapter.submit_device_observation(previous, sample, transition)
+            self.changed.emit()
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
@@ -52,6 +66,10 @@ class AutomationRuleBridge(QObject):
     @Property(bool, notify=changed)
     def scheduleMode(self) -> bool:
         return bool(self._adapter and getattr(self._adapter, "schedule_mode_enabled", False))
+
+    @Property(bool, notify=changed)
+    def deviceEventEnabled(self) -> bool:
+        return bool(self._adapter and getattr(self._adapter, "device_event_enabled", False))
 
     @Property(bool, notify=changed)
     def workflowLinkEnabled(self) -> bool:
@@ -159,7 +177,7 @@ class AutomationRuleBridge(QObject):
         if result and result.get("status") == "workflow_requested" and self._workflow_center:
             workflow_run_id = self._adapter.workflow_run_for_automation(str(result.get("runId", "")))
             if workflow_run_id:
-                self._workflow_center.startAutomationRun(workflow_run_id)
+                self._workflow_center.startAutomationRun(workflow_run_id, live_dispatch=True)
             else:
                 self._adapter.note_workflow_link_not_dispatchable(str(result.get("runId", "")))
         if result is None and not self._adapter.schedule_worker_active:
@@ -229,6 +247,18 @@ class AutomationRuleBridge(QObject):
     @Property(str, notify=changed)
     def draftActionContent(self) -> str:
         return self._adapter.draft_action_content if self._adapter else ""
+
+    @Property(str, notify=changed)
+    def draftWorkspaceId(self) -> str:
+        return self._adapter.draft_workspace_id if self._adapter else ""
+
+    @Property("QVariantList", notify=changed)
+    def workspaceOptions(self) -> list[dict]:
+        return self._adapter.workspace_options if self._adapter else []
+
+    @Property(str, notify=changed)
+    def draftDeviceEvent(self) -> str:
+        return self._adapter.draft_device_event if self._adapter else ""
 
     @Slot(str, int, result=bool)
     def setDraftWorkflowTarget(self, workflow_id: str, version: int) -> bool:
@@ -311,6 +341,18 @@ class AutomationRuleBridge(QObject):
             self._adapter.set_draft_action_content(value)
         self.changed.emit()
 
+    @Slot(str, result=bool)
+    def setDraftWorkspaceTarget(self, workspace_id: str) -> bool:
+        ok = bool(self._adapter and self._adapter.set_draft_workspace_target(str(workspace_id)))
+        self.changed.emit()
+        return ok
+
+    @Slot(str, result=bool)
+    def setDraftDeviceEvent(self, value: str) -> bool:
+        ok = bool(self._adapter and self._adapter.set_draft_device_event(str(value)))
+        self.changed.emit()
+        return ok
+
     @Slot(str)
     def setDraftScheduleLocalDateTime(self, value: str) -> None:
         if self.scheduleMode:
@@ -378,7 +420,7 @@ class AutomationRuleBridge(QObject):
                 and self._workflow_center):
             workflow_run_id = self._adapter.workflow_run_for_automation(self._adapter.current_run_id)
             if workflow_run_id:
-                if not self._workflow_center.startAutomationRun(workflow_run_id):
+                if not self._workflow_center.startAutomationRun(workflow_run_id, live_dispatch=True):
                     self._adapter.note_workflow_link_not_dispatchable(self._adapter.current_run_id)
                     ok = False
             else:
@@ -410,6 +452,12 @@ class AutomationRuleBridge(QObject):
         result = self._adapter.select_run(run_id) if self._adapter else None
         self.changed.emit()
         return result
+
+    @Slot(str, result=bool)
+    def declineWorkspaceConfirmation(self, run_id: str) -> bool:
+        ok = bool(self._adapter and self._adapter.decline_workspace_confirmation(str(run_id)))
+        self.changed.emit()
+        return ok
 
     @Slot()
     def noteNavigationBlocked(self) -> None:

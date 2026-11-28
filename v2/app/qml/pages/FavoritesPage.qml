@@ -237,7 +237,7 @@ Item {
             Label {
                 Layout.fillWidth: true
                 text: root.favoritesBridge
-                    ? "选择功能入口、当前工作空间或个人技能卡。收藏只保存入口身份和显示名称，不授权、不启动目标。"
+                    ? "选择功能入口、已登记应用、授权目录、工作空间或个人技能卡。收藏只保存对象身份和显示名称，不授权、不启动目标。"
                     : "选择要加入本次会话常用列表的掌灯页面。该操作不授予权限或执行目标。"
                 color: Theme.Palette.textBody
                 wrapMode: Text.Wrap

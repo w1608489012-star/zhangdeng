@@ -121,6 +121,22 @@ class FileSearchBridge(QObject):
     def extensionFilter(self) -> str:
         return self.adapter.extension_filter if self.adapter is not None else ""
 
+    @Property(str, notify=changed)
+    def minimumSizeFilter(self) -> str:
+        return self.adapter.minimum_size_filter if self.adapter is not None else ""
+
+    @Property(str, notify=changed)
+    def maximumSizeFilter(self) -> str:
+        return self.adapter.maximum_size_filter if self.adapter is not None else ""
+
+    @Property(str, notify=changed)
+    def modifiedAfterFilter(self) -> str:
+        return self.adapter.modified_after_filter if self.adapter is not None else ""
+
+    @Property(str, notify=changed)
+    def modifiedBeforeFilter(self) -> str:
+        return self.adapter.modified_before_filter if self.adapter is not None else ""
+
     @Property("QVariantList", notify=changed)
     def results(self) -> list[dict[str, object]]:
         return list(self.adapter.results) if self.adapter is not None else []
@@ -235,12 +251,26 @@ class FileSearchBridge(QObject):
         self.changed.emit()
         return result
 
+    @Slot(str, bool, result=bool)
+    def acceptOrganizationSuggestion(self, location_key: str, accepted: bool) -> bool:
+        result = bool(self.adapter and self.adapter.accept_organization_suggestion(location_key, accepted))
+        self.changed.emit()
+        return result
+
     @Slot(int)
     def selectDirectory(self, selection_index: int) -> None:
         if self.adapter is not None:
             self.adapter.select_directory(selection_index)
             self.changed.emit()
             self._start_polling_if_needed()
+
+    @Slot(str, result=bool)
+    def selectRegisteredDirectory(self, directory_key: str) -> bool:
+        if self.adapter is None:
+            return False
+        result = bool(self.adapter.select_registered_directory(str(directory_key)))
+        self.changed.emit()
+        return result
 
     @Slot(str, bool)
     def toggleResultSelection(self, selection_key: str, selected: bool) -> None:
@@ -259,6 +289,16 @@ class FileSearchBridge(QObject):
     def updateExtensionFilter(self, value: str) -> None:
         if self.adapter is not None:
             self.adapter.update_extension_filter(value)
+            self.changed.emit()
+            self._start_polling_if_needed()
+
+    @Slot(str, str, str, str)
+    def updateMetadataFilters(self, minimum_size: str, maximum_size: str,
+                              modified_after: str, modified_before: str) -> None:
+        if self.adapter is not None:
+            self.adapter.update_metadata_filters(
+                minimum_size, maximum_size, modified_after, modified_before,
+            )
             self.changed.emit()
             self._start_polling_if_needed()
 

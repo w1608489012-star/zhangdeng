@@ -112,7 +112,8 @@ ApplicationWindow {
     function openCoordinationTarget(route, targetId, targetType, runId, section) {
         const allowedRoutes = ["device", "files", "apps", "workspace", "running-windows",
                               "skills-catalog", "automation", "workflow-center", "coordination",
-                              "commands", "clipboard", "personal-knowledge", "personal-skills"]
+                              "commands", "clipboard", "personal-knowledge", "personal-skills",
+                              "favorites", "settings"]
         if (allowedRoutes.indexOf(route) < 0)
             return false
         pendingCoordinationTarget = {
@@ -132,8 +133,12 @@ ApplicationWindow {
         if (!target || target.route !== shell.currentPage)
             return false
         pendingCoordinationTarget = null
-        if (target.section && pageLoader.item && pageLoader.item.selectSection)
-            pageLoader.item.selectSection(target.section)
+        if (target.section && pageLoader.item) {
+            if (pageLoader.item.selectSection)
+                pageLoader.item.selectSection(target.section)
+            else if (target.route === "settings" && pageLoader.item.selectCategory)
+                pageLoader.item.selectCategory(target.section)
+        }
         if (target.targetType === "workspace" && target.targetId.length > 0) {
             workspaceCore.refreshWorkspaces()
             workspaceCore.selectWorkspace(target.targetId)
@@ -379,6 +384,21 @@ ApplicationWindow {
                 Qt.callLater(window.syncDevicePageLifecycle)
             }
             Qt.callLater(window.finishPendingFavoriteTarget)
+        }
+    }
+
+    Connections {
+        target: commandNav
+        function onFeatureNavigationRequested(route, section, label) {
+            var accepted = false
+            if (route === "settings" && section.length > 0) {
+                accepted = window.requestSettingsCategory(section)
+            } else if (section.length > 0) {
+                accepted = window.openCoordinationTarget(route, "", "", "", section)
+            } else {
+                accepted = window.requestNavigate(route)
+            }
+            commandNav.completeFeatureNavigation(accepted, label)
         }
     }
 
@@ -1239,8 +1259,9 @@ ApplicationWindow {
 
     Shortcut {
         objectName: "commandPaletteShortcut"
-        sequence: (typeof preferences !== "undefined" && preferences)
-            ? preferences.openPaletteShortcut : "Ctrl+K"
+        sequences: (typeof preferences !== "undefined" && preferences
+                    && preferences.openPaletteShortcutSequences)
+            ? preferences.openPaletteShortcutSequences : ["Ctrl+K"]
         context: Qt.ApplicationShortcut
         onActivated: window.openCommandPalette()
     }
@@ -1251,6 +1272,13 @@ ApplicationWindow {
         context: Qt.ApplicationShortcut
         enabled: commandNav.paletteOpen
         onActivated: commandNav.closePalette()
+    }
+    Shortcut {
+        objectName: "quickControlShortcut"
+        sequence: "Ctrl+Shift+Space"
+        context: Qt.ApplicationShortcut
+        enabled: !commandNav.paletteOpen
+        onActivated: window.requestNavigate("quick-control")
     }
 
     Popup {

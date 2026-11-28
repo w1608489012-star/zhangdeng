@@ -136,12 +136,17 @@ class DeviceCore04Adapter:
 
     def export_diagnostic_package(
         self, snapshot: DiagnosticSnapshot, *, confirmed: bool,
+        destination_path: str | Path | None = None,
     ) -> dict[str, object] | None:
         if not confirmed:
             return None
-        self._ensure_output_dir()
-        filename = f"diagnostics-{uuid.uuid4().hex}.zip"
-        destination = self._safe_output_path(filename)
+        if destination_path is None:
+            self._ensure_output_dir()
+            filename = f"diagnostics-{uuid.uuid4().hex}.zip"
+            destination = self._safe_output_path(filename)
+        else:
+            destination = self._user_selected_output_path(destination_path, ".zip")
+            filename = destination.name
         owned = None
         try:
             payload = json.dumps(
@@ -177,7 +182,7 @@ class DeviceCore04Adapter:
                 "filename": filename,
                 "sizeBytes": int(size),
                 "sha256": digest,
-                "status": "脱敏诊断包已写入本次隔离实验目录；不会上传或覆盖文件。",
+                "status": "脱敏诊断包已写入用户明确选定的本地位置；不会上传或覆盖文件。",
             }
         except Exception as exc:
             if owned is not None and not owned.cleanup_if_owned():
@@ -208,7 +213,10 @@ class DeviceCore04Adapter:
             finally:
                 store.close()
 
-    def export_health_report(self, preview_token: str, *, confirmed: bool) -> dict[str, object] | None:
+    def export_health_report(
+        self, preview_token: str, *, confirmed: bool,
+        destination_path: str | Path | None = None,
+    ) -> dict[str, object] | None:
         if not confirmed:
             return None
         if (not self._health_preview_token or preview_token != self._health_preview_token
@@ -238,9 +246,13 @@ class DeviceCore04Adapter:
         if current != self._health_preview_fingerprint:
             self._clear_health_preview()
             raise ValueError("health_report_preview_stale")
-        self._ensure_output_dir()
-        filename = f"health-report-{uuid.uuid4().hex}.html"
-        destination = self._safe_output_path(filename)
+        if destination_path is None:
+            self._ensure_output_dir()
+            filename = f"health-report-{uuid.uuid4().hex}.html"
+            destination = self._safe_output_path(filename)
+        else:
+            destination = self._user_selected_output_path(destination_path, ".html")
+            filename = destination.name
         payload = _health_report_html(self._health_preview).encode("utf-8")
         if len(payload) > 512 * 1024:
             raise ValueError("health_report_too_large")
@@ -260,7 +272,7 @@ class DeviceCore04Adapter:
                 "filename": filename,
                 "sizeBytes": size,
                 "sha256": digest,
-                "status": "离线健康报告已写入本次隔离实验目录；报告仅含汇总，不含人工笔记正文。",
+                "status": "离线健康报告已写入用户明确选定的本地位置；报告仅含汇总，不含人工笔记正文。",
             }
         except Exception as exc:
             if owned is not None and not owned.cleanup_if_owned():
@@ -373,6 +385,27 @@ class DeviceCore04Adapter:
             raise FileExistsError("generated_output_already_exists")
         if not _is_within(target.parent.resolve(strict=True), self.isolated_root):
             raise ValueError("generated_output_escaped_isolated_root")
+        return target
+
+    @staticmethod
+    def _user_selected_output_path(destination_path: str | Path, expected_suffix: str) -> Path:
+        """Validate a picker-selected file target; actual creation remains CREATE_NEW by handle."""
+        if not isinstance(destination_path, (str, Path)):
+            raise ValueError("selected_output_path_invalid")
+        target = Path(destination_path)
+        if (not target.is_absolute() or target.suffix.lower() != expected_suffix
+                or target.name in {"", ".", ".."} or len(target.name) > 180):
+            raise ValueError("selected_output_path_invalid")
+        parent = target.parent
+        parent_info = parent.lstat()
+        if (not stat.S_ISDIR(parent_info.st_mode) or parent.is_symlink() or _is_reparse_point(parent)):
+            raise ValueError("selected_output_directory_invalid")
+        canonical_parent = parent.resolve(strict=True)
+        if not canonical_parent.is_dir():
+            raise ValueError("selected_output_directory_invalid")
+        target = canonical_parent / target.name
+        if target.exists() or target.is_symlink() or _is_reparse_point(target):
+            raise FileExistsError("selected_output_already_exists")
         return target
 
     @staticmethod

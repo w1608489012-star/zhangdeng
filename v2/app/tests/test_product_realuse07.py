@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 from pathlib import Path
 import sqlite3
@@ -25,6 +26,7 @@ from domain.personal_knowledge_lab import (  # noqa: E402
     KnowledgeLabError,
     create_persistent_knowledge_adapter,
 )
+from clipboard_read_bridge import ClipboardReadBridge  # noqa: E402
 from domain.persistent_file_directories import PersistentFileDirectoryRegistry  # noqa: E402
 from personal_knowledge_bridge import PersonalKnowledgeBridge  # noqa: E402
 from workspace_core_bridge import create_persistent_app_workspace_bridge  # noqa: E402
@@ -160,11 +162,10 @@ def _private_counts(adapter, directory_id: int) -> tuple[int, int]:
 
 
 def _private_note_count(adapter) -> int:
-    connection = sqlite3.connect(adapter._database_path)
-    try:
-        return int(connection.execute("SELECT COUNT(*) FROM flash_notes").fetchone()[0])
-    finally:
-        connection.close()
+    # Use the real V1 read path: before the first confirmed save the private
+    # database is intentionally lazy-created and must not be created by this
+    # assertion itself.
+    return len(adapter._service.list_notes())
 
 
 def _main_database_contains(adapter, needle: str) -> bool:
@@ -429,6 +430,80 @@ def test_directory_identity_replacement_blocks_old_index_results(session):
     assert "IdentityNeedle" not in str(session.knowledge.index_results)
 
 
+def test_indexed_source_open_requires_one_confirmation_and_uses_v1_association_guard(session, monkeypatch):
+    from pathlib import Path
+    from super_brain import tasking as tasking_module
+
+    source = session.source_root / "approved-original.md"
+    source.write_text("Synthetic source that is never sent to a real application.", encoding="utf-8")
+    key = session.register_and_grant_search()
+    directory_id = _authorize_and_index(session, key)
+    assert session.search_index("Synthetic source")
+    row = session.knowledge.index_results[0]
+    assert row["fileName"] == source.name
+    assert set(row).issubset({"fileName", "relativePath", "snippet", "sourceToken"})
+    assert row.get("sourceToken")
+    assert str(source) not in str(row)
+
+    opened = []
+    monkeypatch.setattr(
+        tasking_module, "_open_local_text_file_with_association",
+        lambda path: opened.append(Path(path)),
+    )
+    preview = session.knowledge.preview_index_source_open(str(row["sourceToken"]))
+    assert preview.get("token")
+    assert preview["fileName"] == source.name
+    assert preview["relativePath"] == source.name
+    assert "Synthetic source that is never sent to a real application." not in json.dumps(preview, ensure_ascii=False)
+    assert session.knowledge.cancel_index_source_open(str(preview["token"]))
+    assert not session.knowledge.confirm_index_source_open(str(preview["token"]))
+    assert opened == []
+
+    second = session.knowledge.preview_index_source_open(str(row["sourceToken"]))
+    assert second.get("token")
+    assert session.knowledge.confirm_index_source_open(str(second["token"]))
+    assert opened == [source]
+    assert "已向 Windows 请求" in session.knowledge.status
+    assert not session.knowledge.confirm_index_source_open(str(second["token"]))
+    assert opened == [source]
+    assert session.store.get_file_directory(directory_id) is not None
+    assert source.read_text(encoding="utf-8").startswith("Synthetic source")
+
+
+def test_indexed_source_open_rechecks_file_identity_and_body_consent_at_confirmation(session, monkeypatch):
+    from super_brain import tasking as tasking_module
+
+    source = session.source_root / "change-before-open.txt"
+    source.write_text("OriginalSyntheticMarker", encoding="utf-8")
+    key = session.register_and_grant_search()
+    _authorize_and_index(session, key)
+    assert session.search_index("OriginalSyntheticMarker")
+    first = session.knowledge.index_results[0]
+    preview = session.knowledge.preview_index_source_open(str(first["sourceToken"]))
+    assert preview.get("token")
+    source.write_text("ReplacedSyntheticMarker", encoding="utf-8")
+    opened = []
+    monkeypatch.setattr(tasking_module, "_open_local_text_file_with_association", lambda path: opened.append(path))
+    assert not session.knowledge.confirm_index_source_open(str(preview["token"]))
+    assert opened == []
+    assert "没有打开原件" in session.knowledge.status
+
+    # Rebuild the cache and prepare another preview, then revoke the separate
+    # body consent. The older preview must no longer be consumable.
+    assert session.build_index(), session.knowledge.status
+    assert session.search_index("ReplacedSyntheticMarker")
+    second = session.knowledge.index_results[0]
+    body_preview = session.knowledge.preview_index_source_open(str(second["sourceToken"]))
+    assert body_preview.get("token")
+    revoke = session.knowledge.preview_index_body_revoke()
+    assert revoke.get("token")
+    assert session.knowledge.confirm_index_body_revoke(str(revoke["token"]))
+    assert session.drain_index()
+    assert not session.knowledge.confirm_index_source_open(str(body_preview["token"]))
+    assert opened == []
+    assert session.knowledge.index_status["bodyAuthorized"] is False
+
+
 def test_index_cancel_calls_v1_service_and_reports_cancelled_partial_result(session, monkeypatch):
     for index in range(32):
         (session.source_root / f"cancel-{index:02}.txt").write_text(
@@ -563,7 +638,108 @@ def test_persistent_knowledge_qml_loads_registered_directory_mode_without_fixed_
         assert "仅使用你在文件工具中登记并授予搜索权限" in qml
         assert 'text: personalKnowledge.persistentMode ? "已登记目录" : "固定实验目录"' in qml
         assert 'modelData.source_path' not in qml
+        assert page.findChild(QObject, "knowledgeIndexSourceOpenDialog") is not None
+        assert 'previewIndexSourceOpen' in qml and 'confirmIndexSourceOpen' in qml
     finally:
         page.deleteLater()
         engine.deleteLater()
         app.processEvents()
+
+
+def test_explicit_clipboard_import_becomes_private_note_draft_before_confirmed_save(session):
+    from PySide6.QtCore import QObject, QCoreApplication, QUrl
+    from PySide6.QtGui import QGuiApplication
+    from PySide6.QtQml import QQmlComponent, QQmlEngine
+    from PySide6.QtQuickControls2 import QQuickStyle
+    from super_brain.clipboard import make_snapshot
+
+    QQuickStyle.setStyle("Basic")
+    app = QGuiApplication.instance() or QGuiApplication(["clipboard-private-import-offscreen"])
+    assert session.knowledge.activate()
+    private_bridge = PersonalKnowledgeBridge(session.knowledge)
+    imported_text = "SYNTHETIC-CLIPBOARD-PRIVATE-IMPORT"
+
+    class _Clipboard:
+        reads = 0
+        writes = []
+
+        def read_snapshot(self):
+            self.reads += 1
+            return make_snapshot(imported_text)
+
+    clipboard = _Clipboard()
+    clipboard_bridge = ClipboardReadBridge(
+        backend_factory=lambda: clipboard, tasks=session.core.tasks,
+    )
+    engine = QQmlEngine()
+    engine.rootContext().setContextProperty("personalKnowledge", private_bridge)
+    engine.rootContext().setContextProperty("clipboardReader", clipboard_bridge)
+    source = '''
+import QtQuick
+import QtQuick.Window
+import "pages"
+Window {
+    id: root
+    width: 900
+    height: 650
+    visible: true
+    property string lastRoute: ""
+    ClipboardPage {
+        anchors.fill: parent
+        onNavigate: function(route) { root.lastRoute = route }
+    }
+}
+'''
+    component = QQmlComponent(engine)
+    component.setData(source.encode("utf-8"), QUrl.fromLocalFile(str(APP_ROOT / "qml" / "clipboard-import-test.qml")))
+    window = component.create()
+    assert window is not None, "ClipboardPage failed to load: " + " | ".join(
+        error.toString() for error in component.errors()
+    )
+    try:
+        QCoreApplication.processEvents()
+        read_button = window.findChild(QObject, "readClipboardOnce")
+        import_button = window.findChild(QObject, "importClipboardToPrivateNote")
+        assert read_button is not None and import_button is not None
+        assert clipboard.reads == 0
+        assert _private_note_count(session.knowledge) == 0
+        read_button.click()
+        QCoreApplication.processEvents()
+        assert clipboard.reads == 1
+        page = window.findChild(QObject, "clipboardTextPage")
+        assert page is not None
+        snapshot_token = str(page.property("snapshotToken"))
+        assert snapshot_token
+        assert str(window.findChild(QObject, "clipboardTextContent").property("text")) == imported_text
+        assert _private_note_count(session.knowledge) == 0
+        assert bool(import_button.property("enabled"))
+        import_button.click()
+        QCoreApplication.processEvents()
+        assert session.knowledge.dirty is True
+        assert session.knowledge.draft_title == ""
+        assert session.knowledge.draft_body == imported_text
+        assert "显式导入" in session.knowledge.draft_source
+        assert _private_note_count(session.knowledge) == 0
+        assert str(window.property("lastRoute")) == "personal-knowledge"
+        assert clipboard_bridge.snapshotTextForPrivateImport(snapshot_token)["success"] is False
+
+        session.knowledge.edit_draft(title="合成剪贴板闪记")
+        preview = session.knowledge.preview_save()
+        assert preview.get("token")
+        assert _private_note_count(session.knowledge) == 0
+        assert session.knowledge.confirm_save(str(preview["token"]))
+        stored = session.knowledge._service.list_notes()
+        assert len(stored) == 1
+        assert stored[0].title == "合成剪贴板闪记"
+        full_note = session.knowledge._service.get_note(stored[0].note_id)
+        assert full_note is not None and full_note.body == imported_text
+        assert "显式导入" in full_note.source_note
+        assert _private_note_count(session.knowledge) == 1
+        assert _main_database_contains(session.knowledge, imported_text) is False
+        assert clipboard.reads == 1 and clipboard.writes == []
+    finally:
+        window.close()
+        QCoreApplication.processEvents()
+        engine.deleteLater()
+        clipboard_bridge.close()
+        QCoreApplication.processEvents()

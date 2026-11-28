@@ -147,6 +147,7 @@ def test_user_application_mode_requires_isolation_and_excludes_other_labs():
 
 def test_selected_executable_registration_is_separate_from_permission_and_launch(tmp_path):
     h = Harness(tmp_path)
+    direct_launch = None
     try:
         assert h.registration.select_executable(str(h.selected_path))
         assert h.registration.register_selected()
@@ -160,7 +161,91 @@ def test_selected_executable_registration_is_separate_from_permission_and_launch
         assert h.core.tasks.store.list_tasks(limit=20) == []
         assert h.core.tasks.store.workspace_runs(limit=20) == []
         assert h.registration.content_sha256 == FIXED_SHA256
+        try:
+            h.registration._assert_registered_target(target_id=target_id, require_authorized=False)
+            registered_target_error = None
+        except Exception as exc:
+            registered_target_error = str(exc)
+        standalone_facts = h.registration._read_target_facts(target_id)
+        assert h.registration.can_authorize_standalone, {
+            "registered": h.registration.registered,
+            "unresolved": h.registration.unresolved,
+            "fingerprint_valid": h.registration.validate_file_fingerprint(target_id),
+            "registered_target_error": registered_target_error,
+            "facts": standalone_facts,
+        }
+        assert h.registration.authorize_selected_target_standalone()
+        direct_launch_module = __import__("domain.application_direct_launch", fromlist=["ApplicationDirectLaunchAdapter"])
+        direct_launch = direct_launch_module.ApplicationDirectLaunchAdapter(
+            h.core.tasks, h.registration,
+        )
+        assert direct_launch.can_prepare
+        assert direct_launch.prepare_preview(target_id)
+        preview = direct_launch.preview
+        assert preview["target_id"] == target_id
+        assert preview["name"] == h.registration.selected_name
+        before_task_ids = {str(row["task_id"]) for row in h.core.tasks.store.list_tasks(limit=100)}
+        assert direct_launch._task_id in before_task_ids
+        token = str(preview["token"])
+        # The test is the explicit user confirmation, including the separate
+        # acknowledgement if the V1 resource policy requires it.
+        assert direct_launch.confirm(token, acknowledge_warning=bool(preview["warning_required"]))
+        assert not direct_launch.confirm(token)
+        deadline = time.monotonic() + 45
+        while direct_launch.busy and time.monotonic() < deadline:
+            direct_launch.poll()
+            QTest.qWait(50)
+        if direct_launch.busy:
+            direct_launch.poll()
+        assert direct_launch.state in {"completed", "failed"}, direct_launch.status
+        assert direct_launch.process_created is True
+        assert isinstance(direct_launch.process_id, int) and direct_launch.process_id > 0
+        after_task_ids = {str(row["task_id"]) for row in h.core.tasks.store.list_tasks(limit=100)}
+        assert after_task_ids == before_task_ids
+        assert direct_launch._task_id in after_task_ids
+        assert h.core.tasks.store.workspace_runs(limit=20) == []
+        from domain.application_task_facts import verify_real_application_launch_task
+        independent = __import__("super_brain.storage", fromlist=["LocalStore"]).LocalStore(
+            h.core.isolated_database_path,
+        )
+        try:
+            facts = verify_real_application_launch_task(
+                independent, direct_launch._task_id, target_id,
+                h.registration._record(target_id)["canonical"],
+                str(h.selected_path),
+            )
+            assert facts["verified"] is True, facts
+            assert facts["process_created"] is True and facts["process_id"] == direct_launch.process_id
+            decisions = independent.permission_audit(limit=100)
+            for required in {"preflight", "user_confirmation", "execution_gate"}:
+                assert any(row["task_id"] == direct_launch._task_id and row["action"] == required
+                           and row["decision"] in {"awaiting_user_confirmation", "approved"}
+                           for row in decisions)
+        finally:
+            independent.close()
+        while time.monotonic() < deadline + 20:
+            process_active = direct_launch._observe_process(
+                direct_launch.process_id, direct_launch.process_created,
+            )
+            if process_active is not True:
+                break
+            QTest.qWait(100)
+        assert direct_launch._observe_process(direct_launch.process_id, True) is not True
+        assert direct_launch.close()
+        direct_launch = None
     finally:
+        if direct_launch is not None:
+            if direct_launch._worker is not None and direct_launch._worker.is_alive():
+                direct_launch._worker.join(timeout=45)
+            if direct_launch._worker is not None and not direct_launch._worker.is_alive():
+                direct_launch.poll()
+            # The pinned fixture may only be removed after its process exits.
+            deadline = time.monotonic() + 20
+            while (direct_launch.process_id and time.monotonic() < deadline
+                   and direct_launch._observe_process(direct_launch.process_id, True) is True):
+                QTest.qWait(100)
+            if direct_launch.can_close:
+                direct_launch.close()
         h.close()
 
 

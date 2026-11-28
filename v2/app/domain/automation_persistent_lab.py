@@ -21,6 +21,7 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
     _STATUS_LABELS = {
         "waiting_authorization": "等待授权", "waiting_time": "等待到点",
         "waiting_resource": "等待资源准入", "completed": "已完成",
+        "partial": "部分完成",
         "workflow_requested": "已请求工作流运行，尚未代表工作流完成",
         "missed": "已错过", "skipped": "已跳过", "failed": "已失败",
         "cancelled": "已取消", "unknown": "UNKNOWN，需要只读核查",
@@ -30,7 +31,7 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
 
     def __init__(self, tasks, store, *, database_path, manual_run_enabled: bool = False,
                  schedule_execution_enabled: bool = False, workflow_link_enabled: bool = False,
-                 clock=None) -> None:
+                 device_event_enabled: bool = False, clock=None) -> None:
         if tasks is None or store is None or tasks.store is not store:
             raise ValueError("持久化自动化必须共享 REALUSE04 的 TaskService 与 LocalStore")
         self._database_path = Path(database_path).resolve(strict=True)
@@ -41,12 +42,18 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
         if type(workflow_link_enabled) is not bool or (workflow_link_enabled and not (
                 manual_run_enabled and schedule_execution_enabled)):
             raise ValueError("工作流联动许可需要手动执行与持久化日程许可")
+        if type(device_event_enabled) is not bool or (device_event_enabled and not schedule_execution_enabled):
+            raise ValueError("设备事件授权需要定时执行许可及显式设备采样模式")
+        self.device_event_enabled = bool(device_event_enabled)
+        self.extended_actions_enabled = bool(schedule_execution_enabled)
         from domain.automation_persistent_schedule import PersistentScheduleAutomationService
 
         # Validate existing definitions and install only V2 guard triggers before
         # the base adapter revokes the previous session's global authorization.
         self._schedule_service = PersistentScheduleAutomationService(
             store, tasks, workflow_link_enabled=workflow_link_enabled,
+            extended_actions_enabled=self.extended_actions_enabled,
+            device_events_enabled=self.device_event_enabled,
         )
         self._clock = clock or time.time
         self._activation_epoch = float(self._clock())
@@ -92,6 +99,17 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
         try:
             snapshots = self._authorized_schedule_snapshots()
             return bool(snapshots)
+        except Exception:
+            return False
+
+    @property
+    def device_event_listener_active(self) -> bool:
+        if (self._closed or not self.device_event_enabled or not self.schedule_execution_enabled
+                or self._schedule_unresolved is not None or not self._session_global_authorized
+                or not self.service.global_enabled()):
+            return False
+        try:
+            return bool(self._authorized_device_event_snapshots())
         except Exception:
             return False
 
@@ -208,10 +226,11 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
             row = self.service.get_rule(rule_id)
             if row is not None and row["authorized_version"] == int(row["version"]):
                 definition = deepcopy(row["definition"])
-                if definition.get("trigger", {}).get("type") == "schedule":
+                trigger_type = definition.get("trigger", {}).get("type")
+                if trigger_type in {"schedule", "device_event"}:
                     binding = self._workflow_binding_snapshot(self.store.connection, row)
                     action = definition.get("action", {})
-                    if action.get("type") == "start_workflow" and (
+                    if trigger_type == "schedule" and action.get("type") == "start_workflow" and (
                             not self.workflow_link_enabled or not isinstance(binding, dict)
                             or not binding.get("available")
                             or not self._schedule_service._workflow_binding_is_current(binding)):
@@ -226,7 +245,8 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
                     }
                     self._timezone_signature = local_timezone_signature()
                     self._activation_epoch = float(self._clock())
-                    self._listener_requested = bool(self.schedule_execution_enabled)
+                    if trigger_type == "schedule":
+                        self._listener_requested = bool(self.schedule_execution_enabled)
         self._schedule_status_code = "waiting_time" if self.schedule_listener_active else "waiting_authorization"
         self._schedule_status = (
             "本机日程已按当前规则版本与本次时区确认；仅在掌灯运行期间等待 V1 到期检查。"
@@ -254,6 +274,15 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
                 item["statusLabel"] = (
                     "已授权本次会话 · 等待本机计划时间"
                     if item["enabled"] and same and self.schedule_listener_active
+                    else "已保存 · 需要当前会话重新确认"
+                )
+            elif item["trigger"].get("type") == "device_event":
+                current = self._session_rule_authorizations.get(rule_id)
+                same = bool(current and current["version"] == item["version"]
+                            and current["definition"].get("trigger") == item["trigger"])
+                item["statusLabel"] = (
+                    "已授权 · 等待用户启动设备监测时的 V1 事件"
+                    if item["enabled"] and same and self.device_event_listener_active
                     else "已保存 · 需要当前会话重新确认"
                 )
             else:
@@ -299,6 +328,25 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
             snapshots[rule_id] = current
         return snapshots if enabled_schedule_ids == set(snapshots) else {}
 
+    def _authorized_device_event_snapshots(self) -> dict[str, dict[str, Any]]:
+        if (not self.device_event_enabled or not self.schedule_execution_enabled
+                or not self._session_global_authorized or not self.service.global_enabled()):
+            return {}
+        snapshots: dict[str, dict[str, Any]] = {}
+        for row in self.service.list_rules():
+            definition = row["definition"]
+            if definition.get("trigger", {}).get("type") != "device_event" or not bool(row["enabled"]):
+                continue
+            rule_id = str(row["rule_id"])
+            session = self._session_rule_authorizations.get(rule_id)
+            if (session is None or session["version"] != int(row["version"])
+                    or session["definition"] != definition
+                    or row["authorized_version"] != int(row["version"])
+                    or definition.get("action", {}).get("type") not in self._schedule_service.dispatchable_actions):
+                return {}
+            snapshots[rule_id] = deepcopy(session)
+        return snapshots
+
     def _set_schedule_status(self, code: str, message: str, run_id: str = "") -> dict[str, Any]:
         self._schedule_status_code = str(code)
         self._schedule_status = str(message)
@@ -326,6 +374,261 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
             target=self._worker_entry, args=args, name="ZhangdengV2AutomationSchedule", daemon=False,
         )
         self._worker_thread.start()
+
+    def submit_device_observation(self, previous, sample, transition) -> bool:
+        """Queue one verified V1 monitor transition; never run work on the GUI thread."""
+        if not self.device_event_listener_active:
+            return False
+        power_changed = bool(
+            previous is not None
+            and getattr(previous, "power_state", "unknown") in {"plugged_in", "unplugged"}
+            and getattr(sample, "power_state", "unknown") in {"plugged_in", "unplugged"}
+            and previous.power_state != sample.power_state
+        )
+        if (getattr(transition, "started", None) is None
+                and getattr(transition, "ended_at", None) is None and not power_changed):
+            return False
+        if self._worker_result is not None:
+            self._schedule_status_code = "waiting_resource"
+            self._schedule_status = "上一自动化执行结果尚未由界面核验；设备事件不会覆盖该结果。"
+            return False
+        snapshots = self._authorized_device_event_snapshots()
+        if not snapshots:
+            return False
+        with self._worker_guard:
+            if self._worker_active:
+                self._schedule_status_code = "waiting_resource"
+                self._schedule_status = "自动化 worker 忙碌；本次设备事件未进入运行队列。"
+                return False
+            self._worker_active = True
+        self._worker_thread = threading.Thread(
+            target=self._device_event_worker_entry,
+            args=(previous, sample, transition, deepcopy(snapshots), float(self._clock())),
+            name="ZhangdengV2AutomationDeviceEvent", daemon=False,
+        )
+        self._worker_thread.start()
+        return True
+
+    def _device_event_worker_entry(self, previous, sample, transition, snapshots, now_epoch) -> None:
+        result = self._run_device_event_cycle(previous, sample, transition, snapshots, now_epoch)
+        with self._worker_guard:
+            self._worker_active = False
+            self._worker_result = result
+
+    def _run_device_event_cycle(self, previous, sample, transition, snapshots, now_epoch) -> dict[str, Any]:
+        from super_brain.storage import LocalStore
+        from super_brain.tasking import TaskService
+        store = None
+        service = None
+        keep_resources = False
+        anchor = None
+        phase = "open_isolated_database"
+        try:
+            store = LocalStore(self._database_path)
+            tasks = TaskService(store, sample_interval_seconds=10)
+            from domain.automation_persistent_schedule import PersistentScheduleAutomationService
+            service = PersistentScheduleAutomationService(
+                store, tasks, workflow_link_enabled=self.workflow_link_enabled,
+                extended_actions_enabled=self.extended_actions_enabled,
+                device_events_enabled=self.device_event_enabled,
+            )
+            if not self.device_event_enabled or not service.global_enabled():
+                return {"kind": "device_event", "status": "waiting_authorization", "runId": ""}
+            service.validate_database_scope()
+            for rule_id, snapshot in snapshots.items():
+                row = service.get_rule(rule_id)
+                if (row is None or int(row["version"]) != int(snapshot["version"])
+                        or row["definition"] != snapshot["definition"] or not bool(row["enabled"])
+                        or row["authorized_version"] != int(snapshot["version"])
+                        or row["definition"].get("trigger", {}).get("type") != "device_event"
+                        or row["definition"].get("action", {}).get("type") not in service.dispatchable_actions):
+                    return {"kind": "device_event", "status": "waiting_authorization", "runId": ""}
+            before_rows = store.connection.execute(
+                "SELECT run_id FROM automation_runs ORDER BY rowid LIMIT 5001"
+            ).fetchall()
+            if len(before_rows) > 5000:
+                return {"kind": "device_event", "status": "blocked_scope", "runId": ""}
+            queued_before = store.connection.execute(
+                "SELECT run_id FROM automation_runs WHERE state='queued' ORDER BY rowid LIMIT 501"
+            ).fetchall()
+            active_before = store.connection.execute(
+                "SELECT run_id FROM automation_runs WHERE state IN ('claimed','running','awaiting_confirmation','unknown') "
+                "ORDER BY rowid LIMIT 501"
+            ).fetchall()
+            if len(queued_before) > 500 or len(active_before) > 500:
+                return {"kind": "device_event", "status": "blocked_scope", "runId": ""}
+            if queued_before or active_before:
+                return {"kind": "device_event", "status": "waiting_resource", "runId": ""}
+            before_ids = [str(row["run_id"]) for row in before_rows]
+            before_event_count = int(store.connection.execute(
+                "SELECT COUNT(*) FROM automation_run_events"
+            ).fetchone()[0])
+            before_activity_count = int(store.connection.execute(
+                "SELECT COUNT(*) FROM automation_activities"
+            ).fetchone()[0])
+            anchor = {"kind": "device_event", "before_ids": before_ids,
+                      "before_run_count": len(before_ids), "before_event_count": before_event_count,
+                      "before_activity_count": before_activity_count,
+                      "snapshots": deepcopy(snapshots)}
+            phase = "request_verified_v1_device_observation"
+            created = service.request_device_observation(previous, sample, transition, now_epoch=float(now_epoch))
+            rows = store.connection.execute(
+                "SELECT * FROM automation_runs ORDER BY rowid LIMIT 5001"
+            ).fetchall()
+            if len(rows) > 5000:
+                return {"kind": "device_event", "status": "unknown", "runId": "", "anchor": anchor}
+            before_set = set(before_ids)
+            new_rows = [row for row in rows if str(row["run_id"]) not in before_set]
+            if len(new_rows) != int(created):
+                return {"kind": "device_event", "status": "unknown", "runId": "", "anchor": anchor}
+            if not new_rows:
+                if (int(store.connection.execute("SELECT COUNT(*) FROM automation_run_events").fetchone()[0])
+                        != before_event_count
+                        or int(store.connection.execute("SELECT COUNT(*) FROM automation_activities").fetchone()[0])
+                        != before_activity_count):
+                    return {"kind": "device_event", "status": "unknown", "runId": "", "anchor": anchor}
+                return {"kind": "device_event", "status": "no_event", "runId": "", "anchor": anchor}
+            queued_new: list[dict[str, Any]] = []
+            outcomes: dict[str, str] = {}
+            for row in new_rows:
+                rule_id = str(row["rule_id"])
+                snapshot = snapshots.get(rule_id)
+                try:
+                    evidence = json.loads(str(row["trigger_evidence_json"] or "{}"))
+                except (TypeError, ValueError, json.JSONDecodeError):
+                    return {"kind": "device_event", "status": "unknown", "runId": "", "anchor": anchor}
+                if (snapshot is None or int(row["rule_version"]) != int(snapshot["version"])
+                        or str(row["trigger_kind"]) != "device_event"
+                        or str(row["action_type_v8"] or row["action_type"])
+                        != snapshot["definition"]["action"]["type"]
+                        or not str(row["dedupe_key"]).startswith("device:")
+                        or evidence.get("event") != snapshot["definition"]["trigger"].get("event")):
+                    return {"kind": "device_event", "status": "unknown", "runId": "", "anchor": anchor}
+                item = {"run_id": str(row["run_id"]), "rule_id": rule_id,
+                        "version": int(row["rule_version"]), "definition": snapshot["definition"],
+                        "evidence": evidence, "dedupe_key": str(row["dedupe_key"]),
+                        "state": str(row["state"])}
+                anchor.setdefault("new_facts", []).append(item)
+                if item["state"] == "queued":
+                    queued_new.append(item)
+                outcomes[item["run_id"]] = item["state"]
+            queued_now = [str(row["run_id"]) for row in store.connection.execute(
+                "SELECT run_id FROM automation_runs WHERE state='queued' ORDER BY rowid LIMIT 501"
+            ).fetchall()]
+            allowed_queued = [item["run_id"] for item in queued_new]
+            if queued_now != allowed_queued:
+                return {"kind": "device_event", "status": "waiting_resource", "runId": "",
+                        "anchor": anchor}
+            for item in queued_new:
+                phase = "claim_exact_v1_device_event"
+                snapshot = snapshots[item["rule_id"]]
+                service.arm_device_event_dispatch(
+                    run_id=item["run_id"], snapshot=snapshot, evidence=item["evidence"],
+                    dedupe_key=item["dedupe_key"], allowed_queued_ids=allowed_queued,
+                )
+                claimed_id = service.claim_next(now_epoch=float(now_epoch))
+                if claimed_id is None or str(claimed_id) != item["run_id"]:
+                    service.disarm_device_event_dispatch()
+                    return {"kind": "device_event", "status": "waiting_resource",
+                            "runId": item["run_id"], "anchor": anchor}
+                phase = "execute_v1_approved_device_action"
+                service.execute_action(str(claimed_id))
+                phase = "independent_readback"
+                facts = self._read_device_event_result(item)
+                outcomes[item["run_id"]] = str(facts["run"]["state"])
+            ordered_outcomes = [
+                {"runId": str(row["run_id"]), "state": outcomes[str(row["run_id"])]}
+                for row in new_rows
+            ]
+            states = {item["state"] for item in ordered_outcomes}
+            status = ("no_event" if not ordered_outcomes else
+                      next(iter(states)) if len(states) == 1 else "partial")
+            run_id = queued_new[-1]["run_id"] if queued_new else str(new_rows[-1]["run_id"])
+            return {"kind": "device_event", "status": status, "runId": run_id,
+                    "facts": ordered_outcomes, "anchor": anchor}
+        except Exception as exc:
+            result = {"kind": "device_event", "status": "unknown", "runId": "",
+                      "diagnostic": type(exc).__name__, "phase": phase, "anchor": anchor}
+            if service is not None and service._owned_run_ids:
+                keep_resources = True
+                result["keep_resources"] = True
+            return result
+        finally:
+            if store is not None and not keep_resources:
+                try:
+                    if service is not None and not service._owned_run_ids:
+                        service.release_worker_after_shutdown()
+                    store.close()
+                except Exception:
+                    pass
+
+    def _read_device_event_result(self, expected: dict[str, Any]) -> dict[str, Any]:
+        path = self._database_path.resolve(strict=True)
+        connection = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=1.0)
+        connection.row_factory = sqlite3.Row
+        try:
+            connection.execute("BEGIN")
+            row = connection.execute("SELECT * FROM automation_runs WHERE run_id=?",
+                                     (expected["run_id"],)).fetchone()
+            if row is None:
+                raise RuntimeError("V1 device event run missing")
+            run = dict(row)
+            events = [dict(item) for item in connection.execute(
+                "SELECT * FROM automation_run_events WHERE run_id=? ORDER BY event_id",
+                (expected["run_id"],),
+            ).fetchall()]
+            activity_row = connection.execute(
+                "SELECT * FROM automation_activities WHERE run_id=?", (expected["run_id"],),
+            ).fetchone()
+            activity = dict(activity_row) if activity_row else None
+            evidence = json.loads(str(run["trigger_evidence_json"] or "{}"))
+            definition = expected["definition"]
+            if (str(run["rule_id"]) != expected["rule_id"]
+                    or int(run["rule_version"]) != int(expected["version"])
+                    or str(run["trigger_kind"]) != "device_event"
+                    or str(run["dedupe_key"]) != expected["dedupe_key"]
+                    or str(run["action_type_v8"] or run["action_type"]) != definition["action"]["type"]
+                    or evidence != expected["evidence"]):
+                raise RuntimeError("V1 device occurrence identity mismatch")
+            names = [str(item["event_name"]) for item in events]
+            state = str(run["state"])
+            if state == "completed":
+                if names != ["verified_device_event_queued", "run_claimed", "action_started", "action_completed"]:
+                    raise RuntimeError("V1 device action event chain incomplete")
+                if activity is None or json.loads(str(run["result_json"] or "{}")).get("activity_persisted") is not True:
+                    raise RuntimeError("V1 device action lacks durable activity")
+                action = definition["action"]
+                if action["type"] == "notification":
+                    payload = json.loads(str(activity["payload_json"] or "{}"))
+                    if (activity["activity_type"] != "record_event" or activity["title"] != "设备提醒已归并"
+                            or payload.get("alert_grouped") is not True
+                            or payload.get("event_type") != evidence.get("event")):
+                        raise RuntimeError("V1 grouped device notification facts mismatch")
+                elif action["type"] == "record_event":
+                    if (activity["activity_type"] != "record_event" or activity["title"] != action["title"]
+                            or activity["content"] != action["note"]):
+                        raise RuntimeError("V1 device record activity differs from authorized definition")
+                elif action["type"] == "diagnostic_summary":
+                    if activity["activity_type"] != "diagnostic_summary" or not str(activity["content"]).strip():
+                        raise RuntimeError("V1 diagnostic activity is missing")
+            elif state == "awaiting_confirmation":
+                if names != ["verified_device_event_queued", "run_claimed", "action_started",
+                             "user_confirmation_requested"] or activity is None:
+                    raise RuntimeError("V1 workspace request facts incomplete")
+                payload = json.loads(str(activity["payload_json"] or "{}"))
+                if (definition["action"]["type"] != "workspace_confirmation"
+                        or activity["activity_type"] != "workspace_confirmation"
+                        or payload != {"workspace_id": definition["action"]["workspace_id"]}):
+                    raise RuntimeError("V1 workspace request target differs from authorized rule")
+            elif state in {"failed", "skipped", "cancelled"}:
+                if not events:
+                    raise RuntimeError("V1 terminal device run has no events")
+            else:
+                raise RuntimeError("V1 device run is not terminal; preserve UNKNOWN")
+            return {"run": run, "events": events, "activity": activity}
+        finally:
+            connection.rollback()
+            connection.close()
 
     def process_due_for_test(self, *, now_epoch: float, activation_epoch: float | None = None) -> dict[str, Any]:
         """Deterministic V1-backed cycle for approved program tests."""
@@ -362,6 +665,8 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
             from domain.automation_persistent_schedule import PersistentScheduleAutomationService
             service = PersistentScheduleAutomationService(
                 store, tasks, workflow_link_enabled=self.workflow_link_enabled,
+                extended_actions_enabled=self.extended_actions_enabled,
+                device_events_enabled=self.device_event_enabled,
             )
             phase = "verify_authorized_rules"
             if not service.global_enabled():
@@ -513,6 +818,8 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
     def _apply_worker_result(self, result: dict[str, Any]) -> dict[str, Any]:
         if result.get("recovery_resources"):
             self._recovery_resources = result["recovery_resources"]
+        if result.get("kind") == "device_event":
+            return self._apply_device_event_result(result)
         code = str(result.get("status", "unknown"))
         run_id = str(result.get("runId", ""))
         if (code == "completed" and self.workflow_link_enabled
@@ -529,7 +836,7 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
         self._schedule_run_id = run_id or self._schedule_run_id
         recommended_poll = self._recommended_poll()
         if code == "workflow_requested" or (
-                code in {"completed", "failed", "missed", "skipped", "cancelled"}
+                code in {"completed", "awaiting_confirmation", "failed", "missed", "skipped", "cancelled"}
                 and recommended_poll is None):
             # V1 has no future occurrence (for example, a consumed once rule).
             # Stop the timer instead of retaining a needless idle poll.
@@ -539,6 +846,7 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
             self._next_schedule_poll_seconds = 1 if code == "waiting_resource" else int(recommended_poll or 60)
         messages = {
             "completed": "V1 occurrence、运行事件与本地活动已独立回读；只确认本地记录动作。",
+            "awaiting_confirmation": "V1 已创建待确认工作空间计划；尚未授权或启动工作空间。",
             "workflow_requested": "V1 occurrence 与唯一工作流请求已独立回读；工作流步骤、审批和最终结果仍在单独核验。",
             "failed": "V1 记录本地动作失败；没有自动重试。",
             "missed": "V1 按本机时间、停用时间及迟到宽限记录为错过；没有补执行。",
@@ -548,6 +856,42 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
             "waiting_time": "没有到期运行；下次时间由 V1 调度服务计算。",
         }
         return self._set_schedule_status(code, messages.get(code, self._STATUS_LABELS.get(code, "状态待核验。")), run_id)
+
+    def _apply_device_event_result(self, result: dict[str, Any]) -> dict[str, Any]:
+        code = str(result.get("status", "unknown"))
+        run_id = str(result.get("runId", ""))
+        if result.get("resource_close_failed"):
+            code = "unknown"
+        if code == "unknown":
+            self._schedule_unresolved = {
+                "operation": "device_event_result", "anchor": deepcopy(result.get("anchor")),
+                "result": {key: value for key, value in result.items() if key != "recovery_resources"},
+            }
+            self._listener_requested = False
+            return self._set_schedule_status(
+                "unknown", "设备事件运行事实或资源关闭无法确认；禁止重放，仅允许独立只读核验。", run_id,
+            )
+        messages = {
+            "completed": "V1 设备事件、运行事件与本地活动已独立回读；本次动作没有外部副作用。",
+            "partial": "多条设备事件分别回读为不同结果；每条运行状态保留，没有合并为整体成功。",
+            "awaiting_confirmation": "V1 已创建待确认工作空间计划；自动化未授权或启动工作空间。",
+            "waiting_resource": "V1 请求等待资源准入；尚未报告动作成功。",
+            "failed": "V1 记录本次设备事件动作失败；没有自动重试。",
+            "skipped": "V1 将设备事件标记为跳过；没有执行动作。",
+            "cancelled": "V1 将设备事件运行标记为取消。",
+            "no_event": "V1 校验本次采样后没有匹配的已授权事件；没有创建运行。",
+            "waiting_authorization": "自动化规则、总开关或会话授权已变化；本次事件没有派发。",
+            "blocked_scope": "V1 数据超出安全核验上限；设备事件执行保持阻断。",
+        }
+        self._schedule_run_id = run_id or self._schedule_run_id
+        if run_id:
+            self._current_run_id = run_id
+        self._schedule_status_code = code
+        self._schedule_status = messages.get(code, self._STATUS_LABELS.get(code, "设备事件状态待核验。"))
+        if code in {"completed", "awaiting_confirmation", "failed", "skipped", "cancelled"}:
+            self._schedule_unresolved = None
+            self.refresh_history()
+        return {"status": code, "runId": run_id}
 
     def _recommended_poll(self) -> int | None:
         try:
@@ -592,6 +936,8 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
         unresolved = self._schedule_unresolved
         if unresolved is None or self._closed or self.schedule_worker_active:
             return False
+        if unresolved.get("operation") == "device_event_result":
+            return self._review_device_event_unknown(unresolved)
         if unresolved.get("operation") == "startup_active_runs":
             try:
                 rows = self._manual_active_rows()
@@ -744,6 +1090,96 @@ class PersistentAutomationRuleLabAdapter(AutomationRuleLabAdapter):
         except Exception:
             self._schedule_status = "独立只读复核仍不能唯一证明原运行；写入锁继续保留。"
             return False
+
+    def _review_device_event_unknown(self, unresolved: dict[str, Any]) -> bool:
+        anchor = unresolved.get("anchor")
+        if not isinstance(anchor, dict) or anchor.get("kind") != "device_event":
+            self._schedule_status = "设备事件 UNKNOWN 缺少原操作事实锚点；保持锁定。"
+            return False
+        connection = None
+        try:
+            path = self._database_path.resolve(strict=True)
+            connection = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=0.5)
+            connection.row_factory = sqlite3.Row
+            connection.execute("BEGIN")
+            rows = connection.execute("SELECT * FROM automation_runs ORDER BY rowid LIMIT 5001").fetchall()
+            if len(rows) > 5000:
+                raise RuntimeError("设备事件只读候选超过上限")
+            before_ids = set(str(item) for item in anchor.get("before_ids", []))
+            new_rows = [row for row in rows if str(row["run_id"]) not in before_ids]
+            event_count = int(connection.execute("SELECT COUNT(*) FROM automation_run_events").fetchone()[0])
+            activity_count = int(connection.execute("SELECT COUNT(*) FROM automation_activities").fetchone()[0])
+            if not new_rows:
+                if (len(rows) != int(anchor.get("before_run_count", -1))
+                        or event_count != int(anchor.get("before_event_count", -1))
+                        or activity_count != int(anchor.get("before_activity_count", -1))):
+                    raise RuntimeError("无新增设备事件运行但数据库计数已经变化")
+                self._schedule_unresolved = None
+                self._schedule_status_code = "waiting_authorization"
+                self._schedule_status = "只读事实确认设备事件请求没有创建运行；没有重试。"
+                return True
+            if len(new_rows) > 100 or len(new_rows) != len({str(row["run_id"]) for row in new_rows}):
+                raise RuntimeError("设备事件候选重复或超出上限")
+            snapshots = anchor.get("snapshots", {})
+            expected_runs = []
+            expected_states = []
+            expected_event_count = 0
+            expected_activity_count = 0
+            for row in new_rows:
+                rule_id = str(row["rule_id"])
+                snapshot = snapshots.get(rule_id)
+                evidence = json.loads(str(row["trigger_evidence_json"] or "{}"))
+                if (snapshot is None or str(row["trigger_kind"]) != "device_event"
+                        or int(row["rule_version"]) != int(snapshot["version"])
+                        or snapshot["definition"].get("trigger", {}).get("type") != "device_event"
+                        or snapshot["definition"].get("trigger", {}).get("event") != evidence.get("event")
+                        or str(row["dedupe_key"]).strip() != str(row["dedupe_key"])
+                        or not str(row["dedupe_key"]).startswith("device:")
+                        or str(row["action_type_v8"] or row["action_type"])
+                        != snapshot["definition"].get("action", {}).get("type")):
+                    raise RuntimeError("新运行不符合当次设备事件授权快照")
+                expected = {"run_id": str(row["run_id"]), "rule_id": rule_id,
+                            "version": int(row["rule_version"]), "definition": snapshot["definition"],
+                            "evidence": evidence, "dedupe_key": str(row["dedupe_key"])}
+                facts = self._read_device_event_result(expected)
+                state = str(facts["run"]["state"])
+                if state in {"queued", "claimed", "running", "unknown"}:
+                    self._schedule_run_id = expected["run_id"]
+                    self._current_run_id = expected["run_id"]
+                    self._schedule_status = "只读事实显示设备事件仍活动或排队；UNKNOWN 锁定，没有重放。"
+                    return False
+                expected_runs.append(expected["run_id"])
+                expected_states.append(state)
+                expected_event_count += len(facts["events"])
+                expected_activity_count += int(facts["activity"] is not None)
+            actual_event_delta = event_count - int(anchor.get("before_event_count", event_count))
+            actual_activity_delta = activity_count - int(anchor.get("before_activity_count", activity_count))
+            if (len(rows) != int(anchor.get("before_run_count", -1)) + len(new_rows)
+                    or actual_event_delta != expected_event_count
+                    or actual_activity_delta != expected_activity_count):
+                raise RuntimeError("设备事件运行、事件和活动增量不一致")
+            self._schedule_run_id = expected_runs[-1]
+            self._current_run_id = expected_runs[-1]
+            self._schedule_unresolved = None
+            unique_states = set(expected_states)
+            state = next(iter(unique_states)) if len(unique_states) == 1 else "partial"
+            self._schedule_status_code = state
+            self._schedule_status = (
+                "独立只读事实唯一匹配设备事件运行、逐项状态和动作结果；没有重试或重放。"
+                if state != "partial" else
+                "独立只读事实显示多条设备事件运行结果不同；逐条状态保留，没有重试或重放。"
+            )
+            self.refresh_history()
+            return True
+        except Exception:
+            self._schedule_status = "独立只读复核仍不能唯一证明设备事件结果；UNKNOWN 与关闭保护继续保留。"
+            return False
+        finally:
+            if connection is not None:
+                try:
+                    connection.rollback()
+                finally:
+                    connection.close()
 
     def review_unresolved(self) -> bool:
         """Route schedule and inherited manual/config UNKNOWN through their owners."""

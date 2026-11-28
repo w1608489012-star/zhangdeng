@@ -9,9 +9,10 @@ import sys
 from types import SimpleNamespace
 
 import pytest
-from PySide6.QtCore import QObject, QCoreApplication, QUrl
+from PySide6.QtCore import QObject, QCoreApplication, QPoint, QPointF, QUrl, Qt, Property, Signal, Slot
 from PySide6.QtGui import QGuiApplication
-from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent
+from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent, QQmlEngine
+from PySide6.QtTest import QTest
 from PySide6.QtQuickControls2 import QQuickStyle
 
 APP_ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +23,11 @@ for candidate in (APP_ROOT, REPOSITORY_ROOT / "src"):
 
 from clipboard_read_bridge import ClipboardReadBridge
 from command_nav_bridge import CommandNavigationBridge
+from application_catalog_bridge import ApplicationCatalogBridge
+from application_launch_preview_bridge import ApplicationLaunchPreviewBridge
+from device_monitor_bridge import DeviceMonitorBridge
 from domain.favorites import FavoritesBridge, FavoritesStore
+from domain.device_monitor_preferences import DeviceMonitorPreferenceStore
 from domain.settings_preferences import (
     PreferenceStore,
     SettingsPreferenceService,
@@ -41,12 +46,20 @@ def qapp():
 
 
 def _window(qapp, component_name: str, *, preferences=None, favorites=None,
-            clipboard=None, width: int = 900, height: int = 650):
+            clipboard=None, scenario_insight=None, device_monitor=None,
+            workspace_core=None, app_catalog=None, app_launch_preview=None,
+            workspace_user_application=None, width: int = 900, height: int = 650):
     engine = QQmlApplicationEngine()
     context = engine.rootContext()
     context.setContextProperty("preferences", preferences)
     context.setContextProperty("favoritesStore", favorites)
     context.setContextProperty("clipboardReader", clipboard)
+    context.setContextProperty("scenarioInsight", scenario_insight)
+    context.setContextProperty("deviceMonitor", device_monitor)
+    context.setContextProperty("workspaceCore", workspace_core)
+    context.setContextProperty("appCatalog", app_catalog)
+    context.setContextProperty("appLaunchPreview", app_launch_preview)
+    context.setContextProperty("workspaceUserApplication", workspace_user_application)
     engine.addImportPath(str(APP_ROOT / "qml"))
     source = f'''\
 import QtQuick
@@ -107,6 +120,46 @@ class _ClipboardFixture:
         self.text = replacement
 
 
+class _SettingsCoordinationFixture(QObject):
+    changed = Signal()
+
+    def __init__(self):
+        super().__init__()
+        self._snapshot = {"paused": False, "doNotDisturb": False}
+        self.calls = []
+
+    @Property(bool, notify=changed)
+    def enabled(self):
+        return True
+
+    @Property("QVariant", notify=changed)
+    def snapshot(self):
+        return dict(self._snapshot)
+
+    @Property(str, notify=changed)
+    def status(self):
+        return "协调偏好已从合成服务读取。"
+
+    @Slot(bool, bool, result=bool)
+    def setGlobalControls(self, paused, do_not_disturb):
+        self.calls.append((bool(paused), bool(do_not_disturb)))
+        self._snapshot = {"paused": bool(paused), "doNotDisturb": bool(do_not_disturb)}
+        self.changed.emit()
+        return True
+
+
+class _SettingsWorkspaceFixture(QObject):
+    changed = Signal()
+
+    def __init__(self, data_directory: Path):
+        super().__init__()
+        self._data_directory = str(data_directory)
+
+    @Property(str, notify=changed)
+    def dataDirectoryPath(self):
+        return self._data_directory
+
+
 class _WorkspaceRepository:
     def __init__(self, workspace):
         self.workspace = workspace
@@ -153,7 +206,7 @@ class _SkillTargets:
         return True
 
 
-def test_shortcut_preferences_validate_persist_and_restore_only_app_local_values(tmp_path):
+def test_shortcut_preferences_validate_persist_and_restore_only_app_local_values(qapp, tmp_path):
     service = SettingsPreferenceService(PreferenceStore(root_dir=tmp_path))
     assert service.openPaletteShortcut == "Ctrl+K"
     assert service.closePaletteShortcut == "Escape"
@@ -176,6 +229,55 @@ def test_shortcut_preferences_validate_persist_and_restore_only_app_local_values
     again = SettingsPreferenceService(PreferenceStore(root_dir=tmp_path))
     assert (again.theme, again.density) == ("light", "standard")
     assert (again.openPaletteShortcut, again.closePaletteShortcut) == ("Ctrl+K", "Escape")
+
+    shifted_symbols = {"0": ")", "1": "!", "2": "@", "3": "#", "4": "$",
+                       "5": "%", "6": "^", "7": "&", "8": "*", "9": "("}
+    for digit, symbol in shifted_symbols.items():
+        assert again.saveShortcuts(f"Ctrl+Shift+{digit}", "Escape")
+        assert list(again.openPaletteShortcutSequences) == [
+            f"Ctrl+Shift+{digit}", f"Ctrl+Shift+{symbol}",
+        ]
+    assert again.validateShortcuts("Ctrl+Shift+1", "Escape")["success"]
+    assert again.saveShortcuts("Ctrl+Shift+1", "Escape")
+    assert list(again.openPaletteShortcutSequences) == ["Ctrl+Shift+1", "Ctrl+Shift+!"]
+    engine = QQmlEngine()
+    engine.rootContext().setContextProperty("preferences", again)
+    component = QQmlComponent(engine)
+    component.setData(b'''\
+import QtQuick
+import QtQuick.Window
+Window {
+    id: root
+    width: 320; height: 180
+    visible: true
+    property int activations: 0
+    Shortcut {
+        objectName: "digitShortcut"
+        sequences: preferences.openPaletteShortcutSequences
+        context: Qt.ApplicationShortcut
+        onActivated: root.activations += 1
+    }
+}
+''', QUrl.fromLocalFile(str(APP_ROOT / "qml" / "shift-digit-test.qml")))
+    window = component.create()
+    assert window is not None, "shortcut QML failed to load: " + " | ".join(
+        error.toString() for error in component.errors()
+    )
+    try:
+        window.show()
+        window.requestActivate()
+        QCoreApplication.processEvents()
+        modifiers = Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier
+        QTest.keyClick(window, Qt.Key.Key_1, modifiers)
+        QCoreApplication.processEvents()
+        assert int(window.property("activations")) == 1
+        QTest.keyClick(window, Qt.Key.Key_Exclam, modifiers)
+        QCoreApplication.processEvents()
+        assert int(window.property("activations")) == 2
+    finally:
+        window.close()
+        QCoreApplication.processEvents()
+        engine.deleteLater()
 
 
 def test_shortcut_save_failure_keeps_last_applied_binding_and_corrupt_data_is_not_overwritten(tmp_path):
@@ -228,8 +330,8 @@ def test_settings_qml_explicitly_saves_shortcuts_and_updates_session_service(qap
         assert service.closePaletteShortcut == "Ctrl+Escape"
         assert "已保存并应用" in service.shortcutStatus
         app_qml = (APP_ROOT / "qml/App.qml").read_text(encoding="utf-8")
-        assert 'sequence: (typeof preferences !== "undefined" && preferences)' in app_qml
-        assert "preferences.openPaletteShortcut" in app_qml
+        assert 'sequences: (typeof preferences !== "undefined" && preferences' in app_qml
+        assert "preferences.openPaletteShortcutSequences" in app_qml
         assert "preferences.closePaletteShortcut" in app_qml
     finally:
         _close(engine, window)
@@ -241,8 +343,86 @@ def test_favorites_persist_reorder_rename_and_keep_full_ids_inside_python(tmp_pa
     workspace = SimpleNamespace(workspace_id=workspace_id, name="合成工作空间", version=3, enabled=True)
     core = _WorkspaceCore(workspace)
     skills = _SkillTargets(skill_id)
+    class _Applications:
+        enabled = True
+
+        def __init__(self):
+            self.selected = ""
+            self.registered_targets = ({
+                "target_id": 11, "display_name": "合成应用",
+                "available": True, "launch_authorized": False,
+                "reason": "合成身份已核验",
+            },)
+
+        def select_registered_target(self, target_id):
+            if int(target_id) != 11:
+                return False
+            self.selected = int(target_id)
+            return True
+
+    class _DirectoryRegistry:
+        def __init__(self):
+            self.row = {
+                "key": "directory-stable-000000000001", "v1_directory_id": 7,
+                "display_name": "合成资料目录", "active": True,
+                "requires_reauthorization": False,
+            }
+
+        def records(self):
+            return (dict(self.row),)
+
+        def get(self, key):
+            return dict(self.row) if str(key) == self.row["key"] else None
+
+        def permission_states(self, _record):
+            return True, True, True
+
+        def validate_path_identity(self, _record):
+            return True
+
+    class _FileSearch:
+        def __init__(self):
+            self.selected = ""
+
+        def select_registered_directory(self, key):
+            if str(key) != "directory-stable-000000000001":
+                return False
+            self.selected = str(key)
+            return True
+
+    class _LegacyFavorites:
+        rows = [
+            {"target_type": "application", "target_id": "11",
+             "label": r"C:\synthetic\Demo.exe", "enabled": 1},
+            {"target_type": "directory", "target_id": "7",
+             "label": "合成资料目录", "enabled": 1},
+        ]
+
+        def favorite_count(self):
+            return len(self.rows)
+
+        def favorites(self, *, limit=None):
+            return self.rows[:limit] if limit is not None else list(self.rows)
+
+    applications = _Applications()
+    directory_registry = _DirectoryRegistry()
+    file_search_adapter = _FileSearch()
+    legacy = _LegacyFavorites()
     store = FavoritesStore(tmp_path)
-    bridge = FavoritesBridge(store, core, skills)
+    bridge = FavoritesBridge(
+        store, core, skills, application_adapter=applications,
+        directory_registry=directory_registry, file_search_adapter=file_search_adapter,
+        legacy_store=legacy,
+    )
+    assert len(bridge.entries) == 2
+    assert [row["kind"] for row in bridge.entries] == ["application", "directory"]
+    assert all(row["available"] for row in bridge.entries)
+    assert bridge.entries[0]["label"] == "Demo.exe"
+    assert legacy.rows[0]["label"] == r"C:\synthetic\Demo.exe"
+    assert bridge.selectTarget(bridge.entries[0]["token"])
+    assert applications.selected == 11
+    assert bridge.selectTarget(bridge.entries[1]["token"])
+    assert file_search_adapter.selected == "directory-stable-000000000001"
 
     workspace_candidate = next(row for row in bridge.candidates if row["kind"] == "workspace")
     skill_candidate = next(row for row in bridge.candidates if row["kind"] == "skill")
@@ -268,11 +448,16 @@ def test_favorites_persist_reorder_rename_and_keep_full_ids_inside_python(tmp_pa
     assert bridge.selectTarget(skill_entry["token"])
     assert skills.selected == skill_id
     disk = json.loads((tmp_path / "favorites.json").read_text(encoding="utf-8"))
-    assert len(disk["entries"]) == 2
+    assert len(disk["entries"]) == 4
     assert all(set(item) == {"kind", "target_id", "label"} for item in disk["entries"])
 
-    restarted = FavoritesBridge(FavoritesStore(tmp_path), core, skills)
-    assert [entry["label"] for entry in restarted.entries] == ["合成技能", "常用工作区"]
+    restarted = FavoritesBridge(
+        FavoritesStore(tmp_path), core, skills, application_adapter=applications,
+        directory_registry=directory_registry, file_search_adapter=file_search_adapter,
+    )
+    assert {entry["label"] for entry in restarted.entries} >= {
+        "合成技能", "常用工作区", "Demo.exe", "合成资料目录",
+    }
     workspace.workspace_id = "changed-identity"
     restarted.refreshTargets()
     workspace_index = next(
@@ -280,7 +465,10 @@ def test_favorites_persist_reorder_rename_and_keep_full_ids_inside_python(tmp_pa
     )
     assert restarted.resolve(workspace_index)["available"] is False
     assert restarted.remove(workspace_index)
-    assert len(FavoritesBridge(FavoritesStore(tmp_path), core, skills).entries) == 1
+    assert len(FavoritesBridge(
+        FavoritesStore(tmp_path), core, skills, application_adapter=applications,
+        directory_registry=directory_registry, file_search_adapter=file_search_adapter,
+    ).entries) == 3
 
 
 def test_favorites_qml_uses_persistent_store_and_exposes_only_opaque_target_tokens(qapp, tmp_path):
@@ -382,7 +570,7 @@ def test_clipboard_qml_clear_requires_second_confirmation_and_copy_is_explicit(q
         store.close()
 
 
-def test_quick_command_non_workspace_selection_routes_only_to_reviewed_page():
+def test_quick_command_non_workspace_selection_routes_only_to_reviewed_page(tmp_path):
     class _Selected:
         command_id = "skill.file.search"
         name = "搜索文件"
@@ -434,6 +622,37 @@ def test_quick_command_non_workspace_selection_routes_only_to_reviewed_page():
     assert shell.prepared_calls == 1
     assert bridge.paletteOpen is True
 
+    from domain.command_navigation import CommandNavigation
+    from domain.workspace_core import WorkspaceEditor, WorkspaceRepository
+    from main import build_command_navigation
+    from super_brain.automation import WorkspaceService
+
+    store = LocalStore(tmp_path / "workspace.sqlite3")
+    tasks = TaskService(store, 10)
+    repository = WorkspaceRepository(store, WorkspaceService(tasks))
+    editor = WorkspaceEditor(repository)
+    navigator = build_command_navigation(SimpleNamespace(tasks=tasks, editor=editor))
+    commands = navigator.commands
+    ui_features = tuple(item for item in commands.commands() if item.action == "ui_feature")
+    assert len(ui_features) == 43
+    assert len({item.command_id for item in ui_features}) == 43
+    for item in ui_features:
+        assert any(found.command_id == item.command_id for found in commands.search(item.name))
+
+    settings_feature = next(item for item in ui_features if item.target_id == "settings-shortcut-editor")
+    mapped = CommandNavigation._map_command(settings_feature)
+    assert mapped.feature_route == "settings"
+    assert mapped.feature_section == "shortcuts"
+    routed = CommandNavigationBridge(SimpleNamespace(selected_result=mapped))
+    requests = []
+    routed.featureNavigationRequested.connect(lambda *args: requests.append(args))
+    routed.confirmSelection()
+    assert requests == [("settings", "shortcuts", "快捷键编辑")]
+    assert routed.paletteOpen is False
+    assert routed.returnAvailable is False
+    assert "没有" not in routed.status
+    store.close()
+
 
 def test_unreviewed_quick_command_has_no_route_or_business_side_effect():
     class _Selected:
@@ -474,9 +693,184 @@ def test_main_wires_persistent_favorites_and_keeps_private_data_boundaries_expli
     favorites = (APP_ROOT / "domain/favorites.py").read_text(encoding="utf-8")
     app_qml = (APP_ROOT / "qml/App.qml").read_text(encoding="utf-8")
     assert "FavoritesStore(preferences.store.root_dir)" in main
+    assert "if options.dev_isolated_db or product_mode:" in main
+    assert "build_command_navigation(workspace_core, workspace_coordinator)" in main
     assert 'setContextProperty("favoritesStore", favorites_store)' in main
     assert 'favoritesStore.resolveToken(token)' in app_qml
     assert "favoritesStore.selectTarget(token)" in app_qml
     assert "shortcut" not in favorites.lower()
     assert "private" not in favorites.lower()
+
+
+def test_quick_control_shortcut_and_coordination_controls_use_existing_preference_service(qapp):
+    class _ScenarioInsight(QObject):
+        changed = Signal()
+
+        def __init__(self):
+            super().__init__()
+            self._snapshot = {"paused": False, "doNotDisturb": False}
+            self.calls = []
+            self.refreshes = 0
+
+        @Property(bool, notify=changed)
+        def enabled(self):
+            return True
+
+        @Property("QVariant", notify=changed)
+        def snapshot(self):
+            return dict(self._snapshot)
+
+        @Property(str, notify=changed)
+        def status(self):
+            return "合成协调偏好已读取。"
+
+        @Slot(result=bool)
+        def refresh(self):
+            self.refreshes += 1
+            self.changed.emit()
+            return True
+
+        @Slot(bool, bool, result=bool)
+        def setGlobalControls(self, paused, do_not_disturb):
+            self.calls.append((bool(paused), bool(do_not_disturb)))
+            self._snapshot = {"paused": bool(paused), "doNotDisturb": bool(do_not_disturb)}
+            self.changed.emit()
+            return True
+
+    insight = _ScenarioInsight()
+    engine, _component, window = _window(qapp, "QuickControlPage", scenario_insight=insight)
+    try:
+        pause = _find(window, "quickControlPauseSuggestions")
+        dnd = _find(window, "quickControlDoNotDisturb")
+        refresh = _find(window, "quickControlRefreshCoordination")
+        assert bool(pause.property("enabled")) and bool(dnd.property("enabled"))
+        assert not bool(pause.property("checked")) and not bool(dnd.property("checked"))
+
+        for item in (pause, dnd):
+            center = item.mapToScene(QPointF(item.width() / 2, item.height() / 2))
+            QTest.mouseClick(
+                window, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+                QPoint(round(center.x()), round(center.y())),
+            )
+            QCoreApplication.processEvents()
+        assert insight.calls == [(True, False), (True, True)]
+        refresh.click()
+        assert insight.refreshes == 1
+
+        app_qml = (APP_ROOT / "qml/App.qml").read_text(encoding="utf-8")
+        assert 'objectName: "quickControlShortcut"' in app_qml
+        assert 'sequence: "Ctrl+Shift+Space"' in app_qml
+        assert "context: Qt.ApplicationShortcut" in app_qml
+        assert 'onActivated: window.requestNavigate("quick-control")' in app_qml
+        assert not SettingsPreferenceService(PreferenceStore(root_dir=None)).validateShortcuts(
+            "Ctrl+Shift+Space", "Escape",
+        )["success"]
+
+        _close(engine, window)
+
+        class _RegisteredApps(QObject):
+            changed = Signal()
+
+            def __init__(self):
+                super().__init__()
+                self.selected = 0
+
+            @Property(bool, notify=changed)
+            def enabled(self):
+                return True
+
+            @Property(str, notify=changed)
+            def status(self):
+                return "合成登记状态已回读。"
+
+            @Property(int, notify=changed)
+            def selectedTargetId(self):
+                return self.selected
+
+            @Property("QVariantList", notify=changed)
+            def registeredTargets(self):
+                return [{
+                    "target_id": 42, "display_name": "合成记事应用",
+                    "authorized": False, "available": True,
+                    "reason": "合成目标未授予启动权限。",
+                }]
+
+            @Slot(int, result=bool)
+            def selectRegisteredTarget(self, target_id):
+                self.selected = int(target_id)
+                self.changed.emit()
+                return self.selected == 42
+
+        registered = _RegisteredApps()
+        engine, _component, window = _window(
+            qapp, "AppsPage", app_catalog=ApplicationCatalogBridge(None),
+            app_launch_preview=ApplicationLaunchPreviewBridge(None),
+            workspace_user_application=registered,
+        )
+        try:
+            card = _find(window, "appRegisteredTargetsCard")
+            assert bool(card.property("visible"))
+            assert not bool(_find(window, "appCatalogCandidateCard").property("visible"))
+            assert _find(window, "appRegisteredTargetSelect_42") is not None
+            assert "登记不等于授权" in str(_find(window, "appCatalogSafetyNotice").property("text"))
+            _find(window, "appRegisteredTargetSelect_42").click()
+            assert registered.selected == 42
+        finally:
+            _close(engine, window)
+            engine = None
+            window = None
+    finally:
+        if engine is not None and window is not None:
+            _close(engine, window)
+
+
+def test_settings_searches_nine_categories_and_syncs_real_session_controls(qapp, tmp_path):
+    preferences = SettingsPreferenceService(PreferenceStore(root_dir=tmp_path / "prefs"))
+    data_root = tmp_path / "data"
+    data_root.mkdir()
+    device_store = DeviceMonitorPreferenceStore(data_root)
+    monitor = DeviceMonitorBridge(
+        enabled=True, database_path=data_root / "workspace.sqlite3",
+        sample_interval_seconds=10, preference_store=device_store,
+        persistent_session=True,
+    )
+    coordination = _SettingsCoordinationFixture()
+    workspace = _SettingsWorkspaceFixture(data_root)
+    engine, _component, window = _window(
+        qapp, "SettingsPage", preferences=preferences,
+        device_monitor=monitor, scenario_insight=coordination,
+        workspace_core=workspace,
+    )
+    try:
+        page = _find(window, "settingsPage")
+        assert int(page.property("categoryTotalCount")) == 9
+        search = _find(window, "settingsCategorySearch")
+
+        search.setProperty("text", "数据目录")
+        QCoreApplication.processEvents()
+        assert int(page.property("categoryCount")) == 1
+        storage_row = _find(window, "settingsDataDirectory")
+        assert str(storage_row.property("statusText")) == str(tmp_path / "data")
+
+        search.setProperty("text", "协调")
+        QCoreApplication.processEvents()
+        pause = _find(window, "settingsPauseSuggestions")
+        pause.click()
+        QCoreApplication.processEvents()
+        assert coordination.calls == [(True, False)]
+        assert bool(_find(window, "settingsPauseSuggestions").property("checked"))
+
+        search.setProperty("text", "采样")
+        QCoreApplication.processEvents()
+        interval = _find(window, "settingsDeviceIntervalValue")
+        assert bool(interval.property("enabled"))
+        interval.forceActiveFocus()
+        QTest.keyClick(window, Qt.Key.Key_Up)
+        QCoreApplication.processEvents()
+        assert monitor.intervalSeconds == 15
+        assert device_store.load().interval_seconds == 15
+        assert not monitor.monitoring and not monitor.timerActive
+    finally:
+        _close(engine, window)
+        monitor.shutdown()
 

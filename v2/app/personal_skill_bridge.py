@@ -146,6 +146,15 @@ class PersonalSkillBridge(QObject):
         self.changed.emit()
         return bool(result)
 
+    @Slot(str, str, "QVariantList", "QVariantList", result=bool)
+    def createStructuredWorkflowCard(self, name: str, description: str,
+                                     workflowSteps: list, workspaceTokens: list) -> bool:
+        result = self._call(lambda: self._adapter.create_structured_workflow_card(
+            str(name), str(description), list(workflowSteps), list(workspaceTokens),
+        )) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
     @Slot(str, str, str, "QVariantList", result=bool)
     def updateCard(self, token: str, name: str, description: str, targetTokens: list) -> bool:
         result = self._call(lambda: self._adapter.update_card(
@@ -168,6 +177,15 @@ class PersonalSkillBridge(QObject):
                            approvalPrompt: str, workspaceTokens: list) -> bool:
         result = self._call(lambda: self._adapter.update_workflow_card(
             token, templateKey, name, description, approvalPrompt, list(workspaceTokens),
+        )) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
+    @Slot(str, str, str, "QVariantList", "QVariantList", result=bool)
+    def updateStructuredWorkflowCard(self, token: str, name: str, description: str,
+                                     workflowSteps: list, workspaceTokens: list) -> bool:
+        result = self._call(lambda: self._adapter.update_structured_workflow_card(
+            str(token), str(name), str(description), list(workflowSteps), list(workspaceTokens),
         )) if self._adapter else False
         self.changed.emit()
         return bool(result)
