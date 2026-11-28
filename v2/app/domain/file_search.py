@@ -11,6 +11,7 @@ import secrets
 import threading
 import time
 import unicodedata
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 from contextlib import contextmanager
@@ -130,6 +131,10 @@ class FileSearchAdapter:
         self._selected_directory_index = 0
         self._keyword = ""
         self._extension_filter = ""
+        self._minimum_size_filter = ""
+        self._maximum_size_filter = ""
+        self._modified_after_filter = ""
+        self._modified_before_filter = ""
         self._page = 1
         self._results: tuple[dict[str, object], ...] = ()
         self._selected_files: dict[str, _SelectedFile] = {}
@@ -256,6 +261,22 @@ class FileSearchAdapter:
     @property
     def extension_filter(self) -> str:
         return self._extension_filter
+
+    @property
+    def minimum_size_filter(self) -> str:
+        return self._minimum_size_filter
+
+    @property
+    def maximum_size_filter(self) -> str:
+        return self._maximum_size_filter
+
+    @property
+    def modified_after_filter(self) -> str:
+        return self._modified_after_filter
+
+    @property
+    def modified_before_filter(self) -> str:
+        return self._modified_before_filter
 
     @property
     def results(self) -> tuple[dict[str, object], ...]:
@@ -934,6 +955,47 @@ class FileSearchAdapter:
         self._page = 1
         self._invalidate("扩展名条件已更改；旧结果已清除。点击搜索才会提交新的临时任务。", cancel_active=True)
 
+    def update_metadata_filters(
+        self, minimum_size: str, maximum_size: str,
+        modified_after: str, modified_before: str,
+    ) -> None:
+        """Store explicit size and timezone-aware time filters; do not search."""
+        self._assert_owner_thread()
+        values = tuple(str(value or "").strip()[:40] for value in (
+            minimum_size, maximum_size, modified_after, modified_before,
+        ))
+        if values == (self._minimum_size_filter, self._maximum_size_filter,
+                      self._modified_after_filter, self._modified_before_filter):
+            return
+        if self._plan_guard is not None and not self._plan_guard():
+            self._set_status("unknown", "现有预览取消状态无法核实；搜索条件未更改。")
+            return
+        (self._minimum_size_filter, self._maximum_size_filter,
+         self._modified_after_filter, self._modified_before_filter) = values
+        self._page = 1
+        self._invalidate("大小或修改时间条件已更改；旧结果已清除。点击搜索才会提交新的临时任务。", cancel_active=True)
+
+    @staticmethod
+    def _parse_optional_size(value: str) -> int | None:
+        if not value:
+            return None
+        if not re.fullmatch(r"\d{1,18}", value):
+            raise ValueError("文件大小必须是非负整数")
+        return int(value)
+
+    @staticmethod
+    def _parse_optional_utc(value: str) -> datetime | None:
+        if not value:
+            return None
+        candidate = value[:-1] + "+00:00" if value.endswith("Z") else value
+        try:
+            parsed = datetime.fromisoformat(candidate)
+        except ValueError:
+            raise ValueError("修改时间需使用 ISO 8601 日期时间") from None
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            raise ValueError("修改时间需显式带时区，例如 2026-11-28T09:30:00Z")
+        return parsed.astimezone(timezone.utc)
+
     def _parse_extensions(self) -> tuple[str, ...] | None:
         raw = self._extension_filter.strip()
         if not raw:
@@ -969,6 +1031,19 @@ class FileSearchAdapter:
         extensions = self._parse_extensions()
         if extensions is None:
             self._set_status("permission_denied", "扩展名格式无效；请使用 .txt 或 .txt,.md。未提交任务。")
+            return False
+        try:
+            minimum_size = self._parse_optional_size(self._minimum_size_filter)
+            maximum_size = self._parse_optional_size(self._maximum_size_filter)
+            modified_after = self._parse_optional_utc(self._modified_after_filter)
+            modified_before = self._parse_optional_utc(self._modified_before_filter)
+            if minimum_size is not None and maximum_size is not None and minimum_size > maximum_size:
+                raise ValueError("最小文件大小不能大于最大文件大小")
+            if (modified_after is not None and modified_before is not None
+                    and modified_after > modified_before):
+                raise ValueError("修改时间起点不能晚于终点")
+        except ValueError as exc:
+            self._set_status("permission_denied", f"搜索条件无效：{exc}；未提交任务。")
             return False
         if any(unicodedata.category(character) in _CONTROL for character in self._keyword):
             self._set_status("permission_denied", "关键词包含不可显示字符；未提交任务。")
@@ -1006,6 +1081,8 @@ class FileSearchAdapter:
             return False
         options = FileSearchOptions(
             keyword=self._keyword.strip(), extensions=extensions,
+            minimum_size=minimum_size, maximum_size=maximum_size,
+            modified_after_utc=modified_after, modified_before_utc=modified_before,
             sort_by="name", page=page, page_size=_PAGE_SIZE,
         )
         self._generation += 1

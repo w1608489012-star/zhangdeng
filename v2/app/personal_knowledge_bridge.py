@@ -353,6 +353,14 @@ class PersonalKnowledgeBridge(QObject):
         self.changed.emit()
         return bool(result)
 
+    @Slot(str, result=bool)
+    def importClipboardDraft(self, text: str) -> bool:
+        result = self._safe_call(
+            lambda: self._adapter.import_clipboard_text_to_draft(str(text))
+        ) if self._adapter else False
+        self.changed.emit()
+        return bool(result)
+
     @Slot(str)
     def editTitle(self, value: str) -> None:
         if self._adapter:

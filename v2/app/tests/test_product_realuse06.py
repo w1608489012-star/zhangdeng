@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sys
 import tempfile
@@ -336,6 +337,50 @@ def test_history_reads_only_registered_search_facts_without_database_writes(sess
     assert "未包含路径" in session.history.status
 
 
+def test_search_applies_size_and_utc_modified_time_filters_without_source_changes(session):
+    now = datetime.now(timezone.utc)
+    samples = {
+        "small-recent.txt": (b"ab", now.timestamp()),
+        "match-recent.txt": (b"12345", now.timestamp()),
+        "large-recent.txt": (b"1234567890", now.timestamp()),
+        "match-old.txt": (b"abcde", (now - timedelta(days=2)).timestamp()),
+    }
+    for name, (body, modified) in samples.items():
+        path = session.selected_root / name
+        path.write_bytes(body)
+        os.utime(path, (modified, modified))
+    before_files = file_facts(session.selected_root)
+    session.register()
+    session.grant("filesystem.search")
+
+    session.search.update_metadata_filters(
+        "3", "7",
+        (now - timedelta(hours=1)).isoformat(),
+        (now + timedelta(hours=1)).isoformat(),
+    )
+    before_tasks = int(session.store.connection.execute("SELECT count(*) FROM tasks").fetchone()[0])
+    assert session.search.start_search(), session.search.status
+    deadline = time.monotonic() + 10
+    while session.search.busy and time.monotonic() < deadline:
+        session.search.poll()
+        time.sleep(0.005)
+    session.search.poll()
+    assert session.search.lifecycle == "completed", session.search.status
+    assert [row["name"] for row in session.search.results] == ["match-recent.txt"]
+    assert int(session.store.connection.execute("SELECT count(*) FROM tasks").fetchone()[0]) == before_tasks + 1
+    assert file_facts(session.selected_root) == before_files
+
+    session.search.update_metadata_filters("9", "2", "", "")
+    before_invalid = int(session.store.connection.execute("SELECT count(*) FROM tasks").fetchone()[0])
+    assert not session.search.start_search()
+    assert session.search.lifecycle == "permission_denied"
+    assert int(session.store.connection.execute("SELECT count(*) FROM tasks").fetchone()[0]) == before_invalid
+
+    session.search.update_metadata_filters("", "", "2026-11-28T00:00:00", "")
+    assert not session.search.start_search()
+    assert int(session.store.connection.execute("SELECT count(*) FROM tasks").fetchone()[0]) == before_invalid
+
+
 def test_registered_paths_reject_traversal_reparse_and_v2_data_area(session):
     with pytest.raises((ValueError, OSError)):
         session.registry.register(str(session.core.isolated_root))
@@ -382,6 +427,10 @@ def test_persistent_qml_exposes_registration_consent_and_location_without_rename
         assert page.objectName() == "filesPage"
         assert page.findChild(QObject, "fileDirectoryRegisterButton") is not None
         assert page.findChild(QObject, "fileSearchPermissionButton") is not None
+        assert page.findChild(QObject, "fileSearchMinimumSizeInput") is not None
+        assert page.findChild(QObject, "fileSearchMaximumSizeInput") is not None
+        assert page.findChild(QObject, "fileSearchModifiedAfterInput") is not None
+        assert page.findChild(QObject, "fileSearchModifiedBeforeInput") is not None
         assert page.findChild(QObject, "fileDirectoryPicker") is not None
     finally:
         history.shutdown()

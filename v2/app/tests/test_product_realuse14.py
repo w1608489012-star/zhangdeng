@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import sys
 from types import SimpleNamespace
+import uuid
 
 import pytest
 
@@ -548,3 +549,190 @@ ApplicationWindow {
         automation.release_worker_after_shutdown()
         store.close()
         app.processEvents()
+
+
+def test_unified_task_history_is_read_only_redacted_and_flags_inconsistent_rows(tmp_path):
+    from PySide6.QtCore import QObject, QUrl
+    from PySide6.QtGui import QGuiApplication
+    from PySide6.QtQml import QQmlComponent, QQmlEngine
+    from domain.scenario_insight_lab import ScenarioInsightLabAdapter
+    from scenario_insight_bridge import ScenarioInsightBridge
+
+    store, core, workflows, automation, data_dir = _services(tmp_path)
+    adapter = ScenarioInsightLabAdapter(
+        core, data_dir=data_dir, persistent_session=True,
+        workflow_service=workflows, automation_service=automation, now=lambda: NOW,
+    )
+    app = QGuiApplication.instance() or QGuiApplication(["task-history-offscreen"])
+    engine = QQmlEngine()
+    page = None
+    try:
+        task_id = str(uuid.uuid4())
+        private_body = "SYNTHETIC PRIVATE BODY MUST NOT APPEAR"
+        private_path = r"C:\Users\16084\Documents\synthetic-secret.txt"
+        store.create_task(task_id, "file.search", origin="user")
+        store.transition_task(
+            task_id, "failed", event_name="synthetic_task_failed",
+            failure_reason=private_path,
+            result={"private_body": private_body, "source_path": private_path},
+            details={"private_body": private_body, "source_path": private_path},
+        )
+        before_read = int(store.connection.total_changes)
+        assert adapter.refresh_task_history()
+        assert int(store.connection.total_changes) == before_read
+        entry = next(row for row in adapter.task_history if row["skill"] == "文件搜索")
+        assert entry["status"] == "失败记录"
+        assert entry["verification"] == "verified"
+        assert task_id not in repr(entry)
+        assert private_body not in repr(entry)
+        assert private_path not in repr(entry)
+        assert adapter.select_task_history_item(entry["selectionKey"])
+        detail = adapter.selected_task
+        assert detail["events"][-1]["event"] == "synthetic_task_failed"
+        assert task_id not in repr(detail)
+        assert private_body not in repr(detail)
+        assert private_path not in repr(detail)
+        assert int(store.connection.total_changes) == before_read
+
+        # Corrupt only the synthetic task row to prove status disagreement is surfaced.
+        store.connection.execute("UPDATE tasks SET status = 'running' WHERE task_id = ?", (task_id,))
+        assert adapter.refresh_task_history()
+        inconsistent = next(row for row in adapter.task_history if row["selectionKey"] == entry["selectionKey"])
+        assert inconsistent["status"] == "需核查"
+        assert inconsistent["verification"] == "needs_review"
+
+        root = APP_ROOT / "qml" / "pages" / "CoordinationPage.qml"
+        bridge = ScenarioInsightBridge(adapter)
+        engine.rootContext().setContextProperty("scenarioInsight", bridge)
+        component = QQmlComponent(engine, QUrl.fromLocalFile(str(root)))
+        page = component.create(engine.rootContext())
+        assert page is not None, "CoordinationPage failed to load: " + " | ".join(
+            error.toString() for error in component.errors()
+        )
+        page.setProperty("selectedSection", "task-history")
+        app.processEvents()
+        assert page.findChild(QObject, "coordinationTaskHistorySection") is not None
+        assert page.findChild(QObject, "coordinationRefreshTaskHistory") is not None
+        assert page.findChild(QObject, "coordinationTaskHistoryStatus") is not None
+    finally:
+        if page is not None:
+            page.deleteLater()
+        engine.deleteLater()
+        adapter.close()
+        automation.release_worker_after_shutdown()
+        store.close()
+        app.processEvents()
+
+
+def test_scenario_editor_saves_multiple_fixed_conditions_and_restores_them(tmp_path):
+    from PySide6.QtCore import QObject, QCoreApplication, QUrl
+    from PySide6.QtGui import QGuiApplication
+    from PySide6.QtQml import QQmlComponent, QQmlEngine
+    from PySide6.QtQuickControls2 import QQuickStyle
+    from domain.scenario_insight_lab import ScenarioInsightLabAdapter
+    from scenario_insight_bridge import ScenarioInsightBridge
+
+    QQuickStyle.setStyle("Basic")
+    app = QGuiApplication.instance() or QGuiApplication(["scenario-multiple-conditions-offscreen"])
+    store, core, workflows, automation, data_dir = _services(tmp_path)
+    adapter = ScenarioInsightLabAdapter(
+        core, data_dir=data_dir, persistent_session=True,
+        workflow_service=workflows, automation_service=automation, now=lambda: NOW,
+    )
+    bridge = ScenarioInsightBridge(adapter)
+    engine = QQmlEngine()
+    qml_warnings = []
+    engine.warnings.connect(lambda errors: qml_warnings.extend(error.toString() for error in errors))
+    engine.rootContext().setContextProperty("scenarioInsight", bridge)
+    engine.addImportPath(str(APP_ROOT / "qml"))
+    source = '''
+import QtQuick
+import QtQuick.Controls
+import "pages"
+Window {
+    visible: true
+    width: 900
+    height: 650
+    CoordinationPage { anchors.fill: parent }
+}
+'''
+    component = QQmlComponent(engine)
+    component.setData(source.encode("utf-8"), QUrl.fromLocalFile(str(APP_ROOT / "qml" / "ScenarioConditionsTest.qml")))
+    window = component.create(engine.rootContext())
+    assert window is not None, "CoordinationPage failed to load: " + " | ".join(
+        error.toString() for error in component.errors()
+    )
+    try:
+        def find_qml_item(object_name):
+            matches = window.findChildren(QObject, object_name)
+            stack = [window.contentItem()]
+            while stack:
+                item = stack.pop()
+                if str(item.objectName()) == object_name and item not in matches:
+                    matches.append(item)
+                stack.extend(item.childItems())
+            if not matches:
+                return None
+            visible = [item for item in matches if bool(item.property("visible"))]
+            return visible[0] if visible else matches[0]
+
+        page = window.findChild(QObject, "coordinationInsightsPage")
+        assert page is not None
+        window.show()
+        QCoreApplication.processEvents()
+        page.setProperty("selectedSection", "scenario-editor")
+        page.beginNewScenario()
+        QCoreApplication.processEvents()
+        first_type = find_qml_item("scenarioConditionType")
+        first_value = find_qml_item("scenarioConditionValue")
+        add_condition = find_qml_item("addScenarioCondition")
+        if first_type is None or first_value is None or add_condition is None:
+            names = [str(item.objectName()) for item in window.findChildren(QObject)
+                     if str(item.objectName()).startswith("scenarioCondition")
+                     or str(item.objectName()) == "addScenarioCondition"]
+            assert False, (
+                f"condition editor controls missing after section open: "
+                f"section={page.property('selectedSection')}, names={names}, warnings={qml_warnings}"
+            )
+        first_type.setProperty("currentIndex", 1)
+        QCoreApplication.processEvents()
+        first_value = find_qml_item("scenarioConditionValue")
+        assert first_value is not None and bool(first_value.property("enabled"))
+        first_value.setProperty("currentIndex", 1)
+        QCoreApplication.processEvents()
+        assert add_condition.property("enabled") is True
+        add_condition.click()
+        QCoreApplication.processEvents()
+        second_type = find_qml_item("scenarioConditionType_1")
+        assert second_type is not None
+        second_type.setProperty("currentIndex", 0)
+        QCoreApplication.processEvents()
+        second_value = find_qml_item("scenarioConditionValue_1")
+        assert second_value is not None and bool(second_value.property("enabled"))
+        second_value.setProperty("currentIndex", 1)
+        QCoreApplication.processEvents()
+        expected = {"power_state": "unplugged", "device_state": "severe"}
+        assert page.conditionsForSave().toVariant() == expected
+        page.setProperty("scenarioName", "合成多条件场景")
+        page.setProperty("draftItems", [{"target_type": "feature", "target_id": "device.profile"}])
+        page.syncDraftDirty()
+        assert bridge.dirty is True
+        page.saveScenario()
+        QCoreApplication.processEvents()
+        cards = adapter.cards()
+        assert len(cards) == 1
+        assert cards[0]["name"] == "合成多条件场景"
+        assert cards[0]["conditions"] == expected
+        page.editScenario(cards[0])
+        QCoreApplication.processEvents()
+        QCoreApplication.processEvents()
+        assert page.conditionsForSave().toVariant() == expected
+        assert bridge.dirty is False
+        assert json.loads(store.scenario_card(cards[0]["scenarioId"])["conditions_json"]) == expected
+    finally:
+        window.close()
+        QCoreApplication.processEvents()
+        engine.deleteLater()
+        adapter.close()
+        automation.release_worker_after_shutdown()
+        store.close()

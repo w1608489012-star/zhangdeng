@@ -9,6 +9,11 @@ Item {
     id: root
     objectName: "filesPage"
 
+    function syncMetadataFilters() {
+        fileSearch.updateMetadataFilters(minimumSizeInput.text, maximumSizeInput.text,
+            modifiedAfterInput.text, modifiedBeforeInput.text)
+    }
+
     ScrollView {
         id: scroll
         objectName: "fileSearchScrollView"
@@ -236,6 +241,60 @@ Item {
                         placeholderText: "例如：.txt,.md"
                         selectByMouse: true
                         onTextEdited: fileSearch.updateExtensionFilter(text)
+                        Keys.onReturnPressed: fileSearch.search()
+                        Keys.onEnterPressed: fileSearch.search()
+                    }
+                    Label { text: "最小大小（字节）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    Label { text: "最大大小（字节）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    TextField {
+                        id: minimumSizeInput
+                        objectName: "fileSearchMinimumSizeInput"
+                        Layout.fillWidth: true
+                        enabled: fileSearch.enabled && !fileSearch.busy
+                        text: fileSearch.minimumSizeFilter
+                        placeholderText: "例如：1024"
+                        selectByMouse: true
+                        inputMethodHints: Qt.ImhDigitsOnly
+                        onTextEdited: root.syncMetadataFilters()
+                        Keys.onReturnPressed: fileSearch.search()
+                        Keys.onEnterPressed: fileSearch.search()
+                    }
+                    TextField {
+                        id: maximumSizeInput
+                        objectName: "fileSearchMaximumSizeInput"
+                        Layout.fillWidth: true
+                        enabled: fileSearch.enabled && !fileSearch.busy
+                        text: fileSearch.maximumSizeFilter
+                        placeholderText: "例如：1048576"
+                        selectByMouse: true
+                        inputMethodHints: Qt.ImhDigitsOnly
+                        onTextEdited: root.syncMetadataFilters()
+                        Keys.onReturnPressed: fileSearch.search()
+                        Keys.onEnterPressed: fileSearch.search()
+                    }
+                    Label { text: "修改时间起点（ISO 8601，需带时区）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    Label { text: "修改时间终点（ISO 8601，需带时区）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    TextField {
+                        id: modifiedAfterInput
+                        objectName: "fileSearchModifiedAfterInput"
+                        Layout.fillWidth: true
+                        enabled: fileSearch.enabled && !fileSearch.busy
+                        text: fileSearch.modifiedAfterFilter
+                        placeholderText: "例如：2026-11-28T00:00:00Z"
+                        selectByMouse: true
+                        onTextEdited: root.syncMetadataFilters()
+                        Keys.onReturnPressed: fileSearch.search()
+                        Keys.onEnterPressed: fileSearch.search()
+                    }
+                    TextField {
+                        id: modifiedBeforeInput
+                        objectName: "fileSearchModifiedBeforeInput"
+                        Layout.fillWidth: true
+                        enabled: fileSearch.enabled && !fileSearch.busy
+                        text: fileSearch.modifiedBeforeFilter
+                        placeholderText: "例如：2026-11-28T23:59:59Z"
+                        selectByMouse: true
+                        onTextEdited: root.syncMetadataFilters()
                         Keys.onReturnPressed: fileSearch.search()
                         Keys.onEnterPressed: fileSearch.search()
                     }

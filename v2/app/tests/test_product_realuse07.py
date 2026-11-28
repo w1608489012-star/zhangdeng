@@ -25,6 +25,7 @@ from domain.personal_knowledge_lab import (  # noqa: E402
     KnowledgeLabError,
     create_persistent_knowledge_adapter,
 )
+from clipboard_read_bridge import ClipboardReadBridge  # noqa: E402
 from domain.persistent_file_directories import PersistentFileDirectoryRegistry  # noqa: E402
 from personal_knowledge_bridge import PersonalKnowledgeBridge  # noqa: E402
 from workspace_core_bridge import create_persistent_app_workspace_bridge  # noqa: E402
@@ -160,11 +161,10 @@ def _private_counts(adapter, directory_id: int) -> tuple[int, int]:
 
 
 def _private_note_count(adapter) -> int:
-    connection = sqlite3.connect(adapter._database_path)
-    try:
-        return int(connection.execute("SELECT COUNT(*) FROM flash_notes").fetchone()[0])
-    finally:
-        connection.close()
+    # Use the real V1 read path: before the first confirmed save the private
+    # database is intentionally lazy-created and must not be created by this
+    # assertion itself.
+    return len(adapter._service.list_notes())
 
 
 def _main_database_contains(adapter, needle: str) -> bool:
@@ -567,3 +567,102 @@ def test_persistent_knowledge_qml_loads_registered_directory_mode_without_fixed_
         page.deleteLater()
         engine.deleteLater()
         app.processEvents()
+
+
+def test_explicit_clipboard_import_becomes_private_note_draft_before_confirmed_save(session):
+    from PySide6.QtCore import QObject, QCoreApplication, QUrl
+    from PySide6.QtGui import QGuiApplication
+    from PySide6.QtQml import QQmlComponent, QQmlEngine
+    from PySide6.QtQuickControls2 import QQuickStyle
+    from super_brain.clipboard import make_snapshot
+
+    QQuickStyle.setStyle("Basic")
+    app = QGuiApplication.instance() or QGuiApplication(["clipboard-private-import-offscreen"])
+    assert session.knowledge.activate()
+    private_bridge = PersonalKnowledgeBridge(session.knowledge)
+    imported_text = "SYNTHETIC-CLIPBOARD-PRIVATE-IMPORT"
+
+    class _Clipboard:
+        reads = 0
+        writes = []
+
+        def read_snapshot(self):
+            self.reads += 1
+            return make_snapshot(imported_text)
+
+    clipboard = _Clipboard()
+    clipboard_bridge = ClipboardReadBridge(
+        backend_factory=lambda: clipboard, tasks=session.core.tasks,
+    )
+    engine = QQmlEngine()
+    engine.rootContext().setContextProperty("personalKnowledge", private_bridge)
+    engine.rootContext().setContextProperty("clipboardReader", clipboard_bridge)
+    source = '''
+import QtQuick
+import QtQuick.Window
+import "pages"
+Window {
+    id: root
+    width: 900
+    height: 650
+    visible: true
+    property string lastRoute: ""
+    ClipboardPage {
+        anchors.fill: parent
+        onNavigate: function(route) { root.lastRoute = route }
+    }
+}
+'''
+    component = QQmlComponent(engine)
+    component.setData(source.encode("utf-8"), QUrl.fromLocalFile(str(APP_ROOT / "qml" / "clipboard-import-test.qml")))
+    window = component.create()
+    assert window is not None, "ClipboardPage failed to load: " + " | ".join(
+        error.toString() for error in component.errors()
+    )
+    try:
+        QCoreApplication.processEvents()
+        read_button = window.findChild(QObject, "readClipboardOnce")
+        import_button = window.findChild(QObject, "importClipboardToPrivateNote")
+        assert read_button is not None and import_button is not None
+        assert clipboard.reads == 0
+        assert _private_note_count(session.knowledge) == 0
+        read_button.click()
+        QCoreApplication.processEvents()
+        assert clipboard.reads == 1
+        page = window.findChild(QObject, "clipboardTextPage")
+        assert page is not None
+        snapshot_token = str(page.property("snapshotToken"))
+        assert snapshot_token
+        assert str(window.findChild(QObject, "clipboardTextContent").property("text")) == imported_text
+        assert _private_note_count(session.knowledge) == 0
+        assert bool(import_button.property("enabled"))
+        import_button.click()
+        QCoreApplication.processEvents()
+        assert session.knowledge.dirty is True
+        assert session.knowledge.draft_title == ""
+        assert session.knowledge.draft_body == imported_text
+        assert "显式导入" in session.knowledge.draft_source
+        assert _private_note_count(session.knowledge) == 0
+        assert str(window.property("lastRoute")) == "personal-knowledge"
+        assert clipboard_bridge.snapshotTextForPrivateImport(snapshot_token)["success"] is False
+
+        session.knowledge.edit_draft(title="合成剪贴板闪记")
+        preview = session.knowledge.preview_save()
+        assert preview.get("token")
+        assert _private_note_count(session.knowledge) == 0
+        assert session.knowledge.confirm_save(str(preview["token"]))
+        stored = session.knowledge._service.list_notes()
+        assert len(stored) == 1
+        assert stored[0].title == "合成剪贴板闪记"
+        full_note = session.knowledge._service.get_note(stored[0].note_id)
+        assert full_note is not None and full_note.body == imported_text
+        assert "显式导入" in full_note.source_note
+        assert _private_note_count(session.knowledge) == 1
+        assert _main_database_contains(session.knowledge, imported_text) is False
+        assert clipboard.reads == 1 and clipboard.writes == []
+    finally:
+        window.close()
+        QCoreApplication.processEvents()
+        engine.deleteLater()
+        clipboard_bridge.close()
+        QCoreApplication.processEvents()

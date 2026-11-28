@@ -63,7 +63,7 @@ def normalize_app_shortcut(value: object, *, action: str) -> str | None:
     canonical = "+".join([*canonical_modifiers, key])
     reserved = {"Ctrl+C", "Ctrl+V", "Ctrl+X", "Ctrl+A", "Ctrl+Z", "Ctrl+Y",
                 "Ctrl+S", "Ctrl+P", "Ctrl+W", "Ctrl+Q", "Ctrl+N", "Ctrl+O",
-                "Ctrl+F", "Alt+F4", "Ctrl+Alt+Delete"}
+                "Ctrl+F", "Ctrl+Shift+Space", "Alt+F4", "Ctrl+Alt+Delete"}
     if canonical in reserved:
         return None
     return canonical

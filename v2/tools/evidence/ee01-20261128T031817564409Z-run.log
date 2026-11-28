@@ -1,0 +1,352 @@
+..FEFE.......FE.FE.                                                      [100%]
+=================================== ERRORS ====================================
+_ ERROR at teardown of test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite _
+
+    @pytest.fixture
+    def once_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.automation_once_schedule_lab import AutomationOnceScheduleLabAdapter
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = AutomationOnceScheduleLabAdapter(
+            core.tasks, core.tasks.store, database_path=core.isolated_database_path,
+            autostart=False,
+        )
+        try:
+            core.register_resource_closer(adapter.close)
+            yield core, adapter
+        finally:
+            if adapter.pending_token:
+                adapter.cancel_intent(adapter.pending_token)
+            if adapter.dirty:
+                adapter.cancel_draft()
+>           assert adapter.close()
+E           assert False
+E            +  where False = <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001376D95A300>>()
+E            +    where <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001376D95A300>> = <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001376D95A300>.close
+
+v2\app\tests\test_function_closure05.py:53: AssertionError
+_ ERROR at teardown of test_repeated_wakeup_and_clock_reversal_do_not_repeat_or_fire_early _
+
+    @pytest.fixture
+    def once_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.automation_once_schedule_lab import AutomationOnceScheduleLabAdapter
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = AutomationOnceScheduleLabAdapter(
+            core.tasks, core.tasks.store, database_path=core.isolated_database_path,
+            autostart=False,
+        )
+        try:
+            core.register_resource_closer(adapter.close)
+            yield core, adapter
+        finally:
+            if adapter.pending_token:
+                adapter.cancel_intent(adapter.pending_token)
+            if adapter.dirty:
+                adapter.cancel_draft()
+>           assert adapter.close()
+E           assert False
+E            +  where False = <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001376DBC7260>>()
+E            +    where <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001376DBC7260>> = <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001376DBC7260>.close
+
+v2\app\tests\test_function_closure05.py:53: AssertionError
+_ ERROR at teardown of test_schedule_qtimer_close_waits_for_worker_result_and_releases_resources _
+
+    @pytest.fixture
+    def once_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.automation_once_schedule_lab import AutomationOnceScheduleLabAdapter
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = AutomationOnceScheduleLabAdapter(
+            core.tasks, core.tasks.store, database_path=core.isolated_database_path,
+            autostart=False,
+        )
+        try:
+            core.register_resource_closer(adapter.close)
+            yield core, adapter
+        finally:
+            if adapter.pending_token:
+                adapter.cancel_intent(adapter.pending_token)
+            if adapter.dirty:
+                adapter.cancel_draft()
+>           assert adapter.close()
+E           assert False
+E            +  where False = <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001376DA03B00>>()
+E            +    where <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001376DA03B00>> = <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001376DA03B00>.close
+
+v2\app\tests\test_function_closure05.py:53: AssertionError
+_ ERROR at teardown of test_authorized_once_schedule_runs_v1_diagnostic_summary_from_isolated_history _
+
+    @pytest.fixture
+    def once_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.automation_once_schedule_lab import AutomationOnceScheduleLabAdapter
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = AutomationOnceScheduleLabAdapter(
+            core.tasks, core.tasks.store, database_path=core.isolated_database_path,
+            autostart=False,
+        )
+        try:
+            core.register_resource_closer(adapter.close)
+            yield core, adapter
+        finally:
+            if adapter.pending_token:
+                adapter.cancel_intent(adapter.pending_token)
+            if adapter.dirty:
+                adapter.cancel_draft()
+>           assert adapter.close()
+E           assert False
+E            +  where False = <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001376DC66D50>>()
+E            +    where <bound method AutomationOnceScheduleLabAdapter.close of <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001376DC66D50>> = <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001376DC66D50>.close
+
+v2\app\tests\test_function_closure05.py:53: AssertionError
+================================== FAILURES ===================================
+_ test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite _
+
+once_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1376d1258f0) at 0x000001376DA0CF00>, <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001376D95A300>)
+qapp = <PySide6.QtGui.QGuiApplication(0x1376cc6ab90) at 0x000001376D426500>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001376DA03B90>
+
+    def test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite(once_lab, qapp, monkeypatch):
+        core, adapter = once_lab
+        rule_id = _create_once(adapter)
+        before = _counts(adapter.store)
+        _authorize(adapter, rule_id)
+        assert adapter.service.global_enabled() is True
+        assert adapter.service.get_rule(rule_id)["authorized_version"] == 1
+        due = adapter.service.next_local_occurrence(rule_id)
+        assert due is not None
+        adapter._clock = lambda: due
+        from automation_rule_bridge import AutomationRuleBridge
+        from domain.automation_once_schedule import OnceScheduleAutomationService
+        worker_threads = []
+        original = OnceScheduleAutomationService.process_once
+    
+        def record_thread(self, **kwargs):
+            worker_threads.append(__import__("threading").get_ident())
+            return original(self, **kwargs)
+    
+        monkeypatch.setattr(OnceScheduleAutomationService, "process_once", record_thread)
+        bridge = AutomationRuleBridge(adapter)
+        main_thread = __import__("threading").get_ident()
+        bridge.changed.emit()
+        assert bridge._schedule_timer.isActive()
+        deadline = time.monotonic() + 8
+        while time.monotonic() < deadline and adapter.schedule_status_code != "completed":
+            qapp.processEvents()
+            time.sleep(0.005)
+        qapp.processEvents()
+>       assert adapter.schedule_status_code == "completed", (
+            adapter.schedule_status + " " + repr(adapter._schedule_unresolved)
+        )
+E       AssertionError: 运行线程结果或资源关闭无法核验；隔离资源保持保留。 {'anchor': {'rule_id': '71196956-3101-404e-b2fc-2f0b6c5f4416', 'version': 1, 'definition': {'trigger': {'type': 'schedule', 'schedule_kind': 'once', 'local_datetime': '2026-11-28T11:21', 'timezone': 'local'}, 'action': {'type': 'record_event', 'title': '合成到期记录', 'note': '仅写入隔离 SQLite 活动。'}, 'concurrency': {'policy': 'skip', 'cooldown_seconds': 0}}, 'before_ids': set(), 'before_run_count': 0, 'before_event_count': 0, 'before_activity_count': 0, 'before_schedule_key': None}, 'result': {'status': 'unknown', 'runId': '8a91a0f3-9b24-4b66-bc06-7484295eac1c', 'diagnostic': 'FileNotFoundError', 'waitSeconds': 60, 'rule_id': '71196956-3101-404e-b2fc-2f0b6c5f4416', 'version': 1, 'definition': {'trigger': {'type': 'schedule', 'schedule_kind': 'once', 'local_datetime': '2026-11-28T11:21', 'timezone': 'local'}, 'action': {'type': 'record_event', 'title': '合成到期记录', 'note': '仅写入隔离 SQLite 活动。'}, 'concurrency': {'policy': 'skip', 'cooldown_seconds': 0}}}}
+E       assert 'unknown' == 'completed'
+E         - completed
+E         + unknown
+
+v2\app\tests\test_function_closure05.py:158: AssertionError
+_____ test_repeated_wakeup_and_clock_reversal_do_not_repeat_or_fire_early _____
+
+once_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1376cd400e0) at 0x000001376DC10F40>, <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001376DBC7260>)
+
+    def test_repeated_wakeup_and_clock_reversal_do_not_repeat_or_fire_early(once_lab):
+        _core, adapter = once_lab
+        rule_id = _create_once(adapter)
+        _authorize(adapter, rule_id)
+        rule = adapter.service.get_rule(rule_id)
+        due = adapter.service.next_local_occurrence(rule_id)
+        assert due is not None
+        before_due = adapter.process_due_once_for_test(now_epoch=due - 30, activation_epoch=due - 60)
+        assert before_due["status"] == "waiting_time"
+        result = adapter.process_due_once_for_test(now_epoch=due, activation_epoch=due - 60)
+>       assert result["status"] == "completed"
+E       AssertionError: assert 'unknown' == 'completed'
+E         - completed
+E         + unknown
+
+v2\app\tests\test_function_closure05.py:309: AssertionError
+__ test_schedule_qtimer_close_waits_for_worker_result_and_releases_resources __
+
+once_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1376d12ba90) at 0x000001376DCF0A00>, <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001376DA03B00>)
+qapp = <PySide6.QtGui.QGuiApplication(0x1376cc6ab90) at 0x000001376D426500>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001376DA00680>
+
+    def test_schedule_qtimer_close_waits_for_worker_result_and_releases_resources(once_lab, qapp, monkeypatch):
+        from threading import Event, get_ident
+    
+        core, adapter = once_lab
+        rule_id = _create_once(adapter)
+        _authorize(adapter, rule_id)
+        due = adapter.service.next_local_occurrence(rule_id)
+        assert due is not None
+        adapter._clock = lambda: due
+    
+        from automation_rule_bridge import AutomationRuleBridge
+        from domain.automation_once_schedule import OnceScheduleAutomationService
+    
+        entered = Event()
+        release = Event()
+        original = OnceScheduleAutomationService.process_once
+        worker_ids = []
+    
+        def hold_worker(self, **kwargs):
+            worker_ids.append(get_ident())
+            entered.set()
+            if not release.wait(5):
+                raise RuntimeError("test worker release timeout")
+            return original(self, **kwargs)
+    
+        monkeypatch.setattr(OnceScheduleAutomationService, "process_once", hold_worker)
+        bridge = AutomationRuleBridge(adapter)
+        bridge.changed.emit()
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline and not entered.is_set():
+            qapp.processEvents()
+            time.sleep(0.005)
+        assert entered.is_set(), (
+            f"listener={adapter.schedule_listener_active}; status={adapter.schedule_status_code}; "
+            f"timer_active={bridge._schedule_timer.isActive()}; "
+            f"interval={bridge._schedule_timer.interval()}"
+        )
+        assert adapter.prepare_close() is False
+        assert core.tasks.store.connection.execute("SELECT 1").fetchone()[0] == 1
+        release.set()
+    
+        deadline = time.monotonic() + 8
+        while time.monotonic() < deadline and adapter.schedule_status_code != "completed":
+            qapp.processEvents()
+            time.sleep(0.005)
+        qapp.processEvents()
+>       assert adapter.schedule_status_code == "completed", adapter.schedule_status
+E       AssertionError: 运行线程结果或资源关闭无法核验；隔离资源保持保留。
+E       assert 'unknown' == 'completed'
+E         - completed
+E         + unknown
+
+v2\app\tests\test_function_closure05.py:470: AssertionError
+_ test_authorized_once_schedule_runs_v1_diagnostic_summary_from_isolated_history _
+
+once_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1376df55b10) at 0x000001376DBF0240>, <domain.automation_once_schedule_lab.AutomationOnceScheduleLabAdapter object at 0x000001376DC66D50>)
+
+    def test_authorized_once_schedule_runs_v1_diagnostic_summary_from_isolated_history(once_lab):
+        core, adapter = once_lab
+        rule_id = _create_once(adapter, action_type="diagnostic_summary")
+        _authorize(adapter, rule_id)
+        due = adapter.service.next_local_occurrence(rule_id)
+        assert due is not None
+        before = _counts(adapter.store)
+    
+        result = adapter.process_due_once_for_test(now_epoch=due, activation_epoch=due - 60)
+    
+>       assert result["status"] == "completed"
+E       AssertionError: assert 'unknown' == 'completed'
+E         - completed
+E         + unknown
+
+v2\app\tests\test_function_closure05.py:188: AssertionError
+=========================== short test summary info ===========================
+ERROR v2/app/tests/test_function_closure05.py::test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite
+ERROR v2/app/tests/test_function_closure05.py::test_repeated_wakeup_and_clock_reversal_do_not_repeat_or_fire_early
+ERROR v2/app/tests/test_function_closure05.py::test_schedule_qtimer_close_waits_for_worker_result_and_releases_resources
+ERROR v2/app/tests/test_function_closure05.py::test_authorized_once_schedule_runs_v1_diagnostic_summary_from_isolated_history
+FAILED v2/app/tests/test_function_closure05.py::test_authorized_once_schedule_runs_real_v1_occurrence_once_and_reads_back_sqlite
+FAILED v2/app/tests/test_function_closure05.py::test_repeated_wakeup_and_clock_reversal_do_not_repeat_or_fire_early
+FAILED v2/app/tests/test_function_closure05.py::test_schedule_qtimer_close_waits_for_worker_result_and_releases_resources
+FAILED v2/app/tests/test_function_closure05.py::test_authorized_once_schedule_runs_v1_diagnostic_summary_from_isolated_history
+4 failed, 11 passed, 4 errors in 20.88s
+Exception ignored in: <finalize object at 0x1376d63bae0; dead>
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 666, in _exitfunc
+    f()
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 666, in _exitfunc
+    f()
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WINDOWS_PATH> line 666, in _exitfunc
+    f()
+  File "<WINDOWS_PATH> line 590, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 935, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+  File "<WINDOWS_PATH> line 930, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+  File "<WINDOWS_PATH> line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "<WINDOWS_PATH> line 905, in onexc
+    _os.unlink(path)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>

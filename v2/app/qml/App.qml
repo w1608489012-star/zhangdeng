@@ -1252,6 +1252,13 @@ ApplicationWindow {
         enabled: commandNav.paletteOpen
         onActivated: commandNav.closePalette()
     }
+    Shortcut {
+        objectName: "quickControlShortcut"
+        sequence: "Ctrl+Shift+Space"
+        context: Qt.ApplicationShortcut
+        enabled: !commandNav.paletteOpen
+        onActivated: window.requestNavigate("quick-control")
+    }
 
     Popup {
         id: commandPalette

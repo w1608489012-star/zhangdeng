@@ -15,6 +15,31 @@ Item {
     property var selectedTransformOperations: []
     property string statusText: "尚未读取剪贴板。"
     readonly property var bridge: typeof clipboardReader !== "undefined" ? clipboardReader : null
+    readonly property var knowledgeBridge: typeof personalKnowledge !== "undefined" ? personalKnowledge : null
+
+    function importSnapshotToPrivateNote() {
+        if (!bridge || !knowledgeBridge || !knowledgeBridge.enabled || !snapshotToken
+                || transformPreviewToken.length > 0 || clearConfirmationToken.length > 0) {
+            statusText = "需要有效的原始读取快照和已连接的私人闪记；没有导入内容。"
+            return false
+        }
+        const captured = bridge.snapshotTextForPrivateImport(snapshotToken)
+        if (!captured || !captured.success) {
+            statusText = captured && captured.message ? String(captured.message) : "读取快照不可用；没有导入。"
+            return false
+        }
+        if (!knowledgeBridge.importClipboardDraft(String(captured.text || ""))) {
+            statusText = "私人闪记拒绝替换当前草稿；请先处理未保存或未核验状态。剪贴板快照仍在本页。"
+            return false
+        }
+        const token = snapshotToken
+        snapshotToken = ""
+        bridge.discardSnapshot(token)
+        displayedText = ""
+        statusText = "已将本次显式读取内容放入私人闪记草稿；未写入数据库，请检查后单独确认保存。"
+        navigate("personal-knowledge")
+        return true
+    }
 
     function setTransformOperation(operationId, checked) {
         var next = selectedTransformOperations.slice(0)
@@ -209,6 +234,14 @@ Item {
                     spacing: 8
                     Button { objectName: "readClipboardOnce"; text: "读取一次"; enabled: root.bridge !== null; highlighted: true; onClicked: root.readExplicitly() }
                     Button { objectName: "copyClipboardPreview"; text: "复制预览文本"; enabled: Boolean(root.bridge && root.bridge.copyPreview && root.snapshotToken.length > 0); onClicked: root.copyPreview() }
+                    Button {
+                        objectName: "importClipboardToPrivateNote"
+                        text: "导入为闪记草稿"
+                        enabled: Boolean(root.bridge && root.knowledgeBridge && root.knowledgeBridge.enabled
+                            && root.snapshotToken.length > 0 && root.transformPreviewToken.length === 0
+                            && root.clearConfirmationToken.length === 0)
+                        onClicked: root.importSnapshotToPrivateNote()
+                    }
                     Button { objectName: "confirmClearClipboard"; text: "清空系统剪贴板…"; enabled: Boolean(root.bridge && root.bridge.prepareClearClipboard && root.snapshotToken.length > 0); onClicked: root.requestClearClipboard() }
                     Button { objectName: "clearClipboardDisplay"; text: "清除本页显示"; enabled: root.displayedText.length > 0; onClicked: root.clearDisplayedText() }
                 }

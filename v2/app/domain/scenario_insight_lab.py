@@ -3,10 +3,15 @@
 from __future__ import annotations
 
 import json
+import hashlib
+import hmac
 from pathlib import Path
+import re
+import secrets
 import sqlite3
 import threading
 import time
+from datetime import datetime, timezone
 from typing import Any
 
 from super_brain.automation_rules import AutomationRuleService
@@ -23,6 +28,9 @@ MAX_TARGETS = 512
 MAX_RECOMMENDATIONS = 12
 MAX_CANDIDATES = 10
 MAX_HISTORY = 64
+MAX_TASK_HISTORY = 50
+MAX_TASK_EVENTS = 8
+MAX_TASK_AUDITS = 8
 _FEATURE_ROUTES = {
     "device.home": "device", "device.profile": "device", "device.trends": "device",
     "device.health": "device", "device.report": "device", "files.center": "files",
@@ -99,6 +107,11 @@ class ScenarioInsightLabAdapter:
         self._last_recommendations: dict[str, Any] = {}
         self._last_snapshot: dict[str, Any] = self._empty_snapshot("尚未读取本地状态；未知不表示没有待处理事项。")
         self._last_insights: dict[str, Any] = self._empty_insights()
+        self._task_history_salt = secrets.token_bytes(32)
+        self._task_history: tuple[dict[str, Any], ...] = ()
+        self._task_history_details: dict[str, dict[str, Any]] = {}
+        self._selected_task: dict[str, Any] = {}
+        self.task_history_status = "尚未读取统一任务历史；本页不会自动刷新。"
         self.last_refresh_ms = 0.0
 
     @property
@@ -340,6 +353,151 @@ class ScenarioInsightLabAdapter:
             "insights": self._last_insights,
         }
 
+    @property
+    def task_history(self) -> tuple[dict[str, Any], ...]:
+        self._assert_owner()
+        return self._task_history
+
+    @property
+    def selected_task(self) -> dict[str, Any]:
+        self._assert_owner()
+        return dict(self._selected_task)
+
+    @staticmethod
+    def _safe_history_timestamp(value: Any) -> str:
+        raw = str(value or "")
+        if not raw or len(raw) > 64:
+            return "时间未知"
+        try:
+            parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+            if parsed.tzinfo is None or parsed.utcoffset() is None:
+                return "时间未知"
+            return parsed.astimezone(timezone.utc).isoformat(timespec="seconds")
+        except (ValueError, OverflowError):
+            return "时间未知"
+
+    def clear_selected_task_history_item(self) -> None:
+        self._assert_owner()
+        self._check_scope()
+        self._selected_task = {}
+
+    def refresh_task_history(self) -> bool:
+        """Read a bounded, redacted view of V1 task and audit facts without writes."""
+        self._assert_owner()
+        self._check_scope()
+        connection = self.store.connection
+        savepoint = "task_history_read_snapshot"
+        connection.execute(f"SAVEPOINT {savepoint}")
+        before = int(self.store.connection.total_changes)
+        try:
+            rows = self.store.list_tasks(limit=MAX_TASK_HISTORY)
+            entries: list[dict[str, Any]] = []
+            details_by_key: dict[str, dict[str, Any]] = {}
+            for row in rows:
+                task_id = str(row["task_id"])
+                task_key = hmac.new(self._task_history_salt, task_id.encode("utf-8"), hashlib.sha256).hexdigest()[:24]
+                events = self.store.connection.execute(
+                    """SELECT status, event_name, occurred_at_utc FROM task_events
+                       WHERE task_id = ? ORDER BY id DESC LIMIT ?""",
+                    (task_id, MAX_TASK_EVENTS),
+                ).fetchall()
+                audits = self.store.connection.execute(
+                    """SELECT action, decision, occurred_at_utc FROM permission_audit
+                       WHERE task_id = ? ORDER BY id DESC LIMIT ?""",
+                    (task_id, MAX_TASK_AUDITS + 1),
+                ).fetchall()
+                raw_status = str(row["status"])
+                event_statuses = {"pending", "awaiting_authorization", "running", "completed", "failed", "cancelled", "deferred"}
+                event_names = [str(item["event_name"]) for item in reversed(events)]
+                safe_skill = {
+                    "file.search": "文件搜索", "file.rename": "文件预览",
+                    "app.launch": "应用启动", "workspace.launch": "工作空间启动",
+                    "workflow.engine": "工作流", "automation.rules": "自动化规则",
+                    "device.monitor": "设备监测", "personal.knowledge": "私人资料",
+                }.get(str(row["skill_id"]), "本地任务")
+                event_rows = [{
+                    "status": (str(item["status"]) if str(item["status"]) in event_statuses
+                               else "unknown_status"),
+                    "event": (str(item["event_name"])
+                              if re.fullmatch(r"[a-z][a-z0-9_]{0,63}", str(item["event_name"]))
+                              else "unknown_event"),
+                    "timeUtc": self._safe_history_timestamp(item["occurred_at_utc"]),
+                } for item in reversed(events)]
+                audit_rows = [{
+                    "action": (str(item["action"])
+                               if re.fullmatch(r"[a-z][a-z0-9_.-]{0,63}", str(item["action"]))
+                               else "unknown_action"),
+                    "decision": (str(item["decision"])
+                                 if re.fullmatch(r"[a-z][a-z0-9_.-]{0,63}", str(item["decision"]))
+                                 else "unknown_decision"),
+                    "timeUtc": self._safe_history_timestamp(item["occurred_at_utc"]),
+                } for item in audits[:MAX_TASK_AUDITS]]
+                fields_valid = (
+                    raw_status in event_statuses
+                    and all(str(item["status"]) in event_statuses for item in events)
+                    and all(re.fullmatch(r"[a-z][a-z0-9_]{0,63}", name) for name in event_names)
+                    and all(re.fullmatch(r"[a-z][a-z0-9_.-]{0,63}", str(item["action"])) for item in audits)
+                    and all(re.fullmatch(r"[a-z][a-z0-9_.-]{0,63}", str(item["decision"])) for item in audits)
+                )
+                consistent = bool(events and str(events[0]["status"]) == raw_status and fields_valid)
+                status_label = {
+                    "pending": "等待处理", "awaiting_authorization": "等待授权",
+                    "running": "正在执行", "completed": "已完成记录",
+                    "failed": "失败记录", "cancelled": "已取消记录", "deferred": "等待资源",
+                }.get(raw_status, "需核查") if consistent else "需核查"
+                entry = {
+                    "selectionKey": task_key,
+                    "skill": safe_skill,
+                    "origin": str(row["origin"]) if str(row["origin"]) in {"user", "assistant_background"} else "unknown",
+                    "status": status_label,
+                    "createdAtUtc": self._safe_history_timestamp(row["created_at_utc"]),
+                    "verification": "verified" if consistent else "needs_review",
+                    "eventCount": len(events), "auditCount": min(len(audits), MAX_TASK_AUDITS),
+                    "auditTruncated": len(audits) > MAX_TASK_AUDITS,
+                }
+                entries.append(entry)
+                details_by_key[task_key] = {
+                    **entry,
+                    "startedAtUtc": self._safe_history_timestamp(row["started_at_utc"]),
+                    "endedAtUtc": self._safe_history_timestamp(row["ended_at_utc"]),
+                    "events": event_rows, "permissionDecisions": audit_rows,
+                }
+            if int(self.store.connection.total_changes) != before:
+                raise sqlite3.DatabaseError("read-only history query changed SQLite data")
+            connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+        except (sqlite3.Error, OSError, ValueError, TypeError, KeyError):
+            try:
+                connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+                connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+            except sqlite3.Error:
+                pass
+            self._task_history = ()
+            self._task_history_details = {}
+            self._selected_task = {}
+            self.task_history_status = "任务历史读取失败或结构未知；没有将未知显示为空记录。"
+            return False
+        previous_key = str(self._selected_task.get("selectionKey", ""))
+        self._task_history = tuple(entries)
+        self._task_history_details = details_by_key
+        self._selected_task = dict(details_by_key.get(previous_key, {}))
+        self.task_history_status = (
+            f"已只读回读最近 {len(entries)} 条 V1 任务记录；事件与权限审计摘要已脱敏。"
+            if len(rows) == MAX_TASK_HISTORY else
+            f"已只读回读 {len(entries)} 条 V1 任务记录；事件与权限审计摘要已脱敏。"
+        )
+        return True
+
+    def select_task_history_item(self, selection_key: str) -> bool:
+        self._assert_owner()
+        self._check_scope()
+        item = self._task_history_details.get(str(selection_key))
+        if item is None:
+            self._selected_task = {}
+            self.task_history_status = "任务记录已变化或已离开当前列表；请刷新后重新选择。"
+            return False
+        self._selected_task = dict(item)
+        return True
+
     def _empty_snapshot(self, status: str) -> dict[str, Any]:
         return {
             "readable": False, "status": status, "recommendations": [], "candidates": [],
@@ -496,6 +654,9 @@ class ScenarioInsightLabAdapter:
             return True
         self._closed = True
         self._last_recommendations.clear()
+        self._task_history = ()
+        self._task_history_details.clear()
+        self._selected_task = {}
         self._last_snapshot = self._empty_snapshot("当前情境服务已关闭。")
         self._last_insights = self._empty_insights()
         return True

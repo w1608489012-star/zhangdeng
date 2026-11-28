@@ -58,6 +58,35 @@ class ScenarioInsightBridge(QObject):
     def insights(self):
         return self.snapshot.get("insights", {})
 
+    @Property("QVariantList", notify=changed)
+    def taskHistory(self) -> list[dict]:
+        if not self.enabled:
+            return []
+        try:
+            return list(self._adapter.task_history)
+        except Exception:
+            self._error = "统一任务历史读取失败或状态未知；没有显示为空记录。"
+            return []
+
+    @Property("QVariant", notify=changed)
+    def selectedTask(self):
+        if not self.enabled:
+            return {}
+        try:
+            return self._adapter.selected_task
+        except Exception:
+            self._error = "所选任务详情读取失败或状态未知。"
+            return {}
+
+    @Property(str, notify=changed)
+    def taskHistoryStatus(self) -> str:
+        if not self.enabled:
+            return "当前会话没有连接统一任务历史。"
+        try:
+            return str(self._adapter.task_history_status)
+        except Exception:
+            return "统一任务历史状态未知；没有显示为空记录。"
+
     @Property(str, notify=changed)
     def lastError(self) -> str:
         return self._error
@@ -101,6 +130,7 @@ class ScenarioInsightBridge(QObject):
         try:
             result = self._adapter.refresh()
             ok = bool(result.get("readable", False))
+            self._adapter.refresh_task_history()
             if not ok:
                 self._error = str(result.get("status", "本地状态未知；没有显示为空记录。"))[:240]
         except Exception:
@@ -108,6 +138,44 @@ class ScenarioInsightBridge(QObject):
             self._error = "刷新失败或结果未知；未执行建议或改动目标。"
         self.changed.emit()
         return ok
+
+    @Slot(result=bool)
+    def refreshTaskHistory(self) -> bool:
+        if not self.enabled:
+            self._error = "统一任务历史仅在持久化产品会话中可用。"
+            self.changed.emit()
+            return False
+        try:
+            ok = bool(self._adapter.refresh_task_history())
+            if not ok:
+                self._error = self._adapter.task_history_status
+            else:
+                self._error = ""
+        except Exception:
+            ok = False
+            self._error = "统一任务历史读取失败或状态未知；没有显示为空记录。"
+        self.changed.emit()
+        return ok
+
+    @Slot(str, result=bool)
+    def selectTaskHistoryItem(self, selection_key: str) -> bool:
+        try:
+            ok = bool(self.enabled and self._adapter.select_task_history_item(str(selection_key)))
+            self._error = "" if ok else "任务记录已变化或不可用；请刷新后重新选择。"
+        except Exception:
+            ok = False
+            self._error = "任务详情无法核验；未显示原始结果或路径。"
+        self.changed.emit()
+        return ok
+
+    @Slot()
+    def clearSelectedTaskHistoryItem(self) -> None:
+        if self.enabled:
+            try:
+                self._adapter.clear_selected_task_history_item()
+            except Exception:
+                pass
+        self.changed.emit()
 
     @Slot(result=bool)
     def refreshCards(self) -> bool:

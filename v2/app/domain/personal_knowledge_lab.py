@@ -2752,6 +2752,31 @@ class PersonalKnowledgeLabAdapter:
         self._status = "新建草稿已打开；确认保存前不会写入。"
         return True
 
+    def import_clipboard_text_to_draft(self, text: str) -> bool:
+        """Prepare an explicitly imported clipboard snapshot as an unsaved note draft."""
+        self._assert_owner()
+        self._assert_not_busy()
+        if self.unresolved or self._index_unresolved:
+            raise KnowledgeLabError("unresolved", "私人资料操作仍需只读核验；没有替换当前草稿。")
+        if self.dirty:
+            raise KnowledgeLabError("dirty", "当前闪记有未保存修改；请先保存或明确放弃。")
+        if not isinstance(text, str) or not text.strip():
+            raise KnowledgeLabError("invalid", "剪贴板导入仅接受非空纯文本。")
+        try:
+            body_size = len(text.encode("utf-8", errors="strict"))
+        except UnicodeEncodeError:
+            raise KnowledgeLabError("invalid", "剪贴板内容无法安全导入。") from None
+        if body_size > MAX_NOTE_BODY_BYTES:
+            raise KnowledgeLabError("too_large", "剪贴板文本超过闪记正文的 64 KiB 限制。")
+        if not self.new_note():
+            raise KnowledgeLabError("dirty", "当前闪记状态不允许替换；没有导入正文。")
+        self.edit_draft(
+            body=text,
+            source_note="用户从掌灯剪贴板页显式导入；保存前仍为未保存草稿。",
+        )
+        self._status = "剪贴板文本已载入闪记草稿；请检查内容并通过保存预览确认后才会写入。"
+        return True
+
     def discard_draft(self) -> bool:
         self._assert_owner()
         self._intent = None

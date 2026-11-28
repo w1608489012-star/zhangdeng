@@ -9,9 +9,10 @@ import sys
 from types import SimpleNamespace
 
 import pytest
-from PySide6.QtCore import QObject, QCoreApplication, QUrl
+from PySide6.QtCore import QObject, QCoreApplication, QPoint, QPointF, QUrl, Qt, Property, Signal, Slot
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent
+from PySide6.QtTest import QTest
 from PySide6.QtQuickControls2 import QQuickStyle
 
 APP_ROOT = Path(__file__).resolve().parents[1]
@@ -41,12 +42,13 @@ def qapp():
 
 
 def _window(qapp, component_name: str, *, preferences=None, favorites=None,
-            clipboard=None, width: int = 900, height: int = 650):
+            clipboard=None, scenario_insight=None, width: int = 900, height: int = 650):
     engine = QQmlApplicationEngine()
     context = engine.rootContext()
     context.setContextProperty("preferences", preferences)
     context.setContextProperty("favoritesStore", favorites)
     context.setContextProperty("clipboardReader", clipboard)
+    context.setContextProperty("scenarioInsight", scenario_insight)
     engine.addImportPath(str(APP_ROOT / "qml"))
     source = f'''\
 import QtQuick
@@ -479,4 +481,71 @@ def test_main_wires_persistent_favorites_and_keeps_private_data_boundaries_expli
     assert "favoritesStore.selectTarget(token)" in app_qml
     assert "shortcut" not in favorites.lower()
     assert "private" not in favorites.lower()
+
+
+def test_quick_control_shortcut_and_coordination_controls_use_existing_preference_service(qapp):
+    class _ScenarioInsight(QObject):
+        changed = Signal()
+
+        def __init__(self):
+            super().__init__()
+            self._snapshot = {"paused": False, "doNotDisturb": False}
+            self.calls = []
+            self.refreshes = 0
+
+        @Property(bool, notify=changed)
+        def enabled(self):
+            return True
+
+        @Property("QVariant", notify=changed)
+        def snapshot(self):
+            return dict(self._snapshot)
+
+        @Property(str, notify=changed)
+        def status(self):
+            return "合成协调偏好已读取。"
+
+        @Slot(result=bool)
+        def refresh(self):
+            self.refreshes += 1
+            self.changed.emit()
+            return True
+
+        @Slot(bool, bool, result=bool)
+        def setGlobalControls(self, paused, do_not_disturb):
+            self.calls.append((bool(paused), bool(do_not_disturb)))
+            self._snapshot = {"paused": bool(paused), "doNotDisturb": bool(do_not_disturb)}
+            self.changed.emit()
+            return True
+
+    insight = _ScenarioInsight()
+    engine, _component, window = _window(qapp, "QuickControlPage", scenario_insight=insight)
+    try:
+        pause = _find(window, "quickControlPauseSuggestions")
+        dnd = _find(window, "quickControlDoNotDisturb")
+        refresh = _find(window, "quickControlRefreshCoordination")
+        assert bool(pause.property("enabled")) and bool(dnd.property("enabled"))
+        assert not bool(pause.property("checked")) and not bool(dnd.property("checked"))
+
+        for item in (pause, dnd):
+            center = item.mapToScene(QPointF(item.width() / 2, item.height() / 2))
+            QTest.mouseClick(
+                window, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
+                QPoint(round(center.x()), round(center.y())),
+            )
+            QCoreApplication.processEvents()
+        assert insight.calls == [(True, False), (True, True)]
+        refresh.click()
+        assert insight.refreshes == 1
+
+        app_qml = (APP_ROOT / "qml/App.qml").read_text(encoding="utf-8")
+        assert 'objectName: "quickControlShortcut"' in app_qml
+        assert 'sequence: "Ctrl+Shift+Space"' in app_qml
+        assert "context: Qt.ApplicationShortcut" in app_qml
+        assert 'onActivated: window.requestNavigate("quick-control")' in app_qml
+        assert not SettingsPreferenceService(PreferenceStore(root_dir=None)).validateShortcuts(
+            "Ctrl+Shift+Space", "Escape",
+        )["success"]
+    finally:
+        _close(engine, window)
 
