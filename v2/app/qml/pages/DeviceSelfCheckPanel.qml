@@ -16,10 +16,10 @@ Item {
     FileDialog {
         id: diagnosticSaveDialog
         objectName: "diagnosticPackageSaveDialog"
-        title: "选择脱敏诊断包保存位置"
+        title: "选择脱敏分享诊断包保存位置"
         fileMode: FileDialog.SaveFile
         defaultSuffix: "zip"
-        nameFilters: ["脱敏诊断包 (*.zip)"]
+        nameFilters: ["脱敏分享诊断包 (*.zip)"]
         onAccepted: {
             root.diagnosticOutputPath = selectedFile.toLocalFile()
             root.diagnosticConfirmationToken = deviceCore04.diagnosticSnapshotToken
@@ -30,10 +30,10 @@ Item {
     FileDialog {
         id: healthSaveDialog
         objectName: "healthReportSaveDialog"
-        title: "选择设备健康报告保存位置"
+        title: "选择本机完整健康报告保存位置"
         fileMode: FileDialog.SaveFile
         defaultSuffix: "html"
-        nameFilters: ["离线健康报告 (*.html)"]
+        nameFilters: ["本机完整健康报告 (*.html)"]
         onAccepted: {
             root.healthOutputPath = selectedFile.toLocalFile()
             root.healthConfirmationToken = deviceCore04.healthReportPreviewToken
@@ -53,7 +53,7 @@ Item {
         id: packageConfirm
         objectName: "diagnosticPackageConfirm"
         modal: true
-        title: "创建脱敏诊断包？"
+        title: "创建脱敏分享诊断包？"
         standardButtons: Dialog.Ok | Dialog.Cancel
         onOpened: root.diagnosticConfirmationToken = deviceCore04.diagnosticSnapshotToken
         onAccepted: {
@@ -95,7 +95,7 @@ Item {
         id: healthConfirm
         objectName: "healthReportConfirm"
         modal: true
-        title: "生成离线设备健康报告？"
+        title: "生成本机完整健康报告？"
         standardButtons: Dialog.Ok | Dialog.Cancel
         onOpened: root.healthConfirmationToken = deviceCore04.healthReportPreviewToken
         onAccepted: {
@@ -110,8 +110,8 @@ Item {
         }
         contentItem: Label {
             width: Math.min(root.width - 48, 520)
-            text: "报告仅包含有界趋势、缺测与空档汇总、设备事实来源时间及健康记录状态。"
-                + "不含人工笔记正文、设备型号值、路径或日志。将独占新建用户选定的本机 HTML 文件，不覆盖已有文件。\n目标文件："
+            text: "本机完整报告汇总当前隔离数据中可读取范围内的趋势、缺测与空档、设备事实来源时间及健康记录状态。"
+                + "统计范围有上限；不含人工笔记正文、设备型号值、序列号、路径或日志。只写入用户选定的本机 HTML 文件，不上传，并独占新建、不覆盖已有文件。\n目标文件："
                 + root.healthOutputPath
             wrapMode: Text.Wrap
             color: Theme.Palette.textPrimary
@@ -215,8 +215,8 @@ Item {
             }
 
             SectionCard {
-                title: "设备健康报告"
-                subtitle: "独立于脱敏诊断包，汇总本地隔离历史。预览不会创建文件；确认后生成离线 HTML。候选事件不是确诊故障。"
+                title: "本机完整健康报告"
+                subtitle: "与脱敏分享诊断包分开，汇总本机隔离历史的完整有界范围。预览不会创建文件；确认后生成离线 HTML。候选事件不是确诊故障。"
                 Layout.fillWidth: true
 
                 Button {

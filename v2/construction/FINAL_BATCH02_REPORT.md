@@ -1,6 +1,6 @@
 # FINAL-BATCH02 施工报告
 
-> **云端施工续更（2026-11-28）**：本次从指定基线 Commit `aa1174e2e9bb03f9bdbcf00dabe73e7a0ce10d62` / Tree `597f30fb1f66322fd87cdf97dc1acb57121ae386` 逐项核对 14 项 REM。所需功能链已在基线源码中，故未重做已完成实现或改动 V1/测试清单；逐项源码入口、既有证据和本次验证状态见下表。云端 EE01 预检因缺少锁定测试依赖而在收集前阻断，0 个测试执行；这不是 PASS 或 SKIP。29 范围最终回归及 Windows 原生验收按要求留给本机。
+> **云端施工续更（2026-11-28）**：本次从指定基线 Commit `aa1174e2e9bb03f9bdbcf00dabe73e7a0ce10d62` / Tree `597f30fb1f66322fd87cdf97dc1acb57121ae386` 逐项核对 14 项 REM。功能链已在基线源码中；本分支只对 REM-028 报告类型增加明确区分，并在原有获准测试节点中加入对应文案断言；没有改动 V1 或批准节点身份。逐项源码入口、既有证据和本次验证状态见下表。云端 EE01 预检因缺少锁定测试依赖而在收集前阻断，0 个测试执行；这不是 PASS 或 SKIP。29 范围最终回归及 Windows 原生验收按要求留给本机。
 
 ## 交付身份与结论
 
@@ -16,7 +16,7 @@
 
 ## 14 项 REM 实现与验证状态
 
-“既有结果”指交接资料记录的历史 Windows 定向运行，不计为本次云端运行。本次验证状态统一为 **NOT_RUN**：云端是 Linux / Python 3.12.14，EE01 `verify product_realuse13` 在预检阶段以 `dependency_missing` 退出，收集数 0（Run ID `20261128T133907452983Z`）；运行器锁定 pytest 7.4.4、PySide6 6.8.3，并要求 Windows 运行时变量。没有直接调用 pytest、没有把环境变量伪装成 Windows，也没有修改断言。原始 29 范围最终回归未执行。
+“既有结果”指交接资料记录的历史 Windows 定向运行，不计为本次云端运行。本次验证状态统一为 **NOT_RUN**：云端是 Linux / Python 3.12.14，EE01 `verify product_realuse13` 和 `verify product_realuse09` 均在预检阶段以 `dependency_missing` 退出、收集数 0（Run ID 分别为 `20261128T133907452983Z`、`20261128T135724042098Z`）。运行器锁定 pytest 7.4.4、PySide6 6.8.3，并要求 Windows 运行时变量。没有直接调用 pytest、没有把环境变量伪装成 Windows，也没有修改安全断言。原始 29 范围最终回归未执行。
 
 | 责任 | 基线已有实现与定向覆盖 | 既有运行记录（历史） | 本次状态 / 保留边界 |
 |---|---|---|---|
@@ -33,11 +33,11 @@
 | REM-023 | `file_search.py` / `FilesPage.qml` 提供大小、UTC 修改时间和扩展名建议；获准目录定位先核权限，`file_rename_preview.py` 只保存预览规则，不真实重命名。 | 旧快照 `product_realuse06` 8 PASS / 1 SKIP，Run `20261128T033928743822Z`。 | NOT_RUN。历史 symlink SKIP 保留；Explorer 路径及重解析点行为留 Windows，FILE-CORE03 继续 LOCKED。 |
 | REM-026 | `favorites.py` 迁移 V1 应用/目录收藏并持续核验目标权限与身份；快捷键由 `settings_preferences.py` 的应用内 Qt 序列处理，`product_realuse10` 覆盖收藏和快捷入口。 | `product_realuse10` 12 PASS，Run `20261128T121655760993Z`（交接记录）。 | NOT_RUN。中文输入法及真实桌面键码留本机；过期收藏只标记/移除，不恢复授权。 |
 | REM-027 | `settings_preferences.py`、`device_monitor_preferences.py`、`CoordinationPage.qml` 提供九类搜索、数据目录只读状态、设备间隔及暂停/勿扰服务同步和局部默认值。 | `product_realuse10` 12 PASS，Run `20261128T121655760993Z`（交接记录）。 | NOT_RUN。服务状态不明时保留 UNKNOWN；不重置业务数据。 |
-| REM-028 | `DeviceSelfCheckPanel.qml` 明确区分脱敏 ZIP 与本机离线健康 HTML：ZIP 由固定字段白名单生成；HTML 汇总完整可读范围内的趋势与健康状态（最多 5,000 条样本、10,000 条事件、500 条健康记录、5,000 条笔记），不导出原始笔记正文、型号、序列号、路径或日志。`device_core04.py` 支持用户选址、独占新建、内容回读和覆盖拒绝；`test_product_realuse09.py` 覆盖隔离数据导出。 | 旧快照 `product_realuse09` 9 PASS，Run `20261128T034028667922Z`。 | NOT_RUN。真实保存路径对话框待 Windows 验收；不自动上传。 |
+| REM-028 | 本分支在 `DeviceSelfCheckPanel.qml` 中明确标记“本机完整健康报告”和“脱敏分享诊断包”。ZIP 由固定字段白名单生成；HTML 汇总完整可读范围内的趋势与健康状态（最多 5,000 条样本、10,000 条事件、500 条健康记录、5,000 条笔记），不导出原始笔记正文、型号、序列号、路径或日志。`device_core04.py` 支持用户选址、独占新建、内容回读和覆盖拒绝；在既有获准节点 `product_realuse09::test_user_selected_report_exports_are_exclusive_and_do_not_create_lab_output` 增加文案断言，不增加节点数。 | 旧快照 `product_realuse09` 9 PASS，Run `20261128T034028667922Z`（不含本次文案断言）。 | NOT_RUN。真实保存路径对话框及新增断言待 Windows 验收；不自动上传。 |
 
 所有“旧快照”结果只保留作交接证据，不能替代本次未执行的批准范围运行。当前云端没有删除、改写或增加批准节点；五个 `static_only` 范围仍锁定。Windows 原生验收和 29 个 approved 范围最终完整回归集中留待本机执行。
 
-本次预检 JSON 与日志按交接规则外置于 `/workspace/scratch/final_batch02_ee01/`；JSON SHA-256 为 `9c4397d2a57cb19fad708fe2d97602e79f5850c90486d4436efae7b3d2144240`，日志 SHA-256 为 `173e3671fc84709c1bbf92eaa50f5900c8663f02ebb1f1237dfeef934ab7d49c`。这些文件记录的是预检阻断，不含 pytest 运行结果。
+两次预检的 JSON 与日志均外置于 `/workspace/scratch/final_batch02_ee01/`。`product_realuse13` summary SHA-256：`9c4397d2a57cb19fad708fe2d97602e79f5850c90486d4436efae7b3d2144240`；`product_realuse09` summary SHA-256：`2e0b339f19844e3f7b1f1bc0fe11fef11b2bcdfaef9c732799b1217e8bd5e67e`；两份 preflight log 的 SHA-256 均为 `173e3671fc84709c1bbf92eaa50f5900c8663f02ebb1f1237dfeef934ab7d49c`。这些文件记录的是预检阻断，不含 pytest 运行结果。
 
 ## 需求与整改责任映射
 
@@ -128,7 +128,7 @@
 
 最终 `compileall` 退出码 0；对源码、报告、清单及其他非日志文件执行的 `git diff --check` 退出码 0。原始 pytest `.log` 保持逐字保留，其中框架输出含行尾空格；未为通过空白检查而改写日志。Approved 范围的 29 个源码清单校验无普通来源 SHA 漂移；运行器按 EE01 约定规范化自身摘要，期望/实测均为 `17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534`。`approved_nodes.json` 与 `test_scopes.json` 的嵌入哈希均相符。稳定 UI 矩阵当前及父版本均为 43 项；本批未删除或重命名稳定 ID。改动仅涉及 `v2/app/`、`v2/tools/`、本报告及相应证据文件；没有修改 `src/`、V1 测试、正式数据库或 `main`。
 
-EE01 清单 SHA-256：`approved_nodes.json` `db5780c3be05f1604ba2865ef4cad170b99c54957cce05c655a9c1378053516b`；`test_scopes.json` `a8162f72abba9d0c9b31c651e727c8ae44759a8385931b11f6d1712bcf880882`；运行器范围清单规范摘要 `17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534`。源码 SHA 与运行时摘要见各 EE01 JSON 摘要。
+EE01 清单 SHA-256（本分支）：`approved_nodes.json` `591b24d50351593ede640e88344a38d9f3dcf89df1e0e74e4216bd57b83e0d79`；`test_scopes.json` `392107defe23c71117c326488787cb16553eeea026596d78715161dc6c650dfe`；运行器范围清单规范摘要 `17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534`。本次只刷新 REM-028 已有批准范围的源码摘要；批准节点 ID、数量和 `static_only` 状态未改变。源码 SHA 与运行时摘要见各 EE01 JSON 摘要。
 
 - MMLR Model：本批变更的 V1 服务和隔离数据库事实有定向程序测试；未覆盖的服务维持原能力状态。
 - MMLR Material：沿用既有 QML 页面、Bridge 与偏好/服务结构，未做全站视觉改造。
