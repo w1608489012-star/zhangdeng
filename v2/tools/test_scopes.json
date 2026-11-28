@@ -340,7 +340,7 @@
         "v2/app/tests/test_gui_closure01.py"
       ],
       "source_sha256": {
-        "v2/app/tests/test_gui_closure01.py": "2b0a6b87c75b481f10730eea3867ea19e8ec1abd636af49a33915121995f3f21"
+        "v2/app/tests/test_gui_closure01.py": "67bcdaacc3f3851536eb76fd90ca94c6cb63a935cdf54a8e6fd0615f0d692ac2"
       }
     },
     "gui_closure02": {
@@ -527,7 +527,7 @@
         "v2/app/qml/App.qml": "924e53eb9437eb84cb7c354e160b16b05a74b2467d5723e0f0a3ef61f6432ff6",
         "v2/app/qml/pages/WorkspaceCorePage.qml": "f803d977ee36feb97c3e29588a7c60d14137cc2401d9589a6dbba78df2d6e41f",
         "v2/app/shell_bridge.py": "3efb1f904efc018b60d07f90cb72a87a7e4cc09535c4e66b269f8609555205d5",
-        "v2/app/tests/test_product_realuse01.py": "f6b5082746c2a2e58a5af456bcca2fa9f8751f6e2105b8b3688d9aac12d916e7",
+        "v2/app/tests/test_product_realuse01.py": "d593abe90dc8459a1121aefba2d8ec988a66b9710a6f99da81c031358205fbe8",
         "v2/app/workspace_core_bridge.py": "ceee6e9c7ce2a0548c589ca57dea621a0fcd84bf929a826bb7eb429bc2445589",
         "v2/app/workspace_execution_bridge.py": "4aad64574f14687cd3baafbb6ea7c6633229f8c42ad1a7c954714b9bf82e730b",
         "v2/app/workspace_history_bridge.py": "eba9ea0b694614513f0a62d6e50286c8cd337614c8c367bad1b105fd96f91e45",
