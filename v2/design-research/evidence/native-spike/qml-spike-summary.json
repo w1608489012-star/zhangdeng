@@ -1,0 +1,951 @@
+{
+  "environment": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "PySide6": "6.8.3",
+    "shiboken6": "6.8.3",
+    "qt_style": "Basic",
+    "platform": "Windows offscreen software rendering"
+  },
+  "real_visible_windows_gui": "NOT_RUN",
+  "real_monitor_dpi": "NOT_RUN; Qt scale-factor simulations only",
+  "case_count": 11,
+  "pass_count": 11,
+  "results": [
+    {
+      "ok": true,
+      "window_logical": [
+        900,
+        650
+      ],
+      "theme": "sky",
+      "density": "standard",
+      "qt_scale_factor_simulation": 1.0,
+      "qt_quick_style": "Basic",
+      "window_palette": "#d8effd",
+      "text_palette": "#182c40",
+      "expected_window_palette": "#d8effd",
+      "chinese_font_installed": true,
+      "effective_font_family": "Microsoft YaHei",
+      "input_resolved_font_family": "Microsoft YaHei",
+      "loaded_font_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "available_cjk_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "active_focus_object": "previewButton",
+      "preview_open_count": 3,
+      "list_model_rows": 10000,
+      "list_content_height": 369998.0,
+      "list_view_height": 307.0,
+      "live_delegates": 19,
+      "peak_delegates": 23,
+      "startup_to_first_frame_seconds": 1.423,
+      "peak_working_set_mib": 82.5,
+      "screenshot": "v2/design-research/evidence/native-spike/qml-900x650-sky-standard-scale1.0.png",
+      "interactions": [
+        {
+          "action": "Return",
+          "pass": true
+        },
+        {
+          "action": "Escape cancels dialog",
+          "pass": true
+        },
+        {
+          "action": "Keypad Enter",
+          "pass": true
+        },
+        {
+          "action": "Space",
+          "pass": true
+        },
+        {
+          "action": "TextField keyboard input",
+          "pass": true
+        },
+        {
+          "action": "Theme ComboBox keyboard change",
+          "pass": true
+        },
+        {
+          "action": "Theme switch updates live palette",
+          "pass": true
+        },
+        {
+          "action": "Density ComboBox keyboard change",
+          "pass": true,
+          "density_changed": true,
+          "layout_changed": true
+        },
+        {
+          "action": "10k row virtualized scrolling",
+          "pass": true
+        },
+        {
+          "action": "Dynamic Qt palette",
+          "pass": true
+        },
+        {
+          "action": "Offscreen QML screenshot",
+          "pass": true
+        }
+      ],
+      "qml_warnings": [],
+      "returncode": 0
+    },
+    {
+      "ok": true,
+      "window_logical": [
+        900,
+        650
+      ],
+      "theme": "sky",
+      "density": "compact",
+      "qt_scale_factor_simulation": 1.0,
+      "qt_quick_style": "Basic",
+      "window_palette": "#d8effd",
+      "text_palette": "#182c40",
+      "expected_window_palette": "#d8effd",
+      "chinese_font_installed": true,
+      "effective_font_family": "Microsoft YaHei",
+      "input_resolved_font_family": "Microsoft YaHei",
+      "loaded_font_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "available_cjk_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "active_focus_object": "previewButton",
+      "preview_open_count": 3,
+      "list_model_rows": 10000,
+      "list_content_height": 369998.0,
+      "list_view_height": 307.0,
+      "live_delegates": 19,
+      "peak_delegates": 23,
+      "startup_to_first_frame_seconds": 1.427,
+      "peak_working_set_mib": 82.6,
+      "screenshot": "v2/design-research/evidence/native-spike/qml-900x650-sky-compact-scale1.0.png",
+      "interactions": [
+        {
+          "action": "Return",
+          "pass": true
+        },
+        {
+          "action": "Escape cancels dialog",
+          "pass": true
+        },
+        {
+          "action": "Keypad Enter",
+          "pass": true
+        },
+        {
+          "action": "Space",
+          "pass": true
+        },
+        {
+          "action": "TextField keyboard input",
+          "pass": true
+        },
+        {
+          "action": "Theme ComboBox keyboard change",
+          "pass": true
+        },
+        {
+          "action": "Theme switch updates live palette",
+          "pass": true
+        },
+        {
+          "action": "Density ComboBox keyboard change",
+          "pass": true,
+          "density_changed": true,
+          "layout_changed": true
+        },
+        {
+          "action": "10k row virtualized scrolling",
+          "pass": true
+        },
+        {
+          "action": "Dynamic Qt palette",
+          "pass": true
+        },
+        {
+          "action": "Offscreen QML screenshot",
+          "pass": true
+        }
+      ],
+      "qml_warnings": [],
+      "returncode": 0
+    },
+    {
+      "ok": true,
+      "window_logical": [
+        900,
+        650
+      ],
+      "theme": "night",
+      "density": "standard",
+      "qt_scale_factor_simulation": 1.0,
+      "qt_quick_style": "Basic",
+      "window_palette": "#0a1a32",
+      "text_palette": "#ecf5ff",
+      "expected_window_palette": "#0a1a32",
+      "chinese_font_installed": true,
+      "effective_font_family": "Microsoft YaHei",
+      "input_resolved_font_family": "Microsoft YaHei",
+      "loaded_font_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "available_cjk_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "active_focus_object": "previewButton",
+      "preview_open_count": 3,
+      "list_model_rows": 10000,
+      "list_content_height": 369998.0,
+      "list_view_height": 307.0,
+      "live_delegates": 19,
+      "peak_delegates": 23,
+      "startup_to_first_frame_seconds": 1.408,
+      "peak_working_set_mib": 82.6,
+      "screenshot": "v2/design-research/evidence/native-spike/qml-900x650-night-standard-scale1.0.png",
+      "interactions": [
+        {
+          "action": "Return",
+          "pass": true
+        },
+        {
+          "action": "Escape cancels dialog",
+          "pass": true
+        },
+        {
+          "action": "Keypad Enter",
+          "pass": true
+        },
+        {
+          "action": "Space",
+          "pass": true
+        },
+        {
+          "action": "TextField keyboard input",
+          "pass": true
+        },
+        {
+          "action": "Theme ComboBox keyboard change",
+          "pass": true
+        },
+        {
+          "action": "Theme switch updates live palette",
+          "pass": true
+        },
+        {
+          "action": "Density ComboBox keyboard change",
+          "pass": true,
+          "density_changed": true,
+          "layout_changed": true
+        },
+        {
+          "action": "10k row virtualized scrolling",
+          "pass": true
+        },
+        {
+          "action": "Dynamic Qt palette",
+          "pass": true
+        },
+        {
+          "action": "Offscreen QML screenshot",
+          "pass": true
+        }
+      ],
+      "qml_warnings": [],
+      "returncode": 0
+    },
+    {
+      "ok": true,
+      "window_logical": [
+        900,
+        650
+      ],
+      "theme": "night",
+      "density": "compact",
+      "qt_scale_factor_simulation": 1.0,
+      "qt_quick_style": "Basic",
+      "window_palette": "#0a1a32",
+      "text_palette": "#ecf5ff",
+      "expected_window_palette": "#0a1a32",
+      "chinese_font_installed": true,
+      "effective_font_family": "Microsoft YaHei",
+      "input_resolved_font_family": "Microsoft YaHei",
+      "loaded_font_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "available_cjk_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "active_focus_object": "previewButton",
+      "preview_open_count": 3,
+      "list_model_rows": 10000,
+      "list_content_height": 309998.0,
+      "list_view_height": 377.0,
+      "live_delegates": 19,
+      "peak_delegates": 23,
+      "startup_to_first_frame_seconds": 1.434,
+      "peak_working_set_mib": 82.8,
+      "screenshot": "v2/design-research/evidence/native-spike/qml-900x650-night-compact-scale1.0.png",
+      "interactions": [
+        {
+          "action": "Return",
+          "pass": true
+        },
+        {
+          "action": "Escape cancels dialog",
+          "pass": true
+        },
+        {
+          "action": "Keypad Enter",
+          "pass": true
+        },
+        {
+          "action": "Space",
+          "pass": true
+        },
+        {
+          "action": "TextField keyboard input",
+          "pass": true
+        },
+        {
+          "action": "Theme ComboBox keyboard change",
+          "pass": true
+        },
+        {
+          "action": "Theme switch updates live palette",
+          "pass": true
+        },
+        {
+          "action": "Density ComboBox keyboard change",
+          "pass": true,
+          "density_changed": true,
+          "layout_changed": true
+        },
+        {
+          "action": "10k row virtualized scrolling",
+          "pass": true
+        },
+        {
+          "action": "Dynamic Qt palette",
+          "pass": true
+        },
+        {
+          "action": "Offscreen QML screenshot",
+          "pass": true
+        }
+      ],
+      "qml_warnings": [],
+      "returncode": 0
+    },
+    {
+      "ok": true,
+      "window_logical": [
+        1366,
+        768
+      ],
+      "theme": "sky",
+      "density": "standard",
+      "qt_scale_factor_simulation": 1.0,
+      "qt_quick_style": "Basic",
+      "window_palette": "#d8effd",
+      "text_palette": "#182c40",
+      "expected_window_palette": "#d8effd",
+      "chinese_font_installed": true,
+      "effective_font_family": "Microsoft YaHei",
+      "input_resolved_font_family": "Microsoft YaHei",
+      "loaded_font_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "available_cjk_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "active_focus_object": "previewButton",
+      "preview_open_count": 3,
+      "list_model_rows": 10000,
+      "list_content_height": 369998.0,
+      "list_view_height": 425.0,
+      "live_delegates": 23,
+      "peak_delegates": 27,
+      "startup_to_first_frame_seconds": 1.427,
+      "peak_working_set_mib": 86.6,
+      "screenshot": "v2/design-research/evidence/native-spike/qml-1366x768-sky-standard-scale1.0.png",
+      "interactions": [
+        {
+          "action": "Return",
+          "pass": true
+        },
+        {
+          "action": "Escape cancels dialog",
+          "pass": true
+        },
+        {
+          "action": "Keypad Enter",
+          "pass": true
+        },
+        {
+          "action": "Space",
+          "pass": true
+        },
+        {
+          "action": "TextField keyboard input",
+          "pass": true
+        },
+        {
+          "action": "Theme ComboBox keyboard change",
+          "pass": true
+        },
+        {
+          "action": "Theme switch updates live palette",
+          "pass": true
+        },
+        {
+          "action": "Density ComboBox keyboard change",
+          "pass": true,
+          "density_changed": true,
+          "layout_changed": true
+        },
+        {
+          "action": "10k row virtualized scrolling",
+          "pass": true
+        },
+        {
+          "action": "Dynamic Qt palette",
+          "pass": true
+        },
+        {
+          "action": "Offscreen QML screenshot",
+          "pass": true
+        }
+      ],
+      "qml_warnings": [],
+      "returncode": 0
+    },
+    {
+      "ok": true,
+      "window_logical": [
+        1366,
+        768
+      ],
+      "theme": "sky",
+      "density": "compact",
+      "qt_scale_factor_simulation": 1.0,
+      "qt_quick_style": "Basic",
+      "window_palette": "#d8effd",
+      "text_palette": "#182c40",
+      "expected_window_palette": "#d8effd",
+      "chinese_font_installed": true,
+      "effective_font_family": "Microsoft YaHei",
+      "input_resolved_font_family": "Microsoft YaHei",
+      "loaded_font_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "available_cjk_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "active_focus_object": "previewButton",
+      "preview_open_count": 3,
+      "list_model_rows": 10000,
+      "list_content_height": 369998.0,
+      "list_view_height": 425.0,
+      "live_delegates": 23,
+      "peak_delegates": 27,
+      "startup_to_first_frame_seconds": 1.431,
+      "peak_working_set_mib": 86.2,
+      "screenshot": "v2/design-research/evidence/native-spike/qml-1366x768-sky-compact-scale1.0.png",
+      "interactions": [
+        {
+          "action": "Return",
+          "pass": true
+        },
+        {
+          "action": "Escape cancels dialog",
+          "pass": true
+        },
+        {
+          "action": "Keypad Enter",
+          "pass": true
+        },
+        {
+          "action": "Space",
+          "pass": true
+        },
+        {
+          "action": "TextField keyboard input",
+          "pass": true
+        },
+        {
+          "action": "Theme ComboBox keyboard change",
+          "pass": true
+        },
+        {
+          "action": "Theme switch updates live palette",
+          "pass": true
+        },
+        {
+          "action": "Density ComboBox keyboard change",
+          "pass": true,
+          "density_changed": true,
+          "layout_changed": true
+        },
+        {
+          "action": "10k row virtualized scrolling",
+          "pass": true
+        },
+        {
+          "action": "Dynamic Qt palette",
+          "pass": true
+        },
+        {
+          "action": "Offscreen QML screenshot",
+          "pass": true
+        }
+      ],
+      "qml_warnings": [],
+      "returncode": 0
+    },
+    {
+      "ok": true,
+      "window_logical": [
+        1366,
+        768
+      ],
+      "theme": "night",
+      "density": "standard",
+      "qt_scale_factor_simulation": 1.0,
+      "qt_quick_style": "Basic",
+      "window_palette": "#0a1a32",
+      "text_palette": "#ecf5ff",
+      "expected_window_palette": "#0a1a32",
+      "chinese_font_installed": true,
+      "effective_font_family": "Microsoft YaHei",
+      "input_resolved_font_family": "Microsoft YaHei",
+      "loaded_font_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "available_cjk_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "active_focus_object": "previewButton",
+      "preview_open_count": 3,
+      "list_model_rows": 10000,
+      "list_content_height": 369998.0,
+      "list_view_height": 425.0,
+      "live_delegates": 23,
+      "peak_delegates": 27,
+      "startup_to_first_frame_seconds": 1.421,
+      "peak_working_set_mib": 86.4,
+      "screenshot": "v2/design-research/evidence/native-spike/qml-1366x768-night-standard-scale1.0.png",
+      "interactions": [
+        {
+          "action": "Return",
+          "pass": true
+        },
+        {
+          "action": "Escape cancels dialog",
+          "pass": true
+        },
+        {
+          "action": "Keypad Enter",
+          "pass": true
+        },
+        {
+          "action": "Space",
+          "pass": true
+        },
+        {
+          "action": "TextField keyboard input",
+          "pass": true
+        },
+        {
+          "action": "Theme ComboBox keyboard change",
+          "pass": true
+        },
+        {
+          "action": "Theme switch updates live palette",
+          "pass": true
+        },
+        {
+          "action": "Density ComboBox keyboard change",
+          "pass": true,
+          "density_changed": true,
+          "layout_changed": true
+        },
+        {
+          "action": "10k row virtualized scrolling",
+          "pass": true
+        },
+        {
+          "action": "Dynamic Qt palette",
+          "pass": true
+        },
+        {
+          "action": "Offscreen QML screenshot",
+          "pass": true
+        }
+      ],
+      "qml_warnings": [],
+      "returncode": 0
+    },
+    {
+      "ok": true,
+      "window_logical": [
+        1366,
+        768
+      ],
+      "theme": "night",
+      "density": "compact",
+      "qt_scale_factor_simulation": 1.0,
+      "qt_quick_style": "Basic",
+      "window_palette": "#0a1a32",
+      "text_palette": "#ecf5ff",
+      "expected_window_palette": "#0a1a32",
+      "chinese_font_installed": true,
+      "effective_font_family": "Microsoft YaHei",
+      "input_resolved_font_family": "Microsoft YaHei",
+      "loaded_font_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "available_cjk_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "active_focus_object": "previewButton",
+      "preview_open_count": 3,
+      "list_model_rows": 10000,
+      "list_content_height": 309998.0,
+      "list_view_height": 495.0,
+      "live_delegates": 23,
+      "peak_delegates": 27,
+      "startup_to_first_frame_seconds": 1.427,
+      "peak_working_set_mib": 86.3,
+      "screenshot": "v2/design-research/evidence/native-spike/qml-1366x768-night-compact-scale1.0.png",
+      "interactions": [
+        {
+          "action": "Return",
+          "pass": true
+        },
+        {
+          "action": "Escape cancels dialog",
+          "pass": true
+        },
+        {
+          "action": "Keypad Enter",
+          "pass": true
+        },
+        {
+          "action": "Space",
+          "pass": true
+        },
+        {
+          "action": "TextField keyboard input",
+          "pass": true
+        },
+        {
+          "action": "Theme ComboBox keyboard change",
+          "pass": true
+        },
+        {
+          "action": "Theme switch updates live palette",
+          "pass": true
+        },
+        {
+          "action": "Density ComboBox keyboard change",
+          "pass": true,
+          "density_changed": true,
+          "layout_changed": true
+        },
+        {
+          "action": "10k row virtualized scrolling",
+          "pass": true
+        },
+        {
+          "action": "Dynamic Qt palette",
+          "pass": true
+        },
+        {
+          "action": "Offscreen QML screenshot",
+          "pass": true
+        }
+      ],
+      "qml_warnings": [],
+      "returncode": 0
+    },
+    {
+      "ok": true,
+      "window_logical": [
+        1366,
+        768
+      ],
+      "theme": "sky",
+      "density": "standard",
+      "qt_scale_factor_simulation": 1.0,
+      "qt_quick_style": "Basic",
+      "window_palette": "#d8effd",
+      "text_palette": "#182c40",
+      "expected_window_palette": "#d8effd",
+      "chinese_font_installed": true,
+      "effective_font_family": "Microsoft YaHei",
+      "input_resolved_font_family": "Microsoft YaHei",
+      "loaded_font_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "available_cjk_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "active_focus_object": "previewButton",
+      "preview_open_count": 3,
+      "list_model_rows": 10000,
+      "list_content_height": 309998.0,
+      "list_view_height": 495.0,
+      "live_delegates": 27,
+      "peak_delegates": 27,
+      "startup_to_first_frame_seconds": 1.422,
+      "peak_working_set_mib": 86.0,
+      "screenshot": "v2/design-research/evidence/native-spike/qml-1366x768-sky-standard-scale1.0.png",
+      "interactions": [
+        {
+          "action": "Return",
+          "pass": true
+        },
+        {
+          "action": "Escape cancels dialog",
+          "pass": true
+        },
+        {
+          "action": "Keypad Enter",
+          "pass": true
+        },
+        {
+          "action": "Space",
+          "pass": true
+        },
+        {
+          "action": "TextField keyboard input",
+          "pass": true
+        },
+        {
+          "action": "Theme ComboBox keyboard change",
+          "pass": true
+        },
+        {
+          "action": "Theme switch updates live palette",
+          "pass": true
+        },
+        {
+          "action": "Density ComboBox keyboard change",
+          "pass": true,
+          "density_changed": true,
+          "layout_changed": true
+        },
+        {
+          "action": "10k row virtualized scrolling",
+          "pass": true
+        },
+        {
+          "action": "Dynamic Qt palette",
+          "pass": true
+        },
+        {
+          "action": "Offscreen QML screenshot",
+          "pass": true
+        }
+      ],
+      "qml_warnings": [],
+      "returncode": 0
+    },
+    {
+      "ok": true,
+      "window_logical": [
+        1366,
+        768
+      ],
+      "theme": "sky",
+      "density": "standard",
+      "qt_scale_factor_simulation": 1.25,
+      "qt_quick_style": "Basic",
+      "window_palette": "#d8effd",
+      "text_palette": "#182c40",
+      "expected_window_palette": "#d8effd",
+      "chinese_font_installed": true,
+      "effective_font_family": "Microsoft YaHei",
+      "input_resolved_font_family": "Microsoft YaHei",
+      "loaded_font_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "available_cjk_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "active_focus_object": "previewButton",
+      "preview_open_count": 3,
+      "list_model_rows": 10000,
+      "list_content_height": 369998.0,
+      "list_view_height": 425.0,
+      "live_delegates": 23,
+      "peak_delegates": 27,
+      "startup_to_first_frame_seconds": 1.423,
+      "peak_working_set_mib": 91.0,
+      "screenshot": "v2/design-research/evidence/native-spike/qml-1366x768-sky-standard-scale1.25.png",
+      "interactions": [
+        {
+          "action": "Return",
+          "pass": true
+        },
+        {
+          "action": "Escape cancels dialog",
+          "pass": true
+        },
+        {
+          "action": "Keypad Enter",
+          "pass": true
+        },
+        {
+          "action": "Space",
+          "pass": true
+        },
+        {
+          "action": "TextField keyboard input",
+          "pass": true
+        },
+        {
+          "action": "Theme ComboBox keyboard change",
+          "pass": true
+        },
+        {
+          "action": "Theme switch updates live palette",
+          "pass": true
+        },
+        {
+          "action": "Density ComboBox keyboard change",
+          "pass": true,
+          "density_changed": true,
+          "layout_changed": true
+        },
+        {
+          "action": "10k row virtualized scrolling",
+          "pass": true
+        },
+        {
+          "action": "Dynamic Qt palette",
+          "pass": true
+        },
+        {
+          "action": "Offscreen QML screenshot",
+          "pass": true
+        }
+      ],
+      "qml_warnings": [],
+      "returncode": 0
+    },
+    {
+      "ok": true,
+      "window_logical": [
+        1366,
+        768
+      ],
+      "theme": "sky",
+      "density": "standard",
+      "qt_scale_factor_simulation": 1.5,
+      "qt_quick_style": "Basic",
+      "window_palette": "#d8effd",
+      "text_palette": "#182c40",
+      "expected_window_palette": "#d8effd",
+      "chinese_font_installed": true,
+      "effective_font_family": "Microsoft YaHei",
+      "input_resolved_font_family": "Microsoft YaHei",
+      "loaded_font_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "available_cjk_families": [
+        "Microsoft YaHei",
+        "Microsoft YaHei UI"
+      ],
+      "active_focus_object": "previewButton",
+      "preview_open_count": 3,
+      "list_model_rows": 10000,
+      "list_content_height": 309998.0,
+      "list_view_height": 495.0,
+      "live_delegates": 27,
+      "peak_delegates": 27,
+      "startup_to_first_frame_seconds": 1.447,
+      "peak_working_set_mib": 96.7,
+      "screenshot": "v2/design-research/evidence/native-spike/qml-1366x768-sky-standard-scale1.5.png",
+      "interactions": [
+        {
+          "action": "Return",
+          "pass": true
+        },
+        {
+          "action": "Escape cancels dialog",
+          "pass": true
+        },
+        {
+          "action": "Keypad Enter",
+          "pass": true
+        },
+        {
+          "action": "Space",
+          "pass": true
+        },
+        {
+          "action": "TextField keyboard input",
+          "pass": true
+        },
+        {
+          "action": "Theme ComboBox keyboard change",
+          "pass": true
+        },
+        {
+          "action": "Theme switch updates live palette",
+          "pass": true
+        },
+        {
+          "action": "Density ComboBox keyboard change",
+          "pass": true,
+          "density_changed": true,
+          "layout_changed": true
+        },
+        {
+          "action": "10k row virtualized scrolling",
+          "pass": true
+        },
+        {
+          "action": "Dynamic Qt palette",
+          "pass": true
+        },
+        {
+          "action": "Offscreen QML screenshot",
+          "pass": true
+        }
+      ],
+      "qml_warnings": [],
+      "returncode": 0
+    }
+  ]
+}

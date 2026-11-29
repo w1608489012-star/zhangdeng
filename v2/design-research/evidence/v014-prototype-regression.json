@@ -1,0 +1,312 @@
+{
+  "browser": "Microsoft Edge headless; local standalone prototype only",
+  "javascript_syntax_exit_code": 0,
+  "javascript_syntax_error": "",
+  "source": "v2/design-research/prototypes/zhangdeng-v2-four-dimensional-v14.html",
+  "stable_ui_ids": 43,
+  "catalog_groups": 9,
+  "result_count": "41/41",
+  "runtime_error": "",
+  "case_count": 41,
+  "pass_count": 41,
+  "failures": [],
+  "cases": [
+    {
+      "name": "01 visual direction retains sky/night palette",
+      "pass": true
+    },
+    {
+      "name": "02 nine catalog groups",
+      "pass": true
+    },
+    {
+      "name": "03 stable responsibility count",
+      "pass": true
+    },
+    {
+      "name": "04 stable IDs unique",
+      "pass": true
+    },
+    {
+      "name": "05 all entries have route and detail",
+      "pass": true
+    },
+    {
+      "name": "06 title focus style is bounded",
+      "pass": true
+    },
+    {
+      "name": "07 navigation uses current page state",
+      "pass": true
+    },
+    {
+      "name": "08 full catalog entries are present",
+      "pass": true
+    },
+    {
+      "name": "09 search command is navigation only",
+      "pass": true
+    },
+    {
+      "name": "10 workspace has separate preview",
+      "pass": true
+    },
+    {
+      "name": "11 workspace has multi-target draft state",
+      "pass": true
+    },
+    {
+      "name": "12 workspace does not auto-run",
+      "pass": true
+    },
+    {
+      "name": "13 file rename remains preview-labeled",
+      "pass": true
+    },
+    {
+      "name": "14 clipboard read remains explicit",
+      "pass": true
+    },
+    {
+      "name": "15 favorite identities stable",
+      "pass": true
+    },
+    {
+      "name": "16 personal knowledge shows separate permissions",
+      "pass": true
+    },
+    {
+      "name": "17 automation rule state separate from run",
+      "pass": true
+    },
+    {
+      "name": "18 workflow steps remain ordered",
+      "pass": true
+    },
+    {
+      "name": "19 workflow list has bounded scroll",
+      "pass": true
+    },
+    {
+      "name": "20 coordination evidence and advice route exists",
+      "pass": true
+    },
+    {
+      "name": "21 theme and density tokens",
+      "pass": true
+    },
+    {
+      "name": "22 dialogs expose modal semantics",
+      "pass": true
+    },
+    {
+      "name": "P1 same-page object switch drops stale source",
+      "pass": true
+    },
+    {
+      "name": "P1 deleting referenced favorite blocks stale return",
+      "pass": true
+    },
+    {
+      "name": "P1 dirty draft blocks route change",
+      "pass": true
+    },
+    {
+      "name": "P1 Escape requests explicit discard choice",
+      "pass": true
+    },
+    {
+      "name": "P1 backdrop click keeps discard guard",
+      "pass": true
+    },
+    {
+      "name": "P1 invalid fields remain visible in editor",
+      "pass": true
+    },
+    {
+      "name": "P1 body permission and cache result have separate targets",
+      "pass": true
+    },
+    {
+      "name": "P2 Shift plus digit uses physical key code",
+      "pass": true
+    },
+    {
+      "name": "P2 version has one source",
+      "pass": true
+    },
+    {
+      "name": "43 stable IDs each reach a page surface",
+      "pass": true
+    },
+    {
+      "name": "P1 cross-page favorite return restores source",
+      "pass": true
+    },
+    {
+      "name": "P1 revoke cancellation has zero synthetic state change",
+      "pass": true
+    },
+    {
+      "name": "P1 permission and cache have separate visible readbacks",
+      "pass": true
+    },
+    {
+      "name": "P1 revoke blocks permission before cache readback",
+      "pass": true
+    },
+    {
+      "name": "P2 light secondary text contrast reaches 4.5 to 1",
+      "pass": true
+    },
+    {
+      "name": "P2 action button border widths are consistent",
+      "pass": true
+    },
+    {
+      "name": "P2 one route change renders once",
+      "pass": true
+    },
+    {
+      "name": "P2 capture waits for stable frame",
+      "pass": true
+    },
+    {
+      "name": "P1 confirmed revoke independently reads cleared cache",
+      "pass": true,
+      "diagnostic": {
+        "bodyPermissionRevoked": true,
+        "indexedRows": 0,
+        "cacheReadbackCompleted": true
+      }
+    }
+  ],
+  "prototype_capture_count": 8,
+  "prototype_captures": [
+    {
+      "window_requested": [
+        900,
+        650
+      ],
+      "theme": "sky",
+      "density": "standard",
+      "exit_code": 0,
+      "png_dimensions": [
+        900,
+        650
+      ],
+      "sha256": "22e12a5b047b05e9c26e2eacb1912a8e3ed10845abaff8f97cf5bfeebe0b4633",
+      "file": "v2/design-research/evidence/prototype-900x650-sky-standard.png"
+    },
+    {
+      "window_requested": [
+        900,
+        650
+      ],
+      "theme": "sky",
+      "density": "compact",
+      "exit_code": 0,
+      "png_dimensions": [
+        900,
+        650
+      ],
+      "sha256": "820cdfc941c139c2e300df920c64b6f24bced376a2680385236c4d83d38d8d9f",
+      "file": "v2/design-research/evidence/prototype-900x650-sky-compact.png"
+    },
+    {
+      "window_requested": [
+        900,
+        650
+      ],
+      "theme": "night",
+      "density": "standard",
+      "exit_code": 0,
+      "png_dimensions": [
+        900,
+        650
+      ],
+      "sha256": "64b1f2d11874bb7bc18e55b754990b86f3db4f59b0de807f68c7568f87b4d4f0",
+      "file": "v2/design-research/evidence/prototype-900x650-night-standard.png"
+    },
+    {
+      "window_requested": [
+        900,
+        650
+      ],
+      "theme": "night",
+      "density": "compact",
+      "exit_code": 0,
+      "png_dimensions": [
+        900,
+        650
+      ],
+      "sha256": "8761e4eac8f30bde4f5453b118efce50ea2233fcf3e503469961483405c16665",
+      "file": "v2/design-research/evidence/prototype-900x650-night-compact.png"
+    },
+    {
+      "window_requested": [
+        1366,
+        768
+      ],
+      "theme": "sky",
+      "density": "standard",
+      "exit_code": 0,
+      "png_dimensions": [
+        1366,
+        768
+      ],
+      "sha256": "13fad6dab690fecee129df502649466141898cb40bd04d6093e149d1017aadbe",
+      "file": "v2/design-research/evidence/prototype-1366x768-sky-standard.png"
+    },
+    {
+      "window_requested": [
+        1366,
+        768
+      ],
+      "theme": "sky",
+      "density": "compact",
+      "exit_code": 0,
+      "png_dimensions": [
+        1366,
+        768
+      ],
+      "sha256": "75d80bae837643b2aa2a6bfa97241ba37065d1a68158d6f62d9c0b0e34eb7d0e",
+      "file": "v2/design-research/evidence/prototype-1366x768-sky-compact.png"
+    },
+    {
+      "window_requested": [
+        1366,
+        768
+      ],
+      "theme": "night",
+      "density": "standard",
+      "exit_code": 0,
+      "png_dimensions": [
+        1366,
+        768
+      ],
+      "sha256": "1f3bed99b6c85b5b125d3fcc2f5f3712fd7de7ac935597363d5c1906a9175c38",
+      "file": "v2/design-research/evidence/prototype-1366x768-night-standard.png"
+    },
+    {
+      "window_requested": [
+        1366,
+        768
+      ],
+      "theme": "night",
+      "density": "compact",
+      "exit_code": 0,
+      "png_dimensions": [
+        1366,
+        768
+      ],
+      "sha256": "2b2348e4445836a9ddf533f20220fd70f50335d7b98c397abd27fe5cc5ae1c2f",
+      "file": "v2/design-research/evidence/prototype-1366x768-night-compact.png"
+    }
+  ],
+  "process_exit_code": 0,
+  "browser_error": "",
+  "document_head": "",
+  "document_tail": "",
+  "real_visible_windows_gui": "NOT_RUN"
+}
