@@ -17,7 +17,7 @@
 |---|---|---|
 | Model | PASS | `v2/design-research/v015/MODEL_V0.15_INFORMATION_ARCHITECTURE.md`、`V015_WIREFRAMES.md`、`V015_BUSINESS_ENTRY_MAP.md`。恢复六大主导航：工作台、工作空间、文件、自动化、资料与技能、全部工具；设置独立直达，Ctrl+K 只搜索和定位。保留 26 个正式页面和 43 个稳定 UI ID。 |
 | Material | PASS | `DESIGN_SYSTEM_V0.15.md`、`V015_REFERENCE_SYNTHESIS.md`、双主题/双密度 token、15 个 QML 模块（含 tokens、原创图形与可复用控件）及 `ICON_ASSET_LICENSES.md`。不依赖外部图标包/字体资源。 |
-| Lighting | PASS（离线候选） | `V015_LIGHTING_AND_INTERACTION.md`、可交互独立 HTML 原型，保留授权分层、取消、UNKNOWN、空/失败分离、键盘和焦点合同。逐项真实用户可读性与实机视觉验收仍未完成。 |
+| Lighting | PARTIAL（离线程序检查通过） | `V015_LIGHTING_AND_INTERACTION.md`、可交互独立 HTML 原型，保留授权分层、取消、UNKNOWN、空/失败分离、键盘和焦点合同。逐项真实用户可读性与实机视觉验收仍未完成。 |
 | Rendering | PARTIAL | 独立原生 QML 首页、工作空间双栏、命令面板、授权预览弹窗和组件展示；17/17 程序交互、离屏截图矩阵通过。真实可见 Windows 窗口及真实 DPI 未运行。 |
 
 ## 43 项与业务合同
