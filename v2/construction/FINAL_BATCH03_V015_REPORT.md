@@ -64,3 +64,15 @@ V0.15 按 Model → Material → Lighting → Rendering 分阶段提交；当前
 ## 保持边界
 
 V1/main 冻结；FILE-CORE03 `LOCKED`；V03B `UNRESOLVED`；REM-005 `MITIGATED`；五个 `static_only` 范围保持锁定。未调用 Computer Use，不修改系统设置，不推送、不合并、不发布，不启动 Batch 04。
+
+## V0.15 Lighting / Rendering 收口补充
+
+**本节记录本次视觉整改后的候选结果，不代表最终设计冻结。** 延续蓝天与星夜方向，背景和卡片以柔和表面色为主，品牌色集中用于主操作、语义状态和局部标记；没有把星夜整体调浅。V0.14 和此前 V0.15 的历史证据保持原样。
+
+- 蓝天/星夜候选 token 对比检查：26/26 通过普通文本 4.5:1 门槛；次级正文 `mutedInk` 在四类主要表面均达到 7:1，最低值为蓝天画布上的 **7.182:1**。证据：`v2/design-research/v015/evidence/token-contrast-visual-fix01.json`。这是候选组合计算，不是完整 WCAG 认证。
+- QML 双主题像素复核：每主题 10 项布局/渲染检查通过、16 张截图、0 条 QML 警告；截图记录 Python 3.12.4、PySide6 6.8.3、Qt 6.8.3。主按钮与危险按钮的正常、悬停、按下文字颜色均按捕获像素与其实际底色核对；最低实测对比度为蓝天主按钮悬停态 **5.029:1**、星夜危险按钮按下态 **6.211:1**。导航选中/悬停文字像素在双主题均通过，最低实测 **11.323:1**。悬停通过默认关闭的设计预览状态渲染；按下态由 QtTest 指针按压生成。证据 JSON：`v2/design-research/v015/evidence/native-qml-visual-fix01/visual-render-checks-sky.json`、`visual-render-checks-night.json`。
+- 窄窗首页口袋中心与四个入口不相交；工作空间 900×650 改为单栏并可纵向滚动，1366×768 保持列表/详情双栏；两种尺寸的状态标签、列表留白及授权弹窗按钮底距检查通过。首页 1920×1080 内容限制最大宽度，避免横向拉伸。
+- HTML 原型沿用同一柔和表面、文字与导航层级：10/10 交互检查、12/12 离屏捕获通过，截图存于 `v2/design-research/v015/evidence/prototype-visual-fix01/`。原有 17/17 QML 交互、10,000 行虚拟列表及历史截图没有重跑或覆盖。
+- 本次没有运行正式业务回归，也没有启动可见 Windows 窗口。真实鼠标悬停、实机键盘焦点、DPI、可见 GUI：**NOT_RUN**；以上 QML/HTML 图片均为离屏渲染，不能替代实机体验。Lighting 与 Rendering 仍为 **PARTIAL**，等待用户和总控视觉裁决；不宣告设计冻结。
+
+本次补充证据均位于 `v2/design-research/v015/evidence/`，旧证据保留。未修改正式应用业务代码、V1、EE01 白名单或批准测试节点。

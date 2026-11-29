@@ -1,0 +1,467 @@
+{
+  "theme": "sky",
+  "python": "3.12.4",
+  "pyside6": "6.8.3",
+  "qt": "6.8.3",
+  "rendering": "Qt Quick offscreen/software; not a real Windows visible screenshot",
+  "screenshots": [
+    {
+      "name": "v015-sky-home-1366x768-standard",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-sky-home-1366x768-standard.png"
+    },
+    {
+      "name": "v015-sky-home-900x650-standard",
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_size_px": [
+        900,
+        650
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-sky-home-900x650-standard.png"
+    },
+    {
+      "name": "v015-sky-home-1920x1080-standard",
+      "logical_window": [
+        1920,
+        1080
+      ],
+      "image_size_px": [
+        1920,
+        1080
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-sky-home-1920x1080-standard.png"
+    },
+    {
+      "name": "v015-sky-workspace-1366x768-top",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-sky-workspace-1366x768-top.png"
+    },
+    {
+      "name": "v015-sky-workspace-900x650-top",
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_size_px": [
+        900,
+        650
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-sky-workspace-900x650-top.png"
+    },
+    {
+      "name": "v015-sky-workspace-900x650-detail-scroll",
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_size_px": [
+        900,
+        650
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-sky-workspace-900x650-detail-scroll.png"
+    },
+    {
+      "name": "v015-sky-authorization-1366x768",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-sky-authorization-1366x768.png"
+    },
+    {
+      "name": "v015-sky-authorization-900x650",
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_size_px": [
+        900,
+        650
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-sky-authorization-900x650.png"
+    },
+    {
+      "name": "v015-sky-button-primary-normal",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-sky-button-primary-normal.png"
+    },
+    {
+      "name": "v015-sky-button-primary-hover",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-sky-button-primary-hover.png"
+    },
+    {
+      "name": "v015-sky-button-primary-pressed",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-sky-button-primary-pressed.png"
+    },
+    {
+      "name": "v015-sky-button-danger-normal",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-sky-button-danger-normal.png"
+    },
+    {
+      "name": "v015-sky-button-danger-hover",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-sky-button-danger-hover.png"
+    },
+    {
+      "name": "v015-sky-button-danger-pressed",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-sky-button-danger-pressed.png"
+    },
+    {
+      "name": "v015-sky-navigation-selected-and-hover",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-sky-navigation-selected-and-hover.png"
+    },
+    {
+      "name": "v015-sky-navigation-hover",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-sky-navigation-hover.png"
+    }
+  ],
+  "checks": [
+    {
+      "name": "900-pocket-center-clearance",
+      "center_rect": [
+        517.0,
+        513.0,
+        58.0,
+        58.0
+      ],
+      "overlapping_buttons": [],
+      "pass": true
+    },
+    {
+      "name": "1366x768-workspace-status-bounds",
+      "detail_rect": [
+        566.0,
+        145.0,
+        768.0,
+        450.0
+      ],
+      "status_rects": [
+        [
+          781.0,
+          185.0,
+          82.0,
+          27.0
+        ],
+        [
+          1120.0,
+          287.0,
+          54.0,
+          24.0
+        ],
+        [
+          1080.0,
+          357.0,
+          54.0,
+          24.0
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "name": "1366x768-workspace-list-bottom-spacing",
+      "footer_height": 10.0,
+      "pass": true
+    },
+    {
+      "name": "900x650-workspace-status-bounds",
+      "detail_rect": [
+        211.0,
+        378.0,
+        669.0,
+        492.0
+      ],
+      "status_rects": [
+        [
+          414.0,
+          406.0,
+          82.0,
+          27.0
+        ],
+        [
+          698.0,
+          508.0,
+          54.0,
+          24.0
+        ],
+        [
+          662.0,
+          578.0,
+          54.0,
+          24.0
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "name": "900-workspace-detail-scroll-reachable",
+      "content_y": 260.0,
+      "content_height": 960.0,
+      "viewport_height": 591.0,
+      "pass": true
+    },
+    {
+      "name": "900x650-workspace-list-bottom-spacing",
+      "footer_height": 10.0,
+      "pass": true
+    },
+    {
+      "name": "1366x768-authorization-footer-padding",
+      "dialog_bottom": 527.0,
+      "button_bottom": 508.0,
+      "bottom_gap": 19.0,
+      "footer_height": 60.0,
+      "pass": true
+    },
+    {
+      "name": "900x650-authorization-footer-padding",
+      "dialog_bottom": 468.0,
+      "button_bottom": 449.0,
+      "bottom_gap": 19.0,
+      "footer_height": 60.0,
+      "pass": true
+    },
+    {
+      "name": "button-rendered-text-colors",
+      "state_count": 6,
+      "states": [
+        {
+          "context": "sky/primary/normal",
+          "text": "主要操作",
+          "foreground_token": "#FFFFFF",
+          "rendered_foreground_pixel_count_exact": 109,
+          "rendered_foreground_pixel_count_within_8rgb": 124,
+          "closest_glyph_pixel_channel_delta": 0,
+          "actual_background_pixel": "#076BA8",
+          "qml_background_color": "#076BA8",
+          "background_pixel_matches_qml_color": true,
+          "rendered_text_to_background_contrast": 5.71,
+          "minimum_target": 4.5,
+          "pass": true,
+          "button_state": "normal",
+          "state_source": "native default state",
+          "background_token": "#076BA8"
+        },
+        {
+          "context": "sky/primary/hover",
+          "text": "主要操作",
+          "foreground_token": "#FFFFFF",
+          "rendered_foreground_pixel_count_exact": 109,
+          "rendered_foreground_pixel_count_within_8rgb": 124,
+          "closest_glyph_pixel_channel_delta": 0,
+          "actual_background_pixel": "#0874B5",
+          "qml_background_color": "#0874B5",
+          "background_pixel_matches_qml_color": true,
+          "rendered_text_to_background_contrast": 5.029,
+          "minimum_target": 4.5,
+          "pass": true,
+          "button_state": "hover",
+          "state_source": "QML design-state preview override; native pointer hover is not available on Qt offscreen",
+          "background_token": "#0874B5"
+        },
+        {
+          "context": "sky/primary/pressed",
+          "text": "主要操作",
+          "foreground_token": "#FFFFFF",
+          "rendered_foreground_pixel_count_exact": 109,
+          "rendered_foreground_pixel_count_within_8rgb": 124,
+          "closest_glyph_pixel_channel_delta": 0,
+          "actual_background_pixel": "#066096",
+          "qml_background_color": "#066096",
+          "background_pixel_matches_qml_color": true,
+          "rendered_text_to_background_contrast": 6.728,
+          "minimum_target": 4.5,
+          "pass": true,
+          "button_state": "pressed",
+          "state_source": "QtTest pointer press",
+          "background_token": "#066096"
+        },
+        {
+          "context": "sky/danger/normal",
+          "text": "危险操作",
+          "foreground_token": "#FFFFFF",
+          "rendered_foreground_pixel_count_exact": 96,
+          "rendered_foreground_pixel_count_within_8rgb": 113,
+          "closest_glyph_pixel_channel_delta": 0,
+          "actual_background_pixel": "#A9364A",
+          "qml_background_color": "#A9364A",
+          "background_pixel_matches_qml_color": true,
+          "rendered_text_to_background_contrast": 6.338,
+          "minimum_target": 4.5,
+          "pass": true,
+          "button_state": "normal",
+          "state_source": "native default state",
+          "background_token": "#A9364A"
+        },
+        {
+          "context": "sky/danger/hover",
+          "text": "危险操作",
+          "foreground_token": "#FFFFFF",
+          "rendered_foreground_pixel_count_exact": 96,
+          "rendered_foreground_pixel_count_within_8rgb": 113,
+          "closest_glyph_pixel_channel_delta": 0,
+          "actual_background_pixel": "#B0384D",
+          "qml_background_color": "#B0384D",
+          "background_pixel_matches_qml_color": true,
+          "rendered_text_to_background_contrast": 5.968,
+          "minimum_target": 4.5,
+          "pass": true,
+          "button_state": "hover",
+          "state_source": "QML design-state preview override; native pointer hover is not available on Qt offscreen",
+          "background_token": "#B0384D"
+        },
+        {
+          "context": "sky/danger/pressed",
+          "text": "危险操作",
+          "foreground_token": "#FFFFFF",
+          "rendered_foreground_pixel_count_exact": 96,
+          "rendered_foreground_pixel_count_within_8rgb": 113,
+          "closest_glyph_pixel_channel_delta": 0,
+          "actual_background_pixel": "#973042",
+          "qml_background_color": "#973042",
+          "background_pixel_matches_qml_color": true,
+          "rendered_text_to_background_contrast": 7.454,
+          "minimum_target": 4.5,
+          "pass": true,
+          "button_state": "pressed",
+          "state_source": "QtTest pointer press",
+          "background_token": "#973042"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "navigation-selected-and-hover-pixels",
+      "selected": {
+        "context": "sky/navigation/selected",
+        "text": "工作空间",
+        "foreground_token": "#17314A",
+        "rendered_foreground_pixel_count_exact": 140,
+        "rendered_foreground_pixel_count_within_8rgb": 145,
+        "closest_glyph_pixel_channel_delta": 0,
+        "actual_background_pixel": "#E5F4FB",
+        "qml_background_color": "#E5F4FB",
+        "background_pixel_matches_qml_color": true,
+        "rendered_text_to_background_contrast": 11.853,
+        "minimum_target": 4.5,
+        "pass": true
+      },
+      "hover": {
+        "context": "sky/navigation/hover",
+        "text": "文件",
+        "foreground_token": "#17314A",
+        "rendered_foreground_pixel_count_exact": 32,
+        "rendered_foreground_pixel_count_within_8rgb": 36,
+        "closest_glyph_pixel_channel_delta": 0,
+        "actual_background_pixel": "#F7FBFE",
+        "qml_background_color": "#F7FBFE",
+        "background_pixel_matches_qml_color": true,
+        "rendered_text_to_background_contrast": 12.819,
+        "minimum_target": 4.5,
+        "pass": true,
+        "state_source": "QML design-state preview override; native pointer hover is not available on Qt offscreen"
+      },
+      "pass": true
+    }
+  ],
+  "qml_warnings": [],
+  "status": "PASS"
+}

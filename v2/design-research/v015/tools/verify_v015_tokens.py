@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 TOKENS = ROOT / "v2/design-research/v015/design-system/tokens.json"
-OUTPUT = ROOT / "v2/design-research/v015/evidence/token-contrast.json"
+OUTPUT = ROOT / "v2/design-research/v015/evidence/token-contrast-visual-fix01.json"
 
 
 def luminance(color: str) -> float:
@@ -29,6 +29,8 @@ def main() -> int:
             ("ink on surface", theme["ink"], theme["surface"]),
             ("muted on canvas", theme["mutedInk"], theme["canvas"]),
             ("muted on surface", theme["mutedInk"], theme["surface"]),
+            ("muted on rail", theme["mutedInk"], theme["railSurface"]),
+            ("muted on raised surface", theme["mutedInk"], theme["surfaceRaised"]),
             ("primary on surface", theme["primary"], theme["surface"]),
             ("on-primary on primary", theme["onPrimary"], theme["primary"]),
             ("on-danger on danger", theme["onDanger"], theme["danger"]),
@@ -39,11 +41,12 @@ def main() -> int:
         ]
         for name, foreground, background in pairs:
             value = contrast(foreground, background)
-            checks.append({"theme": theme_name, "pair": name, "foreground": foreground, "background": background, "ratio": round(value, 3), "target": 4.5, "pass": value >= 4.5})
-    summary = {"status": "candidate token check, not a formal WCAG conformance claim", "pair_count": len(checks), "pass_count": sum(bool(item["pass"]) for item in checks), "failures": [item for item in checks if not item["pass"]], "checks": checks}
+            target = 7.0 if name.startswith("muted on") else 4.5
+            checks.append({"theme": theme_name, "pair": name, "foreground": foreground, "background": background, "ratio": round(value, 3), "target": target, "pass": value >= target})
+    summary = {"status": "candidate token check, not a formal WCAG conformance claim; muted body/support text target is 7:1", "pair_count": len(checks), "pass_count": sum(bool(item["pass"]) for item in checks), "failures": [item for item in checks if not item["pass"]], "checks": checks}
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"{summary['pass_count']}/{summary['pair_count']} text pairs meet 4.5:1")
+    print(f"{summary['pass_count']}/{summary['pair_count']} text pairs meet their contrast target")
     return 0 if summary["pass_count"] == summary["pair_count"] else 1
 
 

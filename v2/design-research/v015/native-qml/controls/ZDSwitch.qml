@@ -29,7 +29,7 @@ Switch {
             radius: 9
             y: 3
             x: control.checked ? parent.width - width - 3 : 3
-            color: control.checked ? Tokens.onPrimary : Tokens.surface
+            color: control.checked ? Tokens.primaryText : Tokens.surface
             Behavior on x { enabled: !Tokens.reducedMotion; NumberAnimation { duration: Tokens.motionFast } }
         }
     }

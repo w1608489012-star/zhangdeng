@@ -23,6 +23,6 @@ CheckBox {
         color: control.checked ? Tokens.primary : Tokens.surface
         border.width: control.visualFocus ? 2 : 1
         border.color: control.visualFocus ? Tokens.focus : (control.checked ? Tokens.primary : Tokens.border)
-        ZDIcon { anchors.centerIn: parent; name: "check"; ink: Tokens.onPrimary; width: 14; height: 14; visible: control.checked }
+        ZDIcon { anchors.centerIn: parent; name: "check"; ink: Tokens.primaryText; width: 14; height: 14; visible: control.checked }
     }
 }

@@ -22,6 +22,7 @@ ApplicationWindow {
     property int previewOpenCount: 0
     property int navWidth: width < 1100 ? 190 : 222
     property int pagePad: width < 1100 ? 20 : 32
+    property int pageMaxWidth: 1460
 
     function navigate(next) {
         route = next
@@ -59,7 +60,7 @@ ApplicationWindow {
             id: sideRail
             Layout.preferredWidth: app.navWidth
             Layout.fillHeight: true
-            color: ZD.Tokens.canvas
+            color: ZD.Tokens.railSurface
             border.width: 0
 
             ColumnLayout {
@@ -105,9 +106,9 @@ ApplicationWindow {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 4
-                    ZD.ZDNavItem { Layout.fillWidth: true; text: "工作台"; glyph: "home"; selected: app.route === "home"; onClicked: app.navigate("home") }
+                    ZD.ZDNavItem { objectName: "navHome"; Layout.fillWidth: true; text: "工作台"; glyph: "home"; selected: app.route === "home"; onClicked: app.navigate("home") }
                     ZD.ZDNavItem { objectName: "navWorkspace"; Layout.fillWidth: true; text: "工作空间"; glyph: "workspace"; selected: app.route === "workspace"; onClicked: app.navigate("workspace") }
-                    ZD.ZDNavItem { Layout.fillWidth: true; text: "文件"; glyph: "files"; selected: app.route === "files"; onClicked: app.navigate("files") }
+                    ZD.ZDNavItem { objectName: "navFiles"; Layout.fillWidth: true; text: "文件"; glyph: "files"; selected: app.route === "files"; onClicked: app.navigate("files") }
                     ZD.ZDNavItem { Layout.fillWidth: true; text: "自动化"; glyph: "automation"; selected: app.route === "automation"; onClicked: app.navigate("automation") }
                     ZD.ZDNavItem { Layout.fillWidth: true; text: "资料与技能"; glyph: "knowledge"; selected: app.route === "knowledge"; onClicked: app.navigate("knowledge") }
                     ZD.ZDNavItem { Layout.fillWidth: true; text: "全部工具"; glyph: "all"; selected: app.route === "all"; onClicked: app.navigate("all") }
@@ -175,7 +176,8 @@ ApplicationWindow {
 
                 Loader {
                     id: pageLoader
-                    width: pageScroll.width
+                    width: Math.min(pageScroll.width, app.pageMaxWidth)
+                    x: Math.round((pageScroll.width - width) / 2)
                     sourceComponent: app.route === "home" ? homePage :
                                      app.route === "workspace" ? workspacePage :
                                      app.route === "components" ? componentsPage :
@@ -199,24 +201,27 @@ ApplicationWindow {
                     spacing: 8
                 Text { text: "本地会话 · 今日"; color: ZD.Tokens.primary; font.family: ZD.Tokens.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold }
                 }
-                Text { text: "把今天的事情，放进顺手的位置"; color: ZD.Tokens.ink; font.family: ZD.Tokens.fontFamily; font.pixelSize: ZD.Tokens.fontTitle; font.weight: Font.DemiBold; wrapMode: Text.WordWrap; width: parent.width }
+                Text { objectName: "homePageHeadline"; text: "把今天的事情，放进顺手的位置"; color: ZD.Tokens.ink; font.family: ZD.Tokens.fontFamily; font.pixelSize: ZD.Tokens.fontTitle; font.weight: Font.DemiBold; wrapMode: Text.WordWrap; width: parent.width }
                 Text { text: "继续上次的工作，或从四次元口袋打开一个工具。"; color: ZD.Tokens.mutedInk; font.family: ZD.Tokens.fontFamily; font.pixelSize: ZD.Tokens.fontBody; wrapMode: Text.WordWrap; width: parent.width }
 
-                RowLayout {
+                GridLayout {
+                    objectName: "homeHeroGrid"
                     width: parent.width
-                    spacing: 16
+                    columns: app.width < 1100 ? 1 : 2
+                    rowSpacing: 16
+                    columnSpacing: 16
 
                     ZD.ZDCard {
                         Layout.fillWidth: true
-                        Layout.preferredWidth: 1.2
+                        Layout.preferredWidth: app.width < 1100 ? parent.width : 1.2
                         Layout.preferredHeight: 206
                         color: ZD.Tokens.surface
                         Column {
                             anchors.fill: parent
                             anchors.margins: 22
                             spacing: 12
-                            Text { text: "今天先做一件重要的事"; color: ZD.Tokens.primary; font.family: ZD.Tokens.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold }
-                            Text { text: "让手边的工作，\n自然地向前一步。"; color: ZD.Tokens.ink; font.family: ZD.Tokens.fontFamily; font.pixelSize: 25; font.weight: Font.DemiBold; lineHeight: 1.18 }
+                            Text { objectName: "welcomeEyebrow"; text: "今天先做一件重要的事"; color: ZD.Tokens.primary; font.family: ZD.Tokens.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold }
+                            Text { objectName: "welcomeHeadline"; text: "让手边的工作，\n自然地向前一步。"; color: ZD.Tokens.ink; font.family: ZD.Tokens.fontFamily; font.pixelSize: 25; font.weight: Font.DemiBold; lineHeightMode: Text.ProportionalHeight; lineHeight: 1.18 }
                             Text { text: "工作空间、资料和自动化都在本机协作。"; color: ZD.Tokens.mutedInk; font.family: ZD.Tokens.fontFamily; font.pixelSize: 12; wrapMode: Text.WordWrap }
                             Row { spacing: 8
                                 ZD.ZDButton { text: "继续：产品规划"; tone: "primary"; onClicked: app.navigate("workspace") }
@@ -227,7 +232,7 @@ ApplicationWindow {
 
                     ZD.ZDCard {
                         Layout.fillWidth: true
-                        Layout.preferredWidth: 0.8
+                        Layout.preferredWidth: app.width < 1100 ? parent.width : 0.8
                         Layout.preferredHeight: 206
                         color: ZD.Tokens.surface
                         Column {
@@ -238,13 +243,13 @@ ApplicationWindow {
                             Item {
                                 width: parent.width
                                 height: 145
-                                Rectangle { width: 118; height: 118; radius: 59; anchors.centerIn: parent; color: "transparent"; border.color: ZD.Tokens.border; border.width: 1 }
+                                Rectangle { objectName: "pocketOrbit"; width: 118; height: 118; radius: 59; anchors.centerIn: parent; color: "transparent"; border.color: ZD.Tokens.border; border.width: 1 }
                                 Rectangle { width: 88; height: 88; radius: 44; anchors.centerIn: parent; color: "transparent"; border.color: ZD.Tokens.brandGold; border.width: 1; opacity: 0.7 }
-                                Rectangle { width: 58; height: 58; radius: 20; anchors.centerIn: parent; color: ZD.Tokens.brandGold; ZD.ZDLampMark { anchors.centerIn: parent; width: 34; height: 34 } }
-                                ZD.ZDButton { anchors.left: parent.left; anchors.top: parent.top; text: "工作"; tone: "quiet"; onClicked: app.navigate("workspace") }
-                                ZD.ZDButton { anchors.right: parent.right; anchors.top: parent.top; text: "资料"; tone: "quiet"; onClicked: app.navigate("knowledge") }
-                                ZD.ZDButton { anchors.left: parent.left; anchors.bottom: parent.bottom; text: "自动化"; tone: "quiet"; onClicked: app.navigate("automation") }
-                                ZD.ZDButton { anchors.right: parent.right; anchors.bottom: parent.bottom; text: "设备与协同"; tone: "quiet"; onClicked: app.navigate("all") }
+                                Rectangle { objectName: "pocketCenter"; width: 58; height: 58; radius: 20; anchors.centerIn: parent; color: ZD.Tokens.brandGold; ZD.ZDLampMark { anchors.centerIn: parent; width: 34; height: 34 } }
+                                ZD.ZDButton { objectName: "pocketWorkButton"; anchors.left: parent.left; anchors.top: parent.top; text: "工作"; tone: "quiet"; onClicked: app.navigate("workspace") }
+                                ZD.ZDButton { objectName: "pocketKnowledgeButton"; anchors.right: parent.right; anchors.top: parent.top; text: "资料"; tone: "quiet"; onClicked: app.navigate("knowledge") }
+                                ZD.ZDButton { objectName: "pocketAutomationButton"; anchors.left: parent.left; anchors.bottom: parent.bottom; text: "自动化"; tone: "quiet"; onClicked: app.navigate("automation") }
+                                ZD.ZDButton { objectName: "pocketDevicesButton"; anchors.right: parent.right; anchors.bottom: parent.bottom; text: "设备与协同"; tone: "quiet"; onClicked: app.navigate("all") }
                             }
                         }
                     }
@@ -295,7 +300,7 @@ ApplicationWindow {
     Component {
         id: workspacePage
         Item {
-            implicitHeight: 660
+            implicitHeight: app.width < 1100 ? 960 : 660
             Column {
                 width: parent.width - app.pagePad * 2
                 x: app.pagePad; y: 23; spacing: 16
@@ -307,13 +312,17 @@ ApplicationWindow {
                     }
                     ZD.ZDButton { text: "＋ 新建工作空间"; tone: "primary"; onClicked: previewDialog.open() }
                 }
-                RowLayout {
+                GridLayout {
+                    objectName: "workspaceGrid"
                     width: parent.width
-                    height: 450
-                    spacing: 13
+                    columns: app.width < 1100 ? 1 : 2
+                    rowSpacing: 13
+                    columnSpacing: 13
                     ZD.ZDCard {
-                        Layout.preferredWidth: app.width < 1100 ? 215 : 260
-                        Layout.fillHeight: true
+                        objectName: "workspaceListCard"
+                        Layout.preferredWidth: app.width < 1100 ? parent.width : (parent.width - 13) * 0.28
+                        Layout.preferredHeight: app.width < 1100 ? 220 : 450
+                        Layout.fillWidth: true
                         color: ZD.Tokens.surface
                         ColumnLayout {
                             anchors.fill: parent; anchors.margins: 13; spacing: 8
@@ -323,6 +332,7 @@ ApplicationWindow {
                                 id: workspaceList
                                 objectName: "workspaceList"
                                 Layout.fillWidth: true; Layout.fillHeight: true
+                                Layout.bottomMargin: 8
                                 model: ["四次元工作台", "内容整理", "周会准备"]
                                 spacing: 5
                                 clip: true
@@ -337,11 +347,15 @@ ApplicationWindow {
                                     onClicked: app.selectedWorkspace = modelData
                                 }
                                 ScrollBar.vertical: ZD.ZDScrollBar { }
+                                footer: Item { objectName: "workspaceListFooter"; width: 1; height: 10 }
                             }
                         }
                     }
                     ZD.ZDCard {
-                        Layout.fillWidth: true; Layout.fillHeight: true
+                        objectName: "workspaceDetailCard"
+                        Layout.preferredWidth: app.width < 1100 ? parent.width : (parent.width - 13) * 0.72
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: app.width < 1100 ? 492 : 450
                         color: ZD.Tokens.surface
                         ColumnLayout {
                             anchors.fill: parent; anchors.margins: app.pagePad; spacing: 12
@@ -350,7 +364,9 @@ ApplicationWindow {
                                     Text { text: app.selectedWorkspace; color: ZD.Tokens.ink; font.family: ZD.Tokens.fontFamily; font.pixelSize: 19; font.weight: Font.DemiBold }
                                     Text { text: "已保存配置 · 版本 4 · 最近核验 10:42"; color: ZD.Tokens.mutedInk; font.pixelSize: 11 }
                                 }
-                                ZD.ZDStatusBanner { tone: "success"; title: "配置可用"; detail: "" }
+                                Rectangle { objectName: "workspaceStatusOverall"; implicitWidth: 82; implicitHeight: 27; radius: 9; color: ZD.Tokens.successSurface
+                                    Text { anchors.centerIn: parent; text: "配置可用"; color: ZD.Tokens.success; font.family: ZD.Tokens.fontFamily; font.pixelSize: 11; font.weight: Font.DemiBold }
+                                }
                             }
                             Rectangle { Layout.fillWidth: true; height: 1; color: ZD.Tokens.border }
                             Text { text: "目标顺序"; color: ZD.Tokens.mutedInk; font.pixelSize: 11; font.weight: Font.DemiBold }
@@ -370,12 +386,15 @@ ApplicationWindow {
                                             Text { text: modelData; color: ZD.Tokens.ink; font.pixelSize: 12; font.weight: Font.DemiBold }
                                             Text { text: index === 0 ? "已登记应用 · 独立权限已核验" : "授权目录 · 只读搜索"; color: ZD.Tokens.mutedInk; font.pixelSize: 10 }
                                         }
-                                        ZD.ZDStatusBanner { tone: index === 0 ? "success" : "info"; title: index === 0 ? "可用" : "只读"; detail: "" }
+                                        Rectangle { objectName: "workspaceTargetStatus" + index; implicitWidth: 54; implicitHeight: 24; radius: 8; color: index === 0 ? ZD.Tokens.successSurface : ZD.Tokens.infoSurface
+                                            Text { anchors.centerIn: parent; text: index === 0 ? "可用" : "只读"; color: index === 0 ? ZD.Tokens.success : ZD.Tokens.info; font.family: ZD.Tokens.fontFamily; font.pixelSize: 10; font.weight: Font.DemiBold }
+                                        }
                                     }
                                 }
                             }
                             Item { Layout.fillHeight: true }
                             RowLayout { Layout.fillWidth: true
+                                Layout.topMargin: 5
                                 ZD.ZDButton { text: "编辑配置"; tone: "secondary" }
                                 ZD.ZDButton { text: "启动前预览"; tone: "primary"; objectName: "previewButton"; onClicked: { app.previewOpenCount += 1; previewDialog.open() } }
                                 Item { Layout.fillWidth: true }
@@ -404,7 +423,7 @@ ApplicationWindow {
                     ZD.ZDCard { Layout.fillWidth: true; Layout.preferredHeight: 152; color: ZD.Tokens.surface
                         Column { anchors.fill: parent; anchors.margins: 15; spacing: 10
                             Text { text: "按钮层级"; color: ZD.Tokens.ink; font.pixelSize: 13; font.weight: Font.DemiBold }
-                            Row { spacing: 7; ZD.ZDButton { text: "主要操作"; tone: "primary" } ZD.ZDButton { text: "次要"; tone: "secondary" } ZD.ZDButton { text: "文字"; tone: "quiet" } ZD.ZDButton { text: "危险操作"; tone: "danger" } }
+                            Row { spacing: 7; ZD.ZDButton { objectName: "primaryDemoButton"; text: "主要操作"; tone: "primary" } ZD.ZDButton { text: "次要"; tone: "secondary" } ZD.ZDButton { text: "文字"; tone: "quiet" } ZD.ZDButton { objectName: "dangerDemoButton"; text: "危险操作"; tone: "danger" } }
                             ZD.ZDButton { text: "不可用"; enabled: false; tone: "secondary" }
                         }
                     }
@@ -502,7 +521,7 @@ ApplicationWindow {
         width: Math.min(520, app.width - 32)
         padding: 20
         onOpened: forceActiveFocus()
-        background: Rectangle { radius: 19; color: ZD.Tokens.surface; border.color: ZD.Tokens.border; border.width: 1 }
+        background: Rectangle { objectName: "previewDialogBackground"; radius: 19; color: ZD.Tokens.surface; border.color: ZD.Tokens.border; border.width: 1 }
         contentItem: ColumnLayout {
             spacing: 12
             RowLayout { Layout.fillWidth: true; spacing: 12
@@ -521,11 +540,17 @@ ApplicationWindow {
                 }
             }
         }
-        footer: RowLayout {
-            spacing: 8
-            Item { Layout.fillWidth: true }
-            ZD.ZDButton { text: "取消并返回"; tone: "secondary"; onClicked: previewDialog.reject() }
-            ZD.ZDButton { text: "确认预览内容"; tone: "primary"; onClicked: { previewDialog.close(); } }
+        footer: Item {
+            objectName: "previewDialogFooter"
+            implicitHeight: 60
+            RowLayout {
+                anchors.fill: parent
+                anchors.bottomMargin: 18
+                spacing: 8
+                Item { Layout.fillWidth: true }
+                ZD.ZDButton { text: "取消并返回"; tone: "secondary"; onClicked: previewDialog.reject() }
+                ZD.ZDButton { text: "确认预览内容"; tone: "primary"; onClicked: { previewDialog.close(); } }
+            }
         }
         Keys.onEscapePressed: reject()
     }

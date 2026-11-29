@@ -1,0 +1,234 @@
+{
+  "status": "PASS for offline HTML prototype interaction and capture only",
+  "source": "v2/design-research/prototypes/zhangdeng-v2-four-dimensional-v15.html",
+  "browser": "Microsoft Edge headless",
+  "catalog_ids": 43,
+  "interaction_cases": [
+    {
+      "name": "six primary navigation roots",
+      "pass": true
+    },
+    {
+      "name": "settings has separate entry",
+      "pass": true
+    },
+    {
+      "name": "43 stable IDs rendered",
+      "pass": true
+    },
+    {
+      "name": "stable IDs unique",
+      "pass": true
+    },
+    {
+      "name": "preview dialog opens",
+      "pass": true
+    },
+    {
+      "name": "preview cancel closes without modifying shown targets",
+      "pass": true
+    },
+    {
+      "name": "theme state applies",
+      "pass": true
+    },
+    {
+      "name": "density state applies",
+      "pass": true
+    },
+    {
+      "name": "Ctrl+K palette search filters in Chinese",
+      "pass": true
+    },
+    {
+      "name": "palette returns focus and closes",
+      "pass": true
+    }
+  ],
+  "interaction_result": "10/10",
+  "capture_count": 12,
+  "captures": [
+    {
+      "window_requested_px": [
+        900,
+        650
+      ],
+      "theme": "sky",
+      "density": "standard",
+      "rendering": "Edge headless HTML prototype; not a Windows app screenshot",
+      "png_dimensions": [
+        900,
+        650
+      ],
+      "sha256": "14f454f66461ba88cabfd33dffdeaf5c34457dd6091f8aa6f6b62eee7b4d489a",
+      "file": "v2/design-research/v015/evidence/prototype-visual-fix01/v015-900x650-sky-standard.png"
+    },
+    {
+      "window_requested_px": [
+        900,
+        650
+      ],
+      "theme": "sky",
+      "density": "compact",
+      "rendering": "Edge headless HTML prototype; not a Windows app screenshot",
+      "png_dimensions": [
+        900,
+        650
+      ],
+      "sha256": "5c4fb8b0da7bb2de50969a08f8e45477b7c939ce490c4a36d04b310488f15975",
+      "file": "v2/design-research/v015/evidence/prototype-visual-fix01/v015-900x650-sky-compact.png"
+    },
+    {
+      "window_requested_px": [
+        900,
+        650
+      ],
+      "theme": "night",
+      "density": "standard",
+      "rendering": "Edge headless HTML prototype; not a Windows app screenshot",
+      "png_dimensions": [
+        900,
+        650
+      ],
+      "sha256": "ecb280edb4871e6700bc9820e993753a5cf7c04e25651c7aa0e0dafc48a9f8ba",
+      "file": "v2/design-research/v015/evidence/prototype-visual-fix01/v015-900x650-night-standard.png"
+    },
+    {
+      "window_requested_px": [
+        900,
+        650
+      ],
+      "theme": "night",
+      "density": "compact",
+      "rendering": "Edge headless HTML prototype; not a Windows app screenshot",
+      "png_dimensions": [
+        900,
+        650
+      ],
+      "sha256": "1136fdb0709866b651d3c2cdcce1278bc16bbbda812745ec3f10b6fb5a2cde4e",
+      "file": "v2/design-research/v015/evidence/prototype-visual-fix01/v015-900x650-night-compact.png"
+    },
+    {
+      "window_requested_px": [
+        1366,
+        768
+      ],
+      "theme": "sky",
+      "density": "standard",
+      "rendering": "Edge headless HTML prototype; not a Windows app screenshot",
+      "png_dimensions": [
+        1366,
+        768
+      ],
+      "sha256": "793dbd89f0ba506f3e64542db0ed797cfb0ffb1eaa11ad34cc4bb3e24de308ea",
+      "file": "v2/design-research/v015/evidence/prototype-visual-fix01/v015-1366x768-sky-standard.png"
+    },
+    {
+      "window_requested_px": [
+        1366,
+        768
+      ],
+      "theme": "sky",
+      "density": "compact",
+      "rendering": "Edge headless HTML prototype; not a Windows app screenshot",
+      "png_dimensions": [
+        1366,
+        768
+      ],
+      "sha256": "fcd450a145237dfbc4dc66ee105e054e8d216a234efeaffb17449a206db94d24",
+      "file": "v2/design-research/v015/evidence/prototype-visual-fix01/v015-1366x768-sky-compact.png"
+    },
+    {
+      "window_requested_px": [
+        1366,
+        768
+      ],
+      "theme": "night",
+      "density": "standard",
+      "rendering": "Edge headless HTML prototype; not a Windows app screenshot",
+      "png_dimensions": [
+        1366,
+        768
+      ],
+      "sha256": "ee07397fe8f6deee00a411f3246691b3bb6bf80c4f6fd7adf58bb7333b16c4a5",
+      "file": "v2/design-research/v015/evidence/prototype-visual-fix01/v015-1366x768-night-standard.png"
+    },
+    {
+      "window_requested_px": [
+        1366,
+        768
+      ],
+      "theme": "night",
+      "density": "compact",
+      "rendering": "Edge headless HTML prototype; not a Windows app screenshot",
+      "png_dimensions": [
+        1366,
+        768
+      ],
+      "sha256": "3640c5349e931e736986159913ac1979f24fbe2fd67f20e2369ad45b70c63d6a",
+      "file": "v2/design-research/v015/evidence/prototype-visual-fix01/v015-1366x768-night-compact.png"
+    },
+    {
+      "window_requested_px": [
+        1920,
+        1080
+      ],
+      "theme": "sky",
+      "density": "standard",
+      "rendering": "Edge headless HTML prototype; not a Windows app screenshot",
+      "png_dimensions": [
+        1920,
+        1080
+      ],
+      "sha256": "d9bc4493ee1451af043dee5901ae0ad37cb3121bd46d86c3bb66cc45e89995b4",
+      "file": "v2/design-research/v015/evidence/prototype-visual-fix01/v015-1920x1080-sky-standard.png"
+    },
+    {
+      "window_requested_px": [
+        1920,
+        1080
+      ],
+      "theme": "sky",
+      "density": "compact",
+      "rendering": "Edge headless HTML prototype; not a Windows app screenshot",
+      "png_dimensions": [
+        1920,
+        1080
+      ],
+      "sha256": "cef666613c23e43560f1ca23892884c08ba8ce01d7dbb4557ab8026464f59645",
+      "file": "v2/design-research/v015/evidence/prototype-visual-fix01/v015-1920x1080-sky-compact.png"
+    },
+    {
+      "window_requested_px": [
+        1920,
+        1080
+      ],
+      "theme": "night",
+      "density": "standard",
+      "rendering": "Edge headless HTML prototype; not a Windows app screenshot",
+      "png_dimensions": [
+        1920,
+        1080
+      ],
+      "sha256": "aa3041cdbe4d63b9f88fd26202edca9d292c033c5260869e4f86fc32373f4f3d",
+      "file": "v2/design-research/v015/evidence/prototype-visual-fix01/v015-1920x1080-night-standard.png"
+    },
+    {
+      "window_requested_px": [
+        1920,
+        1080
+      ],
+      "theme": "night",
+      "density": "compact",
+      "rendering": "Edge headless HTML prototype; not a Windows app screenshot",
+      "png_dimensions": [
+        1920,
+        1080
+      ],
+      "sha256": "696d8255554104a86ee3780c1004b41933dc348e1563bf429f266eda4bafe102",
+      "file": "v2/design-research/v015/evidence/prototype-visual-fix01/v015-1920x1080-night-compact.png"
+    }
+  ],
+  "real_windows_qml": "NOT_RUN",
+  "real_windows_dpi": "NOT_RUN"
+}

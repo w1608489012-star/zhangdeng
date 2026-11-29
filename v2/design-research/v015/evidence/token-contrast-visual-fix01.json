@@ -1,0 +1,242 @@
+{
+  "status": "candidate token check, not a formal WCAG conformance claim; muted body/support text target is 7:1",
+  "pair_count": 26,
+  "pass_count": 26,
+  "failures": [],
+  "checks": [
+    {
+      "theme": "sky",
+      "pair": "ink on canvas",
+      "foreground": "#17314A",
+      "background": "#E9F4FB",
+      "ratio": 11.938,
+      "target": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "sky",
+      "pair": "ink on surface",
+      "foreground": "#17314A",
+      "background": "#FFFFFF",
+      "ratio": 13.336,
+      "target": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "sky",
+      "pair": "muted on canvas",
+      "foreground": "#3C5365",
+      "background": "#E9F4FB",
+      "ratio": 7.182,
+      "target": 7.0,
+      "pass": true
+    },
+    {
+      "theme": "sky",
+      "pair": "muted on surface",
+      "foreground": "#3C5365",
+      "background": "#FFFFFF",
+      "ratio": 8.023,
+      "target": 7.0,
+      "pass": true
+    },
+    {
+      "theme": "sky",
+      "pair": "muted on rail",
+      "foreground": "#3C5365",
+      "background": "#F4F9FD",
+      "ratio": 7.571,
+      "target": 7.0,
+      "pass": true
+    },
+    {
+      "theme": "sky",
+      "pair": "muted on raised surface",
+      "foreground": "#3C5365",
+      "background": "#F7FBFE",
+      "ratio": 7.712,
+      "target": 7.0,
+      "pass": true
+    },
+    {
+      "theme": "sky",
+      "pair": "primary on surface",
+      "foreground": "#076BA8",
+      "background": "#FFFFFF",
+      "ratio": 5.71,
+      "target": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "sky",
+      "pair": "on-primary on primary",
+      "foreground": "#FFFFFF",
+      "background": "#076BA8",
+      "ratio": 5.71,
+      "target": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "sky",
+      "pair": "on-danger on danger",
+      "foreground": "#FFFFFF",
+      "background": "#A9364A",
+      "ratio": 6.338,
+      "target": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "sky",
+      "pair": "danger on danger surface",
+      "foreground": "#A9364A",
+      "background": "#FCE9EC",
+      "ratio": 5.434,
+      "target": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "sky",
+      "pair": "warning on warning surface",
+      "foreground": "#875700",
+      "background": "#FFF2D4",
+      "ratio": 5.571,
+      "target": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "sky",
+      "pair": "success on success surface",
+      "foreground": "#246947",
+      "background": "#E4F4EA",
+      "ratio": 5.783,
+      "target": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "sky",
+      "pair": "info on info surface",
+      "foreground": "#145F88",
+      "background": "#E5F4FB",
+      "ratio": 6.176,
+      "target": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "night",
+      "pair": "ink on canvas",
+      "foreground": "#EAF4FC",
+      "background": "#101E30",
+      "ratio": 15.07,
+      "target": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "night",
+      "pair": "ink on surface",
+      "foreground": "#EAF4FC",
+      "background": "#192A3A",
+      "ratio": 13.145,
+      "target": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "night",
+      "pair": "muted on canvas",
+      "foreground": "#B8C8D6",
+      "background": "#101E30",
+      "ratio": 9.813,
+      "target": 7.0,
+      "pass": true
+    },
+    {
+      "theme": "night",
+      "pair": "muted on surface",
+      "foreground": "#B8C8D6",
+      "background": "#192A3A",
+      "ratio": 8.559,
+      "target": 7.0,
+      "pass": true
+    },
+    {
+      "theme": "night",
+      "pair": "muted on rail",
+      "foreground": "#B8C8D6",
+      "background": "#14263A",
+      "ratio": 8.969,
+      "target": 7.0,
+      "pass": true
+    },
+    {
+      "theme": "night",
+      "pair": "muted on raised surface",
+      "foreground": "#B8C8D6",
+      "background": "#203548",
+      "ratio": 7.373,
+      "target": 7.0,
+      "pass": true
+    },
+    {
+      "theme": "night",
+      "pair": "primary on surface",
+      "foreground": "#83CCFF",
+      "background": "#192A3A",
+      "ratio": 8.403,
+      "target": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "night",
+      "pair": "on-primary on primary",
+      "foreground": "#10283A",
+      "background": "#83CCFF",
+      "ratio": 8.687,
+      "target": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "night",
+      "pair": "on-danger on danger",
+      "foreground": "#3D101A",
+      "background": "#FF94A0",
+      "ratio": 7.764,
+      "target": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "night",
+      "pair": "danger on danger surface",
+      "foreground": "#FF94A0",
+      "background": "#462530",
+      "ratio": 6.376,
+      "target": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "night",
+      "pair": "warning on warning surface",
+      "foreground": "#FFD47B",
+      "background": "#4B3A20",
+      "ratio": 7.768,
+      "target": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "night",
+      "pair": "success on success surface",
+      "foreground": "#8DE0B8",
+      "background": "#173B32",
+      "ratio": 7.896,
+      "target": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "night",
+      "pair": "info on info surface",
+      "foreground": "#8FD7FF",
+      "background": "#17344A",
+      "ratio": 8.197,
+      "target": 4.5,
+      "pass": true
+    }
+  ]
+}

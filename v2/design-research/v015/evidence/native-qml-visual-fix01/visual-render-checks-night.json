@@ -1,0 +1,467 @@
+{
+  "theme": "night",
+  "python": "3.12.4",
+  "pyside6": "6.8.3",
+  "qt": "6.8.3",
+  "rendering": "Qt Quick offscreen/software; not a real Windows visible screenshot",
+  "screenshots": [
+    {
+      "name": "v015-night-home-1366x768-standard",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-night-home-1366x768-standard.png"
+    },
+    {
+      "name": "v015-night-home-900x650-standard",
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_size_px": [
+        900,
+        650
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-night-home-900x650-standard.png"
+    },
+    {
+      "name": "v015-night-home-1920x1080-standard",
+      "logical_window": [
+        1920,
+        1080
+      ],
+      "image_size_px": [
+        1920,
+        1080
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-night-home-1920x1080-standard.png"
+    },
+    {
+      "name": "v015-night-workspace-1366x768-top",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-night-workspace-1366x768-top.png"
+    },
+    {
+      "name": "v015-night-workspace-900x650-top",
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_size_px": [
+        900,
+        650
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-night-workspace-900x650-top.png"
+    },
+    {
+      "name": "v015-night-workspace-900x650-detail-scroll",
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_size_px": [
+        900,
+        650
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-night-workspace-900x650-detail-scroll.png"
+    },
+    {
+      "name": "v015-night-authorization-1366x768",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-night-authorization-1366x768.png"
+    },
+    {
+      "name": "v015-night-authorization-900x650",
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_size_px": [
+        900,
+        650
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-night-authorization-900x650.png"
+    },
+    {
+      "name": "v015-night-button-primary-normal",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-night-button-primary-normal.png"
+    },
+    {
+      "name": "v015-night-button-primary-hover",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-night-button-primary-hover.png"
+    },
+    {
+      "name": "v015-night-button-primary-pressed",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-night-button-primary-pressed.png"
+    },
+    {
+      "name": "v015-night-button-danger-normal",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-night-button-danger-normal.png"
+    },
+    {
+      "name": "v015-night-button-danger-hover",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-night-button-danger-hover.png"
+    },
+    {
+      "name": "v015-night-button-danger-pressed",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-night-button-danger-pressed.png"
+    },
+    {
+      "name": "v015-night-navigation-selected-and-hover",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-night-navigation-selected-and-hover.png"
+    },
+    {
+      "name": "v015-night-navigation-hover",
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "device_pixel_ratio": 1.0,
+      "file": "v2/design-research/v015/evidence/native-qml-visual-fix01/v015-night-navigation-hover.png"
+    }
+  ],
+  "checks": [
+    {
+      "name": "900-pocket-center-clearance",
+      "center_rect": [
+        517.0,
+        513.0,
+        58.0,
+        58.0
+      ],
+      "overlapping_buttons": [],
+      "pass": true
+    },
+    {
+      "name": "1366x768-workspace-status-bounds",
+      "detail_rect": [
+        566.0,
+        145.0,
+        768.0,
+        450.0
+      ],
+      "status_rects": [
+        [
+          781.0,
+          185.0,
+          82.0,
+          27.0
+        ],
+        [
+          1120.0,
+          287.0,
+          54.0,
+          24.0
+        ],
+        [
+          1080.0,
+          357.0,
+          54.0,
+          24.0
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "name": "1366x768-workspace-list-bottom-spacing",
+      "footer_height": 10.0,
+      "pass": true
+    },
+    {
+      "name": "900x650-workspace-status-bounds",
+      "detail_rect": [
+        211.0,
+        378.0,
+        669.0,
+        492.0
+      ],
+      "status_rects": [
+        [
+          414.0,
+          406.0,
+          82.0,
+          27.0
+        ],
+        [
+          698.0,
+          508.0,
+          54.0,
+          24.0
+        ],
+        [
+          662.0,
+          578.0,
+          54.0,
+          24.0
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "name": "900-workspace-detail-scroll-reachable",
+      "content_y": 260.0,
+      "content_height": 960.0,
+      "viewport_height": 591.0,
+      "pass": true
+    },
+    {
+      "name": "900x650-workspace-list-bottom-spacing",
+      "footer_height": 10.0,
+      "pass": true
+    },
+    {
+      "name": "1366x768-authorization-footer-padding",
+      "dialog_bottom": 527.0,
+      "button_bottom": 508.0,
+      "bottom_gap": 19.0,
+      "footer_height": 60.0,
+      "pass": true
+    },
+    {
+      "name": "900x650-authorization-footer-padding",
+      "dialog_bottom": 468.0,
+      "button_bottom": 449.0,
+      "bottom_gap": 19.0,
+      "footer_height": 60.0,
+      "pass": true
+    },
+    {
+      "name": "button-rendered-text-colors",
+      "state_count": 6,
+      "states": [
+        {
+          "context": "night/primary/normal",
+          "text": "主要操作",
+          "foreground_token": "#10283A",
+          "rendered_foreground_pixel_count_exact": 109,
+          "rendered_foreground_pixel_count_within_8rgb": 124,
+          "closest_glyph_pixel_channel_delta": 0,
+          "actual_background_pixel": "#83CCFF",
+          "qml_background_color": "#83CCFF",
+          "background_pixel_matches_qml_color": true,
+          "rendered_text_to_background_contrast": 8.687,
+          "minimum_target": 4.5,
+          "pass": true,
+          "button_state": "normal",
+          "state_source": "native default state",
+          "background_token": "#83CCFF"
+        },
+        {
+          "context": "night/primary/hover",
+          "text": "主要操作",
+          "foreground_token": "#10283A",
+          "rendered_foreground_pixel_count_exact": 109,
+          "rendered_foreground_pixel_count_within_8rgb": 124,
+          "closest_glyph_pixel_channel_delta": 0,
+          "actual_background_pixel": "#97D4FF",
+          "qml_background_color": "#97D4FF",
+          "background_pixel_matches_qml_color": true,
+          "rendered_text_to_background_contrast": 9.503,
+          "minimum_target": 4.5,
+          "pass": true,
+          "button_state": "hover",
+          "state_source": "QML design-state preview override; native pointer hover is not available on Qt offscreen",
+          "background_token": "#97D4FF"
+        },
+        {
+          "context": "night/primary/pressed",
+          "text": "主要操作",
+          "foreground_token": "#10283A",
+          "rendered_foreground_pixel_count_exact": 109,
+          "rendered_foreground_pixel_count_within_8rgb": 126,
+          "closest_glyph_pixel_channel_delta": 0,
+          "actual_background_pixel": "#75B6E4",
+          "qml_background_color": "#75B6E4",
+          "background_pixel_matches_qml_color": true,
+          "rendered_text_to_background_contrast": 6.9,
+          "minimum_target": 4.5,
+          "pass": true,
+          "button_state": "pressed",
+          "state_source": "QtTest pointer press",
+          "background_token": "#75B6E4"
+        },
+        {
+          "context": "night/danger/normal",
+          "text": "危险操作",
+          "foreground_token": "#3D101A",
+          "rendered_foreground_pixel_count_exact": 96,
+          "rendered_foreground_pixel_count_within_8rgb": 114,
+          "closest_glyph_pixel_channel_delta": 0,
+          "actual_background_pixel": "#FF94A0",
+          "qml_background_color": "#FF94A0",
+          "background_pixel_matches_qml_color": true,
+          "rendered_text_to_background_contrast": 7.764,
+          "minimum_target": 4.5,
+          "pass": true,
+          "button_state": "normal",
+          "state_source": "native default state",
+          "background_token": "#FF94A0"
+        },
+        {
+          "context": "night/danger/hover",
+          "text": "危险操作",
+          "foreground_token": "#3D101A",
+          "rendered_foreground_pixel_count_exact": 96,
+          "rendered_foreground_pixel_count_within_8rgb": 114,
+          "closest_glyph_pixel_channel_delta": 0,
+          "actual_background_pixel": "#FF9EA9",
+          "qml_background_color": "#FF9EA9",
+          "background_pixel_matches_qml_color": true,
+          "rendered_text_to_background_contrast": 8.323,
+          "minimum_target": 4.5,
+          "pass": true,
+          "button_state": "hover",
+          "state_source": "QML design-state preview override; native pointer hover is not available on Qt offscreen",
+          "background_token": "#FF9EA9"
+        },
+        {
+          "context": "night/danger/pressed",
+          "text": "危险操作",
+          "foreground_token": "#3D101A",
+          "rendered_foreground_pixel_count_exact": 96,
+          "rendered_foreground_pixel_count_within_8rgb": 117,
+          "closest_glyph_pixel_channel_delta": 0,
+          "actual_background_pixel": "#E4848F",
+          "qml_background_color": "#E4848F",
+          "background_pixel_matches_qml_color": true,
+          "rendered_text_to_background_contrast": 6.211,
+          "minimum_target": 4.5,
+          "pass": true,
+          "button_state": "pressed",
+          "state_source": "QtTest pointer press",
+          "background_token": "#E4848F"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "navigation-selected-and-hover-pixels",
+      "selected": {
+        "context": "night/navigation/selected",
+        "text": "工作空间",
+        "foreground_token": "#EAF4FC",
+        "rendered_foreground_pixel_count_exact": 140,
+        "rendered_foreground_pixel_count_within_8rgb": 145,
+        "closest_glyph_pixel_channel_delta": 0,
+        "actual_background_pixel": "#17344A",
+        "qml_background_color": "#17344A",
+        "background_pixel_matches_qml_color": true,
+        "rendered_text_to_background_contrast": 11.586,
+        "minimum_target": 4.5,
+        "pass": true
+      },
+      "hover": {
+        "context": "night/navigation/hover",
+        "text": "文件",
+        "foreground_token": "#EAF4FC",
+        "rendered_foreground_pixel_count_exact": 32,
+        "rendered_foreground_pixel_count_within_8rgb": 37,
+        "closest_glyph_pixel_channel_delta": 0,
+        "actual_background_pixel": "#203548",
+        "qml_background_color": "#203548",
+        "background_pixel_matches_qml_color": true,
+        "rendered_text_to_background_contrast": 11.323,
+        "minimum_target": 4.5,
+        "pass": true,
+        "state_source": "QML design-state preview override; native pointer hover is not available on Qt offscreen"
+      },
+      "pass": true
+    }
+  ],
+  "qml_warnings": [],
+  "status": "PASS"
+}

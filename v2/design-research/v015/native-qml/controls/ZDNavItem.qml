@@ -6,6 +6,8 @@ Button {
     property string glyph: ""
     property bool selected: false
     property int badgeCount: 0
+    // Design-sample-only override for rendering hover state in offscreen visual checks.
+    property bool visualHoverPreview: false
     implicitHeight: Tokens.navHeight
     leftPadding: 12
     rightPadding: 12
@@ -13,8 +15,9 @@ Button {
     Accessible.checked: selected
 
     background: Rectangle {
+        objectName: "zdNavBackground"
         radius: 10
-        color: control.selected ? Tokens.infoSurface : (control.hovered ? Tokens.surfaceRaised : "transparent")
+        color: control.selected ? Tokens.infoSurface : ((control.hovered || control.visualHoverPreview) ? Tokens.surfaceRaised : "transparent")
         Rectangle {
             width: 3
             height: parent.height - 14
@@ -33,17 +36,18 @@ Button {
         anchors.verticalCenter: parent.verticalCenter
         ZDIcon {
             name: control.glyph
-            ink: control.selected ? Tokens.primary : Tokens.mutedInk
+            ink: (control.selected || control.hovered || control.visualHoverPreview) ? Tokens.primary : Tokens.mutedInk
             width: 20
             height: 20
             anchors.verticalCenter: parent.verticalCenter
         }
         Text {
+            objectName: "zdNavLabel"
             text: control.text
-            color: control.selected ? Tokens.ink : Tokens.mutedInk
+            color: (control.selected || control.hovered || control.visualHoverPreview) ? Tokens.ink : Tokens.mutedInk
             font.family: Tokens.fontFamily
             font.pixelSize: Tokens.fontBody
-            font.weight: control.selected ? Font.DemiBold : Font.Medium
+            font.weight: (control.selected || control.hovered || control.visualHoverPreview) ? Font.DemiBold : Font.Medium
             verticalAlignment: Text.AlignVCenter
             anchors.verticalCenter: parent.verticalCenter
         }

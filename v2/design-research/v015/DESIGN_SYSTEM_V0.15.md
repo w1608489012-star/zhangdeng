@@ -18,17 +18,18 @@
 | 语义角色 | 蓝天 | 星夜 | 用途 |
 |---|---|---|---|
 | Canvas | `#E9F4FB` | `#101E30` | 窗口外围底色 |
+| Rail Surface | `#F4F9FD` | `#14263A` | 柔和地区分导航与主画布；星夜保留深色层次 |
 | Surface | `#FFFFFF` | `#192A3A` | 主工作表面 |
 | Surface Raised | `#F7FBFE` | `#203548` | 选择器和浮层 |
 | Ink | `#17314A` | `#EAF4FC` | 标题与正文 |
-| Muted Ink | `#516777` | `#B8C8D6` | 普通次级文字 |
+| Muted Ink | `#3C5365` | `#B8C8D6` | 次级正文及支持信息 |
 | Primary | `#076BA8` | `#83CCFF` | 主操作、链接与导航选中 |
 | Brand Red | `#DF4358` | `#FF7689` | 品牌识别点，不代表错误 |
 | Brand Gold | `#F5C752` | `#F5CD76` | 灯火与四次元口袋细节点缀 |
 | Border | `#D5E3EC` | `#344B60` | 低频分隔与控件边界 |
 | Focus | `#075F98` | `#9BD8FF` | 键盘焦点 2 px 轮廓 |
 
-普通文字按最终前景/底色组合逐项计算 WCAG 对比度，目标 ≥4.5:1；大字目标 ≥3:1；控件边界与状态图形按非文本识别需求评估。正式 QML 中若主题组合不达标，不允许仅凭 token 名称宣称达标。
+普通文字按最终前景/底色组合逐项计算 WCAG 对比度，最低目标 ≥4.5:1；次级正文和支持信息以 ≥7:1 为优化目标；大字目标 ≥3:1；控件边界与状态图形按非文本识别需求评估。正式 QML 中若主题组合不达标，不允许仅凭 token 名称宣称达标。
 
 ## 类型与尺寸
 
@@ -59,6 +60,8 @@
 ## 原生 QML 实现约定
 
 Qt Quick Controls 保留 `Button`、`TextField`、`ComboBox`、`CheckBox`、`Switch`、`TabButton`、`Dialog`、`ScrollBar` 的键盘和辅助技术语义；公共 QML 组件通过 style delegate/background/contentItem 进行外观替换，不以非语义 `Rectangle` 替代交互控件。选择 Controls Basic 是实现基础，不是视觉结论。组件原型与正式应用主题隔离。
+
+按钮前景在 QML 中使用 `primaryText` 与 `dangerText`，避开 `onPrimary` 这类会被解析为 QML 信号处理器命名形式的属性名。设计样板允许 `visualHoverPreview` / `visualPressedPreview` 将悬停与按下配色显式绘制以供离屏视觉审查；默认关闭，不改变真实鼠标、键盘交互。
 
 ## 官方参考及掌灯的转译
 

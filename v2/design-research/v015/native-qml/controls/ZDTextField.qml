@@ -13,7 +13,7 @@ TextField {
     bottomPadding: 0
     color: Tokens.ink
     selectionColor: Tokens.primary
-    selectedTextColor: Tokens.onPrimary
+    selectedTextColor: Tokens.primaryText
     font.family: Tokens.fontFamily
     font.pixelSize: Tokens.fontBody
     Accessible.description: invalid ? errorText : helpText
