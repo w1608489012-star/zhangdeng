@@ -38,7 +38,7 @@
 
 - 环境：Windows 11 执行宿主；Python 3.12.4、pytest 7.4.4、PySide6 6.8.3；使用已存在的 Windows `msyh.ttc` 作为进程内字体，仅读取、不安装、不修改系统。
 - 离线 Prototype：Edge headless 本地文件校验 **41/41 PASS**；22项兼容检查 + 19项定向/质量反例。历史归档记录22/22，但归档没有原始22条用例源码；本批重建具名用例，不冒称复跑原脚本。
-- Native Spike：**11/11 PASS**：900×650及1366×768各自覆盖蓝天/星夜与标准/紧凑8组合；另有 100/125/150% Qt `QT_SCALE_FACTOR` 模拟3组合。实际 ComboBox 键盘切换两种主题与密度、主题 Palette 即时变化、文本输入、Return/数字键盘 Enter/Space各仅触发一次预览、Esc取消、Microsoft YaHei加载、10,000行虚拟列表及 offscreen PNG 保存均有脚本断言。峰值委托数因布局/缩放约17–23；首次绘制约1.4–1.5秒；当前采样进程 Peak Working Set 约78–81 MiB。该值含 QML、PySide、软件渲染及字体加载，仅是样板启动观测，不代表完整掌灯或生产基准。
+- Native Spike：**11/11 PASS**：900×650及1366×768各自覆盖蓝天/星夜与标准/紧凑8组合；另有 100/125/150% Qt `QT_SCALE_FACTOR` 模拟3组合。实际 ComboBox 键盘切换两种主题与密度、主题 Palette 即时变化、文本输入、Return/数字键盘 Enter/Space各仅触发一次预览、Esc取消、Microsoft YaHei加载、10,000行虚拟列表及 offscreen PNG 保存均有脚本断言。峰值委托数约23–27；首次绘制约1.408–1.447秒；各配置 Peak Working Set 约82.5–96.7 MiB；最终11次运行均无 QML 警告。数据含 QML、PySide、软件渲染及字体加载，仅是样板启动观测，不代表完整掌灯或生产基准。
 - 原型8张 Edge headless PNG 和 QML 11张 offscreen PNG，尺寸/主题/密度/缩放标记齐全，摘要记录各图 SHA-256。它们不是 Windows 可见桌面截图。
 - 真实可见 Qt 窗口、系统 DPI、用户键鼠、弹窗屏幕定位和产品程序启动：**NOT_RUN**（本批未获得 Computer Use 授权，也未用其他工具伪装）。
 
