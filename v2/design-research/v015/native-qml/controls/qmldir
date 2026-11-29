@@ -1,0 +1,14 @@
+module ZhangdengV015.Controls
+singleton Tokens 1.0 Tokens.qml
+ZDButton 1.0 ZDButton.qml
+ZDTextField 1.0 ZDTextField.qml
+ZDComboBox 1.0 ZDComboBox.qml
+ZDCheckBox 1.0 ZDCheckBox.qml
+ZDSwitch 1.0 ZDSwitch.qml
+ZDNavItem 1.0 ZDNavItem.qml
+ZDTabButton 1.0 ZDTabButton.qml
+ZDStatusBanner 1.0 ZDStatusBanner.qml
+ZDPermissionCard 1.0 ZDPermissionCard.qml
+ZDEmptyState 1.0 ZDEmptyState.qml
+ZDCard 1.0 ZDCard.qml
+ZDScrollBar 1.0 ZDScrollBar.qml
