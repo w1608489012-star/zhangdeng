@@ -57,6 +57,18 @@
 
 下一步由总控集中审核、Neon 独立验收及用户视觉裁决决定。不得据此宣告设计冻结或启动 Batch 04。
 
+## 最终体验准备补充：N-03 样板交互修复
+
+Neon 独审登记的 N-01 至 N-07 已逐项进入 [FINAL-BATCH04 施工责任账本](FINAL_BATCH04_RESPONSIBILITY_LEDGER.md)。其中 N-03 已在 V0.15 独立 QML 样板完成最小修复：Repeater delegate 显式声明 required index，原 app.navigate 路由不变。正式应用未修改。
+
+定向 RED→GREEN 检查使用 Python 3.12.4、PySide6/Qt 6.8.3 和 offscreen 鼠标事件。修复前四个候选点击均记录 ReferenceError: index is not defined，路由没有改变；修复后四个候选分别导航到预期样板页，0 条 QML 警告，预览计数及弹窗状态不变。检查没有连接业务服务、数据库或执行接口。记录见 [RED](../design-research/v015/evidence/command-palette-click-fix01/red.json) 和 [GREEN](../design-research/v015/evidence/command-palette-click-fix01/green.json)。未重跑完整矩阵；这不是可见 Windows 桌面验收。
+
+用户可按 README 中的命令，从已核验环境启动最新样板。以仓库根目录为当前目录时：
+
+    python -B .\v2\design-research\v015\native-qml\run_v015_native.py --visible --width 1366 --height 768 --theme sky --density standard
+
+启动方式可切换 900×650 / 1920×1080、sky / night、standard / compact。该程序只展示合成数据，不连接业务数据库或执行真实任务。本次未调用 Computer Use、未修改系统设置；可见桌面体验由用户自行进行。
+
 ## Git 交付身份
 
 V0.15 按 Model → Material → Lighting → Rendering 分阶段提交；当前分支保留 V0.14 父版及既有本地历史。最终 Rendering 提交的 Commit、Tree、Parent、干净工作树和 Bundle 验证状态以本次交付回执为准。Git 提交无法在其自身文件内容中无循环地记录自己的 SHA；最终 SHA 会在随报告交付的回执和交付包说明中给出。

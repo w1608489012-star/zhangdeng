@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "scope": "V0.15 isolated QML sample; offscreen mouse event only; no business services or database",
+  "phase": "post-fix",
+  "python": "3.12.4",
+  "pyside6": "6.8.3",
+  "qt": "6.8.3",
+  "window": [
+    1366,
+    768
+  ],
+  "theme": "sky",
+  "density": "standard",
+  "startup_seconds": 0.7769,
+  "main_qml_sha256": "0fe231fd685e69bfc416e19ea8ee7583a251b705cb3cd87b0df6f466741fc520",
+  "checks": [
+    {
+      "candidate": "工作空间",
+      "pass": true,
+      "expected_route": "workspace",
+      "actual_route": "workspace",
+      "dialog_closed": true
+    },
+    {
+      "candidate": "文件",
+      "pass": true,
+      "expected_route": "files",
+      "actual_route": "files",
+      "dialog_closed": true
+    },
+    {
+      "candidate": "个人技能",
+      "pass": true,
+      "expected_route": "knowledge",
+      "actual_route": "knowledge",
+      "dialog_closed": true
+    },
+    {
+      "candidate": "自动化",
+      "pass": true,
+      "expected_route": "automation",
+      "actual_route": "automation",
+      "dialog_closed": true
+    }
+  ],
+  "preview_unchanged": true,
+  "warnings": [],
+  "business_side_effects": "none; navigation-only sample with no business services"
+}

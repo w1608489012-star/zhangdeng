@@ -1,0 +1,55 @@
+{
+  "status": "FAIL",
+  "scope": "V0.15 isolated QML sample; offscreen mouse event only; no business services or database",
+  "phase": "red",
+  "python": "3.12.4",
+  "pyside6": "6.8.3",
+  "qt": "6.8.3",
+  "window": [
+    1366,
+    768
+  ],
+  "theme": "sky",
+  "density": "standard",
+  "startup_seconds": 0.7897,
+  "main_qml_sha256": "bf9bf9d6e1cd76018d79a2fcb68b4adaafb8556ba780d50eb63240535f2211cc",
+  "checks": [
+    {
+      "candidate": "工作空间",
+      "pass": false,
+      "expected_route": "workspace",
+      "actual_route": "home",
+      "dialog_closed": false
+    },
+    {
+      "candidate": "文件",
+      "pass": false,
+      "expected_route": "files",
+      "actual_route": "home",
+      "dialog_closed": false
+    },
+    {
+      "candidate": "个人技能",
+      "pass": false,
+      "expected_route": "knowledge",
+      "actual_route": "home",
+      "dialog_closed": false
+    },
+    {
+      "candidate": "自动化",
+      "pass": false,
+      "expected_route": "automation",
+      "actual_route": "home",
+      "dialog_closed": false
+    }
+  ],
+  "preview_unchanged": true,
+  "warnings": [
+    "Main.qml:587: ReferenceError: index is not defined",
+    "Main.qml:587: ReferenceError: index is not defined",
+    "Main.qml:587: ReferenceError: index is not defined",
+    "Main.qml:587: ReferenceError: index is not defined"
+  ],
+  "business_side_effects": "none; navigation-only sample with no business services",
+  "raw_evidence_sha256": "e0f0f41c03b4ed42af305d4d092ef5b916ef8ad0582aa9903479d7c6d738db02"
+}

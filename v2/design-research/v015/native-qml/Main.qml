@@ -581,6 +581,7 @@ ApplicationWindow {
                     model: ["工作空间　·　配置详情", "文件　·　搜索入口", "个人技能　·　模板", "自动化　·　规则与运行记录"]
                     delegate: ZD.ZDNavItem {
                         required property string modelData
+                        required property int index
                         Layout.fillWidth: true
                         text: modelData
                         glyph: "search"
