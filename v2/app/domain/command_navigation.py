@@ -48,11 +48,16 @@ class CommandSearchResult:
                     "已登记页面入口；这里只执行导航，具体功能状态、权限和确认要求以目标页面为准。"
                     + (f" {detail}" if detail else "")
                 )
+            elif self.target_type in {"application", "directory", "workflow"}:
+                availability = "对象身份将在页面内再次核验；这里只导航和定位，不执行。"
             else:
                 availability = "本批未接入此功能，不执行。"
         else:
             reason = _safe_text(self.unavailable_reason) or "目录状态受限"
-            availability = f"受限：{reason}；本批未接入，不执行。"
+            if self.target_type in {"application", "directory", "workflow"}:
+                availability = f"当前受限：{reason}；仍可打开详情复核，不执行。"
+            else:
+                availability = f"受限：{reason}；本批未接入，不执行。"
         return {
             "command_id": self.command_id,
             "name": self.name,
@@ -60,6 +65,7 @@ class CommandSearchResult:
             "purpose": self.purpose,
             "action": self.action,
             "target_type": self.target_type or "",
+            "target_id": self.target_id or "",
             "workspace_id_short": self.workspace_id_short,
             "version": self.version or 0,
             "catalog_enabled": self.catalog_enabled,
@@ -84,6 +90,13 @@ class NavigationDecision:
     navigated: bool
     workspace_id: str = ""
     message: str = ""
+
+
+_DYNAMIC_TARGET_ROUTES = {
+    "application": "workspace",
+    "directory": "files",
+    "workflow": "workflow-center",
+}
 
 
 def _safe_text(value: object) -> str:
@@ -286,6 +299,19 @@ class CommandNavigation:
             self.status = "请先用方向键或鼠标明确选择一项；没有自动选择或执行。"
             return NavigationDecision(False, message=self.status)
         if not selected.is_workspace:
+            target_type = str(selected.target_type or "")
+            route = _DYNAMIC_TARGET_ROUTES.get(target_type)
+            if route is not None:
+                latest, reason = self.validate_dynamic_target(selected)
+                if latest is None:
+                    self.status = reason
+                    return NavigationDecision(False, message=self.status)
+                message = (
+                    f"已核验目录对象身份，可定位到{route}页面；"
+                    "页面将再次检查目标状态。本次只导航，不执行、不授权。"
+                )
+                self.status = message
+                return NavigationDecision(True, str(latest.target_id or ""), message)
             self.status = "该目录入口本批未接入；没有执行、启动或打开任何内容。"
             return NavigationDecision(False, message=self.status)
 
@@ -373,6 +399,31 @@ class CommandNavigation:
             )
         self.editor.status = self.status
         return NavigationDecision(True, workspace_id, self.status)
+
+    def validate_dynamic_target(self, selected: CommandSearchResult):
+        """Refresh one exact dynamic identity before handing navigation to QML."""
+        self._assert_owner_thread()
+        if selected.target_type not in _DYNAMIC_TARGET_ROUTES or not selected.target_id:
+            return None, "目标类型不属于已审核的详情定位合同；没有导航或执行。"
+        try:
+            latest = self.commands.get(selected.command_id, refresh=True)
+        except Exception:
+            return None, "目标目录暂不可读取；保留当前页面，没有导航或执行。"
+        if latest is None:
+            return None, "目标已删除、收藏已解除或命令目录已过期；请刷新后重试。"
+        if (latest.target_type != selected.target_type
+                or str(latest.target_id or "") != str(selected.target_id)
+                or latest.action != selected.action
+                or (latest.target_version is not None
+                    and selected.version != int(latest.target_version))
+                or (latest.target_version is None and selected.version is not None)):
+            self._refresh_results_preserving_selection()
+            return None, "目标身份或版本已变化；已刷新目录，没有使用旧选择。"
+        if latest.action == "stale_favorite":
+            return None, "收藏目标已失效；请在常用入口中移除或重新添加。"
+        if not str(latest.target_id or "").strip():
+            return None, "目标身份为空；没有导航或执行。"
+        return latest, ""
 
     def _refresh_results_preserving_selection(self) -> None:
         selected_id = self.selected_command_id

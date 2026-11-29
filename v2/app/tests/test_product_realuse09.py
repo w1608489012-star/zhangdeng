@@ -270,6 +270,11 @@ class ProductRealUse09Tests(unittest.TestCase):
             adapter.export_health_report(next_token, confirmed=True, destination_path=health_path)
         self.assertEqual(health_path.read_bytes(), original_html)
 
+        panel = (APP_ROOT / "qml" / "pages" / "DeviceSelfCheckPanel.qml").read_text(encoding="utf-8")
+        self.assertIn('title: "创建脱敏分享诊断包？"', panel)
+        self.assertIn('title: "生成本机完整健康报告？"', panel)
+        self.assertIn("不上传，并独占新建、不覆盖已有文件", panel)
+
     def test_large_history_reads_are_bounded_and_report_limits_are_honest(self):
         start = datetime.now(timezone.utc) - timedelta(days=2)
         samples = []

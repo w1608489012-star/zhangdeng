@@ -55,9 +55,10 @@ class WorkflowCenterLabAdapter:
             requires_network=manifest.requires_network, essential=manifest.essential,
             high_resource=manifest.high_resource,
         )
-        registered = self.store.get_skill(manifest.skill_id)
-        if registered is None or not bool(registered["enabled"]):
-            self.store.set_skill_enabled(manifest.skill_id, True)
+        # LocalStore initializes a built-in skill as enabled only when it is
+        # first registered. On later assemblies upsert_builtin_skill refreshes
+        # its manifest without changing the user's enabled state. Never turn a
+        # deliberate disable into an implicit execution grant here.
 
         self._service = WorkflowService(self.store, self.tasks)
         self._clock = clock

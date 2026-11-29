@@ -140,7 +140,7 @@ class TestGuiClosure01:
             "pages/HomePage.qml": "de090d5e06c4c152eac211b12abe703ea8b89dbbbb30e6e6d0242e816b2cc355",
             # Pin the integrated shell with the Batch01 close guards; its
             # navigation and shortcut contracts are asserted below.
-            "App.qml": "c72f679ce898806c220ff6f6c3acbd19db0c1c1ff9d6f50baf0cc63a375e871a",
+            "App.qml": "43cfc52eab1503885ecfd9b0324de325b4afdf039870e2cf6f3621a3c0f504f5",
             "components/Sidebar.qml": "42e4083ffdfe260623c9e529e3cb5cf97e412e14f5d3a9620a97adcbeb3c9d81",
         }
         for relative, digest in expected.items():
@@ -288,7 +288,8 @@ class TestGuiClosure01:
         assert "onOpenCommands: window.openCommandPalette()" in app_qml
         assert 'skillBridge.unresolved' in app_qml
         assert 'knowledgeBridge.dirty' in app_qml
-        assert 'preferences.openPaletteShortcut : "Ctrl+K"' in app_qml
+        assert "preferences.openPaletteShortcutSequences" in app_qml
+        assert 'preferences.openPaletteShortcutSequences : ["Ctrl+K"]' in app_qml
         assert 'preferences.closePaletteShortcut : "Escape"' in app_qml
         assert "context: Qt.ApplicationShortcut" in app_qml
         assert "onActivated: window.openCommandPalette()" in app_qml

@@ -5,6 +5,7 @@ may create a disabled, unauthorized workflow configuration, but never runs it.
 """
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
 import hashlib
 import json

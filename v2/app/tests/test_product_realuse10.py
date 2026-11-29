@@ -225,7 +225,28 @@ def test_shortcut_preferences_validate_persist_and_restore_only_app_local_values
     assert restarted.closePaletteShortcut == "Ctrl+Escape"
     assert restarted.setTheme("dark")
     assert restarted.setDensity("compact")
-    assert restarted.restoreDefaults()
+    business_store = LocalStore(tmp_path / "business.sqlite3")
+    try:
+        favorite_id = business_store.add_favorite("application", "synthetic-app-01", "合成收藏")
+        favorite_before = tuple(business_store.connection.execute(
+            "SELECT target_type, target_id, label, enabled, sort_order FROM favorites WHERE favorite_id=?",
+            (favorite_id,),
+        ).fetchone())
+        audit_before = int(business_store.connection.execute(
+            "SELECT COUNT(*) FROM permission_audit"
+        ).fetchone()[0])
+        assert restarted.restoreDefaults()
+        favorite_after = tuple(business_store.connection.execute(
+            "SELECT target_type, target_id, label, enabled, sort_order FROM favorites WHERE favorite_id=?",
+            (favorite_id,),
+        ).fetchone())
+        audit_after = int(business_store.connection.execute(
+            "SELECT COUNT(*) FROM permission_audit"
+        ).fetchone()[0])
+        assert favorite_after == favorite_before
+        assert audit_after == audit_before
+    finally:
+        business_store.close()
     again = SettingsPreferenceService(PreferenceStore(root_dir=tmp_path))
     assert (again.theme, again.density) == ("light", "standard")
     assert (again.openPaletteShortcut, again.closePaletteShortcut) == ("Ctrl+K", "Escape")
@@ -337,7 +358,7 @@ def test_settings_qml_explicitly_saves_shortcuts_and_updates_session_service(qap
         _close(engine, window)
 
 
-def test_favorites_persist_reorder_rename_and_keep_full_ids_inside_python(tmp_path):
+def test_favorites_persist_reorder_rename_and_keep_full_ids_inside_python(tmp_path, request):
     workspace_id = "ws-stable-00000000000000000001"
     skill_id = "skill-stable-00000000000000000002"
     workspace = SimpleNamespace(workspace_id=workspace_id, name="合成工作空间", version=3, enabled=True)
@@ -374,11 +395,12 @@ def test_favorites_persist_reorder_rename_and_keep_full_ids_inside_python(tmp_pa
         def get(self, key):
             return dict(self.row) if str(key) == self.row["key"] else None
 
-        def permission_states(self, _record):
-            return True, True, True
+        def permission_states(self, record):
+            allowed = bool(record.get("active")) and not bool(record.get("requires_reauthorization"))
+            return allowed, allowed, allowed
 
-        def validate_path_identity(self, _record):
-            return True
+        def validate_path_identity(self, record):
+            return bool(record.get("active"))
 
     class _FileSearch:
         def __init__(self):
@@ -390,24 +412,13 @@ def test_favorites_persist_reorder_rename_and_keep_full_ids_inside_python(tmp_pa
             self.selected = str(key)
             return True
 
-    class _LegacyFavorites:
-        rows = [
-            {"target_type": "application", "target_id": "11",
-             "label": r"C:\synthetic\Demo.exe", "enabled": 1},
-            {"target_type": "directory", "target_id": "7",
-             "label": "合成资料目录", "enabled": 1},
-        ]
-
-        def favorite_count(self):
-            return len(self.rows)
-
-        def favorites(self, *, limit=None):
-            return self.rows[:limit] if limit is not None else list(self.rows)
-
+    legacy = LocalStore(tmp_path / "legacy-v1.sqlite3")
+    request.addfinalizer(legacy.close)
+    legacy.add_favorite("application", "11", r"C:\synthetic\Demo.exe")
+    legacy.add_favorite("directory", "7", "合成资料目录")
     applications = _Applications()
     directory_registry = _DirectoryRegistry()
     file_search_adapter = _FileSearch()
-    legacy = _LegacyFavorites()
     store = FavoritesStore(tmp_path)
     bridge = FavoritesBridge(
         store, core, skills, application_adapter=applications,
@@ -418,7 +429,10 @@ def test_favorites_persist_reorder_rename_and_keep_full_ids_inside_python(tmp_pa
     assert [row["kind"] for row in bridge.entries] == ["application", "directory"]
     assert all(row["available"] for row in bridge.entries)
     assert bridge.entries[0]["label"] == "Demo.exe"
-    assert legacy.rows[0]["label"] == r"C:\synthetic\Demo.exe"
+    assert legacy.favorite_count() == 2
+    assert [row["label"] for row in legacy.favorites()] == [
+        r"C:\synthetic\Demo.exe", "合成资料目录",
+    ]
     assert bridge.selectTarget(bridge.entries[0]["token"])
     assert applications.selected == 11
     assert bridge.selectTarget(bridge.entries[1]["token"])
@@ -454,7 +468,10 @@ def test_favorites_persist_reorder_rename_and_keep_full_ids_inside_python(tmp_pa
     restarted = FavoritesBridge(
         FavoritesStore(tmp_path), core, skills, application_adapter=applications,
         directory_registry=directory_registry, file_search_adapter=file_search_adapter,
+        legacy_store=legacy,
     )
+    assert len(restarted.entries) == 4
+    assert legacy.favorite_count() == 2
     assert {entry["label"] for entry in restarted.entries} >= {
         "合成技能", "常用工作区", "Demo.exe", "合成资料目录",
     }
@@ -465,10 +482,27 @@ def test_favorites_persist_reorder_rename_and_keep_full_ids_inside_python(tmp_pa
     )
     assert restarted.resolve(workspace_index)["available"] is False
     assert restarted.remove(workspace_index)
-    assert len(FavoritesBridge(
+    applications.registered_targets[0]["available"] = False
+    directory_registry.row["active"] = False
+    restarted.refreshTargets()
+    application_index = next(
+        index for index, row in enumerate(restarted.entries) if row["kind"] == "application"
+    )
+    directory_index = next(
+        index for index, row in enumerate(restarted.entries) if row["kind"] == "directory"
+    )
+    assert restarted.resolve(application_index)["available"] is False
+    assert restarted.resolve(directory_index)["available"] is False
+    assert restarted.remove(application_index)
+    directory_index = next(
+        index for index, row in enumerate(restarted.entries) if row["kind"] == "directory"
+    )
+    assert restarted.remove(directory_index)
+    final_entries = FavoritesBridge(
         FavoritesStore(tmp_path), core, skills, application_adapter=applications,
         directory_registry=directory_registry, file_search_adapter=file_search_adapter,
-    ).entries) == 3
+    ).entries
+    assert len(final_entries) == 1 and final_entries[0]["kind"] == "skill"
 
 
 def test_favorites_qml_uses_persistent_store_and_exposes_only_opaque_target_tokens(qapp, tmp_path):
@@ -700,6 +734,92 @@ def test_main_wires_persistent_favorites_and_keeps_private_data_boundaries_expli
     assert "favoritesStore.selectTarget(token)" in app_qml
     assert "shortcut" not in favorites.lower()
     assert "private" not in favorites.lower()
+
+
+def test_dynamic_command_navigation_rechecks_identity_and_directory_selection_rechecks_grant(tmp_path):
+    from domain.command_navigation import CommandNavigation
+    from domain.workspace_core import WorkspaceEditor, WorkspaceRepository
+    from domain.persistent_file_directories import PersistentFileDirectoryRegistry
+    from domain.file_search import FileSearchAdapter
+    from file_search_bridge import FileSearchBridge
+    from super_brain.automation import WorkspaceService
+    from super_brain.quick_commands import QuickCommand, QuickCommandService
+
+    class Provider:
+        def __init__(self):
+            self.target_id = "41"
+
+        def commands(self):
+            return (QuickCommand(
+                command_id="application:41", name="SyntheticApp", purpose="详情定位",
+                module="测试对象", aliases=("测试应用",), action="application",
+                required_skill="app.launch", target_type="application",
+                target_id=self.target_id, enabled=False,
+                unavailable_reason="测试中撤销了执行授权",
+            ),)
+
+    db_root = tmp_path / "workspace"
+    db_root.mkdir()
+    database = db_root / "workspace.sqlite3"
+    store = LocalStore(database)
+    tasks = TaskService(store, 10)
+    provider = Provider()
+    command_service = QuickCommandService(tasks, providers=(provider,))
+    repository = WorkspaceRepository(store, WorkspaceService(tasks))
+    editor = WorkspaceEditor(repository)
+    navigator = CommandNavigation(command_service, repository, editor)
+    assert len(navigator.search("SyntheticApp")) == 1
+    assert navigator.select_index(0)
+
+    class Shell:
+        currentPage = "home"
+        navigations = []
+
+        def navigate(self, route):
+            self.navigations.append(route)
+            return True
+
+    shell = Shell()
+    bridge = CommandNavigationBridge(navigator, shell=shell)
+    requests = []
+    bridge.targetNavigationRequested.connect(lambda *args: requests.append(args))
+    bridge.confirmSelection()
+    assert requests == [("workspace", "41", "application", "SyntheticApp")]
+    assert shell.navigations == []
+    assert "本批不执行任何命令" in bridge.status
+
+    provider.target_id = "42"
+    bridge.confirmSelection()
+    assert len(requests) == 1
+    assert "身份或版本已变化" in bridge.status
+    assert store.connection.execute("SELECT COUNT(*) FROM workspace_runs").fetchone()[0] == 0
+
+    selected_root = tmp_path / "selected-directory"
+    selected_root.mkdir()
+    registry = PersistentFileDirectoryRegistry(
+        tasks, store, isolated_root=db_root, database_path=database,
+    )
+    key = registry.register(str(selected_root))
+    directory_id = registry.grant(key, "filesystem.open_directory")
+    search = FileSearchAdapter(
+        tasks, store, isolated_root=db_root, database_path=database,
+        directory_registry=registry,
+    )
+    file_bridge = FileSearchBridge(search)
+    try:
+        assert file_bridge.selectRegisteredDirectoryByV1Id(str(directory_id))
+        assert search.directory_registry.get(key) is not None
+        assert registry.revoke(key, "filesystem.open_directory")
+        assert not file_bridge.selectRegisteredDirectoryByV1Id(str(directory_id))
+        app_qml = (APP_ROOT / "qml" / "App.qml").read_text(encoding="utf-8")
+        assert "function openQuickCommandTarget" in app_qml
+        assert "window.requestNavigate(route)" in app_qml
+        assert "selectRegisteredDirectoryByV1Id" in app_qml
+        assert "selectRegisteredTarget(Number(target.targetId))" in app_qml
+    finally:
+        file_bridge.shutdown()
+        registry.close()
+        store.close()
 
 
 def test_quick_control_shortcut_and_coordination_controls_use_existing_preference_service(qapp):

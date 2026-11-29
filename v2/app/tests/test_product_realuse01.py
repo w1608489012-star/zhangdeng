@@ -416,7 +416,15 @@ class WorkspaceExecutionQmlTests(unittest.TestCase):
             QCoreApplication.processEvents()
             QTest.qWait(100)
         self.assertFalse(self.execution_adapter.process_active)
-        self.assertTrue(self.execution_adapter.prepare_close())
+        close_ready = self.execution_adapter.prepare_close()
+        self.assertTrue(
+            close_ready,
+            "close guard remains active after the test process became inactive: "
+            f"state={self.execution_adapter.state}; "
+            f"process_active={self.execution_adapter.process_active}; "
+            f"process_status_known={self.execution_adapter.process_status_known}; "
+            f"status={self.execution_adapter.status}",
+        )
         final_store = LocalStore(self.core.isolated_database_path)
         try:
             final_runs = final_store.workspace_runs(self.fixture["workspace_id"], limit=20)

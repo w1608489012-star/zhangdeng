@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "mode": "isolated persistent device session; read-only Windows sampler",
+  "python_version": "3.12.4",
+  "platform": "win32",
+  "monitor_start_ms": 10.307,
+  "sample_duration_ms": 7.192,
+  "history_query_ms": 6.319,
+  "shutdown_release_ms": 0.339,
+  "working_set_bytes": {
+    "before": 75669504,
+    "after_start": 75943936,
+    "after_sample": 76189696,
+    "after_pause": 76189696,
+    "after_close": 76730368
+  },
+  "sample_count": 1,
+  "history_rows_scanned_cap": 12000,
+  "chart_points_cap": 1000,
+  "notes": "One explicit local read-only sample; no identifiers or raw device facts recorded."
+}

@@ -195,6 +195,7 @@ def test_workflow_adapter_exposes_bound_approval_resolution():
 def test_v1_workflow_service_records_are_visible_in_the_shared_workflow_center(linked_session):
     _root, session, adapter = linked_session
     from super_brain.workflow import WorkflowService
+    from super_brain.skills import WORKFLOW_ENGINE_SKILL
 
     workflow_id = WorkflowService(session.core.tasks.store, session.core.tasks).create_workflow(
         "来自同会话 V1 服务的合成工作流", "共享隔离 LocalStore", {
@@ -212,6 +213,34 @@ def test_v1_workflow_service_records_are_visible_in_the_shared_workflow_center(l
     v1_row = adapter._service.get_workflow(workflow_id)
     assert v1_row["authorized_version"] is None
     assert adapter.select_workflow(workflow_id)
+
+    # A legitimate first registration is enabled by LocalStore; an explicit
+    # user disable must survive every later V2 adapter assembly.
+    manifest = WORKFLOW_ENGINE_SKILL
+    assert session.core.tasks.store.get_skill(manifest.skill_id)["enabled"]
+    adapter._service.set_workflow_enabled(
+        workflow_id, True, expected_version=1, user_confirmed=True,
+    )
+    session.core.tasks.store.set_skill_enabled(manifest.skill_id, False)
+    from domain.workflow_center_lab import WorkflowCenterLabAdapter
+    reloaded = WorkflowCenterLabAdapter(
+        session.core, manual_run_enabled=True, cross_module_enabled=True,
+    )
+    try:
+        assert not bool(session.core.tasks.store.get_skill(manifest.skill_id)["enabled"])
+        before = session.core.tasks.store.connection.execute(
+            "SELECT COUNT(*) FROM workflow_runs",
+        ).fetchone()[0]
+        from super_brain.workflow import WorkflowAuthorizationError
+        with pytest.raises(WorkflowAuthorizationError, match="已停用"):
+            reloaded._service.start_run(
+                workflow_id, expected_version=1, user_confirmed=True,
+            )
+        assert session.core.tasks.store.connection.execute(
+            "SELECT COUNT(*) FROM workflow_runs",
+        ).fetchone()[0] == before
+    finally:
+        assert reloaded.close()
 
 
 def test_workspace_flow_waits_for_v1_approval_and_rejection_cancels_its_child_plan(linked_session):

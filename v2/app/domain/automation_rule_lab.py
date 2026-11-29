@@ -2243,9 +2243,34 @@ class AutomationRuleLabAdapter:
                   and self._json_object(activity.get("payload_json")) != {"source": "local_health_history"}):
                 raise RuntimeError("diagnostic summary did not identify its isolated history source")
         elif state == "skipped":
-            if names[-1] not in {"v2_manual_dispatch_rejected", "claim_rejected_stale_rule",
-                                 "claim_rejected_disabled_skill", "action_gate_rejected",
-                                 "automation_globally_disabled", "rule_disabled", "rule_version_changed"}:
+            recognized_skips = {"v2_manual_dispatch_rejected", "claim_rejected_stale_rule",
+                                "claim_rejected_disabled_skill", "action_gate_rejected",
+                                "automation_globally_disabled", "rule_disabled", "rule_version_changed"}
+            if (pending["definition"]["action"]["type"] == "start_workflow"
+                    and names[-1] == "workflow_target_unavailable"):
+                # V1 may safely reject a linked workflow after the source run has
+                # been claimed (for example, the user disabled workflow.engine
+                # between preview and dispatch). Treat that exact durable outcome
+                # as a verified skip, never as a successful workflow request.
+                event_chain = [
+                    (event.get("previous_state"), event.get("state"), event.get("event_name"))
+                    for event in events
+                ]
+                final_event = events[-1]
+                details = self._json_object(final_event.get("details_json"))
+                if (event_chain != [
+                            (None, "queued", "manual_run_requested"),
+                            ("queued", "claimed", "run_claimed"),
+                            ("claimed", "skipped", "workflow_target_unavailable"),
+                        ]
+                        or details != {"reason": "workflow_or_skill_not_authorized"}
+                        or str(row.get("failure_reason") or "") != "workflow_target_unavailable"
+                        or activity is not None
+                        or not any(item.get("decision") == "claimed"
+                                   and item.get("reason_code") == "priority_and_resource_admitted"
+                                   for item in decisions)):
+                    raise RuntimeError("V1 workflow skill/target rejection facts are inconsistent")
+            elif names[-1] not in recognized_skips:
                 raise RuntimeError("skipped manual run has no recognized V1 rejection event")
             if activity is not None:
                 raise RuntimeError("rejected manual run unexpectedly created an activity")
@@ -2263,13 +2288,29 @@ class AutomationRuleLabAdapter:
             raise RuntimeError(f"manual run is not in a verifiable terminal state: {state}")
         claimed_decisions = any(item.get("decision") == "claimed" for item in decisions)
         after = self._capture_manual_facts(pending["rule_id"])
-        if not self._external_counts_match_request(
+        external_counts_match = self._external_counts_match_request(
             pending["before"]["external_counts"], after["external_counts"],
             allow_claim=claimed_decisions,
             workflow_steps=(len(pending.get("before", {}).get("workflow_binding", {}).get("definition", {}).get("steps", []))
                             if pending["definition"]["action"]["type"] == "start_workflow" and state == "completed" else 0),
             workflow_created=bool(pending["definition"]["action"]["type"] == "start_workflow" and state == "completed"),
-        ):
+        )
+        if (not external_counts_match and state == "skipped"
+                and pending["definition"]["action"]["type"] == "start_workflow"
+                and names[-1] == "workflow_target_unavailable"
+                and self._verify_concurrent_workflow_skill_disable_audit(pending, after)):
+            # The skill disable is an independent, audited permission change
+            # that can race with the already-claimed automation occurrence.
+            # Account for exactly that one verified audit row while keeping
+            # every other business table under the normal zero-side-effect
+            # contract.
+            adjusted_counts = dict(after["external_counts"])
+            adjusted_counts["permission_audit"] -= 1
+            external_counts_match = self._external_counts_match_request(
+                pending["before"]["external_counts"], adjusted_counts,
+                allow_claim=claimed_decisions,
+            )
+        if not external_counts_match:
             before_counts = pending["before"]["external_counts"]
             after_counts = after["external_counts"]
             changed = {key: [before_counts.get(key, 0), after_counts.get(key, 0)]
@@ -2283,6 +2324,33 @@ class AutomationRuleLabAdapter:
             pending["before"]["counts"]["automation_activities"] + (1 if state == "completed" else 0)
         ):
             raise RuntimeError("automation activity count does not match verified terminal state")
+
+    def _verify_concurrent_workflow_skill_disable_audit(
+        self, pending: dict[str, Any], after: dict[str, Any],
+    ) -> bool:
+        before_count = int(pending["before"]["external_counts"].get("permission_audit", -1))
+        after_count = int(after["external_counts"].get("permission_audit", -1))
+        if before_count < 0 or after_count != before_count + 1:
+            return False
+        with self._readonly_connection() as connection:
+            connection.execute("BEGIN")
+            rows = connection.execute(
+                "SELECT task_id,skill_id,permission,target_id,action,decision,details_json "
+                "FROM permission_audit ORDER BY rowid LIMIT 2 OFFSET ?", (before_count,),
+            ).fetchall()
+            if len(rows) != 1:
+                return False
+            row = dict(rows[0])
+            details = self._json_object(row.get("details_json"))
+            return (
+                row.get("task_id") is None
+                and row.get("skill_id") == "workflow.engine"
+                and row.get("permission") == "skill.enable"
+                and row.get("target_id") is None
+                and row.get("action") == "skill_state_changed"
+                and row.get("decision") == "disabled"
+                and details == {"enabled": False, "previous_enabled": True}
+            )
 
     def _verify_linked_workflow_snapshot(self, pending: dict[str, Any], automation_run_id: str,
                                          activity: dict[str, Any], run: dict[str, Any]) -> None:

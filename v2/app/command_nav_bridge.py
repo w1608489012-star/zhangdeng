@@ -15,6 +15,7 @@ if TYPE_CHECKING:
 class CommandNavigationBridge(QObject):
     changed = Signal()
     featureNavigationRequested = Signal(str, str, str)
+    targetNavigationRequested = Signal(str, str, str, str)
 
     # Reviewed page routes only. These IDs locate a page; they never call a
     # business service or consume execution permission.
@@ -189,6 +190,23 @@ class CommandNavigationBridge(QObject):
             self._restore_focus = True
             self.changed.emit()
             return
+        if selected is not None and getattr(selected, "target_type", None) in {
+            "application", "directory", "workflow",
+        }:
+            latest, error = self.navigator.validate_dynamic_target(selected)
+            if latest is None:
+                self._status_override = str(error)
+                self.changed.emit()
+                return
+            route = {
+                "application": "workspace",
+                "directory": "files",
+                "workflow": "workflow-center",
+            }[str(latest.target_type)]
+            self.targetNavigationRequested.emit(
+                route, str(latest.target_id), str(latest.target_type), str(latest.name),
+            )
+            return
         if selected is not None and not selected.is_workspace:
             route = self._PAGE_ROUTES.get(selected.command_id)
             if route is None:
@@ -241,6 +259,24 @@ class CommandNavigationBridge(QObject):
         self._palette_open = False
         self._restore_focus = bool(not succeeded)
         self._return_available = bool(succeeded)
+        self._blocked_navigation_action = ""
+        self.changed.emit()
+
+    @Slot(bool, bool, str)
+    def completeTargetNavigation(self, opened: bool, located: bool, label: str) -> None:
+        safe_label = str(label or "已登记对象")[:96]
+        self._status_override = (
+            f"已打开“{safe_label}”详情；对象选择经过页面内再次核验。"
+            "本次只导航，没有启动、打开文件或执行工作流。"
+            if opened and located else
+            f"已打开“{safe_label}”所属页面，但对象已失效或当前不可用；"
+            "未执行任何操作，请在页面查看状态。"
+            if opened else
+            f"“{safe_label}”的导航被现有离页守卫阻止；当前页面与草稿保持不变。"
+        )
+        self._return_available = bool(opened)
+        self._palette_open = False if opened else self._palette_open
+        self._restore_focus = not opened
         self._blocked_navigation_action = ""
         self.changed.emit()
 

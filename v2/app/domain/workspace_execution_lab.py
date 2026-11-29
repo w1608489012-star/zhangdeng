@@ -175,6 +175,68 @@ class WorkspaceExecutionLabAdapter:
         return bool(self.fixture and self.fixture.get("target_id") and len(editor.saved.items) == 1)
 
     @property
+    def cancellation_requested(self) -> bool:
+        """Read the V1 run flag; never infer cancellation from a click alone."""
+        request = self._request
+        if request is None:
+            return False
+        try:
+            row = self.workspace_core.tasks.store.workspace_run(str(request.run_id))
+            return bool(row is not None and row["state"] == "running"
+                        and row["cancellation_requested"])
+        except Exception:
+            return False
+
+    @property
+    def can_cancel_remaining(self) -> bool:
+        self._assert_owner()
+        request = self._request
+        worker = self._worker
+        if (not self.enabled or self._state != "running" or request is None
+                or worker is None or not worker.is_alive() or self.cancellation_requested):
+            return False
+        try:
+            run = self.workspace_core.tasks.store.workspace_run(str(request.run_id))
+            task = self.workspace_core.tasks.store.get_task(str(request.task_id))
+            return bool(run is not None and task is not None
+                        and str(run["run_id"]) == str(request.run_id)
+                        and str(run["workspace_id"]) == str(request.workspace_id)
+                        and int(run["workspace_version"]) == int(request.workspace_version)
+                        and run["state"] == "running" and task["status"] == "running"
+                        and not bool(run["cancellation_requested"]))
+        except Exception:
+            return False
+
+    def cancel_remaining(self) -> bool:
+        """Ask V1 to stop future workspace items; never terminate started apps."""
+        self._assert_owner()
+        if not self.can_cancel_remaining:
+            self._status = "当前没有可取消的后续目标；没有重复提交取消请求。"
+            return False
+        request = self._request
+        try:
+            self.plan.workspace_service.cancel(str(request.run_id))
+            run = self.workspace_core.tasks.store.workspace_run(str(request.run_id))
+            task = self.workspace_core.tasks.store.get_task(str(request.task_id))
+            if (run is None or task is None or str(run["run_id"]) != str(request.run_id)
+                    or str(run["workspace_id"]) != str(request.workspace_id)
+                    or int(run["workspace_version"]) != int(request.workspace_version)):
+                raise RuntimeError("run_identity_mismatch")
+            if bool(run["cancellation_requested"]) and str(run["state"]) == "running":
+                self._status = (
+                    "V1 已记录取消后续目标请求；当前已提交的外部操作不会回滚或被终止，"
+                    "正在等待逐项结果回读。"
+                )
+                return True
+            if str(run["state"]) in {"cancelled", "partial_failure", "completed", "failed"}:
+                self._status = "执行已在取消请求前结束；请刷新并核对逐项结果。"
+                return False
+            raise RuntimeError("cancellation_not_verified")
+        except Exception:
+            self._status = "取消请求或其数据库事实无法确认；执行仍受保护，请等待只读回读。"
+            return False
+
+    @property
     def navigation_blocked(self) -> bool:
         return bool(self.enabled and (
             self._state in {"starting", "running", "unknown"}
@@ -1225,12 +1287,19 @@ class WorkspaceExecutionLabAdapter:
             code = wintypes.DWORD()
             if not get_exit_code(handle, ctypes.byref(code)):
                 return None
+            if int(code.value) != _STILL_ACTIVE:
+                return {"active": False, "image_path": None}
             buffer = ctypes.create_unicode_buffer(32768)
             length = wintypes.DWORD(len(buffer))
             if not query_image(handle, 0, buffer, ctypes.byref(length)):
+                # The process may have exited after the first status read.
+                # Confirm that fact before treating the missing image as benign.
+                final_code = wintypes.DWORD()
+                if (get_exit_code(handle, ctypes.byref(final_code))
+                        and int(final_code.value) != _STILL_ACTIVE):
+                    return {"active": False, "image_path": None}
                 return None
-            return {"active": int(code.value) == _STILL_ACTIVE,
-                    "image_path": buffer.value}
+            return {"active": True, "image_path": buffer.value}
         finally:
             close_handle(handle)
 

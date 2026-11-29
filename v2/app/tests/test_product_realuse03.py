@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import threading
 import time
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -232,6 +233,83 @@ def test_v1_workspace_service_launches_two_targets_sequentially_and_reads_each_i
         h.close()
 
 
+def test_running_workspace_can_cancel_only_unstarted_targets_and_read_back_partial_facts(tmp_path):
+    h = Harness(tmp_path)
+    entered_first_launch = threading.Event()
+    allow_first_launch_to_return = threading.Event()
+    from super_brain.launcher import WindowsApplicationLauncher
+
+    class PausingFirstLaunch:
+        def __init__(self):
+            self.delegate = WindowsApplicationLauncher(observation_milliseconds=250)
+            self.calls = 0
+
+        def launch(self, authorization):
+            self.calls += 1
+            outcome = self.delegate.launch(authorization)
+            if self.calls == 1:
+                entered_first_launch.set()
+                if not allow_first_launch_to_return.wait(30):
+                    raise TimeoutError("first synthetic process launch gate timed out")
+            return outcome
+
+    try:
+        h.execution._launcher_factory = PausingFirstLaunch
+        ids = [h.register_add(path) for path in (h.paths[0], h.paths[2])]
+        h.save()
+        for path in (h.paths[0], h.paths[2]):
+            h.authorize(path)
+        assert h.execution.prepare_preview(), h.execution.status
+        token = h.execution.issue_confirmation()
+        assert token and h.execution.confirm_and_start(token)
+        assert entered_first_launch.wait(30), "first isolated application was not launched"
+
+        rows = h.core.tasks.store.workspace_runs(h.fixture["workspace_id"], 10)
+        assert len(rows) == 1 and rows[0]["state"] == "running"
+        run_id = str(rows[0]["run_id"])
+        before = h.core.tasks.store.workspace_run_items(run_id)
+        assert [str(row["state"]) for row in before] == ["running", "ready"]
+        assert h.execution.can_cancel_remaining
+        assert h.execution_bridge.cancelRemaining(), h.execution.status
+        assert h.execution.cancellation_requested
+        assert not h.execution_bridge.cancelRemaining()
+
+        # The first process has already been created. Cancellation only gates
+        # V1's next-item loop and never terminates that process.
+        allow_first_launch_to_return.set()
+        h.wait_run()
+        assert h.execution.state == "cancelled", h.execution.status
+        result = h.execution.result
+        assert result["state"] == "cancelled"
+        assert [item["target_id"] for item in result["item_results"]] == ids
+        assert result["item_results"][0]["state"] == "completed"
+        assert result["item_results"][0]["process_created"] is True
+        assert result["item_results"][1]["state"] == "not_attempted"
+        assert result["item_results"][1]["process_created"] is False
+
+        reader = type(h.core.tasks.store)(h.core.isolated_database_path)
+        try:
+            persisted_run = reader.workspace_run(run_id)
+            persisted_items = reader.workspace_run_items(run_id)
+            task = reader.get_task(str(persisted_run["task_id"]))
+            events = reader.task_events(str(persisted_run["task_id"]))
+            summary = json.loads(str(persisted_run["summary_json"]))
+            assert persisted_run["state"] == "cancelled"
+            assert bool(persisted_run["cancellation_requested"])
+            assert summary["cancelled"] is True
+            assert [int(row["target_id"]) for row in persisted_items] == ids
+            assert [str(row["state"]) for row in persisted_items] == ["completed", "not_attempted"]
+            assert persisted_items[0]["process_confirmed_running"] == 1
+            assert persisted_items[1]["child_task_id"] is None
+            assert task["status"] == "cancelled"
+            assert any(event["event_name"] == "workspace_run_cancelled" for event in events)
+        finally:
+            reader.close()
+    finally:
+        allow_first_launch_to_return.set()
+        h.close()
+
+
 def test_v1_multi_target_response_loss_stays_unknown_until_readonly_recovery(tmp_path):
     h = Harness(tmp_path)
     original_execute = h.execution.plan.workspace_service.execute_launch_request
@@ -404,5 +482,91 @@ def test_multiple_target_controls_and_per_item_result_are_wired_without_paths_in
     assert "moveDraftTarget" in qml and "removeDraftTarget" in qml
     assert "executionLab.itemResults" in qml
     assert "modelData.target_path" not in qml
+    assert 'objectName: "workspaceAssociationsCard"' in qml
+    assert "clipboardReader.readText" not in qml and "clipboardReader.clearClipboard" not in qml
     bridge = (APP_ROOT / "workspace_execution_bridge.py").read_text(encoding="utf-8")
     assert "itemResults" in bridge
+
+
+def test_workspace_associations_persist_as_references_and_never_touch_clipboard(tmp_path):
+    from types import SimpleNamespace
+
+    from domain.favorites import FavoritesBridge, FavoritesStore
+    from domain.workspace_associations import WorkspaceAssociationBridge
+    from super_brain.quick_commands import QuickCommand, QuickCommandService
+
+    h = Harness(tmp_path)
+    root = tmp_path / "preferences"
+    root.mkdir()
+    favorite_store = FavoritesStore(root)
+    clip = SimpleNamespace(operationOptions=[
+        {"id": "normalize_newlines", "label": "统一换行为 LF"},
+        {"id": "trim", "label": "清理首尾空白"},
+    ])
+    clipboard_reads = []
+    clip.readText = lambda: clipboard_reads.append("read")
+    try:
+        original = h.core.editor.repository.create_workspace("关联测试空间", "合成关联")
+        assert h.core.editor.select_workspace(original.workspace_id)
+        assert favorite_store.save([{
+            "kind": "workspace", "target_id": original.workspace_id, "label": "关联测试空间",
+        }]).success
+        favorites = FavoritesBridge(favorite_store, h.core)
+        class SyntheticCommands:
+            def commands(self):
+                return (QuickCommand(
+                    command_id="workspace:association-test",
+                    name="关联测试空间",
+                    purpose="定位已保存工作空间",
+                    module="工作空间",
+                    aliases=("合成工作空间",),
+                    action="workspace",
+                    target_type="workspace",
+                    target_id=original.workspace_id,
+                    enabled=True,
+                ),)
+
+        commands = QuickCommandService(h.core.tasks, providers=(SyntheticCommands(),))
+        navigator = SimpleNamespace(commands=commands)
+        bridge = WorkspaceAssociationBridge(h.core, favorites, clip, navigator)
+        h.core.set_workspace_associations(bridge)
+
+        assert bridge.associateFavorite("workspace", original.workspace_id), bridge.status
+        assert bridge.associateClipboardPreset(
+            "合成格式整理", "synthetic-format-v1", ["normalize_newlines", "trim"],
+        ), bridge.status
+        shortcut = next(row for row in bridge.shortcutOptions if row["available"])
+        assert bridge.associateShortcut(shortcut["command_id"]), bridge.status
+        saved, status = bridge.store.load(original.workspace_id)
+        assert status == "loaded"
+        assert saved["favorites"] == [{"kind": "workspace", "target_id": original.workspace_id}]
+        assert saved["clipboard_presets"][0]["operations"] == ["normalize_newlines", "trim"]
+        assert saved["shortcuts"] == [{"command_id": shortcut["command_id"]}]
+        assert "synthetic clipboard body" not in repr(saved)
+        assert clipboard_reads == []
+
+        reopened = WorkspaceAssociationBridge(h.core, favorites, clip, navigator)
+        assert len(reopened.associations) == 3
+        assert h.core.copySelectedWorkspace("关联测试副本")
+        copied_id = h.core.selectedId
+        copied, copied_status = bridge.store.load(copied_id)
+        assert copied_status == "loaded" and copied == saved
+        assert h.core.editor.select_workspace(original.workspace_id)
+
+        assert favorite_store.save([]).success
+        bridge.refresh()
+        favorite_row = next(row for row in bridge.associations if row["kind"] == "favorite")
+        assert favorite_row["available"] is False
+        assert bridge.disassociateFavorite("workspace", original.workspace_id)
+        after, after_status = bridge.store.load(original.workspace_id)
+        assert after_status == "loaded" and after["favorites"] == []
+        assert h.core.tasks.store.connection.execute(
+            "SELECT COUNT(*) FROM workspace_items WHERE workspace_id = ?", (original.workspace_id,),
+        ).fetchone()[0] == 0
+        assert h.core.editor.select_workspace(copied_id)
+        assert h.core.deleteSelectedWorkspace()
+        _deleted_associations, deleted_status = bridge.store.load(copied_id)
+        assert deleted_status == "missing"
+        assert clipboard_reads == []
+    finally:
+        h.close()

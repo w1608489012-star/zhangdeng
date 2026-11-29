@@ -272,6 +272,23 @@ class FileSearchBridge(QObject):
         self.changed.emit()
         return result
 
+    @Slot(str, result=bool)
+    def selectRegisteredDirectoryByV1Id(self, target_id: str) -> bool:
+        """Resolve a catalog ID afresh, then delegate identity and grant checks."""
+        if self.adapter is None or self.adapter.directory_registry is None:
+            return False
+        try:
+            numeric_id = int(str(target_id))
+            matches = [row for row in self.adapter.directory_registry.records()
+                       if row.get("v1_directory_id") == numeric_id]
+            if len(matches) != 1:
+                return False
+            result = bool(self.adapter.select_registered_directory(str(matches[0]["key"])))
+        except (TypeError, ValueError, OSError, RuntimeError):
+            result = False
+        self.changed.emit()
+        return result
+
     @Slot(str, bool)
     def toggleResultSelection(self, selection_key: str, selected: bool) -> None:
         if self.adapter is not None:

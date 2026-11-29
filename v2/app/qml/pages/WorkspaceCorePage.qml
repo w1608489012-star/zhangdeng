@@ -18,6 +18,14 @@ Item {
              processActive: false, processId: 0, itemResults: [], resultSummary: "", closePrompt: "" })
     property var windowLab: (typeof windowSwitchLab !== "undefined" && windowSwitchLab !== null)
         ? windowSwitchLab : ({ liveMode: false, workspaceRows: [], status: "", refreshWorkspaceRuntime: function() {} })
+    property var associationBridge: (typeof workspaceAssociations !== "undefined" && workspaceAssociations !== null)
+        ? workspaceAssociations : ({ enabled: false, status: "当前模式未接入工作空间关联保存。",
+             associations: [], favoriteOptions: [], shortcutOptions: [],
+             associateFavorite: function() { return false }, disassociateFavorite: function() { return false },
+             associateClipboardPreset: function() { return false }, removeClipboardPreset: function() { return false },
+             associateShortcut: function() { return false }, removeShortcut: function() { return false } })
+    property var clipboardBridge: (typeof clipboardReader !== "undefined" && clipboardReader !== null)
+        ? clipboardReader : ({ operationOptions: [] })
 
     function stateLabel(state) {
         switch (state) {
@@ -521,6 +529,157 @@ Item {
                     }
 
                     SectionCard {
+                        objectName: "workspaceAssociationsCard"
+                        Layout.fillWidth: true
+                        title: "关联收藏、剪贴板预设与快捷入口"
+                        subtitle: workspaceCore.selectedId.length > 0
+                            ? "工作空间编号 " + workspaceCore.selectedId.slice(0, 8)
+                                + "；关联仅保存稳定身份，不授予权限或自动执行。"
+                            : "选择已保存的工作空间后管理关联。"
+
+                        StatusNotice {
+                            objectName: "workspaceAssociationsSafetyNotice"
+                            Layout.fillWidth: true
+                            warning: true
+                            text: "剪贴板只保存经审核的转换操作，不读取、写入或清空剪贴板正文。启动工作空间不会执行关联收藏、转换预设或快捷入口。目标失效时会标明并允许解除关联。"
+                        }
+
+                        StatusNotice {
+                            objectName: "workspaceAssociationsStatus"
+                            Layout.fillWidth: true
+                            warning: root.associationBridge.status.indexOf("失败") >= 0
+                                || root.associationBridge.status.indexOf("未知") >= 0
+                            text: root.associationBridge.status
+                        }
+
+                        Repeater {
+                            objectName: "workspaceAssociationRows"
+                            model: root.associationBridge.associations
+                            delegate: RowLayout {
+                                required property var modelData
+                                Layout.fillWidth: true
+                                Label {
+                                    objectName: "workspaceAssociationLabel_" + modelData.identity
+                                    Layout.fillWidth: true
+                                    text: (modelData.kind === "favorite" ? "收藏 · "
+                                        : modelData.kind === "clipboard_preset" ? "剪贴板预设 · "
+                                        : "快捷入口 · ") + modelData.label
+                                        + (modelData.available ? "" : "（当前不可用）")
+                                    color: modelData.available
+                                        ? Theme.Palette.textBody : Theme.Palette.warningStatus
+                                    font.pixelSize: 11
+                                    wrapMode: Text.Wrap
+                                }
+                                Button {
+                                    objectName: "removeWorkspaceAssociation_" + modelData.kind
+                                        + "_" + modelData.reference_id
+                                    text: "解除关联"
+                                    enabled: root.associationBridge.enabled
+                                        && workspaceCore.selectedId.length > 0
+                                    onClicked: {
+                                        if (modelData.kind === "favorite")
+                                            root.associationBridge.disassociateFavorite(
+                                                modelData.reference_kind, modelData.reference_id)
+                                        else if (modelData.kind === "clipboard_preset")
+                                            root.associationBridge.removeClipboardPreset(modelData.reference_id)
+                                        else
+                                            root.associationBridge.removeShortcut(modelData.reference_id)
+                                    }
+                                }
+                            }
+                        }
+
+                        Label {
+                            visible: root.associationBridge.associations.length === 0
+                            text: "当前工作空间没有关联对象。"
+                            color: Theme.Palette.textMuted
+                            font.pixelSize: 11
+                        }
+
+                        Label { text: "关联现有收藏"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            ComboBox {
+                                id: workspaceFavoriteChoice
+                                objectName: "workspaceFavoriteChoice"
+                                Layout.fillWidth: true
+                                model: root.associationBridge.favoriteOptions
+                                textRole: "label"
+                                enabled: root.associationBridge.enabled && workspaceCore.selectedEnabled
+                            }
+                            Button {
+                                objectName: "addWorkspaceFavoriteAssociation"
+                                text: "关联收藏"
+                                enabled: workspaceFavoriteChoice.currentIndex >= 0
+                                    && root.associationBridge.enabled && workspaceCore.selectedEnabled
+                                onClicked: {
+                                    const item = root.associationBridge.favoriteOptions[workspaceFavoriteChoice.currentIndex]
+                                    if (item)
+                                        root.associationBridge.associateFavorite(item.kind, item.target_id)
+                                }
+                            }
+                        }
+
+                        Label { text: "保存剪贴板转换预设（不含正文）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                        TextField {
+                            id: workspacePresetName
+                            objectName: "workspaceClipboardPresetName"
+                            Layout.fillWidth: true
+                            placeholderText: "预设名称"
+                            enabled: root.associationBridge.enabled && workspaceCore.selectedEnabled
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            ComboBox {
+                                id: workspacePresetOperation
+                                objectName: "workspaceClipboardPresetOperation"
+                                Layout.fillWidth: true
+                                model: root.clipboardBridge.operationOptions
+                                textRole: "label"
+                                valueRole: "id"
+                                enabled: root.associationBridge.enabled && workspaceCore.selectedEnabled
+                            }
+                            Button {
+                                objectName: "addWorkspaceClipboardPreset"
+                                text: "保存预设关联"
+                                enabled: workspacePresetName.text.trim().length > 0
+                                    && workspacePresetOperation.currentIndex >= 0
+                                    && root.associationBridge.enabled && workspaceCore.selectedEnabled
+                                onClicked: {
+                                    const operation = workspacePresetOperation.currentValue
+                                    if (operation && root.associationBridge.associateClipboardPreset(
+                                            workspacePresetName.text, "", [operation]))
+                                        workspacePresetName.clear()
+                                }
+                            }
+                        }
+
+                        Label { text: "关联快捷入口"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            ComboBox {
+                                id: workspaceShortcutChoice
+                                objectName: "workspaceShortcutChoice"
+                                Layout.fillWidth: true
+                                model: root.associationBridge.shortcutOptions
+                                textRole: "label"
+                                enabled: root.associationBridge.enabled && workspaceCore.selectedEnabled
+                            }
+                            Button {
+                                objectName: "addWorkspaceShortcutAssociation"
+                                text: "关联入口"
+                                enabled: workspaceShortcutChoice.currentIndex >= 0
+                                    && root.associationBridge.enabled && workspaceCore.selectedEnabled
+                                onClicked: {
+                                    const item = root.associationBridge.shortcutOptions[workspaceShortcutChoice.currentIndex]
+                                    if (item)
+                                        root.associationBridge.associateShortcut(item.command_id)
+                                }
+                            }
+                        }
+                    }
+
+                    SectionCard {
                         objectName: "workspaceRuntimeWindowCard"
                         visible: root.windowLab.liveMode
                         Layout.fillWidth: true
@@ -926,9 +1085,17 @@ Item {
                                 text: "只读核验结果"
                                 onClicked: root.executionLab.recheck()
                             }
+                            Button {
+                                objectName: "cancelWorkspaceExecutionRemaining"
+                                visible: root.executionLab.canCancelRemaining
+                                text: "取消尚未开始的目标"
+                                onClicked: cancelWorkspaceExecutionRemainingDialog.open()
+                            }
                             Label {
                                 objectName: "workspaceExecutionNoRepeatNotice"
-                                text: root.executionLab.state === "running"
+                                text: root.executionLab.cancellationRequested
+                                    ? "V1 已记录取消后续目标请求；正在核验当前项目与剩余项目。"
+                                    : root.executionLab.state === "running"
                                     || root.executionLab.state === "starting"
                                     ? "正在执行；重复启动已锁定。"
                                     : root.executionLab.state === "unknown"
@@ -1423,6 +1590,36 @@ Item {
                 onClicked: {
                     workspaceUserApplication.revokeSelectedTarget()
                     revokeUserApplicationDialog.close()
+                }
+            }
+        }
+    }
+
+    Dialog {
+        id: cancelWorkspaceExecutionRemainingDialog
+        objectName: "cancelWorkspaceExecutionRemainingDialog"
+        modal: true
+        focus: true
+        title: "取消尚未开始的目标？"
+        standardButtons: Dialog.NoButton
+        closePolicy: Popup.CloseOnEscape
+        width: Math.min(root.width - 40, 520)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            objectName: "cancelWorkspaceExecutionRemainingNotice"
+            text: "此操作请求 V1 停止后续尚未开始的目标。已经提交的启动操作不会被撤销，也不会关闭已经打开的应用。页面将等待 SQLite 逐项回读后显示已完成、未执行或需核查的结果。"
+            color: Theme.Palette.textBody
+            wrapMode: Text.Wrap
+        }
+        footer: RowLayout {
+            Item { Layout.fillWidth: true }
+            Button { text: "继续执行"; onClicked: cancelWorkspaceExecutionRemainingDialog.close() }
+            Button {
+                objectName: "confirmCancelWorkspaceExecutionRemaining"
+                text: "确认取消后续目标"
+                onClicked: {
+                    root.executionLab.cancelRemaining()
+                    cancelWorkspaceExecutionRemainingDialog.close()
                 }
             }
         }

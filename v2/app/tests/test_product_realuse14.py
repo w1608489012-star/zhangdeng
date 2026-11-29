@@ -165,6 +165,112 @@ def test_coordination_page_reads_v1_priority_queue_and_controls_device_alerts(tm
         assert page.findChild(QObject, "coordinationQueueSection") is not None
         assert page.findChild(QObject, "coordinationRefreshQueue") is not None
         assert page.findChild(QObject, "coordinationQueueStatus") is not None
+
+        # Check that the real coordinator defers nonessential P2 work on a
+        # confirmed severe-device snapshot, and that the read-only UI exposes
+        # the durable reason instead of collapsing it to a generic status.
+        severe_root = tmp_path / "p2-severe"
+        severe_root.mkdir()
+        severe_store, severe_core, severe_workflows, severe_automation, severe_data = _services(severe_root)
+        severe_adapter = ScenarioInsightLabAdapter(
+            severe_core, data_dir=severe_data, persistent_session=True,
+            workflow_service=severe_workflows, automation_service=severe_automation,
+        )
+        try:
+            severe_coordinator = CoordinationService(severe_store, sample_interval_seconds=10)
+            severe_now = datetime.now(timezone.utc).replace(microsecond=0)
+            severe_store.record_sample(Sample(
+                collected_at=severe_now, monotonic_seconds=11.0, cpu_name="Synthetic CPU",
+                cpu_percent=96.0, cpu_frequency_ghz=0.5, memory_total_bytes=8 * 1024**3,
+                memory_percent=38.0, power_state="plugged_in",
+            ))
+            severe_store.begin_event(AnomalyEvent(severe_now, severe_now, {
+                "rule": "suspected_cpu_throttling", "average_cpu_percent": 96.0,
+                "average_cpu_threshold_percent": 80.0, "minimum_frequency_ghz": 0.5,
+                "frequency_threshold_ghz": 1.0,
+            }))
+            p2_job = severe_coordinator.create_background_diagnostic_summary_job()
+            # A high-resource declaration is allowed by the V1 floor; it is
+            # needed to exercise the documented P2 severe-state deferral rule.
+            severe_store.connection.execute(
+                "UPDATE coordination_jobs SET cpu_load='high' WHERE source_kind='maintenance' AND source_id=?",
+                (p2_job,),
+            )
+            severe_store.connection.commit()
+            deferred = severe_coordinator.claim_maintenance_job(p2_job, "synthetic-p2-owner")
+            assert not deferred.admitted
+            assert deferred.reason_code == "confirmed_severe_device_state"
+            assert deferred.device_state == "severe"
+            p2_row = severe_store.connection.execute(
+                "SELECT state, latest_decision, wait_reason FROM coordination_jobs WHERE source_id=?",
+                (p2_job,),
+            ).fetchone()
+            assert tuple(p2_row) == (
+                "deferred", "deferred_resource", "有效设备证据确认严重异常；非必要高资源后台任务已暂缓。",
+            )
+            p2_decision = severe_store.connection.execute(
+                "SELECT reason_code, details_json FROM coordination_decisions WHERE queue_id=("
+                "SELECT queue_id FROM coordination_jobs WHERE source_id=?) ORDER BY decision_id DESC LIMIT 1",
+                (p2_job,),
+            ).fetchone()
+            assert p2_decision["reason_code"] == "confirmed_severe_device_state"
+            assert json.loads(p2_decision["details_json"])["device_state"] == "severe"
+            assert severe_adapter.refresh_coordination()
+            p2_ui = next(row for row in severe_adapter.coordination_jobs if row["state"] == "deferred")
+            assert p2_ui["waitReason"] == "严重设备异常，任务已暂缓"
+        finally:
+            severe_adapter.close()
+            severe_automation.release_worker_after_shutdown()
+            severe_store.close()
+
+        # Prove max_active is enforced by the V1 claim transaction and is
+        # visible as a durable wait reason, without dispatching either job.
+        limit_root = tmp_path / "active-limit"
+        limit_root.mkdir()
+        limit_store, limit_core, limit_workflows, limit_automation, limit_data = _services(limit_root)
+        limit_adapter = ScenarioInsightLabAdapter(
+            limit_core, data_dir=limit_data, persistent_session=True,
+            workflow_service=limit_workflows, automation_service=limit_automation,
+        )
+        try:
+            limit_coordinator = CoordinationService(limit_store, sample_interval_seconds=10)
+            limit_store.connection.execute(
+                "UPDATE coordination_settings SET max_active=1 WHERE singleton_id=1"
+            )
+            limit_store.connection.commit()
+            first_job = limit_coordinator.create_diagnostic_summary_job()
+            second_job = limit_coordinator.create_diagnostic_summary_job()
+            first_admission = limit_coordinator.claim_maintenance_job(first_job, "synthetic-p0-owner")
+            assert first_admission.admitted
+            second_admission = limit_coordinator.claim_maintenance_job(second_job, "synthetic-p0-owner-2")
+            assert not second_admission.admitted
+            assert second_admission.reason_code == "active_limit_reached"
+            limit_row = limit_store.connection.execute(
+                "SELECT state, latest_decision, wait_reason FROM coordination_jobs WHERE source_id=?",
+                (second_job,),
+            ).fetchone()
+            assert tuple(limit_row) == (
+                "queued", "wait_capacity", "本地任务并发名额已满，等待现有任务结束。",
+            )
+            decision = limit_store.connection.execute(
+                "SELECT reason_code FROM coordination_decisions WHERE queue_id=("
+                "SELECT queue_id FROM coordination_jobs WHERE source_id=?) ORDER BY decision_id DESC LIMIT 1",
+                (second_job,),
+            ).fetchone()
+            assert decision["reason_code"] == "active_limit_reached"
+            assert limit_adapter.refresh_coordination()
+            capacity_ui = next(
+                row for row in limit_adapter.coordination_jobs
+                if row["priority"] == 0 and row["state"] == "queued"
+            )
+            assert capacity_ui["waitReason"] == "达到并发上限"
+            assert limit_store.connection.execute(
+                "SELECT COUNT(*) FROM coordination_jobs WHERE state='running'"
+            ).fetchone()[0] == 0
+        finally:
+            limit_adapter.close()
+            limit_automation.release_worker_after_shutdown()
+            limit_store.close()
     finally:
         if page is not None:
             page.deleteLater()
@@ -799,26 +905,33 @@ def test_scenario_editor_saves_multiple_fixed_conditions_and_restores_them(tmp_p
     class _EventSource(QObject):
         changed = Signal()
 
-    event_source = _EventSource()
-    bridge.bind_event_sources(event_source)
-    event_source.changed.emit()
+    event_sources = (_EventSource(), _EventSource(), _EventSource())
+    bridge.bind_event_sources(*event_sources)
+    assert len(bridge._event_sources) == 3
+    main_source = (APP_ROOT / "main.py").read_text(encoding="utf-8")
+    assert "scenario_insight.bind_event_sources(automation_rules, workflow_center, device_monitor)" in main_source
+    for event_source in event_sources:
+        event_source.changed.emit()
     assert bridge._event_refresh_timer.isSingleShot()
     assert bridge._event_refresh_timer.isActive()
     first_remaining = bridge._event_refresh_timer.remainingTime()
     assert first_remaining > 0
-    event_source.changed.emit()
+    for event_source in event_sources:
+        event_source.changed.emit()
     assert bridge._event_refresh_timer.isActive()
     assert bridge._event_refresh_timer.remainingTime() <= first_remaining
     bridge._event_refresh_timer.stop()
     bridge._refresh_after_business_event()
     assert bridge.snapshot["readable"] is True
     assert bridge._last_event_refresh_at is not None
-    event_source.changed.emit()
+    for event_source in event_sources:
+        event_source.changed.emit()
     assert bridge._event_refresh_timer.isActive()
     assert bridge._event_refresh_timer.remainingTime() >= 4500
     bridge.shutdown()
     assert not bridge._event_refresh_timer.isActive()
-    event_source.changed.emit()
+    for event_source in event_sources:
+        event_source.changed.emit()
     assert not bridge._event_refresh_timer.isActive()
     engine = QQmlEngine()
     qml_warnings = []
@@ -934,6 +1047,13 @@ Window {
             f"scenarioTargetPreview_{route_card['scenarioId']}_0"
         )
         assert route_button is not None and bool(route_button.property("enabled"))
+        explanation_item = find_qml_item(
+            f"scenarioFivePartExplanation_{route_card['scenarioId']}"
+        )
+        assert explanation_item is not None and bool(explanation_item.property("visible"))
+        explanation_text = str(explanation_item.property("text"))
+        for heading in ("结论：", "依据：", "时效：", "限制：", "安全下一步："):
+            assert heading in explanation_text
         navigation = []
         page.navigateTarget.connect(
             lambda route, target_id, target_type, run_id, section:

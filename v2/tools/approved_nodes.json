@@ -1269,7 +1269,9 @@
       "v2/app/tests/test_product_realuse03.py::test_revoking_one_application_invalidates_the_whole_workspace_confirmation",
       "v2/app/tests/test_product_realuse03.py::test_saved_workspace_version_change_invalidates_old_multi_target_token",
       "v2/app/tests/test_product_realuse03.py::test_multiple_target_controls_and_per_item_result_are_wired_without_paths_in_qml",
-      "v2/app/tests/test_product_realuse03.py::test_v1_multi_target_response_loss_stays_unknown_until_readonly_recovery"
+      "v2/app/tests/test_product_realuse03.py::test_v1_multi_target_response_loss_stays_unknown_until_readonly_recovery",
+      "v2/app/tests/test_product_realuse03.py::test_running_workspace_can_cancel_only_unstarted_targets_and_read_back_partial_facts",
+      "v2/app/tests/test_product_realuse03.py::test_workspace_associations_persist_as_references_and_never_touch_clipboard"
     ],
     "product_realuse04": [
       "v2/app/tests/test_product_realuse04.py::test_persistent_mode_requires_isolated_user_app_mode_and_is_exclusive",
@@ -1357,7 +1359,8 @@
       "v2/app/tests/test_product_realuse10.py::test_unreviewed_quick_command_has_no_route_or_business_side_effect",
       "v2/app/tests/test_product_realuse10.py::test_main_wires_persistent_favorites_and_keeps_private_data_boundaries_explicit",
       "v2/app/tests/test_product_realuse10.py::test_quick_control_shortcut_and_coordination_controls_use_existing_preference_service",
-      "v2/app/tests/test_product_realuse10.py::test_settings_searches_nine_categories_and_syncs_real_session_controls"
+      "v2/app/tests/test_product_realuse10.py::test_settings_searches_nine_categories_and_syncs_real_session_controls",
+      "v2/app/tests/test_product_realuse10.py::test_dynamic_command_navigation_rechecks_identity_and_directory_selection_rechecks_grant"
     ],
     "product_realuse11": [
       "v2/app/tests/test_product_realuse11.py::test_persistent_mode_requires_persistent_session_and_all_execution_flags",
@@ -1413,7 +1416,8 @@
       "v2/app/tests/test_product_realuse13.py::test_recurring_schedule_creates_one_bound_workflow_occurrence_and_is_idempotent[daily]",
       "v2/app/tests/test_product_realuse13.py::test_recurring_schedule_creates_one_bound_workflow_occurrence_and_is_idempotent[weekly]",
       "v2/app/tests/test_product_realuse13.py::test_device_event_routes_verified_v1_anomaly_start_and_end[severe_anomaly_started]",
-      "v2/app/tests/test_product_realuse13.py::test_device_event_routes_verified_v1_anomaly_start_and_end[severe_anomaly_ended]"
+      "v2/app/tests/test_product_realuse13.py::test_device_event_routes_verified_v1_anomaly_start_and_end[severe_anomaly_ended]",
+      "v2/app/tests/test_product_realuse13.py::test_disabled_workflow_skill_survives_reassembly_and_blocks_automation_dispatch"
     ],
     "product_realuse14": [
       "v2/app/tests/test_product_realuse14.py::test_scenario_insight_adapter_requires_explicit_persistent_session_and_matching_store",
