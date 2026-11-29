@@ -14,19 +14,17 @@
 
 ## 启动原生 QML 样板
 
-用已经核验的 Python 3.12.4、PySide6 6.8.3 环境，在 PowerShell 中运行：
+先激活已经核验的 Python 3.12.4、PySide6 6.8.3 隔离环境，再在 PowerShell 中运行：
 
 ```powershell
 & .\v2\design-research\v015\native-qml\launch_visible.ps1 `
-  -Python 'D:\codex\skill-core01-validation01-env01\venv\Scripts\python.exe' `
-  -WindowSize 1366x768 -Theme sky -Density standard
+  -Python python -WindowSize 1366x768 -Theme sky -Density standard
 ```
 
 支持 `900x650`、`1366x768` 和 `1920x1080`，主题可选 `sky` 或 `night`，密度可选 `standard` 或 `compact`。启动器只核对所选解释器的 Python 与 PySide6 版本，然后打开此独立样板。可绕过 PowerShell 启动器直接调用：
 
 ```powershell
-& 'D:\codex\skill-core01-validation01-env01\venv\Scripts\python.exe' -B `
-  .\v2\design-research\v015\native-qml\run_v015_native.py `
+python -B .\v2\design-research\v015\native-qml\run_v015_native.py `
   --visible --width 1366 --height 768 --theme sky --density standard
 ```
 
