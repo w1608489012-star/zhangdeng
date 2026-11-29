@@ -31,12 +31,11 @@ from personal_skill_bridge import PersonalSkillBridge
 from workspace_core_bridge import create_isolated_bridge
 
 QML_SOURCE_SHA256 = {
-    # Updated after reviewing the Batch02 custom workflow editor additions;
-    # the other four reviewed UI blobs match.
-    "v2/app/qml/pages/PersonalSkillsPage.qml": "ffb958209045ce0e9073840e0deec96e3860e57d419717c724372975f1d4f46d",
-    "v2/app/qml/components/SectionCard.qml": "195210ce1d7f945f6460ab9fe24e19c813e816343bd3d9a52172a01023ab9bce",
-    "v2/app/qml/components/StatusNotice.qml": "fffb7fd6df92b0b9cf58125aedffeaace7325feede78302da46b6fa59ad936e9",
-    "v2/app/qml/theme/Palette.qml": "d6c2a44e362e6011517263ae5c61042a6138231d887694b5a3e13143ecf4c916",
+    # Exact formal UI source identities reviewed for the Batch04 component integration.
+    "v2/app/qml/pages/PersonalSkillsPage.qml": "c757f26dacde43eeaa71c1d0dc17d33519f4a1fc49e1d2219f65c5d733de8479",
+    "v2/app/qml/components/SectionCard.qml": "a14c0e4ae6b2830012cabe23fe0a24bd12c3c1376c9f80146cda36e66dbc3dfb",
+    "v2/app/qml/components/StatusNotice.qml": "c4d4216b9f3785335960e7ce6e5647321ae8115059cdf6d9567e033eeab9499f",
+    "v2/app/qml/theme/Palette.qml": "10beed1899273ba4441ad47fa52f04c9ddf477cb1e5aa744194ded203afca2d8",
     "v2/app/qml/theme/qmldir": "3a335594340ee0692947946d7c802146fef98807a328df70dba555a897ead807",
 }
 

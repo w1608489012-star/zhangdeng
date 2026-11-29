@@ -6,142 +6,177 @@ import "../theme" as Theme
 Rectangle {
     id: root
     property string currentPage: "home"
-    property string modeLabel: "演示数据"
-    property string modeNotice: "内存中的合成示例"
+    property string modeLabel: "本地产品会话"
+    property string modeNotice: "本机数据与操作状态按当前服务核验。"
     signal navigate(string route)
-    function directoryRoute(route) {
-        return ["personal-knowledge", "personal-skills", "automation", "workflow-center",
-            "coordination", "quick-control", "skills-catalog", "clipboard", "favorites"].indexOf(route) >= 0
+
+    function sectionForPage(page) {
+        if (page === "home") return "home"
+        if (page === "workspace") return "workspace"
+        if (page === "files") return "files"
+        if (page === "automation" || page === "workflow-center") return "automation"
+        if (page === "personal-knowledge" || page === "personal-skills"
+                || page === "skills-catalog" || page === "clipboard") return "knowledge"
+        if (page === "all" || page === "device" || page === "apps"
+                || page === "running-windows" || page === "coordination"
+                || page === "quick-control" || page === "favorites") return "all"
+        return ""
     }
-    color: Theme.Palette.surface
-    border.color: Theme.Palette.borderSoft
-    border.width: 1
+
+    color: Theme.Palette.railSurface
+    border.width: 0
 
     ListModel {
         id: navItems
-        ListElement { route: "home"; label: "⌂  工作台" }
-        ListElement { route: "device"; label: "▣  设备监测" }
-        ListElement { route: "workspace"; label: "▤  工作空间" }
-        ListElement { route: "files"; label: "▦  文件工具" }
-        ListElement { route: "apps"; label: "◇  应用与权限" }
-        ListElement { route: "settings"; label: "⚙  设置与状态" }
+        ListElement { route: "home"; section: "home"; label: "工作台"; iconName: "home" }
+        ListElement { route: "workspace"; section: "workspace"; label: "工作空间"; iconName: "workspace" }
+        ListElement { route: "files"; section: "files"; label: "文件"; iconName: "files" }
+        ListElement { route: "automation"; section: "automation"; label: "自动化"; iconName: "automation" }
+        ListElement { route: "personal-skills"; section: "knowledge"; label: "资料与技能"; iconName: "knowledge" }
+        ListElement { route: "all"; section: "all"; label: "全部工具"; iconName: "all" }
     }
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 17
-        spacing: 8
+        anchors.leftMargin: Theme.Palette.sidebarMargin
+        anchors.rightMargin: Theme.Palette.sidebarMargin
+        anchors.topMargin: Theme.Palette.sidebarMargin
+        anchors.bottomMargin: Theme.Palette.sidebarMargin
+        spacing: Theme.Palette.sidebarGap
 
         RowLayout {
             Layout.fillWidth: true
-            spacing: 11
-            Rectangle {
-                Layout.preferredWidth: 38
-                Layout.preferredHeight: 38
-                radius: 11
-                color: Theme.Palette.accent
-                Label {
-                    anchors.centerIn: parent
-                    text: "灯"
-                    color: "white"
-                    font.pixelSize: 19
-                    font.weight: Font.Bold
-                }
-            }
+            Layout.leftMargin: 4
+            Layout.bottomMargin: 14
+            spacing: 10
+            ZDLampMark { Layout.preferredWidth: 30; Layout.preferredHeight: 30 }
             ColumnLayout {
                 spacing: 1
-                Label { text: "掌灯"; color: Theme.Palette.textPrimary; font.pixelSize: 19; font.weight: Font.Bold }
-                Label { text: "本机工作台"; color: Theme.Palette.textMuted; font.pixelSize: 11 }
+                Label {
+                    text: "掌灯"
+                    color: Theme.Palette.textPrimary
+                    font.family: Theme.Palette.fontFamily
+                    font.pixelSize: 19
+                    font.weight: Font.DemiBold
+                }
+                Label {
+                    text: "本机工作台"
+                    color: Theme.Palette.textMuted
+                    font.family: Theme.Palette.fontFamily
+                    font.pixelSize: 11
+                }
             }
-        }
-
-        Label {
-            text: "工作台"
-            color: Theme.Palette.textFaint
-            font.pixelSize: 10
-            font.weight: Font.DemiBold
-            Layout.topMargin: 18
-            Layout.leftMargin: 8
         }
 
         Repeater {
             model: navItems
-            delegate: Button {
+            delegate: ZDButton {
                 id: navButton
                 required property string route
+                required property string section
                 required property string label
+                required property string iconName
                 objectName: "nav_" + route
                 Layout.fillWidth: true
-                Layout.preferredHeight: 39
+                Layout.preferredHeight: Theme.Palette.navHeight
+                tone: "quiet"
                 text: label
-                highlighted: (root.currentPage === "running-windows" ? "apps"
-                    : (root.directoryRoute(root.currentPage) ? "all" : root.currentPage)) === route
-                leftPadding: 12
+                accessibleLabel: label
+                leftPadding: 10
                 rightPadding: 10
-                font.pixelSize: 13
-                contentItem: Label {
-                    text: navButton.text
-                    color: navButton.highlighted ? Theme.Palette.accentText : Theme.Palette.textSecondary
-                    font: navButton.font
-                    verticalAlignment: Text.AlignVCenter
-                    elide: Text.ElideRight
+                contentItem: RowLayout {
+                    spacing: 11
+                    ZDIcon {
+                        Layout.preferredWidth: 19
+                        Layout.preferredHeight: 19
+                        name: navButton.iconName
+                        ink: root.sectionForPage(root.currentPage) === navButton.section
+                            ? Theme.Palette.accent : Theme.Palette.textIcon
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        text: navButton.text
+                        color: root.sectionForPage(root.currentPage) === navButton.section
+                            ? Theme.Palette.textPrimary : Theme.Palette.textSecondary
+                        font.family: Theme.Palette.fontFamily
+                        font.pixelSize: Theme.Palette.fontBody
+                        font.weight: root.sectionForPage(root.currentPage) === navButton.section
+                            ? Font.DemiBold : Font.Medium
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                    }
                 }
                 background: Rectangle {
-                    radius: 8
-                    color: navButton.highlighted ? Theme.Palette.surfaceAccent : (navButton.hovered ? Theme.Palette.surfaceHover : "transparent")
+                    radius: Theme.Palette.controlRadius
+                    color: root.sectionForPage(root.currentPage) === navButton.section
+                        ? Theme.Palette.surfaceAccentSoft
+                        : (navButton.hovered ? Theme.Palette.surfaceHover : "transparent")
                     border.width: navButton.activeFocus ? 2 : 0
                     border.color: Theme.Palette.focus
+                    Rectangle {
+                        visible: root.sectionForPage(root.currentPage) === navButton.section
+                        width: 3
+                        radius: 2
+                        color: Theme.Palette.accent
+                        anchors.left: parent.left
+                        anchors.leftMargin: 2
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        anchors.margins: 7
+                    }
                 }
                 onClicked: root.navigate(route)
             }
         }
 
-        Label {
-            text: "更多功能"
-            color: Theme.Palette.textFaint
-            font.pixelSize: 10
-            font.weight: Font.DemiBold
-            Layout.topMargin: 14
-            Layout.leftMargin: 8
-        }
-        Button {
-            objectName: "nav_all"
+        Item { Layout.fillHeight: true }
+        Rectangle { Layout.fillWidth: true; height: 1; color: Theme.Palette.divider }
+        ZDButton {
+            objectName: "nav_settings"
             Layout.fillWidth: true
-            Layout.preferredHeight: 39
-            text: "▧  全部功能"
-            highlighted: root.currentPage === "all" || root.directoryRoute(root.currentPage)
-            leftPadding: 12
-            contentItem: Label {
-                text: parent.text
-                color: parent.highlighted ? Theme.Palette.accentText : Theme.Palette.textSecondary
-                font.pixelSize: 13
-                verticalAlignment: Text.AlignVCenter
+            Layout.preferredHeight: Theme.Palette.navHeight
+            tone: "quiet"
+            text: "设置"
+            accessibleLabel: "设置与状态"
+            contentItem: RowLayout {
+                spacing: 11
+                ZDIcon { Layout.preferredWidth: 19; Layout.preferredHeight: 19; name: "settings"; ink: Theme.Palette.textIcon }
+                Label {
+                    Layout.fillWidth: true
+                    text: "设置"
+                    color: root.currentPage === "settings" ? Theme.Palette.textPrimary : Theme.Palette.textSecondary
+                    font.family: Theme.Palette.fontFamily
+                    font.pixelSize: Theme.Palette.fontBody
+                    font.weight: root.currentPage === "settings" ? Font.DemiBold : Font.Medium
+                    verticalAlignment: Text.AlignVCenter
+                }
             }
             background: Rectangle {
-                radius: 8
-                color: parent.highlighted ? Theme.Palette.surfaceAccent : (parent.hovered ? Theme.Palette.surfaceHover : "transparent")
+                radius: Theme.Palette.controlRadius
+                color: root.currentPage === "settings" ? Theme.Palette.surfaceAccentSoft
+                    : (parent.hovered ? Theme.Palette.surfaceHover : "transparent")
                 border.width: parent.activeFocus ? 2 : 0
                 border.color: Theme.Palette.focus
             }
-            onClicked: root.navigate("all")
+            onClicked: root.navigate("settings")
         }
-
-        Item { Layout.fillHeight: true }
-        Rectangle { Layout.fillWidth: true; height: 1; color: Theme.Palette.divider }
         Label {
             objectName: "sidebarSessionMode"
             text: root.modeLabel
             color: Theme.Palette.textSecondary
-            font.pixelSize: 10
+            font.family: Theme.Palette.fontFamily
+            font.pixelSize: Theme.Palette.fontMetadata
             font.weight: Font.DemiBold
             wrapMode: Text.Wrap
             Layout.fillWidth: true
+            Layout.topMargin: 8
         }
         Label {
             objectName: "sidebarSessionNotice"
             text: root.modeNotice
-            color: Theme.Palette.textSubtle
-            font.pixelSize: 9
+            color: Theme.Palette.textMuted
+            font.family: Theme.Palette.fontFamily
+            font.pixelSize: Theme.Palette.fontMetadata
             wrapMode: Text.Wrap
             Layout.fillWidth: true
         }

@@ -201,7 +201,7 @@ Item {
                 Layout.rightMargin: Theme.Palette.pageMargin
                 Layout.topMargin: Theme.Palette.pageMargin
                 Label { Layout.fillWidth: true; text: "剪贴板文本"; color: Theme.Palette.textPrimary; font.pixelSize: 24; font.weight: Font.DemiBold }
-                Button { objectName: "clipboardBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
+                ZDButton { objectName: "clipboardBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
             }
             StatusNotice {
                 objectName: "clipboardPrivacyNotice"
@@ -232,9 +232,9 @@ Item {
                 Flow {
                     Layout.fillWidth: true
                     spacing: 8
-                    Button { objectName: "readClipboardOnce"; text: "读取一次"; enabled: root.bridge !== null; highlighted: true; onClicked: root.readExplicitly() }
-                    Button { objectName: "copyClipboardPreview"; text: "复制预览文本"; enabled: Boolean(root.bridge && root.bridge.copyPreview && root.snapshotToken.length > 0); onClicked: root.copyPreview() }
-                    Button {
+                    ZDButton { objectName: "readClipboardOnce"; text: "读取一次"; enabled: root.bridge !== null; highlighted: true; onClicked: root.readExplicitly() }
+                    ZDButton { objectName: "copyClipboardPreview"; text: "复制预览文本"; enabled: Boolean(root.bridge && root.bridge.copyPreview && root.snapshotToken.length > 0); onClicked: root.copyPreview() }
+                    ZDButton {
                         objectName: "importClipboardToPrivateNote"
                         text: "导入为闪记草稿"
                         enabled: Boolean(root.bridge && root.knowledgeBridge && root.knowledgeBridge.enabled
@@ -242,8 +242,8 @@ Item {
                             && root.clearConfirmationToken.length === 0)
                         onClicked: root.importSnapshotToPrivateNote()
                     }
-                    Button { objectName: "confirmClearClipboard"; text: "清空系统剪贴板…"; enabled: Boolean(root.bridge && root.bridge.prepareClearClipboard && root.snapshotToken.length > 0); onClicked: root.requestClearClipboard() }
-                    Button { objectName: "clearClipboardDisplay"; text: "清除本页显示"; enabled: root.displayedText.length > 0; onClicked: root.clearDisplayedText() }
+                    ZDButton { objectName: "confirmClearClipboard"; text: "清空系统剪贴板…"; enabled: Boolean(root.bridge && root.bridge.prepareClearClipboard && root.snapshotToken.length > 0); onClicked: root.requestClearClipboard() }
+                    ZDButton { objectName: "clearClipboardDisplay"; text: "清除本页显示"; enabled: root.displayedText.length > 0; onClicked: root.clearDisplayedText() }
                 }
             }
             SectionCard {
@@ -258,7 +258,7 @@ Item {
                     Repeater {
                         model: root.bridge && root.bridge.transformEnabled
                             ? root.bridge.operationOptions : []
-                        delegate: CheckBox {
+                        delegate: ZDCheckBox {
                             required property var modelData
                             objectName: "clipboardTransform_" + modelData.id
                             text: modelData.label
@@ -270,20 +270,20 @@ Item {
                 Flow {
                     Layout.fillWidth: true
                     spacing: 8
-                    Button {
+                    ZDButton {
                         objectName: "previewClipboardTransform"
                         text: "生成转换预览"
                         enabled: Boolean(root.bridge && root.bridge.transformEnabled && root.snapshotToken.length > 0)
                         highlighted: true
                         onClicked: root.previewTransform()
                     }
-                    Button {
+                    ZDButton {
                         objectName: "confirmClipboardTransform"
                         text: "确认写回转换结果…"
                         enabled: root.transformPreviewToken.length > 0
                         onClicked: transformConfirmDialog.open()
                     }
-                    Button {
+                    ZDButton {
                         objectName: "cancelClipboardTransform"
                         text: "取消转换预览"
                         enabled: root.transformPreviewToken.length > 0
@@ -307,7 +307,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: clearClipboardDialog
         objectName: "clearClipboardDialog"
         modal: true
@@ -327,13 +327,13 @@ Item {
             }
         }
         footer: RowLayout {
-            Button { objectName: "cancelClearClipboard"; text: "取消"; onClicked: { root.cancelClearConfirmation(); clearClipboardDialog.close() } }
+            ZDButton { objectName: "cancelClearClipboard"; text: "取消"; onClicked: { root.cancelClearConfirmation(); clearClipboardDialog.close() } }
             Item { Layout.fillWidth: true }
-            Button { objectName: "applyClearClipboard"; text: "确认清空"; highlighted: true; onClicked: root.confirmClearClipboard() }
+            ZDButton { objectName: "applyClearClipboard"; text: "确认清空"; highlighted: true; onClicked: root.confirmClearClipboard() }
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: transformConfirmDialog
         objectName: "clipboardTransformConfirmation"
         modal: true
@@ -350,9 +350,9 @@ Item {
             text: "确认后将用预览文本替换剪贴板内容。写入前会再次核对原内容未变化；任务记录只保存操作名称与字节数，不保存正文。"
         }
         footer: RowLayout {
-            Button { objectName: "cancelClipboardTransformConfirmation"; text: "返回修改"; onClicked: transformConfirmDialog.close() }
+            ZDButton { objectName: "cancelClipboardTransformConfirmation"; text: "返回修改"; onClicked: transformConfirmDialog.close() }
             Item { Layout.fillWidth: true }
-            Button { objectName: "applyClipboardTransform"; text: "确认写回"; highlighted: true; onClicked: root.confirmTransform() }
+            ZDButton { objectName: "applyClipboardTransform"; text: "确认写回"; highlighted: true; onClicked: root.confirmTransform() }
         }
     }
 }

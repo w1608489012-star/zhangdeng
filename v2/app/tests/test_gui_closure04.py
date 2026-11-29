@@ -7,8 +7,8 @@ import re
 import sys
 
 import pytest
-from PySide6.QtCore import QObject, QCoreApplication, QUrl, Slot, Qt
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtCore import QObject, QCoreApplication, QPoint, QPointF, QUrl, Slot, Qt
+from PySide6.QtGui import QColor, QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent
 from PySide6.QtQuickControls2 import QQuickStyle
 from PySide6.QtTest import QTest
@@ -149,14 +149,15 @@ def test_feature_catalog_routes_all_18_responsibilities_and_has_current_settings
     assert all(f'id: "{item}"' in source for item in expected)
     assert 'id: "skills-apps-tasks-skills", label: "通用技能目录", kind: "标签", route: "skills-catalog"' in source
     assert 'id: "settings-shortcut-editor", label: "快捷键编辑", kind: "分类", route: "settings", settingsCategory: "shortcuts"' in source
-    assert "主题、密度和快捷键草稿" in source
+    assert "主题、密度及应用内快捷键由 V2 偏好服务保存" in source
+    assert "不修改系统热键或 V1 设置" in source
     assert 'capability: "file-search"' in source
     assert 'capability: "file-rename-preview"' in source
     assert 'capability: "file-history"' in source
     assert "只读文件名与元数据搜索" in source
     assert "真实重命名执行保持锁定" in source
-    assert "回读的本地活动" in source
-    assert "手动运行仍需独立授权与确认" in source
+    assert "活动记录来自本地服务事实" in source
+    assert "总开关和规则授权分开核验" in source
     assert "设置偏好与持久化不属于本分支基线" not in source
     ids = re.findall(r'\bid:\s*"([^"]+)"', source)
     assert len(ids) == 43 and len(set(ids)) == 43
@@ -496,4 +497,279 @@ def test_new_routes_are_registered_and_existing_navigation_guards_remain(qapp):
     assert "if (pendingKnowledgeRoute !== route)" in qml
     assert qml.count("return shell.navigate(route)") == 1
     assert "return shell.navigate(route)" in qml
+
+
+def test_workspace_target_rows_use_aligned_order_identity_and_state_columns():
+    source = (APP_ROOT / "qml/pages/WorkspaceCorePage.qml").read_text(encoding="utf-8")
+    for object_name in (
+        "coreTargetOrder_", "coreTargetName_", "coreTargetIdentity_", "coreTargetState_",
+        "moveWorkspaceTargetUp_", "moveWorkspaceTargetDown_", "removeWorkspaceTarget_",
+    ):
+        assert f'objectName: "{object_name}"' in source
+    assert "Layout.preferredWidth: 26" in source
+    assert "Layout.preferredWidth: 64" in source
+    assert 'text: modelData.target_type + " · 编号 " + modelData.target_id' in source
+    assert 'modelData.state === "available" ? "可用"' in source
+    assert "登记目标缺失" not in source
+    assert 'text: (workspaceCore.userApplicationLabEnabled ? (index + 1) + ". " : "")' not in source
+
+
+def _formal_app(qapp, directory: Path, initial_name: str, target_name: str,
+                width: int = 900, height: int = 650):
+    from super_brain.automation import WorkspaceService
+    from super_brain.quick_commands import QuickCommandService
+    from super_brain.storage import LocalStore
+    from super_brain.tasking import TaskService
+    from command_nav_bridge import CommandNavigationBridge
+    from domain.command_navigation import CommandNavigation
+    from domain.workspace_core import WorkspaceEditor, WorkspaceRepository
+    from plan_preview_bridge import PlanPreviewBridge
+    from shell_bridge import ShellBridge
+    from workspace_core_bridge import WorkspaceCoreBridge
+    from workspace_history_bridge import WorkspaceHistoryBridge
+
+    store = LocalStore(directory / "formal-app.sqlite3")
+    tasks = TaskService(store, sample_interval_seconds=10)
+    workspace_service = WorkspaceService(tasks)
+    initial_id = workspace_service.create_workspace(initial_name, "合成导航用；不执行目标", [])
+    target_id = workspace_service.create_workspace(target_name, "合成导航用；不执行目标", [])
+    repository = WorkspaceRepository(store, workspace_service)
+    editor = WorkspaceEditor(repository)
+    assert editor.select_workspace(initial_id)
+    workspace_core = WorkspaceCoreBridge(editor, tasks=tasks)
+    shell = ShellBridge("isolated_workspace")
+    navigator = CommandNavigation(QuickCommandService(tasks), repository, editor)
+    command_nav = CommandNavigationBridge(navigator, workspace_core, shell)
+    workspace_history = WorkspaceHistoryBridge()
+    plan_preview = PlanPreviewBridge()
+
+    engine = QQmlApplicationEngine()
+    warnings = []
+    engine.warnings.connect(lambda errors: warnings.extend(error.toString() for error in errors))
+    context = engine.rootContext()
+    engine._retained_context_objects = (
+        store, tasks, workspace_service, repository, editor, workspace_core,
+        shell, navigator, command_nav, workspace_history, plan_preview,
+    )
+    for key, value in (
+        ("shell", shell), ("workspaceCore", workspace_core),
+        ("workspaceHistory", workspace_history), ("planPreview", plan_preview),
+        ("commandNav", command_nav),
+    ):
+        context.setContextProperty(key, value)
+    engine.addImportPath(str(APP_ROOT / "qml"))
+    engine.load((APP_ROOT / "qml" / "App.qml").as_uri())
+    assert engine.rootObjects(), "正式 App.qml 未能创建窗口: " + " | ".join(warnings)
+    window = engine.rootObjects()[0]
+    window.setWidth(width)
+    window.setHeight(height)
+    window.show()
+    QCoreApplication.processEvents()
+    return {
+        "engine": engine, "window": window, "warnings": warnings,
+        "store": store, "workspace_core": workspace_core,
+        "shell": shell, "command_nav": command_nav,
+        "initial_id": initial_id, "target_id": target_id,
+    }
+
+
+def _sqlite_table_counts(store):
+    names = [row[0] for row in store.connection.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+    )]
+    return {name: int(store.connection.execute(
+        f'SELECT COUNT(*) FROM "{name}"'
+    ).fetchone()[0]) for name in names}
+
+
+def _mouse_click_item(window, item):
+    point = item.mapToScene(QPointF(item.width() / 2, item.height() / 2))
+    QTest.mouseClick(window, Qt.LeftButton, Qt.NoModifier,
+                     QPoint(round(point.x()), round(point.y())))
+    QCoreApplication.processEvents()
+
+
+@pytest.mark.parametrize("window_size", (900, 1366))
+def test_formal_home_pocket_is_symmetric_and_routes_once_without_writes(qapp, tmp_path, window_size):
+    state = _formal_app(qapp, tmp_path, "口袋起始空间", "口袋目标空间", width=window_size)
+    try:
+        window = state["window"]
+        assert int(window.width()) == window_size
+        buttons = [_find(window, name) for name in (
+            "homePocketWork", "homePocketKnowledge", "homePocketAutomation", "homePocketTools",
+        )]
+        sizes = {(round(button.width()), round(button.height())) for button in buttons}
+        assert len(sizes) == 1, f"四向入口尺寸不一致: {sizes}"
+        work, knowledge, automation, tools = buttons
+        assert round(work.x()) == round(tools.x()), "上下入口未对齐同一垂直轴"
+        assert round(knowledge.y()) == round(automation.y()), "左右入口未对齐同一水平轴"
+        grid = _find(window, "homePocketGrid")
+        card = _find(window, "homeFourDimensionalPocket")
+        assert grid.width() <= card.width(), "900x650 布局超出卡片内容宽度"
+
+        routes = []
+        state["shell"].currentPageChanged.connect(
+            lambda: routes.append(state["shell"].currentPage)
+        )
+        before = _sqlite_table_counts(state["store"])
+        _mouse_click_item(window, tools)
+        assert state["shell"].currentPage == "all"
+        assert routes == ["all"], f"口袋操作触发了重复导航: {routes}"
+        assert _sqlite_table_counts(state["store"]) == before, "单纯导航产生了业务数据写入"
+        assert not any("TypeError" in warning for warning in state["warnings"]), state["warnings"]
+    finally:
+        _close(state["engine"], state["window"])
+        state["workspace_core"].close()
+        state["store"].close()
+
+
+def test_formal_ctrl_k_mouse_candidate_navigates_once_without_execution_writes(qapp, tmp_path):
+    state = _formal_app(qapp, tmp_path, "命令起始空间", "命令面板精确目标")
+    try:
+        command_nav = state["command_nav"]
+        shell = state["shell"]
+        command_nav.openPalette("home")
+        command_nav.updateQuery("命令面板精确目标")
+        QCoreApplication.processEvents()
+        assert command_nav.resultCount == 1
+        target = command_nav.navigator.results[0]
+        assert target.workspace_id == state["target_id"]
+        candidate = _find(state["window"], "commandResult_0")
+        before = _sqlite_table_counts(state["store"])
+        navigations = []
+        shell.currentPageChanged.connect(lambda: navigations.append(shell.currentPage))
+        _mouse_click_item(state["window"], candidate)
+        assert shell.currentPage == "workspace"
+        assert navigations == ["workspace"], f"候选点击重复导航: {navigations}"
+        assert state["workspace_core"].selectedId == state["target_id"]
+        assert not command_nav.paletteOpen
+        assert _sqlite_table_counts(state["store"]) == before, "候选点击产生了任务或审计写入"
+        assert not any("TypeError" in warning for warning in state["warnings"]), state["warnings"]
+    finally:
+        _close(state["engine"], state["window"])
+        state["workspace_core"].close()
+        state["store"].close()
+
+
+@pytest.mark.parametrize("theme,density", (
+    ("light", "standard"), ("light", "compact"),
+    ("dark", "standard"), ("dark", "compact"),
+), ids=("sky-standard", "sky-compact", "night-standard", "night-compact"))
+def test_formal_button_states_use_readable_rendered_tokens(qapp, theme, density):
+    engine = QQmlApplicationEngine()
+    context = engine.rootContext()
+    context.setContextProperty("requestedThemeMode", theme)
+    context.setContextProperty("requestedDensityMode", density)
+    engine.addImportPath(str(APP_ROOT / "qml"))
+    source = '''\
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import "components"
+import "theme" as Theme
+Window {
+    id: root
+    width: 520; height: 230; visible: true
+    color: Theme.Palette.canvas
+    property color expectedDisabledText: Theme.Palette.mutedInk
+    function applyAppearance() {
+        Theme.Palette.themeMode = requestedThemeMode
+        Theme.Palette.densityMode = requestedDensityMode
+    }
+    Component.onCompleted: applyAppearance()
+    RowLayout {
+        anchors.centerIn: parent
+        spacing: 16
+        ZDButton { objectName: "renderedPrimary"; text: "主要操作"; tone: "primary"; Layout.preferredWidth: 190 }
+        ZDButton { objectName: "renderedDanger"; text: "删除"; tone: "danger"; Layout.preferredWidth: 130 }
+    }
+}
+'''
+    component = QQmlComponent(engine)
+    component.setData(source.encode("utf-8"), QUrl.fromLocalFile(str(APP_ROOT / "qml" / "formal-theme-state-test.qml")))
+    window = component.create()
+    assert window is not None, "正式主题按钮状态样板加载失败: " + " | ".join(
+        error.toString() for error in component.errors()
+    )
+    engine._retained_test_window = window
+    window.show()
+    QCoreApplication.processEvents()
+
+    def luminance(color):
+        channels = [color.redF(), color.greenF(), color.blueF()]
+        linear = [value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+                  for value in channels]
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+    def ratio(foreground, background):
+        first, second = luminance(foreground), luminance(background)
+        return (max(first, second) + 0.05) / (min(first, second) + 0.05)
+
+    def rendered_colors(button):
+        label = _find(button, "zdButtonLabel")
+        background = _find(button, "zdButtonBackground")
+        return QColor(label.property("color")), QColor(background.property("color")), background
+
+    try:
+        primary = _find(window, "renderedPrimary")
+        danger = _find(window, "renderedDanger")
+        expected_height = 32 if density == "compact" else 40
+        assert round(primary.property("implicitHeight")) == expected_height
+        assert round(danger.property("implicitHeight")) == expected_height
+        for button in (primary, danger):
+            foreground, background, _shape = rendered_colors(button)
+            assert ratio(foreground, background) >= 4.5, (
+                f"{theme}/{density} normal label contrast below 4.5:1"
+            )
+
+        normal_foreground, normal_background, _shape = rendered_colors(primary)
+        # Offscreen Qt does not consistently deliver pointer-hover events. The
+        # component exposes a render-only preview hook that exercises the same
+        # production color binding without pretending this is visible GUI input.
+        primary.setProperty("visualHoverPreview", True)
+        QCoreApplication.processEvents()
+        assert bool(primary.property("visualHoverPreview"))
+        hover_foreground, hover_background, _shape = rendered_colors(primary)
+        assert ratio(hover_foreground, hover_background) >= 4.5
+        assert hover_background != normal_background, "悬停未产生实际渲染变化"
+        primary.setProperty("visualHoverPreview", False)
+        QCoreApplication.processEvents()
+
+        primary_point = primary.mapToScene(QPointF(primary.width() / 2, primary.height() / 2))
+
+        QTest.mousePress(window, Qt.LeftButton, Qt.NoModifier,
+                         QPoint(round(primary_point.x()), round(primary_point.y())))
+        QCoreApplication.processEvents()
+        assert bool(primary.property("down")), "Qt 原生按下状态未触发"
+        pressed_foreground, pressed_background, _shape = rendered_colors(primary)
+        assert ratio(pressed_foreground, pressed_background) >= 4.5
+        assert pressed_background != hover_background, "按下未产生实际渲染变化"
+        QTest.mouseRelease(window, Qt.LeftButton, Qt.NoModifier,
+                           QPoint(round(primary_point.x()), round(primary_point.y())))
+
+        danger.forceActiveFocus(Qt.OtherFocusReason)
+        QTest.keyClick(window, Qt.Key_Tab)
+        QCoreApplication.processEvents()
+        assert bool(primary.property("activeFocus")), "键盘焦点未到达按钮"
+        assert bool(primary.property("visualFocus")), "键盘焦点环状态未触发"
+        _focus_foreground, focus_background, focus_shape = rendered_colors(primary)
+        focus_border = QColor(focus_shape.property("border.color"))
+        assert ratio(focus_border, focus_background) >= 3.0, "焦点边界对比度低于3:1"
+
+        primary.setProperty("enabled", False)
+        QCoreApplication.processEvents()
+        disabled_foreground, disabled_fill, disabled_shape = rendered_colors(primary)
+        assert disabled_foreground == QColor(window.property("expectedDisabledText"))
+        alpha = float(disabled_shape.property("opacity"))
+        canvas = QColor(window.property("color"))
+        composite = QColor(
+            round(disabled_fill.red() * alpha + canvas.red() * (1 - alpha)),
+            round(disabled_fill.green() * alpha + canvas.green() * (1 - alpha)),
+            round(disabled_fill.blue() * alpha + canvas.blue() * (1 - alpha)),
+        )
+        assert ratio(disabled_foreground, composite) >= 4.5, "禁用文字对比度低于4.5:1"
+    finally:
+        window.close()
+        engine.deleteLater()
+        QCoreApplication.processEvents()
 

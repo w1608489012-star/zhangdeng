@@ -90,19 +90,19 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 8
-                    Button {
+                    ZDButton {
                         objectName: "deviceStartButton"
                         text: shell.deviceState === "paused" ? "继续监测" : "开始监测"
                         enabled: shell.deviceEnabled && !shell.deviceMonitoring
                         onClicked: shell.startDeviceMonitoring()
                     }
-                    Button {
+                    ZDButton {
                         objectName: "devicePauseButton"
                         text: "暂停监测"
                         enabled: shell.deviceEnabled && shell.deviceMonitoring
                         onClicked: shell.pauseDeviceMonitoring()
                     }
-                    ComboBox {
+                    ZDComboBox {
                         objectName: "deviceSampleIntervalSelector"
                         model: [
                             { display: "每 5 秒", seconds: 5 },
@@ -221,7 +221,7 @@ Item {
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
-                    Button {
+                    ZDButton {
                         objectName: "deviceRefreshProfileButton"
                         text: "刷新设备档案"
                         enabled: shell.deviceEnabled

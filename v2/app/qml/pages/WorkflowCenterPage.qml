@@ -199,7 +199,7 @@ Item {
                 Layout.rightMargin: Theme.Palette.pageMargin
                 Layout.topMargin: Theme.Palette.pageMargin
                 Label { Layout.fillWidth: true; text: "工作流中心"; color: Theme.Palette.textPrimary; font.pixelSize: 24; font.weight: Font.DemiBold }
-                Button { objectName: "workflowBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
+                ZDButton { objectName: "workflowBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
             }
             StatusNotice {
                 objectName: "workflowServiceNotice"
@@ -226,7 +226,7 @@ Item {
                     spacing: 7
                     Repeater {
                         model: [{id:"workflows",label:"配置列表"},{id:"editor",label:"编辑配置"},{id:"preview",label:"保存预览"}]
-                        delegate: Button {
+                        delegate: ZDButton {
                             required property var modelData
                             objectName: "workflowTab_" + modelData.id
                             text: modelData.label
@@ -247,7 +247,7 @@ Item {
                     warning: true
                     Layout.fillWidth: true
                     text: "写入结果尚未核实。禁止重复保存；请使用只读复核恢复。"
-                    Button { objectName: "reviewWorkflowUnknown"; text: "只读复核"; onClicked: workflowCenter.reviewUnresolved() }
+                    ZDButton { objectName: "reviewWorkflowUnknown"; text: "只读复核"; onClicked: workflowCenter.reviewUnresolved() }
                 }
 
                 Item {
@@ -262,18 +262,18 @@ Item {
                         RowLayout {
                             Layout.fillWidth: true
                             Label { Layout.fillWidth: true; text: workflowCenter.manualRunEnabled ? "已保存工作流配置" : "已保存配置（均为停用状态）"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }
-                            Button { objectName: "refreshWorkflows"; text: "刷新"; enabled: workflowCenter.enabled; onClicked: workflowCenter.refresh() }
-                            Button { objectName: "newWorkflow"; text: "新建工作流"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: { if (workflowCenter.beginNew()) root.selectedSection = "editor" } }
+                            ZDButton { objectName: "refreshWorkflows"; text: "刷新"; enabled: workflowCenter.enabled; onClicked: workflowCenter.refresh() }
+                            ZDButton { objectName: "newWorkflow"; text: "新建工作流"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: { if (workflowCenter.beginNew()) root.selectedSection = "editor" } }
                         }
                         RowLayout {
                             Layout.fillWidth: true
-                            TextField {
+                            ZDTextField {
                                 objectName: "workflowSearch"
                                 Layout.fillWidth: true
                                 placeholderText: "搜索名称、说明或步骤"
                                 onTextEdited: workflowCenter.setSearchQuery(text)
                             }
-                            ComboBox {
+                            ZDComboBox {
                                 objectName: "workflowCategory"
                                 model: [
                                     {id:"all",label:"全部分类"},
@@ -287,7 +287,7 @@ Item {
                         }
                         Repeater {
                             model: workflowCenter.items
-                            delegate: Button {
+                            delegate: ZDButton {
                                 required property var modelData
                                 objectName: "workflowRow_" + index
                                 Layout.fillWidth: true
@@ -329,15 +329,15 @@ Item {
                                 color: Theme.Palette.textBody
                                 wrapMode: Text.Wrap
                             }
-                            Button { objectName: "editSelectedWorkflow"; text: "继续编辑"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: root.selectedSection = "editor" }
-                            Button { objectName: "copySelectedWorkflow"; text: "复制为草稿"; enabled: workflowCenter.enabled && !workflowCenter.unresolved && !workflowCenter.dirty; onClicked: { if (workflowCenter.beginCopySelected()) root.selectedSection = "editor" } }
-                            Button { objectName: "deleteSelectedWorkflow"; text: "软删除"; enabled: workflowCenter.enabled && !workflowCenter.dirty && !workflowCenter.unresolved; onClicked: root.prepareDelete() }
+                            ZDButton { objectName: "editSelectedWorkflow"; text: "继续编辑"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: root.selectedSection = "editor" }
+                            ZDButton { objectName: "copySelectedWorkflow"; text: "复制为草稿"; enabled: workflowCenter.enabled && !workflowCenter.unresolved && !workflowCenter.dirty; onClicked: { if (workflowCenter.beginCopySelected()) root.selectedSection = "editor" } }
+                            ZDButton { objectName: "deleteSelectedWorkflow"; text: "软删除"; enabled: workflowCenter.enabled && !workflowCenter.dirty && !workflowCenter.unresolved; onClicked: root.prepareDelete() }
                         }
                         Flow {
                             visible: workflowCenter.manualRunEnabled && Boolean(workflowCenter.selectedDetail)
                             Layout.fillWidth: true
                             spacing: 8
-                            Button {
+                            ZDButton {
                                 objectName: "authorizeWorkflow"
                                 text: "明确授权并启用"
                                 enabled: workflowCenter.manualRunEnabled && workflowCenter.selectedDetail
@@ -345,7 +345,7 @@ Item {
                                          && !workflowCenter.hasActiveRun
                                 onClicked: root.prepareExecution("enable")
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "disableWorkflow"
                                 text: "停用并撤销授权"
                                 enabled: workflowCenter.manualRunEnabled && workflowCenter.selectedDetail
@@ -353,7 +353,7 @@ Item {
                                          && !workflowCenter.hasActiveRun
                                 onClicked: root.prepareExecution("disable")
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "prepareManualWorkflowRun"
                                 text: "预览手动运行"
                                 enabled: workflowCenter.manualRunEnabled && workflowCenter.selectedDetail
@@ -401,7 +401,7 @@ Item {
                                             color: Theme.Palette.textBody
                                             wrapMode: Text.Wrap
                                         }
-                                        Button {
+                                        ZDButton {
                                             objectName: "recoverAutomationWorkflowRun"
                                             text: "只读核验后继续"
                                             enabled: !workflowCenter.runnerBusy && !workflowCenter.unresolved
@@ -445,28 +445,28 @@ Item {
                                 Flow {
                                     Layout.fillWidth: true
                                     spacing: 8
-                                    Button {
+                                    ZDButton {
                                         objectName: "approveWorkflowWorkspaceStep"
                                         text: "审核并批准此启动步骤"
                                         enabled: workflowCenter.crossModuleEnabled && workflowCenter.pendingApproval
                                                  && !workflowCenter.unresolved && !workflowCenter.runnerBusy
                                         onClicked: root.prepareApprovalDecision(true)
                                     }
-                                    Button {
+                                    ZDButton {
                                         objectName: "rejectWorkflowWorkspaceStep"
                                         text: "拒绝并取消本次运行"
                                         enabled: workflowCenter.crossModuleEnabled && workflowCenter.pendingApproval
                                                  && !workflowCenter.unresolved && !workflowCenter.runnerBusy
                                         onClicked: root.prepareApprovalDecision(false)
                                     }
-                                    Button {
+                                    ZDButton {
                                         objectName: "refreshWorkflowApprovals"
                                         text: "刷新审批状态"
                                         onClicked: workflowCenter.refreshApprovals()
                                     }
                                 }
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "resumeApprovedWorkflowRun"
                                 visible: workflowCenter.crossModuleEnabled && workflowCenter.canResumeApprovedRun
                                 text: "继续处理已批准步骤"
@@ -483,8 +483,8 @@ Item {
                                     color: Theme.Palette.textBody
                                     wrapMode: Text.Wrap
                                 }
-                                Button { objectName: "refreshWorkflowRunHistory"; text: "刷新历史"; onClicked: workflowCenter.refreshRuns() }
-                                Button {
+                                ZDButton { objectName: "refreshWorkflowRunHistory"; text: "刷新历史"; onClicked: workflowCenter.refreshRuns() }
+                                ZDButton {
                                     objectName: "cancelCurrentWorkflowRun"
                                     text: workflowCenter.currentRun && workflowCenter.currentRun.cancel_requested
                                           ? "已请求取消"
@@ -498,7 +498,7 @@ Item {
                             }
                             Repeater {
                                 model: workflowCenter.runHistory
-                                delegate: Button {
+                                delegate: ZDButton {
                                     required property var modelData
                                     objectName: "workflowRunRow_" + index
                                     Layout.fillWidth: true
@@ -549,7 +549,7 @@ Item {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         spacing: 8
-                        TextField {
+                        ZDTextField {
                             objectName: "workflowDraftName"
                             Layout.fillWidth: true
                             placeholderText: "工作流名称"
@@ -576,13 +576,13 @@ Item {
                             Flow {
                                 Layout.fillWidth: true
                                 spacing: 8
-                                Button {
+                                ZDButton {
                                     objectName: "loadDeviceHealthWorkflowExample"
                                     text: "设备健康巡查"
                                     enabled: workflowCenter.canLoadOfflineExample
                                     onClicked: workflowCenter.loadOfflineExample("device_health")
                                 }
-                                Button {
+                                ZDButton {
                                     objectName: "loadLocalHealthFollowupWorkflowExample"
                                     text: "健康巡查并记录本地跟进"
                                     enabled: workflowCenter.canLoadOfflineExample
@@ -600,7 +600,7 @@ Item {
                         }
                         RowLayout {
                             Layout.fillWidth: true
-                            ComboBox {
+                            ZDComboBox {
                                 id: stepTypeChoice
                                 objectName: "workflowDraftStepChoice"
                                 Layout.fillWidth: true
@@ -608,7 +608,7 @@ Item {
                                 textRole: "label"
                                 onActivated: root.newStepChoice = model[index].type
                             }
-                            Button { objectName: "addWorkflowDraftStep"; text: "添加步骤"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: workflowCenter.addStep(root.newStepChoice) }
+                            ZDButton { objectName: "addWorkflowDraftStep"; text: "添加步骤"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: workflowCenter.addStep(root.newStepChoice) }
                         }
                         SectionCard {
                             objectName: "workflowWorkspaceFlowEditor"
@@ -619,7 +619,7 @@ Item {
                             ColumnLayout {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
-                                ComboBox {
+                                ZDComboBox {
                                     id: workspaceFlowChoice
                                     objectName: "workflowWorkspaceChoice"
                                     Layout.fillWidth: true
@@ -641,7 +641,7 @@ Item {
                                            ? Theme.Palette.warningStatus : Theme.Palette.textMuted
                                     wrapMode: Text.Wrap
                                 }
-                                TextField {
+                                ZDTextField {
                                     objectName: "workflowWorkspaceApprovalPrompt"
                                     Layout.fillWidth: true
                                     placeholderText: "本次启动审批提示（1 至 300 字）"
@@ -649,7 +649,7 @@ Item {
                                     enabled: workflowCenter.crossModuleEnabled && !workflowCenter.unresolved
                                     onTextEdited: root.workspaceApprovalPrompt = text
                                 }
-                                Button {
+                                ZDButton {
                                     objectName: "addWorkspaceApprovalLaunchSteps"
                                     text: "添加检查、审批和启动步骤"
                                     enabled: workflowCenter.crossModuleEnabled && workspaceFlowChoice.currentIndex >= 0
@@ -671,11 +671,11 @@ Item {
                                 RowLayout {
                                     Layout.fillWidth: true
                                     Label { Layout.fillWidth: true; text: (index + 1) + ". " + root.stepLabel(modelData.type) + "  [" + modelData.id + "]"; color: Theme.Palette.textBody; wrapMode: Text.Wrap }
-                                    Button { objectName: "workflowStepUp_" + index; text: "上移"; enabled: index > 0 && !workflowCenter.unresolved; onClicked: workflowCenter.moveStep(index, -1) }
-                                    Button { objectName: "workflowStepDown_" + index; text: "下移"; enabled: index < workflowCenter.draftSteps.length - 1 && !workflowCenter.unresolved; onClicked: workflowCenter.moveStep(index, 1) }
-                                    Button { objectName: "workflowStepRemove_" + index; text: "移除"; enabled: workflowCenter.draftSteps.length > 2 && !workflowCenter.unresolved; onClicked: workflowCenter.removeStep(index) }
+                                    ZDButton { objectName: "workflowStepUp_" + index; text: "上移"; enabled: index > 0 && !workflowCenter.unresolved; onClicked: workflowCenter.moveStep(index, -1) }
+                                    ZDButton { objectName: "workflowStepDown_" + index; text: "下移"; enabled: index < workflowCenter.draftSteps.length - 1 && !workflowCenter.unresolved; onClicked: workflowCenter.moveStep(index, 1) }
+                                    ZDButton { objectName: "workflowStepRemove_" + index; text: "移除"; enabled: workflowCenter.draftSteps.length > 2 && !workflowCenter.unresolved; onClicked: workflowCenter.removeStep(index) }
                                 }
-                                TextField {
+                                ZDTextField {
                                     objectName: "workflowLocalActivityTitle_" + index
                                     Layout.fillWidth: true
                                     visible: modelData.type === "notification" || modelData.type === "record_event"
@@ -702,9 +702,9 @@ Item {
                         Flow {
                             Layout.fillWidth: true
                             spacing: 8
-                            Button { objectName: "validateWorkflowDraft"; text: "使用 V1 校验"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: workflowCenter.validateDraft() }
-                            Button { objectName: "openWorkflowDraftPreview"; text: "预览并保存"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: root.prepareSavePreview() }
-                            Button { objectName: "cancelWorkflowDraft"; text: "取消草稿"; enabled: !workflowCenter.unresolved; onClicked: { workflowCenter.cancelDraft(); root.selectedSection = "workflows" } }
+                            ZDButton { objectName: "validateWorkflowDraft"; text: "使用 V1 校验"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: workflowCenter.validateDraft() }
+                            ZDButton { objectName: "openWorkflowDraftPreview"; text: "预览并保存"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: root.prepareSavePreview() }
+                            ZDButton { objectName: "cancelWorkflowDraft"; text: "取消草稿"; enabled: !workflowCenter.unresolved; onClicked: { workflowCenter.cancelDraft(); root.selectedSection = "workflows" } }
                         }
                     }
                 }
@@ -723,7 +723,7 @@ Item {
                             warning: true
                             text: "审批与执行未开放。保存仅生成停用、未经授权的工作流配置；不能启动或运行步骤。"
                         }
-                        Button { objectName: "showWorkflowDraftPreview"; text: "预览并保存当前草稿"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: root.prepareSavePreview() }
+                        ZDButton { objectName: "showWorkflowDraftPreview"; text: "预览并保存当前草稿"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: root.prepareSavePreview() }
                     }
                 }
             }
@@ -731,7 +731,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: workflowApprovalConfirmation
         objectName: "workflowApprovalConfirmation"
         modal: true
@@ -758,13 +758,13 @@ Item {
             Flow {
                 Layout.fillWidth: true
                 spacing: 8
-                Button { objectName: "confirmWorkflowApproval"; text: root.approvalDecision ? "确认批准" : "确认拒绝"; onClicked: root.decideApproval() }
-                Button { objectName: "cancelWorkflowApproval"; text: "返回"; onClicked: workflowApprovalConfirmation.close() }
+                ZDButton { objectName: "confirmWorkflowApproval"; text: root.approvalDecision ? "确认批准" : "确认拒绝"; onClicked: root.decideApproval() }
+                ZDButton { objectName: "cancelWorkflowApproval"; text: "返回"; onClicked: workflowApprovalConfirmation.close() }
             }
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: workflowExecutionConfirmation
         objectName: "workflowExecutionConfirmation"
         modal: true
@@ -825,9 +825,9 @@ Item {
             }
         }
         footer: RowLayout {
-            Button { objectName: "cancelWorkflowExecution"; text: "取消"; onClicked: root.cancelExecution() }
+            ZDButton { objectName: "cancelWorkflowExecution"; text: "取消"; onClicked: root.cancelExecution() }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "confirmWorkflowExecution"
                 text: executionOperation === "enable" ? "确认授权并启用"
                       : (executionOperation === "disable" ? "确认停用" : "明确确认并创建手动运行")
@@ -838,7 +838,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: workflowPreview
         objectName: "workflowDraftPreviewDialog"
         modal: true
@@ -883,13 +883,13 @@ Item {
             StatusNotice { Layout.fillWidth: true; warning: true; text: workflowCenter.preview ? workflowCenter.preview.state : "" }
         }
         footer: RowLayout {
-            Button { objectName: "cancelWorkflowPreview"; text: "取消"; onClicked: root.cancelPreview() }
+            ZDButton { objectName: "cancelWorkflowPreview"; text: "取消"; onClicked: root.cancelPreview() }
             Item { Layout.fillWidth: true }
-            Button { objectName: "confirmWorkflowSave"; text: "明确确认并保存"; enabled: Boolean(root.intentToken); onClicked: root.confirmSave() }
+            ZDButton { objectName: "confirmWorkflowSave"; text: "明确确认并保存"; enabled: Boolean(root.intentToken); onClicked: root.confirmSave() }
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: deleteWorkflowDialog
         objectName: "deleteWorkflowConfirmation"
         modal: true
@@ -904,9 +904,9 @@ Item {
             StatusNotice { Layout.fillWidth: true; warning: true; text: "此操作不删除运行记录，也不执行工作流。确认前没有写入。" }
         }
         footer: RowLayout {
-            Button { objectName: "cancelWorkflowDelete"; text: "返回"; onClicked: root.cancelDelete() }
+            ZDButton { objectName: "cancelWorkflowDelete"; text: "返回"; onClicked: root.cancelDelete() }
             Item { Layout.fillWidth: true }
-            Button { objectName: "confirmWorkflowDelete"; text: "确认软删除"; enabled: Boolean(root.intentToken); onClicked: root.confirmDelete() }
+            ZDButton { objectName: "confirmWorkflowDelete"; text: "确认软删除"; enabled: Boolean(root.intentToken); onClicked: root.confirmDelete() }
         }
     }
 }

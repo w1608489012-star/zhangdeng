@@ -334,7 +334,7 @@ Item {
                         Layout.leftMargin: 7
                         Layout.bottomMargin: 2
                     }
-                    TextField {
+                    ZDTextField {
                         objectName: "settingsCategorySearch"
                         Layout.fillWidth: true
                         placeholderText: "搜索设置关键词"
@@ -345,7 +345,7 @@ Item {
                     Repeater {
                         id: categoryRepeater
                         model: root.filteredCategories()
-                        delegate: Button {
+                        delegate: ZDButton {
                             required property var modelData
                             objectName: modelData.id === "shortcuts" ? "settingsShortcuts"
                                 : ("settings" + modelData.id.charAt(0).toUpperCase()
@@ -432,7 +432,7 @@ Item {
                             RowLayout {
                                 spacing: 5
                                 ButtonGroup { id: themeGroup }
-                                Button {
+                                ZDButton {
                                     objectName: "themeLightButton"
                                     ButtonGroup.group: themeGroup
                                     checkable: true
@@ -455,7 +455,7 @@ Item {
                                         font.pixelSize: 11
                                     }
                                 }
-                                Button {
+                                ZDButton {
                                     objectName: "themeDarkButton"
                                     ButtonGroup.group: themeGroup
                                     checkable: true
@@ -490,7 +490,7 @@ Item {
                             RowLayout {
                                 spacing: 5
                                 ButtonGroup { id: densityGroup }
-                                Button {
+                                ZDButton {
                                     objectName: "densityStandardButton"
                                     ButtonGroup.group: densityGroup
                                     checkable: true
@@ -513,7 +513,7 @@ Item {
                                         font.pixelSize: 11
                                     }
                                 }
-                                Button {
+                                ZDButton {
                                     objectName: "densityCompactButton"
                                     ButtonGroup.group: densityGroup
                                     checkable: true
@@ -550,7 +550,7 @@ Item {
                             statusText: root.preferenceService ? root.preferenceService.diskStatus : "偏好服务未连接"
                             statusColor: Theme.Palette.infoText
                             controlWidth: 156
-                            Button {
+                            ZDButton {
                                 objectName: "restoreSettingsButton"
                                 text: "恢复默认…"
                                 Layout.fillWidth: true
@@ -637,7 +637,7 @@ Item {
                             description: "仅在掌灯窗口内打开快捷命令，不注册系统全局热键。"
                             statusText: "当前值：" + (root.preferenceService ? root.preferenceService.openPaletteShortcut : "Ctrl+K")
                             controlWidth: 210
-                            TextField {
+                            ZDTextField {
                                 objectName: "shortcutOpenPaletteDraft"
                                 text: root.shortcutOpenPaletteDraft
                                 maximumLength: 32
@@ -652,7 +652,7 @@ Item {
                             description: "仅在快捷命令面板打开时关闭面板。"
                             statusText: "当前值：" + (root.preferenceService ? root.preferenceService.closePaletteShortcut : "Escape")
                             controlWidth: 210
-                            TextField {
+                            ZDTextField {
                                 objectName: "shortcutClosePaletteDraft"
                                 text: root.shortcutClosePaletteDraft
                                 maximumLength: 32
@@ -673,17 +673,17 @@ Item {
                         Flow {
                             Layout.fillWidth: true
                             spacing: 8
-                            Button {
+                            ZDButton {
                                 objectName: "validateShortcutDrafts"
                                 text: "检查冲突"
                                 onClicked: root.validateShortcutDrafts()
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "cancelShortcutDrafts"
                                 text: "取消草稿"
                                 onClicked: root.cancelShortcutDrafts()
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "saveShortcutDrafts"
                                 text: "保存并应用"
                                 enabled: Boolean(root.preferenceService && root.preferenceService.saveShortcuts)
@@ -945,14 +945,14 @@ Item {
                                 ? scenarioInsight.status : "协调服务未接入"
                             statusColor: typeof scenarioInsight !== "undefined" && scenarioInsight && scenarioInsight.enabled
                                 ? Theme.Palette.infoText : Theme.Palette.textSubtle
-                            CheckBox {
+                            ZDCheckBox {
                                 objectName: "settingsPauseSuggestions"
                                 text: "暂停建议更新"
                                 checked: root.coordinationSnapshot().paused
                                 enabled: typeof scenarioInsight !== "undefined" && scenarioInsight && scenarioInsight.enabled
                                 onToggled: root.updateCoordinationControls(checked, root.coordinationSnapshot().doNotDisturb)
                             }
-                            CheckBox {
+                            ZDCheckBox {
                                 objectName: "settingsDoNotDisturb"
                                 text: "免打扰"
                                 checked: root.coordinationSnapshot().doNotDisturb
@@ -1001,7 +1001,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: restoreSettingsDialog
         objectName: "restoreSettingsDialog"
         anchors.centerIn: Overlay.overlay
@@ -1028,12 +1028,12 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 Item { Layout.fillWidth: true }
-                Button {
+                ZDButton {
                     objectName: "cancelRestoreSettings"
                     text: "保留当前设置"
                     onClicked: restoreSettingsDialog.close()
                 }
-                Button {
+                ZDButton {
                     objectName: "confirmRestoreSettings"
                     text: "确认恢复默认"
                     onClicked: {

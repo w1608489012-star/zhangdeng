@@ -270,8 +270,8 @@ Item {
                 font.weight: Font.Bold
                 Layout.fillWidth: true
             }
-            Button { objectName: "refreshPersonalSkills"; text: "刷新"; enabled: personalSkills.enabled; onClicked: { personalSkills.refresh(selectedToken); selectedToken = personalSkills.selectedToken } }
-            Button { objectName: "newPersonalSkill"; text: "新建技能卡"; highlighted: true; enabled: personalSkills.writable; onClicked: root.beginCreate() }
+            ZDButton { objectName: "refreshPersonalSkills"; text: "刷新"; enabled: personalSkills.enabled; onClicked: { personalSkills.refresh(selectedToken); selectedToken = personalSkills.selectedToken } }
+            ZDButton { objectName: "newPersonalSkill"; text: "新建技能卡"; highlighted: true; enabled: personalSkills.writable; onClicked: root.beginCreate() }
         }
 
         StatusNotice {
@@ -297,7 +297,7 @@ Item {
                 title: "技能卡"
                 subtitle: "选择后查看卡片类型、步骤、绑定目标与当前状态。"
 
-                TextField {
+                ZDTextField {
                     objectName: "personalSkillSearch"
                     Layout.fillWidth: true
                     placeholderText: "搜索技能名称或说明"
@@ -305,13 +305,13 @@ Item {
                 }
                 RowLayout {
                     Layout.fillWidth: true
-                    ComboBox {
+                    ZDComboBox {
                         objectName: "personalSkillCategory"
                         Layout.fillWidth: true
                         model: ["全部类型", "工作空间型", "工作流模板"]
                         onCurrentTextChanged: root.skillCategory = currentText
                     }
-                    ComboBox {
+                    ZDComboBox {
                         objectName: "personalSkillSort"
                         Layout.fillWidth: true
                         model: ["名称", "最近更新"]
@@ -327,7 +327,7 @@ Item {
                     clip: true
                     model: root.visibleCards()
                     spacing: 6
-                    delegate: Button {
+                    delegate: ZDButton {
                         id: cardDelegate
                         required property var modelData
                         objectName: "skillCardDelegate"
@@ -422,11 +422,11 @@ Item {
                         }
                         RowLayout {
                             Layout.fillWidth: true
-                            Button { objectName: "editPersonalSkill"; text: "编辑"; enabled: root.selectedCard() && personalSkills.writable; onClicked: root.beginUpdate() }
-                            Button { objectName: "copyPersonalSkill"; text: "复制"; enabled: root.selectedCard() && personalSkills.writable; onClicked: { personalSkills.copyCard(root.selectedToken); root.selectedToken = personalSkills.selectedToken } }
-                            Button { objectName: "togglePersonalSkill"; text: root.selectedCard() && root.selectedCard().enabled ? "停用" : "启用"; enabled: root.selectedCard() && personalSkills.writable && (root.selectedCard().enabled || root.selectedCard().available); onClicked: { personalSkills.setCardEnabled(root.selectedToken, !root.selectedCard().enabled); root.selectedToken = personalSkills.selectedToken } }
+                            ZDButton { objectName: "editPersonalSkill"; text: "编辑"; enabled: root.selectedCard() && personalSkills.writable; onClicked: root.beginUpdate() }
+                            ZDButton { objectName: "copyPersonalSkill"; text: "复制"; enabled: root.selectedCard() && personalSkills.writable; onClicked: { personalSkills.copyCard(root.selectedToken); root.selectedToken = personalSkills.selectedToken } }
+                            ZDButton { objectName: "togglePersonalSkill"; text: root.selectedCard() && root.selectedCard().enabled ? "停用" : "启用"; enabled: root.selectedCard() && personalSkills.writable && (root.selectedCard().enabled || root.selectedCard().available); onClicked: { personalSkills.setCardEnabled(root.selectedToken, !root.selectedCard().enabled); root.selectedToken = personalSkills.selectedToken } }
                         }
-                        TextField {
+                        ZDTextField {
                             id: outputName
                             objectName: "skillOutputName"
                             visible: !(personalSkills.persistentWorkspaceBinding && root.selectedCard() && root.selectedCard().typeKey === "workspace")
@@ -434,7 +434,7 @@ Item {
                             placeholderText: root.selectedCard() && root.selectedCard().typeKey === "workflow" ? "新工作流配置名称" : "新工作空间名称"
                             enabled: personalSkills.writable && root.selectedCard() && root.selectedCard().enabled && root.selectedCard().available
                         }
-                        ComboBox {
+                        ZDComboBox {
                             id: workflowWorkspace
                             objectName: "workflowWorkspaceChoice"
                             visible: root.selectedCard() && root.selectedCard().typeKey === "workflow" && root.selectedCard().requiresWorkspace
@@ -447,7 +447,7 @@ Item {
                         }
                         RowLayout {
                             Layout.fillWidth: true
-                            Button {
+                            ZDButton {
                                 objectName: "previewPersonalSkill"
                                 text: "查看调用预览"
                                 highlighted: true
@@ -460,7 +460,7 @@ Item {
                                 Keys.onReturnPressed: function(event) { event.accepted = true; root.openInvocation() }
                                 Keys.onEnterPressed: function(event) { event.accepted = true; root.openInvocation() }
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "deletePersonalSkill"
                                 text: "删除"
                                 enabled: root.selectedCard() && personalSkills.writable
@@ -469,7 +469,7 @@ Item {
                             Item { Layout.fillWidth: true }
                         }
                         StatusNotice { objectName: "skillUnknownNotice"; Layout.fillWidth: true; visible: personalSkills.unresolved; warning: true; text: personalSkills.status }
-                        Button { objectName: "verifyUnknownSkillResult"; text: "只读核验本次生成结果"; visible: personalSkills.unresolved; highlighted: true; onClicked: personalSkills.verifyUnknown() }
+                        ZDButton { objectName: "verifyUnknownSkillResult"; text: "只读核验本次生成结果"; visible: personalSkills.unresolved; highlighted: true; onClicked: personalSkills.verifyUnknown() }
                         StatusNotice { objectName: "personalSkillStatus"; Layout.fillWidth: true; warning: personalSkills.state === "error" || personalSkills.state === "conflict" || personalSkills.state === "unknown" || personalSkills.state === "blocked"; text: personalSkills.status }
                         Label { text: personalSkills.persistentWorkspaceBinding
                             ? "启用技能卡不授予权限；每次调用都要生成新的 V1 预览并明确确认。"
@@ -481,7 +481,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: editDialog
         objectName: "personalSkillEditorDialog"
         modal: true
@@ -494,7 +494,7 @@ Item {
         anchors.centerIn: Overlay.overlay
         contentItem: ColumnLayout {
             spacing: 9
-            ComboBox {
+            ZDComboBox {
                 id: templateCombo
                 objectName: "skillTemplateKind"
                 Layout.fillWidth: true
@@ -511,7 +511,7 @@ Item {
                                                   root.makeWorkflowStep("diagnostic_summary", "step_summary")]
                 }
             }
-            TextField { id: editName; objectName: "skillEditorName"; Layout.fillWidth: true; placeholderText: "技能卡名称"; maximumLength: 100 }
+            ZDTextField { id: editName; objectName: "skillEditorName"; Layout.fillWidth: true; placeholderText: "技能卡名称"; maximumLength: 100 }
             TextArea { id: editDescription; objectName: "skillEditorDescription"; Layout.fillWidth: true; Layout.preferredHeight: 75; placeholderText: "说明（可留空）"; wrapMode: TextEdit.Wrap }
             Label { visible: root.editorTypeKey === "device_info"; text: "固定步骤：读取已有设备状态 → 诊断摘要。本批只保存步骤定义，不读取设备信息或运行步骤。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap; Layout.fillWidth: true }
             TextArea { id: editApprovalPrompt; objectName: "skillApprovalPrompt"; visible: root.editorTypeKey === "workspace_approval"; Layout.fillWidth: true; Layout.preferredHeight: 64; placeholderText: "工作空间审批提示语（最多 300 字）"; wrapMode: TextEdit.Wrap }
@@ -526,7 +526,7 @@ Item {
             RowLayout {
                 visible: root.editorTypeKey === "custom_workflow"
                 Layout.fillWidth: true
-                ComboBox {
+                ZDComboBox {
                     id: workflowTemplateStepChoice
                     objectName: "skillWorkflowStepChoice"
                     Layout.fillWidth: true
@@ -545,7 +545,7 @@ Item {
                     ]
                     onActivated: root.newWorkflowStepType = model[index].type
                 }
-                Button {
+                ZDButton {
                     objectName: "addSkillWorkflowStep"
                     text: "添加步骤"
                     enabled: root.editWorkflowSteps.length < 8
@@ -562,11 +562,11 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true
                         Label { Layout.fillWidth: true; text: (index + 1) + ". " + modelData.type + " · " + modelData.id; color: Theme.Palette.textBody; wrapMode: Text.Wrap }
-                        Button { text: "上移"; enabled: index > 0; onClicked: root.moveWorkflowStep(index, -1) }
-                        Button { text: "下移"; enabled: index < root.editWorkflowSteps.length - 1; onClicked: root.moveWorkflowStep(index, 1) }
-                        Button { text: "移除"; enabled: root.editWorkflowSteps.length > 2; onClicked: root.removeWorkflowStep(index) }
+                        ZDButton { text: "上移"; enabled: index > 0; onClicked: root.moveWorkflowStep(index, -1) }
+                        ZDButton { text: "下移"; enabled: index < root.editWorkflowSteps.length - 1; onClicked: root.moveWorkflowStep(index, 1) }
+                        ZDButton { text: "移除"; enabled: root.editWorkflowSteps.length > 2; onClicked: root.removeWorkflowStep(index) }
                     }
-                    ComboBox {
+                    ZDComboBox {
                         objectName: "skillWorkflowStepType_" + index
                         Layout.fillWidth: true
                         textRole: "label"
@@ -579,7 +579,7 @@ Item {
                         }
                         onActivated: root.setWorkflowStepType(index, model[index].type)
                     }
-                    TextField {
+                    ZDTextField {
                         objectName: "skillWorkflowStepTitle_" + index
                         Layout.fillWidth: true
                         visible: modelData.type === "notification" || modelData.type === "record_event"
@@ -630,12 +630,12 @@ Item {
             Label { text: "目标旁会标明本实验预置的 V1 权限；选择目标只编辑模板，不新增或撤销权限。"; color: Theme.Palette.textMuted; font.pixelSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }
             RowLayout {
                 Layout.fillWidth: true
-                ComboBox { id: targetCombo; objectName: "skillTargetChoice"; visible: root.editorTypeKey === "workspace" && !personalSkills.persistentWorkspaceBinding; Layout.fillWidth: true; model: personalSkills.targetChoices; textRole: "displayLabel"; valueRole: "token" }
-                Button { objectName: "addSkillTarget"; visible: root.editorTypeKey === "workspace" && !personalSkills.persistentWorkspaceBinding; text: "添加"; enabled: targetCombo.currentIndex >= 0 && root.targetAvailable(String(targetCombo.currentValue || "")) && root.editTargetTokens.indexOf(String(targetCombo.currentValue || "")) < 0; onClicked: root.editTargetTokens = root.editTargetTokens.concat([String(targetCombo.currentValue)]) }
-                ComboBox { id: editorWorkspaceChoice; objectName: "skillWorkspaceChoice"; visible: root.editorTypeKey === "workspace_approval" || (root.editorTypeKey === "custom_workflow" && root.workflowStepsRequireWorkspace(root.editWorkflowSteps)); Layout.fillWidth: true; model: personalSkills.workspaceChoices; textRole: "label"; valueRole: "token" }
-                Button { objectName: "addSkillWorkspace"; visible: root.editorTypeKey === "workspace_approval" || (root.editorTypeKey === "custom_workflow" && root.workflowStepsRequireWorkspace(root.editWorkflowSteps)); text: "绑定"; enabled: editorWorkspaceChoice.currentIndex >= 0 && root.workspaceAvailable(String(editorWorkspaceChoice.currentValue || "")) && root.editWorkspaceTokens.indexOf(String(editorWorkspaceChoice.currentValue || "")) < 0; onClicked: root.editWorkspaceTokens = root.editWorkspaceTokens.concat([String(editorWorkspaceChoice.currentValue)]) }
+                ZDComboBox { id: targetCombo; objectName: "skillTargetChoice"; visible: root.editorTypeKey === "workspace" && !personalSkills.persistentWorkspaceBinding; Layout.fillWidth: true; model: personalSkills.targetChoices; textRole: "displayLabel"; valueRole: "token" }
+                ZDButton { objectName: "addSkillTarget"; visible: root.editorTypeKey === "workspace" && !personalSkills.persistentWorkspaceBinding; text: "添加"; enabled: targetCombo.currentIndex >= 0 && root.targetAvailable(String(targetCombo.currentValue || "")) && root.editTargetTokens.indexOf(String(targetCombo.currentValue || "")) < 0; onClicked: root.editTargetTokens = root.editTargetTokens.concat([String(targetCombo.currentValue)]) }
+                ZDComboBox { id: editorWorkspaceChoice; objectName: "skillWorkspaceChoice"; visible: root.editorTypeKey === "workspace_approval" || (root.editorTypeKey === "custom_workflow" && root.workflowStepsRequireWorkspace(root.editWorkflowSteps)); Layout.fillWidth: true; model: personalSkills.workspaceChoices; textRole: "label"; valueRole: "token" }
+                ZDButton { objectName: "addSkillWorkspace"; visible: root.editorTypeKey === "workspace_approval" || (root.editorTypeKey === "custom_workflow" && root.workflowStepsRequireWorkspace(root.editWorkflowSteps)); text: "绑定"; enabled: editorWorkspaceChoice.currentIndex >= 0 && root.workspaceAvailable(String(editorWorkspaceChoice.currentValue || "")) && root.editWorkspaceTokens.indexOf(String(editorWorkspaceChoice.currentValue || "")) < 0; onClicked: root.editWorkspaceTokens = root.editWorkspaceTokens.concat([String(editorWorkspaceChoice.currentValue)]) }
             }
-            ComboBox {
+            ZDComboBox {
                 id: boundWorkspaceChoice
                 objectName: "personalSkillWorkspaceBindingChoice"
                 visible: personalSkills.persistentWorkspaceBinding && root.editorTypeKey === "workspace"
@@ -658,9 +658,9 @@ Item {
                     required property int index
                     width: editTargetList.width
                     Label { text: (index + 1) + ". " + root.targetLabel(modelData) + (root.targetAvailable(modelData) ? "" : " · 不可用"); color: root.targetAvailable(modelData) ? Theme.Palette.textBody : Theme.Palette.warningText; wrapMode: Text.Wrap; Layout.fillWidth: true }
-                    Button { objectName: "moveSkillTargetUp"; text: "↑"; enabled: index > 0; onClicked: { let copy = root.editTargetTokens.slice(); const item = copy[index]; copy[index] = copy[index - 1]; copy[index - 1] = item; root.editTargetTokens = copy } }
-                    Button { objectName: "moveSkillTargetDown"; text: "↓"; enabled: index < root.editTargetTokens.length - 1; onClicked: { let copy = root.editTargetTokens.slice(); const item = copy[index]; copy[index] = copy[index + 1]; copy[index + 1] = item; root.editTargetTokens = copy } }
-                    Button { objectName: "removeSkillTarget"; text: "移除"; onClicked: { let copy = root.editTargetTokens.slice(); copy.splice(index, 1); root.editTargetTokens = copy } }
+                    ZDButton { objectName: "moveSkillTargetUp"; text: "↑"; enabled: index > 0; onClicked: { let copy = root.editTargetTokens.slice(); const item = copy[index]; copy[index] = copy[index - 1]; copy[index - 1] = item; root.editTargetTokens = copy } }
+                    ZDButton { objectName: "moveSkillTargetDown"; text: "↓"; enabled: index < root.editTargetTokens.length - 1; onClicked: { let copy = root.editTargetTokens.slice(); const item = copy[index]; copy[index] = copy[index + 1]; copy[index + 1] = item; root.editTargetTokens = copy } }
+                    ZDButton { objectName: "removeSkillTarget"; text: "移除"; onClicked: { let copy = root.editTargetTokens.slice(); copy.splice(index, 1); root.editTargetTokens = copy } }
                 }
                 Label { anchors.centerIn: parent; visible: root.editorTypeKey === "workspace" && root.editTargetTokens.length === 0; text: "至少添加一个可用目标"; color: Theme.Palette.textMuted }
             }
@@ -675,15 +675,15 @@ Item {
                     required property int index
                     width: editWorkspaceList.width
                     Label { text: (index + 1) + ". " + root.workspaceLabel(modelData); color: Theme.Palette.textBody; wrapMode: Text.Wrap; Layout.fillWidth: true }
-                    Button { objectName: "removeSkillWorkspace"; text: "移除"; onClicked: { let copy = root.editWorkspaceTokens.slice(); copy.splice(index, 1); root.editWorkspaceTokens = copy } }
+                    ZDButton { objectName: "removeSkillWorkspace"; text: "移除"; onClicked: { let copy = root.editWorkspaceTokens.slice(); copy.splice(index, 1); root.editWorkspaceTokens = copy } }
                 }
                 Label { anchors.centerIn: parent; visible: root.editWorkspaceTokens.length === 0; text: "至少绑定一个可用的隔离工作空间"; color: Theme.Palette.textMuted }
             }
         }
         footer: RowLayout {
             Label { text: personalSkills.status; color: Theme.Palette.warningText; wrapMode: Text.Wrap; Layout.fillWidth: true }
-            Button { text: "取消"; onClicked: editDialog.close() }
-            Button {
+            ZDButton { text: "取消"; onClicked: editDialog.close() }
+            ZDButton {
                 objectName: "savePersonalSkill"
                 text: "保存技能卡"
                 highlighted: true
@@ -703,7 +703,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: deleteDialog
         objectName: "deleteSkillConfirmation"
         modal: true
@@ -715,12 +715,12 @@ Item {
         contentItem: Label { text: "只删除选中的技能卡。已经生成的工作空间或工作流配置及其历史记录会保留。"; color: Theme.Palette.textBody; wrapMode: Text.Wrap }
         footer: RowLayout {
             Item { Layout.fillWidth: true }
-            Button { text: "取消"; onClicked: deleteDialog.close() }
-            Button { objectName: "confirmDeleteSkill"; text: "确认删除"; highlighted: true; onClicked: { personalSkills.deleteCard(root.deleteToken, true); root.selectedToken = personalSkills.selectedToken; deleteDialog.close() } }
+            ZDButton { text: "取消"; onClicked: deleteDialog.close() }
+            ZDButton { objectName: "confirmDeleteSkill"; text: "确认删除"; highlighted: true; onClicked: { personalSkills.deleteCard(root.deleteToken, true); root.selectedToken = personalSkills.selectedToken; deleteDialog.close() } }
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: invocationDialog
         objectName: "skillInvocationConfirmation"
         property string capturedToken: ""
@@ -762,8 +762,8 @@ Item {
             Label { id: invocationNotice; visible: false }
             Label { id: invocationTitle; visible: false }
             Item { Layout.fillWidth: true }
-            Button { objectName: "cancelSkillInvocation"; text: "取消预览"; onClicked: invocationDialog.close() }
-            Button { objectName: "confirmSkillInvocation"; text: root.invocationKind === "workspace_execution" ? "确认启动" : "确认生成配置"; highlighted: true; onClicked: { invocationDialog.consumed = true; personalSkills.confirmInvocation(invocationDialog.capturedToken); invocationDialog.close() } }
+            ZDButton { objectName: "cancelSkillInvocation"; text: "取消预览"; onClicked: invocationDialog.close() }
+            ZDButton { objectName: "confirmSkillInvocation"; text: root.invocationKind === "workspace_execution" ? "确认启动" : "确认生成配置"; highlighted: true; onClicked: { invocationDialog.consumed = true; personalSkills.confirmInvocation(invocationDialog.capturedToken); invocationDialog.close() } }
         }
     }
 }

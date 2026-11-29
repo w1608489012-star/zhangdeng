@@ -458,7 +458,9 @@ def test_main_wires_services_only_for_persistent_session_and_page_has_live_contr
     assert "scenarioCardDelegate.modelData.enabled" in page
     assert "scenarioCardDelegate.modelData.scenarioId" in page
     assert "任务事实服务未接入" not in catalog
-    assert "V1 本地设备说明与今日摘要" in catalog and "主动协调服务尚未接入" not in catalog
+    assert "摘要追溯至本地事实；来源缺失、过期或未知时明确标示。" in catalog
+    assert "事件回调按订阅与节流合同处理" in catalog
+    assert "主动协调服务尚未接入" not in catalog
     assert "情境建议目录" in catalog and "目录数据未接入" not in catalog
 
     assert os.environ.get("QT_QPA_PLATFORM") == "offscreen"

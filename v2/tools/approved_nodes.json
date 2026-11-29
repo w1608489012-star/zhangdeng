@@ -1139,7 +1139,15 @@
       "v2/app/tests/test_gui_closure04.py::test_generic_skill_catalog_uses_v1_declarations_and_never_offers_execution",
       "v2/app/tests/test_gui_closure04.py::test_clipboard_is_not_read_on_page_load_and_only_explicit_click_reads_once",
       "v2/app/tests/test_gui_closure04.py::test_favorites_add_reorder_remove_and_route_are_session_only",
-      "v2/app/tests/test_gui_closure04.py::test_new_routes_are_registered_and_existing_navigation_guards_remain"
+      "v2/app/tests/test_gui_closure04.py::test_new_routes_are_registered_and_existing_navigation_guards_remain",
+      "v2/app/tests/test_gui_closure04.py::test_formal_ctrl_k_mouse_candidate_navigates_once_without_execution_writes",
+      "v2/app/tests/test_gui_closure04.py::test_formal_home_pocket_is_symmetric_and_routes_once_without_writes[900]",
+      "v2/app/tests/test_gui_closure04.py::test_formal_home_pocket_is_symmetric_and_routes_once_without_writes[1366]",
+      "v2/app/tests/test_gui_closure04.py::test_formal_button_states_use_readable_rendered_tokens[sky-standard]",
+      "v2/app/tests/test_gui_closure04.py::test_formal_button_states_use_readable_rendered_tokens[sky-compact]",
+      "v2/app/tests/test_gui_closure04.py::test_formal_button_states_use_readable_rendered_tokens[night-standard]",
+      "v2/app/tests/test_gui_closure04.py::test_formal_button_states_use_readable_rendered_tokens[night-compact]",
+      "v2/app/tests/test_gui_closure04.py::test_workspace_target_rows_use_aligned_order_identity_and_state_columns"
     ],
     "function_closure01": [
       "v2/app/tests/test_function_closure01.py::test_automation_lab_requires_isolated_mode_and_is_mutually_exclusive",

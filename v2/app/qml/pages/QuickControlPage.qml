@@ -31,7 +31,7 @@ Item {
                 Layout.rightMargin: Theme.Palette.pageMargin
                 Layout.topMargin: Theme.Palette.pageMargin
                 Label { Layout.fillWidth: true; text: "快捷控制"; color: Theme.Palette.textPrimary; font.pixelSize: 24; font.weight: Font.DemiBold }
-                Button { objectName: "quickControlBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
+                ZDButton { objectName: "quickControlBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
             }
             StatusNotice {
                 Layout.fillWidth: true
@@ -48,13 +48,13 @@ Item {
                 subtitle: "只改变本地协调偏好，不会暂停底层任务或自动处理提醒。"
                 RowLayout {
                     Layout.fillWidth: true
-                    Button {
+                    ZDButton {
                         objectName: "quickControlRefreshCoordination"
                         text: "读取当前状态"
                         enabled: root.insightAvailable()
                         onClicked: scenarioInsight.refresh()
                     }
-                    CheckBox {
+                    ZDCheckBox {
                         objectName: "quickControlPauseSuggestions"
                         text: "暂停建议更新"
                         enabled: root.insightAvailable()
@@ -62,7 +62,7 @@ Item {
                         onToggled: if (root.insightAvailable())
                             scenarioInsight.setGlobalControls(checked, root.currentInsightSnapshot().doNotDisturb)
                     }
-                    CheckBox {
+                    ZDCheckBox {
                         objectName: "quickControlDoNotDisturb"
                         text: "免打扰"
                         enabled: root.insightAvailable()
@@ -97,14 +97,14 @@ Item {
                             {route:"running-windows",label:"运行窗口"}, {route:"personal-knowledge",label:"私人资料"},
                             {route:"personal-skills",label:"个人技能卡"}, {route:"settings",label:"设置"}
                         ]
-                        delegate: Button {
+                        delegate: ZDButton {
                             required property var modelData
                             objectName: "quickControlRoute_" + modelData.route
                             text: modelData.label
                             onClicked: root.navigate(modelData.route)
                         }
                     }
-                    Button { objectName: "quickControlOpenCommandPalette"; text: "打开 Ctrl+K 命令面板"; highlighted: true; onClicked: root.openCommands() }
+                    ZDButton { objectName: "quickControlOpenCommandPalette"; text: "打开 Ctrl+K 命令面板"; highlighted: true; onClicked: root.openCommands() }
                 }
             }
             Item { Layout.preferredHeight: 16 }

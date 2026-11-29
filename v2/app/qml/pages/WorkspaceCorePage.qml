@@ -162,7 +162,7 @@ Item {
                         Layout.fillWidth: true
                     }
                 }
-                Button {
+                ZDButton {
                     objectName: "returnToCommandSearch"
                     visible: commandNav.returnAvailable
                     text: "返回搜索结果"
@@ -225,7 +225,7 @@ Item {
                         objectName: "workspaceManagementActions"
                         Layout.fillWidth: true
                         spacing: 6
-                        Button {
+                        ZDButton {
                             objectName: "createWorkspace"
                             text: "新建"
                             enabled: workspaceCore.canManageWorkspaces
@@ -234,7 +234,7 @@ Item {
                                 workspaceManagementDialog.open()
                             }
                         }
-                        Button {
+                        ZDButton {
                             objectName: "copyWorkspace"
                             text: "复制"
                             enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
@@ -245,7 +245,7 @@ Item {
                                 workspaceManagementDialog.open()
                             }
                         }
-                        Button {
+                        ZDButton {
                             objectName: "toggleWorkspaceEnabled"
                             text: workspaceCore.selectedEnabled ? "停用" : "启用"
                             enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
@@ -254,7 +254,7 @@ Item {
                                 workspaceEnabledDialog.open()
                             }
                         }
-                        Button {
+                        ZDButton {
                             objectName: "deleteWorkspace"
                             text: "删除"
                             enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
@@ -270,7 +270,7 @@ Item {
                         text: "工作空间管理结果未知；暂停新建、复制、启停和删除。请先执行只读核验。"
                     }
 
-                    Button {
+                    ZDButton {
                         objectName: "recheckWorkspaceManagement"
                         visible: workspaceCore.managementUnresolved
                         text: "只读核验管理结果"
@@ -279,7 +279,7 @@ Item {
 
                     Repeater {
                         model: workspaceCore.workspaces
-                        delegate: Button {
+                        delegate: ZDButton {
                             required property var modelData
                             objectName: "coreWorkspace_" + modelData.workspace_id
                             Layout.fillWidth: true
@@ -317,7 +317,7 @@ Item {
                         Layout.fillWidth: true
                     }
 
-                    Button {
+                    ZDButton {
                         objectName: "refreshCoreWorkspaces"
                         text: "刷新列表"
                         onClicked: workspaceCore.refreshWorkspaces()
@@ -354,7 +354,7 @@ Item {
                         }
 
                         Label { text: "名称"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                        TextField {
+                        ZDTextField {
                             objectName: "coreWorkspaceNameInput"
                             Layout.fillWidth: true
                             enabled: workspaceCore.selectedId.length > 0
@@ -365,7 +365,7 @@ Item {
                         }
 
                         Label { text: "说明"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                        TextField {
+                        ZDTextField {
                             objectName: "coreWorkspaceDescriptionInput"
                             Layout.fillWidth: true
                             enabled: workspaceCore.selectedId.length > 0
@@ -387,7 +387,7 @@ Item {
                                 required property var modelData
                                 required property int index
                                 Layout.fillWidth: true
-                                implicitHeight: workspaceCore.userApplicationLabEnabled ? 72 : coreTargetLabel.implicitHeight + 18
+                                implicitHeight: Math.max(66, coreTargetColumns.implicitHeight + 16)
                                 radius: 8
                                 color: Theme.Palette.surfaceSoft
                                 border.color: Theme.Palette.borderSubtle
@@ -396,44 +396,78 @@ Item {
                                     anchors.margins: 8
                                     spacing: 6
                                     Label {
-                                        id: coreTargetLabel
-                                        objectName: "coreTarget_" + modelData.target_type + "_" + modelData.target_id
-                                        Layout.fillWidth: true
-                                        text: (workspaceCore.userApplicationLabEnabled ? (index + 1) + ". " : "")
-                                            + modelData.display_name + " · " + modelData.target_type
-                                            + " #" + modelData.target_id + " · "
-                                            + (modelData.state === "available" ? "可用"
-                                                : modelData.state === "missing" ? "缺失" : "已停用")
-                                        color: Theme.Palette.dataSoft
-                                        font.pixelSize: 10
-                                        wrapMode: Text.Wrap
+                                        objectName: "coreTargetOrder_" + modelData.target_type + "_" + modelData.target_id
+                                        visible: workspaceCore.userApplicationLabEnabled
+                                        Layout.preferredWidth: 26
+                                        text: String(index + 1).padStart(2, "0")
+                                        color: Theme.Palette.textSubtle
+                                        font.family: Theme.Palette.fontFamily
+                                        font.pixelSize: Theme.Palette.fontSecondary
+                                        font.weight: Font.DemiBold
+                                        horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
                                     }
-                                    Button {
-                                        objectName: "moveWorkspaceTargetUp_" + modelData.target_type + "_" + modelData.target_id
-                                        visible: workspaceCore.userApplicationLabEnabled
-                                            && workspaceCore.draftItems.length > 1
-                                        text: "上移"
-                                        enabled: index > 0 && !workspaceCore.stale
-                                        onClicked: workspaceCore.moveDraftTargetByType(modelData.target_type,
-                                                                                       modelData.target_id, -1)
+                                    ColumnLayout {
+                                        id: coreTargetColumns
+                                        Layout.fillWidth: true
+                                        spacing: 3
+                                        Label {
+                                            objectName: "coreTargetName_" + modelData.target_type + "_" + modelData.target_id
+                                            Layout.fillWidth: true
+                                            text: modelData.display_name
+                                            color: Theme.Palette.textPrimary
+                                            font.family: Theme.Palette.fontFamily
+                                            font.pixelSize: Theme.Palette.fontBody
+                                            font.weight: Font.Medium
+                                            wrapMode: Text.Wrap
+                                        }
+                                        Label {
+                                            objectName: "coreTargetIdentity_" + modelData.target_type + "_" + modelData.target_id
+                                            Layout.fillWidth: true
+                                            text: modelData.target_type + " · 编号 " + modelData.target_id
+                                            color: Theme.Palette.textMuted
+                                            font.family: Theme.Palette.fontFamily
+                                            font.pixelSize: Theme.Palette.fontMetadata
+                                            elide: Text.ElideMiddle
+                                        }
                                     }
-                                    Button {
-                                        objectName: "moveWorkspaceTargetDown_" + modelData.target_type + "_" + modelData.target_id
-                                        visible: workspaceCore.userApplicationLabEnabled
-                                            && workspaceCore.draftItems.length > 1
-                                        text: "下移"
-                                        enabled: index < workspaceCore.draftItems.length - 1 && !workspaceCore.stale
-                                        onClicked: workspaceCore.moveDraftTargetByType(modelData.target_type,
-                                                                                       modelData.target_id, 1)
+                                    Label {
+                                        objectName: "coreTargetState_" + modelData.target_type + "_" + modelData.target_id
+                                        Layout.preferredWidth: 64
+                                        text: modelData.state === "available" ? "可用"
+                                            : modelData.state === "missing" ? "缺失" : "已停用"
+                                        color: modelData.state === "available"
+                                            ? Theme.Palette.successText : Theme.Palette.warningStatus
+                                        font.family: Theme.Palette.fontFamily
+                                        font.pixelSize: Theme.Palette.fontSecondary
+                                        font.weight: Font.DemiBold
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
                                     }
-                                    Button {
-                                        objectName: "removeWorkspaceTarget_" + modelData.target_type + "_" + modelData.target_id
+                                    RowLayout {
                                         visible: workspaceCore.userApplicationLabEnabled
-                                        text: "移除"
-                                        enabled: !workspaceCore.stale
-                                        onClicked: workspaceCore.removeDraftTargetByType(modelData.target_type,
-                                                                                         modelData.target_id)
+                                        spacing: 4
+                                        ZDButton {
+                                            objectName: "moveWorkspaceTargetUp_" + modelData.target_type + "_" + modelData.target_id
+                                            text: "上移"
+                                            enabled: index > 0 && !workspaceCore.stale
+                                            onClicked: workspaceCore.moveDraftTargetByType(modelData.target_type,
+                                                                                           modelData.target_id, -1)
+                                        }
+                                        ZDButton {
+                                            objectName: "moveWorkspaceTargetDown_" + modelData.target_type + "_" + modelData.target_id
+                                            text: "下移"
+                                            enabled: index < workspaceCore.draftItems.length - 1 && !workspaceCore.stale
+                                            onClicked: workspaceCore.moveDraftTargetByType(modelData.target_type,
+                                                                                           modelData.target_id, 1)
+                                        }
+                                        ZDButton {
+                                            objectName: "removeWorkspaceTarget_" + modelData.target_type + "_" + modelData.target_id
+                                            text: "移除"
+                                            enabled: !workspaceCore.stale
+                                            onClicked: workspaceCore.removeDraftTargetByType(modelData.target_type,
+                                                                                             modelData.target_id)
+                                        }
                                     }
                                 }
                             }
@@ -449,7 +483,7 @@ Item {
                         Repeater {
                             model: workspaceCore.userApplicationLabEnabled
                                 ? workspaceCore.workspaceDirectoryTargets : []
-                            delegate: Button {
+                            delegate: ZDButton {
                                 required property var modelData
                                 objectName: "addWorkspaceDirectory_" + modelData.directory_id
                                 Layout.fillWidth: true
@@ -487,7 +521,7 @@ Item {
                                 : "固定测试目标尚未加入；添加操作只修改草稿，不授权或启动。"
                         }
 
-                        Button {
+                        ZDButton {
                             objectName: "addFixedWorkspaceExecutionTarget"
                             visible: workspaceCore.executionLabEnabled
                                 && workspaceCore.selectedId === workspaceCore.executionFixtureWorkspaceId
@@ -500,14 +534,14 @@ Item {
                             objectName: "workspaceEditActionFlow"
                             Layout.fillWidth: true
                             spacing: 8
-                            Button {
+                            ZDButton {
                                 objectName: "saveCoreWorkspace"
                                 text: "保存修改"
                                 highlighted: true
                                 enabled: workspaceCore.selectedEnabled && !workspaceCore.stale
                                 onClicked: workspaceCore.saveWorkspace()
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "reloadCoreWorkspace"
                                 text: "重新读取"
                                 enabled: workspaceCore.selectedId.length > 0
@@ -570,7 +604,7 @@ Item {
                                     font.pixelSize: 11
                                     wrapMode: Text.Wrap
                                 }
-                                Button {
+                                ZDButton {
                                     objectName: "removeWorkspaceAssociation_" + modelData.kind
                                         + "_" + modelData.reference_id
                                     text: "解除关联"
@@ -599,7 +633,7 @@ Item {
                         Label { text: "关联现有收藏"; color: Theme.Palette.textBody; font.pixelSize: 11 }
                         RowLayout {
                             Layout.fillWidth: true
-                            ComboBox {
+                            ZDComboBox {
                                 id: workspaceFavoriteChoice
                                 objectName: "workspaceFavoriteChoice"
                                 Layout.fillWidth: true
@@ -607,7 +641,7 @@ Item {
                                 textRole: "label"
                                 enabled: root.associationBridge.enabled && workspaceCore.selectedEnabled
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "addWorkspaceFavoriteAssociation"
                                 text: "关联收藏"
                                 enabled: workspaceFavoriteChoice.currentIndex >= 0
@@ -621,7 +655,7 @@ Item {
                         }
 
                         Label { text: "保存剪贴板转换预设（不含正文）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                        TextField {
+                        ZDTextField {
                             id: workspacePresetName
                             objectName: "workspaceClipboardPresetName"
                             Layout.fillWidth: true
@@ -630,7 +664,7 @@ Item {
                         }
                         RowLayout {
                             Layout.fillWidth: true
-                            ComboBox {
+                            ZDComboBox {
                                 id: workspacePresetOperation
                                 objectName: "workspaceClipboardPresetOperation"
                                 Layout.fillWidth: true
@@ -639,7 +673,7 @@ Item {
                                 valueRole: "id"
                                 enabled: root.associationBridge.enabled && workspaceCore.selectedEnabled
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "addWorkspaceClipboardPreset"
                                 text: "保存预设关联"
                                 enabled: workspacePresetName.text.trim().length > 0
@@ -657,7 +691,7 @@ Item {
                         Label { text: "关联快捷入口"; color: Theme.Palette.textBody; font.pixelSize: 11 }
                         RowLayout {
                             Layout.fillWidth: true
-                            ComboBox {
+                            ZDComboBox {
                                 id: workspaceShortcutChoice
                                 objectName: "workspaceShortcutChoice"
                                 Layout.fillWidth: true
@@ -665,7 +699,7 @@ Item {
                                 textRole: "label"
                                 enabled: root.associationBridge.enabled && workspaceCore.selectedEnabled
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "addWorkspaceShortcutAssociation"
                                 text: "关联入口"
                                 enabled: workspaceShortcutChoice.currentIndex >= 0
@@ -688,7 +722,7 @@ Item {
                         RowLayout {
                             Layout.fillWidth: true
                             Label { Layout.fillWidth: true; text: root.windowLab.status; color: Theme.Palette.textMuted; wrapMode: Text.Wrap; font.pixelSize: 10 }
-                            Button {
+                            ZDButton {
                                 objectName: "refreshWorkspaceRuntimeWindows"
                                 text: "刷新运行状态"
                                 enabled: root.windowLab.liveMode
@@ -748,7 +782,7 @@ Item {
                             objectName: "workspacePlanActionFlow"
                             Layout.fillWidth: true
                             spacing: 8
-                            Button {
+                            ZDButton {
                                 objectName: "generateLaunchPlan"
                                 text: "生成启动前计划"
                                 highlighted: true
@@ -760,14 +794,14 @@ Item {
                                     && !workspaceCore.stale
                                 onClicked: planPreview.generate()
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "cancelLaunchPlan"
                                 text: "取消计划并核查"
                                 visible: planPreview.canCancel
                                 enabled: planPreview.canCancel
                                 onClicked: planPreview.cancelPlan()
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "recheckLaunchPlan"
                                 text: "复核计划状态"
                                 visible: planPreview.canRecheck
@@ -914,7 +948,7 @@ Item {
                                         font.pixelSize: 11
                                         wrapMode: Text.Wrap
                                     }
-                                    Button {
+                                    ZDButton {
                                         objectName: "selectRegisteredWorkspaceApplication_" + modelData.target_id
                                         text: modelData.target_id === workspaceUserApplication.selectedTargetId
                                             ? "当前目标" : "选择"
@@ -929,26 +963,26 @@ Item {
                         Flow {
                             Layout.fillWidth: true
                             spacing: 8
-                            Button {
+                            ZDButton {
                                 objectName: "chooseUserApplicationExecutable"
                                 text: "选择 .exe 文件"
                                 enabled: !workspaceUserApplication.unresolved
                                 onClicked: userApplicationFileDialog.open()
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "registerUserApplication"
                                 text: "登记所选应用"
                                 enabled: workspaceUserApplication.canRegister
                                 onClicked: registerUserApplicationDialog.open()
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "addUserApplicationToWorkspace"
                                 text: "加入工作空间草稿"
                                 visible: workspaceUserApplication.registered
                                 enabled: workspaceUserApplication.canAddToWorkspace
                                 onClicked: workspaceUserApplication.addSelectedTargetToWorkspace()
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "authorizeUserApplication"
                                 text: "单独授权此目标"
                                 visible: workspaceUserApplication.registered
@@ -956,14 +990,14 @@ Item {
                                 enabled: workspaceUserApplication.canAuthorize
                                 onClicked: authorizeUserApplicationDialog.open()
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "revokeUserApplication"
                                 text: "撤销目标授权"
                                 visible: workspaceUserApplication.authorized
                                 enabled: workspaceUserApplication.canRevoke
                                 onClicked: revokeUserApplicationDialog.open()
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "recheckUserApplication"
                                 text: "只读核验登记结果"
                                 visible: workspaceUserApplication.unresolved
@@ -1056,7 +1090,7 @@ Item {
                         Flow {
                             Layout.fillWidth: true
                             spacing: 8
-                            Button {
+                            ZDButton {
                                 objectName: "prepareWorkspaceExecutionPreview"
                                 text: "生成启动预览"
                                 highlighted: true
@@ -1067,7 +1101,7 @@ Item {
                                     && !workspaceCore.dirty && !workspaceCore.stale
                                 onClicked: root.executionLab.preparePreview()
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "authorizeWorkspaceExecution"
                                 text: "核对并授权启动"
                                 enabled: root.executionLab.canRequestConfirmation
@@ -1079,13 +1113,13 @@ Item {
                                     }
                                 }
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "recheckWorkspaceExecution"
                                 visible: root.executionLab.canRecheck
                                 text: "只读核验结果"
                                 onClicked: root.executionLab.recheck()
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "cancelWorkspaceExecutionRemaining"
                                 visible: root.executionLab.canCancelRemaining
                                 text: "取消尚未开始的目标"
@@ -1134,7 +1168,7 @@ Item {
                                 color: Theme.Palette.textMuted
                                 font.pixelSize: 10
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "refreshWorkspaceHistory"
                                 text: "刷新历史"
                                 enabled: workspaceHistory.enabled && workspaceCore.selectedId.length > 0
@@ -1192,7 +1226,7 @@ Item {
                                             wrapMode: Text.Wrap
                                         }
                                     }
-                                    Button {
+                                    ZDButton {
                                         objectName: "selectHistoryRun_" + modelData.index
                                         text: "查看详情"
                                         onClicked: workspaceHistory.selectRunForWorkspace(modelData.index, workspaceCore.selectedId)
@@ -1238,7 +1272,7 @@ Item {
                                     Layout.fillWidth: true
                                     wrapMode: Text.Wrap
                                 }
-                                Button {
+                                ZDButton {
                                     objectName: "workspaceHistoryClearSelection"
                                     text: "收起详情"
                                     Layout.alignment: Qt.AlignRight
@@ -1338,7 +1372,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: workspaceManagementDialog
         objectName: "workspaceManagementDialog"
         property bool isCopy: false
@@ -1353,7 +1387,7 @@ Item {
         anchors.centerIn: Overlay.overlay
         contentItem: ColumnLayout {
             Label { text: "名称"; color: Theme.Palette.textBody }
-            TextField {
+            ZDTextField {
                 objectName: "workspaceManagementNameInput"
                 Layout.fillWidth: true
                 text: workspaceManagementDialog.nameText
@@ -1381,8 +1415,8 @@ Item {
         }
         footer: RowLayout {
             Item { Layout.fillWidth: true }
-            Button { text: "取消"; onClicked: workspaceManagementDialog.close() }
-            Button {
+            ZDButton { text: "取消"; onClicked: workspaceManagementDialog.close() }
+            ZDButton {
                 objectName: "confirmWorkspaceManagement"
                 text: workspaceManagementDialog.isCopy ? "确认复制" : "创建"
                 highlighted: true
@@ -1405,7 +1439,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: workspaceEnabledDialog
         objectName: "workspaceEnabledDialog"
         modal: true
@@ -1424,8 +1458,8 @@ Item {
         }
         footer: RowLayout {
             Item { Layout.fillWidth: true }
-            Button { text: "取消"; onClicked: workspaceEnabledDialog.close() }
-            Button {
+            ZDButton { text: "取消"; onClicked: workspaceEnabledDialog.close() }
+            ZDButton {
                 objectName: "confirmWorkspaceEnabledChange"
                 text: root.pendingWorkspaceEnabled ? "确认启用" : "确认停用"
                 highlighted: true
@@ -1437,7 +1471,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: deleteWorkspaceDialog
         objectName: "deleteWorkspaceDialog"
         modal: true
@@ -1454,8 +1488,8 @@ Item {
         }
         footer: RowLayout {
             Item { Layout.fillWidth: true }
-            Button { text: "保留"; onClicked: deleteWorkspaceDialog.close() }
-            Button {
+            ZDButton { text: "保留"; onClicked: deleteWorkspaceDialog.close() }
+            ZDButton {
                 objectName: "confirmDeleteWorkspace"
                 text: "确认删除配置"
                 onClicked: {
@@ -1466,7 +1500,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: confirmDiscardDialog
         objectName: "confirmCoreDiscardDialog"
         title: "丢弃未保存草稿？"
@@ -1479,11 +1513,11 @@ Item {
         footer: RowLayout {
             spacing: 8
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 text: "保留草稿"
                 onClicked: confirmDiscardDialog.close()
             }
-            Button {
+            ZDButton {
                 text: "丢弃并重新读取"
                 highlighted: true
                 onClicked: {
@@ -1506,7 +1540,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: registerUserApplicationDialog
         objectName: "registerUserApplicationDialog"
         modal: true
@@ -1523,8 +1557,8 @@ Item {
         }
         footer: RowLayout {
             Item { Layout.fillWidth: true }
-            Button { text: "返回"; onClicked: registerUserApplicationDialog.close() }
-            Button {
+            ZDButton { text: "返回"; onClicked: registerUserApplicationDialog.close() }
+            ZDButton {
                 objectName: "confirmRegisterUserApplication"
                 text: "确认登记"
                 highlighted: true
@@ -1536,7 +1570,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: authorizeUserApplicationDialog
         objectName: "authorizeUserApplicationDialog"
         modal: true
@@ -1553,8 +1587,8 @@ Item {
         }
         footer: RowLayout {
             Item { Layout.fillWidth: true }
-            Button { text: "取消"; onClicked: authorizeUserApplicationDialog.close() }
-            Button {
+            ZDButton { text: "取消"; onClicked: authorizeUserApplicationDialog.close() }
+            ZDButton {
                 objectName: "confirmAuthorizeUserApplication"
                 text: "确认目标授权"
                 highlighted: true
@@ -1566,7 +1600,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: revokeUserApplicationDialog
         objectName: "revokeUserApplicationDialog"
         modal: true
@@ -1583,8 +1617,8 @@ Item {
         }
         footer: RowLayout {
             Item { Layout.fillWidth: true }
-            Button { text: "保留授权"; onClicked: revokeUserApplicationDialog.close() }
-            Button {
+            ZDButton { text: "保留授权"; onClicked: revokeUserApplicationDialog.close() }
+            ZDButton {
                 objectName: "confirmRevokeUserApplication"
                 text: "确认撤权"
                 onClicked: {
@@ -1595,7 +1629,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: cancelWorkspaceExecutionRemainingDialog
         objectName: "cancelWorkspaceExecutionRemainingDialog"
         modal: true
@@ -1613,8 +1647,8 @@ Item {
         }
         footer: RowLayout {
             Item { Layout.fillWidth: true }
-            Button { text: "继续执行"; onClicked: cancelWorkspaceExecutionRemainingDialog.close() }
-            Button {
+            ZDButton { text: "继续执行"; onClicked: cancelWorkspaceExecutionRemainingDialog.close() }
+            ZDButton {
                 objectName: "confirmCancelWorkspaceExecutionRemaining"
                 text: "确认取消后续目标"
                 onClicked: {
@@ -1625,7 +1659,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: confirmWorkspaceExecution
         objectName: "confirmWorkspaceExecutionDialog"
         modal: true
@@ -1647,7 +1681,7 @@ Item {
         footer: RowLayout {
             spacing: 8
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "cancelWorkspaceExecutionConfirmation"
                 text: "取消授权"
                 onClicked: {
@@ -1657,7 +1691,7 @@ Item {
                     confirmWorkspaceExecution.close()
                 }
             }
-            Button {
+            ZDButton {
                 objectName: "confirmWorkspaceExecutionStart"
                 text: "明确授权并启动"
                 highlighted: true

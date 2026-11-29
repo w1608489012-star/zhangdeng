@@ -66,7 +66,7 @@ Item {
                     Layout.preferredWidth: workspaceGrid.twoColumn ? 320 : workspaceGrid.width
                     title: "1 · 选择工作空间"
                     subtitle: "1 个合成工作空间"
-                    Button {
+                    ZDButton {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 72
                         highlighted: true
@@ -135,7 +135,7 @@ Item {
                         }
 
                         Label { text: "工作空间名称"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                        TextField {
+                        ZDTextField {
                             objectName: "workspaceNameInput"
                             Layout.fillWidth: true
                             text: shell.workspaceName
@@ -145,7 +145,7 @@ Item {
                         }
 
                         Label { text: "说明"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                        TextField {
+                        ZDTextField {
                             objectName: "workspaceDescriptionInput"
                             Layout.fillWidth: true
                             text: shell.workspaceDescription
@@ -163,20 +163,20 @@ Item {
                                 Layout.fillWidth: true
                                 spacing: 6
                                 Label { text: (parent.index + 1) + "　"; color: Theme.Palette.dataFaint; font.pixelSize: 11 }
-                                TextField {
+                                ZDTextField {
                                     objectName: "workspaceTarget_" + parent.index
                                     Layout.fillWidth: true
                                     text: parent.modelData
                                     selectByMouse: true
                                     onTextEdited: shell.editTarget(parent.index, text)
                                 }
-                                Button {
+                                ZDButton {
                                     text: "↑"
                                     enabled: parent.index > 0
                                     Accessible.name: "上移目标"
                                     onClicked: shell.moveTarget(parent.index, -1)
                                 }
-                                Button {
+                                ZDButton {
                                     text: "↓"
                                     enabled: parent.index < 1
                                     Accessible.name: "下移目标"
@@ -188,7 +188,7 @@ Item {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 9
-                            Button {
+                            ZDButton {
                                 objectName: "saveWorkspace"
                                 text: "保存配置"
                                 highlighted: true
@@ -255,7 +255,7 @@ Item {
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }
-                        Button {
+                        ZDButton {
                             objectName: "previewSavedWorkspace"
                             text: "预览已保存版本"
                             onClicked: shell.previewWorkspace()

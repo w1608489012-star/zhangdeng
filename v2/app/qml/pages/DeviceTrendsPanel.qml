@@ -42,7 +42,7 @@ Item {
                         Layout.fillWidth: true
                     }
                 }
-                Button {
+                ZDButton {
                     objectName: "deviceHistoryRefreshButton"
                     text: shell.deviceHistoryLoading ? "正在读取…" : "刷新历史"
                     enabled: shell.deviceHistoryEnabled && !shell.deviceHistoryLoading
@@ -69,7 +69,7 @@ Item {
                 subtitle: "不会自动删除历史。清理只作用于预览中明确列出的旧采样，其他设备档案、候选事件和健康记录保留。"
                 RowLayout {
                     Layout.fillWidth: true
-                    ComboBox {
+                    ZDComboBox {
                         objectName: "deviceHistoryRetentionSelector"
                         model: [30, 90, 180, 365]
                         currentIndex: [30, 90, 180, 365].indexOf(root.cleanupRetentionDays)
@@ -78,7 +78,7 @@ Item {
                             root.cleanupRetentionDays = model[index]
                         }
                     }
-                    Button {
+                    ZDButton {
                         objectName: "deviceHistoryCleanupPreviewButton"
                         text: "预览清理范围"
                         enabled: shell.deviceHistoryEnabled && !shell.deviceHistoryLoading
@@ -88,7 +88,7 @@ Item {
                             if (preview.token) cleanupDialog.open()
                         }
                     }
-                    Button {
+                    ZDButton {
                         objectName: "deviceHistoryCleanupRecheckButton"
                         visible: shell.deviceHistoryCleanupUnknown
                         text: "只读核验清理结果"
@@ -375,7 +375,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: cleanupDialog
         objectName: "deviceHistoryCleanupConfirmation"
         modal: true

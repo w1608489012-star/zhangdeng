@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../theme" as Theme
+import "../components"
 
 Item {
     id: root
@@ -31,7 +32,7 @@ Item {
             currentIndex: 0
             implicitHeight: 48
 
-            TabButton {
+            ZDTabButton {
                 id: deviceMonitorTab
                 objectName: "deviceMonitorTab"
                 text: "实时监测与档案"
@@ -48,7 +49,7 @@ Item {
                     maximumLineCount: 2
                 }
             }
-            TabButton {
+            ZDTabButton {
                 id: deviceTrendsTab
                 objectName: "deviceTrendsTab"
                 text: "历史趋势"
@@ -65,7 +66,7 @@ Item {
                     maximumLineCount: 2
                 }
             }
-            TabButton {
+            ZDTabButton {
                 id: deviceHealthTab
                 objectName: "deviceHealthTab"
                 text: "故障与健康记录"
@@ -82,7 +83,7 @@ Item {
                     maximumLineCount: 2
                 }
             }
-            TabButton {
+            ZDTabButton {
                 id: deviceSelfCheckTab
                 objectName: "deviceSelfCheckTab"
                 text: "本地自检与报告"

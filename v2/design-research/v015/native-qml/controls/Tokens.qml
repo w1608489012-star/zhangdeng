@@ -40,7 +40,7 @@ QtObject {
     readonly property int gap8: 32
     readonly property int pagePadding: compact ? 20 : 32
     readonly property int rowGap: compact ? 8 : 12
-    readonly property int controlHeight: compact ? 34 : 40
+    readonly property int controlHeight: compact ? 32 : 40
     readonly property int navHeight: compact ? 34 : 40
     readonly property int panelRadius: 16
     readonly property int controlRadius: 8

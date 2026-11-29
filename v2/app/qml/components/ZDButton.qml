@@ -1,0 +1,68 @@
+import QtQuick
+import QtQuick.Controls
+import "../theme" as Theme
+
+Button {
+    id: control
+    property string tone: "secondary" // primary, secondary, quiet, danger
+    property string iconText: ""
+    property string accessibleLabel: ""
+    // Design-sample-only overrides let offscreen checks render states that need a native pointer.
+    property bool visualHoverPreview: false
+    property bool visualPressedPreview: false
+    implicitHeight: Theme.Palette.controlHeight
+    implicitWidth: Math.max(88, contentItem.implicitWidth + leftPadding + rightPadding)
+    hoverEnabled: true
+    leftPadding: 15
+    rightPadding: 15
+    topPadding: 0
+    bottomPadding: 0
+    spacing: 8
+
+    Accessible.name: accessibleLabel.length ? accessibleLabel : text
+    Keys.priority: Keys.BeforeItem
+    Keys.onPressed: {
+        if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && control.enabled) {
+            event.accepted = true
+            if (!event.isAutoRepeat) control.clicked()
+        }
+    }
+
+    background: Rectangle {
+        objectName: "zdButtonBackground"
+        radius: Theme.Palette.controlRadius
+        color: {
+            if (!control.enabled) return Theme.Palette.surfaceRaised
+            if (control.tone === "primary") return (control.down || control.visualPressedPreview) ? Qt.darker(Theme.Palette.primary, 1.12) : ((control.hovered || control.visualHoverPreview) ? Qt.lighter(Theme.Palette.primary, 1.08) : Theme.Palette.primary)
+            if (control.tone === "danger") return (control.down || control.visualPressedPreview) ? Qt.darker(Theme.Palette.danger, 1.12) : ((control.hovered || control.visualHoverPreview) ? Qt.lighter(Theme.Palette.danger, 1.04) : Theme.Palette.danger)
+            if (control.tone === "secondary") return (control.hovered || control.visualHoverPreview) ? Theme.Palette.infoSurface : Theme.Palette.surface
+            return (control.hovered || control.visualHoverPreview) ? Theme.Palette.surfaceRaised : "transparent"
+        }
+        border.width: control.visualFocus ? 2 : ((control.tone === "secondary" || control.tone === "quiet") ? 1 : 0)
+        border.color: control.visualFocus ? Theme.Palette.focus : Theme.Palette.border
+        opacity: control.enabled ? 1 : 0.56
+    }
+
+    contentItem: Row {
+        spacing: control.spacing
+        anchors.centerIn: parent
+        Text {
+            objectName: "zdButtonIcon"
+            visible: control.iconText.length > 0
+            text: control.iconText
+            color: !control.enabled ? Theme.Palette.mutedInk : (control.tone === "primary" ? Theme.Palette.primaryText : (control.tone === "danger" ? Theme.Palette.dangerText : Theme.Palette.ink))
+            font.pixelSize: 18
+            font.weight: Font.DemiBold
+            anchors.verticalCenter: parent.verticalCenter
+        }
+        Text {
+            objectName: "zdButtonLabel"
+            text: control.text
+            color: !control.enabled ? Theme.Palette.mutedInk : (control.tone === "primary" ? Theme.Palette.primaryText : (control.tone === "danger" ? Theme.Palette.dangerText : Theme.Palette.ink))
+            font.family: Theme.Palette.fontFamily
+            font.pixelSize: Theme.Palette.fontBody
+            font.weight: Font.DemiBold
+            anchors.verticalCenter: parent.verticalCenter
+        }
+    }
+}

@@ -8,22 +8,23 @@ Rectangle {
     property string title: ""
     property string subtitle: ""
     default property alias content: contentColumn.data
-    radius: 14
+    radius: Theme.Palette.panelRadius
     color: Theme.Palette.surface
-    border.color: Theme.Palette.border
+    border.color: Theme.Palette.borderSubtle
     border.width: 1
-    implicitHeight: cardColumn.implicitHeight + 40
+    implicitHeight: cardColumn.implicitHeight + Theme.Palette.cardMargin * 2
 
     ColumnLayout {
         id: cardColumn
         anchors.fill: parent
-        anchors.margins: 20
-        spacing: 13
+        anchors.margins: Theme.Palette.cardMargin
+        spacing: Theme.Palette.cardSpacing
 
         Label {
             text: root.title
             color: Theme.Palette.textPrimary
-            font.pixelSize: 16
+            font.family: Theme.Palette.fontFamily
+            font.pixelSize: Theme.Palette.fontSection
             font.weight: Font.DemiBold
             Layout.fillWidth: true
             wrapMode: Text.Wrap
@@ -32,7 +33,8 @@ Rectangle {
             visible: root.subtitle.length > 0
             text: root.subtitle
             color: Theme.Palette.textMuted
-            font.pixelSize: 12
+            font.family: Theme.Palette.fontFamily
+            font.pixelSize: Theme.Palette.fontSecondary
             Layout.fillWidth: true
             wrapMode: Text.Wrap
         }

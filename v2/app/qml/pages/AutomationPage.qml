@@ -158,7 +158,7 @@ Item {
                     font.pixelSize: 24
                     font.weight: Font.DemiBold
                 }
-                Button { objectName: "automationBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
+                ZDButton { objectName: "automationBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
             }
             StatusNotice {
                 objectName: "automationServiceNotice"
@@ -198,7 +198,7 @@ Item {
                             { id: "activity", label: "活动" }, { id: "runs", label: "运行历史" },
                             { id: "plan", label: "触发计划预览" }
                         ]
-                        delegate: Button {
+                        delegate: ZDButton {
                             required property var modelData
                             objectName: "automationTab_" + modelData.id
                             text: modelData.label
@@ -234,12 +234,12 @@ Item {
                         visible: root.selectedSection === "rules" && root.automationLabEnabled
                         RowLayout {
                             Layout.fillWidth: true
-                            Button {
+                            ZDButton {
                                 objectName: "automationRefreshRules"
                                 text: "刷新规则"
                                 onClicked: root.automationBridge.refreshRules()
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "automationStartNewRule"
                                 text: root.automationBridge.scheduleMode ? "新建规则" : "新建禁用规则"
                                 enabled: !root.automationBridge.unresolved
@@ -251,14 +251,14 @@ Item {
                         }
                         RowLayout {
                             Layout.fillWidth: true
-                            TextField {
+                            ZDTextField {
                                 objectName: "automationRuleSearch"
                                 Layout.fillWidth: true
                                 placeholderText: "搜索规则名称或说明"
                                 text: root.ruleSearch
                                 onTextEdited: root.ruleSearch = text
                             }
-                            ComboBox {
+                            ZDComboBox {
                                 objectName: "automationRuleCategory"
                                 model: ["全部", "手动", "一次性", "每日", "每周", "设备事件"]
                                 currentIndex: ["all", "manual", "once", "daily", "weekly", "device_event"].indexOf(root.ruleCategory)
@@ -283,7 +283,7 @@ Item {
                                 required property var modelData
                                 Layout.fillWidth: true
                                 visible: root.ruleMatches(modelData)
-                                Button {
+                                ZDButton {
                                     objectName: "automationRuleItem_" + modelData.ruleId
                                     Layout.fillWidth: true
                                     text: modelData.name + "  ·  v" + modelData.version + "  ·  " + modelData.statusLabel
@@ -294,7 +294,7 @@ Item {
                                             root.selectSection("editor")
                                     }
                                 }
-                                Button {
+                                ZDButton {
                                     objectName: "automationRuleAuthorization_" + modelData.ruleId
                                     visible: root.automationBridge.manualRunEnabled || root.automationBridge.scheduleMode
                                     enabled: !root.automationBridge.unresolved && !root.automationBridge.dirty
@@ -306,7 +306,7 @@ Item {
                                         }
                                     }
                                 }
-                                Button {
+                                ZDButton {
                                     objectName: "automationCopyRule"
                                     text: "复制"
                                     enabled: !root.automationBridge.unresolved && !root.automationBridge.dirty
@@ -329,14 +329,14 @@ Item {
                         RowLayout {
                             visible: root.automationBridge.manualRunEnabled || root.automationBridge.scheduleMode
                             Layout.fillWidth: true
-                            Button {
+                            ZDButton {
                                 objectName: "automationEnableGlobalGate"
                                 text: root.automationBridge.scheduleMode ? "明确授权自动执行总开关" : "明确开启总开关"
                                 enabled: !root.automationBridge.globalEnabled && !root.automationBridge.unresolved
                                 onClicked: root.openAuthorizationConfirmation(
                                     root.automationBridge.prepareGlobalToggle(true), true, false)
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "automationDisableGlobalGate"
                                 text: "关闭总开关"
                                 enabled: root.automationBridge.globalEnabled && !root.automationBridge.unresolved
@@ -362,13 +362,13 @@ Item {
                                 color: Theme.Palette.textSecondary
                                 wrapMode: Text.Wrap
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "automationScheduleUnknownReview"
                                 visible: root.automationBridge.unresolved
                                 text: "只读核验定时运行结果"
                                 onClicked: root.automationBridge.reviewUnresolved()
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "automationScheduleResumeAfterReview"
                                 visible: !root.automationBridge.unresolved
                                     && root.automationBridge.scheduleStatusCode === "waiting_resource"
@@ -387,7 +387,7 @@ Item {
                                 warning: root.automationBridge.statusCode !== "completed"
                                 text: root.automationBridge.manualStatus
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "automationManualTrigger"
                                 text: "手动触发 · 查看预览"
                                 enabled: root.automationBridge.manualRunEnabled
@@ -399,7 +399,7 @@ Item {
                                     && !root.automationBridge.hasActiveRun
                                 onClicked: root.openManualRunPreview()
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "automationContinueQueuedRun"
                                 visible: root.automationBridge.currentRunState === "queued"
                                 text: "再次尝试 V1 资源准入"
@@ -414,7 +414,7 @@ Item {
                             warning: root.automationBridge.unresolved || root.automationBridge.dirty
                             text: root.automationBridge.status
                         }
-                        Button {
+                        ZDButton {
                             objectName: "automationReviewUnknown"
                             visible: root.automationBridge.unresolved
                             text: "只读复核未决结果"
@@ -433,14 +433,14 @@ Item {
                         spacing: 9
                         visible: root.selectedSection === "editor" && !root.automationLabEnabled
                         Label { text: "本地规则草稿"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }
-                        TextField {
+                        ZDTextField {
                             objectName: "automationRuleName"
                             Layout.fillWidth: true
                             placeholderText: "规则名称"
                             text: root.ruleName
                             onTextEdited: root.ruleName = text
                         }
-                        ComboBox {
+                        ZDComboBox {
                             objectName: "automationRuleTriggerDraft"
                             Layout.fillWidth: true
                             model: ["手动条件草稿", "设备状态条件草稿", "时间条件草稿"]
@@ -466,10 +466,10 @@ Item {
                         Flow {
                             Layout.fillWidth: true
                             spacing: 8
-                            Button { objectName: "validateAutomationRuleDraft"; text: "校验草稿"; onClicked: root.validateDraft() }
-                            Button { objectName: "cancelAutomationRuleDraft"; text: "取消草稿"; onClicked: root.cancelDraft() }
-                            Button { objectName: "saveAutomationRuleDisabled"; text: "保存规则（未接入）"; enabled: false }
-                            Button { objectName: "toggleAutomationRuleDisabled"; text: "启停（未接入）"; enabled: false }
+                            ZDButton { objectName: "validateAutomationRuleDraft"; text: "校验草稿"; onClicked: root.validateDraft() }
+                            ZDButton { objectName: "cancelAutomationRuleDraft"; text: "取消草稿"; onClicked: root.cancelDraft() }
+                            ZDButton { objectName: "saveAutomationRuleDisabled"; text: "保存规则（未接入）"; enabled: false }
+                            ZDButton { objectName: "toggleAutomationRuleDisabled"; text: "启停（未接入）"; enabled: false }
                         }
                     }
                     ColumnLayout {
@@ -486,7 +486,7 @@ Item {
                             color: Theme.Palette.textPrimary
                             wrapMode: Text.Wrap
                         }
-                        TextField {
+                        ZDTextField {
                             objectName: "automationLabRuleName"
                             Layout.fillWidth: true
                             placeholderText: "规则名称"
@@ -521,7 +521,7 @@ Item {
                                 wrapMode: Text.Wrap
                             }
                         }
-                        ComboBox {
+                        ZDComboBox {
                             objectName: "automationTriggerType"
                             visible: root.automationBridge.scheduleMode
                             Layout.fillWidth: true
@@ -532,7 +532,7 @@ Item {
                             onActivated: root.automationBridge.setDraftTriggerType(
                                 index === 0 ? "manual" : (index === 1 ? "schedule" : "device_event"))
                         }
-                        ComboBox {
+                        ZDComboBox {
                             objectName: "automationDeviceEvent"
                             visible: root.automationBridge.deviceEventEnabled
                                 && root.automationBridge.draftTriggerType === "device_event"
@@ -551,7 +551,7 @@ Item {
                             color: Theme.Palette.textSecondary
                             wrapMode: Text.Wrap
                         }
-                        ComboBox {
+                        ZDComboBox {
                             objectName: "automationScheduleKind"
                             visible: root.automationBridge.scheduleMode
                                 && root.automationBridge.draftTriggerType === "schedule"
@@ -560,7 +560,7 @@ Item {
                             currentIndex: ["once", "daily", "weekly"].indexOf(root.automationBridge.draftScheduleKind)
                             onActivated: root.automationBridge.setDraftScheduleKind(["once", "daily", "weekly"][index])
                         }
-                        TextField {
+                        ZDTextField {
                             objectName: "automationOnceScheduleDateTime"
                             visible: root.automationBridge.scheduleMode
                                 && root.automationBridge.draftTriggerType === "schedule"
@@ -570,7 +570,7 @@ Item {
                             text: root.automationBridge.draftScheduleLocalDateTime
                             onTextEdited: root.automationBridge.setDraftScheduleLocalDateTime(text)
                         }
-                        TextField {
+                        ZDTextField {
                             objectName: "automationScheduleLocalTime"
                             visible: root.automationBridge.scheduleMode
                                 && root.automationBridge.draftTriggerType === "schedule"
@@ -580,7 +580,7 @@ Item {
                             text: root.automationBridge.draftScheduleLocalTime
                             onTextEdited: root.automationBridge.setDraftScheduleLocalTime(text)
                         }
-                        TextField {
+                        ZDTextField {
                             objectName: "automationScheduleWeekdays"
                             visible: root.automationBridge.scheduleMode
                                 && root.automationBridge.draftTriggerType === "schedule"
@@ -598,7 +598,7 @@ Item {
                             color: Theme.Palette.textSecondary
                             wrapMode: Text.Wrap
                         }
-                        ComboBox {
+                        ZDComboBox {
                             objectName: "automationLabActionType"
                             visible: root.automationBridge.manualRunEnabled || root.automationBridge.scheduleMode
                             Layout.fillWidth: true
@@ -626,7 +626,7 @@ Item {
                                 root.automationBridge.setDraftActionType(selected)
                             }
                         }
-                        ComboBox {
+                        ZDComboBox {
                             objectName: "automationWorkspaceConfirmationTarget"
                             visible: root.automationBridge.scheduleMode
                                 && root.automationBridge.draftActionType === "workspace_confirmation"
@@ -652,7 +652,7 @@ Item {
                             warning: true
                             text: "此动作只生成待确认工作空间计划。自动化不会授权或启动工作空间；实际启动仍须回到工作空间页面复核当前版本、权限并单独确认。"
                         }
-                        ComboBox {
+                        ZDComboBox {
                             objectName: "automationWorkflowBinding"
                             visible: root.automationBridge.workflowLinkEnabled
                                 && root.automationBridge.draftActionType === "start_workflow"
@@ -680,7 +680,7 @@ Item {
                             warning: true
                             text: "自动化只请求所选版本的工作流；不会代替工作流授权或人工审批。工作空间、应用及其他外部副作用仍由原有独立权限门控制。"
                         }
-                        TextField {
+                        ZDTextField {
                             objectName: "automationLabActionTitle"
                             visible: (root.automationBridge.manualRunEnabled || root.automationBridge.scheduleMode)
                                 && ["record_event", "notification"].indexOf(root.automationBridge.draftActionType) >= 0
@@ -711,25 +711,25 @@ Item {
                         Flow {
                             Layout.fillWidth: true
                             spacing: 8
-                            Button {
+                            ZDButton {
                                 objectName: "automationSaveRuleDisabled"
                                 text: "预览并确认保存"
                                 enabled: !root.automationBridge.unresolved
                                 onClicked: root.openRuleSaveConfirmation()
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "automationDeleteRule"
                                 text: "删除规则"
                                 enabled: Boolean(root.automationBridge.selectedRuleId) && !root.automationBridge.unresolved
                                 onClicked: root.openRuleDeleteConfirmation()
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "automationCancelRuleDraft"
                                 text: "取消草稿"
                                 enabled: !root.automationBridge.unresolved
                                 onClicked: root.automationBridge.cancelDraft()
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "automationReturnToRuleList"
                                 text: "返回规则列表"
                                 onClicked: root.selectSection("rules")
@@ -759,7 +759,7 @@ Item {
                         RowLayout {
                             visible: root.automationLabEnabled
                             Layout.fillWidth: true
-                            Button {
+                            ZDButton {
                                 objectName: "automationRefreshHistory"
                                 text: "刷新历史"
                                 onClicked: root.automationBridge.refreshHistory()
@@ -773,7 +773,7 @@ Item {
                         }
                         Repeater {
                             model: root.automationLabEnabled ? root.automationBridge.runHistory : []
-                            delegate: Button {
+                            delegate: ZDButton {
                                 required property var modelData
                                 objectName: "automationRunHistoryItem_" + modelData.runId
                                 Layout.fillWidth: true
@@ -809,7 +809,7 @@ Item {
                                     wrapMode: Text.Wrap
                                 }
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "automationDeclineWorkspaceConfirmation"
                                 visible: root.automationBridge.runDetails
                                     && root.automationBridge.runDetails.actionType === "workspace_confirmation"
@@ -858,7 +858,7 @@ Item {
                             warning: true
                             text: "规则触发计划不是用户主动生成的工作空间计划。规则服务和独立计划入口未接入，本页不会创建计划或任务。"
                         }
-                        Button { objectName: "automationPlanDisabled"; text: "生成触发计划（未接入）"; enabled: false }
+                        ZDButton { objectName: "automationPlanDisabled"; text: "生成触发计划（未接入）"; enabled: false }
                     }
                 }
             }
@@ -866,7 +866,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: ruleConfirmDialog
         objectName: "automationRuleConfirmDialog"
         modal: true
@@ -906,13 +906,13 @@ Item {
             }
             RowLayout {
                 Layout.fillWidth: true
-                Button {
+                ZDButton {
                     objectName: "automationRuleConfirm"
                     text: ruleConfirmDialog.intentKind === "delete" ? "确认删除"
                         : ruleConfirmDialog.intentKind === "authorization" ? "明确确认授权变化" : "确认保存"
                     onClicked: ruleConfirmDialog.accept()
                 }
-                Button {
+                ZDButton {
                     objectName: "automationRuleCancel"
                     text: "取消"
                     onClicked: ruleConfirmDialog.reject()
@@ -923,7 +923,7 @@ Item {
         onRejected: root.automationBridge.cancelIntent(intentToken)
     }
 
-    Dialog {
+    ZDDialog {
         id: manualRunConfirmDialog
         objectName: "automationManualRunConfirmDialog"
         modal: true
@@ -955,7 +955,7 @@ Item {
             }
             RowLayout {
                 Layout.fillWidth: true
-                Button {
+                ZDButton {
                     objectName: "automationConfirmManualRun"
                     text: "再次确认并手动触发"
                     enabled: Boolean(root.pendingManualRunToken)
@@ -963,7 +963,7 @@ Item {
                         && !root.automationBridge.unresolved
                     onClicked: manualRunConfirmDialog.accept()
                 }
-                Button {
+                ZDButton {
                     objectName: "automationCancelManualRun"
                     text: "取消预览"
                     onClicked: manualRunConfirmDialog.reject()

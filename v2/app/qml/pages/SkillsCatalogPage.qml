@@ -71,7 +71,7 @@ Item {
                 Layout.rightMargin: Theme.Palette.pageMargin
                 Layout.topMargin: Theme.Palette.pageMargin
                 Label { Layout.fillWidth: true; text: "通用技能目录"; color: Theme.Palette.textPrimary; font.pixelSize: 24; font.weight: Font.DemiBold }
-                Button { objectName: "skillsCatalogBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
+                ZDButton { objectName: "skillsCatalogBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
             }
             StatusNotice {
                 objectName: "skillsCatalogNotice"
@@ -102,13 +102,13 @@ Item {
                         Flow {
                             Layout.fillWidth: true
                             spacing: 8
-                            Button {
+                            ZDButton {
                                 visible: Boolean(root.bridge && root.bridge.connected)
                                 objectName: "toggleSkill_" + modelData.skill_id
                                 text: modelData.enabled ? "停用登记" : "启用登记"
                                 onClicked: root.requestStateChange(modelData.skill_id, !modelData.enabled)
                             }
-                            Button {
+                            ZDButton {
                                 visible: Boolean(modelData.route)
                                 objectName: "openSkillRoute_" + modelData.skill_id
                                 text: modelData.invocation_available === false
@@ -139,7 +139,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: skillStateDialog
         objectName: "skillStateConfirmation"
         modal: true
@@ -157,9 +157,9 @@ Item {
                 + "”的登记状态。此操作不会授予权限、调用技能或启动任何目标。"
         }
         footer: RowLayout {
-            Button { objectName: "cancelSkillStateChange"; text: "取消"; onClicked: root.cancelStateChange() }
+            ZDButton { objectName: "cancelSkillStateChange"; text: "取消"; onClicked: root.cancelStateChange() }
             Item { Layout.fillWidth: true }
-            Button { objectName: "confirmSkillStateChange"; text: "确认"; highlighted: true; onClicked: root.confirmStateChange() }
+            ZDButton { objectName: "confirmSkillStateChange"; text: "确认"; highlighted: true; onClicked: root.confirmStateChange() }
         }
     }
 }

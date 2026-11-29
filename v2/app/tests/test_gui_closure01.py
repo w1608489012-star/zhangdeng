@@ -29,6 +29,7 @@ class _Context(QObject):
         self._session_mode = session_mode
         self._device_summary = "设备状态未知"
         self._persistent_mode = False
+        self._values = {}
 
     def set_enabled(self, value: bool):
         self._enabled = value
@@ -46,9 +47,15 @@ class _Context(QObject):
         for key, value in values.items():
             if key == "deviceStatusSummary":
                 self._device_summary = str(value)
-                self.changed.emit()
+            elif key == "enabled":
+                self._enabled = bool(value)
+            elif key == "sessionMode":
+                self._session_mode = str(value)
+            elif key == "persistentMode":
+                self._persistent_mode = bool(value)
             else:
-                self.setProperty(key, value)
+                self._values[key] = value
+        self.changed.emit()
 
     @Property(bool, notify=changed)
     def enabled(self):
@@ -81,6 +88,94 @@ class _Context(QObject):
     @Property(bool, notify=changed)
     def persistentMode(self):
         return self._persistent_mode
+
+    @Property(str, notify=changed)
+    def savedName(self):
+        return str(self._values.get("savedName", ""))
+
+    @Property(str, notify=changed)
+    def homeRecentStatus(self):
+        return str(self._values.get("homeRecentStatus", "无记录"))
+
+    @Property(str, notify=changed)
+    def homeDeviceStatus(self):
+        return str(self._values.get("homeDeviceStatus", "未采样"))
+
+    @Property(str, notify=changed)
+    def homeRunStatus(self):
+        return str(self._values.get("homeRunStatus", "无运行"))
+
+    @Property(str, notify=changed)
+    def deviceCpuText(self):
+        return str(self._values.get("deviceCpuText", ""))
+
+    @Property(str, notify=changed)
+    def deviceMemoryText(self):
+        return str(self._values.get("deviceMemoryText", ""))
+
+    @Property(str, notify=changed)
+    def deviceState(self):
+        return str(self._values.get("deviceState", "idle"))
+
+    @Property(int, notify=changed)
+    def deviceSampleCount(self):
+        return int(self._values.get("deviceSampleCount", 0))
+
+    @Property(str, notify=changed)
+    def selectedId(self):
+        return str(self._values.get("selectedId", ""))
+
+    @Property("QVariantList", notify=changed)
+    def workspaces(self):
+        return self._values.get("workspaces", [])
+
+    @Property(bool, notify=changed)
+    def stale(self):
+        return bool(self._values.get("stale", False))
+
+    @Property(bool, notify=changed)
+    def dirty(self):
+        return bool(self._values.get("dirty", False))
+
+    @Property(str, notify=changed)
+    def status(self):
+        return str(self._values.get("status", ""))
+
+    @Property(int, notify=changed)
+    def version(self):
+        return int(self._values.get("version", 0))
+
+    @Property(bool, notify=changed)
+    def selectedEnabled(self):
+        return bool(self._values.get("selectedEnabled", False))
+
+    @Property(str, notify=changed)
+    def workspaceId(self):
+        return str(self._values.get("workspaceId", ""))
+
+    @Property("QVariantList", notify=changed)
+    def runs(self):
+        return self._values.get("runs", [])
+
+    @Property(bool, notify=changed)
+    def hasSelection(self):
+        return bool(self._values.get("hasSelection", False))
+
+    @Property(bool, notify=changed)
+    def detailIsLatestForCurrentWorkspace(self):
+        return bool(self._values.get("detailIsLatestForCurrentWorkspace", False))
+
+    @Property(str, notify=changed)
+    def detailConsistency(self):
+        return str(self._values.get("detailConsistency", "unknown"))
+
+    @Property(bool, notify=changed)
+    def belongsToSelectedWorkspace(self):
+        return bool(self._values.get("belongsToSelectedWorkspace", False))
+
+    @Property(str, notify=changed)
+    def lifecycle(self):
+        return str(self._values.get("lifecycle", "none"))
 
 
 class TestGuiClosure01:
@@ -135,13 +230,13 @@ class TestGuiClosure01:
 
     def test_reviewed_qml_sources_match_the_tested_ui_blobs(self):
         expected = {
-            "pages/AllFeaturesPage.qml": "2ffe6baaad3616fd84b62c86a7cfd646ad71060932272f4f7913ca82eb8dbab6",
-            "pages/FeatureCatalog.js": "f741554f7386662855b6b285e9f33c44a14513408bfe7df6cc42b6a2e120425e",
-            "pages/HomePage.qml": "de090d5e06c4c152eac211b12abe703ea8b89dbbbb30e6e6d0242e816b2cc355",
+            "pages/AllFeaturesPage.qml": "81143896257659955e974bc0da9daa3e03f9e13f8b1db459f8d592eacc6b5550",
+            "pages/FeatureCatalog.js": "d835a78c324f48e4bb73f55f564bd23f2c5c120a6c1a3b5ba47ff2dc6d3332c0",
+            "pages/HomePage.qml": "9342d0d1bc4aa0e7c6e4f680d52f503851067bb0e0ff249b3e9de673cc1e897a",
             # Pin the integrated shell with the Batch01 close guards; its
             # navigation and shortcut contracts are asserted below.
-            "App.qml": "43cfc52eab1503885ecfd9b0324de325b4afdf039870e2cf6f3621a3c0f504f5",
-            "components/Sidebar.qml": "42e4083ffdfe260623c9e529e3cb5cf97e412e14f5d3a9620a97adcbeb3c9d81",
+            "App.qml": "093bac88565e290cf76917c6d9975be9d0d1352777bb06a2e00249376b7a791a",
+            "components/Sidebar.qml": "1347b5f3636775ed02d26c4262c2c70d410f7bc2a204492600f20aa140f2cd92",
         }
         for relative, digest in expected.items():
             path = QML_ROOT / relative
@@ -222,27 +317,27 @@ class TestGuiClosure01:
     def test_isolated_capability_status_tracks_the_active_session(self):
         file_status = self._find("featureStatus_files")
         assert file_status is not None
-        assert "隔离实验" in str(file_status.property("text"))
+        assert file_status.property("text") == "当前会话未连接"
 
         self.context["shell"].set_session_mode("isolated_filelab")
         self.context["fileSearch"].set_enabled(True)
         QCoreApplication.processEvents()
-        assert "本次实验可用" in str(file_status.property("text"))
+        assert file_status.property("text") == "页面已接入 · 操作按服务状态核验"
         rename_status = self._find("featureStatus_file-rename-preview")
         history_status = self._find("featureStatus_file-task-details")
-        assert "隔离实验专用" in str(rename_status.property("text"))
-        assert "隔离实验专用" in str(history_status.property("text"))
+        assert rename_status.property("text") == "当前会话未连接"
+        assert history_status.property("text") == "当前会话未连接"
         self.context["fileRenamePreview"].set_enabled(True)
         self.context["fileTaskHistory"].set_enabled(True)
         QCoreApplication.processEvents()
         file_status = self._find("featureStatus_files")
-        assert "本次实验可用" in str(file_status.property("text"))
+        assert file_status.property("text") == "页面已接入 · 操作按服务状态核验"
 
     def test_unconnected_entries_show_status_without_claiming_a_route(self):
         assert self._find("featureAction_personal-skill-editor") is not None
         assert self._find("featureAction_files") is not None
         assert self._find("featureAction_workflow").property("text") == "打开页面"
-        assert self._find("featureStatus_workflow").property("text") == "部分接入"
+        assert self._find("featureStatus_workflow").property("text") == "当前会话未连接"
         assert self._find("featureAction_workspace-clipboard-text") is not None
 
     def test_activation_uses_navigation_palette_or_status_without_side_effects(self):
@@ -296,19 +391,32 @@ class TestGuiClosure01:
 
     def test_sidebar_keeps_nested_feature_routes_under_their_parent_section(self):
         sidebar = (QML_ROOT / "components" / "Sidebar.qml").read_text(encoding="utf-8")
-        assert 'root.currentPage === "running-windows" ? "apps"' in sidebar
-        assert 'function directoryRoute(route)' in sidebar
-        assert '"personal-knowledge", "personal-skills", "automation", "workflow-center"' in sidebar
-        assert 'objectName: "nav_all"' in sidebar
-        assert 'root.navigate("all")' in sidebar
+        assert "function sectionForPage(page)" in sidebar
+        for page, section in (("workflow-center", "automation"), ("clipboard", "knowledge"),
+                              ("running-windows", "all")):
+            assert f'page === "{page}"' in sidebar or f'page === "{page}" ||' in sidebar
+        assert 'ListElement { route: "home"; section: "home"; label: "工作台"' in sidebar
+        assert 'ListElement { route: "workspace"; section: "workspace"; label: "工作空间"' in sidebar
+        assert 'ListElement { route: "files"; section: "files"; label: "文件"' in sidebar
+        assert 'ListElement { route: "automation"; section: "automation"; label: "自动化"' in sidebar
+        assert 'ListElement { route: "personal-skills"; section: "knowledge"; label: "资料与技能"' in sidebar
+        assert 'ListElement { route: "all"; section: "all"; label: "全部工具"' in sidebar
+        assert 'objectName: "nav_settings"' in sidebar
+        assert 'root.navigate("settings")' in sidebar
 
     def test_home_quick_entry_copy_is_derived_from_session_capabilities(self):
         home_qml = (QML_ROOT / "pages" / "HomePage.qml").read_text(encoding="utf-8")
-        assert "function quickEntryNote(route)" in home_qml
-        assert "fileSearch.enabled" in home_qml
-        assert "shell.deviceEnabled" in home_qml
-        assert "主题、密度与掌灯窗口快捷键可保存到 V2 专属偏好" in home_qml
-        assert "不注册系统全局热键" in home_qml
+        assert "function workspaceSummary()" in home_qml
+        assert "function taskSummary()" in home_qml
+        assert "workspaceCore.stale" in home_qml
+        assert "workspaceHistory.enabled" in home_qml
+        assert 'planPreview.lifecycle === "unknown"' in home_qml
+        assert "当前计划状态未知，需核查" in home_qml
+        assert 'title: "继续工作"' in home_qml
+        assert 'title: "四次元口袋"' in home_qml
+        assert 'objectName: "homePocketGrid"' in home_qml
+        assert 'objectName: "homeFavorite_" + index' in home_qml
+        assert "收藏服务未连接；没有显示虚构入口。" in home_qml
 
     def test_home_quick_entry_status_changes_with_experiment_bridges(self):
         engine = QQmlApplicationEngine()
@@ -355,18 +463,24 @@ class TestGuiClosure01:
         QCoreApplication.processEvents()
         try:
             assert warnings == []
-            assert page.quickEntryNote("files") == "当前会话未接入文件搜索；打开页面可查看真实状态"
+            assert page.property("workspaceSummaryText") == "演示示例：合成空间 · 不代表已保存到用户数据。"
+            assert page.property("taskSummaryText") == "演示示例：无记录（不是实际任务记录）。"
             shell.set_session_mode("isolated_filelab")
             bridges["fileSearch"].set_enabled(True)
-            assert "只读搜索可用" in page.quickEntryNote("files")
-            bridges["fileSearch"].set_persistent_mode(True)
             shell.set_session_mode("isolated_persistent_app_workspace")
-            assert "持久化文件搜索已接入" in page.quickEntryNote("files")
-            assert "重命名执行保持锁定" in page.quickEntryNote("files")
-            assert page.quickEntryNote("settings").startswith("主题、密度与掌灯窗口快捷键可保存到 V2 专属偏好")
-            assert "不注册系统全局热键" in page.quickEntryNote("settings")
-            shell.set_enabled(True)
-            assert page.quickEntryNote("device") == "设备监测已开始"
+            assert page.property("workspaceSummaryText") == "当前工作空间尚未接入；没有可核实状态。"
+            workspace.set_enabled(True)
+            workspace.set_values(selectedId="WS-001", savedName="合成空间", version=3,
+                                 workspaces=[{"workspace_id": "WS-001"}], selectedEnabled=True, dirty=True)
+            QCoreApplication.processEvents()
+            assert "合成空间 · 编号 WS-001 · 已保存版本 v3 · 草稿未保存" == page.property("workspaceSummaryText")
+            assert "尚未接入任务历史" in page.property("taskSummaryText")
+            history.set_enabled(True)
+            history.set_values(workspaceId="WS-001", runs=[{"consistency": "unknown",
+                               "run_state": "unknown", "task_state": "unknown"}], status="已读取",
+                               hasSelection=False, detailIsLatestForCurrentWorkspace=False, detailConsistency="unknown")
+            QCoreApplication.processEvents()
+            assert "需核查" in page.property("taskSummaryText")
         finally:
             window.close()
             engine.clearComponentCache()

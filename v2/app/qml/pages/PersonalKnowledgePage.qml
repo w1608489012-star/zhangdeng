@@ -100,8 +100,8 @@ Item {
             objectName: "knowledgeModeTabs"
             Layout.fillWidth: true
             onCurrentIndexChanged: root.syncIndexTab()
-            TabButton { objectName: "flashNotesTab"; text: "闪记" }
-            TabButton { objectName: "textIndexTab"; text: "本地资料索引" }
+            ZDTabButton { objectName: "flashNotesTab"; text: "闪记" }
+            ZDTabButton { objectName: "textIndexTab"; text: "本地资料索引" }
         }
 
         RowLayout {
@@ -120,7 +120,7 @@ Item {
                 color: Theme.Palette.textMuted
                 font.pixelSize: 11
             }
-            Button {
+            ZDButton {
                 objectName: "refreshKnowledgeNotes"
                 text: "刷新"
                 enabled: !personalKnowledge.busy
@@ -165,7 +165,7 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    TextField {
+                    ZDTextField {
                         id: searchInput
                         objectName: "knowledgeSearchInput"
                         Layout.fillWidth: true
@@ -174,7 +174,7 @@ Item {
                         selectByMouse: true
                         onAccepted: personalKnowledge.search(text)
                     }
-                    Button {
+                    ZDButton {
                         objectName: "searchKnowledge"
                         text: "搜索"
                         enabled: !personalKnowledge.busy
@@ -184,7 +184,7 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Button {
+                    ZDButton {
                         objectName: "newKnowledgeNote"
                         text: "新建闪记"
                         highlighted: true
@@ -192,7 +192,7 @@ Item {
                         onClicked: root.requestNewNote()
                     }
                     Item { Layout.fillWidth: true }
-                    Button {
+                    ZDButton {
                         objectName: "clearKnowledgeNotes"
                         text: "清空本次"
                         enabled: !personalKnowledge.busy && personalKnowledge.count > 0
@@ -229,7 +229,7 @@ Item {
                         width: parent.width
                         model: personalKnowledge.rows
                         spacing: 6
-                        delegate: Button {
+                        delegate: ZDButton {
                             required property var modelData
                             required property int index
                             objectName: "knowledgeNote_" + index
@@ -282,7 +282,7 @@ Item {
                 subtitle: "来源说明只是文字备注，不会打开或读取来源。"
 
                 Label { text: "标题"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
-                TextField {
+                ZDTextField {
                     objectName: "knowledgeTitleInput"
                     Layout.fillWidth: true
                     enabled: !personalKnowledge.busy
@@ -293,7 +293,7 @@ Item {
                 }
 
                 Label { text: "标签（用逗号分隔）"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
-                TextField {
+                ZDTextField {
                     objectName: "knowledgeTagsInput"
                     Layout.fillWidth: true
                     enabled: !personalKnowledge.busy
@@ -304,7 +304,7 @@ Item {
                 }
 
                 Label { text: "来源说明"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
-                TextField {
+                ZDTextField {
                     objectName: "knowledgeSourceInput"
                     Layout.fillWidth: true
                     enabled: !personalKnowledge.busy
@@ -345,14 +345,14 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Button {
+                    ZDButton {
                         objectName: "previewSaveKnowledge"
                         text: "预览并保存"
                         highlighted: true
                         enabled: personalKnowledge.dirty && !personalKnowledge.busy
                         onClicked: root.openSavePreview()
                     }
-                    Button {
+                    ZDButton {
                         objectName: "deleteKnowledgeNote"
                         text: "删除所选"
                         enabled: personalKnowledge.selectedToken.length > 0
@@ -360,7 +360,7 @@ Item {
                         onClicked: root.openDeletePreview()
                     }
                     Item { Layout.fillWidth: true }
-                    Button {
+                    ZDButton {
                         objectName: "verifyKnowledgeResult"
                         text: "只读复核"
                         enabled: personalKnowledge.state === "unknown"
@@ -413,7 +413,7 @@ Item {
                     text: personalKnowledge.persistentMode ? "已登记目录" : "固定实验目录"
                     color: Theme.Palette.textLabel
                 }
-                ComboBox {
+                ZDComboBox {
                     id: indexDirectoryChoice
                     objectName: "knowledgeIndexDirectoryChoice"
                     Layout.fillWidth: true
@@ -425,7 +425,7 @@ Item {
                             currentIndex = Math.max(0, indexOfValue(personalKnowledge.indexSelectedAlias))
                     }
                 }
-                CheckBox {
+                ZDCheckBox {
                     id: recursiveScope
                     objectName: "knowledgeIndexRecursiveScope"
                     text: "包含子目录"
@@ -433,7 +433,7 @@ Item {
                     visible: !personalKnowledge.persistentMode
                     enabled: indexDirectoryChoice.currentValue === "research"
                 }
-                Button {
+                ZDButton {
                     objectName: "authorizeKnowledgeSearchDirectory"
                     text: "预览目录授权"
                     visible: !personalKnowledge.persistentMode
@@ -449,7 +449,7 @@ Item {
 
             RowLayout {
                 Layout.fillWidth: true
-                Button {
+                ZDButton {
                     objectName: "authorizeKnowledgeIndexBody"
                     text: "单独授权正文"
                     enabled: !personalKnowledge.busy && !personalKnowledge.indexUnresolved
@@ -460,7 +460,7 @@ Item {
                         root.openIndexConfirmation(preview, "body")
                     }
                 }
-                Button {
+                ZDButton {
                     objectName: "buildKnowledgeIndex"
                     text: "主动建立 / 更新索引"
                     highlighted: true
@@ -468,21 +468,21 @@ Item {
                         && personalKnowledge.indexStatus.bodyAuthorized
                     onClicked: root.openIndexConfirmation(personalKnowledge.previewIndexBuild(), "build")
                 }
-                Button {
+                ZDButton {
                     objectName: "cancelKnowledgeIndexBuild"
                     text: "取消索引"
                     visible: personalKnowledge.indexBusy
                     enabled: personalKnowledge.indexBusy
                     onClicked: personalKnowledge.cancelIndexBuild()
                 }
-                Button {
+                ZDButton {
                     objectName: "refreshKnowledgeIndexStatus"
                     text: "复核状态"
                     enabled: !personalKnowledge.busy && indexDirectoryChoice.currentValue !== ""
                     onClicked: personalKnowledge.refreshIndexStatus()
                 }
                 Item { Layout.fillWidth: true }
-                Button {
+                ZDButton {
                     objectName: "revokeKnowledgeIndexBody"
                     text: "撤回正文授权并清缓存"
                     enabled: !personalKnowledge.busy && !personalKnowledge.indexUnresolved
@@ -490,7 +490,7 @@ Item {
                             || Number(personalKnowledge.indexStatus.fileCount || 0) > 0)
                     onClicked: root.openIndexConfirmation(personalKnowledge.previewIndexBodyRevoke(), "revoke_body")
                 }
-                Button {
+                ZDButton {
                     objectName: "revokeKnowledgeSearchDirectory"
                     text: "撤回目录搜索授权"
                     enabled: !personalKnowledge.busy && !personalKnowledge.indexUnresolved
@@ -500,7 +500,7 @@ Item {
                         })
                     onClicked: root.openIndexConfirmation(personalKnowledge.previewIndexDirectoryRevoke(), "revoke_directory")
                 }
-                Button {
+                ZDButton {
                     objectName: "retryKnowledgeIndexCacheCleanup"
                     text: "重试清理旧缓存"
                     visible: personalKnowledge.indexCleanupRetryAvailable
@@ -511,7 +511,7 @@ Item {
 
             RowLayout {
                 Layout.fillWidth: true
-                TextField {
+                ZDTextField {
                     id: indexQuery
                     objectName: "knowledgeIndexQuery"
                     Layout.fillWidth: true
@@ -523,7 +523,7 @@ Item {
                     onTextEdited: personalKnowledge.setIndexQuery(text)
                     onAccepted: personalKnowledge.searchIndex(text)
                 }
-                Button {
+                ZDButton {
                     objectName: "searchKnowledgeIndex"
                     text: "搜索正文"
                     enabled: !personalKnowledge.busy && personalKnowledge.indexStatus.bodyAuthorized
@@ -581,7 +581,7 @@ Item {
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
-                        Button {
+                        ZDButton {
                             objectName: "openAuthorizedKnowledgeSource"
                             text: "确认后打开原件"
                             enabled: personalKnowledge.persistentMode
@@ -605,7 +605,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: indexSourceOpenDialog
         objectName: "knowledgeIndexSourceOpenDialog"
         property string capturedToken: ""
@@ -641,13 +641,13 @@ Item {
             }
         }
         footer: RowLayout {
-            Button {
+            ZDButton {
                 objectName: "cancelOpenKnowledgeSource"
                 text: "取消"
                 onClicked: indexSourceOpenDialog.close()
             }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "confirmOpenKnowledgeSource"
                 text: "确认打开原件"
                 highlighted: true
@@ -663,7 +663,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: indexAuthorizationDialog
         objectName: "knowledgeIndexAuthorizationDialog"
         property string capturedToken: ""
@@ -718,7 +718,7 @@ Item {
             }
         }
         footer: RowLayout {
-            Button {
+            ZDButton {
                 objectName: "cancelKnowledgeIndexAuthorization"
                 text: "取消"
                 onClicked: {
@@ -729,7 +729,7 @@ Item {
                 }
             }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "confirmKnowledgeIndexAuthorization"
                 text: indexAuthorizationDialog.capturedKind === "build" ? "确认建立 / 更新索引"
                     : (indexAuthorizationDialog.capturedKind.indexOf("revoke") === 0
@@ -757,7 +757,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: discardDialog
         objectName: "discardKnowledgeDraftDialog"
         property string action: ""
@@ -773,9 +773,9 @@ Item {
             wrapMode: Text.Wrap
         }
         footer: RowLayout {
-            Button { text: "继续编辑"; onClicked: discardDialog.close() }
+            ZDButton { text: "继续编辑"; onClicked: discardDialog.close() }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 text: "放弃并继续"
                 highlighted: true
                 onClicked: {
@@ -793,7 +793,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: confirmationDialog
         objectName: "knowledgeConfirmationDialog"
         property string capturedToken: ""
@@ -888,7 +888,7 @@ Item {
             }
         }
         footer: RowLayout {
-            Button {
+            ZDButton {
                 objectName: "cancelKnowledgeConfirmation"
                 text: "取消"
                 onClicked: {
@@ -899,7 +899,7 @@ Item {
                 }
             }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "confirmKnowledgeOperation"
                 text: capturedKind === "save" ? "确认保存"
                     : (capturedKind === "delete" ? "确认删除" : "确认清空")

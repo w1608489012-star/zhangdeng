@@ -1,0 +1,29 @@
+import QtQuick
+import QtQuick.Controls
+import "../theme" as Theme
+
+TextField {
+    id: control
+    property bool invalid: false
+    property string helpText: ""
+    property string errorText: ""
+    implicitHeight: Theme.Palette.controlHeight
+    leftPadding: 13
+    rightPadding: 13
+    topPadding: 0
+    bottomPadding: 0
+    color: Theme.Palette.ink
+    placeholderTextColor: Theme.Palette.textPlaceholder
+    selectionColor: Theme.Palette.primary
+    selectedTextColor: Theme.Palette.primaryText
+    font.family: Theme.Palette.fontFamily
+    font.pixelSize: Theme.Palette.fontBody
+    Accessible.description: invalid ? errorText : helpText
+
+    background: Rectangle {
+        radius: Theme.Palette.controlRadius
+        color: Theme.Palette.surface
+        border.width: control.visualFocus ? 2 : 1
+        border.color: control.invalid ? Theme.Palette.danger : (control.visualFocus ? Theme.Palette.focus : Theme.Palette.border)
+    }
+}

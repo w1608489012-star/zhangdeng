@@ -501,7 +501,7 @@ Item {
             scenarioInsight.refreshCards()
     }
 
-    Dialog {
+    ZDDialog {
         id: deleteConfirmation
         objectName: "scenarioDeleteConfirmation"
         modal: true
@@ -528,7 +528,7 @@ Item {
     }
     property var pendingDeleteCard: null
 
-    Dialog {
+    ZDDialog {
         id: scenarioTargetPreview
         objectName: "scenarioTargetPreview"
         modal: true
@@ -551,7 +551,7 @@ Item {
         footer: RowLayout {
             spacing: 8
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "scenarioTargetPreviewCancel"
                 text: "取消"
                 onClicked: {
@@ -560,7 +560,7 @@ Item {
                     root.actionStatus = "入口预览已取消；没有导航或执行。"
                 }
             }
-            Button {
+            ZDButton {
                 objectName: "scenarioTargetPreviewConfirm"
                 text: "重新核验并打开"
                 enabled: root.pendingScenarioPreview !== null && root.scenarioServiceEnabled()
@@ -585,8 +585,8 @@ Item {
                 Layout.rightMargin: Theme.Palette.pageMargin
                 Layout.topMargin: Theme.Palette.pageMargin
                 Label { Layout.fillWidth: true; text: "协调与洞察"; color: Theme.Palette.textPrimary; font.pixelSize: 24; font.weight: Font.DemiBold }
-                Button { objectName: "coordinationRefresh"; text: "刷新本地状态"; enabled: root.scenarioServiceEnabled(); onClicked: { if (root.scenarioServiceEnabled()) { scenarioInsight.refresh(); actionStatus = root.insightStatus() } } }
-                Button { objectName: "coordinationBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
+                ZDButton { objectName: "coordinationRefresh"; text: "刷新本地状态"; enabled: root.scenarioServiceEnabled(); onClicked: { if (root.scenarioServiceEnabled()) { scenarioInsight.refresh(); actionStatus = root.insightStatus() } } }
+                ZDButton { objectName: "coordinationBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
             }
             StatusNotice {
                 objectName: "coordinationServiceNotice"
@@ -635,7 +635,7 @@ Item {
                             {id:"proactive",label:"主动协调"}, {id:"scenarios",label:"情境卡"},
                             {id:"scenario-editor",label:"编辑情境卡"}
                         ]
-                        delegate: Button {
+                        delegate: ZDButton {
                             required property var modelData
                             objectName: "coordinationTab_" + modelData.id
                             text: modelData.label
@@ -650,7 +650,7 @@ Item {
                     objectName: "coordinationQueueSection"
                     visible: root.selectedSection === "queue"
                     Layout.fillWidth: true
-                    Button {
+                    ZDButton {
                         objectName: "coordinationRefreshQueue"
                         text: "刷新队列与设备提醒"
                         enabled: root.scenarioServiceEnabled()
@@ -728,12 +728,12 @@ Item {
                                 Label { Layout.fillWidth: true; text: "出现次数 " + modelData.occurrenceCount + "；候选提醒不等于已确诊故障。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
                                 Flow {
                                     Layout.fillWidth: true
-                                    Button {
+                                    ZDButton {
                                         text: "确认已查看"
                                         enabled: root.scenarioServiceEnabled() && ["new", "ongoing", "silenced", "acknowledged"].indexOf(modelData.state) >= 0
                                         onClicked: scenarioInsight.acknowledgeCoordinationAlert(modelData.selectionKey)
                                     }
-                                    Button {
+                                    ZDButton {
                                         text: "静默一小时"
                                         enabled: root.scenarioServiceEnabled() && ["new", "ongoing", "acknowledged", "silenced"].indexOf(modelData.state) >= 0
                                         onClicked: scenarioInsight.silenceCoordinationAlert(modelData.selectionKey)
@@ -770,7 +770,7 @@ Item {
                                 anchors.margins: 10
                                 Label { Layout.fillWidth: true; text: modelData.title + " · " + root.stateLabel(modelData.stateCode); color: Theme.Palette.textPrimary; font.weight: Font.DemiBold; wrapMode: Text.Wrap }
                                 Label { Layout.fillWidth: true; text: modelData.why; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
-                                Button { text: "重新核验并打开来源"; onClicked: root.openAttention(modelData) }
+                                ZDButton { text: "重新核验并打开来源"; onClicked: root.openAttention(modelData) }
                             }
                         }
                     }
@@ -781,7 +781,7 @@ Item {
                     objectName: "coordinationTaskHistorySection"
                     visible: root.selectedSection === "task-history"
                     Layout.fillWidth: true
-                    Button {
+                    ZDButton {
                         objectName: "coordinationRefreshTaskHistory"
                         text: "刷新统一任务历史"
                         enabled: root.scenarioServiceEnabled()
@@ -799,7 +799,7 @@ Item {
                     Flow {
                         Layout.fillWidth: true
                         spacing: 8
-                        ComboBox {
+                        ZDComboBox {
                             objectName: "coordinationTaskHistoryTypeFilter"
                             model: ["全部类型", "应用启动", "工作空间启动", "文件搜索", "文件预览",
                                 "工作流", "自动化规则", "设备监测", "私人资料", "本地任务"]
@@ -807,7 +807,7 @@ Item {
                             enabled: root.scenarioServiceEnabled()
                             onActivated: scenarioInsight.setTaskHistoryTypeFilter(currentText)
                         }
-                        ComboBox {
+                        ZDComboBox {
                             objectName: "coordinationTaskHistoryStatusFilter"
                             model: ["全部状态", "等待处理", "等待授权", "正在执行", "已完成记录",
                                 "失败记录", "已取消记录", "等待资源", "需核查"]
@@ -862,7 +862,7 @@ Item {
                                     color: Theme.Palette.textMuted
                                     wrapMode: Text.Wrap
                                 }
-                                Button {
+                                ZDButton {
                                     text: "查看脱敏事件与权限摘要"
                                     enabled: root.scenarioServiceEnabled()
                                     onClicked: scenarioInsight.selectTaskHistoryItem(modelData.selectionKey)
@@ -948,7 +948,7 @@ Item {
                                     color: Theme.Palette.infoText
                                     wrapMode: Text.Wrap
                                 }
-                                Button {
+                                ZDButton {
                                     objectName: "todayBriefEntry_" + String(modelData.itemId || "")
                                     Layout.alignment: Qt.AlignLeft
                                     text: "打开对应模块"
@@ -967,10 +967,10 @@ Item {
                     Layout.fillWidth: true
                     Flow {
                         Layout.fillWidth: true
-                        CheckBox { objectName: "coordinationPaused"; text: "暂停建议更新"; checked: root.insightSnapshot().paused; enabled: root.scenarioServiceEnabled(); onToggled: if (root.scenarioServiceEnabled()) scenarioInsight.setGlobalControls(checked, root.insightSnapshot().doNotDisturb) }
-                        CheckBox { objectName: "coordinationDoNotDisturb"; text: "免打扰"; checked: root.insightSnapshot().doNotDisturb; enabled: root.scenarioServiceEnabled(); onToggled: if (root.scenarioServiceEnabled()) scenarioInsight.setGlobalControls(root.insightSnapshot().paused, checked) }
-                        CheckBox { objectName: "workflowAttentionSubscription"; text: "关注工作流"; checked: root.insightSnapshot().workflowAttention; enabled: root.scenarioServiceEnabled(); onToggled: if (root.scenarioServiceEnabled()) scenarioInsight.setSubscription("workflow", checked) }
-                        CheckBox { objectName: "automationAttentionSubscription"; text: "关注自动化"; checked: root.insightSnapshot().automationAttention; enabled: root.scenarioServiceEnabled(); onToggled: if (root.scenarioServiceEnabled()) scenarioInsight.setSubscription("automation", checked) }
+                        ZDCheckBox { objectName: "coordinationPaused"; text: "暂停建议更新"; checked: root.insightSnapshot().paused; enabled: root.scenarioServiceEnabled(); onToggled: if (root.scenarioServiceEnabled()) scenarioInsight.setGlobalControls(checked, root.insightSnapshot().doNotDisturb) }
+                        ZDCheckBox { objectName: "coordinationDoNotDisturb"; text: "免打扰"; checked: root.insightSnapshot().doNotDisturb; enabled: root.scenarioServiceEnabled(); onToggled: if (root.scenarioServiceEnabled()) scenarioInsight.setGlobalControls(root.insightSnapshot().paused, checked) }
+                        ZDCheckBox { objectName: "workflowAttentionSubscription"; text: "关注工作流"; checked: root.insightSnapshot().workflowAttention; enabled: root.scenarioServiceEnabled(); onToggled: if (root.scenarioServiceEnabled()) scenarioInsight.setSubscription("workflow", checked) }
+                        ZDCheckBox { objectName: "automationAttentionSubscription"; text: "关注自动化"; checked: root.insightSnapshot().automationAttention; enabled: root.scenarioServiceEnabled(); onToggled: if (root.scenarioServiceEnabled()) scenarioInsight.setSubscription("automation", checked) }
                     }
                     Repeater {
                         model: root.insightCandidates()
@@ -991,10 +991,10 @@ Item {
                                 Flow {
                                     Layout.fillWidth: true
                                     spacing: 6
-                                    Button { text: "重新核验并打开"; onClicked: root.openAttention(modelData) }
-                                    Button { text: "忽略提醒"; onClicked: root.updateDisposition(modelData, "ignored") }
-                                    Button { text: "稍后提醒"; onClicked: root.updateDisposition(modelData, "snoozed") }
-                                    Button { visible: modelData.sourceKind !== "scenario"; text: "标记已处理"; onClicked: root.updateDisposition(modelData, "resolved") }
+                                    ZDButton { text: "重新核验并打开"; onClicked: root.openAttention(modelData) }
+                                    ZDButton { text: "忽略提醒"; onClicked: root.updateDisposition(modelData, "ignored") }
+                                    ZDButton { text: "稍后提醒"; onClicked: root.updateDisposition(modelData, "snoozed") }
+                                    ZDButton { visible: modelData.sourceKind !== "scenario"; text: "标记已处理"; onClicked: root.updateDisposition(modelData, "resolved") }
                                 }
                             }
                         }
@@ -1020,8 +1020,8 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true
                         Label { Layout.fillWidth: true; text: "情境卡 · 最多显示当前 V1 服务上限内记录"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
-                        Button { objectName: "newScenarioCard"; text: "新建情境卡"; enabled: true; onClicked: root.beginNewScenario() }
-                        Button { text: "刷新目录"; enabled: root.scenarioServiceEnabled(); onClicked: if (root.scenarioServiceEnabled()) scenarioInsight.refreshCards() }
+                        ZDButton { objectName: "newScenarioCard"; text: "新建情境卡"; enabled: true; onClicked: root.beginNewScenario() }
+                        ZDButton { text: "刷新目录"; enabled: root.scenarioServiceEnabled(); onClicked: if (root.scenarioServiceEnabled()) scenarioInsight.refreshCards() }
                     }
                     Repeater {
                         model: root.insightCards()
@@ -1046,10 +1046,10 @@ Item {
                             Flow {
                                 Layout.fillWidth: true
                                 spacing: 6
-                                Button { text: "编辑"; onClicked: root.editScenario(scenarioCardDelegate.modelData) }
-                                Button { text: scenarioCardDelegate.modelData.enabled ? "停用" : "启用"; enabled: root.scenarioServiceEnabled(); onClicked: { if (root.scenarioServiceEnabled()) { scenarioInsight.setCardEnabled(scenarioCardDelegate.modelData.scenarioId, scenarioCardDelegate.modelData.version, !scenarioCardDelegate.modelData.enabled); scenarioInsight.refreshCards() } } }
-                                Button { text: scenarioCardDelegate.modelData.proactiveEnabled ? "关闭主动建议" : "开启主动建议"; enabled: root.scenarioServiceEnabled() && scenarioCardDelegate.modelData.enabled; onClicked: if (root.scenarioServiceEnabled()) scenarioInsight.setProactiveEnabled(scenarioCardDelegate.modelData.scenarioId, !scenarioCardDelegate.modelData.proactiveEnabled) }
-                                Button { text: "删除…"; enabled: root.scenarioServiceEnabled(); onClicked: { root.pendingDeleteCard = scenarioCardDelegate.modelData; deleteConfirmation.open() } }
+                                ZDButton { text: "编辑"; onClicked: root.editScenario(scenarioCardDelegate.modelData) }
+                                ZDButton { text: scenarioCardDelegate.modelData.enabled ? "停用" : "启用"; enabled: root.scenarioServiceEnabled(); onClicked: { if (root.scenarioServiceEnabled()) { scenarioInsight.setCardEnabled(scenarioCardDelegate.modelData.scenarioId, scenarioCardDelegate.modelData.version, !scenarioCardDelegate.modelData.enabled); scenarioInsight.refreshCards() } } }
+                                ZDButton { text: scenarioCardDelegate.modelData.proactiveEnabled ? "关闭主动建议" : "开启主动建议"; enabled: root.scenarioServiceEnabled() && scenarioCardDelegate.modelData.enabled; onClicked: if (root.scenarioServiceEnabled()) scenarioInsight.setProactiveEnabled(scenarioCardDelegate.modelData.scenarioId, !scenarioCardDelegate.modelData.proactiveEnabled) }
+                                ZDButton { text: "删除…"; enabled: root.scenarioServiceEnabled(); onClicked: { root.pendingDeleteCard = scenarioCardDelegate.modelData; deleteConfirmation.open() } }
                             }
                             Label { visible: root.insightSnapshot().readable; Layout.fillWidth: true; text: "本次建议状态：" + root.stateLabel(root.recommendationState(scenarioCardDelegate.modelData.scenarioId)); color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
                             Label {
@@ -1073,7 +1073,7 @@ Item {
                                     required property var modelData
                                     Layout.fillWidth: true
                                     Label { Layout.fillWidth: true; text: "证据状态：" + root.stateLabel(modelData.state) + " · " + modelData.label + "\n" + modelData.reason; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
-                                    Button {
+                                    ZDButton {
                                         objectName: "scenarioTargetPreview_" + String(scenarioCardDelegate.modelData.scenarioId)
                                             + "_" + String(modelData.itemOrder)
                                         text: "预览入口…"
@@ -1091,12 +1091,12 @@ Item {
                     visible: root.selectedSection === "scenario-editor"
                     Layout.fillWidth: true
                     Label { text: root.scenarioId.length ? "编辑已保存情境卡 v" + root.scenarioVersion : "新情境卡草稿"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }
-                    TextField { objectName: "scenarioDraftName"; Layout.fillWidth: true; placeholderText: "情境名称"; text: root.scenarioName; onTextEdited: { root.scenarioName = text; root.syncDraftDirty() } }
+                    ZDTextField { objectName: "scenarioDraftName"; Layout.fillWidth: true; placeholderText: "情境名称"; text: root.scenarioName; onTextEdited: { root.scenarioName = text; root.syncDraftDirty() } }
                     TextArea { objectName: "scenarioDraftDescription"; Layout.fillWidth: true; Layout.preferredHeight: 64; placeholderText: "说明（不代表事实或执行许可）"; text: root.scenarioDescription; wrapMode: TextEdit.Wrap; onTextChanged: if (activeFocus && !root.suppressDraftTracking) { root.scenarioDescription = text; root.syncDraftDirty() } }
                     Label { text: "入口目标"; color: Theme.Palette.textMuted }
                     RowLayout {
                         Layout.fillWidth: true
-                        ComboBox {
+                        ZDComboBox {
                             id: scenarioTarget
                             objectName: "scenarioTargetSelector"
                             Layout.fillWidth: true
@@ -1109,7 +1109,7 @@ Item {
                                     popup.parent = Overlay.overlay
                             }
                         }
-                        Button { objectName: "addScenarioTarget"; text: "添加入口"; enabled: root.scenarioServiceEnabled(); onClicked: root.addTarget() }
+                        ZDButton { objectName: "addScenarioTarget"; text: "添加入口"; enabled: root.scenarioServiceEnabled(); onClicked: root.addTarget() }
                     }
                     Repeater {
                         model: root.draftItems
@@ -1118,9 +1118,9 @@ Item {
                             required property int index
                             Layout.fillWidth: true
                             Label { Layout.fillWidth: true; text: (index + 1) + ". " + root.targetLabel(modelData); color: Theme.Palette.dataText; wrapMode: Text.Wrap }
-                            Button { objectName: "scenarioTargetMoveUp_" + index; text: "上移"; enabled: index > 0; onClicked: root.moveTarget(index, -1) }
-                            Button { objectName: "scenarioTargetMoveDown_" + index; text: "下移"; enabled: index < root.draftItems.length - 1; onClicked: root.moveTarget(index, 1) }
-                            Button { text: "移除"; onClicked: root.removeTarget(index) }
+                            ZDButton { objectName: "scenarioTargetMoveUp_" + index; text: "上移"; enabled: index > 0; onClicked: root.moveTarget(index, -1) }
+                            ZDButton { objectName: "scenarioTargetMoveDown_" + index; text: "下移"; enabled: index < root.draftItems.length - 1; onClicked: root.moveTarget(index, 1) }
+                            ZDButton { text: "移除"; onClicked: root.removeTarget(index) }
                         }
                     }
                     Label { text: "固定条件（最多4项，全部满足才推荐；不执行自由表达式）"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
@@ -1132,7 +1132,7 @@ Item {
                             required property var modelData
                             required property int index
                             Layout.fillWidth: true
-                            ComboBox {
+                            ZDComboBox {
                                 objectName: index === 0 ? "scenarioConditionType" : "scenarioConditionType_" + index
                                 Layout.fillWidth: true
                                 model: root.conditionTypeOptions(index)
@@ -1145,7 +1145,7 @@ Item {
                                         root.updateConditionType(index, selected.key)
                                 }
                             }
-                            ComboBox {
+                            ZDComboBox {
                                 objectName: index === 0 ? "scenarioConditionValue" : "scenarioConditionValue_" + index
                                 Layout.fillWidth: true
                                 model: root.conditionValueOptions(index)
@@ -1159,7 +1159,7 @@ Item {
                                         root.updateConditionValue(index, selected.value)
                                 }
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "removeScenarioCondition_" + index
                                 text: "移除条件"
                                 enabled: root.conditionDrafts.length > 1 || Boolean(modelData.key)
@@ -1169,7 +1169,7 @@ Item {
                     }
                     RowLayout {
                         Layout.fillWidth: true
-                        Button {
+                        ZDButton {
                             objectName: "addScenarioCondition"
                             text: "添加固定条件"
                             enabled: root.scenarioServiceEnabled()
@@ -1188,8 +1188,8 @@ Item {
                     Flow {
                         Layout.fillWidth: true
                         spacing: 8
-                        Button { objectName: "cancelScenarioDraft"; text: "取消草稿"; onClicked: root.cancelScenario() }
-                        Button { objectName: "saveScenarioCard"; text: "保存情境卡"; enabled: root.scenarioServiceEnabled(); onClicked: root.saveScenario() }
+                        ZDButton { objectName: "cancelScenarioDraft"; text: "取消草稿"; onClicked: root.cancelScenario() }
+                        ZDButton { objectName: "saveScenarioCard"; text: "保存情境卡"; enabled: root.scenarioServiceEnabled(); onClicked: root.saveScenario() }
                     }
                     Label { Layout.fillWidth: true; text: "保存或启用情境卡只影响本地建议；打开目标仍会重新核验，不会启动或批准任何操作。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
                 }

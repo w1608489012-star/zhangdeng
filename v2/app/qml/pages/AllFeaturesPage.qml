@@ -20,6 +20,27 @@ Item {
     function capabilityEnabled(name) {
         if (name === "")
             return true
+        if (name === "commands")
+            return typeof commandNav !== "undefined" && commandNav !== null && commandNav.enabled
+        if (name === "favorites")
+            return typeof favoritesStore !== "undefined" && favoritesStore !== null
+        if (name === "clipboard")
+            return typeof clipboardReader !== "undefined" && clipboardReader !== null
+                && clipboardReader.enabled
+        if (name === "associations")
+            return typeof workspaceAssociations !== "undefined" && workspaceAssociations !== null
+                && workspaceAssociations.enabled
+        if (name === "automation")
+            return typeof automationRules !== "undefined" && automationRules !== null
+                && automationRules.enabled
+        if (name === "workflow")
+            return typeof workflowCenter !== "undefined" && workflowCenter !== null
+                && workflowCenter.enabled
+        if (name === "coordination")
+            return typeof scenarioInsight !== "undefined" && scenarioInsight !== null
+                && scenarioInsight.enabled
+        if (name === "preferences")
+            return typeof preferences !== "undefined" && preferences !== null
         if (name === "workspace")
             return (typeof shell !== "undefined" && shell.sessionMode === "demo")
                 || (typeof workspaceCore !== "undefined" && workspaceCore.enabled)
@@ -43,40 +64,45 @@ Item {
             return typeof personalKnowledge !== "undefined" && personalKnowledge.enabled
         if (name === "skills")
             return typeof personalSkills !== "undefined" && personalSkills.enabled
+        if (name === "skills-catalog")
+            return typeof skillCatalog !== "undefined" && skillCatalog !== null
         return false
     }
 
     function capabilityLabel(name) {
         if (name === "workspace") return "工作空间会话"
-        if (name === "plan") return "启动前计划实验"
+        if (name === "plan") return "启动前计划服务"
         if (name === "file-search") return "只读文件搜索"
         if (name === "file-rename-preview") return "合成文件预览"
         if (name === "file-history") return "文件任务历史"
-        if (name === "device" || name === "device-report") return "设备实验"
-        if (name === "apps") return "应用实验"
-        if (name === "windows") return "窗口实验"
-        if (name === "knowledge") return "私人资料实验"
-        if (name === "skills") return "个人技能实验"
+        if (name === "device" || name === "device-report") return "设备服务"
+        if (name === "apps") return "应用服务"
+        if (name === "windows") return "窗口服务"
+        if (name === "knowledge") return "私人资料服务"
+        if (name === "skills") return "个人技能服务"
+        if (name === "clipboard") return "剪贴板服务"
+        if (name === "favorites") return "收藏服务"
+        if (name === "automation") return "自动化服务"
+        if (name === "workflow") return "工作流服务"
+        if (name === "coordination") return "协调服务"
+        if (name === "preferences") return "偏好服务"
+        if (name === "associations") return "工作空间关联服务"
+        if (name === "commands") return "快捷命令服务"
         return "当前会话"
     }
 
     function statusFor(feature) {
-        if (!feature.route && !feature.partial)
+        if (!feature.route && !feature.settingsCategory)
             return "尚未接入"
-        if (feature.partial) {
-            if (!feature.capability)
-                return "部分接入"
-            return capabilityEnabled(feature.capability)
-                ? "本次实验可用 · 部分接入" : "隔离实验专用 · 部分接入"
-        }
         if (feature.capability && !capabilityEnabled(feature.capability))
-            return "隔离实验专用"
-        return "当前会话可用"
+            return "当前会话未连接"
+        return feature.partial ? "页面已接入 · 操作按服务状态核验" : "当前会话可用"
     }
 
     function detailFor(feature) {
         if (feature.capability && !capabilityEnabled(feature.capability))
-            return feature.detail + " 当前未启用" + capabilityLabel(feature.capability) + "；打开页面只查看该页面自身的真实状态。"
+            return feature.detail + " 当前未连接" + capabilityLabel(feature.capability)
+                + "；打开页面不会把缺失数据显示为成功或空结果。"
         return feature.detail
     }
 
@@ -123,7 +149,7 @@ Item {
                     font.weight: Font.Bold
                 }
                 Label {
-                    text: "按日常任务查找入口。编号沿用 43 项功能责任；标注为部分接入或未接入的项目不会伪装成已完成能力。"
+                    text: "按任务查找功能、页面和对象。43 个稳定入口对应正式业务责任；服务未连接、权限受限与空结果分别显示。"
                     color: Theme.Palette.textMuted
                     font.pixelSize: 12
                     wrapMode: Text.Wrap
@@ -213,7 +239,7 @@ Item {
                                         Layout.fillWidth: true
                                     }
                                 }
-                                Button {
+                                ZDButton {
                                     objectName: feature.id === "personal-skills"
                                         ? "openPersonalSkills"
                                         : feature.route === "commands"
@@ -230,7 +256,7 @@ Item {
                                             root.activateFeature(feature)
                                     }
                                 }
-                                Button {
+                                ZDButton {
                                     objectName: feature.route.length === 0 ? "featureAction_" + feature.id : ""
                                     visible: feature.route.length === 0
                                     text: feature.partial ? "查看状态" : "了解状态"
@@ -247,7 +273,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: unavailableFeatureDialog
         objectName: "unavailableFeatureDialog"
         modal: true
@@ -274,7 +300,7 @@ Item {
         }
         footer: RowLayout {
             Item { Layout.fillWidth: true }
-            Button { objectName: "closeUnavailableFeature"; text: "返回目录"; onClicked: unavailableFeatureDialog.close() }
+            ZDButton { objectName: "closeUnavailableFeature"; text: "返回目录"; onClicked: unavailableFeatureDialog.close() }
         }
     }
 }

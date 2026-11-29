@@ -8,6 +8,9 @@ Item {
     id: root
     objectName: "homePage"
     signal navigate(string route)
+    signal navigateFavorite(string route, string kind, string token)
+    readonly property var favoriteRows: (typeof favoritesStore !== "undefined" && favoritesStore)
+        ? favoritesStore.entries : []
     property string workspaceSummaryText: root.workspaceSummary()
     property string taskSummaryText: root.taskSummary()
 
@@ -17,30 +20,6 @@ Item {
             text = text.replace(/\\/g, "/").split("/").pop()
         }
         return text || "已登记工作空间"
-    }
-
-    function quickEntryNote(route) {
-        if (route === "workspace") {
-            if (shell.sessionMode === "demo")
-                return "演示空间只保存在内存中"
-            return workspaceCore.enabled ? "继续查看当前隔离工作空间" : "工作空间页面可查看演示状态"
-        }
-        if (route === "files") {
-            var searchReady = typeof fileSearch !== "undefined" && fileSearch.enabled
-            if (!searchReady)
-                return "当前会话未接入文件搜索；打开页面可查看真实状态"
-            return fileSearch.persistentMode
-                ? "持久化文件搜索已接入；目录与授权逐项核验，重命名执行保持锁定"
-                : "本次合成目录只读搜索可用；不执行重命名"
-        }
-        if (route === "device") {
-            return shell.deviceEnabled ? shell.deviceStatusSummary
-                : (shell.sessionMode === "demo" ? "演示模式不会自动采集设备数据"
-                    : "当前会话未启用设备采样")
-        }
-        if (route === "settings")
-            return "主题、密度与掌灯窗口快捷键可保存到 V2 专属偏好；不注册系统全局热键"
-        return "打开现有页面查看当前状态"
     }
 
     function workspaceSummary() {
@@ -135,14 +114,6 @@ Item {
             .replace(/V1/gi, "本地服务")
     }
 
-    ListModel {
-        id: quickEntries
-        ListElement { route: "workspace"; label: "工作空间"; note: "查看并整理工作空间" }
-        ListElement { route: "files"; label: "文件工具"; note: "尚未接入" }
-        ListElement { route: "device"; label: "设备监测"; note: "尚未接入" }
-        ListElement { route: "settings"; label: "设置与状态"; note: "尚未接入" }
-    }
-
     ScrollView {
         id: scroll
         anchors.fill: parent
@@ -218,11 +189,117 @@ Item {
                     font.pixelSize: 12
                     wrapMode: Text.Wrap
                 }
-                Button {
+                ZDButton {
                     objectName: "homeContinueWorkspace"
                     text: shell.sessionMode === "demo" ? "查看演示空间"
                         : workspaceCore.selectedId.length > 0 ? "继续当前工作空间" : "打开工作空间列表"
                     onClicked: root.navigate("workspace")
+                }
+            }
+
+            SectionCard {
+                objectName: "homeFourDimensionalPocket"
+                Layout.fillWidth: true
+                Layout.leftMargin: 28
+                Layout.rightMargin: 28
+                title: "四次元口袋"
+                subtitle: "快速进入常用工作领域；导航不会代替授权或启动确认。"
+                GridLayout {
+                    objectName: "homePocketGrid"
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: 454
+                    columns: 3
+                    columnSpacing: 8
+                    rowSpacing: 8
+
+                    Item { Layout.row: 0; Layout.column: 0; Layout.preferredWidth: 146; Layout.preferredHeight: 56 }
+                    ZDButton {
+                        id: pocketWorkButton
+                        objectName: "homePocketWork"
+                        text: "工作空间"
+                        tone: "quiet"
+                        Layout.row: 0; Layout.column: 1
+                        Layout.preferredWidth: 146; Layout.preferredHeight: 56
+                        contentItem: Text {
+                            text: pocketWorkButton.text
+                            color: pocketWorkButton.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk
+                            font.family: Theme.Palette.fontFamily
+                            font.pixelSize: Theme.Palette.fontBody
+                            font.weight: Font.DemiBold
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        onClicked: root.navigate("workspace")
+                    }
+                    Item { Layout.row: 0; Layout.column: 2; Layout.preferredWidth: 146; Layout.preferredHeight: 56 }
+
+                    ZDButton {
+                        id: pocketKnowledgeButton
+                        objectName: "homePocketKnowledge"
+                        text: "资料与技能"
+                        tone: "quiet"
+                        Layout.row: 1; Layout.column: 0
+                        Layout.preferredWidth: 146; Layout.preferredHeight: 56
+                        contentItem: Text {
+                            text: pocketKnowledgeButton.text
+                            color: pocketKnowledgeButton.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk
+                            font.family: Theme.Palette.fontFamily
+                            font.pixelSize: Theme.Palette.fontBody
+                            font.weight: Font.DemiBold
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        onClicked: root.navigate("personal-knowledge")
+                    }
+                    Rectangle {
+                        objectName: "homePocketCenter"
+                        Layout.row: 1; Layout.column: 1
+                        Layout.preferredWidth: 56; Layout.preferredHeight: 56
+                        Layout.alignment: Qt.AlignCenter
+                        radius: 18
+                        color: Theme.Palette.surfaceAccent
+                        border.color: Theme.Palette.borderAccent
+                        ZDLampMark { anchors.centerIn: parent; width: 30; height: 30 }
+                    }
+                    ZDButton {
+                        id: pocketAutomationButton
+                        objectName: "homePocketAutomation"
+                        text: "自动化与工作流"
+                        tone: "quiet"
+                        Layout.row: 1; Layout.column: 2
+                        Layout.preferredWidth: 146; Layout.preferredHeight: 56
+                        contentItem: Text {
+                            text: pocketAutomationButton.text
+                            color: pocketAutomationButton.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk
+                            font.family: Theme.Palette.fontFamily
+                            font.pixelSize: Theme.Palette.fontBody
+                            font.weight: Font.DemiBold
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        onClicked: root.navigate("automation")
+                    }
+
+                    Item { Layout.row: 2; Layout.column: 0; Layout.preferredWidth: 146; Layout.preferredHeight: 56 }
+                    ZDButton {
+                        id: pocketToolsButton
+                        objectName: "homePocketTools"
+                        text: "设备与协同"
+                        tone: "quiet"
+                        Layout.row: 2; Layout.column: 1
+                        Layout.preferredWidth: 146; Layout.preferredHeight: 56
+                        contentItem: Text {
+                            text: pocketToolsButton.text
+                            color: pocketToolsButton.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk
+                            font.family: Theme.Palette.fontFamily
+                            font.pixelSize: Theme.Palette.fontBody
+                            font.weight: Font.DemiBold
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        onClicked: root.navigate("all")
+                    }
+                    Item { Layout.row: 2; Layout.column: 2; Layout.preferredWidth: 146; Layout.preferredHeight: 56 }
                 }
             }
 
@@ -237,8 +314,8 @@ Item {
                     Layout.fillWidth: true
                     title: "设备状态"
                     subtitle: shell.deviceEnabled
-                        ? "本次隔离实验 · 显式开始后读取本机指标"
-                        : "默认演示及其它实验不会自动采样"
+                        ? "用户开始监测后读取本机指标；采样可暂停或停止。"
+                        : "当前会话未运行采样；不会在打开首页时自动读取。"
                     Label {
                         objectName: "homeDeviceSummary"
                         text: shell.deviceEnabled
@@ -264,7 +341,7 @@ Item {
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
-                    Button {
+                    ZDButton {
                         objectName: "homeOpenDevice"
                         text: "查看设备与档案"
                         onClicked: root.navigate("device")
@@ -273,19 +350,21 @@ Item {
                 SectionCard {
                     Layout.fillWidth: true
                     title: "运行概览"
-                    subtitle: "真实执行功能尚未接入"
+                    subtitle: "只展示当前已读取的工作空间运行记录。"
                     Label {
                         objectName: "homeRunSummary"
                         text: shell.sessionMode === "demo"
                             ? "演示示例：" + shell.homeRunStatus
-                            : "当前没有真实任务执行器。"
+                            : root.taskSummaryText
                         color: Theme.Palette.dataText
                         font.pixelSize: 13
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
                     Label {
-                        text: "任务计数与执行趋势：尚未接入"
+                        text: workspaceHistory.enabled
+                            ? "当前工作空间已读取 " + workspaceHistory.runs.length + " 条运行记录。"
+                            : "其他模块的任务记录请在其对应页面查看。"
                         color: Theme.Palette.metricMuted
                         font.pixelSize: 11
                         wrapMode: Text.Wrap
@@ -295,50 +374,47 @@ Item {
             }
 
             SectionCard {
+                objectName: "homeFavoritesCard"
                 Layout.fillWidth: true
                 Layout.leftMargin: 28
                 Layout.rightMargin: 28
                 title: "常用入口"
-                subtitle: "尚未接入的功能会明确标注。"
-                Flow {
+                subtitle: typeof favoritesStore !== "undefined" && favoritesStore
+                    ? favoritesStore.diskStatus + " 收藏仅用于定位，不会改变权限。"
+                    : "当前会话未连接收藏服务。"
+                ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 10
+                    spacing: 8
                     Repeater {
-                        model: quickEntries
-                        delegate: Button {
-                            id: entry
-                            required property string route
-                            required property string label
-                            required property string note
-                            objectName: "quick_" + route
-                            width: Math.min(implicitWidth, root.width - 90)
-                            height: 76
-                            padding: 12
-                            contentItem: ColumnLayout {
-                                spacing: 4
-                                Label {
-                                    text: entry.label
-                                    color: Theme.Palette.cardInk
-                                    font.pixelSize: 13
-                                    font.weight: Font.DemiBold
-                                }
-                                Label {
-                                    objectName: "quickNote_" + entry.route
-                                    text: root.quickEntryNote(entry.route)
-                                    color: Theme.Palette.quickText
-                                    font.pixelSize: 10
-                                    wrapMode: Text.Wrap
-                                    Layout.fillWidth: true
-                                }
-                            }
-                            background: Rectangle {
-                                radius: 9
-                                color: entry.hovered ? Theme.Palette.surfaceInfo : Theme.Palette.surface
-                                border.color: entry.activeFocus ? Theme.Palette.focus : Theme.Palette.borderSoft
-                                border.width: entry.activeFocus ? 2 : 1
-                            }
-                            onClicked: root.navigate(route)
+                        model: root.favoriteRows.slice(0, 4)
+                        delegate: ZDButton {
+                            required property var modelData
+                            required property int index
+                            objectName: "homeFavorite_" + index
+                            Layout.fillWidth: true
+                            enabled: Boolean(modelData.available)
+                            text: modelData.label + " · " + modelData.source
+                            Accessible.name: modelData.label + "，" + modelData.availability
+                            onClicked: root.navigateFavorite(
+                                String(modelData.route), String(modelData.kind), String(modelData.token))
                         }
+                    }
+                    Label {
+                        objectName: "homeFavoritesEmpty"
+                        visible: root.favoriteRows.length === 0
+                        text: typeof favoritesStore !== "undefined" && favoritesStore
+                            ? "还没有已保存的常用入口。"
+                            : "收藏服务未连接；没有显示虚构入口。"
+                        color: Theme.Palette.textMuted
+                        font.pixelSize: Theme.Palette.fontSecondary
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    ZDButton {
+                        objectName: "homeManageFavorites"
+                        text: "管理常用入口"
+                        enabled: typeof favoritesStore !== "undefined" && Boolean(favoritesStore)
+                        onClicked: root.navigate("favorites")
                     }
                 }
             }
@@ -384,13 +460,13 @@ Item {
                 Flow {
                     Layout.fillWidth: true
                     spacing: 8
-                    Button {
+                    ZDButton {
                         objectName: "homeRefreshCoordination"
                         text: "刷新本地摘要"
                         enabled: typeof scenarioInsight !== "undefined" && scenarioInsight.enabled
                         onClicked: scenarioInsight.refresh()
                     }
-                    Button {
+                    ZDButton {
                         objectName: "homeOpenCoordination"
                         text: "打开协调与洞察"
                         onClicked: root.navigate("coordination")

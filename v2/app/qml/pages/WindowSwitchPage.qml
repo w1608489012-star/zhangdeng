@@ -30,7 +30,7 @@ Item {
         anchors.fill: parent
         clip: true
         contentWidth: availableWidth
-        ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+        ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
 
         ColumnLayout {
             width: pageScroll.availableWidth
@@ -41,7 +41,7 @@ Item {
                 Layout.leftMargin: 22
                 Layout.rightMargin: 22
                 Layout.topMargin: 18
-                Button { objectName: "runningWindowsBack"; text: "返回应用与权限"; onClicked: shell.navigate("apps") }
+                ZDButton { objectName: "runningWindowsBack"; text: "返回应用与权限"; onClicked: shell.navigate("apps") }
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 3
@@ -87,13 +87,13 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Button {
+                    ZDButton {
                         objectName: "refreshSyntheticWindows"
                         text: root.lab.liveMode ? "刷新已登记应用窗口" : "刷新合成列表"
                         enabled: root.lab.enabled && !root.lab.unresolved
                         onClicked: root.lab.refresh()
                     }
-                    ComboBox {
+                    ZDComboBox {
                         id: scenarioBox
                         objectName: "windowScenarioSelector"
                         Layout.fillWidth: true
@@ -114,7 +114,7 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     Label { text: "筛选"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                    TextField {
+                    ZDTextField {
                         objectName: "windowSearchField"
                         Layout.fillWidth: true
                         enabled: root.lab.enabled
@@ -124,7 +124,7 @@ Item {
                         text: root.lab.query
                         onTextEdited: root.lab.setSearchQuery(text)
                     }
-                    Button {
+                    ZDButton {
                         objectName: "showAllSyntheticWindows"
                         text: "查看全部窗口"
                         enabled: root.lab.enabled
@@ -145,7 +145,7 @@ Item {
                 Label { text: "工作空间运行视图"; color: Theme.Palette.textPrimary; font.pixelSize: 13; font.weight: Font.DemiBold }
                 Repeater {
                     model: root.lab.workspaceRows
-                    delegate: Button {
+                    delegate: ZDButton {
                         required property var modelData
                         objectName: "runtimeWorkspace_" + index
                         Layout.fillWidth: true
@@ -188,7 +188,7 @@ Item {
                     clip: true
                     spacing: 5
                     model: root.lab.windowRows
-                    delegate: Button {
+                    delegate: ZDButton {
                         required property var modelData
                         required property int index
                         objectName: "syntheticWindow_" + index
@@ -232,7 +232,7 @@ Item {
                         font.pixelSize: 10
                         wrapMode: Text.Wrap
                     }
-                    Button {
+                    ZDButton {
                         objectName: "prepareWindowSwitchPreview"
                         text: "生成切换预览"
                         enabled: root.lab.enabled && root.lab.selectedToken.length > 0 && !root.lab.unresolved
@@ -261,7 +261,7 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     Label { Layout.fillWidth: true; text: root.lab.historyNotice; color: Theme.Palette.textMuted; font.pixelSize: 10 }
-                    Button { objectName: "refreshWindowTaskHistory"; text: "只读刷新"; enabled: root.lab.enabled; onClicked: root.lab.refreshHistory() }
+                    ZDButton { objectName: "refreshWindowTaskHistory"; text: "只读刷新"; enabled: root.lab.enabled; onClicked: root.lab.refreshHistory() }
                 }
                 Repeater {
                     model: root.lab.historyRows
@@ -308,12 +308,12 @@ Item {
                 Layout.rightMargin: 22
                 Layout.bottomMargin: 24
                 Label { Layout.fillWidth: true; text: root.lab.closePrompt; color: Theme.Palette.warningText; wrapMode: Text.Wrap }
-                Button { objectName: "cancelUnattemptedWindowRequest"; text: "取消未尝试请求"; onClicked: root.lab.cancelUnattempted() }
+                ZDButton { objectName: "cancelUnattemptedWindowRequest"; text: "取消未尝试请求"; onClicked: root.lab.cancelUnattempted() }
             }
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: previewDialog
         objectName: "windowSwitchConfirmationDialog"
         modal: true
@@ -338,7 +338,7 @@ Item {
             StatusNotice { Layout.fillWidth: true; warning: true; text: root.lab.preview.notice }
         }
         footer: RowLayout {
-            Button {
+            ZDButton {
                 objectName: "cancelWindowSwitchConfirmation"
                 text: "取消"
                 onClicked: {
@@ -349,7 +349,7 @@ Item {
                 }
             }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "confirmSyntheticWindowSwitch"
                 text: root.lab.liveMode ? "确认切换窗口" : "确认模拟切换"
                 highlighted: true

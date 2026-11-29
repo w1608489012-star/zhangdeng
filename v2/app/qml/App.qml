@@ -13,9 +13,20 @@ ApplicationWindow {
     height: 820
     minimumWidth: 900
     minimumHeight: 650
-    title: "掌灯 V2 · UI施工候选"
+    title: "掌灯"
     color: Theme.Palette.window
-    font.family: "Microsoft YaHei"
+    font.family: Theme.Palette.fontFamily
+    palette.window: Theme.Palette.canvas
+    palette.windowText: Theme.Palette.ink
+    palette.base: Theme.Palette.surface
+    palette.alternateBase: Theme.Palette.surfaceRaised
+    palette.text: Theme.Palette.ink
+    palette.button: Theme.Palette.surface
+    palette.buttonText: Theme.Palette.ink
+    palette.highlight: Theme.Palette.primary
+    palette.highlightedText: Theme.Palette.primaryText
+    palette.placeholderText: Theme.Palette.textPlaceholder
+    palette.mid: Theme.Palette.border
     property var focusBeforeCommandPalette: null
     property bool closeAuthorizedByLab: false
     property string shutdownStatus: ""
@@ -601,7 +612,7 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: workspaceExecutionCloseDialog
         objectName: "workspaceExecutionCloseDialog"
         modal: true
@@ -619,7 +630,7 @@ ApplicationWindow {
         }
         footer: RowLayout {
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "continueWaitingWorkspaceExecution"
                 text: "返回工作空间"
                 onClicked: workspaceExecutionCloseDialog.close()
@@ -627,7 +638,7 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: unsavedKnowledgeLeave
         objectName: "unsavedKnowledgeLeaveDialog"
         modal: true
@@ -643,7 +654,7 @@ ApplicationWindow {
             wrapMode: Text.Wrap
         }
         footer: RowLayout {
-            Button {
+            ZDButton {
                 text: "继续编辑"
                 onClicked: {
                     pendingKnowledgeRoute = ""
@@ -654,7 +665,7 @@ ApplicationWindow {
                 }
             }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 text: pendingKnowledgeClose ? "放弃草稿并关闭" : "放弃并离开"
                 highlighted: true
                 onClicked: {
@@ -674,7 +685,7 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: coordinationDraftNavigation
         objectName: "coordinationDraftNavigationDialog"
         modal: true
@@ -690,7 +701,7 @@ ApplicationWindow {
             wrapMode: Text.Wrap
         }
         footer: RowLayout {
-            Button {
+            ZDButton {
                 objectName: "continueScenarioEditing"
                 text: "继续编辑"
                 onClicked: {
@@ -700,7 +711,7 @@ ApplicationWindow {
                 }
             }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "discardScenarioDraftAndContinue"
                 text: window.pendingCoordinationClose ? "放弃草稿并关闭" : "放弃草稿并继续"
                 highlighted: true
@@ -718,7 +729,7 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: workflowDraftNavigation
         objectName: "workflowDraftNavigationDialog"
         modal: true
@@ -734,7 +745,7 @@ ApplicationWindow {
             wrapMode: Text.Wrap
         }
         footer: RowLayout {
-            Button {
+            ZDButton {
                 objectName: "continueWorkflowNavigation"
                 text: "继续编辑"
                 onClicked: {
@@ -743,7 +754,7 @@ ApplicationWindow {
                 }
             }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "discardWorkflowDraftAndNavigate"
                 text: "放弃草稿并继续"
                 highlighted: true
@@ -757,7 +768,7 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: workflowPendingNavigation
         objectName: "workflowPendingNavigationDialog"
         modal: true
@@ -773,7 +784,7 @@ ApplicationWindow {
             wrapMode: Text.Wrap
         }
         footer: RowLayout {
-            Button {
+            ZDButton {
                 objectName: "returnToWorkflowPreview"
                 text: "返回预览"
                 onClicked: {
@@ -782,7 +793,7 @@ ApplicationWindow {
                 }
             }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "cancelWorkflowPreviewAndNavigate"
                 text: "取消预览并继续"
                 highlighted: true
@@ -796,7 +807,7 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: workflowUnknownNavigation
         objectName: "workflowUnknownNavigationDialog"
         modal: true
@@ -813,7 +824,7 @@ ApplicationWindow {
             wrapMode: Text.Wrap
         }
         footer: RowLayout {
-            Button {
+            ZDButton {
                 objectName: "keepWorkflowForReview"
                 text: "留在工作流页"
                 onClicked: {
@@ -822,7 +833,7 @@ ApplicationWindow {
                 }
             }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "reviewWorkflowAndNavigate"
                 text: "只读核验后继续"
                 highlighted: true
@@ -836,7 +847,7 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: workflowRunCloseDialog
         objectName: "workflowRunCloseDialog"
         modal: true
@@ -854,15 +865,15 @@ ApplicationWindow {
             wrapMode: Text.Wrap
         }
         footer: RowLayout {
-            Button { text: "留在窗口等待"; onClicked: workflowRunCloseDialog.close() }
+            ZDButton { text: "留在窗口等待"; onClicked: workflowRunCloseDialog.close() }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "cancelWorkflowRunBeforeClose"
                 text: "请求取消"
                 enabled: workflowBridge && workflowBridge.currentRunId.length > 0 && !workflowBridge.runnerBusy
                 onClicked: workflowBridge.cancelRun(workflowBridge.currentRunId)
             }
-            Button {
+            ZDButton {
                 objectName: "closeAfterWorkflowRun"
                 text: "运行结束后关闭"
                 enabled: workflowBridge && !workflowBridge.hasActiveRun && !workflowBridge.unresolved
@@ -874,7 +885,7 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: workflowPendingCloseDialog
         objectName: "workflowPendingCloseDialog"
         modal: true
@@ -890,13 +901,13 @@ ApplicationWindow {
             wrapMode: Text.Wrap
         }
         footer: RowLayout {
-            Button {
+            ZDButton {
                 objectName: "returnToWorkflowPreviewClose"
                 text: "返回预览"
                 onClicked: workflowPendingCloseDialog.close()
             }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "cancelWorkflowPreviewAndClose"
                 text: "取消预览并继续关闭"
                 highlighted: true
@@ -910,7 +921,7 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: workflowDraftCloseDialog
         objectName: "workflowDraftCloseDialog"
         modal: true
@@ -926,13 +937,13 @@ ApplicationWindow {
             wrapMode: Text.Wrap
         }
         footer: RowLayout {
-            Button {
+            ZDButton {
                 objectName: "continueWorkflowClose"
                 text: "继续编辑"
                 onClicked: workflowDraftCloseDialog.close()
             }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "discardWorkflowDraftAndClose"
                 text: "放弃草稿并关闭"
                 highlighted: true
@@ -946,7 +957,7 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: unresolvedLabClose
         objectName: "unresolvedLabCloseDialog"
         modal: true
@@ -985,7 +996,7 @@ ApplicationWindow {
             }
         }
         footer: RowLayout {
-            Button {
+            ZDButton {
                 objectName: "retryLabCloseVerification"
                 text: window.knowledgeBridge && window.knowledgeBridge.busy
                     ? "等待资料操作结束" : "再次只读核验"
@@ -1006,7 +1017,7 @@ ApplicationWindow {
                 }
             }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "abandonLabRecordAndClose"
                 text: window.knowledgeBridge && window.knowledgeBridge.busy
                     ? "等待资料操作结束" : "确认放弃并退出"
@@ -1027,7 +1038,7 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: automationNavigationGuardDialog
         objectName: "automationNavigationGuardDialog"
         modal: true
@@ -1042,9 +1053,9 @@ ApplicationWindow {
             wrapMode: Text.Wrap
         }
         footer: RowLayout {
-            Button { text: "留在当前页面"; onClicked: automationNavigationGuardDialog.close() }
+            ZDButton { text: "留在当前页面"; onClicked: automationNavigationGuardDialog.close() }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 visible: window.automationBridge && window.automationBridge.hasPending
                 text: "取消预览并离开"
                 onClicked: {
@@ -1054,7 +1065,7 @@ ApplicationWindow {
                     Qt.callLater(window.resumeAutomationNavigation)
                 }
             }
-            Button {
+            ZDButton {
                 visible: window.automationBridge && window.automationBridge.dirty
                     && !window.automationBridge.hasPending
                 text: "放弃草稿并离开"
@@ -1065,7 +1076,7 @@ ApplicationWindow {
                     Qt.callLater(window.resumeAutomationNavigation)
                 }
             }
-            Button {
+            ZDButton {
                 visible: window.automationBridge && window.automationBridge.unresolved
                 text: "只读复核"
                 onClicked: {
@@ -1078,7 +1089,7 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: automationPendingCloseDialog
         objectName: "automationPendingCloseDialog"
         modal: true
@@ -1093,9 +1104,9 @@ ApplicationWindow {
             wrapMode: Text.Wrap
         }
         footer: RowLayout {
-            Button { text: "继续编辑"; onClicked: automationPendingCloseDialog.close() }
+            ZDButton { text: "继续编辑"; onClicked: automationPendingCloseDialog.close() }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 text: "取消确认并退出"
                 onClicked: {
                     if (!window.cancelAutomationPending())
@@ -1107,7 +1118,7 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: automationDraftCloseDialog
         objectName: "automationDraftCloseDialog"
         modal: true
@@ -1122,9 +1133,9 @@ ApplicationWindow {
             wrapMode: Text.Wrap
         }
         footer: RowLayout {
-            Button { text: "继续编辑"; onClicked: automationDraftCloseDialog.close() }
+            ZDButton { text: "继续编辑"; onClicked: automationDraftCloseDialog.close() }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 text: "放弃草稿并退出"
                 onClicked: {
                     if (!window.automationBridge.cancelDraft())
@@ -1136,7 +1147,7 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: automationRunCloseDialog
         objectName: "automationRunCloseDialog"
         modal: true
@@ -1154,8 +1165,8 @@ ApplicationWindow {
             wrapMode: Text.Wrap
         }
         footer: RowLayout {
-            Button { text: "留在窗口"; onClicked: automationRunCloseDialog.close() }
-            Button {
+            ZDButton { text: "留在窗口"; onClicked: automationRunCloseDialog.close() }
+            ZDButton {
                 visible: window.automationBridge && window.automationBridge.currentRunState === "queued"
                 text: "关闭总开关并跳过排队项…"
                 onClicked: window.openAutomationStopForExit()
@@ -1163,7 +1174,7 @@ ApplicationWindow {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: automationDisableCloseConfirm
         objectName: "automationDisableCloseConfirm"
         modal: true
@@ -1178,9 +1189,9 @@ ApplicationWindow {
             wrapMode: Text.Wrap
         }
         footer: RowLayout {
-            Button { text: "返回"; onClicked: automationDisableCloseConfirm.close() }
+            ZDButton { text: "返回"; onClicked: automationDisableCloseConfirm.close() }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 text: "明确关闭并继续退出"
                 onClicked: {
                     if (!window.automationBridge.confirmIntent(window.automationCloseIntentToken))
@@ -1201,7 +1212,7 @@ ApplicationWindow {
             objectName: "appSidebar"
             Layout.preferredWidth: window.width < 1050 ? 190 : 224
             Layout.fillHeight: true
-            currentPage: shell.currentPage === "personal-knowledge" ? "all" : shell.currentPage
+            currentPage: shell.currentPage
             modeLabel: shell.modeLabel
             modeNotice: shell.sidebarModeNotice
             onNavigate: function(route) { window.requestNavigate(route) }
@@ -1212,6 +1223,8 @@ ApplicationWindow {
             spacing: 0
             TopBar {
                 Layout.fillWidth: true
+                currentPage: shell.currentPage
+                sessionLabel: shell.modeLabel
                 onOpenSearch: window.openCommandPalette()
             }
             StatusNotice {
@@ -1224,55 +1237,67 @@ ApplicationWindow {
                 warning: true
                 text: window.shutdownStatus
             }
-            Loader {
-                id: pageLoader
-                objectName: "pageLoader"
+            Item {
+                id: pageViewport
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                sourceComponent: {
-                    if (shell.currentPage === "home") return homeComponent
-                    if (shell.currentPage === "workspace") return workspaceComponent
-                    if (shell.currentPage === "files") return filesComponent
-                    if (shell.currentPage === "settings") return settingsComponent
-                    if (shell.currentPage === "device") return deviceComponent
-                    if (shell.currentPage === "apps") return appsComponent
-                    if (shell.currentPage === "running-windows") return windowSwitchComponent
-                    if (shell.currentPage === "personal-knowledge") return knowledgeComponent
-                    if (shell.currentPage === "personal-skills") return skillComponent
-                    if (shell.currentPage === "automation") return automationComponent
-                    if (shell.currentPage === "workflow-center") return workflowCenterComponent
-                    if (shell.currentPage === "coordination") return coordinationComponent
-                    if (shell.currentPage === "quick-control") return quickControlComponent
-                    if (shell.currentPage === "skills-catalog") return skillsCatalogComponent
-                    if (shell.currentPage === "clipboard") return clipboardComponent
-                    if (shell.currentPage === "favorites") return favoritesComponent
-                    return allComponent
-                }
-                onLoaded: {
-                    if (window.pendingPageSectionRoute === shell.currentPage
-                            && window.pendingPageSection.length > 0 && item) {
-                        if (item.selectSection)
-                            item.selectSection(window.pendingPageSection)
-                        else if (shell.currentPage === "settings" && item.selectCategory)
-                            item.selectCategory(window.pendingPageSection)
-                        window.pendingPageSectionRoute = ""
-                        window.pendingPageSection = ""
+                Loader {
+                    id: pageLoader
+                    objectName: "pageLoader"
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: Math.min(parent.width, 1500)
+                    sourceComponent: {
+                        if (shell.currentPage === "home") return homeComponent
+                        if (shell.currentPage === "workspace") return workspaceComponent
+                        if (shell.currentPage === "files") return filesComponent
+                        if (shell.currentPage === "settings") return settingsComponent
+                        if (shell.currentPage === "device") return deviceComponent
+                        if (shell.currentPage === "apps") return appsComponent
+                        if (shell.currentPage === "running-windows") return windowSwitchComponent
+                        if (shell.currentPage === "personal-knowledge") return knowledgeComponent
+                        if (shell.currentPage === "personal-skills") return skillComponent
+                        if (shell.currentPage === "automation") return automationComponent
+                        if (shell.currentPage === "workflow-center") return workflowCenterComponent
+                        if (shell.currentPage === "coordination") return coordinationComponent
+                        if (shell.currentPage === "quick-control") return quickControlComponent
+                        if (shell.currentPage === "skills-catalog") return skillsCatalogComponent
+                        if (shell.currentPage === "clipboard") return clipboardComponent
+                        if (shell.currentPage === "favorites") return favoritesComponent
+                        return allComponent
                     }
-                    window.syncDevicePageLifecycle()
-                    if (typeof appCatalog !== "undefined")
-                        appCatalog.setPageActive(shell.currentPage === "apps")
-                    if (typeof appLaunchPreview !== "undefined")
-                        appLaunchPreview.setPageActive(shell.currentPage === "apps")
-                    if (typeof appExecution !== "undefined")
-                        appExecution.setPageActive(shell.currentPage === "apps")
-                    window.syncWindowPageLifecycle()
-                    Qt.callLater(window.finishPendingCoordinationTarget)
+                    onLoaded: {
+                        if (window.pendingPageSectionRoute === shell.currentPage
+                                && window.pendingPageSection.length > 0 && item) {
+                            if (item.selectSection)
+                                item.selectSection(window.pendingPageSection)
+                            else if (shell.currentPage === "settings" && item.selectCategory)
+                                item.selectCategory(window.pendingPageSection)
+                            window.pendingPageSectionRoute = ""
+                            window.pendingPageSection = ""
+                        }
+                        window.syncDevicePageLifecycle()
+                        if (typeof appCatalog !== "undefined")
+                            appCatalog.setPageActive(shell.currentPage === "apps")
+                        if (typeof appLaunchPreview !== "undefined")
+                            appLaunchPreview.setPageActive(shell.currentPage === "apps")
+                        if (typeof appExecution !== "undefined")
+                            appExecution.setPageActive(shell.currentPage === "apps")
+                        window.syncWindowPageLifecycle()
+                        Qt.callLater(window.finishPendingCoordinationTarget)
+                    }
                 }
             }
         }
     }
 
-    Component { id: homeComponent; HomePage { onNavigate: function(route) { window.requestNavigate(route) } } }
+    Component { id: homeComponent; HomePage {
+        onNavigate: function(route) { window.requestNavigate(route) }
+        onNavigateFavorite: function(route, kind, token) {
+            window.openFavoriteTarget(route, kind, token)
+        }
+    } }
     Component {
         id: workspaceComponent
         Loader {
@@ -1379,14 +1404,14 @@ ApplicationWindow {
                     Layout.fillWidth: true
                 }
                 Label { text: "Ctrl + K"; color: Theme.Palette.textSubtle; font.pixelSize: 10 }
-                Button {
+                ZDButton {
                     objectName: "closeCommandPalette"
                     text: "关闭"
                     onClicked: commandNav.closePalette()
                 }
             }
 
-            TextField {
+            ZDTextField {
                 id: commandSearchInput
                 objectName: "commandSearchInput"
                 Layout.fillWidth: true
@@ -1464,7 +1489,7 @@ ApplicationWindow {
                     if (currentIndex >= 0)
                         positionViewAtIndex(currentIndex, ListView.Contain)
                 }
-                delegate: Button {
+                delegate: ZDButton {
                     required property var modelData
                     required property int index
                     objectName: "commandResult_" + index
@@ -1538,7 +1563,7 @@ ApplicationWindow {
             Label {
                 objectName: "commandPaletteModeNotice"
                 text: commandNav.enabled
-                    ? "方向键选择 · Enter 确认 · Esc 关闭。工作空间只打开配置；其它功能本批不执行。"
+                    ? "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。"
                     : "当前演示模式未连接本地命令目录；没有读取或执行任何真实内容。"
                 color: Theme.Palette.textSubtle
                 font.pixelSize: 10

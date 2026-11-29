@@ -46,7 +46,7 @@ Item {
         anchors.fill: parent
         clip: true
         contentWidth: availableWidth
-        ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+        ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
 
         ColumnLayout {
             id: pageColumn
@@ -93,7 +93,7 @@ Item {
                         anchors.centerIn: parent
                     }
                 }
-                Button {
+                ZDButton {
                     objectName: "openRunningWindows"
                     text: "运行窗口"
                     onClicked: root.navigate("running-windows")
@@ -124,7 +124,7 @@ Item {
                 Flow {
                     Layout.fillWidth: true
                     spacing: 8
-                    Button {
+                    ZDButton {
                         objectName: "manageRegisteredAppsInWorkspace"
                         text: "前往工作空间登记或管理授权"
                         highlighted: true
@@ -169,7 +169,7 @@ Item {
                                     Layout.fillWidth: true
                                 }
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "appRegisteredTargetSelect_" + modelData.target_id
                                 text: Number(modelData.target_id) === root.userApplicationBridge.selectedTargetId
                                     ? "当前选中" : "选择"
@@ -208,14 +208,14 @@ Item {
                 Flow {
                     Layout.fillWidth: true
                     spacing: 8
-                    Button {
+                    ZDButton {
                         objectName: "authorizeStandaloneApplication"
                         text: "单独确认此应用的启动权限…"
                         visible: root.userApplicationBridge.canAuthorizeStandalone
                         enabled: root.userApplicationBridge.canAuthorizeStandalone
                         onClicked: standalonePermissionConfirmation.open()
                     }
-                    Button {
+                    ZDButton {
                         objectName: "prepareDirectApplicationLaunch"
                         text: "生成单应用启动预览"
                         enabled: root.directLaunchBridge.canPrepare
@@ -224,14 +224,14 @@ Item {
                         onClicked: root.directLaunchBridge.preparePreview(
                                        Number(root.userApplicationBridge.selectedTargetId))
                     }
-                    Button {
+                    ZDButton {
                         objectName: "confirmDirectApplicationLaunch"
                         text: "审阅本次启动确认"
                         visible: root.directLaunchBridge.confirmationAvailable
                         enabled: root.directLaunchBridge.confirmationAvailable
                         onClicked: directLaunchConfirmation.open()
                     }
-                    Button {
+                    ZDButton {
                         objectName: "cancelDirectApplicationPreview"
                         text: "取消预览"
                         visible: root.directLaunchBridge.previewOpen
@@ -239,7 +239,7 @@ Item {
                         onClicked: root.directLaunchBridge.cancelPreview(
                                        String(root.directLaunchBridge.preview.token || ""))
                     }
-                    Button {
+                    ZDButton {
                         objectName: "recoverDirectApplicationLaunch"
                         text: "只读核验 UNKNOWN"
                         visible: root.directLaunchBridge.unresolved
@@ -334,7 +334,7 @@ Item {
                         font.pixelSize: 11
                         Layout.fillWidth: true
                     }
-                    Button {
+                    ZDButton {
                         objectName: "appCatalogRefreshButton"
                         text: "刷新登记与授权"
                         enabled: appCatalog.enabled
@@ -353,8 +353,8 @@ Item {
                         clip: true
                         spacing: 5
                         model: appCatalog.candidates
-                        ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-                        delegate: Button {
+                        ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
+                        delegate: ZDButton {
                             id: candidateButton
                             required property var modelData
                             required property int index
@@ -497,20 +497,20 @@ Item {
                     Layout.fillWidth: true
                     spacing: 7
 
-                    Button {
+                    ZDButton {
                         objectName: "appRegisterPreviewButton"
                         text: appCatalog.selected.registered
                             ? "预览重新登记并恢复授权" : "预览登记并授权"
                         enabled: appCatalog.enabled && Boolean(appCatalog.selected.can_register)
                         onClicked: appCatalog.prepareAction(appCatalog.selected.token, "register")
                     }
-                    Button {
+                    ZDButton {
                         objectName: "appDisablePreviewButton"
                         text: "预览停用并撤权"
                         enabled: appCatalog.enabled && Boolean(appCatalog.selected.can_disable)
                         onClicked: appCatalog.prepareAction(appCatalog.selected.token, "disable")
                     }
-                    Button {
+                    ZDButton {
                         objectName: "appEnablePreviewButton"
                         text: "预览重新启用授权"
                         enabled: appCatalog.enabled && Boolean(appCatalog.selected.can_enable)
@@ -518,7 +518,7 @@ Item {
                     }
                 }
 
-                Button {
+                ZDButton {
                     objectName: "appResumeConfirmationButton"
                     visible: appCatalog.previewOpen && !appCatalog.confirmationVisible
                     text: "继续核对当前预览"
@@ -546,7 +546,7 @@ Item {
                     objectName: "appLaunchActionFlow"
                     Layout.fillWidth: true
                     spacing: 8
-                    Button {
+                    ZDButton {
                         objectName: "appLaunchPrepareButton"
                         text: "生成启动前预览（写入临时任务）"
                         enabled: appCatalog.enabled && appLaunchPreview.enabled
@@ -555,13 +555,13 @@ Item {
                                  && !appLaunchPreview.recoveryAvailable
                         onClicked: appLaunchPreview.preparePreview(appCatalog.selected.token)
                     }
-                    Button {
+                    ZDButton {
                         objectName: "appLaunchContinueConfirmationButton"
                         visible: appLaunchPreview.previewOpen && !appLaunchPreview.confirmationVisible
                         text: "继续核对当前确认"
                         onClicked: appLaunchPreview.openConfirmation()
                     }
-                    Button {
+                    ZDButton {
                         objectName: "appLaunchRecoveryButton"
                         visible: appLaunchPreview.recoveryAvailable
                         text: "核查并安全终止该任务"
@@ -697,7 +697,7 @@ Item {
                         font.pixelSize: 10
                         Layout.fillWidth: true
                     }
-                    Button {
+                    ZDButton {
                         objectName: "appLaunchHistoryRefreshButton"
                         text: "只读刷新"
                         enabled: appLaunchPreview.enabled
@@ -764,7 +764,7 @@ Item {
                     objectName: "appExecutionActionFlow"
                     Layout.fillWidth: true
                     spacing: 8
-                    ComboBox {
+                    ZDComboBox {
                         id: simulationScenario
                         objectName: "appExecutionScenario"
                         width: Math.min(360, Math.max(240, root.width - 64))
@@ -772,7 +772,7 @@ Item {
                         textRole: "label"
                         currentIndex: 0
                     }
-                    Button {
+                    ZDButton {
                         objectName: "appExecutionPrepareButton"
                         text: "生成模拟预览"
                         enabled: root.executionBridge.available && appCatalog.enabled
@@ -784,7 +784,7 @@ Item {
                                 root.executionBridge.prepareSimulation(appCatalog.selected.token, option.key)
                         }
                     }
-                    Button {
+                    ZDButton {
                         objectName: "appExecutionResumeButton"
                         visible: root.executionBridge.previewOpen && !root.executionBridge.confirmationVisible
                         text: "继续审阅"
@@ -833,13 +833,13 @@ Item {
                     objectName: "appExecutionRecoveryFlow"
                     Layout.fillWidth: true
                     spacing: 8
-                    Button {
+                    ZDButton {
                         objectName: "appExecutionRecoveryButton"
                         visible: root.executionBridge.recoveryAvailable
                         text: "只读核查结果"
                         onClicked: root.executionBridge.recoverReadOnly()
                     }
-                    Button {
+                    ZDButton {
                         objectName: "appExecutionCancelUnattemptedButton"
                         visible: root.executionBridge.recoveryAvailable
                         text: "取消未尝试任务"
@@ -876,7 +876,7 @@ Item {
                         font.pixelSize: 10
                         Layout.fillWidth: true
                     }
-                    Button {
+                    ZDButton {
                         objectName: "appExecutionHistoryRefreshButton"
                         text: "只读刷新"
                         enabled: root.executionBridge.available
@@ -930,7 +930,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: actionDialog
         objectName: "appActionConfirmation"
         property string openedToken: ""
@@ -994,13 +994,13 @@ Item {
         }
         footer: RowLayout {
             spacing: 8
-            Button {
+            ZDButton {
                 objectName: "appActionCancelButton"
                 text: "取消"
                 onClicked: appCatalog.cancelPreview(actionDialog.openedToken)
             }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "appActionConfirmButton"
                 text: actionDialog.openedPreview.action_label || "确认"
                 highlighted: true
@@ -1009,7 +1009,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: executionConfirmationDialog
         objectName: "appExecutionConfirmationDialog"
         property string openedToken: ""
@@ -1074,7 +1074,7 @@ Item {
                 warning: Boolean(executionConfirmationDialog.openedPreview.warning_required)
                 text: (executionConfirmationDialog.openedPreview.resource_text || "")
             }
-            CheckBox {
+            ZDCheckBox {
                 id: executionWarningAcknowledgement
                 objectName: "appExecutionWarningAcknowledgement"
                 visible: Boolean(executionConfirmationDialog.openedPreview.warning_required)
@@ -1090,13 +1090,13 @@ Item {
             }
         }
         footer: RowLayout {
-            Button {
+            ZDButton {
                 objectName: "appExecutionCancelPreviewButton"
                 text: "取消并核验未尝试任务"
                 onClicked: root.executionBridge.cancelPreview(executionConfirmationDialog.openedToken)
             }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "appExecutionConfirmButton"
                 text: "确认并运行测试替身"
                 enabled: root.executionBridge.available
@@ -1110,7 +1110,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: standalonePermissionConfirmation
         objectName: "standaloneApplicationPermissionConfirmation"
         modal: true
@@ -1138,9 +1138,9 @@ Item {
         }
         footer: RowLayout {
             spacing: 8
-            Button { text: "返回"; onClicked: standalonePermissionConfirmation.close() }
+            ZDButton { text: "返回"; onClicked: standalonePermissionConfirmation.close() }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "confirmStandaloneApplicationPermission"
                 text: "明确授予权限"
                 highlighted: true
@@ -1153,7 +1153,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: directLaunchConfirmation
         objectName: "directApplicationLaunchConfirmation"
         property string openedToken: ""
@@ -1216,7 +1216,7 @@ Item {
                 warning: Boolean(directLaunchConfirmation.openedPreview.warning_required)
                 text: directLaunchConfirmation.openedPreview.resource_text || ""
             }
-            CheckBox {
+            ZDCheckBox {
                 id: directLaunchWarningAcknowledgement
                 objectName: "directApplicationLaunchWarningAcknowledgement"
                 visible: Boolean(directLaunchConfirmation.openedPreview.warning_required)
@@ -1232,7 +1232,7 @@ Item {
         }
         footer: RowLayout {
             spacing: 8
-            Button {
+            ZDButton {
                 objectName: "directApplicationLaunchCancelButton"
                 text: "取消并核验"
                 onClicked: {
@@ -1241,7 +1241,7 @@ Item {
                 }
             }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "directApplicationLaunchConfirmButton"
                 text: "明确确认并启动"
                 highlighted: true
@@ -1258,7 +1258,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: launchConfirmationDialog
         objectName: "appLaunchConfirmationDialog"
         property string openedToken: ""
@@ -1323,7 +1323,7 @@ Item {
                 warning: Boolean(launchConfirmationDialog.openedPreview.warning_required)
                 text: (launchConfirmationDialog.openedPreview.resource_text || "") + "\n" + (launchConfirmationDialog.openedPreview.resource_warning || "")
             }
-            CheckBox {
+            ZDCheckBox {
                 id: acknowledgeResourceWarning
                 objectName: "appLaunchResourceAcknowledgement"
                 visible: Boolean(launchConfirmationDialog.openedPreview.warning_required)
@@ -1342,13 +1342,13 @@ Item {
         }
         footer: RowLayout {
             spacing: 8
-            Button {
+            ZDButton {
                 objectName: "appLaunchCancelButton"
                 text: "取消预览并核验"
                 onClicked: appLaunchPreview.cancelPreview(launchConfirmationDialog.openedToken)
             }
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "appLaunchDrillConfirmButton"
                 text: "确认授权演练（不启动）"
                 enabled: appLaunchPreview.drillAvailable

@@ -22,7 +22,7 @@ Item {
     ScrollView {
         objectName: "deviceHealthScrollView"
         anchors.fill: parent
-        ScrollBar.vertical: ScrollBar { objectName: "deviceHealthVerticalScrollBar" }
+        ScrollBar.vertical: ZDScrollBar { objectName: "deviceHealthVerticalScrollBar" }
         clip: true
         contentWidth: availableWidth
 
@@ -53,7 +53,7 @@ Item {
                         Layout.fillWidth: true
                     }
                 }
-                Button {
+                ZDButton {
                     objectName: "deviceHealthRefreshButton"
                     text: shell.deviceHistoryLoading ? "正在读取…" : "刷新记录"
                     enabled: shell.deviceHistoryEnabled && !shell.deviceHistoryLoading
@@ -84,14 +84,14 @@ Item {
                     color: Theme.Palette.textMuted
                     font.pixelSize: 10
                 }
-                ComboBox {
+                ZDComboBox {
                     id: categoryBox
                     objectName: "deviceObservationCategory"
                     Layout.fillWidth: true
                     model: ["性能观察", "温度观察", "电源观察", "硬件外观", "其他"]
                     currentIndex: 0
                 }
-                TextField {
+                ZDTextField {
                     id: titleField
                     objectName: "deviceObservationTitle"
                     Layout.fillWidth: true
@@ -121,7 +121,7 @@ Item {
                 }
                 RowLayout {
                     Layout.fillWidth: true
-                    Button {
+                    ZDButton {
                         objectName: "deviceObservationSaveButton"
                         text: "保存观察记录"
                         property bool formValid: titleField.text.trim().length > 0
@@ -175,7 +175,7 @@ Item {
                 }
                 Repeater {
                     model: shell.deviceHealthCases
-                    delegate: Button {
+                    delegate: ZDButton {
                         required property var modelData
                         objectName: "deviceHealthCase_" + modelData.token
                         Layout.fillWidth: true
@@ -248,7 +248,7 @@ Item {
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
-                    Button {
+                    ZDButton {
                         objectName: "deviceHealthCloseDetailButton"
                         text: "收起详情"
                         onClicked: shell.clearDeviceHealthDetail()
@@ -304,7 +304,7 @@ Item {
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "deviceHealthConfirmQuestionButton_" + modelData.token
                                 visible: modelData.pending_confirmation === true
                                 text: "确认这条问题"
@@ -331,7 +331,7 @@ Item {
                     Layout.fillWidth: true
                     title: "继续记录"
                     subtitle: "记录人工观察、处理动作、结果或待确认问题；不会代你执行处理动作。未保存草稿按记录分别暂存于本次运行，关闭应用后清空。"
-                    ComboBox {
+                    ZDComboBox {
                         id: noteKindBox
                         objectName: "deviceHealthNoteKind"
                         Layout.fillWidth: true
@@ -363,7 +363,7 @@ Item {
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
-                    Button {
+                    ZDButton {
                         objectName: "deviceHealthContinueNoteSaveButton"
                         text: "添加记录"
                         enabled: shell.deviceHistoryEnabled && !shell.deviceHistoryLoading
@@ -386,7 +386,7 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     visible: (shell.deviceHealthDetail.case || ({})).status !== "resolved"
-                    Button {
+                    ZDButton {
                         objectName: "deviceHealthResolveCaseButton"
                         text: "标记记录已解决"
                         onClicked: {
@@ -435,7 +435,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: confirmQuestionDialog
         objectName: "deviceHealthConfirmQuestionDialog"
         title: "确认这条问题？"
@@ -453,12 +453,12 @@ Item {
         footer: RowLayout {
             spacing: 8
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "deviceHealthConfirmCancelButton"
                 text: "暂不确认"
                 onClicked: confirmQuestionDialog.close()
             }
-            Button {
+            ZDButton {
                 objectName: "deviceHealthConfirmAcceptButton"
                 text: "确认问题"
                 highlighted: true
@@ -477,7 +477,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: resolveHealthCaseDialog
         objectName: "deviceHealthResolveCaseDialog"
         title: "标记这条记录已解决？"
@@ -497,12 +497,12 @@ Item {
         footer: RowLayout {
             spacing: 8
             Item { Layout.fillWidth: true }
-            Button {
+            ZDButton {
                 objectName: "deviceHealthResolveCancelButton"
                 text: "保留记录"
                 onClicked: resolveHealthCaseDialog.close()
             }
-            Button {
+            ZDButton {
                 objectName: "deviceHealthResolveAcceptButton"
                 text: "标记已解决"
                 highlighted: true

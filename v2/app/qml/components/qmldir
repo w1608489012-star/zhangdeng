@@ -1,0 +1,22 @@
+module SHELL01.Components
+SectionCard 1.0 SectionCard.qml
+SettingsRow 1.0 SettingsRow.qml
+Sidebar 1.0 Sidebar.qml
+StatusNotice 1.0 StatusNotice.qml
+TopBar 1.0 TopBar.qml
+TrendLineChart 1.0 TrendLineChart.qml
+ZDButton 1.0 ZDButton.qml
+ZDIcon 1.0 ZDIcon.qml
+ZDLampMark 1.0 ZDLampMark.qml
+ZDTextField 1.0 ZDTextField.qml
+ZDComboBox 1.0 ZDComboBox.qml
+ZDCheckBox 1.0 ZDCheckBox.qml
+ZDSwitch 1.0 ZDSwitch.qml
+ZDNavItem 1.0 ZDNavItem.qml
+ZDTabButton 1.0 ZDTabButton.qml
+ZDStatusBanner 1.0 ZDStatusBanner.qml
+ZDPermissionCard 1.0 ZDPermissionCard.qml
+ZDEmptyState 1.0 ZDEmptyState.qml
+ZDCard 1.0 ZDCard.qml
+ZDScrollBar 1.0 ZDScrollBar.qml
+ZDDialog 1.0 ZDDialog.qml

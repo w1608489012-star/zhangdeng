@@ -150,7 +150,7 @@ Item {
                 Layout.rightMargin: Theme.Palette.pageMargin
                 Layout.topMargin: Theme.Palette.pageMargin
                 Label { Layout.fillWidth: true; text: "常用入口"; color: Theme.Palette.textPrimary; font.pixelSize: 24; font.weight: Font.DemiBold }
-                Button { objectName: "favoritesBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
+                ZDButton { objectName: "favoritesBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
             }
             StatusNotice {
                 objectName: "favoritesSessionNotice"
@@ -167,7 +167,7 @@ Item {
                 Layout.rightMargin: Theme.Palette.pageMargin
                 title: "我的入口"
                 subtitle: root.statusText
-                Button { objectName: "openAddFavoriteDialog"; text: "添加常用入口"; onClicked: addFavoriteDialog.open() }
+                ZDButton { objectName: "openAddFavoriteDialog"; text: "添加常用入口"; onClicked: addFavoriteDialog.open() }
                 Label {
                     objectName: "favoritesEmptyState"
                     visible: root.favoriteEntries.length === 0
@@ -184,7 +184,7 @@ Item {
                         Layout.fillWidth: true
                         ColumnLayout {
                             Layout.fillWidth: true
-                            TextField {
+                            ZDTextField {
                                 id: labelEditor
                                 objectName: "favoriteLabel_" + index
                                 Layout.fillWidth: true
@@ -207,16 +207,16 @@ Item {
                                 wrapMode: Text.Wrap
                             }
                         }
-                        Button {
+                        ZDButton {
                             objectName: "saveFavoriteLabel_" + index
                             visible: Boolean(root.favoritesBridge)
                             text: "保存名称"
                             onClicked: root.renameFavorite(index, labelEditor.text)
                         }
-                        Button { objectName: "openFavorite_" + index; text: "打开"; enabled: !root.favoritesBridge || modelData.available; onClicked: root.openFavorite(index) }
-                        Button { objectName: "favoriteUp_" + index; text: "上移"; enabled: index > 0; onClicked: root.moveFavorite(index, -1) }
-                        Button { objectName: "favoriteDown_" + index; text: "下移"; enabled: index < root.favoriteEntries.length - 1; onClicked: root.moveFavorite(index, 1) }
-                        Button { objectName: "removeFavorite_" + index; text: "移除"; onClicked: root.removeFavorite(index) }
+                        ZDButton { objectName: "openFavorite_" + index; text: "打开"; enabled: !root.favoritesBridge || modelData.available; onClicked: root.openFavorite(index) }
+                        ZDButton { objectName: "favoriteUp_" + index; text: "上移"; enabled: index > 0; onClicked: root.moveFavorite(index, -1) }
+                        ZDButton { objectName: "favoriteDown_" + index; text: "下移"; enabled: index < root.favoriteEntries.length - 1; onClicked: root.moveFavorite(index, 1) }
+                        ZDButton { objectName: "removeFavorite_" + index; text: "移除"; onClicked: root.removeFavorite(index) }
                     }
                 }
             }
@@ -224,7 +224,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: addFavoriteDialog
         objectName: "addFavoriteDialog"
         modal: true
@@ -242,7 +242,7 @@ Item {
                 color: Theme.Palette.textBody
                 wrapMode: Text.Wrap
             }
-            ComboBox {
+            ZDComboBox {
                 objectName: "favoriteRouteChoice"
                 Layout.fillWidth: true
                 model: root.favoritesBridge ? root.candidateRows : root.choices
@@ -260,9 +260,9 @@ Item {
             }
         }
         footer: RowLayout {
-            Button { objectName: "cancelAddFavorite"; text: "取消"; onClicked: addFavoriteDialog.close() }
+            ZDButton { objectName: "cancelAddFavorite"; text: "取消"; onClicked: addFavoriteDialog.close() }
             Item { Layout.fillWidth: true }
-            Button { objectName: "confirmAddFavorite"; text: root.favoritesBridge ? "保存常用入口" : "添加到本次会话"; highlighted: true; onClicked: root.addSelected() }
+            ZDButton { objectName: "confirmAddFavorite"; text: root.favoritesBridge ? "保存常用入口" : "添加到本次会话"; highlighted: true; onClicked: root.addSelected() }
         }
     }
 }

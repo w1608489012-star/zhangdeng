@@ -20,7 +20,7 @@ Item {
         anchors.fill: parent
         clip: true
         contentWidth: availableWidth
-        ScrollBar.vertical: ScrollBar {
+        ScrollBar.vertical: ZDScrollBar {
             objectName: "fileSearchVerticalScrollBar"
             policy: ScrollBar.AsNeeded
         }
@@ -104,14 +104,14 @@ Item {
                 }
                 RowLayout {
                     Layout.fillWidth: true
-                    Button {
+                    ZDButton {
                         objectName: "fileDirectoryRegisterButton"
                         visible: fileSearch.persistentMode
                         enabled: fileSearch.canManageSelectedDirectory
                         text: "添加本机目录"
                         onClicked: directoryPicker.open()
                     }
-                    ComboBox {
+                    ZDComboBox {
                         id: directorySelector
                         objectName: "fileSearchDirectorySelector"
                         Layout.fillWidth: true
@@ -135,7 +135,7 @@ Item {
                                 fileSearch.selectDirectory(fileSearch.directories[index].selection_index)
                         }
                     }
-                    Button {
+                    ZDButton {
                         objectName: "fileSearchRefreshButton"
                         text: "刷新授权"
                         enabled: fileSearch.enabled && !fileSearch.busy
@@ -159,7 +159,7 @@ Item {
                     objectName: "fileDirectoryPermissionActions"
                     visible: fileSearch.persistentMode
                     Layout.fillWidth: true
-                    Button {
+                    ZDButton {
                         objectName: "fileSearchPermissionButton"
                         text: fileSearch.selectedSearchAuthorized ? "搜索权限已授予" : "单独授予搜索权限"
                         enabled: fileSearch.canManageSelectedDirectory && fileSearch.selectedRegistered
@@ -169,7 +169,7 @@ Item {
                             if (fileSearch.pendingAuthorization.token) directoryPermissionDialog.open()
                         }
                     }
-                    Button {
+                    ZDButton {
                         objectName: "fileOpenDirectoryPermissionButton"
                         text: fileSearch.selectedOpenDirectoryAuthorized ? "定位权限已授予" : "单独授权打开所在文件夹"
                         enabled: fileSearch.canManageSelectedDirectory && fileSearch.selectedSearchAuthorized
@@ -179,7 +179,7 @@ Item {
                             if (fileSearch.pendingAuthorization.token) directoryPermissionDialog.open()
                         }
                     }
-                    CheckBox {
+                    ZDCheckBox {
                         objectName: "fileDirectoryActiveCheckBox"
                         visible: fileSearch.selectedRegistered
                         enabled: fileSearch.canManageSelectedDirectory
@@ -192,19 +192,19 @@ Item {
                 RowLayout {
                     visible: fileSearch.persistentMode
                     Layout.fillWidth: true
-                    Button {
+                    ZDButton {
                         objectName: "fileSearchPermissionRevokeButton"
                         text: "撤销搜索权限"
                         enabled: fileSearch.canManageSelectedDirectory && fileSearch.selectedSearchAuthorized
                         onClicked: fileSearch.revokePermission("filesystem.search")
                     }
-                    Button {
+                    ZDButton {
                         objectName: "fileOpenDirectoryPermissionRevokeButton"
                         text: "撤销定位权限"
                         enabled: fileSearch.canManageSelectedDirectory && fileSearch.selectedOpenDirectoryAuthorized
                         onClicked: fileSearch.revokePermission("filesystem.open_directory")
                     }
-                    Button {
+                    ZDButton {
                         objectName: "fileDirectoryUnknownVerifyButton"
                         visible: fileSearch.hasUnresolvedDirectoryOperation
                         text: "只读核验登记与授权状态"
@@ -220,7 +220,7 @@ Item {
                     rowSpacing: 8
                     Label { text: "文件名关键词（可留空）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
                     Label { text: "扩展名（可选，逗号分隔）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                    TextField {
+                    ZDTextField {
                         id: keywordInput
                         objectName: "fileSearchKeywordInput"
                         Layout.fillWidth: true
@@ -232,7 +232,7 @@ Item {
                         Keys.onReturnPressed: fileSearch.search()
                         Keys.onEnterPressed: fileSearch.search()
                     }
-                    TextField {
+                    ZDTextField {
                         id: extensionInput
                         objectName: "fileSearchExtensionInput"
                         Layout.fillWidth: true
@@ -246,7 +246,7 @@ Item {
                     }
                     Label { text: "最小大小（字节）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
                     Label { text: "最大大小（字节）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                    TextField {
+                    ZDTextField {
                         id: minimumSizeInput
                         objectName: "fileSearchMinimumSizeInput"
                         Layout.fillWidth: true
@@ -259,7 +259,7 @@ Item {
                         Keys.onReturnPressed: fileSearch.search()
                         Keys.onEnterPressed: fileSearch.search()
                     }
-                    TextField {
+                    ZDTextField {
                         id: maximumSizeInput
                         objectName: "fileSearchMaximumSizeInput"
                         Layout.fillWidth: true
@@ -274,7 +274,7 @@ Item {
                     }
                     Label { text: "修改时间起点（ISO 8601，需带时区）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
                     Label { text: "修改时间终点（ISO 8601，需带时区）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                    TextField {
+                    ZDTextField {
                         id: modifiedAfterInput
                         objectName: "fileSearchModifiedAfterInput"
                         Layout.fillWidth: true
@@ -286,7 +286,7 @@ Item {
                         Keys.onReturnPressed: fileSearch.search()
                         Keys.onEnterPressed: fileSearch.search()
                     }
-                    TextField {
+                    ZDTextField {
                         id: modifiedBeforeInput
                         objectName: "fileSearchModifiedBeforeInput"
                         Layout.fillWidth: true
@@ -306,7 +306,7 @@ Item {
                     columns: width >= 900 ? 4 : 2
                     columnSpacing: 8
                     rowSpacing: 8
-                    Button {
+                    ZDButton {
                         objectName: "fileSearchButton"
                         text: fileSearch.busy ? "正在搜索…" : "搜索文件（只读）"
                         highlighted: true
@@ -314,21 +314,21 @@ Item {
                         Layout.fillWidth: true
                         onClicked: fileSearch.search()
                     }
-                    Button {
+                    ZDButton {
                         objectName: "fileSearchCancelButton"
                         text: "请求取消"
                         enabled: fileSearch.canCancel
                         Layout.fillWidth: true
                         onClicked: fileSearch.cancel()
                     }
-                    Button {
+                    ZDButton {
                         objectName: "fileSearchPreviousPage"
                         text: "上一页"
                         enabled: fileSearch.canPreviousPage
                         Layout.fillWidth: true
                         onClicked: fileSearch.previousPage()
                     }
-                    Button {
+                    ZDButton {
                         objectName: "fileSearchNextPage"
                         text: "下一页"
                         enabled: fileSearch.canNextPage
@@ -417,7 +417,7 @@ Item {
                     interactive: true
                     clip: true
                     spacing: 6
-                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                    ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
                     delegate: Rectangle {
                         required property var modelData
                         required property int index
@@ -465,7 +465,7 @@ Item {
                                     Layout.fillWidth: true
                                 }
                             }
-                            CheckBox {
+                            ZDCheckBox {
                                 objectName: "fileRenameSelection_" + index
                                 visible: fileSearch.selectedRenameEnabled && modelData.selectable
                                 enabled: fileRenamePreview.enabled
@@ -473,7 +473,7 @@ Item {
                                 text: "选择预览"
                                 onToggled: fileRenamePreview.toggleResultSelection(modelData.selection_key, checked)
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "fileOrganizationSuggestion_" + index
                                 visible: fileSearch.persistentMode && !!modelData.organization_key
                                 enabled: fileSearch.selectedSearchAuthorized && !fileSearch.busy
@@ -481,7 +481,7 @@ Item {
                                 onClicked: fileSearch.acceptOrganizationSuggestion(
                                     modelData.organization_key, !modelData.organization_adopted)
                             }
-                            Button {
+                            ZDButton {
                                 objectName: "fileOpenContainingFolder_" + index
                                 visible: fileSearch.persistentMode && !!modelData.location_key
                                 enabled: fileSearch.selectedLocationEnabled
@@ -526,7 +526,7 @@ Item {
                         Label { text: "规则"; color: Theme.Palette.textBody; font.pixelSize: 11 }
                         RowLayout {
                             Layout.fillWidth: true
-                            ComboBox {
+                            ZDComboBox {
                                 id: renameRuleSelector
                                 objectName: "fileRenameRuleSelector"
                                 model: ["前缀", "后缀", "替换"]
@@ -534,7 +534,7 @@ Item {
                                     : fileRenamePreview.ruleMode === "replace" ? 2 : 0
                                 onActivated: function(index) { root.applyRenameRule() }
                             }
-                            TextField {
+                            ZDTextField {
                                 id: renameValueInput
                                 objectName: "fileRenameRuleValue"
                                 Layout.fillWidth: true
@@ -550,7 +550,7 @@ Item {
                         Layout.fillWidth: true
                         visible: renameRuleSelector.currentIndex === 2
                         Label { text: "替换为"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                        TextField {
+                        ZDTextField {
                             id: renameReplacementInput
                             objectName: "fileRenameReplacementValue"
                             Layout.fillWidth: true
@@ -574,14 +574,14 @@ Item {
                     objectName: "fileRenameActionFlow"
                     Layout.fillWidth: true
                     spacing: 8
-                    Button {
+                    ZDButton {
                         objectName: "fileRenameGenerateButton"
                         text: "生成重命名预览"
                         highlighted: true
                         enabled: fileRenamePreview.canGenerate
                         onClicked: fileRenamePreview.generatePreview()
                     }
-                    Button {
+                    ZDButton {
                         objectName: "fileRenameCancelButton"
                         text: "取消并核验"
                         enabled: fileRenamePreview.canCancel
@@ -692,7 +692,7 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Button {
+                    ZDButton {
                         objectName: "fileTaskHistoryRefreshButton"
                         text: "刷新历史"
                         enabled: fileTaskHistory.canRefresh
@@ -725,9 +725,9 @@ Item {
                     model: fileTaskHistory.entries
                     clip: true
                     spacing: 6
-                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                    ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
 
-                    delegate: Button {
+                    delegate: ZDButton {
                         required property var modelData
                         required property int index
                         objectName: "fileTaskHistoryEntry_" + index
@@ -805,7 +805,7 @@ Item {
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
-                    Button {
+                    ZDButton {
                         objectName: "fileTaskHistoryClearSelectionButton"
                         text: "收起详情"
                         activeFocusOnTab: true
@@ -823,7 +823,7 @@ Item {
         onAccepted: fileSearch.registerDirectory(selectedFolder.toLocalFile())
     }
 
-    Dialog {
+    ZDDialog {
         id: directoryPermissionDialog
         objectName: "fileDirectoryPermissionDialog"
         modal: true

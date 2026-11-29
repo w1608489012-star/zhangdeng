@@ -49,7 +49,7 @@ Item {
         return name + "：有效 " + valid + "，缺失 " + missing + "；" + valueText
     }
 
-    Dialog {
+    ZDDialog {
         id: packageConfirm
         objectName: "diagnosticPackageConfirm"
         modal: true
@@ -91,7 +91,7 @@ Item {
         }
     }
 
-    Dialog {
+    ZDDialog {
         id: healthConfirm
         objectName: "healthReportConfirm"
         modal: true
@@ -142,13 +142,13 @@ Item {
                 }
                 RowLayout {
                     Layout.fillWidth: true
-                    Button {
+                    ZDButton {
                         objectName: "runLocalDeviceDiagnostics"
                         text: deviceCore04.busy ? "检查中…" : "开始自检"
                         enabled: deviceCore04.enabled && !deviceCore04.busy
                         onClicked: deviceCore04.startDiagnostics()
                     }
-                    Button {
+                    ZDButton {
                         objectName: "cancelLocalDeviceDiagnostics"
                         text: "取消"
                         enabled: deviceCore04.busy
@@ -197,7 +197,7 @@ Item {
                         wrapMode: Text.Wrap
                     }
                 }
-                Button {
+                ZDButton {
                     objectName: "previewDiagnosticPackage"
                     text: "选择位置并创建诊断包…"
                     enabled: deviceCore04.enabled && !deviceCore04.busy
@@ -219,7 +219,7 @@ Item {
                 subtitle: "与脱敏分享诊断包分开，汇总本机隔离历史的完整有界范围。预览不会创建文件；确认后生成离线 HTML。候选事件不是确诊故障。"
                 Layout.fillWidth: true
 
-                Button {
+                ZDButton {
                     objectName: "previewDeviceHealthReport"
                     text: deviceCore04.busy ? "读取中…" : "生成报告预览"
                     enabled: deviceCore04.enabled && !deviceCore04.busy
@@ -306,7 +306,7 @@ Item {
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
-                Button {
+                ZDButton {
                     objectName: "confirmDeviceHealthReport"
                     text: "选择位置并生成离线报告…"
                     enabled: deviceCore04.enabled && !deviceCore04.busy
