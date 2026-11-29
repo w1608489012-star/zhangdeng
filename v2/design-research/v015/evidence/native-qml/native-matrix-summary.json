@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "scale_runs": [
+    {
+      "status": "PASS",
+      "scale": 1.0,
+      "interaction_result": "17/17",
+      "warnings": 0,
+      "startup_seconds": 1.1188,
+      "working_set_bytes": 92016640,
+      "report": "v2/design-research/v015/evidence/native-qml/native-validation-scale-1_0.json",
+      "failures": [],
+      "exit_code": 0
+    },
+    {
+      "status": "PASS",
+      "scale": 1.25,
+      "dpr": 1.25,
+      "image_size": [
+        1708,
+        960
+      ],
+      "startup_seconds": 1.1472,
+      "report": "v2/design-research/v015/evidence/native-qml/dpi-simulation-1_25.json",
+      "exit_code": 0
+    },
+    {
+      "status": "PASS",
+      "scale": 1.5,
+      "dpr": 1.5,
+      "image_size": [
+        2049,
+        1152
+      ],
+      "startup_seconds": 1.0199,
+      "report": "v2/design-research/v015/evidence/native-qml/dpi-simulation-1_5.json",
+      "exit_code": 0
+    }
+  ],
+  "real_windows_dpi": "NOT_RUN"
+}

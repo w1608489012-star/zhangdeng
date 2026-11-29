@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 
 Rectangle {
     id: root
@@ -27,9 +28,9 @@ Rectangle {
         Column {
             width: root.width - 91
             spacing: 4
-            Row {
+            RowLayout {
                 width: parent.width
-                Text { text: root.title; color: Tokens.ink; font.family: Tokens.fontFamily; font.pixelSize: Tokens.fontBody; font.weight: Font.DemiBold }
+                Text { Layout.fillWidth: true; text: root.title; color: Tokens.ink; font.family: Tokens.fontFamily; font.pixelSize: Tokens.fontBody; font.weight: Font.DemiBold; elide: Text.ElideRight }
                 Text { text: root.stateText; color: root.allowed ? Tokens.success : Tokens.warning; font.family: Tokens.fontFamily; font.pixelSize: Tokens.fontSecondary; font.weight: Font.DemiBold }
             }
             Text { text: root.detail; color: Tokens.mutedInk; font.family: Tokens.fontFamily; font.pixelSize: Tokens.fontSecondary; wrapMode: Text.WordWrap; width: parent.width }

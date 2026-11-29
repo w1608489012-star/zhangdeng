@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "scope": "Qt scale-factor simulation only; not real Windows display DPI",
+  "requested_qt_scale_factor": 1.5,
+  "device_pixel_ratio": 1.5,
+  "logical_window": [
+    1366,
+    768
+  ],
+  "image_size_px": [
+    2049,
+    1152
+  ],
+  "screenshot": {
+    "name": "native-v015-dpi-simulation-1_5-1366x768-sky-standard",
+    "pass": true,
+    "logical_window": [
+      1366,
+      768
+    ],
+    "image_size_px": [
+      2049,
+      1152
+    ],
+    "dpr": 1.5,
+    "rendering": "Qt Quick offscreen/software; not a real Windows screenshot",
+    "file": "v2/design-research/v015/evidence/native-qml/native-v015-dpi-simulation-1_5-1366x768-sky-standard.png"
+  },
+  "real_windows_dpi": "NOT_RUN"
+}

@@ -31,13 +31,11 @@ Button {
     contentItem: Row {
         spacing: 11
         anchors.verticalCenter: parent.verticalCenter
-        Text {
-            text: control.glyph
-            color: control.selected ? Tokens.primary : Tokens.mutedInk
-            font.pixelSize: 18
-            font.weight: control.selected ? Font.DemiBold : Font.Normal
-            width: 22
-            horizontalAlignment: Text.AlignHCenter
+        ZDIcon {
+            name: control.glyph
+            ink: control.selected ? Tokens.primary : Tokens.mutedInk
+            width: 20
+            height: 20
             anchors.verticalCenter: parent.verticalCenter
         }
         Text {

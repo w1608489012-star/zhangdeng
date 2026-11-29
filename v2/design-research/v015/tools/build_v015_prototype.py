@@ -38,7 +38,7 @@ def css_tokens() -> str:
     def declarations(theme: dict[str, str]) -> str:
         names = {
             "canvas": "canvas", "surface": "surface", "surfaceRaised": "raised",
-            "ink": "ink", "mutedInk": "muted", "primary": "primary", "onPrimary": "on-primary",
+            "ink": "ink", "mutedInk": "muted", "primary": "primary", "onPrimary": "on-primary", "onDanger": "on-danger",
             "brandRed": "red", "brandGold": "gold", "border": "border", "focus": "focus",
             "success": "success", "successSurface": "success-surface", "warning": "warning",
             "warningSurface": "warning-surface", "danger": "danger", "dangerSurface": "danger-surface",

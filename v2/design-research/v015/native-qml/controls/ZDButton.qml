@@ -15,6 +15,13 @@ Button {
     spacing: 8
 
     Accessible.name: accessibleLabel.length ? accessibleLabel : text
+    Keys.priority: Keys.BeforeItem
+    Keys.onPressed: {
+        if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && control.enabled) {
+            event.accepted = true
+            if (!event.isAutoRepeat) control.clicked()
+        }
+    }
 
     background: Rectangle {
         radius: Tokens.controlRadius
@@ -36,14 +43,14 @@ Button {
         Text {
             visible: control.iconText.length > 0
             text: control.iconText
-            color: control.tone === "primary" ? Tokens.onPrimary : (control.tone === "danger" ? "#FFFFFF" : Tokens.ink)
+            color: !control.enabled ? Tokens.mutedInk : (control.tone === "primary" ? Tokens.onPrimary : (control.tone === "danger" ? Tokens.onDanger : Tokens.ink))
             font.pixelSize: 18
             font.weight: Font.DemiBold
             anchors.verticalCenter: parent.verticalCenter
         }
         Text {
             text: control.text
-            color: control.tone === "primary" ? Tokens.onPrimary : (control.tone === "danger" ? "#FFFFFF" : Tokens.ink)
+            color: !control.enabled ? Tokens.mutedInk : (control.tone === "primary" ? Tokens.onPrimary : (control.tone === "danger" ? Tokens.onDanger : Tokens.ink))
             font.family: Tokens.fontFamily
             font.pixelSize: Tokens.fontBody
             font.weight: Font.DemiBold

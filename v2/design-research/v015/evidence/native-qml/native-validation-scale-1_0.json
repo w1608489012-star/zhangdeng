@@ -1,0 +1,342 @@
+{
+  "status": "PASS",
+  "scope": "V0.15 native QML design sample; not the product application or business-service acceptance",
+  "rendering": "QT_QPA_PLATFORM=offscreen; QT_QUICK_BACKEND=software; Qt Quick Controls Basic with custom QML components",
+  "python": "3.12.4",
+  "pyside6": "6.8.3",
+  "qt": "6.8.3",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "system_dpi": 96,
+  "primary_screen_dpr": 1.0,
+  "qt_scale_factor_simulation": 1.0,
+  "scale_is_real_windows_dpi": false,
+  "system_font_probe": {
+    "file_loaded_into_process": [
+      "Microsoft YaHei",
+      "Microsoft YaHei UI"
+    ],
+    "requested": "Microsoft YaHei UI",
+    "resolved": "Microsoft YaHei UI",
+    "exact_match": true
+  },
+  "startup_to_initial_render_seconds": 1.1188,
+  "working_set_bytes_after_samples": 92016640,
+  "interaction_result": "17/17",
+  "checks": [
+    {
+      "name": "five representative routes load",
+      "pass": true,
+      "detail": "QML warnings: 0"
+    },
+    {
+      "name": "keyboard focuses and opens workspace navigation",
+      "pass": true,
+      "detail": "navWorkspace"
+    },
+    {
+      "name": "Return opens preview once",
+      "pass": true,
+      "detail": "focus=previewButton; count_delta=1"
+    },
+    {
+      "name": "Esc cancels Return preview",
+      "pass": true,
+      "detail": "no configuration action exists in sample"
+    },
+    {
+      "name": "keypad Enter opens preview once",
+      "pass": true,
+      "detail": "focus=previewButton; count_delta=1"
+    },
+    {
+      "name": "Esc cancels keypad Enter preview",
+      "pass": true,
+      "detail": "no configuration action exists in sample"
+    },
+    {
+      "name": "Space opens preview once",
+      "pass": true,
+      "detail": "focus=previewButton; count_delta=1"
+    },
+    {
+      "name": "Esc cancels Space preview",
+      "pass": true,
+      "detail": "no configuration action exists in sample"
+    },
+    {
+      "name": "Ctrl+K opens app-local command panel",
+      "pass": true,
+      "detail": "no global hotkey registered"
+    },
+    {
+      "name": "Esc closes command panel",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ComboBox keyboard selection",
+      "pass": true,
+      "detail": "index=0->1"
+    },
+    {
+      "name": "Tab and Shift+Tab move and restore focus",
+      "pass": true,
+      "detail": "inputField -> demoCombo -> inputField"
+    },
+    {
+      "name": "Space toggles accessible checkbox",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Space toggles reduced-motion switch",
+      "pass": true,
+      "detail": "token=True"
+    },
+    {
+      "name": "reduced-motion setting reaches theme token",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "10,000 row ListView uses bounded delegates",
+      "pass": true,
+      "detail": "model=10000; delegates=16"
+    },
+    {
+      "name": "authorization dialog renders",
+      "pass": true,
+      "detail": "offscreen modal presentation only"
+    }
+  ],
+  "warnings": [],
+  "captures": [
+    {
+      "name": "native-v015-900x650-sky-standard",
+      "pass": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_size_px": [
+        900,
+        650
+      ],
+      "dpr": 1.0,
+      "rendering": "Qt Quick offscreen/software; not a real Windows screenshot",
+      "file": "v2/design-research/v015/evidence/native-qml/native-v015-900x650-sky-standard.png"
+    },
+    {
+      "name": "native-v015-900x650-sky-compact",
+      "pass": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_size_px": [
+        900,
+        650
+      ],
+      "dpr": 1.0,
+      "rendering": "Qt Quick offscreen/software; not a real Windows screenshot",
+      "file": "v2/design-research/v015/evidence/native-qml/native-v015-900x650-sky-compact.png"
+    },
+    {
+      "name": "native-v015-900x650-night-standard",
+      "pass": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_size_px": [
+        900,
+        650
+      ],
+      "dpr": 1.0,
+      "rendering": "Qt Quick offscreen/software; not a real Windows screenshot",
+      "file": "v2/design-research/v015/evidence/native-qml/native-v015-900x650-night-standard.png"
+    },
+    {
+      "name": "native-v015-900x650-night-compact",
+      "pass": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_size_px": [
+        900,
+        650
+      ],
+      "dpr": 1.0,
+      "rendering": "Qt Quick offscreen/software; not a real Windows screenshot",
+      "file": "v2/design-research/v015/evidence/native-qml/native-v015-900x650-night-compact.png"
+    },
+    {
+      "name": "native-v015-1366x768-sky-standard",
+      "pass": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "dpr": 1.0,
+      "rendering": "Qt Quick offscreen/software; not a real Windows screenshot",
+      "file": "v2/design-research/v015/evidence/native-qml/native-v015-1366x768-sky-standard.png"
+    },
+    {
+      "name": "native-v015-1366x768-sky-compact",
+      "pass": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "dpr": 1.0,
+      "rendering": "Qt Quick offscreen/software; not a real Windows screenshot",
+      "file": "v2/design-research/v015/evidence/native-qml/native-v015-1366x768-sky-compact.png"
+    },
+    {
+      "name": "native-v015-1366x768-night-standard",
+      "pass": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "dpr": 1.0,
+      "rendering": "Qt Quick offscreen/software; not a real Windows screenshot",
+      "file": "v2/design-research/v015/evidence/native-qml/native-v015-1366x768-night-standard.png"
+    },
+    {
+      "name": "native-v015-1366x768-night-compact",
+      "pass": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "dpr": 1.0,
+      "rendering": "Qt Quick offscreen/software; not a real Windows screenshot",
+      "file": "v2/design-research/v015/evidence/native-qml/native-v015-1366x768-night-compact.png"
+    },
+    {
+      "name": "native-v015-1920x1080-sky-standard",
+      "pass": true,
+      "logical_window": [
+        1920,
+        1080
+      ],
+      "image_size_px": [
+        1920,
+        1080
+      ],
+      "dpr": 1.0,
+      "rendering": "Qt Quick offscreen/software; not a real Windows screenshot",
+      "file": "v2/design-research/v015/evidence/native-qml/native-v015-1920x1080-sky-standard.png"
+    },
+    {
+      "name": "native-v015-1920x1080-sky-compact",
+      "pass": true,
+      "logical_window": [
+        1920,
+        1080
+      ],
+      "image_size_px": [
+        1920,
+        1080
+      ],
+      "dpr": 1.0,
+      "rendering": "Qt Quick offscreen/software; not a real Windows screenshot",
+      "file": "v2/design-research/v015/evidence/native-qml/native-v015-1920x1080-sky-compact.png"
+    },
+    {
+      "name": "native-v015-1920x1080-night-standard",
+      "pass": true,
+      "logical_window": [
+        1920,
+        1080
+      ],
+      "image_size_px": [
+        1920,
+        1080
+      ],
+      "dpr": 1.0,
+      "rendering": "Qt Quick offscreen/software; not a real Windows screenshot",
+      "file": "v2/design-research/v015/evidence/native-qml/native-v015-1920x1080-night-standard.png"
+    },
+    {
+      "name": "native-v015-1920x1080-night-compact",
+      "pass": true,
+      "logical_window": [
+        1920,
+        1080
+      ],
+      "image_size_px": [
+        1920,
+        1080
+      ],
+      "dpr": 1.0,
+      "rendering": "Qt Quick offscreen/software; not a real Windows screenshot",
+      "file": "v2/design-research/v015/evidence/native-qml/native-v015-1920x1080-night-compact.png"
+    },
+    {
+      "name": "native-v015-components-1366x768-sky-standard",
+      "pass": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "dpr": 1.0,
+      "rendering": "Qt Quick offscreen/software; not a real Windows screenshot",
+      "file": "v2/design-research/v015/evidence/native-qml/native-v015-components-1366x768-sky-standard.png"
+    },
+    {
+      "name": "native-v015-virtualized-list-1366x768-sky-standard",
+      "pass": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "dpr": 1.0,
+      "rendering": "Qt Quick offscreen/software; not a real Windows screenshot",
+      "file": "v2/design-research/v015/evidence/native-qml/native-v015-virtualized-list-1366x768-sky-standard.png"
+    },
+    {
+      "name": "native-v015-authorization-dialog-1366x768-sky-standard",
+      "pass": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_size_px": [
+        1366,
+        768
+      ],
+      "dpr": 1.0,
+      "rendering": "Qt Quick offscreen/software; not a real Windows screenshot",
+      "file": "v2/design-research/v015/evidence/native-qml/native-v015-authorization-dialog-1366x768-sky-standard.png"
+    }
+  ],
+  "real_visible_window": "NOT_RUN",
+  "real_dpi_100_125_150": "NOT_RUN"
+}

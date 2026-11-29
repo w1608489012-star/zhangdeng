@@ -31,6 +31,7 @@ def main() -> int:
             ("muted on surface", theme["mutedInk"], theme["surface"]),
             ("primary on surface", theme["primary"], theme["surface"]),
             ("on-primary on primary", theme["onPrimary"], theme["primary"]),
+            ("on-danger on danger", theme["onDanger"], theme["danger"]),
             ("danger on danger surface", theme["danger"], theme["dangerSurface"]),
             ("warning on warning surface", theme["warning"], theme["warningSurface"]),
             ("success on success surface", theme["success"], theme["successSurface"]),

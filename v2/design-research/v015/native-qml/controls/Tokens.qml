@@ -16,6 +16,7 @@ QtObject {
     readonly property color subtleInk: night ? "#B8C8D6" : "#526575"
     readonly property color primary: night ? "#83CCFF" : "#076BA8"
     readonly property color onPrimary: night ? "#10283A" : "#FFFFFF"
+    readonly property color onDanger: night ? "#3D101A" : "#FFFFFF"
     readonly property color brandRed: night ? "#FF7689" : "#DF4358"
     readonly property color brandGold: night ? "#F5CD76" : "#F5C752"
     readonly property color border: night ? "#344B60" : "#D5E3EC"

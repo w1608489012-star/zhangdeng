@@ -19,10 +19,11 @@ ComboBox {
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
-    indicator: Text {
-        text: control.popup.visible ? "⌃" : "⌄"
-        color: control.visualFocus ? Tokens.primary : Tokens.mutedInk
-        font.pixelSize: 20
+    indicator: ZDIcon {
+        name: "chevron-down"
+        ink: control.visualFocus ? Tokens.primary : Tokens.mutedInk
+        width: 16
+        height: 16
         anchors.right: parent.right
         anchors.rightMargin: 12
         anchors.verticalCenter: parent.verticalCenter

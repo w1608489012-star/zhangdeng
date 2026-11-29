@@ -11,7 +11,8 @@ TabButton {
     contentItem: Text {
         text: control.text
         color: control.checked ? Tokens.ink : Tokens.mutedInk
-        font: control.font
+        font.family: control.font.family
+        font.pixelSize: control.font.pixelSize
         font.weight: control.checked ? Font.DemiBold : Font.Medium
         verticalAlignment: Text.AlignVCenter
         horizontalAlignment: Text.AlignHCenter
