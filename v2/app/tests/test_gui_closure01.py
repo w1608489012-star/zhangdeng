@@ -140,7 +140,7 @@ class TestGuiClosure01:
             "pages/HomePage.qml": "de090d5e06c4c152eac211b12abe703ea8b89dbbbb30e6e6d0242e816b2cc355",
             # Pin the integrated shell with the Batch01 close guards; its
             # navigation and shortcut contracts are asserted below.
-            "App.qml": "924e53eb9437eb84cb7c354e160b16b05a74b2467d5723e0f0a3ef61f6432ff6",
+            "App.qml": "43cfc52eab1503885ecfd9b0324de325b4afdf039870e2cf6f3621a3c0f504f5",
             "components/Sidebar.qml": "42e4083ffdfe260623c9e529e3cb5cf97e412e14f5d3a9620a97adcbeb3c9d81",
         }
         for relative, digest in expected.items():

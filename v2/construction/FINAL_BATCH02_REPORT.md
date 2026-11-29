@@ -146,7 +146,7 @@ D:\codex\handoff\final-batch02-local-closeout-20261129\evidence\
 
 | 项目 | 结果与证据 |
 |---|---|
-| A-01 工作流技能启停 | 移除 `workflow_center_lab.py` 初始化期间静默启用 `workflow.engine` 的行为，V1 `LocalStore.upsert_builtin_skill` 在重装配时保留用户的 disabled 状态。`function_closure02` 验证新建初始注册、显式停用、适配器重新装配后仍停用，V1 `start_run` 拒绝且 `workflow_runs` 数量不变；`product_realuse13` 再验证自动化派发被停用技能状态阻断，没有运行/活动成功事实。独立重新启用工作流权限仍是单独操作；启用技能不自动授予工作流执行授权。 |
+| A-01 工作流技能启停 | 移除 `workflow_center_lab.py` 初始化期间静默启用 `workflow.engine` 的行为，V1 `LocalStore.upsert_builtin_skill` 在重装配时保留用户的 disabled 状态。`product_realuse12` 验证新建初始注册、显式停用、适配器重新装配后仍停用，V1 `start_run` 拒绝且 `workflow_runs` 数量不变；`product_realuse13` 再验证自动化派发被停用技能状态阻断，没有运行/活动成功事实。独立重新启用工作流权限仍是单独操作；启用技能不自动授予工作流执行授权。 |
 | A-02 运行中取消后续工作空间目标 | 接入 V1 `WorkspaceService.cancel(run_id)`，界面仅取消未开始的后续入口。`product_realuse03` 的合成双应用测试先核验首项目 `completed/process_confirmed_running=1`，再取消；第二项目为 `not_attempted`、无子任务。独立 SQLite 中 workspace run 和 task 均为 `cancelled`，包含 `workspace_run_cancelled` 事件及取消摘要。已提交的第一项外部进程没有被终止或标记为撤销。 |
 | A-03 工作空间对象关联 | 新增 V2 关联存储并接入 Bridge/QML；保存收藏对象稳定身份、剪贴板转换类型/预设及快捷命令身份，支持重开、复制、解除、删除及对象失效。测试核实关联落入 `v2_workspace_associations`，工作空间复制时带关联，原收藏被撤销后标为不可用且可解除；没有改动冻结的 V1 `workspace_items`。剪贴板正文未保存，读取替身调用次数为0；关联不授予目标权限，也不触发启动、复制、清空或转换。 |
 | A-04 动态快捷命令导航 | 复用 `NavigationService`、`QuickCommandService` 与 `CommandNavigationBridge`，对已登记应用、目录、收藏及工作空间对象按当前身份重新核验后定位。`product_realuse10` 精确测试验证目录撤权后拒绝选择、对象身份变化/失效的拒绝与清理；守卫维持离页草稿保护。命令搜索和导航不启动应用、不打开文件、不运行工作流，也不产生业务执行副作用。 |
@@ -158,7 +158,7 @@ D:\codex\handoff\final-batch02-local-closeout-20261129\evidence\
 | B-01 六类跨来源恢复 SQLite/事件索引 | 见下方逐项事实索引。相关原始用例均在 `product_realuse13`，Run `20261129T033111625295Z`，23/23 PASS。恢复以持久化身份、版本、审批、工作区子计划及事件为依据；未知状态不重试。 |
 | B-02 跨模块任务聚合、并发和 P2 严重异常 | `product_realuse14` Run `20261129T032855454336Z`，9/9 PASS。任务历史按类型/状态筛选并保持只读、脱敏；独立 SQLite 中 `max_active=1` 时第二任务以 `active_limit_reached` 留在 queued 且无第二个 running；有真实合成采样和异常事件支撑时，P2 高资源后台任务以 `confirmed_severe_device_state` 持久化为 deferred，界面显示“严重设备异常，任务已暂缓”。offscreen 程序证据，不是可见 GUI 验收。 |
 | B-03 周期、DST/时区、错过日程与重启 | `product_realuse13` Run `20261129T033111625295Z` 验证 daily/weekly 工作流来源绑定、occurrence 去重与幂等；旧全量证据 `product_realuse11` Run `20261128T234705322738Z` 覆盖迟到错过、不补跑及时区签名变化撤销当前许可；`function_closure05` Run `20261128T233710187097Z` 覆盖夏令时不存在的本地时间不移位、重开需重新同意时区且不重放。**跨 OS 进程的日程/审批重启组合未通过本轮验证**：尝试用未审核的子进程探针时 EE01 安全插件明确拦截（Run `20261129T032939459204Z`，原始日志保留）；没有更改守卫或以伪造结果替代。最终通过的重启证据是同一隔离 SQLite 上重新装配服务/Bridge 的持久事实恢复，并不等同独立进程测试。 |
-| B-04 离线示例、失败/取消、事件节流与解释 | `function_closure02` Run `20261129T033451323912Z` 中 offscreen QML 检查两个离线示例只进入草稿、取消不写入、明确保存后配置默认停用且未授权；`product_realuse13` 的审批拒绝/超时/版本变化用例验证子计划和审批状态；`product_realuse14` 的情境 QML 测试核验 workflow/automation/device 三个 changed 源、单次至少5秒节流、shutdown 断开订阅，以及结论、依据、时效、限制、安全下一步五字段非空。仅为 offscreen 程序验收。 |
+| B-04 离线示例、失败/取消、事件节流与解释 | `product_realuse12` Run `20261129T033451323912Z` 中 offscreen QML 检查两个离线示例只进入草稿、取消不写入、明确保存后配置默认停用且未授权；`product_realuse13` 的审批拒绝/超时/版本变化用例验证子计划和审批状态；`product_realuse14` 的情境 QML 测试核验 workflow/automation/device 三个 changed 源、单次至少5秒节流、shutdown 断开订阅，以及结论、依据、时效、限制、安全下一步五字段非空。仅为 offscreen 程序验收。 |
 | B-05 收藏迁移、失效清理、设置同步和局部默认恢复 | `product_realuse10` Run `20261129T033401299570Z`，13/13 PASS。使用合成 V1 `LocalStore` SQLite 导入应用/目录收藏，核验源行未改、再次打开未重复导入；应用、目录、工作空间目标失效时不可用并可清理；偏好重开后保留设置，恢复默认只恢复应用偏好，合成业务收藏行及权限审计计数不变。真实用户数据迁移未执行。 |
 
 #### B-01 SQLite 与事件事实索引
@@ -180,7 +180,7 @@ D:\codex\handoff\final-batch02-local-closeout-20261129\evidence\
 |---|---|---|---|
 | `product_realuse03` | `20261129T033521597641Z` | `20261129T025026149260Z` | 11/11 PASS |
 | `product_realuse10` | `20261129T033527926682Z` | `20261129T033401299570Z` | 13/13 PASS |
-| `function_closure02` | `20261129T033445173154Z` | `20261129T033451323912Z` | 11/11 PASS |
+| `product_realuse12` | `20261129T033445173154Z` | `20261129T033451323912Z` | 11/11 PASS |
 | `product_realuse13` | `20261129T033535245765Z` | `20261129T033111625295Z` | 23/23 PASS |
 | `product_realuse14` | `20261129T033541766556Z` | `20261129T032855454336Z` | 9/9 PASS |
 | **合计** | 5 个范围均已通过源码/节点前置核验 | 只运行上述定向范围 | **67 PASS / 0 FAIL / 0 SKIP / 0 ERROR** |
@@ -190,7 +190,7 @@ D:\codex\handoff\final-batch02-local-closeout-20261129\evidence\
 - `20261129T032717147685Z`：P2 补证的合成 coordinator 写入后未提交测试事务，导致嵌套事务失败；修正测试夹具提交。
 - `20261129T032757937648Z`：断言选中了不相关的 claimed 行；改为按状态/优先级确定目标后最终通过。
 - `20261129T032939459204Z`：试图启动未经审核子进程验证重启，EE01 插件在执行阶段拦截。没有绕过插件；移除该未获审核的子进程探针后，保留现有服务/Bridge 重装配的只读 SQLite 恢复测试。独立进程组合为 NOT_RUN。
-- `20261129T033419953171Z`：`function_closure02` verify 因 `automation_rule_lab.py` 精确源码 pin 已变而被前置守卫阻断；按实际源码更新该文件 pin 后，verify 与 run 均通过，节点集合及执行许可未改。
+- `20261129T033419953171Z`：`product_realuse12` verify 因 `automation_rule_lab.py` 精确源码 pin 已变而被前置守卫阻断；按实际源码更新该文件 pin 后，verify 与 run 均通过，节点集合及执行许可未改。
 
 另有隔离 Python `compileall -q v2/app` 与所选产品/测试/清单文件 `git diff --check` 均通过。未重跑完整29范围。未进行真实 Windows 可见 GUI、真实剪贴板、用户应用、真实个人资料、DPI 或真实文件关联验收。
 
@@ -220,3 +220,45 @@ D:\codex\handoff\final-batch02-local-closeout-20261129\evidence\
 ### 最终源码/报告提交关系
 
 本报告随 FIX01 定向源码、测试与 EE01 清单变更提交到现有 `v2-final-batch02`。本轮源代码提交的完整 Commit、Tree、Parent 由最终交付回执列明；报告所在提交不应将自身的内容哈希写回正文。回退锚点为 FIX01 开工父 `8a4e506972579b83eb5eadcca4cd406745c0edd2`，其父产品源码提交 `57fd4cee516ddea4333c436f31ee0bc01a4634fd` 保留既有完整29范围证据。
+
+## EE01 测试合同同步补充（2026-11-29）
+
+### 哈希与清单
+
+本补充以产品源码基线 `1a0474458611d773832feebfed0f4e0aa8209772`（Tree `2540d22c9b61e1085b07bc3075b657123a759700`）为核验对象。本轮只同步测试合同与报告，不修改产品业务代码。
+
+- `test_gui_closure01.py` 中 `App.qml` 精确源码 pin 更新为实际 SHA-256 `43cfc52eab1503885ecfd9b0324de325b4afdf039870e2cf6f3621a3c0f504f5`。
+- `knowledge_core02_test_safety.py` 的 `FINAL_BATCH01_MAIN_SHA256` 更新为实际 `main.py` SHA-256 `2165d6bbee701aaae4f88effc337c0df24e7549251b96fb31643a4680dcd2f1b`。安全插件仅改此哈希字面值；允许命令、参数、路径、工作目录、环境、超时和子进程约束均保持不变。
+- 对29个 approved 范围中已验收源码的漂移，同步了69个范围源码哈希条目；上述插件 pin 变更另同步其被引用的4个 approved 范围源码条目。`test_runner.py` 的范围身份继续使用原 canonical SHA-256 `17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534`，不改运行许可。
+- 最终 `test_scopes.json` SHA-256 为 `a910a13f5eba58b28ce7bc013b57345543c66f617f85ec3e8fd4e69fc47527de`，`test_runner.py` 的 `EXPECTED_CATALOG_SHA256` 与之完全一致。安全插件 SHA-256 为 `d8e95a0a1411ef832c365a33c601bb0ef0c283c939537f17f5bce7eafbf90f64`。
+- `approved_nodes.json` 未修改，SHA-256 仍为 `2a614d070a9a3feccaf838d3ee3d6923044f5f8f71891ab46b5047e166ed82b3`：34个库存范围、1,374个节点、29个 approved 范围共372节点、5个 static_only 范围。批准节点身份、范围节点数和许可状态均保持原样；五个 static_only 均未执行。
+- 首轮 verify 有25项 VERIFIED、4项在 preflight 因安全插件 per-scope pin 未同步而 BLOCKED，测试执行为 NOT_RUN。原始失败证据保留。补齐4个精确源码 pin 后重新验证，最终为 **29/29 VERIFIED、0 BLOCKED**，收集清单共372节点。
+
+四处报告范围名称笔误已按独审记录更正为 `product_realuse12`；真实 `function_closure02` 的17个批准节点完整保留。
+
+### Neon 独立结论及跨进程证据
+
+Neon 已确认 A-01 至 A-04、B-01 至 B-05 全部 PASS。本补充附有独立探针 `fix01-cross-process-probes.json` 的归档副本及 SHA-256 清单；探针原件 SHA-256 为 `7d792b2faf95a3ce40e4b3002f820088efa6c5bacdec0de3a43677a89e9c7d6d`。
+
+- A-01 跨 OS 进程重启后技能仍为 disabled；执行入口被阻断，`workflow_runs=0`。
+- A-03 3类工作空间关联（favorite、clipboard preset、shortcut）跨进程读回和复制成功；删除来源工作空间后关联行清零；探针记录的剪贴板读取/写入均为0，V1 `workspace_items` 未改动。
+- B-03 新进程不会自动恢复总开关、规则或调度监听；queued 工作流不会自动重放。未重新授权时没有候选；明确重新授权后唯一候选为一个 queued request，仍由明确恢复动作完成。最终只产生1个对应 workflow run、2条 activity，恢复后候选清零。
+
+此前关于独立进程组合 `NOT_RUN` 的记录描述的是被 EE01 安全插件阻断的旧尝试，仍作为历史保留；本节所列 Neon 独立跨进程证据是后续补充，不能反向改写旧尝试。
+
+### 指定回归
+
+| EE01 范围 | 节点 | 结果 | Run ID | pytest 执行耗时 |
+|---|---:|---|---|---:|
+| `gui_closure01` | 12 | 12 PASS，0 FAIL / SKIP / ERROR | `20261129T043430092408Z` | 3.000 s |
+| `final_batch01` | 11 | 11 PASS，0 FAIL / SKIP / ERROR | `20261129T043434681201Z` | 7.016 s |
+| `function_closure02` | 17 | 17 PASS，0 FAIL / SKIP / ERROR | `20261129T043443549606Z` | 6.985 s |
+| **合计** | **40** | **40 PASS，0 FAIL / SKIP / ERROR** | 仅以上三个范围 | pytest 执行合计 17.001 s |
+
+三项命令均经 EE01 命名入口完成，退出码均为0；收集、执行日志及 JSON 摘要均保留。此轮没有重跑其余26个范围，也没有执行五个 static_only 范围。
+
+### 外置证据与本轮差异
+
+完整 EE01 verify/run 原始摘要与日志、首次四项 preflight 阻断证据、Neon 探针副本及 `SHA256SUMS.txt` 保存在外置归档 `D:\codex\handoff\final-batch02-contract-sync-20261129\evidence\final-runner-evidence\`。仓库内测试生成文件未纳入本轮提交。
+
+本轮仅修改 `test_gui_closure01.py`、`knowledge_core02_test_safety.py`、`test_scopes.json`、`test_runner.py` 和本报告；产品业务源码、批准节点身份、静态范围及测试许可均未变化。原始独审与报告中其他历史记录继续保留。
