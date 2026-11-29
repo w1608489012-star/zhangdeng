@@ -46,6 +46,14 @@ class WorkspaceExecutionBridge(QObject):
         return bool(self.adapter and self.adapter.state == "unknown")
 
     @Property(bool, notify=changed)
+    def canCancelRemaining(self) -> bool:
+        return bool(self.adapter and self.adapter.can_cancel_remaining)
+
+    @Property(bool, notify=changed)
+    def cancellationRequested(self) -> bool:
+        return bool(self.adapter and self.adapter.cancellation_requested)
+
+    @Property(bool, notify=changed)
     def processActive(self) -> bool:
         return bool(self.adapter and self.adapter.process_active)
 
@@ -163,6 +171,14 @@ class WorkspaceExecutionBridge(QObject):
     @Slot(result=bool)
     def recheck(self) -> bool:
         ok = bool(self.adapter and self.adapter.recheck())
+        self.changed.emit()
+        if self.plan_bridge is not None:
+            self.plan_bridge.notify_changed()
+        return ok
+
+    @Slot(result=bool)
+    def cancelRemaining(self) -> bool:
+        ok = bool(self.adapter and self.adapter.cancel_remaining())
         self.changed.emit()
         if self.plan_bridge is not None:
             self.plan_bridge.notify_changed()

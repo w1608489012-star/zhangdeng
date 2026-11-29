@@ -820,6 +820,11 @@ def main() -> int:
         file_search_adapter=file_search_adapter,
         legacy_store=(workspace_core.tasks.store if product_mode else None),
     )
+    from domain.workspace_associations import WorkspaceAssociationBridge
+    workspace_associations = WorkspaceAssociationBridge(
+        workspace_core, favorites_store, clipboard_reader, navigator,
+    )
+    workspace_core.set_workspace_associations(workspace_associations)
     engine.rootContext().setContextProperty("preferences", preferences)
     engine.rootContext().setContextProperty("shell", bridge)
     engine.rootContext().setContextProperty("workspaceCore", workspace_core)
@@ -843,6 +848,7 @@ def main() -> int:
     engine.rootContext().setContextProperty("skillCatalog", skill_catalog)
     engine.rootContext().setContextProperty("personalSkills", personal_skills)
     engine.rootContext().setContextProperty("favoritesStore", favorites_store)
+    engine.rootContext().setContextProperty("workspaceAssociations", workspace_associations)
     engine.rootContext().setContextProperty("automationRules", automation_rules)
     engine.rootContext().setContextProperty("workflowCenter", workflow_center)
     engine.rootContext().setContextProperty("scenarioInsight", scenario_insight)

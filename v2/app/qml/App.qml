@@ -128,6 +128,40 @@ ApplicationWindow {
         return true
     }
 
+    function openQuickCommandTarget(route, targetId, targetType, label) {
+        const allowedRoutes = ["workspace", "files", "workflow-center"]
+        if (allowedRoutes.indexOf(route) < 0)
+            return false
+        // ShellBridge does not run leave guards for a no-op same-page route.
+        // Refuse an in-page retarget while that page owns unresolved user state;
+        // the user can save/discard/recheck and confirm the command again.
+        if (shell.currentPage === route) {
+            if (route === "workspace" && workspaceCore
+                    && (workspaceCore.dirty || workspaceCore.stale
+                        || workspaceCore.managementUnresolved))
+                return false
+            if (route === "workflow-center" && workflowCenter
+                    && (workflowCenter.dirty || workflowCenter.hasExecutionPending
+                        || workflowCenter.executionUnresolved))
+                return false
+            if (route === "files" && fileSearch
+                    && (fileSearch.busy || fileSearch.hasUnresolvedDirectoryOperation))
+                return false
+        }
+        pendingCoordinationTarget = {
+            route: route, targetId: String(targetId), targetType: targetType,
+            runId: "", section: "", commandNavigation: true, commandLabel: String(label || "")
+        }
+        const previous = shell.currentPage
+        if (!requestNavigate(route)) {
+            pendingCoordinationTarget = null
+            return false
+        }
+        if (previous === route && shell.currentPage === route)
+            Qt.callLater(finishPendingCoordinationTarget)
+        return true
+    }
+
     function finishPendingCoordinationTarget() {
         const target = pendingCoordinationTarget
         if (!target || target.route !== shell.currentPage)
@@ -156,6 +190,24 @@ ApplicationWindow {
                 automationRules.selectRun(target.runId)
             else if (target.targetId.length > 0)
                 automationRules.selectRule(target.targetId)
+        }
+        if (target.commandNavigation) {
+            var located = false
+            if (target.targetType === "application") {
+                located = typeof workspaceUserApplication !== "undefined"
+                    && workspaceUserApplication
+                    && workspaceUserApplication.selectRegisteredTarget(Number(target.targetId))
+            } else if (target.targetType === "directory") {
+                located = typeof fileSearch !== "undefined" && fileSearch
+                    && fileSearch.selectRegisteredDirectoryByV1Id(String(target.targetId))
+            } else if (target.targetType === "workflow") {
+                located = typeof workflowCenter !== "undefined" && workflowCenter
+                    && workflowCenter.refresh && workflowCenter.refresh()
+                if (located && workflowCenter.selectWorkflow)
+                    located = workflowCenter.selectWorkflow(target.targetId)
+            }
+            if (typeof commandNav !== "undefined" && commandNav)
+                commandNav.completeTargetNavigation(true, Boolean(located), target.commandLabel)
         }
         return true
     }
@@ -399,6 +451,11 @@ ApplicationWindow {
                 accepted = window.requestNavigate(route)
             }
             commandNav.completeFeatureNavigation(accepted, label)
+        }
+        function onTargetNavigationRequested(route, targetId, targetType, label) {
+            const accepted = window.openQuickCommandTarget(route, targetId, targetType, label)
+            if (!accepted)
+                commandNav.completeTargetNavigation(false, false, label)
         }
     }
 

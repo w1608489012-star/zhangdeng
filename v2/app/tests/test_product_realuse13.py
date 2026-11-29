@@ -523,6 +523,109 @@ def test_automation_source_runner_requires_opt_in_and_rechecks_revocation(link_l
     assert all(row["state"] != "completed" for row in rows)
 
 
+def test_disabled_workflow_skill_survives_reassembly_and_blocks_automation_dispatch(link_lab):
+    database, store, _tasks, workflows, automation = link_lab
+    workflow_id = _create_enabled_workflow(workflows)
+    rule_id = _create_link_rule(automation, workflow_id)
+    _authorize_rule(automation, rule_id)
+    token = automation.prepare_manual_run()
+    assert token, automation.manual_status
+    from super_brain.skills import WORKFLOW_ENGINE_SKILL
+    from domain.workflow_center_lab import WorkflowCenterLabAdapter
+    from types import SimpleNamespace
+
+    core = SimpleNamespace(
+        tasks=automation.tasks,
+        isolated_database_path=Path(database),
+        isolated_root=Path(database).resolve().parent,
+    )
+    reassembled = []
+    original_claim_next = automation.service.claim_next
+
+    def claim_then_disable(*, now_epoch=None):
+        claimed = original_claim_next(now_epoch=now_epoch)
+        if claimed:
+            store.set_skill_enabled(WORKFLOW_ENGINE_SKILL.skill_id, False)
+            reassembled.append(WorkflowCenterLabAdapter(
+                core, manual_run_enabled=True, automation_source_enabled=True,
+            ))
+        return claimed
+
+    automation.service.claim_next = claim_then_disable
+    try:
+        # The source run is durably skipped by V1 after the skill is disabled
+        # between preview and dispatch. It must be reported as a verified
+        # rejection, not as success and not left in UNKNOWN.
+        assert not automation.confirm_manual_run(token), automation.manual_status
+        if automation.unresolved:
+            pending = automation._manual_unresolved["intent"]
+            run_id = automation._manual_unresolved["run_id"]
+            candidates, row, events, activity = automation._read_manual_run_snapshot(pending)
+            assert candidates == [run_id]
+            automation._verify_terminal_manual_run(pending, run_id, row, events, activity)
+        assert not automation.unresolved
+        assert automation.status_code == "skipped"
+        source_run_id = automation.current_run_id
+        assert source_run_id
+        assert reassembled
+        assert not bool(store.get_skill(WORKFLOW_ENGINE_SKILL.skill_id)["enabled"])
+        before_workflow_runs = store.connection.execute(
+            "SELECT COUNT(*) FROM workflow_runs",
+        ).fetchone()[0]
+        from super_brain.workflow import WorkflowAuthorizationError
+        with pytest.raises(WorkflowAuthorizationError, match="已停用"):
+            reassembled[0]._service.start_run(
+                workflow_id, expected_version=1, user_confirmed=True,
+            )
+        assert store.connection.execute(
+            "SELECT COUNT(*) FROM workflow_runs",
+        ).fetchone()[0] == before_workflow_runs
+        row = automation.service.run(source_run_id)
+        assert row is not None and row["state"] == "skipped"
+        events = automation.service.run_events(source_run_id)
+        assert any(event["event_name"] == "workflow_target_unavailable" for event in events)
+        assert store.connection.execute("SELECT COUNT(*) FROM workflow_runs").fetchone()[0] == 0
+        assert store.connection.execute(
+            "SELECT COUNT(*) FROM automation_activities WHERE run_id=?", (source_run_id,),
+        ).fetchone()[0] == 0
+        # Re-read the decisive safety facts from an independently opened SQLite
+        # connection, rather than relying only on the active services' objects.
+        from super_brain.storage import LocalStore
+        reader = LocalStore(database)
+        try:
+            reader.connection.execute("PRAGMA query_only=ON")
+            reader.connection.execute("BEGIN")
+            skill = reader.connection.execute(
+                "SELECT enabled FROM skills WHERE skill_id=?", (WORKFLOW_ENGINE_SKILL.skill_id,),
+            ).fetchone()
+            run = reader.connection.execute(
+                "SELECT state,failure_reason,action_type_v8 FROM automation_runs WHERE run_id=?",
+                (source_run_id,),
+            ).fetchone()
+            event = reader.connection.execute(
+                "SELECT previous_state,state,event_name,details_json FROM automation_run_events "
+                "WHERE run_id=? ORDER BY event_id DESC LIMIT 1", (source_run_id,),
+            ).fetchone()
+            assert skill is not None and bool(skill["enabled"]) is False
+            assert run is not None and tuple(run) == ("skipped", "workflow_target_unavailable", "start_workflow")
+            assert event is not None
+            assert (event["previous_state"], event["state"], event["event_name"]) == (
+                "claimed", "skipped", "workflow_target_unavailable",
+            )
+            assert json.loads(event["details_json"]) == {"reason": "workflow_or_skill_not_authorized"}
+            assert reader.connection.execute("SELECT COUNT(*) FROM workflow_runs").fetchone()[0] == 0
+            assert reader.connection.execute(
+                "SELECT COUNT(*) FROM automation_activities WHERE run_id=?", (source_run_id,),
+            ).fetchone()[0] == 0
+            reader.connection.rollback()
+        finally:
+            reader.close()
+    finally:
+        automation.service.claim_next = original_claim_next
+        for adapter in reassembled:
+            assert adapter.close()
+
+
 def test_workflow_version_change_invalidates_automation_rule_binding(link_lab):
     _database, store, _tasks, workflows, automation = link_lab
     workflow_id = _create_enabled_workflow(workflows)
@@ -655,7 +758,6 @@ def test_recurring_schedule_creates_one_bound_workflow_occurrence_and_is_idempot
         assert len(_linked_run(store, automation_run_id)) == 1
     finally:
         assert workflow_adapter.close()
-
 
 def test_schedule_workflow_commit_response_loss_stays_unknown_until_readonly_cancel_review(link_lab, monkeypatch):
     database, store, tasks, workflows, automation = link_lab

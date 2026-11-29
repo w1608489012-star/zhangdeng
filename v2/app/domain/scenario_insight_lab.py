@@ -654,7 +654,9 @@ class ScenarioInsightLabAdapter:
             reason_labels = {
                 "higher_priority_waiting": "等待更高优先级任务",
                 "active_limit_reached": "达到并发上限",
+                "wait_capacity": "达到并发上限",
                 "queue_capacity_reached": "等待队列达到容量",
+                "deferred_resource": "严重设备异常，任务已暂缓",
                 "device_unknown": "设备证据未知",
                 "device_state_not_ready": "设备状态暂不满足准入",
                 "worker_lock_busy": "执行锁正被占用",

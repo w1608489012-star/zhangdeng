@@ -32,6 +32,7 @@ class WorkspaceCoreBridge(QObject):
         self._persistent_mode = bool(persistent_mode)
         self._persistence_status = str(persistence_status)
         self._workspace_execution_adapter = None
+        self._workspace_associations = None
         self._management_intent: dict[str, object] | None = None
         self._management_unresolved = False
 
@@ -416,6 +417,10 @@ class WorkspaceCoreBridge(QObject):
         self._workspace_execution_adapter = adapter
         self.changed.emit()
 
+    def set_workspace_associations(self, associations) -> None:
+        self._workspace_associations = associations
+        self.changed.emit()
+
     def _management_ready(self) -> bool:
         if not self.canManageWorkspaces:
             if self.editor is not None:
@@ -492,12 +497,22 @@ class WorkspaceCoreBridge(QObject):
         })
         try:
             copied = self.editor.repository.copy_workspace(expected, name)
+            association_copy_ok = True
+            if self._workspace_associations is not None:
+                association_copy_ok = bool(
+                    self._workspace_associations.copyWorkspace(expected.workspace_id, copied.workspace_id)
+                )
             if not self._refresh_and_select(copied.workspace_id):
                 raise WorkspaceCoreSaveError(
                     "副本已提交，但列表回读失败；请只读核验，不要重复复制。",
                     "management_uncertain",
                 )
-            self.editor.status = f"已复制为独立工作空间 v{copied.version}；权限仍由各目标单独控制。"
+            self.editor.status = (
+                f"已复制为独立工作空间 v{copied.version}；权限仍由各目标单独控制。"
+                if association_copy_ok else
+                f"工作空间副本 v{copied.version} 已创建，但关联引用未能确认复制；"
+                "没有复制权限，可在副本中重新关联。不要重复复制。"
+            )
             self._management_intent = None
             self._management_unresolved = False
             self.changed.emit()
@@ -542,11 +557,20 @@ class WorkspaceCoreBridge(QObject):
         self._remember_management_intent({"kind": "delete", "expected": expected})
         try:
             self.editor.repository.delete_workspace(expected)
+            associations_clean = True
+            if self._workspace_associations is not None:
+                associations_clean = bool(
+                    self._workspace_associations.deleteWorkspace(expected.workspace_id)
+                )
             if not self._refresh_and_select(None):
                 raise WorkspaceCoreSaveError(
                     "删除已提交，但列表回读失败；请只读核验。", "management_uncertain",
                 )
-            self.editor.status = "已删除工作空间配置；目标登记、权限及历史记录不由此删除。"
+            self.editor.status = (
+                "已删除工作空间配置及其 V2 关联；目标登记、权限及历史记录不由此删除。"
+                if associations_clean else
+                "工作空间已删除；V2 关联清理仍待只读核验。目标登记、权限及历史记录未删除。"
+            )
             self._management_intent = None
             self._management_unresolved = False
             self.changed.emit()
