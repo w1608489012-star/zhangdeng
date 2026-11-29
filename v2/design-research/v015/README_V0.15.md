@@ -30,6 +30,10 @@ python -B .\v2\design-research\v015\native-qml\run_v015_native.py `
 
 蓝天主题是默认值。脚本会清除 offscreen 平台变量并创建独立 Qt 窗口。它不启动《掌灯》业务应用、不访问真实数据库、不执行应用或工作流。实际可见窗口验收仍需在用户允许的桌面会话中手动进行。
 
+## Batch 04 设计合同
+
+Batch 04 正式 GUI 施工复用本目录的 V0.15 设计系统和组件规范，并遵守 [V0.15 经典设计原则补充合同](V015_CLASSICAL_DESIGN_SUPPLEMENT.md)。该补充保留现有视觉方向和已通过样板，不启动 Batch 04，也不把离屏或 HTML 证据升级为 Windows 可见验收。
+
 ## 证据边界
 
 - `evidence/prototype/`：离线 HTML 原型交互与截图证据。

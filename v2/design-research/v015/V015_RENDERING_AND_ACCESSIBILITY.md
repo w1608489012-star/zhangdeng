@@ -35,6 +35,12 @@ Qt Quick Controls Basic 仅提供键盘与辅助语义基础；按钮、输入�
 
 状态颜色带有文本标签；基线状态的 token 组合检查不替代组件像素检查。Lighting 因此保留 PARTIAL。
 
+## Batch 04 Rendering 合同
+
+Batch 04 的实际 GUI 变更须遵守 [V0.15 经典设计原则补充合同](V015_CLASSICAL_DESIGN_SUPPLEMENT.md)。原生 QML 渲染才是正式组件外观和状态的检查对象：逐项确认实际前景/背景、图标、边界、焦点、滚动与弹窗，不以理论 Token 计算代替。
+
+按受影响页面检查双主题、双密度和适用窗口尺寸。实际 Windows DPI 必须读取真实显示环境；Qt scale-factor 模拟仅作为逻辑缩放证据。HTML 用于原型，不抵扣原生 QML 检查；offscreen 图片不抵扣真实可见 GUI 验收。不能执行的条件分别记为 BLOCKED 或 NOT_RUN。
+
 ## V0.15 Rendering / Lighting 修正记录
 
 本次用户要求纳入既有 Lighting、Rendering 收口；仅修改独立设计研究与 QML 样板，不改正式掌灯业务源码、V1、设计分支或 EE01 测试合同。本文前述“没有完成逐项视觉检查”描述的是修正前基线；以下记录是本次离屏候选检查结果，真实桌面验证仍未执行。

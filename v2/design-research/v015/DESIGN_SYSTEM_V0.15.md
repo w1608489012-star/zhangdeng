@@ -57,6 +57,16 @@
 | 权限说明/确认 | 明示目标、范围、版本、副作用和返回选项 | 取消真实不写；确认不能被 Enter/遮罩误触 |
 | 滚动条/弹层 | 低噪声但仍可发现，弹层保留焦点锚点 | 键盘滚动、焦点不被完全遮挡、Esc 合同 |
 
+## 公共组件的经典原则约束
+
+- 对比：普通文字实际对比度至少 4.5:1，正文尽量达到 7:1；对关键非文本边界和状态标记，按适用的可访问性标准核验识别度。不得只看色值表。
+- 重复：同一组件变体在双主题下保持相同语义、尺寸合同、标签结构和键盘行为。跨页面使用时优先复用本表组件。
+- 对齐：表单标签、输入内容、错误信息、图标、按钮文字基线和内边距保持一致；只有业务层级需要时才采用例外。
+- 亲密性：控件标签、说明、错误和对应操作保持邻近；不同对象、不同风险级别的操作不因视觉紧凑而混在一起。
+- 状态：选中、焦点、禁用、错误、警告和 UNKNOWN 均有可读状态提示；同一状态不因主题或密度改变含义。
+
+Batch 04 的完整检查和证据边界见 [V0.15 经典设计原则补充合同](V015_CLASSICAL_DESIGN_SUPPLEMENT.md)。
+
 ## 原生 QML 实现约定
 
 Qt Quick Controls 保留 `Button`、`TextField`、`ComboBox`、`CheckBox`、`Switch`、`TabButton`、`Dialog`、`ScrollBar` 的键盘和辅助技术语义；公共 QML 组件通过 style delegate/background/contentItem 进行外观替换，不以非语义 `Rectangle` 替代交互控件。选择 Controls Basic 是实现基础，不是视觉结论。组件原型与正式应用主题隔离。
@@ -64,5 +74,7 @@ Qt Quick Controls 保留 `Button`、`TextField`、`ComboBox`、`CheckBox`、`Swi
 按钮前景在 QML 中使用 `primaryText` 与 `dangerText`，避开 `onPrimary` 这类会被解析为 QML 信号处理器命名形式的属性名。设计样板允许 `visualHoverPreview` / `visualPressedPreview` 将悬停与按下配色显式绘制以供离屏视觉审查；默认关闭，不改变真实鼠标、键盘交互。
 
 ## 官方参考及掌灯的转译
+
+Batch 04 正式 GUI 施工同时遵守 [V0.15 经典设计原则补充合同](V015_CLASSICAL_DESIGN_SUPPLEMENT.md)。它补充 Model、Material、Lighting、Rendering 和公共组件的可检查要求，不改变本文件已认可的视觉方向、Token 或组件行为，也不要求重做已通过样板。
 
 本体系没有复制外部品牌资源。参考原则和取舍记录见 `V015_REFERENCE_SYNTHESIS.md`。

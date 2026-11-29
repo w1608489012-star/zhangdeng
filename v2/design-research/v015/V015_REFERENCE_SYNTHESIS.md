@@ -18,6 +18,19 @@
 - QML 字体优先使用系统已有 Microsoft YaHei UI/Segoe UI；不把系统字体文件打进包。
 - 没有引入第三方图标包、图库或需要再分发许可的资产。
 
+## 经典设计资料与引用边界
+
+Batch 04 执行合同及原则转译见 [V015_CLASSICAL_DESIGN_SUPPLEMENT.md](V015_CLASSICAL_DESIGN_SUPPLEMENT.md)。该补充只引用公开书目页和规范页，不转录原著，不虚构章节或页码；60–30–10 被明确作为项目内部配色启发式，不归因于作者。
+
+补充核对的书目入口：
+
+- 梁景红，《写给大家看的色彩书：设计配色基础（第 2 版）》：[台湾高等教育出版社](https://abooks.com.tw/book_introduction/1640089.html)。
+- Josef Albers, *Interaction of Color*：[Yale University Press](https://yalebooks.yale.edu/book/9780300179354/interaction-of-color/)。
+- Robin Williams, *The Non-Designer’s Design Book*：[Peachpit](https://www.peachpit.com/store/non-designers-design-book-4th-edition-9780133966152)。
+- Adam Wathan 与 Steve Schoger, *Refactoring UI*：[作者项目页](https://www.refactoringui.com/)。
+- Jenifer Tidwell、Charles Brewer、Aynne Valencia, *Designing Interfaces*, 3rd ed.：[O’Reilly](https://www.oreilly.com/library/view/designing-interfaces-3rd/9781492051954/)。
+- Alan Cooper、Robert Reimann、David Cronin、Christopher Noessel, *About Face: The Essentials of Interaction Design*, 4th ed.：[Wiley](https://www.wiley.com/en-us/about-face-the-essentials-of-interaction-design-4th-edition-p-9781118766576)。
+
 ## 研究边界
 
 页面资料在本轮施工日期读取。Apple HIG 提供了 Markdown 版本用于机器可读；Windows 与 Qt 页面按官方当前/6.8 文档阅读。Raycast 是 macOS 产品，其搜索栏与键盘优先原则仅作为模式参考。所有产品判断需再经总控和用户视觉裁决。
