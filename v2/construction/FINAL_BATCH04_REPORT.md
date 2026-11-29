@@ -6,7 +6,8 @@
 - 父 Commit：`32262a78110d8b2d8f0a87014bce59519f1178d9`
 - 父 Tree：`4a62f4ab655b070aa3e7b95c72f6a39dbcbb72e3`
 - 父的 Parent：`ab5709e031e8cb48aa0aa0a739a76c9af61f0699`
-- 最终产品源码 Commit / Tree：首个本地实施提交后补录
+- 产品源码实施 Commit：`f21a0a6332a0c1c686ce0f0d30b127be2f4d7311`
+- 产品源码 Tree：`4ccb7be89ab7d8b24acfdc5c63ecfb37c2cdbb02`
 - 回退锚点：指定父 Commit；所有本批改动位于该父提交之上的独立分支
 
 ## 结论摘要
@@ -167,8 +168,9 @@ GUI-04 的 offscreen Qt 测试读取实际创建的 QML 控件颜色并检查蓝
 
 ## 版本、回退与交付包
 
-- 最终 Commit：施工提交后补入。
-- Tree：施工提交后补入。
+- 产品源码 Commit：`f21a0a6332a0c1c686ce0f0d30b127be2f4d7311`。
+- 产品源码 Tree：`4ccb7be89ab7d8b24acfdc5c63ecfb37c2cdbb02`。
+- Parent：指定归档提交 `32262a78110d8b2d8f0a87014bce59519f1178d9`；报告身份的后续本地提交及 Bundle 校验值列于外置交付回执。
 - Parent：`32262a78110d8b2d8f0a87014bce59519f1178d9`。
 - 回退：回到指定父提交即可撤销本批；不影响父提交或其他分支。
 - 可恢复 Bundle：提交后在 `D:\codex\handoff\FINAL_BATCH04\v2-final-batch04.bundle` 核验。
