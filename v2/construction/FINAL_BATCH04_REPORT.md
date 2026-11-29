@@ -173,5 +173,5 @@ GUI-04 的 offscreen Qt 测试读取实际创建的 QML 控件颜色并检查蓝
 - Parent：指定归档提交 `32262a78110d8b2d8f0a87014bce59519f1178d9`；报告身份的后续本地提交及 Bundle 校验值列于外置交付回执。
 - Parent：`32262a78110d8b2d8f0a87014bce59519f1178d9`。
 - 回退：回到指定父提交即可撤销本批；不影响父提交或其他分支。
-- 可恢复 Bundle：提交后在 `D:\codex\handoff\FINAL_BATCH04\v2-final-batch04.bundle` 核验。
+- 可恢复 Bundle：已在 `D:\codex\handoff\FINAL_BATCH04\v2-final-batch04.bundle` 创建并通过 `git bundle verify`；当前最终报告提交后的 Bundle SHA-256 见外置交付回执。
 - 本分支只作本地提交；没有推送、合并或发布。
