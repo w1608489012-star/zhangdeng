@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>掌灯 V2｜全局界面减法设计评审</title>
+<style>
+:root{
+ --canvas:#E9F4FB;--rail:#F4F9FD;--surface:#fff;--raised:#F7FBFE;
+ --ink:#17314A;--muted:#3C5365;--primary:#076BA8;--line:#D5E3EC;
+ --brand-red:#DF4358;--brand-gold:#F5C752;--soft:#EAF5FC;--warn:#FFF5DF;
+ --warn-ink:#63451B;--ok:#E8F5ED;--ok-ink:#205A3B;
+ --radius:14px;--pad:20px;--gap:16px;--control:40px;--nav:40px;
+ --font:15px;--shadow:0 8px 22px rgba(16,48,75,.08);
+}
+[data-theme="night"]{
+ --canvas:#101E30;--rail:#14263A;--surface:#192A3A;--raised:#203548;
+ --ink:#EAF4FC;--muted:#D0DCE6;--primary:#83CCFF;--line:#344B60;
+ --brand-red:#FF7689;--brand-gold:#F5CD76;--soft:#20384C;--warn:#3B3323;
+ --warn-ink:#F5DCA6;--ok:#203B32;--ok-ink:#BCE7CF;
+ --shadow:0 10px 26px rgba(0,0,0,.25);
+}
+[data-density="compact"]{--pad:16px;--gap:12px;--control:32px;--nav:34px;--font:15px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:"Microsoft YaHei UI","Microsoft YaHei","Segoe UI",sans-serif}
+button{font:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 22px;background:var(--rail);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:18px}
+.brand small{font-weight:400;color:var(--muted)}
+.lamp{width:28px;height:28px;border-radius:50% 50% 48% 48%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#e95d68,#eab950);font-size:15px}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.controls button,.tabs button{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 12px;color:var(--ink);cursor:pointer}
+.controls button[aria-pressed="true"],.tabs button[aria-selected="true"]{background:var(--soft);border-color:var(--primary);color:var(--primary)}
+.intro{max-width:1480px;margin:20px auto 12px;padding:0 20px}
+.intro h1{font-size:26px;line-height:1.25;margin:0 0 5px;color:var(--ink)}
+.intro p{margin:0;color:var(--muted);line-height:1.55}
+.notice{max-width:1480px;margin:0 auto 16px;padding:11px 16px;border-radius:10px;background:var(--warn);color:var(--warn-ink);border:1px solid var(--line);font-size:13px;line-height:1.5}
+.tabs{max-width:1480px;margin:0 auto 14px;padding:0 20px;display:flex;gap:8px;flex-wrap:wrap}
+.compare{max-width:1480px;margin:0 auto 48px;padding:0 20px;display:grid;grid-template-columns:minmax(290px,1fr) minmax(360px,1fr);gap:16px}
+.panel{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--raised);border-bottom:1px solid var(--line)}
+.panel-head strong{font-size:14px}
+.panel-head span{font-size:12px;color:#536b7b}
+.before-body{padding:10px;background:var(--canvas);min-height:620px}
+.before-body img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.after-body{padding:12px;background:var(--canvas);min-height:620px;overflow:auto}
+.app-window{width:100%;min-height:590px;max-width:100%;margin:auto;display:grid;grid-template-columns:170px minmax(0,1fr);background:var(--canvas);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:var(--shadow);color:var(--ink);font-size:var(--font)}
+.rail{background:var(--rail);padding:16px 10px;display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--line)}
+.rail-brand{display:flex;gap:9px;align-items:center;font-weight:700;margin:0 4px 12px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+.rail-brand .lamp{width:24px;height:24px;font-size:12px}
+.nav-item{height:var(--nav);display:flex;align-items:center;gap:10px;padding:0 11px;border-radius:9px;color:var(--muted);font-size:14px}
+.nav-item.active{background:var(--soft);color:var(--primary);font-weight:700;box-shadow:inset 3px 0 0 var(--primary)}
+.rail-foot{margin-top:auto;border-top:1px solid var(--line);padding:12px 5px 0;color:var(--muted);font-size:12px}
+.main{min-width:0;padding:18px clamp(16px,2vw,28px);display:flex;flex-direction:column;gap:var(--gap)}
+.pagebar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:42px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.pagebar h2{font-size:22px;margin:0;font-weight:700}
+.page-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.search{min-width:170px;max-width:280px;height:var(--control);display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:9px;color:var(--muted);background:var(--surface);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--control);padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-weight:600;font-size:13px;white-space:nowrap}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+[data-theme="night"] .btn.primary{color:#10263a}
+.btn.danger{color:#a52f42;border-color:#d5a7ae;background:transparent}
+[data-theme="night"] .btn.danger{color:#ff9ba9}
+.btn.text{border-color:transparent;background:transparent;color:var(--primary)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:25px;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--primary);font-size:12px;font-weight:600}
+.chip.warn{background:var(--warn);color:var(--warn-ink)}
+.chip.ok{background:var(--ok);color:var(--ok-ink)}
+.page-notice{display:flex;align-items:flex-start;gap:9px;padding:10px 13px;border-radius:9px;background:var(--soft);color:var(--muted);font-size:12px;line-height:1.45}
+.page-notice strong{color:var(--ink)}
+.content{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+.surface{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:var(--pad);min-width:0}
+.surface.flat{border:0;border-radius:0;background:transparent;padding:0}
+.section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.section-head h3{margin:0;font-size:16px}
+.section-head p{margin:3px 0 0;color:var(--muted);font-size:12px;line-height:1.45}
+.home-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:var(--gap)}
+.continue{display:flex;flex-direction:column;justify-content:space-between;min-height:218px}
+.eyebrow{font-size:12px;color:var(--muted);margin-bottom:8px}
+.work-name{font-size:21px;font-weight:700;margin-bottom:5px}
+.meta{font-size:13px;color:var(--muted);line-height:1.5}
+.pocket{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative;padding:4px}
+.pocket-link{min-height:64px;border:1px solid var(--line);background:var(--raised);border-radius:11px;display:grid;place-items:center;text-align:center;font-weight:600;color:var(--ink);font-size:13px}
+.pocket-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--brand-gold);color:var(--brand-red);font-size:14px;box-shadow:0 0 0 4px var(--surface)}
+.recent-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.recent-item{padding:11px 12px;border-right:1px solid var(--line);font-size:12px}
+.recent-item:last-child{border-right:0}
+.master-detail{display:grid;grid-template-columns:minmax(220px,.34fr) minmax(0,.66fr);gap:var(--gap);align-items:start}
+.workspace-list{display:flex;flex-direction:column;gap:2px}
+.workspace-row{padding:11px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.workspace-row.selected{background:var(--soft);border-radius:8px;border-bottom-color:transparent}
+.workspace-row strong{font-size:13px}
+.workspace-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:12px;color:var(--muted)}
+.fake-input{height:var(--control);border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:8px 10px;font-size:13px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.target-head,.target-row{display:grid;grid-template-columns:44px minmax(0,1.1fr) minmax(0,1fr) 76px 72px;align-items:center;gap:8px}
+.target-head{color:var(--muted);font-size:11px;padding:0 8px 7px;border-bottom:1px solid var(--line)}
+.target-row{padding:9px 8px;border-bottom:1px solid var(--line);font-size:12px}
+.target-name{font-weight:600}
+.target-sub{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.toolbar-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding-bottom:9px}
+.toolbar-tabs span{padding:6px 12px;border-radius:8px;color:var(--muted);font-size:13px}
+.toolbar-tabs .current{background:var(--soft);color:var(--primary);font-weight:700}
+.rule-table{width:100%;border-collapse:collapse;font-size:12px}
+.rule-table th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;padding:8px;border-bottom:1px solid var(--line)}
+.rule-table td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.status-line{display:flex;flex-wrap:wrap;align-items:center;gap:9px;color:var(--muted);font-size:12px}
+.rule-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}
+.step-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px 8px;border-bottom:1px solid var(--line)}
+.step-num{width:26px;height:26px;border-radius:8px;background:var(--soft);color:var(--primary);display:grid;place-items:center;font-size:12px;font-weight:700}
+.step-row strong{font-size:13px}
+.step-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.action-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.action-left,.action-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.action-right .danger{margin-left:8px}
+.demo-caption{font-size:10px;color:var(--muted);padding-top:6px}
+.viewport-label{font-size:11px;color:var(--muted);margin-left:auto}
+body[data-page="home"] .nav-home,body[data-page="workspace"] .nav-workspace,body[data-page="automation"] .nav-automation,body[data-page="workflow"] .nav-automation{background:var(--soft);color:var(--primary);font-weight:700}
+body[data-theme="night"] .before-body img{background:#192a3a}
+@media(max-width:980px){
+ .compare{grid-template-columns:1fr}
+ .before-body,.after-body{min-height:0}
+ .app-window{grid-template-columns:132px minmax(0,1fr);min-height:560px}
+ .home-grid{grid-template-columns:1fr}
+ .master-detail{grid-template-columns:1fr}
+ .target-head{display:none}
+ .target-row{grid-template-columns:32px minmax(0,1fr) 72px 64px}
+ .target-identity{grid-column:2;grid-row:2;color:var(--muted);font-size:11px}
+ .target-state{grid-column:3;grid-row:1/3}
+ .target-actions{grid-column:4;grid-row:1/3}
+ .form-grid{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+ .top{align-items:flex-start;flex-direction:column}
+ .app-window{grid-template-columns:1fr}
+ .rail{display:none}
+ .pagebar{align-items:flex-start;flex-direction:column}
+ .recent-list{grid-template-columns:1fr}
+ .recent-item{border-right:0;border-bottom:1px solid var(--line)}
+ .target-row{grid-template-columns:28px minmax(0,1fr) 70px}
+ .target-actions{grid-column:2/4;grid-row:2;justify-self:end}
+ .target-state{grid-column:3;grid-row:1}
+ .action-bar{align-items:flex-start;flex-direction:column}
+}
+body[data-viewport="900"] .app-window{grid-template-columns:132px minmax(0,1fr)}
+body[data-viewport="900"] .home-grid,body[data-viewport="900"] .master-detail{grid-template-columns:1fr}
+body[data-viewport="900"] .target-head{display:none}
+body[data-viewport="900"] .target-row{grid-template-columns:32px minmax(0,1fr) 72px 64px}
+body[data-viewport="900"] .target-identity{grid-column:2;grid-row:2;color:var(--muted);font-size:11px}
+body[data-viewport="900"] .target-state{grid-column:3;grid-row:1/3}
+body[data-viewport="900"] .target-actions{grid-column:4;grid-row:1/3}
+body[data-viewport="1366"] .app-window{grid-template-columns:170px minmax(0,1fr)}
+body[data-viewport="1366"] .home-grid{grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr)}
+body[data-viewport="1366"] .master-detail{grid-template-columns:minmax(220px,.34fr) minmax(0,.66fr)}
+body[data-viewport="1920"] .app-window{max-width:1460px;margin-left:auto;margin-right:auto}
+body[data-viewport="1920"] .main{padding-left:32px;padding-right:32px}
+body[data-viewport="1920"] .home-grid{grid-template-columns:minmax(0,1.2fr) minmax(340px,.8fr)}</style>
+</head>
+<body data-theme="sky" data-density="standard" data-page="home">
+<header class="top">
+ <div class="brand"><span class="lamp">灯</span><span>掌灯 V2 <small>｜减法设计评审候选</small></span></div>
+ <div class="controls" aria-label="样板显示设置">
+  <button data-theme-choice="sky" aria-pressed="true">蓝天</button>
+  <button data-theme-choice="night" aria-pressed="false">星夜</button>
+  <button data-density-choice="standard" aria-pressed="true">标准</button>
+  <button data-density-choice="compact" aria-pressed="false">紧凑</button>
+  <button data-viewport-choice="900" aria-pressed="false">900</button>
+  <button data-viewport-choice="1366" aria-pressed="true">1366</button>
+  <button data-viewport-choice="1920" aria-pressed="false">1920</button>
+ </div>
+</header>
+<section class="intro">
+ <h1>全局界面减法 · 前后对照</h1>
+ <p>右侧为独立 HTML 结构提案，使用合成内容，不连接正式服务。保留 V0.15 六大导航、双主题、双密度和全部操作/安全语义；仅压平重复框层、标题和状态说明。</p>
+</section>
+<div class="notice"><strong>阅读边界：</strong>左侧截图来自已归档正式 GUI 验收证据，作为“当前界面”参考；右侧只表示待审批设计，不代表已施工、已通过原生 QML 或改变业务状态。屏幕尺寸按钮切换提案断点，不模拟 Windows DPI。</div>
+<nav class="tabs" aria-label="页面类型">
+ <button data-page-choice="home" aria-selected="true">工作台</button>
+ <button data-page-choice="workspace" aria-selected="false">工作空间</button>
+ <button data-page-choice="automation" aria-selected="false">自动化</button>
+ <button data-page-choice="workflow" aria-selected="false">工作流中心</button>
+</nav>
+<main class="compare">
+ <section class="panel">
+  <div class="panel-head"><strong>当前正式界面 · 归档截图</strong><span id="before-source">Batch05 可见验收</span></div>
+  <div class="before-body">
+   <img id="before-image" alt="当前正式掌灯界面归档截图">
+   <div class="demo-caption" id="before-caption"></div>
+  </div>
+ </section>
+ <section class="panel">
+  <div class="panel-head"><strong>减法提案 · 独立样板</strong><span class="viewport-label" id="viewport-label">1366 布局视图</span></div>
+  <div class="after-body">
+   <div class="app-window">
+    <aside class="rail">
+     <div class="rail-brand"><span class="lamp">灯</span><span>掌灯<br><small style="font-weight:400;color:var(--muted)">四次元工作台</small></span></div>
+     <div class="nav-item nav-home">⌂　工作台</div><div class="nav-item nav-workspace">▣　工作空间</div>
+     <div class="nav-item">▤　文件</div><div class="nav-item nav-automation">⌘　自动化</div>
+     <div class="nav-item">▱　资料与技能</div><div class="nav-item">▦　全部工具</div>
+     <div class="rail-foot">设置　⚙</div>
+    </aside>
+    <section class="main" id="mock-page"></section>
+   </div>
+  </div>
+ </section>
+</main>
+<script>
+const sources={
+ home:{src:"../../../verification/final-batch05-visible-uat02-lab01-evidence/visual/n05-home-baseline.png",caption:"原图：n05-home-baseline.png；隔离会话合成数据。"},
+ workspace:{src:"../../../verification/final-batch05-visible-uat02-closure-evidence/remaining/gA-workspace-launch-preview.png",caption:"原图：gA-workspace-launch-preview.png；工作空间操作均为合成验收数据。"},
+ automation:{src:"../../../verification/final-batch05-visible-uat02-closure-evidence/remaining/gD-automation-rules-activity.png",caption:"原图：gD-automation-rules-activity.png；状态说明来自隔离验收会话。"},
+ workflow:{src:"../../../verification/final-batch05-visible-uat02-closure-evidence/remaining/gE-workflow-editor.png",caption:"原图：gE-workflow-editor.png；工作流编辑为隔离验收会话。"}
+};
+function shellHeader(title,tools){
+ return '<div class="pagebar"><h2>'+title+'</h2><div class="page-tools"><div class="search">⌕　搜索功能与已登记对象</div>'+tools+'</div></div>';
+}
+function note(text){return '<div class="page-notice"><span>ⓘ</span><span>'+text+'</span></div>';}
+function home(){
+ return shellHeader('工作台','<span class="chip">会话状态</span>')+
+ note('<strong>隔离演示数据</strong> · 不接入正式数据库或个人文件；页面样例不授权执行。')+
+ '<div class="content"><div class="home-grid">'+
+ '<section class="surface continue"><div><div class="eyebrow">继续工作 <span class="chip ok">可继续</span></div><div class="work-name">合成资料整理空间</div><div class="meta">已保存版本 v3 · 2 个目标 · 上次查看 10:24</div></div><div><button class="btn primary">打开工作空间</button> <button class="btn">查看历史</button></div></section>'+
+ '<section class="surface"><div class="section-head"><div><h3>四次元口袋</h3><p>进入工作领域；导航本身不授权或执行。</p></div></div><div class="pocket"><div class="pocket-link">工作空间</div><div class="pocket-link">自动化与工作流</div><div class="pocket-link">资料与技能</div><div class="pocket-link">设备与协同</div><div class="pocket-center">灯</div></div></section></div>'+
+ '<section class="surface flat"><div class="section-head"><div><h3>最近活动</h3><p>只显示已回读的本地事实；没有事实时不补造状态。</p></div><button class="btn">全部任务</button></div><div class="recent-list"><div class="recent-item"><strong>工作空间草稿</strong><br><span class="meta">未保存 · 继续编辑</span></div><div class="recent-item"><strong>设备状态</strong><br><span class="meta">最近读取 10:20</span></div><div class="recent-item"><strong>待核查运行</strong><br><span class="meta">需要只读核验</span></div></div></section></div>'+
+ '<div class="demo-caption">模拟层级：一处页标题、一条隔离状态、一张主要继续工作区、一个口袋入口组；样例按钮不可操作。</div>';
+}
+function workspace(){
+ return shellHeader('工作空间','<button class="btn">刷新</button><button class="btn primary">新建空间</button>')+
+ note('<strong>临时隔离会话</strong> · 目标身份需逐项复核；预览不会启动应用或打开文件。')+
+ '<div class="master-detail"><section class="surface"><div class="section-head"><div><h3>空间</h3><p>2 个可用对象</p></div><button class="btn text">复制</button></div><div class="workspace-list"><div class="workspace-row selected"><div><strong>资料整理演示</strong><small>v3 · 2 个目标</small></div><span class="chip">当前</span></div><div class="workspace-row"><div><strong>设备观察演示</strong><small>v1 · 1 个目标</small></div><span class="meta">打开</span></div></div></section>'+
+ '<section class="surface"><div class="rule-top"><div><strong style="font-size:17px">资料整理演示</strong><div class="status-line"><span>已保存 v3</span><span>·</span><span>草稿未修改</span><span class="chip">禁用</span></div></div><span class="chip warn">计划需复核</span></div>'+
+ '<div class="form-grid"><div class="field"><label>名称</label><div class="fake-input">资料整理演示</div></div><div class="field"><label>说明</label><div class="fake-input">两个合成目标，按顺序检查</div></div></div>'+
+ '<div style="margin-top:16px"><div class="section-head"><div><h3>启动目标</h3><p>目标顺序、身份、状态与操作同列呈现。</p></div><button class="btn">添加目标</button></div>'+
+ '<div class="target-head"><span>顺序</span><span>目标</span><span>身份</span><span>状态</span><span>操作</span></div>'+
+ '<div class="target-row"><span>01</span><span><span class="target-name">合成记录程序</span><small class="target-sub">应用 · 用户登记</small></span><span class="target-identity">登记版本 #A12 · 指纹已核验</span><span class="target-state"><span class="chip ok">可用</span></span><span class="target-actions"><button class="btn text">⋯</button></span></div>'+
+ '<div class="target-row"><span>02</span><span><span class="target-name">合成资料目录</span><small class="target-sub">授权目录 · 只读</small></span><span class="target-identity">目录身份 #D07 · 权限有效</span><span class="target-state"><span class="chip">待确认</span></span><span class="target-actions"><button class="btn text">⋯</button></span></div></div>'+
+ '<div class="action-bar"><div class="action-left"><button class="btn primary">保存修改</button><button class="btn">预览计划</button><button class="btn">查看历史</button></div><div class="action-right"><button class="btn danger">删除空间…</button></div></div>'+
+ '<div class="demo-caption">删除与保存保持位置和视觉层级分离；预览、授权、执行仍是三个独立阶段。</div></section></div>';
+}
+function automation(){
+ return shellHeader('自动化','<span class="chip warn">总开关关闭</span><button class="btn">新建规则</button>')+
+ note('<strong>规则服务已接入</strong> · 自动调度关闭；每条规则仍须单独授权。通知为应用内活动，不是系统通知。')+
+ '<div class="surface"><div class="toolbar-tabs"><span class="current">规则</span><span>活动</span><span>运行记录</span><span>待确认计划</span></div>'+
+ '<div class="rule-top" style="margin-top:14px"><div class="status-line"><span>3 条规则</span><span>·</span><span>筛选状态：全部</span></div><div class="page-tools"><div class="search">搜索规则</div><button class="btn">全部状态⌄</button></div></div>'+
+ '<table class="rule-table"><thead><tr><th>规则</th><th>触发</th><th>动作</th><th>状态</th><th>最近运行</th><th></th></tr></thead><tbody>'+
+ '<tr><td><strong>资料整理完成时记一条</strong><br><span class="meta">v2 · 仅本地事件记录</span></td><td>手动</td><td>记录本地活动</td><td><span class="chip">已停用</span></td><td>无记录</td><td>⋯</td></tr>'+
+ '<tr><td><strong>工作日例行提醒</strong><br><span class="meta">v1 · 每周一至五 09:00</span></td><td>一次性计划</td><td>本地提醒</td><td><span class="chip warn">待授权</span></td><td>未运行</td><td>⋯</td></tr>'+
+ '</tbody></table>'+
+ '<div class="action-bar"><div class="status-line"><span>总开关：关闭</span><span>·</span><span>规则授权：逐条管理</span></div><button class="btn">查看活动</button></div></div>'+
+ '<div class="demo-caption">规则、活动、运行和待确认计划维持四个明确表面；把当前子页名作为唯一主标题，重复产品名由外壳承担。</div>';
+}
+function workflow(){
+ return shellHeader('工作流','<button class="btn">配置列表</button><button class="btn primary">新建工作流</button>')+
+ note('<strong>保存配置 ≠ 授权或运行。</strong> 当前示例为停用配置；工作空间目标仍须独立授权和人工确认。')+
+ '<div class="surface"><div class="toolbar-tabs"><span>配置</span><span class="current">编辑</span><span>历史</span></div>'+
+ '<div class="rule-top" style="margin-top:14px"><div><div class="work-name" style="font-size:18px">本机设备信息整理</div><div class="status-line"><span>版本 v3</span><span class="chip">已保存 · 停用</span><span class="chip warn">未获运行授权</span></div></div><button class="btn">更多操作⌄</button></div>'+
+ '<div class="form-grid"><div class="field"><label>工作流名称</label><div class="fake-input">本机设备信息整理</div></div><div class="field"><label>说明</label><div class="fake-input">收集只读摘要并形成工作流记录</div></div></div>'+
+ '<div style="margin-top:16px"><div class="section-head"><div><h3>步骤顺序</h3><p>V1 白名单只读步骤；失败后按既有规则停止。</p></div><button class="btn">添加步骤</button></div>'+
+ '<div class="step-row"><span class="step-num">1</span><div><strong>读取设备状态摘要</strong><small>device_status · 无外部副作用</small></div><button class="btn text">⋯</button></div>'+
+ '<div class="step-row"><span class="step-num">2</span><div><strong>读取诊断摘要</strong><small>diagnostic_summary · 本地只读</small></div><button class="btn text">⋯</button></div>'+
+ '<div class="step-row"><span class="step-num">3</span><div><strong>形成执行摘要</strong><small>execution_summary · 本地记录</small></div><button class="btn text">⋯</button></div></div>'+
+ '<div class="action-bar"><div class="status-line"><span>草稿有效</span><span>·</span><span>保存前预览版本差异</span></div><div class="action-right"><button class="btn">取消草稿</button><button class="btn primary">预览并保存</button></div></div></div>'+
+ '<div class="demo-caption">把内置示例说明并入步骤区说明，不再包一张内层卡；审批/执行入口仍按真实服务合同独立呈现。</div>';
+}
+const templates={home,workspace,automation,workflow};
+function renderPage(key){
+ document.body.dataset.page=key;
+ document.querySelector('#mock-page').innerHTML=templates[key]();
+ const img=document.querySelector('#before-image');
+ img.src=sources[key].src;img.alt='当前界面截图：'+key;
+ document.querySelector('#before-caption').textContent=sources[key].caption;
+ document.querySelector('#before-source').textContent=key==='home'?'VISIBLE-UAT02 LAB01':'VISIBLE-UAT02 归档截图';
+ document.querySelectorAll('[data-page-choice]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pageChoice===key)));
+}
+document.querySelectorAll('[data-page-choice]').forEach(b=>b.addEventListener('click',()=>renderPage(b.dataset.pageChoice)));
+document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.theme=b.dataset.themeChoice;document.querySelectorAll('[data-theme-choice]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
+document.querySelectorAll('[data-density-choice]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.density=b.dataset.densityChoice;document.querySelectorAll('[data-density-choice]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
+document.querySelectorAll('[data-viewport-choice]').forEach(b=>b.addEventListener('click',()=>{const width=b.dataset.viewportChoice;document.querySelector('#viewport-label').textContent=width+' 布局视图';document.body.dataset.viewport=width;document.querySelectorAll('[data-viewport-choice]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
+renderPage('home');
+</script>
+</body>
+</html>
