@@ -1,0 +1,1383 @@
+{
+  "started_local": "2026-11-30 08:49:45",
+  "python": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "wrapper": "C:\\Users\\16084\\agent-tools\\batch05-diag\\instrumented_main.py",
+  "localappdata": "C:\\Users\\16084\\agent-tools\\batch05-diag\\runtime\\localappdata-20261130T084945",
+  "temp": "C:\\Users\\16084\\agent-tools\\batch05-diag\\runtime\\temp-20261130T084945",
+  "snapshots": [
+    {
+      "elapsed_s": 0.0,
+      "running": true,
+      "returncode": null,
+      "pids": [
+        11248,
+        16676
+      ],
+      "children": [
+        {
+          "pid": 16676,
+          "ppid": 11248,
+          "name": "python.exe",
+          "threads": 1
+        }
+      ],
+      "windows": [
+        {
+          "hwnd": 67144,
+          "pid": 10788,
+          "title": "Snipper - Snipaste",
+          "class": "Qt624QWindowToolSaveBits",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "width": 1,
+          "height": 1
+        },
+        {
+          "hwnd": 67148,
+          "pid": 10788,
+          "title": "QTrayIconMessageWindow",
+          "class": "Qt624TrayIconMessageWindowClass",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 328262,
+          "pid": 10788,
+          "title": "",
+          "class": "Qt624ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            102,
+            102,
+            1254,
+            694
+          ],
+          "width": 1152,
+          "height": 592
+        }
+      ]
+    },
+    {
+      "elapsed_s": 1.013,
+      "running": true,
+      "returncode": null,
+      "pids": [
+        11248,
+        16676
+      ],
+      "children": [
+        {
+          "pid": 16676,
+          "ppid": 11248,
+          "name": "python.exe",
+          "threads": 8
+        }
+      ],
+      "windows": [
+        {
+          "hwnd": 67144,
+          "pid": 10788,
+          "title": "Snipper - Snipaste",
+          "class": "Qt624QWindowToolSaveBits",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "width": 1,
+          "height": 1
+        },
+        {
+          "hwnd": 1050868,
+          "pid": 16676,
+          "title": "",
+          "class": "Qt683ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 67148,
+          "pid": 10788,
+          "title": "QTrayIconMessageWindow",
+          "class": "Qt624TrayIconMessageWindowClass",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 328262,
+          "pid": 10788,
+          "title": "",
+          "class": "Qt624ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            102,
+            102,
+            1254,
+            694
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 592136,
+          "pid": 16676,
+          "title": "Default IME",
+          "class": "IME",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "elapsed_s": 2.025,
+      "running": true,
+      "returncode": null,
+      "pids": [
+        11248,
+        16676
+      ],
+      "children": [
+        {
+          "pid": 16676,
+          "ppid": 11248,
+          "name": "python.exe",
+          "threads": 13
+        }
+      ],
+      "windows": [
+        {
+          "hwnd": 67144,
+          "pid": 10788,
+          "title": "Snipper - Snipaste",
+          "class": "Qt624QWindowToolSaveBits",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "width": 1,
+          "height": 1
+        },
+        {
+          "hwnd": 788790,
+          "pid": 16676,
+          "title": "掌灯",
+          "class": "Qt683QWindowIcon",
+          "visible": true,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            914,
+            688
+          ],
+          "width": 914,
+          "height": 688
+        },
+        {
+          "hwnd": 1050868,
+          "pid": 16676,
+          "title": "",
+          "class": "Qt683ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 67148,
+          "pid": 10788,
+          "title": "QTrayIconMessageWindow",
+          "class": "Qt624TrayIconMessageWindowClass",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 328262,
+          "pid": 10788,
+          "title": "",
+          "class": "Qt624ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            102,
+            102,
+            1254,
+            694
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 198924,
+          "pid": 16676,
+          "title": "MSCTFIME UI",
+          "class": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        },
+        {
+          "hwnd": 592136,
+          "pid": 16676,
+          "title": "Default IME",
+          "class": "IME",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "elapsed_s": 3.038,
+      "running": true,
+      "returncode": null,
+      "pids": [
+        11248,
+        16676
+      ],
+      "children": [
+        {
+          "pid": 16676,
+          "ppid": 11248,
+          "name": "python.exe",
+          "threads": 13
+        }
+      ],
+      "windows": [
+        {
+          "hwnd": 67144,
+          "pid": 10788,
+          "title": "Snipper - Snipaste",
+          "class": "Qt624QWindowToolSaveBits",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "width": 1,
+          "height": 1
+        },
+        {
+          "hwnd": 788790,
+          "pid": 16676,
+          "title": "掌灯",
+          "class": "Qt683QWindowIcon",
+          "visible": true,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            914,
+            688
+          ],
+          "width": 914,
+          "height": 688
+        },
+        {
+          "hwnd": 1050868,
+          "pid": 16676,
+          "title": "",
+          "class": "Qt683ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 67148,
+          "pid": 10788,
+          "title": "QTrayIconMessageWindow",
+          "class": "Qt624TrayIconMessageWindowClass",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 328262,
+          "pid": 10788,
+          "title": "",
+          "class": "Qt624ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            102,
+            102,
+            1254,
+            694
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 198924,
+          "pid": 16676,
+          "title": "MSCTFIME UI",
+          "class": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        },
+        {
+          "hwnd": 592136,
+          "pid": 16676,
+          "title": "Default IME",
+          "class": "IME",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "elapsed_s": 4.052,
+      "running": true,
+      "returncode": null,
+      "pids": [
+        11248,
+        16676
+      ],
+      "children": [
+        {
+          "pid": 16676,
+          "ppid": 11248,
+          "name": "python.exe",
+          "threads": 13
+        }
+      ],
+      "windows": [
+        {
+          "hwnd": 67144,
+          "pid": 10788,
+          "title": "Snipper - Snipaste",
+          "class": "Qt624QWindowToolSaveBits",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "width": 1,
+          "height": 1
+        },
+        {
+          "hwnd": 788790,
+          "pid": 16676,
+          "title": "掌灯",
+          "class": "Qt683QWindowIcon",
+          "visible": true,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            914,
+            688
+          ],
+          "width": 914,
+          "height": 688
+        },
+        {
+          "hwnd": 1050868,
+          "pid": 16676,
+          "title": "",
+          "class": "Qt683ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 67148,
+          "pid": 10788,
+          "title": "QTrayIconMessageWindow",
+          "class": "Qt624TrayIconMessageWindowClass",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 328262,
+          "pid": 10788,
+          "title": "",
+          "class": "Qt624ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            102,
+            102,
+            1254,
+            694
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 198924,
+          "pid": 16676,
+          "title": "MSCTFIME UI",
+          "class": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        },
+        {
+          "hwnd": 592136,
+          "pid": 16676,
+          "title": "Default IME",
+          "class": "IME",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "elapsed_s": 5.064,
+      "running": true,
+      "returncode": null,
+      "pids": [
+        11248,
+        16676
+      ],
+      "children": [
+        {
+          "pid": 16676,
+          "ppid": 11248,
+          "name": "python.exe",
+          "threads": 13
+        }
+      ],
+      "windows": [
+        {
+          "hwnd": 67144,
+          "pid": 10788,
+          "title": "Snipper - Snipaste",
+          "class": "Qt624QWindowToolSaveBits",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "width": 1,
+          "height": 1
+        },
+        {
+          "hwnd": 788790,
+          "pid": 16676,
+          "title": "掌灯",
+          "class": "Qt683QWindowIcon",
+          "visible": true,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            914,
+            688
+          ],
+          "width": 914,
+          "height": 688
+        },
+        {
+          "hwnd": 1050868,
+          "pid": 16676,
+          "title": "",
+          "class": "Qt683ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 67148,
+          "pid": 10788,
+          "title": "QTrayIconMessageWindow",
+          "class": "Qt624TrayIconMessageWindowClass",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 328262,
+          "pid": 10788,
+          "title": "",
+          "class": "Qt624ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            102,
+            102,
+            1254,
+            694
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 198924,
+          "pid": 16676,
+          "title": "MSCTFIME UI",
+          "class": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        },
+        {
+          "hwnd": 592136,
+          "pid": 16676,
+          "title": "Default IME",
+          "class": "IME",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "elapsed_s": 6.076,
+      "running": true,
+      "returncode": null,
+      "pids": [
+        11248,
+        16676
+      ],
+      "children": [
+        {
+          "pid": 16676,
+          "ppid": 11248,
+          "name": "python.exe",
+          "threads": 13
+        }
+      ],
+      "windows": [
+        {
+          "hwnd": 67144,
+          "pid": 10788,
+          "title": "Snipper - Snipaste",
+          "class": "Qt624QWindowToolSaveBits",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "width": 1,
+          "height": 1
+        },
+        {
+          "hwnd": 788790,
+          "pid": 16676,
+          "title": "掌灯",
+          "class": "Qt683QWindowIcon",
+          "visible": true,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            914,
+            688
+          ],
+          "width": 914,
+          "height": 688
+        },
+        {
+          "hwnd": 1050868,
+          "pid": 16676,
+          "title": "",
+          "class": "Qt683ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 67148,
+          "pid": 10788,
+          "title": "QTrayIconMessageWindow",
+          "class": "Qt624TrayIconMessageWindowClass",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 328262,
+          "pid": 10788,
+          "title": "",
+          "class": "Qt624ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            102,
+            102,
+            1254,
+            694
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 198924,
+          "pid": 16676,
+          "title": "MSCTFIME UI",
+          "class": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        },
+        {
+          "hwnd": 592136,
+          "pid": 16676,
+          "title": "Default IME",
+          "class": "IME",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "elapsed_s": 7.087,
+      "running": true,
+      "returncode": null,
+      "pids": [
+        11248,
+        16676
+      ],
+      "children": [
+        {
+          "pid": 16676,
+          "ppid": 11248,
+          "name": "python.exe",
+          "threads": 15
+        }
+      ],
+      "windows": [
+        {
+          "hwnd": 67144,
+          "pid": 10788,
+          "title": "Snipper - Snipaste",
+          "class": "Qt624QWindowToolSaveBits",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "width": 1,
+          "height": 1
+        },
+        {
+          "hwnd": 788790,
+          "pid": 16676,
+          "title": "掌灯",
+          "class": "Qt683QWindowIcon",
+          "visible": true,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            914,
+            688
+          ],
+          "width": 914,
+          "height": 688
+        },
+        {
+          "hwnd": 1050868,
+          "pid": 16676,
+          "title": "",
+          "class": "Qt683ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 67148,
+          "pid": 10788,
+          "title": "QTrayIconMessageWindow",
+          "class": "Qt624TrayIconMessageWindowClass",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 328262,
+          "pid": 10788,
+          "title": "",
+          "class": "Qt624ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            102,
+            102,
+            1254,
+            694
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 198924,
+          "pid": 16676,
+          "title": "MSCTFIME UI",
+          "class": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        },
+        {
+          "hwnd": 592136,
+          "pid": 16676,
+          "title": "Default IME",
+          "class": "IME",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "elapsed_s": 8.098,
+      "running": true,
+      "returncode": null,
+      "pids": [
+        11248,
+        16676
+      ],
+      "children": [
+        {
+          "pid": 16676,
+          "ppid": 11248,
+          "name": "python.exe",
+          "threads": 15
+        }
+      ],
+      "windows": [
+        {
+          "hwnd": 67144,
+          "pid": 10788,
+          "title": "Snipper - Snipaste",
+          "class": "Qt624QWindowToolSaveBits",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "width": 1,
+          "height": 1
+        },
+        {
+          "hwnd": 788790,
+          "pid": 16676,
+          "title": "掌灯",
+          "class": "Qt683QWindowIcon",
+          "visible": true,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            914,
+            688
+          ],
+          "width": 914,
+          "height": 688
+        },
+        {
+          "hwnd": 1050868,
+          "pid": 16676,
+          "title": "",
+          "class": "Qt683ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 67148,
+          "pid": 10788,
+          "title": "QTrayIconMessageWindow",
+          "class": "Qt624TrayIconMessageWindowClass",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 328262,
+          "pid": 10788,
+          "title": "",
+          "class": "Qt624ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            102,
+            102,
+            1254,
+            694
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 198924,
+          "pid": 16676,
+          "title": "MSCTFIME UI",
+          "class": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        },
+        {
+          "hwnd": 592136,
+          "pid": 16676,
+          "title": "Default IME",
+          "class": "IME",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "elapsed_s": 9.108,
+      "running": true,
+      "returncode": null,
+      "pids": [
+        11248,
+        16676
+      ],
+      "children": [
+        {
+          "pid": 16676,
+          "ppid": 11248,
+          "name": "python.exe",
+          "threads": 15
+        }
+      ],
+      "windows": [
+        {
+          "hwnd": 67144,
+          "pid": 10788,
+          "title": "Snipper - Snipaste",
+          "class": "Qt624QWindowToolSaveBits",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "width": 1,
+          "height": 1
+        },
+        {
+          "hwnd": 788790,
+          "pid": 16676,
+          "title": "掌灯",
+          "class": "Qt683QWindowIcon",
+          "visible": true,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            914,
+            688
+          ],
+          "width": 914,
+          "height": 688
+        },
+        {
+          "hwnd": 1050868,
+          "pid": 16676,
+          "title": "",
+          "class": "Qt683ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 67148,
+          "pid": 10788,
+          "title": "QTrayIconMessageWindow",
+          "class": "Qt624TrayIconMessageWindowClass",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 328262,
+          "pid": 10788,
+          "title": "",
+          "class": "Qt624ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            102,
+            102,
+            1254,
+            694
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 198924,
+          "pid": 16676,
+          "title": "MSCTFIME UI",
+          "class": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        },
+        {
+          "hwnd": 592136,
+          "pid": 16676,
+          "title": "Default IME",
+          "class": "IME",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "elapsed_s": 10.119,
+      "running": true,
+      "returncode": null,
+      "pids": [
+        11248,
+        16676
+      ],
+      "children": [
+        {
+          "pid": 16676,
+          "ppid": 11248,
+          "name": "python.exe",
+          "threads": 15
+        }
+      ],
+      "windows": [
+        {
+          "hwnd": 67144,
+          "pid": 10788,
+          "title": "Snipper - Snipaste",
+          "class": "Qt624QWindowToolSaveBits",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "width": 1,
+          "height": 1
+        },
+        {
+          "hwnd": 788790,
+          "pid": 16676,
+          "title": "掌灯",
+          "class": "Qt683QWindowIcon",
+          "visible": true,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            914,
+            688
+          ],
+          "width": 914,
+          "height": 688
+        },
+        {
+          "hwnd": 1050868,
+          "pid": 16676,
+          "title": "",
+          "class": "Qt683ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 67148,
+          "pid": 10788,
+          "title": "QTrayIconMessageWindow",
+          "class": "Qt624TrayIconMessageWindowClass",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            128,
+            128,
+            1280,
+            720
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 328262,
+          "pid": 10788,
+          "title": "",
+          "class": "Qt624ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            102,
+            102,
+            1254,
+            694
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 198924,
+          "pid": 16676,
+          "title": "MSCTFIME UI",
+          "class": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        },
+        {
+          "hwnd": 592136,
+          "pid": 16676,
+          "title": "Default IME",
+          "class": "IME",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        }
+      ]
+    }
+  ],
+  "pid": 11248,
+  "first_visible_elapsed_s": 2.025,
+  "first_visible_window": {
+    "hwnd": 788790,
+    "pid": 16676,
+    "title": "掌灯",
+    "class": "Qt683QWindowIcon",
+    "visible": true,
+    "iconic": false,
+    "rect": [
+      0,
+      0,
+      914,
+      688
+    ],
+    "width": 914,
+    "height": 688
+  },
+  "stop_reason": "visible-window-settled-clean-stop",
+  "posted_wm_close_hwnd": 788790,
+  "exit_code": 3221225477,
+  "elapsed_s": 12.688,
+  "stdout_text": "08:49:45.223 instrumented start pid=16676 exe=D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe\n08:49:45.223 argv=['C:\\\\Users\\\\16084\\\\agent-tools\\\\batch05-diag\\\\instrumented_main.py']\n08:49:45.223 LOCALAPPDATA=C:\\Users\\16084\\agent-tools\\batch05-diag\\runtime\\localappdata-20261130T084945\n08:49:45.223 TEMP=C:\\Users\\16084\\agent-tools\\batch05-diag\\runtime\\temp-20261130T084945 QT_QPA_PLATFORM=None\n08:49:45.373 Qt message handler installed\n08:49:45.373 importing app main module\n08:49:45.534 imported app main module\n08:49:45.535 calling app_main.main()\n08:49:45.543 ENTER apply_startup_profile\n08:49:45.544 LEAVE apply_startup_profile\n08:49:45.570 ENTER create_isolated_bridge\n08:49:45.736 LEAVE create_isolated_bridge\n08:49:45.788 ENTER build_command_navigation\n08:49:45.810 LEAVE build_command_navigation\n08:49:45.822 ENTER QQmlApplicationEngine.load (PySide6.QtCore.QUrl('file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml'),)\n08:49:46.213 LEAVE QQmlApplicationEngine.load roots=1\n08:49:50.536 WATCHDOG dump_traceback begin\n08:49:50.538 THREAD 25328\n  File \"C:\\Users\\16084\\anaconda3\\Lib\\threading.py\", line 1030, in _bootstrap\n    self._bootstrap_inner()\n  File \"C:\\Users\\16084\\anaconda3\\Lib\\threading.py\", line 1073, in _bootstrap_inner\n    self.run()\n  File \"C:\\Users\\16084\\anaconda3\\Lib\\threading.py\", line 1010, in run\n    self._target(*self._args, **self._kwargs)\n  File \"C:\\Users\\16084\\agent-tools\\batch05-diag\\instrumented_main.py\", line 38, in watchdog\n    stack = traceback.format_stack(frame)\n\n08:49:50.538 THREAD 25912\n  File \"C:\\Users\\16084\\agent-tools\\batch05-diag\\instrumented_main.py\", line 135, in <module>\n    raise SystemExit(main())\n  File \"C:\\Users\\16084\\agent-tools\\batch05-diag\\instrumented_main.py\", line 121, in main\n    rc = app_main.main()\n  File \"D:\\codex\\zhangdeng-final-batch03\\v2\\app\\main.py\", line 948, in main\n    return app.exec()\n\n08:49:50.538 WATCHDOG dump_traceback end\n08:49:55.310 app_main.main returned 0\n08:49:55.310 instrumented process exiting\n08:49:55.311 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:68 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:68: TypeError: Cannot read property 'enabled' of null\n",
+  "stderr_text": "",
+  "trace_text": "08:49:45.223 instrumented start pid=16676 exe=D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe\n08:49:45.223 argv=['C:\\\\Users\\\\16084\\\\agent-tools\\\\batch05-diag\\\\instrumented_main.py']\n08:49:45.223 LOCALAPPDATA=C:\\Users\\16084\\agent-tools\\batch05-diag\\runtime\\localappdata-20261130T084945\n08:49:45.223 TEMP=C:\\Users\\16084\\agent-tools\\batch05-diag\\runtime\\temp-20261130T084945 QT_QPA_PLATFORM=None\n08:49:45.373 Qt message handler installed\n08:49:45.373 importing app main module\n08:49:45.534 imported app main module\n08:49:45.535 calling app_main.main()\n08:49:45.543 ENTER apply_startup_profile\n08:49:45.544 LEAVE apply_startup_profile\n08:49:45.570 ENTER create_isolated_bridge\n08:49:45.736 LEAVE create_isolated_bridge\n08:49:45.788 ENTER build_command_navigation\n08:49:45.810 LEAVE build_command_navigation\n08:49:45.822 ENTER QQmlApplicationEngine.load (PySide6.QtCore.QUrl('file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml'),)\n08:49:46.213 LEAVE QQmlApplicationEngine.load roots=1\n08:49:50.536 WATCHDOG dump_traceback begin\nCurrent thread 0x000062f0 (most recent call first):\n  File \"C:\\Users\\16084\\agent-tools\\batch05-diag\\instrumented_main.py\", line 34 in watchdog\n  File \"C:\\Users\\16084\\anaconda3\\Lib\\threading.py\", line 1010 in run\n  File \"C:\\Users\\16084\\anaconda3\\Lib\\threading.py\", line 1073 in _bootstrap_inner\n  File \"C:\\Users\\16084\\anaconda3\\Lib\\threading.py\", line 1030 in _bootstrap\n\nThread 0x00006538 (most recent call first):\n  File \"D:\\codex\\zhangdeng-final-batch03\\v2\\app\\main.py\", line 948 in main\n  File \"C:\\Users\\16084\\agent-tools\\batch05-diag\\instrumented_main.py\", line 121 in main\n  File \"C:\\Users\\16084\\agent-tools\\batch05-diag\\instrumented_main.py\", line 135 in <module>\n08:49:50.538 THREAD 25328\n  File \"C:\\Users\\16084\\anaconda3\\Lib\\threading.py\", line 1030, in _bootstrap\n    self._bootstrap_inner()\n  File \"C:\\Users\\16084\\anaconda3\\Lib\\threading.py\", line 1073, in _bootstrap_inner\n    self.run()\n  File \"C:\\Users\\16084\\anaconda3\\Lib\\threading.py\", line 1010, in run\n    self._target(*self._args, **self._kwargs)\n  File \"C:\\Users\\16084\\agent-tools\\batch05-diag\\instrumented_main.py\", line 38, in watchdog\n    stack = traceback.format_stack(frame)\n\n08:49:50.538 THREAD 25912\n  File \"C:\\Users\\16084\\agent-tools\\batch05-diag\\instrumented_main.py\", line 135, in <module>\n    raise SystemExit(main())\n  File \"C:\\Users\\16084\\agent-tools\\batch05-diag\\instrumented_main.py\", line 121, in main\n    rc = app_main.main()\n  File \"D:\\codex\\zhangdeng-final-batch03\\v2\\app\\main.py\", line 948, in main\n    return app.exec()\n\n08:49:50.538 WATCHDOG dump_traceback end\n08:49:55.310 app_main.main returned 0\n08:49:55.310 instrumented process exiting\n",
+  "temp_listing": [],
+  "local_listing": [
+    "Microsoft"
+  ]
+}
