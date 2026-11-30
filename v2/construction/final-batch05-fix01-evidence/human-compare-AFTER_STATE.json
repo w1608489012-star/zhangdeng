@@ -1,0 +1,192 @@
+{
+  "phase": "B-after",
+  "stamp": "20261130T102748",
+  "timezone": "Asia/Taipei (UTC+8)",
+  "expected": {
+    "hwnd": 723454,
+    "launcher": 25408,
+    "child": 17076
+  },
+  "owner_observations": {
+    "sidebar_workspace": "no response",
+    "sidebar_files": "no response",
+    "pocket_workspace": "no response",
+    "ctrl_k": "works normally"
+  },
+  "actions_not_taken": [
+    "no additional Invoke",
+    "no mouse",
+    "no Enter",
+    "no automated navigation"
+  ],
+  "launcher_alive": true,
+  "launcher_code_before_close": "STILL_ACTIVE",
+  "child_alive": true,
+  "child_code_before_close": "STILL_ACTIVE",
+  "hwnd_is_window": true,
+  "hwnd_visible": true,
+  "window_already_gone": false,
+  "window": {
+    "hwnd": 723454,
+    "title": "掌灯",
+    "class": "Qt683QWindowIcon",
+    "pid": 17076,
+    "rect": [
+      -32000,
+      -32000,
+      -31801,
+      -31966
+    ],
+    "visible": true
+  },
+  "screenshot_bmp": {
+    "ok": true,
+    "path": "C:\\Users\\16084\\agent-tools\\batch05-human-compare01\\after\\homepage-after.bmp",
+    "sha256": "3f24d29c48c15c451b6543a68dc55104fb6cc5ed6521bdce9f6bd4337c123bd0",
+    "bytes": 27118,
+    "size": [
+      199,
+      34
+    ],
+    "method": "PrintWindow(PW_RENDERFULLCONTENT) — static screenshot of this HWND only"
+  },
+  "uia_error": null,
+  "control_count": 69,
+  "currentPageTitle": {
+    "name": "工作台",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.currentPageTitle",
+    "class_name": "Label_QMLTYPE_4",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      -31680,
+      -31972,
+      -31443,
+      -31937
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "12:QGuiApplication.appWindow.currentPageTitle"
+    ]
+  },
+  "nav_workspace": {
+    "name": "工作空间",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.nav_workspace",
+    "class_name": "ZDButton_QMLTYPE_24_QML_251",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      -31980,
+      -31842,
+      -31740,
+      -31792
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "4:QGuiApplication.appWindow.nav_workspace"
+    ]
+  },
+  "nav_files": {
+    "name": "文件",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.nav_files",
+    "class_name": "ZDButton_QMLTYPE_24_QML_251",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      -31980,
+      -31782,
+      -31740,
+      -31732
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "5:QGuiApplication.appWindow.nav_files"
+    ]
+  },
+  "nav_home": {
+    "name": "工作台",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.nav_home",
+    "class_name": "ZDButton_QMLTYPE_24_QML_251",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      -31980,
+      -31902,
+      -31740,
+      -31852
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "3:QGuiApplication.appWindow.nav_home"
+    ]
+  },
+  "pocket_workspace_controls": [
+    {
+      "name": "工作空间",
+      "control_type": "Button",
+      "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.homePocketWork",
+      "class_name": "ZDButton_QMLTYPE_24",
+      "enabled": true,
+      "visible": true,
+      "rectangle": [
+        -31467,
+        -31383,
+        -31285,
+        -31313
+      ],
+      "handle": 0,
+      "framework": "Qt",
+      "legacy_name": null,
+      "depth": 2,
+      "path": [
+        "root",
+        "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_5",
+        "10:QGuiApplication.appWindow.ScrollView_QMLTYPE_5.homePocketWork"
+      ]
+    }
+  ],
+  "page_changed_from_before": false,
+  "before_title": "工作台",
+  "after_title": "工作台",
+  "wm_close_sent": true,
+  "wm_close_hwnd": 723454,
+  "child_exit": {
+    "raw": 0,
+    "text": "0"
+  },
+  "launcher_exit": {
+    "raw": 0,
+    "text": "0"
+  },
+  "temp_after": [],
+  "temp_released": true,
+  "iso_root": "C:\\Users\\16084\\agent-tools\\batch05-human-compare01\\runtime-20261130T101831",
+  "launcher-stdout.txt": {
+    "exists": true,
+    "bytes": 0
+  },
+  "launcher-stderr.txt": {
+    "exists": true,
+    "bytes": 5230
+  }
+}

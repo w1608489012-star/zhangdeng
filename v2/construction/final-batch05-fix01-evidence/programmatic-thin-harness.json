@@ -1,0 +1,444 @@
+{
+  "at": "2026-11-30 10:35:50",
+  "platform": "offscreen",
+  "warnings": [
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:896: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:911: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:922: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:921: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:927: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:969: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:975: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:982: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:981: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:990: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:988: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:997: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:996: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:1003: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:1010: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:1124:33: Unable to assign [undefined] to bool",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:896: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:911: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:922: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:921: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:927: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:969: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:975: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:982: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:981: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:990: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:988: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:997: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:996: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:1003: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:1010: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:1124:33: Unable to assign [undefined] to bool",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:896: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:911: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:922: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:921: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:927: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:969: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:975: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:982: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:981: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:990: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:988: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:997: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:996: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:1003: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:1010: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:1124:33: Unable to assign [undefined] to bool",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:896: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:911: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:922: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:921: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:927: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:969: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:975: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:982: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:981: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:990: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:988: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:997: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:996: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:1003: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:1010: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:1124:33: Unable to assign [undefined] to bool",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:896: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:911: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:922: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:921: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:927: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:969: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:975: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:982: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:981: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:990: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:988: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:997: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:996: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:1003: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:1010: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:1124:33: Unable to assign [undefined] to bool",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:896: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:911: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:922: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:921: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:927: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:969: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:975: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:982: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:981: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:990: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:988: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:997: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:996: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:1003: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:1010: ReferenceError: workspaceUserApplication is not defined",
+    "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WorkspaceCorePage.qml:1124:33: Unable to assign [undefined] to bool"
+  ],
+  "loaded": true,
+  "items": {
+    "nav_workspace": {
+      "enabled": true,
+      "visible": true,
+      "text": "工作空间",
+      "objectName": "nav_workspace",
+      "pressed": false,
+      "down": false,
+      "hovered": false,
+      "activeFocus": false,
+      "width": 158.0,
+      "height": 40.0,
+      "x": 0.0,
+      "y": 101.0,
+      "implicitWidth": 110.0,
+      "implicitHeight": 40.0,
+      "className": "QQuickItem",
+      "size": [
+        158.0,
+        40.0
+      ]
+    },
+    "nav_files": {
+      "enabled": true,
+      "visible": true,
+      "text": "文件",
+      "objectName": "nav_files",
+      "pressed": false,
+      "down": false,
+      "hovered": false,
+      "activeFocus": false,
+      "width": 158.0,
+      "height": 40.0,
+      "x": 0.0,
+      "y": 149.0,
+      "implicitWidth": 88.0,
+      "implicitHeight": 40.0,
+      "className": "QQuickItem",
+      "size": [
+        158.0,
+        40.0
+      ]
+    },
+    "nav_home": {
+      "enabled": true,
+      "visible": true,
+      "text": "工作台",
+      "objectName": "nav_home",
+      "pressed": false,
+      "down": false,
+      "hovered": false,
+      "activeFocus": false,
+      "width": 158.0,
+      "height": 40.0,
+      "x": 0.0,
+      "y": 53.0,
+      "implicitWidth": 95.0,
+      "implicitHeight": 40.0,
+      "className": "QQuickItem",
+      "size": [
+        158.0,
+        40.0
+      ]
+    },
+    "homePocketWork": {
+      "enabled": true,
+      "visible": true,
+      "text": "工作空间",
+      "objectName": "homePocketWork",
+      "pressed": false,
+      "down": false,
+      "hovered": false,
+      "activeFocus": false,
+      "width": 146.0,
+      "height": 56.0,
+      "x": 154.0,
+      "y": 0.0,
+      "implicitWidth": 90.0,
+      "implicitHeight": 40.0,
+      "className": "QQuickItem",
+      "size": [
+        146.0,
+        56.0
+      ]
+    },
+    "homePocketTools": {
+      "enabled": true,
+      "visible": true,
+      "text": "设备与协同",
+      "objectName": "homePocketTools",
+      "pressed": false,
+      "down": false,
+      "hovered": false,
+      "activeFocus": false,
+      "width": 146.0,
+      "height": 56.0,
+      "x": 154.0,
+      "y": 128.0,
+      "implicitWidth": 105.0,
+      "implicitHeight": 40.0,
+      "className": "QQuickItem",
+      "size": [
+        146.0,
+        56.0
+      ]
+    },
+    "homeContinueWorkspace": {
+      "enabled": true,
+      "visible": true,
+      "text": "继续当前工作空间",
+      "objectName": "homeContinueWorkspace",
+      "pressed": false,
+      "down": false,
+      "hovered": false,
+      "activeFocus": false,
+      "width": 150.0,
+      "height": 40.0,
+      "x": 0.0,
+      "y": 24.0,
+      "implicitWidth": 150.0,
+      "implicitHeight": 40.0,
+      "className": "QQuickItem",
+      "size": [
+        150.0,
+        40.0
+      ]
+    },
+    "topSettingsButton": null,
+    "topSearchButton": {
+      "enabled": true,
+      "visible": true,
+      "text": "",
+      "objectName": "topSearchButton",
+      "pressed": false,
+      "down": false,
+      "hovered": false,
+      "activeFocus": false,
+      "width": 310.0,
+      "height": 40.0,
+      "x": 208.0,
+      "y": 16.0,
+      "implicitWidth": 288.0,
+      "implicitHeight": 40.0,
+      "className": "QQuickItem",
+      "size": [
+        310.0,
+        40.0
+      ]
+    }
+  },
+  "popups_at_start": [],
+  "steps": [
+    {
+      "step": "baseline",
+      "currentPage": "home",
+      "clicked_log": [],
+      "nav_log": [],
+      "paletteOpen": false
+    },
+    {
+      "step": "shell.navigate(workspace)",
+      "currentPage": "workspace",
+      "clicked_log": [],
+      "nav_log": [
+        {
+          "at": "2026-11-30 10:35:50",
+          "route": "workspace",
+          "allowed": "exc:ShellBridge._allow_navigation() missing 1 required positional argument: 'route'",
+          "current_before": "home",
+          "result": true,
+          "current_after": "workspace"
+        }
+      ],
+      "paletteOpen": false,
+      "navigate_return": true
+    },
+    {
+      "step": "shell.navigate(home)",
+      "currentPage": "home",
+      "clicked_log": [],
+      "nav_log": [
+        {
+          "at": "2026-11-30 10:35:50",
+          "route": "home",
+          "allowed": "exc:ShellBridge._allow_navigation() missing 1 required positional argument: 'route'",
+          "current_before": "workspace",
+          "result": true,
+          "current_after": "home"
+        }
+      ],
+      "paletteOpen": false
+    },
+    {
+      "step": "qtest_mouseClick nav_workspace",
+      "currentPage": "workspace",
+      "clicked_log": [
+        {
+          "name": "nav_workspace",
+          "at": "2026-11-30 10:35:50",
+          "page": "workspace"
+        }
+      ],
+      "nav_log": [
+        {
+          "at": "2026-11-30 10:35:50",
+          "route": "workspace",
+          "allowed": "exc:ShellBridge._allow_navigation() missing 1 required positional argument: 'route'",
+          "current_before": "home",
+          "result": true,
+          "current_after": "workspace"
+        }
+      ],
+      "paletteOpen": false,
+      "item": {
+        "enabled": true,
+        "visible": true,
+        "text": "工作空间",
+        "objectName": "nav_workspace",
+        "pressed": false,
+        "down": false,
+        "hovered": false,
+        "activeFocus": false,
+        "width": 158.0,
+        "height": 40.0,
+        "x": 0.0,
+        "y": 101.0,
+        "implicitWidth": 110.0,
+        "implicitHeight": 40.0,
+        "className": "QQuickItem",
+        "size": [
+          158.0,
+          40.0
+        ]
+      }
+    },
+    {
+      "step": "qtest_mouseClick homePocketWork",
+      "currentPage": "workspace",
+      "clicked_log": [],
+      "nav_log": [
+        {
+          "at": "2026-11-30 10:35:50",
+          "route": "workspace",
+          "allowed": "exc:ShellBridge._allow_navigation() missing 1 required positional argument: 'route'",
+          "current_before": "home",
+          "result": true,
+          "current_after": "workspace"
+        }
+      ],
+      "paletteOpen": false,
+      "item": {
+        "enabled": "<err Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.>",
+        "visible": "<err Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.>",
+        "text": "<err Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.>",
+        "objectName": "<err Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.>",
+        "pressed": "<err Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.>",
+        "down": "<err Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.>",
+        "hovered": "<err Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.>",
+        "activeFocus": "<err Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.>",
+        "width": "<err Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.>",
+        "height": "<err Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.>",
+        "x": "<err Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.>",
+        "y": "<err Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.>",
+        "implicitWidth": "<err Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.>",
+        "implicitHeight": "<err Internal C++ object (PySide6.QtQuick.QQuickItem) already deleted.>",
+        "className": "QQuickItem"
+      }
+    },
+    {
+      "step": "abstract_click nav_workspace",
+      "currentPage": "workspace",
+      "clicked_log": [
+        {
+          "name": "nav_workspace",
+          "at": "2026-11-30 10:35:50",
+          "page": "workspace"
+        }
+      ],
+      "nav_log": [
+        {
+          "at": "2026-11-30 10:35:50",
+          "route": "workspace",
+          "allowed": "exc:ShellBridge._allow_navigation() missing 1 required positional argument: 'route'",
+          "current_before": "home",
+          "result": true,
+          "current_after": "workspace"
+        }
+      ],
+      "paletteOpen": false,
+      "used": "click()"
+    },
+    {
+      "step": "qtest_key Return after forceActiveFocus",
+      "currentPage": "workspace",
+      "clicked_log": [
+        {
+          "name": "nav_workspace",
+          "at": "2026-11-30 10:35:50",
+          "page": "workspace"
+        }
+      ],
+      "nav_log": [
+        {
+          "at": "2026-11-30 10:35:50",
+          "route": "workspace",
+          "allowed": "exc:ShellBridge._allow_navigation() missing 1 required positional argument: 'route'",
+          "current_before": "home",
+          "result": true,
+          "current_after": "workspace"
+        }
+      ],
+      "paletteOpen": false,
+      "activeFocus": true
+    },
+    {
+      "step": "qtest_key Space after forceActiveFocus",
+      "currentPage": "workspace",
+      "clicked_log": [
+        {
+          "name": "nav_workspace",
+          "at": "2026-11-30 10:35:50",
+          "page": "workspace"
+        }
+      ],
+      "nav_log": [
+        {
+          "at": "2026-11-30 10:35:50",
+          "route": "workspace",
+          "allowed": "exc:ShellBridge._allow_navigation() missing 1 required positional argument: 'route'",
+          "current_before": "home",
+          "result": true,
+          "current_after": "workspace"
+        }
+      ],
+      "paletteOpen": false,
+      "activeFocus": true
+    }
+  ],
+  "finalPage": "workspace",
+  "initial_id": "af001a63-88fd-439c-b069-d64d522426c9",
+  "target_id": "3c70b568-9966-4fee-9577-ca2dd2b81509"
+}

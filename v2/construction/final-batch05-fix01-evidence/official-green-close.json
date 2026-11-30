@@ -1,0 +1,46 @@
+{
+  "at": "2026-11-30 10:47:28",
+  "windows": [
+    {
+      "hwnd": 526206,
+      "pid": 22448
+    }
+  ],
+  "meta": {
+    "at": "2026-11-30 10:44:11",
+    "stamp": "20261130T104411",
+    "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix01\\runtime-20261130T104411",
+    "diag_log": "C:\\Users\\16084\\agent-tools\\batch05-fix01\\runtime-20261130T104411\\diag-log.jsonl",
+    "launcher_pid": 16844,
+    "official_py": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+    "wrapper": "C:\\Users\\16084\\agent-tools\\batch05-fix01\\instrumented_official_v2.py",
+    "cwd": "D:\\codex\\zhangdeng-final-batch03"
+  },
+  "wm_close": {
+    "hwnd": 526206,
+    "pid": 22448,
+    "at": "2026-11-30 10:47:28"
+  },
+  "child_wait": {
+    "pid": 22448,
+    "handle": 368,
+    "wait": 0,
+    "exit_code": 0,
+    "exit_code_hex": "0x0"
+  },
+  "launcher_wait": {
+    "pid": 16844,
+    "handle": 368,
+    "wait": 0,
+    "exit_code": 0,
+    "exit_code_hex": "0x0"
+  },
+  "windows_after": [],
+  "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix01\\runtime-20261130T104411",
+  "temp_exists": true,
+  "temp_entries": [],
+  "temp_released": true,
+  "local_entries_top": [
+    "Microsoft"
+  ]
+}

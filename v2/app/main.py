@@ -772,8 +772,7 @@ def main() -> int:
                      and workspace_execution.adapter.navigation_blocked)
     )
     bridge.add_navigation_guard(
-        lambda: not (application_direct_launch.adapter is not None
-                     and application_direct_launch.adapter.navigation_blocked)
+        lambda: not application_direct_launch.navigationBlocked
     )
     file_search_adapter = None
     file_rename_adapter = None

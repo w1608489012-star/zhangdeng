@@ -1,0 +1,34 @@
+{
+  "at_start_title": "工作台",
+  "before": {
+    "title": "工作台",
+    "rect": [
+      498,
+      833,
+      680,
+      903
+    ]
+  },
+  "scroll_item_error": "",
+  "scrolled": "PGDN",
+  "after_scroll_rect": [
+    498,
+    833,
+    680,
+    903
+  ],
+  "window_rect": [
+    0,
+    0,
+    1143,
+    860
+  ],
+  "coords": [
+    589,
+    868
+  ],
+  "visible_in_window": false,
+  "method": "invoke_fallback_offscreen",
+  "title_after": "全部工具",
+  "ok": true
+}

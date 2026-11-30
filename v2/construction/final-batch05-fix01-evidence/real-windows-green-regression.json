@@ -1,0 +1,383 @@
+{
+  "at": "2026-11-30 10:45:39",
+  "windows": [
+    {
+      "hwnd": 526206,
+      "pid": 22448
+    }
+  ],
+  "steps": [
+    {
+      "step": "baseline",
+      "title": "工作台"
+    },
+    {
+      "step": "invoke:nav_workspace",
+      "expected": "工作空间",
+      "control": {
+        "automation_id": "QGuiApplication.appWindow.nav_workspace",
+        "name": "工作空间",
+        "rect": [
+          28,
+          195,
+          225,
+          245
+        ],
+        "enabled": true,
+        "focused": false
+      },
+      "at": "2026-11-30 10:45:39",
+      "title": "工作空间",
+      "ok": true
+    },
+    {
+      "step": "invoke:nav_files",
+      "expected": "文件",
+      "control": {
+        "automation_id": "QGuiApplication.appWindow.nav_files",
+        "name": "文件",
+        "rect": [
+          28,
+          255,
+          225,
+          305
+        ],
+        "enabled": true,
+        "focused": false
+      },
+      "at": "2026-11-30 10:45:41",
+      "title": "文件",
+      "ok": true
+    },
+    {
+      "step": "invoke:nav_automation",
+      "expected": "自动化",
+      "control": {
+        "automation_id": "QGuiApplication.appWindow.nav_automation",
+        "name": "自动化",
+        "rect": [
+          28,
+          315,
+          225,
+          365
+        ],
+        "enabled": true,
+        "focused": false
+      },
+      "at": "2026-11-30 10:45:43",
+      "title": "自动化",
+      "ok": true
+    },
+    {
+      "step": "invoke:nav_personal-skills",
+      "expected": "个人技能",
+      "control": {
+        "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+        "name": "资料与技能",
+        "rect": [
+          28,
+          375,
+          225,
+          425
+        ],
+        "enabled": true,
+        "focused": false
+      },
+      "at": "2026-11-30 10:45:44",
+      "title": "个人技能",
+      "ok": true
+    },
+    {
+      "step": "invoke:nav_all",
+      "expected": "全部工具",
+      "control": {
+        "automation_id": "QGuiApplication.appWindow.nav_all",
+        "name": "全部工具",
+        "rect": [
+          28,
+          435,
+          225,
+          485
+        ],
+        "enabled": true,
+        "focused": false
+      },
+      "at": "2026-11-30 10:45:46",
+      "title": "全部工具",
+      "ok": true
+    },
+    {
+      "step": "invoke:nav_settings",
+      "expected": "设置",
+      "control": {
+        "automation_id": "QGuiApplication.appWindow.nav_settings",
+        "name": "设置与状态",
+        "rect": [
+          28,
+          710,
+          225,
+          760
+        ],
+        "enabled": true,
+        "focused": false
+      },
+      "at": "2026-11-30 10:45:48",
+      "title": "设置",
+      "ok": true
+    },
+    {
+      "step": "invoke:nav_home",
+      "expected": "工作台",
+      "control": {
+        "automation_id": "QGuiApplication.appWindow.nav_home",
+        "name": "工作台",
+        "rect": [
+          28,
+          135,
+          225,
+          185
+        ],
+        "enabled": true,
+        "focused": false
+      },
+      "at": "2026-11-30 10:45:49",
+      "title": "工作台",
+      "ok": true
+    },
+    {
+      "step": "mouse:homePocketWork",
+      "expected": "工作空间",
+      "control": {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_14.homePocketWork",
+        "name": "工作空间",
+        "rect": [
+          498,
+          673,
+          680,
+          743
+        ],
+        "enabled": true,
+        "focused": false
+      },
+      "at": "2026-11-30 10:45:50",
+      "coords": [
+        589,
+        708
+      ],
+      "title": "工作空间",
+      "ok": true
+    },
+    {
+      "step": "mouse:homePocketKnowledge",
+      "expected": "私人资料",
+      "control": {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_14.homePocketKnowledge",
+        "name": "资料与技能",
+        "rect": [
+          306,
+          753,
+          488,
+          823
+        ],
+        "enabled": true,
+        "focused": false
+      },
+      "at": "2026-11-30 10:45:52",
+      "coords": [
+        397,
+        788
+      ],
+      "title": "私人资料",
+      "ok": true
+    },
+    {
+      "step": "mouse:homePocketAutomation",
+      "expected": "自动化",
+      "control": {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_14.homePocketAutomation",
+        "name": "自动化与工作流",
+        "rect": [
+          691,
+          753,
+          873,
+          823
+        ],
+        "enabled": true,
+        "focused": false
+      },
+      "at": "2026-11-30 10:45:53",
+      "coords": [
+        782,
+        788
+      ],
+      "title": "自动化",
+      "ok": true
+    },
+    {
+      "step": "mouse:homePocketTools",
+      "expected": "全部工具",
+      "control": {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_14.homePocketTools",
+        "name": "设备与协同",
+        "rect": [
+          498,
+          833,
+          680,
+          903
+        ],
+        "enabled": true,
+        "focused": false
+      },
+      "at": "2026-11-30 10:45:55",
+      "coords": [
+        589,
+        868
+      ],
+      "title": "工作台",
+      "ok": false
+    },
+    {
+      "step": "enter:nav_files",
+      "expected": "文件",
+      "control": {
+        "automation_id": "QGuiApplication.appWindow.nav_files",
+        "name": "文件",
+        "rect": [
+          28,
+          255,
+          225,
+          305
+        ],
+        "enabled": true,
+        "focused": false
+      },
+      "at": "2026-11-30 10:45:56",
+      "title": "文件",
+      "ok": true
+    },
+    {
+      "step": "space:nav_automation",
+      "expected": "自动化",
+      "control": {
+        "automation_id": "QGuiApplication.appWindow.nav_automation",
+        "name": "自动化",
+        "rect": [
+          28,
+          315,
+          225,
+          365
+        ],
+        "enabled": true,
+        "focused": false
+      },
+      "at": "2026-11-30 10:45:58",
+      "title": "自动化",
+      "ok": true
+    },
+    {
+      "step": "tab_focus",
+      "at": "2026-11-30 10:46:00",
+      "before": [
+        {
+          "automation_id": "QGuiApplication.appWindow.nav_workspace",
+          "name": "工作空间",
+          "rect": [
+            28,
+            195,
+            225,
+            245
+          ],
+          "enabled": true,
+          "focused": true
+        }
+      ],
+      "after": [
+        {
+          "automation_id": "QGuiApplication.appWindow.nav_files",
+          "name": "文件",
+          "rect": [
+            28,
+            255,
+            225,
+            305
+          ],
+          "enabled": true,
+          "focused": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "step": "ctrl_k_open",
+      "at": "2026-11-30 10:46:01",
+      "title_before": "工作台",
+      "palette": {
+        "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandPaletteModeNotice",
+        "name": "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。",
+        "rect": [
+          121,
+          758,
+          1021,
+          774
+        ],
+        "enabled": true,
+        "focused": false
+      },
+      "title": "工作台",
+      "ok": true,
+      "candidate_navigated": false,
+      "note": "palette opened; no obvious nav candidate invoked"
+    },
+    {
+      "step": "disabled_buttons",
+      "at": "2026-11-30 10:46:03",
+      "title_before": "工作台",
+      "targets": [
+        {
+          "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_14.homeRefreshCoordination",
+          "name": "刷新本地摘要",
+          "rect": [
+            306,
+            1980,
+            456,
+            2030
+          ],
+          "enabled": false,
+          "focused": false,
+          "invoke": "called",
+          "title_after": "工作台",
+          "page_unchanged": true
+        }
+      ],
+      "found": 1,
+      "ok": true,
+      "note": null
+    }
+  ],
+  "summary": {
+    "total": 17,
+    "failed": [
+      "mouse:homePocketTools"
+    ],
+    "passed": [
+      "invoke:nav_workspace",
+      "invoke:nav_files",
+      "invoke:nav_automation",
+      "invoke:nav_personal-skills",
+      "invoke:nav_all",
+      "invoke:nav_settings",
+      "invoke:nav_home",
+      "mouse:homePocketWork",
+      "mouse:homePocketKnowledge",
+      "mouse:homePocketAutomation",
+      "enter:nav_files",
+      "space:nav_automation",
+      "tab_focus",
+      "ctrl_k_open",
+      "disabled_buttons"
+    ],
+    "unscored": [],
+    "final_title": "工作台",
+    "at": "2026-11-30 10:46:04"
+  }
+}
