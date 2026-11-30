@@ -1,0 +1,14 @@
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AutomationPage.qml:814:33: Unable to assign [undefined] to bool
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AutomationPage.qml:823:33: Unable to assign [undefined] to bool
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:818: ReferenceError: capturedKind is not defined
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:828: ReferenceError: capturedKind is not defined
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:838: ReferenceError: capturedKind is not defined
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:846: ReferenceError: capturedKind is not defined
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:852: ReferenceError: capturedKind is not defined
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:860: ReferenceError: capturedKind is not defined
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:868: ReferenceError: capturedKind is not defined
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:876: ReferenceError: capturedKind is not defined
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:904: ReferenceError: capturedKind is not defined
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AutomationPage.qml:814:33: Unable to assign [undefined] to bool
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AutomationPage.qml:823:33: Unable to assign [undefined] to bool
+qt.qml.context: file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/components/ZDButton.qml:24:5 Parameter "event" is not declared. Injection of parameters into signal handlers is deprecated. Use JavaScript functions with formal parameters instead.

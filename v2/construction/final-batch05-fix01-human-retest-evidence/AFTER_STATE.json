@@ -1,0 +1,102 @@
+{
+  "phase": "B-after",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "at": "2026-11-30 11:32:09",
+  "recheck_at": "2026-11-30 11:33:03",
+  "expected": {
+    "hwnd": 1837324,
+    "launcher": 13604,
+    "child": 18728,
+    "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix01-human-retest\\runtime-20261130T111950"
+  },
+  "window_already_gone": true,
+  "hwnd_is_window": false,
+  "launcher_alive": false,
+  "child_alive": false,
+  "launcher_exit_code": "unknown (OpenProcess failed; process already gone)",
+  "child_exit_code": "unknown (OpenProcess failed; process already gone)",
+  "all_zhangdeng_at_check": [],
+  "wm_close_sent_by_this_phase": false,
+  "reason": "Phase B found HWND 1837324 and PIDs 13604/18728 already gone; no 掌灯 window present. Did not invent an after screenshot, did not launch a replacement window, did not send WM_CLOSE to a missing window.",
+  "isolation_exists": true,
+  "temp_exists": true,
+  "temp_released": false,
+  "temp_entries": [
+    {
+      "rel": "zhangdeng-v2-workspace-core01-3nyq2mx6",
+      "type": "dir"
+    },
+    {
+      "rel": "zhangdeng-v2-workspace-core01-3nyq2mx6\\isolated-test.sqlite3",
+      "type": "file",
+      "bytes": 606208,
+      "mtime": "2026-11-30 11:19:52"
+    }
+  ],
+  "local_top": [
+    "Microsoft"
+  ],
+  "iso_listing": [
+    {
+      "rel": "launcher-stderr.txt",
+      "type": "file",
+      "bytes": 1934,
+      "mtime": "2026-11-30 11:26:48"
+    },
+    {
+      "rel": "launcher-stdout.txt",
+      "type": "file",
+      "bytes": 0,
+      "mtime": "2026-11-30 11:19:50"
+    },
+    {
+      "rel": "local",
+      "type": "dir"
+    },
+    {
+      "rel": "local\\Microsoft",
+      "type": "dir"
+    },
+    {
+      "rel": "local\\Microsoft\\Windows",
+      "type": "dir"
+    },
+    {
+      "rel": "local\\Microsoft\\Windows\\Caches",
+      "type": "dir"
+    },
+    {
+      "rel": "temp",
+      "type": "dir"
+    },
+    {
+      "rel": "temp\\zhangdeng-v2-workspace-core01-3nyq2mx6",
+      "type": "dir"
+    },
+    {
+      "rel": "temp\\zhangdeng-v2-workspace-core01-3nyq2mx6\\isolated-test.sqlite3",
+      "type": "file",
+      "bytes": 606208,
+      "mtime": "2026-11-30 11:19:52"
+    }
+  ],
+  "before_exists": true,
+  "before_files": [
+    "BEFORE_STATE.json",
+    "RUNNING.txt",
+    "control-tree.json",
+    "control-tree.txt",
+    "homepage-before.bmp",
+    "homepage-before.png"
+  ],
+  "owner_confirmations": {
+    "source": "user/product-owner declaration in chat (t1015u / pt1015u), 2026-11-30 Asia/Shanghai",
+    "not_automation_evidence": true,
+    "items": [
+      "六大侧栏导航及独立设置：通过",
+      "四次元口袋四项入口：通过",
+      "Ctrl+K 命令面板及候选导航：通过",
+      "鼠标、Enter、Space、Tab 及导航无未经授权执行抽查：通过"
+    ]
+  }
+}

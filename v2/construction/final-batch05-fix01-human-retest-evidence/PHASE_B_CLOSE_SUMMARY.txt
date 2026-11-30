@@ -1,0 +1,9 @@
+FINAL-BATCH05-FIX01 human-retest Phase B — 2026-11-30 11:32:09 Asia/Shanghai (UTC+8)
+Recheck: 2026-11-30 11:33:03
+Target HWND 1837324 / launcher 13604 / child 18728: already gone.
+No 掌灯 windows enumerated.
+WM_CLOSE not sent (window/process already absent).
+Exit codes: unknown (OpenProcess failed).
+Isolation: C:\Users\16084\agent-tools\batch05-fix01-human-retest\runtime-20261130T111950
+TEMP released: False (file count=1)
+No after screenshot captured (window gone; not fabricated).
