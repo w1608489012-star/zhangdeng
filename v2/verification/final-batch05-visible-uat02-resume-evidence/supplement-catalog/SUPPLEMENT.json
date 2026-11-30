@@ -1,0 +1,3865 @@
+{
+  "at": "2026-11-30 11:48:33",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "hwnd": 1312720,
+  "purpose": "catalog supplement for first-run palette misses",
+  "open_all_tools": {
+    "ok": true,
+    "control": {
+      "automation_id": "QGuiApplication.appWindow.nav_all",
+      "name": "全部工具",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": [
+        28,
+        435,
+        225,
+        485
+      ]
+    },
+    "title": "全部工具",
+    "method": "uia_invoke"
+  },
+  "catalog_inventory": {
+    "count": 85,
+    "rows": [
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_home",
+        "name": "当前会话可用",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          467,
+          388,
+          483
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_home",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          448,
+          1066,
+          498
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_navigation",
+        "name": "当前会话可用",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          567,
+          388,
+          583
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_navigation",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          548,
+          1066,
+          598
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_quick-commands",
+        "name": "当前会话可用",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          667,
+          388,
+          683
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_quick-commands",
+        "name": "打开 Ctrl+K",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          648,
+          1066,
+          698
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_quick-control",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          767,
+          400,
+          783
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_quick-control",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          757,
+          1066,
+          807
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_workspace-clipboard",
+        "name": "页面已接入 · 操作按服务状态核验",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          1015,
+          501,
+          1031
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_workspace-clipboard",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          996,
+          1066,
+          1046
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_workspace-clipboard-text",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          1115,
+          400,
+          1131
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_workspace-clipboard-text",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          1105,
+          1066,
+          1155
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_workspace-favorite-add",
+        "name": "页面已接入 · 操作按服务状态核验",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          1232,
+          501,
+          1248
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_workspace-favorite-add",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          1213,
+          1066,
+          1263
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_workspace-favorites",
+        "name": "页面已接入 · 操作按服务状态核验",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          1332,
+          501,
+          1348
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_workspace-favorites",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          1313,
+          1066,
+          1363
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_workspace-launch-preview",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          1432,
+          400,
+          1448
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_workspace-launch-preview",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          1422,
+          1066,
+          1472
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_file-rename-preview",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          1680,
+          400,
+          1696
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_file-rename-preview",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          1670,
+          1066,
+          1720
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_file-task-details",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          1797,
+          400,
+          1813
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_file-task-details",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          1787,
+          1066,
+          1837
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_files",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          1915,
+          400,
+          1931
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_files",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          1905,
+          1066,
+          1955
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_device-profile",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          2162,
+          400,
+          2178
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_device-profile",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          2152,
+          1066,
+          2202
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_device-trends",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          2280,
+          400,
+          2296
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_device-trends",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          2270,
+          1066,
+          2320
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_diagnostics",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          2397,
+          400,
+          2413
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_diagnostics",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          2387,
+          1066,
+          2437
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_health-question-confirmation",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          2515,
+          400,
+          2531
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_health-question-confirmation",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          2505,
+          1066,
+          2555
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_health-records",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          2632,
+          400,
+          2648
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_health-records",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          2613,
+          1066,
+          2663
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_running-windows",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          2862,
+          400,
+          2878
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_running-windows",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          2852,
+          1066,
+          2902
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_running-windows-workspaces",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          2980,
+          400,
+          2996
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_running-windows-workspaces",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          2970,
+          1066,
+          3020
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_skills-apps-tasks",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          3097,
+          400,
+          3113
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_skills-apps-tasks",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          3087,
+          1066,
+          3137
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_skills-apps-tasks-apps",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          3215,
+          400,
+          3231
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_skills-apps-tasks-apps",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          3205,
+          1066,
+          3255
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_skills-apps-tasks-skills",
+        "name": "页面已接入 · 操作按服务状态核验",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          3332,
+          501,
+          3348
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_skills-apps-tasks-skills",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          3313,
+          1066,
+          3363
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_skills-apps-tasks-tasks",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          3432,
+          400,
+          3448
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_skills-apps-tasks-tasks",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          3422,
+          1066,
+          3472
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_personal-knowledge",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          3680,
+          400,
+          3696
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_personal-knowledge",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          3670,
+          1066,
+          3720
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_personal-knowledge-index",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          3797,
+          400,
+          3813
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_personal-knowledge-index",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          3787,
+          1066,
+          3837
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_personal-skill-editor",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          3915,
+          400,
+          3931
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_personal-skill-editor",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          3905,
+          1066,
+          3955
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_personal-skill-invocation-preview",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          4032,
+          400,
+          4048
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_personal-skill-invocation-preview",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          4022,
+          1066,
+          4072
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_personal-skills",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          4150,
+          400,
+          4166
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_automation-rule-editor",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          4397,
+          400,
+          4413
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_automation-rule-editor",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          4387,
+          1066,
+          4437
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_automation-rules",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          4515,
+          400,
+          4531
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_automation-rules",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          4505,
+          1066,
+          4555
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_automation-rules-activity",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          4632,
+          400,
+          4648
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_automation-rules-activity",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          4622,
+          1066,
+          4672
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_automation-rules-runs",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          4750,
+          400,
+          4766
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_automation-rules-runs",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          4740,
+          1066,
+          4790
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_automation-workspace-plan",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          4867,
+          400,
+          4883
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_automation-workspace-plan",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          4857,
+          1066,
+          4907
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_workflow",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          4985,
+          400,
+          5001
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_workflow",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          4975,
+          1066,
+          5025
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_workflow-approval-preview",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          5102,
+          400,
+          5118
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_workflow-approval-preview",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          5092,
+          1066,
+          5142
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_workflow-editor",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          5220,
+          400,
+          5236
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_workflow-editor",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          5210,
+          1066,
+          5260
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_coordination",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          5467,
+          400,
+          5483
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_coordination",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          5457,
+          1066,
+          5507
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_insights",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          5585,
+          400,
+          5601
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_insights",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          5575,
+          1066,
+          5625
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_proactive-coordination",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          5702,
+          400,
+          5718
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_proactive-coordination",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          5692,
+          1066,
+          5742
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_scenario-editor",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          5820,
+          400,
+          5836
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_scenario-editor",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          5810,
+          1066,
+          5860
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_scenarios",
+        "name": "当前会话未连接",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          5937,
+          400,
+          5953
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_scenarios",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          5927,
+          1066,
+          5977
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_settings",
+        "name": "页面已接入 · 操作按服务状态核验",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          6185,
+          501,
+          6201
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_settings",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          6166,
+          1066,
+          6216
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureStatus_settings-shortcut-editor",
+        "name": "页面已接入 · 操作按服务状态核验",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": [
+          313,
+          6285,
+          501,
+          6301
+        ]
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_settings-shortcut-editor",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          956,
+          6266,
+          1066,
+          6316
+        ]
+      }
+    ]
+  },
+  "catalog_screenshot": {
+    "rect": [
+      0,
+      0,
+      1143,
+      860
+    ],
+    "width": 1143,
+    "height": 860,
+    "ok": true,
+    "method": "static_screenshot",
+    "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+    "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\supplement-catalog\\00-all-tools-top.png",
+    "bytes": 176258,
+    "sha256": "7ac1ec3bb181a59dba4f08231ef155cb88f287b836cc9111b96e5d6b16c20a4e",
+    "name": "00-all-tools-top",
+    "group": "supplement-catalog",
+    "title": "全部工具",
+    "at": "2026-11-30 11:48:36"
+  },
+  "catalog_screenshot_pgdn": {
+    "rect": [
+      0,
+      0,
+      1143,
+      860
+    ],
+    "width": 1143,
+    "height": 860,
+    "ok": true,
+    "method": "static_screenshot",
+    "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+    "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\supplement-catalog\\00-all-tools-pgdn.png",
+    "bytes": 176258,
+    "sha256": "7ac1ec3bb181a59dba4f08231ef155cb88f287b836cc9111b96e5d6b16c20a4e",
+    "name": "00-all-tools-pgdn",
+    "group": "supplement-catalog",
+    "title": "全部工具",
+    "at": "2026-11-30 11:48:38"
+  },
+  "pages": [
+    {
+      "feature_id": "workspace-favorites",
+      "suffix": "featureAction_workspace-favorites",
+      "expected": [
+        "常用入口"
+      ],
+      "invoke": {
+        "ok": true,
+        "control": {
+          "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_workspace-favorites",
+          "name": "打开页面",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            956,
+            1313,
+            1066,
+            1363
+          ]
+        },
+        "title": "常用入口",
+        "method": "uia_invoke"
+      },
+      "title": "常用入口",
+      "method": "uia_invoke",
+      "ok": true,
+      "page_id": "page-7",
+      "ui_id": "ui-8",
+      "catalog_label": "常用入口",
+      "screenshot": {
+        "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\supplement-catalog\\page-page-7-常用入口.png",
+        "sha256": "43f6d97f29d2da2b140160f06e64dfc4c16aa161b7ed2e09bcef3d69ff17581b",
+        "title": "常用入口"
+      },
+      "visible_controls": {
+        "nav_home": {
+          "automation_id": "QGuiApplication.appWindow.nav_home",
+          "name": "工作台",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            135,
+            225,
+            185
+          ]
+        },
+        "nav_workspace": {
+          "automation_id": "QGuiApplication.appWindow.nav_workspace",
+          "name": "工作空间",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            195,
+            225,
+            245
+          ]
+        },
+        "nav_files": {
+          "automation_id": "QGuiApplication.appWindow.nav_files",
+          "name": "文件",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            255,
+            225,
+            305
+          ]
+        },
+        "nav_automation": {
+          "automation_id": "QGuiApplication.appWindow.nav_automation",
+          "name": "自动化",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            315,
+            225,
+            365
+          ]
+        },
+        "nav_personal-skills": {
+          "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+          "name": "资料与技能",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            375,
+            225,
+            425
+          ]
+        },
+        "nav_all": {
+          "automation_id": "QGuiApplication.appWindow.nav_all",
+          "name": "全部工具",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            435,
+            225,
+            485
+          ]
+        },
+        "nav_settings": {
+          "automation_id": "QGuiApplication.appWindow.nav_settings",
+          "name": "设置与状态",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            710,
+            225,
+            760
+          ]
+        },
+        "topSearchButton": {
+          "automation_id": "QGuiApplication.appWindow.topSearchButton",
+          "name": "",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            546,
+            57,
+            933,
+            107
+          ]
+        },
+        "favoritesBackToFeatures": {
+          "automation_id": "QGuiApplication.appWindow.favoritesPageScroll.favoritesBackToFeatures",
+          "name": "全部功能",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            981,
+            167,
+            1093,
+            217
+          ]
+        },
+        "openAddFavoriteDialog": {
+          "automation_id": "QGuiApplication.appWindow.favoritesPageScroll.openAddFavoriteDialog",
+          "name": "添加常用入口",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            311,
+            422,
+            461,
+            472
+          ]
+        }
+      }
+    },
+    {
+      "feature_id": "workspace-clipboard-text",
+      "suffix": "featureAction_workspace-clipboard-text",
+      "expected": [
+        "剪贴板文本"
+      ],
+      "invoke": {
+        "ok": true,
+        "control": {
+          "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_workspace-clipboard-text",
+          "name": "打开页面",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            956,
+            1105,
+            1066,
+            1155
+          ]
+        },
+        "title": "剪贴板文本",
+        "method": "uia_invoke"
+      },
+      "title": "剪贴板文本",
+      "method": "uia_invoke",
+      "ok": true,
+      "page_id": "page-6",
+      "ui_id": "ui-6",
+      "catalog_label": "剪贴板文本",
+      "screenshot": {
+        "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\supplement-catalog\\page-page-6-剪贴板文本.png",
+        "sha256": "095dfea07a1ebde54a4f5b851bbe2cc378e75cb99c3e04d0c6fa5017b4904740",
+        "title": "剪贴板文本"
+      },
+      "visible_controls": {
+        "nav_home": {
+          "automation_id": "QGuiApplication.appWindow.nav_home",
+          "name": "工作台",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            135,
+            225,
+            185
+          ]
+        },
+        "nav_workspace": {
+          "automation_id": "QGuiApplication.appWindow.nav_workspace",
+          "name": "工作空间",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            195,
+            225,
+            245
+          ]
+        },
+        "nav_files": {
+          "automation_id": "QGuiApplication.appWindow.nav_files",
+          "name": "文件",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            255,
+            225,
+            305
+          ]
+        },
+        "nav_automation": {
+          "automation_id": "QGuiApplication.appWindow.nav_automation",
+          "name": "自动化",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            315,
+            225,
+            365
+          ]
+        },
+        "nav_personal-skills": {
+          "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+          "name": "资料与技能",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            375,
+            225,
+            425
+          ]
+        },
+        "nav_all": {
+          "automation_id": "QGuiApplication.appWindow.nav_all",
+          "name": "全部工具",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            435,
+            225,
+            485
+          ]
+        },
+        "nav_settings": {
+          "automation_id": "QGuiApplication.appWindow.nav_settings",
+          "name": "设置与状态",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            710,
+            225,
+            760
+          ]
+        },
+        "topSearchButton": {
+          "automation_id": "QGuiApplication.appWindow.topSearchButton",
+          "name": "",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            546,
+            57,
+            933,
+            107
+          ]
+        },
+        "clipboardBackToFeatures": {
+          "automation_id": "QGuiApplication.appWindow.clipboardPageScroll.clipboardBackToFeatures",
+          "name": "全部功能",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            981,
+            167,
+            1093,
+            217
+          ]
+        },
+        "clipboardTextContent": {
+          "automation_id": "QGuiApplication.appWindow.clipboardPageScroll.clipboardTextContent",
+          "name": "",
+          "control_type": "Edit",
+          "enabled": true,
+          "rect": [
+            311,
+            478,
+            1068,
+            778
+          ]
+        },
+        "readClipboardOnce": {
+          "automation_id": "QGuiApplication.appWindow.clipboardPageScroll.readClipboardOnce",
+          "name": "读取一次",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            311,
+            793,
+            423,
+            843
+          ]
+        },
+        "clipboardTransform_normalize_newlines": {
+          "automation_id": "QGuiApplication.appWindow.clipboardPageScroll.clipboardTransform_normalize_newlines",
+          "name": "统一换行为 LF",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": [
+            311,
+            1067,
+            481,
+            1107
+          ]
+        },
+        "clipboardTransform_trim": {
+          "automation_id": "QGuiApplication.appWindow.clipboardPageScroll.clipboardTransform_trim",
+          "name": "清理首尾空白",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": [
+            491,
+            1067,
+            654,
+            1107
+          ]
+        },
+        "clipboardTransform_trim_line_trailing": {
+          "automation_id": "QGuiApplication.appWindow.clipboardPageScroll.clipboardTransform_trim_line_trailing",
+          "name": "清理每行行尾空白",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": [
+            665,
+            1067,
+            866,
+            1107
+          ]
+        },
+        "clipboardTransform_tabs_to_spaces_2": {
+          "automation_id": "QGuiApplication.appWindow.clipboardPageScroll.clipboardTransform_tabs_to_spaces_2",
+          "name": "每个制表符替换为 2 个空格",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": [
+            311,
+            1117,
+            589,
+            1157
+          ]
+        },
+        "clipboardTransform_tabs_to_spaces_4": {
+          "automation_id": "QGuiApplication.appWindow.clipboardPageScroll.clipboardTransform_tabs_to_spaces_4",
+          "name": "每个制表符替换为 4 个空格",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": [
+            601,
+            1117,
+            879,
+            1157
+          ]
+        },
+        "clipboardTransform_tabs_to_spaces_8": {
+          "automation_id": "QGuiApplication.appWindow.clipboardPageScroll.clipboardTransform_tabs_to_spaces_8",
+          "name": "每个制表符替换为 8 个空格",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": [
+            311,
+            1167,
+            589,
+            1207
+          ]
+        },
+        "clipboardTransform_collapse_blank_lines": {
+          "automation_id": "QGuiApplication.appWindow.clipboardPageScroll.clipboardTransform_collapse_blank_lines",
+          "name": "连续空行合并为一行",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": [
+            601,
+            1167,
+            821,
+            1207
+          ]
+        },
+        "clipboardTransform_dedupe_lines": {
+          "automation_id": "QGuiApplication.appWindow.clipboardPageScroll.clipboardTransform_dedupe_lines",
+          "name": "按首次出现顺序删除重复行",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": [
+            311,
+            1217,
+            587,
+            1257
+          ]
+        },
+        "clipboardTransform_uppercase": {
+          "automation_id": "QGuiApplication.appWindow.clipboardPageScroll.clipboardTransform_uppercase",
+          "name": "英文字母转大写",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": [
+            597,
+            1217,
+            779,
+            1257
+          ]
+        },
+        "clipboardTransform_lowercase": {
+          "automation_id": "QGuiApplication.appWindow.clipboardPageScroll.clipboardTransform_lowercase",
+          "name": "英文字母转小写",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": [
+            790,
+            1217,
+            972,
+            1257
+          ]
+        },
+        "clipboardTransform_format_json": {
+          "automation_id": "QGuiApplication.appWindow.clipboardPageScroll.clipboardTransform_format_json",
+          "name": "严格解析并美化 JSON",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": [
+            311,
+            1267,
+            547,
+            1307
+          ]
+        }
+      }
+    },
+    {
+      "feature_id": "device-profile",
+      "suffix": "featureAction_device-profile",
+      "expected": [
+        "设备",
+        "设备档案"
+      ],
+      "invoke": {
+        "ok": true,
+        "control": {
+          "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_device-profile",
+          "name": "打开页面",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            956,
+            2152,
+            1066,
+            2202
+          ]
+        },
+        "title": "设备",
+        "method": "uia_invoke"
+      },
+      "title": "设备",
+      "method": "uia_invoke",
+      "ok": true,
+      "page_id": "page-9",
+      "ui_id": "ui-13",
+      "catalog_label": "设备档案",
+      "screenshot": {
+        "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\supplement-catalog\\page-page-9-设备.png",
+        "sha256": "99cb3bed73edf4846df8789b61520f7480f3704e7e9d393e40071bd8d8a5c9c7",
+        "title": "设备"
+      },
+      "visible_controls": {
+        "nav_home": {
+          "automation_id": "QGuiApplication.appWindow.nav_home",
+          "name": "工作台",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            135,
+            225,
+            185
+          ]
+        },
+        "nav_workspace": {
+          "automation_id": "QGuiApplication.appWindow.nav_workspace",
+          "name": "工作空间",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            195,
+            225,
+            245
+          ]
+        },
+        "nav_files": {
+          "automation_id": "QGuiApplication.appWindow.nav_files",
+          "name": "文件",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            255,
+            225,
+            305
+          ]
+        },
+        "nav_automation": {
+          "automation_id": "QGuiApplication.appWindow.nav_automation",
+          "name": "自动化",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            315,
+            225,
+            365
+          ]
+        },
+        "nav_personal-skills": {
+          "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+          "name": "资料与技能",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            375,
+            225,
+            425
+          ]
+        },
+        "nav_all": {
+          "automation_id": "QGuiApplication.appWindow.nav_all",
+          "name": "全部工具",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            435,
+            225,
+            485
+          ]
+        },
+        "nav_settings": {
+          "automation_id": "QGuiApplication.appWindow.nav_settings",
+          "name": "设置与状态",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            710,
+            225,
+            760
+          ]
+        },
+        "topSearchButton": {
+          "automation_id": "QGuiApplication.appWindow.topSearchButton",
+          "name": "",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            546,
+            57,
+            933,
+            107
+          ]
+        },
+        "deviceMonitorTab": {
+          "automation_id": "QGuiApplication.appWindow.deviceSectionTabs.deviceMonitorTab",
+          "name": "实时监测与档案",
+          "control_type": "TabItem",
+          "enabled": true,
+          "rect": [
+            271,
+            135,
+            478,
+            195
+          ]
+        },
+        "deviceTrendsTab": {
+          "automation_id": "QGuiApplication.appWindow.deviceSectionTabs.deviceTrendsTab",
+          "name": "历史趋势",
+          "control_type": "TabItem",
+          "enabled": true,
+          "rect": [
+            481,
+            135,
+            688,
+            195
+          ]
+        },
+        "deviceHealthTab": {
+          "automation_id": "QGuiApplication.appWindow.deviceSectionTabs.deviceHealthTab",
+          "name": "故障与健康记录",
+          "control_type": "TabItem",
+          "enabled": true,
+          "rect": [
+            691,
+            135,
+            898,
+            195
+          ]
+        },
+        "deviceSelfCheckTab": {
+          "automation_id": "QGuiApplication.appWindow.deviceSectionTabs.deviceSelfCheckTab",
+          "name": "本地自检与报告",
+          "control_type": "TabItem",
+          "enabled": true,
+          "rect": [
+            900,
+            135,
+            1107,
+            195
+          ]
+        }
+      }
+    },
+    {
+      "feature_id": "skills-apps-tasks-apps",
+      "suffix": "featureAction_skills-apps-tasks-apps",
+      "expected": [
+        "应用与权限",
+        "应用登记"
+      ],
+      "invoke": {
+        "ok": true,
+        "control": {
+          "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_skills-apps-tasks-apps",
+          "name": "打开页面",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            956,
+            3205,
+            1066,
+            3255
+          ]
+        },
+        "title": "应用与权限",
+        "method": "uia_invoke"
+      },
+      "title": "应用与权限",
+      "method": "uia_invoke",
+      "ok": true,
+      "page_id": "page-14",
+      "ui_id": "ui-21",
+      "catalog_label": "应用登记",
+      "screenshot": {
+        "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\supplement-catalog\\page-page-14-应用与权限.png",
+        "sha256": "f2920e4948cd714399ba86481f59339555ee37161e80455291955a142425fb0b",
+        "title": "应用与权限"
+      },
+      "visible_controls": {
+        "nav_home": {
+          "automation_id": "QGuiApplication.appWindow.nav_home",
+          "name": "工作台",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            135,
+            225,
+            185
+          ]
+        },
+        "nav_workspace": {
+          "automation_id": "QGuiApplication.appWindow.nav_workspace",
+          "name": "工作空间",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            195,
+            225,
+            245
+          ]
+        },
+        "nav_files": {
+          "automation_id": "QGuiApplication.appWindow.nav_files",
+          "name": "文件",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            255,
+            225,
+            305
+          ]
+        },
+        "nav_automation": {
+          "automation_id": "QGuiApplication.appWindow.nav_automation",
+          "name": "自动化",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            315,
+            225,
+            365
+          ]
+        },
+        "nav_personal-skills": {
+          "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+          "name": "资料与技能",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            375,
+            225,
+            425
+          ]
+        },
+        "nav_all": {
+          "automation_id": "QGuiApplication.appWindow.nav_all",
+          "name": "全部工具",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            435,
+            225,
+            485
+          ]
+        },
+        "nav_settings": {
+          "automation_id": "QGuiApplication.appWindow.nav_settings",
+          "name": "设置与状态",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            710,
+            225,
+            760
+          ]
+        },
+        "topSearchButton": {
+          "automation_id": "QGuiApplication.appWindow.topSearchButton",
+          "name": "",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            546,
+            57,
+            933,
+            107
+          ]
+        },
+        "openRunningWindows": {
+          "automation_id": "QGuiApplication.appWindow.appCatalogScrollView.openRunningWindows",
+          "name": "运行窗口",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            993,
+            155,
+            1105,
+            205
+          ]
+        }
+      }
+    },
+    {
+      "feature_id": "running-windows",
+      "suffix": "featureAction_running-windows",
+      "expected": [
+        "运行窗口"
+      ],
+      "invoke": {
+        "ok": true,
+        "control": {
+          "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_running-windows",
+          "name": "打开页面",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            956,
+            2852,
+            1066,
+            2902
+          ]
+        },
+        "title": "运行窗口",
+        "method": "uia_invoke"
+      },
+      "title": "运行窗口",
+      "method": "uia_invoke",
+      "ok": true,
+      "page_id": "page-13",
+      "ui_id": "ui-18",
+      "catalog_label": "运行窗口",
+      "screenshot": {
+        "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\supplement-catalog\\page-page-13-运行窗口.png",
+        "sha256": "90b5e34514a9b4f51d2a1e8be71c39a72619872c15489baf276a95d78e0d002c",
+        "title": "运行窗口"
+      },
+      "visible_controls": {
+        "nav_home": {
+          "automation_id": "QGuiApplication.appWindow.nav_home",
+          "name": "工作台",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            135,
+            225,
+            185
+          ]
+        },
+        "nav_workspace": {
+          "automation_id": "QGuiApplication.appWindow.nav_workspace",
+          "name": "工作空间",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            195,
+            225,
+            245
+          ]
+        },
+        "nav_files": {
+          "automation_id": "QGuiApplication.appWindow.nav_files",
+          "name": "文件",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            255,
+            225,
+            305
+          ]
+        },
+        "nav_automation": {
+          "automation_id": "QGuiApplication.appWindow.nav_automation",
+          "name": "自动化",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            315,
+            225,
+            365
+          ]
+        },
+        "nav_personal-skills": {
+          "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+          "name": "资料与技能",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            375,
+            225,
+            425
+          ]
+        },
+        "nav_all": {
+          "automation_id": "QGuiApplication.appWindow.nav_all",
+          "name": "全部工具",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            435,
+            225,
+            485
+          ]
+        },
+        "nav_settings": {
+          "automation_id": "QGuiApplication.appWindow.nav_settings",
+          "name": "设置与状态",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            710,
+            225,
+            760
+          ]
+        },
+        "topSearchButton": {
+          "automation_id": "QGuiApplication.appWindow.topSearchButton",
+          "name": "",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            546,
+            57,
+            933,
+            107
+          ]
+        },
+        "runningWindowsBack": {
+          "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.runningWindowsBack",
+          "name": "返回应用与权限",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            273,
+            155,
+            441,
+            205
+          ]
+        }
+      }
+    },
+    {
+      "feature_id": "personal-knowledge",
+      "suffix": "featureAction_personal-knowledge",
+      "expected": [
+        "私人资料",
+        "私人闪记与资料库"
+      ],
+      "invoke": {
+        "ok": true,
+        "control": {
+          "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_personal-knowledge",
+          "name": "打开页面",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            956,
+            3670,
+            1066,
+            3720
+          ]
+        },
+        "title": "私人资料",
+        "method": "uia_invoke"
+      },
+      "title": "私人资料",
+      "method": "uia_invoke",
+      "ok": true,
+      "page_id": "page-16",
+      "ui_id": "ui-24",
+      "catalog_label": "私人闪记与资料库",
+      "screenshot": {
+        "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\supplement-catalog\\page-page-16-私人资料.png",
+        "sha256": "64ba717e94dd1097db8e08f8da047aaf619dce31b917f4ee5b3da1a4b5bbd8ca",
+        "title": "私人资料"
+      },
+      "visible_controls": {
+        "nav_home": {
+          "automation_id": "QGuiApplication.appWindow.nav_home",
+          "name": "工作台",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            135,
+            225,
+            185
+          ]
+        },
+        "nav_workspace": {
+          "automation_id": "QGuiApplication.appWindow.nav_workspace",
+          "name": "工作空间",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            195,
+            225,
+            245
+          ]
+        },
+        "nav_files": {
+          "automation_id": "QGuiApplication.appWindow.nav_files",
+          "name": "文件",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            255,
+            225,
+            305
+          ]
+        },
+        "nav_automation": {
+          "automation_id": "QGuiApplication.appWindow.nav_automation",
+          "name": "自动化",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            315,
+            225,
+            365
+          ]
+        },
+        "nav_personal-skills": {
+          "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+          "name": "资料与技能",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            375,
+            225,
+            425
+          ]
+        },
+        "nav_all": {
+          "automation_id": "QGuiApplication.appWindow.nav_all",
+          "name": "全部工具",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            435,
+            225,
+            485
+          ]
+        },
+        "nav_settings": {
+          "automation_id": "QGuiApplication.appWindow.nav_settings",
+          "name": "设置与状态",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            710,
+            225,
+            760
+          ]
+        },
+        "topSearchButton": {
+          "automation_id": "QGuiApplication.appWindow.topSearchButton",
+          "name": "",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            546,
+            57,
+            933,
+            107
+          ]
+        },
+        "flashNotesTab": {
+          "automation_id": "QGuiApplication.appWindow.knowledgeModeTabs.flashNotesTab",
+          "name": "闪记",
+          "control_type": "TabItem",
+          "enabled": true,
+          "rect": [
+            273,
+            155,
+            688,
+            205
+          ]
+        },
+        "textIndexTab": {
+          "automation_id": "QGuiApplication.appWindow.knowledgeModeTabs.textIndexTab",
+          "name": "本地资料索引",
+          "control_type": "TabItem",
+          "enabled": true,
+          "rect": [
+            691,
+            155,
+            1106,
+            205
+          ]
+        },
+        "refreshKnowledgeNotes": {
+          "automation_id": "QGuiApplication.appWindow.refreshKnowledgeNotes",
+          "name": "刷新",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            996,
+            220,
+            1106,
+            270
+          ]
+        },
+        "knowledgeSearchInput": {
+          "automation_id": "QGuiApplication.appWindow.knowledgeSearchInput",
+          "name": "",
+          "control_type": "Edit",
+          "enabled": true,
+          "rect": [
+            298,
+            563,
+            444,
+            613
+          ]
+        },
+        "searchKnowledge": {
+          "automation_id": "QGuiApplication.appWindow.searchKnowledge",
+          "name": "搜索",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            451,
+            563,
+            561,
+            613
+          ]
+        },
+        "newKnowledgeNote": {
+          "automation_id": "QGuiApplication.appWindow.newKnowledgeNote",
+          "name": "新建闪记",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            298,
+            628,
+            410,
+            678
+          ]
+        },
+        "knowledgeTitleInput": {
+          "automation_id": "QGuiApplication.appWindow.knowledgeTitleInput",
+          "name": "",
+          "control_type": "Edit",
+          "enabled": true,
+          "rect": [
+            626,
+            575,
+            1081,
+            625
+          ]
+        },
+        "knowledgeTagsInput": {
+          "automation_id": "QGuiApplication.appWindow.knowledgeTagsInput",
+          "name": "",
+          "control_type": "Edit",
+          "enabled": true,
+          "rect": [
+            626,
+            672,
+            1081,
+            722
+          ]
+        },
+        "knowledgeSourceInput": {
+          "automation_id": "QGuiApplication.appWindow.knowledgeSourceInput",
+          "name": "",
+          "control_type": "Edit",
+          "enabled": true,
+          "rect": [
+            626,
+            770,
+            1081,
+            820
+          ]
+        },
+        "knowledgeBodyInput": {
+          "automation_id": "QGuiApplication.appWindow.knowledgeBodyScroll.knowledgeBodyInput",
+          "name": "",
+          "control_type": "Edit",
+          "enabled": true,
+          "rect": [
+            626,
+            867,
+            1081,
+            1042
+          ]
+        }
+      }
+    },
+    {
+      "feature_id": "skills-apps-tasks-skills",
+      "suffix": "featureAction_skills-apps-tasks-skills",
+      "expected": [
+        "技能目录",
+        "通用技能目录"
+      ],
+      "invoke": {
+        "ok": true,
+        "control": {
+          "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_skills-apps-tasks-skills",
+          "name": "打开页面",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            956,
+            3313,
+            1066,
+            3363
+          ]
+        },
+        "title": "技能目录",
+        "method": "uia_invoke"
+      },
+      "title": "技能目录",
+      "method": "uia_invoke",
+      "ok": true,
+      "page_id": "page-15",
+      "ui_id": "ui-22",
+      "catalog_label": "通用技能目录",
+      "screenshot": {
+        "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\supplement-catalog\\page-page-15-技能目录.png",
+        "sha256": "3b57e4eef2149897d2fe95a909be2fee4a026cb9215dc93a22eaf6bb1ae4f580",
+        "title": "技能目录"
+      },
+      "visible_controls": {
+        "nav_home": {
+          "automation_id": "QGuiApplication.appWindow.nav_home",
+          "name": "工作台",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            135,
+            225,
+            185
+          ]
+        },
+        "nav_workspace": {
+          "automation_id": "QGuiApplication.appWindow.nav_workspace",
+          "name": "工作空间",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            195,
+            225,
+            245
+          ]
+        },
+        "nav_files": {
+          "automation_id": "QGuiApplication.appWindow.nav_files",
+          "name": "文件",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            255,
+            225,
+            305
+          ]
+        },
+        "nav_automation": {
+          "automation_id": "QGuiApplication.appWindow.nav_automation",
+          "name": "自动化",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            315,
+            225,
+            365
+          ]
+        },
+        "nav_personal-skills": {
+          "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+          "name": "资料与技能",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            375,
+            225,
+            425
+          ]
+        },
+        "nav_all": {
+          "automation_id": "QGuiApplication.appWindow.nav_all",
+          "name": "全部工具",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            435,
+            225,
+            485
+          ]
+        },
+        "nav_settings": {
+          "automation_id": "QGuiApplication.appWindow.nav_settings",
+          "name": "设置与状态",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            710,
+            225,
+            760
+          ]
+        },
+        "topSearchButton": {
+          "automation_id": "QGuiApplication.appWindow.topSearchButton",
+          "name": "",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            546,
+            57,
+            933,
+            107
+          ]
+        },
+        "skillsCatalogBackToFeatures": {
+          "automation_id": "QGuiApplication.appWindow.skillsCatalogScroll.skillsCatalogBackToFeatures",
+          "name": "全部功能",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            981,
+            167,
+            1093,
+            217
+          ]
+        },
+        "launch": {
+          "automation_id": "QGuiApplication.appWindow.skillsCatalogScroll.openSkillRoute_workspace.launch",
+          "name": "进入统一调用流程",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            433,
+            1420,
+            620,
+            1470
+          ]
+        },
+        "search": {
+          "automation_id": "QGuiApplication.appWindow.skillsCatalogScroll.openSkillRoute_file.search",
+          "name": "进入统一调用流程",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            433,
+            825,
+            620,
+            875
+          ]
+        },
+        "rename": {
+          "automation_id": "QGuiApplication.appWindow.skillsCatalogScroll.openSkillRoute_file.rename",
+          "name": "调用不可用",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            433,
+            1122,
+            564,
+            1172
+          ]
+        },
+        "open_directory": {
+          "automation_id": "QGuiApplication.appWindow.skillsCatalogScroll.openSkillRoute_filesystem.open_directory",
+          "name": "进入统一调用流程",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            433,
+            1717,
+            620,
+            1767
+          ]
+        },
+        "transform_text": {
+          "automation_id": "QGuiApplication.appWindow.skillsCatalogScroll.openSkillRoute_clipboard.transform_text",
+          "name": "进入统一调用流程",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            433,
+            2015,
+            620,
+            2065
+          ]
+        },
+        "rules": {
+          "automation_id": "QGuiApplication.appWindow.skillsCatalogScroll.openSkillRoute_automation.rules",
+          "name": "进入统一调用流程",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            433,
+            2312,
+            620,
+            2362
+          ]
+        },
+        "engine": {
+          "automation_id": "QGuiApplication.appWindow.skillsCatalogScroll.openSkillRoute_workflow.engine",
+          "name": "进入统一调用流程",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            433,
+            2610,
+            620,
+            2660
+          ]
+        },
+        "switch": {
+          "automation_id": "QGuiApplication.appWindow.skillsCatalogScroll.openSkillRoute_desktop.window.switch",
+          "name": "进入统一调用流程",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            433,
+            2907,
+            620,
+            2957
+          ]
+        }
+      }
+    },
+    {
+      "feature_id": "workflow",
+      "suffix": "featureAction_workflow",
+      "expected": [
+        "工作流",
+        "工作流中心"
+      ],
+      "invoke": {
+        "ok": true,
+        "control": {
+          "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_workflow",
+          "name": "打开页面",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            956,
+            4975,
+            1066,
+            5025
+          ]
+        },
+        "title": "工作流",
+        "method": "uia_invoke"
+      },
+      "title": "工作流",
+      "method": "uia_invoke",
+      "ok": true,
+      "page_id": "page-20",
+      "ui_id": "ui-34",
+      "catalog_label": "工作流中心",
+      "screenshot": {
+        "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\supplement-catalog\\page-page-20-工作流.png",
+        "sha256": "113f1736786797c76f3c3fbba8ddd0853324d5718cd28479654bfe47f747df63",
+        "title": "工作流"
+      },
+      "visible_controls": {
+        "nav_home": {
+          "automation_id": "QGuiApplication.appWindow.nav_home",
+          "name": "工作台",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            135,
+            225,
+            185
+          ]
+        },
+        "nav_workspace": {
+          "automation_id": "QGuiApplication.appWindow.nav_workspace",
+          "name": "工作空间",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            195,
+            225,
+            245
+          ]
+        },
+        "nav_files": {
+          "automation_id": "QGuiApplication.appWindow.nav_files",
+          "name": "文件",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            255,
+            225,
+            305
+          ]
+        },
+        "nav_automation": {
+          "automation_id": "QGuiApplication.appWindow.nav_automation",
+          "name": "自动化",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            315,
+            225,
+            365
+          ]
+        },
+        "nav_personal-skills": {
+          "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+          "name": "资料与技能",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            375,
+            225,
+            425
+          ]
+        },
+        "nav_all": {
+          "automation_id": "QGuiApplication.appWindow.nav_all",
+          "name": "全部工具",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            435,
+            225,
+            485
+          ]
+        },
+        "nav_settings": {
+          "automation_id": "QGuiApplication.appWindow.nav_settings",
+          "name": "设置与状态",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            710,
+            225,
+            760
+          ]
+        },
+        "topSearchButton": {
+          "automation_id": "QGuiApplication.appWindow.topSearchButton",
+          "name": "",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            546,
+            57,
+            933,
+            107
+          ]
+        },
+        "workflowBackToFeatures": {
+          "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowBackToFeatures",
+          "name": "全部功能",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            981,
+            167,
+            1093,
+            217
+          ]
+        },
+        "workflowTab_workflows": {
+          "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowTab_workflows",
+          "name": "配置列表",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            311,
+            402,
+            423,
+            452
+          ]
+        },
+        "workflowTab_editor": {
+          "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowTab_editor",
+          "name": "编辑配置",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            432,
+            402,
+            544,
+            452
+          ]
+        },
+        "workflowTab_preview": {
+          "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowTab_preview",
+          "name": "保存预览",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            553,
+            402,
+            665,
+            452
+          ]
+        },
+        "workflowSearch": {
+          "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowSearch",
+          "name": "",
+          "control_type": "Edit",
+          "enabled": true,
+          "rect": [
+            311,
+            595,
+            864,
+            645
+          ]
+        }
+      }
+    },
+    {
+      "feature_id": "coordination",
+      "suffix": "featureAction_coordination",
+      "expected": [
+        "协调与洞察",
+        "任务协调"
+      ],
+      "invoke": {
+        "ok": true,
+        "control": {
+          "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_5.featureAction_coordination",
+          "name": "打开页面",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            956,
+            5457,
+            1066,
+            5507
+          ]
+        },
+        "title": "协调与洞察",
+        "method": "uia_invoke"
+      },
+      "title": "协调与洞察",
+      "method": "uia_invoke",
+      "ok": true,
+      "page_id": "page-22",
+      "ui_id": "ui-37",
+      "catalog_label": "任务协调",
+      "screenshot": {
+        "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\supplement-catalog\\page-page-22-协调与洞察.png",
+        "sha256": "5c7177275dbdf5666a2970e4fe7be0ce0a40d23d557792b17e170cc671273562",
+        "title": "协调与洞察"
+      },
+      "visible_controls": {
+        "nav_home": {
+          "automation_id": "QGuiApplication.appWindow.nav_home",
+          "name": "工作台",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            135,
+            225,
+            185
+          ]
+        },
+        "nav_workspace": {
+          "automation_id": "QGuiApplication.appWindow.nav_workspace",
+          "name": "工作空间",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            195,
+            225,
+            245
+          ]
+        },
+        "nav_files": {
+          "automation_id": "QGuiApplication.appWindow.nav_files",
+          "name": "文件",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            255,
+            225,
+            305
+          ]
+        },
+        "nav_automation": {
+          "automation_id": "QGuiApplication.appWindow.nav_automation",
+          "name": "自动化",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            315,
+            225,
+            365
+          ]
+        },
+        "nav_personal-skills": {
+          "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+          "name": "资料与技能",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            375,
+            225,
+            425
+          ]
+        },
+        "nav_all": {
+          "automation_id": "QGuiApplication.appWindow.nav_all",
+          "name": "全部工具",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            435,
+            225,
+            485
+          ]
+        },
+        "nav_settings": {
+          "automation_id": "QGuiApplication.appWindow.nav_settings",
+          "name": "设置与状态",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            28,
+            710,
+            225,
+            760
+          ]
+        },
+        "topSearchButton": {
+          "automation_id": "QGuiApplication.appWindow.topSearchButton",
+          "name": "",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            546,
+            57,
+            933,
+            107
+          ]
+        },
+        "coordinationBackToFeatures": {
+          "automation_id": "QGuiApplication.appWindow.coordinationPageScroll.coordinationBackToFeatures",
+          "name": "全部功能",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            981,
+            167,
+            1093,
+            217
+          ]
+        },
+        "coordinationTab_tasks": {
+          "automation_id": "QGuiApplication.appWindow.coordinationPageScroll.coordinationTab_tasks",
+          "name": "待处理事项",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": [
+            311,
+            437,
+            442,
+            487
+          ]
+        },
+        "coordinationTab_queue": {
+          "automation_id": "QGuiApplication.appWindow.coordinationPageScroll.coordinationTab_queue",
+          "name": "协调队列",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": [
+            451,
+            437,
+            563,
+            487
+          ]
+        },
+        "coordinationTab_task-history": {
+          "automation_id": "QGuiApplication.appWindow.coordinationPageScroll.coordinationTab_task-history",
+          "name": "任务历史",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": [
+            572,
+            437,
+            684,
+            487
+          ]
+        },
+        "coordinationTab_insights": {
+          "automation_id": "QGuiApplication.appWindow.coordinationPageScroll.coordinationTab_insights",
+          "name": "本地洞察",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": [
+            693,
+            437,
+            805,
+            487
+          ]
+        },
+        "coordinationTab_proactive": {
+          "automation_id": "QGuiApplication.appWindow.coordinationPageScroll.coordinationTab_proactive",
+          "name": "主动协调",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": [
+            815,
+            437,
+            927,
+            487
+          ]
+        },
+        "coordinationTab_scenarios": {
+          "automation_id": "QGuiApplication.appWindow.coordinationPageScroll.coordinationTab_scenarios",
+          "name": "情境卡",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": [
+            936,
+            437,
+            1046,
+            487
+          ]
+        },
+        "coordinationTab_scenario-editor": {
+          "automation_id": "QGuiApplication.appWindow.coordinationPageScroll.coordinationTab_scenario-editor",
+          "name": "编辑情境卡",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": [
+            311,
+            496,
+            442,
+            546
+          ]
+        }
+      }
+    }
+  ],
+  "palette_probes": [
+    {
+      "query": "常用入口",
+      "title": "工作台",
+      "method": "real_keyboard",
+      "palette_controls": [
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.closeCommandPalette",
+          "name": "关闭",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            911,
+            112,
+            1021,
+            162
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandSearchInput",
+          "name": "常用入口",
+          "control_type": "Edit",
+          "enabled": true,
+          "rect": [
+            121,
+            177,
+            1021,
+            227
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResultSummary",
+          "name": "找到 2 项；尚未选择，Enter 不会自动选择第一项。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": [
+            121,
+            242,
+            1021,
+            259
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_0",
+          "name": "",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            121,
+            275,
+            1021,
+            387
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_1",
+          "name": "",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            121,
+            396,
+            1021,
+            508
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandPaletteModeNotice",
+          "name": "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": [
+            121,
+            758,
+            1021,
+            774
+          ]
+        }
+      ],
+      "result_count": 2,
+      "first_search": {
+        "ok": true,
+        "sequence": "^k",
+        "title": "工作台",
+        "method": "real_keyboard",
+        "query": "常用入口",
+        "palette_controls": [
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.closeCommandPalette",
+            "name": "关闭",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              911,
+              112,
+              1021,
+              162
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandSearchInput",
+            "name": "常用入口",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              121,
+              177,
+              1021,
+              227
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResultSummary",
+            "name": "找到 2 项；尚未选择，Enter 不会自动选择第一项。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              121,
+              242,
+              1021,
+              259
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_0",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              121,
+              275,
+              1021,
+              387
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_1",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              121,
+              396,
+              1021,
+              508
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandPaletteModeNotice",
+            "name": "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              121,
+              758,
+              1021,
+              774
+            ]
+          }
+        ]
+      },
+      "title_after_esc": "工作台"
+    },
+    {
+      "query": "剪贴板文本",
+      "title": "工作台",
+      "method": "real_keyboard",
+      "palette_controls": [
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.closeCommandPalette",
+          "name": "关闭",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            911,
+            112,
+            1021,
+            162
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandSearchInput",
+          "name": "剪贴板文本",
+          "control_type": "Edit",
+          "enabled": true,
+          "rect": [
+            121,
+            177,
+            1021,
+            227
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResultSummary",
+          "name": "找到 2 项；尚未选择，Enter 不会自动选择第一项。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": [
+            121,
+            242,
+            1021,
+            259
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_0",
+          "name": "",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            121,
+            275,
+            1021,
+            387
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_1",
+          "name": "",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            121,
+            396,
+            1021,
+            508
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandPaletteModeNotice",
+          "name": "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": [
+            121,
+            758,
+            1021,
+            774
+          ]
+        }
+      ],
+      "result_count": 2,
+      "first_search": {
+        "ok": true,
+        "sequence": "^k",
+        "title": "工作台",
+        "method": "real_keyboard",
+        "query": "剪贴板文本",
+        "palette_controls": [
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.closeCommandPalette",
+            "name": "关闭",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              911,
+              112,
+              1021,
+              162
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandSearchInput",
+            "name": "剪贴板文本",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              121,
+              177,
+              1021,
+              227
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResultSummary",
+            "name": "找到 2 项；尚未选择，Enter 不会自动选择第一项。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              121,
+              242,
+              1021,
+              259
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_0",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              121,
+              275,
+              1021,
+              387
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_1",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              121,
+              396,
+              1021,
+              508
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandPaletteModeNotice",
+            "name": "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              121,
+              758,
+              1021,
+              774
+            ]
+          }
+        ]
+      },
+      "title_after_esc": "工作台"
+    },
+    {
+      "query": "运行窗口",
+      "title": "工作台",
+      "method": "real_keyboard",
+      "palette_controls": [
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.closeCommandPalette",
+          "name": "关闭",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            911,
+            112,
+            1021,
+            162
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandSearchInput",
+          "name": "运行窗口",
+          "control_type": "Edit",
+          "enabled": true,
+          "rect": [
+            121,
+            177,
+            1021,
+            227
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResultSummary",
+          "name": "找到 2 项；尚未选择，Enter 不会自动选择第一项。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": [
+            121,
+            242,
+            1021,
+            259
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_0",
+          "name": "",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            121,
+            275,
+            1021,
+            387
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_1",
+          "name": "",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            121,
+            396,
+            1021,
+            508
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandPaletteModeNotice",
+          "name": "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": [
+            121,
+            758,
+            1021,
+            774
+          ]
+        }
+      ],
+      "result_count": 2,
+      "first_search": {
+        "ok": true,
+        "sequence": "^k",
+        "title": "工作台",
+        "method": "real_keyboard",
+        "query": "运行窗口",
+        "palette_controls": [
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.closeCommandPalette",
+            "name": "关闭",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              911,
+              112,
+              1021,
+              162
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandSearchInput",
+            "name": "运行窗口",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              121,
+              177,
+              1021,
+              227
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResultSummary",
+            "name": "找到 2 项；尚未选择，Enter 不会自动选择第一项。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              121,
+              242,
+              1021,
+              259
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_0",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              121,
+              275,
+              1021,
+              387
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_1",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              121,
+              396,
+              1021,
+              508
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandPaletteModeNotice",
+            "name": "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              121,
+              758,
+              1021,
+              774
+            ]
+          }
+        ]
+      },
+      "title_after_esc": "工作台"
+    },
+    {
+      "query": "workspace-favorites",
+      "title": "工作台",
+      "method": "real_keyboard",
+      "palette_controls": [
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.closeCommandPalette",
+          "name": "关闭",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            911,
+            112,
+            1021,
+            162
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandSearchInput",
+          "name": "workspace--avorites",
+          "control_type": "Edit",
+          "enabled": true,
+          "rect": [
+            121,
+            177,
+            1021,
+            227
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResultSummary",
+          "name": "没有匹配的已审核命令或工作空间。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": [
+            121,
+            242,
+            1021,
+            259
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandPaletteModeNotice",
+          "name": "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": [
+            121,
+            758,
+            1021,
+            774
+          ]
+        }
+      ],
+      "result_count": 0,
+      "first_search": {
+        "ok": true,
+        "sequence": "^k",
+        "title": "工作台",
+        "method": "real_keyboard",
+        "query": "workspace-favorites",
+        "palette_controls": [
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.closeCommandPalette",
+            "name": "关闭",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              911,
+              112,
+              1021,
+              162
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandSearchInput",
+            "name": "workspace--avorites",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              121,
+              177,
+              1021,
+              227
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResultSummary",
+            "name": "没有匹配的已审核命令或工作空间。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              121,
+              242,
+              1021,
+              259
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandPaletteModeNotice",
+            "name": "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              121,
+              758,
+              1021,
+              774
+            ]
+          }
+        ]
+      },
+      "title_after_esc": "工作台"
+    },
+    {
+      "query": "clipboard",
+      "title": "工作台",
+      "method": "real_keyboard",
+      "palette_controls": [
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.closeCommandPalette",
+          "name": "关闭",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            911,
+            112,
+            1021,
+            162
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandSearchInput",
+          "name": "clipboard",
+          "control_type": "Edit",
+          "enabled": true,
+          "rect": [
+            121,
+            177,
+            1021,
+            227
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResultSummary",
+          "name": "找到 3 项；尚未选择，Enter 不会自动选择第一项。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": [
+            121,
+            242,
+            1021,
+            259
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_0",
+          "name": "",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            121,
+            275,
+            1021,
+            387
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_1",
+          "name": "",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            121,
+            396,
+            1021,
+            508
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_2",
+          "name": "",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            121,
+            517,
+            1021,
+            629
+          ]
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandPaletteModeNotice",
+          "name": "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": [
+            121,
+            758,
+            1021,
+            774
+          ]
+        }
+      ],
+      "result_count": 3,
+      "first_search": {
+        "ok": true,
+        "sequence": "^k",
+        "title": "工作台",
+        "method": "real_keyboard",
+        "query": "clipboard",
+        "palette_controls": [
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.closeCommandPalette",
+            "name": "关闭",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              911,
+              112,
+              1021,
+              162
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandSearchInput",
+            "name": "clipboard",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              121,
+              177,
+              1021,
+              227
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResultSummary",
+            "name": "找到 3 项；尚未选择，Enter 不会自动选择第一项。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              121,
+              242,
+              1021,
+              259
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_0",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              121,
+              275,
+              1021,
+              387
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_1",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              121,
+              396,
+              1021,
+              508
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_2",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              121,
+              517,
+              1021,
+              629
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandPaletteModeNotice",
+            "name": "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              121,
+              758,
+              1021,
+              774
+            ]
+          }
+        ]
+      },
+      "title_after_esc": "工作台"
+    }
+  ],
+  "palette_probe_screenshot_note": "probes close the palette with Esc after listing results",
+  "pockets": {
+    "go_home": true,
+    "pockets": {
+      "homePocketWork": {
+        "ok": false,
+        "error": "(-2147220991, '事件无法调用任何订户', (None, None, None, 0, None))",
+        "coords": [
+          589,
+          708
+        ],
+        "method": "real_mouse",
+        "expected": "工作空间",
+        "title_ok": false,
+        "uia_fallback": {
+          "ok": false,
+          "error": "not found",
+          "suffix": "homePocketWork",
+          "method": "uia_invoke",
+          "note": "not counted as real_mouse"
+        },
+        "title_ok_uia": false,
+        "screenshot": {
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\supplement-catalog\\pocket-homePocketWork.png",
+          "sha256": "d343c2775e81f77f7d7e935e03ab5e434cf232b6ad6c9307eb7adc2194f540a5"
+        }
+      },
+      "homePocketKnowledge": {
+        "ok": false,
+        "error": "(-2147220991, '事件无法调用任何订户', (None, None, None, 0, None))",
+        "coords": [
+          397,
+          788
+        ],
+        "method": "real_mouse",
+        "expected": "私人资料",
+        "title_ok": false,
+        "uia_fallback": {
+          "ok": false,
+          "error": "not found",
+          "suffix": "homePocketKnowledge",
+          "method": "uia_invoke",
+          "note": "not counted as real_mouse"
+        },
+        "title_ok_uia": false,
+        "screenshot": {
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\supplement-catalog\\pocket-homePocketKnowledge.png",
+          "sha256": "82eecb7f67fb7360164597882ac1cdebfb6deae30e83a461711960a67f1891ac"
+        }
+      },
+      "homePocketAutomation": {
+        "ok": false,
+        "error": "(-2147220991, '事件无法调用任何订户', (None, None, None, 0, None))",
+        "coords": [
+          782,
+          788
+        ],
+        "method": "real_mouse",
+        "expected": "自动化",
+        "title_ok": false,
+        "uia_fallback": {
+          "ok": false,
+          "error": "not found",
+          "suffix": "homePocketAutomation",
+          "method": "uia_invoke",
+          "note": "not counted as real_mouse"
+        },
+        "title_ok_uia": false,
+        "screenshot": {
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\supplement-catalog\\pocket-homePocketAutomation.png",
+          "sha256": "c17881e3d0e595af3e876ec7947ae1725b97287b9e22dffaacfc1f33aa632ed9"
+        }
+      },
+      "homePocketTools": {
+        "ok": false,
+        "error": "(-2147220991, '事件无法调用任何订户', (None, None, None, 0, None))",
+        "coords": [
+          589,
+          508
+        ],
+        "method": "real_mouse",
+        "expected": "全部工具",
+        "title_ok": false,
+        "uia_fallback": {
+          "ok": false,
+          "error": "not found",
+          "suffix": "homePocketTools",
+          "method": "uia_invoke",
+          "note": "not counted as real_mouse"
+        },
+        "title_ok_uia": false,
+        "screenshot": {
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\supplement-catalog\\pocket-homePocketTools.png",
+          "sha256": "b9a8c28c75a1f07937fe6926aaf0d7fa467fc17a97b9b63ae4cc0b4acf9446f2"
+        }
+      }
+    },
+    "homePocketTools_fold": {
+      "control_rect": [
+        498,
+        833,
+        680,
+        903
+      ],
+      "window_rect": [
+        0,
+        0,
+        1143,
+        860
+      ],
+      "window_bottom": 860,
+      "intersects_or_below_bottom": true,
+      "center_y": 868
+    }
+  },
+  "close": {
+    "at": "2026-11-30 11:49:51",
+    "hwnd": 1312720,
+    "wm_close": true,
+    "child": {
+      "pid": 21160,
+      "handle": 1336,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "launcher": {
+      "pid": 1104,
+      "handle": 1336,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "temp_files": [],
+    "temp_released": true
+  }
+}

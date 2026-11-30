@@ -1,0 +1,31 @@
+qt.qml.context: file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/components/ZDButton.qml:24:5 Parameter "event" is not declared. Injection of parameters into signal handlers is deprecated. Use JavaScript functions with formal parameters instead.
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AutomationPage.qml:814:33: Unable to assign [undefined] to bool
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AutomationPage.qml:823:33: Unable to assign [undefined] to bool
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:818: ReferenceError: capturedKind is not defined
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:828: ReferenceError: capturedKind is not defined
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:838: ReferenceError: capturedKind is not defined
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:846: ReferenceError: capturedKind is not defined
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:852: ReferenceError: capturedKind is not defined
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:860: ReferenceError: capturedKind is not defined
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:868: ReferenceError: capturedKind is not defined
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:876: ReferenceError: capturedKind is not defined
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:904: ReferenceError: capturedKind is not defined
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AutomationPage.qml:814:33: Unable to assign [undefined] to bool
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AutomationPage.qml:823:33: Unable to assign [undefined] to bool
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AutomationPage.qml:814:33: Unable to assign [undefined] to bool
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AutomationPage.qml:823:33: Unable to assign [undefined] to bool
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462: TypeError: Cannot read property 'resultCount' of null
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451: TypeError: Cannot read property 'catalogNotice' of null
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452: TypeError: Cannot read property 'catalogNotice' of null
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443: TypeError: Cannot read property 'status' of null
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418: TypeError: Cannot read property 'enabled' of null
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419: TypeError: Cannot read property 'query' of null
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420: TypeError: Cannot read property 'enabled' of null
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362: TypeError: Cannot read property 'paletteOpen' of null
+file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355: TypeError: Cannot read property 'paletteOpen' of null

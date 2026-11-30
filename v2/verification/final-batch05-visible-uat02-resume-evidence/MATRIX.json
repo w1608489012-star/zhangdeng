@@ -1,0 +1,1221 @@
+{
+  "at": "2026-11-30 11:42:55",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "head_note": "Resume of VISIBLE-UAT02 on official isolated entry; does not overwrite the BLOCKED UAT02 report.",
+  "results": [
+    {
+      "id": "page-1",
+      "name": "本机工作台",
+      "result": "PASS",
+      "method": "static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-A\\01-home-baseline.png",
+      "reason": "",
+      "at": "2026-11-30 11:40:32",
+      "extra": {
+        "title": "工作台",
+        "sha256": "aff7accf30b60da8fcaa36acf27006ad4f3bccff93fc33446cfe205790fcf097"
+      }
+    },
+    {
+      "id": "ui-1",
+      "name": "home",
+      "result": "PASS",
+      "method": "static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-A\\01-home-baseline.png",
+      "reason": "",
+      "at": "2026-11-30 11:40:32",
+      "extra": {
+        "title": "工作台"
+      }
+    },
+    {
+      "id": "page-2",
+      "name": "功能目录与统一导航",
+      "result": "PASS",
+      "method": "mixed: real_mouse + uia_invoke + real_keyboard + static_screenshot",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-A",
+      "reason": "7/7 destinations reached expected title",
+      "at": "2026-11-30 11:40:52",
+      "extra": {
+        "details": [
+          {
+            "ok": true,
+            "coords": [
+              126,
+              220
+            ],
+            "title": "工作空间",
+            "scrolled": false,
+            "control": {
+              "automation_id": "QGuiApplication.appWindow.nav_workspace",
+              "name": "工作空间",
+              "control_type": "Button",
+              "enabled": true,
+              "rect": [
+                28,
+                195,
+                225,
+                245
+              ]
+            },
+            "method": "real_mouse",
+            "expected": "工作空间",
+            "title_ok": true,
+            "screenshot": {
+              "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-A\\nav-nav_workspace.png",
+              "sha256": "5fd405a252d18e66f63815477ec1ab7c4a872971724931092c541ddfeecfe026",
+              "method": "static_screenshot"
+            }
+          },
+          {
+            "ok": true,
+            "control": {
+              "automation_id": "QGuiApplication.appWindow.nav_files",
+              "name": "文件",
+              "control_type": "Button",
+              "enabled": true,
+              "rect": [
+                28,
+                255,
+                225,
+                305
+              ]
+            },
+            "title": "文件",
+            "method": "uia_invoke",
+            "expected": "文件",
+            "title_ok": true,
+            "screenshot": {
+              "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-A\\nav-nav_files.png",
+              "sha256": "7c94fffada8f5cd9d4f7b860c8d35f27739635f793ad76e587b96f35a6647516",
+              "method": "static_screenshot"
+            }
+          },
+          {
+            "ok": true,
+            "sequence": "{ENTER}",
+            "title": "自动化",
+            "method": "real_keyboard",
+            "expected": "自动化",
+            "title_ok": true,
+            "screenshot": {
+              "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-A\\nav-nav_automation.png",
+              "sha256": "e275dc4bf8c285b423b7d6cb4ccb5958ff4db49522562883a3cdc90d7676d346",
+              "method": "static_screenshot"
+            }
+          },
+          {
+            "ok": true,
+            "control": {
+              "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+              "name": "资料与技能",
+              "control_type": "Button",
+              "enabled": true,
+              "rect": [
+                28,
+                375,
+                225,
+                425
+              ]
+            },
+            "title": "个人技能",
+            "method": "uia_invoke",
+            "expected": "个人技能",
+            "title_ok": true,
+            "screenshot": {
+              "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-A\\nav-nav_personal-skills.png",
+              "sha256": "7ff972a1088f84d97494f6b6b06084f524d27e6720c3792509e73431aeffdb09",
+              "method": "static_screenshot"
+            }
+          },
+          {
+            "ok": true,
+            "control": {
+              "automation_id": "QGuiApplication.appWindow.nav_all",
+              "name": "全部工具",
+              "control_type": "Button",
+              "enabled": true,
+              "rect": [
+                28,
+                435,
+                225,
+                485
+              ]
+            },
+            "title": "全部工具",
+            "method": "uia_invoke",
+            "expected": "全部工具",
+            "title_ok": true,
+            "screenshot": {
+              "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-A\\nav-nav_all.png",
+              "sha256": "5cf0f98c2cf7108d1ea44c25722ba8fbd00959568861f966af99d2f0ab92772e",
+              "method": "static_screenshot"
+            }
+          },
+          {
+            "ok": true,
+            "control": {
+              "automation_id": "QGuiApplication.appWindow.nav_settings",
+              "name": "设置与状态",
+              "control_type": "Button",
+              "enabled": true,
+              "rect": [
+                28,
+                710,
+                225,
+                760
+              ]
+            },
+            "title": "设置",
+            "method": "uia_invoke",
+            "expected": "设置",
+            "title_ok": true,
+            "screenshot": {
+              "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-A\\nav-nav_settings.png",
+              "sha256": "f137039fc1876140ddac5b651abb2864e868c9531674b2c8a2d62f49202e797c",
+              "method": "static_screenshot"
+            }
+          },
+          {
+            "ok": true,
+            "control": {
+              "automation_id": "QGuiApplication.appWindow.nav_home",
+              "name": "工作台",
+              "control_type": "Button",
+              "enabled": true,
+              "rect": [
+                28,
+                135,
+                225,
+                185
+              ]
+            },
+            "title": "工作台",
+            "method": "uia_invoke",
+            "expected": "工作台",
+            "title_ok": true,
+            "screenshot": {
+              "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-A\\nav-nav_home.png",
+              "sha256": "850d13b540809e1682b38616b5758275e88a05b5674260bb37f907c71dcbe667",
+              "method": "static_screenshot"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ui-2",
+      "name": "navigation",
+      "result": "PASS",
+      "method": "mixed: real_mouse + uia_invoke + real_keyboard + static_screenshot",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-A",
+      "reason": "7/7",
+      "at": "2026-11-30 11:40:52"
+    },
+    {
+      "id": "n-03",
+      "name": "正式 Ctrl+K 候选点击导航且无执行副作用",
+      "result": "NOT_RUN",
+      "method": "real_keyboard+static_screenshot",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-A\\02-ctrlk-open.png",
+      "reason": "palette opened but no commandResult_* candidate was present to invoke in this isolated-db session",
+      "at": "2026-11-30 11:40:56"
+    },
+    {
+      "id": "page-3",
+      "name": "全局命令面板",
+      "result": "PASS",
+      "method": "real_keyboard+static_screenshot",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-A\\02-ctrlk-open.png",
+      "reason": "open verified; candidate navigation left NOT_RUN",
+      "at": "2026-11-30 11:40:56",
+      "extra": {
+        "open": {
+          "ok": true,
+          "sequence": "^k",
+          "title": "工作台",
+          "method": "real_keyboard",
+          "query": "",
+          "palette_controls": [
+            {
+              "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.closeCommandPalette",
+              "name": "关闭",
+              "control_type": "Button",
+              "enabled": true,
+              "rect": [
+                911,
+                112,
+                1021,
+                162
+              ]
+            },
+            {
+              "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandSearchInput",
+              "name": "",
+              "control_type": "Edit",
+              "enabled": true,
+              "rect": [
+                121,
+                177,
+                1021,
+                227
+              ]
+            },
+            {
+              "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResultSummary",
+              "name": "输入关键词查找；空查询不会列出或扫描文件。",
+              "control_type": "Text",
+              "enabled": true,
+              "rect": [
+                121,
+                242,
+                1021,
+                259
+              ]
+            },
+            {
+              "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandPaletteModeNotice",
+              "name": "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。",
+              "control_type": "Text",
+              "enabled": true,
+              "rect": [
+                121,
+                758,
+                1021,
+                774
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ui-3",
+      "name": "quick-commands",
+      "result": "PASS",
+      "method": "real_keyboard+static_screenshot",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-A\\02-ctrlk-open.png",
+      "reason": "open only",
+      "at": "2026-11-30 11:40:56"
+    },
+    {
+      "id": "page-4",
+      "name": "快捷控制",
+      "result": "PASS",
+      "method": "real_keyboard+static_screenshot",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-A\\04-quick-control.png",
+      "reason": "",
+      "at": "2026-11-30 11:40:58",
+      "extra": {
+        "step": {
+          "ok": true,
+          "sequence": "^+{SPACE}",
+          "title": "快捷控制",
+          "method": "real_keyboard"
+        }
+      }
+    },
+    {
+      "id": "ui-4",
+      "name": "quick-control",
+      "result": "PASS",
+      "method": "real_keyboard+static_screenshot",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-A\\04-quick-control.png",
+      "reason": "",
+      "at": "2026-11-30 11:40:58"
+    },
+    {
+      "id": "page-5",
+      "name": "工作空间与关联对象",
+      "result": "PASS",
+      "method": "uia_invoke+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-B\\page-5-工作空间.png",
+      "reason": "",
+      "at": "2026-11-30 11:41:14",
+      "extra": {
+        "title": "工作空间"
+      }
+    },
+    {
+      "id": "ui-5",
+      "name": "工作空间",
+      "result": "PASS",
+      "method": "uia_invoke+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-B\\page-5-工作空间.png",
+      "reason": "",
+      "at": "2026-11-30 11:41:14"
+    },
+    {
+      "id": "page-7",
+      "name": "收藏与常用入口",
+      "result": "FAIL",
+      "method": "real_keyboard+uia_invoke(retry)+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-B\\page-7-常用入口.png",
+      "reason": "expected title 常用入口, got 工作台",
+      "at": "2026-11-30 11:41:22",
+      "extra": {
+        "title": "工作台"
+      }
+    },
+    {
+      "id": "ui-8",
+      "name": "常用入口",
+      "result": "FAIL",
+      "method": "real_keyboard+uia_invoke(retry)+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-B\\page-7-常用入口.png",
+      "reason": "expected title 常用入口, got 工作台",
+      "at": "2026-11-30 11:41:22"
+    },
+    {
+      "id": "page-6",
+      "name": "剪贴板文本工具",
+      "result": "FAIL",
+      "method": "real_keyboard+uia_invoke(retry)+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-B\\page-6-剪贴板文本.png",
+      "reason": "expected title 剪贴板文本, got 工作台",
+      "at": "2026-11-30 11:41:30",
+      "extra": {
+        "title": "工作台"
+      }
+    },
+    {
+      "id": "ui-6",
+      "name": "剪贴板文本",
+      "result": "FAIL",
+      "method": "real_keyboard+uia_invoke(retry)+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-B\\page-6-剪贴板文本.png",
+      "reason": "expected title 剪贴板文本, got 工作台",
+      "at": "2026-11-30 11:41:30"
+    },
+    {
+      "id": "page-8",
+      "name": "文件工具与任务详情",
+      "result": "PASS",
+      "method": "uia_invoke+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-B\\page-8-文件.png",
+      "reason": "",
+      "at": "2026-11-30 11:41:32",
+      "extra": {
+        "title": "文件"
+      }
+    },
+    {
+      "id": "ui-12",
+      "name": "文件",
+      "result": "PASS",
+      "method": "uia_invoke+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-B\\page-8-文件.png",
+      "reason": "",
+      "at": "2026-11-30 11:41:32"
+    },
+    {
+      "id": "page-9",
+      "name": "设备档案与实时状态",
+      "result": "FAIL",
+      "method": "real_keyboard+uia_invoke(retry)+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-C\\page-9-设备.png",
+      "reason": "expected title 设备, got 工作台",
+      "at": "2026-11-30 11:41:40",
+      "extra": {
+        "title": "工作台"
+      }
+    },
+    {
+      "id": "ui-13",
+      "name": "设备",
+      "result": "FAIL",
+      "method": "real_keyboard+uia_invoke(retry)+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-C\\page-9-设备.png",
+      "reason": "expected title 设备, got 工作台",
+      "at": "2026-11-30 11:41:40"
+    },
+    {
+      "id": "page-14",
+      "name": "应用登记与任务/权限记录入口",
+      "result": "FAIL",
+      "method": "real_keyboard+uia_invoke(retry)+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-C\\page-14-应用与权限.png",
+      "reason": "expected title 应用与权限, got 工作台",
+      "at": "2026-11-30 11:41:48",
+      "extra": {
+        "title": "工作台"
+      }
+    },
+    {
+      "id": "ui-21",
+      "name": "应用与权限",
+      "result": "FAIL",
+      "method": "real_keyboard+uia_invoke(retry)+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-C\\page-14-应用与权限.png",
+      "reason": "expected title 应用与权限, got 工作台",
+      "at": "2026-11-30 11:41:48"
+    },
+    {
+      "id": "page-13",
+      "name": "运行窗口管理",
+      "result": "FAIL",
+      "method": "real_keyboard+uia_invoke(retry)+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-C\\page-13-运行窗口.png",
+      "reason": "expected title 运行窗口, got 工作台",
+      "at": "2026-11-30 11:41:56",
+      "extra": {
+        "title": "工作台"
+      }
+    },
+    {
+      "id": "ui-18",
+      "name": "运行窗口",
+      "result": "FAIL",
+      "method": "real_keyboard+uia_invoke(retry)+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-C\\page-13-运行窗口.png",
+      "reason": "expected title 运行窗口, got 工作台",
+      "at": "2026-11-30 11:41:56"
+    },
+    {
+      "id": "page-16",
+      "name": "私人闪记与资料库",
+      "result": "FAIL",
+      "method": "real_keyboard+uia_invoke(retry)+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-D\\page-16-私人资料.png",
+      "reason": "expected title 私人资料, got 工作台",
+      "at": "2026-11-30 11:42:03",
+      "extra": {
+        "title": "工作台"
+      }
+    },
+    {
+      "id": "ui-24",
+      "name": "私人资料",
+      "result": "FAIL",
+      "method": "real_keyboard+uia_invoke(retry)+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-D\\page-16-私人资料.png",
+      "reason": "expected title 私人资料, got 工作台",
+      "at": "2026-11-30 11:42:03"
+    },
+    {
+      "id": "page-15",
+      "name": "通用技能目录",
+      "result": "FAIL",
+      "method": "real_keyboard+uia_invoke(retry)+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-D\\page-15-技能目录.png",
+      "reason": "expected title 技能目录, got 工作台",
+      "at": "2026-11-30 11:42:11",
+      "extra": {
+        "title": "工作台"
+      }
+    },
+    {
+      "id": "ui-22",
+      "name": "技能目录",
+      "result": "FAIL",
+      "method": "real_keyboard+uia_invoke(retry)+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-D\\page-15-技能目录.png",
+      "reason": "expected title 技能目录, got 工作台",
+      "at": "2026-11-30 11:42:11"
+    },
+    {
+      "id": "page-18",
+      "name": "个人技能、编辑和调用预览",
+      "result": "PASS",
+      "method": "uia_invoke+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-D\\page-18-个人技能.png",
+      "reason": "",
+      "at": "2026-11-30 11:42:13",
+      "extra": {
+        "title": "个人技能"
+      }
+    },
+    {
+      "id": "ui-28",
+      "name": "个人技能",
+      "result": "PASS",
+      "method": "uia_invoke+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-D\\page-18-个人技能.png",
+      "reason": "",
+      "at": "2026-11-30 11:42:13"
+    },
+    {
+      "id": "page-19",
+      "name": "自动化规则、编辑、活动、运行及计划",
+      "result": "PASS",
+      "method": "uia_invoke+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-E\\page-19-自动化.png",
+      "reason": "",
+      "at": "2026-11-30 11:42:16",
+      "extra": {
+        "title": "自动化"
+      }
+    },
+    {
+      "id": "ui-30",
+      "name": "自动化",
+      "result": "PASS",
+      "method": "uia_invoke+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-E\\page-19-自动化.png",
+      "reason": "",
+      "at": "2026-11-30 11:42:16"
+    },
+    {
+      "id": "page-20",
+      "name": "工作流中心",
+      "result": "FAIL",
+      "method": "real_keyboard+uia_invoke(retry)+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-E\\page-20-工作流.png",
+      "reason": "expected title 工作流, got 工作台",
+      "at": "2026-11-30 11:42:24",
+      "extra": {
+        "title": "工作台"
+      }
+    },
+    {
+      "id": "ui-34",
+      "name": "工作流",
+      "result": "FAIL",
+      "method": "real_keyboard+uia_invoke(retry)+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-E\\page-20-工作流.png",
+      "reason": "expected title 工作流, got 工作台",
+      "at": "2026-11-30 11:42:24"
+    },
+    {
+      "id": "page-22",
+      "name": "任务协调",
+      "result": "FAIL",
+      "method": "real_keyboard+uia_invoke(retry)+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-F\\page-22-协调与洞察.png",
+      "reason": "expected title 协调与洞察, got 工作台",
+      "at": "2026-11-30 11:42:32",
+      "extra": {
+        "title": "工作台"
+      }
+    },
+    {
+      "id": "ui-37",
+      "name": "协调与洞察",
+      "result": "FAIL",
+      "method": "real_keyboard+uia_invoke(retry)+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-F\\page-22-协调与洞察.png",
+      "reason": "expected title 协调与洞察, got 工作台",
+      "at": "2026-11-30 11:42:32"
+    },
+    {
+      "id": "page-26",
+      "name": "设置与应用内快捷键",
+      "result": "PASS",
+      "method": "uia_invoke+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-F\\page-26-设置.png",
+      "reason": "",
+      "at": "2026-11-30 11:42:34",
+      "extra": {
+        "title": "设置"
+      }
+    },
+    {
+      "id": "ui-42",
+      "name": "设置",
+      "result": "PASS",
+      "method": "uia_invoke+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-F\\page-26-设置.png",
+      "reason": "",
+      "at": "2026-11-30 11:42:34"
+    },
+    {
+      "id": "n-02",
+      "name": "星夜输入框占位语义颜色",
+      "result": "NOT_RUN",
+      "method": "uia_invoke(themeDarkButton)+static_screenshot",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-F\\settings-dark.png",
+      "reason": "dark theme was switched and a screenshot was taken; placeholder semantic color cannot be objectively scored from UIA Name alone and is left for owner spot-check rather than a false PASS",
+      "at": "2026-11-30 11:42:40"
+    },
+    {
+      "id": "n-06",
+      "name": "紧凑控件高度统一",
+      "result": "NOT_RUN",
+      "method": "uia_invoke(densityCompactButton)+static_screenshot",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-F\\settings-dark-compact.png",
+      "reason": "compact density switched and screenshot taken; pixel-height uniformity is visual and is not auto-PASS'd from UIA",
+      "at": "2026-11-30 11:42:43"
+    },
+    {
+      "id": "ui-43",
+      "name": "settings-shortcut-editor",
+      "result": "PASS",
+      "method": "uia_invoke+static_screenshot+business_state",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-F\\settings-shortcuts.png",
+      "reason": "",
+      "at": "2026-11-30 11:42:48",
+      "extra": {
+        "invoke": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.settingsShortcuts",
+            "name": "快捷键编辑",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              300,
+              507,
+              485,
+              554
+            ]
+          },
+          "title": "设置",
+          "method": "uia_invoke"
+        }
+      }
+    },
+    {
+      "id": "n-01",
+      "name": "原创矢量图标替换勾号",
+      "result": "NOT_RUN",
+      "method": "static_screenshot",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-A\\n01-home-icons.png",
+      "reason": "home/sidebar screenshot captured for owner/visual review; this runner does not do computer-vision icon classification, so it is not auto-PASS",
+      "at": "2026-11-30 11:42:50"
+    },
+    {
+      "id": "n-04",
+      "name": "自定义弹窗标题栏",
+      "result": "NOT_RUN",
+      "method": "uia_invoke+static_screenshot",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-F\\n04-restore-settings-dialog.png",
+      "reason": "a restore-settings dialog was opened and screenshotted; custom title-bar styling is visual and not auto-PASS'd. Dialog will be cancelled.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "n-05",
+      "name": "按钮、四次元口袋、卡片和目标列对齐",
+      "result": "NOT_RUN",
+      "method": "static_screenshot",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-A",
+      "reason": "home and pocket screenshots archived; alignment is visual and not auto-PASS'd",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "n-07",
+      "name": "正式中文路由标签及页面接入",
+      "result": "PASS",
+      "method": "business_state+static_screenshot",
+      "evidence": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence",
+      "reason": "9 page items reached with expected Chinese titles in this official isolated session",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "page-10",
+      "name": "设备历史趋势",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Requires DeviceTrendsPanel inside device page; not separately opened in isolated-db without device lab. Left for owner or a later lab session.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-14",
+      "name": "device-trends",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Requires DeviceTrendsPanel inside device page; not separately opened in isolated-db without device lab. Left for owner or a later lab session.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "page-11",
+      "name": "本地自检与报告",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Device self-check panel not opened; official isolated-db has no device lab.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-15",
+      "name": "diagnostics",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Device self-check panel not opened; official isolated-db has no device lab.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "page-12",
+      "name": "健康记录与问题确认",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Health panels not opened; no device lab.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-16",
+      "name": "health-question-confirmation",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Health panels not opened; no device lab.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-17",
+      "name": "健康记录",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Health records surface not opened; no device lab.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-17",
+      "name": "health-records",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Health records surface not opened; no device lab.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-7",
+      "name": "添加常用入口",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Add-favorite dialog not opened (would be a write to session favorites; left NOT_RUN rather than expanding business actions).",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-7",
+      "name": "workspace-favorite-add",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Add-favorite dialog not opened (would be a write to session favorites; left NOT_RUN rather than expanding business actions).",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-9",
+      "name": "工作空间启动前计划",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Launch-plan preview not opened; no workspace execution lab in this official isolated-db run.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-9",
+      "name": "workspace-launch-preview",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Launch-plan preview not opened; no workspace execution lab in this official isolated-db run.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-10",
+      "name": "重命名预览",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "File rename preview not opened; no file lab and no real files were touched.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-10",
+      "name": "file-rename-preview",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "File rename preview not opened; no file lab and no real files were touched.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-11",
+      "name": "文件任务详情",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "File task details not opened; no file lab.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-11",
+      "name": "file-task-details",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "File task details not opened; no file lab.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-19",
+      "name": "工作空间运行视图",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Workspace runtime view not separately exercised.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-19",
+      "name": "running-windows-workspaces",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Workspace runtime view not separately exercised.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-20",
+      "name": "技能、应用与任务中心",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Hub surface may appear inside 全部工具/apps; not scored as a distinct opened hub beyond page-14/15.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-20",
+      "name": "skills-apps-tasks",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Hub surface may appear inside 全部工具/apps; not scored as a distinct opened hub beyond page-14/15.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-23",
+      "name": "任务与权限记录中心",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Task/permission records center not separately opened.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-23",
+      "name": "skills-apps-tasks-tasks",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Task/permission records center not separately opened.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "page-17",
+      "name": "私人资料索引",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Index tab not separately confirmed in this run.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-25",
+      "name": "personal-knowledge-index",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Index tab not separately confirmed in this run.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-26",
+      "name": "个人技能卡编辑器",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Editor dialog not opened.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-26",
+      "name": "personal-skill-editor",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Editor dialog not opened.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-27",
+      "name": "个人技能调用预览",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Invocation preview not opened; no unauthorized execution.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-27",
+      "name": "personal-skill-invocation-preview",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Invocation preview not opened; no unauthorized execution.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-29",
+      "name": "自动化规则编辑器",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Rule editor dialog not opened.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-29",
+      "name": "automation-rule-editor",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Rule editor dialog not opened.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-31",
+      "name": "自动化活动记录",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Activity tab/surface not separately confirmed.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-31",
+      "name": "automation-rules-activity",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Activity tab/surface not separately confirmed.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-32",
+      "name": "自动化运行记录",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Run-history surface not separately confirmed; no rule was executed.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-32",
+      "name": "automation-rules-runs",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Run-history surface not separately confirmed; no rule was executed.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-33",
+      "name": "规则触发的工作空间计划",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "No rule-triggered workspace plan was started.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-33",
+      "name": "automation-workspace-plan",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "No rule-triggered workspace plan was started.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "page-21",
+      "name": "工作流编辑与审批预览",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Approval preview not opened; no workflow was executed.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-35",
+      "name": "workflow-approval-preview",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Approval preview not opened; no workflow was executed.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-36",
+      "name": "工作流编辑器",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Workflow editor not opened.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-36",
+      "name": "workflow-editor",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Workflow editor not opened.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "page-23",
+      "name": "只读洞察",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Insights surface on coordination page not separately confirmed.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-38",
+      "name": "insights",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Insights surface on coordination page not separately confirmed.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "page-24",
+      "name": "主动协调",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Proactive coordination surface not separately confirmed.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-39",
+      "name": "proactive-coordination",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Proactive coordination surface not separately confirmed.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "page-25",
+      "name": "情境建议与规则编辑",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Scenario editor not opened.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-40",
+      "name": "scenario-editor",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Scenario editor not opened.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-41",
+      "name": "情境建议目录",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Scenario catalog surface not separately confirmed.",
+      "at": "2026-11-30 11:42:54"
+    },
+    {
+      "id": "ui-41",
+      "name": "scenarios",
+      "result": "NOT_RUN",
+      "method": "none",
+      "evidence": "",
+      "reason": "Scenario catalog surface not separately confirmed.",
+      "at": "2026-11-30 11:42:54"
+    }
+  ],
+  "counts": {
+    "PASS": 20,
+    "FAIL": 18,
+    "NOT_RUN": 54,
+    "BLOCKED": 0,
+    "other": 0
+  },
+  "close": {
+    "at": "2026-11-30 11:42:54",
+    "hwnd": 264140,
+    "wm_close": true,
+    "child": {
+      "pid": 26340,
+      "handle": 1468,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "launcher": {
+      "pid": 20088,
+      "handle": 1468,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "temp_files": [],
+    "temp_released": true
+  },
+  "running": {
+    "at": "2026-11-30 11:40:18",
+    "timezone": "Asia/Shanghai (UTC+8)",
+    "stamp": "20261130T114015",
+    "isolation": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\runtime-20261130T114015",
+    "argv": [
+      "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+      "-u",
+      "-B",
+      "v2\\app\\main.py",
+      "--dev-isolated-db",
+      "--dev-window-size",
+      "900x650"
+    ],
+    "cwd": "D:\\codex\\zhangdeng-final-batch03",
+    "launcher_pid": 20088,
+    "children": [
+      {
+        "pid": 11496,
+        "exe": "conhost.exe"
+      },
+      {
+        "pid": 26340,
+        "exe": "python.exe"
+      }
+    ],
+    "chosen": {
+      "hwnd": 264140,
+      "pid": 26340,
+      "title": "掌灯",
+      "class": "Qt683QWindowIcon",
+      "visible": true,
+      "iconic": false,
+      "rect": [
+        0,
+        0,
+        1143,
+        860
+      ]
+    },
+    "windows": [
+      {
+        "hwnd": 264140,
+        "pid": 26340,
+        "title": "掌灯",
+        "class": "Qt683QWindowIcon",
+        "visible": true,
+        "iconic": false,
+        "rect": [
+          0,
+          0,
+          1143,
+          860
+        ]
+      }
+    ]
+  }
+}

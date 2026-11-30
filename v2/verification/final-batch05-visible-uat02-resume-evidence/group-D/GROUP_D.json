@@ -1,0 +1,274 @@
+{
+  "group": "D",
+  "scope": "私人资料、索引、通用技能、个人技能",
+  "at": "2026-11-30 11:41:56",
+  "steps": [
+    {
+      "page_id": "page-16",
+      "ui_id": "ui-24",
+      "method": "real_keyboard+uia_invoke(retry)",
+      "palette": {
+        "ok": true,
+        "sequence": "^k",
+        "title": "工作台",
+        "method": "real_keyboard",
+        "query": "私人资料",
+        "palette_controls": [
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.closeCommandPalette",
+            "name": "关闭",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              911,
+              112,
+              1021,
+              162
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandSearchInput",
+            "name": "私人资料",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              121,
+              177,
+              1021,
+              227
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResultSummary",
+            "name": "找到 1 项；尚未选择，Enter 不会自动选择第一项。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              121,
+              242,
+              1021,
+              259
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_0",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              121,
+              275,
+              1021,
+              387
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandPaletteModeNotice",
+            "name": "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              121,
+              758,
+              1021,
+              774
+            ]
+          }
+        ]
+      },
+      "enter": {
+        "ok": true,
+        "sequence": "{ENTER}",
+        "title": "工作台",
+        "method": "real_keyboard"
+      },
+      "title": "工作台",
+      "ok": false,
+      "retry": {
+        "palette": {
+          "ok": true,
+          "sequence": "^k",
+          "title": "工作台",
+          "method": "real_keyboard",
+          "query": "私人资料",
+          "palette_controls": []
+        },
+        "invoke": {
+          "ok": false,
+          "error": "not found",
+          "suffix": "commandResult_0",
+          "method": "uia_invoke"
+        },
+        "title": "工作台"
+      },
+      "expected": "私人资料",
+      "title_ok": false,
+      "screenshot": {
+        "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-D\\page-16-私人资料.png",
+        "sha256": "f8010070f2151e446d1ccaaec08006c3d59bb6e9683a5293dd771bef3384394d",
+        "method": "static_screenshot"
+      },
+      "visible_controls": {
+        "homeContinueWorkspace": {
+          "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_20.homeContinueWorkspace",
+          "name": "继续当前工作空间",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            306,
+            476,
+            493,
+            526
+          ]
+        }
+      }
+    },
+    {
+      "page_id": "page-15",
+      "ui_id": "ui-22",
+      "method": "real_keyboard+uia_invoke(retry)",
+      "palette": {
+        "ok": true,
+        "sequence": "^k",
+        "title": "工作台",
+        "method": "real_keyboard",
+        "query": "技能目录",
+        "palette_controls": [
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.closeCommandPalette",
+            "name": "关闭",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              911,
+              112,
+              1021,
+              162
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandSearchInput",
+            "name": "技能目录",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              121,
+              177,
+              1021,
+              227
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResultSummary",
+            "name": "找到 1 项；尚未选择，Enter 不会自动选择第一项。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              121,
+              242,
+              1021,
+              259
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandResult_0",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              121,
+              275,
+              1021,
+              387
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.commandPaletteModeNotice",
+            "name": "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              121,
+              758,
+              1021,
+              774
+            ]
+          }
+        ]
+      },
+      "enter": {
+        "ok": true,
+        "sequence": "{ENTER}",
+        "title": "工作台",
+        "method": "real_keyboard"
+      },
+      "title": "工作台",
+      "ok": false,
+      "retry": {
+        "palette": {
+          "ok": true,
+          "sequence": "^k",
+          "title": "工作台",
+          "method": "real_keyboard",
+          "query": "技能目录",
+          "palette_controls": []
+        },
+        "invoke": {
+          "ok": false,
+          "error": "not found",
+          "suffix": "commandResult_0",
+          "method": "uia_invoke"
+        },
+        "title": "工作台"
+      },
+      "expected": "技能目录",
+      "title_ok": false,
+      "screenshot": {
+        "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-D\\page-15-技能目录.png",
+        "sha256": "f8010070f2151e446d1ccaaec08006c3d59bb6e9683a5293dd771bef3384394d",
+        "method": "static_screenshot"
+      },
+      "visible_controls": {
+        "homeContinueWorkspace": {
+          "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_20.homeContinueWorkspace",
+          "name": "继续当前工作空间",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": [
+            306,
+            476,
+            493,
+            526
+          ]
+        }
+      }
+    },
+    {
+      "page_id": "page-18",
+      "ui_id": "ui-28",
+      "ok": true,
+      "control": {
+        "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+        "name": "资料与技能",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": [
+          28,
+          375,
+          225,
+          425
+        ]
+      },
+      "title": "个人技能",
+      "method": "uia_invoke",
+      "expected": "个人技能",
+      "title_ok": true,
+      "screenshot": {
+        "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-resume\\evidence\\group-D\\page-18-个人技能.png",
+        "sha256": "d7bee11f9e3434c82f987193cde19a2362dca1c78bf8ad60cea89788ca4bcc0b",
+        "method": "static_screenshot"
+      },
+      "visible_controls": {}
+    }
+  ]
+}
