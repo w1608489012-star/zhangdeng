@@ -2,22 +2,35 @@
 
 ## 结论
 
-本轮完成设计评审与独立 HTML 视觉提案，供总控和产品负责人审批。建议保留 V0.15 的视觉方向、四次元理念、双主题、双密度、六大导航、26 项正式页面责任和 43 个稳定 UI ID，通过减少重复包裹、整理主从关系、约束宽屏内容宽度改善操作舒展感。样板自检发现星夜标题曾使用浅色主题的深色文字，并有外层浅色硬编码；已在独立 HTML 中改为使用主题语义 Token。该修正没有进入正式 QML，亦未据此宣称实渲染验收通过。
+本轮完成设计评审与独立 HTML 视觉提案，供总控和产品负责人审批。建议保留 V0.15 的视觉方向、四次元理念、双主题、双密度、六大导航、26 项正式页面责任和 43 个稳定 UI ID，通过减少重复包裹、整理主从关系、约束宽屏内容宽度改善操作舒展感。修订版增加四个独立完整应用逻辑视口，恢复 V0.15 原有火焰 Logo 与六项导航 SVG，并将四次元口袋改为中心火焰标识的十字形结构。样板自检发现星夜标题曾使用浅色主题深色文字；已在独立 HTML 中改为语义 Token。以上均为设计文件修订，没有进入正式 QML。
 
-这不是正式产品实现，也不是设计冻结结论。未改正式业务源码，未运行业务测试、未启动 QML/正式产品、未使用桌面控制；未进行原生 DPI 或可见窗口验收。四类样板右侧是独立 HTML 设计提案，按钮仅用于展示，不连接业务服务。
+这不是正式产品实现，也不是设计冻结结论。未改正式业务源码，未运行业务测试、未启动 QML/正式产品、未使用桌面控制；未进行原生 DPI 或可见窗口验收。四类样板是独立 HTML 设计提案：预览器控件只切换本地页面、主题、密度和 CSS 视口；应用内业务按钮不连接业务服务。
 
 ## 基线与范围
 
 - 仓库：`D:/codex/zhangdeng-final-batch03`
 - 分支：`v2-final-batch05`
-- HEAD：`e9a854537ef14c7d21ffc075260012b63ed19bf0`
-- HEAD Tree：`27a3ffad64f888c1a08a712e9128c44d8c305bc3`
-- Parent：`ea307677f3027138cf74cf9706ff71d09ec040e8`
+- 原始设计评审基线 HEAD：`e9a854537ef14c7d21ffc075260012b63ed19bf0`
+- 原始设计评审基线 Tree：`27a3ffad64f888c1a08a712e9128c44d8c305bc3`
+- 原始设计评审基线 Parent：`ea307677f3027138cf74cf9706ff71d09ec040e8`
 - 正式产品源码锚点：`89f7ab4bd10a17157bb8c6d763dfe83121967b17`
+- 本次修订基线：`569668ba70316275d4394ae89407d1b51d8bcf58`
+- 修订基线 Tree：`28b147aeb4567d7fb7f083c2b84affba374d39cc`
 - 已核验 `v2/app` 相对产品源码锚点无差异；开始时受跟踪工作树干净。
 - 仓库内已有未跟踪 EE01 摘要证据没有改动或纳入本次交付。
 
-本轮只新增设计研究与交付文档，不更改 QML、业务服务、测试断言、批准节点或安全配置。没有批准快捷键管理中心（UX-05），没有新增功能，也没有改变权限合同。
+本轮只修订设计研究与交付文档，不更改 QML、业务服务、测试断言、批准节点或安全配置。没有批准快捷键管理中心（UX-05），没有新增功能，也没有改变权限合同。
+
+## 总控修订令落实情况
+
+1. **完整应用视口**：新增 `full-window/` 下四个页面 HTML。尺寸控件直接设置应用样板本身的 CSS 宽高及视口高度，预览器控制条位于应用窗口之外。对照页的 900×650、1366×768、1920×1080 按钮会以当前页面、主题和密度打开对应独立预览，不再把对照网页宽度当作应用宽度。
+2. **品牌与导航**：四页和对照页样板复用 V0.15 归档原型中的火焰 SVG 路径及六项主导航图标路径。它们只是设计资产复用，不构成品牌变更；原型内出现的任何占位字形不作正式品牌依据。
+3. **四次元口袋**：改回上下左右十字结构，中心使用原火焰图形。四向节点由中心轴线组织，自适应使用可伸缩列；四宫格未冻结。
+4. **工作空间**：继续采用扁平主从区和轻量目标行。900 逻辑视口把列表变为横向选择行、详情全宽展开；身份移到目标名称下一行，状态和操作留在固定短列。宽屏锁定列宽上限。单元格设置最小列宽、正常换行和超长身份折行，避免压成窄列逐字竖排或让操作挤出容器。
+5. **自动化和工作流**：保留原减法方向。总开关在自动化页只集中显示一次；规则授权留在规则各自行状态。工作流版本、保存、停用和授权属于不同事实，仍分别呈现，但移除重复页级服务说明与内层卡片标题。
+6. **密度及布局规则**：四个独立页面均可单独预览标准/紧凑、蓝天/星夜、900×650/1366×768/1920×1080。布局断点以应用样板容器宽度判断，紧凑只调整间距、控件高度和行高，不缩小正文。详见组件规范第 10 节。
+7. **对照数据口径**：原归档截图尺寸均为 1143×860 文件像素，但这不是窗口逻辑尺寸；历史截图和新样板的合成状态不保证同态。本轮将该限制直接写在对照页，不用“新样板有数据、旧图无连接”等状态差异推断视觉效率。当前没有同业务事实、同原生窗口尺寸的成对截图。
+8. **责任状态纠正**：N-01 已由总控裁定 PASS；N-05、N-06 仍 PARTIAL；累计 GUI 矩阵仍为 74/76。该状态仅修正文档记录，不重验也不销账。
 
 ## 体验反馈与设计决定
 
@@ -51,6 +64,15 @@
 | 自动化 | [gD-automation-rules-activity.png](../verification/final-batch05-visible-uat02-closure-evidence/remaining/gD-automation-rules-activity.png) | HTML 原型“自动化”标签 | 规则表格与规则/活动/运行/待确认计划分段；总开关、规则授权与目标权限仍分开。 |
 | 工作流中心 | [gE-workflow-editor.png](../verification/final-batch05-visible-uat02-closure-evidence/remaining/gE-workflow-editor.png) | HTML 原型“工作流中心”标签 | 一个主工作面承载基本信息与步骤列表；示例说明不另套卡；保存配置、启用授权、审批和执行不混为一谈。 |
 
+独立完整视口入口：
+
+- [工作台](../design-research/ux-refinement/design01/full-window/home.html)
+- [工作空间](../design-research/ux-refinement/design01/full-window/workspace.html)
+- [自动化](../design-research/ux-refinement/design01/full-window/automation.html)
+- [工作流中心](../design-research/ux-refinement/design01/full-window/workflow.html)
+
+四页均可在样板工具条切换标准/紧凑与蓝天/星夜，并分别查看 900×650、1366×768、1920×1080 CSS 逻辑视口。标准/紧凑可直接通过 URL 参数打开，例如 `workspace.html?size=1920x1080&density=standard&theme=sky` 或将 `density=compact` 切到紧凑。CSS 像素只定义网页应用框尺寸，不替代 Qt DIP 或原生 DPI。
+
 ## 26 项责任与 43 个稳定 UI ID
 
 完整逐页当前观察、建议和不可删除合同见[26 项体验责任账本](../design-research/ux-refinement/design01/UX_REFINEMENT_PAGE_LEDGER_26.md)。对照基线为[FINAL-BATCH04_REPORT.md](FINAL_BATCH04_REPORT.md)和[V0.15 业务入口映射](../design-research/v015/V015_BUSINESS_ENTRY_MAP.md)。账本覆盖 26 项；43 个稳定 ID 保持原归属和语义。本轮没有删除入口，也没有把若干责任改写为已验收。
@@ -72,7 +94,7 @@
 
 ### N-05：工作空间目标列
 
-提案包含顺序、名称/类型、身份/版本、状态、行级操作五列。900 视口将名称与身份改成两行；1366 显示列标题；1920 设置最大内容宽度并将剩余空间交给详情，不无限扩张目标表。对象顺序、身份、授权及逐目标状态合同不变。此为设计收口方案，**N-05 仍 PARTIAL**，尚无获批后正式界面实施/复验。
+提案包含顺序、名称/类型、身份/版本、状态、行级操作五列。900 逻辑视口下工作空间选择行横向呈现，详情全宽；目标名称与身份两行显示，状态和操作占短列；1366 显示列标题；1920 设置最大内容宽度并将剩余空间给详情，不无限扩张目标表。各列有最小宽度，短中文标签不挤入窄列，长身份/路径可换行。对象顺序、身份、授权及逐目标状态合同不变。此为设计收口方案，**N-05 仍 PARTIAL**，尚无获批后正式界面实施/复验。
 
 ### N-06：密度与 DPI 测量
 
@@ -95,8 +117,7 @@ Token 按 Qt Quick 逻辑像素（DIP）解释；验收记录须将 QML 尺寸�
 ## 保留责任和安全状态
 
 - UX-05 快捷键管理中心：候选、不实施。
-- N-05、N-06：PARTIAL。
-- N-02、N-03、N-04、N-07：继承既有 PASS；N-01 仍待补证（状态标注不替代验收）。
+- N-01、N-02、N-03、N-04、N-07：继承总控/既有 PASS；N-05、N-06：PARTIAL。GUI 累计矩阵仍为 74/76。状态引用仅同步裁决，不替代验收。
 - D-UAT02-02 偶发访问冲突：OPEN；没有 native 栈/等价根因，本报告不宣称修复。
 - `final_batch01` 安全插件：BLOCKED 发布门禁仍保留，不尝试绕过。
 - V1/main 冻结；FILE-CORE03 保持 LOCKED；V03B 保持 UNRESOLVED；REM-005 保持 MITIGATED。
@@ -109,6 +130,9 @@ Token 按 Qt Quick 逻辑像素（DIP）解释；验收记录须将 QML 尺寸�
 1. `v2/design-research/ux-refinement/design01/UX_REFINEMENT_DESIGN01.html`
 2. `v2/design-research/ux-refinement/design01/UX_REFINEMENT_PAGE_LEDGER_26.md`
 3. `v2/design-research/ux-refinement/design01/PUBLIC_COMPONENT_SIMPLIFICATION_SPEC.md`
-4. `v2/construction/FINAL_BATCH05_UX_REFINEMENT_DESIGN01_REPORT.md`
+4. `v2/design-research/ux-refinement/design01/full-window/home.html`、`workspace.html`、`automation.html`、`workflow.html`、`preview.css`、`preview.js`、`README.md`
+5. `v2/construction/FINAL_BATCH05_UX_REFINEMENT_DESIGN01_REPORT.md`
+
+当前 HEAD 为修订基线 `569668ba70316275d4394ae89407d1b51d8bcf58` 的子提交。此修订提交不推送。
 
 正式产品源码零改动。待总控与产品负责人审核设计提案后，再决定是否下发统一实施令。

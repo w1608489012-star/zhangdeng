@@ -27,7 +27,8 @@ button{font:inherit}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 22px;background:var(--rail);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
 .brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:18px}
 .brand small{font-weight:400;color:var(--muted)}
-.lamp{width:28px;height:28px;border-radius:50% 50% 48% 48%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#e95d68,#eab950);font-size:15px}
+.brandmark{width:32px;height:32px;display:grid;place-items:center;flex:none}
+.brandmark svg{display:block;width:32px;height:32px}
 .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .controls button,.tabs button{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 12px;color:var(--ink);cursor:pointer}
 .controls button[aria-pressed="true"],.tabs button[aria-selected="true"]{background:var(--soft);border-color:var(--primary);color:var(--primary)}
@@ -47,9 +48,12 @@ button{font:inherit}
 .app-window{width:100%;min-height:590px;max-width:100%;margin:auto;display:grid;grid-template-columns:170px minmax(0,1fr);background:var(--canvas);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:var(--shadow);color:var(--ink);font-size:var(--font)}
 .rail{background:var(--rail);padding:16px 10px;display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--line)}
 .rail-brand{display:flex;gap:9px;align-items:center;font-weight:700;margin:0 4px 12px;padding:0 0 14px;border-bottom:1px solid var(--line)}
-.rail-brand .lamp{width:24px;height:24px;font-size:12px}
-.nav-item{height:var(--nav);display:flex;align-items:center;gap:10px;padding:0 11px;border-radius:9px;color:var(--muted);font-size:14px}
+.rail-brand .brandmark,.rail-brand .brandmark svg{width:26px;height:26px}
+.nav-item{width:100%;height:var(--nav);display:flex;align-items:center;gap:10px;padding:0 11px;border:0;background:transparent;border-radius:9px;color:var(--muted);font-size:13px;text-align:left}
+.nav-item:hover{background:var(--raised)}
 .nav-item.active{background:var(--soft);color:var(--primary);font-weight:700;box-shadow:inset 3px 0 0 var(--primary)}
+.navicon{width:20px;height:20px;display:grid;place-items:center;flex:none}
+.navicon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .rail-foot{margin-top:auto;border-top:1px solid var(--line);padding:12px 5px 0;color:var(--muted);font-size:12px}
 .main{min-width:0;padding:18px clamp(16px,2vw,28px);display:flex;flex-direction:column;gap:var(--gap)}
 .pagebar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:42px;border-bottom:1px solid var(--line);padding-bottom:12px}
@@ -78,9 +82,16 @@ button{font:inherit}
 .eyebrow{font-size:12px;color:var(--muted);margin-bottom:8px}
 .work-name{font-size:21px;font-weight:700;margin-bottom:5px}
 .meta{font-size:13px;color:var(--muted);line-height:1.5}
-.pocket{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative;padding:4px}
-.pocket-link{min-height:64px;border:1px solid var(--line);background:var(--raised);border-radius:11px;display:grid;place-items:center;text-align:center;font-weight:600;color:var(--ink);font-size:13px}
-.pocket-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--brand-gold);color:var(--brand-red);font-size:14px;box-shadow:0 0 0 4px var(--surface)}
+.pocket{position:relative;padding:4px}
+.pocket-grid{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);grid-template-rows:56px 64px 56px;grid-template-areas:". top ." "left core right" ". bottom .";gap:7px;align-items:stretch;width:min(100%,640px);margin:0 auto}
+.pocket-grid:before,.pocket-grid:after{content:"";position:absolute;z-index:-1;background:var(--line)}
+.pocket-grid:before{left:9%;right:9%;top:50%;height:1px}
+.pocket-grid:after{top:9%;bottom:9%;left:50%;width:1px}
+.pocket-link{min-width:0;min-height:48px;padding:7px 8px;border:1px solid var(--line);background:var(--raised);border-radius:10px;display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;font-weight:600;color:var(--ink);font-size:12px;line-height:1.35;overflow-wrap:break-word}
+.pocket-link svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pocket-link.top{grid-area:top}.pocket-link.left{grid-area:left}.pocket-link.right{grid-area:right}.pocket-link.bottom{grid-area:bottom}
+.pocket-center{grid-area:core;align-self:center;justify-self:center;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--brand-gold);box-shadow:0 0 0 4px var(--surface)}
+.pocket-center svg{width:36px;height:36px;display:block}
 .recent-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
 .recent-item{padding:11px 12px;border-right:1px solid var(--line);font-size:12px}
 .recent-item:last-child{border-right:0}
@@ -143,38 +154,26 @@ body[data-theme="night"] .before-body img{background:#192a3a}
  .target-state{grid-column:3;grid-row:1}
  .action-bar{align-items:flex-start;flex-direction:column}
 }
-body[data-viewport="900"] .app-window{grid-template-columns:132px minmax(0,1fr)}
-body[data-viewport="900"] .home-grid,body[data-viewport="900"] .master-detail{grid-template-columns:1fr}
-body[data-viewport="900"] .target-head{display:none}
-body[data-viewport="900"] .target-row{grid-template-columns:32px minmax(0,1fr) 72px 64px}
-body[data-viewport="900"] .target-identity{grid-column:2;grid-row:2;color:var(--muted);font-size:11px}
-body[data-viewport="900"] .target-state{grid-column:3;grid-row:1/3}
-body[data-viewport="900"] .target-actions{grid-column:4;grid-row:1/3}
-body[data-viewport="1366"] .app-window{grid-template-columns:170px minmax(0,1fr)}
-body[data-viewport="1366"] .home-grid{grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr)}
-body[data-viewport="1366"] .master-detail{grid-template-columns:minmax(220px,.34fr) minmax(0,.66fr)}
-body[data-viewport="1920"] .app-window{max-width:1460px;margin-left:auto;margin-right:auto}
-body[data-viewport="1920"] .main{padding-left:32px;padding-right:32px}
-body[data-viewport="1920"] .home-grid{grid-template-columns:minmax(0,1.2fr) minmax(340px,.8fr)}</style>
+</style>
 </head>
 <body data-theme="sky" data-density="standard" data-page="home">
 <header class="top">
- <div class="brand"><span class="lamp">灯</span><span>掌灯 V2 <small>｜减法设计评审候选</small></span></div>
+ <div class="brand"><span class="brandmark" aria-label="V0.15 原有火焰 Logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3c3.7 5.1 7.5 9.2 7.5 15.3A7.5 7.5 0 1 1 12.5 18C12.5 12.4 16 7.8 20 3Z" fill="var(--brand-gold)"/><path d="M20 14c2.5 3.1 4 5.1 4 8.2a4 4 0 1 1-8 0c0-2.8 1.7-5.6 4-8.2Z" fill="var(--brand-red)"/></svg></span><span>掌灯 V2 <small>｜减法设计评审候选</small></span></div>
  <div class="controls" aria-label="样板显示设置">
   <button data-theme-choice="sky" aria-pressed="true">蓝天</button>
   <button data-theme-choice="night" aria-pressed="false">星夜</button>
   <button data-density-choice="standard" aria-pressed="true">标准</button>
   <button data-density-choice="compact" aria-pressed="false">紧凑</button>
-  <button data-viewport-choice="900" aria-pressed="false">900</button>
-  <button data-viewport-choice="1366" aria-pressed="true">1366</button>
-  <button data-viewport-choice="1920" aria-pressed="false">1920</button>
+  <button data-viewport-choice="900x650" aria-label="在独立样板打开 900 乘 650 逻辑视口">900×650 应用视口 ↗</button>
+  <button data-viewport-choice="1366x768" aria-label="在独立样板打开 1366 乘 768 逻辑视口">1366×768 应用视口 ↗</button>
+  <button data-viewport-choice="1920x1080" aria-label="在独立样板打开 1920 乘 1080 逻辑视口">1920×1080 应用视口 ↗</button>
  </div>
 </header>
 <section class="intro">
  <h1>全局界面减法 · 前后对照</h1>
- <p>右侧为独立 HTML 结构提案，使用合成内容，不连接正式服务。保留 V0.15 六大导航、双主题、双密度和全部操作/安全语义；仅压平重复框层、标题和状态说明。</p>
+ <p>右侧为独立 HTML 结构提案，使用合成内容，不连接正式服务。尺寸按钮会打开新的完整应用视口；其中 900×650、1366×768、1920×1080 表示应用逻辑尺寸，不是对照网页整体宽度，也不是 Windows DPI 测试。</p>
 </section>
-<div class="notice"><strong>阅读边界：</strong>左侧截图来自已归档正式 GUI 验收证据，作为“当前界面”参考；右侧只表示待审批设计，不代表已施工、已通过原生 QML 或改变业务状态。屏幕尺寸按钮切换提案断点，不模拟 Windows DPI。</div>
+<div class="notice"><strong>对照边界：</strong>左侧为既有正式 GUI 归档截图，右侧为独立 HTML 提案。历史截图与合成内容的业务状态和截图来源并非全部同态；本页只讨论信息层级和结构，不以数据更多或状态不同证明效率提升。四页同一业务状态、同一窗口尺寸的原生对照尚未完成。</div>
 <nav class="tabs" aria-label="页面类型">
  <button data-page-choice="home" aria-selected="true">工作台</button>
  <button data-page-choice="workspace" aria-selected="false">工作空间</button>
@@ -190,15 +189,18 @@ body[data-viewport="1920"] .home-grid{grid-template-columns:minmax(0,1.2fr) minm
   </div>
  </section>
  <section class="panel">
-  <div class="panel-head"><strong>减法提案 · 独立样板</strong><span class="viewport-label" id="viewport-label">1366 布局视图</span></div>
+  <div class="panel-head"><strong>减法提案 · 独立样板</strong><span class="viewport-label" id="viewport-label">右侧为对照容器，不代表应用逻辑视口</span></div>
   <div class="after-body">
    <div class="app-window">
     <aside class="rail">
-     <div class="rail-brand"><span class="lamp">灯</span><span>掌灯<br><small style="font-weight:400;color:var(--muted)">四次元工作台</small></span></div>
-     <div class="nav-item nav-home">⌂　工作台</div><div class="nav-item nav-workspace">▣　工作空间</div>
-     <div class="nav-item">▤　文件</div><div class="nav-item nav-automation">⌘　自动化</div>
-     <div class="nav-item">▱　资料与技能</div><div class="nav-item">▦　全部工具</div>
-     <div class="rail-foot">设置　⚙</div>
+     <div class="rail-brand"><span class="brandmark" aria-label="V0.15 原有火焰 Logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3c3.7 5.1 7.5 9.2 7.5 15.3A7.5 7.5 0 1 1 12.5 18C12.5 12.4 16 7.8 20 3Z" fill="var(--brand-gold)"/><path d="M20 14c2.5 3.1 4 5.1 4 8.2a4 4 0 1 1-8 0c0-2.8 1.7-5.6 4-8.2Z" fill="var(--brand-red)"/></svg></span><span>掌灯<br><small>四次元工作台</small></span></div>
+     <button class="nav-item nav-home" type="button"><span class="navicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.8 12 4l8.5 6.8M5.5 9.8V20h5v-5h3v5h5V9.8"/></svg></span>工作台</button>
+     <button class="nav-item nav-workspace" type="button"><span class="navicon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="11" height="13" rx="2"/><path d="M9 20h9a2 2 0 0 0 2-2V8"/></svg></span>工作空间</button>
+     <button class="nav-item" type="button"><span class="navicon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4.3 4.3"/></svg></span>文件</button>
+     <button class="nav-item nav-automation" type="button"><span class="navicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 8A8 8 0 0 0 5 6L3.5 8M3.5 4.5V8H7M4.5 16A8 8 0 0 0 19 18l1.5-2M20.5 19.5V16H17"/></svg></span>自动化</button>
+     <button class="nav-item" type="button"><span class="navicon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8v16.4M3.8 12h16.4M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8"/></svg></span>资料与技能</button>
+     <button class="nav-item" type="button"><span class="navicon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></span>全部工具</button>
+     <button class="nav-item rail-foot" type="button"><span class="navicon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l1.6-1.2-1.6-2.8-1.9.7a7.5 7.5 0 0 0-2.6-1.5L14.6 3h-3.2l-.3 2.7a7.5 7.5 0 0 0-2.6 1.5l-1.9-.7L5 9.3l1.6 1.2a7.7 7.7 0 0 0 0 3L5 14.7l1.6 2.8 1.9-.7a7.5 7.5 0 0 0 2.6 1.5l.3 2.7h3.2l.3-2.7a7.5 7.5 0 0 0 2.6-1.5l1.9.7 1.6-2.8z"/></svg></span>设置</button>
     </aside>
     <section class="main" id="mock-page"></section>
    </div>
@@ -221,7 +223,12 @@ function home(){
  note('<strong>隔离演示数据</strong> · 不接入正式数据库或个人文件；页面样例不授权执行。')+
  '<div class="content"><div class="home-grid">'+
  '<section class="surface continue"><div><div class="eyebrow">继续工作 <span class="chip ok">可继续</span></div><div class="work-name">合成资料整理空间</div><div class="meta">已保存版本 v3 · 2 个目标 · 上次查看 10:24</div></div><div><button class="btn primary">打开工作空间</button> <button class="btn">查看历史</button></div></section>'+
- '<section class="surface"><div class="section-head"><div><h3>四次元口袋</h3><p>进入工作领域；导航本身不授权或执行。</p></div></div><div class="pocket"><div class="pocket-link">工作空间</div><div class="pocket-link">自动化与工作流</div><div class="pocket-link">资料与技能</div><div class="pocket-link">设备与协同</div><div class="pocket-center">灯</div></div></section></div>'+
+ '<section class="surface"><div class="section-head"><div><h3>四次元口袋</h3><p>保留四向十字结构；入口只负责导航，不授权或执行。</p></div></div><div class="pocket"><div class="pocket-grid">'+
+ '<button class="pocket-link top" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="11" height="13" rx="2"/><path d="M9 20h9a2 2 0 0 0 2-2V8"/></svg>工作空间</button>'+
+ '<button class="pocket-link left" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8v16.4M3.8 12h16.4M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8"/></svg>资料与技能</button>'+
+ '<div class="pocket-center" aria-label="原有火焰 Logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3c3.7 5.1 7.5 9.2 7.5 15.3A7.5 7.5 0 1 1 12.5 18C12.5 12.4 16 7.8 20 3Z" fill="var(--brand-gold)"/><path d="M20 14c2.5 3.1 4 5.1 4 8.2a4 4 0 1 1-8 0c0-2.8 1.7-5.6 4-8.2Z" fill="var(--brand-red)"/></svg></div>'+
+ '<button class="pocket-link right" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 8A8 8 0 0 0 5 6L3.5 8M3.5 4.5V8H7M4.5 16A8 8 0 0 0 19 18l1.5-2M20.5 19.5V16H17"/></svg>自动化与工作流</button>'+
+ '<button class="pocket-link bottom" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 11h2l1.5-3 2.2 6 1.4-3H17"/></svg>设备与协同</button></div></div></section></div>'+
  '<section class="surface flat"><div class="section-head"><div><h3>最近活动</h3><p>只显示已回读的本地事实；没有事实时不补造状态。</p></div><button class="btn">全部任务</button></div><div class="recent-list"><div class="recent-item"><strong>工作空间草稿</strong><br><span class="meta">未保存 · 继续编辑</span></div><div class="recent-item"><strong>设备状态</strong><br><span class="meta">最近读取 10:20</span></div><div class="recent-item"><strong>待核查运行</strong><br><span class="meta">需要只读核验</span></div></div></section></div>'+
  '<div class="demo-caption">模拟层级：一处页标题、一条隔离状态、一张主要继续工作区、一个口袋入口组；样例按钮不可操作。</div>';
 }
@@ -276,7 +283,7 @@ function renderPage(key){
 document.querySelectorAll('[data-page-choice]').forEach(b=>b.addEventListener('click',()=>renderPage(b.dataset.pageChoice)));
 document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.theme=b.dataset.themeChoice;document.querySelectorAll('[data-theme-choice]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
 document.querySelectorAll('[data-density-choice]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.density=b.dataset.densityChoice;document.querySelectorAll('[data-density-choice]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
-document.querySelectorAll('[data-viewport-choice]').forEach(b=>b.addEventListener('click',()=>{const width=b.dataset.viewportChoice;document.querySelector('#viewport-label').textContent=width+' 布局视图';document.body.dataset.viewport=width;document.querySelectorAll('[data-viewport-choice]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
+document.querySelectorAll('[data-viewport-choice]').forEach(b=>b.addEventListener('click',()=>{const preview=new URL('full-window/'+document.body.dataset.page+'.html',location.href);preview.searchParams.set('size',b.dataset.viewportChoice);preview.searchParams.set('theme',document.body.dataset.theme);preview.searchParams.set('density',document.body.dataset.density);window.open(preview.href,'_blank','noopener')}));
 renderPage('home');
 </script>
 </body>
