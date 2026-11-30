@@ -1,0 +1,139 @@
+{
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "dpi": 120,
+  "requested_window": "900x650",
+  "physical_rect_observed": [
+    0,
+    0,
+    1143,
+    860
+  ],
+  "physical_size": {
+    "width": 1143,
+    "height": 860
+  },
+  "logical_size": {
+    "width": 914.4,
+    "height": 688.0
+  },
+  "window_title": "掌灯",
+  "window_class": "Qt683QWindowIcon",
+  "screenshot_method": "PrintWindow(PW_RENDERFULLCONTENT)",
+  "sessions": [
+    {
+      "id": "automation-first-catalog-only",
+      "stamp": "20261130T194921",
+      "lab_flag": "--dev-automation-lab",
+      "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix02-labs-native\\runtime-automation-20261130T194921",
+      "argv": [
+        "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+        "-u",
+        "-B",
+        "v2\\app\\main.py",
+        "--dev-isolated-db",
+        "--dev-window-size",
+        "900x650",
+        "--dev-automation-lab"
+      ],
+      "launcher_pid": 16860,
+      "child_pid": 13740,
+      "hwnd": 3344776,
+      "close_at": "2026-11-30 19:49:56",
+      "child_exit_code": 0,
+      "launcher_exit_code": 0,
+      "handles_while_both_open": {
+        "child_handle": 1440,
+        "launcher_handle": 1424,
+        "identical_while_open": false
+      },
+      "temp_released": true,
+      "windows_after": [],
+      "note": "进入全部工具目录后未能用 featureAction_automation 打开自动化页；该会话截图不得作为已连接空选中证据。窗口已 WM_CLOSE 退出，隔离目录保留未删。"
+    },
+    {
+      "id": "automation-connected-runs",
+      "stamp": "20261130T195107",
+      "lab_flag": "--dev-automation-lab",
+      "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix02-labs-native\\runtime-automation-20261130T195107",
+      "argv": [
+        "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+        "-u",
+        "-B",
+        "v2\\app\\main.py",
+        "--dev-isolated-db",
+        "--dev-window-size",
+        "900x650",
+        "--dev-automation-lab"
+      ],
+      "launcher_pid": 22132,
+      "child_pid": 8824,
+      "hwnd": 3606344,
+      "dpi": 120,
+      "physical_rect": [
+        0,
+        0,
+        1143,
+        860
+      ],
+      "close_at": "2026-11-30 19:52:53",
+      "child_exit_code": 0,
+      "launcher_exit_code": 0,
+      "handles_while_both_open": {
+        "child_handle": 1252,
+        "launcher_handle": 1008,
+        "identical_while_open": false
+      },
+      "temp_released": true,
+      "windows_after": [],
+      "access_violation": false,
+      "open_via": "nav_automation",
+      "shots": {
+        "automation-center-connected.png": "d6dc9bba900d8482d2b7debe54ec9a2084dfc2f0f6efe4556b218d7a8f6474be",
+        "automation-runs-no-selection.png": "2d18e1cb8d32c8992d1dbf045372ca896a896b00f1b5bbbd991c233c2d43c906"
+      }
+    },
+    {
+      "id": "workflow-connected-preview-editor",
+      "stamp": "20261130T195346",
+      "lab_flag": "--dev-workflow-lab",
+      "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix02-labs-native\\runtime-workflow-20261130T195346",
+      "argv": [
+        "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+        "-u",
+        "-B",
+        "v2\\app\\main.py",
+        "--dev-isolated-db",
+        "--dev-window-size",
+        "900x650",
+        "--dev-workflow-lab"
+      ],
+      "launcher_pid": 24416,
+      "child_pid": 27660,
+      "hwnd": 4458282,
+      "dpi": 120,
+      "physical_rect": [
+        0,
+        0,
+        1143,
+        860
+      ],
+      "close_at": "2026-11-30 19:54:35",
+      "child_exit_code": 0,
+      "launcher_exit_code": 0,
+      "handles_while_both_open": {
+        "child_handle": 1292,
+        "launcher_handle": 1280,
+        "identical_while_open": false
+      },
+      "temp_released": true,
+      "windows_after": [],
+      "access_violation": false,
+      "open_via": "featureAction_workflow (uia_invoke)",
+      "shots": {
+        "workflow-connected-page.png": "e98093e8a03f52256abf51769d17492c1e659b9df8bb4bcac3ff4f4907f4fbc4",
+        "workflow-empty-preview.png": "8108dc703c8897ac0a311ba7dbf8e2ec582d28dde43cc8cb7cb620dc44696e39",
+        "workflow-step-editor.png": "7dbf1a4f64acd176c77ffa2fb6a0636a3c4c9480a19200e55dd44bf2b4bbf334"
+      }
+    }
+  ]
+}

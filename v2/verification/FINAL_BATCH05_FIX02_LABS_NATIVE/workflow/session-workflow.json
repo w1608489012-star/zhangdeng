@@ -1,0 +1,591 @@
+{
+  "kind": "workflow-lab",
+  "at": "2026-11-30 19:54:20",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "hwnd": 4458282,
+  "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix02-labs-native\\runtime-workflow-20261130T195346",
+  "argv": [
+    "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+    "-u",
+    "-B",
+    "v2\\app\\main.py",
+    "--dev-isolated-db",
+    "--dev-window-size",
+    "900x650",
+    "--dev-workflow-lab"
+  ],
+  "lab_flag": "--dev-workflow-lab",
+  "launcher_pid": 24416,
+  "child_pid": 27660,
+  "window": {
+    "hwnd": 4458282,
+    "pid": 27660,
+    "title": "掌灯",
+    "class": "Qt683QWindowIcon",
+    "visible": true,
+    "iconic": false,
+    "rect": [
+      0,
+      0,
+      1143,
+      860
+    ]
+  },
+  "dpi": 120,
+  "window_rect_physical": [
+    0,
+    0,
+    1143,
+    860
+  ],
+  "open": {
+    "ok": true,
+    "why": "open-workflow",
+    "suffix": "featureAction_workflow",
+    "method": "uia_invoke",
+    "rec": {
+      "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_9.featureAction_workflow",
+      "name": "打开页面",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 4966,
+        "right": 1066,
+        "bottom": 5016,
+        "width": 110,
+        "height": 50
+      },
+      "class_name": "ZDButton_QMLTYPE_3",
+      "visible": false,
+      "suffix": "ScrollView_QMLTYPE_9.featureAction_workflow"
+    }
+  },
+  "title_after_open": "掌灯",
+  "shot_page": {
+    "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-labs-native\\evidence\\workflow\\workflow-connected-page.png",
+    "sha256": "e98093e8a03f52256abf51769d17492c1e659b9df8bb4bcac3ff4f4907f4fbc4"
+  },
+  "texts_on_page": [
+    "工作空间",
+    "工作空间",
+    "工作流配置隔离实验",
+    "临时工作流配置 · 禁用 · 不执行",
+    "工作流",
+    "工作流配置隔离实验",
+    "工作流中心",
+    "信息：仅管理隔离数据库中的工作流定义。保存后的配置仍停用且未经授权；当前未开放授权、调度或运行。",
+    "仅管理隔离数据库中的工作流定义。保存后的配置仍停用且未经授权；当前未开放授权、调度或运行。",
+    "配置与版本",
+    "工作流配置与个人技能卡不同；本页仅保存经 V1 校验的只读步骤定义。",
+    "配置列表",
+    "编辑配置",
+    "保存预览",
+    "信息：已读取 0 条隔离工作流配置；全部保持停用。",
+    "已读取 0 条隔离工作流配置；全部保持停用。",
+    "已保存配置（均为停用状态）",
+    "新建工作流",
+    "信息：已读取 0 条隔离工作流配置；全部保持停用。",
+    "已读取 0 条隔离工作流配置；全部保持停用。",
+    "运行历史状态仅作识别说明；当前模式不会创建运行记录。"
+  ],
+  "notices": [
+    {
+      "suffix": "workflowServiceNotice",
+      "found": true,
+      "name": "信息：仅管理隔离数据库中的工作流定义。保存后的配置仍停用且未经授权；当前未开放授权、调度或运行。",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 286,
+        "top": 232,
+        "right": 1093,
+        "bottom": 284,
+        "width": 807,
+        "height": 52
+      },
+      "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowServiceNotice"
+    },
+    {
+      "suffix": "workflowCenterStatus",
+      "found": true,
+      "name": "信息：已读取 0 条隔离工作流配置；全部保持停用。",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 311,
+        "top": 467,
+        "right": 1068,
+        "bottom": 519,
+        "width": 757,
+        "height": 52
+      },
+      "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowCenterStatus"
+    },
+    {
+      "suffix": "workflowUnresolvedNotice",
+      "found": false
+    },
+    {
+      "suffix": "workflowListUnavailable",
+      "found": true,
+      "name": "信息：已读取 0 条隔离工作流配置；全部保持停用。",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 311,
+        "top": 655,
+        "right": 1068,
+        "bottom": 707,
+        "width": 757,
+        "height": 52
+      },
+      "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowListUnavailable"
+    },
+    {
+      "suffix": "workflowCenterPage",
+      "found": false
+    },
+    {
+      "suffix": "workflowDraftPreviewDialog",
+      "found": false
+    },
+    {
+      "suffix": "workflowPreviewName",
+      "found": false
+    },
+    {
+      "suffix": "cancelWorkflowPreview",
+      "found": false
+    },
+    {
+      "suffix": "confirmWorkflowSave",
+      "found": false
+    }
+  ],
+  "connected": {
+    "disconnected_text": false,
+    "connected_definitions_only": true,
+    "connected_manual_run": false,
+    "connected_persistent": false
+  },
+  "preview_tab": {
+    "ok": true,
+    "why": "view-tab-workflowTab_preview",
+    "suffix": "workflowTab_preview",
+    "method": "uia_invoke",
+    "rec": {
+      "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowTab_preview",
+      "name": "保存预览",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": {
+        "left": 553,
+        "top": 402,
+        "right": 665,
+        "bottom": 452,
+        "width": 112,
+        "height": 50
+      },
+      "class_name": "ZDButton_QMLTYPE_3_QML_27",
+      "visible": true,
+      "suffix": "workflowCenterScroll.workflowTab_preview"
+    }
+  },
+  "shot_preview": {
+    "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-labs-native\\evidence\\workflow\\workflow-empty-preview.png",
+    "sha256": "8108dc703c8897ac0a311ba7dbf8e2ec582d28dde43cc8cb7cb620dc44696e39"
+  },
+  "texts_on_preview": [
+    "工作空间",
+    "工作空间",
+    "工作流配置隔离实验",
+    "临时工作流配置 · 禁用 · 不执行",
+    "工作流",
+    "工作流配置隔离实验",
+    "工作流中心",
+    "信息：仅管理隔离数据库中的工作流定义。保存后的配置仍停用且未经授权；当前未开放授权、调度或运行。",
+    "仅管理隔离数据库中的工作流定义。保存后的配置仍停用且未经授权；当前未开放授权、调度或运行。",
+    "配置与版本",
+    "工作流配置与个人技能卡不同；本页仅保存经 V1 校验的只读步骤定义。",
+    "配置列表",
+    "编辑配置",
+    "保存预览",
+    "信息：已读取 0 条隔离工作流配置；全部保持停用。",
+    "已读取 0 条隔离工作流配置；全部保持停用。",
+    "需要注意：审批与执行未开放。保存仅生成停用、未经授权的工作流配置；不能启动或运行步骤。",
+    "审批与执行未开放。保存仅生成停用、未经授权的工作流配置；不能启动或运行步骤。",
+    "预览并保存当前草稿"
+  ],
+  "preview_objects": [
+    {
+      "suffix": "workflowTab_preview",
+      "found": true,
+      "name": "保存预览",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 553,
+        "top": 402,
+        "right": 665,
+        "bottom": 452,
+        "width": 112,
+        "height": 50
+      },
+      "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowTab_preview"
+    },
+    {
+      "suffix": "workflowDraftPreviewDialog",
+      "found": false
+    },
+    {
+      "suffix": "workflowPreviewName",
+      "found": false
+    },
+    {
+      "suffix": "cancelWorkflowPreview",
+      "found": false
+    },
+    {
+      "suffix": "confirmWorkflowSave",
+      "found": false
+    },
+    {
+      "suffix": "showWorkflowDraftPreview",
+      "found": true,
+      "name": "预览并保存当前草稿",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 311,
+        "top": 593,
+        "right": 517,
+        "bottom": 643,
+        "width": 206,
+        "height": 50
+      },
+      "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.showWorkflowDraftPreview"
+    },
+    {
+      "suffix": "openWorkflowDraftPreview",
+      "found": false
+    },
+    {
+      "suffix": "workflowCenterStatus",
+      "found": true,
+      "name": "信息：已读取 0 条隔离工作流配置；全部保持停用。",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 311,
+        "top": 467,
+        "right": 1068,
+        "bottom": 519,
+        "width": 757,
+        "height": 52
+      },
+      "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowCenterStatus"
+    }
+  ],
+  "editor_tab": {
+    "ok": true,
+    "why": "view-tab-workflowTab_editor",
+    "suffix": "workflowTab_editor",
+    "method": "uia_invoke",
+    "rec": {
+      "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowTab_editor",
+      "name": "编辑配置",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": {
+        "left": 432,
+        "top": 402,
+        "right": 544,
+        "bottom": 452,
+        "width": 112,
+        "height": 50
+      },
+      "class_name": "ZDButton_QMLTYPE_3_QML_27",
+      "visible": true,
+      "suffix": "workflowCenterScroll.workflowTab_editor"
+    }
+  },
+  "shot_editor": {
+    "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-labs-native\\evidence\\workflow\\workflow-step-editor.png",
+    "sha256": "7dbf1a4f64acd176c77ffa2fb6a0636a3c4c9480a19200e55dd44bf2b4bbf334"
+  },
+  "texts_on_editor": [
+    "工作空间",
+    "工作空间",
+    "工作流配置隔离实验",
+    "临时工作流配置 · 禁用 · 不执行",
+    "工作流",
+    "工作流配置隔离实验",
+    "工作流中心",
+    "信息：仅管理隔离数据库中的工作流定义。保存后的配置仍停用且未经授权；当前未开放授权、调度或运行。",
+    "仅管理隔离数据库中的工作流定义。保存后的配置仍停用且未经授权；当前未开放授权、调度或运行。",
+    "配置与版本",
+    "工作流配置与个人技能卡不同；本页仅保存经 V1 校验的只读步骤定义。",
+    "配置列表",
+    "编辑配置",
+    "保存预览",
+    "信息：已读取 0 条隔离工作流配置；全部保持停用。",
+    "已读取 0 条隔离工作流配置；全部保持停用。",
+    "只载入经过 V1 定义校验的步骤草稿；保存需另行预览确认，载入不会授权或运行。",
+    "当前允许 V1 已定义的本地摘要与本地活动步骤；提醒仅写入隔离数据库，不发送系统通知。工作空间步骤仍需持久会话和独立权限。",
+    "添加步骤",
+    "已读取 0 条隔离工作流配置；全部保持停用。",
+    "预览并保存",
+    "取消草稿"
+  ],
+  "editor_objects": [
+    {
+      "suffix": "workflowTab_editor",
+      "found": true,
+      "name": "编辑配置",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 432,
+        "top": 117,
+        "right": 544,
+        "bottom": 167,
+        "width": 112,
+        "height": 50
+      },
+      "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowTab_editor"
+    },
+    {
+      "suffix": "workflowDraftName",
+      "found": true,
+      "name": "",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 311,
+        "top": 250,
+        "right": 1068,
+        "bottom": 300,
+        "width": 757,
+        "height": 50
+      },
+      "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowDraftName"
+    },
+    {
+      "suffix": "workflowDraftDescription",
+      "found": true,
+      "name": "",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 311,
+        "top": 310,
+        "right": 1068,
+        "bottom": 402,
+        "width": 757,
+        "height": 92
+      },
+      "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowDraftDescription"
+    },
+    {
+      "suffix": "workflowDraftStepChoice",
+      "found": true,
+      "name": "设备状态摘要",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 311,
+        "top": 650,
+        "right": 949,
+        "bottom": 700,
+        "width": 638,
+        "height": 50
+      },
+      "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowDraftStepChoice"
+    },
+    {
+      "suffix": "addWorkflowDraftStep",
+      "found": true,
+      "name": "添加步骤",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 956,
+        "top": 650,
+        "right": 1068,
+        "bottom": 700,
+        "width": 112,
+        "height": 50
+      },
+      "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.addWorkflowDraftStep"
+    },
+    {
+      "suffix": "workflowWorkspaceFlowEditor",
+      "found": false
+    },
+    {
+      "suffix": "workflowWorkspaceFlowLayout",
+      "found": false
+    },
+    {
+      "suffix": "workflowWorkspaceChoice",
+      "found": false
+    },
+    {
+      "suffix": "workflowWorkspaceApprovalPrompt",
+      "found": false
+    },
+    {
+      "suffix": "cancelWorkflowDraft",
+      "found": true,
+      "name": "取消草稿",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 611,
+        "top": 740,
+        "right": 723,
+        "bottom": 790,
+        "width": 112,
+        "height": 50
+      },
+      "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.cancelWorkflowDraft"
+    },
+    {
+      "suffix": "openWorkflowDraftPreview",
+      "found": true,
+      "name": "预览并保存",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 470,
+        "top": 740,
+        "right": 601,
+        "bottom": 790,
+        "width": 131,
+        "height": 50
+      },
+      "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.openWorkflowDraftPreview"
+    },
+    {
+      "suffix": "validateWorkflowDraft",
+      "found": true,
+      "name": "使用 V1 校验",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 311,
+        "top": 740,
+        "right": 458,
+        "bottom": 790,
+        "width": 147,
+        "height": 50
+      },
+      "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.validateWorkflowDraft"
+    },
+    {
+      "suffix": "workflowDraftStatus",
+      "found": true,
+      "name": "已读取 0 条隔离工作流配置；全部保持停用。",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 311,
+        "top": 710,
+        "right": 1068,
+        "bottom": 730,
+        "width": 757,
+        "height": 20
+      },
+      "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowDraftStatus"
+    },
+    {
+      "suffix": "workflowOfflineExamples",
+      "found": false
+    }
+  ],
+  "logs_before_close": {
+    "stderr_errors": [],
+    "stdout_tail": "",
+    "stderr_tail": "",
+    "close_period_typeerrors": [],
+    "access_violation": false,
+    "stderr_tail_full_len": 0,
+    "stdout_tail_full_len": 0
+  },
+  "close": {
+    "at": "2026-11-30 19:54:35",
+    "hwnd": 4458282,
+    "wm_close": true,
+    "timezone": "Asia/Shanghai (UTC+8)",
+    "wait": {
+      "timezone": "Asia/Shanghai (UTC+8)",
+      "at": "2026-11-30 19:54:35",
+      "child_pid": 27660,
+      "launcher_pid": 24416,
+      "timeout_s": 25,
+      "handles_while_both_open": {
+        "child_handle": 1292,
+        "launcher_handle": 1280,
+        "identical_while_open": false
+      },
+      "child": {
+        "pid": 27660,
+        "handle": 1292,
+        "open_last_error": 0,
+        "wait": 0,
+        "wait_name": "WAIT_OBJECT_0",
+        "exit_code": 0,
+        "exit_code_hex": "0x0"
+      },
+      "launcher": {
+        "pid": 24416,
+        "handle": 1280,
+        "open_last_error": 0,
+        "wait": 0,
+        "wait_name": "WAIT_OBJECT_0",
+        "exit_code": 0,
+        "exit_code_hex": "0x0"
+      },
+      "recorded_handle_numbers_identical_after": false,
+      "note": "handle 字段是取证进程内的 HANDLE 整数值，不是 PID。若两边同时打开时句柄不同、先后关闭后再打开却看到相同数字，属于句柄槽复用，不代表退出码来自同一进程。退出码仅在 wait==WAIT_OBJECT_0 时对应当时为该 PID 打开的句柄调用 GetExitCodeProcess。"
+    },
+    "child": {
+      "pid": 27660,
+      "handle": 1292,
+      "open_last_error": 0,
+      "wait": 0,
+      "wait_name": "WAIT_OBJECT_0",
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "launcher": {
+      "pid": 24416,
+      "handle": 1280,
+      "open_last_error": 0,
+      "wait": 0,
+      "wait_name": "WAIT_OBJECT_0",
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix02-labs-native\\runtime-workflow-20261130T195346",
+    "temp_dir": "C:\\Users\\16084\\agent-tools\\batch05-fix02-labs-native\\runtime-workflow-20261130T195346\\temp",
+    "temp_exists": true,
+    "temp_files": [],
+    "temp_released": true,
+    "logs": {
+      "stderr_errors": [],
+      "stdout_tail": "",
+      "stderr_tail": "",
+      "close_period_typeerrors": [],
+      "access_violation": false,
+      "stderr_tail_full_len": 0,
+      "stdout_tail_full_len": 0
+    },
+    "child_exit_code": 0,
+    "launcher_exit_code": 0,
+    "access_violation": false,
+    "window_alive_after_wait": false,
+    "windows_after": []
+  }
+}

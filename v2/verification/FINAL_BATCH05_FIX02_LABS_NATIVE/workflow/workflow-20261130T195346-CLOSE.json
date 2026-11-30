@@ -1,0 +1,75 @@
+{
+  "at": "2026-11-30 19:54:35",
+  "hwnd": 4458282,
+  "wm_close": true,
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "wait": {
+    "timezone": "Asia/Shanghai (UTC+8)",
+    "at": "2026-11-30 19:54:35",
+    "child_pid": 27660,
+    "launcher_pid": 24416,
+    "timeout_s": 25,
+    "handles_while_both_open": {
+      "child_handle": 1292,
+      "launcher_handle": 1280,
+      "identical_while_open": false
+    },
+    "child": {
+      "pid": 27660,
+      "handle": 1292,
+      "open_last_error": 0,
+      "wait": 0,
+      "wait_name": "WAIT_OBJECT_0",
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "launcher": {
+      "pid": 24416,
+      "handle": 1280,
+      "open_last_error": 0,
+      "wait": 0,
+      "wait_name": "WAIT_OBJECT_0",
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "recorded_handle_numbers_identical_after": false,
+    "note": "handle 字段是取证进程内的 HANDLE 整数值，不是 PID。若两边同时打开时句柄不同、先后关闭后再打开却看到相同数字，属于句柄槽复用，不代表退出码来自同一进程。退出码仅在 wait==WAIT_OBJECT_0 时对应当时为该 PID 打开的句柄调用 GetExitCodeProcess。"
+  },
+  "child": {
+    "pid": 27660,
+    "handle": 1292,
+    "open_last_error": 0,
+    "wait": 0,
+    "wait_name": "WAIT_OBJECT_0",
+    "exit_code": 0,
+    "exit_code_hex": "0x0"
+  },
+  "launcher": {
+    "pid": 24416,
+    "handle": 1280,
+    "open_last_error": 0,
+    "wait": 0,
+    "wait_name": "WAIT_OBJECT_0",
+    "exit_code": 0,
+    "exit_code_hex": "0x0"
+  },
+  "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix02-labs-native\\runtime-workflow-20261130T195346",
+  "temp_dir": "C:\\Users\\16084\\agent-tools\\batch05-fix02-labs-native\\runtime-workflow-20261130T195346\\temp",
+  "temp_exists": true,
+  "temp_files": [],
+  "temp_released": true,
+  "logs": {
+    "stderr_errors": [],
+    "stdout_tail": "",
+    "stderr_tail": "",
+    "close_period_typeerrors": [],
+    "access_violation": false,
+    "stderr_tail_full_len": 0,
+    "stdout_tail_full_len": 0
+  },
+  "child_exit_code": 0,
+  "launcher_exit_code": 0,
+  "access_violation": false,
+  "window_alive_after_wait": false,
+  "windows_after": []
+}
