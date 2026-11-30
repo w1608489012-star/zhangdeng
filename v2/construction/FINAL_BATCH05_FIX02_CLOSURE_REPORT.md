@@ -155,11 +155,19 @@ N-01 已正式 PASS，N-02/03/04/07 不重开。N-04 局限（自绘标题深色
 
 ---
 
-## 8. 本轮报告归档（待本地 git 回填完整回执哈希）
+## 8. 本轮报告归档
 
-产品锚点仍为第 1 节 `89f7ab4bd10a17157bb8c6d763dfe83121967b17`，不得与本轮文档归档提交混淆。本轮未改产品源码。为避免把文件自身 SHA-256 写入正文造成循环，**报告 SHA-256 以同目录 `SHA256SUMS.txt` 首行及向总控汇报为准**。
+产品锚点仍为第 1 节 `89f7ab4bd10a17157bb8c6d763dfe83121967b17`，不得与本轮文档归档提交混淆。本轮未改产品源码。`v2/app` 树仍为 `182405629efa18f15f9c39ee26eddeff9392fd73`。为避免把文件自身 SHA-256 写入正文造成循环，**报告 SHA-256 以同目录 `SHA256SUMS.txt` 首行及向总控汇报为准**（回执提交后重算）。
 
 - 报告文件：`FINAL_BATCH05_FIX02_CLOSURE_REPORT.md`
-- 完整交付 zip：`/workspace/FINAL_BATCH05_FIX02_CLOSURE.zip`（含正式报告 + 证据/账本/测量，**不含脚本**）。`.gitignore` 忽略 `*.zip`，zip 只放盒、agent-tools 与 handoff，不入库。不得与上轮 FINALIZE zip `4ad5ed8c6eb9f7e0ed0ca666f0188d9181adc33c04d5d70780cd9f39643d837e` 混用哈希。
-- 副本：盒 `/workspace/final-batch05-fix02-closure/`；`C:\Users\16084\agent-tools\batch05-fix02-closure\`；`D:\codex\handoff\final-batch05-fix02-closure\`。
-- 归档内容 / 回执提交：本地 git 后回填。分支 `v2-final-batch05` 仅本地、未推送；`v2/app` 仍停在 `89f7ab4…`。
+  - 工作树：`v2/construction/FINAL_BATCH05_FIX02_CLOSURE_REPORT.md`
+  - 证据与账本：`v2/verification/FINAL_BATCH05_FIX02_CLOSURE/`
+- 归档内容提交（含未回填占位的初版报告与证据）：
+  - Commit：`0b59fcc03e69e27e7716bacd83fd305e16576a62`
+  - Tree：`23971116935ab7b4b9f4893edbc78de33625bd33`
+  - Parent：`4d345186b3aa144c6836e092ac3933a6b6d1dc8b`（上轮 FINALIZE-NATIVE 回执）
+  - 说明：`docs: archive final-batch05 FIX02 CLOSURE report and evidence`
+- 回执提交：在上述内容提交之后，仅更新本第 8 节与 `SHA256SUMS.txt`；其 Commit / Tree / Parent 见该提交本身及向总控汇报。
+- 完整交付 zip：`/workspace/FINAL_BATCH05_FIX02_CLOSURE.zip`（含正式报告 + 证据/账本/测量，**不含脚本**）。仓库 `.gitignore` 忽略 `*.zip`，故 zip 只放盒、agent-tools 与 handoff，不入库。不得与上轮 FINALIZE zip `4ad5ed8c6eb9f7e0ed0ca666f0188d9181adc33c04d5d70780cd9f39643d837e` 混用哈希。
+- 副本：盒 `/workspace/final-batch05-fix02-closure/`（含 `pack/` 解包）；`C:\Users\16084\agent-tools\batch05-fix02-closure\`（含 `pack/` 与 zip）；`D:\codex\handoff\final-batch05-fix02-closure\`。
+- 工作树在归档后仅保留既有未跟踪 `v2/tools/evidence/ee01-*.json`（不删除、不提交）。分支 `v2-final-batch05` 仅本地、未推送。
