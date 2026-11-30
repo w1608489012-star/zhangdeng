@@ -153,8 +153,12 @@ D-UAT02-02：本轮三次官方窗口均正常退出码 0，**未遇到** 0xC000
 - 报告文件：`FINAL_BATCH05_FIX02_LABS_NATIVE_REPORT.md`
   - 工作树：`v2/construction/FINAL_BATCH05_FIX02_LABS_NATIVE_REPORT.md`
   - 证据：`v2/verification/FINAL_BATCH05_FIX02_LABS_NATIVE/`
-- 归档内容提交（含未回填占位的初版报告与证据）：本第 8 节将在内容提交后回填 Commit / Tree / Parent。
-- 回执提交：在上述内容提交之后，仅更新本第 8 节与 `SHA256SUMS.txt`；其 Commit / Tree / Parent 见该提交本身及向总控汇报。
+- 归档内容提交（含未回填占位的初版报告与证据）：
+  - Commit：`ea307677f3027138cf74cf9706ff71d09ec040e8`
+  - Tree：`5fe6475f2ed7038735873d7dbce7f9d049011373`
+  - Parent：`fff912b4255b5e2bf092563110f9c32783374485`（上轮 CLOSURE 回执）
+  - 说明：`docs: archive final-batch05 FIX02 labs native report and evidence`
+- 回执提交：在上述内容提交之后，仅更新本第 8 节与 `SHA256SUMS.txt`，并将日志检索说明放到不会被仓库 `logs/` 忽略规则丢掉的 `LOG_SCAN.txt`；其 Commit / Tree / Parent 见该提交本身及向总控汇报。
 - 完整交付 zip：`/workspace/FINAL_BATCH05_FIX02_LABS_NATIVE.zip`（含正式报告 + 证据/测量，**不含脚本**，不嵌套上轮 zip）。仓库 `.gitignore` 忽略 `*.zip`，故 zip 只放盒、agent-tools 与 handoff，不入库。不得与上轮 CLOSURE zip `1853334bb5dc0efdeafbd43cece313e3faa0199c97731e4f6d44b8a76f5163e7` 或 FINALIZE zip `4ad5ed8c6eb9f7e0ed0ca666f0188d9181adc33c04d5d70780cd9f39643d837e` 混用哈希。
 - 副本：盒 `/workspace/final-batch05-fix02-labs-native/`（含 `pack/`）；`C:\Users\16084\agent-tools\batch05-fix02-labs-native\`；`D:\codex\handoff\final-batch05-fix02-labs-native\`。
 - 工作树在归档后仅保留既有未跟踪 `v2/tools/evidence/ee01-*.json`（不删除、不提交）。分支 `v2-final-batch05` 仅本地、未推送。

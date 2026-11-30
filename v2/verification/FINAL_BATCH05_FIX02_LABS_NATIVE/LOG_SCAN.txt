@@ -1,0 +1,15 @@
+时间：Asia/Shanghai（UTC+8）。
+三次官方隔离会话（含第一次未进入自动化页的会话）的启动器 stdout/stderr 文件均为 0 字节：
+- runtime-automation-20261130T194921/launcher-stdout.txt
+- runtime-automation-20261130T194921/launcher-stderr.txt
+- runtime-automation-20261130T195107/launcher-stdout.txt
+- runtime-automation-20261130T195107/launcher-stderr.txt
+- runtime-workflow-20261130T195346/launcher-stdout.txt
+- runtime-workflow-20261130T195346/launcher-stderr.txt
+
+会话 CLOSE.json 与 session JSON 中的 stderr_errors、close_period_typeerrors 均为空；access_violation=false。
+隔离目录位于 C:\Users\16084\agent-tools\batch05-fix02-labs-native\runtime-* ，local 下仅有 Microsoft/Windows/Caches，TEMP 已释放且为空。
+对会话时间窗（2026-11-30 19:40–20:10）内 agent-tools 本轮目录、工作树 logs、以及真实 LocalAppData 下名称含 Zhang/掌灯 的目录做了检索：未见 TypeError、undefined-to-bool、anchors-Layout、QQuickAnchors 或 0xC0000005 实记。
+真实 LocalAppData 下 ZhangdengQtTest 与「掌灯 GUI POC · Qt Quick 演示」在该时间窗内无被本轮会话写入的产品日志。
+结论：本轮未再见 TypeError / undefined-to-bool / anchors-Layout 警告；本轮未遇到 0xC0000005。D-UAT02-02 仍 OPEN/跟踪，未复现不得写成已修复。
+空的 0 字节启动器日志原件不重复粘贴；此说明替代归档。
