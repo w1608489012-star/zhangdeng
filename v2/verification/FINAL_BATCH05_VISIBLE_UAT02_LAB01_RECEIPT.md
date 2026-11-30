@@ -1,6 +1,91 @@
 # FINAL-BATCH05-VISIBLE-UAT02-LAB01 RECEIPT
 
-- 组装时间：2026-11-30 13:20:10 Asia/Shanghai (UTC+8)
-- Git 身份将在本地提交后填入本文件或 SHA256SUMS 附注。
-- 不覆盖 RESUME/CLOSURE/BLOCKED 正式报告。
-- 产品源码仍停在 15106f881a3452e6116258b9f405c562fa689402。
+- 时间：2026-11-30 13:21:21 Asia/Shanghai (UTC+8)
+- 本地提交（未推送）
+  - Commit：`c050cd6cef01297138fe5eca60bdb5f14f1e4933`
+  - Tree：`850118d9c7043d464f010c6bf57d72ed88eb8047`
+  - Parent：`7e850cbd004c6c8e47a5ef86121c3cc7767a9111`
+- 产品源码仍停在：`15106f881a3452e6116258b9f405c562fa689402`（tree `6feeeb0f1bfbbcd10ad03c748747f14652155190`）
+- 正式报告 SHA-256：`3df46a00374904983acedf50bfa48bda3bd5943c088fd4baf5ef4710b2617780`
+  路径：`v2/verification/FINAL_BATCH05_VISIBLE_UAT02_LAB01_REPORT.md`
+- 滚动后唯一 76 项矩阵：PASS 69 / NOT_RUN 7 / FAIL 0 / BLOCKED 0（页面 26/0，入口 41/2，N 项 2/5）
+- 总体：PARTIAL
+- 未覆盖：
+  - BLOCKED 报告 SHA-256 仍为 `bd81791625dc9faf88323d1cf6a419c0800e48c53e33c49336e4a88dd6579dfa`
+  - CLOSURE 报告 SHA-256 仍为 `3231ccc8793822b25d2d87fe6b962f63bc66c0d06ba60ef043e9ba913f2999b7`
+  - RESUME 报告 SHA-256 仍为 `6dda6a3da5cf8c3a838506193f9a9be9f2db7e741fcd1aec111fdda0b003c0a7`
+- 附加核查：`FINAL_BATCH05_VISIBLE_UAT02_LAB01_SHORTCUT_AUDIT.md`（不计入 76 项矩阵）
+- 副本：
+  - `/workspace/final-batch05-visible-uat02-lab01/`
+  - `C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\pack\\`
+  - `D:\\codex\\handoff\\final-batch05-visible-uat02-lab01\\`
+- 本提交变更文件：
+
+- `v2/verification/FINAL_BATCH05_VISIBLE_UAT02_LAB01_DEFECTS.md`
+- `v2/verification/FINAL_BATCH05_VISIBLE_UAT02_LAB01_MATRIX.json`
+- `v2/verification/FINAL_BATCH05_VISIBLE_UAT02_LAB01_RECEIPT.md`
+- `v2/verification/FINAL_BATCH05_VISIBLE_UAT02_LAB01_REPORT.md`
+- `v2/verification/FINAL_BATCH05_VISIBLE_UAT02_LAB01_SHA256SUMS.txt`
+- `v2/verification/FINAL_BATCH05_VISIBLE_UAT02_LAB01_SHORTCUT_AUDIT.md`
+- `v2/verification/FINAL_BATCH05_VISIBLE_UAT02_LAB01_UNFINISHED.md`
+- `v2/verification/FINAL_BATCH05_VISIBLE_UAT02_LAB01_VISUAL_PACK.md`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/app/00-session-start.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/app/01-task-permission-center.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/app/11-task-permission-scrolled.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/app/20-history-scrolled.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/app/LAB01_RUN.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/app/LAB01_SUPPLEMENT.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/device-pass1-uia-invoke/00-session-start.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/device-pass1-uia-invoke/01-trends.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/device-pass1-uia-invoke/02-selfcheck.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/device-pass1-uia-invoke/03-health-panel.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/device-pass1-uia-invoke/04-health-no-confirm-dialog.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/device-pass1-uia-invoke/99-session-end.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/device-pass1-uia-invoke/LAB01_RUN.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/device/00-session-start.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/device/01-trends.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/device/02-selfcheck.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/device/03-health-panel.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/device/04-health-no-confirm-dialog.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/device/99-session-end.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/device/LAB01_RUN.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/file/00-session-start.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/file/01-rename-preview.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/file/11-rename-preview-scrolled.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/file/13-task-details-scrolled.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/file/LAB01_RUN.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/file/LAB01_SUPPLEMENT.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/knowledge/00-session-start.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/knowledge/01-index-panel.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/knowledge/LAB01_RUN.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/session-json/LAB01_EXTRA_app.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/session-json/LAB01_EXTRA_skill.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/session-json/LAB01_RUN_app.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/session-json/LAB01_RUN_device.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/session-json/LAB01_RUN_device_pass1_uia.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/session-json/LAB01_RUN_file.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/session-json/LAB01_RUN_knowledge.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/session-json/LAB01_RUN_skill.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/session-json/LAB01_RUN_window.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/session-json/LAB01_SUPPLEMENT_app.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/session-json/LAB01_SUPPLEMENT_file.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/session-json/LAB01_SUPPLEMENT_skill.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/skill/00-session-start.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/skill/01-skill-editor.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/skill/02-invocation-preview-unavailable.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/skill/21-editor-open.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/skill/22-after-cancel.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/skill/LAB01_RUN.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/skill/LAB01_SUPPLEMENT.json`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/visual/n01-home-baseline.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/visual/n01-home-icons.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/visual/n02-settings-dark.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/visual/n02-settings-light-standard.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/visual/n04-restore-settings-dialog.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/visual/n05-home-baseline.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/visual/n06-settings-dark-compact.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/visual/n06-settings-light-standard.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/visual/settings-shortcuts-reference.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/window/00-session-start.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/window/01-workspace-view.png`
+- `v2/verification/final-batch05-visible-uat02-lab01-evidence/window/LAB01_RUN.json`
