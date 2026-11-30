@@ -1,0 +1,78 @@
+{
+  "kind": "skills-close",
+  "steps": [],
+  "at": "2026-11-30 17:57:41",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "open": {
+    "ok": true,
+    "why": "open:nav_personal-skills",
+    "suffix": "nav_personal-skills",
+    "name": "资料与技能",
+    "x": 126,
+    "y": 400,
+    "rect": {
+      "left": 28,
+      "top": 375,
+      "right": 225,
+      "bottom": 425,
+      "width": 197,
+      "height": 50
+    },
+    "used": "click:nav_personal-skills"
+  },
+  "title": "个人技能",
+  "shot": {
+    "rect": [
+      0,
+      0,
+      1143,
+      860
+    ],
+    "width": 1143,
+    "height": 860,
+    "ok": true,
+    "method": "static_screenshot",
+    "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+    "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\base\\skills-before-close.png",
+    "bytes": 148020,
+    "sha256": "f56e9430819af6d9a3c56dc918ebbbc0d904aaea0ce2c99a273af37bf7d766c1",
+    "name": "skills-before-close",
+    "group": "base",
+    "file": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\base\\skills-before-close.png",
+    "title": "个人技能",
+    "at": "2026-11-30 17:57:43",
+    "window_rect": [
+      0,
+      0,
+      1143,
+      860
+    ],
+    "timezone": "Asia/Shanghai (UTC+8)"
+  },
+  "page_present": {
+    "personalSkillsPage": false,
+    "appSidebar": false,
+    "nav_home": true,
+    "nav_home__name": "工作台",
+    "nav_home__enabled": true,
+    "nav_home__rect": {
+      "left": 28,
+      "top": 135,
+      "right": 225,
+      "bottom": 185,
+      "width": 197,
+      "height": 50
+    },
+    "nav_personal-skills": true,
+    "nav_personal-skills__name": "资料与技能",
+    "nav_personal-skills__enabled": true,
+    "nav_personal-skills__rect": {
+      "left": 28,
+      "top": 375,
+      "right": 225,
+      "bottom": 425,
+      "width": 197,
+      "height": 50
+    }
+  }
+}

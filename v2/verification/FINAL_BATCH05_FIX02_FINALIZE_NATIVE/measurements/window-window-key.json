@@ -1,0 +1,468 @@
+{
+  "window_open": {
+    "ok": true,
+    "why": "invoke:featureAction_running-windows",
+    "suffix": "featureAction_running-windows",
+    "method": "uia_invoke",
+    "rec": {
+      "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_12.featureAction_running-windows",
+      "name": "打开页面",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 2865,
+        "right": 1066,
+        "bottom": 2915,
+        "width": 110,
+        "height": 50
+      },
+      "class_name": "ZDButton_QMLTYPE_7",
+      "visible": false,
+      "suffix": "ScrollView_QMLTYPE_12.featureAction_running-windows"
+    },
+    "used": "invoke:featureAction_running-windows"
+  },
+  "aids": {
+    "unique_suffixes": [
+      "runtimeWorkspace_0",
+      "Label_QMLTYPE_6",
+      "runtimeWorkspace_1",
+      "syntheticWindow_0",
+      "syntheticWindow_1",
+      "syntheticWindow_2",
+      "syntheticWindow_3"
+    ],
+    "duplicate_suffixes": [
+      "Label_QMLTYPE_6"
+    ],
+    "count": 18
+  },
+  "aids_stable": true,
+  "D12": {
+    "did_not_execute_real_switch": true,
+    "skipped_readonly": [
+      {
+        "leaf": "syntheticWindow_0",
+        "labels": [
+          "Editor.exe · 合成窗口 · 只读不可操作",
+          "当前可见 · 合成研究工作空间 A · 不可操作或列表不完整"
+        ]
+      }
+    ],
+    "preferred_names": [
+      {
+        "leaf": "syntheticWindow_1",
+        "labels": [
+          "Editor.exe · 合成窗口 · 研究文档",
+          "最小化 · 合成研究工作空间 A · 可预览"
+        ]
+      },
+      {
+        "leaf": "syntheticWindow_2",
+        "labels": [
+          "Editor.exe · 合成窗口 · 研究文档",
+          "当前可见 · 合成研究工作空间 A · 可预览"
+        ]
+      },
+      {
+        "leaf": "syntheticWindow_3",
+        "labels": [
+          "Editor.exe · 合成窗口 · 研究文档",
+          "当前可见 · 合成研究工作空间 B · 可预览"
+        ]
+      }
+    ],
+    "select": {
+      "ok": true,
+      "why": "select-previewable",
+      "suffix": "runningWindowsScrollView.syntheticWindow_1",
+      "name": "",
+      "x": 689,
+      "y": 711,
+      "rect": {
+        "left": 298,
+        "top": 666,
+        "right": 1080,
+        "bottom": 756,
+        "width": 782,
+        "height": 90
+      }
+    },
+    "chosen": {
+      "name": "",
+      "leaf": "syntheticWindow_1",
+      "labels": [
+        "Editor.exe · 合成窗口 · 研究文档",
+        "最小化 · 合成研究工作空间 A · 可预览"
+      ]
+    },
+    "prepare_enabled": true,
+    "prepare": {
+      "ok": true,
+      "why": "preview-only",
+      "suffix": "runningWindowsScrollView.prepareWindowSwitchPreview",
+      "name": "生成切换预览",
+      "x": 923,
+      "y": 652,
+      "rect": {
+        "left": 848,
+        "top": 627,
+        "right": 998,
+        "bottom": 677,
+        "width": 150,
+        "height": 50
+      }
+    },
+    "dialog": {
+      "windowSwitchConfirmationDialog": false,
+      "cancelWindowSwitchConfirmation": true,
+      "cancelWindowSwitchConfirmation__name": "取消",
+      "cancelWindowSwitchConfirmation__enabled": true,
+      "confirmSyntheticWindowSwitch": true,
+      "confirmSyntheticWindowSwitch__name": "确认模拟切换",
+      "confirmSyntheticWindowSwitch__enabled": true,
+      "windowLabSelectedSummary": true,
+      "windowLabSelectedSummary__name": "Editor.exe · 合成窗口 · 研究文档",
+      "windowLabSelectedSummary__enabled": true
+    },
+    "texts": [
+      "最小化",
+      "工作空间",
+      "工作空间",
+      "查看固定合成窗口样例，并在逐次确认后进行隔离模拟切换。",
+      "需要注意：隔离实验启动时已通过 V1 服务预置两条合成应用登记/授权和工作空间记录；当前窗口列表仅来自固定 Python 替身。操作需要逐次确认，只记录隔离任务和模拟结果，不会调用真实桌面、窗口接口、进程或文件执行。",
+      "隔离实验启动时已通过 V1 服务预置两条合成应用登记/授权和工作空间记录；当前窗口列表仅来自固定 Python 替身。操作需要逐次确认，只记录隔离任务和模拟结果，不会调用真实桌面、窗口接口、进程或文件执行。",
+      "窗口与工作空间",
+      "工作空间运行视图",
+      "合成研究工作空间 A · v1",
+      "合成研究工作空间 B · v2",
+      "当前可见 · 合成研究工作空间 A · 不可操作或列表不完整",
+      "最小化 · 合成研究工作空间 A · 可预览",
+      "当前可见 · 合成研究工作空间 A · 可预览",
+      "当前可见 · 合成研究工作空间 B · 可预览",
+      "生成切换预览",
+      "切换任务历史",
+      "尚无窗口切换任务记录。",
+      "信息：纯内存预览已生成；取消不会创建任务或写入审计。",
+      "纯内存预览已生成；取消不会创建任务或写入审计。",
+      "确认模拟窗口切换",
+      "确认模拟窗口切换",
+      "取消",
+      "确认模拟切换",
+      "工作空间：全部窗口"
+    ],
+    "cancel": {
+      "ok": true,
+      "why": "cancel-preview",
+      "suffix": "QQuickPopupItem.cancelWindowSwitchConfirmation",
+      "name": "取消",
+      "x": 301,
+      "y": 575,
+      "rect": {
+        "left": 246,
+        "top": 550,
+        "right": 356,
+        "bottom": 600,
+        "width": 110,
+        "height": 50
+      }
+    },
+    "after_cancel_dialog_gone": true,
+    "list_still_present": [
+      "runtimeWorkspace_0",
+      "Label_QMLTYPE_6",
+      "runtimeWorkspace_1",
+      "syntheticWindow_0",
+      "syntheticWindow_1",
+      "syntheticWindow_2",
+      "syntheticWindow_3"
+    ],
+    "confirm_clicked": false
+  },
+  "N05": {
+    "title": "工作空间",
+    "open": {
+      "ok": true,
+      "why": "open:nav_workspace",
+      "suffix": "nav_workspace",
+      "name": "工作空间",
+      "x": 126,
+      "y": 220,
+      "rect": {
+        "left": 28,
+        "top": 195,
+        "right": 225,
+        "bottom": 245,
+        "width": 197,
+        "height": 50
+      },
+      "used": "click:nav_workspace"
+    },
+    "aids": {
+      "unique_suffixes": [
+        "coreWorkspace_b89181bd-ef94-4e02-8508-4795af5de434",
+        "Label_QMLTYPE_6",
+        "coreWorkspace_f5fd8ba4-6b5e-4081-9a35-a3face7224f2",
+        "coreWorkspace_affbd7a2-a1e0-4c8a-9fe0-000adb3996c2",
+        "coreWorkspace_55e00b48-ca4a-4de5-a76c-569d3961c361"
+      ],
+      "duplicate_suffixes": [
+        "Label_QMLTYPE_6"
+      ],
+      "count": 12
+    },
+    "rows": [
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_b89181bd-ef94-4e02-8508-4795af5de434",
+        "name": "",
+        "rect": {
+          "left": 303,
+          "top": 493,
+          "right": 1075,
+          "bottom": 583,
+          "width": 772,
+          "height": 90
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_b89181bd-ef94-4e02-8508-4795af5de434.Label_QMLTYPE_6",
+        "name": "合成只读样例",
+        "rect": {
+          "left": 322,
+          "top": 507,
+          "right": 1057,
+          "bottom": 527,
+          "width": 735,
+          "height": 20
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_b89181bd-ef94-4e02-8508-4795af5de434.Label_QMLTYPE_6",
+        "name": "v1 · 启用 · 编号 b89181bd",
+        "rect": {
+          "left": 322,
+          "top": 557,
+          "right": 1057,
+          "bottom": 573,
+          "width": 735,
+          "height": 16
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_f5fd8ba4-6b5e-4081-9a35-a3face7224f2",
+        "name": "",
+        "rect": {
+          "left": 303,
+          "top": 598,
+          "right": 1075,
+          "bottom": 688,
+          "width": 772,
+          "height": 90
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_f5fd8ba4-6b5e-4081-9a35-a3face7224f2.Label_QMLTYPE_6",
+        "name": "合成研究工作空间",
+        "rect": {
+          "left": 322,
+          "top": 612,
+          "right": 1057,
+          "bottom": 632,
+          "width": 735,
+          "height": 20
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_f5fd8ba4-6b5e-4081-9a35-a3face7224f2.Label_QMLTYPE_6",
+        "name": "v1 · 启用 · 编号 f5fd8ba4",
+        "rect": {
+          "left": 322,
+          "top": 662,
+          "right": 1057,
+          "bottom": 678,
+          "width": 735,
+          "height": 16
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_affbd7a2-a1e0-4c8a-9fe0-000adb3996c2",
+        "name": "",
+        "rect": {
+          "left": 303,
+          "top": 703,
+          "right": 1075,
+          "bottom": 793,
+          "width": 772,
+          "height": 90
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_affbd7a2-a1e0-4c8a-9fe0-000adb3996c2.Label_QMLTYPE_6",
+        "name": "合成研究工作空间 A",
+        "rect": {
+          "left": 322,
+          "top": 717,
+          "right": 1057,
+          "bottom": 737,
+          "width": 735,
+          "height": 20
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_affbd7a2-a1e0-4c8a-9fe0-000adb3996c2.Label_QMLTYPE_6",
+        "name": "v1 · 启用 · 编号 affbd7a2",
+        "rect": {
+          "left": 322,
+          "top": 767,
+          "right": 1057,
+          "bottom": 783,
+          "width": 735,
+          "height": 16
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_55e00b48-ca4a-4de5-a76c-569d3961c361",
+        "name": "",
+        "rect": {
+          "left": 303,
+          "top": 808,
+          "right": 1075,
+          "bottom": 898,
+          "width": 772,
+          "height": 90
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_55e00b48-ca4a-4de5-a76c-569d3961c361.Label_QMLTYPE_6",
+        "name": "合成研究工作空间 B",
+        "rect": {
+          "left": 322,
+          "top": 822,
+          "right": 1057,
+          "bottom": 842,
+          "width": 735,
+          "height": 20
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_55e00b48-ca4a-4de5-a76c-569d3961c361.Label_QMLTYPE_6",
+        "name": "v2 · 停用 · 编号 55e00b48",
+        "rect": {
+          "left": 322,
+          "top": 872,
+          "right": 1057,
+          "bottom": 888,
+          "width": 735,
+          "height": 16
+        }
+      }
+    ],
+    "targets": {
+      "unique_suffixes": [
+        "coreTargetName_application_1",
+        "coreTargetIdentity_application_1",
+        "coreTargetState_application_1"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "suffix": "coreTargetName_application_1",
+          "name": "Editor",
+          "rect": {
+            "left": 313,
+            "top": 1387,
+            "right": 978,
+            "bottom": 1412,
+            "width": 665,
+            "height": 25
+          }
+        },
+        {
+          "suffix": "coreTargetIdentity_application_1",
+          "name": "application · 编号 1",
+          "rect": {
+            "left": 313,
+            "top": 1416,
+            "right": 978,
+            "bottom": 1436,
+            "width": 665,
+            "height": 20
+          }
+        },
+        {
+          "suffix": "coreTargetState_application_1",
+          "name": "可用",
+          "rect": {
+            "left": 986,
+            "top": 1401,
+            "right": 1066,
+            "bottom": 1422,
+            "width": 80,
+            "height": 21
+          }
+        }
+      ]
+    },
+    "column_texts": [
+      "设置与状态",
+      "合成窗口 · 固定替身 · 不操作真实桌面",
+      "搜索功能与已登记对象",
+      "查看和编辑当前空间；已登记目标保持只读。",
+      "需要注意：本次会话使用临时测试数据。保存只影响当前空间；正常退出后清理，崩溃时不保证清理。目标保持只读，不会启动程序或打开个人文件。",
+      "本次会话使用临时测试数据。保存只影响当前空间；正常退出后清理，崩溃时不保证清理。目标保持只读，不会启动程序或打开个人文件。",
+      "草稿状态",
+      "名称",
+      "已登记目标（只读）",
+      "工作空间编号 affbd7a2；关联仅保存稳定身份，不授予权限或自动执行。",
+      "需要注意：剪贴板只保存经审核的转换操作，不读取、写入或清空剪贴板正文。启动工作空间不会执行关联收藏、转换预设或快捷入口。目标失效时会标明并允许解除关联。",
+      "剪贴板只保存经审核的转换操作，不读取、写入或清空剪贴板正文。启动工作空间不会执行关联收藏、转换预设或快捷入口。目标失效时会标明并允许解除关联。",
+      "信息：只保存对象身份与转换规则；不会取得权限或操作剪贴板。",
+      "只保存对象身份与转换规则；不会取得权限或操作剪贴板。",
+      "只显示当前空间；选择一条记录查看状态和核验详情。"
+    ]
+  },
+  "shots": [
+    {
+      "name": "00-window-start",
+      "sha256": "2a7a2daaba5052d0f84ce61356349f2cbe6821efe1d6b9e2877ea0f63dd4ecac",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\window\\00-window-start.png"
+    },
+    {
+      "name": "d12-after-refresh",
+      "sha256": "997078c6f2a0aec2243058ef8dd451a28816dc7a3b4270a5793fa6fdfa534141",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\window\\d12-after-refresh.png"
+    },
+    {
+      "name": "d12-preview",
+      "sha256": "7a63dbfa33f65a9f08899d8e94d74e623c25fbfc3a623a6964090d3e1f65059e",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\window\\d12-preview.png"
+    },
+    {
+      "name": "d12-after-cancel",
+      "sha256": "776790ae1dd1ac040d816c0331528a4ac75816acfd66d827d69e91047ffcc418",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\window\\d12-after-cancel.png"
+    },
+    {
+      "name": "n05-workspace",
+      "sha256": "84f9ac22e7c08497cf8be80d8339f43e05b2bf0db524c73d20b702b90bedfbf5",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\window\\n05-workspace.png"
+    },
+    {
+      "name": "n05-workspace-selected",
+      "sha256": "1506cfd64cb74aa26bc9773eef011c975e5d6b675b1a28e7845d3514bb6bacd9",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\window\\n05-workspace-selected.png"
+    },
+    {
+      "name": "n05-targets",
+      "sha256": "1506cfd64cb74aa26bc9773eef011c975e5d6b675b1a28e7845d3514bb6bacd9",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\window\\n05-targets.png"
+    }
+  ],
+  "logs": {
+    "residual": [],
+    "shell_null": false,
+    "undef": false,
+    "anchors": false
+  }
+}

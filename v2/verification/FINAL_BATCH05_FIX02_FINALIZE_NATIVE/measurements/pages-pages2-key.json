@@ -1,0 +1,674 @@
+{
+  "B": {
+    "title": "自动化",
+    "open_ok": true,
+    "notice_texts": [
+      "需要注意：自动化规则服务未接入。此页不保存规则、不申请权限、不启停或触发执行；当前规则仅作为可校验、可取消的页面草稿。",
+      "自动化规则服务未接入。此页不保存规则、不申请权限、不启停或触发执行；当前规则仅作为可校验、可取消的页面草稿。",
+      "规则与记录",
+      "活动记录、运行历史和规则触发计划需要独立的真实服务事实。",
+      "运行历史",
+      "自动化规则列表尚未连接",
+      "需要注意：没有读取规则服务，因此不能推断规则列表为空。可以打开“规则编辑”创建临时草稿。",
+      "没有读取规则服务，因此不能推断规则列表为空。可以打开“规则编辑”创建临时草稿。"
+    ],
+    "present": {
+      "automationDeclineWorkspaceConfirmation": false,
+      "automationRunActivityDetails": false,
+      "automationPlanDisabled": false,
+      "automationHistorySourceNotice": false
+    },
+    "decline_visible": false,
+    "details_visible": false,
+    "no_fake_success": true,
+    "connected_empty_reason": "已连接状态需要 --dev-automation-lab，不在本轮已批准 lab 名单中，未扩权启动。"
+  },
+  "C": {
+    "title": "工作流",
+    "open": {
+      "ok": true,
+      "why": "invoke-feature:workflow",
+      "feature": "featureAction_workflow",
+      "title_after": "工作流",
+      "used": null,
+      "fallback": null
+    },
+    "present": {
+      "workflowWorkspaceFlowLayout": false,
+      "workflowWorkspaceChoice": false
+    },
+    "scroll_editor": null,
+    "editor_after_scroll": null,
+    "notice_texts": [
+      "工作空间",
+      "工作空间",
+      "需要注意：当前模式未接入隔离工作流配置；不会读取正式工作流数据。",
+      "当前模式未接入隔离工作流配置；不会读取正式工作流数据。",
+      "配置与版本",
+      "工作流配置与个人技能卡不同；本页仅保存经 V1 校验的只读步骤定义。",
+      "保存预览",
+      "需要注意：当前模式未接入隔离工作流配置；不会读取正式配置。",
+      "当前模式未接入隔离工作流配置；不会读取正式配置。"
+    ],
+    "connected_empty_reason": "已连接空预览需要 --dev-workflow-lab，不在本轮已批准 lab 名单中，未扩权启动。"
+  },
+  "D03": {
+    "mouse": [
+      {
+        "click": {
+          "ok": true,
+          "why": "d03-real-mouse-1",
+          "suffix": "settingsContentScrollView.restoreSettingsButton",
+          "name": "恢复默认…",
+          "x": 982,
+          "y": 538,
+          "rect": {
+            "left": 886,
+            "top": 518,
+            "right": 1078,
+            "bottom": 558,
+            "width": 192,
+            "height": 40
+          }
+        },
+        "dialog": {
+          "restoreDefaultsConfirmDialog": false,
+          "restoreSettingsDialog": false,
+          "cancelRestoreSettings": true,
+          "cancelRestoreSettings__name": "保留当前设置",
+          "cancelRestoreSettings__enabled": true,
+          "cancelRestoreSettings__rect": {
+            "left": 533,
+            "top": 486,
+            "right": 683,
+            "bottom": 536,
+            "width": 150,
+            "height": 50
+          },
+          "confirmRestoreSettings": true,
+          "confirmRestoreSettings__name": "确认恢复默认",
+          "confirmRestoreSettings__enabled": true,
+          "confirmRestoreSettings__rect": {
+            "left": 690,
+            "top": 486,
+            "right": 840,
+            "bottom": 536,
+            "width": 150,
+            "height": 50
+          },
+          "texts": [
+            {
+              "automation_id": "QGuiApplication.appWindow.settingsSafetyNotice",
+              "name": "主题和密度保存在 V2 专属的本机偏好文件中；如果保存失败，当前窗口仍立即生效并会明确提示下次启动无法恢复。本页不写入 V1 配置或业务数据库、不改变 Windows 显示缩放，也不会触发搜索、任务、计划、取消、授权、程序启动或文件操作。",
+              "control_type": "Text",
+              "enabled": true,
+              "rect": {
+                "left": 300,
+                "top": 292,
+                "right": 1080,
+                "bottom": 324,
+                "width": 780,
+                "height": 32
+              },
+              "class_name": "Label_QMLTYPE_8",
+              "visible": true,
+              "suffix": "settingsSafetyNotice"
+            },
+            {
+              "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.Label_QMLTYPE_8",
+              "name": "恢复默认界面设置",
+              "control_type": "Text",
+              "enabled": true,
+              "rect": {
+                "left": 531,
+                "top": 497,
+                "right": 868,
+                "bottom": 518,
+                "width": 337,
+                "height": 21
+              },
+              "class_name": "Label_QMLTYPE_8",
+              "visible": true,
+              "suffix": "settingsContentScrollView.Label_QMLTYPE_8"
+            },
+            {
+              "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.Label_QMLTYPE_8",
+              "name": "仅恢复主题为浅色、密度为标准；会在确认前再次说明范围。",
+              "control_type": "Text",
+              "enabled": true,
+              "rect": {
+                "left": 531,
+                "top": 523,
+                "right": 868,
+                "bottom": 558,
+                "width": 337,
+                "height": 35
+              },
+              "class_name": "Label_QMLTYPE_8",
+              "visible": true,
+              "suffix": "settingsContentScrollView.Label_QMLTYPE_8"
+            },
+            {
+              "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.restoreSettingsButton",
+              "name": "恢复默认…",
+              "control_type": "Button",
+              "enabled": true,
+              "rect": {
+                "left": 886,
+                "top": 518,
+                "right": 1078,
+                "bottom": 558,
+                "width": 192,
+                "height": 40
+              },
+              "class_name": "ZDButton_QMLTYPE_15",
+              "visible": true,
+              "suffix": "settingsContentScrollView.restoreSettingsButton"
+            },
+            {
+              "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.restoreSettingsButton.Label_QMLTYPE_8",
+              "name": "恢复默认…",
+              "control_type": "Text",
+              "enabled": true,
+              "rect": {
+                "left": 905,
+                "top": 518,
+                "right": 1060,
+                "bottom": 558,
+                "width": 155,
+                "height": 40
+              },
+              "class_name": "Label_QMLTYPE_8",
+              "visible": true,
+              "suffix": "settingsContentScrollView.restoreSettingsButton.Label_QMLTYPE_8"
+            },
+            {
+              "automation_id": "QGuiApplication.appWindow.QQuickPopupItem",
+              "name": "恢复默认界面设置？",
+              "control_type": "Window",
+              "enabled": true,
+              "rect": {
+                "left": 277,
+                "top": 328,
+                "right": 864,
+                "bottom": 558,
+                "width": 587,
+                "height": 230
+              },
+              "class_name": "QQuickPopupItem",
+              "visible": true,
+              "suffix": "QQuickPopupItem"
+            },
+            {
+              "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.Label_QMLTYPE_8",
+              "name": "恢复默认界面设置？",
+              "control_type": "Text",
+              "enabled": true,
+              "rect": {
+                "left": 302,
+                "top": 328,
+                "right": 839,
+                "bottom": 400,
+                "width": 537,
+                "height": 72
+              },
+              "class_name": "Label_QMLTYPE_8",
+              "visible": true,
+              "suffix": "QQuickPopupItem.Label_QMLTYPE_8"
+            },
+            {
+              "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.restoreSettingsScope",
+              "name": "确认后将主题和内容密度恢复为浅色/标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape，分别保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件、数据库或其他配置。若任一保存失败，当前显示值仍生效，但对应设置可能无法在下次启动恢复。",
+              "control_type": "Text",
+              "enabled": true,
+              "rect": {
+                "left": 302,
+                "top": 401,
+                "right": 839,
+                "bottom": 471,
+                "width": 537,
+                "height": 70
+              },
+              "class_name": "Label_QMLTYPE_8",
+              "visible": true,
+              "suffix": "QQuickPopupItem.restoreSettingsScope"
+            },
+            {
+              "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.confirmRestoreSettings",
+              "name": "确认恢复默认",
+              "control_type": "Button",
+              "enabled": true,
+              "rect": {
+                "left": 690,
+                "top": 486,
+                "right": 840,
+                "bottom": 536,
+                "width": 150,
+                "height": 50
+              },
+              "class_name": "ZDButton_QMLTYPE_15",
+              "visible": true,
+              "suffix": "QQuickPopupItem.confirmRestoreSettings"
+            }
+          ]
+        },
+        "attempt": 1
+      }
+    ],
+    "disabled": [
+      {
+        "suffix": "settingsPauseSuggestions",
+        "found": false
+      },
+      {
+        "suffix": "settingsDoNotDisturb",
+        "found": false
+      }
+    ],
+    "scroll": {
+      "ok": true,
+      "moved": 1,
+      "rect": {
+        "left": 886,
+        "top": 518,
+        "right": 1078,
+        "bottom": 558,
+        "width": 192,
+        "height": 40
+      }
+    },
+    "cancel": {
+      "ok": true,
+      "why": "d03-cancel",
+      "suffix": "QQuickPopupItem.cancelRestoreSettings",
+      "name": "保留当前设置",
+      "x": 608,
+      "y": 511,
+      "rect": {
+        "left": 533,
+        "top": 486,
+        "right": 683,
+        "bottom": 536,
+        "width": 150,
+        "height": 50
+      }
+    }
+  },
+  "A": {
+    "open": {
+      "ok": true,
+      "why": "invoke-feature:personal-knowledge",
+      "feature": "featureAction_personal-knowledge",
+      "title_after": "私人资料",
+      "used": null,
+      "fallback": null,
+      "error": null
+    },
+    "title": "私人资料",
+    "nav_away": {
+      "ok": true,
+      "why": "nav-away-dirty",
+      "suffix": "nav_home",
+      "name": "工作台",
+      "x": 126,
+      "y": 160,
+      "rect": {
+        "left": 28,
+        "top": 135,
+        "right": 225,
+        "bottom": 185,
+        "width": 197,
+        "height": 50
+      }
+    },
+    "after_nav": {
+      "title": "工作台",
+      "page_present": false,
+      "nav_present": true,
+      "texts": [
+        {
+          "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_14.homeWorkspaceSummary",
+          "name": "合成只读样例 · 编号 08ff34fe · 已保存版本 v1 · 没有未保存修改",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 306,
+            "top": 441,
+            "right": 1073,
+            "bottom": 461,
+            "width": 767,
+            "height": 20
+          },
+          "class_name": "Label_QMLTYPE_8",
+          "visible": true,
+          "suffix": "ScrollView_QMLTYPE_14.homeWorkspaceSummary"
+        }
+      ]
+    },
+    "after_continue": {
+      "title": "工作台",
+      "page_present": false,
+      "window_alive": true
+    },
+    "dirty_confirmed_before_wm_close": false,
+    "wm_close_skipped": "knowledge page or unsaved draft was not confirmed; refuse to close the official window mid-session"
+  },
+  "A_after_nav": {
+    "title": "工作台",
+    "page_present": false,
+    "nav_present": true,
+    "texts": [
+      "合成只读样例 · 编号 08ff34fe · 已保存版本 v1 · 没有未保存修改"
+    ]
+  },
+  "A_after_continue": {
+    "title": "工作台",
+    "page_present": false,
+    "window_alive": true
+  },
+  "A_after_wm": {},
+  "A_usable": null,
+  "A_dirty_flag": false,
+  "A_skip": "knowledge page or unsaved draft was not confirmed; refuse to close the official window mid-session",
+  "N01": {
+    "attempts": []
+  },
+  "N06": {
+    "standard": [
+      {
+        "suffix": "restoreSettingsButton",
+        "found": true,
+        "uia_w": 192,
+        "uia_h": 40,
+        "log_if_phys_h": 32.0,
+        "phys_if_log_h": 50.0,
+        "token": 40,
+        "dpi": 120,
+        "crop_ok": true,
+        "crop_wh": [
+          196,
+          44
+        ],
+        "name": "恢复默认…"
+      },
+      {
+        "suffix": "themeLightButton",
+        "found": true,
+        "uia_w": 108,
+        "uia_h": 40,
+        "log_if_phys_h": 32.0,
+        "phys_if_log_h": 50.0,
+        "token": 40,
+        "dpi": 120,
+        "crop_ok": true,
+        "crop_wh": [
+          112,
+          44
+        ],
+        "name": "浅色"
+      },
+      {
+        "suffix": "themeDarkButton",
+        "found": true,
+        "uia_w": 107,
+        "uia_h": 40,
+        "log_if_phys_h": 32.0,
+        "phys_if_log_h": 50.0,
+        "token": 40,
+        "dpi": 120,
+        "crop_ok": true,
+        "crop_wh": [
+          111,
+          44
+        ],
+        "name": "深色"
+      },
+      {
+        "suffix": "densityStandardButton",
+        "found": true,
+        "uia_w": 108,
+        "uia_h": 40,
+        "log_if_phys_h": 32.0,
+        "phys_if_log_h": 50.0,
+        "token": 40,
+        "dpi": 120,
+        "crop_ok": true,
+        "crop_wh": [
+          112,
+          44
+        ],
+        "name": "标准"
+      },
+      {
+        "suffix": "densityCompactButton",
+        "found": true,
+        "uia_w": 108,
+        "uia_h": 40,
+        "log_if_phys_h": 32.0,
+        "phys_if_log_h": 50.0,
+        "token": 40,
+        "dpi": 120,
+        "crop_ok": true,
+        "crop_wh": [
+          112,
+          44
+        ],
+        "name": "紧凑"
+      },
+      {
+        "suffix": "nav_home",
+        "found": true,
+        "uia_w": 197,
+        "uia_h": 50,
+        "log_if_phys_h": 40.0,
+        "phys_if_log_h": 62.5,
+        "token": 40,
+        "dpi": 120,
+        "crop_ok": true,
+        "crop_wh": [
+          201,
+          54
+        ],
+        "name": "工作台"
+      },
+      {
+        "suffix": "nav_settings",
+        "found": true,
+        "uia_w": 197,
+        "uia_h": 50,
+        "log_if_phys_h": 40.0,
+        "phys_if_log_h": 62.5,
+        "token": 40,
+        "dpi": 120,
+        "crop_ok": true,
+        "crop_wh": [
+          201,
+          54
+        ],
+        "name": "设置与状态"
+      },
+      {
+        "suffix": "settingsCategorySearch",
+        "found": true,
+        "uia_w": 185,
+        "uia_h": 50,
+        "log_if_phys_h": 40.0,
+        "phys_if_log_h": 62.5,
+        "token": 40,
+        "dpi": 120,
+        "crop_ok": true,
+        "crop_wh": [
+          189,
+          54
+        ],
+        "name": "搜索九类设置"
+      },
+      {
+        "suffix": "commandSearchInput",
+        "found": false,
+        "uia_w": null,
+        "uia_h": null,
+        "log_if_phys_h": null,
+        "phys_if_log_h": null,
+        "token": 40,
+        "dpi": 120,
+        "crop_ok": null,
+        "crop_wh": [
+          null,
+          null
+        ],
+        "name": null
+      }
+    ],
+    "compact": [
+      {
+        "suffix": "restoreSettingsButton",
+        "found": true,
+        "uia_w": 192,
+        "uia_h": 40,
+        "log_if_phys_h": 32.0,
+        "phys_if_log_h": 50.0,
+        "token": 32,
+        "dpi": 120,
+        "crop_ok": true,
+        "crop_wh": [
+          196,
+          44
+        ],
+        "name": "恢复默认…"
+      },
+      {
+        "suffix": "themeLightButton",
+        "found": true,
+        "uia_w": 108,
+        "uia_h": 40,
+        "log_if_phys_h": 32.0,
+        "phys_if_log_h": 50.0,
+        "token": 32,
+        "dpi": 120,
+        "crop_ok": true,
+        "crop_wh": [
+          112,
+          44
+        ],
+        "name": "浅色"
+      },
+      {
+        "suffix": "themeDarkButton",
+        "found": true,
+        "uia_w": 107,
+        "uia_h": 40,
+        "log_if_phys_h": 32.0,
+        "phys_if_log_h": 50.0,
+        "token": 32,
+        "dpi": 120,
+        "crop_ok": true,
+        "crop_wh": [
+          111,
+          44
+        ],
+        "name": "深色"
+      },
+      {
+        "suffix": "densityStandardButton",
+        "found": true,
+        "uia_w": 108,
+        "uia_h": 40,
+        "log_if_phys_h": 32.0,
+        "phys_if_log_h": 50.0,
+        "token": 32,
+        "dpi": 120,
+        "crop_ok": true,
+        "crop_wh": [
+          112,
+          44
+        ],
+        "name": "标准"
+      },
+      {
+        "suffix": "densityCompactButton",
+        "found": true,
+        "uia_w": 108,
+        "uia_h": 40,
+        "log_if_phys_h": 32.0,
+        "phys_if_log_h": 50.0,
+        "token": 32,
+        "dpi": 120,
+        "crop_ok": true,
+        "crop_wh": [
+          112,
+          44
+        ],
+        "name": "紧凑"
+      },
+      {
+        "suffix": "nav_home",
+        "found": true,
+        "uia_w": 197,
+        "uia_h": 50,
+        "log_if_phys_h": 40.0,
+        "phys_if_log_h": 62.5,
+        "token": 34,
+        "dpi": 120,
+        "crop_ok": true,
+        "crop_wh": [
+          201,
+          54
+        ],
+        "name": "工作台"
+      },
+      {
+        "suffix": "nav_settings",
+        "found": true,
+        "uia_w": 197,
+        "uia_h": 50,
+        "log_if_phys_h": 40.0,
+        "phys_if_log_h": 62.5,
+        "token": 34,
+        "dpi": 120,
+        "crop_ok": true,
+        "crop_wh": [
+          201,
+          54
+        ],
+        "name": "设置与状态"
+      },
+      {
+        "suffix": "settingsCategorySearch",
+        "found": true,
+        "uia_w": 185,
+        "uia_h": 50,
+        "log_if_phys_h": 40.0,
+        "phys_if_log_h": 62.5,
+        "token": 32,
+        "dpi": 120,
+        "crop_ok": true,
+        "crop_wh": [
+          189,
+          54
+        ],
+        "name": "搜索九类设置"
+      },
+      {
+        "suffix": "commandSearchInput",
+        "found": false,
+        "uia_w": null,
+        "uia_h": null,
+        "log_if_phys_h": null,
+        "phys_if_log_h": null,
+        "token": 32,
+        "dpi": 120,
+        "crop_ok": null,
+        "crop_wh": [
+          null,
+          null
+        ],
+        "name": null
+      }
+    ]
+  },
+  "logs_residual": [],
+  "shell_null": false,
+  "undef_bool": false,
+  "anchors": false
+}

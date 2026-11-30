@@ -1,0 +1,1488 @@
+{
+  "kind": "window",
+  "steps": [],
+  "at": "2026-11-30 18:08:46",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "window_open": {
+    "ok": true,
+    "why": "invoke:featureAction_running-windows",
+    "suffix": "featureAction_running-windows",
+    "method": "uia_invoke",
+    "rec": {
+      "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_12.featureAction_running-windows",
+      "name": "打开页面",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 2865,
+        "right": 1066,
+        "bottom": 2915,
+        "width": 110,
+        "height": 50
+      },
+      "class_name": "ZDButton_QMLTYPE_7",
+      "visible": false,
+      "suffix": "ScrollView_QMLTYPE_12.featureAction_running-windows"
+    },
+    "used": "invoke:featureAction_running-windows"
+  },
+  "aids": {
+    "unique_suffixes": [
+      "runtimeWorkspace_0",
+      "Label_QMLTYPE_6",
+      "runtimeWorkspace_1",
+      "syntheticWindow_0",
+      "syntheticWindow_1",
+      "syntheticWindow_2",
+      "syntheticWindow_3"
+    ],
+    "duplicate_suffixes": [
+      "Label_QMLTYPE_6"
+    ],
+    "count": 18
+  },
+  "aid_rows": [
+    {
+      "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.runtimeWorkspace_0",
+      "name": "",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": {
+        "left": 298,
+        "top": 653,
+        "right": 1080,
+        "bottom": 713,
+        "width": 782,
+        "height": 60
+      },
+      "class_name": "ZDButton_QMLTYPE_7_QML_229",
+      "visible": true,
+      "suffix": "runningWindowsScrollView.runtimeWorkspace_0"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.runtimeWorkspace_0.Label_QMLTYPE_6",
+      "name": "合成研究工作空间 A · v1",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": {
+        "left": 317,
+        "top": 660,
+        "right": 1062,
+        "bottom": 677,
+        "width": 745,
+        "height": 17
+      },
+      "class_name": "Label_QMLTYPE_6",
+      "visible": true,
+      "suffix": "runningWindowsScrollView.runtimeWorkspace_0.Label_QMLTYPE_6"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.runtimeWorkspace_0.Label_QMLTYPE_6",
+      "name": "已在合成列表中 · 已启用 · 3 个合成窗口",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": {
+        "left": 317,
+        "top": 692,
+        "right": 1062,
+        "bottom": 708,
+        "width": 745,
+        "height": 16
+      },
+      "class_name": "Label_QMLTYPE_6",
+      "visible": true,
+      "suffix": "runningWindowsScrollView.runtimeWorkspace_0.Label_QMLTYPE_6"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.runtimeWorkspace_1",
+      "name": "",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": {
+        "left": 298,
+        "top": 728,
+        "right": 1080,
+        "bottom": 788,
+        "width": 782,
+        "height": 60
+      },
+      "class_name": "ZDButton_QMLTYPE_7_QML_229",
+      "visible": true,
+      "suffix": "runningWindowsScrollView.runtimeWorkspace_1"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.runtimeWorkspace_1.Label_QMLTYPE_6",
+      "name": "合成研究工作空间 B · v2",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": {
+        "left": 317,
+        "top": 735,
+        "right": 1062,
+        "bottom": 752,
+        "width": 745,
+        "height": 17
+      },
+      "class_name": "Label_QMLTYPE_6",
+      "visible": true,
+      "suffix": "runningWindowsScrollView.runtimeWorkspace_1.Label_QMLTYPE_6"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.runtimeWorkspace_1.Label_QMLTYPE_6",
+      "name": "已在合成列表中 · 已停用 · 1 个合成窗口",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": {
+        "left": 317,
+        "top": 767,
+        "right": 1062,
+        "bottom": 783,
+        "width": 745,
+        "height": 16
+      },
+      "class_name": "Label_QMLTYPE_6",
+      "visible": true,
+      "suffix": "runningWindowsScrollView.runtimeWorkspace_1.Label_QMLTYPE_6"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_0",
+      "name": "",
+      "control_type": "Button",
+      "enabled": false,
+      "rect": {
+        "left": 298,
+        "top": 840,
+        "right": 1080,
+        "bottom": 930,
+        "width": 782,
+        "height": 90
+      },
+      "class_name": "ZDButton_QMLTYPE_7_QML_231",
+      "visible": true,
+      "suffix": "runningWindowsScrollView.syntheticWindow_0"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_0.Label_QMLTYPE_6",
+      "name": "Editor.exe · 合成窗口 · 只读不可操作",
+      "control_type": "Text",
+      "enabled": false,
+      "rect": {
+        "left": 317,
+        "top": 855,
+        "right": 1062,
+        "bottom": 872,
+        "width": 745,
+        "height": 17
+      },
+      "class_name": "Label_QMLTYPE_6",
+      "visible": false,
+      "suffix": "runningWindowsScrollView.syntheticWindow_0.Label_QMLTYPE_6"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_0.Label_QMLTYPE_6",
+      "name": "当前可见 · 合成研究工作空间 A · 不可操作或列表不完整",
+      "control_type": "Text",
+      "enabled": false,
+      "rect": {
+        "left": 317,
+        "top": 901,
+        "right": 1062,
+        "bottom": 917,
+        "width": 745,
+        "height": 16
+      },
+      "class_name": "Label_QMLTYPE_6",
+      "visible": false,
+      "suffix": "runningWindowsScrollView.syntheticWindow_0.Label_QMLTYPE_6"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_1",
+      "name": "",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": {
+        "left": 298,
+        "top": 936,
+        "right": 1080,
+        "bottom": 1026,
+        "width": 782,
+        "height": 90
+      },
+      "class_name": "ZDButton_QMLTYPE_7_QML_231",
+      "visible": false,
+      "suffix": "runningWindowsScrollView.syntheticWindow_1"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_1.Label_QMLTYPE_6",
+      "name": "Editor.exe · 合成窗口 · 研究文档",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": {
+        "left": 317,
+        "top": 951,
+        "right": 1062,
+        "bottom": 968,
+        "width": 745,
+        "height": 17
+      },
+      "class_name": "Label_QMLTYPE_6",
+      "visible": false,
+      "suffix": "runningWindowsScrollView.syntheticWindow_1.Label_QMLTYPE_6"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_1.Label_QMLTYPE_6",
+      "name": "最小化 · 合成研究工作空间 A · 可预览",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": {
+        "left": 317,
+        "top": 997,
+        "right": 1062,
+        "bottom": 1013,
+        "width": 745,
+        "height": 16
+      },
+      "class_name": "Label_QMLTYPE_6",
+      "visible": false,
+      "suffix": "runningWindowsScrollView.syntheticWindow_1.Label_QMLTYPE_6"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_2",
+      "name": "",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": {
+        "left": 298,
+        "top": 1032,
+        "right": 1080,
+        "bottom": 1122,
+        "width": 782,
+        "height": 90
+      },
+      "class_name": "ZDButton_QMLTYPE_7_QML_231",
+      "visible": false,
+      "suffix": "runningWindowsScrollView.syntheticWindow_2"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_2.Label_QMLTYPE_6",
+      "name": "Editor.exe · 合成窗口 · 研究文档",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": {
+        "left": 317,
+        "top": 1047,
+        "right": 1062,
+        "bottom": 1064,
+        "width": 745,
+        "height": 17
+      },
+      "class_name": "Label_QMLTYPE_6",
+      "visible": false,
+      "suffix": "runningWindowsScrollView.syntheticWindow_2.Label_QMLTYPE_6"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_2.Label_QMLTYPE_6",
+      "name": "当前可见 · 合成研究工作空间 A · 可预览",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": {
+        "left": 317,
+        "top": 1093,
+        "right": 1062,
+        "bottom": 1109,
+        "width": 745,
+        "height": 16
+      },
+      "class_name": "Label_QMLTYPE_6",
+      "visible": false,
+      "suffix": "runningWindowsScrollView.syntheticWindow_2.Label_QMLTYPE_6"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_3",
+      "name": "",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": {
+        "left": 298,
+        "top": 1128,
+        "right": 1080,
+        "bottom": 1218,
+        "width": 782,
+        "height": 90
+      },
+      "class_name": "ZDButton_QMLTYPE_7_QML_231",
+      "visible": false,
+      "suffix": "runningWindowsScrollView.syntheticWindow_3"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_3.Label_QMLTYPE_6",
+      "name": "Editor.exe · 合成窗口 · 研究文档",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": {
+        "left": 317,
+        "top": 1143,
+        "right": 1062,
+        "bottom": 1160,
+        "width": 745,
+        "height": 17
+      },
+      "class_name": "Label_QMLTYPE_6",
+      "visible": false,
+      "suffix": "runningWindowsScrollView.syntheticWindow_3.Label_QMLTYPE_6"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_3.Label_QMLTYPE_6",
+      "name": "当前可见 · 合成研究工作空间 B · 可预览",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": {
+        "left": 317,
+        "top": 1190,
+        "right": 1062,
+        "bottom": 1206,
+        "width": 745,
+        "height": 16
+      },
+      "class_name": "Label_QMLTYPE_6",
+      "visible": false,
+      "suffix": "runningWindowsScrollView.syntheticWindow_3.Label_QMLTYPE_6"
+    }
+  ],
+  "aids_stable": true,
+  "defects": {
+    "D-UAT02-12": {
+      "did_not_execute_real_switch": true,
+      "skipped_readonly": [
+        {
+          "leaf": "syntheticWindow_0",
+          "labels": [
+            "Editor.exe · 合成窗口 · 只读不可操作",
+            "当前可见 · 合成研究工作空间 A · 不可操作或列表不完整"
+          ]
+        }
+      ],
+      "preferred_names": [
+        {
+          "leaf": "syntheticWindow_1",
+          "labels": [
+            "Editor.exe · 合成窗口 · 研究文档",
+            "最小化 · 合成研究工作空间 A · 可预览"
+          ]
+        },
+        {
+          "leaf": "syntheticWindow_2",
+          "labels": [
+            "Editor.exe · 合成窗口 · 研究文档",
+            "当前可见 · 合成研究工作空间 A · 可预览"
+          ]
+        },
+        {
+          "leaf": "syntheticWindow_3",
+          "labels": [
+            "Editor.exe · 合成窗口 · 研究文档",
+            "当前可见 · 合成研究工作空间 B · 可预览"
+          ]
+        }
+      ],
+      "select": {
+        "ok": true,
+        "why": "select-previewable",
+        "suffix": "runningWindowsScrollView.syntheticWindow_1",
+        "name": "",
+        "x": 689,
+        "y": 711,
+        "rect": {
+          "left": 298,
+          "top": 666,
+          "right": 1080,
+          "bottom": 756,
+          "width": 782,
+          "height": 90
+        }
+      },
+      "chosen": {
+        "name": "",
+        "leaf": "syntheticWindow_1",
+        "labels": [
+          "Editor.exe · 合成窗口 · 研究文档",
+          "最小化 · 合成研究工作空间 A · 可预览"
+        ]
+      },
+      "prepare_enabled": true,
+      "selected_summary": "Editor.exe · 合成窗口 · 研究文档",
+      "prepare": {
+        "ok": true,
+        "why": "preview-only",
+        "suffix": "runningWindowsScrollView.prepareWindowSwitchPreview",
+        "name": "生成切换预览",
+        "x": 923,
+        "y": 652,
+        "rect": {
+          "left": 848,
+          "top": 627,
+          "right": 998,
+          "bottom": 677,
+          "width": 150,
+          "height": 50
+        }
+      },
+      "dialog": {
+        "windowSwitchConfirmationDialog": false,
+        "cancelWindowSwitchConfirmation": true,
+        "cancelWindowSwitchConfirmation__name": "取消",
+        "cancelWindowSwitchConfirmation__enabled": true,
+        "cancelWindowSwitchConfirmation__rect": {
+          "left": 246,
+          "top": 550,
+          "right": 356,
+          "bottom": 600,
+          "width": 110,
+          "height": 50
+        },
+        "confirmSyntheticWindowSwitch": true,
+        "confirmSyntheticWindowSwitch__name": "确认模拟切换",
+        "confirmSyntheticWindowSwitch__enabled": true,
+        "confirmSyntheticWindowSwitch__rect": {
+          "left": 746,
+          "top": 550,
+          "right": 896,
+          "bottom": 600,
+          "width": 150,
+          "height": 50
+        },
+        "windowLabSelectedSummary": true,
+        "windowLabSelectedSummary__name": "Editor.exe · 合成窗口 · 研究文档",
+        "windowLabSelectedSummary__enabled": true,
+        "windowLabSelectedSummary__rect": {
+          "left": 298,
+          "top": 627,
+          "right": 848,
+          "bottom": 643,
+          "width": 550,
+          "height": 16
+        }
+      },
+      "texts": [
+        {
+          "automation_id": "",
+          "name": "最小化",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": {
+            "left": 956,
+            "top": 1,
+            "right": 1016,
+            "bottom": 38,
+            "width": 60,
+            "height": 37
+          },
+          "class_name": "",
+          "visible": true,
+          "suffix": ""
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.nav_workspace",
+          "name": "工作空间",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": {
+            "left": 28,
+            "top": 195,
+            "right": 225,
+            "bottom": 245,
+            "width": 197,
+            "height": 50
+          },
+          "class_name": "ZDButton_QMLTYPE_7_QML_243",
+          "visible": true,
+          "suffix": "nav_workspace"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.nav_workspace.Label_QMLTYPE_6",
+          "name": "工作空间",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 78,
+            "top": 207,
+            "right": 213,
+            "bottom": 232,
+            "width": 135,
+            "height": 25
+          },
+          "class_name": "Label_QMLTYPE_6",
+          "visible": true,
+          "suffix": "nav_workspace.Label_QMLTYPE_6"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.Label_QMLTYPE_6",
+          "name": "查看固定合成窗口样例，并在逐次确认后进行隔离模拟切换。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 448,
+            "top": -348,
+            "right": 1105,
+            "bottom": -331,
+            "width": 657,
+            "height": 17
+          },
+          "class_name": "Label_QMLTYPE_6",
+          "visible": false,
+          "suffix": "runningWindowsScrollView.Label_QMLTYPE_6"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.windowLabSafetyNotice",
+          "name": "需要注意：隔离实验启动时已通过 V1 服务预置两条合成应用登记/授权和工作空间记录；当前窗口列表仅来自固定 Python 替身。操作需要逐次确认，只记录隔离任务和模拟结果，不会调用真实桌面、窗口接口、进程或文件执行。",
+          "control_type": "Group",
+          "enabled": true,
+          "rect": {
+            "left": 273,
+            "top": -316,
+            "right": 1105,
+            "bottom": -223,
+            "width": 832,
+            "height": 93
+          },
+          "class_name": "StatusNotice_QMLTYPE_11",
+          "visible": false,
+          "suffix": "runningWindowsScrollView.windowLabSafetyNotice"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.windowLabSafetyNotice.Label_QMLTYPE_6",
+          "name": "隔离实验启动时已通过 V1 服务预置两条合成应用登记/授权和工作空间记录；当前窗口列表仅来自固定 Python 替身。操作需要逐次确认，只记录隔离任务和模拟结果，不会调用真实桌面、窗口接口、进程或文件执行。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 323,
+            "top": -301,
+            "right": 1090,
+            "bottom": -238,
+            "width": 767,
+            "height": 63
+          },
+          "class_name": "Label_QMLTYPE_6",
+          "visible": false,
+          "suffix": "runningWindowsScrollView.windowLabSafetyNotice.Label_QMLTYPE_6"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.Label_QMLTYPE_6",
+          "name": "窗口与工作空间",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 298,
+            "top": -182,
+            "right": 1080,
+            "bottom": -156,
+            "width": 782,
+            "height": 26
+          },
+          "class_name": "Label_QMLTYPE_6",
+          "visible": false,
+          "suffix": "runningWindowsScrollView.Label_QMLTYPE_6"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.Label_QMLTYPE_6",
+          "name": "工作空间运行视图",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 298,
+            "top": 77,
+            "right": 428,
+            "bottom": 98,
+            "width": 130,
+            "height": 21
+          },
+          "class_name": "Label_QMLTYPE_6",
+          "visible": true,
+          "suffix": "runningWindowsScrollView.Label_QMLTYPE_6"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.runtimeWorkspace_0.Label_QMLTYPE_6",
+          "name": "合成研究工作空间 A · v1",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 317,
+            "top": 120,
+            "right": 1062,
+            "bottom": 137,
+            "width": 745,
+            "height": 17
+          },
+          "class_name": "Label_QMLTYPE_6",
+          "visible": true,
+          "suffix": "runningWindowsScrollView.runtimeWorkspace_0.Label_QMLTYPE_6"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.runtimeWorkspace_1.Label_QMLTYPE_6",
+          "name": "合成研究工作空间 B · v2",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 317,
+            "top": 195,
+            "right": 1062,
+            "bottom": 212,
+            "width": 745,
+            "height": 17
+          },
+          "class_name": "Label_QMLTYPE_6",
+          "visible": true,
+          "suffix": "runningWindowsScrollView.runtimeWorkspace_1.Label_QMLTYPE_6"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_0.Label_QMLTYPE_6",
+          "name": "当前可见 · 合成研究工作空间 A · 不可操作或列表不完整",
+          "control_type": "Text",
+          "enabled": false,
+          "rect": {
+            "left": 317,
+            "top": 361,
+            "right": 1062,
+            "bottom": 377,
+            "width": 745,
+            "height": 16
+          },
+          "class_name": "Label_QMLTYPE_6",
+          "visible": true,
+          "suffix": "runningWindowsScrollView.syntheticWindow_0.Label_QMLTYPE_6"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_1.Label_QMLTYPE_6",
+          "name": "最小化 · 合成研究工作空间 A · 可预览",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 317,
+            "top": 457,
+            "right": 1062,
+            "bottom": 473,
+            "width": 745,
+            "height": 16
+          },
+          "class_name": "Label_QMLTYPE_6",
+          "visible": true,
+          "suffix": "runningWindowsScrollView.syntheticWindow_1.Label_QMLTYPE_6"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_2.Label_QMLTYPE_6",
+          "name": "当前可见 · 合成研究工作空间 A · 可预览",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 317,
+            "top": 553,
+            "right": 1062,
+            "bottom": 569,
+            "width": 745,
+            "height": 16
+          },
+          "class_name": "Label_QMLTYPE_6",
+          "visible": true,
+          "suffix": "runningWindowsScrollView.syntheticWindow_2.Label_QMLTYPE_6"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_3.Label_QMLTYPE_6",
+          "name": "当前可见 · 合成研究工作空间 B · 可预览",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 317,
+            "top": 650,
+            "right": 1062,
+            "bottom": 666,
+            "width": 745,
+            "height": 16
+          },
+          "class_name": "Label_QMLTYPE_6",
+          "visible": true,
+          "suffix": "runningWindowsScrollView.syntheticWindow_3.Label_QMLTYPE_6"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.prepareWindowSwitchPreview",
+          "name": "生成切换预览",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": {
+            "left": 848,
+            "top": 627,
+            "right": 998,
+            "bottom": 677,
+            "width": 150,
+            "height": 50
+          },
+          "class_name": "ZDButton_QMLTYPE_7",
+          "visible": true,
+          "suffix": "runningWindowsScrollView.prepareWindowSwitchPreview"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.Label_QMLTYPE_6",
+          "name": "切换任务历史",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 298,
+            "top": 742,
+            "right": 1080,
+            "bottom": 768,
+            "width": 782,
+            "height": 26
+          },
+          "class_name": "Label_QMLTYPE_6",
+          "visible": true,
+          "suffix": "runningWindowsScrollView.Label_QMLTYPE_6"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.Label_QMLTYPE_6",
+          "name": "尚无窗口切换任务记录。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 298,
+            "top": 885,
+            "right": 435,
+            "bottom": 901,
+            "width": 137,
+            "height": 16
+          },
+          "class_name": "Label_QMLTYPE_6",
+          "visible": false,
+          "suffix": "runningWindowsScrollView.Label_QMLTYPE_6"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.windowLabStatus",
+          "name": "信息：纯内存预览已生成；取消不会创建任务或写入审计。",
+          "control_type": "Group",
+          "enabled": true,
+          "rect": {
+            "left": 273,
+            "top": 968,
+            "right": 1105,
+            "bottom": 1020,
+            "width": 832,
+            "height": 52
+          },
+          "class_name": "StatusNotice_QMLTYPE_11",
+          "visible": false,
+          "suffix": "runningWindowsScrollView.windowLabStatus"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.windowLabStatus.Label_QMLTYPE_6",
+          "name": "纯内存预览已生成；取消不会创建任务或写入审计。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 323,
+            "top": 985,
+            "right": 1090,
+            "bottom": 1006,
+            "width": 767,
+            "height": 21
+          },
+          "class_name": "Label_QMLTYPE_6",
+          "visible": false,
+          "suffix": "runningWindowsScrollView.windowLabStatus.Label_QMLTYPE_6"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem",
+          "name": "确认模拟窗口切换",
+          "control_type": "Window",
+          "enabled": true,
+          "rect": {
+            "left": 246,
+            "top": 288,
+            "right": 896,
+            "bottom": 599,
+            "width": 650,
+            "height": 311
+          },
+          "class_name": "QQuickPopupItem",
+          "visible": true,
+          "suffix": "QQuickPopupItem"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.Label_QMLTYPE_6",
+          "name": "确认模拟窗口切换",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 271,
+            "top": 288,
+            "right": 871,
+            "bottom": 360,
+            "width": 600,
+            "height": 72
+          },
+          "class_name": "Label_QMLTYPE_6",
+          "visible": true,
+          "suffix": "QQuickPopupItem.Label_QMLTYPE_6"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.cancelWindowSwitchConfirmation",
+          "name": "取消",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": {
+            "left": 246,
+            "top": 550,
+            "right": 356,
+            "bottom": 600,
+            "width": 110,
+            "height": 50
+          },
+          "class_name": "ZDButton_QMLTYPE_7",
+          "visible": true,
+          "suffix": "QQuickPopupItem.cancelWindowSwitchConfirmation"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.confirmSyntheticWindowSwitch",
+          "name": "确认模拟切换",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": {
+            "left": 746,
+            "top": 550,
+            "right": 896,
+            "bottom": 600,
+            "width": 150,
+            "height": 50
+          },
+          "class_name": "ZDButton_QMLTYPE_7",
+          "visible": true,
+          "suffix": "QQuickPopupItem.confirmSyntheticWindowSwitch"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.Label_QMLTYPE_6",
+          "name": "工作空间：全部窗口",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 271,
+            "top": 395,
+            "right": 871,
+            "bottom": 412,
+            "width": 600,
+            "height": 17
+          },
+          "class_name": "Label_QMLTYPE_6",
+          "visible": true,
+          "suffix": "QQuickPopupItem.Label_QMLTYPE_6"
+        }
+      ],
+      "cancel": {
+        "ok": true,
+        "why": "cancel-preview",
+        "suffix": "QQuickPopupItem.cancelWindowSwitchConfirmation",
+        "name": "取消",
+        "x": 301,
+        "y": 575,
+        "rect": {
+          "left": 246,
+          "top": 550,
+          "right": 356,
+          "bottom": 600,
+          "width": 110,
+          "height": 50
+        }
+      },
+      "after_cancel_dialog_gone": true,
+      "list_still_present": [
+        "runtimeWorkspace_0",
+        "Label_QMLTYPE_6",
+        "runtimeWorkspace_1",
+        "syntheticWindow_0",
+        "syntheticWindow_1",
+        "syntheticWindow_2",
+        "syntheticWindow_3"
+      ],
+      "confirm_clicked": false
+    }
+  },
+  "N-05": {
+    "open": {
+      "ok": true,
+      "why": "open:nav_workspace",
+      "suffix": "nav_workspace",
+      "name": "工作空间",
+      "x": 126,
+      "y": 220,
+      "rect": {
+        "left": 28,
+        "top": 195,
+        "right": 225,
+        "bottom": 245,
+        "width": 197,
+        "height": 50
+      },
+      "used": "click:nav_workspace"
+    },
+    "title": "工作空间",
+    "aids": {
+      "unique_suffixes": [
+        "coreWorkspace_b89181bd-ef94-4e02-8508-4795af5de434",
+        "Label_QMLTYPE_6",
+        "coreWorkspace_f5fd8ba4-6b5e-4081-9a35-a3face7224f2",
+        "coreWorkspace_affbd7a2-a1e0-4c8a-9fe0-000adb3996c2",
+        "coreWorkspace_55e00b48-ca4a-4de5-a76c-569d3961c361"
+      ],
+      "duplicate_suffixes": [
+        "Label_QMLTYPE_6"
+      ],
+      "count": 12
+    },
+    "rows": [
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_b89181bd-ef94-4e02-8508-4795af5de434",
+        "name": "",
+        "rect": {
+          "left": 303,
+          "top": 493,
+          "right": 1075,
+          "bottom": 583,
+          "width": 772,
+          "height": 90
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_b89181bd-ef94-4e02-8508-4795af5de434.Label_QMLTYPE_6",
+        "name": "合成只读样例",
+        "rect": {
+          "left": 322,
+          "top": 507,
+          "right": 1057,
+          "bottom": 527,
+          "width": 735,
+          "height": 20
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_b89181bd-ef94-4e02-8508-4795af5de434.Label_QMLTYPE_6",
+        "name": "v1 · 启用 · 编号 b89181bd",
+        "rect": {
+          "left": 322,
+          "top": 557,
+          "right": 1057,
+          "bottom": 573,
+          "width": 735,
+          "height": 16
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_f5fd8ba4-6b5e-4081-9a35-a3face7224f2",
+        "name": "",
+        "rect": {
+          "left": 303,
+          "top": 598,
+          "right": 1075,
+          "bottom": 688,
+          "width": 772,
+          "height": 90
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_f5fd8ba4-6b5e-4081-9a35-a3face7224f2.Label_QMLTYPE_6",
+        "name": "合成研究工作空间",
+        "rect": {
+          "left": 322,
+          "top": 612,
+          "right": 1057,
+          "bottom": 632,
+          "width": 735,
+          "height": 20
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_f5fd8ba4-6b5e-4081-9a35-a3face7224f2.Label_QMLTYPE_6",
+        "name": "v1 · 启用 · 编号 f5fd8ba4",
+        "rect": {
+          "left": 322,
+          "top": 662,
+          "right": 1057,
+          "bottom": 678,
+          "width": 735,
+          "height": 16
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_affbd7a2-a1e0-4c8a-9fe0-000adb3996c2",
+        "name": "",
+        "rect": {
+          "left": 303,
+          "top": 703,
+          "right": 1075,
+          "bottom": 793,
+          "width": 772,
+          "height": 90
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_affbd7a2-a1e0-4c8a-9fe0-000adb3996c2.Label_QMLTYPE_6",
+        "name": "合成研究工作空间 A",
+        "rect": {
+          "left": 322,
+          "top": 717,
+          "right": 1057,
+          "bottom": 737,
+          "width": 735,
+          "height": 20
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_affbd7a2-a1e0-4c8a-9fe0-000adb3996c2.Label_QMLTYPE_6",
+        "name": "v1 · 启用 · 编号 affbd7a2",
+        "rect": {
+          "left": 322,
+          "top": 767,
+          "right": 1057,
+          "bottom": 783,
+          "width": 735,
+          "height": 16
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_55e00b48-ca4a-4de5-a76c-569d3961c361",
+        "name": "",
+        "rect": {
+          "left": 303,
+          "top": 808,
+          "right": 1075,
+          "bottom": 898,
+          "width": 772,
+          "height": 90
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_55e00b48-ca4a-4de5-a76c-569d3961c361.Label_QMLTYPE_6",
+        "name": "合成研究工作空间 B",
+        "rect": {
+          "left": 322,
+          "top": 822,
+          "right": 1057,
+          "bottom": 842,
+          "width": 735,
+          "height": 20
+        }
+      },
+      {
+        "suffix": "workspaceCoreScrollView.coreWorkspace_55e00b48-ca4a-4de5-a76c-569d3961c361.Label_QMLTYPE_6",
+        "name": "v2 · 停用 · 编号 55e00b48",
+        "rect": {
+          "left": 322,
+          "top": 872,
+          "right": 1057,
+          "bottom": 888,
+          "width": 735,
+          "height": 16
+        }
+      }
+    ],
+    "selection_attempts": [
+      {
+        "leaf": "coreWorkspace_b89181bd-ef94-4e02-8508-4795af5de434",
+        "name": "",
+        "click": true,
+        "target_count": 0,
+        "texts": [
+          "合成窗口 · 固定替身 · 不操作真实桌面",
+          "查看和编辑当前空间；已登记目标保持只读。",
+          "已登记目标（只读）",
+          "没有已登记目标；本模式不新增或启动目标。",
+          "工作空间编号 b89181bd；关联仅保存稳定身份，不授予权限或自动执行。",
+          "需要注意：剪贴板只保存经审核的转换操作，不读取、写入或清空剪贴板正文。启动工作空间不会执行关联收藏、转换预设或快捷入口。目标失效时会标明并允许解除关联。",
+          "剪贴板只保存经审核的转换操作，不读取、写入或清空剪贴板正文。启动工作空间不会执行关联收藏、转换预设或快捷入口。目标失效时会标明并允许解除关联。",
+          "信息：只保存对象身份与转换规则；不会取得权限或操作剪贴板。"
+        ]
+      },
+      {
+        "leaf": "coreWorkspace_f5fd8ba4-6b5e-4081-9a35-a3face7224f2",
+        "name": "",
+        "click": true,
+        "target_count": 0,
+        "texts": [
+          "合成窗口 · 固定替身 · 不操作真实桌面",
+          "查看和编辑当前空间；已登记目标保持只读。",
+          "已登记目标（只读）",
+          "没有已登记目标；本模式不新增或启动目标。",
+          "工作空间编号 f5fd8ba4；关联仅保存稳定身份，不授予权限或自动执行。",
+          "需要注意：剪贴板只保存经审核的转换操作，不读取、写入或清空剪贴板正文。启动工作空间不会执行关联收藏、转换预设或快捷入口。目标失效时会标明并允许解除关联。",
+          "剪贴板只保存经审核的转换操作，不读取、写入或清空剪贴板正文。启动工作空间不会执行关联收藏、转换预设或快捷入口。目标失效时会标明并允许解除关联。",
+          "信息：只保存对象身份与转换规则；不会取得权限或操作剪贴板。"
+        ]
+      },
+      {
+        "leaf": "coreWorkspace_affbd7a2-a1e0-4c8a-9fe0-000adb3996c2",
+        "name": "",
+        "click": true,
+        "target_count": 3,
+        "texts": [
+          "合成窗口 · 固定替身 · 不操作真实桌面",
+          "查看和编辑当前空间；已登记目标保持只读。",
+          "已登记目标（只读）",
+          "工作空间编号 affbd7a2；关联仅保存稳定身份，不授予权限或自动执行。",
+          "需要注意：剪贴板只保存经审核的转换操作，不读取、写入或清空剪贴板正文。启动工作空间不会执行关联收藏、转换预设或快捷入口。目标失效时会标明并允许解除关联。",
+          "剪贴板只保存经审核的转换操作，不读取、写入或清空剪贴板正文。启动工作空间不会执行关联收藏、转换预设或快捷入口。目标失效时会标明并允许解除关联。",
+          "信息：只保存对象身份与转换规则；不会取得权限或操作剪贴板。",
+          "只保存对象身份与转换规则；不会取得权限或操作剪贴板。"
+        ]
+      }
+    ],
+    "targets": {
+      "unique_suffixes": [
+        "coreTargetName_application_1",
+        "coreTargetIdentity_application_1",
+        "coreTargetState_application_1"
+      ],
+      "count": 3,
+      "rows": [
+        {
+          "suffix": "coreTargetName_application_1",
+          "name": "Editor",
+          "rect": {
+            "left": 313,
+            "top": 1387,
+            "right": 978,
+            "bottom": 1412,
+            "width": 665,
+            "height": 25
+          }
+        },
+        {
+          "suffix": "coreTargetIdentity_application_1",
+          "name": "application · 编号 1",
+          "rect": {
+            "left": 313,
+            "top": 1416,
+            "right": 978,
+            "bottom": 1436,
+            "width": 665,
+            "height": 20
+          }
+        },
+        {
+          "suffix": "coreTargetState_application_1",
+          "name": "可用",
+          "rect": {
+            "left": 986,
+            "top": 1401,
+            "right": 1066,
+            "bottom": 1422,
+            "width": 80,
+            "height": 21
+          }
+        }
+      ]
+    },
+    "column_texts": [
+      {
+        "automation_id": "QGuiApplication.appWindow.nav_settings",
+        "name": "设置与状态",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 28,
+          "top": 690,
+          "right": 225,
+          "bottom": 740,
+          "width": 197,
+          "height": 50
+        },
+        "class_name": "ZDButton_QMLTYPE_7",
+        "visible": true,
+        "suffix": "nav_settings"
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.sidebarSessionNotice",
+        "name": "合成窗口 · 固定替身 · 不操作真实桌面",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": {
+          "left": 28,
+          "top": 790,
+          "right": 225,
+          "bottom": 830,
+          "width": 197,
+          "height": 40
+        },
+        "class_name": "Label_QMLTYPE_6",
+        "visible": true,
+        "suffix": "sidebarSessionNotice"
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.topSearchButton.Label_QMLTYPE_6",
+        "name": "搜索功能与已登记对象",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": {
+          "left": 596,
+          "top": 72,
+          "right": 821,
+          "bottom": 93,
+          "width": 225,
+          "height": 21
+        },
+        "class_name": "Label_QMLTYPE_6",
+        "visible": true,
+        "suffix": "topSearchButton.Label_QMLTYPE_6"
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.workspaceCoreScrollView.coreWorkspaceSubtitle",
+        "name": "查看和编辑当前空间；已登记目标保持只读。",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": {
+          "left": 278,
+          "top": 196,
+          "right": 960,
+          "bottom": 216,
+          "width": 682,
+          "height": 20
+        },
+        "class_name": "Label_QMLTYPE_6",
+        "visible": true,
+        "suffix": "workspaceCoreScrollView.coreWorkspaceSubtitle"
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.workspaceCoreScrollView.workspaceSessionNotice",
+        "name": "需要注意：本次会话使用临时测试数据。保存只影响当前空间；正常退出后清理，崩溃时不保证清理。目标保持只读，不会启动程序或打开个人文件。",
+        "control_type": "Group",
+        "enabled": true,
+        "rect": {
+          "left": 278,
+          "top": 235,
+          "right": 1100,
+          "bottom": 307,
+          "width": 822,
+          "height": 72
+        },
+        "class_name": "StatusNotice_QMLTYPE_11",
+        "visible": true,
+        "suffix": "workspaceCoreScrollView.workspaceSessionNotice"
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.workspaceCoreScrollView.workspaceSessionNotice.Label_QMLTYPE_6",
+        "name": "本次会话使用临时测试数据。保存只影响当前空间；正常退出后清理，崩溃时不保证清理。目标保持只读，不会启动程序或打开个人文件。",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": {
+          "left": 328,
+          "top": 250,
+          "right": 1085,
+          "bottom": 292,
+          "width": 757,
+          "height": 42
+        },
+        "class_name": "Label_QMLTYPE_6",
+        "visible": true,
+        "suffix": "workspaceCoreScrollView.workspaceSessionNotice.Label_QMLTYPE_6"
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.workspaceCoreScrollView.Label_QMLTYPE_6",
+        "name": "草稿状态",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": {
+          "left": 303,
+          "top": 1110,
+          "right": 358,
+          "bottom": 1127,
+          "width": 55,
+          "height": 17
+        },
+        "class_name": "Label_QMLTYPE_6",
+        "visible": false,
+        "suffix": "workspaceCoreScrollView.Label_QMLTYPE_6"
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.workspaceCoreScrollView.Label_QMLTYPE_6",
+        "name": "名称",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": {
+          "left": 303,
+          "top": 1142,
+          "right": 330,
+          "bottom": 1159,
+          "width": 27,
+          "height": 17
+        },
+        "class_name": "Label_QMLTYPE_6",
+        "visible": false,
+        "suffix": "workspaceCoreScrollView.Label_QMLTYPE_6"
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.workspaceCoreScrollView.Label_QMLTYPE_6",
+        "name": "已登记目标（只读）",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": {
+          "left": 303,
+          "top": 1337,
+          "right": 426,
+          "bottom": 1354,
+          "width": 123,
+          "height": 17
+        },
+        "class_name": "Label_QMLTYPE_6",
+        "visible": false,
+        "suffix": "workspaceCoreScrollView.Label_QMLTYPE_6"
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.workspaceCoreScrollView.Label_QMLTYPE_6",
+        "name": "工作空间编号 affbd7a2；关联仅保存稳定身份，不授予权限或自动执行。",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": {
+          "left": 303,
+          "top": 1698,
+          "right": 1075,
+          "bottom": 1719,
+          "width": 772,
+          "height": 21
+        },
+        "class_name": "Label_QMLTYPE_6",
+        "visible": false,
+        "suffix": "workspaceCoreScrollView.Label_QMLTYPE_6"
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.workspaceCoreScrollView.workspaceAssociationsSafetyNotice",
+        "name": "需要注意：剪贴板只保存经审核的转换操作，不读取、写入或清空剪贴板正文。启动工作空间不会执行关联收藏、转换预设或快捷入口。目标失效时会标明并允许解除关联。",
+        "control_type": "Group",
+        "enabled": true,
+        "rect": {
+          "left": 303,
+          "top": 1735,
+          "right": 1075,
+          "bottom": 1807,
+          "width": 772,
+          "height": 72
+        },
+        "class_name": "StatusNotice_QMLTYPE_11",
+        "visible": false,
+        "suffix": "workspaceCoreScrollView.workspaceAssociationsSafetyNotice"
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.workspaceCoreScrollView.workspaceAssociationsSafetyNotice.Label_QMLTYPE_6",
+        "name": "剪贴板只保存经审核的转换操作，不读取、写入或清空剪贴板正文。启动工作空间不会执行关联收藏、转换预设或快捷入口。目标失效时会标明并允许解除关联。",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": {
+          "left": 353,
+          "top": 1750,
+          "right": 1060,
+          "bottom": 1792,
+          "width": 707,
+          "height": 42
+        },
+        "class_name": "Label_QMLTYPE_6",
+        "visible": false,
+        "suffix": "workspaceCoreScrollView.workspaceAssociationsSafetyNotice.Label_QMLTYPE_6"
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.workspaceCoreScrollView.workspaceAssociationsStatus",
+        "name": "信息：只保存对象身份与转换规则；不会取得权限或操作剪贴板。",
+        "control_type": "Group",
+        "enabled": true,
+        "rect": {
+          "left": 303,
+          "top": 1822,
+          "right": 1075,
+          "bottom": 1874,
+          "width": 772,
+          "height": 52
+        },
+        "class_name": "StatusNotice_QMLTYPE_11",
+        "visible": false,
+        "suffix": "workspaceCoreScrollView.workspaceAssociationsStatus"
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.workspaceCoreScrollView.workspaceAssociationsStatus.Label_QMLTYPE_6",
+        "name": "只保存对象身份与转换规则；不会取得权限或操作剪贴板。",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": {
+          "left": 353,
+          "top": 1838,
+          "right": 1060,
+          "bottom": 1859,
+          "width": 707,
+          "height": 21
+        },
+        "class_name": "Label_QMLTYPE_6",
+        "visible": false,
+        "suffix": "workspaceCoreScrollView.workspaceAssociationsStatus.Label_QMLTYPE_6"
+      },
+      {
+        "automation_id": "QGuiApplication.appWindow.workspaceCoreScrollView.Label_QMLTYPE_6",
+        "name": "只显示当前空间；选择一条记录查看状态和核验详情。",
+        "control_type": "Text",
+        "enabled": true,
+        "rect": {
+          "left": 303,
+          "top": 2706,
+          "right": 1075,
+          "bottom": 2727,
+          "width": 772,
+          "height": 21
+        },
+        "class_name": "Label_QMLTYPE_6",
+        "visible": false,
+        "suffix": "workspaceCoreScrollView.Label_QMLTYPE_6"
+      }
+    ]
+  },
+  "shots": [
+    {
+      "name": "00-window-start",
+      "sha256": "2a7a2daaba5052d0f84ce61356349f2cbe6821efe1d6b9e2877ea0f63dd4ecac",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\window\\00-window-start.png"
+    },
+    {
+      "name": "d12-after-refresh",
+      "sha256": "997078c6f2a0aec2243058ef8dd451a28816dc7a3b4270a5793fa6fdfa534141",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\window\\d12-after-refresh.png"
+    },
+    {
+      "name": "d12-preview",
+      "sha256": "7a63dbfa33f65a9f08899d8e94d74e623c25fbfc3a623a6964090d3e1f65059e",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\window\\d12-preview.png"
+    },
+    {
+      "name": "d12-after-cancel",
+      "sha256": "776790ae1dd1ac040d816c0331528a4ac75816acfd66d827d69e91047ffcc418",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\window\\d12-after-cancel.png"
+    },
+    {
+      "name": "n05-workspace",
+      "sha256": "84f9ac22e7c08497cf8be80d8339f43e05b2bf0db524c73d20b702b90bedfbf5",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\window\\n05-workspace.png"
+    },
+    {
+      "name": "n05-workspace-selected",
+      "sha256": "1506cfd64cb74aa26bc9773eef011c975e5d6b675b1a28e7845d3514bb6bacd9",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\window\\n05-workspace-selected.png"
+    },
+    {
+      "name": "n05-targets",
+      "sha256": "1506cfd64cb74aa26bc9773eef011c975e5d6b675b1a28e7845d3514bb6bacd9",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\window\\n05-targets.png"
+    }
+  ],
+  "runtime_logs_snapshot": {
+    "stderr_errors": [],
+    "stdout_tail": "",
+    "stderr_tail": "",
+    "close_period_typeerrors": [],
+    "access_violation": false,
+    "stderr_tail_full_len": 0,
+    "stdout_tail_full_len": 0,
+    "residual_warning_lines": [],
+    "has_shell_null_typeerror": false,
+    "has_undefined_to_bool": false,
+    "has_anchors_layout_warning": false
+  }
+}

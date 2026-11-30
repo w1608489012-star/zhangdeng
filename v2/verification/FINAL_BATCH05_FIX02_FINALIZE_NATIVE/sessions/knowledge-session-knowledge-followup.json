@@ -1,0 +1,231 @@
+{
+  "kind": "knowledge-followup",
+  "lab": "--dev-knowledge-lab",
+  "at": "2026-11-30 18:21:52",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "D03": {
+    "search_found": true,
+    "cat_after_search": {
+      "name": "协调与提醒",
+      "rect": {
+        "left": 300,
+        "top": 837,
+        "right": 485,
+        "bottom": 884,
+        "width": 185,
+        "height": 47
+      },
+      "enabled": true
+    },
+    "click_cat": {
+      "ok": true,
+      "why": "open-coordination",
+      "suffix": "settingsCoordinationCategory",
+      "name": "协调与提醒",
+      "x": 392,
+      "y": 858,
+      "rect": {
+        "left": 300,
+        "top": 837,
+        "right": 485,
+        "bottom": 884,
+        "width": 185,
+        "height": 47
+      }
+    },
+    "disabled": [
+      {
+        "suffix": "settingsPauseSuggestions",
+        "found": false
+      },
+      {
+        "suffix": "settingsDoNotDisturb",
+        "found": false
+      }
+    ]
+  },
+  "N-01": {
+    "themes": {
+      "light": {
+        "rec": {
+          "name": "包含子目录",
+          "enabled": true,
+          "rect": {
+            "left": 886,
+            "top": 441,
+            "right": 1031,
+            "bottom": 481,
+            "width": 145,
+            "height": 40
+          }
+        },
+        "full_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge\\n01-checkbox-checked-light-crop.png",
+          "sha256": "e8c00bfee87912a31472f9d12641d29a5a10e42400c210151e646343637a8ed5",
+          "pixel_w": 157,
+          "pixel_h": 52,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge\\n01-checkbox-checked-light.png"
+        },
+        "glyph_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge\\n01-checkbox-checked-light-glyph.png",
+          "sha256": "4c9fc6792bc185f58da6ae0de3f4ccefd1f9448a4cc6da0ec161345f250e8d8f",
+          "pixel_w": 29,
+          "pixel_h": 29,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge\\n01-checkbox-checked-light.png"
+        }
+      },
+      "dark": {
+        "rec": {
+          "name": "包含子目录",
+          "enabled": true,
+          "rect": {
+            "left": 886,
+            "top": 441,
+            "right": 1031,
+            "bottom": 481,
+            "width": 145,
+            "height": 40
+          }
+        },
+        "full_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge\\n01-checkbox-checked-dark-crop.png",
+          "sha256": "9c72296a6c4e74a6acbbb3e42f5e97ff9ea2b3fd999f4e2dfdd53db75948e982",
+          "pixel_w": 157,
+          "pixel_h": 52,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge\\n01-checkbox-checked-dark.png"
+        },
+        "glyph_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge\\n01-checkbox-checked-dark-glyph.png",
+          "sha256": "535b1bb7dc6e66e5dffe2ef62c4b51b7cfaf91c500adc633bce0ae07a8926b8b",
+          "pixel_w": 29,
+          "pixel_h": 29,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge\\n01-checkbox-checked-dark.png"
+        }
+      }
+    },
+    "open": {
+      "ok": true,
+      "title": "私人资料"
+    },
+    "cb_found": true,
+    "combo_found": true,
+    "cb_before": {
+      "name": "包含子目录",
+      "enabled": true,
+      "rect": {
+        "left": 886,
+        "top": 441,
+        "right": 1031,
+        "bottom": 481,
+        "width": 145,
+        "height": 40
+      }
+    }
+  },
+  "A": {
+    "title": "私人资料",
+    "new_clicked": "newKnowledgeNote",
+    "new_btn": {
+      "ok": true,
+      "why": "new-draft",
+      "suffix": "newKnowledgeNote",
+      "name": "新建闪记",
+      "x": 354,
+      "y": 653,
+      "rect": {
+        "left": 298,
+        "top": 628,
+        "right": 410,
+        "bottom": 678,
+        "width": 112,
+        "height": 50
+      }
+    },
+    "typed_into": "knowledgeTitleInput",
+    "texts_after_type": [],
+    "nav_away": {
+      "ok": true,
+      "why": "nav-away",
+      "suffix": "nav_home",
+      "name": "工作台",
+      "x": 126,
+      "y": 160,
+      "rect": {
+        "left": 28,
+        "top": 135,
+        "right": 225,
+        "bottom": 185,
+        "width": 197,
+        "height": 50
+      }
+    },
+    "after_nav": {
+      "title": "工作台",
+      "page_present": false,
+      "texts": [
+        "合成只读样例 · 编号 c8b4be8e · 已保存版本 v1 · 没有未保存修改"
+      ]
+    },
+    "dirty_confirmed": false,
+    "wm_close_skipped": "draft not confirmed dirty"
+  },
+  "shots": [
+    {
+      "name": "d03-after-search",
+      "sha256": "8d96169f00b84787f0e470588f3431eba2ff2ad0a718fa1b7bfa86aa6583dd8b",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge\\d03-after-search.png"
+    },
+    {
+      "name": "d03-coordination",
+      "sha256": "8d96169f00b84787f0e470588f3431eba2ff2ad0a718fa1b7bfa86aa6583dd8b",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge\\d03-coordination.png"
+    },
+    {
+      "name": "n01-index-tab-light",
+      "sha256": "f183b18ad5bb8e9d5c1353de33d8f7ee888ced8e20d59ccc98481ac32f7fe021",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge\\n01-index-tab-light.png"
+    },
+    {
+      "name": "n01-checkbox-checked-light",
+      "sha256": "37ca9b11800742ceb286c67fbbe76e8538ce6c24240b369ec229a247602eadd1",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge\\n01-checkbox-checked-light.png"
+    },
+    {
+      "name": "n01-checkbox-checked-dark",
+      "sha256": "ce4650a295138ed55749af6c3b0cce6a03b577cf0c8329f39b36e6cc5e217109",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge\\n01-checkbox-checked-dark.png"
+    },
+    {
+      "name": "a-after-new",
+      "sha256": "6c5ca35ac2222539f2d34194df6d2e3d7c1fdf8359c84cdf3304a17b538b5464",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge\\a-after-new.png"
+    },
+    {
+      "name": "a-dirty",
+      "sha256": "a89ff2896f966e8f45d971a984c874f652a123d57641384beb005d0eda0c72c4",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge\\a-dirty.png"
+    },
+    {
+      "name": "a-after-nav",
+      "sha256": "d581a0660c72604755e0a991a455076fa24cb0f6fbe234f674bae8dff1a8b8a5",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge\\a-after-nav.png"
+    }
+  ],
+  "logs": {
+    "stderr_errors": [],
+    "stdout_tail": "",
+    "stderr_tail": "",
+    "close_period_typeerrors": [],
+    "access_violation": false,
+    "stderr_tail_full_len": 0,
+    "stdout_tail_full_len": 0,
+    "residual_warning_lines": [],
+    "has_shell_null_typeerror": false,
+    "has_undefined_to_bool": false,
+    "has_anchors_layout_warning": false
+  }
+}

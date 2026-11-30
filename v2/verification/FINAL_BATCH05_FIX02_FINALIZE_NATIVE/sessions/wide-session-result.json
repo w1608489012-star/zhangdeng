@@ -1,0 +1,375 @@
+{
+  "kind": "wide",
+  "at": "2026-11-30 18:12:38",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "dpi": 120,
+  "window_rect": [
+    0,
+    0,
+    1726,
+    1007
+  ],
+  "window_size_arg": "1366x768",
+  "physical_wh": [
+    1726,
+    1007
+  ],
+  "logical_wh_if_physical": [
+    1380.8,
+    805.6
+  ],
+  "pockets": {
+    "unique_suffixes": [
+      "homePocketWork",
+      "homePocketKnowledge",
+      "homePocketAutomation",
+      "homePocketTools",
+      "homeDeviceSummary",
+      "homeDeviceMetrics",
+      "homeFavoritesEmpty",
+      "homeTaskSummary",
+      "homeCoordinationSummary"
+    ],
+    "rows": [
+      {
+        "suffix": "homePocketWork",
+        "name": "工作空间",
+        "rect": {
+          "left": 541,
+          "top": 673,
+          "right": 723,
+          "bottom": 743,
+          "width": 182,
+          "height": 70
+        }
+      },
+      {
+        "suffix": "homePocketKnowledge",
+        "name": "资料与技能",
+        "rect": {
+          "left": 348,
+          "top": 753,
+          "right": 530,
+          "bottom": 823,
+          "width": 182,
+          "height": 70
+        }
+      },
+      {
+        "suffix": "homePocketAutomation",
+        "name": "自动化与工作流",
+        "rect": {
+          "left": 733,
+          "top": 753,
+          "right": 915,
+          "bottom": 823,
+          "width": 182,
+          "height": 70
+        }
+      },
+      {
+        "suffix": "homePocketTools",
+        "name": "设备与协同",
+        "rect": {
+          "left": 541,
+          "top": 833,
+          "right": 723,
+          "bottom": 903,
+          "width": 182,
+          "height": 70
+        }
+      },
+      {
+        "suffix": "homeDeviceSummary",
+        "name": "当前模式未启用设备采样。",
+        "rect": {
+          "left": 348,
+          "top": 1051,
+          "right": 966,
+          "bottom": 1072,
+          "width": 618,
+          "height": 21
+        }
+      },
+      {
+        "suffix": "homeDeviceMetrics",
+        "name": "CPU、内存与设备趋势：尚未采样",
+        "rect": {
+          "left": 348,
+          "top": 1087,
+          "right": 966,
+          "bottom": 1104,
+          "width": 618,
+          "height": 17
+        }
+      },
+      {
+        "suffix": "homeFavoritesEmpty",
+        "name": "还没有已保存的常用入口。",
+        "rect": {
+          "left": 348,
+          "top": 1317,
+          "right": 1655,
+          "bottom": 1338,
+          "width": 1307,
+          "height": 21
+        }
+      },
+      {
+        "suffix": "homeTaskSummary",
+        "name": "暂无已读取记录；当前模式尚未接入任务历史。",
+        "rect": {
+          "left": 348,
+          "top": 1546,
+          "right": 1655,
+          "bottom": 1566,
+          "width": 1307,
+          "height": 20
+        }
+      },
+      {
+        "suffix": "homeCoordinationSummary",
+        "name": "当前会话没有连接本地情境与协调状态；没有生成健康结论。",
+        "rect": {
+          "left": 348,
+          "top": 1743,
+          "right": 1655,
+          "bottom": 1763,
+          "width": 1307,
+          "height": 20
+        }
+      }
+    ]
+  },
+  "pocket_texts": [
+    {
+      "automation_id": "QGuiApplication.appWindow.nav_automation",
+      "name": "自动化",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 315,
+        "right": 268,
+        "bottom": 365,
+        "width": 240,
+        "height": 50
+      },
+      "class_name": "ZDButton_QMLTYPE_10_QML_64",
+      "visible": true,
+      "suffix": "nav_automation"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.nav_automation.Label_QMLTYPE_3",
+      "name": "自动化",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": {
+        "left": 78,
+        "top": 327,
+        "right": 255,
+        "bottom": 352,
+        "width": 177,
+        "height": 25
+      },
+      "class_name": "Label_QMLTYPE_3",
+      "visible": true,
+      "suffix": "nav_automation.Label_QMLTYPE_3"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.nav_all",
+      "name": "全部工具",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 435,
+        "right": 268,
+        "bottom": 485,
+        "width": 240,
+        "height": 50
+      },
+      "class_name": "ZDButton_QMLTYPE_10_QML_64",
+      "visible": true,
+      "suffix": "nav_all"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.nav_all.Label_QMLTYPE_3",
+      "name": "全部工具",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": {
+        "left": 78,
+        "top": 447,
+        "right": 255,
+        "bottom": 472,
+        "width": 177,
+        "height": 25
+      },
+      "class_name": "Label_QMLTYPE_3",
+      "visible": true,
+      "suffix": "nav_all.Label_QMLTYPE_3"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_6.Label_QMLTYPE_3",
+      "name": "四次元口袋",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": {
+        "left": 348,
+        "top": 596,
+        "right": 1655,
+        "bottom": 622,
+        "width": 1307,
+        "height": 26
+      },
+      "class_name": "Label_QMLTYPE_3",
+      "visible": true,
+      "suffix": "ScrollView_QMLTYPE_6.Label_QMLTYPE_3"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_6.homePocketAutomation",
+      "name": "自动化与工作流",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": {
+        "left": 733,
+        "top": 753,
+        "right": 915,
+        "bottom": 823,
+        "width": 182,
+        "height": 70
+      },
+      "class_name": "ZDButton_QMLTYPE_10",
+      "visible": true,
+      "suffix": "ScrollView_QMLTYPE_6.homePocketAutomation"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_6.homePocketTools",
+      "name": "设备与协同",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": {
+        "left": 541,
+        "top": 833,
+        "right": 723,
+        "bottom": 903,
+        "width": 182,
+        "height": 70
+      },
+      "class_name": "ZDButton_QMLTYPE_10",
+      "visible": true,
+      "suffix": "ScrollView_QMLTYPE_6.homePocketTools"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_6.Label_QMLTYPE_3",
+      "name": "设备状态",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": {
+        "left": 348,
+        "top": 973,
+        "right": 966,
+        "bottom": 999,
+        "width": 618,
+        "height": 26
+      },
+      "class_name": "Label_QMLTYPE_3",
+      "visible": true,
+      "suffix": "ScrollView_QMLTYPE_6.Label_QMLTYPE_3"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_6.homeDeviceSummary",
+      "name": "当前模式未启用设备采样。",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": {
+        "left": 348,
+        "top": 1051,
+        "right": 966,
+        "bottom": 1072,
+        "width": 618,
+        "height": 21
+      },
+      "class_name": "Label_QMLTYPE_3",
+      "visible": false,
+      "suffix": "ScrollView_QMLTYPE_6.homeDeviceSummary"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_6.homeDeviceMetrics",
+      "name": "CPU、内存与设备趋势：尚未采样",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": {
+        "left": 348,
+        "top": 1087,
+        "right": 966,
+        "bottom": 1104,
+        "width": 618,
+        "height": 17
+      },
+      "class_name": "Label_QMLTYPE_3",
+      "visible": false,
+      "suffix": "ScrollView_QMLTYPE_6.homeDeviceMetrics"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_6.homeOpenDevice",
+      "name": "查看设备与档案",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": {
+        "left": 348,
+        "top": 1120,
+        "right": 516,
+        "bottom": 1170,
+        "width": 168,
+        "height": 50
+      },
+      "class_name": "ZDButton_QMLTYPE_10",
+      "visible": false,
+      "suffix": "ScrollView_QMLTYPE_6.homeOpenDevice"
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_6.Label_QMLTYPE_3",
+      "name": "本机 V2 收藏文件尚不存在；添加后会保存。 收藏仅用于定位，不会改变权限。",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": {
+        "left": 348,
+        "top": 1281,
+        "right": 1655,
+        "bottom": 1302,
+        "width": 1307,
+        "height": 21
+      },
+      "class_name": "Label_QMLTYPE_3",
+      "visible": false,
+      "suffix": "ScrollView_QMLTYPE_6.Label_QMLTYPE_3"
+    }
+  ],
+  "shots": [
+    {
+      "name": "00-wide-start",
+      "sha256": "f1df670f6139382ad1d27e200856c8223e33210a7be1fa791fb74c5f316c1661",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\wide\\00-wide-start.png"
+    },
+    {
+      "name": "n05-home-pockets-wide",
+      "sha256": "f1df670f6139382ad1d27e200856c8223e33210a7be1fa791fb74c5f316c1661",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\wide\\n05-home-pockets-wide.png"
+    }
+  ],
+  "runtime_logs_snapshot": {
+    "stderr_errors": [],
+    "stdout_tail": "",
+    "stderr_tail": "",
+    "close_period_typeerrors": [],
+    "access_violation": false,
+    "stderr_tail_full_len": 0,
+    "stdout_tail_full_len": 0,
+    "residual_warning_lines": [],
+    "has_shell_null_typeerror": false,
+    "has_undefined_to_bool": false,
+    "has_anchors_layout_warning": false
+  }
+}

@@ -1,0 +1,2350 @@
+{
+  "title": "工作台",
+  "dpi": 120,
+  "wr": [
+    0,
+    0,
+    1143,
+    860
+  ],
+  "at": "2026-11-30 18:01:45",
+  "start_named": [
+    {
+      "suffix": "nav_home",
+      "name": "工作台",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 135,
+        "right": 225,
+        "bottom": 185,
+        "width": 197,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "nav_home.Label_QMLTYPE_8",
+      "name": "工作台",
+      "enabled": true,
+      "rect": {
+        "left": 78,
+        "top": 147,
+        "right": 213,
+        "bottom": 172,
+        "width": 135,
+        "height": 25
+      }
+    },
+    {
+      "suffix": "nav_workspace",
+      "name": "工作空间",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 195,
+        "right": 225,
+        "bottom": 245,
+        "width": 197,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "nav_workspace.Label_QMLTYPE_8",
+      "name": "工作空间",
+      "enabled": true,
+      "rect": {
+        "left": 78,
+        "top": 207,
+        "right": 213,
+        "bottom": 232,
+        "width": 135,
+        "height": 25
+      }
+    },
+    {
+      "suffix": "nav_files",
+      "name": "文件",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 255,
+        "right": 225,
+        "bottom": 305,
+        "width": 197,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "nav_files.Label_QMLTYPE_8",
+      "name": "文件",
+      "enabled": true,
+      "rect": {
+        "left": 78,
+        "top": 267,
+        "right": 213,
+        "bottom": 292,
+        "width": 135,
+        "height": 25
+      }
+    },
+    {
+      "suffix": "nav_automation",
+      "name": "自动化",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 315,
+        "right": 225,
+        "bottom": 365,
+        "width": 197,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "nav_automation.Label_QMLTYPE_8",
+      "name": "自动化",
+      "enabled": true,
+      "rect": {
+        "left": 78,
+        "top": 327,
+        "right": 213,
+        "bottom": 352,
+        "width": 135,
+        "height": 25
+      }
+    },
+    {
+      "suffix": "nav_personal-skills",
+      "name": "资料与技能",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 375,
+        "right": 225,
+        "bottom": 425,
+        "width": 197,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "nav_personal-skills.Label_QMLTYPE_8",
+      "name": "资料与技能",
+      "enabled": true,
+      "rect": {
+        "left": 78,
+        "top": 387,
+        "right": 213,
+        "bottom": 412,
+        "width": 135,
+        "height": 25
+      }
+    },
+    {
+      "suffix": "nav_all",
+      "name": "全部工具",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 435,
+        "right": 225,
+        "bottom": 485,
+        "width": 197,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "nav_all.Label_QMLTYPE_8",
+      "name": "全部工具",
+      "enabled": true,
+      "rect": {
+        "left": 78,
+        "top": 447,
+        "right": 213,
+        "bottom": 472,
+        "width": 135,
+        "height": 25
+      }
+    },
+    {
+      "suffix": "nav_settings",
+      "name": "设置与状态",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 710,
+        "right": 225,
+        "bottom": 760,
+        "width": 197,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "nav_settings.Label_QMLTYPE_8",
+      "name": "设置",
+      "enabled": true,
+      "rect": {
+        "left": 85,
+        "top": 722,
+        "right": 207,
+        "bottom": 747,
+        "width": 122,
+        "height": 25
+      }
+    }
+  ],
+  "all_tools": {
+    "ok": true,
+    "why": "all-tools-by-name",
+    "suffix": "nav_all",
+    "name": "全部工具",
+    "x": 126,
+    "y": 460,
+    "rect": {
+      "left": 28,
+      "top": 435,
+      "right": 225,
+      "bottom": 485,
+      "width": 197,
+      "height": 50
+    },
+    "used": "name:全部工具"
+  },
+  "all_tools_shot": "29d48ef5f4202f51daac1ef2732f259444a881d25e2f3f25246d7fa274f44699",
+  "feature_actions": [
+    {
+      "suffix": "nav_home",
+      "name": "工作台",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 135,
+        "right": 225,
+        "bottom": 185,
+        "width": 197,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "nav_home.Label_QMLTYPE_8",
+      "name": "工作台",
+      "enabled": true,
+      "rect": {
+        "left": 78,
+        "top": 147,
+        "right": 213,
+        "bottom": 172,
+        "width": 135,
+        "height": 25
+      }
+    },
+    {
+      "suffix": "nav_workspace",
+      "name": "工作空间",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 195,
+        "right": 225,
+        "bottom": 245,
+        "width": 197,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "nav_workspace.Label_QMLTYPE_8",
+      "name": "工作空间",
+      "enabled": true,
+      "rect": {
+        "left": 78,
+        "top": 207,
+        "right": 213,
+        "bottom": 232,
+        "width": 135,
+        "height": 25
+      }
+    },
+    {
+      "suffix": "nav_files",
+      "name": "文件",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 255,
+        "right": 225,
+        "bottom": 305,
+        "width": 197,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "nav_files.Label_QMLTYPE_8",
+      "name": "文件",
+      "enabled": true,
+      "rect": {
+        "left": 78,
+        "top": 267,
+        "right": 213,
+        "bottom": 292,
+        "width": 135,
+        "height": 25
+      }
+    },
+    {
+      "suffix": "nav_automation",
+      "name": "自动化",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 315,
+        "right": 225,
+        "bottom": 365,
+        "width": 197,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "nav_automation.Label_QMLTYPE_8",
+      "name": "自动化",
+      "enabled": true,
+      "rect": {
+        "left": 78,
+        "top": 327,
+        "right": 213,
+        "bottom": 352,
+        "width": 135,
+        "height": 25
+      }
+    },
+    {
+      "suffix": "nav_personal-skills",
+      "name": "资料与技能",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 375,
+        "right": 225,
+        "bottom": 425,
+        "width": 197,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "nav_personal-skills.Label_QMLTYPE_8",
+      "name": "资料与技能",
+      "enabled": true,
+      "rect": {
+        "left": 78,
+        "top": 387,
+        "right": 213,
+        "bottom": 412,
+        "width": 135,
+        "height": 25
+      }
+    },
+    {
+      "suffix": "nav_all",
+      "name": "全部工具",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 435,
+        "right": 225,
+        "bottom": 485,
+        "width": 197,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "nav_all.Label_QMLTYPE_8",
+      "name": "全部工具",
+      "enabled": true,
+      "rect": {
+        "left": 78,
+        "top": 447,
+        "right": 213,
+        "bottom": 472,
+        "width": 135,
+        "height": 25
+      }
+    },
+    {
+      "suffix": "nav_settings",
+      "name": "设置与状态",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 710,
+        "right": 225,
+        "bottom": 760,
+        "width": 197,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "nav_settings.Label_QMLTYPE_8",
+      "name": "设置",
+      "enabled": true,
+      "rect": {
+        "left": 85,
+        "top": 722,
+        "right": 207,
+        "bottom": 747,
+        "width": 122,
+        "height": 25
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_home",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 448,
+        "right": 1066,
+        "bottom": 498,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_navigation",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 548,
+        "right": 1066,
+        "bottom": 598,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_quick-commands",
+      "name": "打开 Ctrl+K",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 648,
+        "right": 1066,
+        "bottom": 698,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_quick-control",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 757,
+        "right": 1066,
+        "bottom": 807,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_workspace-clipboard",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 996,
+        "right": 1066,
+        "bottom": 1046,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_workspace-clipboard-text",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 1105,
+        "right": 1066,
+        "bottom": 1155,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_workspace-favorite-add",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 1213,
+        "right": 1066,
+        "bottom": 1263,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_workspace-favorites",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 1313,
+        "right": 1066,
+        "bottom": 1363,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_workspace-launch-preview",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 1422,
+        "right": 1066,
+        "bottom": 1472,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_file-rename-preview",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 1670,
+        "right": 1066,
+        "bottom": 1720,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_file-task-details",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 1787,
+        "right": 1066,
+        "bottom": 1837,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_files",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 1905,
+        "right": 1066,
+        "bottom": 1955,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_device-profile",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 2152,
+        "right": 1066,
+        "bottom": 2202,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_device-trends",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 2270,
+        "right": 1066,
+        "bottom": 2320,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_diagnostics",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 2387,
+        "right": 1066,
+        "bottom": 2437,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_health-question-confirmation",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 2505,
+        "right": 1066,
+        "bottom": 2555,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_health-records",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 2613,
+        "right": 1066,
+        "bottom": 2663,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_running-windows",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 2852,
+        "right": 1066,
+        "bottom": 2902,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_running-windows-workspaces",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 2970,
+        "right": 1066,
+        "bottom": 3020,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_skills-apps-tasks",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 3087,
+        "right": 1066,
+        "bottom": 3137,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_skills-apps-tasks-apps",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 3205,
+        "right": 1066,
+        "bottom": 3255,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_skills-apps-tasks-skills",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 3313,
+        "right": 1066,
+        "bottom": 3363,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_skills-apps-tasks-tasks",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 3422,
+        "right": 1066,
+        "bottom": 3472,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_personal-knowledge",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 3670,
+        "right": 1066,
+        "bottom": 3720,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_personal-knowledge-index",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 3787,
+        "right": 1066,
+        "bottom": 3837,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_personal-skill-editor",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 3905,
+        "right": 1066,
+        "bottom": 3955,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_personal-skill-invocation-preview",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 4022,
+        "right": 1066,
+        "bottom": 4072,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_automation-rule-editor",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 4387,
+        "right": 1066,
+        "bottom": 4437,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_automation-rules",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 4505,
+        "right": 1066,
+        "bottom": 4555,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_automation-rules-activity",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 4622,
+        "right": 1066,
+        "bottom": 4672,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_automation-rules-runs",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 4740,
+        "right": 1066,
+        "bottom": 4790,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_automation-workspace-plan",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 4857,
+        "right": 1066,
+        "bottom": 4907,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_workflow",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 4975,
+        "right": 1066,
+        "bottom": 5025,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_workflow-approval-preview",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 5092,
+        "right": 1066,
+        "bottom": 5142,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_workflow-editor",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 5210,
+        "right": 1066,
+        "bottom": 5260,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_coordination",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 5457,
+        "right": 1066,
+        "bottom": 5507,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_insights",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 5575,
+        "right": 1066,
+        "bottom": 5625,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_proactive-coordination",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 5692,
+        "right": 1066,
+        "bottom": 5742,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_scenario-editor",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 5810,
+        "right": 1066,
+        "bottom": 5860,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_scenarios",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 5927,
+        "right": 1066,
+        "bottom": 5977,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_settings",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 6166,
+        "right": 1066,
+        "bottom": 6216,
+        "width": 110,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "ScrollView_QMLTYPE_13.featureAction_settings-shortcut-editor",
+      "name": "打开页面",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 6266,
+        "right": 1066,
+        "bottom": 6316,
+        "width": 110,
+        "height": 50
+      }
+    }
+  ],
+  "settings_open": {
+    "ok": true,
+    "why": "open:nav_settings",
+    "suffix": "nav_settings",
+    "name": "设置与状态",
+    "x": 126,
+    "y": 735,
+    "rect": {
+      "left": 28,
+      "top": 710,
+      "right": 225,
+      "bottom": 760,
+      "width": 197,
+      "height": 50
+    },
+    "used": "click:nav_settings"
+  },
+  "settings_title": "设置",
+  "settings_shot": "c4a26dbe36a80cdcdacd3146fddab9137d842aa2a0b523071318fa2d8dfc6121",
+  "settings_named": [
+    {
+      "suffix": "nav_settings",
+      "name": "设置与状态",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 28,
+        "top": 710,
+        "right": 225,
+        "bottom": 760,
+        "width": 197,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "nav_settings.Label_QMLTYPE_8",
+      "name": "设置",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 85,
+        "top": 722,
+        "right": 207,
+        "bottom": 747,
+        "width": 122,
+        "height": 25
+      }
+    },
+    {
+      "suffix": "settingsModeStatus",
+      "name": "临时测试数据",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 1006,
+        "top": 188,
+        "right": 1081,
+        "bottom": 204,
+        "width": 75,
+        "height": 16
+      }
+    },
+    {
+      "suffix": "settingsSafetyNotice",
+      "name": "主题和密度保存在 V2 专属的本机偏好文件中；如果保存失败，当前窗口仍立即生效并会明确提示下次启动无法恢复。本页不写入 V1 配置或业务数据库、不改变 Windows 显示缩放，也不会触发搜索、任务、计划、取消、授权、程序启动或文件操作。",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 300,
+        "top": 292,
+        "right": 1080,
+        "bottom": 324,
+        "width": 780,
+        "height": 32
+      }
+    },
+    {
+      "suffix": "settingsCategorySearch",
+      "name": "搜索九类设置",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 300,
+        "top": 395,
+        "right": 485,
+        "bottom": 445,
+        "width": 185,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "settingsAppearanceCategory",
+      "name": "外观与操作",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 300,
+        "top": 452,
+        "right": 485,
+        "bottom": 499,
+        "width": 185,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsAppearanceCategory.Label_QMLTYPE_8",
+      "name": "外观与操作",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 311,
+        "top": 452,
+        "right": 476,
+        "bottom": 499,
+        "width": 165,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsShortcuts",
+      "name": "快捷键编辑",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 300,
+        "top": 507,
+        "right": 485,
+        "bottom": 554,
+        "width": 185,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsShortcuts.Label_QMLTYPE_8",
+      "name": "快捷键编辑",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 311,
+        "top": 507,
+        "right": 476,
+        "bottom": 554,
+        "width": 165,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsWorkspaceCategory",
+      "name": "工作空间",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 300,
+        "top": 562,
+        "right": 485,
+        "bottom": 609,
+        "width": 185,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsWorkspaceCategory.Label_QMLTYPE_8",
+      "name": "工作空间",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 311,
+        "top": 562,
+        "right": 476,
+        "bottom": 609,
+        "width": 165,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsFilesCategory",
+      "name": "文件与记录",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 300,
+        "top": 617,
+        "right": 485,
+        "bottom": 664,
+        "width": 185,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsFilesCategory.Label_QMLTYPE_8",
+      "name": "文件与记录",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 311,
+        "top": 617,
+        "right": 476,
+        "bottom": 664,
+        "width": 165,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsSecurityCategory",
+      "name": "权限与安全",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 300,
+        "top": 672,
+        "right": 485,
+        "bottom": 719,
+        "width": 185,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsSecurityCategory.Label_QMLTYPE_8",
+      "name": "权限与安全",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 311,
+        "top": 672,
+        "right": 476,
+        "bottom": 719,
+        "width": 165,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsSystemCategory",
+      "name": "设备与应用",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 300,
+        "top": 727,
+        "right": 485,
+        "bottom": 774,
+        "width": 185,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsSystemCategory.Label_QMLTYPE_8",
+      "name": "设备与应用",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 311,
+        "top": 727,
+        "right": 476,
+        "bottom": 774,
+        "width": 165,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsAdvancedCategory",
+      "name": "高级与恢复",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 300,
+        "top": 782,
+        "right": 485,
+        "bottom": 829,
+        "width": 185,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsAdvancedCategory.Label_QMLTYPE_8",
+      "name": "高级与恢复",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 311,
+        "top": 782,
+        "right": 476,
+        "bottom": 829,
+        "width": 165,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsCoordinationCategory",
+      "name": "协调与提醒",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 300,
+        "top": 837,
+        "right": 485,
+        "bottom": 884,
+        "width": 185,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsCoordinationCategory.Label_QMLTYPE_8",
+      "name": "协调与提醒",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 311,
+        "top": 837,
+        "right": 476,
+        "bottom": 884,
+        "width": 165,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsStorageCategory",
+      "name": "数据与隐私",
+      "enabled": true,
+      "visible": false,
+      "rect": {
+        "left": 300,
+        "top": 892,
+        "right": 485,
+        "bottom": 939,
+        "width": 185,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsStorageCategory.Label_QMLTYPE_8",
+      "name": "数据与隐私",
+      "enabled": true,
+      "visible": false,
+      "rect": {
+        "left": 311,
+        "top": 892,
+        "right": 476,
+        "bottom": 939,
+        "width": 165,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView",
+      "name": "",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 516,
+        "top": 355,
+        "right": 1093,
+        "bottom": 810,
+        "width": 577,
+        "height": 455
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "外观与操作",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 516,
+        "top": 355,
+        "right": 1093,
+        "bottom": 381,
+        "width": 577,
+        "height": 26
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "外观调整立即作用于当前窗口；当前值、磁盘保存状态及下次启动行为分别显示如下。",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 516,
+        "top": 390,
+        "right": 1093,
+        "bottom": 406,
+        "width": 577,
+        "height": 16
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "界面主题",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 531,
+        "top": 426,
+        "right": 838,
+        "bottom": 447,
+        "width": 307,
+        "height": 21
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "浅色或深色，保存为 V2 专属界面偏好；不跟随 Windows 系统主题自动切换。",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 531,
+        "top": 452,
+        "right": 838,
+        "bottom": 487,
+        "width": 307,
+        "height": 35
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "当前值：浅色",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 531,
+        "top": 492,
+        "right": 838,
+        "bottom": 508,
+        "width": 307,
+        "height": 16
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.themeLightButton",
+      "name": "浅色",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 856,
+        "top": 447,
+        "right": 964,
+        "bottom": 487,
+        "width": 108,
+        "height": 40
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.themeLightButton.Label_QMLTYPE_8",
+      "name": "浅色",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 875,
+        "top": 447,
+        "right": 946,
+        "bottom": 487,
+        "width": 71,
+        "height": 40
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.themeDarkButton",
+      "name": "深色",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 971,
+        "top": 447,
+        "right": 1078,
+        "bottom": 487,
+        "width": 107,
+        "height": 40
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.themeDarkButton.Label_QMLTYPE_8",
+      "name": "深色",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 990,
+        "top": 447,
+        "right": 1060,
+        "bottom": 487,
+        "width": 70,
+        "height": 40
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "内容密度",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 531,
+        "top": 540,
+        "right": 837,
+        "bottom": 561,
+        "width": 306,
+        "height": 21
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "标准或紧凑控件间距，保存为 V2 专属界面偏好；不会修改系统显示缩放。",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 531,
+        "top": 566,
+        "right": 837,
+        "bottom": 601,
+        "width": 306,
+        "height": 35
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "当前值：标准",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 531,
+        "top": 606,
+        "right": 837,
+        "bottom": 622,
+        "width": 306,
+        "height": 16
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.densityStandardButton",
+      "name": "标准",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 855,
+        "top": 561,
+        "right": 963,
+        "bottom": 601,
+        "width": 108,
+        "height": 40
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.densityStandardButton.Label_QMLTYPE_8",
+      "name": "标准",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 873,
+        "top": 561,
+        "right": 944,
+        "bottom": 601,
+        "width": 71,
+        "height": 40
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.densityCompactButton",
+      "name": "紧凑",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 970,
+        "top": 561,
+        "right": 1078,
+        "bottom": 601,
+        "width": 108,
+        "height": 40
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.densityCompactButton.Label_QMLTYPE_8",
+      "name": "紧凑",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 988,
+        "top": 561,
+        "right": 1059,
+        "bottom": 601,
+        "width": 71,
+        "height": 40
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "常用入口",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 531,
+        "top": 653,
+        "right": 824,
+        "bottom": 674,
+        "width": 293,
+        "height": 21
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "入口显示与排序保持现状；本页没有虚设可操作开关。",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 531,
+        "top": 680,
+        "right": 824,
+        "bottom": 715,
+        "width": 293,
+        "height": 35
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "尚未接入",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 531,
+        "top": 720,
+        "right": 824,
+        "bottom": 736,
+        "width": 293,
+        "height": 16
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "恢复默认界面设置",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 531,
+        "top": 767,
+        "right": 868,
+        "bottom": 788,
+        "width": 337,
+        "height": 21
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "仅恢复主题为浅色、密度为标准；会在确认前再次说明范围。",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 531,
+        "top": 793,
+        "right": 868,
+        "bottom": 828,
+        "width": 337,
+        "height": 35
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "磁盘：未找到已保存值，当前使用默认值",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 531,
+        "top": 833,
+        "right": 868,
+        "bottom": 849,
+        "width": 337,
+        "height": 16
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.restoreSettingsButton",
+      "name": "恢复默认…",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 886,
+        "top": 788,
+        "right": 1078,
+        "bottom": 828,
+        "width": 192,
+        "height": 40
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.restoreSettingsButton.Label_QMLTYPE_8",
+      "name": "恢复默认…",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 905,
+        "top": 788,
+        "right": 1060,
+        "bottom": 828,
+        "width": 155,
+        "height": 40
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "本次会话",
+      "enabled": true,
+      "visible": false,
+      "rect": {
+        "left": 531,
+        "top": 881,
+        "right": 758,
+        "bottom": 902,
+        "width": 227,
+        "height": 21
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "当前窗口实际使用的界面偏好。",
+      "enabled": true,
+      "visible": false,
+      "rect": {
+        "left": 531,
+        "top": 907,
+        "right": 758,
+        "bottom": 924,
+        "width": 227,
+        "height": 17
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "本次窗口：浅色 / 标准",
+      "enabled": true,
+      "visible": false,
+      "rect": {
+        "left": 531,
+        "top": 930,
+        "right": 758,
+        "bottom": 946,
+        "width": 227,
+        "height": 16
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "磁盘保存状态",
+      "enabled": true,
+      "visible": false,
+      "rect": {
+        "left": 531,
+        "top": 977,
+        "right": 827,
+        "bottom": 998,
+        "width": 296,
+        "height": 21
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "只保存版本、主题和内容密度，不包含业务或个人数据。",
+      "enabled": true,
+      "visible": false,
+      "rect": {
+        "left": 531,
+        "top": 1003,
+        "right": 827,
+        "bottom": 1038,
+        "width": 296,
+        "height": 35
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "磁盘：未找到已保存值，当前使用默认值",
+      "enabled": true,
+      "visible": false,
+      "rect": {
+        "left": 531,
+        "top": 1043,
+        "right": 827,
+        "bottom": 1059,
+        "width": 296,
+        "height": 16
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "下次启动",
+      "enabled": true,
+      "visible": false,
+      "rect": {
+        "left": 531,
+        "top": 1091,
+        "right": 808,
+        "bottom": 1112,
+        "width": 277,
+        "height": 21
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "读取失败时会安全回退，不会伪称已保存。",
+      "enabled": true,
+      "visible": false,
+      "rect": {
+        "left": 531,
+        "top": 1117,
+        "right": 808,
+        "bottom": 1134,
+        "width": 277,
+        "height": 17
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "当前使用浅色/标准默认值；下次启动仍使用默认值",
+      "enabled": true,
+      "visible": false,
+      "rect": {
+        "left": 531,
+        "top": 1140,
+        "right": 808,
+        "bottom": 1172,
+        "width": 277,
+        "height": 32
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.settingsPreferenceFeedback",
+      "name": "没有已保存偏好；本次使用浅色/标准默认值。",
+      "enabled": true,
+      "visible": false,
+      "rect": {
+        "left": 516,
+        "top": 1192,
+        "right": 1093,
+        "bottom": 1208,
+        "width": 577,
+        "height": 16
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.ScrollBar_QMLTYPE_14",
+      "name": "",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 1081,
+        "top": 355,
+        "right": 1093,
+        "bottom": 810,
+        "width": 12,
+        "height": 455
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.ScrollBar_QMLTYPE_14",
+      "name": "",
+      "enabled": true,
+      "visible": true,
+      "rect": {
+        "left": 516,
+        "top": 797,
+        "right": 1093,
+        "bottom": 809,
+        "width": 577,
+        "height": 12
+      }
+    }
+  ],
+  "present_restore": true,
+  "present_density": true,
+  "present_page": false,
+  "click_settingsAppearanceCategory": {
+    "ok": true,
+    "why": "probe-cat",
+    "suffix": "settingsAppearanceCategory",
+    "name": "外观与操作",
+    "x": 392,
+    "y": 475,
+    "rect": {
+      "left": 300,
+      "top": 452,
+      "right": 485,
+      "bottom": 499,
+      "width": 185,
+      "height": 47
+    }
+  },
+  "click_settingsAdvancedCategory": {
+    "ok": true,
+    "why": "probe-cat",
+    "suffix": "settingsAdvancedCategory",
+    "name": "高级与恢复",
+    "x": 392,
+    "y": 805,
+    "rect": {
+      "left": 300,
+      "top": 782,
+      "right": 485,
+      "bottom": 829,
+      "width": 185,
+      "height": 47
+    }
+  },
+  "after_appearance_shot": "6053356a4a1140d5505b2ab6d442a8501605f37442e3f1df6af4afe6be5975bd",
+  "after_appearance": [
+    {
+      "suffix": "nav_settings",
+      "name": "设置与状态",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 710,
+        "right": 225,
+        "bottom": 760,
+        "width": 197,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "nav_settings.Label_QMLTYPE_8",
+      "name": "设置",
+      "enabled": true,
+      "rect": {
+        "left": 85,
+        "top": 722,
+        "right": 207,
+        "bottom": 747,
+        "width": 122,
+        "height": 25
+      }
+    },
+    {
+      "suffix": "settingsModeStatus",
+      "name": "临时测试数据",
+      "enabled": true,
+      "rect": {
+        "left": 1006,
+        "top": 188,
+        "right": 1081,
+        "bottom": 204,
+        "width": 75,
+        "height": 16
+      }
+    },
+    {
+      "suffix": "settingsSafetyNotice",
+      "name": "主题和密度保存在 V2 专属的本机偏好文件中；如果保存失败，当前窗口仍立即生效并会明确提示下次启动无法恢复。本页不写入 V1 配置或业务数据库、不改变 Windows 显示缩放，也不会触发搜索、任务、计划、取消、授权、程序启动或文件操作。",
+      "enabled": true,
+      "rect": {
+        "left": 300,
+        "top": 292,
+        "right": 1080,
+        "bottom": 324,
+        "width": 780,
+        "height": 32
+      }
+    },
+    {
+      "suffix": "settingsCategorySearch",
+      "name": "搜索九类设置",
+      "enabled": true,
+      "rect": {
+        "left": 300,
+        "top": 395,
+        "right": 485,
+        "bottom": 445,
+        "width": 185,
+        "height": 50
+      }
+    },
+    {
+      "suffix": "settingsAppearanceCategory",
+      "name": "外观与操作",
+      "enabled": true,
+      "rect": {
+        "left": 300,
+        "top": 452,
+        "right": 485,
+        "bottom": 499,
+        "width": 185,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsAppearanceCategory.Label_QMLTYPE_8",
+      "name": "外观与操作",
+      "enabled": true,
+      "rect": {
+        "left": 311,
+        "top": 452,
+        "right": 476,
+        "bottom": 499,
+        "width": 165,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsShortcuts",
+      "name": "快捷键编辑",
+      "enabled": true,
+      "rect": {
+        "left": 300,
+        "top": 507,
+        "right": 485,
+        "bottom": 554,
+        "width": 185,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsShortcuts.Label_QMLTYPE_8",
+      "name": "快捷键编辑",
+      "enabled": true,
+      "rect": {
+        "left": 311,
+        "top": 507,
+        "right": 476,
+        "bottom": 554,
+        "width": 165,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsWorkspaceCategory",
+      "name": "工作空间",
+      "enabled": true,
+      "rect": {
+        "left": 300,
+        "top": 562,
+        "right": 485,
+        "bottom": 609,
+        "width": 185,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsWorkspaceCategory.Label_QMLTYPE_8",
+      "name": "工作空间",
+      "enabled": true,
+      "rect": {
+        "left": 311,
+        "top": 562,
+        "right": 476,
+        "bottom": 609,
+        "width": 165,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsFilesCategory",
+      "name": "文件与记录",
+      "enabled": true,
+      "rect": {
+        "left": 300,
+        "top": 617,
+        "right": 485,
+        "bottom": 664,
+        "width": 185,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsFilesCategory.Label_QMLTYPE_8",
+      "name": "文件与记录",
+      "enabled": true,
+      "rect": {
+        "left": 311,
+        "top": 617,
+        "right": 476,
+        "bottom": 664,
+        "width": 165,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsSecurityCategory",
+      "name": "权限与安全",
+      "enabled": true,
+      "rect": {
+        "left": 300,
+        "top": 672,
+        "right": 485,
+        "bottom": 719,
+        "width": 185,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsSecurityCategory.Label_QMLTYPE_8",
+      "name": "权限与安全",
+      "enabled": true,
+      "rect": {
+        "left": 311,
+        "top": 672,
+        "right": 476,
+        "bottom": 719,
+        "width": 165,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsSystemCategory",
+      "name": "设备与应用",
+      "enabled": true,
+      "rect": {
+        "left": 300,
+        "top": 727,
+        "right": 485,
+        "bottom": 774,
+        "width": 185,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsSystemCategory.Label_QMLTYPE_8",
+      "name": "设备与应用",
+      "enabled": true,
+      "rect": {
+        "left": 311,
+        "top": 727,
+        "right": 476,
+        "bottom": 774,
+        "width": 165,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsAdvancedCategory",
+      "name": "高级与恢复",
+      "enabled": true,
+      "rect": {
+        "left": 300,
+        "top": 782,
+        "right": 485,
+        "bottom": 829,
+        "width": 185,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsAdvancedCategory.Label_QMLTYPE_8",
+      "name": "高级与恢复",
+      "enabled": true,
+      "rect": {
+        "left": 311,
+        "top": 782,
+        "right": 476,
+        "bottom": 829,
+        "width": 165,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsCoordinationCategory",
+      "name": "协调与提醒",
+      "enabled": true,
+      "rect": {
+        "left": 300,
+        "top": 837,
+        "right": 485,
+        "bottom": 884,
+        "width": 185,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsCoordinationCategory.Label_QMLTYPE_8",
+      "name": "协调与提醒",
+      "enabled": true,
+      "rect": {
+        "left": 311,
+        "top": 837,
+        "right": 476,
+        "bottom": 884,
+        "width": 165,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsStorageCategory",
+      "name": "数据与隐私",
+      "enabled": true,
+      "rect": {
+        "left": 300,
+        "top": 892,
+        "right": 485,
+        "bottom": 939,
+        "width": 185,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsStorageCategory.Label_QMLTYPE_8",
+      "name": "数据与隐私",
+      "enabled": true,
+      "rect": {
+        "left": 311,
+        "top": 892,
+        "right": 476,
+        "bottom": 939,
+        "width": 165,
+        "height": 47
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView",
+      "name": "",
+      "enabled": true,
+      "rect": {
+        "left": 516,
+        "top": 355,
+        "right": 1093,
+        "bottom": 810,
+        "width": 577,
+        "height": 455
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "高级与恢复",
+      "enabled": true,
+      "rect": {
+        "left": 516,
+        "top": 355,
+        "right": 1093,
+        "bottom": 381,
+        "width": 577,
+        "height": 26
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "偏好保存",
+      "enabled": true,
+      "rect": {
+        "left": 531,
+        "top": 402,
+        "right": 838,
+        "bottom": 423,
+        "width": 307,
+        "height": 21
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "隔离实验界面偏好保存在 V2 实验资料区；只含主题、密度与应用内快捷键。",
+      "enabled": true,
+      "rect": {
+        "left": 531,
+        "top": 428,
+        "right": 838,
+        "bottom": 463,
+        "width": 307,
+        "height": 35
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "磁盘：未找到已保存值，当前使用默认值",
+      "enabled": true,
+      "rect": {
+        "left": 531,
+        "top": 468,
+        "right": 838,
+        "bottom": 484,
+        "width": 307,
+        "height": 16
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "窗口与系统缩放",
+      "enabled": true,
+      "rect": {
+        "left": 531,
+        "top": 517,
+        "right": 833,
+        "bottom": 538,
+        "width": 302,
+        "height": 21
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "窗口可按 Windows 常规方式调整大小；V2 不会修改系统 DPI。",
+      "enabled": true,
+      "rect": {
+        "left": 531,
+        "top": 543,
+        "right": 833,
+        "bottom": 578,
+        "width": 302,
+        "height": 35
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "不会改变 Windows 显示缩放",
+      "enabled": true,
+      "rect": {
+        "left": 531,
+        "top": 583,
+        "right": 833,
+        "bottom": 599,
+        "width": 302,
+        "height": 16
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "诊断与日志",
+      "enabled": true,
+      "rect": {
+        "left": 531,
+        "top": 632,
+        "right": 783,
+        "bottom": 653,
+        "width": 252,
+        "height": 21
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "本设置中心没有日志导出或清理入口。",
+      "enabled": true,
+      "rect": {
+        "left": 531,
+        "top": 658,
+        "right": 783,
+        "bottom": 675,
+        "width": 252,
+        "height": 17
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "尚未接入",
+      "enabled": true,
+      "rect": {
+        "left": 531,
+        "top": 681,
+        "right": 783,
+        "bottom": 697,
+        "width": 252,
+        "height": 16
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "导入旧版本地资料",
+      "enabled": true,
+      "rect": {
+        "left": 531,
+        "top": 730,
+        "right": 844,
+        "bottom": 751,
+        "width": 313,
+        "height": 21
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "迁移须在首次正常启动前执行。离线迁移助手只处理经你明确选择目录中的固定数据清单，会先预览、保留数据库备份并验证新副本；不会删除或修改来源。",
+      "enabled": true,
+      "rect": {
+        "left": 531,
+        "top": 756,
+        "right": 844,
+        "bottom": 826,
+        "width": 313,
+        "height": 70
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.Label_QMLTYPE_8",
+      "name": "需用户显式选择来源并二次确认",
+      "enabled": true,
+      "rect": {
+        "left": 531,
+        "top": 831,
+        "right": 844,
+        "bottom": 847,
+        "width": 313,
+        "height": 16
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.ScrollBar_QMLTYPE_14",
+      "name": "",
+      "enabled": true,
+      "rect": {
+        "left": 1081,
+        "top": 355,
+        "right": 1093,
+        "bottom": 810,
+        "width": 12,
+        "height": 455
+      }
+    },
+    {
+      "suffix": "settingsContentScrollView.ScrollBar_QMLTYPE_14",
+      "name": "",
+      "enabled": true,
+      "rect": {
+        "left": 516,
+        "top": 797,
+        "right": 1093,
+        "bottom": 809,
+        "width": 577,
+        "height": 12
+      }
+    }
+  ],
+  "restore_after": false
+}

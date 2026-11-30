@@ -1,0 +1,422 @@
+{
+  "N-01": {
+    "open_light": "私人资料",
+    "cb_before": null,
+    "combo_found": false,
+    "themes": {}
+  },
+  "D03": {
+    "category": true,
+    "scroll_cat": {
+      "ok": false,
+      "moved": 20,
+      "rect": {
+        "left": 300,
+        "top": 837,
+        "right": 485,
+        "bottom": 884,
+        "width": 185,
+        "height": 47
+      },
+      "error": "still_edge"
+    },
+    "click_cat": {
+      "ok": true,
+      "why": "open-coordination",
+      "suffix": "settingsCoordinationCategory",
+      "name": "协调与提醒",
+      "x": 392,
+      "y": 858,
+      "rect": {
+        "left": 300,
+        "top": 837,
+        "right": 485,
+        "bottom": 884,
+        "width": 185,
+        "height": 47
+      }
+    },
+    "disabled": [
+      {
+        "suffix": "settingsPauseSuggestions",
+        "found": false
+      },
+      {
+        "suffix": "settingsDoNotDisturb",
+        "found": false
+      }
+    ]
+  },
+  "N06": {
+    "density_value": null,
+    "set_density": {
+      "ok": true,
+      "why": "density",
+      "suffix": "settingsContentScrollView.densityCompactButton",
+      "name": "紧凑",
+      "x": 1024,
+      "y": 198,
+      "rect": {
+        "left": 970,
+        "top": 178,
+        "right": 1078,
+        "bottom": 218,
+        "width": 108,
+        "height": 40
+      }
+    },
+    "measures": [
+      {
+        "suffix": "restoreSettingsButton",
+        "found": true,
+        "uia_h": 40,
+        "uia_w": 192,
+        "log_if_phys_h": 32.0,
+        "phys_if_log_h": 50.0,
+        "token": 32,
+        "crop_wh": [
+          196,
+          44
+        ],
+        "name": "恢复默认…"
+      },
+      {
+        "suffix": "themeLightButton",
+        "found": true,
+        "uia_h": 40,
+        "uia_w": 108,
+        "log_if_phys_h": 32.0,
+        "phys_if_log_h": 50.0,
+        "token": 32,
+        "crop_wh": [
+          112,
+          44
+        ],
+        "name": "浅色"
+      },
+      {
+        "suffix": "densityCompactButton",
+        "found": true,
+        "uia_h": 40,
+        "uia_w": 108,
+        "log_if_phys_h": 32.0,
+        "phys_if_log_h": 50.0,
+        "token": 32,
+        "crop_wh": [
+          112,
+          44
+        ],
+        "name": "紧凑"
+      },
+      {
+        "suffix": "densityStandardButton",
+        "found": true,
+        "uia_h": 40,
+        "uia_w": 108,
+        "log_if_phys_h": 32.0,
+        "phys_if_log_h": 50.0,
+        "token": 32,
+        "crop_wh": [
+          112,
+          44
+        ],
+        "name": "标准"
+      },
+      {
+        "suffix": "settingsAppearanceCategory",
+        "found": true,
+        "uia_h": 47,
+        "uia_w": 185,
+        "log_if_phys_h": 37.6,
+        "phys_if_log_h": 58.75,
+        "token": 32,
+        "crop_wh": [
+          189,
+          51
+        ],
+        "name": "外观与操作"
+      },
+      {
+        "suffix": "nav_home",
+        "found": true,
+        "uia_h": 50,
+        "uia_w": 197,
+        "log_if_phys_h": 40.0,
+        "phys_if_log_h": 62.5,
+        "token": 34,
+        "crop_wh": [
+          201,
+          54
+        ],
+        "name": "工作台"
+      },
+      {
+        "suffix": "nav_settings",
+        "found": true,
+        "uia_h": 50,
+        "uia_w": 197,
+        "log_if_phys_h": 40.0,
+        "phys_if_log_h": 62.5,
+        "token": 34,
+        "crop_wh": [
+          201,
+          54
+        ],
+        "name": "设置与状态"
+      },
+      {
+        "suffix": "settingsCategorySearch",
+        "found": true,
+        "uia_h": 50,
+        "uia_w": 185,
+        "log_if_phys_h": 40.0,
+        "phys_if_log_h": 62.5,
+        "token": 32,
+        "crop_wh": [
+          189,
+          54
+        ],
+        "name": "搜索九类设置"
+      }
+    ]
+  },
+  "C": {
+    "open": {
+      "ok": true,
+      "why": "invoke-feature:workflow",
+      "suffix": "featureAction_workflow",
+      "method": "uia_invoke",
+      "rec": {
+        "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_11.featureAction_workflow",
+        "name": "打开页面",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 956,
+          "top": 4975,
+          "right": 1066,
+          "bottom": 5025,
+          "width": 110,
+          "height": 50
+        },
+        "class_name": "ZDButton_QMLTYPE_13",
+        "visible": false,
+        "suffix": "ScrollView_QMLTYPE_11.featureAction_workflow"
+      },
+      "title_after": "工作流",
+      "feature": "featureAction_workflow"
+    },
+    "title": "工作流",
+    "present_before": {
+      "workflowWorkspaceFlowLayout": false,
+      "workflowWorkspaceChoice": false
+    },
+    "clicked": "workflowTab_editor",
+    "present_after": {
+      "workflowWorkspaceFlowLayout": false,
+      "workflowWorkspaceChoice": false
+    },
+    "texts": [
+      "工作空间",
+      "工作空间",
+      "配置与版本",
+      "工作流配置与个人技能卡不同；本页仅保存经 V1 校验的只读步骤定义。",
+      "保存预览",
+      "当前允许 V1 已定义的本地摘要与本地活动步骤；提醒仅写入隔离数据库，不发送系统通知。工作空间步骤仍需持久会话和独立权限。",
+      "添加步骤",
+      "预览并保存"
+    ]
+  },
+  "A": {
+    "open": {
+      "ok": true,
+      "why": "invoke-feature:personal-knowledge",
+      "feature": "featureAction_personal-knowledge",
+      "title_after": "私人资料"
+    },
+    "title": "私人资料",
+    "editors": [
+      {
+        "leaf": "flashNotesTab",
+        "name": "闪记",
+        "rect": {
+          "left": 273,
+          "top": 155,
+          "right": 688,
+          "bottom": 205,
+          "width": 415,
+          "height": 50
+        },
+        "enabled": true
+      },
+      {
+        "leaf": "textIndexTab",
+        "name": "本地资料索引",
+        "rect": {
+          "left": 691,
+          "top": 155,
+          "right": 1106,
+          "bottom": 205,
+          "width": 415,
+          "height": 50
+        },
+        "enabled": true
+      },
+      {
+        "leaf": "knowledgeSearchInput",
+        "name": "",
+        "rect": {
+          "left": 298,
+          "top": 563,
+          "right": 444,
+          "bottom": 613,
+          "width": 146,
+          "height": 50
+        },
+        "enabled": true
+      },
+      {
+        "leaf": "knowledgeTitleInput",
+        "name": "",
+        "rect": {
+          "left": 626,
+          "top": 575,
+          "right": 1081,
+          "bottom": 625,
+          "width": 455,
+          "height": 50
+        },
+        "enabled": true
+      },
+      {
+        "leaf": "knowledgeTagsInput",
+        "name": "",
+        "rect": {
+          "left": 626,
+          "top": 672,
+          "right": 1081,
+          "bottom": 722,
+          "width": 455,
+          "height": 50
+        },
+        "enabled": true
+      },
+      {
+        "leaf": "knowledgeSourceInput",
+        "name": "",
+        "rect": {
+          "left": 626,
+          "top": 770,
+          "right": 1081,
+          "bottom": 820,
+          "width": 455,
+          "height": 50
+        },
+        "enabled": true
+      },
+      {
+        "leaf": "knowledgeBodyScroll",
+        "name": "",
+        "rect": {
+          "left": 626,
+          "top": 867,
+          "right": 1081,
+          "bottom": 1042,
+          "width": 455,
+          "height": 175
+        },
+        "enabled": true
+      },
+      {
+        "leaf": "knowledgeBodyInput",
+        "name": "",
+        "rect": {
+          "left": 626,
+          "top": 867,
+          "right": 1081,
+          "bottom": 1042,
+          "width": 455,
+          "height": 175
+        },
+        "enabled": true
+      }
+    ],
+    "typed_into": "knowledgeTitleInput",
+    "texts_after_type": [
+      "还没有闪记。新建草稿并预览确认后即可保存。"
+    ],
+    "nav_away": {
+      "ok": true,
+      "why": "nav-away-dirty",
+      "suffix": "nav_home",
+      "name": "工作台",
+      "x": 126,
+      "y": 160,
+      "rect": {
+        "left": 28,
+        "top": 135,
+        "right": 225,
+        "bottom": 185,
+        "width": 197,
+        "height": 50
+      }
+    },
+    "after_nav": {
+      "title": "工作台",
+      "page_present": false,
+      "texts": [
+        "合成只读样例 · 编号 cebdff6c · 已保存版本 v1 · 没有未保存修改"
+      ]
+    },
+    "dirty_confirmed": false,
+    "wm_close_skipped": "unsaved draft was not confirmed; leave window for orchestrator clean close"
+  },
+  "shots": [
+    {
+      "name": "n01-knowledge-light-open",
+      "sha256": "6c1e3bd317196723b4b68b7fa8df1a67bb36a3362ca689d38f0b73f600907ac3",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\followup\\n01-knowledge-light-open.png"
+    },
+    {
+      "name": "d03-coordination",
+      "sha256": "65d256d1e74057fc314a73b55003021daec2a64544d109dcf9198ebe54500ec1",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\followup\\d03-coordination.png"
+    },
+    {
+      "name": "n06-compact-verify",
+      "sha256": "65d256d1e74057fc314a73b55003021daec2a64544d109dcf9198ebe54500ec1",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\followup\\n06-compact-verify.png"
+    },
+    {
+      "name": "c-workflow-followup",
+      "sha256": "d27756443523984608c17231a0b3e75cd8f7ebcfe853ad9f4ed3b7069082751c",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\followup\\c-workflow-followup.png"
+    },
+    {
+      "name": "c-workflow-editor",
+      "sha256": "7768be1b396e02414ecee062f266e8577bcc5ef0154bc96ed4d54dd74ccd8bfe",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\followup\\c-workflow-editor.png"
+    },
+    {
+      "name": "a-knowledge-followup-open",
+      "sha256": "5f499c81dd2a552ce8fc9a757832873263f30f1bd70a9ba48f40b5f9719429a2",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\followup\\a-knowledge-followup-open.png"
+    },
+    {
+      "name": "a-knowledge-followup-dirty",
+      "sha256": "23835c37ec875be08fa2e81c9aa79cdf4bac382ededf3630a068df859728148f",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\followup\\a-knowledge-followup-dirty.png"
+    },
+    {
+      "name": "a-knowledge-followup-after-nav",
+      "sha256": "2343a2778e66044942e8ac4741f0b626ccef5c22abe5357883959e661ad1e057",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\followup\\a-knowledge-followup-after-nav.png"
+    }
+  ],
+  "logs": {
+    "residual": [],
+    "shell_null": false,
+    "undef": false,
+    "anchors": false
+  }
+}

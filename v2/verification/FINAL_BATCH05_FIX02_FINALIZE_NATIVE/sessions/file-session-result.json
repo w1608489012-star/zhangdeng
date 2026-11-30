@@ -1,0 +1,34 @@
+{
+  "kind": "file",
+  "at": "2026-11-30 18:10:13",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "N-01": {
+    "themes": {},
+    "checkbox_found_light": false
+  },
+  "shots": [
+    {
+      "name": "00-file-start",
+      "sha256": "51414c81b577bdde246509df728e9aa6983be603e4369511b41561148f550b7a",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\file\\00-file-start.png"
+    },
+    {
+      "name": "n01-files-light",
+      "sha256": "a7aedb3a422d74749ba0506d0dfae668c7b6a81941a002b51e118ea901242b6d",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\file\\n01-files-light.png"
+    }
+  ],
+  "runtime_logs_snapshot": {
+    "stderr_errors": [],
+    "stdout_tail": "",
+    "stderr_tail": "",
+    "close_period_typeerrors": [],
+    "access_violation": false,
+    "stderr_tail_full_len": 0,
+    "stdout_tail_full_len": 0,
+    "residual_warning_lines": [],
+    "has_shell_null_typeerror": false,
+    "has_undefined_to_bool": false,
+    "has_anchors_layout_warning": false
+  }
+}

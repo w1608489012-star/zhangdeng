@@ -1,0 +1,1599 @@
+{
+  "kind": "pages",
+  "steps": [],
+  "defects": {
+    "B-automation": {
+      "open": {
+        "ok": true,
+        "why": "open:nav_automation",
+        "suffix": "nav_automation",
+        "name": "自动化",
+        "x": 126,
+        "y": 340,
+        "rect": {
+          "left": 28,
+          "top": 315,
+          "right": 225,
+          "bottom": 365,
+          "width": 197,
+          "height": 50
+        },
+        "used": "click:nav_automation"
+      },
+      "title": "自动化",
+      "texts": [
+        {
+          "automation_id": "QGuiApplication.appWindow.automationPageScroll.automationServiceNotice",
+          "name": "需要注意：自动化规则服务未接入。此页不保存规则、不申请权限、不启停或触发执行；当前规则仅作为可校验、可取消的页面草稿。",
+          "control_type": "Group",
+          "enabled": true,
+          "rect": {
+            "left": 286,
+            "top": 232,
+            "right": 1093,
+            "bottom": 304,
+            "width": 807,
+            "height": 72
+          },
+          "class_name": "StatusNotice_QMLTYPE_18",
+          "visible": true,
+          "suffix": "automationPageScroll.automationServiceNotice"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.automationPageScroll.automationServiceNotice.Label_QMLTYPE_8",
+          "name": "自动化规则服务未接入。此页不保存规则、不申请权限、不启停或触发执行；当前规则仅作为可校验、可取消的页面草稿。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 336,
+            "top": 247,
+            "right": 1078,
+            "bottom": 289,
+            "width": 742,
+            "height": 42
+          },
+          "class_name": "Label_QMLTYPE_8",
+          "visible": true,
+          "suffix": "automationPageScroll.automationServiceNotice.Label_QMLTYPE_8"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.automationPageScroll.Label_QMLTYPE_8",
+          "name": "规则与记录",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 311,
+            "top": 345,
+            "right": 1068,
+            "bottom": 371,
+            "width": 757,
+            "height": 26
+          },
+          "class_name": "Label_QMLTYPE_8",
+          "visible": true,
+          "suffix": "automationPageScroll.Label_QMLTYPE_8"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.automationPageScroll.Label_QMLTYPE_8",
+          "name": "活动记录、运行历史和规则触发计划需要独立的真实服务事实。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 311,
+            "top": 386,
+            "right": 1068,
+            "bottom": 407,
+            "width": 757,
+            "height": 21
+          },
+          "class_name": "Label_QMLTYPE_8",
+          "visible": true,
+          "suffix": "automationPageScroll.Label_QMLTYPE_8"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.automationPageScroll.automationTab_runs",
+          "name": "运行历史",
+          "control_type": "CheckBox",
+          "enabled": true,
+          "rect": {
+            "left": 672,
+            "top": 422,
+            "right": 784,
+            "bottom": 472,
+            "width": 112,
+            "height": 50
+          },
+          "class_name": "ZDButton_QMLTYPE_15_QML_52",
+          "visible": true,
+          "suffix": "automationPageScroll.automationTab_runs"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.automationPageScroll.Label_QMLTYPE_8",
+          "name": "自动化规则列表尚未连接",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 311,
+            "top": 487,
+            "right": 476,
+            "bottom": 507,
+            "width": 165,
+            "height": 20
+          },
+          "class_name": "Label_QMLTYPE_8",
+          "visible": true,
+          "suffix": "automationPageScroll.Label_QMLTYPE_8"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.automationPageScroll.automationRulesUnavailable",
+          "name": "需要注意：没有读取规则服务，因此不能推断规则列表为空。可以打开“规则编辑”创建临时草稿。",
+          "control_type": "Group",
+          "enabled": true,
+          "rect": {
+            "left": 311,
+            "top": 520,
+            "right": 1068,
+            "bottom": 572,
+            "width": 757,
+            "height": 52
+          },
+          "class_name": "StatusNotice_QMLTYPE_18",
+          "visible": true,
+          "suffix": "automationPageScroll.automationRulesUnavailable"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.automationPageScroll.automationRulesUnavailable.Label_QMLTYPE_8",
+          "name": "没有读取规则服务，因此不能推断规则列表为空。可以打开“规则编辑”创建临时草稿。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 361,
+            "top": 536,
+            "right": 1053,
+            "bottom": 557,
+            "width": 692,
+            "height": 21
+          },
+          "class_name": "Label_QMLTYPE_8",
+          "visible": true,
+          "suffix": "automationPageScroll.automationRulesUnavailable.Label_QMLTYPE_8"
+        }
+      ],
+      "present": {
+        "automationDeclineWorkspaceConfirmation": false,
+        "automationRunActivityDetails": false,
+        "automationPlanDisabled": false,
+        "automationHistorySourceNotice": false
+      },
+      "connected_empty_attempted": false,
+      "connected_empty_reason": "已连接状态需要 --dev-automation-lab，不在本轮已批准 lab 名单中，未扩权启动。",
+      "decline_visible": false,
+      "details_visible": false,
+      "no_fake_success": true
+    },
+    "C-workflow": {
+      "open": {
+        "ok": true,
+        "why": "invoke-feature:workflow",
+        "suffix": "featureAction_workflow",
+        "method": "uia_invoke",
+        "rec": {
+          "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_14.featureAction_workflow",
+          "name": "打开页面",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": {
+            "left": 956,
+            "top": 4975,
+            "right": 1066,
+            "bottom": 5025,
+            "width": 110,
+            "height": 50
+          },
+          "class_name": "ZDButton_QMLTYPE_15",
+          "visible": false,
+          "suffix": "ScrollView_QMLTYPE_14.featureAction_workflow"
+        },
+        "title_after": "工作流",
+        "feature": "featureAction_workflow"
+      },
+      "title": "工作流",
+      "texts": [
+        {
+          "automation_id": "QGuiApplication.appWindow.nav_workspace",
+          "name": "工作空间",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": {
+            "left": 28,
+            "top": 195,
+            "right": 225,
+            "bottom": 245,
+            "width": 197,
+            "height": 50
+          },
+          "class_name": "ZDButton_QMLTYPE_15_QML_121",
+          "visible": true,
+          "suffix": "nav_workspace"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.nav_workspace.Label_QMLTYPE_8",
+          "name": "工作空间",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 78,
+            "top": 207,
+            "right": 213,
+            "bottom": 232,
+            "width": 135,
+            "height": 25
+          },
+          "class_name": "Label_QMLTYPE_8",
+          "visible": true,
+          "suffix": "nav_workspace.Label_QMLTYPE_8"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowServiceNotice",
+          "name": "需要注意：当前模式未接入隔离工作流配置；不会读取正式工作流数据。",
+          "control_type": "Group",
+          "enabled": true,
+          "rect": {
+            "left": 286,
+            "top": 232,
+            "right": 1093,
+            "bottom": 284,
+            "width": 807,
+            "height": 52
+          },
+          "class_name": "StatusNotice_QMLTYPE_18",
+          "visible": true,
+          "suffix": "workflowCenterScroll.workflowServiceNotice"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowServiceNotice.Label_QMLTYPE_8",
+          "name": "当前模式未接入隔离工作流配置；不会读取正式工作流数据。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 336,
+            "top": 248,
+            "right": 1078,
+            "bottom": 269,
+            "width": 742,
+            "height": 21
+          },
+          "class_name": "Label_QMLTYPE_8",
+          "visible": true,
+          "suffix": "workflowCenterScroll.workflowServiceNotice.Label_QMLTYPE_8"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.Label_QMLTYPE_8",
+          "name": "配置与版本",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 311,
+            "top": 325,
+            "right": 1068,
+            "bottom": 351,
+            "width": 757,
+            "height": 26
+          },
+          "class_name": "Label_QMLTYPE_8",
+          "visible": true,
+          "suffix": "workflowCenterScroll.Label_QMLTYPE_8"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.Label_QMLTYPE_8",
+          "name": "工作流配置与个人技能卡不同；本页仅保存经 V1 校验的只读步骤定义。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 311,
+            "top": 366,
+            "right": 1068,
+            "bottom": 387,
+            "width": 757,
+            "height": 21
+          },
+          "class_name": "Label_QMLTYPE_8",
+          "visible": true,
+          "suffix": "workflowCenterScroll.Label_QMLTYPE_8"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowTab_preview",
+          "name": "保存预览",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": {
+            "left": 553,
+            "top": 402,
+            "right": 665,
+            "bottom": 452,
+            "width": 112,
+            "height": 50
+          },
+          "class_name": "ZDButton_QMLTYPE_15_QML_127",
+          "visible": true,
+          "suffix": "workflowCenterScroll.workflowTab_preview"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowCenterStatus",
+          "name": "需要注意：当前模式未接入隔离工作流配置；不会读取正式配置。",
+          "control_type": "Group",
+          "enabled": true,
+          "rect": {
+            "left": 311,
+            "top": 467,
+            "right": 1068,
+            "bottom": 519,
+            "width": 757,
+            "height": 52
+          },
+          "class_name": "StatusNotice_QMLTYPE_18",
+          "visible": true,
+          "suffix": "workflowCenterScroll.workflowCenterStatus"
+        },
+        {
+          "automation_id": "QGuiApplication.appWindow.workflowCenterScroll.workflowCenterStatus.Label_QMLTYPE_8",
+          "name": "当前模式未接入隔离工作流配置；不会读取正式配置。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": {
+            "left": 361,
+            "top": 483,
+            "right": 1053,
+            "bottom": 504,
+            "width": 692,
+            "height": 21
+          },
+          "class_name": "Label_QMLTYPE_8",
+          "visible": true,
+          "suffix": "workflowCenterScroll.workflowCenterStatus.Label_QMLTYPE_8"
+        }
+      ],
+      "present": {
+        "workflowWorkspaceFlowLayout": false,
+        "workflowWorkspaceChoice": false
+      },
+      "connected_empty_preview_attempted": false,
+      "connected_empty_preview_reason": "已连接空预览需要 --dev-workflow-lab，不在本轮已批准 lab 名单中，未扩权启动。"
+    },
+    "D-UAT02-03": {
+      "mouse": [
+        {
+          "click": {
+            "ok": true,
+            "why": "d03-real-mouse-1",
+            "suffix": "settingsContentScrollView.restoreSettingsButton",
+            "name": "恢复默认…",
+            "x": 982,
+            "y": 538,
+            "rect": {
+              "left": 886,
+              "top": 518,
+              "right": 1078,
+              "bottom": 558,
+              "width": 192,
+              "height": 40
+            }
+          },
+          "dialog": {
+            "restoreDefaultsConfirmDialog": false,
+            "restoreSettingsDialog": false,
+            "cancelRestoreSettings": true,
+            "cancelRestoreSettings__name": "保留当前设置",
+            "cancelRestoreSettings__enabled": true,
+            "cancelRestoreSettings__rect": {
+              "left": 533,
+              "top": 486,
+              "right": 683,
+              "bottom": 536,
+              "width": 150,
+              "height": 50
+            },
+            "confirmRestoreSettings": true,
+            "confirmRestoreSettings__name": "确认恢复默认",
+            "confirmRestoreSettings__enabled": true,
+            "confirmRestoreSettings__rect": {
+              "left": 690,
+              "top": 486,
+              "right": 840,
+              "bottom": 536,
+              "width": 150,
+              "height": 50
+            },
+            "texts": [
+              {
+                "automation_id": "QGuiApplication.appWindow.settingsSafetyNotice",
+                "name": "主题和密度保存在 V2 专属的本机偏好文件中；如果保存失败，当前窗口仍立即生效并会明确提示下次启动无法恢复。本页不写入 V1 配置或业务数据库、不改变 Windows 显示缩放，也不会触发搜索、任务、计划、取消、授权、程序启动或文件操作。",
+                "control_type": "Text",
+                "enabled": true,
+                "rect": {
+                  "left": 300,
+                  "top": 292,
+                  "right": 1080,
+                  "bottom": 324,
+                  "width": 780,
+                  "height": 32
+                },
+                "class_name": "Label_QMLTYPE_8",
+                "visible": true,
+                "suffix": "settingsSafetyNotice"
+              },
+              {
+                "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.Label_QMLTYPE_8",
+                "name": "恢复默认界面设置",
+                "control_type": "Text",
+                "enabled": true,
+                "rect": {
+                  "left": 531,
+                  "top": 497,
+                  "right": 868,
+                  "bottom": 518,
+                  "width": 337,
+                  "height": 21
+                },
+                "class_name": "Label_QMLTYPE_8",
+                "visible": true,
+                "suffix": "settingsContentScrollView.Label_QMLTYPE_8"
+              },
+              {
+                "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.Label_QMLTYPE_8",
+                "name": "仅恢复主题为浅色、密度为标准；会在确认前再次说明范围。",
+                "control_type": "Text",
+                "enabled": true,
+                "rect": {
+                  "left": 531,
+                  "top": 523,
+                  "right": 868,
+                  "bottom": 558,
+                  "width": 337,
+                  "height": 35
+                },
+                "class_name": "Label_QMLTYPE_8",
+                "visible": true,
+                "suffix": "settingsContentScrollView.Label_QMLTYPE_8"
+              },
+              {
+                "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.restoreSettingsButton",
+                "name": "恢复默认…",
+                "control_type": "Button",
+                "enabled": true,
+                "rect": {
+                  "left": 886,
+                  "top": 518,
+                  "right": 1078,
+                  "bottom": 558,
+                  "width": 192,
+                  "height": 40
+                },
+                "class_name": "ZDButton_QMLTYPE_15",
+                "visible": true,
+                "suffix": "settingsContentScrollView.restoreSettingsButton"
+              },
+              {
+                "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.restoreSettingsButton.Label_QMLTYPE_8",
+                "name": "恢复默认…",
+                "control_type": "Text",
+                "enabled": true,
+                "rect": {
+                  "left": 905,
+                  "top": 518,
+                  "right": 1060,
+                  "bottom": 558,
+                  "width": 155,
+                  "height": 40
+                },
+                "class_name": "Label_QMLTYPE_8",
+                "visible": true,
+                "suffix": "settingsContentScrollView.restoreSettingsButton.Label_QMLTYPE_8"
+              },
+              {
+                "automation_id": "QGuiApplication.appWindow.QQuickPopupItem",
+                "name": "恢复默认界面设置？",
+                "control_type": "Window",
+                "enabled": true,
+                "rect": {
+                  "left": 277,
+                  "top": 328,
+                  "right": 864,
+                  "bottom": 558,
+                  "width": 587,
+                  "height": 230
+                },
+                "class_name": "QQuickPopupItem",
+                "visible": true,
+                "suffix": "QQuickPopupItem"
+              },
+              {
+                "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.Label_QMLTYPE_8",
+                "name": "恢复默认界面设置？",
+                "control_type": "Text",
+                "enabled": true,
+                "rect": {
+                  "left": 302,
+                  "top": 328,
+                  "right": 839,
+                  "bottom": 400,
+                  "width": 537,
+                  "height": 72
+                },
+                "class_name": "Label_QMLTYPE_8",
+                "visible": true,
+                "suffix": "QQuickPopupItem.Label_QMLTYPE_8"
+              },
+              {
+                "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.restoreSettingsScope",
+                "name": "确认后将主题和内容密度恢复为浅色/标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape，分别保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件、数据库或其他配置。若任一保存失败，当前显示值仍生效，但对应设置可能无法在下次启动恢复。",
+                "control_type": "Text",
+                "enabled": true,
+                "rect": {
+                  "left": 302,
+                  "top": 401,
+                  "right": 839,
+                  "bottom": 471,
+                  "width": 537,
+                  "height": 70
+                },
+                "class_name": "Label_QMLTYPE_8",
+                "visible": true,
+                "suffix": "QQuickPopupItem.restoreSettingsScope"
+              },
+              {
+                "automation_id": "QGuiApplication.appWindow.QQuickPopupItem.confirmRestoreSettings",
+                "name": "确认恢复默认",
+                "control_type": "Button",
+                "enabled": true,
+                "rect": {
+                  "left": 690,
+                  "top": 486,
+                  "right": 840,
+                  "bottom": 536,
+                  "width": 150,
+                  "height": 50
+                },
+                "class_name": "ZDButton_QMLTYPE_15",
+                "visible": true,
+                "suffix": "QQuickPopupItem.confirmRestoreSettings"
+              }
+            ]
+          },
+          "attempt": 1
+        }
+      ],
+      "disabled": [
+        {
+          "suffix": "settingsPauseSuggestions",
+          "found": false
+        },
+        {
+          "suffix": "settingsDoNotDisturb",
+          "found": false
+        }
+      ],
+      "scroll": {
+        "ok": true,
+        "moved": 1,
+        "rect": {
+          "left": 886,
+          "top": 518,
+          "right": 1078,
+          "bottom": 558,
+          "width": 192,
+          "height": 40
+        }
+      },
+      "cancel": {
+        "ok": true,
+        "why": "d03-cancel",
+        "suffix": "QQuickPopupItem.cancelRestoreSettings",
+        "name": "保留当前设置",
+        "x": 608,
+        "y": 511,
+        "rect": {
+          "left": 533,
+          "top": 486,
+          "right": 683,
+          "bottom": 536,
+          "width": 150,
+          "height": 50
+        }
+      }
+    },
+    "N-01-settings-attempt": {
+      "attempts": []
+    },
+    "A-app-qml": {
+      "open": {
+        "ok": true,
+        "why": "invoke-feature:personal-knowledge",
+        "suffix": "featureAction_personal-knowledge",
+        "method": "uia_invoke",
+        "rec": {
+          "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_14.featureAction_personal-knowledge",
+          "name": "打开页面",
+          "control_type": "Button",
+          "enabled": true,
+          "rect": {
+            "left": 956,
+            "top": 3670,
+            "right": 1066,
+            "bottom": 3720,
+            "width": 110,
+            "height": 50
+          },
+          "class_name": "ZDButton_QMLTYPE_15",
+          "visible": false,
+          "suffix": "ScrollView_QMLTYPE_14.featureAction_personal-knowledge"
+        },
+        "title_after": "私人资料",
+        "feature": "featureAction_personal-knowledge"
+      },
+      "title": "私人资料",
+      "nav_away": {
+        "ok": true,
+        "why": "nav-away-dirty",
+        "suffix": "nav_home",
+        "name": "工作台",
+        "x": 126,
+        "y": 160,
+        "rect": {
+          "left": 28,
+          "top": 135,
+          "right": 225,
+          "bottom": 185,
+          "width": 197,
+          "height": 50
+        }
+      },
+      "after_nav": {
+        "title": "工作台",
+        "page_present": false,
+        "nav_present": true,
+        "texts": [
+          {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_14.homeWorkspaceSummary",
+            "name": "合成只读样例 · 编号 08ff34fe · 已保存版本 v1 · 没有未保存修改",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": {
+              "left": 306,
+              "top": 441,
+              "right": 1073,
+              "bottom": 461,
+              "width": 767,
+              "height": 20
+            },
+            "class_name": "Label_QMLTYPE_8",
+            "visible": true,
+            "suffix": "ScrollView_QMLTYPE_14.homeWorkspaceSummary"
+          }
+        ]
+      },
+      "after_continue": {
+        "title": "工作台",
+        "page_present": false,
+        "window_alive": true
+      },
+      "dirty_confirmed_before_wm_close": false,
+      "wm_close_skipped": "knowledge page or unsaved draft was not confirmed; refuse to close the official window mid-session"
+    }
+  },
+  "at": "2026-11-30 18:03:31",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "start_title": "工作台",
+  "dpi": 120,
+  "window_rect": [
+    0,
+    0,
+    1143,
+    860
+  ],
+  "N-06": {
+    "standard": [
+      {
+        "suffix": "restoreSettingsButton",
+        "found": true,
+        "density": "standard",
+        "dpi_GetDpiForWindow": 120,
+        "scale_dpi_over_96": 1.25,
+        "window_size_arg": "900x650",
+        "window_rect_physical": [
+          0,
+          0,
+          1143,
+          860
+        ],
+        "window_w_physical": 1143,
+        "window_h_physical": 860,
+        "qml_token_implicitHeight": 40,
+        "qml_token_group": "controlHeight",
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:03:50",
+        "uia_rect": {
+          "left": 886,
+          "top": 788,
+          "right": 1078,
+          "bottom": 828,
+          "width": 192,
+          "height": 40
+        },
+        "uia_w": 192,
+        "uia_h": 40,
+        "logical_from_uia_if_physical": {
+          "w": 153.6,
+          "h": 32.0
+        },
+        "physical_from_uia_if_logical": {
+          "w": 240.0,
+          "h": 50.0
+        },
+        "enabled": true,
+        "name": "恢复默认…",
+        "note": "UIA BoundingRectangle units are recorded raw. Logical conversion is shown both assuming UIA is physical (logical = uia * 96 / dpi) and assuming UIA is logical (physical = uia * dpi / 96). PNG pixel size, when cropped, is the PrintWindow bitmap and should match physical pixels. QML implicitHeight is the Theme token, not a runtime QML probe.",
+        "png_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\meas-standard-restoreSettingsButton.png",
+          "sha256": "ece132dd9d21d7557f17a56b181f9fd613449d376108d96385ab5d8eb6b17da2",
+          "pixel_w": 196,
+          "pixel_h": 44,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\n06-standard.png"
+        }
+      },
+      {
+        "suffix": "themeLightButton",
+        "found": true,
+        "density": "standard",
+        "dpi_GetDpiForWindow": 120,
+        "scale_dpi_over_96": 1.25,
+        "window_size_arg": "900x650",
+        "window_rect_physical": [
+          0,
+          0,
+          1143,
+          860
+        ],
+        "window_w_physical": 1143,
+        "window_h_physical": 860,
+        "qml_token_implicitHeight": 40,
+        "qml_token_group": "controlHeight",
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:03:50",
+        "uia_rect": {
+          "left": 856,
+          "top": 447,
+          "right": 964,
+          "bottom": 487,
+          "width": 108,
+          "height": 40
+        },
+        "uia_w": 108,
+        "uia_h": 40,
+        "logical_from_uia_if_physical": {
+          "w": 86.4,
+          "h": 32.0
+        },
+        "physical_from_uia_if_logical": {
+          "w": 135.0,
+          "h": 50.0
+        },
+        "enabled": true,
+        "name": "浅色",
+        "note": "UIA BoundingRectangle units are recorded raw. Logical conversion is shown both assuming UIA is physical (logical = uia * 96 / dpi) and assuming UIA is logical (physical = uia * dpi / 96). PNG pixel size, when cropped, is the PrintWindow bitmap and should match physical pixels. QML implicitHeight is the Theme token, not a runtime QML probe.",
+        "png_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\meas-standard-themeLightButton.png",
+          "sha256": "4290f877a02ed62305f7684986f4639d6781eb8096511f340b311c23964b4f49",
+          "pixel_w": 112,
+          "pixel_h": 44,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\n06-standard.png"
+        }
+      },
+      {
+        "suffix": "themeDarkButton",
+        "found": true,
+        "density": "standard",
+        "dpi_GetDpiForWindow": 120,
+        "scale_dpi_over_96": 1.25,
+        "window_size_arg": "900x650",
+        "window_rect_physical": [
+          0,
+          0,
+          1143,
+          860
+        ],
+        "window_w_physical": 1143,
+        "window_h_physical": 860,
+        "qml_token_implicitHeight": 40,
+        "qml_token_group": "controlHeight",
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:03:50",
+        "uia_rect": {
+          "left": 971,
+          "top": 447,
+          "right": 1078,
+          "bottom": 487,
+          "width": 107,
+          "height": 40
+        },
+        "uia_w": 107,
+        "uia_h": 40,
+        "logical_from_uia_if_physical": {
+          "w": 85.6,
+          "h": 32.0
+        },
+        "physical_from_uia_if_logical": {
+          "w": 133.75,
+          "h": 50.0
+        },
+        "enabled": true,
+        "name": "深色",
+        "note": "UIA BoundingRectangle units are recorded raw. Logical conversion is shown both assuming UIA is physical (logical = uia * 96 / dpi) and assuming UIA is logical (physical = uia * dpi / 96). PNG pixel size, when cropped, is the PrintWindow bitmap and should match physical pixels. QML implicitHeight is the Theme token, not a runtime QML probe.",
+        "png_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\meas-standard-themeDarkButton.png",
+          "sha256": "de5d3f67c61295e83555c3c02a6e13be97e285231fce0b842255d44145a596a8",
+          "pixel_w": 111,
+          "pixel_h": 44,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\n06-standard.png"
+        }
+      },
+      {
+        "suffix": "densityStandardButton",
+        "found": true,
+        "density": "standard",
+        "dpi_GetDpiForWindow": 120,
+        "scale_dpi_over_96": 1.25,
+        "window_size_arg": "900x650",
+        "window_rect_physical": [
+          0,
+          0,
+          1143,
+          860
+        ],
+        "window_w_physical": 1143,
+        "window_h_physical": 860,
+        "qml_token_implicitHeight": 40,
+        "qml_token_group": "controlHeight",
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:03:51",
+        "uia_rect": {
+          "left": 855,
+          "top": 561,
+          "right": 963,
+          "bottom": 601,
+          "width": 108,
+          "height": 40
+        },
+        "uia_w": 108,
+        "uia_h": 40,
+        "logical_from_uia_if_physical": {
+          "w": 86.4,
+          "h": 32.0
+        },
+        "physical_from_uia_if_logical": {
+          "w": 135.0,
+          "h": 50.0
+        },
+        "enabled": true,
+        "name": "标准",
+        "note": "UIA BoundingRectangle units are recorded raw. Logical conversion is shown both assuming UIA is physical (logical = uia * 96 / dpi) and assuming UIA is logical (physical = uia * dpi / 96). PNG pixel size, when cropped, is the PrintWindow bitmap and should match physical pixels. QML implicitHeight is the Theme token, not a runtime QML probe.",
+        "png_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\meas-standard-densityStandardButton.png",
+          "sha256": "edb0b17bb169dcfa94cb1b49afe3d65166465ee588e2145823640418acc796ce",
+          "pixel_w": 112,
+          "pixel_h": 44,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\n06-standard.png"
+        }
+      },
+      {
+        "suffix": "densityCompactButton",
+        "found": true,
+        "density": "standard",
+        "dpi_GetDpiForWindow": 120,
+        "scale_dpi_over_96": 1.25,
+        "window_size_arg": "900x650",
+        "window_rect_physical": [
+          0,
+          0,
+          1143,
+          860
+        ],
+        "window_w_physical": 1143,
+        "window_h_physical": 860,
+        "qml_token_implicitHeight": 40,
+        "qml_token_group": "controlHeight",
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:03:51",
+        "uia_rect": {
+          "left": 970,
+          "top": 561,
+          "right": 1078,
+          "bottom": 601,
+          "width": 108,
+          "height": 40
+        },
+        "uia_w": 108,
+        "uia_h": 40,
+        "logical_from_uia_if_physical": {
+          "w": 86.4,
+          "h": 32.0
+        },
+        "physical_from_uia_if_logical": {
+          "w": 135.0,
+          "h": 50.0
+        },
+        "enabled": true,
+        "name": "紧凑",
+        "note": "UIA BoundingRectangle units are recorded raw. Logical conversion is shown both assuming UIA is physical (logical = uia * 96 / dpi) and assuming UIA is logical (physical = uia * dpi / 96). PNG pixel size, when cropped, is the PrintWindow bitmap and should match physical pixels. QML implicitHeight is the Theme token, not a runtime QML probe.",
+        "png_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\meas-standard-densityCompactButton.png",
+          "sha256": "f6e8a836331119bb68ceee0888e81164a386f1eeba0c60cbf1c04183cc521919",
+          "pixel_w": 112,
+          "pixel_h": 44,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\n06-standard.png"
+        }
+      },
+      {
+        "suffix": "nav_home",
+        "found": true,
+        "density": "standard",
+        "dpi_GetDpiForWindow": 120,
+        "scale_dpi_over_96": 1.25,
+        "window_size_arg": "900x650",
+        "window_rect_physical": [
+          0,
+          0,
+          1143,
+          860
+        ],
+        "window_w_physical": 1143,
+        "window_h_physical": 860,
+        "qml_token_implicitHeight": 40,
+        "qml_token_group": "navHeight",
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:03:51",
+        "uia_rect": {
+          "left": 28,
+          "top": 135,
+          "right": 225,
+          "bottom": 185,
+          "width": 197,
+          "height": 50
+        },
+        "uia_w": 197,
+        "uia_h": 50,
+        "logical_from_uia_if_physical": {
+          "w": 157.6,
+          "h": 40.0
+        },
+        "physical_from_uia_if_logical": {
+          "w": 246.25,
+          "h": 62.5
+        },
+        "enabled": true,
+        "name": "工作台",
+        "note": "UIA BoundingRectangle units are recorded raw. Logical conversion is shown both assuming UIA is physical (logical = uia * 96 / dpi) and assuming UIA is logical (physical = uia * dpi / 96). PNG pixel size, when cropped, is the PrintWindow bitmap and should match physical pixels. QML implicitHeight is the Theme token, not a runtime QML probe.",
+        "png_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\meas-standard-nav_home.png",
+          "sha256": "4699067a8e96ab797b73f056c933a157165cae3eb800e445fae7dd6400b87f6e",
+          "pixel_w": 201,
+          "pixel_h": 54,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\n06-standard.png"
+        }
+      },
+      {
+        "suffix": "nav_settings",
+        "found": true,
+        "density": "standard",
+        "dpi_GetDpiForWindow": 120,
+        "scale_dpi_over_96": 1.25,
+        "window_size_arg": "900x650",
+        "window_rect_physical": [
+          0,
+          0,
+          1143,
+          860
+        ],
+        "window_w_physical": 1143,
+        "window_h_physical": 860,
+        "qml_token_implicitHeight": 40,
+        "qml_token_group": "navHeight",
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:03:51",
+        "uia_rect": {
+          "left": 28,
+          "top": 710,
+          "right": 225,
+          "bottom": 760,
+          "width": 197,
+          "height": 50
+        },
+        "uia_w": 197,
+        "uia_h": 50,
+        "logical_from_uia_if_physical": {
+          "w": 157.6,
+          "h": 40.0
+        },
+        "physical_from_uia_if_logical": {
+          "w": 246.25,
+          "h": 62.5
+        },
+        "enabled": true,
+        "name": "设置与状态",
+        "note": "UIA BoundingRectangle units are recorded raw. Logical conversion is shown both assuming UIA is physical (logical = uia * 96 / dpi) and assuming UIA is logical (physical = uia * dpi / 96). PNG pixel size, when cropped, is the PrintWindow bitmap and should match physical pixels. QML implicitHeight is the Theme token, not a runtime QML probe.",
+        "png_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\meas-standard-nav_settings.png",
+          "sha256": "d935874304776ee5aba633bf10e385aba68b61df367202e87fb098b29b2002a0",
+          "pixel_w": 201,
+          "pixel_h": 54,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\n06-standard.png"
+        }
+      },
+      {
+        "suffix": "settingsCategorySearch",
+        "found": true,
+        "density": "standard",
+        "dpi_GetDpiForWindow": 120,
+        "scale_dpi_over_96": 1.25,
+        "window_size_arg": "900x650",
+        "window_rect_physical": [
+          0,
+          0,
+          1143,
+          860
+        ],
+        "window_w_physical": 1143,
+        "window_h_physical": 860,
+        "qml_token_implicitHeight": 40,
+        "qml_token_group": "controlHeight",
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:03:51",
+        "uia_rect": {
+          "left": 300,
+          "top": 395,
+          "right": 485,
+          "bottom": 445,
+          "width": 185,
+          "height": 50
+        },
+        "uia_w": 185,
+        "uia_h": 50,
+        "logical_from_uia_if_physical": {
+          "w": 148.0,
+          "h": 40.0
+        },
+        "physical_from_uia_if_logical": {
+          "w": 231.25,
+          "h": 62.5
+        },
+        "enabled": true,
+        "name": "搜索九类设置",
+        "note": "UIA BoundingRectangle units are recorded raw. Logical conversion is shown both assuming UIA is physical (logical = uia * 96 / dpi) and assuming UIA is logical (physical = uia * dpi / 96). PNG pixel size, when cropped, is the PrintWindow bitmap and should match physical pixels. QML implicitHeight is the Theme token, not a runtime QML probe.",
+        "png_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\meas-standard-settingsCategorySearch.png",
+          "sha256": "151d7437474b48e9192f12a78620ca8ab184a2e854adcc341e0b2bfb8cbe0e26",
+          "pixel_w": 189,
+          "pixel_h": 54,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\n06-standard.png"
+        }
+      },
+      {
+        "suffix": "commandSearchInput",
+        "found": false,
+        "density": "standard",
+        "dpi_GetDpiForWindow": 120,
+        "scale_dpi_over_96": 1.25,
+        "window_size_arg": "900x650",
+        "window_rect_physical": [
+          0,
+          0,
+          1143,
+          860
+        ],
+        "window_w_physical": 1143,
+        "window_h_physical": 860,
+        "qml_token_implicitHeight": 40,
+        "qml_token_group": "controlHeight",
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:03:52"
+      }
+    ],
+    "compact": [
+      {
+        "suffix": "restoreSettingsButton",
+        "found": true,
+        "density": "compact",
+        "dpi_GetDpiForWindow": 120,
+        "scale_dpi_over_96": 1.25,
+        "window_size_arg": "900x650",
+        "window_rect_physical": [
+          0,
+          0,
+          1143,
+          860
+        ],
+        "window_w_physical": 1143,
+        "window_h_physical": 860,
+        "qml_token_implicitHeight": 32,
+        "qml_token_group": "controlHeight",
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:04:39",
+        "uia_rect": {
+          "left": 886,
+          "top": 390,
+          "right": 1078,
+          "bottom": 430,
+          "width": 192,
+          "height": 40
+        },
+        "uia_w": 192,
+        "uia_h": 40,
+        "logical_from_uia_if_physical": {
+          "w": 153.6,
+          "h": 32.0
+        },
+        "physical_from_uia_if_logical": {
+          "w": 240.0,
+          "h": 50.0
+        },
+        "enabled": true,
+        "name": "恢复默认…",
+        "note": "UIA BoundingRectangle units are recorded raw. Logical conversion is shown both assuming UIA is physical (logical = uia * 96 / dpi) and assuming UIA is logical (physical = uia * dpi / 96). PNG pixel size, when cropped, is the PrintWindow bitmap and should match physical pixels. QML implicitHeight is the Theme token, not a runtime QML probe.",
+        "png_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\meas-compact-restoreSettingsButton.png",
+          "sha256": "94a56e19ad9a56f7ba97a252448f166b52cf851bd72bcb54002fe38da003f14d",
+          "pixel_w": 196,
+          "pixel_h": 44,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\n06-compact.png"
+        }
+      },
+      {
+        "suffix": "themeLightButton",
+        "found": true,
+        "density": "compact",
+        "dpi_GetDpiForWindow": 120,
+        "scale_dpi_over_96": 1.25,
+        "window_size_arg": "900x650",
+        "window_rect_physical": [
+          0,
+          0,
+          1143,
+          860
+        ],
+        "window_w_physical": 1143,
+        "window_h_physical": 860,
+        "qml_token_implicitHeight": 32,
+        "qml_token_group": "controlHeight",
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:04:39",
+        "uia_rect": {
+          "left": 856,
+          "top": 48,
+          "right": 964,
+          "bottom": 88,
+          "width": 108,
+          "height": 40
+        },
+        "uia_w": 108,
+        "uia_h": 40,
+        "logical_from_uia_if_physical": {
+          "w": 86.4,
+          "h": 32.0
+        },
+        "physical_from_uia_if_logical": {
+          "w": 135.0,
+          "h": 50.0
+        },
+        "enabled": true,
+        "name": "浅色",
+        "note": "UIA BoundingRectangle units are recorded raw. Logical conversion is shown both assuming UIA is physical (logical = uia * 96 / dpi) and assuming UIA is logical (physical = uia * dpi / 96). PNG pixel size, when cropped, is the PrintWindow bitmap and should match physical pixels. QML implicitHeight is the Theme token, not a runtime QML probe.",
+        "png_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\meas-compact-themeLightButton.png",
+          "sha256": "d965dc1a3953b9ac6fa9b02e27fe8743089adba0a463f4fcd7cafae93b8886ce",
+          "pixel_w": 112,
+          "pixel_h": 44,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\n06-compact.png"
+        }
+      },
+      {
+        "suffix": "themeDarkButton",
+        "found": true,
+        "density": "compact",
+        "dpi_GetDpiForWindow": 120,
+        "scale_dpi_over_96": 1.25,
+        "window_size_arg": "900x650",
+        "window_rect_physical": [
+          0,
+          0,
+          1143,
+          860
+        ],
+        "window_w_physical": 1143,
+        "window_h_physical": 860,
+        "qml_token_implicitHeight": 32,
+        "qml_token_group": "controlHeight",
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:04:39",
+        "uia_rect": {
+          "left": 971,
+          "top": 48,
+          "right": 1078,
+          "bottom": 88,
+          "width": 107,
+          "height": 40
+        },
+        "uia_w": 107,
+        "uia_h": 40,
+        "logical_from_uia_if_physical": {
+          "w": 85.6,
+          "h": 32.0
+        },
+        "physical_from_uia_if_logical": {
+          "w": 133.75,
+          "h": 50.0
+        },
+        "enabled": true,
+        "name": "深色",
+        "note": "UIA BoundingRectangle units are recorded raw. Logical conversion is shown both assuming UIA is physical (logical = uia * 96 / dpi) and assuming UIA is logical (physical = uia * dpi / 96). PNG pixel size, when cropped, is the PrintWindow bitmap and should match physical pixels. QML implicitHeight is the Theme token, not a runtime QML probe.",
+        "png_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\meas-compact-themeDarkButton.png",
+          "sha256": "a67ba1ab4e3b93c24dcc7ed59df16fb0f68d7e61e4f978d203186eca783a27fb",
+          "pixel_w": 111,
+          "pixel_h": 44,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\n06-compact.png"
+        }
+      },
+      {
+        "suffix": "densityStandardButton",
+        "found": true,
+        "density": "compact",
+        "dpi_GetDpiForWindow": 120,
+        "scale_dpi_over_96": 1.25,
+        "window_size_arg": "900x650",
+        "window_rect_physical": [
+          0,
+          0,
+          1143,
+          860
+        ],
+        "window_w_physical": 1143,
+        "window_h_physical": 860,
+        "qml_token_implicitHeight": 32,
+        "qml_token_group": "controlHeight",
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:04:40",
+        "uia_rect": {
+          "left": 855,
+          "top": 162,
+          "right": 963,
+          "bottom": 202,
+          "width": 108,
+          "height": 40
+        },
+        "uia_w": 108,
+        "uia_h": 40,
+        "logical_from_uia_if_physical": {
+          "w": 86.4,
+          "h": 32.0
+        },
+        "physical_from_uia_if_logical": {
+          "w": 135.0,
+          "h": 50.0
+        },
+        "enabled": true,
+        "name": "标准",
+        "note": "UIA BoundingRectangle units are recorded raw. Logical conversion is shown both assuming UIA is physical (logical = uia * 96 / dpi) and assuming UIA is logical (physical = uia * dpi / 96). PNG pixel size, when cropped, is the PrintWindow bitmap and should match physical pixels. QML implicitHeight is the Theme token, not a runtime QML probe.",
+        "png_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\meas-compact-densityStandardButton.png",
+          "sha256": "fc9c8d58b964cf3b2c9cbb4d135651babda4d40bd9ae0a372d6239001ed8f68c",
+          "pixel_w": 112,
+          "pixel_h": 44,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\n06-compact.png"
+        }
+      },
+      {
+        "suffix": "densityCompactButton",
+        "found": true,
+        "density": "compact",
+        "dpi_GetDpiForWindow": 120,
+        "scale_dpi_over_96": 1.25,
+        "window_size_arg": "900x650",
+        "window_rect_physical": [
+          0,
+          0,
+          1143,
+          860
+        ],
+        "window_w_physical": 1143,
+        "window_h_physical": 860,
+        "qml_token_implicitHeight": 32,
+        "qml_token_group": "controlHeight",
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:04:40",
+        "uia_rect": {
+          "left": 970,
+          "top": 162,
+          "right": 1078,
+          "bottom": 202,
+          "width": 108,
+          "height": 40
+        },
+        "uia_w": 108,
+        "uia_h": 40,
+        "logical_from_uia_if_physical": {
+          "w": 86.4,
+          "h": 32.0
+        },
+        "physical_from_uia_if_logical": {
+          "w": 135.0,
+          "h": 50.0
+        },
+        "enabled": true,
+        "name": "紧凑",
+        "note": "UIA BoundingRectangle units are recorded raw. Logical conversion is shown both assuming UIA is physical (logical = uia * 96 / dpi) and assuming UIA is logical (physical = uia * dpi / 96). PNG pixel size, when cropped, is the PrintWindow bitmap and should match physical pixels. QML implicitHeight is the Theme token, not a runtime QML probe.",
+        "png_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\meas-compact-densityCompactButton.png",
+          "sha256": "de5d4b4392bc9d3ba9ed2dafd43f353d565781efef418101e7c44300d1cdf6ea",
+          "pixel_w": 112,
+          "pixel_h": 44,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\n06-compact.png"
+        }
+      },
+      {
+        "suffix": "nav_home",
+        "found": true,
+        "density": "compact",
+        "dpi_GetDpiForWindow": 120,
+        "scale_dpi_over_96": 1.25,
+        "window_size_arg": "900x650",
+        "window_rect_physical": [
+          0,
+          0,
+          1143,
+          860
+        ],
+        "window_w_physical": 1143,
+        "window_h_physical": 860,
+        "qml_token_implicitHeight": 34,
+        "qml_token_group": "navHeight",
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:04:40",
+        "uia_rect": {
+          "left": 28,
+          "top": 135,
+          "right": 225,
+          "bottom": 185,
+          "width": 197,
+          "height": 50
+        },
+        "uia_w": 197,
+        "uia_h": 50,
+        "logical_from_uia_if_physical": {
+          "w": 157.6,
+          "h": 40.0
+        },
+        "physical_from_uia_if_logical": {
+          "w": 246.25,
+          "h": 62.5
+        },
+        "enabled": true,
+        "name": "工作台",
+        "note": "UIA BoundingRectangle units are recorded raw. Logical conversion is shown both assuming UIA is physical (logical = uia * 96 / dpi) and assuming UIA is logical (physical = uia * dpi / 96). PNG pixel size, when cropped, is the PrintWindow bitmap and should match physical pixels. QML implicitHeight is the Theme token, not a runtime QML probe.",
+        "png_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\meas-compact-nav_home.png",
+          "sha256": "4699067a8e96ab797b73f056c933a157165cae3eb800e445fae7dd6400b87f6e",
+          "pixel_w": 201,
+          "pixel_h": 54,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\n06-compact.png"
+        }
+      },
+      {
+        "suffix": "nav_settings",
+        "found": true,
+        "density": "compact",
+        "dpi_GetDpiForWindow": 120,
+        "scale_dpi_over_96": 1.25,
+        "window_size_arg": "900x650",
+        "window_rect_physical": [
+          0,
+          0,
+          1143,
+          860
+        ],
+        "window_w_physical": 1143,
+        "window_h_physical": 860,
+        "qml_token_implicitHeight": 34,
+        "qml_token_group": "navHeight",
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:04:40",
+        "uia_rect": {
+          "left": 28,
+          "top": 710,
+          "right": 225,
+          "bottom": 760,
+          "width": 197,
+          "height": 50
+        },
+        "uia_w": 197,
+        "uia_h": 50,
+        "logical_from_uia_if_physical": {
+          "w": 157.6,
+          "h": 40.0
+        },
+        "physical_from_uia_if_logical": {
+          "w": 246.25,
+          "h": 62.5
+        },
+        "enabled": true,
+        "name": "设置与状态",
+        "note": "UIA BoundingRectangle units are recorded raw. Logical conversion is shown both assuming UIA is physical (logical = uia * 96 / dpi) and assuming UIA is logical (physical = uia * dpi / 96). PNG pixel size, when cropped, is the PrintWindow bitmap and should match physical pixels. QML implicitHeight is the Theme token, not a runtime QML probe.",
+        "png_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\meas-compact-nav_settings.png",
+          "sha256": "8fd9558cc72c74265ff8c4e2938c6bcb5fe5f091a2d266ce11d3f0edcac90286",
+          "pixel_w": 201,
+          "pixel_h": 54,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\n06-compact.png"
+        }
+      },
+      {
+        "suffix": "settingsCategorySearch",
+        "found": true,
+        "density": "compact",
+        "dpi_GetDpiForWindow": 120,
+        "scale_dpi_over_96": 1.25,
+        "window_size_arg": "900x650",
+        "window_rect_physical": [
+          0,
+          0,
+          1143,
+          860
+        ],
+        "window_w_physical": 1143,
+        "window_h_physical": 860,
+        "qml_token_implicitHeight": 32,
+        "qml_token_group": "controlHeight",
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:04:41",
+        "uia_rect": {
+          "left": 300,
+          "top": 395,
+          "right": 485,
+          "bottom": 445,
+          "width": 185,
+          "height": 50
+        },
+        "uia_w": 185,
+        "uia_h": 50,
+        "logical_from_uia_if_physical": {
+          "w": 148.0,
+          "h": 40.0
+        },
+        "physical_from_uia_if_logical": {
+          "w": 231.25,
+          "h": 62.5
+        },
+        "enabled": true,
+        "name": "搜索九类设置",
+        "note": "UIA BoundingRectangle units are recorded raw. Logical conversion is shown both assuming UIA is physical (logical = uia * 96 / dpi) and assuming UIA is logical (physical = uia * dpi / 96). PNG pixel size, when cropped, is the PrintWindow bitmap and should match physical pixels. QML implicitHeight is the Theme token, not a runtime QML probe.",
+        "png_crop": {
+          "ok": true,
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\meas-compact-settingsCategorySearch.png",
+          "sha256": "151d7437474b48e9192f12a78620ca8ab184a2e854adcc341e0b2bfb8cbe0e26",
+          "pixel_w": 189,
+          "pixel_h": 54,
+          "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\n06-compact.png"
+        }
+      },
+      {
+        "suffix": "commandSearchInput",
+        "found": false,
+        "density": "compact",
+        "dpi_GetDpiForWindow": 120,
+        "scale_dpi_over_96": 1.25,
+        "window_size_arg": "900x650",
+        "window_rect_physical": [
+          0,
+          0,
+          1143,
+          860
+        ],
+        "window_w_physical": 1143,
+        "window_h_physical": 860,
+        "qml_token_implicitHeight": 32,
+        "qml_token_group": "controlHeight",
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:04:41"
+      }
+    ]
+  },
+  "shots": [
+    {
+      "name": "00-pages-start",
+      "sha256": "b54d94194c8b4abfcb8bc9d1c19c933c2d5cef29e95b9eec21a216d35b796641",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\00-pages-start.png"
+    },
+    {
+      "name": "b-automation-unconnected",
+      "sha256": "3c7a35b6e117b47c050a340d65fb40508f37e862fb920efec88f87356b037b96",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\b-automation-unconnected.png"
+    },
+    {
+      "name": "c-workflow-unconnected",
+      "sha256": "ab6dcae136ab7f2fd950027868d931cdb318cf65ac031fd3a2941afa36d2a093",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\c-workflow-unconnected.png"
+    },
+    {
+      "name": "n06-standard",
+      "sha256": "487a4ce7cc1b7eeea681b4218cf51e78c1b1b78becb307f10b026c4db28868a9",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\n06-standard.png"
+    },
+    {
+      "name": "d03-before-mouse",
+      "sha256": "ad5bca6c344bd411025714ad9e41a7d1327654941f0c0bb82b8a06bde7c2fdba",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\d03-before-mouse.png"
+    },
+    {
+      "name": "d03-after-mouse-1",
+      "sha256": "47820210c15431e3c83e7a0e23abce2fa7495975c806785409dd4214c617e9a9",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\d03-after-mouse-1.png"
+    },
+    {
+      "name": "d03-after-cancel",
+      "sha256": "85868fd51ef7a06aa0c41be76a48b3728783699fdc0672cf1a2afdcc8cd8a655",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\d03-after-cancel.png"
+    },
+    {
+      "name": "n06-compact",
+      "sha256": "94da63111d347156ec526cfa0239f8c1e51335f275ff5fa5a9ff5c2820f3535f",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\n06-compact.png"
+    },
+    {
+      "name": "a-knowledge-open",
+      "sha256": "b6bc7ecae9f29c26246d01d3bfe4dd7eb6d68eb35e000bb75a3f3986893ce72f",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\a-knowledge-open.png"
+    },
+    {
+      "name": "a-knowledge-dirty",
+      "sha256": "c2b9c7671edba75d106366fde31461595838e525ae70983d69b1ae8ab9c56b2e",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\a-knowledge-dirty.png"
+    },
+    {
+      "name": "a-after-nav-away",
+      "sha256": "6c7de64fee8f5fed0d1336ee4c662d1e0362979dd9f2db5eeb94563020a3955d",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\a-after-nav-away.png"
+    },
+    {
+      "name": "a-after-continue-edit",
+      "sha256": "6c7de64fee8f5fed0d1336ee4c662d1e0362979dd9f2db5eeb94563020a3955d",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\pages\\a-after-continue-edit.png"
+    }
+  ],
+  "runtime_logs_snapshot": {
+    "stderr_errors": [],
+    "stdout_tail": "",
+    "stderr_tail": "",
+    "close_period_typeerrors": [],
+    "access_violation": false,
+    "stderr_tail_full_len": 0,
+    "stdout_tail_full_len": 0,
+    "residual_warning_lines": [],
+    "has_shell_null_typeerror": false,
+    "has_undefined_to_bool": false,
+    "has_anchors_layout_warning": false
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "at": "2026-11-30 18:09:13",
+  "hwnd": 11798390,
+  "wm_close": true,
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "child": {
+    "pid": 17412,
+    "handle": 764,
+    "wait": 0,
+    "exit_code": 0,
+    "exit_code_hex": "0x0"
+  },
+  "launcher": {
+    "pid": 24732,
+    "handle": 764,
+    "wait": 0,
+    "exit_code": 0,
+    "exit_code_hex": "0x0"
+  },
+  "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-window-20261130T180839",
+  "temp_dir": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-window-20261130T180839\\temp",
+  "temp_files": [],
+  "temp_released": true,
+  "logs": {
+    "stderr_errors": [],
+    "stdout_tail": "",
+    "stderr_tail": "",
+    "close_period_typeerrors": [],
+    "access_violation": false,
+    "stderr_tail_full_len": 0,
+    "stdout_tail_full_len": 0
+  },
+  "child_exit_code": 0,
+  "access_violation": false,
+  "pre_guard": {
+    "error": "No module named 'nv_runner'"
+  },
+  "still_open_after_first_wm_close": false
+}

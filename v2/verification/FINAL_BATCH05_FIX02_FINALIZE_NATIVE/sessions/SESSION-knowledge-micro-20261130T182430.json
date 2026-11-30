@@ -1,0 +1,153 @@
+{
+  "mode": "knowledge-micro",
+  "launch_group": "knowledge",
+  "stamp": "20261130T182430",
+  "at": "2026-11-30 18:24:30",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "launch": {
+    "returncode": 0,
+    "stdout_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\logs\\knowledge-micro-20261130T182430-launch-stdout.txt",
+    "stderr_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\logs\\knowledge-micro-20261130T182430-launch-stderr.txt",
+    "stdout": "{\n  \"at\": \"2026-11-30 18:24:36\",\n  \"timezone\": \"Asia/Shanghai (UTC+8)\",\n  \"stamp\": \"20261130T182430\",\n  \"group\": \"knowledge\",\n  \"lab_flag\": \"--dev-knowledge-lab\",\n  \"isolation\": \"C:\\\\Users\\\\16084\\\\agent-tools\\\\batch05-fix02-finalize-native\\\\runtime-knowledge-20261130T182430\",\n  \"argv\": [\n    \"D:\\\\codex\\\\skill-core01-validation01-env01\\\\venv\\\\Scripts\\\\python.exe\",\n    \"-u\",\n    \"-B\",\n    \"v2\\\\app\\\\main.py\",\n    \"--dev-isolated-db\",\n    \"--dev-window-size\",\n    \"900x650\",\n    \"--dev-knowledge-lab\"\n  ],\n  \"cwd\": \"D:\\\\codex\\\\zhangdeng-final-batch03\",\n  \"launcher_pid\": 3796,\n  \"children\": [\n    {\n      \"pid\": 15104,\n      \"exe\": \"conhost.exe\"\n    },\n    {\n      \"pid\": 17416,\n      \"exe\": \"python.exe\"\n    }\n  ],\n  \"chosen\": {\n    \"hwnd\": 6621084,\n    \"pid\": 17416,\n    \"title\": \"掌灯\",\n    \"class\": \"Qt683QWindowIcon\",\n    \"visible\": true,\n    \"iconic\": false,\n    \"rect\": [\n      0,\n      0,\n      1143,\n      860\n    ]\n  },\n  \"windows\": [\n    {\n      \"hwnd\": 6621084,\n      \"pid\": 17416,\n      \"title\": \"掌灯\",\n      \"class\": \"Qt683QWindowIcon\",\n      \"visible\": true,\n      \"iconic\": false,\n      \"rect\": [\n        0,\n        0,\n        1143,\n        860\n      ]\n    }\n  ],\n  \"stdout_path\": \"C:\\\\Users\\\\16084\\\\agent-tools\\\\batch05-fix02-finalize-native\\\\runtime-knowledge-20261130T182430\\\\launcher-stdout.txt\",\n  \"stderr_path\": \"C:\\\\Users\\\\16084\\\\agent-tools\\\\batch05-fix02-finalize-native\\\\runtime-knowledge-20261130T182430\\\\launcher-stderr.txt\"\n}\n",
+    "stderr": ""
+  },
+  "running": {
+    "at": "2026-11-30 18:24:36",
+    "timezone": "Asia/Shanghai (UTC+8)",
+    "stamp": "20261130T182430",
+    "group": "knowledge",
+    "lab_flag": "--dev-knowledge-lab",
+    "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430",
+    "argv": [
+      "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+      "-u",
+      "-B",
+      "v2\\app\\main.py",
+      "--dev-isolated-db",
+      "--dev-window-size",
+      "900x650",
+      "--dev-knowledge-lab"
+    ],
+    "cwd": "D:\\codex\\zhangdeng-final-batch03",
+    "launcher_pid": 3796,
+    "children": [
+      {
+        "pid": 15104,
+        "exe": "conhost.exe"
+      },
+      {
+        "pid": 17416,
+        "exe": "python.exe"
+      }
+    ],
+    "chosen": {
+      "hwnd": 6621084,
+      "pid": 17416,
+      "title": "掌灯",
+      "class": "Qt683QWindowIcon",
+      "visible": true,
+      "iconic": false,
+      "rect": [
+        0,
+        0,
+        1143,
+        860
+      ]
+    },
+    "windows": [
+      {
+        "hwnd": 6621084,
+        "pid": 17416,
+        "title": "掌灯",
+        "class": "Qt683QWindowIcon",
+        "visible": true,
+        "iconic": false,
+        "rect": [
+          0,
+          0,
+          1143,
+          860
+        ]
+      }
+    ],
+    "stdout_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\launcher-stdout.txt",
+    "stderr_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\launcher-stderr.txt"
+  },
+  "drive": {
+    "returncode": 0,
+    "stdout_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\logs\\knowledge-micro-20261130T182430-drive-stdout.txt",
+    "stderr_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\logs\\knowledge-micro-20261130T182430-drive-stderr.txt",
+    "stdout": "{\n  \"ok\": true,\n  \"path\": \"C:\\\\Users\\\\16084\\\\agent-tools\\\\batch05-fix02-finalize-native\\\\evidence\\\\knowledge-micro\\\\session-knowledge-micro.json\",\n  \"d03\": [\n    true,\n    true\n  ],\n  \"a_dirty\": true,\n  \"a_texts\": [\n    \"信息：草稿尚未保存；不会自动写入私人资料库。\",\n    \"草稿尚未保存；不会自动写入私人资料库。\",\n    \"还没有闪记。新建草稿并预览确认后即可保存。\"\n  ]\n}\n",
+    "stderr": ""
+  },
+  "close": {
+    "at": "2026-11-30 18:25:07",
+    "hwnd": 6621084,
+    "wm_close": true,
+    "timezone": "Asia/Shanghai (UTC+8)",
+    "child": {
+      "pid": 17416,
+      "handle": 1304,
+      "wait": 258
+    },
+    "launcher": {
+      "pid": 3796,
+      "handle": 1304,
+      "wait": 258
+    },
+    "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430",
+    "temp_dir": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp",
+    "temp_files": [
+      "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\isolated-test.sqlite3",
+      "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\knowledge-synthetic-sources\\briefs\\a_摘要.txt",
+      "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\knowledge-synthetic-sources\\briefs\\zz_oversize.txt",
+      "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\knowledge-synthetic-sources\\briefs\\同名资料.md",
+      "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\knowledge-synthetic-sources\\research\\不支持.pdf",
+      "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\knowledge-synthetic-sources\\research\\同名资料.md",
+      "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\knowledge-synthetic-sources\\research\\摘要.txt",
+      "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\knowledge-synthetic-sources\\research\\无效编码.txt",
+      "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\knowledge-synthetic-sources\\research\\表格.csv",
+      "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\knowledge-synthetic-sources\\research\\子目录\\观察.md"
+    ],
+    "temp_released": false,
+    "logs": {
+      "stderr_errors": [],
+      "stdout_tail": "",
+      "stderr_tail": "",
+      "close_period_typeerrors": [],
+      "access_violation": false,
+      "stderr_tail_full_len": 0,
+      "stdout_tail_full_len": 0
+    },
+    "child_exit_code": {
+      "pid": 17416,
+      "handle": 1304,
+      "wait": 258
+    },
+    "access_violation": false,
+    "pre_guard": {
+      "error": "No module named 'nv_runner'"
+    },
+    "still_open_after_first_wm_close": true,
+    "second_action": [
+      {
+        "ok": true,
+        "why": "isolated-discard-by-name",
+        "suffix": "QQuickPopupItem.ZDButton_QMLTYPE_17",
+        "name": "放弃草稿并关闭",
+        "x": 799,
+        "y": 511,
+        "rect": {
+          "left": 715,
+          "top": 486,
+          "right": 883,
+          "bottom": 536,
+          "width": 168,
+          "height": 50
+        }
+      }
+    ],
+    "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge\\knowledge-micro-20261130T182430-CLOSE.json"
+  },
+  "windows_after": []
+}

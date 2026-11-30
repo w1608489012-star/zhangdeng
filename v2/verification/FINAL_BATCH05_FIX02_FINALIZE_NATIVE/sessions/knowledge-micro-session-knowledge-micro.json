@@ -1,0 +1,278 @@
+{
+  "kind": "knowledge-micro",
+  "at": "2026-11-30 18:24:38",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "D03": {
+    "invoke": {
+      "ok": true,
+      "why": "invoke-coordination",
+      "suffix": "settingsCoordinationCategory",
+      "method": "uia_invoke",
+      "rec": {
+        "automation_id": "QGuiApplication.appWindow.settingsCoordinationCategory",
+        "name": "协调与提醒",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 300,
+          "top": 837,
+          "right": 485,
+          "bottom": 884,
+          "width": 185,
+          "height": 47
+        },
+        "class_name": "ZDButton_QMLTYPE_17_QML_196",
+        "visible": true,
+        "suffix": "settingsCoordinationCategory"
+      }
+    },
+    "disabled": [
+      {
+        "suffix": "settingsPauseSuggestions",
+        "found": true,
+        "before": {
+          "enabled": false,
+          "name": "暂停建议更新",
+          "toggle": null
+        },
+        "click": {
+          "ok": true,
+          "why": "disabled-mouse",
+          "suffix": "settingsContentScrollView.settingsPauseSuggestions",
+          "name": "暂停建议更新",
+          "x": 929,
+          "y": 472,
+          "rect": {
+            "left": 848,
+            "top": 452,
+            "right": 1011,
+            "bottom": 492,
+            "width": 163,
+            "height": 40
+          }
+        },
+        "invoke": {
+          "ok": true,
+          "why": "disabled-invoke",
+          "suffix": "settingsPauseSuggestions",
+          "method": "uia_invoke",
+          "rec": {
+            "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.settingsPauseSuggestions",
+            "name": "暂停建议更新",
+            "control_type": "CheckBox",
+            "enabled": false,
+            "rect": {
+              "left": 848,
+              "top": 452,
+              "right": 1011,
+              "bottom": 492,
+              "width": 163,
+              "height": 40
+            },
+            "class_name": "ZDCheckBox_QMLTYPE_19",
+            "visible": true,
+            "suffix": "settingsContentScrollView.settingsPauseSuggestions"
+          }
+        },
+        "after": {
+          "enabled": false,
+          "name": "暂停建议更新",
+          "toggle": null
+        },
+        "unchanged": true
+      },
+      {
+        "suffix": "settingsDoNotDisturb",
+        "found": true,
+        "before": {
+          "enabled": false,
+          "name": "免打扰",
+          "toggle": null
+        },
+        "click": {
+          "ok": true,
+          "why": "disabled-mouse",
+          "suffix": "settingsContentScrollView.settingsDoNotDisturb",
+          "name": "免打扰",
+          "x": 901,
+          "y": 518,
+          "rect": {
+            "left": 848,
+            "top": 498,
+            "right": 955,
+            "bottom": 538,
+            "width": 107,
+            "height": 40
+          }
+        },
+        "invoke": {
+          "ok": true,
+          "why": "disabled-invoke",
+          "suffix": "settingsDoNotDisturb",
+          "method": "uia_invoke",
+          "rec": {
+            "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.settingsDoNotDisturb",
+            "name": "免打扰",
+            "control_type": "CheckBox",
+            "enabled": false,
+            "rect": {
+              "left": 848,
+              "top": 498,
+              "right": 955,
+              "bottom": 538,
+              "width": 107,
+              "height": 40
+            },
+            "class_name": "ZDCheckBox_QMLTYPE_19",
+            "visible": true,
+            "suffix": "settingsContentScrollView.settingsDoNotDisturb"
+          }
+        },
+        "after": {
+          "enabled": false,
+          "name": "免打扰",
+          "toggle": null
+        },
+        "unchanged": true
+      }
+    ]
+  },
+  "A": {
+    "title": "私人资料",
+    "typed_via": "send_keys_ascii",
+    "texts_after_type": [
+      "信息：草稿尚未保存；不会自动写入私人资料库。",
+      "草稿尚未保存；不会自动写入私人资料库。",
+      "还没有闪记。新建草稿并预览确认后即可保存。"
+    ],
+    "nav_away": {
+      "ok": true,
+      "why": "nav-away",
+      "suffix": "nav_home",
+      "name": "工作台",
+      "x": 126,
+      "y": 160,
+      "rect": {
+        "left": 28,
+        "top": 135,
+        "right": 225,
+        "bottom": 185,
+        "width": 197,
+        "height": 50
+      }
+    },
+    "after_nav": {
+      "title": "私人资料",
+      "page_present": true,
+      "texts": [
+        "信息：草稿尚未保存；不会自动写入私人资料库。",
+        "草稿尚未保存；不会自动写入私人资料库。",
+        "还没有闪记。新建草稿并预览确认后即可保存。",
+        "草稿尚未保存",
+        "草稿尚未保存",
+        "继续编辑",
+        "放弃并离开",
+        "离开页面或关闭应用会放弃当前草稿。草稿不会自动保存；确认后只影响当前页面内存。"
+      ]
+    },
+    "dirty_confirmed": true,
+    "continue": {
+      "ok": true,
+      "why": "continue",
+      "suffix": "QQuickPopupItem.ZDButton_QMLTYPE_17",
+      "name": "继续编辑",
+      "x": 314,
+      "y": 511,
+      "rect": {
+        "left": 258,
+        "top": 486,
+        "right": 370,
+        "bottom": 536,
+        "width": 112,
+        "height": 50
+      }
+    },
+    "after_wm_close": {
+      "window_alive": true,
+      "title": "私人资料",
+      "texts": [
+        "信息：草稿尚未保存；不会自动写入私人资料库。",
+        "草稿尚未保存；不会自动写入私人资料库。",
+        "还没有闪记。新建草稿并预览确认后即可保存。",
+        "草稿尚未保存",
+        "草稿尚未保存",
+        "继续编辑",
+        "放弃草稿并关闭",
+        "离开页面或关闭应用会放弃当前草稿。草稿不会自动保存；确认后只影响当前页面内存。"
+      ],
+      "page_present": true
+    },
+    "continue2": {
+      "ok": true,
+      "why": "continue2",
+      "suffix": "QQuickPopupItem.ZDButton_QMLTYPE_17",
+      "name": "继续编辑",
+      "x": 314,
+      "y": 511,
+      "rect": {
+        "left": 258,
+        "top": 486,
+        "right": 370,
+        "bottom": 536,
+        "width": 112,
+        "height": 50
+      }
+    },
+    "left_dirty_for_orchestrator_close": true
+  },
+  "shots": [
+    {
+      "name": "d03-coordination-invoked",
+      "sha256": "e34ce484b660d7002f71002dfa30c39526038f2606468cc0ad06254e1a71e224",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge-micro\\d03-coordination-invoked.png"
+    },
+    {
+      "name": "d03-disabled-settingsPauseSuggestions",
+      "sha256": "c51cdd6a8b236d103ca3c26569426c80de05f2dae1cb9109db529834f7fac1d9",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge-micro\\d03-disabled-settingsPauseSuggestions.png"
+    },
+    {
+      "name": "d03-disabled-settingsDoNotDisturb",
+      "sha256": "c51cdd6a8b236d103ca3c26569426c80de05f2dae1cb9109db529834f7fac1d9",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge-micro\\d03-disabled-settingsDoNotDisturb.png"
+    },
+    {
+      "name": "a-dirty-ascii",
+      "sha256": "c777cd411d3b9afc3c2a9bff38318e6f8275e5dbf203cf44919b9e2a57ed10cf",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge-micro\\a-dirty-ascii.png"
+    },
+    {
+      "name": "a-after-nav-ascii",
+      "sha256": "2206d7c7668f3063ee9785196814c331373bf533870cbe8e3af86260e00db56c",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge-micro\\a-after-nav-ascii.png"
+    },
+    {
+      "name": "a-after-wm-close",
+      "sha256": "b890c1a1341b5ff81f2eb0802f468958fe8856512c0809dab64f560f1884bd25",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge-micro\\a-after-wm-close.png"
+    },
+    {
+      "name": "a-usable",
+      "sha256": "275523e95e85fe1414d02cd6a82e573f7e1545880c80335df7eca1f1bf8ab790",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\knowledge-micro\\a-usable.png"
+    }
+  ],
+  "logs": {
+    "stderr_errors": [],
+    "stdout_tail": "",
+    "stderr_tail": "",
+    "close_period_typeerrors": [],
+    "access_violation": false,
+    "stderr_tail_full_len": 0,
+    "stdout_tail_full_len": 0,
+    "residual_warning_lines": [],
+    "has_shell_null_typeerror": false,
+    "has_undefined_to_bool": false,
+    "has_anchors_layout_warning": false
+  }
+}

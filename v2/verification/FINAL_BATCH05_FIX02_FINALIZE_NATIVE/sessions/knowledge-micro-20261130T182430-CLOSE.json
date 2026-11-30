@@ -1,0 +1,68 @@
+{
+  "at": "2026-11-30 18:25:07",
+  "hwnd": 6621084,
+  "wm_close": true,
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "child": {
+    "pid": 17416,
+    "handle": 1304,
+    "wait": 258
+  },
+  "launcher": {
+    "pid": 3796,
+    "handle": 1304,
+    "wait": 258
+  },
+  "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430",
+  "temp_dir": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp",
+  "temp_files": [
+    "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\isolated-test.sqlite3",
+    "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\knowledge-synthetic-sources\\briefs\\a_摘要.txt",
+    "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\knowledge-synthetic-sources\\briefs\\zz_oversize.txt",
+    "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\knowledge-synthetic-sources\\briefs\\同名资料.md",
+    "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\knowledge-synthetic-sources\\research\\不支持.pdf",
+    "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\knowledge-synthetic-sources\\research\\同名资料.md",
+    "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\knowledge-synthetic-sources\\research\\摘要.txt",
+    "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\knowledge-synthetic-sources\\research\\无效编码.txt",
+    "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\knowledge-synthetic-sources\\research\\表格.csv",
+    "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-knowledge-20261130T182430\\temp\\zhangdeng-v2-workspace-core01-0drpqrvf\\knowledge-synthetic-sources\\research\\子目录\\观察.md"
+  ],
+  "temp_released": false,
+  "logs": {
+    "stderr_errors": [],
+    "stdout_tail": "",
+    "stderr_tail": "",
+    "close_period_typeerrors": [],
+    "access_violation": false,
+    "stderr_tail_full_len": 0,
+    "stdout_tail_full_len": 0
+  },
+  "child_exit_code": {
+    "pid": 17416,
+    "handle": 1304,
+    "wait": 258
+  },
+  "access_violation": false,
+  "pre_guard": {
+    "error": "No module named 'nv_runner'"
+  },
+  "still_open_after_first_wm_close": true,
+  "second_action": [
+    {
+      "ok": true,
+      "why": "isolated-discard-by-name",
+      "suffix": "QQuickPopupItem.ZDButton_QMLTYPE_17",
+      "name": "放弃草稿并关闭",
+      "x": 799,
+      "y": 511,
+      "rect": {
+        "left": 715,
+        "top": 486,
+        "right": 883,
+        "bottom": 536,
+        "width": 168,
+        "height": 50
+      }
+    }
+  ]
+}

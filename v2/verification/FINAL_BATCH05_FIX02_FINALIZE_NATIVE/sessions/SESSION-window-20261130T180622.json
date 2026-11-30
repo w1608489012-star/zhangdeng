@@ -1,0 +1,124 @@
+{
+  "mode": "window",
+  "launch_group": "window",
+  "stamp": "20261130T180622",
+  "at": "2026-11-30 18:06:22",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "launch": {
+    "returncode": 0,
+    "stdout_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\logs\\window-20261130T180622-launch-stdout.txt",
+    "stderr_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\logs\\window-20261130T180622-launch-stderr.txt",
+    "stdout": "{\n  \"at\": \"2026-11-30 18:06:27\",\n  \"timezone\": \"Asia/Shanghai (UTC+8)\",\n  \"stamp\": \"20261130T180622\",\n  \"group\": \"window\",\n  \"lab_flag\": \"--dev-window-lab\",\n  \"isolation\": \"C:\\\\Users\\\\16084\\\\agent-tools\\\\batch05-fix02-finalize-native\\\\runtime-window-20261130T180622\",\n  \"argv\": [\n    \"D:\\\\codex\\\\skill-core01-validation01-env01\\\\venv\\\\Scripts\\\\python.exe\",\n    \"-u\",\n    \"-B\",\n    \"v2\\\\app\\\\main.py\",\n    \"--dev-isolated-db\",\n    \"--dev-window-size\",\n    \"900x650\",\n    \"--dev-window-lab\"\n  ],\n  \"cwd\": \"D:\\\\codex\\\\zhangdeng-final-batch03\",\n  \"launcher_pid\": 2576,\n  \"children\": [\n    {\n      \"pid\": 24708,\n      \"exe\": \"conhost.exe\"\n    },\n    {\n      \"pid\": 16292,\n      \"exe\": \"python.exe\"\n    }\n  ],\n  \"chosen\": {\n    \"hwnd\": 9963738,\n    \"pid\": 16292,\n    \"title\": \"掌灯\",\n    \"class\": \"Qt683QWindowIcon\",\n    \"visible\": true,\n    \"iconic\": false,\n    \"rect\": [\n      0,\n      0,\n      1143,\n      860\n    ]\n  },\n  \"windows\": [\n    {\n      \"hwnd\": 9963738,\n      \"pid\": 16292,\n      \"title\": \"掌灯\",\n      \"class\": \"Qt683QWindowIcon\",\n      \"visible\": true,\n      \"iconic\": false,\n      \"rect\": [\n        0,\n        0,\n        1143,\n        860\n      ]\n    }\n  ],\n  \"stdout_path\": \"C:\\\\Users\\\\16084\\\\agent-tools\\\\batch05-fix02-finalize-native\\\\runtime-window-20261130T180622\\\\launcher-stdout.txt\",\n  \"stderr_path\": \"C:\\\\Users\\\\16084\\\\agent-tools\\\\batch05-fix02-finalize-native\\\\runtime-window-20261130T180622\\\\launcher-stderr.txt\"\n}\n",
+    "stderr": ""
+  },
+  "running": {
+    "at": "2026-11-30 18:06:27",
+    "timezone": "Asia/Shanghai (UTC+8)",
+    "stamp": "20261130T180622",
+    "group": "window",
+    "lab_flag": "--dev-window-lab",
+    "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-window-20261130T180622",
+    "argv": [
+      "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+      "-u",
+      "-B",
+      "v2\\app\\main.py",
+      "--dev-isolated-db",
+      "--dev-window-size",
+      "900x650",
+      "--dev-window-lab"
+    ],
+    "cwd": "D:\\codex\\zhangdeng-final-batch03",
+    "launcher_pid": 2576,
+    "children": [
+      {
+        "pid": 24708,
+        "exe": "conhost.exe"
+      },
+      {
+        "pid": 16292,
+        "exe": "python.exe"
+      }
+    ],
+    "chosen": {
+      "hwnd": 9963738,
+      "pid": 16292,
+      "title": "掌灯",
+      "class": "Qt683QWindowIcon",
+      "visible": true,
+      "iconic": false,
+      "rect": [
+        0,
+        0,
+        1143,
+        860
+      ]
+    },
+    "windows": [
+      {
+        "hwnd": 9963738,
+        "pid": 16292,
+        "title": "掌灯",
+        "class": "Qt683QWindowIcon",
+        "visible": true,
+        "iconic": false,
+        "rect": [
+          0,
+          0,
+          1143,
+          860
+        ]
+      }
+    ],
+    "stdout_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-window-20261130T180622\\launcher-stdout.txt",
+    "stderr_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-window-20261130T180622\\launcher-stderr.txt"
+  },
+  "drive": {
+    "returncode": 0,
+    "stdout_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\logs\\window-20261130T180622-drive-stdout.txt",
+    "stderr_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\logs\\window-20261130T180622-drive-stderr.txt",
+    "stdout": "{\n  \"ok\": true,\n  \"mode\": \"window\",\n  \"group\": \"window\",\n  \"result_path\": \"C:\\\\Users\\\\16084\\\\agent-tools\\\\batch05-fix02-finalize-native\\\\evidence\\\\window\\\\session-result.json\",\n  \"shots\": [\n    {\n      \"name\": \"00-window-start\",\n      \"sha256\": \"4de72d8ec7468c9d8267b2818e5ca300b4d517a548874dbe3d7f1cbe0d585dc2\",\n      \"path\": \"C:\\\\Users\\\\16084\\\\agent-tools\\\\batch05-fix02-finalize-native\\\\evidence\\\\window\\\\00-window-start.png\"\n    },\n    {\n      \"name\": \"d12-after-refresh\",\n      \"sha256\": \"b584a9bfe141944fbb8416ff849bfd7a283d00914cd202196ac1d9f19f8d797a\",\n      \"path\": \"C:\\\\Users\\\\16084\\\\agent-tools\\\\batch05-fix02-finalize-native\\\\evidence\\\\window\\\\d12-after-refresh.png\"\n    },\n    {\n      \"name\": \"d12-preview\",\n      \"sha256\": \"4c4855ed7d3714a2c6dff6b162f0f34657c83aa92cbb3d7ca65910a725c52b23\",\n      \"path\": \"C:\\\\Users\\\\16084\\\\agent-tools\\\\batch05-fix02-finalize-native\\\\evidence\\\\window\\\\d12-preview.png\"\n    },\n    {\n      \"name\": \"d12-after-cancel\",\n      \"sha256\": \"4c4855ed7d3714a2c6dff6b162f0f34657c83aa92cbb3d7ca65910a725c52b23\",\n      \"path\": \"C:\\\\Users\\\\16084\\\\agent-tools\\\\batch05-fix02-finalize-native\\\\evidence\\\\window\\\\d12-after-cancel.png\"\n    },\n    {\n      \"name\": \"n05-workspace\",\n      \"sha256\": \"bb478f629de31f009c3555a6332229f819aa430a7f0d7036796013d99cec9eb6\",\n      \"path\": \"C:\\\\Users\\\\16084\\\\agent-tools\\\\batch05-fix02-finalize-native\\\\evidence\\\\window\\\\n05-workspace.png\"\n    },\n    {\n      \"name\": \"n05-workspace-selected\",\n      \"sha256\": \"be52101df6767507f7ebbb37c2b48753ffa240fbacb64ceea5d47e5b69cbe554\",\n      \"path\": \"C:\\\\Users\\\\16084\\\\agent-tools\\\\batch05-fix02-finalize-native\\\\evidence\\\\window\\\\n05-workspace-selected.png\"\n    },\n    {\n      \"name\": \"n05-targets\",\n      \"sha256\": \"be52101df6767507f7ebbb37c2b48753ffa240fbacb64ceea5d47e5b69cbe554\",\n      \"path\": \"C:\\\\Users\\\\16084\\\\agent-tools\\\\batch05-fix02-finalize-native\\\\evidence\\\\window\\\\n05-targets.png\"\n    }\n  ]\n}\n",
+    "stderr": ""
+  },
+  "close": {
+    "at": "2026-11-30 18:06:52",
+    "hwnd": 9963738,
+    "wm_close": true,
+    "timezone": "Asia/Shanghai (UTC+8)",
+    "child": {
+      "pid": 16292,
+      "handle": 556,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "launcher": {
+      "pid": 2576,
+      "handle": 556,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-window-20261130T180622",
+    "temp_dir": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\runtime-window-20261130T180622\\temp",
+    "temp_files": [],
+    "temp_released": true,
+    "logs": {
+      "stderr_errors": [],
+      "stdout_tail": "",
+      "stderr_tail": "",
+      "close_period_typeerrors": [],
+      "access_violation": false,
+      "stderr_tail_full_len": 0,
+      "stdout_tail_full_len": 0
+    },
+    "child_exit_code": 0,
+    "access_violation": false,
+    "pre_guard": {
+      "error": "No module named 'nv_runner'"
+    },
+    "still_open_after_first_wm_close": false,
+    "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-finalize-native\\evidence\\window\\window-20261130T180622-CLOSE.json"
+  },
+  "windows_after": []
+}
