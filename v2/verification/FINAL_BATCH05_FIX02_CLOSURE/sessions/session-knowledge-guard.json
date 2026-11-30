@@ -1,0 +1,249 @@
+{
+  "kind": "knowledge-guard",
+  "at": "2026-11-30 18:50:37",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "hwnd": 8848556,
+  "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\runtime-knowledge-20261130T185017",
+  "launcher_pid": 22948,
+  "child_pid": 20032,
+  "open": {
+    "ok": true,
+    "why": "feature-featureAction_personal-knowledge",
+    "suffix": "featureAction_personal-knowledge",
+    "method": "uia_invoke",
+    "rec": {
+      "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_12.featureAction_personal-knowledge",
+      "name": "打开页面",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": {
+        "left": 956,
+        "top": 3682,
+        "right": 1066,
+        "bottom": 3732,
+        "width": 110,
+        "height": 50
+      },
+      "class_name": "ZDButton_QMLTYPE_7",
+      "visible": false,
+      "suffix": "ScrollView_QMLTYPE_12.featureAction_personal-knowledge"
+    }
+  },
+  "A": {
+    "title": "掌灯",
+    "typed_via": "send_keys_ascii",
+    "texts_after_type": [
+      "信息：草稿尚未保存；不会自动写入私人资料库。",
+      "草稿尚未保存；不会自动写入私人资料库。",
+      "还没有闪记。新建草稿并预览确认后即可保存。"
+    ],
+    "shot_dirty": {
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\evidence\\knowledge-guard\\guard-dirty.png",
+      "sha256": "e0f1da2365d5d3b6e6e52b73600259a1a4ce1ab1a87e5fea1b22157c8af3df20"
+    },
+    "first_wm_close": {
+      "at": "2026-11-30 18:50:46",
+      "hwnd": 8848556,
+      "wm_close": true,
+      "timezone": "Asia/Shanghai (UTC+8)",
+      "wait": {
+        "timezone": "Asia/Shanghai (UTC+8)",
+        "at": "2026-11-30 18:50:46",
+        "child_pid": 20032,
+        "launcher_pid": 22948,
+        "timeout_s": 8,
+        "handles_while_both_open": {
+          "child_handle": 1396,
+          "launcher_handle": 1392,
+          "identical_while_open": false
+        },
+        "child": {
+          "pid": 20032,
+          "handle": 1396,
+          "open_last_error": 0,
+          "wait": 258,
+          "wait_name": "WAIT_TIMEOUT"
+        },
+        "launcher": {
+          "pid": 22948,
+          "handle": 1392,
+          "open_last_error": 0,
+          "wait": 258,
+          "wait_name": "WAIT_TIMEOUT"
+        },
+        "recorded_handle_numbers_identical_after": false,
+        "note": "handle 字段是取证进程内的 HANDLE 整数值，不是 PID。若两边同时打开时句柄不同、先后关闭后再打开却看到相同数字，属于句柄槽复用，不代表退出码来自同一进程。退出码仅在 wait==WAIT_OBJECT_0 时对应当时为该 PID 打开的句柄调用 GetExitCodeProcess。"
+      },
+      "child": {
+        "pid": 20032,
+        "handle": 1396,
+        "open_last_error": 0,
+        "wait": 258,
+        "wait_name": "WAIT_TIMEOUT"
+      },
+      "launcher": {
+        "pid": 22948,
+        "handle": 1392,
+        "open_last_error": 0,
+        "wait": 258,
+        "wait_name": "WAIT_TIMEOUT"
+      },
+      "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\runtime-knowledge-20261130T185017",
+      "temp_dir": "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\runtime-knowledge-20261130T185017\\temp",
+      "temp_exists": true,
+      "temp_files": [
+        "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\runtime-knowledge-20261130T185017\\temp\\zhangdeng-v2-workspace-core01-s6ng4g3l\\isolated-test.sqlite3",
+        "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\runtime-knowledge-20261130T185017\\temp\\zhangdeng-v2-workspace-core01-s6ng4g3l\\knowledge-synthetic-sources\\briefs\\a_摘要.txt",
+        "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\runtime-knowledge-20261130T185017\\temp\\zhangdeng-v2-workspace-core01-s6ng4g3l\\knowledge-synthetic-sources\\briefs\\zz_oversize.txt",
+        "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\runtime-knowledge-20261130T185017\\temp\\zhangdeng-v2-workspace-core01-s6ng4g3l\\knowledge-synthetic-sources\\briefs\\同名资料.md",
+        "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\runtime-knowledge-20261130T185017\\temp\\zhangdeng-v2-workspace-core01-s6ng4g3l\\knowledge-synthetic-sources\\research\\不支持.pdf",
+        "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\runtime-knowledge-20261130T185017\\temp\\zhangdeng-v2-workspace-core01-s6ng4g3l\\knowledge-synthetic-sources\\research\\同名资料.md",
+        "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\runtime-knowledge-20261130T185017\\temp\\zhangdeng-v2-workspace-core01-s6ng4g3l\\knowledge-synthetic-sources\\research\\摘要.txt",
+        "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\runtime-knowledge-20261130T185017\\temp\\zhangdeng-v2-workspace-core01-s6ng4g3l\\knowledge-synthetic-sources\\research\\无效编码.txt",
+        "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\runtime-knowledge-20261130T185017\\temp\\zhangdeng-v2-workspace-core01-s6ng4g3l\\knowledge-synthetic-sources\\research\\表格.csv",
+        "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\runtime-knowledge-20261130T185017\\temp\\zhangdeng-v2-workspace-core01-s6ng4g3l\\knowledge-synthetic-sources\\research\\子目录\\观察.md"
+      ],
+      "temp_released": false,
+      "logs": {
+        "stderr_errors": [],
+        "stdout_tail": "",
+        "stderr_tail": "",
+        "close_period_typeerrors": [],
+        "access_violation": false,
+        "stderr_tail_full_len": 0,
+        "stdout_tail_full_len": 0
+      },
+      "child_exit_code": null,
+      "launcher_exit_code": null,
+      "access_violation": false,
+      "window_alive_after_wait": true,
+      "windows_after": [
+        {
+          "hwnd": 8848556,
+          "pid": 20032,
+          "title": "掌灯",
+          "class": "Qt683QWindowIcon",
+          "visible": true,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        }
+      ]
+    },
+    "still_open": true,
+    "shot_after_first": {
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\evidence\\knowledge-guard\\guard-after-first-wm-close.png",
+      "sha256": "ef8155f70ea6b5246015bc17712eace2322153cd8f2a5a1e89404a87c937c464"
+    },
+    "texts_after_first": [
+      "关闭",
+      "信息：草稿尚未保存；不会自动写入私人资料库。",
+      "草稿尚未保存；不会自动写入私人资料库。",
+      "还没有闪记。新建草稿并预览确认后即可保存。",
+      "草稿尚未保存",
+      "草稿尚未保存",
+      "继续编辑",
+      "放弃草稿并关闭",
+      "离开页面或关闭应用会放弃当前草稿。草稿不会自动保存；确认后只影响当前页面内存。"
+    ],
+    "continue": {
+      "ok": true,
+      "why": "continue-edit",
+      "suffix": "QQuickPopupItem.ZDButton_QMLTYPE_7",
+      "name": "继续编辑",
+      "x": 314,
+      "y": 511,
+      "rect": {
+        "left": 258,
+        "top": 486,
+        "right": 370,
+        "bottom": 536,
+        "width": 112,
+        "height": 50
+      }
+    },
+    "shot_usable": {
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\evidence\\knowledge-guard\\guard-usable.png",
+      "sha256": "ee7f11c2a79bc0bc355bc1cca7c63650bfc0e2a249c102445979e61a0cc97db1"
+    },
+    "title_after_continue": "掌灯",
+    "after_second_post": {
+      "window_alive": true,
+      "texts": [
+        "关闭",
+        "信息：草稿尚未保存；不会自动写入私人资料库。",
+        "草稿尚未保存；不会自动写入私人资料库。",
+        "还没有闪记。新建草稿并预览确认后即可保存。",
+        "草稿尚未保存",
+        "草稿尚未保存",
+        "继续编辑",
+        "放弃草稿并关闭",
+        "离开页面或关闭应用会放弃当前草稿。草稿不会自动保存；确认后只影响当前页面内存。"
+      ]
+    },
+    "shot_after_second": {
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\evidence\\knowledge-guard\\guard-after-second-wm-close.png",
+      "sha256": "63facbd27d89083ca2a87cb9990e8d98d33158b6a54f17a09500fa455d2d8e27"
+    },
+    "discard": {
+      "ok": true,
+      "why": "isolated-discard",
+      "suffix": "QQuickPopupItem.ZDButton_QMLTYPE_7",
+      "name": "放弃草稿并关闭",
+      "x": 799,
+      "y": 511,
+      "rect": {
+        "left": 715,
+        "top": 486,
+        "right": 883,
+        "bottom": 536,
+        "width": 168,
+        "height": 50
+      },
+      "matched_name": "放弃草稿并关闭"
+    },
+    "final_wait": {
+      "timezone": "Asia/Shanghai (UTC+8)",
+      "at": "2026-11-30 18:51:09",
+      "child_pid": 20032,
+      "launcher_pid": 22948,
+      "timeout_s": 25,
+      "handles_while_both_open": {
+        "child_handle": 1428,
+        "launcher_handle": 0,
+        "identical_while_open": false
+      },
+      "child": {
+        "pid": 20032,
+        "handle": 1428,
+        "open_last_error": 0,
+        "wait": 0,
+        "wait_name": "WAIT_OBJECT_0",
+        "exit_code": 0,
+        "exit_code_hex": "0x0"
+      },
+      "launcher": {
+        "pid": 22948,
+        "handle": 0,
+        "open_last_error": 87,
+        "already_gone": true
+      },
+      "recorded_handle_numbers_identical_after": false,
+      "note": "handle 字段是取证进程内的 HANDLE 整数值，不是 PID。若两边同时打开时句柄不同、先后关闭后再打开却看到相同数字，属于句柄槽复用，不代表退出码来自同一进程。退出码仅在 wait==WAIT_OBJECT_0 时对应当时为该 PID 打开的句柄调用 GetExitCodeProcess。"
+    },
+    "final_temp": {
+      "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\runtime-knowledge-20261130T185017",
+      "temp_dir": "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\runtime-knowledge-20261130T185017\\temp",
+      "temp_exists": true,
+      "temp_files": [],
+      "temp_released": true,
+      "at": "2026-11-30 18:51:09",
+      "timezone": "Asia/Shanghai (UTC+8)"
+    },
+    "windows_after": []
+  }
+}

@@ -1,0 +1,1260 @@
+{
+  "kind": "n06",
+  "at": "2026-11-30 18:48:50",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "hwnd": 12846966,
+  "product_note": "do not self-PASS; confirm 当前值 before treating compact as compact",
+  "dpi": 120,
+  "window_rect_physical": [
+    0,
+    0,
+    1143,
+    860
+  ],
+  "open_title": "掌灯",
+  "scroll_to_density": {
+    "ok": true,
+    "steps": [
+      {
+        "i": 0,
+        "ok": true,
+        "cy": 581
+      }
+    ],
+    "rect": {
+      "left": 970,
+      "top": 561,
+      "right": 1078,
+      "bottom": 601,
+      "width": 108,
+      "height": 40
+    }
+  },
+  "labels_before": {
+    "settingsDensityRow": {
+      "found": false
+    },
+    "settingsPreferenceSession": {
+      "found": false
+    },
+    "settingsThemeRow": {
+      "found": false
+    },
+    "texts": [
+      "外观调整立即作用于当前窗口；当前值、磁盘保存状态及下次启动行为分别显示如下。",
+      "浅色或深色，保存为 V2 专属界面偏好；不跟随 Windows 系统主题自动切换。",
+      "当前值：浅色",
+      "浅色",
+      "浅色",
+      "深色",
+      "深色",
+      "标准或紧凑控件间距，保存为 V2 专属界面偏好；不会修改系统显示缩放。",
+      "当前值：标准",
+      "标准",
+      "标准",
+      "紧凑",
+      "紧凑",
+      "仅恢复主题为浅色、密度为标准；会在确认前再次说明范围。",
+      "本次窗口：浅色 / 标准",
+      "当前使用浅色/标准默认值；下次启动仍使用默认值",
+      "没有已保存偏好；本次使用浅色/标准默认值。"
+    ]
+  },
+  "shot_standard": {
+    "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\evidence\\n06\\n06-standard.png",
+    "sha256": "af99c95975581b7f51d8ede8872074786078e08c3c9bb08ccdba0e727d65b64f"
+  },
+  "measure_standard": [
+    {
+      "suffix": "restoreSettingsButton",
+      "found": true,
+      "name": "恢复默认…",
+      "enabled": true,
+      "rect": {
+        "left": 886,
+        "top": 788,
+        "right": 1078,
+        "bottom": 828,
+        "width": 192,
+        "height": 40
+      },
+      "measure": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.restoreSettingsButton",
+        "name": "恢复默认…",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 886,
+          "top": 788,
+          "right": 1078,
+          "bottom": 828,
+          "width": 192,
+          "height": 40
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.restoreSettingsButton",
+        "found": true,
+        "count": 1
+      },
+      "toggle": null,
+      "legacy_pattern": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.restoreSettingsButton",
+        "name": "恢复默认…",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 886,
+          "top": 788,
+          "right": 1078,
+          "bottom": 828,
+          "width": 192,
+          "height": 40
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.restoreSettingsButton"
+      },
+      "physical_width": 192,
+      "physical_height": 40,
+      "logical_height": 32.0,
+      "dpi": 120
+    },
+    {
+      "suffix": "themeLightButton",
+      "found": true,
+      "name": "浅色",
+      "enabled": true,
+      "rect": {
+        "left": 856,
+        "top": 447,
+        "right": 964,
+        "bottom": 487,
+        "width": 108,
+        "height": 40
+      },
+      "measure": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.themeLightButton",
+        "name": "浅色",
+        "control_type": "CheckBox",
+        "enabled": true,
+        "rect": {
+          "left": 856,
+          "top": 447,
+          "right": 964,
+          "bottom": 487,
+          "width": 108,
+          "height": 40
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.themeLightButton",
+        "found": true,
+        "count": 1
+      },
+      "toggle": null,
+      "legacy_pattern": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.themeLightButton",
+        "name": "浅色",
+        "control_type": "CheckBox",
+        "enabled": true,
+        "rect": {
+          "left": 856,
+          "top": 447,
+          "right": 964,
+          "bottom": 487,
+          "width": 108,
+          "height": 40
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.themeLightButton"
+      },
+      "physical_width": 108,
+      "physical_height": 40,
+      "logical_height": 32.0,
+      "dpi": 120
+    },
+    {
+      "suffix": "themeDarkButton",
+      "found": true,
+      "name": "深色",
+      "enabled": true,
+      "rect": {
+        "left": 971,
+        "top": 447,
+        "right": 1078,
+        "bottom": 487,
+        "width": 107,
+        "height": 40
+      },
+      "measure": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.themeDarkButton",
+        "name": "深色",
+        "control_type": "CheckBox",
+        "enabled": true,
+        "rect": {
+          "left": 971,
+          "top": 447,
+          "right": 1078,
+          "bottom": 487,
+          "width": 107,
+          "height": 40
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.themeDarkButton",
+        "found": true,
+        "count": 1
+      },
+      "toggle": null,
+      "legacy_pattern": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.themeDarkButton",
+        "name": "深色",
+        "control_type": "CheckBox",
+        "enabled": true,
+        "rect": {
+          "left": 971,
+          "top": 447,
+          "right": 1078,
+          "bottom": 487,
+          "width": 107,
+          "height": 40
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.themeDarkButton"
+      },
+      "physical_width": 107,
+      "physical_height": 40,
+      "logical_height": 32.0,
+      "dpi": 120
+    },
+    {
+      "suffix": "densityStandardButton",
+      "found": true,
+      "name": "标准",
+      "enabled": true,
+      "rect": {
+        "left": 855,
+        "top": 561,
+        "right": 963,
+        "bottom": 601,
+        "width": 108,
+        "height": 40
+      },
+      "measure": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.densityStandardButton",
+        "name": "标准",
+        "control_type": "CheckBox",
+        "enabled": true,
+        "rect": {
+          "left": 855,
+          "top": 561,
+          "right": 963,
+          "bottom": 601,
+          "width": 108,
+          "height": 40
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.densityStandardButton",
+        "found": true,
+        "count": 1
+      },
+      "toggle": null,
+      "legacy_pattern": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.densityStandardButton",
+        "name": "标准",
+        "control_type": "CheckBox",
+        "enabled": true,
+        "rect": {
+          "left": 855,
+          "top": 561,
+          "right": 963,
+          "bottom": 601,
+          "width": 108,
+          "height": 40
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.densityStandardButton"
+      },
+      "physical_width": 108,
+      "physical_height": 40,
+      "logical_height": 32.0,
+      "dpi": 120
+    },
+    {
+      "suffix": "densityCompactButton",
+      "found": true,
+      "name": "紧凑",
+      "enabled": true,
+      "rect": {
+        "left": 970,
+        "top": 561,
+        "right": 1078,
+        "bottom": 601,
+        "width": 108,
+        "height": 40
+      },
+      "measure": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.densityCompactButton",
+        "name": "紧凑",
+        "control_type": "CheckBox",
+        "enabled": true,
+        "rect": {
+          "left": 970,
+          "top": 561,
+          "right": 1078,
+          "bottom": 601,
+          "width": 108,
+          "height": 40
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.densityCompactButton",
+        "found": true,
+        "count": 1
+      },
+      "toggle": null,
+      "legacy_pattern": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.densityCompactButton",
+        "name": "紧凑",
+        "control_type": "CheckBox",
+        "enabled": true,
+        "rect": {
+          "left": 970,
+          "top": 561,
+          "right": 1078,
+          "bottom": 601,
+          "width": 108,
+          "height": 40
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.densityCompactButton"
+      },
+      "physical_width": 108,
+      "physical_height": 40,
+      "logical_height": 32.0,
+      "dpi": 120
+    },
+    {
+      "suffix": "nav_home",
+      "found": true,
+      "name": "工作台",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 135,
+        "right": 225,
+        "bottom": 185,
+        "width": 197,
+        "height": 50
+      },
+      "measure": {
+        "automation_id": "QGuiApplication.appWindow.nav_home",
+        "name": "工作台",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 28,
+          "top": 135,
+          "right": 225,
+          "bottom": 185,
+          "width": 197,
+          "height": 50
+        },
+        "class_name": "ZDButton_QMLTYPE_10_QML_27",
+        "visible": true,
+        "suffix": "nav_home",
+        "found": true,
+        "count": 1
+      },
+      "toggle": null,
+      "legacy_pattern": {
+        "automation_id": "QGuiApplication.appWindow.nav_home",
+        "name": "工作台",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 28,
+          "top": 135,
+          "right": 225,
+          "bottom": 185,
+          "width": 197,
+          "height": 50
+        },
+        "class_name": "ZDButton_QMLTYPE_10_QML_27",
+        "visible": true,
+        "suffix": "nav_home"
+      },
+      "physical_width": 197,
+      "physical_height": 50,
+      "logical_height": 40.0,
+      "dpi": 120
+    },
+    {
+      "suffix": "nav_settings",
+      "found": true,
+      "name": "设置与状态",
+      "enabled": true,
+      "rect": {
+        "left": 28,
+        "top": 710,
+        "right": 225,
+        "bottom": 760,
+        "width": 197,
+        "height": 50
+      },
+      "measure": {
+        "automation_id": "QGuiApplication.appWindow.nav_settings",
+        "name": "设置与状态",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 28,
+          "top": 710,
+          "right": 225,
+          "bottom": 760,
+          "width": 197,
+          "height": 50
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "nav_settings",
+        "found": true,
+        "count": 1
+      },
+      "toggle": null,
+      "legacy_pattern": {
+        "automation_id": "QGuiApplication.appWindow.nav_settings",
+        "name": "设置与状态",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 28,
+          "top": 710,
+          "right": 225,
+          "bottom": 760,
+          "width": 197,
+          "height": 50
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "nav_settings"
+      },
+      "physical_width": 197,
+      "physical_height": 50,
+      "logical_height": 40.0,
+      "dpi": 120
+    },
+    {
+      "suffix": "settingsCategorySearch",
+      "found": true,
+      "name": "搜索九类设置",
+      "enabled": true,
+      "rect": {
+        "left": 300,
+        "top": 395,
+        "right": 485,
+        "bottom": 445,
+        "width": 185,
+        "height": 50
+      },
+      "measure": {
+        "automation_id": "QGuiApplication.appWindow.settingsCategorySearch",
+        "name": "搜索九类设置",
+        "control_type": "Edit",
+        "enabled": true,
+        "rect": {
+          "left": 300,
+          "top": 395,
+          "right": 485,
+          "bottom": 445,
+          "width": 185,
+          "height": 50
+        },
+        "class_name": "ZDTextField_QMLTYPE_12",
+        "visible": true,
+        "suffix": "settingsCategorySearch",
+        "found": true,
+        "count": 1
+      },
+      "toggle": null,
+      "legacy_pattern": {
+        "automation_id": "QGuiApplication.appWindow.settingsCategorySearch",
+        "name": "搜索九类设置",
+        "control_type": "Edit",
+        "enabled": true,
+        "rect": {
+          "left": 300,
+          "top": 395,
+          "right": 485,
+          "bottom": 445,
+          "width": 185,
+          "height": 50
+        },
+        "class_name": "ZDTextField_QMLTYPE_12",
+        "visible": true,
+        "suffix": "settingsCategorySearch"
+      },
+      "physical_width": 185,
+      "physical_height": 50,
+      "logical_height": 40.0,
+      "dpi": 120
+    },
+    {
+      "suffix": "settingsAppearanceCategory",
+      "found": true,
+      "name": "外观与操作",
+      "enabled": true,
+      "rect": {
+        "left": 300,
+        "top": 452,
+        "right": 485,
+        "bottom": 499,
+        "width": 185,
+        "height": 47
+      },
+      "measure": {
+        "automation_id": "QGuiApplication.appWindow.settingsAppearanceCategory",
+        "name": "外观与操作",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 300,
+          "top": 452,
+          "right": 485,
+          "bottom": 499,
+          "width": 185,
+          "height": 47
+        },
+        "class_name": "ZDButton_QMLTYPE_10_QML_23",
+        "visible": true,
+        "suffix": "settingsAppearanceCategory",
+        "found": true,
+        "count": 1
+      },
+      "toggle": null,
+      "legacy_pattern": {
+        "automation_id": "QGuiApplication.appWindow.settingsAppearanceCategory",
+        "name": "外观与操作",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 300,
+          "top": 452,
+          "right": 485,
+          "bottom": 499,
+          "width": 185,
+          "height": 47
+        },
+        "class_name": "ZDButton_QMLTYPE_10_QML_23",
+        "visible": true,
+        "suffix": "settingsAppearanceCategory"
+      },
+      "physical_width": 185,
+      "physical_height": 47,
+      "logical_height": 37.6,
+      "dpi": 120
+    },
+    {
+      "suffix": "settingsDensityRow",
+      "found": false,
+      "physical_width": null,
+      "physical_height": null,
+      "logical_height": null,
+      "dpi": 120
+    },
+    {
+      "suffix": "settingsPreferenceSession",
+      "found": false,
+      "physical_width": null,
+      "physical_height": null,
+      "logical_height": null,
+      "dpi": 120
+    }
+  ],
+  "standard_confirmed": true,
+  "session_before": "",
+  "compact_click_log": [
+    {
+      "method": "real_mouse",
+      "click": {
+        "ok": true,
+        "why": "real-mouse-compact",
+        "suffix": "settingsContentScrollView.densityCompactButton",
+        "name": "紧凑",
+        "x": 1024,
+        "y": 581,
+        "rect": {
+          "left": 970,
+          "top": 561,
+          "right": 1078,
+          "bottom": 601,
+          "width": 108,
+          "height": 40
+        }
+      }
+    },
+    {
+      "after_mouse": {
+        "settingsDensityRow": {
+          "found": false
+        },
+        "settingsPreferenceSession": {
+          "found": false
+        },
+        "settingsThemeRow": {
+          "found": false
+        },
+        "texts": [
+          "外观调整立即作用于当前窗口；当前值、磁盘保存状态及下次启动行为分别显示如下。",
+          "浅色或深色，保存为 V2 专属界面偏好；不跟随 Windows 系统主题自动切换。",
+          "当前值：浅色",
+          "浅色",
+          "浅色",
+          "深色",
+          "深色",
+          "标准或紧凑控件间距，保存为 V2 专属界面偏好；不会修改系统显示缩放。",
+          "当前值：紧凑",
+          "标准",
+          "标准",
+          "紧凑",
+          "紧凑",
+          "仅恢复主题为浅色、密度为标准；会在确认前再次说明范围。",
+          "本次窗口：浅色 / 紧凑",
+          "下次启动可从 V2 专属偏好文件恢复当前值"
+        ]
+      }
+    }
+  ],
+  "labels_after": {
+    "settingsDensityRow": {
+      "found": false
+    },
+    "settingsPreferenceSession": {
+      "found": false
+    },
+    "settingsThemeRow": {
+      "found": false
+    },
+    "texts": [
+      "外观调整立即作用于当前窗口；当前值、磁盘保存状态及下次启动行为分别显示如下。",
+      "浅色或深色，保存为 V2 专属界面偏好；不跟随 Windows 系统主题自动切换。",
+      "当前值：浅色",
+      "浅色",
+      "浅色",
+      "深色",
+      "深色",
+      "标准或紧凑控件间距，保存为 V2 专属界面偏好；不会修改系统显示缩放。",
+      "当前值：紧凑",
+      "标准",
+      "标准",
+      "紧凑",
+      "紧凑",
+      "仅恢复主题为浅色、密度为标准；会在确认前再次说明范围。",
+      "本次窗口：浅色 / 紧凑",
+      "下次启动可从 V2 专属偏好文件恢复当前值"
+    ]
+  },
+  "compact_applied": true,
+  "shot_compact": {
+    "path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\evidence\\n06\\n06-compact.png",
+    "sha256": "2a5b9f23de455705b79b0ae2296aeb73fd4a114bb16919e5aa2022127363664e",
+    "name": "n06-compact",
+    "confirmed": true
+  },
+  "measure_compact": [
+    {
+      "suffix": "restoreSettingsButton",
+      "found": true,
+      "name": "恢复默认…",
+      "enabled": true,
+      "rect": {
+        "left": 876,
+        "top": 638,
+        "right": 1098,
+        "bottom": 678,
+        "width": 222,
+        "height": 40
+      },
+      "measure": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.restoreSettingsButton",
+        "name": "恢复默认…",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 876,
+          "top": 638,
+          "right": 1098,
+          "bottom": 678,
+          "width": 222,
+          "height": 40
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.restoreSettingsButton",
+        "found": true,
+        "count": 1
+      },
+      "toggle": null,
+      "legacy_pattern": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.restoreSettingsButton",
+        "name": "恢复默认…",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 876,
+          "top": 638,
+          "right": 1098,
+          "bottom": 678,
+          "width": 222,
+          "height": 40
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.restoreSettingsButton"
+      },
+      "physical_width": 222,
+      "physical_height": 40,
+      "logical_height": 32.0,
+      "dpi": 120
+    },
+    {
+      "suffix": "themeLightButton",
+      "found": true,
+      "name": "浅色",
+      "enabled": true,
+      "rect": {
+        "left": 856,
+        "top": 385,
+        "right": 974,
+        "bottom": 420,
+        "width": 118,
+        "height": 35
+      },
+      "measure": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.themeLightButton",
+        "name": "浅色",
+        "control_type": "CheckBox",
+        "enabled": true,
+        "rect": {
+          "left": 856,
+          "top": 385,
+          "right": 974,
+          "bottom": 420,
+          "width": 118,
+          "height": 35
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.themeLightButton",
+        "found": true,
+        "count": 1
+      },
+      "toggle": null,
+      "legacy_pattern": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.themeLightButton",
+        "name": "浅色",
+        "control_type": "CheckBox",
+        "enabled": true,
+        "rect": {
+          "left": 856,
+          "top": 385,
+          "right": 974,
+          "bottom": 420,
+          "width": 118,
+          "height": 35
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.themeLightButton"
+      },
+      "physical_width": 118,
+      "physical_height": 35,
+      "logical_height": 28.0,
+      "dpi": 120
+    },
+    {
+      "suffix": "themeDarkButton",
+      "found": true,
+      "name": "深色",
+      "enabled": true,
+      "rect": {
+        "left": 981,
+        "top": 385,
+        "right": 1098,
+        "bottom": 420,
+        "width": 117,
+        "height": 35
+      },
+      "measure": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.themeDarkButton",
+        "name": "深色",
+        "control_type": "CheckBox",
+        "enabled": true,
+        "rect": {
+          "left": 981,
+          "top": 385,
+          "right": 1098,
+          "bottom": 420,
+          "width": 117,
+          "height": 35
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.themeDarkButton",
+        "found": true,
+        "count": 1
+      },
+      "toggle": null,
+      "legacy_pattern": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.themeDarkButton",
+        "name": "深色",
+        "control_type": "CheckBox",
+        "enabled": true,
+        "rect": {
+          "left": 981,
+          "top": 385,
+          "right": 1098,
+          "bottom": 420,
+          "width": 117,
+          "height": 35
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.themeDarkButton"
+      },
+      "physical_width": 117,
+      "physical_height": 35,
+      "logical_height": 28.0,
+      "dpi": 120
+    },
+    {
+      "suffix": "densityStandardButton",
+      "found": true,
+      "name": "标准",
+      "enabled": true,
+      "rect": {
+        "left": 852,
+        "top": 478,
+        "right": 972,
+        "bottom": 513,
+        "width": 120,
+        "height": 35
+      },
+      "measure": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.densityStandardButton",
+        "name": "标准",
+        "control_type": "CheckBox",
+        "enabled": true,
+        "rect": {
+          "left": 852,
+          "top": 478,
+          "right": 972,
+          "bottom": 513,
+          "width": 120,
+          "height": 35
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.densityStandardButton",
+        "found": true,
+        "count": 1
+      },
+      "toggle": null,
+      "legacy_pattern": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.densityStandardButton",
+        "name": "标准",
+        "control_type": "CheckBox",
+        "enabled": true,
+        "rect": {
+          "left": 852,
+          "top": 478,
+          "right": 972,
+          "bottom": 513,
+          "width": 120,
+          "height": 35
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.densityStandardButton"
+      },
+      "physical_width": 120,
+      "physical_height": 35,
+      "logical_height": 28.0,
+      "dpi": 120
+    },
+    {
+      "suffix": "densityCompactButton",
+      "found": true,
+      "name": "紧凑",
+      "enabled": true,
+      "rect": {
+        "left": 978,
+        "top": 478,
+        "right": 1098,
+        "bottom": 513,
+        "width": 120,
+        "height": 35
+      },
+      "measure": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.densityCompactButton",
+        "name": "紧凑",
+        "control_type": "CheckBox",
+        "enabled": true,
+        "rect": {
+          "left": 978,
+          "top": 478,
+          "right": 1098,
+          "bottom": 513,
+          "width": 120,
+          "height": 35
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.densityCompactButton",
+        "found": true,
+        "count": 1
+      },
+      "toggle": null,
+      "legacy_pattern": {
+        "automation_id": "QGuiApplication.appWindow.settingsContentScrollView.densityCompactButton",
+        "name": "紧凑",
+        "control_type": "CheckBox",
+        "enabled": true,
+        "rect": {
+          "left": 978,
+          "top": 478,
+          "right": 1098,
+          "bottom": 513,
+          "width": 120,
+          "height": 35
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "settingsContentScrollView.densityCompactButton"
+      },
+      "physical_width": 120,
+      "physical_height": 35,
+      "logical_height": 28.0,
+      "dpi": 120
+    },
+    {
+      "suffix": "nav_home",
+      "found": true,
+      "name": "工作台",
+      "enabled": true,
+      "rect": {
+        "left": 23,
+        "top": 126,
+        "right": 230,
+        "bottom": 168,
+        "width": 207,
+        "height": 42
+      },
+      "measure": {
+        "automation_id": "QGuiApplication.appWindow.nav_home",
+        "name": "工作台",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 23,
+          "top": 126,
+          "right": 230,
+          "bottom": 168,
+          "width": 207,
+          "height": 42
+        },
+        "class_name": "ZDButton_QMLTYPE_10_QML_27",
+        "visible": true,
+        "suffix": "nav_home",
+        "found": true,
+        "count": 1
+      },
+      "toggle": null,
+      "legacy_pattern": {
+        "automation_id": "QGuiApplication.appWindow.nav_home",
+        "name": "工作台",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 23,
+          "top": 126,
+          "right": 230,
+          "bottom": 168,
+          "width": 207,
+          "height": 42
+        },
+        "class_name": "ZDButton_QMLTYPE_10_QML_27",
+        "visible": true,
+        "suffix": "nav_home"
+      },
+      "physical_width": 207,
+      "physical_height": 42,
+      "logical_height": 33.6,
+      "dpi": 120
+    },
+    {
+      "suffix": "nav_settings",
+      "found": true,
+      "name": "设置与状态",
+      "enabled": true,
+      "rect": {
+        "left": 23,
+        "top": 730,
+        "right": 230,
+        "bottom": 772,
+        "width": 207,
+        "height": 42
+      },
+      "measure": {
+        "automation_id": "QGuiApplication.appWindow.nav_settings",
+        "name": "设置与状态",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 23,
+          "top": 730,
+          "right": 230,
+          "bottom": 772,
+          "width": 207,
+          "height": 42
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "nav_settings",
+        "found": true,
+        "count": 1
+      },
+      "toggle": null,
+      "legacy_pattern": {
+        "automation_id": "QGuiApplication.appWindow.nav_settings",
+        "name": "设置与状态",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 23,
+          "top": 730,
+          "right": 230,
+          "bottom": 772,
+          "width": 207,
+          "height": 42
+        },
+        "class_name": "ZDButton_QMLTYPE_10",
+        "visible": true,
+        "suffix": "nav_settings"
+      },
+      "physical_width": 207,
+      "physical_height": 42,
+      "logical_height": 33.6,
+      "dpi": 120
+    },
+    {
+      "suffix": "settingsCategorySearch",
+      "found": true,
+      "name": "搜索九类设置",
+      "enabled": true,
+      "rect": {
+        "left": 281,
+        "top": 341,
+        "right": 448,
+        "bottom": 381,
+        "width": 167,
+        "height": 40
+      },
+      "measure": {
+        "automation_id": "QGuiApplication.appWindow.settingsCategorySearch",
+        "name": "搜索九类设置",
+        "control_type": "Edit",
+        "enabled": true,
+        "rect": {
+          "left": 281,
+          "top": 341,
+          "right": 448,
+          "bottom": 381,
+          "width": 167,
+          "height": 40
+        },
+        "class_name": "ZDTextField_QMLTYPE_12",
+        "visible": true,
+        "suffix": "settingsCategorySearch",
+        "found": true,
+        "count": 1
+      },
+      "toggle": null,
+      "legacy_pattern": {
+        "automation_id": "QGuiApplication.appWindow.settingsCategorySearch",
+        "name": "搜索九类设置",
+        "control_type": "Edit",
+        "enabled": true,
+        "rect": {
+          "left": 281,
+          "top": 341,
+          "right": 448,
+          "bottom": 381,
+          "width": 167,
+          "height": 40
+        },
+        "class_name": "ZDTextField_QMLTYPE_12",
+        "visible": true,
+        "suffix": "settingsCategorySearch"
+      },
+      "physical_width": 167,
+      "physical_height": 40,
+      "logical_height": 32.0,
+      "dpi": 120
+    },
+    {
+      "suffix": "settingsAppearanceCategory",
+      "found": true,
+      "name": "外观与操作",
+      "enabled": true,
+      "rect": {
+        "left": 281,
+        "top": 388,
+        "right": 448,
+        "bottom": 430,
+        "width": 167,
+        "height": 42
+      },
+      "measure": {
+        "automation_id": "QGuiApplication.appWindow.settingsAppearanceCategory",
+        "name": "外观与操作",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 281,
+          "top": 388,
+          "right": 448,
+          "bottom": 430,
+          "width": 167,
+          "height": 42
+        },
+        "class_name": "ZDButton_QMLTYPE_10_QML_23",
+        "visible": true,
+        "suffix": "settingsAppearanceCategory",
+        "found": true,
+        "count": 1
+      },
+      "toggle": null,
+      "legacy_pattern": {
+        "automation_id": "QGuiApplication.appWindow.settingsAppearanceCategory",
+        "name": "外观与操作",
+        "control_type": "Button",
+        "enabled": true,
+        "rect": {
+          "left": 281,
+          "top": 388,
+          "right": 448,
+          "bottom": 430,
+          "width": 167,
+          "height": 42
+        },
+        "class_name": "ZDButton_QMLTYPE_10_QML_23",
+        "visible": true,
+        "suffix": "settingsAppearanceCategory"
+      },
+      "physical_width": 167,
+      "physical_height": 42,
+      "logical_height": 33.6,
+      "dpi": 120
+    },
+    {
+      "suffix": "settingsDensityRow",
+      "found": false,
+      "physical_width": null,
+      "physical_height": null,
+      "logical_height": null,
+      "dpi": 120
+    },
+    {
+      "suffix": "settingsPreferenceSession",
+      "found": false,
+      "physical_width": null,
+      "physical_height": null,
+      "logical_height": null,
+      "dpi": 120
+    }
+  ],
+  "compact_ready_for_compare": true,
+  "close": {
+    "at": "2026-11-30 18:49:07",
+    "hwnd": 12846966,
+    "wm_close": true,
+    "timezone": "Asia/Shanghai (UTC+8)",
+    "wait": {
+      "timezone": "Asia/Shanghai (UTC+8)",
+      "at": "2026-11-30 18:49:07",
+      "child_pid": 24732,
+      "launcher_pid": 27504,
+      "timeout_s": 20,
+      "handles_while_both_open": {
+        "child_handle": 1256,
+        "launcher_handle": 832,
+        "identical_while_open": false
+      },
+      "child": {
+        "pid": 24732,
+        "handle": 1256,
+        "open_last_error": 0,
+        "wait": 0,
+        "wait_name": "WAIT_OBJECT_0",
+        "exit_code": 0,
+        "exit_code_hex": "0x0"
+      },
+      "launcher": {
+        "pid": 27504,
+        "handle": 832,
+        "open_last_error": 0,
+        "wait": 0,
+        "wait_name": "WAIT_OBJECT_0",
+        "exit_code": 0,
+        "exit_code_hex": "0x0"
+      },
+      "recorded_handle_numbers_identical_after": false,
+      "note": "handle 字段是取证进程内的 HANDLE 整数值，不是 PID。若两边同时打开时句柄不同、先后关闭后再打开却看到相同数字，属于句柄槽复用，不代表退出码来自同一进程。退出码仅在 wait==WAIT_OBJECT_0 时对应当时为该 PID 打开的句柄调用 GetExitCodeProcess。"
+    },
+    "child": {
+      "pid": 24732,
+      "handle": 1256,
+      "open_last_error": 0,
+      "wait": 0,
+      "wait_name": "WAIT_OBJECT_0",
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "launcher": {
+      "pid": 27504,
+      "handle": 832,
+      "open_last_error": 0,
+      "wait": 0,
+      "wait_name": "WAIT_OBJECT_0",
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "isolation": "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\runtime-base-20261130T184819",
+    "temp_dir": "C:\\Users\\16084\\agent-tools\\batch05-fix02-closure\\runtime-base-20261130T184819\\temp",
+    "temp_exists": true,
+    "temp_files": [],
+    "temp_released": true,
+    "logs": {
+      "stderr_errors": [],
+      "stdout_tail": "",
+      "stderr_tail": "",
+      "close_period_typeerrors": [],
+      "access_violation": false,
+      "stderr_tail_full_len": 0,
+      "stdout_tail_full_len": 0
+    },
+    "child_exit_code": 0,
+    "launcher_exit_code": 0,
+    "access_violation": false,
+    "window_alive_after_wait": false,
+    "windows_after": []
+  },
+  "windows_after": []
+}
