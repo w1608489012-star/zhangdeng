@@ -1,0 +1,359 @@
+{
+  "at": "2026-11-30 12:39:42",
+  "open_page": {
+    "ok": true,
+    "control": {
+      "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_13.featureAction_personal-knowledge",
+      "name": "打开页面",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": [
+        956,
+        3670,
+        1066,
+        3720
+      ]
+    },
+    "title": "私人资料",
+    "method": "uia_invoke"
+  },
+  "before": {
+    "rect": [
+      0,
+      0,
+      1143,
+      860
+    ],
+    "width": 1143,
+    "height": 860,
+    "ok": true,
+    "method": "static_screenshot",
+    "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+    "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-closure\\evidence\\index-supplement\\01-knowledge-before-index-tab.png",
+    "bytes": 159604,
+    "sha256": "914eb0fd5699761c84dabe4680238a7ca1f2448cbcd1a0b8d143ef916e62fef7",
+    "title": "私人资料",
+    "at": "2026-11-30 12:39:45"
+  },
+  "invoke_textIndexTab": {
+    "ok": true,
+    "control": {
+      "automation_id": "QGuiApplication.appWindow.knowledgeModeTabs.textIndexTab",
+      "name": "本地资料索引",
+      "control_type": "TabItem",
+      "enabled": true,
+      "rect": [
+        691,
+        155,
+        1106,
+        205
+      ]
+    },
+    "title": "私人资料",
+    "method": "uia_invoke"
+  },
+  "controls": [
+    {
+      "automation_id": "QGuiApplication.appWindow.topSearchButton",
+      "name": "",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": [
+        546,
+        57,
+        933,
+        107
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.knowledgeModeTabs",
+      "name": "",
+      "control_type": "Tab",
+      "enabled": true,
+      "rect": [
+        273,
+        155,
+        1105,
+        205
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.knowledgeModeTabs.flashNotesTab",
+      "name": "闪记",
+      "control_type": "TabItem",
+      "enabled": true,
+      "rect": [
+        273,
+        155,
+        688,
+        205
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.knowledgeModeTabs.textIndexTab",
+      "name": "本地资料索引",
+      "control_type": "TabItem",
+      "enabled": true,
+      "rect": [
+        691,
+        155,
+        1106,
+        205
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.knowledgeCount",
+      "name": "0 / 500 条",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": [
+        925,
+        236,
+        990,
+        253
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.refreshKnowledgeNotes",
+      "name": "刷新",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": [
+        996,
+        220,
+        1106,
+        270
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.knowledgePrivacyNotice",
+      "name": "需要注意：仅限本次隔离实验和合成文本；不要录入真实私人信息。内容保存在独立临时资料库，正常退出后清理，异常退出不保证清理。这里不会读取剪贴板、扫描文件或联网。",
+      "control_type": "Group",
+      "enabled": true,
+      "rect": [
+        273,
+        285,
+        1105,
+        357
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.knowledgeStatus",
+      "name": "信息：当前模式未接入私人闪记；不会读取或创建私人资料库。",
+      "control_type": "Group",
+      "enabled": true,
+      "rect": [
+        273,
+        372,
+        1105,
+        424
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.knowledgeSearchInput",
+      "name": "",
+      "control_type": "Edit",
+      "enabled": true,
+      "rect": [
+        298,
+        563,
+        444,
+        613
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.searchKnowledge",
+      "name": "搜索",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": [
+        451,
+        563,
+        561,
+        613
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.newKnowledgeNote",
+      "name": "新建闪记",
+      "control_type": "Button",
+      "enabled": true,
+      "rect": [
+        298,
+        628,
+        410,
+        678
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.clearKnowledgeNotes",
+      "name": "清空本次",
+      "control_type": "Button",
+      "enabled": false,
+      "rect": [
+        448,
+        628,
+        560,
+        678
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.knowledgeEmptyState",
+      "name": "还没有闪记。新建草稿并预览确认后即可保存。",
+      "control_type": "Text",
+      "enabled": true,
+      "rect": [
+        298,
+        701,
+        560,
+        736
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.knowledgeListScroll",
+      "name": "",
+      "control_type": "Pane",
+      "enabled": true,
+      "rect": [
+        298,
+        751,
+        560,
+        797
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.knowledgeTitleInput",
+      "name": "",
+      "control_type": "Edit",
+      "enabled": true,
+      "rect": [
+        626,
+        575,
+        1081,
+        625
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.knowledgeTagsInput",
+      "name": "",
+      "control_type": "Edit",
+      "enabled": true,
+      "rect": [
+        626,
+        672,
+        1081,
+        722
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.knowledgeSourceInput",
+      "name": "",
+      "control_type": "Edit",
+      "enabled": true,
+      "rect": [
+        626,
+        770,
+        1081,
+        820
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.knowledgeBodyScroll",
+      "name": "",
+      "control_type": "Pane",
+      "enabled": true,
+      "rect": [
+        626,
+        867,
+        1081,
+        1042
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.knowledgeBodyScroll.knowledgeBodyInput",
+      "name": "",
+      "control_type": "Edit",
+      "enabled": true,
+      "rect": [
+        626,
+        867,
+        1081,
+        1042
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.previewSaveKnowledge",
+      "name": "预览并保存",
+      "control_type": "Button",
+      "enabled": false,
+      "rect": [
+        626,
+        1088,
+        757,
+        1138
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.deleteKnowledgeNote",
+      "name": "删除所选",
+      "control_type": "Button",
+      "enabled": false,
+      "rect": [
+        763,
+        1088,
+        875,
+        1138
+      ]
+    },
+    {
+      "automation_id": "QGuiApplication.appWindow.verifyKnowledgeResult",
+      "name": "只读复核",
+      "control_type": "Button",
+      "enabled": false,
+      "rect": [
+        968,
+        1088,
+        1080,
+        1138
+      ]
+    }
+  ],
+  "after": {
+    "rect": [
+      0,
+      0,
+      1143,
+      860
+    ],
+    "width": 1143,
+    "height": 860,
+    "ok": true,
+    "method": "static_screenshot",
+    "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+    "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-closure\\evidence\\index-supplement\\02-knowledge-index-tab.png",
+    "bytes": 159604,
+    "sha256": "914eb0fd5699761c84dabe4680238a7ca1f2448cbcd1a0b8d143ef916e62fef7",
+    "title": "私人资料",
+    "at": "2026-11-30 12:39:47"
+  },
+  "close": {
+    "at": "2026-11-30 12:39:47",
+    "wm_close": true,
+    "child": {
+      "pid": 1836,
+      "handle": 1216,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "launcher": {
+      "pid": 1328,
+      "handle": 1216,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "temp_files": [],
+    "temp_released": true
+  }
+}

@@ -1,0 +1,543 @@
+======================================================================
+ui-7  workspace-favorite-add  title=常用入口  dialog=True
+invoke_ok=True err=None
+controls_n=13
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  favoritesBackToFeatures|全部功能|Button|True
+  openAddFavoriteDialog|添加常用入口|Button|True
+  QQuickPopupItem|添加常用入口|Window|True
+  cancelAddFavorite|取消|Button|True
+  confirmAddFavorite|保存常用入口|Button|True
+======================================================================
+ui-9  workspace-launch-preview  title=工作空间  dialog=False
+invoke_ok=True err=None
+  follow workspaceLaunchPreview found=False invoked=False note=None err=None
+  follow openPlanPreview found=False invoked=False note=None err=None
+  follow planPreviewButton found=False invoked=False note=None err=None
+  follow workspacePreviewCard found=False invoked=False note=None err=None
+controls_n=30
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  returnToCommandSearch|返回搜索结果|Button|True
+  createWorkspace|新建|Button|True
+  copyWorkspace|复制|Button|True
+  toggleWorkspaceEnabled|停用|Button|True
+  deleteWorkspace|删除|Button|True
+  coreWorkspace_656c1627-adc9-4727-a9d4-a4738dee94b9||Button|True
+  coreWorkspace_3039a755-bf57-44e6-9f03-52685ce7920a||Button|True
+  refreshCoreWorkspaces|刷新列表|Button|True
+  coreWorkspaceNameInput|合成只读样例|Edit|True
+  coreWorkspaceDescriptionInput|无可执行目标；名称与说明可编辑。|Edit|True
+  saveCoreWorkspace|保存修改|Button|True
+  reloadCoreWorkspace|重新读取|Button|True
+  addWorkspaceFavoriteAssociation|关联收藏|Button|False
+  workspaceClipboardPresetName||Edit|True
+  addWorkspaceClipboardPreset|保存预设关联|Button|False
+  addWorkspaceShortcutAssociation|关联入口|Button|True
+  generateLaunchPlan|生成启动前计划|Button|False
+  planPreviewStatus|信息：尚未生成计划。点击后会在临时数据库写入预检记录；不会授权或执行。|Group|True
+  historyReadOnlyNotice|需要注意：当前模式尚未接入任务历史；没有读取记录。|Group|True
+  historyScopeLabel|筛选范围：当前工作空间 · 最近 20 条|Text|True
+  refreshWorkspaceHistory|刷新历史|Button|False
+  workspaceHistoryStatus|当前模式尚未接入任务历史；没有读取记录。|Text|True
+======================================================================
+ui-10  file-rename-preview  title=文件  dialog=False
+invoke_ok=True err=None
+  follow fileRenamePreviewCard found=False invoked=False note=None err=None
+  follow fileRenameGenerateButton found=False invoked=False note=None err=None
+  follow fileRenameCancelButton found=False invoked=False note=None err=None
+controls_n=19
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  fileSearchRefreshButton|刷新授权|Button|False
+  fileSearchKeywordInput||Edit|False
+  fileSearchExtensionInput||Edit|False
+  fileSearchMinimumSizeInput||Edit|False
+  fileSearchMaximumSizeInput||Edit|False
+  fileSearchModifiedAfterInput||Edit|False
+  fileSearchModifiedBeforeInput||Edit|False
+  fileSearchButton|搜索文件（只读）|Button|False
+  fileSearchCancelButton|请求取消|Button|False
+  fileSearchPreviousPage|上一页|Button|False
+  fileSearchNextPage|下一页|Button|False
+======================================================================
+ui-11  file-task-details  title=文件  dialog=False
+invoke_ok=True err=None
+  follow fileTaskHistoryCard found=False invoked=False note=None err=None
+  follow fileTaskDetailsButton found=False invoked=False note=None err=None
+  follow fileTaskHistoryDetailsButton found=False invoked=False note=None err=None
+controls_n=19
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  fileSearchRefreshButton|刷新授权|Button|False
+  fileSearchKeywordInput||Edit|False
+  fileSearchExtensionInput||Edit|False
+  fileSearchMinimumSizeInput||Edit|False
+  fileSearchMaximumSizeInput||Edit|False
+  fileSearchModifiedAfterInput||Edit|False
+  fileSearchModifiedBeforeInput||Edit|False
+  fileSearchButton|搜索文件（只读）|Button|False
+  fileSearchCancelButton|请求取消|Button|False
+  fileSearchPreviousPage|上一页|Button|False
+  fileSearchNextPage|下一页|Button|False
+======================================================================
+page-10/ui-14  device-trends  title=设备  dialog=False
+invoke_ok=True err=None
+  follow deviceTrendsTab found=True invoked=True note=None err=True
+controls_n=16
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  deviceSectionTabs||Tab|True
+  deviceMonitorTab|实时监测与档案|TabItem|True
+  deviceTrendsTab|历史趋势|TabItem|True
+  deviceHealthTab|故障与健康记录|TabItem|True
+  deviceSelfCheckTab|本地自检与报告|TabItem|True
+  deviceStartButton|开始监测|Button|False
+  devicePauseButton|暂停监测|Button|False
+  deviceRefreshProfileButton|刷新设备档案|Button|False
+======================================================================
+page-11/ui-15  diagnostics  title=设备  dialog=False
+invoke_ok=True err=None
+  follow deviceSelfCheckTab found=True invoked=True note=None err=True
+controls_n=16
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  deviceSectionTabs||Tab|True
+  deviceMonitorTab|实时监测与档案|TabItem|True
+  deviceTrendsTab|历史趋势|TabItem|True
+  deviceHealthTab|故障与健康记录|TabItem|True
+  deviceSelfCheckTab|本地自检与报告|TabItem|True
+  deviceStartButton|开始监测|Button|False
+  devicePauseButton|暂停监测|Button|False
+  deviceRefreshProfileButton|刷新设备档案|Button|False
+======================================================================
+page-12/ui-16  health-question-confirmation  title=设备  dialog=False
+invoke_ok=True err=None
+  follow deviceHealthTab found=True invoked=True note=None err=True
+controls_n=16
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  deviceSectionTabs||Tab|True
+  deviceMonitorTab|实时监测与档案|TabItem|True
+  deviceTrendsTab|历史趋势|TabItem|True
+  deviceHealthTab|故障与健康记录|TabItem|True
+  deviceSelfCheckTab|本地自检与报告|TabItem|True
+  deviceStartButton|开始监测|Button|False
+  devicePauseButton|暂停监测|Button|False
+  deviceRefreshProfileButton|刷新设备档案|Button|False
+======================================================================
+ui-17  health-records  title=设备  dialog=False
+invoke_ok=True err=None
+  follow deviceHealthTab found=True invoked=True note=None err=True
+controls_n=16
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  deviceSectionTabs||Tab|True
+  deviceMonitorTab|实时监测与档案|TabItem|True
+  deviceTrendsTab|历史趋势|TabItem|True
+  deviceHealthTab|故障与健康记录|TabItem|True
+  deviceSelfCheckTab|本地自检与报告|TabItem|True
+  deviceStartButton|开始监测|Button|False
+  devicePauseButton|暂停监测|Button|False
+  deviceRefreshProfileButton|刷新设备档案|Button|False
+======================================================================
+ui-19  running-windows-workspaces  title=运行窗口  dialog=False
+invoke_ok=True err=None
+  follow runningWindowsWorkspacesTab found=False invoked=False note=None err=None
+  follow workspaceRuntimeTab found=False invoked=False note=None err=None
+  follow windowWorkspaceTab found=False invoked=False note=None err=None
+controls_n=13
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  runningWindowsBack|返回应用与权限|Button|True
+  refreshSyntheticWindows|刷新合成列表|Button|False
+  windowSearchField||Edit|False
+  prepareWindowSwitchPreview|生成切换预览|Button|False
+  refreshWindowTaskHistory|只读刷新|Button|False
+======================================================================
+ui-20  skills-apps-tasks  title=应用与权限  dialog=False
+invoke_ok=True err=None
+controls_n=16
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  openRunningWindows|运行窗口|Button|True
+  appCatalogRefreshButton|刷新登记与授权|Button|False
+  appRegisterPreviewButton|预览登记并授权|Button|False
+  appDisablePreviewButton|预览停用并撤权|Button|False
+  appEnablePreviewButton|预览重新启用授权|Button|False
+  appLaunchPrepareButton|生成启动前预览（写入临时任务）|Button|False
+  appLaunchPreviewStatus|当前模式未连接启动预览服务；没有创建任务或读取权限历史。|Text|True
+  appLaunchHistoryRefreshButton|只读刷新|Button|False
+======================================================================
+ui-23  skills-apps-tasks-tasks  title=应用与权限  dialog=False
+invoke_ok=True err=None
+controls_n=16
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  openRunningWindows|运行窗口|Button|True
+  appCatalogRefreshButton|刷新登记与授权|Button|False
+  appRegisterPreviewButton|预览登记并授权|Button|False
+  appDisablePreviewButton|预览停用并撤权|Button|False
+  appEnablePreviewButton|预览重新启用授权|Button|False
+  appLaunchPrepareButton|生成启动前预览（写入临时任务）|Button|False
+  appLaunchPreviewStatus|当前模式未连接启动预览服务；没有创建任务或读取权限历史。|Text|True
+  appLaunchHistoryRefreshButton|只读刷新|Button|False
+======================================================================
+page-17/ui-25  personal-knowledge-index  title=私人资料  dialog=False
+invoke_ok=True err=None
+  follow knowledgeIndexTab found=False invoked=False note=None err=None
+  follow personalKnowledgeIndexTab found=False invoked=False note=None err=None
+  follow indexTab found=False invoked=False note=None err=None
+controls_n=23
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  knowledgeModeTabs||Tab|True
+  flashNotesTab|闪记|TabItem|True
+  textIndexTab|本地资料索引|TabItem|True
+  refreshKnowledgeNotes|刷新|Button|True
+  knowledgeSearchInput||Edit|True
+  searchKnowledge|搜索|Button|True
+  newKnowledgeNote|新建闪记|Button|True
+  clearKnowledgeNotes|清空本次|Button|False
+  knowledgeTitleInput||Edit|True
+  knowledgeTagsInput||Edit|True
+  knowledgeSourceInput||Edit|True
+  knowledgeBodyInput||Edit|True
+  previewSaveKnowledge|预览并保存|Button|False
+  deleteKnowledgeNote|删除所选|Button|False
+  verifyKnowledgeResult|只读复核|Button|False
+======================================================================
+ui-26  personal-skill-editor  title=个人技能  dialog=False
+invoke_ok=True err=None
+  follow openPersonalSkillEditor found=False invoked=False note=None err=None
+  follow personalSkillEditorButton found=False invoked=False note=None err=None
+  follow skillEditorButton found=False invoked=False note=None err=None
+controls_n=17
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  refreshPersonalSkills|刷新|Button|False
+  newPersonalSkill|新建技能卡|Button|False
+  personalSkillSearch||Edit|True
+  editPersonalSkill|编辑|Button|False
+  copyPersonalSkill|复制|Button|False
+  togglePersonalSkill|启用|Button|False
+  skillOutputName||Edit|False
+  previewPersonalSkill|查看调用预览|Button|False
+  deletePersonalSkill|删除|Button|False
+======================================================================
+ui-27  personal-skill-invocation-preview  title=个人技能  dialog=False
+invoke_ok=True err=None
+  follow personalSkillInvocationPreview found=False invoked=False note=None err=None
+  follow skillInvocationPreviewButton found=False invoked=False note=None err=None
+controls_n=17
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  refreshPersonalSkills|刷新|Button|False
+  newPersonalSkill|新建技能卡|Button|False
+  personalSkillSearch||Edit|True
+  editPersonalSkill|编辑|Button|False
+  copyPersonalSkill|复制|Button|False
+  togglePersonalSkill|启用|Button|False
+  skillOutputName||Edit|False
+  previewPersonalSkill|查看调用预览|Button|False
+  deletePersonalSkill|删除|Button|False
+======================================================================
+ui-29  automation-rule-editor  title=自动化  dialog=False
+invoke_ok=True err=None
+controls_n=20
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  automationBackToFeatures|全部功能|Button|True
+  automationTab_rules|规则中心|CheckBox|True
+  automationTab_editor|规则编辑|CheckBox|True
+  automationTab_activity|活动|CheckBox|True
+  automationTab_runs|运行历史|CheckBox|True
+  automationTab_plan|触发计划预览|CheckBox|True
+  automationRuleName||Edit|True
+  automationRuleCondition||Edit|True
+  validateAutomationRuleDraft|校验草稿|Button|True
+  cancelAutomationRuleDraft|取消草稿|Button|True
+  saveAutomationRuleDisabled|保存规则（未接入）|Button|False
+  toggleAutomationRuleDisabled|启停（未接入）|Button|False
+======================================================================
+ui-31  automation-rules-activity  title=自动化  dialog=False
+invoke_ok=True err=None
+controls_n=14
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  automationBackToFeatures|全部功能|Button|True
+  automationTab_rules|规则中心|CheckBox|True
+  automationTab_editor|规则编辑|CheckBox|True
+  automationTab_activity|活动|CheckBox|True
+  automationTab_runs|运行历史|CheckBox|True
+  automationTab_plan|触发计划预览|CheckBox|True
+======================================================================
+ui-32  automation-rules-runs  title=自动化  dialog=False
+invoke_ok=True err=None
+controls_n=14
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  automationBackToFeatures|全部功能|Button|True
+  automationTab_rules|规则中心|CheckBox|True
+  automationTab_editor|规则编辑|CheckBox|True
+  automationTab_activity|活动|CheckBox|True
+  automationTab_runs|运行历史|CheckBox|True
+  automationTab_plan|触发计划预览|CheckBox|True
+======================================================================
+ui-33  automation-workspace-plan  title=自动化  dialog=False
+invoke_ok=True err=None
+controls_n=15
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  automationBackToFeatures|全部功能|Button|True
+  automationTab_rules|规则中心|CheckBox|True
+  automationTab_editor|规则编辑|CheckBox|True
+  automationTab_activity|活动|CheckBox|True
+  automationTab_runs|运行历史|CheckBox|True
+  automationTab_plan|触发计划预览|CheckBox|True
+  automationPlanDisabled|生成触发计划（未接入）|Button|False
+======================================================================
+page-21/ui-35  workflow-approval-preview  title=工作流  dialog=False
+invoke_ok=True err=None
+controls_n=13
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  workflowBackToFeatures|全部功能|Button|True
+  workflowTab_workflows|配置列表|Button|True
+  workflowTab_editor|编辑配置|Button|True
+  workflowTab_preview|保存预览|Button|True
+  showWorkflowDraftPreview|预览并保存当前草稿|Button|False
+======================================================================
+ui-36  workflow-editor  title=工作流  dialog=False
+invoke_ok=True err=None
+controls_n=18
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  workflowBackToFeatures|全部功能|Button|True
+  workflowTab_workflows|配置列表|Button|True
+  workflowTab_editor|编辑配置|Button|True
+  workflowTab_preview|保存预览|Button|True
+  workflowDraftName||Edit|False
+  workflowDraftDescription||Edit|False
+  addWorkflowDraftStep|添加步骤|Button|False
+  validateWorkflowDraft|使用 V1 校验|Button|False
+  openWorkflowDraftPreview|预览并保存|Button|False
+  cancelWorkflowDraft|取消草稿|Button|True
+======================================================================
+page-23/ui-38  insights  title=协调与洞察  dialog=False
+invoke_ok=True err=None
+controls_n=17
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  coordinationRefresh|刷新本地状态|Button|False
+  coordinationBackToFeatures|全部功能|Button|True
+  coordinationTab_tasks|待处理事项|CheckBox|True
+  coordinationTab_queue|协调队列|CheckBox|True
+  coordinationTab_task-history|任务历史|CheckBox|True
+  coordinationTab_insights|本地洞察|CheckBox|True
+  coordinationTab_proactive|主动协调|CheckBox|True
+  coordinationTab_scenarios|情境卡|CheckBox|True
+  coordinationTab_scenario-editor|编辑情境卡|CheckBox|True
+======================================================================
+page-24/ui-39  proactive-coordination  title=协调与洞察  dialog=False
+invoke_ok=True err=None
+controls_n=21
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  coordinationRefresh|刷新本地状态|Button|False
+  coordinationBackToFeatures|全部功能|Button|True
+  coordinationTab_tasks|待处理事项|CheckBox|True
+  coordinationTab_queue|协调队列|CheckBox|True
+  coordinationTab_task-history|任务历史|CheckBox|True
+  coordinationTab_insights|本地洞察|CheckBox|True
+  coordinationTab_proactive|主动协调|CheckBox|True
+  coordinationTab_scenarios|情境卡|CheckBox|True
+  coordinationTab_scenario-editor|编辑情境卡|CheckBox|True
+  coordinationPaused|暂停建议更新|CheckBox|False
+  coordinationDoNotDisturb|免打扰|CheckBox|False
+  workflowAttentionSubscription|关注工作流|CheckBox|False
+  automationAttentionSubscription|关注自动化|CheckBox|False
+======================================================================
+page-25/ui-40  scenario-editor  title=协调与洞察  dialog=False
+invoke_ok=True err=None
+controls_n=24
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  coordinationRefresh|刷新本地状态|Button|False
+  coordinationBackToFeatures|全部功能|Button|True
+  coordinationTab_tasks|待处理事项|CheckBox|True
+  coordinationTab_queue|协调队列|CheckBox|True
+  coordinationTab_task-history|任务历史|CheckBox|True
+  coordinationTab_insights|本地洞察|CheckBox|True
+  coordinationTab_proactive|主动协调|CheckBox|True
+  coordinationTab_scenarios|情境卡|CheckBox|True
+  coordinationTab_scenario-editor|编辑情境卡|CheckBox|True
+  scenarioDraftName||Edit|True
+  scenarioDraftDescription||Edit|True
+  addScenarioTarget|添加入口|Button|False
+  removeScenarioCondition_0|移除条件|Button|False
+  addScenarioCondition|添加固定条件|Button|False
+  cancelScenarioDraft|取消草稿|Button|True
+  saveScenarioCard|保存情境卡|Button|False
+======================================================================
+ui-41  scenarios  title=协调与洞察  dialog=False
+invoke_ok=True err=None
+controls_n=19
+  nav_home|工作台|Button|True
+  nav_workspace|工作空间|Button|True
+  nav_files|文件|Button|True
+  nav_automation|自动化|Button|True
+  nav_personal-skills|资料与技能|Button|True
+  nav_all|全部工具|Button|True
+  nav_settings|设置与状态|Button|True
+  topSearchButton||Button|True
+  coordinationRefresh|刷新本地状态|Button|False
+  coordinationBackToFeatures|全部功能|Button|True
+  coordinationTab_tasks|待处理事项|CheckBox|True
+  coordinationTab_queue|协调队列|CheckBox|True
+  coordinationTab_task-history|任务历史|CheckBox|True
+  coordinationTab_insights|本地洞察|CheckBox|True
+  coordinationTab_proactive|主动协调|CheckBox|True
+  coordinationTab_scenarios|情境卡|CheckBox|True
+  coordinationTab_scenario-editor|编辑情境卡|CheckBox|True
+  newScenarioCard|新建情境卡|Button|True
+  ZDButton_QMLTYPE_14|刷新目录|Button|False
