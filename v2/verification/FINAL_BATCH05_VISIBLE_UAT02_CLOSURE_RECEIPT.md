@@ -17,8 +17,8 @@
 
 在归档提交之后回填。若另有仅含本 RECEIPT 的 docs 提交，以 `git log -1` 为准，其 parent 指向归档提交。
 
-- 归档 Commit：PENDING
-- 归档 Tree：PENDING
+- 归档 Commit：809c455beb18ace173b0717a12a5dbcffcfaacae
+- 归档 Tree：0065b1e104fc189194c791cbc498f6dcf0afd5e5
 - 归档 Parent：`57e099b9a400e0934f3d4957d485c56f5e030d6a`
 
 ## 声明
