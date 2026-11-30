@@ -201,19 +201,27 @@ EE01（FINALIZE 离屏，非本轮原生 PASS）：gui_closure04 RED 17P/4F → 
 
 ---
 
-## 6. 本轮复验报告归档（待本地 git 填写完整哈希）
+## 6. 本轮复验报告归档
 
-产品锚点仍为第 1 节 FINALIZE Commit / Tree / Parent，不得与本轮报告归档提交混淆。
+产品锚点仍为第 1 节 FINALIZE Commit `89f7ab4bd10a17157bb8c6d763dfe83121967b17` / Tree `970ff0fb358092a8b6ba60e6fe623d7a267e4bfc` / Parent `82c8d8ef5f968842b401110cb316c5815d1c0482`，不得与本轮报告归档提交混淆。本轮未改产品源码。
+
+为避免把文件自身 SHA-256 写入正文造成循环，**报告 SHA-256 以同目录 `SHA256SUMS.txt` 首行及向总控汇报为准**（回执提交后重算）。
 
 - 报告文件：`FINAL_BATCH05_FIX02_FINALIZE_NATIVE_REPORT.md`
-- 报告 SHA-256：（打包后回填）
-- 归档 Commit / Tree / Parent：（本地 git 后回填）
-- 完整交付 zip：`/workspace/FINAL_BATCH05_FIX02_FINALIZE_NATIVE.zip`（含正式报告 + 全部图片/日志/测量，**不含脚本**）。此哈希不得与已归档官方 pack zip（上轮 NATIVE-VERIFY pack SHA-256 `ed99214e4d4cf561312a8890a96e3ef70c77be1fc7e0fd0055893bcbd4afacaa`）混用。
+  - 工作树：`v2/construction/FINAL_BATCH05_FIX02_FINALIZE_NATIVE_REPORT.md`
+  - 工作树证据副本：`v2/verification/FINAL_BATCH05_FIX02_FINALIZE_NATIVE/`
+- 归档内容提交（含未回填占位的初版报告与全部图片/测量/日志）：
+  - Commit：`3f2b898594bb08ad4102b935b83be6fd342ec7a2`
+  - Tree：`65b5758e2e3c63ddd6e0fc3286fb4c7552c83093`
+  - Parent：`89f7ab4bd10a17157bb8c6d763dfe83121967b17`（即 FINALIZE 产品提交，证明本轮只追加文档/证据）
+  - 说明：`docs: archive final-batch05 FIX02 FINALIZE native retest`
+- 回执提交：在上述内容提交之后，仅更新本第 6 节与 `SHA256SUMS.txt`；其 Commit / Tree / Parent 见该提交本身及向总控汇报，不在此预先填写未产生的哈希。
+- 完整交付 zip：`/workspace/FINAL_BATCH05_FIX02_FINALIZE_NATIVE.zip`（含正式报告 + 全部图片/日志/测量，**不含脚本**）。仓库 `.gitignore` 忽略 `*.zip`，故 zip 只放在盒、agent-tools 与 handoff，不入库。此哈希不得与已归档官方 pack zip（上轮 NATIVE-VERIFY pack SHA-256 `ed99214e4d4cf561312a8890a96e3ef70c77be1fc7e0fd0055893bcbd4afacaa`）混用。
 - 副本目录：
-  - 盒 `/workspace/final-batch05-fix02-finalize-native/`
-  - `C:\Users\16084\agent-tools\batch05-fix02-finalize-native\`
+  - 盒 `/workspace/final-batch05-fix02-finalize-native/`（含 `pack/` 解包）
+  - `C:\Users\16084\agent-tools\batch05-fix02-finalize-native\`（含 `pack/` 与 zip）
   - `D:\codex\handoff\final-batch05-fix02-finalize-native\`
-- 工作树在归档提交后应仅保留既有未跟踪 `v2/tools/evidence/ee01-*.json`（不删除、不提交）。分支未推送。
+- 工作树在归档提交后仅保留既有未跟踪 `v2/tools/evidence/ee01-*.json`（不删除、不提交）。分支 `v2-final-batch05` 仅本地、未推送。
 
 ---
 
