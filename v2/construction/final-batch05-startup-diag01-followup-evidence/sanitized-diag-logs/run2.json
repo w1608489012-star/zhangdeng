@@ -1,0 +1,691 @@
+{
+  "run_id": 2,
+  "started_local": "2026-11-30 09:40:07",
+  "python": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "wrapper": "C:\\Users\\16084\\agent-tools\\batch05-followup\\instrumented_main.py",
+  "cwd": "D:\\codex\\zhangdeng-final-batch03",
+  "app_entry": "v2/app/main.py --dev-isolated-db --dev-window-size 900x650",
+  "localappdata": "C:\\Users\\16084\\agent-tools\\batch05-followup\\runtime-run2-20261130T094007\\localappdata",
+  "temp": "C:\\Users\\16084\\agent-tools\\batch05-followup\\runtime-run2-20261130T094007\\temp",
+  "supervisor_pid": 27124,
+  "supervisor_session": 10,
+  "snapshots": [
+    {
+      "elapsed_s": 0.0,
+      "launcher_code": "STILL_ACTIVE",
+      "child_code": "STILL_ACTIVE",
+      "children": [
+        {
+          "pid": 5180,
+          "ppid": 16976,
+          "name": "python.exe",
+          "threads": 1
+        }
+      ],
+      "windows": []
+    },
+    {
+      "elapsed_s": 1.014,
+      "launcher_code": "STILL_ACTIVE",
+      "child_code": "STILL_ACTIVE",
+      "children": [
+        {
+          "pid": 5180,
+          "ppid": 16976,
+          "name": "python.exe",
+          "threads": 9
+        }
+      ],
+      "windows": [
+        {
+          "hwnd": 3475734,
+          "pid": 5180,
+          "title": "掌灯",
+          "class": "Qt683QWindowIcon",
+          "visible": true,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            914,
+            688
+          ],
+          "width": 914,
+          "height": 688
+        },
+        {
+          "hwnd": 657742,
+          "pid": 5180,
+          "title": "",
+          "class": "Qt683ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            102,
+            102,
+            1254,
+            694
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 461174,
+          "pid": 5180,
+          "title": "MSCTFIME UI",
+          "class": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        },
+        {
+          "hwnd": 461150,
+          "pid": 5180,
+          "title": "Default IME",
+          "class": "IME",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "elapsed_s": 2.143,
+      "launcher_code": "STILL_ACTIVE",
+      "child_code": "STILL_ACTIVE",
+      "children": [
+        {
+          "pid": 5180,
+          "ppid": 16976,
+          "name": "python.exe",
+          "threads": 12
+        }
+      ],
+      "windows": [
+        {
+          "hwnd": 3475734,
+          "pid": 5180,
+          "title": "掌灯",
+          "class": "Qt683QWindowIcon",
+          "visible": true,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            914,
+            688
+          ],
+          "width": 914,
+          "height": 688
+        },
+        {
+          "hwnd": 657742,
+          "pid": 5180,
+          "title": "",
+          "class": "Qt683ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            102,
+            102,
+            1254,
+            694
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 461174,
+          "pid": 5180,
+          "title": "MSCTFIME UI",
+          "class": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        },
+        {
+          "hwnd": 461150,
+          "pid": 5180,
+          "title": "Default IME",
+          "class": "IME",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "elapsed_s": 3.154,
+      "launcher_code": "STILL_ACTIVE",
+      "child_code": "STILL_ACTIVE",
+      "children": [
+        {
+          "pid": 5180,
+          "ppid": 16976,
+          "name": "python.exe",
+          "threads": 12
+        }
+      ],
+      "windows": [
+        {
+          "hwnd": 3475734,
+          "pid": 5180,
+          "title": "掌灯",
+          "class": "Qt683QWindowIcon",
+          "visible": true,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            914,
+            688
+          ],
+          "width": 914,
+          "height": 688
+        },
+        {
+          "hwnd": 657742,
+          "pid": 5180,
+          "title": "",
+          "class": "Qt683ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            102,
+            102,
+            1254,
+            694
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 461174,
+          "pid": 5180,
+          "title": "MSCTFIME UI",
+          "class": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        },
+        {
+          "hwnd": 461150,
+          "pid": 5180,
+          "title": "Default IME",
+          "class": "IME",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "elapsed_s": 4.166,
+      "launcher_code": "STILL_ACTIVE",
+      "child_code": "STILL_ACTIVE",
+      "children": [
+        {
+          "pid": 5180,
+          "ppid": 16976,
+          "name": "python.exe",
+          "threads": 12
+        }
+      ],
+      "windows": [
+        {
+          "hwnd": 3475734,
+          "pid": 5180,
+          "title": "掌灯",
+          "class": "Qt683QWindowIcon",
+          "visible": true,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            914,
+            688
+          ],
+          "width": 914,
+          "height": 688
+        },
+        {
+          "hwnd": 657742,
+          "pid": 5180,
+          "title": "",
+          "class": "Qt683ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            102,
+            102,
+            1254,
+            694
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 461174,
+          "pid": 5180,
+          "title": "MSCTFIME UI",
+          "class": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        },
+        {
+          "hwnd": 461150,
+          "pid": 5180,
+          "title": "Default IME",
+          "class": "IME",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "elapsed_s": 5.177,
+      "launcher_code": "STILL_ACTIVE",
+      "child_code": "STILL_ACTIVE",
+      "children": [
+        {
+          "pid": 5180,
+          "ppid": 16976,
+          "name": "python.exe",
+          "threads": 12
+        }
+      ],
+      "windows": [
+        {
+          "hwnd": 3475734,
+          "pid": 5180,
+          "title": "掌灯",
+          "class": "Qt683QWindowIcon",
+          "visible": true,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            914,
+            688
+          ],
+          "width": 914,
+          "height": 688
+        },
+        {
+          "hwnd": 657742,
+          "pid": 5180,
+          "title": "",
+          "class": "Qt683ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            102,
+            102,
+            1254,
+            694
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 461174,
+          "pid": 5180,
+          "title": "MSCTFIME UI",
+          "class": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        },
+        {
+          "hwnd": 461150,
+          "pid": 5180,
+          "title": "Default IME",
+          "class": "IME",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "elapsed_s": 6.186,
+      "launcher_code": "STILL_ACTIVE",
+      "child_code": "STILL_ACTIVE",
+      "children": [
+        {
+          "pid": 5180,
+          "ppid": 16976,
+          "name": "python.exe",
+          "threads": 14
+        }
+      ],
+      "windows": [
+        {
+          "hwnd": 3475734,
+          "pid": 5180,
+          "title": "掌灯",
+          "class": "Qt683QWindowIcon",
+          "visible": true,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            914,
+            688
+          ],
+          "width": 914,
+          "height": 688
+        },
+        {
+          "hwnd": 657742,
+          "pid": 5180,
+          "title": "",
+          "class": "Qt683ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            102,
+            102,
+            1254,
+            694
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 461174,
+          "pid": 5180,
+          "title": "MSCTFIME UI",
+          "class": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        },
+        {
+          "hwnd": 461150,
+          "pid": 5180,
+          "title": "Default IME",
+          "class": "IME",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        }
+      ]
+    },
+    {
+      "elapsed_s": 7.196,
+      "launcher_code": "STILL_ACTIVE",
+      "child_code": "STILL_ACTIVE",
+      "children": [
+        {
+          "pid": 5180,
+          "ppid": 16976,
+          "name": "python.exe",
+          "threads": 14
+        }
+      ],
+      "windows": [
+        {
+          "hwnd": 3475734,
+          "pid": 5180,
+          "title": "掌灯",
+          "class": "Qt683QWindowIcon",
+          "visible": true,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            914,
+            688
+          ],
+          "width": 914,
+          "height": 688
+        },
+        {
+          "hwnd": 657742,
+          "pid": 5180,
+          "title": "",
+          "class": "Qt683ScreenChangeObserverWindow",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            102,
+            102,
+            1254,
+            694
+          ],
+          "width": 1152,
+          "height": 592
+        },
+        {
+          "hwnd": 461174,
+          "pid": 5180,
+          "title": "MSCTFIME UI",
+          "class": "MSCTFIME UI",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        },
+        {
+          "hwnd": 461150,
+          "pid": 5180,
+          "title": "Default IME",
+          "class": "IME",
+          "visible": false,
+          "iconic": false,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "width": 0,
+          "height": 0
+        }
+      ]
+    }
+  ],
+  "launcher_pid": 16976,
+  "launcher_session": 10,
+  "child_pid": 5180,
+  "child_session": 10,
+  "child_discovered_s": 0.0,
+  "first_visible_elapsed_s": 1.014,
+  "first_visible_window": {
+    "hwnd": 3475734,
+    "pid": 5180,
+    "title": "掌灯",
+    "class": "Qt683QWindowIcon",
+    "visible": true,
+    "iconic": false,
+    "rect": [
+      0,
+      0,
+      914,
+      688
+    ],
+    "width": 914,
+    "height": 688
+  },
+  "screenshot": {
+    "ok": true,
+    "method": "PrintWindow(PW_RENDERFULLCONTENT)",
+    "path": "C:\\Users\\16084\\agent-tools\\batch05-followup\\runtime-run2-20261130T094007\\screenshots\\run2-zhangdeng.bmp",
+    "width": 914,
+    "height": 688,
+    "bytes": 1887926,
+    "sha256": "28df670cb311c2934e3a715fbb759edc84c425812e5a2673c045b4a84855e697"
+  },
+  "stop_reason": "visible-window-settled-normal-close",
+  "temp_before_close": [
+    {
+      "path": "zhangdeng-v2-workspace-core01-gwp_zql1",
+      "is_dir": true
+    },
+    {
+      "path": "zhangdeng-v2-workspace-core01-gwp_zql1\\isolated-test.sqlite3",
+      "is_dir": false,
+      "size": 606208
+    }
+  ],
+  "posted_wm_close_hwnd": 3475734,
+  "posted_wm_close_at": "09:40:15",
+  "wm_close_posted": true,
+  "elapsed_s": 9.615,
+  "launcher_exit_code": 3221225477,
+  "launcher_exit_code_fmt": "3221225477 (0xC0000005)",
+  "child_exit_code": 3221225477,
+  "child_exit_code_fmt": "3221225477 (0xC0000005)",
+  "popen_returncode": 3221225477,
+  "popen_returncode_fmt": "3221225477 (0xC0000005)",
+  "temp_after_close": [],
+  "isolated_temp_released": true,
+  "localappdata_after_close": [
+    {
+      "path": "Microsoft",
+      "is_dir": true
+    },
+    {
+      "path": "Microsoft\\Windows",
+      "is_dir": true
+    },
+    {
+      "path": "Microsoft\\Windows\\Caches",
+      "is_dir": true
+    }
+  ],
+  "stdout_text": "09:40:08.001 wrapper start pid=5180 ppid=16976 exe=D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe\n09:40:08.016 session_id=10\n09:40:08.016 LOCALAPPDATA=C:\\Users\\16084\\agent-tools\\batch05-followup\\runtime-run2-20261130T094007\\localappdata\n09:40:08.016 TEMP=C:\\Users\\16084\\agent-tools\\batch05-followup\\runtime-run2-20261130T094007\\temp QT_QPA_PLATFORM=None\n09:40:08.168 Qt message handler installed\n09:40:08.308 imported app main; calling app_main.main()\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:70 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:70: TypeError: Cannot read property 'enabled' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:365 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:365: TypeError: Cannot read property 'enabled' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462: TypeError: Cannot read property 'resultCount' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451: TypeError: Cannot read property 'catalogNotice' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452: TypeError: Cannot read property 'catalogNotice' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443: TypeError: Cannot read property 'status' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418: TypeError: Cannot read property 'enabled' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419: TypeError: Cannot read property 'query' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420: TypeError: Cannot read property 'enabled' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362: TypeError: Cannot read property 'paletteOpen' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355: TypeError: Cannot read property 'paletteOpen' of null\n09:40:15.171 app_main.main returned 0\n09:40:15.171 wrapper process exiting\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:68 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:68: TypeError: Cannot read property 'enabled' of null\n",
+  "stderr_text": "",
+  "trace_text": "09:40:08.001 wrapper start pid=5180 ppid=16976 exe=D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe\n09:40:08.016 session_id=10\n09:40:08.016 LOCALAPPDATA=C:\\Users\\16084\\agent-tools\\batch05-followup\\runtime-run2-20261130T094007\\localappdata\n09:40:08.016 TEMP=C:\\Users\\16084\\agent-tools\\batch05-followup\\runtime-run2-20261130T094007\\temp QT_QPA_PLATFORM=None\n09:40:08.168 Qt message handler installed\n09:40:08.308 imported app main; calling app_main.main()\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:70 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:70: TypeError: Cannot read property 'enabled' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:365 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:365: TypeError: Cannot read property 'enabled' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462: TypeError: Cannot read property 'resultCount' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451: TypeError: Cannot read property 'catalogNotice' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452: TypeError: Cannot read property 'catalogNotice' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443: TypeError: Cannot read property 'status' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418: TypeError: Cannot read property 'enabled' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419: TypeError: Cannot read property 'query' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420: TypeError: Cannot read property 'enabled' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362: TypeError: Cannot read property 'paletteOpen' of null\n09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355: TypeError: Cannot read property 'paletteOpen' of null\n09:40:15.171 app_main.main returned 0\n09:40:15.171 wrapper process exiting\n",
+  "homepage_qml_68_typeerror_seen": true,
+  "qml_error_lines": [
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:70 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:70: TypeError: Cannot read property 'enabled' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:365 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:365: TypeError: Cannot read property 'enabled' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462: TypeError: Cannot read property 'resultCount' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451: TypeError: Cannot read property 'catalogNotice' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452: TypeError: Cannot read property 'catalogNotice' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443: TypeError: Cannot read property 'status' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418: TypeError: Cannot read property 'enabled' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419: TypeError: Cannot read property 'query' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420: TypeError: Cannot read property 'enabled' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362: TypeError: Cannot read property 'paletteOpen' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355: TypeError: Cannot read property 'paletteOpen' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:68 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:68: TypeError: Cannot read property 'enabled' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:70 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:70: TypeError: Cannot read property 'enabled' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:365 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:365: TypeError: Cannot read property 'enabled' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462: TypeError: Cannot read property 'resultCount' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451: TypeError: Cannot read property 'catalogNotice' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452: TypeError: Cannot read property 'catalogNotice' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443: TypeError: Cannot read property 'status' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418: TypeError: Cannot read property 'enabled' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419: TypeError: Cannot read property 'query' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420: TypeError: Cannot read property 'enabled' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362: TypeError: Cannot read property 'paletteOpen' of null",
+    "09:40:15.171 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355: TypeError: Cannot read property 'paletteOpen' of null"
+  ]
+}
