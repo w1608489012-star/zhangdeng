@@ -1,0 +1,190 @@
+{
+  "at": "2026-11-30 16:25:41",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "files": [
+    {
+      "rel": "N-01/n01-home-light.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\base\\00-home-light.png",
+      "exists": true,
+      "bytes": 144366,
+      "sha256": "b9399eb8979086cec4a878773fd5ca41eeea6fdf9fd461f0d8065b3717995d34",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\N-01\\n01-home-light.png"
+    },
+    {
+      "rel": "N-01/n01-home-dark-icons.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\visual\\n01-home-dark-icons.png",
+      "exists": true,
+      "bytes": 146172,
+      "sha256": "b1169ead70af9b5110399f3766f9eb15430d4b0058cc164f0eb3344f8650dcb0",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\N-01\\n01-home-dark-icons.png"
+    },
+    {
+      "rel": "N-01/n01-settings-light-icons.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\visual\\n01-settings-light-icons.png",
+      "exists": true,
+      "bytes": 201562,
+      "sha256": "3cc3d23add18c5bd5cae73f2868db628f2c0198db1cf642e03ab130af2d935f3",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\N-01\\n01-settings-light-icons.png"
+    },
+    {
+      "rel": "N-01/n01-settings-dark-icons.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\visual\\n01-settings-dark-icons.png",
+      "exists": true,
+      "bytes": 202690,
+      "sha256": "824d2379a7a6f694a39e931bdd4b2e7b565b9f7d3f9bc1a5eb4a849b6c592081",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\N-01\\n01-settings-dark-icons.png"
+    },
+    {
+      "rel": "N-04/n04-settings-dark.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\visual\\n04-settings-dark.png",
+      "exists": true,
+      "bytes": 202703,
+      "sha256": "092b7eb4648294d1a1acd827a5a3885bff8603c132ac0a4d64114e05aa4b8941",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\N-04\\n04-settings-dark.png"
+    },
+    {
+      "rel": "N-04/n04-restore-dark-starry-titlebar.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\visual\\n04-restore-dark-starry-titlebar-2.png",
+      "exists": true,
+      "bytes": 197060,
+      "sha256": "0fd3acbad006832808708781b91b6391bf992bf20bd68841886a7d722b01cf89",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\N-04\\n04-restore-dark-starry-titlebar.png"
+    },
+    {
+      "rel": "N-05/n05-home-pockets.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\base\\00-home-light.png",
+      "exists": true,
+      "bytes": 144366,
+      "sha256": "b9399eb8979086cec4a878773fd5ca41eeea6fdf9fd461f0d8065b3717995d34",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\N-05\\n05-home-pockets.png"
+    },
+    {
+      "rel": "N-05/n05-workspace-page.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\visual\\n05-workspace-page.png",
+      "exists": true,
+      "bytes": 119811,
+      "sha256": "407de61563278f2ddcd719ac314f11ee80bcfeef4211f106a8a6a17bf07003dc",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\N-05\\n05-workspace-page.png"
+    },
+    {
+      "rel": "N-05/n05-workspace-scrolled.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\visual\\n05-workspace-scrolled.png",
+      "exists": true,
+      "bytes": 147333,
+      "sha256": "dfd3d92024f3f749deafbeec4c1be2f7feabaf844ee1934a693d80b8507afd74",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\N-05\\n05-workspace-scrolled.png"
+    },
+    {
+      "rel": "N-06/n06-light-standard.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\visual\\n06-light-standard.png",
+      "exists": true,
+      "bytes": 201562,
+      "sha256": "3cc3d23add18c5bd5cae73f2868db628f2c0198db1cf642e03ab130af2d935f3",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\N-06\\n06-light-standard.png"
+    },
+    {
+      "rel": "N-06/n06-dark-compact.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\visual\\n06-dark-compact.png",
+      "exists": true,
+      "bytes": 223473,
+      "sha256": "84a877403f66350718fe69de98842a476a550447c21179e5f9f94481a1e3dd1d",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\N-06\\n06-dark-compact.png"
+    },
+    {
+      "rel": "N-06/n06-dark-standard.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\visual\\n06-dark-standard.png",
+      "exists": true,
+      "bytes": 202670,
+      "sha256": "f1cb619048da693109f2d55164a1dad99a1324a3bea3519e866fd4d6d4cee757",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\N-06\\n06-dark-standard.png"
+    },
+    {
+      "rel": "D-04/d04-automation-unconnected.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\pages\\nolab-automation.png",
+      "exists": true,
+      "bytes": 124869,
+      "sha256": "00b3435afbdf4490be6964927c922aeb38b2e82fedc8757d5d3f907ad9007e45",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\D-04\\d04-automation-unconnected.png"
+    },
+    {
+      "rel": "D-05/d05-confirmation-dialog.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\knowledge\\d05-confirmation-dialog.png",
+      "exists": true,
+      "bytes": 93472,
+      "sha256": "0f07494a34a66602798acf6e955101f6d928c200a6465b7355002519b1807e90",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\D-05\\d05-confirmation-dialog.png"
+    },
+    {
+      "rel": "D-05/d01-unsaved-nav-guard.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\knowledge\\d01-unsaved-nav-guard.png",
+      "exists": true,
+      "bytes": 142908,
+      "sha256": "c7936d854fb3c2797a4b1cdff60d3f0c7f476f891b1354e3da8fda16b33f3b7c",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\D-05\\d01-unsaved-nav-guard.png"
+    },
+    {
+      "rel": "D-05/d01-close-guard-still-open.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\knowledge\\d01-close-guard-still-open.png",
+      "exists": true,
+      "bytes": 144018,
+      "sha256": "aef9a7b8af55d8304d2d15535f488a2a0cd716b84466d3572724b4935adb91ed",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\D-05\\d01-close-guard-still-open.png"
+    },
+    {
+      "rel": "D-09/d09-trends-lab.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\device\\d09-trends-lab.png",
+      "exists": true,
+      "bytes": 143422,
+      "sha256": "2e2580c7434217f702301bff8db53ad3e3c9500010e3e17b697ff11ee67a48d2",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\D-09\\d09-trends-lab.png"
+    },
+    {
+      "rel": "D-10/d10-selfcheck-after.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\device\\d10-selfcheck-after.png",
+      "exists": true,
+      "bytes": 187480,
+      "sha256": "f4a5b6096ee05420b7276da03ab262ac684c5d2e71a34a74636b13935ebe1bd1",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\D-10\\d10-selfcheck-after.png"
+    },
+    {
+      "rel": "D-11/d11-live-connected.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\device\\d11-live-connected.png",
+      "exists": true,
+      "bytes": 135073,
+      "sha256": "94cdf8c432f9e4cf7a8575989d8a38e19082afb34d5cfc45ef49d8045b538c65",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\D-11\\d11-live-connected.png"
+    },
+    {
+      "rel": "D-06/nolab-device.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\pages\\nolab-device.png",
+      "exists": true,
+      "bytes": 123449,
+      "sha256": "4311548e78f65640803ec1b94e71227125c498026a865e687adcd5599b16ed58",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\D-06\\nolab-device.png"
+    },
+    {
+      "rel": "D-06/nolab-workflow.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\pages\\nolab-workflow.png",
+      "exists": true,
+      "bytes": 119178,
+      "sha256": "955e71388a125468e12333b413bfa1f2571c2d2283446b1d375b8dd548137055",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\D-06\\nolab-workflow.png"
+    },
+    {
+      "rel": "D-12/d12-list-after-refresh-2.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\window\\d12-list-after-refresh-2.png",
+      "exists": true,
+      "bytes": 171998,
+      "sha256": "a3b9686e489f8eca1f9e2c7882466f73ba8744036f6151ce80bda678aab47e77",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\D-12\\d12-list-after-refresh-2.png"
+    },
+    {
+      "rel": "D-07/d07-command-palette-open.png",
+      "src": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\evidence\\base\\d07-command-palette-open.png",
+      "exists": true,
+      "bytes": 80567,
+      "sha256": "68591c0ff6f051b73480fd9fe9e1ca8605ae4af38d48d99c455e6a07137555e7",
+      "pack_path": "C:\\Users\\16084\\agent-tools\\batch05-fix02-native-verify\\pack\\D-07\\d07-command-palette-open.png"
+    }
+  ]
+}
