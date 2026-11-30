@@ -1,0 +1,815 @@
+{
+  "at": "2026-11-30 13:45:12",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "purpose": "VISIBLE-UAT02-FINAL-CHECK device",
+  "group": "device",
+  "lab_flag": "--dev-device-lab",
+  "argv": [
+    "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+    "-u",
+    "-B",
+    "v2\\app\\main.py",
+    "--dev-isolated-db",
+    "--dev-window-size",
+    "900x650",
+    "--dev-device-lab"
+  ],
+  "hwnd": 3344726,
+  "isolation": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-final-check\\runtime-device-20261130T134455",
+  "window_rect": [
+    0,
+    0,
+    1143,
+    860
+  ],
+  "result": {
+    "item": "ui-16",
+    "steps": [
+      {
+        "stable_id": "health-records",
+        "open_catalog": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.nav_all",
+            "name": "全部工具",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              435,
+              225,
+              485
+            ]
+          },
+          "title": "全部工具",
+          "method": "uia_invoke",
+          "suffix": "nav_all"
+        },
+        "catalog_invoke": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_22.featureAction_health-records",
+            "name": "打开页面",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              956,
+              2582,
+              1066,
+              2632
+            ]
+          },
+          "title": "设备",
+          "method": "uia_invoke",
+          "suffix": "featureAction_health-records"
+        },
+        "title": {
+          "ok": true,
+          "suffix": "deviceObservationTitle",
+          "text": "FINAL-CHECK-SYNTHETIC-OBS",
+          "method": "real_keyboard+sendinput",
+          "click": {
+            "ok": true,
+            "control": {
+              "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceObservationTitle",
+              "name": "",
+              "control_type": "Edit",
+              "enabled": true,
+              "rect": [
+                301,
+                570,
+                1078,
+                620
+              ]
+            },
+            "title": "设备",
+            "method": "real_mouse_sendinput",
+            "suffix": "deviceObservationTitle",
+            "coords": [
+              689,
+              595
+            ]
+          },
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceObservationTitle",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              301,
+              570,
+              1078,
+              620
+            ]
+          }
+        },
+        "tab": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.deviceSectionTabs.deviceHealthTab",
+            "name": "故障与健康记录",
+            "control_type": "TabItem",
+            "enabled": true,
+            "rect": [
+              691,
+              135,
+              898,
+              195
+            ]
+          },
+          "title": "设备",
+          "method": "real_mouse_sendinput",
+          "suffix": "deviceHealthTab",
+          "coords": [
+            794,
+            165
+          ]
+        },
+        "shot_panel": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-final-check\\evidence\\device\\01-health-panel.png",
+          "bytes": 120530,
+          "sha256": "38109b9d6d719c16f305977aa15a5f7869e6feaf83fab3ad0237ba8060b5a507",
+          "name": "01-health-panel",
+          "group": "device",
+          "title": "设备",
+          "at": "2026-11-30 13:45:20",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        },
+        "details": {
+          "ok": true,
+          "suffix": "deviceObservationDetails",
+          "text": "FINAL-CHECK test observation only, isolated lab, not a real diagnosis",
+          "method": "real_keyboard+sendinput",
+          "click": {
+            "ok": true,
+            "control": {
+              "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceObservationDetails",
+              "name": "",
+              "control_type": "Edit",
+              "enabled": true,
+              "rect": [
+                301,
+                635,
+                1078,
+                740
+              ]
+            },
+            "title": "设备",
+            "method": "real_mouse_sendinput",
+            "suffix": "deviceObservationDetails",
+            "coords": [
+              689,
+              687
+            ]
+          },
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceObservationDetails",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              301,
+              635,
+              1078,
+              740
+            ]
+          }
+        },
+        "note": {
+          "ok": true,
+          "suffix": "deviceObservationNote",
+          "text": "synthetic test record for ui-16 confirm dialog, do not treat as diagnosis",
+          "method": "real_keyboard+sendinput",
+          "click": {
+            "ok": true,
+            "control": {
+              "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceObservationNote",
+              "name": "",
+              "control_type": "Edit",
+              "enabled": true,
+              "rect": [
+                301,
+                755,
+                1078,
+                842
+              ]
+            },
+            "title": "设备",
+            "method": "real_mouse_sendinput",
+            "suffix": "deviceObservationNote",
+            "coords": [
+              689,
+              798
+            ]
+          },
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceObservationNote",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              301,
+              755,
+              1078,
+              842
+            ]
+          }
+        },
+        "shot_filled": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-final-check\\evidence\\device\\02-observation-filled.png",
+          "bytes": 133160,
+          "sha256": "a31874cd986a7e24fdd70666de4c9f7f3dcc8007149ec13085cc31021ae89a3a",
+          "name": "02-observation-filled",
+          "group": "device",
+          "title": "设备",
+          "at": "2026-11-30 13:45:37",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        },
+        "save": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceObservationSaveButton",
+            "name": "保存观察记录",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              301,
+              615,
+              451,
+              665
+            ]
+          },
+          "title": "设备",
+          "method": "real_mouse_sendinput",
+          "suffix": "deviceObservationSaveButton",
+          "coords": [
+            376,
+            640
+          ]
+        },
+        "shot_after_save": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-final-check\\evidence\\device\\03-after-save.png",
+          "bytes": 111993,
+          "sha256": "7a30b552d6897c5acfbae0f0c9e9d5bf6f18e48d9aad83fa6a0b06ad4edae486",
+          "name": "03-after-save",
+          "group": "device",
+          "title": "设备",
+          "at": "2026-11-30 13:45:41",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        },
+        "save_status": {
+          "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceObservationSaveStatus",
+          "name": "人工观察与笔记已写入并核验；记录状态为待观察，不代表确诊。",
+          "control_type": "Text",
+          "enabled": true,
+          "rect": [
+            457,
+            632,
+            1078,
+            648
+          ]
+        },
+        "cases": [
+          "deviceHealthCase_76944a090439586551255e0c612bf4fa"
+        ],
+        "open_case": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceHealthCase_76944a090439586551255e0c612bf4fa",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              301,
+              807,
+              1078,
+              884
+            ]
+          },
+          "title": "设备",
+          "method": "real_mouse_sendinput",
+          "suffix": "deviceHealthCase_76944a090439586551255e0c612bf4fa",
+          "coords": [
+            689,
+            845
+          ]
+        },
+        "shot_case": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-final-check\\evidence\\device\\04-case-detail.png",
+          "bytes": 111993,
+          "sha256": "7a30b552d6897c5acfbae0f0c9e9d5bf6f18e48d9aad83fa6a0b06ad4edae486",
+          "name": "04-case-detail",
+          "group": "device",
+          "title": "设备",
+          "at": "2026-11-30 13:45:44",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        },
+        "note_kind_click": {
+          "ok": false,
+          "error": "target not visibly clickable at official window size",
+          "suffix": "deviceHealthNoteKind",
+          "coords": [
+            689,
+            1402
+          ],
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceHealthNoteKind",
+            "name": "继续观察",
+            "control_type": "ComboBox",
+            "enabled": true,
+            "rect": [
+              326,
+              1377,
+              1053,
+              1427
+            ]
+          },
+          "method": "real_mouse_sendinput"
+        },
+        "note_kind_after": {
+          "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceHealthNoteKind",
+          "name": "继续观察",
+          "control_type": "ComboBox",
+          "enabled": true,
+          "rect": [
+            326,
+            822,
+            1053,
+            872
+          ]
+        },
+        "continue_note": {
+          "ok": true,
+          "suffix": "deviceHealthContinueNoteText",
+          "text": "FINAL-CHECK synthetic pending question only, not a real diagnosis",
+          "method": "real_keyboard+sendinput",
+          "click": {
+            "ok": false,
+            "error": "target not visibly clickable at official window size",
+            "suffix": "deviceHealthContinueNoteText",
+            "coords": [
+              689,
+              932
+            ],
+            "window_rect": [
+              0,
+              0,
+              1143,
+              860
+            ],
+            "control": {
+              "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceHealthContinueNoteText",
+              "name": "",
+              "control_type": "Edit",
+              "enabled": true,
+              "rect": [
+                326,
+                887,
+                1053,
+                977
+              ]
+            },
+            "method": "real_mouse_sendinput"
+          },
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceHealthContinueNoteText",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              326,
+              887,
+              1053,
+              977
+            ]
+          }
+        },
+        "shot_question_note": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-final-check\\evidence\\device\\04b-question-note-filled.png",
+          "bytes": 166013,
+          "sha256": "8dab7b3df1f1ec6f59011fda43c31a1c0d3a3196eaf51362e47dc3eb9d37dd2c",
+          "name": "04b-question-note-filled",
+          "group": "device",
+          "title": "设备",
+          "at": "2026-11-30 13:45:51",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        },
+        "save_question_note": {
+          "ok": false,
+          "error": "target not visibly clickable at official window size",
+          "suffix": "deviceHealthContinueNoteSaveButton",
+          "coords": [
+            382,
+            1048
+          ],
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceHealthContinueNoteSaveButton",
+            "name": "添加记录",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              326,
+              1023,
+              438,
+              1073
+            ]
+          },
+          "method": "real_mouse_sendinput"
+        },
+        "save_question_note_uia": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceHealthContinueNoteSaveButton",
+            "name": "添加记录",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              326,
+              1023,
+              438,
+              1073
+            ]
+          },
+          "title": "设备",
+          "method": "uia_invoke",
+          "suffix": "deviceHealthContinueNoteSaveButton"
+        },
+        "shot_after_question_note": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-final-check\\evidence\\device\\04c-after-question-note.png",
+          "bytes": 110050,
+          "sha256": "d21f92e78510af6b534fd4f5d3ae71f67b043db0ddd28921e7fd6fe79ea90238",
+          "name": "04c-after-question-note",
+          "group": "device",
+          "title": "设备",
+          "at": "2026-11-30 13:45:54",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        },
+        "question_buttons": [],
+        "dialog_seen": false,
+        "shot_no_dialog": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-final-check\\evidence\\device\\05-no-confirm-dialog.png",
+          "bytes": 110050,
+          "sha256": "d21f92e78510af6b534fd4f5d3ae71f67b043db0ddd28921e7fd6fe79ea90238",
+          "name": "05-no-confirm-dialog",
+          "group": "device",
+          "title": "设备",
+          "at": "2026-11-30 13:45:54",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        }
+      }
+    ],
+    "start": {
+      "rect": [
+        0,
+        0,
+        1143,
+        860
+      ],
+      "width": 1143,
+      "height": 860,
+      "ok": true,
+      "method": "static_screenshot",
+      "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-final-check\\evidence\\device\\00-session-start.png",
+      "bytes": 150920,
+      "sha256": "9c7089a49d12b1d456b6c87fb9cc37a657c9aeb96d030d7b809cda882ed8fa7a",
+      "name": "00-session-start",
+      "group": "device",
+      "title": "工作台",
+      "at": "2026-11-30 13:45:12",
+      "window_rect": [
+        0,
+        0,
+        1143,
+        860
+      ]
+    },
+    "item_notes": {
+      "ui-16": {
+        "ok_view": false,
+        "claim": "合成观察保存后仍未出现确认对话框",
+        "cases": [
+          "deviceHealthCase_76944a090439586551255e0c612bf4fa"
+        ],
+        "cancelled": false
+      }
+    },
+    "end": {
+      "rect": [
+        0,
+        0,
+        1143,
+        860
+      ],
+      "width": 1143,
+      "height": 860,
+      "ok": true,
+      "method": "static_screenshot",
+      "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-final-check\\evidence\\device\\99-session-end.png",
+      "bytes": 110050,
+      "sha256": "d21f92e78510af6b534fd4f5d3ae71f67b043db0ddd28921e7fd6fe79ea90238",
+      "name": "99-session-end",
+      "group": "device",
+      "title": "设备",
+      "at": "2026-11-30 13:45:55",
+      "window_rect": [
+        0,
+        0,
+        1143,
+        860
+      ]
+    }
+  },
+  "close": {
+    "at": "2026-11-30 13:45:55",
+    "hwnd": 3344726,
+    "wm_close": true,
+    "timezone": "Asia/Shanghai (UTC+8)",
+    "child": {
+      "pid": 23536,
+      "handle": 1548,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "launcher": {
+      "pid": 17404,
+      "handle": 1548,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "temp_files": [],
+    "temp_released": true,
+    "logs": {
+      "stderr_errors": [
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:399: TypeError: Cannot read property 'cutoffUtc' of undefined",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x17ec804af10) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x17ec802a7e0) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:130:25: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:93:25: Unable to assign [undefined] to bool",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:101:21: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x17ec20f09a0) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x17eb2c7afc0) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462: TypeError: Cannot read property 'resultCount' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451: TypeError: Cannot read property 'catalogNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452: TypeError: Cannot read property 'catalogNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443: TypeError: Cannot read property 'status' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419: TypeError: Cannot read property 'query' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1252: TypeError: Cannot read property 'currentPage' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1226: TypeError: Cannot read property 'currentPage' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1227: TypeError: Cannot read property 'modeLabel' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1215: TypeError: Cannot read property 'currentPage' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1216: TypeError: Cannot read property 'modeLabel' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1217: TypeError: Cannot read property 'sidebarModeNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:415: TypeError: Cannot read property 'deviceHealthDetail' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:388: TypeError: Cannot read property 'deviceHealthDetail' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:369: TypeError: Cannot read property 'deviceHistoryEnabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:330: TypeError: Cannot read property 'deviceHealthDetail' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:322: TypeError: Cannot read property 'deviceHealthDetail' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:272: TypeError: Cannot read property 'deviceHealthDetail' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:258: TypeError: Cannot read property 'deviceHealthDetail' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:241: TypeError: Cannot read property 'deviceHealthDetail' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:226: TypeError: Cannot read property 'deviceHealthDetail' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:231: TypeError: Cannot read property 'deviceHealthDetail' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:233: TypeError: Cannot read property 'deviceHealthDetail' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:216: TypeError: Cannot read property 'deviceHistorySummaryLimited' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:177: TypeError: Cannot read property 'deviceHealthCases' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:167: TypeError: Cannot read property 'deviceHealthCases' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:168: TypeError: Cannot read property 'deviceHistoryEnabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:164: TypeError: Cannot read property 'deviceHistoryStatus' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:148: TypeError: Cannot read property 'deviceHealthOperationStatus' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:149: TypeError: Cannot read property 'deviceHealthOperationStatus' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:130: TypeError: Cannot read property 'deviceHistoryEnabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:69: TypeError: Cannot read property 'deviceHistoryEnabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:70: TypeError: Cannot read property 'deviceHistoryEnabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:58: TypeError: Cannot read property 'deviceHistoryLoading' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:59: TypeError: Cannot read property 'deviceHistoryEnabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:368: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:360: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:340: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:342: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:309: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:305: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:290: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:281: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:270: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:264: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:249: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:241: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:233: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:223: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:228: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:215: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:210: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:198: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:193: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:178: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:162: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:165: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:146: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:148: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:128: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:116: TypeError: Cannot read property 'deviceTrendSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:101: TypeError: Cannot read property 'deviceHistoryCleanupStatus' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:102: TypeError: Cannot read property 'deviceHistoryCleanupUnknown' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:93: TypeError: Cannot read property 'deviceHistoryCleanupUnknown' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:95: TypeError: Cannot read property 'deviceMonitoring' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:84: TypeError: Cannot read property 'deviceHistoryEnabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:58: TypeError: Cannot read property 'deviceHistoryStatus' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:60: TypeError: Cannot read property 'deviceHistoryStatus' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:47: TypeError: Cannot read property 'deviceHistoryLoading' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:48: TypeError: Cannot read property 'deviceHistoryEnabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:38: TypeError: Cannot read property 'deviceHistorySourceLabel' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:292: TypeError: Cannot read property 'deviceProfileFacts' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:232: TypeError: Cannot read property 'deviceProfileFacts' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:227: TypeError: Cannot read property 'deviceEnabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:218: TypeError: Cannot read property 'deviceProfileStatus' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:198: TypeError: Cannot read property 'deviceSampleCount' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:188: TypeError: Cannot read property 'deviceUnavailableSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:189: TypeError: Cannot read property 'deviceUnavailableSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:148: TypeError: Cannot read property 'deviceCpuText' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:130: TypeError: Cannot read property 'deviceIntervalPreferenceStatus' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:118: TypeError: Cannot read property 'deviceIntervalSeconds' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:123: TypeError: Cannot read property 'deviceEnabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:102: TypeError: Cannot read property 'deviceEnabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:95: TypeError: Cannot read property 'deviceState' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:96: TypeError: Cannot read property 'deviceEnabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:81: TypeError: Cannot read property 'deviceStateText' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:82: TypeError: Cannot read property 'deviceState' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:78: TypeError: Cannot read property 'deviceStatusSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:68: TypeError: Cannot read property 'deviceEnabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:69: TypeError: Cannot read property 'deviceModeNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:55: TypeError: Cannot read property 'deviceEnabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:56: TypeError: Cannot read property 'deviceEnabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:48: TypeError: Cannot read property 'deviceEnabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:39: TypeError: Cannot read property 'deviceIntervalSeconds' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:398: TypeError: Cannot read property 'deviceHistoryCleanupPreview' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:189: TypeError: Cannot read property 'deviceHealthSelectedToken' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:187: TypeError: Cannot read property 'deviceHealthSelectedToken' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:312: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:302: TypeError: Cannot read property 'healthReportPreview' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:303: TypeError: Cannot read property 'healthReportPreview' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:289: TypeError: Cannot read property 'healthReportPreview' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:278: TypeError: Cannot read property 'healthReportPreview' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:251: TypeError: Cannot read property 'healthReportPreview' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:237: TypeError: Cannot read property 'healthReportPreview' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:230: TypeError: Cannot read property 'healthReportStatus' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:224: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:225: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:209: TypeError: Cannot read property 'diagnosticPackageStatus' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:203: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:189: TypeError: Cannot read property 'diagnosticChecks' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:175: TypeError: Cannot read property 'diagnosticSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:168: TypeError: Cannot read property 'status' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:159: TypeError: Cannot read property 'stateLabel' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:160: TypeError: Cannot read property 'state' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:154: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:147: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:148: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:137: TypeError: Cannot read property 'modeNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:138: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:86: TypeError: Cannot read property 'diagnosticPackagePreview' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Cannot read property 'diagnosticPackagePreview' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Cannot read property 'diagnosticPackagePreview' of null"
+      ],
+      "stdout_tail": "",
+      "stderr_tail": "qml:58: TypeError: Cannot read property 'deviceHistoryStatus' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:60: TypeError: Cannot read property 'deviceHistoryStatus' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:47: TypeError: Cannot read property 'deviceHistoryLoading' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:48: TypeError: Cannot read property 'deviceHistoryEnabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:38: TypeError: Cannot read property 'deviceHistorySourceLabel' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:292: TypeError: Cannot read property 'deviceProfileFacts' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:232: TypeError: Cannot read property 'deviceProfileFacts' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:227: TypeError: Cannot read property 'deviceEnabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:218: TypeError: Cannot read property 'deviceProfileStatus' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:198: TypeError: Cannot read property 'deviceSampleCount' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:188: TypeError: Cannot read property 'deviceUnavailableSummary' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:189: TypeError: Cannot read property 'deviceUnavailableSummary' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:148: TypeError: Cannot read property 'deviceCpuText' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:130: TypeError: Cannot read property 'deviceIntervalPreferenceStatus' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:118: TypeError: Cannot read property 'deviceIntervalSeconds' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:123: TypeError: Cannot read property 'deviceEnabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:102: TypeError: Cannot read property 'deviceEnabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:95: TypeError: Cannot read property 'deviceState' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:96: TypeError: Cannot read property 'deviceEnabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:81: TypeError: Cannot read property 'deviceStateText' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:82: TypeError: Cannot read property 'deviceState' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:78: TypeError: Cannot read property 'deviceStatusSummary' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:68: TypeError: Cannot read property 'deviceEnabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:69: TypeError: Cannot read property 'deviceModeNotice' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:55: TypeError: Cannot read property 'deviceEnabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:56: TypeError: Cannot read property 'deviceEnabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:48: TypeError: Cannot read property 'deviceEnabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:39: TypeError: Cannot read property 'deviceIntervalSeconds' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:398: TypeError: Cannot read property 'deviceHistoryCleanupPreview' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:189: TypeError: Cannot read property 'deviceHealthSelectedToken' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceHealthPanel.qml:187: TypeError: Cannot read property 'deviceHealthSelectedToken' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:312: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:302: TypeError: Cannot read property 'healthReportPreview' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:303: TypeError: Cannot read property 'healthReportPreview' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:289: TypeError: Cannot read property 'healthReportPreview' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:278: TypeError: Cannot read property 'healthReportPreview' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:251: TypeError: Cannot read property 'healthReportPreview' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:237: TypeError: Cannot read property 'healthReportPreview' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:230: TypeError: Cannot read property 'healthReportStatus' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:224: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:225: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:209: TypeError: Cannot read property 'diagnosticPackageStatus' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:203: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:189: TypeError: Cannot read property 'diagnosticChecks' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:175: TypeError: Cannot read property 'diagnosticSummary' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:168: TypeError: Cannot read property 'status' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:159: TypeError: Cannot read property 'stateLabel' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:160: TypeError: Cannot read property 'state' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:154: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:147: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:148: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:137: TypeError: Cannot read property 'modeNotice' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:138: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:86: TypeError: Cannot read property 'diagnosticPackagePreview' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Cannot read property 'diagnosticPackagePreview' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Cannot read property 'diagnosticPackagePreview' of null\n"
+    }
+  }
+}

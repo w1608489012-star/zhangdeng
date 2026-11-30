@@ -1,0 +1,21 @@
+# FINAL-CHECK visual PNG SHA-256
+timezone: Asia/Shanghai (UTC+8)
+all files are original reused bytes; none were reshot this round.
+
+68f34915be992d98ab89a9d8eba615e15e41a6fa2534f2398697850c286a6afe  /workspace/final-batch05-visible-uat02-final-check/visual-png/N-01/n01-home-icons.png
+aff7accf30b60da8fcaa36acf27006ad4f3bccff93fc33446cfe205790fcf097  /workspace/final-batch05-visible-uat02-final-check/visual-png/N-01/n01-home-baseline.png
+51a2f1a02b567646655f303a87dc9a9dccbefc8949622f5daae4fc2e15e1b902  /workspace/final-batch05-visible-uat02-final-check/visual-png/N-01/n01-settings-dark-icons.png
+3a7950c9d505364362ebbc2631f8c0f892ad749cac04c6067618c6d67df716e3  /workspace/final-batch05-visible-uat02-final-check/visual-png/N-02/n02-settings-light-standard.png
+51a2f1a02b567646655f303a87dc9a9dccbefc8949622f5daae4fc2e15e1b902  /workspace/final-batch05-visible-uat02-final-check/visual-png/N-02/n02-settings-dark.png
+1cd428ec534a598ed1fa2d077de91cd6bbe7a7a43abf9fe9039e812f77b924d8  /workspace/final-batch05-visible-uat02-final-check/visual-png/N-04/n04-restore-settings-dialog.png
+79d08b34339f22bd2babb235f54731495967c07ea32d6d5de5c53e22818139f4  /workspace/final-batch05-visible-uat02-final-check/visual-png/N-04/n04-add-favorite-dialog.png
+aff7accf30b60da8fcaa36acf27006ad4f3bccff93fc33446cfe205790fcf097  /workspace/final-batch05-visible-uat02-final-check/visual-png/N-05/n05-home-baseline.png
+c1e24b1a850c19c4e92de9ed17a16f9815a56e641ba3af81a13d268e3bbd3f6a  /workspace/final-batch05-visible-uat02-final-check/visual-png/N-05/n05-pocket-work.png
+138a93891c3496e19d725bea579ee38038c6e57247e94246a1928353489af3d7  /workspace/final-batch05-visible-uat02-final-check/visual-png/N-05/n05-pocket-automation.png
+d7f0f601b399e831b470c00b87d4ab51e165d2c57ee242ee95f1caf9de723d3f  /workspace/final-batch05-visible-uat02-final-check/visual-png/N-05/n05-pocket-knowledge.png
+c55d9cde6db450ea62bf3b4476cde76e80e5d1865085386eb726c16194f73d8e  /workspace/final-batch05-visible-uat02-final-check/visual-png/N-05/n05-pocket-tools.png
+95549d3a09fba17e5fac33ffe2f022b9e9b8e3f548f05f9f45d22cc54aefe03d  /workspace/final-batch05-visible-uat02-final-check/visual-png/N-05/n05-workspace-view.png
+5fd405a252d18e66f63815477ec1ab7c4a872971724931092c541ddfeecfe026  /workspace/final-batch05-visible-uat02-final-check/visual-png/N-05/n05-workspace-nav.png
+3a7950c9d505364362ebbc2631f8c0f892ad749cac04c6067618c6d67df716e3  /workspace/final-batch05-visible-uat02-final-check/visual-png/N-06/n06-settings-light-standard.png
+8df8f53e6d972949f4d450687753bc7d656a363efa2d94cc14f53cf57f0f114b  /workspace/final-batch05-visible-uat02-final-check/visual-png/N-06/n06-settings-dark-compact.png
+51a2f1a02b567646655f303a87dc9a9dccbefc8949622f5daae4fc2e15e1b902  /workspace/final-batch05-visible-uat02-final-check/visual-png/N-06/n06-settings-dark-standard.png
