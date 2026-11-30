@@ -1,0 +1,459 @@
+{
+  "stamp": "20261130T100722",
+  "timezone": "Asia/Taipei (UTC+8)",
+  "evidence_dir": "C:\\Users\\16084\\agent-tools\\batch05-poc01\\loop-evidence-20261130T100722",
+  "iso_root": "C:\\Users\\16084\\agent-tools\\batch05-poc01\\runtime-loop-20261130T100722",
+  "backend": "uia",
+  "pywinauto": "0.6.9",
+  "steps": {
+    "A": {
+      "result": "PASS",
+      "window": {
+        "hwnd": 788568,
+        "title": "掌灯",
+        "class": "Qt683QWindowIcon",
+        "pid": 10460,
+        "rect": [
+          0,
+          0,
+          1726,
+          1072
+        ]
+      },
+      "child": {
+        "pid": 10460,
+        "exe": "python.exe",
+        "ppid": 4328,
+        "session": 10
+      },
+      "launcher_pid": 4328,
+      "same_session": true,
+      "evidence_type": "Win32 EnumWindows + Toolhelp (window discovery)"
+    },
+    "B": {
+      "result": "PASS",
+      "screenshot": {
+        "ok": true,
+        "path": "C:\\Users\\16084\\agent-tools\\batch05-poc01\\loop-evidence-20261130T100722\\screenshots\\B-home.bmp",
+        "sha256": "291854b5e8b37d08877f948af1cfc1c73907dd28c11a175c8d6e433fe4b9101f",
+        "bytes": 3931974,
+        "size": [
+          1143,
+          860
+        ],
+        "method": "PrintWindow(PW_RENDERFULLCONTENT) — static screenshot of this HWND only"
+      },
+      "evidence_type": "static screenshot"
+    },
+    "tree_home": {
+      "result": "PASS",
+      "error": null,
+      "control_count": 69,
+      "evidence_type": "UI Automation control tree read (pywinauto backend=uia), scoped to this HWND/PID only"
+    },
+    "C": {
+      "result": "PASS",
+      "how": "leftmost name=工作空间 among 3",
+      "control": {
+        "name": "工作空间",
+        "control_type": "Button",
+        "automation_id": "QGuiApplication.appWindow.nav_workspace",
+        "class_name": "ZDButton_QMLTYPE_10_QML_255",
+        "enabled": true,
+        "visible": true,
+        "rectangle": [
+          28,
+          195,
+          225,
+          245
+        ],
+        "handle": 0,
+        "framework": "Qt",
+        "legacy_name": null,
+        "depth": 1,
+        "path": [
+          "root",
+          "4:QGuiApplication.appWindow.nav_workspace"
+        ]
+      },
+      "evidence_type": "UIA property read (name/automation_id/type/bounds/enabled)"
+    },
+    "D": {
+      "result": "PASS",
+      "detail": {
+        "invoke_attempted": true,
+        "invoke_ok": true,
+        "invoke_error": null,
+        "mouse_attempted": true,
+        "mouse_ok": true,
+        "mouse_error": null,
+        "method_that_switched": null,
+        "evidence_types": [
+          "UIA Invoke (semantic)",
+          "real mouse input (pywinauto click_input / SendInput)"
+        ],
+        "after_invoke": {
+          "switched": false,
+          "why": "no workspace page markers",
+          "markers": {
+            "currentPageTitle": null,
+            "has_workbench_title": true,
+            "has_workspace_title": false,
+            "has_scene_workspace": false,
+            "has_core_empty": false,
+            "has_nav_workspace": false,
+            "name_hits_workspace": [
+              "工作空间",
+              "工作空间",
+              "查看当前会话状态，或继续整理工作空间。",
+              "信息：当前使用临时测试数据库。保存会写入本次会话的临时工作空间数据；正常退出后清理，崩溃时不保证清理，也不能作为持久审计。未连接正式用户数据库，不访问个人文件，不授权或执行。",
+              "当前使用临时测试数据库。保存会写入本次会话的临时工作空间数据；正常退出后清理，崩溃时不保证清理，也不能作为持久审计。未连接正式用户数据库，不访问个人文件，不授权或执行。",
+              "继续当前工作空间",
+              "工作空间",
+              "只展示当前已读取的工作空间运行记录。",
+              "仅概括当前工作空间中已读取的记录；未核验状态会明确提示。"
+            ],
+            "name_hits_workbench": [
+              "本机工作台",
+              "工作台",
+              "工作台",
+              "工作台",
+              "本机工作台"
+            ],
+            "control_count": 69,
+            "named_count": 64,
+            "automation_id_count": 64
+          }
+        },
+        "after_mouse": {
+          "switched": false,
+          "why": "no workspace page markers",
+          "markers": {
+            "currentPageTitle": null,
+            "has_workbench_title": true,
+            "has_workspace_title": false,
+            "has_scene_workspace": false,
+            "has_core_empty": false,
+            "has_nav_workspace": false,
+            "name_hits_workspace": [
+              "工作空间",
+              "工作空间",
+              "查看当前会话状态，或继续整理工作空间。",
+              "信息：当前使用临时测试数据库。保存会写入本次会话的临时工作空间数据；正常退出后清理，崩溃时不保证清理，也不能作为持久审计。未连接正式用户数据库，不访问个人文件，不授权或执行。",
+              "当前使用临时测试数据库。保存会写入本次会话的临时工作空间数据；正常退出后清理，崩溃时不保证清理，也不能作为持久审计。未连接正式用户数据库，不访问个人文件，不授权或执行。",
+              "继续当前工作空间",
+              "工作空间",
+              "只展示当前已读取的工作空间运行记录。",
+              "仅概括当前工作空间中已读取的记录；未核验状态会明确提示。"
+            ],
+            "name_hits_workbench": [
+              "本机工作台",
+              "工作台",
+              "工作台",
+              "工作台",
+              "本机工作台"
+            ],
+            "control_count": 69,
+            "named_count": 64,
+            "automation_id_count": 64
+          }
+        }
+      },
+      "note": "Invoke is semantic UIA; click_input is real mouse. These are not relabeled."
+    },
+    "E": {
+      "result": "BLOCKED",
+      "switched": false,
+      "method_that_switched": null,
+      "home_markers": {
+        "currentPageTitle": null,
+        "has_workbench_title": true,
+        "has_workspace_title": false,
+        "has_scene_workspace": false,
+        "has_core_empty": false,
+        "has_nav_workspace": false,
+        "name_hits_workspace": [
+          "工作空间",
+          "工作空间",
+          "查看当前会话状态，或继续整理工作空间。",
+          "信息：当前使用临时测试数据库。保存会写入本次会话的临时工作空间数据；正常退出后清理，崩溃时不保证清理，也不能作为持久审计。未连接正式用户数据库，不访问个人文件，不授权或执行。",
+          "当前使用临时测试数据库。保存会写入本次会话的临时工作空间数据；正常退出后清理，崩溃时不保证清理，也不能作为持久审计。未连接正式用户数据库，不访问个人文件，不授权或执行。",
+          "继续当前工作空间",
+          "工作空间",
+          "只展示当前已读取的工作空间运行记录。",
+          "仅概括当前工作空间中已读取的记录；未核验状态会明确提示。"
+        ],
+        "name_hits_workbench": [
+          "本机工作台",
+          "工作台",
+          "工作台",
+          "工作台",
+          "本机工作台"
+        ],
+        "control_count": 69,
+        "named_count": 64,
+        "automation_id_count": 64
+      },
+      "after_invoke_markers": {
+        "currentPageTitle": null,
+        "has_workbench_title": true,
+        "has_workspace_title": false,
+        "has_scene_workspace": false,
+        "has_core_empty": false,
+        "has_nav_workspace": false,
+        "name_hits_workspace": [
+          "工作空间",
+          "工作空间",
+          "查看当前会话状态，或继续整理工作空间。",
+          "信息：当前使用临时测试数据库。保存会写入本次会话的临时工作空间数据；正常退出后清理，崩溃时不保证清理，也不能作为持久审计。未连接正式用户数据库，不访问个人文件，不授权或执行。",
+          "当前使用临时测试数据库。保存会写入本次会话的临时工作空间数据；正常退出后清理，崩溃时不保证清理，也不能作为持久审计。未连接正式用户数据库，不访问个人文件，不授权或执行。",
+          "继续当前工作空间",
+          "工作空间",
+          "只展示当前已读取的工作空间运行记录。",
+          "仅概括当前工作空间中已读取的记录；未核验状态会明确提示。"
+        ],
+        "name_hits_workbench": [
+          "本机工作台",
+          "工作台",
+          "工作台",
+          "工作台",
+          "本机工作台"
+        ],
+        "control_count": 69,
+        "named_count": 64,
+        "automation_id_count": 64
+      },
+      "after_mouse_markers": {
+        "currentPageTitle": null,
+        "has_workbench_title": true,
+        "has_workspace_title": false,
+        "has_scene_workspace": false,
+        "has_core_empty": false,
+        "has_nav_workspace": false,
+        "name_hits_workspace": [
+          "工作空间",
+          "工作空间",
+          "查看当前会话状态，或继续整理工作空间。",
+          "信息：当前使用临时测试数据库。保存会写入本次会话的临时工作空间数据；正常退出后清理，崩溃时不保证清理，也不能作为持久审计。未连接正式用户数据库，不访问个人文件，不授权或执行。",
+          "当前使用临时测试数据库。保存会写入本次会话的临时工作空间数据；正常退出后清理，崩溃时不保证清理，也不能作为持久审计。未连接正式用户数据库，不访问个人文件，不授权或执行。",
+          "继续当前工作空间",
+          "工作空间",
+          "只展示当前已读取的工作空间运行记录。",
+          "仅概括当前工作空间中已读取的记录；未核验状态会明确提示。"
+        ],
+        "name_hits_workbench": [
+          "本机工作台",
+          "工作台",
+          "工作台",
+          "工作台",
+          "本机工作台"
+        ],
+        "control_count": 69,
+        "named_count": 64,
+        "automation_id_count": 64
+      },
+      "evidence_type": "UIA property / page-title re-read after action + static screenshot in F"
+    },
+    "F": {
+      "result": "PARTIAL",
+      "screenshot": {
+        "ok": true,
+        "path": "C:\\Users\\16084\\agent-tools\\batch05-poc01\\loop-evidence-20261130T100722\\screenshots\\F-after-attempt-no-switch.bmp",
+        "sha256": "3a25744ab3c12d4c597ef5377de146dcd506d2b9b80f094318640752f33b63ad",
+        "bytes": 3931974,
+        "size": [
+          1143,
+          860
+        ],
+        "method": "PrintWindow(PW_RENDERFULLCONTENT) — static screenshot of this HWND only"
+      },
+      "markers": {
+        "currentPageTitle": null,
+        "has_workbench_title": true,
+        "has_workspace_title": false,
+        "has_scene_workspace": false,
+        "has_core_empty": false,
+        "has_nav_workspace": false,
+        "name_hits_workspace": [
+          "工作空间",
+          "工作空间",
+          "查看当前会话状态，或继续整理工作空间。",
+          "信息：当前使用临时测试数据库。保存会写入本次会话的临时工作空间数据；正常退出后清理，崩溃时不保证清理，也不能作为持久审计。未连接正式用户数据库，不访问个人文件，不授权或执行。",
+          "当前使用临时测试数据库。保存会写入本次会话的临时工作空间数据；正常退出后清理，崩溃时不保证清理，也不能作为持久审计。未连接正式用户数据库，不访问个人文件，不授权或执行。",
+          "继续当前工作空间",
+          "工作空间",
+          "只展示当前已读取的工作空间运行记录。",
+          "仅概括当前工作空间中已读取的记录；未核验状态会明确提示。"
+        ],
+        "name_hits_workbench": [
+          "本机工作台",
+          "工作台",
+          "工作台",
+          "工作台",
+          "本机工作台"
+        ],
+        "control_count": 69,
+        "named_count": 64,
+        "automation_id_count": 64
+      },
+      "evidence_type": "static screenshot + UIA tree after action"
+    },
+    "G": {
+      "result": "PARTIAL",
+      "detail": {
+        "attempted": true,
+        "error": null,
+        "focus_before": {
+          "name": "工作空间",
+          "control_type": "Button",
+          "automation_id": "QGuiApplication.appWindow.nav_workspace",
+          "class_name": "ZDButton_QMLTYPE_10_QML_255",
+          "handle": 0,
+          "belongs_to_target_window": false,
+          "root_hwnd": 0
+        },
+        "focus_after": null,
+        "keys": "{TAB}",
+        "method": "real keyboard input (pywinauto type_keys / SendInput)",
+        "still_on_target_window": null,
+        "focus_changed": null,
+        "skipped": "focus was not on the isolated 掌灯 window; no keys sent"
+      },
+      "evidence_type": "real keyboard input (SendInput); not UIA Invoke; not Qt-internal",
+      "note": "Tab only, no Enter/Space, to avoid an extra navigation side effect",
+      "screenshot": {
+        "ok": true,
+        "path": "C:\\Users\\16084\\agent-tools\\batch05-poc01\\loop-evidence-20261130T100722\\screenshots\\G-after-tab.bmp",
+        "sha256": "3a25744ab3c12d4c597ef5377de146dcd506d2b9b80f094318640752f33b63ad",
+        "bytes": 3931974,
+        "size": [
+          1143,
+          860
+        ],
+        "method": "PrintWindow(PW_RENDERFULLCONTENT) — static screenshot of this HWND only"
+      }
+    },
+    "H": {
+      "result": "PASS",
+      "launcher_exit": {
+        "raw": 0,
+        "text": "0"
+      },
+      "child_exit": {
+        "raw": 0,
+        "text": "0"
+      },
+      "temp_after": [],
+      "temp_released": true,
+      "stdout_len": 0,
+      "stderr_len": 0,
+      "trace_exists": true,
+      "evidence_type": "WM_CLOSE + GetExitCodeProcess + TemporaryDirectory inspection + Qt trace",
+      "qml_log": {
+        "app_main_returned": null,
+        "typeerror_count": 35,
+        "typeerror_samples": [
+          "10:07:28.554 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:70 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:70: TypeError: Cannot read property 'enabled' of null",
+          "10:07:28.555 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:365 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:365: TypeError: Cannot read property 'enabled' of null",
+          "10:07:28.557 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null",
+          "10:07:28.558 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null",
+          "10:07:28.559 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null",
+          "10:07:28.559 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null",
+          "10:07:28.560 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null",
+          "10:07:28.561 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null"
+        ]
+      }
+    }
+  },
+  "evidence_types_used": [
+    "static screenshot",
+    "UIA Invoke (semantic)",
+    "real mouse input (click_input/SendInput)"
+  ],
+  "notes": [],
+  "launcher_pid": 4328,
+  "launcher_session": 10,
+  "bot_pid": 24876,
+  "bot_session": 10,
+  "cmd": [
+    "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+    "-u",
+    "-B",
+    "C:\\Users\\16084\\agent-tools\\batch05-poc01\\instrumented_wrapper.py",
+    "--dev-isolated-db",
+    "--dev-window-size",
+    "900x650"
+  ],
+  "descendants": [
+    {
+      "pid": 10460,
+      "exe": "python.exe",
+      "ppid": 4328,
+      "session": 10
+    }
+  ],
+  "visible_after_s": 1.073,
+  "window": {
+    "hwnd": 788568,
+    "title": "掌灯",
+    "class": "Qt683QWindowIcon",
+    "pid": 10460,
+    "rect": [
+      0,
+      0,
+      1726,
+      1072
+    ]
+  },
+  "child": {
+    "pid": 10460,
+    "exe": "python.exe",
+    "ppid": 4328,
+    "session": 10
+  },
+  "home_markers": {
+    "currentPageTitle": null,
+    "has_workbench_title": true,
+    "has_workspace_title": false,
+    "has_scene_workspace": false,
+    "has_core_empty": false,
+    "has_nav_workspace": false,
+    "name_hits_workspace": [
+      "工作空间",
+      "工作空间",
+      "查看当前会话状态，或继续整理工作空间。",
+      "信息：当前使用临时测试数据库。保存会写入本次会话的临时工作空间数据；正常退出后清理，崩溃时不保证清理，也不能作为持久审计。未连接正式用户数据库，不访问个人文件，不授权或执行。",
+      "当前使用临时测试数据库。保存会写入本次会话的临时工作空间数据；正常退出后清理，崩溃时不保证清理，也不能作为持久审计。未连接正式用户数据库，不访问个人文件，不授权或执行。",
+      "继续当前工作空间",
+      "工作空间",
+      "只展示当前已读取的工作空间运行记录。",
+      "仅概括当前工作空间中已读取的记录；未核验状态会明确提示。"
+    ],
+    "name_hits_workbench": [
+      "本机工作台",
+      "工作台",
+      "工作台",
+      "工作台",
+      "本机工作台"
+    ],
+    "control_count": 69,
+    "named_count": 64,
+    "automation_id_count": 64
+  },
+  "wm_close_sent": true,
+  "wm_close_hwnd": 788568,
+  "qml_log": {
+    "app_main_returned": null,
+    "typeerror_count": 35,
+    "typeerror_samples": [
+      "10:07:28.554 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:70 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:70: TypeError: Cannot read property 'enabled' of null",
+      "10:07:28.555 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:365 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:365: TypeError: Cannot read property 'enabled' of null",
+      "10:07:28.557 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null",
+      "10:07:28.558 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null",
+      "10:07:28.559 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null",
+      "10:07:28.559 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null",
+      "10:07:28.560 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null",
+      "10:07:28.561 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null"
+    ]
+  }
+}

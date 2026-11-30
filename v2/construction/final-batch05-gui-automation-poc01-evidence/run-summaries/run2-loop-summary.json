@@ -1,0 +1,330 @@
+{
+  "stamp": "20261130T101022",
+  "evidence_dir": "C:\\Users\\16084\\agent-tools\\batch05-poc01\\loop-evidence-20261130T101022",
+  "iso_root": "C:\\Users\\16084\\agent-tools\\batch05-poc01\\runtime-loop-20261130T101022",
+  "attempt": "v2-dpi-enter",
+  "actions": [
+    {
+      "tag": "invoke",
+      "ok": true,
+      "evidence": "UIA Invoke (semantic)"
+    },
+    {
+      "tag": "after-invoke",
+      "switched": false,
+      "why": "still not workspace page",
+      "title": {
+        "name": "工作台",
+        "control_type": "Text",
+        "automation_id": "QGuiApplication.appWindow.currentPageTitle",
+        "class_name": "Label_QMLTYPE_7",
+        "enabled": true,
+        "visible": true,
+        "rectangle": [
+          286,
+          65,
+          523,
+          100
+        ],
+        "handle": 0,
+        "framework": "Qt",
+        "legacy_name": null,
+        "depth": 1,
+        "path": [
+          "root",
+          "12:QGuiApplication.appWindow.currentPageTitle"
+        ]
+      },
+      "shot": {
+        "ok": true,
+        "path": "C:\\Users\\16084\\agent-tools\\batch05-poc01\\loop-evidence-20261130T101022\\screenshots\\after-invoke.bmp",
+        "sha256": "c5be61aae232aa4a145f0c3756f6e990586293cd0d609512c36a4357416d0783",
+        "bytes": 3931974,
+        "size": [
+          1143,
+          860
+        ],
+        "method": "PrintWindow(PW_RENDERFULLCONTENT) — static screenshot of this HWND only"
+      }
+    },
+    {
+      "tag": "click_input",
+      "ok": true,
+      "evidence": "real mouse input (pywinauto click_input / SendInput)",
+      "rect": [
+        28,
+        195,
+        225,
+        245
+      ]
+    },
+    {
+      "tag": "after-mouse",
+      "switched": false,
+      "why": "still not workspace page",
+      "title": {
+        "name": "工作台",
+        "control_type": "Text",
+        "automation_id": "QGuiApplication.appWindow.currentPageTitle",
+        "class_name": "Label_QMLTYPE_7",
+        "enabled": true,
+        "visible": true,
+        "rectangle": [
+          286,
+          65,
+          523,
+          100
+        ],
+        "handle": 0,
+        "framework": "Qt",
+        "legacy_name": null,
+        "depth": 1,
+        "path": [
+          "root",
+          "12:QGuiApplication.appWindow.currentPageTitle"
+        ]
+      },
+      "shot": {
+        "ok": true,
+        "path": "C:\\Users\\16084\\agent-tools\\batch05-poc01\\loop-evidence-20261130T101022\\screenshots\\after-mouse.bmp",
+        "sha256": "6aed8278eb8aedcec467a4f4d9c1bbff22432d20e61189678c3f5989371907ee",
+        "bytes": 3931974,
+        "size": [
+          1143,
+          860
+        ],
+        "method": "PrintWindow(PW_RENDERFULLCONTENT) — static screenshot of this HWND only"
+      }
+    },
+    {
+      "tag": "focus-before-enter",
+      "focus": {
+        "name": "工作空间",
+        "control_type": "Button",
+        "automation_id": "QGuiApplication.appWindow.nav_workspace",
+        "class_name": "ZDButton_QMLTYPE_2_QML_10",
+        "handle": 0,
+        "belongs_to_target": true
+      }
+    },
+    {
+      "tag": "enter",
+      "ok": true,
+      "evidence": "real keyboard input (type_keys Enter / SendInput) — activation, not the later Tab test"
+    },
+    {
+      "tag": "after-enter",
+      "switched": false,
+      "why": "still not workspace page",
+      "title": {
+        "name": "工作台",
+        "control_type": "Text",
+        "automation_id": "QGuiApplication.appWindow.currentPageTitle",
+        "class_name": "Label_QMLTYPE_7",
+        "enabled": true,
+        "visible": true,
+        "rectangle": [
+          286,
+          65,
+          523,
+          100
+        ],
+        "handle": 0,
+        "framework": "Qt",
+        "legacy_name": null,
+        "depth": 1,
+        "path": [
+          "root",
+          "12:QGuiApplication.appWindow.currentPageTitle"
+        ]
+      },
+      "shot": {
+        "ok": true,
+        "path": "C:\\Users\\16084\\agent-tools\\batch05-poc01\\loop-evidence-20261130T101022\\screenshots\\after-enter.bmp",
+        "sha256": "6aed8278eb8aedcec467a4f4d9c1bbff22432d20e61189678c3f5989371907ee",
+        "bytes": 3931974,
+        "size": [
+          1143,
+          860
+        ],
+        "method": "PrintWindow(PW_RENDERFULLCONTENT) — static screenshot of this HWND only"
+      }
+    }
+  ],
+  "visible_after_s": 1.069,
+  "descendants": [
+    {
+      "pid": 27124,
+      "exe": "python.exe",
+      "ppid": 2564,
+      "session": 10
+    }
+  ],
+  "window": {
+    "hwnd": 1640244,
+    "title": "掌灯",
+    "class": "Qt683QWindowIcon",
+    "pid": 27124,
+    "rect": [
+      0,
+      0,
+      1143,
+      860
+    ]
+  },
+  "launcher_pid": 2564,
+  "child_pid": 27124,
+  "sessions": {
+    "bot": 10,
+    "launcher": 10,
+    "child": 10
+  },
+  "shot_B": {
+    "ok": true,
+    "path": "C:\\Users\\16084\\agent-tools\\batch05-poc01\\loop-evidence-20261130T101022\\screenshots\\B-home.bmp",
+    "sha256": "d583dea75867f4637d24edb08fb93e50dbb6f966e151bf6091573f61a83da238",
+    "bytes": 3931974,
+    "size": [
+      1143,
+      860
+    ],
+    "method": "PrintWindow(PW_RENDERFULLCONTENT) — static screenshot of this HWND only"
+  },
+  "home_title": {
+    "name": "工作台",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.currentPageTitle",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      286,
+      65,
+      523,
+      100
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "12:QGuiApplication.appWindow.currentPageTitle"
+    ]
+  },
+  "nav": {
+    "name": "工作空间",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.nav_workspace",
+    "class_name": "ZDButton_QMLTYPE_2_QML_10",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      28,
+      195,
+      225,
+      245
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "4:QGuiApplication.appWindow.nav_workspace"
+    ]
+  },
+  "wrapper_found": true,
+  "switched": false,
+  "method_that_switched": null,
+  "shot_F": {
+    "ok": true,
+    "path": "C:\\Users\\16084\\agent-tools\\batch05-poc01\\loop-evidence-20261130T101022\\screenshots\\F-still-home.bmp",
+    "sha256": "6aed8278eb8aedcec467a4f4d9c1bbff22432d20e61189678c3f5989371907ee",
+    "bytes": 3931974,
+    "size": [
+      1143,
+      860
+    ],
+    "method": "PrintWindow(PW_RENDERFULLCONTENT) — static screenshot of this HWND only"
+  },
+  "after_title": {
+    "name": "工作台",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.currentPageTitle",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      286,
+      65,
+      523,
+      100
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "12:QGuiApplication.appWindow.currentPageTitle"
+    ]
+  },
+  "keyboard_tab": {
+    "attempted": true,
+    "keys": "{TAB}",
+    "evidence": "real keyboard input (type_keys Tab / SendInput)",
+    "before": {
+      "name": "工作空间",
+      "control_type": "Button",
+      "automation_id": "QGuiApplication.appWindow.nav_workspace",
+      "class_name": "ZDButton_QMLTYPE_2_QML_10",
+      "handle": 0,
+      "belongs_to_target": true
+    },
+    "after": {
+      "name": "文件",
+      "control_type": "Button",
+      "automation_id": "QGuiApplication.appWindow.nav_files",
+      "class_name": "ZDButton_QMLTYPE_2_QML_10",
+      "handle": 0,
+      "belongs_to_target": true
+    },
+    "focus_changed": true,
+    "still_in_app": true
+  },
+  "shot_G": {
+    "ok": true,
+    "path": "C:\\Users\\16084\\agent-tools\\batch05-poc01\\loop-evidence-20261130T101022\\screenshots\\G-after-tab.bmp",
+    "sha256": "dbee4d12daa8b68dcb0245be16e79df9ef52cee097ed71f398314c32db220af0",
+    "bytes": 3931974,
+    "size": [
+      1143,
+      860
+    ],
+    "method": "PrintWindow(PW_RENDERFULLCONTENT) — static screenshot of this HWND only"
+  },
+  "close": {
+    "launcher_exit": {
+      "raw": 0,
+      "text": "0"
+    },
+    "child_exit": {
+      "raw": 0,
+      "text": "0"
+    },
+    "temp_after": [],
+    "temp_released": true,
+    "qml": {
+      "app_exit": "10:10:30.919 app_main SystemExit 0",
+      "typeerror_count": 21,
+      "samples": [
+        "10:10:30.899 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:70 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:70: TypeError: Cannot read property 'enabled' of null",
+        "10:10:30.901 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:365 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:365: TypeError: Cannot read property 'enabled' of null",
+        "10:10:30.902 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null",
+        "10:10:30.904 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null",
+        "10:10:30.905 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null"
+      ]
+    }
+  }
+}

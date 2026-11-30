@@ -1,0 +1,38 @@
+10:07:22.436 wrapper start pid=10460 ppid=4328 exe=D:\codex\skill-core01-validation01-env01\venv\Scripts\python.exe
+10:07:22.437 session cwd=D:\codex\zhangdeng-final-batch03 argv=['D:\\codex\\zhangdeng-final-batch03\\v2\\app\\main.py', '--dev-isolated-db', '--dev-window-size', '900x650']
+10:07:28.554 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:70 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:70: TypeError: Cannot read property 'enabled' of null
+10:07:28.555 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:365 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:365: TypeError: Cannot read property 'enabled' of null
+10:07:28.557 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null
+10:07:28.558 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null
+10:07:28.559 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null
+10:07:28.559 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null
+10:07:28.560 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null
+10:07:28.561 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null
+10:07:28.561 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462: TypeError: Cannot read property 'resultCount' of null
+10:07:28.562 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451: TypeError: Cannot read property 'catalogNotice' of null
+10:07:28.563 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452: TypeError: Cannot read property 'catalogNotice' of null
+10:07:28.563 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443: TypeError: Cannot read property 'status' of null
+10:07:28.564 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418: TypeError: Cannot read property 'enabled' of null
+10:07:28.565 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419: TypeError: Cannot read property 'query' of null
+10:07:28.565 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420: TypeError: Cannot read property 'enabled' of null
+10:07:28.566 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362: TypeError: Cannot read property 'paletteOpen' of null
+10:07:28.566 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355: TypeError: Cannot read property 'paletteOpen' of null
+10:07:28.567 app_main SystemExit 0
+10:07:28.567 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1252 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1252: TypeError: Cannot read property 'currentPage' of null
+10:07:28.569 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1226 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1226: TypeError: Cannot read property 'currentPage' of null
+10:07:28.569 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1227 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1227: TypeError: Cannot read property 'modeLabel' of null
+10:07:28.570 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1215 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1215: TypeError: Cannot read property 'currentPage' of null
+10:07:28.571 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1216 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1216: TypeError: Cannot read property 'modeLabel' of null
+10:07:28.571 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1217 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1217: TypeError: Cannot read property 'sidebarModeNotice' of null
+10:07:28.572 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:66 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:66: TypeError: Cannot read property 'sessionMode' of null
+10:07:28.572 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:428 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:428: TypeError: Cannot read property 'sessionMode' of null
+10:07:28.573 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:356 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:356: TypeError: Cannot read property 'sessionMode' of null
+10:07:28.574 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:334 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:334: TypeError: Cannot read property 'deviceEnabled' of null
+10:07:28.574 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:321 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:321: TypeError: Cannot read property 'deviceEnabled' of null
+10:07:28.575 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:326 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:326: TypeError: Cannot read property 'deviceState' of null
+10:07:28.576 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:316 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:316: TypeError: Cannot read property 'deviceEnabled' of null
+10:07:28.576 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:194 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:194: TypeError: Cannot read property 'sessionMode' of null
+10:07:28.577 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:26 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:26: TypeError: Cannot read property 'sessionMode' of null
+10:07:28.577 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:181 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:181: TypeError: Cannot read property 'sessionMode' of null
+10:07:28.578 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:172 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:172: TypeError: Cannot read property 'modeNotice' of null
+10:07:28.578 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:159 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:159: TypeError: Cannot read property 'modeLabel' of null

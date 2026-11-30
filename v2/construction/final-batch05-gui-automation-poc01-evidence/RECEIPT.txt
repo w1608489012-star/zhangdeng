@@ -1,0 +1,47 @@
+FINAL-BATCH05-GUI-AUTOMATION-POC01 archive receipt
+Timezone: Asia/Taipei (UTC+8)
+Worktree: D:\codex\zhangdeng-final-batch03
+Branch: v2-final-batch05 (unpushed at archive time)
+HEAD before this commit: 2e5081b6f96f04f3c4a323bf3bd9803d47245b65
+Product source anchor: fd4b06fbe44efca8510d76f041b92df8b3d7fdc1
+
+Official report:
+  SHA-256 7dcb07284642eb22b355c68bf1773b715babd4dff1a3de9b866824172e3b2691
+  size 10549
+
+SHA256SUMS.txt (evidence files, excluding itself):
+  SHA-256 98651382dff1657998d4f7eaf0f418cac7df2997b945e366b29439a64a6128ea
+  size 5221
+
+Files:
+  7dcb07284642eb22b355c68bf1773b715babd4dff1a3de9b866824172e3b2691  v2/construction/FINAL_BATCH05_GUI_AUTOMATION_POC01_REPORT.md  10549
+  7dceb8d7aff18e7d0199614e12a45e91bb22e76bf9fb0060801119a1a15033c6  v2/construction/final-batch05-gui-automation-poc01-evidence/install-verification.json  5935
+  18a999a95b7b23d86c410b4534e44d69f6d8ce13c3a53719b06ab895d8a2e73a  v2/construction/final-batch05-gui-automation-poc01-evidence/pywinauto-0.6.9-LICENSE.txt  1504
+  2bed67afd8680f9a9f20aa7894ce175c631e0c5c750250ee9c768d524e01a249  v2/construction/final-batch05-gui-automation-poc01-evidence/run-summaries/run1-bmp-sha256.txt  282
+  a617d5761b369b8769e0f8a6c89003b1f5ae7f4eb841afc55e1956a9ed5e3fa8  v2/construction/final-batch05-gui-automation-poc01-evidence/run-summaries/run1-loop-summary.json  20921
+  9dbdb35542ff82ff8da103605cd4fe3398babbcbf14683c7727044c356bb3a56  v2/construction/final-batch05-gui-automation-poc01-evidence/run-summaries/run2-bmp-sha256.txt  543
+  c42eb81ccfc5894d0b327135c42920151b1a9a21d31b55c3b43e00e480ad264d  v2/construction/final-batch05-gui-automation-poc01-evidence/run-summaries/run2-loop-summary.json  9799
+  615f8a87ca7dfdcf1211a83b8681c4e77e77a58e2236975f4c511743ee81b207  v2/construction/final-batch05-gui-automation-poc01-evidence/sanitized-poc-logs/run1-control-tree-after.json  38271
+  48033f0f337c5b19842ceacc31759f70e70f1c9751076fb8a3d82c929e5cd90b  v2/construction/final-batch05-gui-automation-poc01-evidence/sanitized-poc-logs/run1-control-tree-after.txt  13194
+  615f8a87ca7dfdcf1211a83b8681c4e77e77a58e2236975f4c511743ee81b207  v2/construction/final-batch05-gui-automation-poc01-evidence/sanitized-poc-logs/run1-control-tree-home.json  38271
+  48033f0f337c5b19842ceacc31759f70e70f1c9751076fb8a3d82c929e5cd90b  v2/construction/final-batch05-gui-automation-poc01-evidence/sanitized-poc-logs/run1-control-tree-home.txt  13194
+  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  v2/construction/final-batch05-gui-automation-poc01-evidence/sanitized-poc-logs/run1-launcher-stderr.txt  0
+  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  v2/construction/final-batch05-gui-automation-poc01-evidence/sanitized-poc-logs/run1-launcher-stdout.txt  0
+  c142f3461f933aeaea720fac758a8afe2f24195f418eaf7b51aef5853abcdfc0  v2/construction/final-batch05-gui-automation-poc01-evidence/sanitized-poc-logs/run1-wrapper-trace.txt  7713
+  99fad668c84fed95668a1b023069241e6c400d92d856e066ec89a8489110ba74  v2/construction/final-batch05-gui-automation-poc01-evidence/sanitized-poc-logs/run2-control-tree-after.json  38373
+  99fad668c84fed95668a1b023069241e6c400d92d856e066ec89a8489110ba74  v2/construction/final-batch05-gui-automation-poc01-evidence/sanitized-poc-logs/run2-control-tree-home.json  38373
+  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  v2/construction/final-batch05-gui-automation-poc01-evidence/sanitized-poc-logs/run2-launcher-stderr.txt  0
+  e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  v2/construction/final-batch05-gui-automation-poc01-evidence/sanitized-poc-logs/run2-launcher-stdout.txt  0
+  10003fa19bd89e34bd4d600fe7063f8945d5c0341f7fb6f39abef745541388dd  v2/construction/final-batch05-gui-automation-poc01-evidence/sanitized-poc-logs/run2-wrapper-trace.txt  4936
+  5d6b0ea4ff595bcb7d161ee1e6598cc0c96f05539725ff65bfaea7233c72297d  v2/construction/final-batch05-gui-automation-poc01-evidence/screenshots/run1-B-home.png  164993
+  a88cd79e4a940bc174507c979d3a42804162e395992b6bb8730b4782871661cd  v2/construction/final-batch05-gui-automation-poc01-evidence/screenshots/run1-F-after-attempt-no-switch.png  165845
+  b0cbb9caaf26cdc1e4f647793893794a108ac679a63735d6b5eb81d67343206c  v2/construction/final-batch05-gui-automation-poc01-evidence/screenshots/run2-after-enter.png  165561
+  792e2698229998440d3553f555abef5e895595ff3493ab92734e77c27c0002b0  v2/construction/final-batch05-gui-automation-poc01-evidence/screenshots/run2-after-invoke.png  165586
+  b0cbb9caaf26cdc1e4f647793893794a108ac679a63735d6b5eb81d67343206c  v2/construction/final-batch05-gui-automation-poc01-evidence/screenshots/run2-after-mouse.png  165561
+  91d93f0a040b7d9515cef3f6f55b417fe87e9172b92f59b57e08f514153cc80b  v2/construction/final-batch05-gui-automation-poc01-evidence/screenshots/run2-B-home.png  164011
+  b0cbb9caaf26cdc1e4f647793893794a108ac679a63735d6b5eb81d67343206c  v2/construction/final-batch05-gui-automation-poc01-evidence/screenshots/run2-F-still-home.png  165561
+  e95dd1fa7600895a080a02caf2ec2cce9579ec9f743a0553bb1e1612528247c3  v2/construction/final-batch05-gui-automation-poc01-evidence/screenshots/run2-G-after-tab.png  165808
+  9399d5c1083ffce2570b67fb2c92e2d470c00b6b3a592779ff06b18bc7d75317  v2/construction/final-batch05-gui-automation-poc01-evidence/tools/instrumented_wrapper.py  2071
+  6969a3f4381dd4aceb056c663cd600cb7b095944f27828b9af5cfc52c6dc4683  v2/construction/final-batch05-gui-automation-poc01-evidence/tools/poc_closed_loop.py  29208
+  f8e92f097a69e9e438f24605ce67a59f659b228f7d1ccf0e7e0ed64fb0b71301  v2/construction/final-batch05-gui-automation-poc01-evidence/tools/poc_closed_loop_v2.py  11684
+  ddc3da1f17eeda888b41a3b5d15ced3c2119af3d821f22da3aae51df55e4f28b  v2/construction/final-batch05-gui-automation-poc01-evidence/tools/verify_install.py  2431

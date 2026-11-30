@@ -1,0 +1,48 @@
+{
+  "poc_pywinauto": {
+    "rc": 0,
+    "stdout": "C:\\Users\\16084\\agent-tools\\batch05-poc01-venv\\Scripts\\python.exe\n0.6.9\nC:\\Users\\16084\\agent-tools\\batch05-poc01-venv\\Lib\\site-packages\\pywinauto\\__init__.py\n",
+    "stderr": ""
+  },
+  "poc_pip_show": {
+    "rc": 0,
+    "stdout": "Name: pywinauto\nVersion: 0.6.9\nSummary: A set of Python modules to automate the Microsoft Windows GUI\nHome-page: https://github.com/pywinauto/pywinauto\nAuthor: Mark Mc Mahon and Contributors\nAuthor-email: pywinauto-users@lists.sourceforge.net\nLicense: BSD 3-clause\nLocation: C:\\Users\\16084\\agent-tools\\batch05-poc01-venv\\Lib\\site-packages\nRequires: comtypes, pywin32, six\nRequired-by: \n",
+    "stderr": ""
+  },
+  "poc_pip_freeze": {
+    "rc": 0,
+    "stdout": "comtypes==1.5.0\npywin32==312\npywinauto==0.6.9\nsix==1.17.0\n",
+    "stderr": ""
+  },
+  "metadata_files": {
+    "C:\\Users\\16084\\agent-tools\\batch05-poc01-venv\\Lib\\site-packages\\pywinauto-0.6.9.dist-info\\INSTALLER": 4,
+    "C:\\Users\\16084\\agent-tools\\batch05-poc01-venv\\Lib\\site-packages\\pywinauto-0.6.9.dist-info\\LICENSE": 1504,
+    "LICENSE_head": "Copyright (c) 2017, Mark Mc Mahon and Contributors\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n\n * Redistributions of source code must retain the above copyright notice, this\n   list of conditions and the following disclaimer.\n\n * Redistributions in binary form must reproduce the above copyright notice,\n   this list of conditions and the following disclaimer in the documentation\n   and/or other materials provided with the distribution.\n\n * Neither the name of pywinauto nor the names of its\n   contributors may be used to endorse or promote products derived from\n   this software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"\nAND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\nIMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE\nFOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\nDAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\nSERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER\nCAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,\nOR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\nOF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.",
+    "C:\\Users\\16084\\agent-tools\\batch05-poc01-venv\\Lib\\site-packages\\pywinauto-0.6.9.dist-info\\METADATA": 2027,
+    "METADATA_head": "Metadata-Version: 2.1\nName: pywinauto\nVersion: 0.6.9\nSummary: A set of Python modules to automate the Microsoft Windows GUI\nHome-page: https://github.com/pywinauto/pywinauto\nAuthor: Mark Mc Mahon and Contributors\nAuthor-email: pywinauto-users@lists.sourceforge.net\nLicense: BSD 3-clause\nKeywords: windows gui automation GuiAuto testing test desktop mouse keyboard\nPlatform: win32\nClassifier: Development Status :: 5 - Production/Stable\nClassifier: Environment :: Console\nClassifier: Intended Audience :: Developers\nClassifier: License :: OSI Approved :: BSD License\nClassifier: Operating System :: Microsoft :: Windows\nClassifier: Programming Language :: Python\nClassifier: Programming Language :: Python :: 2.7\nClassifier: Programming Language :: Python :: 3.5\nClassifier: Programming Language :: Python :: 3.6\nClassifier: Programming Language :: Python :: 3.7\nClassifier: Programming Language :: Python :: Implementation :: CPython\nClassifier: Topic :: Software Development :: Libraries :: Python Modules\nClassifier: Topic :: Software Development :: Testing\nClassifier: Topic :: Software Development :: User Interfaces\nClassifier: Topic :: Software Development :: Quality Assurance\nRequires-Dist: six\nRequires-Dist: python-xlib ; platform_system == \"Linux\"\nRequires-Dist: comtypes (<=1.2.1) ; python_version <= \"3.6\"\nRequires-Dist: pywin32 (<=227) ; python_version <= \"3.6\"\nRequires-Dist: comtypes ; python_version > \"3.6\" and sys_platform == \"win32\"\nRequires-Dist: pywin32 ; python_version > \"3.6\" and sys_platform == \"win32\"\n\nAt it's simplest it allows you to send mouse and keyboard\nactions to windows dialogs and controls, but it has support for more complex\ncontrols also.\n\nUseful links\n-------------\n- Home page: https://github.com/pywinauto/pywinauto\n- Docs Intro: https://pywinauto.readthedocs.io/en/latest/\n- Getting Started Guide: https://pywinauto.readthedocs.io/en/latest/getting_started.html\n- StackOverflow tag: https://stackoverflow.com/questions/tagged/pywinauto\n\n\n",
+    "C:\\Users\\16084\\agent-tools\\batch05-poc01-venv\\Lib\\site-packages\\pywinauto-0.6.9.dist-info\\RECORD": 7732,
+    "C:\\Users\\16084\\agent-tools\\batch05-poc01-venv\\Lib\\site-packages\\pywinauto-0.6.9.dist-info\\REQUESTED": 0,
+    "C:\\Users\\16084\\agent-tools\\batch05-poc01-venv\\Lib\\site-packages\\pywinauto-0.6.9.dist-info\\top_level.txt": 10,
+    "C:\\Users\\16084\\agent-tools\\batch05-poc01-venv\\Lib\\site-packages\\pywinauto-0.6.9.dist-info\\WHEEL": 110
+  },
+  "official_spec": {
+    "rc": 0,
+    "stdout": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe\nMISSING\n\n",
+    "stderr": ""
+  },
+  "official_pip_show": {
+    "rc": 1,
+    "stdout": "",
+    "stderr": "WARNING: Package(s) not found: pywinauto\n"
+  },
+  "uat_spec": {
+    "rc": 0,
+    "stdout": "D:\\codex\\zhangdeng-v2-win11-uat01\\.venv-win11-uat\\Scripts\\python.exe\nMISSING\n\n",
+    "stderr": ""
+  },
+  "uat_pip_show": {
+    "rc": 1,
+    "stdout": "",
+    "stderr": "WARNING: Package(s) not found: pywinauto\n"
+  }
+}

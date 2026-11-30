@@ -1,0 +1,25 @@
+10:10:22.463 wrapper start pid=27124 ppid=2564 exe=D:\codex\skill-core01-validation01-env01\venv\Scripts\python.exe
+10:10:22.465 session cwd=D:\codex\zhangdeng-final-batch03 argv=['D:\\codex\\zhangdeng-final-batch03\\v2\\app\\main.py', '--dev-isolated-db', '--dev-window-size', '900x650']
+10:10:28.944 QT 1 None:0 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/components/ZDButton.qml:24:5 Parameter "event" is not declared. Injection of parameters into signal handlers is deprecated. Use JavaScript functions with formal parameters instead.
+10:10:30.899 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:70 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:70: TypeError: Cannot read property 'enabled' of null
+10:10:30.901 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:365 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:365: TypeError: Cannot read property 'enabled' of null
+10:10:30.902 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null
+10:10:30.904 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null
+10:10:30.905 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null
+10:10:30.905 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null
+10:10:30.906 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null
+10:10:30.908 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null
+10:10:30.909 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462: TypeError: Cannot read property 'resultCount' of null
+10:10:30.910 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451: TypeError: Cannot read property 'catalogNotice' of null
+10:10:30.911 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452: TypeError: Cannot read property 'catalogNotice' of null
+10:10:30.912 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443: TypeError: Cannot read property 'status' of null
+10:10:30.914 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418: TypeError: Cannot read property 'enabled' of null
+10:10:30.915 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419: TypeError: Cannot read property 'query' of null
+10:10:30.916 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420: TypeError: Cannot read property 'enabled' of null
+10:10:30.917 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362: TypeError: Cannot read property 'paletteOpen' of null
+10:10:30.918 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355: TypeError: Cannot read property 'paletteOpen' of null
+10:10:30.919 app_main SystemExit 0
+10:10:30.920 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:68 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:68: TypeError: Cannot read property 'enabled' of null
+10:10:30.921 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:195 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:195: TypeError: Cannot read property 'selectedId' of null
+10:10:30.921 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:28 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:28: TypeError: Cannot read property 'enabled' of null
+10:10:30.922 QT 1 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:188 file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/HomePage.qml:188: TypeError: Cannot read property 'stale' of null

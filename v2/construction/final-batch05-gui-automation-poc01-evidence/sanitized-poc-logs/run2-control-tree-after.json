@@ -1,0 +1,1573 @@
+[
+  {
+    "name": "掌灯",
+    "control_type": "Window",
+    "automation_id": "QGuiApplication.appWindow",
+    "class_name": "App_QMLTYPE_268",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      8,
+      37,
+      1133,
+      849
+    ],
+    "handle": 1640244,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 0,
+    "path": [
+      "root"
+    ]
+  },
+  {
+    "name": "",
+    "control_type": "TitleBar",
+    "automation_id": "",
+    "class_name": "",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      29,
+      3,
+      1134,
+      38
+    ],
+    "handle": 0,
+    "framework": "",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "0:TitleBar"
+    ]
+  },
+  {
+    "name": "系统",
+    "control_type": "MenuBar",
+    "automation_id": "MenuBar",
+    "class_name": "",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      9,
+      9,
+      37,
+      37
+    ],
+    "handle": 0,
+    "framework": "",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "0:TitleBar",
+      "0:MenuBar"
+    ]
+  },
+  {
+    "name": "系统",
+    "control_type": "MenuItem",
+    "automation_id": "",
+    "class_name": "",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      9,
+      9,
+      37,
+      37
+    ],
+    "handle": 0,
+    "framework": "",
+    "legacy_name": null,
+    "depth": 3,
+    "path": [
+      "root",
+      "0:TitleBar",
+      "0:MenuBar",
+      "0:系统"
+    ]
+  },
+  {
+    "name": "最小化",
+    "control_type": "Button",
+    "automation_id": "",
+    "class_name": "",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      956,
+      1,
+      1016,
+      38
+    ],
+    "handle": 0,
+    "framework": "",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "0:TitleBar",
+      "1:最小化"
+    ]
+  },
+  {
+    "name": "最大化",
+    "control_type": "Button",
+    "automation_id": "",
+    "class_name": "",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      1016,
+      1,
+      1075,
+      38
+    ],
+    "handle": 0,
+    "framework": "",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "0:TitleBar",
+      "2:最大化"
+    ]
+  },
+  {
+    "name": "关闭",
+    "control_type": "Button",
+    "automation_id": "",
+    "class_name": "",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      1075,
+      1,
+      1135,
+      38
+    ],
+    "handle": 0,
+    "framework": "",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "0:TitleBar",
+      "3:关闭"
+    ]
+  },
+  {
+    "name": "掌灯",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      83,
+      57,
+      130,
+      88
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "1:QGuiApplication.appWindow.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "本机工作台",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      83,
+      90,
+      151,
+      107
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "2:QGuiApplication.appWindow.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "工作台",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.nav_home",
+    "class_name": "ZDButton_QMLTYPE_2_QML_10",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      28,
+      135,
+      225,
+      185
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "3:QGuiApplication.appWindow.nav_home"
+    ]
+  },
+  {
+    "name": "工作台",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.nav_home.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      78,
+      147,
+      213,
+      172
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "3:QGuiApplication.appWindow.nav_home",
+      "0:QGuiApplication.appWindow.nav_home.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "工作空间",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.nav_workspace",
+    "class_name": "ZDButton_QMLTYPE_2_QML_10",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      28,
+      195,
+      225,
+      245
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "4:QGuiApplication.appWindow.nav_workspace"
+    ]
+  },
+  {
+    "name": "工作空间",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.nav_workspace.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      78,
+      207,
+      213,
+      232
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "4:QGuiApplication.appWindow.nav_workspace",
+      "0:QGuiApplication.appWindow.nav_workspace.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "文件",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.nav_files",
+    "class_name": "ZDButton_QMLTYPE_2_QML_10",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      28,
+      255,
+      225,
+      305
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "5:QGuiApplication.appWindow.nav_files"
+    ]
+  },
+  {
+    "name": "文件",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.nav_files.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      78,
+      267,
+      213,
+      292
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "5:QGuiApplication.appWindow.nav_files",
+      "0:QGuiApplication.appWindow.nav_files.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "自动化",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.nav_automation",
+    "class_name": "ZDButton_QMLTYPE_2_QML_10",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      28,
+      315,
+      225,
+      365
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "6:QGuiApplication.appWindow.nav_automation"
+    ]
+  },
+  {
+    "name": "自动化",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.nav_automation.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      78,
+      327,
+      213,
+      352
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "6:QGuiApplication.appWindow.nav_automation",
+      "0:QGuiApplication.appWindow.nav_automation.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "资料与技能",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+    "class_name": "ZDButton_QMLTYPE_2_QML_10",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      28,
+      375,
+      225,
+      425
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "7:QGuiApplication.appWindow.nav_personal-skills"
+    ]
+  },
+  {
+    "name": "资料与技能",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.nav_personal-skills.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      78,
+      387,
+      213,
+      412
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "7:QGuiApplication.appWindow.nav_personal-skills",
+      "0:QGuiApplication.appWindow.nav_personal-skills.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "全部工具",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.nav_all",
+    "class_name": "ZDButton_QMLTYPE_2_QML_10",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      28,
+      435,
+      225,
+      485
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "8:QGuiApplication.appWindow.nav_all"
+    ]
+  },
+  {
+    "name": "全部工具",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.nav_all.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      78,
+      447,
+      213,
+      472
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "8:QGuiApplication.appWindow.nav_all",
+      "0:QGuiApplication.appWindow.nav_all.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "设置与状态",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.nav_settings",
+    "class_name": "ZDButton_QMLTYPE_2",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      28,
+      710,
+      225,
+      760
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "9:QGuiApplication.appWindow.nav_settings"
+    ]
+  },
+  {
+    "name": "设置",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.nav_settings.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      85,
+      722,
+      207,
+      747
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "9:QGuiApplication.appWindow.nav_settings",
+      "0:QGuiApplication.appWindow.nav_settings.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "临时测试数据",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.sidebarSessionMode",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      28,
+      780,
+      225,
+      800
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "10:QGuiApplication.appWindow.sidebarSessionMode"
+    ]
+  },
+  {
+    "name": "临时数据库 · 保存有写入",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.sidebarSessionNotice",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      28,
+      810,
+      225,
+      830
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "11:QGuiApplication.appWindow.sidebarSessionNotice"
+    ]
+  },
+  {
+    "name": "工作台",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.currentPageTitle",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      286,
+      65,
+      523,
+      100
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "12:QGuiApplication.appWindow.currentPageTitle"
+    ]
+  },
+  {
+    "name": "",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.topSearchButton",
+    "class_name": "ZDButton_QMLTYPE_2",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      546,
+      57,
+      933,
+      107
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "13:QGuiApplication.appWindow.topSearchButton"
+    ]
+  },
+  {
+    "name": "搜索功能与已登记对象",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.topSearchButton.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      596,
+      72,
+      851,
+      93
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "13:QGuiApplication.appWindow.topSearchButton",
+      "0:QGuiApplication.appWindow.topSearchButton.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "Ctrl + K",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.topSearchButton.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      863,
+      72,
+      918,
+      92
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "13:QGuiApplication.appWindow.topSearchButton",
+      "1:QGuiApplication.appWindow.topSearchButton.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "临时测试数据",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      991,
+      72,
+      1081,
+      92
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "14:QGuiApplication.appWindow.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "",
+    "control_type": "Pane",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+    "class_name": "ScrollView_QMLTYPE_24",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      246,
+      127,
+      1133,
+      849
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 1,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24"
+    ]
+  },
+  {
+    "name": "本机工作台",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      281,
+      155,
+      449,
+      198
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "0:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "查看当前会话状态，或继续整理工作空间。",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      281,
+      205,
+      986,
+      226
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "1:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "临时测试数据",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeSessionMode",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      1011,
+      182,
+      1086,
+      198
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "2:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeSessionMode"
+    ]
+  },
+  {
+    "name": "信息：当前使用临时测试数据库。保存会写入本次会话的临时工作空间数据；正常退出后清理，崩溃时不保证清理，也不能作为持久审计。未连接正式用户数据库，不访问个人文件，不授权或执行。",
+    "control_type": "Group",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeSessionNotice",
+    "class_name": "StatusNotice_QMLTYPE_28",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      281,
+      246,
+      1098,
+      318
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "3:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeSessionNotice"
+    ]
+  },
+  {
+    "name": "当前使用临时测试数据库。保存会写入本次会话的临时工作空间数据；正常退出后清理，崩溃时不保证清理，也不能作为持久审计。未连接正式用户数据库，不访问个人文件，不授权或执行。",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeSessionNotice.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      331,
+      261,
+      1083,
+      303
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 3,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "3:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeSessionNotice",
+      "0:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeSessionNotice.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "继续工作",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      306,
+      363,
+      1073,
+      389
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "4:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "状态来自当前隔离会话；这里仅读取已在页面中缓存的内容。",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      306,
+      405,
+      1073,
+      426
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "5:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "合成只读样例 · 编号 622115ca · 已保存版本 v1 · 没有未保存修改",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeWorkspaceSummary",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      306,
+      441,
+      1073,
+      461
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "6:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeWorkspaceSummary"
+    ]
+  },
+  {
+    "name": "继续当前工作空间",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeContinueWorkspace",
+    "class_name": "ZDButton_QMLTYPE_2",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      306,
+      476,
+      493,
+      526
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "7:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeContinueWorkspace"
+    ]
+  },
+  {
+    "name": "四次元口袋",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      306,
+      596,
+      1073,
+      622
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "8:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "快速进入常用工作领域；导航不会代替授权或启动确认。",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      306,
+      637,
+      1073,
+      658
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "9:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "工作空间",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homePocketWork",
+    "class_name": "ZDButton_QMLTYPE_2",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      498,
+      673,
+      680,
+      743
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "10:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homePocketWork"
+    ]
+  },
+  {
+    "name": "资料与技能",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homePocketKnowledge",
+    "class_name": "ZDButton_QMLTYPE_2",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      306,
+      753,
+      488,
+      823
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "11:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homePocketKnowledge"
+    ]
+  },
+  {
+    "name": "自动化与工作流",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homePocketAutomation",
+    "class_name": "ZDButton_QMLTYPE_2",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      691,
+      753,
+      873,
+      823
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "12:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homePocketAutomation"
+    ]
+  },
+  {
+    "name": "设备与协同",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homePocketTools",
+    "class_name": "ZDButton_QMLTYPE_2",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      498,
+      833,
+      680,
+      903
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "13:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homePocketTools"
+    ]
+  },
+  {
+    "name": "设备状态",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      973,
+      1073,
+      999
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "14:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "当前会话未运行采样；不会在打开首页时自动读取。",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      1015,
+      1073,
+      1036
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "当前模式未启用设备采样。",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeDeviceSummary",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      1051,
+      1073,
+      1072
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "16:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeDeviceSummary"
+    ]
+  },
+  {
+    "name": "CPU、内存与设备趋势：尚未采样",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeDeviceMetrics",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      1087,
+      1073,
+      1104
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "17:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeDeviceMetrics"
+    ]
+  },
+  {
+    "name": "查看设备与档案",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeOpenDevice",
+    "class_name": "ZDButton_QMLTYPE_2",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      1120,
+      474,
+      1170
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "18:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeOpenDevice"
+    ]
+  },
+  {
+    "name": "运行概览",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      1240,
+      1073,
+      1266
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "19:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "只展示当前已读取的工作空间运行记录。",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      1281,
+      1073,
+      1302
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "20:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "暂无已读取记录；当前模式尚未接入任务历史。",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeRunSummary",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      1317,
+      1073,
+      1338
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "21:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeRunSummary"
+    ]
+  },
+  {
+    "name": "其他模块的任务记录请在其对应页面查看。",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      1353,
+      1073,
+      1370
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "22:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "常用入口",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      1441,
+      1073,
+      1467
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "23:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "本机 V2 收藏文件尚不存在；添加后会保存。 收藏仅用于定位，不会改变权限。",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      1482,
+      1073,
+      1503
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "24:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "还没有已保存的常用入口。",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeFavoritesEmpty",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      1518,
+      1073,
+      1539
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "25:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeFavoritesEmpty"
+    ]
+  },
+  {
+    "name": "管理常用入口",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeManageFavorites",
+    "class_name": "ZDButton_QMLTYPE_2",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      1550,
+      456,
+      1600
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "26:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeManageFavorites"
+    ]
+  },
+  {
+    "name": "近期任务摘要",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      1670,
+      1073,
+      1696
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "27:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "仅概括当前工作空间中已读取的记录；未核验状态会明确提示。",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      1711,
+      1073,
+      1732
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "28:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "暂无已读取记录；当前模式尚未接入任务历史。",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeTaskSummary",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      1747,
+      1073,
+      1767
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "29:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeTaskSummary"
+    ]
+  },
+  {
+    "name": "本地关注与建议",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      1867,
+      1073,
+      1893
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "30:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "只汇总已读取的本地事实；需用户主动刷新，不会自动执行建议。",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      1908,
+      1073,
+      1929
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "31:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.Label_QMLTYPE_7"
+    ]
+  },
+  {
+    "name": "当前会话没有连接本地情境与协调状态；没有生成健康结论。",
+    "control_type": "Text",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeCoordinationSummary",
+    "class_name": "Label_QMLTYPE_7",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      306,
+      1945,
+      1073,
+      1965
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "32:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeCoordinationSummary"
+    ]
+  },
+  {
+    "name": "刷新本地摘要",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeRefreshCoordination",
+    "class_name": "ZDButton_QMLTYPE_2",
+    "enabled": false,
+    "visible": false,
+    "rectangle": [
+      306,
+      1980,
+      456,
+      2030
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "33:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeRefreshCoordination"
+    ]
+  },
+  {
+    "name": "打开协调与洞察",
+    "control_type": "Button",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeOpenCoordination",
+    "class_name": "ZDButton_QMLTYPE_2",
+    "enabled": true,
+    "visible": false,
+    "rectangle": [
+      466,
+      1980,
+      634,
+      2030
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "34:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.homeOpenCoordination"
+    ]
+  },
+  {
+    "name": "",
+    "control_type": "ScrollBar",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.ScrollBar_QMLTYPE_20",
+    "class_name": "ScrollBar_QMLTYPE_20",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      1121,
+      127,
+      1133,
+      849
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "35:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.ScrollBar_QMLTYPE_20"
+    ]
+  },
+  {
+    "name": "",
+    "control_type": "ScrollBar",
+    "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.ScrollBar_QMLTYPE_20",
+    "class_name": "ScrollBar_QMLTYPE_20",
+    "enabled": true,
+    "visible": true,
+    "rectangle": [
+      246,
+      837,
+      1133,
+      849
+    ],
+    "handle": 0,
+    "framework": "Qt",
+    "legacy_name": null,
+    "depth": 2,
+    "path": [
+      "root",
+      "15:QGuiApplication.appWindow.ScrollView_QMLTYPE_24",
+      "36:QGuiApplication.appWindow.ScrollView_QMLTYPE_24.ScrollBar_QMLTYPE_20"
+    ]
+  }
+]
