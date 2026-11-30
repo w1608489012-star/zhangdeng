@@ -31,6 +31,13 @@ ApplicationWindow {
     property bool closeAuthorizedByLab: false
     property bool closingAfterGuards: false
     property string shutdownStatus: ""
+    readonly property bool shellAvailable: typeof shell !== "undefined" && shell !== null
+    readonly property string shellUiCurrentPage:
+        !window.closingAfterGuards && window.shellAvailable ? shell.currentPage : ""
+    readonly property string shellUiModeLabel:
+        !window.closingAfterGuards && window.shellAvailable ? shell.modeLabel : ""
+    readonly property string shellUiSidebarModeNotice:
+        !window.closingAfterGuards && window.shellAvailable ? shell.sidebarModeNotice : ""
     readonly property var commandNavSource:
         (typeof commandNav !== "undefined" && commandNav !== null) ? commandNav : null
     readonly property var commandNavigationBridge: window.commandNavSource !== null
@@ -593,13 +600,18 @@ ApplicationWindow {
             closingAfterGuards = true
             return
         }
+        if (!window.shellAvailable) {
+            closeEvent.accepted = false
+            shutdownStatus = "页面状态暂不可读取；已暂缓关闭，以保留未决操作。"
+            return
+        }
         if (workspaceExecutionBridge && workspaceExecutionBridge.enabled
                 && !workspaceExecutionBridge.prepareClose()) {
             closeEvent.accepted = false
             workspaceExecutionCloseDialog.open()
             return
         }
-        if (shell.currentPage === "coordination" && typeof scenarioInsight !== "undefined"
+        if (window.shellUiCurrentPage === "coordination" && typeof scenarioInsight !== "undefined"
                 && scenarioInsight && scenarioInsight.dirty) {
             closeEvent.accepted = false
             pendingCoordinationClose = true
@@ -1268,9 +1280,9 @@ ApplicationWindow {
             objectName: "appSidebar"
             Layout.preferredWidth: window.width < 1050 ? 190 : 224
             Layout.fillHeight: true
-            currentPage: shell.currentPage
-            modeLabel: shell.modeLabel
-            modeNotice: shell.sidebarModeNotice
+            currentPage: window.shellUiCurrentPage
+            modeLabel: window.shellUiModeLabel
+            modeNotice: window.shellUiSidebarModeNotice
             onNavigate: function(route) { window.requestNavigate(route) }
         }
         ColumnLayout {
@@ -1279,8 +1291,8 @@ ApplicationWindow {
             spacing: 0
             TopBar {
                 Layout.fillWidth: true
-                currentPage: shell.currentPage
-                sessionLabel: shell.modeLabel
+                currentPage: window.shellUiCurrentPage
+                sessionLabel: window.shellUiModeLabel
                 onOpenSearch: window.openCommandPalette()
             }
             StatusNotice {
@@ -1306,43 +1318,45 @@ ApplicationWindow {
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: Math.min(parent.width, 1500)
                     sourceComponent: {
-                        if (shell.currentPage === "home") return homeComponent
-                        if (shell.currentPage === "workspace") return workspaceComponent
-                        if (shell.currentPage === "files") return filesComponent
-                        if (shell.currentPage === "settings") return settingsComponent
-                        if (shell.currentPage === "device") return deviceComponent
-                        if (shell.currentPage === "apps") return appsComponent
-                        if (shell.currentPage === "running-windows") return windowSwitchComponent
-                        if (shell.currentPage === "personal-knowledge") return knowledgeComponent
-                        if (shell.currentPage === "personal-skills") return skillComponent
-                        if (shell.currentPage === "automation") return automationComponent
-                        if (shell.currentPage === "workflow-center") return workflowCenterComponent
-                        if (shell.currentPage === "coordination") return coordinationComponent
-                        if (shell.currentPage === "quick-control") return quickControlComponent
-                        if (shell.currentPage === "skills-catalog") return skillsCatalogComponent
-                        if (shell.currentPage === "clipboard") return clipboardComponent
-                        if (shell.currentPage === "favorites") return favoritesComponent
+                        if (window.closingAfterGuards || !window.shellAvailable) return null
+                        if (window.shellUiCurrentPage === "home") return homeComponent
+                        if (window.shellUiCurrentPage === "workspace") return workspaceComponent
+                        if (window.shellUiCurrentPage === "files") return filesComponent
+                        if (window.shellUiCurrentPage === "settings") return settingsComponent
+                        if (window.shellUiCurrentPage === "device") return deviceComponent
+                        if (window.shellUiCurrentPage === "apps") return appsComponent
+                        if (window.shellUiCurrentPage === "running-windows") return windowSwitchComponent
+                        if (window.shellUiCurrentPage === "personal-knowledge") return knowledgeComponent
+                        if (window.shellUiCurrentPage === "personal-skills") return skillComponent
+                        if (window.shellUiCurrentPage === "automation") return automationComponent
+                        if (window.shellUiCurrentPage === "workflow-center") return workflowCenterComponent
+                        if (window.shellUiCurrentPage === "coordination") return coordinationComponent
+                        if (window.shellUiCurrentPage === "quick-control") return quickControlComponent
+                        if (window.shellUiCurrentPage === "skills-catalog") return skillsCatalogComponent
+                        if (window.shellUiCurrentPage === "clipboard") return clipboardComponent
+                        if (window.shellUiCurrentPage === "favorites") return favoritesComponent
                         return allComponent
                     }
                     onLoaded: {
-                        if (window.closingAfterGuards)
+                        if (window.closingAfterGuards || !window.shellAvailable)
                             return
-                        if (window.pendingPageSectionRoute === shell.currentPage
+                        const currentPage = window.shellUiCurrentPage
+                        if (window.pendingPageSectionRoute === currentPage
                                 && window.pendingPageSection.length > 0 && item) {
                             if (item.selectSection)
                                 item.selectSection(window.pendingPageSection)
-                            else if (shell.currentPage === "settings" && item.selectCategory)
+                            else if (currentPage === "settings" && item.selectCategory)
                                 item.selectCategory(window.pendingPageSection)
                             window.pendingPageSectionRoute = ""
                             window.pendingPageSection = ""
                         }
                         window.syncDevicePageLifecycle()
                         if (typeof appCatalog !== "undefined")
-                            appCatalog.setPageActive(shell.currentPage === "apps")
+                            appCatalog.setPageActive(currentPage === "apps")
                         if (typeof appLaunchPreview !== "undefined")
-                            appLaunchPreview.setPageActive(shell.currentPage === "apps")
+                            appLaunchPreview.setPageActive(currentPage === "apps")
                         if (typeof appExecution !== "undefined")
-                            appExecution.setPageActive(shell.currentPage === "apps")
+                            appExecution.setPageActive(currentPage === "apps")
                         window.syncWindowPageLifecycle()
                         Qt.callLater(window.finishPendingCoordinationTarget)
                     }

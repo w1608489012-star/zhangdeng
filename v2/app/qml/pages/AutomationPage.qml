@@ -844,17 +844,18 @@ Item {
                             }
                             ZDButton {
                                 objectName: "automationDeclineWorkspaceConfirmation"
-                                visible: root.automationBridge.runDetails
+                                visible: Boolean(root.automationBridge.runDetails
                                     && root.automationBridge.runDetails.actionType === "workspace_confirmation"
-                                    && root.automationBridge.runDetails.state === "awaiting_confirmation"
+                                    && root.automationBridge.runDetails.state === "awaiting_confirmation")
                                 text: "明确拒绝待确认计划"
                                 enabled: !root.automationBridge.unresolved
                                 onClicked: root.automationBridge.declineWorkspaceConfirmation(
                                     root.automationBridge.runDetails.runId)
                             }
                             Label {
-                                visible: root.automationBridge.runDetails
-                                    && Boolean(root.automationBridge.runDetails.activity)
+                                objectName: "automationRunActivityDetails"
+                                visible: Boolean(root.automationBridge.runDetails
+                                    && root.automationBridge.runDetails.activity)
                                 Layout.fillWidth: true
                                 text: root.automationBridge.runDetails
                                     && root.automationBridge.runDetails.activity

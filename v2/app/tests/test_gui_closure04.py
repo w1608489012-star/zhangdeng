@@ -43,7 +43,7 @@ def qapp():
 
 def _window(qapp, component_name: str, width: int = 700, height: int = 500,
             *, skill_catalog=None, clipboard=None, workflow_center=None,
-            scenario_insight=None, qml_warnings=None):
+            scenario_insight=None, automation_rules=None, qml_warnings=None):
     engine = QQmlApplicationEngine()
     if qml_warnings is not None:
         engine.warnings.connect(lambda errors: qml_warnings.extend(
@@ -60,12 +60,14 @@ def _window(qapp, component_name: str, width: int = 700, height: int = 500,
     # null and abort beginNewScenario before the local draft status is set.
     # Product main() avoids this by holding the bridge in its own frame.
     engine._retained_context_objects = (
-        skill_catalog, clipboard, workflow_center, scenario_insight,
+        skill_catalog, clipboard, workflow_center, scenario_insight, automation_rules,
     )
     context.setContextProperty("skillCatalog", skill_catalog)
     context.setContextProperty("clipboardReader", clipboard)
     context.setContextProperty("workflowCenter", workflow_center)
     context.setContextProperty("scenarioInsight", scenario_insight)
+    if automation_rules is not None:
+        context.setContextProperty("automationRules", automation_rules)
     engine.addImportPath(str(APP_ROOT / "qml"))
     source = f'''\
 import QtQuick
@@ -254,11 +256,45 @@ def test_automation_activity_runs_and_triggered_plan_are_unknown_not_mocked(qapp
     finally:
         _close(engine, window)
 
+    # A connected V1-backed configuration service still has no selected run.
+    # Its QVariant None crosses the Qt/QML boundary as an invalid variant, so
+    # visible bindings must remain bool-valued without manufacturing a detail.
+    from automation_rule_bridge import AutomationRuleBridge
+    from domain.automation_rule_lab import AutomationRuleLabAdapter
+    from workspace_core_bridge import create_isolated_bridge
+
+    core = create_isolated_bridge(REPOSITORY_ROOT)
+    adapter = AutomationRuleLabAdapter(core.tasks, core.tasks.store)
+    core.register_resource_closer(adapter.close)
+    bridge = AutomationRuleBridge(adapter)
+    connected_warnings = []
+    engine, _component, window = _window(
+        qapp, "AutomationPage", automation_rules=bridge,
+        qml_warnings=connected_warnings,
+    )
+    try:
+        page = _find(window, "automationCenterPage")
+        assert bridge.runDetails is None
+        assert page.selectSection("runs")
+        QCoreApplication.processEvents()
+        automation_qml = (APP_ROOT / "qml/pages/AutomationPage.qml").read_text(encoding="utf-8")
+        assert 'visible: Boolean(root.automationBridge.runDetails' in automation_qml
+        assert 'objectName: "automationRunActivityDetails"' in automation_qml
+        assert not any(any(marker in warning for marker in (
+            "TypeError", "ReferenceError", "Unable to assign undefined",
+        )) for warning in connected_warnings), connected_warnings
+        assert not bool(_find(window, "automationDeclineWorkspaceConfirmation").property("visible"))
+        assert not bool(_find(window, "automationRunActivityDetails").property("visible"))
+    finally:
+        _close(engine, window)
+        core.close()
+
 
 def test_workflow_draft_order_preview_and_cancel_are_local_only(qapp):
+    warnings = []
     workflow_center = WorkflowCenterBridge(None)
     engine, _component, window = _window(
-        qapp, "WorkflowCenterPage", workflow_center=workflow_center,
+        qapp, "WorkflowCenterPage", workflow_center=workflow_center, qml_warnings=warnings,
     )
     try:
         assert not workflow_center.enabled
@@ -266,8 +302,54 @@ def test_workflow_draft_order_preview_and_cancel_are_local_only(qapp):
         assert not bool(_find(window, "newWorkflow").property("enabled"))
         assert not bool(_find(window, "openWorkflowDraftPreview").property("enabled"))
         assert "未接入隔离工作流配置" in str(_find(window, "workflowCenterStatus").property("text"))
+        assert not any(any(marker in warning for marker in (
+            "TypeError", "ReferenceError", "Unable to assign undefined",
+        )) for warning in warnings), warnings
     finally:
         _close(engine, window)
+
+    from domain.workflow_center_lab import WorkflowCenterLabAdapter
+    from workspace_core_bridge import create_isolated_bridge
+
+    core = create_isolated_bridge(REPOSITORY_ROOT)
+    adapter = WorkflowCenterLabAdapter.create_isolated(
+        core, manual_run_enabled=True, cross_module_enabled=True,
+    )
+    core.register_resource_closer(adapter.close)
+    workflow_center = WorkflowCenterBridge(adapter)
+    connected_warnings = []
+    engine, _component, window = _window(
+        qapp, "WorkflowCenterPage", 900, 650,
+        workflow_center=workflow_center, qml_warnings=connected_warnings,
+    )
+    try:
+        assert workflow_center.preview is None
+        page = _find(window, "workflowCenterPage")
+        assert page.selectSection("editor")
+        QCoreApplication.processEvents()
+        workflow_qml = (APP_ROOT / "qml/pages/WorkflowCenterPage.qml").read_text(encoding="utf-8")
+        flow_layout_start = workflow_qml.rfind("ColumnLayout {", 0, workflow_qml.index(
+            'objectName: "workflowWorkspaceFlowLayout"',
+        ))
+        flow_layout_end = workflow_qml.index("ZDComboBox {", flow_layout_start)
+        flow_layout_source = workflow_qml[flow_layout_start:flow_layout_end]
+        assert "visible: Boolean(root.workflowBridge.preview" in workflow_qml
+        assert 'objectName: "workflowWorkspaceFlowLayout"' in flow_layout_source
+        assert "Layout.fillWidth: true" in flow_layout_source
+        assert "anchors.left: parent.left" not in flow_layout_source
+        assert "anchors.right: parent.right" not in flow_layout_source
+        assert not any(any(marker in warning for marker in (
+            "TypeError", "ReferenceError", "Unable to assign undefined",
+            "Cannot use anchors on an item that is managed by a layout",
+        )) for warning in connected_warnings), connected_warnings
+        layout = _find(window, "workflowWorkspaceFlowLayout")
+        choice = _find(window, "workflowWorkspaceChoice")
+        assert bool(_find(window, "workflowWorkspaceFlowEditor").property("visible"))
+        assert layout.width() > 0 and choice.width() > 0
+        assert choice.x() >= 0 and choice.x() + choice.width() <= layout.width() + 1
+    finally:
+        _close(engine, window)
+        core.close()
 
 
 def test_coordination_separates_unavailable_evidence_from_scenario_draft(qapp):
@@ -636,7 +718,17 @@ def test_formal_home_pocket_is_symmetric_and_routes_once_without_writes(qapp, tm
         assert not any("TypeError" in warning or "Cannot read property" in warning
                        for warning in state["warnings"]), state["warnings"]
         loader = _find(state["window"], "pageLoader")
-        state["window"].close()
+        context.setContextProperty("shell", None)
+        QCoreApplication.processEvents()
+        assert not any("TypeError" in warning or "Cannot read property" in warning
+                       for warning in state["warnings"]), state["warnings"]
+        assert not state["window"].close(), "外壳状态未知时必须暂缓关闭"
+        QCoreApplication.processEvents()
+        assert state["window"].isVisible()
+        assert "暂缓" in str(state["window"].property("shutdownStatus"))
+        context.setContextProperty("shell", state["shell"])
+        QCoreApplication.processEvents()
+        assert state["window"].close()
         QCoreApplication.processEvents()
         assert not bool(loader.property("active")), "关闭获准后业务页面仍保持加载"
         assert not any("TypeError" in warning or "Cannot read property" in warning

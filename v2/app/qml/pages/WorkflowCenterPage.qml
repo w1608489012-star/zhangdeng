@@ -649,8 +649,8 @@ Item {
                             title: "添加受控工作空间步骤"
                             subtitle: "选择完整工作空间身份。编辑时重新核验应用登记、文件身份与各自启动权限。"
                             ColumnLayout {
-                                anchors.left: parent.left
-                                anchors.right: parent.right
+                                objectName: "workflowWorkspaceFlowLayout"
+                                Layout.fillWidth: true
                                 ZDComboBox {
                                     id: workspaceFlowChoice
                                     objectName: "workflowWorkspaceChoice"
@@ -886,7 +886,8 @@ Item {
             Label { Layout.fillWidth: true; text: root.workflowBridge.preview ? root.workflowBridge.preview.diff : "版本差异不可用"; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
             Label {
                 Layout.fillWidth: true
-                visible: root.workflowBridge.preview && root.workflowBridge.preview.operation === "update"
+                visible: Boolean(root.workflowBridge.preview
+                    && root.workflowBridge.preview.operation === "update")
                 text: root.workflowBridge.preview && root.workflowBridge.preview.old_name !== root.workflowBridge.preview.name
                       ? "名称变化：" + root.workflowBridge.preview.old_name + " → " + root.workflowBridge.preview.name
                       : "名称保持不变"
@@ -895,13 +896,14 @@ Item {
             }
             Label {
                 Layout.fillWidth: true
-                visible: root.workflowBridge.preview && root.workflowBridge.preview.operation === "update"
+                visible: Boolean(root.workflowBridge.preview
+                    && root.workflowBridge.preview.operation === "update")
                 text: root.workflowBridge.preview && root.workflowBridge.preview.old_description !== root.workflowBridge.preview.description
                       ? "说明已修改"
                       : "说明保持不变"
                 color: Theme.Palette.textMuted
             }
-            Label { Layout.fillWidth: true; visible: root.workflowBridge.preview && root.workflowBridge.preview.operation === "update"; text: "原步骤顺序："; color: Theme.Palette.textMuted }
+            Label { Layout.fillWidth: true; visible: Boolean(root.workflowBridge.preview && root.workflowBridge.preview.operation === "update"); text: "原步骤顺序："; color: Theme.Palette.textMuted }
             Repeater {
                 model: root.workflowBridge.preview && root.workflowBridge.preview.operation === "update" ? root.workflowBridge.preview.old_steps : []
                 delegate: Label { required property var modelData; required property int index; Layout.fillWidth: true; text: (index + 1) + ". " + root.stepLabel(modelData.type) + "  [" + modelData.id + "]"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }

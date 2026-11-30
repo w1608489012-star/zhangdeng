@@ -1,0 +1,66 @@
+......F..............                                                    [100%]
+================================== FAILURES ===================================
+_________ test_workflow_draft_order_preview_and_cancel_are_local_only _________
+
+qapp = <PySide6.QtGui.QGuiApplication(0x170baea4450) at 0x00000170BB7B4480>
+
+    def test_workflow_draft_order_preview_and_cancel_are_local_only(qapp):
+        warnings = []
+        workflow_center = WorkflowCenterBridge(None)
+        engine, _component, window = _window(
+            qapp, "WorkflowCenterPage", workflow_center=workflow_center, qml_warnings=warnings,
+        )
+        try:
+            assert not workflow_center.enabled
+            assert "不会读取正式工作流数据" in str(_find(window, "workflowServiceNotice").property("text"))
+            assert not bool(_find(window, "newWorkflow").property("enabled"))
+            assert not bool(_find(window, "openWorkflowDraftPreview").property("enabled"))
+            assert "未接入隔离工作流配置" in str(_find(window, "workflowCenterStatus").property("text"))
+            assert not any(any(marker in warning for marker in (
+                "TypeError", "ReferenceError", "Unable to assign undefined",
+            )) for warning in warnings), warnings
+        finally:
+            _close(engine, window)
+    
+        from domain.workflow_center_lab import WorkflowCenterLabAdapter
+        from workspace_core_bridge import create_isolated_bridge
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = WorkflowCenterLabAdapter.create_isolated(
+            core, manual_run_enabled=True, cross_module_enabled=True,
+        )
+        core.register_resource_closer(adapter.close)
+        workflow_center = WorkflowCenterBridge(adapter)
+        connected_warnings = []
+        engine, _component, window = _window(
+            qapp, "WorkflowCenterPage", 900, 650,
+            workflow_center=workflow_center, qml_warnings=connected_warnings,
+        )
+        try:
+            assert workflow_center.preview is None
+            page = _find(window, "workflowCenterPage")
+            assert page.selectSection("editor")
+            QCoreApplication.processEvents()
+            workflow_qml = (APP_ROOT / "qml/pages/WorkflowCenterPage.qml").read_text(encoding="utf-8")
+            flow_section = workflow_qml.split('objectName: "workflowWorkspaceFlowEditor"', 1)[1].split(
+                "SectionCard {", 1,
+            )[0]
+            assert "visible: Boolean(root.workflowBridge.preview" in workflow_qml
+            assert 'objectName: "workflowWorkspaceFlowLayout"' in flow_section
+            assert "Layout.fillWidth: true" in flow_section
+>           assert "anchors.left: parent.left" not in flow_section
+E           assert 'anchors.left: parent.left' not in '\n         ...\n    }\n}\n'
+E             'anchors.left: parent.left' is contained here:
+E                         anchors.left: parent.left
+E                                       anchors.right: parent.right
+E                                       StatusNotice {
+E                                           objectName: "workflowApprovalUnavailable"
+E                                           Layout.fillWidth: true
+E                                           warning: true...
+E             
+E             ...Full output truncated (191 lines hidden), use '-vv' to show
+
+v2\app\tests\test_gui_closure04.py:337: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_gui_closure04.py::test_workflow_draft_order_preview_and_cancel_are_local_only
+1 failed, 20 passed in 6.11s
