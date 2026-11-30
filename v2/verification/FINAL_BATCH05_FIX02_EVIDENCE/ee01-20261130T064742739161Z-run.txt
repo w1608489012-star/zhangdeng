@@ -1,0 +1,26 @@
+F.........                                                               [100%]
+================================== FAILURES ===================================
+_ test_private_knowledge_page_keeps_draft_preview_authorization_and_unknown_states_separate _
+
+qapp = <PySide6.QtGui.QGuiApplication(0x198b85649b0) at 0x00000198B8D02000>
+
+    def test_private_knowledge_page_keeps_draft_preview_authorization_and_unknown_states_separate(qapp):
+        source = _read("v2/app/qml/pages/PersonalKnowledgePage.qml")
+        for marker in (
+            'objectName: "knowledgeModeTabs"', 'objectName: "flashNotesTab"',
+            'objectName: "textIndexTab"', 'objectName: "knowledgeSearchInput"',
+            'objectName: "knowledgeBodyScroll"', 'objectName: "knowledgeConfirmationDialog"',
+            'objectName: "discardKnowledgeDraftDialog"',
+            'objectName: "knowledgeIndexAuthorizationDialog"',
+            "personalKnowledge.cancelIndexBuild()", "personalKnowledge.status",
+        ):
+            assert marker in source
+        assert "textFormat: TextEdit.PlainText" in source
+        dialog_start = source.index('id: confirmationDialog')
+>       dialog_body = source[dialog_start:source.index('onAccepted:', dialog_start)]
+E       ValueError: substring not found
+
+v2\app\tests\test_gui_closure03.py:165: ValueError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_gui_closure03.py::test_private_knowledge_page_keeps_draft_preview_authorization_and_unknown_states_separate
+1 failed, 9 passed in 1.52s

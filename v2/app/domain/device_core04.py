@@ -74,10 +74,17 @@ class DeviceCore04Adapter:
     def diagnostic_package_preview() -> dict[str, object]:
         """Return V1's fixed package manifest with no chosen path or data values."""
         source = v1_export_preview()
+        included = tuple(str(item) for item in source.get("included_categories", ()))
+        excluded = tuple(str(item) for item in source.get("excluded_categories", ()))
         return {
             "files": tuple(str(item) for item in source.get("files", ())),
-            "includedCategories": tuple(str(item) for item in source.get("included_categories", ())),
-            "excludedCategories": tuple(str(item) for item in source.get("excluded_categories", ())),
+            "includedCategories": included,
+            "excludedCategories": excluded,
+            # QML receives these bridge values as PyObjectWrapper tuples. Keep
+            # the typed source fields for Python callers and expose strings for
+            # predictable, safe rendering in Qt Quick.
+            "includedCategoriesText": "；".join(included),
+            "excludedCategoriesText": "；".join(excluded),
             "maxPackageBytes": int(source.get("max_package_bytes", 0)),
             "status": "预览仅说明固定字段白名单；创建前仍需明确确认。",
         }

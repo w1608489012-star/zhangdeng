@@ -8,6 +8,38 @@ Item {
     id: root
     objectName: "workflowCenterPage"
     signal navigate(string route)
+    readonly property bool workflowBridgeConnected:
+        typeof workflowCenter !== "undefined" && workflowCenter !== null
+    readonly property var workflowBridge: root.workflowBridgeConnected ? workflowCenter : ({
+        enabled: false, status: "工作流服务未连接；不会读取正式工作流数据。",
+        dirty: false, hasExecutionPending: false, executionUnresolved: false,
+        hasPending: false, hasActiveRun: false, unresolved: false, runnerBusy: false,
+        crossModuleEnabled: false, manualRunEnabled: false, automationSourceEnabled: false,
+        currentRun: null, currentRunId: "", currentRunState: "unavailable",
+        pendingApproval: null, pendingApprovalStatus: "审批服务未接入。",
+        automationRecoveryCandidates: [], automationRecoveryStatus: "自动化恢复服务未接入。",
+        canLoadOfflineExample: false, canResumeApprovedRun: false,
+        draftDescription: "", draftName: "", draftSteps: [], items: [], workspaces: [],
+        executionPreview: ({}), preview: ({}), selectedDetail: null, selectedRun: null,
+        selectedRunEvents: [], runHistory: [], selectedWorkflowId: "", selectedVersion: 0,
+        selectRun: function() { return false }, selectWorkflow: function() { return false },
+        addStep: function() { return false }, addWorkspaceFlow: function() { return false },
+        beginCopySelected: function() { return false }, beginNew: function() { return false },
+        cancelDraft: function() { return false }, cancelExecutionIntent: function() { return false },
+        cancelIntent: function() { return false }, cancelRun: function() { return false },
+        confirmExecution: function() { return false }, confirmIntent: function() { return false },
+        decideApproval: function() { return false }, loadOfflineExample: function() { return false },
+        moveStep: function() { return false }, prepareDelete: function() { return "" },
+        prepareDisable: function() { return "" }, prepareEnable: function() { return "" },
+        prepareManualRun: function() { return "" }, prepareSave: function() { return "" },
+        recoverAutomationRun: function() { return false }, refresh: function() { return false },
+        refreshApprovals: function() { return false }, refreshRuns: function() { return false },
+        removeStep: function() { return false }, resumeApprovedRun: function() { return false },
+        reviewUnresolved: function() { return false }, setCategoryFilter: function() { return false },
+        setDraftDescription: function() { return false }, setDraftName: function() { return false },
+        setDraftStepField: function() { return false }, setSearchQuery: function() { return false },
+        validateDraft: function() { return false }
+    })
     property string selectedSection: "workflows"
     property string intentToken: ""
     property string executionIntentToken: ""
@@ -39,8 +71,8 @@ Item {
         return "不支持的步骤"
     }
     function prepareApprovalDecision(approved) {
-        var item = workflowCenter.pendingApproval
-        if (!item || !workflowCenter.crossModuleEnabled)
+        var item = root.workflowBridge.pendingApproval
+        if (!item || !root.workflowBridge.crossModuleEnabled)
             return false
         approvalId = item.approval_id
         approvalRunId = item.run_id
@@ -58,8 +90,8 @@ Item {
         approvalRunId = ""
         approvalPlanVersion = ""
         workflowApprovalConfirmation.close()
-        var ok = workflowCenter.decideApproval(id, runId, planVersion, approved)
-        workflowCenter.refreshRuns()
+        var ok = root.workflowBridge.decideApproval(id, runId, planVersion, approved)
+        root.workflowBridge.refreshRuns()
         return ok
     }
     function selectSection(value) {
@@ -69,9 +101,9 @@ Item {
         return true
     }
     function prepareSavePreview() {
-        if (!workflowCenter.validateDraft())
+        if (!root.workflowBridge.validateDraft())
             return false
-        var token = workflowCenter.prepareSave()
+        var token = root.workflowBridge.prepareSave()
         if (!token)
             return false
         intentToken = token
@@ -83,20 +115,20 @@ Item {
         if (!token)
             return false
         intentToken = ""
-        var ok = workflowCenter.confirmIntent(token)
+        var ok = root.workflowBridge.confirmIntent(token)
         workflowPreview.close()
         selectedSection = "workflows"
         return ok
     }
     function cancelPreview() {
         if (intentToken) {
-            workflowCenter.cancelIntent(intentToken)
+            root.workflowBridge.cancelIntent(intentToken)
             intentToken = ""
         }
         workflowPreview.close()
     }
     function prepareDelete() {
-        var token = workflowCenter.prepareDelete()
+        var token = root.workflowBridge.prepareDelete()
         if (!token)
             return false
         intentToken = token
@@ -108,34 +140,34 @@ Item {
         if (!token)
             return false
         intentToken = ""
-        var ok = workflowCenter.confirmIntent(token)
+        var ok = root.workflowBridge.confirmIntent(token)
         deleteWorkflowDialog.close()
         selectedSection = "workflows"
         return ok
     }
     function cancelDelete() {
         if (intentToken) {
-            workflowCenter.cancelIntent(intentToken)
+            root.workflowBridge.cancelIntent(intentToken)
             intentToken = ""
         }
         deleteWorkflowDialog.close()
     }
     function cancelPendingForSafety() {
-        if (workflowCenter.hasExecutionPending) {
-            if (!executionIntentToken || !workflowCenter.cancelExecutionIntent(executionIntentToken))
+        if (root.workflowBridge.hasExecutionPending) {
+            if (!executionIntentToken || !root.workflowBridge.cancelExecutionIntent(executionIntentToken))
                 return false
             executionIntentToken = ""
             executionOperation = ""
             workflowExecutionConfirmation.close()
             return true
         }
-        if (!workflowCenter.hasPending)
+        if (!root.workflowBridge.hasPending)
             return true
         if (!intentToken)
             return false
-        var preview = workflowCenter.preview
+        var preview = root.workflowBridge.preview
         var token = intentToken
-        if (!workflowCenter.cancelIntent(token))
+        if (!root.workflowBridge.cancelIntent(token))
             return false
         intentToken = ""
         workflowPreview.close()
@@ -145,14 +177,14 @@ Item {
     }
 
     function prepareExecution(operation) {
-        if (!workflowCenter.manualRunEnabled || !workflowCenter.selectedDetail)
+        if (!root.workflowBridge.manualRunEnabled || !root.workflowBridge.selectedDetail)
             return false
-        var selected = workflowCenter.selectedDetail
+        var selected = root.workflowBridge.selectedDetail
         var token = operation === "enable"
-                ? workflowCenter.prepareEnable(selected.workflow_id, selected.version)
+                ? root.workflowBridge.prepareEnable(selected.workflow_id, selected.version)
                 : (operation === "disable"
-                   ? workflowCenter.prepareDisable(selected.workflow_id, selected.version)
-                   : workflowCenter.prepareManualRun(selected.workflow_id, selected.version))
+                   ? root.workflowBridge.prepareDisable(selected.workflow_id, selected.version)
+                   : root.workflowBridge.prepareManualRun(selected.workflow_id, selected.version))
         if (!token)
             return false
         executionIntentToken = token
@@ -166,23 +198,23 @@ Item {
         if (!token)
             return false
         executionIntentToken = ""
-        var ok = workflowCenter.confirmExecution(token)
+        var ok = root.workflowBridge.confirmExecution(token)
         workflowExecutionConfirmation.close()
-        workflowCenter.refreshRuns()
+        root.workflowBridge.refreshRuns()
         return ok
     }
 
     function cancelExecution() {
         if (executionIntentToken)
-            workflowCenter.cancelExecutionIntent(executionIntentToken)
+            root.workflowBridge.cancelExecutionIntent(executionIntentToken)
         executionIntentToken = ""
         executionOperation = ""
         workflowExecutionConfirmation.close()
     }
 
     Component.onCompleted: {
-        if (workflowCenter.enabled)
-            workflowCenter.refresh()
+        if (root.workflowBridge.enabled)
+            root.workflowBridge.refresh()
     }
 
     ScrollView {
@@ -206,11 +238,11 @@ Item {
                 Layout.fillWidth: true
                 Layout.leftMargin: Theme.Palette.pageMargin
                 Layout.rightMargin: Theme.Palette.pageMargin
-                warning: !workflowCenter.enabled || workflowCenter.unresolved
-                text: workflowCenter.enabled
-                      ? (workflowCenter.crossModuleEnabled
+                warning: !root.workflowBridge.enabled || root.workflowBridge.unresolved
+                text: root.workflowBridge.enabled
+                      ? (root.workflowBridge.crossModuleEnabled
                          ? "持久隔离会话：工作流使用 V1 运行器。工作空间启动需先授权工作流，再逐项核对应用身份与权限，并在运行中单独人工审批；不会自动批准后续步骤。"
-                         : (workflowCenter.manualRunEnabled
+                         : (root.workflowBridge.manualRunEnabled
                             ? "隔离手动运行模式：只有用户分别确认授权与运行后，V1 才处理批准的本地步骤；不启动外部程序、工作空间或自动调度。"
                             : "仅管理隔离数据库中的工作流定义。保存后的配置仍停用且未经授权；当前未开放授权、调度或运行。"))
                       : "当前模式未接入隔离工作流配置；不会读取正式工作流数据。"
@@ -238,16 +270,16 @@ Item {
                 StatusNotice {
                     objectName: "workflowCenterStatus"
                     Layout.fillWidth: true
-                    warning: workflowCenter.unresolved || !workflowCenter.enabled
-                    text: workflowCenter.status
+                    warning: root.workflowBridge.unresolved || !root.workflowBridge.enabled
+                    text: root.workflowBridge.status
                 }
                 StatusNotice {
                     objectName: "workflowUnresolvedNotice"
-                    visible: workflowCenter.unresolved
+                    visible: root.workflowBridge.unresolved
                     warning: true
                     Layout.fillWidth: true
                     text: "写入结果尚未核实。禁止重复保存；请使用只读复核恢复。"
-                    ZDButton { objectName: "reviewWorkflowUnknown"; text: "只读复核"; onClicked: workflowCenter.reviewUnresolved() }
+                    ZDButton { objectName: "reviewWorkflowUnknown"; text: "只读复核"; onClicked: root.workflowBridge.reviewUnresolved() }
                 }
 
                 Item {
@@ -261,9 +293,9 @@ Item {
                         spacing: 8
                         RowLayout {
                             Layout.fillWidth: true
-                            Label { Layout.fillWidth: true; text: workflowCenter.manualRunEnabled ? "已保存工作流配置" : "已保存配置（均为停用状态）"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }
-                            ZDButton { objectName: "refreshWorkflows"; text: "刷新"; enabled: workflowCenter.enabled; onClicked: workflowCenter.refresh() }
-                            ZDButton { objectName: "newWorkflow"; text: "新建工作流"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: { if (workflowCenter.beginNew()) root.selectedSection = "editor" } }
+                            Label { Layout.fillWidth: true; text: root.workflowBridge.manualRunEnabled ? "已保存工作流配置" : "已保存配置（均为停用状态）"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }
+                            ZDButton { objectName: "refreshWorkflows"; text: "刷新"; enabled: root.workflowBridge.enabled; onClicked: root.workflowBridge.refresh() }
+                            ZDButton { objectName: "newWorkflow"; text: "新建工作流"; enabled: root.workflowBridge.enabled && !root.workflowBridge.unresolved; onClicked: { if (root.workflowBridge.beginNew()) root.selectedSection = "editor" } }
                         }
                         RowLayout {
                             Layout.fillWidth: true
@@ -271,7 +303,7 @@ Item {
                                 objectName: "workflowSearch"
                                 Layout.fillWidth: true
                                 placeholderText: "搜索名称、说明或步骤"
-                                onTextEdited: workflowCenter.setSearchQuery(text)
+                                onTextEdited: root.workflowBridge.setSearchQuery(text)
                             }
                             ZDComboBox {
                                 objectName: "workflowCategory"
@@ -282,115 +314,115 @@ Item {
                                     {id:"combined",label:"跨模块"}
                                 ]
                                 textRole: "label"
-                                onActivated: workflowCenter.setCategoryFilter(model[index].id)
+                                onActivated: root.workflowBridge.setCategoryFilter(model[index].id)
                             }
                         }
                         Repeater {
-                            model: workflowCenter.items
+                            model: root.workflowBridge.items
                             delegate: ZDButton {
                                 required property var modelData
                                 objectName: "workflowRow_" + index
                                 Layout.fillWidth: true
                                 text: modelData.name + "  ·  " + modelData.category_label + " · v" + modelData.version + "  ·  "
                                       + (modelData.supported ? (modelData.step_summary || "步骤摘要缺失") : "包含本页不支持的步骤")
-                                      + (workflowCenter.manualRunEnabled
+                                      + (root.workflowBridge.manualRunEnabled
                                          ? (modelData.enabled && modelData.authorized ? "  ·  已启用 / 已授权" : "  ·  停用 / 未授权")
                                          : "  ·  停用 / 未授权")
-                                highlighted: workflowCenter.selectedWorkflowId === modelData.workflow_id
-                                enabled: workflowCenter.enabled && !workflowCenter.dirty && !workflowCenter.unresolved
-                                onClicked: workflowCenter.selectWorkflow(modelData.workflow_id)
+                                highlighted: root.workflowBridge.selectedWorkflowId === modelData.workflow_id
+                                enabled: root.workflowBridge.enabled && !root.workflowBridge.dirty && !root.workflowBridge.unresolved
+                                onClicked: root.workflowBridge.selectWorkflow(modelData.workflow_id)
                             }
                         }
                         StatusNotice {
                             objectName: "workflowListUnavailable"
-                            visible: workflowCenter.enabled && workflowCenter.items.length === 0
+                            visible: root.workflowBridge.enabled && root.workflowBridge.items.length === 0
                             Layout.fillWidth: true
-                            text: workflowCenter.status
-                            warning: workflowCenter.status.indexOf("失败") >= 0 || workflowCenter.status.indexOf("未知") >= 0
+                            text: root.workflowBridge.status
+                            warning: root.workflowBridge.status.indexOf("失败") >= 0 || root.workflowBridge.status.indexOf("未知") >= 0
                         }
                         Label {
                             objectName: "workflowRunStateContract"
-                            visible: workflowCenter.enabled
+                            visible: root.workflowBridge.enabled
                             Layout.fillWidth: true
-                            text: workflowCenter.manualRunEnabled
+                            text: root.workflowBridge.manualRunEnabled
                                   ? "运行状态来自 V1 SQLite：等待运行、资源准入受阻、正在运行、已完成、失败、已取消或需要核查。"
                                   : "运行历史状态仅作识别说明；当前模式不会创建运行记录。"
                             color: Theme.Palette.textMuted
                             wrapMode: Text.Wrap
                         }
                         RowLayout {
-                            visible: Boolean(workflowCenter.selectedDetail)
+                            visible: Boolean(root.workflowBridge.selectedDetail)
                             Layout.fillWidth: true
                             Label {
                                 Layout.fillWidth: true
-                                text: workflowCenter.selectedDetail
-                                      ? "当前选择：" + workflowCenter.selectedDetail.name + "，版本 " + workflowCenter.selectedVersion
+                                text: root.workflowBridge.selectedDetail
+                                      ? "当前选择：" + root.workflowBridge.selectedDetail.name + "，版本 " + root.workflowBridge.selectedVersion
                                       : ""
                                 color: Theme.Palette.textBody
                                 wrapMode: Text.Wrap
                             }
-                            ZDButton { objectName: "editSelectedWorkflow"; text: "继续编辑"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: root.selectedSection = "editor" }
-                            ZDButton { objectName: "copySelectedWorkflow"; text: "复制为草稿"; enabled: workflowCenter.enabled && !workflowCenter.unresolved && !workflowCenter.dirty; onClicked: { if (workflowCenter.beginCopySelected()) root.selectedSection = "editor" } }
-                            ZDButton { objectName: "deleteSelectedWorkflow"; text: "软删除"; enabled: workflowCenter.enabled && !workflowCenter.dirty && !workflowCenter.unresolved; onClicked: root.prepareDelete() }
+                            ZDButton { objectName: "editSelectedWorkflow"; text: "继续编辑"; enabled: root.workflowBridge.enabled && !root.workflowBridge.unresolved; onClicked: root.selectedSection = "editor" }
+                            ZDButton { objectName: "copySelectedWorkflow"; text: "复制为草稿"; enabled: root.workflowBridge.enabled && !root.workflowBridge.unresolved && !root.workflowBridge.dirty; onClicked: { if (root.workflowBridge.beginCopySelected()) root.selectedSection = "editor" } }
+                            ZDButton { objectName: "deleteSelectedWorkflow"; text: "软删除"; enabled: root.workflowBridge.enabled && !root.workflowBridge.dirty && !root.workflowBridge.unresolved; onClicked: root.prepareDelete() }
                         }
                         Flow {
-                            visible: workflowCenter.manualRunEnabled && Boolean(workflowCenter.selectedDetail)
+                            visible: root.workflowBridge.manualRunEnabled && Boolean(root.workflowBridge.selectedDetail)
                             Layout.fillWidth: true
                             spacing: 8
                             ZDButton {
                                 objectName: "authorizeWorkflow"
                                 text: "明确授权并启用"
-                                enabled: workflowCenter.manualRunEnabled && workflowCenter.selectedDetail
-                                         && !workflowCenter.selectedDetail.enabled && !workflowCenter.unresolved
-                                         && !workflowCenter.hasActiveRun
+                                enabled: root.workflowBridge.manualRunEnabled && root.workflowBridge.selectedDetail
+                                         && !root.workflowBridge.selectedDetail.enabled && !root.workflowBridge.unresolved
+                                         && !root.workflowBridge.hasActiveRun
                                 onClicked: root.prepareExecution("enable")
                             }
                             ZDButton {
                                 objectName: "disableWorkflow"
                                 text: "停用并撤销授权"
-                                enabled: workflowCenter.manualRunEnabled && workflowCenter.selectedDetail
-                                         && workflowCenter.selectedDetail.enabled && !workflowCenter.unresolved
-                                         && !workflowCenter.hasActiveRun
+                                enabled: root.workflowBridge.manualRunEnabled && root.workflowBridge.selectedDetail
+                                         && root.workflowBridge.selectedDetail.enabled && !root.workflowBridge.unresolved
+                                         && !root.workflowBridge.hasActiveRun
                                 onClicked: root.prepareExecution("disable")
                             }
                             ZDButton {
                                 objectName: "prepareManualWorkflowRun"
                                 text: "预览手动运行"
-                                enabled: workflowCenter.manualRunEnabled && workflowCenter.selectedDetail
-                                         && workflowCenter.selectedDetail.enabled && !workflowCenter.unresolved
-                                         && !workflowCenter.hasActiveRun
+                                enabled: root.workflowBridge.manualRunEnabled && root.workflowBridge.selectedDetail
+                                         && root.workflowBridge.selectedDetail.enabled && !root.workflowBridge.unresolved
+                                         && !root.workflowBridge.hasActiveRun
                                 onClicked: root.prepareExecution("run")
                             }
                         }
                         SectionCard {
                             objectName: "workflowRunHistory"
-                            visible: workflowCenter.manualRunEnabled
+                            visible: root.workflowBridge.manualRunEnabled
                             Layout.fillWidth: true
                             title: "运行历史（只读）"
                             subtitle: "读取 V1 隔离 SQLite 运行、步骤、事件和结果；选择历史不会重新运行。"
                             StatusNotice {
                                 objectName: "workflowApprovalStatus"
-                                visible: workflowCenter.crossModuleEnabled
+                                visible: root.workflowBridge.crossModuleEnabled
                                 Layout.fillWidth: true
-                                warning: Boolean(workflowCenter.pendingApproval)
-                                text: workflowCenter.pendingApproval
-                                      ? workflowCenter.pendingApprovalStatus
-                                      : workflowCenter.pendingApprovalStatus
+                                warning: Boolean(root.workflowBridge.pendingApproval)
+                                text: root.workflowBridge.pendingApproval
+                                      ? root.workflowBridge.pendingApprovalStatus
+                                      : root.workflowBridge.pendingApprovalStatus
                             }
                             SectionCard {
                                 objectName: "automationWorkflowRecovery"
-                                visible: workflowCenter.automationSourceEnabled
+                                visible: root.workflowBridge.automationSourceEnabled
                                 Layout.fillWidth: true
                                 title: "重启后待核验的自动化工作流"
                                 subtitle: "只读核对 V1 自动化来源、授权、版本、审批和步骤事实；不会自动继续。继续处理需要你逐项明确选择。"
                                 StatusNotice {
                                     objectName: "automationWorkflowRecoveryStatus"
                                     Layout.fillWidth: true
-                                    warning: workflowCenter.automationRecoveryCandidates.length > 0
-                                    text: workflowCenter.automationRecoveryStatus
+                                    warning: root.workflowBridge.automationRecoveryCandidates.length > 0
+                                    text: root.workflowBridge.automationRecoveryStatus
                                 }
                                 Repeater {
-                                    model: workflowCenter.automationRecoveryCandidates
+                                    model: root.workflowBridge.automationRecoveryCandidates
                                     delegate: RowLayout {
                                         required property var modelData
                                         Layout.fillWidth: true
@@ -404,40 +436,40 @@ Item {
                                         ZDButton {
                                             objectName: "recoverAutomationWorkflowRun"
                                             text: "只读核验后继续"
-                                            enabled: !workflowCenter.runnerBusy && !workflowCenter.unresolved
-                                                     && !workflowCenter.executionUnresolved
-                                                     && !workflowCenter.dirty
-                                            onClicked: workflowCenter.recoverAutomationRun(modelData.run_id)
+                                            enabled: !root.workflowBridge.runnerBusy && !root.workflowBridge.unresolved
+                                                     && !root.workflowBridge.executionUnresolved
+                                                     && !root.workflowBridge.dirty
+                                            onClicked: root.workflowBridge.recoverAutomationRun(modelData.run_id)
                                         }
                                     }
                                 }
                             }
                             SectionCard {
                                 objectName: "workflowPendingApproval"
-                                visible: workflowCenter.crossModuleEnabled && Boolean(workflowCenter.pendingApproval)
+                                visible: root.workflowBridge.crossModuleEnabled && Boolean(root.workflowBridge.pendingApproval)
                                 Layout.fillWidth: true
                                 title: "待人工审批"
                                 subtitle: "批准只处理此审批步骤；V1 随后还会重新核验工作空间版本、应用身份与权限。"
                                 Label {
                                     Layout.fillWidth: true
-                                    text: workflowCenter.pendingApproval
-                                          ? workflowCenter.pendingApproval.workflow_name + " · v"
-                                            + workflowCenter.pendingApproval.workflow_version
-                                            + " · " + workflowCenter.pendingApproval.workspace_name
-                                            + " · 工作空间 v" + workflowCenter.pendingApproval.workspace_version
+                                    text: root.workflowBridge.pendingApproval
+                                          ? root.workflowBridge.pendingApproval.workflow_name + " · v"
+                                            + root.workflowBridge.pendingApproval.workflow_version
+                                            + " · " + root.workflowBridge.pendingApproval.workspace_name
+                                            + " · 工作空间 v" + root.workflowBridge.pendingApproval.workspace_version
                                           : ""
                                     color: Theme.Palette.textPrimary
                                     wrapMode: Text.Wrap
                                 }
                                 Label {
                                     Layout.fillWidth: true
-                                    text: workflowCenter.pendingApproval
-                                          ? workflowCenter.pendingApproval.prompt
-                                            + "\n目标：" + workflowCenter.pendingApproval.targets.map(function(x) {
+                                    text: root.workflowBridge.pendingApproval
+                                          ? root.workflowBridge.pendingApproval.prompt
+                                            + "\n目标：" + root.workflowBridge.pendingApproval.targets.map(function(x) {
                                                 return x.name + "（" + x.state + "）"
                                               }).join("、")
-                                            + "\n权限：" + workflowCenter.pendingApproval.required_permissions.join("、")
-                                            + "\n到期：" + workflowCenter.pendingApproval.expires_at_utc
+                                            + "\n权限：" + root.workflowBridge.pendingApproval.required_permissions.join("、")
+                                            + "\n到期：" + root.workflowBridge.pendingApproval.expires_at_utc
                                           : ""
                                     color: Theme.Palette.textBody
                                     wrapMode: Text.Wrap
@@ -448,75 +480,75 @@ Item {
                                     ZDButton {
                                         objectName: "approveWorkflowWorkspaceStep"
                                         text: "审核并批准此启动步骤"
-                                        enabled: workflowCenter.crossModuleEnabled && workflowCenter.pendingApproval
-                                                 && !workflowCenter.unresolved && !workflowCenter.runnerBusy
+                                        enabled: root.workflowBridge.crossModuleEnabled && root.workflowBridge.pendingApproval
+                                                 && !root.workflowBridge.unresolved && !root.workflowBridge.runnerBusy
                                         onClicked: root.prepareApprovalDecision(true)
                                     }
                                     ZDButton {
                                         objectName: "rejectWorkflowWorkspaceStep"
                                         text: "拒绝并取消本次运行"
-                                        enabled: workflowCenter.crossModuleEnabled && workflowCenter.pendingApproval
-                                                 && !workflowCenter.unresolved && !workflowCenter.runnerBusy
+                                        enabled: root.workflowBridge.crossModuleEnabled && root.workflowBridge.pendingApproval
+                                                 && !root.workflowBridge.unresolved && !root.workflowBridge.runnerBusy
                                         onClicked: root.prepareApprovalDecision(false)
                                     }
                                     ZDButton {
                                         objectName: "refreshWorkflowApprovals"
                                         text: "刷新审批状态"
-                                        onClicked: workflowCenter.refreshApprovals()
+                                        onClicked: root.workflowBridge.refreshApprovals()
                                     }
                                 }
                             }
                             ZDButton {
                                 objectName: "resumeApprovedWorkflowRun"
-                                visible: workflowCenter.crossModuleEnabled && workflowCenter.canResumeApprovedRun
+                                visible: root.workflowBridge.crossModuleEnabled && root.workflowBridge.canResumeApprovedRun
                                 text: "继续处理已批准步骤"
-                                enabled: !workflowCenter.runnerBusy
-                                onClicked: workflowCenter.resumeApprovedRun()
+                                enabled: !root.workflowBridge.runnerBusy
+                                onClicked: root.workflowBridge.resumeApprovedRun()
                             }
                             RowLayout {
                                 Layout.fillWidth: true
                                 Label {
                                     Layout.fillWidth: true
-                                    text: workflowCenter.currentRunId
-                                          ? "当前运行：" + workflowCenter.currentRunId + " · " + workflowCenter.currentRunState
+                                    text: root.workflowBridge.currentRunId
+                                          ? "当前运行：" + root.workflowBridge.currentRunId + " · " + root.workflowBridge.currentRunState
                                           : "尚无当前运行"
                                     color: Theme.Palette.textBody
                                     wrapMode: Text.Wrap
                                 }
-                                ZDButton { objectName: "refreshWorkflowRunHistory"; text: "刷新历史"; onClicked: workflowCenter.refreshRuns() }
+                                ZDButton { objectName: "refreshWorkflowRunHistory"; text: "刷新历史"; onClicked: root.workflowBridge.refreshRuns() }
                                 ZDButton {
                                     objectName: "cancelCurrentWorkflowRun"
-                                    text: workflowCenter.currentRun && workflowCenter.currentRun.cancel_requested
+                                    text: root.workflowBridge.currentRun && root.workflowBridge.currentRun.cancel_requested
                                           ? "已请求取消"
                                           : "请求取消"
-                                    visible: workflowCenter.hasActiveRun
-                                    enabled: workflowCenter.currentRunId.length > 0
-                                             && !(workflowCenter.currentRun
-                                                  && workflowCenter.currentRun.cancel_requested)
-                                    onClicked: workflowCenter.cancelRun(workflowCenter.currentRunId)
+                                    visible: root.workflowBridge.hasActiveRun
+                                    enabled: root.workflowBridge.currentRunId.length > 0
+                                             && !(root.workflowBridge.currentRun
+                                                  && root.workflowBridge.currentRun.cancel_requested)
+                                    onClicked: root.workflowBridge.cancelRun(root.workflowBridge.currentRunId)
                                 }
                             }
                             Repeater {
-                                model: workflowCenter.runHistory
+                                model: root.workflowBridge.runHistory
                                 delegate: ZDButton {
                                     required property var modelData
                                     objectName: "workflowRunRow_" + index
                                     Layout.fillWidth: true
                                     text: "运行 " + modelData.run_id + " · v" + modelData.workflow_version + " · " + modelData.state
-                                    onClicked: workflowCenter.selectRun(modelData.run_id)
+                                    onClicked: root.workflowBridge.selectRun(modelData.run_id)
                                 }
                             }
                             Label {
-                                visible: workflowCenter.selectedRun !== null
+                                visible: root.workflowBridge.selectedRun !== null
                                 Layout.fillWidth: true
-                                text: workflowCenter.selectedRun
-                                      ? "详情：" + workflowCenter.selectedRun.workflow_name + " · v" + workflowCenter.selectedRun.workflow_version
-                                        + " · " + workflowCenter.selectedRun.state : ""
+                                text: root.workflowBridge.selectedRun
+                                      ? "详情：" + root.workflowBridge.selectedRun.workflow_name + " · v" + root.workflowBridge.selectedRun.workflow_version
+                                        + " · " + root.workflowBridge.selectedRun.state : ""
                                 color: Theme.Palette.textBody
                                 wrapMode: Text.Wrap
                             }
                             Repeater {
-                                model: workflowCenter.selectedRun ? workflowCenter.selectedRun.steps : []
+                                model: root.workflowBridge.selectedRun ? root.workflowBridge.selectedRun.steps : []
                                 delegate: Label {
                                     required property var modelData
                                     required property int index
@@ -527,7 +559,7 @@ Item {
                                 }
                             }
                             Repeater {
-                                model: workflowCenter.selectedRunEvents
+                                model: root.workflowBridge.selectedRunEvents
                                 delegate: Label {
                                     required property var modelData
                                     Layout.fillWidth: true
@@ -553,9 +585,9 @@ Item {
                             objectName: "workflowDraftName"
                             Layout.fillWidth: true
                             placeholderText: "工作流名称"
-                            enabled: workflowCenter.enabled && !workflowCenter.unresolved
-                            text: workflowCenter.draftName
-                            onTextEdited: workflowCenter.setDraftName(text)
+                            enabled: root.workflowBridge.enabled && !root.workflowBridge.unresolved
+                            text: root.workflowBridge.draftName
+                            onTextEdited: root.workflowBridge.setDraftName(text)
                         }
                         TextArea {
                             objectName: "workflowDraftDescription"
@@ -563,13 +595,13 @@ Item {
                             Layout.preferredHeight: 74
                             placeholderText: "工作流说明（最多 500 字）"
                             wrapMode: TextEdit.Wrap
-                            enabled: workflowCenter.enabled && !workflowCenter.unresolved
-                            text: workflowCenter.draftDescription
-                            onTextChanged: if (activeFocus) workflowCenter.setDraftDescription(text)
+                            enabled: root.workflowBridge.enabled && !root.workflowBridge.unresolved
+                            text: root.workflowBridge.draftDescription
+                            onTextChanged: if (activeFocus) root.workflowBridge.setDraftDescription(text)
                         }
                         SectionCard {
                             objectName: "workflowOfflineExamples"
-                            visible: workflowCenter.canLoadOfflineExample
+                            visible: root.workflowBridge.canLoadOfflineExample
                             Layout.fillWidth: true
                             title: "V1 内置离线示例"
                             subtitle: "只载入经过 V1 定义校验的步骤草稿；保存需另行预览确认，载入不会授权或运行。"
@@ -579,20 +611,20 @@ Item {
                                 ZDButton {
                                     objectName: "loadDeviceHealthWorkflowExample"
                                     text: "设备健康巡查"
-                                    enabled: workflowCenter.canLoadOfflineExample
-                                    onClicked: workflowCenter.loadOfflineExample("device_health")
+                                    enabled: root.workflowBridge.canLoadOfflineExample
+                                    onClicked: root.workflowBridge.loadOfflineExample("device_health")
                                 }
                                 ZDButton {
                                     objectName: "loadLocalHealthFollowupWorkflowExample"
                                     text: "健康巡查并记录本地跟进"
-                                    enabled: workflowCenter.canLoadOfflineExample
-                                    onClicked: workflowCenter.loadOfflineExample("local_health_followup")
+                                    enabled: root.workflowBridge.canLoadOfflineExample
+                                    onClicked: root.workflowBridge.loadOfflineExample("local_health_followup")
                                 }
                             }
                         }
                         Label {
                             Layout.fillWidth: true
-                            text: workflowCenter.crossModuleEnabled
+                            text: root.workflowBridge.crossModuleEnabled
                                   ? "可添加经 V1 校验的摘要和本地记录，或将一个已授权工作空间作为“检查 → 人工审批 → 启动”固定步骤组。提醒仅写入本地活动；不发送系统通知。生成运行请求不等于批准；每个外部启动仍需单独审批。"
                                   : "当前允许 V1 已定义的本地摘要与本地活动步骤；提醒仅写入隔离数据库，不发送系统通知。工作空间步骤仍需持久会话和独立权限。"
                             color: Theme.Palette.textMuted
@@ -608,11 +640,11 @@ Item {
                                 textRole: "label"
                                 onActivated: root.newStepChoice = model[index].type
                             }
-                            ZDButton { objectName: "addWorkflowDraftStep"; text: "添加步骤"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: workflowCenter.addStep(root.newStepChoice) }
+                            ZDButton { objectName: "addWorkflowDraftStep"; text: "添加步骤"; enabled: root.workflowBridge.enabled && !root.workflowBridge.unresolved; onClicked: root.workflowBridge.addStep(root.newStepChoice) }
                         }
                         SectionCard {
                             objectName: "workflowWorkspaceFlowEditor"
-                            visible: workflowCenter.crossModuleEnabled
+                            visible: root.workflowBridge.crossModuleEnabled
                             Layout.fillWidth: true
                             title: "添加受控工作空间步骤"
                             subtitle: "选择完整工作空间身份。编辑时重新核验应用登记、文件身份与各自启动权限。"
@@ -623,21 +655,21 @@ Item {
                                     id: workspaceFlowChoice
                                     objectName: "workflowWorkspaceChoice"
                                     Layout.fillWidth: true
-                                    model: workflowCenter.workspaces
+                                    model: root.workflowBridge.workspaces
                                     textRole: "label"
                                     valueRole: "workspace_id"
-                                    enabled: workflowCenter.crossModuleEnabled && !workflowCenter.unresolved
+                                    enabled: root.workflowBridge.crossModuleEnabled && !root.workflowBridge.unresolved
                                 }
                                 Label {
                                     Layout.fillWidth: true
                                     visible: workspaceFlowChoice.currentIndex >= 0
                                     text: workspaceFlowChoice.currentIndex >= 0
-                                          ? workflowCenter.workspaces[workspaceFlowChoice.currentIndex].reason
-                                            + (workflowCenter.workspaces[workspaceFlowChoice.currentIndex].targets.length
-                                               ? " · 目标：" + workflowCenter.workspaces[workspaceFlowChoice.currentIndex].targets.join("、") : "")
+                                          ? root.workflowBridge.workspaces[workspaceFlowChoice.currentIndex].reason
+                                            + (root.workflowBridge.workspaces[workspaceFlowChoice.currentIndex].targets.length
+                                               ? " · 目标：" + root.workflowBridge.workspaces[workspaceFlowChoice.currentIndex].targets.join("、") : "")
                                           : "没有可选工作空间"
                                     color: workspaceFlowChoice.currentIndex >= 0
-                                           && !workflowCenter.workspaces[workspaceFlowChoice.currentIndex].available
+                                           && !root.workflowBridge.workspaces[workspaceFlowChoice.currentIndex].available
                                            ? Theme.Palette.warningStatus : Theme.Palette.textMuted
                                     wrapMode: Text.Wrap
                                 }
@@ -646,23 +678,23 @@ Item {
                                     Layout.fillWidth: true
                                     placeholderText: "本次启动审批提示（1 至 300 字）"
                                     text: root.workspaceApprovalPrompt
-                                    enabled: workflowCenter.crossModuleEnabled && !workflowCenter.unresolved
+                                    enabled: root.workflowBridge.crossModuleEnabled && !root.workflowBridge.unresolved
                                     onTextEdited: root.workspaceApprovalPrompt = text
                                 }
                                 ZDButton {
                                     objectName: "addWorkspaceApprovalLaunchSteps"
                                     text: "添加检查、审批和启动步骤"
-                                    enabled: workflowCenter.crossModuleEnabled && workspaceFlowChoice.currentIndex >= 0
-                                             && workflowCenter.workspaces[workspaceFlowChoice.currentIndex].available
-                                             && !workflowCenter.unresolved
-                                    onClicked: workflowCenter.addWorkspaceFlow(
+                                    enabled: root.workflowBridge.crossModuleEnabled && workspaceFlowChoice.currentIndex >= 0
+                                             && root.workflowBridge.workspaces[workspaceFlowChoice.currentIndex].available
+                                             && !root.workflowBridge.unresolved
+                                    onClicked: root.workflowBridge.addWorkspaceFlow(
                                                    workspaceFlowChoice.currentValue,
                                                    root.workspaceApprovalPrompt)
                                 }
                             }
                         }
                         Repeater {
-                            model: workflowCenter.draftSteps
+                            model: root.workflowBridge.draftSteps
                             delegate: ColumnLayout {
                                 required property var modelData
                                 required property int index
@@ -671,9 +703,9 @@ Item {
                                 RowLayout {
                                     Layout.fillWidth: true
                                     Label { Layout.fillWidth: true; text: (index + 1) + ". " + root.stepLabel(modelData.type) + "  [" + modelData.id + "]"; color: Theme.Palette.textBody; wrapMode: Text.Wrap }
-                                    ZDButton { objectName: "workflowStepUp_" + index; text: "上移"; enabled: index > 0 && !workflowCenter.unresolved; onClicked: workflowCenter.moveStep(index, -1) }
-                                    ZDButton { objectName: "workflowStepDown_" + index; text: "下移"; enabled: index < workflowCenter.draftSteps.length - 1 && !workflowCenter.unresolved; onClicked: workflowCenter.moveStep(index, 1) }
-                                    ZDButton { objectName: "workflowStepRemove_" + index; text: "移除"; enabled: workflowCenter.draftSteps.length > 2 && !workflowCenter.unresolved; onClicked: workflowCenter.removeStep(index) }
+                                    ZDButton { objectName: "workflowStepUp_" + index; text: "上移"; enabled: index > 0 && !root.workflowBridge.unresolved; onClicked: root.workflowBridge.moveStep(index, -1) }
+                                    ZDButton { objectName: "workflowStepDown_" + index; text: "下移"; enabled: index < root.workflowBridge.draftSteps.length - 1 && !root.workflowBridge.unresolved; onClicked: root.workflowBridge.moveStep(index, 1) }
+                                    ZDButton { objectName: "workflowStepRemove_" + index; text: "移除"; enabled: root.workflowBridge.draftSteps.length > 2 && !root.workflowBridge.unresolved; onClicked: root.workflowBridge.removeStep(index) }
                                 }
                                 ZDTextField {
                                     objectName: "workflowLocalActivityTitle_" + index
@@ -681,8 +713,8 @@ Item {
                                     visible: modelData.type === "notification" || modelData.type === "record_event"
                                     placeholderText: "本地记录标题（最多 100 字）"
                                     text: modelData.title || ""
-                                    enabled: !workflowCenter.unresolved
-                                    onTextEdited: workflowCenter.setDraftStepField(index, "title", text)
+                                    enabled: !root.workflowBridge.unresolved
+                                    onTextEdited: root.workflowBridge.setDraftStepField(index, "title", text)
                                 }
                                 TextArea {
                                     objectName: "workflowLocalActivityContent_" + index
@@ -692,19 +724,19 @@ Item {
                                     placeholderText: modelData.type === "notification" ? "本地提醒内容（最多 1000 字）" : "事件记录内容（最多 1000 字）"
                                     text: modelData.type === "notification" ? (modelData.message || "") : (modelData.note || "")
                                     wrapMode: TextEdit.Wrap
-                                    enabled: !workflowCenter.unresolved
-                                    onTextChanged: if (activeFocus) workflowCenter.setDraftStepField(
+                                    enabled: !root.workflowBridge.unresolved
+                                    onTextChanged: if (activeFocus) root.workflowBridge.setDraftStepField(
                                                        index, modelData.type === "notification" ? "message" : "note", text)
                                 }
                             }
                         }
-                        Label { objectName: "workflowDraftStatus"; Layout.fillWidth: true; text: workflowCenter.status; color: workflowCenter.unresolved ? Theme.Palette.warningStatus : Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                        Label { objectName: "workflowDraftStatus"; Layout.fillWidth: true; text: root.workflowBridge.status; color: root.workflowBridge.unresolved ? Theme.Palette.warningStatus : Theme.Palette.textMuted; wrapMode: Text.Wrap }
                         Flow {
                             Layout.fillWidth: true
                             spacing: 8
-                            ZDButton { objectName: "validateWorkflowDraft"; text: "使用 V1 校验"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: workflowCenter.validateDraft() }
-                            ZDButton { objectName: "openWorkflowDraftPreview"; text: "预览并保存"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: root.prepareSavePreview() }
-                            ZDButton { objectName: "cancelWorkflowDraft"; text: "取消草稿"; enabled: !workflowCenter.unresolved; onClicked: { workflowCenter.cancelDraft(); root.selectedSection = "workflows" } }
+                            ZDButton { objectName: "validateWorkflowDraft"; text: "使用 V1 校验"; enabled: root.workflowBridge.enabled && !root.workflowBridge.unresolved; onClicked: root.workflowBridge.validateDraft() }
+                            ZDButton { objectName: "openWorkflowDraftPreview"; text: "预览并保存"; enabled: root.workflowBridge.enabled && !root.workflowBridge.unresolved; onClicked: root.prepareSavePreview() }
+                            ZDButton { objectName: "cancelWorkflowDraft"; text: "取消草稿"; enabled: !root.workflowBridge.unresolved; onClicked: { root.workflowBridge.cancelDraft(); root.selectedSection = "workflows" } }
                         }
                     }
                 }
@@ -723,7 +755,7 @@ Item {
                             warning: true
                             text: "审批与执行未开放。保存仅生成停用、未经授权的工作流配置；不能启动或运行步骤。"
                         }
-                        ZDButton { objectName: "showWorkflowDraftPreview"; text: "预览并保存当前草稿"; enabled: workflowCenter.enabled && !workflowCenter.unresolved; onClicked: root.prepareSavePreview() }
+                        ZDButton { objectName: "showWorkflowDraftPreview"; text: "预览并保存当前草稿"; enabled: root.workflowBridge.enabled && !root.workflowBridge.unresolved; onClicked: root.prepareSavePreview() }
                     }
                 }
             }
@@ -744,10 +776,10 @@ Item {
             spacing: 8
             Label {
                 Layout.fillWidth: true
-                text: workflowCenter.pendingApproval
-                      ? "工作流：" + workflowCenter.pendingApproval.workflow_name
-                        + " · 工作空间：" + workflowCenter.pendingApproval.workspace_name
-                        + " · 目标：" + workflowCenter.pendingApproval.targets.map(function(x) { return x.name }).join("、")
+                text: root.workflowBridge.pendingApproval
+                      ? "工作流：" + root.workflowBridge.pendingApproval.workflow_name
+                        + " · 工作空间：" + root.workflowBridge.pendingApproval.workspace_name
+                        + " · 目标：" + root.workflowBridge.pendingApproval.targets.map(function(x) { return x.name }).join("、")
                         + (root.approvalDecision
                            ? "\n批准仅放行此审批步骤。V1 会再次检查版本、权限和文件身份；如果计划变化，将要求重新审批。"
                            : "\n拒绝将取消当前工作流剩余步骤，不会启动任何目标。")
@@ -780,22 +812,22 @@ Item {
             spacing: 8
             Label {
                 Layout.fillWidth: true
-                text: workflowCenter.executionPreview
-                      ? "工作流：" + workflowCenter.executionPreview.name + " · 版本 " + workflowCenter.executionPreview.version
+                text: root.workflowBridge.executionPreview
+                      ? "工作流：" + root.workflowBridge.executionPreview.name + " · 版本 " + root.workflowBridge.executionPreview.version
                       : "授权与运行预览不可用"
                 color: Theme.Palette.textPrimary
                 wrapMode: Text.Wrap
             }
             Label {
                 Layout.fillWidth: true
-                text: workflowCenter.executionPreview
-                      ? "完整身份：" + workflowCenter.executionPreview.workflow_id
+                text: root.workflowBridge.executionPreview
+                      ? "完整身份：" + root.workflowBridge.executionPreview.workflow_id
                       : ""
                 color: Theme.Palette.textMuted
                 wrapMode: Text.WrapAnywhere
             }
             Repeater {
-                model: workflowCenter.executionPreview ? workflowCenter.executionPreview.workspace_plans : []
+                model: root.workflowBridge.executionPreview ? root.workflowBridge.executionPreview.workspace_plans : []
                 delegate: Label {
                     required property var modelData
                     Layout.fillWidth: true
@@ -807,7 +839,7 @@ Item {
                 }
             }
             Repeater {
-                model: workflowCenter.executionPreview ? workflowCenter.executionPreview.steps : []
+                model: root.workflowBridge.executionPreview ? root.workflowBridge.executionPreview.steps : []
                 delegate: Label {
                     required property var modelData
                     required property int index
@@ -820,7 +852,7 @@ Item {
             StatusNotice {
                 Layout.fillWidth: true
                 warning: true
-                text: workflowCenter.executionPreview ? workflowCenter.executionPreview.state
+                text: root.workflowBridge.executionPreview ? root.workflowBridge.executionPreview.state
                      : "没有操作可确认。"
             }
         }
@@ -831,7 +863,7 @@ Item {
                 objectName: "confirmWorkflowExecution"
                 text: executionOperation === "enable" ? "确认授权并启用"
                       : (executionOperation === "disable" ? "确认停用" : "明确确认并创建手动运行")
-                enabled: Boolean(root.executionIntentToken) && !workflowCenter.unresolved
+                enabled: Boolean(root.executionIntentToken) && !root.workflowBridge.unresolved
                 highlighted: true
                 onClicked: root.confirmExecution()
             }
@@ -850,37 +882,37 @@ Item {
         onClosed: if (root.intentToken) root.cancelPreview()
         contentItem: ColumnLayout {
             spacing: 8
-            Label { objectName: "workflowPreviewName"; Layout.fillWidth: true; text: workflowCenter.preview ? "名称：" + workflowCenter.preview.name : ""; color: Theme.Palette.textPrimary; wrapMode: Text.Wrap }
-            Label { Layout.fillWidth: true; text: workflowCenter.preview ? workflowCenter.preview.diff : "版本差异不可用"; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
+            Label { objectName: "workflowPreviewName"; Layout.fillWidth: true; text: root.workflowBridge.preview ? "名称：" + root.workflowBridge.preview.name : ""; color: Theme.Palette.textPrimary; wrapMode: Text.Wrap }
+            Label { Layout.fillWidth: true; text: root.workflowBridge.preview ? root.workflowBridge.preview.diff : "版本差异不可用"; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
             Label {
                 Layout.fillWidth: true
-                visible: workflowCenter.preview && workflowCenter.preview.operation === "update"
-                text: workflowCenter.preview && workflowCenter.preview.old_name !== workflowCenter.preview.name
-                      ? "名称变化：" + workflowCenter.preview.old_name + " → " + workflowCenter.preview.name
+                visible: root.workflowBridge.preview && root.workflowBridge.preview.operation === "update"
+                text: root.workflowBridge.preview && root.workflowBridge.preview.old_name !== root.workflowBridge.preview.name
+                      ? "名称变化：" + root.workflowBridge.preview.old_name + " → " + root.workflowBridge.preview.name
                       : "名称保持不变"
                 color: Theme.Palette.textMuted
                 wrapMode: Text.Wrap
             }
             Label {
                 Layout.fillWidth: true
-                visible: workflowCenter.preview && workflowCenter.preview.operation === "update"
-                text: workflowCenter.preview && workflowCenter.preview.old_description !== workflowCenter.preview.description
+                visible: root.workflowBridge.preview && root.workflowBridge.preview.operation === "update"
+                text: root.workflowBridge.preview && root.workflowBridge.preview.old_description !== root.workflowBridge.preview.description
                       ? "说明已修改"
                       : "说明保持不变"
                 color: Theme.Palette.textMuted
             }
-            Label { Layout.fillWidth: true; visible: workflowCenter.preview && workflowCenter.preview.operation === "update"; text: "原步骤顺序："; color: Theme.Palette.textMuted }
+            Label { Layout.fillWidth: true; visible: root.workflowBridge.preview && root.workflowBridge.preview.operation === "update"; text: "原步骤顺序："; color: Theme.Palette.textMuted }
             Repeater {
-                model: workflowCenter.preview && workflowCenter.preview.operation === "update" ? workflowCenter.preview.old_steps : []
+                model: root.workflowBridge.preview && root.workflowBridge.preview.operation === "update" ? root.workflowBridge.preview.old_steps : []
                 delegate: Label { required property var modelData; required property int index; Layout.fillWidth: true; text: (index + 1) + ". " + root.stepLabel(modelData.type) + "  [" + modelData.id + "]"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
             }
-            Label { Layout.fillWidth: true; text: workflowCenter.preview ? "保存后步骤顺序：" : ""; color: Theme.Palette.textBody }
-            Label { Layout.fillWidth: true; text: workflowCenter.preview ? "步骤顺序（" + workflowCenter.preview.steps.length + " 项）：" : ""; color: Theme.Palette.textBody }
+            Label { Layout.fillWidth: true; text: root.workflowBridge.preview ? "保存后步骤顺序：" : ""; color: Theme.Palette.textBody }
+            Label { Layout.fillWidth: true; text: root.workflowBridge.preview ? "步骤顺序（" + root.workflowBridge.preview.steps.length + " 项）：" : ""; color: Theme.Palette.textBody }
             Repeater {
-                model: workflowCenter.preview ? workflowCenter.preview.steps : []
+                model: root.workflowBridge.preview ? root.workflowBridge.preview.steps : []
                 delegate: Label { required property var modelData; required property int index; Layout.fillWidth: true; text: (index + 1) + ". " + root.stepLabel(modelData.type) + "  [" + modelData.id + "]"; color: Theme.Palette.textBody; wrapMode: Text.Wrap }
             }
-            StatusNotice { Layout.fillWidth: true; warning: true; text: workflowCenter.preview ? workflowCenter.preview.state : "" }
+            StatusNotice { Layout.fillWidth: true; warning: true; text: root.workflowBridge.preview ? root.workflowBridge.preview.state : "" }
         }
         footer: RowLayout {
             ZDButton { objectName: "cancelWorkflowPreview"; text: "取消"; onClicked: root.cancelPreview() }
@@ -900,7 +932,7 @@ Item {
         onRejected: root.cancelDelete()
         onClosed: if (root.intentToken) root.cancelDelete()
         contentItem: ColumnLayout {
-            Label { Layout.fillWidth: true; text: workflowCenter.preview ? "将软删除“" + workflowCenter.preview.name + "”，保留 V1 版本和配置历史。" : "当前没有可删除的预览。"; color: Theme.Palette.textPrimary; wrapMode: Text.Wrap }
+            Label { Layout.fillWidth: true; text: root.workflowBridge.preview ? "将软删除“" + root.workflowBridge.preview.name + "”，保留 V1 版本和配置历史。" : "当前没有可删除的预览。"; color: Theme.Palette.textPrimary; wrapMode: Text.Wrap }
             StatusNotice { Layout.fillWidth: true; warning: true; text: "此操作不删除运行记录，也不执行工作流。确认前没有写入。" }
         }
         footer: RowLayout {

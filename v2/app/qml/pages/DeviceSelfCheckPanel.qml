@@ -8,6 +8,24 @@ import "../theme" as Theme
 Item {
     id: root
     objectName: "deviceSelfCheckPanel"
+    readonly property bool deviceServiceAvailable:
+        typeof deviceCore04 !== "undefined" && deviceCore04 !== null
+    readonly property var deviceCore04Bridge: root.deviceServiceAvailable
+        ? deviceCore04 : ({
+            enabled: false, busy: false,
+            modeNotice: "当前会话未接入本地自检服务；没有读取设备或数据库事实。",
+            state: "unavailable", stateLabel: "服务未接入",
+            status: "本地自检不可用。", diagnosticSummary: ({}), diagnosticChecks: [],
+            diagnosticPackagePreview: ({ includedCategoriesText: "", excludedCategoriesText: "", maxPackageBytes: 0 }),
+            diagnosticPackageStatus: "尚无诊断包操作。", diagnosticSnapshotToken: "",
+            healthReportPreview: ({}), healthReportPreviewToken: "",
+            healthReportStatus: "尚无完整健康报告预览。",
+            startDiagnostics: function() { return false },
+            cancel: function() { return false },
+            createDiagnosticPackageToPath: function() { return false },
+            previewHealthReport: function() { return false },
+            createHealthReportToPath: function() { return false }
+        })
     property string diagnosticConfirmationToken: ""
     property string healthConfirmationToken: ""
     property string diagnosticOutputPath: ""
@@ -22,7 +40,7 @@ Item {
         nameFilters: ["脱敏分享诊断包 (*.zip)"]
         onAccepted: {
             root.diagnosticOutputPath = selectedFile.toLocalFile()
-            root.diagnosticConfirmationToken = deviceCore04.diagnosticSnapshotToken
+            root.diagnosticConfirmationToken = root.deviceCore04Bridge.diagnosticSnapshotToken
             packageConfirm.open()
         }
     }
@@ -36,7 +54,7 @@ Item {
         nameFilters: ["本机完整健康报告 (*.html)"]
         onAccepted: {
             root.healthOutputPath = selectedFile.toLocalFile()
-            root.healthConfirmationToken = deviceCore04.healthReportPreviewToken
+            root.healthConfirmationToken = root.deviceCore04Bridge.healthReportPreviewToken
             healthConfirm.open()
         }
     }
@@ -55,35 +73,37 @@ Item {
         modal: true
         title: "创建脱敏分享诊断包？"
         standardButtons: Dialog.Ok | Dialog.Cancel
-        onOpened: root.diagnosticConfirmationToken = deviceCore04.diagnosticSnapshotToken
+        onOpened: root.diagnosticConfirmationToken = root.deviceCore04Bridge.diagnosticSnapshotToken
         onAccepted: {
-            deviceCore04.createDiagnosticPackageToPath(
+            root.deviceCore04Bridge.createDiagnosticPackageToPath(
                 root.diagnosticConfirmationToken, root.diagnosticOutputPath, true)
             root.diagnosticOutputPath = ""
         }
         onRejected: {
-            deviceCore04.createDiagnosticPackageToPath(
+            root.deviceCore04Bridge.createDiagnosticPackageToPath(
                 root.diagnosticConfirmationToken, root.diagnosticOutputPath, false)
             root.diagnosticOutputPath = ""
         }
         contentItem: ColumnLayout {
             width: Math.min(root.width - 48, 520)
             Label {
+                objectName: "diagnosticPackageIncludedCategories"
                 Layout.fillWidth: true
-                text: "包含：" + (deviceCore04.diagnosticPackagePreview.includedCategories || []).join("；")
+                text: "包含：" + String(root.deviceCore04Bridge.diagnosticPackagePreview.includedCategoriesText || "")
                 wrapMode: Text.Wrap
                 color: Theme.Palette.textPrimary
             }
             Label {
+                objectName: "diagnosticPackageExcludedCategories"
                 Layout.fillWidth: true
-                text: "排除：" + (deviceCore04.diagnosticPackagePreview.excludedCategories || []).join("；")
+                text: "排除：" + String(root.deviceCore04Bridge.diagnosticPackagePreview.excludedCategoriesText || "")
                 wrapMode: Text.Wrap
                 color: Theme.Palette.textMuted
             }
             Label {
                 Layout.fillWidth: true
                 text: "将独占新建用户选定的本地文件，不覆盖已有内容；最大 "
-                    + (deviceCore04.diagnosticPackagePreview.maxPackageBytes || 0)
+                    + (root.deviceCore04Bridge.diagnosticPackagePreview.maxPackageBytes || 0)
                     + " 字节；不会上传。\n目标文件：" + root.diagnosticOutputPath
                 wrapMode: Text.Wrap
                 color: Theme.Palette.warningText
@@ -97,14 +117,14 @@ Item {
         modal: true
         title: "生成本机完整健康报告？"
         standardButtons: Dialog.Ok | Dialog.Cancel
-        onOpened: root.healthConfirmationToken = deviceCore04.healthReportPreviewToken
+        onOpened: root.healthConfirmationToken = root.deviceCore04Bridge.healthReportPreviewToken
         onAccepted: {
-            deviceCore04.createHealthReportToPath(
+            root.deviceCore04Bridge.createHealthReportToPath(
                 root.healthConfirmationToken, root.healthOutputPath, true)
             root.healthOutputPath = ""
         }
         onRejected: {
-            deviceCore04.createHealthReportToPath(
+            root.deviceCore04Bridge.createHealthReportToPath(
                 root.healthConfirmationToken, root.healthOutputPath, false)
             root.healthOutputPath = ""
         }
@@ -134,8 +154,8 @@ Item {
                 Layout.fillWidth: true
 
                 Label {
-                    text: deviceCore04.modeNotice
-                    color: deviceCore04.enabled ? Theme.Palette.infoText : Theme.Palette.warningText
+                    text: root.deviceCore04Bridge.modeNotice
+                    color: root.deviceCore04Bridge.enabled ? Theme.Palette.infoText : Theme.Palette.warningText
                     font.pixelSize: 11
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
@@ -144,20 +164,20 @@ Item {
                     Layout.fillWidth: true
                     ZDButton {
                         objectName: "runLocalDeviceDiagnostics"
-                        text: deviceCore04.busy ? "检查中…" : "开始自检"
-                        enabled: deviceCore04.enabled && !deviceCore04.busy
-                        onClicked: deviceCore04.startDiagnostics()
+                        text: root.deviceCore04Bridge.busy ? "检查中…" : "开始自检"
+                        enabled: root.deviceCore04Bridge.enabled && !root.deviceCore04Bridge.busy
+                        onClicked: root.deviceCore04Bridge.startDiagnostics()
                     }
                     ZDButton {
                         objectName: "cancelLocalDeviceDiagnostics"
                         text: "取消"
-                        enabled: deviceCore04.busy
-                        onClicked: deviceCore04.cancel()
+                        enabled: root.deviceCore04Bridge.busy
+                        onClicked: root.deviceCore04Bridge.cancel()
                     }
                     Label {
                         objectName: "localDeviceDiagnosticsState"
-                        text: deviceCore04.stateLabel
-                        color: deviceCore04.state === "failed" || deviceCore04.state === "unknown"
+                        text: root.deviceCore04Bridge.stateLabel
+                        color: root.deviceCore04Bridge.state === "failed" || root.deviceCore04Bridge.state === "unknown"
                             ? Theme.Palette.warningText : Theme.Palette.textMuted
                         font.pixelSize: 11
                         Layout.fillWidth: true
@@ -165,20 +185,20 @@ Item {
                 }
                 Label {
                     objectName: "localDeviceDiagnosticsStatus"
-                    text: deviceCore04.status
+                    text: root.deviceCore04Bridge.status
                     color: Theme.Palette.textPrimary
                     font.pixelSize: 11
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
                 Label {
-                    visible: deviceCore04.diagnosticSummary.generatedAtUtc !== undefined
+                    visible: root.deviceCore04Bridge.diagnosticSummary.generatedAtUtc !== undefined
                     text: visible
-                        ? "结果：" + deviceCore04.diagnosticSummary.severityLabel
-                            + " · 生成于 " + deviceCore04.diagnosticSummary.generatedAtUtc
-                            + " · 数据库状态 " + deviceCore04.diagnosticSummary.databaseStateLabel
-                            + " · 表 " + deviceCore04.diagnosticSummary.tablesPresent
-                            + "/" + deviceCore04.diagnosticSummary.tablesExpected
+                        ? "结果：" + root.deviceCore04Bridge.diagnosticSummary.severityLabel
+                            + " · 生成于 " + root.deviceCore04Bridge.diagnosticSummary.generatedAtUtc
+                            + " · 数据库状态 " + root.deviceCore04Bridge.diagnosticSummary.databaseStateLabel
+                            + " · 表 " + root.deviceCore04Bridge.diagnosticSummary.tablesPresent
+                            + "/" + root.deviceCore04Bridge.diagnosticSummary.tablesExpected
                         : "尚无本次自检结果。"
                     color: Theme.Palette.dataSecondary
                     font.pixelSize: 10
@@ -186,7 +206,7 @@ Item {
                     Layout.fillWidth: true
                 }
                 Repeater {
-                    model: deviceCore04.diagnosticChecks
+                    model: root.deviceCore04Bridge.diagnosticChecks
                     delegate: Label {
                         required property var modelData
                         Layout.fillWidth: true
@@ -200,13 +220,13 @@ Item {
                 ZDButton {
                     objectName: "previewDiagnosticPackage"
                     text: "选择位置并创建诊断包…"
-                    enabled: deviceCore04.enabled && !deviceCore04.busy
-                        && deviceCore04.diagnosticSummary.generatedAtUtc !== undefined
+                    enabled: root.deviceCore04Bridge.enabled && !root.deviceCore04Bridge.busy
+                        && root.deviceCore04Bridge.diagnosticSummary.generatedAtUtc !== undefined
                     onClicked: diagnosticSaveDialog.open()
                 }
                 Label {
                     objectName: "diagnosticPackageStatus"
-                    text: deviceCore04.diagnosticPackageStatus
+                    text: root.deviceCore04Bridge.diagnosticPackageStatus
                     color: Theme.Palette.textMuted
                     font.pixelSize: 10
                     wrapMode: Text.Wrap
@@ -221,26 +241,26 @@ Item {
 
                 ZDButton {
                     objectName: "previewDeviceHealthReport"
-                    text: deviceCore04.busy ? "读取中…" : "生成报告预览"
-                    enabled: deviceCore04.enabled && !deviceCore04.busy
-                    onClicked: deviceCore04.previewHealthReport()
+                    text: root.deviceCore04Bridge.busy ? "读取中…" : "生成报告预览"
+                    enabled: root.deviceCore04Bridge.enabled && !root.deviceCore04Bridge.busy
+                    onClicked: root.deviceCore04Bridge.previewHealthReport()
                 }
                 Label {
                     objectName: "deviceHealthReportStatus"
-                    text: deviceCore04.healthReportStatus
+                    text: root.deviceCore04Bridge.healthReportStatus
                     color: Theme.Palette.textPrimary
                     font.pixelSize: 11
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
                 Label {
-                    visible: deviceCore04.healthReportPreview.sampleCount !== undefined
+                    visible: root.deviceCore04Bridge.healthReportPreview.sampleCount !== undefined
                     text: visible
-                        ? "趋势范围：" + deviceCore04.healthReportPreview.sampleRangeStart
-                            + " 至 " + deviceCore04.healthReportPreview.sampleRangeEnd
-                            + " · 纳入 " + deviceCore04.healthReportPreview.sampleCount
-                            + "/" + deviceCore04.healthReportPreview.sampleTotal + " 条"
-                            + (deviceCore04.healthReportPreview.sampleLimited ? "（最近有界样本）" : "")
+                        ? "趋势范围：" + root.deviceCore04Bridge.healthReportPreview.sampleRangeStart
+                            + " 至 " + root.deviceCore04Bridge.healthReportPreview.sampleRangeEnd
+                            + " · 纳入 " + root.deviceCore04Bridge.healthReportPreview.sampleCount
+                            + "/" + root.deviceCore04Bridge.healthReportPreview.sampleTotal + " 条"
+                            + (root.deviceCore04Bridge.healthReportPreview.sampleLimited ? "（最近有界样本）" : "")
                         : "尚无报告预览。"
                     color: Theme.Palette.dataSecondary
                     font.pixelSize: 10
@@ -248,26 +268,26 @@ Item {
                     Layout.fillWidth: true
                 }
                 Label {
-                    visible: deviceCore04.healthReportPreview.sampleCount !== undefined
+                    visible: root.deviceCore04Bridge.healthReportPreview.sampleCount !== undefined
                     text: visible
-                        ? root.metricLine("CPU 使用率", deviceCore04.healthReportPreview.cpuValid,
-                              deviceCore04.healthReportPreview.cpuMissing,
-                              deviceCore04.healthReportPreview.cpuAverage,
-                              deviceCore04.healthReportPreview.cpuMinimum,
-                              deviceCore04.healthReportPreview.cpuMaximum, "%")
-                            + "\n" + root.metricLine("内存使用率", deviceCore04.healthReportPreview.memoryValid,
-                              deviceCore04.healthReportPreview.memoryMissing,
-                              deviceCore04.healthReportPreview.memoryAverage,
-                              deviceCore04.healthReportPreview.memoryMinimum,
-                              deviceCore04.healthReportPreview.memoryMaximum, "%")
-                            + "\n" + root.metricLine("CPU 频率", deviceCore04.healthReportPreview.frequencyValid,
-                              deviceCore04.healthReportPreview.frequencyMissing,
-                              deviceCore04.healthReportPreview.frequencyAverage,
-                              deviceCore04.healthReportPreview.frequencyMinimum,
-                              deviceCore04.healthReportPreview.frequencyMaximum, " GHz")
-                            + "\n采样空档 " + deviceCore04.healthReportPreview.gapCount
-                            + " · 候选异常 " + deviceCore04.healthReportPreview.candidateEventCount
-                            + " · 供电变化 " + deviceCore04.healthReportPreview.powerChangeCount
+                        ? root.metricLine("CPU 使用率", root.deviceCore04Bridge.healthReportPreview.cpuValid,
+                              root.deviceCore04Bridge.healthReportPreview.cpuMissing,
+                              root.deviceCore04Bridge.healthReportPreview.cpuAverage,
+                              root.deviceCore04Bridge.healthReportPreview.cpuMinimum,
+                              root.deviceCore04Bridge.healthReportPreview.cpuMaximum, "%")
+                            + "\n" + root.metricLine("内存使用率", root.deviceCore04Bridge.healthReportPreview.memoryValid,
+                              root.deviceCore04Bridge.healthReportPreview.memoryMissing,
+                              root.deviceCore04Bridge.healthReportPreview.memoryAverage,
+                              root.deviceCore04Bridge.healthReportPreview.memoryMinimum,
+                              root.deviceCore04Bridge.healthReportPreview.memoryMaximum, "%")
+                            + "\n" + root.metricLine("CPU 频率", root.deviceCore04Bridge.healthReportPreview.frequencyValid,
+                              root.deviceCore04Bridge.healthReportPreview.frequencyMissing,
+                              root.deviceCore04Bridge.healthReportPreview.frequencyAverage,
+                              root.deviceCore04Bridge.healthReportPreview.frequencyMinimum,
+                              root.deviceCore04Bridge.healthReportPreview.frequencyMaximum, " GHz")
+                            + "\n采样空档 " + root.deviceCore04Bridge.healthReportPreview.gapCount
+                            + " · 候选异常 " + root.deviceCore04Bridge.healthReportPreview.candidateEventCount
+                            + " · 供电变化 " + root.deviceCore04Bridge.healthReportPreview.powerChangeCount
                         : ""
                     color: Theme.Palette.textMuted
                     font.pixelSize: 10
@@ -275,7 +295,7 @@ Item {
                     Layout.fillWidth: true
                 }
                 Repeater {
-                    model: deviceCore04.healthReportPreview.deviceFactSources || []
+                    model: root.deviceCore04Bridge.healthReportPreview.deviceFactSources || []
                     delegate: Label {
                         required property var modelData
                         Layout.fillWidth: true
@@ -286,12 +306,12 @@ Item {
                     }
                 }
                 Label {
-                    visible: deviceCore04.healthReportPreview.healthCounts !== undefined
+                    visible: root.deviceCore04Bridge.healthReportPreview.healthCounts !== undefined
                     text: visible
-                        ? "健康记录 · 待观察 " + deviceCore04.healthReportPreview.healthCounts.statuses.open
-                            + " · 观察中 " + deviceCore04.healthReportPreview.healthCounts.statuses.monitoring
-                            + " · 已解决 " + deviceCore04.healthReportPreview.healthCounts.statuses.resolved
-                            + " · 待确认问题 " + deviceCore04.healthReportPreview.healthCounts.pendingQuestions
+                        ? "健康记录 · 待观察 " + root.deviceCore04Bridge.healthReportPreview.healthCounts.statuses.open
+                            + " · 观察中 " + root.deviceCore04Bridge.healthReportPreview.healthCounts.statuses.monitoring
+                            + " · 已解决 " + root.deviceCore04Bridge.healthReportPreview.healthCounts.statuses.resolved
+                            + " · 待确认问题 " + root.deviceCore04Bridge.healthReportPreview.healthCounts.pendingQuestions
                         : "记录状态尚未读取。"
                     color: Theme.Palette.textMuted
                     font.pixelSize: 10
@@ -299,8 +319,8 @@ Item {
                     Layout.fillWidth: true
                 }
                 Label {
-                    visible: deviceCore04.healthReportPreview.interpretation !== undefined
-                    text: deviceCore04.healthReportPreview.interpretation || ""
+                    visible: root.deviceCore04Bridge.healthReportPreview.interpretation !== undefined
+                    text: root.deviceCore04Bridge.healthReportPreview.interpretation || ""
                     color: Theme.Palette.warningText
                     font.pixelSize: 10
                     wrapMode: Text.Wrap
@@ -309,8 +329,8 @@ Item {
                 ZDButton {
                     objectName: "confirmDeviceHealthReport"
                     text: "选择位置并生成离线报告…"
-                    enabled: deviceCore04.enabled && !deviceCore04.busy
-                        && deviceCore04.healthReportPreview.sampleCount !== undefined
+                    enabled: root.deviceCore04Bridge.enabled && !root.deviceCore04Bridge.busy
+                        && root.deviceCore04Bridge.healthReportPreview.sampleCount !== undefined
                     onClicked: healthSaveDialog.open()
                 }
             }
@@ -320,7 +340,7 @@ Item {
     Connections {
         target: deviceCore04
         function onChanged() {
-            if (!deviceCore04.pageActive) {
+            if (!root.deviceCore04Bridge.pageActive) {
                 packageConfirm.close()
                 healthConfirm.close()
                 root.diagnosticConfirmationToken = ""

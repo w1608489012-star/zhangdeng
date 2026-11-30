@@ -121,7 +121,10 @@ def _knowledge_window(qapp, width: int, height: int):
     from personal_knowledge_bridge import PersonalKnowledgeBridge
 
     engine = QQmlApplicationEngine()
-    engine.rootContext().setContextProperty("personalKnowledge", PersonalKnowledgeBridge(None))
+    engine._fix02_warnings = []
+    engine.warnings.connect(lambda errors: engine._fix02_warnings.extend(error.toString() for error in errors))
+    engine._fix02_bridge = PersonalKnowledgeBridge(None)
+    engine.rootContext().setContextProperty("personalKnowledge", engine._fix02_bridge)
     engine.addImportPath(str(APP_ROOT / "qml"))
     source = f'''\
 import QtQuick
@@ -147,7 +150,7 @@ Window {{
     return engine, component, window
 
 
-def test_private_knowledge_page_keeps_draft_preview_authorization_and_unknown_states_separate():
+def test_private_knowledge_page_keeps_draft_preview_authorization_and_unknown_states_separate(qapp):
     source = _read("v2/app/qml/pages/PersonalKnowledgePage.qml")
     for marker in (
         'objectName: "knowledgeModeTabs"', 'objectName: "flashNotesTab"',
@@ -159,6 +162,25 @@ def test_private_knowledge_page_keeps_draft_preview_authorization_and_unknown_st
     ):
         assert marker in source
     assert "textFormat: TextEdit.PlainText" in source
+    dialog_start = source.index('id: confirmationDialog')
+    dialog_body = source[dialog_start:]
+    assert "confirmationDialog.capturedKind" in dialog_body
+    assert "visible: capturedKind" not in dialog_body
+    engine, _component, window = _knowledge_window(qapp, 900, 650)
+    try:
+        dialog = _find(window, "knowledgeConfirmationDialog")
+        dialog.setProperty("capturedKind", "clear")
+        dialog.open()
+        QCoreApplication.processEvents()
+        assert _find(window, "confirmKnowledgeOperation")
+        runtime_warnings = getattr(engine, "_fix02_warnings", [])
+        assert not any("ReferenceError" in warning or "TypeError" in warning
+                       for warning in runtime_warnings), " | ".join(runtime_warnings)
+    finally:
+        window.close()
+        QCoreApplication.processEvents()
+        engine.deleteLater()
+        QCoreApplication.processEvents()
 
 
 def test_private_knowledge_page_has_bounded_long_content_and_explicit_clear_scope():

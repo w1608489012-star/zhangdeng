@@ -103,7 +103,7 @@ Item {
             onCurrentIndexChanged: {
                 shell.setDeviceHistoryPageActive(currentIndex > 0 && currentIndex < 3
                                                  && shell.currentPage === "device")
-                if (typeof deviceCore04 !== "undefined")
+                if (typeof deviceCore04 !== "undefined" && deviceCore04 !== null)
                     deviceCore04.setPageActive(currentIndex === 3 && shell.currentPage === "device")
                 if (currentIndex !== 2)
                     shell.clearDeviceHealthDetail()

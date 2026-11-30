@@ -9,6 +9,25 @@ Item {
     objectName: "homePage"
     signal navigate(string route)
     signal navigateFavorite(string route, string kind, string token)
+    readonly property var workspaceCoreState:
+        (typeof workspaceCore !== "undefined" && workspaceCore !== null) ? workspaceCore : ({
+            enabled: false, selectedId: "", savedName: "", workspaces: [], stale: false,
+            status: "工作空间服务未连接。", dirty: false, selectedEnabled: false, version: 0
+        })
+    readonly property var workspaceHistoryState:
+        (typeof workspaceHistory !== "undefined" && workspaceHistory !== null) ? workspaceHistory : ({
+            enabled: false, workspaceId: "", runs: [], status: "任务历史服务未连接。",
+            hasSelection: false, detailIsLatestForCurrentWorkspace: false, detailConsistency: "unknown"
+        })
+    readonly property var planPreviewState:
+        (typeof planPreview !== "undefined" && planPreview !== null) ? planPreview : ({
+            enabled: false, belongsToSelectedWorkspace: false, lifecycle: "unavailable"
+        })
+    readonly property var scenarioInsightState:
+        (typeof scenarioInsight !== "undefined" && scenarioInsight !== null) ? scenarioInsight : ({
+            enabled: false, homeSummary: "情境与协调服务未连接；状态未知。",
+            snapshot: ({ readable: false }), refresh: function() { return false }
+        })
     readonly property var favoriteRows: (typeof favoritesStore !== "undefined" && favoritesStore)
         ? favoritesStore.entries : []
     property string workspaceSummaryText: root.workspaceSummary()
@@ -25,63 +44,63 @@ Item {
     function workspaceSummary() {
         if (shell.sessionMode === "demo")
             return "演示示例：" + safeWorkspaceName(shell.savedName) + " · 不代表已保存到用户数据。"
-        if (!workspaceCore.enabled)
+        if (!workspaceCoreState.enabled)
             return "当前工作空间尚未接入；没有可核实状态。"
-        if (!workspaceCore.selectedId.length)
+        if (!workspaceCoreState.selectedId.length)
             return "尚无可核实状态。打开工作空间列表后选择一个空间继续。"
-        if (!String(workspaceCore.savedName || "").trim().length)
+        if (!String(workspaceCoreState.savedName || "").trim().length)
             return "当前工作空间状态无法读取；草稿仍保留。"
 
-        var name = safeWorkspaceName(workspaceCore.savedName)
+        var name = safeWorkspaceName(workspaceCoreState.savedName)
         var selectedIsListed = false
-        var workspaceRows = workspaceCore.workspaces
+        var workspaceRows = workspaceCoreState.workspaces
         for (var index = 0; index < workspaceRows.length; index++) {
-            if (workspaceRows[index].workspace_id === workspaceCore.selectedId) {
+            if (workspaceRows[index].workspace_id === workspaceCoreState.selectedId) {
                 selectedIsListed = true
                 break
             }
         }
         var status = "未保存修改"
-        if (workspaceCore.stale && String(workspaceCore.status || "").indexOf("删除") >= 0)
-            status = workspaceCore.dirty ? "工作空间已删除；草稿仍保留" : "工作空间已删除；需核查"
-        else if (workspaceCore.stale)
+        if (workspaceCoreState.stale && String(workspaceCoreState.status || "").indexOf("删除") >= 0)
+            status = workspaceCoreState.dirty ? "工作空间已删除；草稿仍保留" : "工作空间已删除；需核查"
+        else if (workspaceCoreState.stale)
             status = "版本冲突；草稿已保留"
-        else if (String(workspaceCore.status || "").indexOf("失败") >= 0)
-            status = workspaceCore.dirty ? "读取或保存失败；草稿仍保留" : "读取失败；当前状态需核查"
-        else if (!selectedIsListed && !workspaceCore.selectedEnabled)
+        else if (String(workspaceCoreState.status || "").indexOf("失败") >= 0)
+            status = workspaceCoreState.dirty ? "读取或保存失败；草稿仍保留" : "读取失败；当前状态需核查"
+        else if (!selectedIsListed && !workspaceCoreState.selectedEnabled)
             status = "空间已停用；需重新读取核对"
         else if (!selectedIsListed)
             status = "空间尚未列入当前列表；需重新读取核对"
-        else if (workspaceCore.dirty)
+        else if (workspaceCoreState.dirty)
             status = "草稿未保存"
-        else if (!workspaceCore.selectedEnabled)
+        else if (!workspaceCoreState.selectedEnabled)
             status = "空间已停用"
         else
             status = "没有未保存修改"
-        return name + " · 编号 " + workspaceCore.selectedId.slice(0, 8)
-            + " · 已保存版本 v" + workspaceCore.version + " · " + status
+        return name + " · 编号 " + workspaceCoreState.selectedId.slice(0, 8)
+            + " · 已保存版本 v" + workspaceCoreState.version + " · " + status
     }
 
     function taskSummary() {
         if (shell.sessionMode === "demo")
             return "演示示例：" + shell.homeRecentStatus + "（不是实际任务记录）。"
-        if (!workspaceCore.enabled)
+        if (!workspaceCoreState.enabled)
             return "尚未接入工作空间状态；没有可核实任务摘要。"
-        if (!workspaceHistory.enabled)
+        if (!workspaceHistoryState.enabled)
             return "暂无已读取记录；当前模式尚未接入任务历史。"
-        if (!workspaceCore.selectedId.length)
+        if (!workspaceCoreState.selectedId.length)
             return "当前未选择工作空间；暂无可核实任务摘要。"
-        if (workspaceHistory.workspaceId !== workspaceCore.selectedId)
+        if (workspaceHistoryState.workspaceId !== workspaceCoreState.selectedId)
             return "暂无已读取记录；当前工作空间的历史尚未读取。"
 
-        if (planPreview.enabled
-                && planPreview.belongsToSelectedWorkspace
-                && planPreview.lifecycle === "unknown")
+        if (planPreviewState.enabled
+                && planPreviewState.belongsToSelectedWorkspace
+                && planPreviewState.lifecycle === "unknown")
             return "当前计划状态未知，需核查；取消结果未通过核验。"
 
-        var rows = workspaceHistory.runs
+        var rows = workspaceHistoryState.runs
         if (rows.length === 0) {
-            if (workspaceHistory.status.indexOf("没有任务记录") >= 0)
+            if (workspaceHistoryState.status.indexOf("没有任务记录") >= 0)
                 return "当前工作空间暂无任务记录。"
             return "当前工作空间暂无可核实的已读取记录。"
         }
@@ -93,13 +112,13 @@ Item {
         if (latest.run_state === "awaiting_authorization")
             return "最近一条计划等待授权；当前未授权、未执行。"
         if (latest.run_state === "cancelled") {
-            if (workspaceHistory.hasSelection
-                    && workspaceHistory.detailIsLatestForCurrentWorkspace) {
-                if (workspaceHistory.detailConsistency === "verified_cancelled")
+            if (workspaceHistoryState.hasSelection
+                    && workspaceHistoryState.detailIsLatestForCurrentWorkspace) {
+                if (workspaceHistoryState.detailConsistency === "verified_cancelled")
                     return "最近一条计划已核验取消；只确认记录一致，不推断实际影响已撤销。"
-                if (workspaceHistory.detailConsistency === "unknown")
+                if (workspaceHistoryState.detailConsistency === "unknown")
                     return "最近一条记录详情需核查；未确认取消结果。"
-                if (workspaceHistory.detailConsistency === "consistent_cancelled_unverified")
+                if (workspaceHistoryState.detailConsistency === "consistent_cancelled_unverified")
                     return "取消记录未能核验实际未执行；需核查。"
             }
             return "记录显示已取消；详情尚未完成核对。"
@@ -185,14 +204,14 @@ Item {
                     objectName: "homeWorkspaceSummary"
                     Layout.fillWidth: true
                     text: root.workspaceSummaryText
-                    color: workspaceCore.stale ? Theme.Palette.warningStatus : Theme.Palette.textPrimary
+                    color: workspaceCoreState.stale ? Theme.Palette.warningStatus : Theme.Palette.textPrimary
                     font.pixelSize: 12
                     wrapMode: Text.Wrap
                 }
                 ZDButton {
                     objectName: "homeContinueWorkspace"
                     text: shell.sessionMode === "demo" ? "查看演示空间"
-                        : workspaceCore.selectedId.length > 0 ? "继续当前工作空间" : "打开工作空间列表"
+                        : workspaceCoreState.selectedId.length > 0 ? "继续当前工作空间" : "打开工作空间列表"
                     onClicked: root.navigate("workspace")
                 }
             }
@@ -362,8 +381,8 @@ Item {
                         Layout.fillWidth: true
                     }
                     Label {
-                        text: workspaceHistory.enabled
-                            ? "当前工作空间已读取 " + workspaceHistory.runs.length + " 条运行记录。"
+                        text: workspaceHistoryState.enabled
+                            ? "当前工作空间已读取 " + workspaceHistoryState.runs.length + " 条运行记录。"
                             : "其他模块的任务记录请在其对应页面查看。"
                         color: Theme.Palette.metricMuted
                         font.pixelSize: 11
@@ -450,10 +469,10 @@ Item {
                 Label {
                     objectName: "homeCoordinationSummary"
                     Layout.fillWidth: true
-                    text: typeof scenarioInsight !== "undefined" && scenarioInsight
-                        ? scenarioInsight.homeSummary : "情境与协调服务未连接；状态未知。"
-                    color: typeof scenarioInsight !== "undefined" && scenarioInsight
-                            && !scenarioInsight.snapshot.readable
+                    text: typeof scenarioInsightState !== "undefined" && scenarioInsightState
+                        ? scenarioInsightState.homeSummary : "情境与协调服务未连接；状态未知。"
+                    color: typeof scenarioInsightState !== "undefined" && scenarioInsightState
+                            && !scenarioInsightState.snapshot.readable
                         ? Theme.Palette.warningStatus : Theme.Palette.textPrimary
                     wrapMode: Text.Wrap
                 }
@@ -463,8 +482,8 @@ Item {
                     ZDButton {
                         objectName: "homeRefreshCoordination"
                         text: "刷新本地摘要"
-                        enabled: typeof scenarioInsight !== "undefined" && scenarioInsight.enabled
-                        onClicked: scenarioInsight.refresh()
+                        enabled: typeof scenarioInsightState !== "undefined" && scenarioInsightState.enabled
+                        onClicked: scenarioInsightState.refresh()
                     }
                     ZDButton {
                         objectName: "homeOpenCoordination"

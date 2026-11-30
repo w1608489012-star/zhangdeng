@@ -8,8 +8,41 @@ Item {
     id: root
     objectName: "automationCenterPage"
     signal navigate(string route)
-    property var automationBridge: typeof automationRules !== "undefined" ? automationRules : null
-    property bool automationLabEnabled: automationBridge !== null && automationBridge.enabled
+    readonly property bool automationBridgeConnected:
+        typeof automationRules !== "undefined" && automationRules !== null
+    property var automationBridge: root.automationBridgeConnected ? automationRules : ({
+        enabled: false, status: "自动化服务未连接；没有读取或运行规则。", statusCode: "unavailable",
+        manualStatus: "手动运行服务未连接。", items: [], activityHistory: [], runHistory: [],
+        selectedRuleId: "", selectedVersion: 0, selectedDetail: null, runDetails: null,
+        manualPreview: null, globalEnabled: false, manualRunEnabled: false,
+        scheduleMode: false, scheduleListenerActive: false, deviceEventEnabled: false,
+        workflowLinkEnabled: false, unresolved: false, dirty: false, hasActiveRun: false,
+        currentRunState: "unavailable", draftName: "", draftDescription: "",
+        draftTriggerType: "manual", draftScheduleKind: "once", draftScheduleLocalDateTime: "",
+        draftScheduleLocalTime: "", draftScheduleWeekdays: [], scheduleLocalDateTime: "",
+        scheduleNextLocalTime: "", scheduleOccurrenceWarning: "", scheduleStatus: "服务未接入。",
+        scheduleStatusCode: "unavailable", scheduleStatusLabel: "未接入",
+        scheduleTimezone: "", draftActionType: "record_event", draftActionTitle: "",
+        draftActionContent: "", draftDeviceEvent: "", draftWorkspaceId: "", draftWorkflowId: "",
+        workspaceOptions: [], workflowOptions: [],
+        beginNewRule: function() { return false }, cancelDraft: function() { return false },
+        cancelIntent: function() { return false }, cancelManualRun: function() { return false },
+        confirmIntent: function() { return false }, confirmManualRun: function() { return false },
+        continueQueuedRun: function() { return false }, declineWorkspaceConfirmation: function() { return false },
+        prepareGlobalToggle: function() { return "" }, prepareRuleToggle: function() { return "" },
+        refreshHistory: function() { return false }, refreshRules: function() { return false },
+        resumeScheduleListener: function() { return false }, reviewUnresolved: function() { return false },
+        searchRules: function() { return false }, selectRule: function() { return false },
+        selectRun: function() { return false }, setDraftActionContent: function() { return false },
+        setDraftActionTitle: function() { return false }, setDraftActionType: function() { return false },
+        setDraftDescription: function() { return false }, setDraftDeviceEvent: function() { return false },
+        setDraftName: function() { return false }, setDraftScheduleKind: function() { return false },
+        setDraftScheduleLocalDateTime: function() { return false },
+        setDraftScheduleLocalTime: function() { return false },
+        setDraftScheduleWeekdays: function() { return false }, setDraftTriggerType: function() { return false },
+        setDraftWorkflowTarget: function() { return false }, setDraftWorkspaceTarget: function() { return false }
+    })
+    property bool automationLabEnabled: automationBridgeConnected && automationBridge.enabled
     property string selectedSection: "rules"
     property string ruleName: ""
     property string ruleTrigger: "手动条件草稿"

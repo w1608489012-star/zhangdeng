@@ -199,14 +199,19 @@ def test_all_new_module_pages_load_and_keep_vertical_scrolling_at_both_sizes(
         ("FavoritesPage", "favoritesPageScroll"),
     )
     for page_type, scroll_name in cases:
+        warnings = []
         engine, _component, window = _window(
             qapp, page_type, content_width, content_height,
-            skill_catalog=SkillCatalogBridge(), clipboard=_ClipboardProbe())
+            skill_catalog=SkillCatalogBridge(), clipboard=_ClipboardProbe(),
+            qml_warnings=warnings)
         try:
             assert window.width() == content_width
             assert window.height() == content_height
             assert _find(window, scroll_name)
             assert screen_width >= 900 and screen_height >= 650
+            assert not any(any(marker in warning for marker in (
+                "TypeError", "ReferenceError", "Unable to assign undefined",
+            )) for warning in warnings), f"{page_type}: {warnings}"
         finally:
             _close(engine, window)
 
@@ -232,7 +237,8 @@ def test_automation_rule_draft_validation_and_cancel_never_claim_persistence(qap
 
 
 def test_automation_activity_runs_and_triggered_plan_are_unknown_not_mocked(qapp):
-    engine, _component, window = _window(qapp, "AutomationPage")
+    warnings = []
+    engine, _component, window = _window(qapp, "AutomationPage", qml_warnings=warnings)
     try:
         page = _find(window, "automationCenterPage")
         for section, marker in (("activity", "automationActivityUnavailable"),
@@ -242,6 +248,9 @@ def test_automation_activity_runs_and_triggered_plan_are_unknown_not_mocked(qapp
             QCoreApplication.processEvents()
             assert _find(window, marker)
         assert not bool(_find(window, "automationPlanDisabled").property("enabled"))
+        assert not any(any(marker in warning for marker in (
+            "TypeError", "ReferenceError", "Unable to assign undefined",
+        )) for warning in warnings), warnings
     finally:
         _close(engine, window)
 
@@ -617,6 +626,21 @@ def test_formal_home_pocket_is_symmetric_and_routes_once_without_writes(qapp, tm
         assert routes == ["all"], f"口袋操作触发了重复导航: {routes}"
         assert _sqlite_table_counts(state["store"]) == before, "单纯导航产生了业务数据写入"
         assert not any("TypeError" in warning for warning in state["warnings"]), state["warnings"]
+
+        assert state["shell"].navigate("home")
+        QCoreApplication.processEvents()
+        context = state["engine"].rootContext()
+        for name in ("workspaceHistory", "scenarioInsight", "commandNav"):
+            context.setContextProperty(name, None)
+        QCoreApplication.processEvents()
+        assert not any("TypeError" in warning or "Cannot read property" in warning
+                       for warning in state["warnings"]), state["warnings"]
+        loader = _find(state["window"], "pageLoader")
+        state["window"].close()
+        QCoreApplication.processEvents()
+        assert not bool(loader.property("active")), "关闭获准后业务页面仍保持加载"
+        assert not any("TypeError" in warning or "Cannot read property" in warning
+                       for warning in state["warnings"]), state["warnings"]
     finally:
         _close(state["engine"], state["window"])
         state["workspace_core"].close()
@@ -670,6 +694,7 @@ import "theme" as Theme
 Window {
     id: root
     width: 520; height: 230; visible: true
+    property int activationCount: 0
     color: Theme.Palette.canvas
     property color expectedDisabledText: Theme.Palette.mutedInk
     function applyAppearance() {
@@ -680,8 +705,8 @@ Window {
     RowLayout {
         anchors.centerIn: parent
         spacing: 16
-        ZDButton { objectName: "renderedPrimary"; text: "主要操作"; tone: "primary"; Layout.preferredWidth: 190 }
-        ZDButton { objectName: "renderedDanger"; text: "删除"; tone: "danger"; Layout.preferredWidth: 130 }
+        ZDButton { objectName: "renderedPrimary"; text: "主要操作"; tone: "primary"; Layout.preferredWidth: 190; onClicked: root.activationCount += 1 }
+        ZDButton { objectName: "renderedDanger"; text: "删除"; tone: "danger"; Layout.preferredWidth: 130; onClicked: root.activationCount += 1 }
     }
 }
 '''
@@ -746,12 +771,23 @@ Window {
         assert pressed_background != hover_background, "按下未产生实际渲染变化"
         QTest.mouseRelease(window, Qt.LeftButton, Qt.NoModifier,
                            QPoint(round(primary_point.x()), round(primary_point.y())))
+        assert int(window.property("activationCount")) == 1, "鼠标按下/抬起应只激活一次"
+        for key in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space):
+            primary.forceActiveFocus(Qt.OtherFocusReason)
+            QCoreApplication.processEvents()
+            before = int(window.property("activationCount"))
+            QTest.keyClick(window, key)
+            QCoreApplication.processEvents()
+            assert int(window.property("activationCount")) == before + 1, (
+                f"键码 {int(key)} 必须恰好激活一次"
+            )
 
         danger.forceActiveFocus(Qt.OtherFocusReason)
         QTest.keyClick(window, Qt.Key_Tab)
         QCoreApplication.processEvents()
         assert bool(primary.property("activeFocus")), "键盘焦点未到达按钮"
         assert bool(primary.property("visualFocus")), "键盘焦点环状态未触发"
+        assert 'Accessible.name: accessibleLabel.length ? accessibleLabel : text' in (APP_ROOT / "qml/components/ZDButton.qml").read_text(encoding="utf-8")
         _focus_foreground, focus_background, focus_shape = rendered_colors(primary)
         focus_border = QColor(focus_shape.property("border.color"))
         assert ratio(focus_border, focus_background) >= 3.0, "焦点边界对比度低于3:1"

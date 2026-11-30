@@ -8,6 +8,16 @@ Item {
     id: root
     objectName: "deviceTrendsPanel"
     property int cleanupRetentionDays: 90
+    readonly property bool cleanupServiceAvailable:
+        typeof deviceMonitor !== "undefined" && deviceMonitor !== null
+    readonly property bool cleanupUnknown:
+        root.cleanupServiceAvailable ? Boolean(deviceMonitor.historyCleanupUnknown) : false
+    readonly property string cleanupStatus:
+        root.cleanupServiceAvailable
+            ? String(deviceMonitor.historyCleanupStatus || "")
+            : "当前会话未接入设备历史清理服务；没有生成清理预览。"
+    readonly property var cleanupPreview:
+        root.cleanupServiceAvailable ? deviceMonitor.historyCleanupPreview : ({})
 
     ScrollView {
         anchors.fill: parent
@@ -81,25 +91,31 @@ Item {
                     ZDButton {
                         objectName: "deviceHistoryCleanupPreviewButton"
                         text: "预览清理范围"
-                        enabled: shell.deviceHistoryEnabled && !shell.deviceHistoryLoading
-                            && !shell.deviceMonitoring && !shell.deviceHistoryCleanupUnknown
+                        enabled: root.cleanupServiceAvailable && shell.deviceHistoryEnabled
+                            && !shell.deviceHistoryLoading && !shell.deviceMonitoring
+                            && !root.cleanupUnknown
                         onClicked: {
-                            const preview = shell.previewDeviceHistoryCleanup(root.cleanupRetentionDays)
+                            const preview = root.cleanupServiceAvailable
+                                ? deviceMonitor.previewHistoryCleanup(root.cleanupRetentionDays) : ({})
                             if (preview.token) cleanupDialog.open()
                         }
                     }
                     ZDButton {
                         objectName: "deviceHistoryCleanupRecheckButton"
-                        visible: shell.deviceHistoryCleanupUnknown
+                        visible: root.cleanupUnknown
                         text: "只读核验清理结果"
-                        enabled: !shell.deviceMonitoring && !shell.deviceHistoryLoading
-                        onClicked: shell.recheckDeviceHistoryCleanup()
+                        enabled: root.cleanupServiceAvailable
+                            && !shell.deviceMonitoring && !shell.deviceHistoryLoading
+                        onClicked: {
+                            if (root.cleanupServiceAvailable)
+                                deviceMonitor.recheckHistoryCleanup()
+                        }
                     }
                 }
                 Label {
                     objectName: "deviceHistoryCleanupStatus"
-                    text: shell.deviceHistoryCleanupStatus
-                    color: shell.deviceHistoryCleanupUnknown ? Theme.Palette.warningStatus : Theme.Palette.textMuted
+                    text: root.cleanupStatus
+                    color: root.cleanupUnknown ? Theme.Palette.warningStatus : Theme.Palette.textMuted
                     font.pixelSize: 11
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
@@ -382,21 +398,23 @@ Item {
         title: "确认清理旧设备样本"
         standardButtons: Dialog.Ok | Dialog.Cancel
         property string confirmationToken: ""
-        onOpened: confirmationToken = shell.deviceHistoryCleanupPreview.token || ""
+        onOpened: confirmationToken = String(root.cleanupPreview.token || "")
         onAccepted: {
-            shell.confirmDeviceHistoryCleanup(confirmationToken, true)
+            if (root.cleanupServiceAvailable)
+                deviceMonitor.confirmHistoryCleanup(confirmationToken, true)
             confirmationToken = ""
         }
         onRejected: {
-            if (confirmationToken)
-                shell.confirmDeviceHistoryCleanup(confirmationToken, false)
+            if (confirmationToken && root.cleanupServiceAvailable)
+                deviceMonitor.confirmHistoryCleanup(confirmationToken, false)
             confirmationToken = ""
         }
         contentItem: ColumnLayout {
             Label {
+                objectName: "deviceHistoryCleanupConfirmationSummary"
                 text: {
-                    const p = shell.deviceHistoryCleanupPreview
-                    return "将删除早于 " + (p.cutoffUtc || "未知时间") + " 的 "
+                    const p = root.cleanupPreview || ({})
+                    return "将删除早于 " + String(p.cutoffUtc || "未知时间") + " 的 "
                         + (p.count || 0) + " 条最早采样。"
                         + (p.hasMore ? "更旧记录不会包含在本次确认内。" : "")
                 }

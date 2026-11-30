@@ -815,9 +815,9 @@ Item {
         contentItem: ColumnLayout {
             spacing: 10
             Label {
-                text: capturedKind === "save"
+                text: confirmationDialog.capturedKind === "save"
                     ? "以下内容将在你确认后写入本次隔离私人资料库。"
-                    : (capturedKind === "delete"
+                    : (confirmationDialog.capturedKind === "delete"
                         ? "只删除这条已选闪记，不会删除任何来源文件。"
                         : "仅删除本次隔离私人资料库中的闪记；此操作不可撤销。")
                 color: Theme.Palette.warningText
@@ -825,7 +825,7 @@ Item {
                 Layout.fillWidth: true
             }
             Label {
-                visible: capturedKind === "save"
+                visible: confirmationDialog.capturedKind === "save"
                 text: personalKnowledge.confirmation.operation + " · 正文 "
                     + personalKnowledge.confirmation.characters + " 字符 · "
                     + personalKnowledge.confirmation.utf8Bytes + " UTF-8 字节 · "
@@ -835,7 +835,7 @@ Item {
                 Layout.fillWidth: true
             }
             Label {
-                visible: capturedKind === "delete"
+                visible: confirmationDialog.capturedKind === "delete"
                 text: "将删除：" + (personalKnowledge.confirmation.title || "")
                 textFormat: Text.PlainText
                 color: Theme.Palette.textPrimary
@@ -843,13 +843,13 @@ Item {
                 Layout.fillWidth: true
             }
             Label {
-                visible: capturedKind === "clear"
+                visible: confirmationDialog.capturedKind === "clear"
                 text: "待清空数量：" + (personalKnowledge.confirmation.count || 0)
                 color: Theme.Palette.textPrimary
                 Layout.fillWidth: true
             }
             Label {
-                visible: capturedKind === "save"
+                visible: confirmationDialog.capturedKind === "save"
                 text: "标题：" + (personalKnowledge.confirmation.title || "")
                 textFormat: Text.PlainText
                 color: Theme.Palette.textPrimary
@@ -857,7 +857,7 @@ Item {
                 Layout.fillWidth: true
             }
             Label {
-                visible: capturedKind === "save"
+                visible: confirmationDialog.capturedKind === "save"
                 text: "标签：" + (personalKnowledge.confirmation.tags || []).join("，")
                 textFormat: Text.PlainText
                 color: Theme.Palette.textMuted
@@ -865,7 +865,7 @@ Item {
                 Layout.fillWidth: true
             }
             Label {
-                visible: capturedKind === "save"
+                visible: confirmationDialog.capturedKind === "save"
                 text: "来源说明：" + (personalKnowledge.confirmation.source || "")
                 textFormat: Text.PlainText
                 color: Theme.Palette.textMuted
@@ -873,7 +873,7 @@ Item {
                 Layout.fillWidth: true
             }
             ScrollView {
-                visible: capturedKind === "save"
+                visible: confirmationDialog.capturedKind === "save"
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
@@ -901,8 +901,8 @@ Item {
             Item { Layout.fillWidth: true }
             ZDButton {
                 objectName: "confirmKnowledgeOperation"
-                text: capturedKind === "save" ? "确认保存"
-                    : (capturedKind === "delete" ? "确认删除" : "确认清空")
+                text: confirmationDialog.capturedKind === "save" ? "确认保存"
+                    : (confirmationDialog.capturedKind === "delete" ? "确认删除" : "确认清空")
                 highlighted: true
                 onClicked: {
                     const token = confirmationDialog.capturedToken

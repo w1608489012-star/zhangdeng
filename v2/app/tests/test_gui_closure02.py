@@ -70,9 +70,12 @@ def test_apps_separate_permission_actions_from_unknown_execution_results():
 
 def test_window_workspace_rows_wrap_and_selection_is_bound_to_current_token():
     source = _source("WindowSwitchPage.qml")
-    start = source.index('objectName: "runtimeWorkspace_"')
+    list_start = source.index('model: root.lab.workspaceRows')
+    start = source.index('delegate: ZDButton', list_start)
     end = source.index('objectName: "syntheticWindowList"')
     block = source[start:end]
+    assert "required property int index" in block
+    assert 'objectName: "runtimeWorkspace_" + String(index)' in block
     assert "highlighted: modelData.token === root.lab.selectedWorkspaceToken" in block
     assert "highlighted: modelData.token === root.lab.selectedToken" not in block
     assert "contentItem: ColumnLayout" in block
@@ -80,6 +83,8 @@ def test_window_workspace_rows_wrap_and_selection_is_bound_to_current_token():
     assert 'objectName: "windowLabActionFlow"' in source
     assert 'objectName: "prepareWindowSwitchPreview"' in source
     assert "不会读取真实桌面" in source
+    assert 'String((root.lab.preview || ({})).minimized_text || "")' in source
+    assert 'String((root.lab.preview || ({})).notice || "当前没有可核验的切换预览。")' in source
 
 
 def test_target_secondary_text_does_not_render_below_ten_logical_pixels():

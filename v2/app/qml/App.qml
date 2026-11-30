@@ -29,14 +29,57 @@ ApplicationWindow {
     palette.mid: Theme.Palette.border
     property var focusBeforeCommandPalette: null
     property bool closeAuthorizedByLab: false
+    property bool closingAfterGuards: false
     property string shutdownStatus: ""
+    readonly property var commandNavSource:
+        (typeof commandNav !== "undefined" && commandNav !== null) ? commandNav : null
+    readonly property var commandNavigationBridge: window.commandNavSource !== null
+        ? window.commandNavSource : ({
+            enabled: false, paletteOpen: false, restoreFocus: false,
+            blockedNavigationAction: "", query: "", status: "本地命令服务未连接；没有读取或执行内容。",
+            catalogNotice: "", resultCount: 0, results: [], selectedIndex: -1,
+            openPalette: function() { return false }, closePalette: function() { return false },
+            resumeBlockedNavigation: function() { return false },
+            clearBlockedNavigation: function() { return false },
+            completeTargetNavigation: function() { return false },
+            completeFeatureNavigation: function() { return false },
+            updateQuery: function() { return false }, moveSelection: function() { return false },
+            confirmSelection: function() { return false }, selectResult: function() { return false }
+        })
+    readonly property var workspaceCoreState:
+        (typeof workspaceCore !== "undefined" && workspaceCore !== null) ? workspaceCore : ({
+            enabled: false, dirty: false, stale: false, managementUnresolved: false,
+            refreshWorkspaces: function() { return false }, selectWorkspace: function() { return false }
+        })
+    readonly property var workflowCenterState:
+        (typeof workflowCenter !== "undefined" && workflowCenter !== null) ? workflowCenter : ({
+            enabled: false, dirty: false, hasExecutionPending: false, executionUnresolved: false,
+            hasPending: false, hasActiveRun: false, unresolved: false, scheduleMode: false,
+            currentRunId: "", currentRunState: "unavailable", runnerBusy: false,
+            closePrompt: "工作流服务未连接；没有待核验运行。",
+            refresh: function() { return false }, selectRun: function() { return false },
+            selectWorkflow: function() { return false }, cancelRun: function() { return false },
+            reviewUnresolved: function() { return false }
+        })
+    readonly property var automationRulesState:
+        (typeof automationRules !== "undefined" && automationRules !== null) ? automationRules : ({
+            enabled: false, scheduleMode: false, currentRunState: "unavailable",
+            hasPending: false, hasActiveRun: false, unresolved: false, dirty: false,
+            status: "自动化服务未连接；没有待核验运行。",
+            prepareClose: function() { return true }, resumeScheduleListener: function() { return false },
+            noteNavigationBlocked: function() { return false }, prepareGlobalToggle: function() { return "" },
+            cancelManualRun: function() { return false }, cancelIntent: function() { return false },
+            cancelDraft: function() { return false }, reviewUnresolved: function() { return false },
+            refreshRules: function() { return false }, selectRun: function() { return false },
+            selectRule: function() { return false }
+        })
     property var executionLabBridge: (typeof appExecution !== "undefined" && appExecution !== null) ? appExecution : null
     property var launchPreviewBridge: (typeof appLaunchPreview !== "undefined" && appLaunchPreview !== null) ? appLaunchPreview : null
     property var windowSwitchBridge: (typeof windowSwitchLab !== "undefined" && windowSwitchLab !== null) ? windowSwitchLab : null
     property var knowledgeBridge: (typeof personalKnowledge !== "undefined" && personalKnowledge !== null) ? personalKnowledge : null
     property var skillBridge: (typeof personalSkills !== "undefined" && personalSkills !== null) ? personalSkills : null
-    property var automationBridge: (typeof automationRules !== "undefined" && automationRules !== null) ? automationRules : null
-    property var workflowBridge: (typeof workflowCenter !== "undefined" && workflowCenter !== null) ? workflowCenter : null
+    property var automationBridge: (typeof automationRulesState !== "undefined" && automationRulesState !== null) ? automationRulesState : null
+    property var workflowBridge: (typeof workflowCenterState !== "undefined" && workflowCenterState !== null) ? workflowCenterState : null
     property var workspaceExecutionBridge: (typeof workspaceExecution !== "undefined" && workspaceExecution !== null) ? workspaceExecution : null
     property string lastPageSeen: ""
     property string pendingKnowledgeRoute: ""
@@ -69,11 +112,13 @@ ApplicationWindow {
             windowSwitchBridge.setPageActive(shell.currentPage === "running-windows")
         Qt.callLater(finishPendingCoordinationTarget)
         shell.setDeviceHistoryPageActive(false)
-        if (typeof deviceCore04 !== "undefined")
+        if (typeof deviceCore04 !== "undefined" && deviceCore04 !== null)
             deviceCore04.setPageActive(false)
     }
 
     function requestNavigate(route) {
+        if (closingAfterGuards)
+            return false
         if (shell.currentPage === "personal-knowledge" && knowledgeBridge
                 && knowledgeBridge.unresolved)
             return false
@@ -106,8 +151,8 @@ ApplicationWindow {
     function continueCoordinationNavigation() {
         const route = pendingCoordinationRoute
         pendingCoordinationRoute = ""
-        if (commandNav && commandNav.blockedNavigationAction.length > 0)
-            commandNav.resumeBlockedNavigation()
+        if (commandNavigationBridge && commandNavigationBridge.blockedNavigationAction.length > 0)
+            commandNavigationBridge.resumeBlockedNavigation()
         else if (route.length > 0)
             requestNavigate(route)
     }
@@ -147,13 +192,13 @@ ApplicationWindow {
         // Refuse an in-page retarget while that page owns unresolved user state;
         // the user can save/discard/recheck and confirm the command again.
         if (shell.currentPage === route) {
-            if (route === "workspace" && workspaceCore
-                    && (workspaceCore.dirty || workspaceCore.stale
-                        || workspaceCore.managementUnresolved))
+            if (route === "workspace" && workspaceCoreState
+                    && (workspaceCoreState.dirty || workspaceCoreState.stale
+                        || workspaceCoreState.managementUnresolved))
                 return false
-            if (route === "workflow-center" && workflowCenter
-                    && (workflowCenter.dirty || workflowCenter.hasExecutionPending
-                        || workflowCenter.executionUnresolved))
+            if (route === "workflow-center" && workflowCenterState
+                    && (workflowCenterState.dirty || workflowCenterState.hasExecutionPending
+                        || workflowCenterState.executionUnresolved))
                 return false
             if (route === "files" && fileSearch
                     && (fileSearch.busy || fileSearch.hasUnresolvedDirectoryOperation))
@@ -174,6 +219,8 @@ ApplicationWindow {
     }
 
     function finishPendingCoordinationTarget() {
+        if (closingAfterGuards)
+            return false
         const target = pendingCoordinationTarget
         if (!target || target.route !== shell.currentPage)
             return false
@@ -185,22 +232,22 @@ ApplicationWindow {
                 pageLoader.item.selectCategory(target.section)
         }
         if (target.targetType === "workspace" && target.targetId.length > 0) {
-            workspaceCore.refreshWorkspaces()
-            workspaceCore.selectWorkspace(target.targetId)
+            workspaceCoreState.refreshWorkspaces()
+            workspaceCoreState.selectWorkspace(target.targetId)
         } else if (target.route === "workflow-center") {
-            if (workflowCenter.refresh)
-                workflowCenter.refresh()
+            if (workflowCenterState.refresh)
+                workflowCenterState.refresh()
             if (target.runId.length > 0)
-                workflowCenter.selectRun(target.runId)
+                workflowCenterState.selectRun(target.runId)
             else if (target.targetId.length > 0)
-                workflowCenter.selectWorkflow(target.targetId)
+                workflowCenterState.selectWorkflow(target.targetId)
         } else if (target.route === "automation") {
-            if (automationRules.refreshRules)
-                automationRules.refreshRules()
+            if (automationRulesState.refreshRules)
+                automationRulesState.refreshRules()
             if (target.runId.length > 0)
-                automationRules.selectRun(target.runId)
+                automationRulesState.selectRun(target.runId)
             else if (target.targetId.length > 0)
-                automationRules.selectRule(target.targetId)
+                automationRulesState.selectRule(target.targetId)
         }
         if (target.commandNavigation) {
             var located = false
@@ -212,13 +259,13 @@ ApplicationWindow {
                 located = typeof fileSearch !== "undefined" && fileSearch
                     && fileSearch.selectRegisteredDirectoryByV1Id(String(target.targetId))
             } else if (target.targetType === "workflow") {
-                located = typeof workflowCenter !== "undefined" && workflowCenter
-                    && workflowCenter.refresh && workflowCenter.refresh()
-                if (located && workflowCenter.selectWorkflow)
-                    located = workflowCenter.selectWorkflow(target.targetId)
+                located = typeof workflowCenterState !== "undefined" && workflowCenterState
+                    && workflowCenterState.refresh && workflowCenterState.refresh()
+                if (located && workflowCenterState.selectWorkflow)
+                    located = workflowCenterState.selectWorkflow(target.targetId)
             }
-            if (typeof commandNav !== "undefined" && commandNav)
-                commandNav.completeTargetNavigation(true, Boolean(located), target.commandLabel)
+            if (typeof commandNavigationBridge !== "undefined" && commandNavigationBridge)
+                commandNavigationBridge.completeTargetNavigation(true, Boolean(located), target.commandLabel)
         }
         return true
     }
@@ -339,7 +386,7 @@ ApplicationWindow {
     }
 
     function handleAutomationNavigationBlocked(fromRoute, targetRoute) {
-        if (fromRoute !== "automation" || !automationBridge)
+        if (fromRoute !== "automation" || !automationBridge || !automationBridge.enabled)
             return
         pendingAutomationRoute = targetRoute
         automationBridge.noteNavigationBlocked()
@@ -349,8 +396,8 @@ ApplicationWindow {
     function resumeAutomationNavigation() {
         const route = pendingAutomationRoute
         pendingAutomationRoute = ""
-        if (commandNav && commandNav.blockedNavigationAction.length > 0)
-            commandNav.resumeBlockedNavigation()
+        if (commandNavigationBridge && commandNavigationBridge.blockedNavigationAction.length > 0)
+            commandNavigationBridge.resumeBlockedNavigation()
         else if (route.length > 0)
             shell.navigate(route)
     }
@@ -375,15 +422,15 @@ ApplicationWindow {
 
     function clearWorkflowNavigationRequest() {
         pendingWorkflowRoute = ""
-        if (commandNav && commandNav.clearBlockedNavigation)
-            commandNav.clearBlockedNavigation()
+        if (commandNavigationBridge && commandNavigationBridge.clearBlockedNavigation)
+            commandNavigationBridge.clearBlockedNavigation()
     }
 
     function resumeWorkflowNavigation() {
         const route = pendingWorkflowRoute
         pendingWorkflowRoute = ""
-        if (commandNav && commandNav.blockedNavigationAction.length > 0) {
-            commandNav.resumeBlockedNavigation()
+        if (commandNavigationBridge && commandNavigationBridge.blockedNavigationAction.length > 0) {
+            commandNavigationBridge.resumeBlockedNavigation()
             return
         }
         if (route.length > 0)
@@ -391,7 +438,7 @@ ApplicationWindow {
     }
 
     function handleWorkflowNavigationBlocked(fromRoute, targetRoute) {
-        if (fromRoute !== "workflow-center" || !workflowBridge)
+        if (fromRoute !== "workflow-center" || !workflowBridge || !workflowBridge.enabled)
             return
         pendingWorkflowRoute = targetRoute
         if (workflowBridge.unresolved)
@@ -427,6 +474,7 @@ ApplicationWindow {
 
     Connections {
         target: shell
+        enabled: !window.closingAfterGuards
         function onNavigationBlocked(fromRoute, targetRoute) {
             window.handleWorkflowNavigationBlocked(fromRoute, targetRoute)
             window.handleAutomationNavigationBlocked(fromRoute, targetRoute)
@@ -441,7 +489,7 @@ ApplicationWindow {
             if (shell.currentPage !== "device") {
                 shell.setDeviceHistoryPageActive(false)
                 shell.clearDeviceHealthDetail()
-                if (typeof deviceCore04 !== "undefined")
+                if (typeof deviceCore04 !== "undefined" && deviceCore04 !== null)
                     deviceCore04.setPageActive(false)
             } else {
                 Qt.callLater(window.syncDevicePageLifecycle)
@@ -451,7 +499,8 @@ ApplicationWindow {
     }
 
     Connections {
-        target: commandNav
+        target: window.commandNavSource
+        enabled: !window.closingAfterGuards && window.commandNavSource !== null
         function onFeatureNavigationRequested(route, section, label) {
             var accepted = false
             if (route === "settings" && section.length > 0) {
@@ -461,12 +510,12 @@ ApplicationWindow {
             } else {
                 accepted = window.requestNavigate(route)
             }
-            commandNav.completeFeatureNavigation(accepted, label)
+            window.commandNavigationBridge.completeFeatureNavigation(accepted, label)
         }
         function onTargetNavigationRequested(route, targetId, targetType, label) {
             const accepted = window.openQuickCommandTarget(route, targetId, targetType, label)
             if (!accepted)
-                commandNav.completeTargetNavigation(false, false, label)
+                window.commandNavigationBridge.completeTargetNavigation(false, false, label)
         }
     }
 
@@ -474,6 +523,7 @@ ApplicationWindow {
         // App.qml is also embedded by workspace-only tests which do not install
         // the file-lab catalog context property.
         target: typeof appCatalog !== "undefined" ? appCatalog : null
+        enabled: !window.closingAfterGuards
         function onChanged() {
             if (shell.currentPage === "apps" && typeof appLaunchPreview !== "undefined")
                 appLaunchPreview.refreshHistory()
@@ -508,16 +558,18 @@ ApplicationWindow {
     }
 
     function openCommandPalette() {
-        if (commandNav.paletteOpen) {
-            commandNav.closePalette()
+        if (closingAfterGuards)
+            return
+        if (commandNavigationBridge.paletteOpen) {
+            commandNavigationBridge.closePalette()
             return
         }
         focusBeforeCommandPalette = activeFocusItem
-        commandNav.openPalette(shell.currentPage)
+        commandNavigationBridge.openPalette(shell.currentPage)
     }
 
     function restoreCommandPaletteFocus() {
-        if (commandNav.restoreFocus && focusBeforeCommandPalette
+        if (commandNavigationBridge.restoreFocus && focusBeforeCommandPalette
                 && focusBeforeCommandPalette.forceActiveFocus) {
             focusBeforeCommandPalette.forceActiveFocus()
         }
@@ -532,13 +584,15 @@ ApplicationWindow {
         shell.setDeviceHistoryPageActive(historyActive)
         if (historyActive)
             shell.refreshDeviceHistory()
-        if (typeof deviceCore04 !== "undefined")
+        if (typeof deviceCore04 !== "undefined" && deviceCore04 !== null)
             deviceCore04.setPageActive(Boolean(page.selfCheckActive))
     }
 
     onClosing: function(closeEvent) {
-        if (closeAuthorizedByLab)
+        if (closeAuthorizedByLab) {
+            closingAfterGuards = true
             return
+        }
         if (workspaceExecutionBridge && workspaceExecutionBridge.enabled
                 && !workspaceExecutionBridge.prepareClose()) {
             closeEvent.accepted = false
@@ -609,6 +663,8 @@ ApplicationWindow {
         if (!allowed) {
             closeEvent.accepted = false
             unresolvedLabClose.open()
+        } else {
+            closingAfterGuards = true
         }
     }
 
@@ -1244,6 +1300,7 @@ ApplicationWindow {
                 Loader {
                     id: pageLoader
                     objectName: "pageLoader"
+                    active: !window.closingAfterGuards
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -1268,6 +1325,8 @@ ApplicationWindow {
                         return allComponent
                     }
                     onLoaded: {
+                        if (window.closingAfterGuards)
+                            return
                         if (window.pendingPageSectionRoute === shell.currentPage
                                 && window.pendingPageSection.length > 0 && item) {
                             if (item.selectSection)
@@ -1301,7 +1360,7 @@ ApplicationWindow {
     Component {
         id: workspaceComponent
         Loader {
-            sourceComponent: workspaceCore.enabled ? coreWorkspacePage : syntheticWorkspacePage
+            sourceComponent: workspaceCoreState.enabled ? coreWorkspacePage : syntheticWorkspacePage
         }
     }
     Component { id: syntheticWorkspacePage; WorkspacePage {} }
@@ -1345,6 +1404,7 @@ ApplicationWindow {
                     && preferences.openPaletteShortcutSequences)
             ? preferences.openPaletteShortcutSequences : ["Ctrl+K"]
         context: Qt.ApplicationShortcut
+        enabled: !window.closingAfterGuards
         onActivated: window.openCommandPalette()
     }
     Shortcut {
@@ -1352,14 +1412,14 @@ ApplicationWindow {
         sequence: (typeof preferences !== "undefined" && preferences)
             ? preferences.closePaletteShortcut : "Escape"
         context: Qt.ApplicationShortcut
-        enabled: commandNav.paletteOpen
-        onActivated: commandNav.closePalette()
+        enabled: !window.closingAfterGuards && commandNavigationBridge.paletteOpen
+        onActivated: commandNavigationBridge.closePalette()
     }
     Shortcut {
         objectName: "quickControlShortcut"
         sequence: "Ctrl+Shift+Space"
         context: Qt.ApplicationShortcut
-        enabled: !commandNav.paletteOpen
+        enabled: !window.closingAfterGuards && !commandNavigationBridge.paletteOpen
         onActivated: window.requestNavigate("quick-control")
     }
 
@@ -1373,10 +1433,10 @@ ApplicationWindow {
         modal: true
         focus: true
         dim: true
-        visible: commandNav.paletteOpen
+        visible: !window.closingAfterGuards && commandNavigationBridge.paletteOpen
         closePolicy: Popup.NoAutoClose
         onOpened: {
-            if (commandNav.enabled) {
+            if (commandNavigationBridge.enabled) {
                 commandSearchInput.forceActiveFocus()
                 commandSearchInput.selectAll()
             }
@@ -1407,7 +1467,7 @@ ApplicationWindow {
                 ZDButton {
                     objectName: "closeCommandPalette"
                     text: "关闭"
-                    onClicked: commandNav.closePalette()
+                    onClicked: commandNavigationBridge.closePalette()
                 }
             }
 
@@ -1415,24 +1475,24 @@ ApplicationWindow {
                 id: commandSearchInput
                 objectName: "commandSearchInput"
                 Layout.fillWidth: true
-                enabled: commandNav.enabled
-                text: commandNav.query
-                placeholderText: commandNav.enabled
+                enabled: commandNavigationBridge.enabled
+                text: commandNavigationBridge.query
+                placeholderText: commandNavigationBridge.enabled
                     ? "搜索已审核命令或工作空间名称"
                     : "默认合成模式未连接本地目录"
                 selectByMouse: true
-                onTextEdited: commandNav.updateQuery(text)
+                onTextEdited: commandNavigationBridge.updateQuery(text)
                 Keys.onPressed: function(event) {
-                    if (!commandNav.enabled)
+                    if (!commandNavigationBridge.enabled)
                         return
                     if (event.key === Qt.Key_Down) {
-                        commandNav.moveSelection(1)
+                        commandNavigationBridge.moveSelection(1)
                         event.accepted = true
                     } else if (event.key === Qt.Key_Up) {
-                        commandNav.moveSelection(-1)
+                        commandNavigationBridge.moveSelection(-1)
                         event.accepted = true
                     } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                        commandNav.confirmSelection()
+                        commandNavigationBridge.confirmSelection()
                         event.accepted = true
                     }
                 }
@@ -1440,7 +1500,7 @@ ApplicationWindow {
 
             Label {
                 objectName: "commandResultSummary"
-                text: commandNav.status
+                text: commandNavigationBridge.status
                 color: Theme.Palette.textMuted
                 font.pixelSize: 11
                 wrapMode: Text.Wrap
@@ -1448,8 +1508,8 @@ ApplicationWindow {
             }
             Label {
                 objectName: "commandCatalogNotice"
-                visible: commandNav.catalogNotice.length > 0
-                text: commandNav.catalogNotice
+                visible: commandNavigationBridge.catalogNotice.length > 0
+                text: commandNavigationBridge.catalogNotice
                 color: Theme.Palette.warningMuted
                 font.pixelSize: 10
                 wrapMode: Text.Wrap
@@ -1459,16 +1519,16 @@ ApplicationWindow {
             Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                visible: commandNav.resultCount === 0
+                visible: commandNavigationBridge.resultCount === 0
                 Label {
                     anchors.centerIn: parent
                     width: Math.min(parent.width - 24, 520)
                     horizontalAlignment: Text.AlignHCenter
-                    text: commandNav.enabled
-                        ? (commandNav.query.trim().length === 0
+                    text: commandNavigationBridge.enabled
+                        ? (commandNavigationBridge.query.trim().length === 0
                             ? "输入关键词开始查找。空查询不会扫描文件或列出真实内容。"
                             : "没有匹配结果；可以调整关键词后重试。")
-                        : commandNav.status
+                        : commandNavigationBridge.status
                     color: Theme.Palette.textSubtle
                     font.pixelSize: 12
                     wrapMode: Text.Wrap
@@ -1478,13 +1538,13 @@ ApplicationWindow {
             ListView {
                 id: commandResults
                 objectName: "commandResultList"
-                visible: commandNav.resultCount > 0
+                visible: commandNavigationBridge.resultCount > 0
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
                 spacing: 7
-                model: commandNav.results
-                currentIndex: commandNav.selectedIndex
+                model: commandNavigationBridge.results
+                currentIndex: commandNavigationBridge.selectedIndex
                 onCurrentIndexChanged: {
                     if (currentIndex >= 0)
                         positionViewAtIndex(currentIndex, ListView.Contain)
@@ -1495,7 +1555,7 @@ ApplicationWindow {
                     objectName: "commandResult_" + index
                     width: commandResults.width
                     height: 90
-                    highlighted: index === commandNav.selectedIndex
+                    highlighted: index === commandNavigationBridge.selectedIndex
                     contentItem: RowLayout {
                         spacing: 12
                         ColumnLayout {
@@ -1546,23 +1606,23 @@ ApplicationWindow {
                     }
                     background: Rectangle {
                         radius: 10
-                        color: index === commandNav.selectedIndex
+                        color: index === commandNavigationBridge.selectedIndex
                             ? Theme.Palette.surfaceAccentSoft
                             : (parent.hovered ? Theme.Palette.surfaceHover : Theme.Palette.surfaceSoft)
-                        border.color: index === commandNav.selectedIndex
+                        border.color: index === commandNavigationBridge.selectedIndex
                             ? Theme.Palette.borderAccent : Theme.Palette.borderSubtle
                         border.width: 1
                     }
                     onClicked: {
-                        commandNav.selectResult(index)
-                        commandNav.confirmSelection()
+                        commandNavigationBridge.selectResult(index)
+                        commandNavigationBridge.confirmSelection()
                     }
                 }
             }
 
             Label {
                 objectName: "commandPaletteModeNotice"
-                text: commandNav.enabled
+                text: commandNavigationBridge.enabled
                     ? "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。"
                     : "当前演示模式未连接本地命令目录；没有读取或执行任何真实内容。"
                 color: Theme.Palette.textSubtle

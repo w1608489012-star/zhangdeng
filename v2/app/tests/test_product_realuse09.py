@@ -479,10 +479,21 @@ class ProductRealUse09Tests(unittest.TestCase):
         self.assertIn("textRole: \"display\"", live)
         self.assertIn("displayText: model[currentIndex].display", live)
         self.assertNotIn('displayText: "每 " + shell.deviceIntervalSeconds + " 秒"', live)
+        self.assertIn("deviceMonitor.intervalPreferenceStatus", live)
+        self.assertNotIn("shell.deviceIntervalPreferenceStatus", live)
         trends = (APP_ROOT / "qml" / "pages" / "DeviceTrendsPanel.qml").read_text(encoding="utf-8")
         self.assertIn("deviceTrendSampleLimitNotice", trends)
         self.assertIn("deviceTrendEventLimitNotice", trends)
         self.assertIn("最近最多 ", trends)
+        self.assertIn("deviceMonitor.historyCleanupPreview", trends)
+        self.assertIn('String((root.lab.preview || ({})).minimized_text || "")',
+                      (APP_ROOT / "qml" / "pages" / "WindowSwitchPage.qml").read_text(encoding="utf-8"))
+        from domain.device_core04 import DeviceCore04Adapter
+        preview = DeviceCore04Adapter.diagnostic_package_preview()
+        self.assertEqual(preview["includedCategoriesText"], "；".join(preview["includedCategories"]))
+        self.assertEqual(preview["excludedCategoriesText"], "；".join(preview["excludedCategories"]))
+        self.assertIn("diagnosticPackagePreview.includedCategoriesText",
+                      (APP_ROOT / "qml" / "pages" / "DeviceSelfCheckPanel.qml").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

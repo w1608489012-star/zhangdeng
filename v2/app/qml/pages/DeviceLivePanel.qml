@@ -7,6 +7,10 @@ import "../theme" as Theme
 Item {
     id: root
     objectName: "deviceLivePanel"
+    readonly property string intervalPreferenceLabel:
+        (typeof deviceMonitor !== "undefined" && deviceMonitor !== null)
+            ? String(deviceMonitor.intervalPreferenceStatus || "当前会话未提供设备监测偏好状态。")
+            : "当前会话未接入设备监测偏好。"
 
     ScrollView {
         id: scroll
@@ -127,7 +131,7 @@ Item {
                     }
                     Label {
                         objectName: "deviceIntervalLabel"
-                        text: shell.deviceIntervalPreferenceStatus
+                        text: root.intervalPreferenceLabel
                         color: Theme.Palette.textSubtle
                         font.pixelSize: 10
                         Layout.fillWidth: true

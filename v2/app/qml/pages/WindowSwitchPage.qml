@@ -147,7 +147,8 @@ Item {
                     model: root.lab.workspaceRows
                     delegate: ZDButton {
                         required property var modelData
-                        objectName: "runtimeWorkspace_" + index
+                        required property int index
+                        objectName: "runtimeWorkspace_" + String(index)
                         Layout.fillWidth: true
                         implicitHeight: runtimeWorkspaceSummary.implicitHeight + 18
                         enabled: root.lab.enabled
@@ -332,10 +333,39 @@ Item {
         }
         contentItem: ColumnLayout {
             spacing: 10
-            Label { text: root.lab.preview.application_name + " · " + root.lab.preview.title; color: Theme.Palette.textPrimary; font.pixelSize: 13; font.weight: Font.DemiBold; wrapMode: Text.Wrap; Layout.fillWidth: true }
-            Label { text: "工作空间：" + root.lab.preview.workspace_label; color: Theme.Palette.textBody; font.pixelSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }
-            Label { text: root.lab.preview.minimized_text; color: Theme.Palette.textMuted; font.pixelSize: 11; Layout.fillWidth: true }
-            StatusNotice { Layout.fillWidth: true; warning: true; text: root.lab.preview.notice }
+            Label {
+                text: {
+                    const preview = root.lab.preview || ({})
+                    const applicationName = String(preview.application_name || "")
+                    const title = String(preview.title || "")
+                    return applicationName.length || title.length
+                        ? applicationName + (title.length ? " · " + title : "")
+                        : "尚无运行窗口预览。"
+                }
+                color: Theme.Palette.textPrimary
+                font.pixelSize: 13
+                font.weight: Font.DemiBold
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            Label {
+                text: "工作空间：" + String((root.lab.preview || ({})).workspace_label || "未关联")
+                color: Theme.Palette.textBody
+                font.pixelSize: 11
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            Label {
+                text: String((root.lab.preview || ({})).minimized_text || "")
+                color: Theme.Palette.textMuted
+                font.pixelSize: 11
+                Layout.fillWidth: true
+            }
+            StatusNotice {
+                Layout.fillWidth: true
+                warning: true
+                text: String((root.lab.preview || ({})).notice || "当前没有可核验的切换预览。")
+            }
         }
         footer: RowLayout {
             ZDButton {

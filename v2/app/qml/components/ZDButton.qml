@@ -21,7 +21,7 @@ Button {
 
     Accessible.name: accessibleLabel.length ? accessibleLabel : text
     Keys.priority: Keys.BeforeItem
-    Keys.onPressed: {
+    Keys.onPressed: function(event) {
         if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && control.enabled) {
             event.accepted = true
             if (!event.isAutoRepeat) control.clicked()
