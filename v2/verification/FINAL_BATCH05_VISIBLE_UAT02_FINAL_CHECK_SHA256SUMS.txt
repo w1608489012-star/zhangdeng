@@ -74,3 +74,4 @@ c1e24b1a850c19c4e92de9ed17a16f9815a56e641ba3af81a13d268e3bbd3f6a  final-batch05-
 51a2f1a02b567646655f303a87dc9a9dccbefc8949622f5daae4fc2e15e1b902  final-batch05-visible-uat02-final-check-evidence/visual-png/N-06/n06-settings-dark-standard.png
 3a7950c9d505364362ebbc2631f8c0f892ad749cac04c6067618c6d67df716e3  final-batch05-visible-uat02-final-check-evidence/visual-png/N-06/n06-settings-light-standard.png
 395bb8d30b9189c92739adead31effce1965e7ca15ab66ad23525e7101cfc3c0  final-batch05-visible-uat02-final-check-evidence/visual-png/SHA256SUMS.txt
+7acc1cebd5d1f9a6dd36f5c1ea6c0d90f81deb3129758987a7672723d1d6ce60  FINAL_BATCH05_VISIBLE_UAT02_FINAL_CHECK_RECEIPT.md
