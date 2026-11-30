@@ -162,14 +162,31 @@ N-03、N-07 **继承此前正式实机验收证据**，不是「仅有设计样�
 
 ## 6. 复验报告归档身份
 
-本段在本地 git 归档提交完成后回填（见文末「归档回填」）。计划路径：
+内容归档提交（报告正文 + VISUAL_SHA256.json，不含被 gitignore 排除的 zip）：
+
+| 项 | 值 |
+|---|---|
+| Commit | `e2d50fcb971e0f14d2b05148843f991ec1f8357c` |
+| Tree | `8ef57c1a31c9b626708129a1ed6d118066c7d96c` |
+| Parent | `30a02ef25e614ea59a9baff8540b88e9ddf94064`（FIX02 修复提交） |
+| 分支 | `v2-final-batch05`（仅本地，本轮未推送） |
+| 该提交中报告 SHA-256 | `79ad40d2238b70ae9d89181e083d74c15802c683a386384db81319503b1029e1` |
+| 该提交中报告 git blob | `45ab2705685f033b5098ff19e7a05fdbe3ab26c7` |
+| AuthorDate | 2026-11-30 16:28:38 +0800 |
+
+本回填会使报告文件 SHA 变化；回填提交号见同目录 `RECEIPT.md`。
+
+路径：
 
 - 盒：`/workspace/final-batch05-fix02-native-verify/`
 - 施工机：`C:\Users\16084\agent-tools\batch05-fix02-native-verify\`
 - 交接：`D:\codex\handoff\final-batch05-fix02-native-verify\`
-- 工作树归档（拟）：`D:\codex\zhangdeng-final-batch03\v2\verification\FINAL_BATCH05_FIX02_NATIVE_VERIFY\`
+- 工作树：`D:\codex\zhangdeng-final-batch03\v2\verification\FINAL_BATCH05_FIX02_NATIVE_VERIFY\`
 
-证据包：`FINAL_BATCH05_FIX02_NATIVE_VERIFY_PACK.zip`（含 PNG、会话 JSON、SHA 清单）。工作树在归档后应仅增加复验文档/证据，不改产品源码，不推送。
+证据包 zip（仓库忽略，已放在上述盒/施工机/交接目录，未纳入 git）：`FINAL_BATCH05_FIX02_NATIVE_VERIFY_PACK.zip`  
+zip SHA-256：`ed99214e4d4cf561312a8890a96e3ef70c77be1fc7e0fd0055893bcbd4afacaa`
+
+工作树跟踪文件在回填提交后应干净；仍有既有未跟踪 `v2/tools/evidence/ee01-*.json`，未删除、未提交。产品源码 `v2/app` 相对 FIX02 提交无改动。未推送。
 
 ## 7. 剩余风险与未完成责任
 
