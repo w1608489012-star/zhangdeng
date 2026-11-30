@@ -1,0 +1,240 @@
+{
+  "at": "2026-11-30 13:12:57",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "purpose": "VISIBLE-UAT02-LAB01 supplement (scroll / real click)",
+  "group": "skill",
+  "lab_flag": "--dev-skill-lab",
+  "argv": [
+    "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+    "-u",
+    "-B",
+    "v2\\app\\main.py",
+    "--dev-isolated-db",
+    "--dev-window-size",
+    "900x650",
+    "--dev-skill-lab"
+  ],
+  "hwnd": 5899656,
+  "isolation": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\runtime-skill-20261130T131250",
+  "window_rect": [
+    0,
+    0,
+    1143,
+    860
+  ],
+  "result": {
+    "group": "skill",
+    "steps": [
+      {
+        "stable_id": "personal-skills",
+        "open_catalog": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.nav_all",
+            "name": "全部工具",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              435,
+              225,
+              485
+            ]
+          },
+          "title": "全部工具",
+          "method": "uia_invoke",
+          "suffix": "nav_all"
+        },
+        "catalog_invoke": {
+          "ok": false,
+          "error": "not found",
+          "suffix": "featureAction_personal-skills",
+          "method": "uia_invoke"
+        },
+        "title": "全部工具",
+        "shot_editor": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\skill\\11-editor-open.png",
+          "bytes": 196396,
+          "sha256": "9971e98296fed737665f11c974e14e9cf3d5c8416304bf8f6a17595a1ef43fcc",
+          "name": "11-editor-open",
+          "group": "skill",
+          "title": "全部工具",
+          "at": "2026-11-30 13:13:01",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        },
+        "editor_controls": {
+          "personalSkillEditorDialog": null,
+          "skillEditorName": null,
+          "skillTemplateKind": null,
+          "savePersonalSkill": null
+        },
+        "cancel_esc": true,
+        "shot_after_cancel": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\skill\\12-editor-cancelled.png",
+          "bytes": 196396,
+          "sha256": "9971e98296fed737665f11c974e14e9cf3d5c8416304bf8f6a17595a1ef43fcc",
+          "name": "12-editor-cancelled",
+          "group": "skill",
+          "title": "全部工具",
+          "at": "2026-11-30 13:13:03",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        },
+        "preview_button": null,
+        "shot_preview_still_unavailable": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\skill\\13-preview-still-unavailable.png",
+          "bytes": 196396,
+          "sha256": "9971e98296fed737665f11c974e14e9cf3d5c8416304bf8f6a17595a1ef43fcc",
+          "name": "13-preview-still-unavailable",
+          "group": "skill",
+          "title": "全部工具",
+          "at": "2026-11-30 13:13:04",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        },
+        "reason": "查看调用预览按钮可见但未启用（技能卡处于停用）；本轮未点击启用，以免把启停当作预览验收。"
+      }
+    ],
+    "start": {
+      "rect": [
+        0,
+        0,
+        1143,
+        860
+      ],
+      "width": 1143,
+      "height": 860,
+      "ok": true,
+      "method": "static_screenshot",
+      "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\skill\\10-supplement-start.png",
+      "bytes": 168080,
+      "sha256": "16eb002cddddd50cb41f87a9db3bd09f7b0cc61d131a8872120593d44b91c06c",
+      "name": "10-supplement-start",
+      "group": "skill",
+      "title": "工作台",
+      "at": "2026-11-30 13:12:57",
+      "window_rect": [
+        0,
+        0,
+        1143,
+        860
+      ]
+    },
+    "item_notes": {
+      "ui-26": {
+        "ok_view": false,
+        "claim": "补充点击后仍未打开编辑器"
+      },
+      "ui-27": {
+        "ok_view": false,
+        "claim": "查看调用预览按钮可见但未启用（技能卡处于停用）；本轮未点击启用，以免把启停当作预览验收。"
+      }
+    }
+  },
+  "close": {
+    "at": "2026-11-30 13:13:04",
+    "hwnd": 5899656,
+    "wm_close": true,
+    "timezone": "Asia/Shanghai (UTC+8)",
+    "child": {
+      "pid": 23992,
+      "handle": 836,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "launcher": {
+      "pid": 14668,
+      "handle": 836,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "temp_files": [],
+    "temp_released": true,
+    "logs": {
+      "stderr_errors": [
+        "qt.qml.context: file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/components/ZDButton.qml:24:5 Parameter \"event\" is not declared. Injection of parameters into signal handlers is deprecated. Use JavaScript functions with formal parameters instead.",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462: TypeError: Cannot read property 'resultCount' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451: TypeError: Cannot read property 'catalogNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452: TypeError: Cannot read property 'catalogNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443: TypeError: Cannot read property 'status' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419: TypeError: Cannot read property 'query' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:48: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:48: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:48: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:50: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:50: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:50: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:54: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:54: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:54: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:52: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:52: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:52: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:46: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:46: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:46: TypeError: Cannot read property 'enabled' of null"
+      ],
+      "stdout_tail": "",
+      "stderr_tail": "qt.qml.context: file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/components/ZDButton.qml:24:5 Parameter \"event\" is not declared. Injection of parameters into signal handlers is deprecated. Use JavaScript functions with formal parameters instead.\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462: TypeError: Cannot read property 'resultCount' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451: TypeError: Cannot read property 'catalogNotice' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452: TypeError: Cannot read property 'catalogNotice' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443: TypeError: Cannot read property 'status' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419: TypeError: Cannot read property 'query' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362: TypeError: Cannot read property 'paletteOpen' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355: TypeError: Cannot read property 'paletteOpen' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:48: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:48: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:48: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:50: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:50: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:50: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:54: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:54: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:54: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:52: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:52: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:52: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:46: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:46: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AllFeaturesPage.qml:46: TypeError: Cannot read property 'enabled' of null\n"
+    }
+  }
+}

@@ -1,0 +1,762 @@
+{
+  "at": "2026-11-30 13:10:25",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "purpose": "VISIBLE-UAT02-LAB01 group session",
+  "group": "knowledge",
+  "lab_flag": "--dev-knowledge-lab",
+  "argv": [
+    "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+    "-u",
+    "-B",
+    "v2\\app\\main.py",
+    "--dev-isolated-db",
+    "--dev-window-size",
+    "900x650",
+    "--dev-knowledge-lab"
+  ],
+  "hwnd": 1181888,
+  "isolation": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\runtime-knowledge-20261130T131019",
+  "window_rect": [
+    0,
+    0,
+    1143,
+    860
+  ],
+  "result": {
+    "group": "knowledge",
+    "steps": [
+      {
+        "name": "knowledge-index",
+        "stable_id": "personal-knowledge-index",
+        "open_catalog": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.nav_all",
+            "name": "全部工具",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              435,
+              225,
+              485
+            ]
+          },
+          "title": "全部工具",
+          "method": "uia_invoke",
+          "suffix": "nav_all"
+        },
+        "catalog_invoke": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_7.featureAction_personal-knowledge-index",
+            "name": "打开页面",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              956,
+              3782,
+              1066,
+              3832
+            ]
+          },
+          "title": "私人资料",
+          "method": "uia_invoke",
+          "suffix": "featureAction_personal-knowledge-index"
+        },
+        "title": "私人资料",
+        "tab": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.knowledgeModeTabs.textIndexTab",
+            "name": "本地资料索引",
+            "control_type": "TabItem",
+            "enabled": true,
+            "rect": [
+              691,
+              155,
+              1106,
+              205
+            ]
+          },
+          "title": "私人资料",
+          "method": "real_mouse_sendinput",
+          "suffix": "textIndexTab",
+          "coords": [
+            898,
+            180
+          ]
+        },
+        "refresh": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.refreshKnowledgeIndexStatus",
+            "name": "复核状态",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              643,
+              498,
+              755,
+              548
+            ]
+          },
+          "title": "私人资料",
+          "method": "uia_invoke",
+          "suffix": "refreshKnowledgeIndexStatus"
+        },
+        "blocked_authorize": {
+          "ok": false,
+          "suffix": "authorizeKnowledgeSearchDirectory",
+          "found": true,
+          "invoked": false,
+          "method": "blocked_by_lab01_safety",
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.authorizeKnowledgeSearchDirectory",
+            "name": "预览目录授权",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              1037,
+              436,
+              1187,
+              486
+            ]
+          }
+        },
+        "blocked_build": {
+          "ok": false,
+          "suffix": "buildKnowledgeIndex",
+          "found": true,
+          "invoked": false,
+          "method": "blocked_by_lab01_safety",
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.buildKnowledgeIndex",
+            "name": "主动建立 / 更新索引",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              430,
+              498,
+              637,
+              548
+            ]
+          }
+        },
+        "controls": {
+          "textIndexTab": {
+            "automation_id": "QGuiApplication.appWindow.knowledgeModeTabs.textIndexTab",
+            "name": "本地资料索引",
+            "control_type": "TabItem",
+            "enabled": true,
+            "rect": [
+              731,
+              155,
+              1187,
+              205
+            ]
+          },
+          "knowledgeIndexPanel": null,
+          "knowledgeIndexPrivacyNotice": {
+            "automation_id": "QGuiApplication.appWindow.knowledgeIndexPrivacyNotice",
+            "name": "需要注意：仅对本次实验内的固定合成目录有效。目录搜索授权与读取文件正文是两次独立授权。建立或更新索引会在本地读取 TXT、MD、CSV；索引与闪记共用本次隔离私人资料库。撤权会清除对应缓存，不修改来源文件。",
+            "control_type": "Group",
+            "enabled": true,
+            "rect": [
+              273,
+              266,
+              1186,
+              338
+            ]
+          },
+          "knowledgeIndexStatus": {
+            "automation_id": "QGuiApplication.appWindow.knowledgeIndexStatus",
+            "name": "信息：目录搜索授权未开启；正文访问已阻止，缓存事实已单独显示。\n访问已阻止；没有发现索引缓存。",
+            "control_type": "Group",
+            "enabled": true,
+            "rect": [
+              273,
+              351,
+              1186,
+              423
+            ]
+          },
+          "knowledgeIndexQuery": {
+            "automation_id": "QGuiApplication.appWindow.knowledgeIndexQuery",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": false,
+            "rect": [
+              273,
+              561,
+              928,
+              611
+            ]
+          },
+          "searchKnowledgeIndex": {
+            "automation_id": "QGuiApplication.appWindow.searchKnowledgeIndex",
+            "name": "搜索正文",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              935,
+              561,
+              1047,
+              611
+            ]
+          },
+          "knowledgeIndexEmptyState": {
+            "automation_id": "QGuiApplication.appWindow.knowledgeIndexEmptyState",
+            "name": "先选择固定合成目录并确认第一层目录搜索授权。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              273,
+              623,
+              1186,
+              643
+            ]
+          },
+          "knowledgeIndexResultList": null,
+          "knowledgeIndexUnavailable": null,
+          "knowledgeRegisterDirectoryHint": null,
+          "flashNotesTab": {
+            "automation_id": "QGuiApplication.appWindow.knowledgeModeTabs.flashNotesTab",
+            "name": "闪记",
+            "control_type": "TabItem",
+            "enabled": true,
+            "rect": [
+              273,
+              155,
+              729,
+              205
+            ]
+          }
+        },
+        "interesting": [
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_home",
+            "name": "工作台",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              135,
+              225,
+              185
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_workspace",
+            "name": "工作空间",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              195,
+              225,
+              245
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_files",
+            "name": "文件",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              255,
+              225,
+              305
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_automation",
+            "name": "自动化",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              315,
+              225,
+              365
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+            "name": "资料与技能",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              375,
+              225,
+              425
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_all",
+            "name": "全部工具",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              435,
+              225,
+              485
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_settings",
+            "name": "设置与状态",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              690,
+              225,
+              740
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.topSearchButton",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              546,
+              57,
+              903,
+              107
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.knowledgeModeTabs",
+            "name": "",
+            "control_type": "Tab",
+            "enabled": true,
+            "rect": [
+              273,
+              155,
+              1186,
+              205
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.knowledgeModeTabs.flashNotesTab",
+            "name": "闪记",
+            "control_type": "TabItem",
+            "enabled": true,
+            "rect": [
+              273,
+              155,
+              729,
+              205
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.knowledgeModeTabs.textIndexTab",
+            "name": "本地资料索引",
+            "control_type": "TabItem",
+            "enabled": true,
+            "rect": [
+              731,
+              155,
+              1187,
+              205
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.knowledgeIndexPrivacyNotice",
+            "name": "需要注意：仅对本次实验内的固定合成目录有效。目录搜索授权与读取文件正文是两次独立授权。建立或更新索引会在本地读取 TXT、MD、CSV；索引与闪记共用本次隔离私人资料库。撤权会清除对应缓存，不修改来源文件。",
+            "control_type": "Group",
+            "enabled": true,
+            "rect": [
+              273,
+              266,
+              1186,
+              338
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.knowledgeIndexStatus",
+            "name": "信息：目录搜索授权未开启；正文访问已阻止，缓存事实已单独显示。\n访问已阻止；没有发现索引缓存。",
+            "control_type": "Group",
+            "enabled": true,
+            "rect": [
+              273,
+              351,
+              1186,
+              423
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.knowledgeIndexDirectoryChoice",
+            "name": "研究资料",
+            "control_type": "ComboBox",
+            "enabled": true,
+            "rect": [
+              370,
+              436,
+              880,
+              486
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.knowledgeIndexRecursiveScope",
+            "name": "包含子目录",
+            "control_type": "CheckBox",
+            "enabled": true,
+            "rect": [
+              886,
+              441,
+              1031,
+              481
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.authorizeKnowledgeSearchDirectory",
+            "name": "预览目录授权",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              1037,
+              436,
+              1187,
+              486
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.authorizeKnowledgeIndexBody",
+            "name": "单独授权正文",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              273,
+              498,
+              423,
+              548
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.buildKnowledgeIndex",
+            "name": "主动建立 / 更新索引",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              430,
+              498,
+              637,
+              548
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.refreshKnowledgeIndexStatus",
+            "name": "复核状态",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              643,
+              498,
+              755,
+              548
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.revokeKnowledgeIndexBody",
+            "name": "撤回正文授权并清缓存",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              768,
+              498,
+              993,
+              548
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.revokeKnowledgeSearchDirectory",
+            "name": "撤回目录搜索授权",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              1000,
+              498,
+              1187,
+              548
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.knowledgeIndexQuery",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": false,
+            "rect": [
+              273,
+              561,
+              928,
+              611
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.searchKnowledgeIndex",
+            "name": "搜索正文",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              935,
+              561,
+              1047,
+              611
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.knowledgeIndexEmptyState",
+            "name": "先选择固定合成目录并确认第一层目录搜索授权。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              273,
+              623,
+              1186,
+              643
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.knowledgeIndexResultsScroll",
+            "name": "",
+            "control_type": "Pane",
+            "enabled": true,
+            "rect": [
+              273,
+              656,
+              1186,
+              822
+            ]
+          }
+        ],
+        "interesting_err": null,
+        "shot": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\knowledge\\01-index-panel.png",
+          "bytes": 163517,
+          "sha256": "eb4e1f4f6463a4873c1c3cb725413bd23bdb8ad9a8d7cf8d73983dae5179b0d4",
+          "name": "01-index-panel",
+          "group": "knowledge",
+          "title": "私人资料",
+          "at": "2026-11-30 13:10:33",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        }
+      }
+    ],
+    "item_notes": {
+      "page-17": {
+        "surface": "本地资料索引面板",
+        "ok_view": true,
+        "distinct_sha": true,
+        "unique_controls": [
+          "textIndexTab",
+          "knowledgeIndexPrivacyNotice",
+          "knowledgeIndexStatus",
+          "knowledgeIndexQuery",
+          "searchKnowledgeIndex",
+          "knowledgeIndexEmptyState",
+          "flashNotesTab"
+        ],
+        "claim": "打开/查看索引表面，未授权真实私人目录，未录入真实私人信息"
+      },
+      "ui-25": {
+        "surface": "本地资料索引面板",
+        "ok_view": true,
+        "distinct_sha": true,
+        "unique_controls": [
+          "textIndexTab",
+          "knowledgeIndexPrivacyNotice",
+          "knowledgeIndexStatus",
+          "knowledgeIndexQuery",
+          "searchKnowledgeIndex",
+          "knowledgeIndexEmptyState",
+          "flashNotesTab"
+        ],
+        "claim": "打开/查看索引表面，未授权真实私人目录，未录入真实私人信息"
+      }
+    },
+    "start": {
+      "rect": [
+        0,
+        0,
+        1143,
+        860
+      ],
+      "width": 1143,
+      "height": 860,
+      "ok": true,
+      "method": "static_screenshot",
+      "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\knowledge\\00-session-start.png",
+      "bytes": 160536,
+      "sha256": "a8903c6e455c072a5ef93b782ba4c8515bb2715a815d063243b5270ebe2ad8e8",
+      "name": "00-session-start",
+      "group": "knowledge",
+      "title": "工作台",
+      "at": "2026-11-30 13:10:26",
+      "window_rect": [
+        0,
+        0,
+        1143,
+        860
+      ]
+    },
+    "end": {
+      "rect": [
+        0,
+        0,
+        1143,
+        860
+      ],
+      "width": 1143,
+      "height": 860,
+      "ok": true,
+      "method": "static_screenshot",
+      "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\knowledge\\99-session-end.png",
+      "bytes": 163517,
+      "sha256": "eb4e1f4f6463a4873c1c3cb725413bd23bdb8ad9a8d7cf8d73983dae5179b0d4",
+      "name": "99-session-end",
+      "group": "knowledge",
+      "title": "私人资料",
+      "at": "2026-11-30 13:10:34",
+      "window_rect": [
+        0,
+        0,
+        1143,
+        860
+      ]
+    }
+  },
+  "close": {
+    "at": "2026-11-30 13:10:34",
+    "hwnd": 1181888,
+    "wm_close": true,
+    "timezone": "Asia/Shanghai (UTC+8)",
+    "child": {
+      "pid": 16072,
+      "handle": 1324,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "launcher": {
+      "pid": 21656,
+      "handle": 1324,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "temp_files": [],
+    "temp_released": true,
+    "logs": {
+      "stderr_errors": [
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:818: ReferenceError: capturedKind is not defined",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:828: ReferenceError: capturedKind is not defined",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:838: ReferenceError: capturedKind is not defined",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:846: ReferenceError: capturedKind is not defined",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:852: ReferenceError: capturedKind is not defined",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:860: ReferenceError: capturedKind is not defined",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:868: ReferenceError: capturedKind is not defined",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:876: ReferenceError: capturedKind is not defined",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:904: ReferenceError: capturedKind is not defined",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462: TypeError: Cannot read property 'resultCount' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451: TypeError: Cannot read property 'catalogNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452: TypeError: Cannot read property 'catalogNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443: TypeError: Cannot read property 'status' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419: TypeError: Cannot read property 'query' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:568: TypeError: Cannot read property 'indexResults' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:542: TypeError: Cannot read property 'indexResults' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:543: TypeError: Cannot read property 'indexStatus' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:533: TypeError: Cannot read property 'indexStatus' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:529: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:518: TypeError: Cannot read property 'indexQuery' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:519: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:506: TypeError: Cannot read property 'indexCleanupRetryAvailable' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:496: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:488: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:481: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:474: TypeError: Cannot read property 'indexBusy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:475: TypeError: Cannot read property 'indexBusy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:467: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:455: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:439: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:440: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:433: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:420: TypeError: Cannot read property 'indexDirectories' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:413: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:404: TypeError: Cannot read property 'indexStatus' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:407: TypeError: Cannot read property 'status' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:397: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:390: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:366: TypeError: Cannot read property 'state' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:358: TypeError: Cannot read property 'selectedToken' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:352: TypeError: Cannot read property 'dirty' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:326: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:327: TypeError: Cannot read property 'draftBody' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:328: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:310: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:311: TypeError: Cannot read property 'draftSource' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:299: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:300: TypeError: Cannot read property 'draftTagsText' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:288: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:289: TypeError: Cannot read property 'draftTitle' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:230: TypeError: Cannot read property 'rows' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:205: TypeError: Cannot read property 'rows' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:206: TypeError: Cannot read property 'state' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:198: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:191: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:180: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:172: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:145: TypeError: Cannot read property 'state' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:150: TypeError: Cannot read property 'status' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:136: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:126: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:119: TypeError: Cannot read property 'count' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:883: TypeError: Cannot read property 'confirmation' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:869: TypeError: Cannot read property 'confirmation' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:861: TypeError: Cannot read property 'confirmation' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:853: TypeError: Cannot read property 'confirmation' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:847: TypeError: Cannot read property 'confirmation' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:839: TypeError: Cannot read property 'confirmation' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:829: TypeError: Cannot read property 'confirmation' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:712: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:601: TypeError: Cannot read property 'indexEnabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:377: TypeError: Cannot read property 'indexEnabled' of null"
+      ],
+      "stdout_tail": "",
+      "stderr_tail": "inal-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:542: TypeError: Cannot read property 'indexResults' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:543: TypeError: Cannot read property 'indexStatus' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:533: TypeError: Cannot read property 'indexStatus' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:529: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:518: TypeError: Cannot read property 'indexQuery' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:519: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:506: TypeError: Cannot read property 'indexCleanupRetryAvailable' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:496: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:488: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:481: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:474: TypeError: Cannot read property 'indexBusy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:475: TypeError: Cannot read property 'indexBusy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:467: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:455: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:439: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:440: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:433: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:420: TypeError: Cannot read property 'indexDirectories' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:413: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:404: TypeError: Cannot read property 'indexStatus' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:407: TypeError: Cannot read property 'status' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:397: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:390: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:366: TypeError: Cannot read property 'state' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:358: TypeError: Cannot read property 'selectedToken' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:352: TypeError: Cannot read property 'dirty' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:326: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:327: TypeError: Cannot read property 'draftBody' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:328: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:310: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:311: TypeError: Cannot read property 'draftSource' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:299: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:300: TypeError: Cannot read property 'draftTagsText' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:288: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:289: TypeError: Cannot read property 'draftTitle' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:230: TypeError: Cannot read property 'rows' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:205: TypeError: Cannot read property 'rows' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:206: TypeError: Cannot read property 'state' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:198: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:191: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:180: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:172: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:145: TypeError: Cannot read property 'state' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:150: TypeError: Cannot read property 'status' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:136: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:126: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:119: TypeError: Cannot read property 'count' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:883: TypeError: Cannot read property 'confirmation' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:869: TypeError: Cannot read property 'confirmation' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:861: TypeError: Cannot read property 'confirmation' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:853: TypeError: Cannot read property 'confirmation' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:847: TypeError: Cannot read property 'confirmation' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:839: TypeError: Cannot read property 'confirmation' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:829: TypeError: Cannot read property 'confirmation' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:712: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:601: TypeError: Cannot read property 'indexEnabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/PersonalKnowledgePage.qml:377: TypeError: Cannot read property 'indexEnabled' of null\n"
+    }
+  }
+}

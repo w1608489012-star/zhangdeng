@@ -1,0 +1,546 @@
+{
+  "at": "2026-11-30 13:09:01",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "purpose": "VISIBLE-UAT02-LAB01 group session",
+  "group": "window",
+  "lab_flag": "--dev-window-lab",
+  "argv": [
+    "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+    "-u",
+    "-B",
+    "v2\\app\\main.py",
+    "--dev-isolated-db",
+    "--dev-window-size",
+    "900x650",
+    "--dev-window-lab"
+  ],
+  "hwnd": 592178,
+  "isolation": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\runtime-window-20261130T130855",
+  "window_rect": [
+    0,
+    0,
+    1143,
+    860
+  ],
+  "result": {
+    "group": "window",
+    "steps": [
+      {
+        "name": "window-workspace",
+        "stable_id": "running-windows-workspaces",
+        "open_catalog": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.nav_all",
+            "name": "全部工具",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              435,
+              225,
+              485
+            ]
+          },
+          "title": "全部工具",
+          "method": "uia_invoke",
+          "suffix": "nav_all"
+        },
+        "catalog_invoke": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_12.featureAction_running-windows-workspaces",
+            "name": "打开页面",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              956,
+              2965,
+              1066,
+              3015
+            ]
+          },
+          "title": "运行窗口",
+          "method": "uia_invoke",
+          "suffix": "featureAction_running-windows-workspaces"
+        },
+        "title": "运行窗口",
+        "refresh": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.refreshSyntheticWindows",
+            "name": "刷新合成列表",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              298,
+              456,
+              448,
+              506
+            ]
+          },
+          "title": "运行窗口",
+          "method": "uia_invoke",
+          "suffix": "refreshSyntheticWindows"
+        },
+        "workspaces": [],
+        "synthetics": [
+          "syntheticWindow_0",
+          "syntheticWindow_1",
+          "syntheticWindow_2",
+          "syntheticWindow_3"
+        ],
+        "select_synthetic": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_0",
+            "name": "",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              298,
+              840,
+              1080,
+              930
+            ]
+          },
+          "title": "运行窗口",
+          "method": "uia_invoke",
+          "suffix": "syntheticWindow_0"
+        },
+        "controls": {
+          "runningWindowsPage": null,
+          "windowLabSafetyNotice": {
+            "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.windowLabSafetyNotice",
+            "name": "需要注意：隔离实验启动时已通过 V1 服务预置两条合成应用登记/授权和工作空间记录；当前窗口列表仅来自固定 Python 替身。操作需要逐次确认，只记录隔离任务和模拟结果，不会调用真实桌面、窗口接口、进程或文件执行。",
+            "control_type": "Group",
+            "enabled": true,
+            "rect": [
+              273,
+              223,
+              1105,
+              316
+            ]
+          },
+          "windowLabControlsCard": null,
+          "windowLabHistoryCard": null,
+          "syntheticWindowList": null,
+          "windowLabActionFlow": null,
+          "prepareWindowSwitchPreview": {
+            "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.prepareWindowSwitchPreview",
+            "name": "生成切换预览",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              848,
+              1167,
+              998,
+              1217
+            ]
+          },
+          "windowSwitchConfirmationDialog": null,
+          "refreshSyntheticWindows": {
+            "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.refreshSyntheticWindows",
+            "name": "刷新合成列表",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              298,
+              456,
+              448,
+              506
+            ]
+          }
+        },
+        "interesting": [
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_home",
+            "name": "工作台",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              135,
+              225,
+              185
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_workspace",
+            "name": "工作空间",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              195,
+              225,
+              245
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_files",
+            "name": "文件",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              255,
+              225,
+              305
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_automation",
+            "name": "自动化",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              315,
+              225,
+              365
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+            "name": "资料与技能",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              375,
+              225,
+              425
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_all",
+            "name": "全部工具",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              435,
+              225,
+              485
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_settings",
+            "name": "设置与状态",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              690,
+              225,
+              740
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.topSearchButton",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              546,
+              57,
+              903,
+              107
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.runningWindowsBack",
+            "name": "返回应用与权限",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              273,
+              155,
+              441,
+              205
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.refreshSyntheticWindows",
+            "name": "刷新合成列表",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              298,
+              456,
+              448,
+              506
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.windowScenarioSelector",
+            "name": "模拟前台确认",
+            "control_type": "ComboBox",
+            "enabled": true,
+            "rect": [
+              455,
+              456,
+              1081,
+              506
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.windowSearchField",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              332,
+              521,
+              1080,
+              571
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.ZDButton_QMLTYPE_16_QML_69",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              298,
+              653,
+              1080,
+              713
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.ZDButton_QMLTYPE_16_QML_69",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              298,
+              728,
+              1080,
+              788
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_0",
+            "name": "",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              298,
+              840,
+              1080,
+              930
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_1",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              298,
+              936,
+              1080,
+              1026
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_2",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              298,
+              1032,
+              1080,
+              1122
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.syntheticWindow_3",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              298,
+              1128,
+              1080,
+              1218
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.prepareWindowSwitchPreview",
+            "name": "生成切换预览",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              848,
+              1167,
+              998,
+              1217
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.runningWindowsScrollView.refreshWindowTaskHistory",
+            "name": "只读刷新",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              968,
+              1360,
+              1080,
+              1410
+            ]
+          }
+        ],
+        "interesting_err": null,
+        "shot": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\window\\01-workspace-view.png",
+          "bytes": 171926,
+          "sha256": "95549d3a09fba17e5fac33ffe2f022b9e9b8e3f548f05f9f45d22cc54aefe03d",
+          "name": "01-workspace-view",
+          "group": "window",
+          "title": "运行窗口",
+          "at": "2026-11-30 13:09:09",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        }
+      }
+    ],
+    "item_notes": {
+      "ui-19": {
+        "surface": "工作空间运行视图 / runtimeWorkspace",
+        "ok_view": true,
+        "workspace_rows": [],
+        "preview_generated": false,
+        "claim": "打开/查看工作空间运行视图",
+        "did_not_switch": true
+      }
+    },
+    "start": {
+      "rect": [
+        0,
+        0,
+        1143,
+        860
+      ],
+      "width": 1143,
+      "height": 860,
+      "ok": true,
+      "method": "static_screenshot",
+      "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\window\\00-session-start.png",
+      "bytes": 157648,
+      "sha256": "fa8286aa56df7cafe13d577e7113f7cd3f1082b719228f93b7e5e5cf9e76e304",
+      "name": "00-session-start",
+      "group": "window",
+      "title": "工作台",
+      "at": "2026-11-30 13:09:02",
+      "window_rect": [
+        0,
+        0,
+        1143,
+        860
+      ]
+    },
+    "end": {
+      "rect": [
+        0,
+        0,
+        1143,
+        860
+      ],
+      "width": 1143,
+      "height": 860,
+      "ok": true,
+      "method": "static_screenshot",
+      "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\window\\99-session-end.png",
+      "bytes": 171926,
+      "sha256": "95549d3a09fba17e5fac33ffe2f022b9e9b8e3f548f05f9f45d22cc54aefe03d",
+      "name": "99-session-end",
+      "group": "window",
+      "title": "运行窗口",
+      "at": "2026-11-30 13:09:10",
+      "window_rect": [
+        0,
+        0,
+        1143,
+        860
+      ]
+    }
+  },
+  "close": {
+    "at": "2026-11-30 13:09:10",
+    "hwnd": 592178,
+    "wm_close": true,
+    "timezone": "Asia/Shanghai (UTC+8)",
+    "child": {
+      "pid": 13292,
+      "handle": 1216,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "launcher": {
+      "pid": 16508,
+      "handle": 1216,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "temp_files": [],
+    "temp_released": true,
+    "logs": {
+      "stderr_errors": [
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:337:21: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:338:67: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:338:67: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:337:21: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:150:25: ReferenceError: index is not defined",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:150:25: ReferenceError: index is not defined",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:338:67: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:337:21: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:338:67: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:337:21: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:338:67: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:337:21: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462: TypeError: Cannot read property 'resultCount' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451: TypeError: Cannot read property 'catalogNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452: TypeError: Cannot read property 'catalogNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443: TypeError: Cannot read property 'status' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419: TypeError: Cannot read property 'query' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:338:67: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:337:21: Unable to assign [undefined] to QString"
+      ],
+      "stdout_tail": "",
+      "stderr_tail": "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:337:21: Unable to assign [undefined] to QString\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:338:67: Unable to assign [undefined] to QString\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:338:67: Unable to assign [undefined] to QString\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:337:21: Unable to assign [undefined] to QString\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:150:25: ReferenceError: index is not defined\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:150:25: ReferenceError: index is not defined\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:338:67: Unable to assign [undefined] to QString\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:337:21: Unable to assign [undefined] to QString\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:338:67: Unable to assign [undefined] to QString\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:337:21: Unable to assign [undefined] to QString\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:338:67: Unable to assign [undefined] to QString\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:337:21: Unable to assign [undefined] to QString\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462: TypeError: Cannot read property 'resultCount' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451: TypeError: Cannot read property 'catalogNotice' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452: TypeError: Cannot read property 'catalogNotice' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443: TypeError: Cannot read property 'status' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419: TypeError: Cannot read property 'query' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362: TypeError: Cannot read property 'paletteOpen' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355: TypeError: Cannot read property 'paletteOpen' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:338:67: Unable to assign [undefined] to QString\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/WindowSwitchPage.qml:337:21: Unable to assign [undefined] to QString\n"
+    }
+  }
+}

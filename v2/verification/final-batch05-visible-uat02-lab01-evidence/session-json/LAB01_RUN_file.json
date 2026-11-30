@@ -1,0 +1,1395 @@
+{
+  "at": "2026-11-30 13:08:20",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "purpose": "VISIBLE-UAT02-LAB01 group session",
+  "group": "file",
+  "lab_flag": "--dev-file-lab",
+  "argv": [
+    "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+    "-u",
+    "-B",
+    "v2\\app\\main.py",
+    "--dev-isolated-db",
+    "--dev-window-size",
+    "900x650",
+    "--dev-file-lab"
+  ],
+  "hwnd": 2230102,
+  "isolation": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\runtime-file-20261130T130814",
+  "window_rect": [
+    0,
+    0,
+    1143,
+    860
+  ],
+  "result": {
+    "group": "file",
+    "steps": [
+      {
+        "name": "rename-preview",
+        "stable_id": "file-rename-preview",
+        "open_catalog": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.nav_all",
+            "name": "全部工具",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              435,
+              225,
+              485
+            ]
+          },
+          "title": "全部工具",
+          "method": "uia_invoke",
+          "suffix": "nav_all"
+        },
+        "catalog_invoke": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.featureAction_file-rename-preview",
+            "name": "打开页面",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              956,
+              1703,
+              1066,
+              1753
+            ]
+          },
+          "title": "文件",
+          "method": "uia_invoke",
+          "suffix": "featureAction_file-rename-preview"
+        },
+        "title": "文件",
+        "controls": {
+          "filesPage": null,
+          "fileRenamePreviewCard": null,
+          "fileRenameGenerateButton": {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileRenameGenerateButton",
+            "name": "生成重命名预览",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              301,
+              1318,
+              469,
+              1368
+            ]
+          },
+          "fileRenameCancelButton": {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileRenameCancelButton",
+            "name": "取消并核验",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              480,
+              1318,
+              611,
+              1368
+            ]
+          },
+          "fileRenamePreviewItems": null,
+          "fileRenamePreviewSummary": null,
+          "fileRenamePreviewHistory": null,
+          "fileRenamePreviewStatus": {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileRenamePreviewStatus",
+            "name": "只对当前搜索结果生成临时重命名预览；不会执行文件操作。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              1383,
+              1078,
+              1400
+            ]
+          },
+          "fileTaskHistoryCard": null,
+          "fileTaskHistoryEntries": null,
+          "fileTaskHistoryDetail": null,
+          "fileSearchButton": {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchButton",
+            "name": "搜索文件（只读）",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              301,
+              818,
+              781,
+              868
+            ]
+          },
+          "fileSearchDirectorySelector": {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchDirectorySelector",
+            "name": "合成目录 2",
+            "control_type": "ComboBox",
+            "enabled": true,
+            "rect": [
+              301,
+              455,
+              959,
+              505
+            ]
+          },
+          "fileDirectoryRegisterButton": null
+        },
+        "blocked_picker": {
+          "ok": false,
+          "suffix": "fileSearchDirectorySelector",
+          "found": true,
+          "invoked": false,
+          "method": "blocked_by_lab01_safety",
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchDirectorySelector",
+            "name": "合成目录 2",
+            "control_type": "ComboBox",
+            "enabled": true,
+            "rect": [
+              301,
+              455,
+              959,
+              505
+            ]
+          }
+        },
+        "blocked_register": {
+          "ok": false,
+          "suffix": "fileDirectoryRegisterButton",
+          "found": false,
+          "invoked": false,
+          "method": "blocked_by_lab01_safety",
+          "control": null
+        },
+        "search": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchButton",
+            "name": "搜索文件（只读）",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              301,
+              818,
+              781,
+              868
+            ]
+          },
+          "title": "文件",
+          "method": "uia_invoke",
+          "suffix": "fileSearchButton"
+        },
+        "selection_candidates": [],
+        "controls_after": {
+          "filesPage": null,
+          "fileRenamePreviewCard": null,
+          "fileRenameGenerateButton": {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileRenameGenerateButton",
+            "name": "生成重命名预览",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              301,
+              1960,
+              469,
+              2010
+            ]
+          },
+          "fileRenameCancelButton": {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileRenameCancelButton",
+            "name": "取消并核验",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              480,
+              1960,
+              611,
+              2010
+            ]
+          },
+          "fileRenamePreviewItems": null,
+          "fileRenamePreviewSummary": null,
+          "fileRenamePreviewHistory": null,
+          "fileRenamePreviewStatus": {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileRenamePreviewStatus",
+            "name": "只对当前搜索结果生成临时重命名预览；不会执行文件操作。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              2025,
+              1078,
+              2042
+            ]
+          },
+          "fileTaskHistoryCard": null,
+          "fileTaskHistoryEntries": null,
+          "fileTaskHistoryDetail": null,
+          "fileSearchButton": {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchButton",
+            "name": "搜索文件（只读）",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              301,
+              818,
+              781,
+              868
+            ]
+          },
+          "fileSearchDirectorySelector": {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchDirectorySelector",
+            "name": "合成目录 2",
+            "control_type": "ComboBox",
+            "enabled": true,
+            "rect": [
+              301,
+              455,
+              959,
+              505
+            ]
+          },
+          "fileDirectoryRegisterButton": null
+        },
+        "interesting": [
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_home",
+            "name": "工作台",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              135,
+              225,
+              185
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_workspace",
+            "name": "工作空间",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              195,
+              225,
+              245
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_files",
+            "name": "文件",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              255,
+              225,
+              305
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_automation",
+            "name": "自动化",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              315,
+              225,
+              365
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+            "name": "资料与技能",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              375,
+              225,
+              425
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_all",
+            "name": "全部工具",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              435,
+              225,
+              485
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_settings",
+            "name": "设置与状态",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              690,
+              225,
+              740
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.topSearchButton",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              546,
+              57,
+              903,
+              107
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchDirectorySelector",
+            "name": "合成目录 2",
+            "control_type": "ComboBox",
+            "enabled": true,
+            "rect": [
+              301,
+              455,
+              959,
+              505
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchRefreshButton",
+            "name": "刷新授权",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              966,
+              455,
+              1078,
+              505
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchKeywordInput",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              301,
+              578,
+              682,
+              628
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchExtensionInput",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              697,
+              578,
+              1078,
+              628
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchMinimumSizeInput",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              301,
+              666,
+              682,
+              716
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchMaximumSizeInput",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              697,
+              666,
+              1078,
+              716
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchModifiedAfterInput",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              301,
+              753,
+              682,
+              803
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchModifiedBeforeInput",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              697,
+              753,
+              1078,
+              803
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchButton",
+            "name": "搜索文件（只读）",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              301,
+              818,
+              781,
+              868
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchCancelButton",
+            "name": "请求取消",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              791,
+              818,
+              1078,
+              868
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchPreviousPage",
+            "name": "上一页",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              301,
+              878,
+              781,
+              928
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchNextPage",
+            "name": "下一页",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              791,
+              878,
+              1078,
+              928
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchMetrics",
+            "name": "匹配 1 · 扫描 2 · 跳过链接 0 · 受限项 0",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              1007,
+              1078,
+              1023
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileRenameRuleSelector",
+            "name": "前缀",
+            "control_type": "ComboBox",
+            "enabled": true,
+            "rect": [
+              301,
+              1863,
+              461,
+              1913
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileRenameRuleValue",
+            "name": "copy-",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              467,
+              1863,
+              1078,
+              1913
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileRenameSelectionCount",
+            "name": "已选择 0 项 · 最多 20 项",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              1928,
+              436,
+              1944
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileRenameGenerateButton",
+            "name": "生成重命名预览",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              301,
+              1960,
+              469,
+              2010
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileRenameCancelButton",
+            "name": "取消并核验",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              480,
+              1960,
+              611,
+              2010
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileRenamePreviewStatus",
+            "name": "只对当前搜索结果生成临时重命名预览；不会执行文件操作。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              2025,
+              1078,
+              2042
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileTaskHistoryRefreshButton",
+            "name": "刷新历史",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              301,
+              2217,
+              413,
+              2267
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileTaskHistoryStatus",
+            "name": "已清除历史详情；任务记录未改变。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              2282,
+              1078,
+              2298
+            ]
+          }
+        ],
+        "interesting_err": null,
+        "shot": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\file\\01-rename-preview.png",
+          "bytes": 170577,
+          "sha256": "0f23fdc26a566172ca2501c39fd084d82bbc3cec8cefdb3acaf95d524e8ab888",
+          "name": "01-rename-preview",
+          "group": "file",
+          "title": "文件",
+          "at": "2026-11-30 13:08:28",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        }
+      },
+      {
+        "name": "task-details",
+        "stable_id": "file-task-details",
+        "open_catalog": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.nav_all",
+            "name": "全部工具",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              435,
+              225,
+              485
+            ]
+          },
+          "title": "全部工具",
+          "method": "uia_invoke",
+          "suffix": "nav_all"
+        },
+        "catalog_invoke": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.featureAction_file-task-details",
+            "name": "打开页面",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              956,
+              1803,
+              1066,
+              1853
+            ]
+          },
+          "title": "文件",
+          "method": "uia_invoke",
+          "suffix": "featureAction_file-task-details"
+        },
+        "title": "文件",
+        "refresh": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileTaskHistoryRefreshButton",
+            "name": "刷新历史",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              301,
+              1576,
+              413,
+              1626
+            ]
+          },
+          "title": "文件",
+          "method": "uia_invoke",
+          "suffix": "fileTaskHistoryRefreshButton"
+        },
+        "entries": [
+          "fileTaskHistoryEntry_0"
+        ],
+        "open_entry": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileTaskHistoryEntry_0",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              301,
+              1672,
+              1078,
+              1757
+            ]
+          },
+          "title": "文件",
+          "method": "uia_invoke",
+          "suffix": "fileTaskHistoryEntry_0"
+        },
+        "controls": {
+          "fileTaskHistoryCard": null,
+          "fileTaskHistoryEntries": null,
+          "fileTaskHistoryDetail": null,
+          "fileTaskHistoryDetailHeading": {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileTaskHistoryDetailHeading",
+            "name": "文件搜索 · 已完成 · 记录已核对",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              1772,
+              1078,
+              1789
+            ]
+          },
+          "fileTaskHistoryDetailSummary": {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileTaskHistoryDetailSummary",
+            "name": "合成目录 2 · 搜索完成 · 匹配 1 项，扫描 2 项。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              1795,
+              1078,
+              1811
+            ]
+          },
+          "fileTaskHistoryStatus": {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileTaskHistoryStatus",
+            "name": "已重新读取所选任务；详情未包含路径、完整标识或审计正文。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              1641,
+              1078,
+              1657
+            ]
+          },
+          "fileTaskHistoryLimitNotice": null,
+          "fileRenamePreviewCard": null
+        },
+        "interesting": [
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_home",
+            "name": "工作台",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              135,
+              225,
+              185
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_workspace",
+            "name": "工作空间",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              195,
+              225,
+              245
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_files",
+            "name": "文件",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              255,
+              225,
+              305
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_automation",
+            "name": "自动化",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              315,
+              225,
+              365
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+            "name": "资料与技能",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              375,
+              225,
+              425
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_all",
+            "name": "全部工具",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              435,
+              225,
+              485
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_settings",
+            "name": "设置与状态",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              690,
+              225,
+              740
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.topSearchButton",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              546,
+              57,
+              903,
+              107
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchDirectorySelector",
+            "name": "合成目录 2",
+            "control_type": "ComboBox",
+            "enabled": true,
+            "rect": [
+              301,
+              455,
+              959,
+              505
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchRefreshButton",
+            "name": "刷新授权",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              966,
+              455,
+              1078,
+              505
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchKeywordInput",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              301,
+              578,
+              682,
+              628
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchExtensionInput",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              697,
+              578,
+              1078,
+              628
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchMinimumSizeInput",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              301,
+              666,
+              682,
+              716
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchMaximumSizeInput",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              697,
+              666,
+              1078,
+              716
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchModifiedAfterInput",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              301,
+              753,
+              682,
+              803
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchModifiedBeforeInput",
+            "name": "",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              697,
+              753,
+              1078,
+              803
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchButton",
+            "name": "搜索文件（只读）",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              301,
+              818,
+              781,
+              868
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchCancelButton",
+            "name": "请求取消",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              791,
+              818,
+              1078,
+              868
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchPreviousPage",
+            "name": "上一页",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              301,
+              878,
+              781,
+              928
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileSearchNextPage",
+            "name": "下一页",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              791,
+              878,
+              1078,
+              928
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileRenameRuleSelector",
+            "name": "前缀",
+            "control_type": "ComboBox",
+            "enabled": true,
+            "rect": [
+              301,
+              1222,
+              461,
+              1272
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileRenameRuleValue",
+            "name": "copy-",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              467,
+              1222,
+              1078,
+              1272
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileRenameSelectionCount",
+            "name": "已选择 0 项 · 最多 20 项",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              1287,
+              436,
+              1303
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileRenameGenerateButton",
+            "name": "生成重命名预览",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              301,
+              1318,
+              469,
+              1368
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileRenameCancelButton",
+            "name": "取消并核验",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              480,
+              1318,
+              611,
+              1368
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileRenamePreviewStatus",
+            "name": "只对当前搜索结果生成临时重命名预览；不会执行文件操作。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              1383,
+              1078,
+              1400
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileTaskHistoryRefreshButton",
+            "name": "刷新历史",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              301,
+              1576,
+              413,
+              1626
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileTaskHistoryStatus",
+            "name": "已重新读取所选任务；详情未包含路径、完整标识或审计正文。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              1641,
+              1078,
+              1657
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileTaskHistoryEntry_0",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              301,
+              1672,
+              1078,
+              1757
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileTaskHistoryDetailHeading",
+            "name": "文件搜索 · 已完成 · 记录已核对",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              1772,
+              1078,
+              1789
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileTaskHistoryDetailSummary",
+            "name": "合成目录 2 · 搜索完成 · 匹配 1 项，扫描 2 项。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              1795,
+              1078,
+              1811
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileTaskHistoryDetailCounts",
+            "name": "匹配结果 1 · 计划 不适用（搜索任务） · 任务事件 5 · 权限记录 2",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              1816,
+              1078,
+              1832
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileTaskHistoryDetailNotice",
+            "name": "仅核验临时数据库中的历史事实，不代表当前授权，也不提供文件操作。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              1837,
+              1078,
+              1853
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.fileSearchScrollView.fileTaskHistoryClearSelectionButton",
+            "name": "收起详情",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              301,
+              1858,
+              413,
+              1908
+            ]
+          }
+        ],
+        "interesting_err": null,
+        "shot": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\file\\02-task-details.png",
+          "bytes": 170572,
+          "sha256": "3b7a128be3d28765fcbd88b88932ba1ef14ea6168247018d6e9c9d532217fa2a",
+          "name": "02-task-details",
+          "group": "file",
+          "title": "文件",
+          "at": "2026-11-30 13:08:36",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        }
+      }
+    ],
+    "item_notes": {
+      "ui-10": {
+        "surface": "fileRenamePreviewCard",
+        "ok_view": false,
+        "preview_generated": false,
+        "claim": "未见到重命名预览表面",
+        "file_core03": "LOCKED"
+      },
+      "ui-11": {
+        "surface": "fileTaskHistoryCard / detail",
+        "ok_view": false,
+        "opened_entry": true,
+        "claim": "打开/查看任务详情"
+      }
+    },
+    "start": {
+      "rect": [
+        0,
+        0,
+        1143,
+        860
+      ],
+      "width": 1143,
+      "height": 860,
+      "ok": true,
+      "method": "static_screenshot",
+      "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\file\\00-session-start.png",
+      "bytes": 180702,
+      "sha256": "14a73365cceedfd9c6be7caa1178eccb4201cf75e2496c371da9b18ebe102664",
+      "name": "00-session-start",
+      "group": "file",
+      "title": "工作台",
+      "at": "2026-11-30 13:08:21",
+      "window_rect": [
+        0,
+        0,
+        1143,
+        860
+      ]
+    },
+    "end": {
+      "rect": [
+        0,
+        0,
+        1143,
+        860
+      ],
+      "width": 1143,
+      "height": 860,
+      "ok": true,
+      "method": "static_screenshot",
+      "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\file\\99-session-end.png",
+      "bytes": 170572,
+      "sha256": "3b7a128be3d28765fcbd88b88932ba1ef14ea6168247018d6e9c9d532217fa2a",
+      "name": "99-session-end",
+      "group": "file",
+      "title": "文件",
+      "at": "2026-11-30 13:08:37",
+      "window_rect": [
+        0,
+        0,
+        1143,
+        860
+      ]
+    }
+  },
+  "close": {
+    "at": "2026-11-30 13:08:37",
+    "hwnd": 2230102,
+    "wm_close": true,
+    "timezone": "Asia/Shanghai (UTC+8)",
+    "child": {
+      "pid": 11580,
+      "handle": 1228,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "launcher": {
+      "pid": 9368,
+      "handle": 1228,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "temp_files": [],
+    "temp_released": true,
+    "logs": {
+      "stderr_errors": [
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462: TypeError: Cannot read property 'resultCount' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451: TypeError: Cannot read property 'catalogNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452: TypeError: Cannot read property 'catalogNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443: TypeError: Cannot read property 'status' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419: TypeError: Cannot read property 'query' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:651: TypeError: Cannot read property 'hasCurrentPlan' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:654: TypeError: Cannot read property 'items' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:639: TypeError: Cannot read property 'status' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:640: TypeError: Cannot read property 'lifecycle' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:625: TypeError: Cannot read property 'historicalPlanVersion' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:626: TypeError: Cannot read property 'historicalPlanVersion' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:602: TypeError: Cannot read property 'hasCurrentPlan' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:605: TypeError: Cannot read property 'hasCurrentPlan' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:615: TypeError: Cannot read property 'hasUnresolvedPlan' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:592: TypeError: Cannot read property 'lifecycle' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:594: TypeError: Cannot read property 'cancellationVerified' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:587: TypeError: Cannot read property 'canCancel' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:581: TypeError: Cannot read property 'canGenerate' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:568: TypeError: Cannot read property 'selectedCount' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:557: TypeError: Cannot read property 'replacementValue' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:533: TypeError: Cannot read property 'ruleMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:541: TypeError: Cannot read property 'ruleValue' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:802: TypeError: Cannot read property 'selectedDetail' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:789: TypeError: Cannot read property 'selectedDetail' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:780: TypeError: Cannot read property 'selectedDetail' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:769: TypeError: Cannot read property 'selectedDetail' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:764: TypeError: Cannot read property 'selectedDetail' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:725: TypeError: Cannot read property 'entries' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:713: TypeError: Cannot read property 'status' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:704: TypeError: Cannot read property 'hasMore' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:698: TypeError: Cannot read property 'canRefresh' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:685: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:830: TypeError: Cannot read property 'pendingAuthorization' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:690: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:509: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:498: TypeError: Cannot read property 'renameCapabilityEnabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:504: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:416: TypeError: Cannot read property 'results' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:400: TypeError: Cannot read property 'results' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:401: TypeError: Cannot read property 'errorCount' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:392: TypeError: Cannot read property 'results' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:386: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:394: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:375: TypeError: Cannot read property 'truncated' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:361: TypeError: Cannot read property 'totalMatches' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:363: TypeError: Cannot read property 'totalMatches' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:351: TypeError: Cannot read property 'status' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:352: TypeError: Cannot read property 'lifecycle' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:342: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:334: TypeError: Cannot read property 'canNextPage' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:327: TypeError: Cannot read property 'canPreviousPage' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:320: TypeError: Cannot read property 'canCancel' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:311: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:313: TypeError: Cannot read property 'canSearch' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:293: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:294: TypeError: Cannot read property 'modifiedBeforeFilter' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:281: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:282: TypeError: Cannot read property 'modifiedAfterFilter' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:266: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:267: TypeError: Cannot read property 'maximumSizeFilter' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:253: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:254: TypeError: Cannot read property 'minimumSizeFilter' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:239: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:240: TypeError: Cannot read property 'extensionFilter' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:227: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:228: TypeError: Cannot read property 'keyword' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:209: TypeError: Cannot read property 'hasUnresolvedDirectoryOperation' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:211: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:204: TypeError: Cannot read property 'canManageSelectedDirectory' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:198: TypeError: Cannot read property 'canManageSelectedDirectory' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:193: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:184: TypeError: Cannot read property 'selectedRegistered' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:185: TypeError: Cannot read property 'canManageSelectedDirectory' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:187: TypeError: Cannot read property 'selectedActive' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:174: TypeError: Cannot read property 'selectedOpenDirectoryAuthorized' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:175: TypeError: Cannot read property 'canManageSelectedDirectory' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:164: TypeError: Cannot read property 'selectedSearchAuthorized' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:165: TypeError: Cannot read property 'canManageSelectedDirectory' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:160: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:148: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:152: TypeError: Cannot read property 'canSearch' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:141: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:118: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:119: TypeError: Cannot read property 'directories' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:121: TypeError: Cannot read property 'selectedDirectoryIndex' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:109: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:110: TypeError: Cannot read property 'canManageSelectedDirectory' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:102: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:95: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:81: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:69: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:50: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:844: TypeError: Cannot read property 'pendingAuthorization' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:837: TypeError: Cannot read property 'pendingAuthorization' of null"
+      ],
+      "stdout_tail": "",
+      "stderr_tail": "-batch03/v2/app/qml/pages/FilesPage.qml:509: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:498: TypeError: Cannot read property 'renameCapabilityEnabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:504: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:416: TypeError: Cannot read property 'results' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:400: TypeError: Cannot read property 'results' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:401: TypeError: Cannot read property 'errorCount' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:392: TypeError: Cannot read property 'results' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:386: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:394: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:375: TypeError: Cannot read property 'truncated' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:361: TypeError: Cannot read property 'totalMatches' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:363: TypeError: Cannot read property 'totalMatches' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:351: TypeError: Cannot read property 'status' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:352: TypeError: Cannot read property 'lifecycle' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:342: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:334: TypeError: Cannot read property 'canNextPage' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:327: TypeError: Cannot read property 'canPreviousPage' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:320: TypeError: Cannot read property 'canCancel' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:311: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:313: TypeError: Cannot read property 'canSearch' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:293: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:294: TypeError: Cannot read property 'modifiedBeforeFilter' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:281: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:282: TypeError: Cannot read property 'modifiedAfterFilter' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:266: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:267: TypeError: Cannot read property 'maximumSizeFilter' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:253: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:254: TypeError: Cannot read property 'minimumSizeFilter' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:239: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:240: TypeError: Cannot read property 'extensionFilter' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:227: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:228: TypeError: Cannot read property 'keyword' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:209: TypeError: Cannot read property 'hasUnresolvedDirectoryOperation' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:211: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:204: TypeError: Cannot read property 'canManageSelectedDirectory' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:198: TypeError: Cannot read property 'canManageSelectedDirectory' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:193: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:184: TypeError: Cannot read property 'selectedRegistered' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:185: TypeError: Cannot read property 'canManageSelectedDirectory' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:187: TypeError: Cannot read property 'selectedActive' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:174: TypeError: Cannot read property 'selectedOpenDirectoryAuthorized' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:175: TypeError: Cannot read property 'canManageSelectedDirectory' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:164: TypeError: Cannot read property 'selectedSearchAuthorized' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:165: TypeError: Cannot read property 'canManageSelectedDirectory' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:160: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:148: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:152: TypeError: Cannot read property 'canSearch' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:141: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:118: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:119: TypeError: Cannot read property 'directories' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:121: TypeError: Cannot read property 'selectedDirectoryIndex' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:109: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:110: TypeError: Cannot read property 'canManageSelectedDirectory' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:102: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:95: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:81: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:69: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:50: TypeError: Cannot read property 'persistentMode' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:844: TypeError: Cannot read property 'pendingAuthorization' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/FilesPage.qml:837: TypeError: Cannot read property 'pendingAuthorization' of null\n"
+    }
+  }
+}

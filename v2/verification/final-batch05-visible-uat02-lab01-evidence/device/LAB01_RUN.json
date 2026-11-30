@@ -1,0 +1,2084 @@
+{
+  "at": "2026-11-30 13:06:29",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "purpose": "VISIBLE-UAT02-LAB01 group session",
+  "group": "device",
+  "lab_flag": "--dev-device-lab",
+  "argv": [
+    "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+    "-u",
+    "-B",
+    "v2\\app\\main.py",
+    "--dev-isolated-db",
+    "--dev-window-size",
+    "900x650",
+    "--dev-device-lab"
+  ],
+  "hwnd": 1771656,
+  "isolation": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\runtime-device-20261130T130623",
+  "window_rect": [
+    0,
+    0,
+    1143,
+    860
+  ],
+  "result": {
+    "group": "device",
+    "steps": [
+      {
+        "name": "trends",
+        "stable_id": "device-trends",
+        "open_catalog": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.nav_all",
+            "name": "全部工具",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              435,
+              225,
+              485
+            ]
+          },
+          "title": "全部工具",
+          "method": "uia_invoke",
+          "suffix": "nav_all"
+        },
+        "catalog_invoke": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.featureAction_device-trends",
+            "name": "打开页面",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              956,
+              2265,
+              1066,
+              2315
+            ]
+          },
+          "title": "设备",
+          "method": "uia_invoke",
+          "suffix": "featureAction_device-trends"
+        },
+        "title": "设备",
+        "tab_uia": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.deviceSectionTabs.deviceTrendsTab",
+            "name": "历史趋势",
+            "control_type": "TabItem",
+            "enabled": true,
+            "rect": [
+              481,
+              135,
+              688,
+              195
+            ]
+          },
+          "title": "设备",
+          "method": "uia_invoke",
+          "suffix": "deviceTrendsTab"
+        },
+        "tab": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.deviceSectionTabs.deviceTrendsTab",
+            "name": "历史趋势",
+            "control_type": "TabItem",
+            "enabled": true,
+            "rect": [
+              481,
+              135,
+              688,
+              195
+            ]
+          },
+          "title": "设备",
+          "method": "real_mouse_sendinput",
+          "suffix": "deviceTrendsTab",
+          "coords": [
+            584,
+            165
+          ]
+        },
+        "refresh": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.deviceHistoryRefreshButton",
+            "name": "刷新历史",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              991,
+              217,
+              1103,
+              267
+            ]
+          },
+          "title": "设备",
+          "method": "real_mouse_sendinput",
+          "suffix": "deviceHistoryRefreshButton",
+          "coords": [
+            1047,
+            242
+          ]
+        },
+        "controls": {
+          "deviceTrendsPanel": null,
+          "deviceHistoryStatusNotice": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.deviceHistoryStatusNotice",
+            "name": "信息：历史只读刷新完成：0 条采样、0 条健康记录（显示 0），查询 5.0 ms。未创建任务或改变历史。",
+            "control_type": "Group",
+            "enabled": true,
+            "rect": [
+              276,
+              283,
+              1103,
+              335
+            ]
+          },
+          "deviceTrendSummaryCard": null,
+          "deviceCpuTrendCard": null,
+          "deviceMemoryTrendCard": null,
+          "deviceFrequencyTrendCard": null,
+          "deviceFrequencyUnavailableCard": null,
+          "devicePowerHistoryCard": null,
+          "deviceTrendCandidatesCard": null,
+          "deviceTrendExplanationCard": null,
+          "deviceTrendDataCounts": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.deviceTrendDataCounts",
+            "name": "有效数据将在开始监测后按真实时间记录。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              678,
+              1078,
+              695
+            ]
+          },
+          "deviceTrendGapNotice": null,
+          "deviceStartButton": null,
+          "deviceMonitorCard": null
+        },
+        "interesting": [
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_home",
+            "name": "工作台",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              135,
+              225,
+              185
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_workspace",
+            "name": "工作空间",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              195,
+              225,
+              245
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_files",
+            "name": "文件",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              255,
+              225,
+              305
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_automation",
+            "name": "自动化",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              315,
+              225,
+              365
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+            "name": "资料与技能",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              375,
+              225,
+              425
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_all",
+            "name": "全部工具",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              435,
+              225,
+              485
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_settings",
+            "name": "设置与状态",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              710,
+              225,
+              760
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.topSearchButton",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              546,
+              57,
+              933,
+              107
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.deviceSectionTabs",
+            "name": "",
+            "control_type": "Tab",
+            "enabled": true,
+            "rect": [
+              271,
+              135,
+              1108,
+              195
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.deviceSectionTabs.deviceMonitorTab",
+            "name": "实时监测与档案",
+            "control_type": "TabItem",
+            "enabled": true,
+            "rect": [
+              271,
+              135,
+              478,
+              195
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.deviceSectionTabs.deviceTrendsTab",
+            "name": "历史趋势",
+            "control_type": "TabItem",
+            "enabled": true,
+            "rect": [
+              481,
+              135,
+              688,
+              195
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.deviceSectionTabs.deviceHealthTab",
+            "name": "故障与健康记录",
+            "control_type": "TabItem",
+            "enabled": true,
+            "rect": [
+              691,
+              135,
+              898,
+              195
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.deviceSectionTabs.deviceSelfCheckTab",
+            "name": "本地自检与报告",
+            "control_type": "TabItem",
+            "enabled": true,
+            "rect": [
+              900,
+              135,
+              1107,
+              195
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.deviceHistoryRefreshButton",
+            "name": "刷新历史",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              991,
+              217,
+              1103,
+              267
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.deviceHistoryStatusNotice",
+            "name": "信息：历史只读刷新完成：0 条采样、0 条健康记录（显示 0），查询 5.0 ms。未创建任务或改变历史。",
+            "control_type": "Group",
+            "enabled": true,
+            "rect": [
+              276,
+              283,
+              1103,
+              335
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.deviceHistoryRetentionSelector",
+            "name": "保留 90 天",
+            "control_type": "ComboBox",
+            "enabled": true,
+            "rect": [
+              301,
+              453,
+              513,
+              503
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.deviceHistoryCleanupPreviewButton",
+            "name": "预览清理范围",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              520,
+              453,
+              670,
+              503
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.deviceHistoryCleanupRecheckButton",
+            "name": "只读核验清理结果",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              676,
+              453,
+              863,
+              503
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.deviceHistoryCleanupStatus",
+            "name": "",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              518,
+              1078,
+              535
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.deviceTrendDataCounts",
+            "name": "有效数据将在开始监测后按真实时间记录。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              678,
+              1078,
+              695
+            ]
+          }
+        ],
+        "interesting_err": null,
+        "shot": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\device\\01-trends.png",
+          "bytes": 144638,
+          "sha256": "9d66005171670fa80c61e21848739c3abca4e92b1b8ad6e0037a7e7a8a0cdb4c",
+          "name": "01-trends",
+          "group": "device",
+          "title": "设备",
+          "at": "2026-11-30 13:06:41",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        }
+      },
+      {
+        "name": "selfcheck",
+        "stable_id": "diagnostics",
+        "open_catalog": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.nav_all",
+            "name": "全部工具",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              435,
+              225,
+              485
+            ]
+          },
+          "title": "全部工具",
+          "method": "uia_invoke",
+          "suffix": "nav_all"
+        },
+        "catalog_invoke": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.featureAction_diagnostics",
+            "name": "打开页面",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              956,
+              2373,
+              1066,
+              2423
+            ]
+          },
+          "title": "设备",
+          "method": "uia_invoke",
+          "suffix": "featureAction_diagnostics"
+        },
+        "title": "设备",
+        "tab": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.deviceSectionTabs.deviceSelfCheckTab",
+            "name": "本地自检与报告",
+            "control_type": "TabItem",
+            "enabled": true,
+            "rect": [
+              900,
+              135,
+              1107,
+              195
+            ]
+          },
+          "title": "设备",
+          "method": "real_mouse_sendinput",
+          "suffix": "deviceSelfCheckTab",
+          "coords": [
+            1003,
+            165
+          ]
+        },
+        "run_diag": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.runLocalDeviceDiagnostics",
+            "name": "开始自检",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              271,
+              351,
+              383,
+              401
+            ]
+          },
+          "title": "设备",
+          "method": "real_mouse_sendinput",
+          "suffix": "runLocalDeviceDiagnostics",
+          "coords": [
+            327,
+            376
+          ]
+        },
+        "preview_pkg": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.previewDiagnosticPackage",
+            "name": "选择位置并创建诊断包…",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              271,
+              761,
+              514,
+              811
+            ]
+          },
+          "title": "设备",
+          "method": "real_mouse_sendinput",
+          "suffix": "previewDiagnosticPackage",
+          "coords": [
+            392,
+            786
+          ]
+        },
+        "preview_report": {
+          "ok": false,
+          "error": "target not visibly clickable at official window size",
+          "suffix": "previewDeviceHealthReport",
+          "coords": [
+            346,
+            1033
+          ],
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.previewDeviceHealthReport",
+            "name": "生成报告预览",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              271,
+              1008,
+              421,
+              1058
+            ]
+          },
+          "method": "real_mouse_sendinput"
+        },
+        "preview_report_uia": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.previewDeviceHealthReport",
+            "name": "生成报告预览",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              271,
+              1008,
+              421,
+              1058
+            ]
+          },
+          "title": "设备",
+          "method": "uia_invoke",
+          "suffix": "previewDeviceHealthReport"
+        },
+        "controls": {
+          "deviceSelfCheckPanel": null,
+          "runLocalDeviceDiagnostics": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.runLocalDeviceDiagnostics",
+            "name": "开始自检",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              271,
+              351,
+              383,
+              401
+            ]
+          },
+          "cancelLocalDeviceDiagnostics": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.cancelLocalDeviceDiagnostics",
+            "name": "取消",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              390,
+              351,
+              500,
+              401
+            ]
+          },
+          "localDeviceDiagnosticsState": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.localDeviceDiagnosticsState",
+            "name": "已完成",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              506,
+              367,
+              1108,
+              384
+            ]
+          },
+          "localDeviceDiagnosticsStatus": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.localDeviceDiagnosticsStatus",
+            "name": "健康报告预览已就绪；隔离数据库未改变。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              271,
+              416,
+              1108,
+              433
+            ]
+          },
+          "previewDiagnosticPackage": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.previewDiagnosticPackage",
+            "name": "选择位置并创建诊断包…",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              271,
+              761,
+              514,
+              811
+            ]
+          },
+          "previewDeviceHealthReport": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.previewDeviceHealthReport",
+            "name": "生成报告预览",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              271,
+              1008,
+              421,
+              1058
+            ]
+          },
+          "confirmDeviceHealthReport": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.confirmDeviceHealthReport",
+            "name": "选择位置并生成离线报告…",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              271,
+              1280,
+              533,
+              1330
+            ]
+          },
+          "deviceTrendsPanel": null,
+          "deviceStartButton": null
+        },
+        "interesting": [
+          {
+            "automation_id": "HelpButton",
+            "name": "帮助(&H)",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              913,
+              144,
+              949,
+              176
+            ]
+          },
+          {
+            "automation_id": "SplitMenuButton",
+            "name": "视图滑块",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              870,
+              144,
+              890,
+              176
+            ]
+          },
+          {
+            "automation_id": "{7DDC1264-7E4D-4F74-BBC0-D191987C8D0F}",
+            "name": "组织​​",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              22,
+              144,
+              102,
+              176
+            ]
+          },
+          {
+            "automation_id": "{E44616AD-6DF1-4B94-85A4-E465AE8A19DB}",
+            "name": "新建​​文件夹​​",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              102,
+              144,
+              213,
+              176
+            ]
+          },
+          {
+            "automation_id": "UpButton",
+            "name": "上一行",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              192,
+              180,
+              213,
+              201
+            ]
+          },
+          {
+            "automation_id": "DownPageButton",
+            "name": "向下翻页",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              192,
+              269,
+              213,
+              406
+            ]
+          },
+          {
+            "automation_id": "DownButton",
+            "name": "下一行",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              192,
+              406,
+              213,
+              427
+            ]
+          },
+          {
+            "automation_id": "UpButton",
+            "name": "左移一列",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              218,
+              406,
+              239,
+              427
+            ]
+          },
+          {
+            "automation_id": "DownPageButton",
+            "name": "向右翻页",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              864,
+              406,
+              918,
+              427
+            ]
+          },
+          {
+            "automation_id": "DownButton",
+            "name": "右移一列",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              918,
+              406,
+              939,
+              427
+            ]
+          },
+          {
+            "automation_id": "UpButton",
+            "name": "上一行",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              939,
+              180,
+              960,
+              201
+            ]
+          },
+          {
+            "automation_id": "DownPageButton",
+            "name": "向下翻页",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              939,
+              294,
+              960,
+              385
+            ]
+          },
+          {
+            "automation_id": "DownButton",
+            "name": "下一行",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              939,
+              385,
+              960,
+              406
+            ]
+          },
+          {
+            "automation_id": "DropDown",
+            "name": "筛选器下拉列表",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              538,
+              180,
+              557,
+              212
+            ]
+          },
+          {
+            "automation_id": "DropDown",
+            "name": "筛选器下拉列表",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              718,
+              180,
+              737,
+              212
+            ]
+          },
+          {
+            "automation_id": "DropDown",
+            "name": "筛选器下拉列表",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              868,
+              180,
+              887,
+              212
+            ]
+          },
+          {
+            "automation_id": "DropDown",
+            "name": "筛选器下拉列表",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              968,
+              180,
+              987,
+              212
+            ]
+          },
+          {
+            "automation_id": "0",
+            "name": "Codex",
+            "control_type": "ListItem",
+            "enabled": true,
+            "rect": [
+              236,
+              220,
+              983,
+              251
+            ]
+          },
+          {
+            "automation_id": "System.ItemNameDisplay",
+            "name": "名称",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              264,
+              224,
+              558,
+              248
+            ]
+          },
+          {
+            "automation_id": "System.DateModified",
+            "name": "修改日期",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              558,
+              224,
+              738,
+              248
+            ]
+          },
+          {
+            "automation_id": "System.ItemTypeText",
+            "name": "类型",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              738,
+              224,
+              888,
+              248
+            ]
+          },
+          {
+            "automation_id": "System.Size",
+            "name": "大小",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              888,
+              224,
+              988,
+              248
+            ]
+          },
+          {
+            "automation_id": "1",
+            "name": "deepseek-harness",
+            "control_type": "ListItem",
+            "enabled": true,
+            "rect": [
+              236,
+              257,
+              983,
+              288
+            ]
+          },
+          {
+            "automation_id": "System.ItemNameDisplay",
+            "name": "名称",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              264,
+              261,
+              558,
+              285
+            ]
+          },
+          {
+            "automation_id": "System.DateModified",
+            "name": "修改日期",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              558,
+              261,
+              738,
+              285
+            ]
+          },
+          {
+            "automation_id": "System.ItemTypeText",
+            "name": "类型",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              738,
+              261,
+              888,
+              285
+            ]
+          },
+          {
+            "automation_id": "System.Size",
+            "name": "大小",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              888,
+              261,
+              988,
+              285
+            ]
+          },
+          {
+            "automation_id": "2",
+            "name": "FINAL-BATCH00-CLOSEOUT-evidence",
+            "control_type": "ListItem",
+            "enabled": true,
+            "rect": [
+              236,
+              294,
+              983,
+              325
+            ]
+          },
+          {
+            "automation_id": "System.ItemNameDisplay",
+            "name": "名称",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              264,
+              298,
+              558,
+              322
+            ]
+          },
+          {
+            "automation_id": "System.DateModified",
+            "name": "修改日期",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              558,
+              298,
+              738,
+              322
+            ]
+          },
+          {
+            "automation_id": "System.ItemTypeText",
+            "name": "类型",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              738,
+              298,
+              888,
+              322
+            ]
+          },
+          {
+            "automation_id": "System.Size",
+            "name": "大小",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              888,
+              298,
+              988,
+              322
+            ]
+          },
+          {
+            "automation_id": "3",
+            "name": "FINAL-BATCH00-FIX02-evidence",
+            "control_type": "ListItem",
+            "enabled": true,
+            "rect": [
+              236,
+              331,
+              983,
+              362
+            ]
+          },
+          {
+            "automation_id": "System.ItemNameDisplay",
+            "name": "名称",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              264,
+              335,
+              558,
+              359
+            ]
+          },
+          {
+            "automation_id": "System.DateModified",
+            "name": "修改日期",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              558,
+              335,
+              738,
+              359
+            ]
+          },
+          {
+            "automation_id": "System.ItemTypeText",
+            "name": "类型",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              738,
+              335,
+              888,
+              359
+            ]
+          },
+          {
+            "automation_id": "System.Size",
+            "name": "大小",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              888,
+              335,
+              988,
+              359
+            ]
+          },
+          {
+            "automation_id": "4",
+            "name": "FINAL-BATCH00-FIX03-evidence",
+            "control_type": "ListItem",
+            "enabled": true,
+            "rect": [
+              236,
+              368,
+              983,
+              399
+            ]
+          },
+          {
+            "automation_id": "System.ItemNameDisplay",
+            "name": "名称",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              264,
+              372,
+              558,
+              396
+            ]
+          },
+          {
+            "automation_id": "System.DateModified",
+            "name": "修改日期",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              558,
+              372,
+              738,
+              396
+            ]
+          },
+          {
+            "automation_id": "System.ItemTypeText",
+            "name": "类型",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              738,
+              372,
+              888,
+              396
+            ]
+          },
+          {
+            "automation_id": "System.Size",
+            "name": "大小",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              888,
+              372,
+              988,
+              396
+            ]
+          },
+          {
+            "automation_id": "5",
+            "name": "FINAL-BATCH00-REM011-evidence",
+            "control_type": "ListItem",
+            "enabled": true,
+            "rect": [
+              236,
+              405,
+              983,
+              436
+            ]
+          },
+          {
+            "automation_id": "System.ItemNameDisplay",
+            "name": "名称",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              264,
+              409,
+              558,
+              433
+            ]
+          },
+          {
+            "automation_id": "System.DateModified",
+            "name": "修改日期",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              558,
+              409,
+              738,
+              433
+            ]
+          },
+          {
+            "automation_id": "System.ItemTypeText",
+            "name": "类型",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              738,
+              409,
+              888,
+              433
+            ]
+          },
+          {
+            "automation_id": "System.Size",
+            "name": "大小",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              888,
+              409,
+              988,
+              433
+            ]
+          },
+          {
+            "automation_id": "SaveDialogLabel",
+            "name": "文件名:",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              31,
+              440,
+              175,
+              468
+            ]
+          },
+          {
+            "automation_id": "FileNameControlHost",
+            "name": "文件名:",
+            "control_type": "ComboBox",
+            "enabled": true,
+            "rect": [
+              175,
+              440,
+              954,
+              468
+            ]
+          },
+          {
+            "automation_id": "1001",
+            "name": "文件名:",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              178,
+              443,
+              930,
+              465
+            ]
+          },
+          {
+            "automation_id": "DropDown",
+            "name": "打开",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              934,
+              441,
+              953,
+              467
+            ]
+          },
+          {
+            "automation_id": "SaveDialogLabel",
+            "name": "保存类型:",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              31,
+              471,
+              175,
+              499
+            ]
+          },
+          {
+            "automation_id": "FileTypeControlHost",
+            "name": "保存类型:",
+            "control_type": "ComboBox",
+            "enabled": true,
+            "rect": [
+              175,
+              471,
+              954,
+              499
+            ]
+          },
+          {
+            "automation_id": "DropDown",
+            "name": "打开",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              934,
+              472,
+              953,
+              498
+            ]
+          },
+          {
+            "automation_id": "SaveDialogPreviewMetadataInner",
+            "name": "保存字段",
+            "control_type": "Tree",
+            "enabled": true,
+            "rect": [
+              31,
+              507,
+              947,
+              546
+            ]
+          },
+          {
+            "automation_id": "1",
+            "name": "保存(S)",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              702,
+              575,
+              812,
+              608
+            ]
+          },
+          {
+            "automation_id": "2",
+            "name": "取消",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              827,
+              575,
+              937,
+              608
+            ]
+          },
+          {
+            "automation_id": "SearchEditBox",
+            "name": "搜索框",
+            "control_type": "Edit",
+            "enabled": true,
+            "rect": [
+              701,
+              98,
+              899,
+              118
+            ]
+          },
+          {
+            "automation_id": "SearchBoxSearchButton",
+            "name": "搜索",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              903,
+              85,
+              941,
+              131
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_home",
+            "name": "工作台",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              135,
+              225,
+              185
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_workspace",
+            "name": "工作空间",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              195,
+              225,
+              245
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_files",
+            "name": "文件",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              255,
+              225,
+              305
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_automation",
+            "name": "自动化",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              315,
+              225,
+              365
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_personal-skills",
+            "name": "资料与技能",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              375,
+              225,
+              425
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_all",
+            "name": "全部工具",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              435,
+              225,
+              485
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.nav_settings",
+            "name": "设置与状态",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              710,
+              225,
+              760
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.topSearchButton",
+            "name": "",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              546,
+              57,
+              933,
+              107
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.deviceSectionTabs",
+            "name": "",
+            "control_type": "Tab",
+            "enabled": true,
+            "rect": [
+              271,
+              135,
+              1108,
+              195
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.deviceSectionTabs.deviceMonitorTab",
+            "name": "实时监测与档案",
+            "control_type": "TabItem",
+            "enabled": true,
+            "rect": [
+              271,
+              135,
+              478,
+              195
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.deviceSectionTabs.deviceTrendsTab",
+            "name": "历史趋势",
+            "control_type": "TabItem",
+            "enabled": true,
+            "rect": [
+              481,
+              135,
+              688,
+              195
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.deviceSectionTabs.deviceHealthTab",
+            "name": "故障与健康记录",
+            "control_type": "TabItem",
+            "enabled": true,
+            "rect": [
+              691,
+              135,
+              898,
+              195
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.deviceSectionTabs.deviceSelfCheckTab",
+            "name": "本地自检与报告",
+            "control_type": "TabItem",
+            "enabled": true,
+            "rect": [
+              900,
+              135,
+              1107,
+              195
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.runLocalDeviceDiagnostics",
+            "name": "开始自检",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              271,
+              351,
+              383,
+              401
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.cancelLocalDeviceDiagnostics",
+            "name": "取消",
+            "control_type": "Button",
+            "enabled": false,
+            "rect": [
+              390,
+              351,
+              500,
+              401
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.previewDiagnosticPackage",
+            "name": "选择位置并创建诊断包…",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              271,
+              761,
+              514,
+              811
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.previewDeviceHealthReport",
+            "name": "生成报告预览",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              271,
+              1008,
+              421,
+              1058
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.deviceHealthReportStatus",
+            "name": "健康报告预览已生成；预览本身未创建文件。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              271,
+              1073,
+              1108,
+              1090
+            ]
+          },
+          {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.confirmDeviceHealthReport",
+            "name": "选择位置并生成离线报告…",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              271,
+              1280,
+              533,
+              1330
+            ]
+          }
+        ],
+        "interesting_err": null,
+        "shot": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\device\\02-selfcheck.png",
+          "bytes": 185899,
+          "sha256": "022da510652c92b069fa08ad58a1ef9442e33872f320eb9ac0aed00df762c45a",
+          "name": "02-selfcheck",
+          "group": "device",
+          "title": "设备",
+          "at": "2026-11-30 13:07:00",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        },
+        "blocked_confirm": {
+          "ok": false,
+          "suffix": "confirmDeviceHealthReport",
+          "found": true,
+          "invoked": false,
+          "method": "blocked_by_lab01_safety",
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.confirmDeviceHealthReport",
+            "name": "选择位置并生成离线报告…",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              271,
+              1280,
+              533,
+              1330
+            ]
+          }
+        }
+      },
+      {
+        "name": "health",
+        "stable_id": "health-records",
+        "open_catalog": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.nav_all",
+            "name": "全部工具",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              435,
+              225,
+              485
+            ]
+          },
+          "title": "全部工具",
+          "method": "uia_invoke",
+          "suffix": "nav_all"
+        },
+        "catalog_invoke": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_24.featureAction_health-records",
+            "name": "打开页面",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              956,
+              2582,
+              1066,
+              2632
+            ]
+          },
+          "title": "设备",
+          "method": "uia_invoke",
+          "suffix": "featureAction_health-records"
+        },
+        "title": "设备",
+        "tab": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.deviceSectionTabs.deviceHealthTab",
+            "name": "故障与健康记录",
+            "control_type": "TabItem",
+            "enabled": true,
+            "rect": [
+              691,
+              135,
+              898,
+              195
+            ]
+          },
+          "title": "设备",
+          "method": "real_mouse_sendinput",
+          "suffix": "deviceHealthTab",
+          "coords": [
+            794,
+            165
+          ]
+        },
+        "controls_before": {
+          "deviceHealthPanel": null,
+          "deviceHealthListCard": null,
+          "deviceHealthEmptyState": {
+            "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceHealthEmptyState",
+            "name": "暂无健康记录。候选规则事件与人工观察会分别标注；空列表不代表设备完全健康。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              1050,
+              1078,
+              1067
+            ]
+          },
+          "deviceHealthDetailCard": null,
+          "deviceObservationForm": null,
+          "deviceHealthModeNotice": {
+            "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceHealthModeNotice",
+            "name": "信息：查看记录为只读。只有点击保存时，才会把人工观察和笔记写入本次临时隔离数据库；不会确认问题、诊断、修复或启动程序。",
+            "control_type": "Group",
+            "enabled": true,
+            "rect": [
+              276,
+              283,
+              1103,
+              355
+            ]
+          },
+          "deviceHealthConfirmQuestionDialog": null,
+          "deviceStartButton": null,
+          "deviceTrendsPanel": null
+        },
+        "shot_panel": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\device\\03-health-panel.png",
+          "bytes": 120530,
+          "sha256": "b5f16876f87de9f27a3a4e71c3c4ef1d28753211ed31227a423334918596a4a9",
+          "name": "03-health-panel",
+          "group": "device",
+          "title": "设备",
+          "at": "2026-11-30 13:07:07",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        },
+        "existing_question_buttons": [],
+        "dialog_seen": false,
+        "controls_after": {
+          "deviceHealthPanel": null,
+          "deviceHealthListCard": null,
+          "deviceHealthEmptyState": {
+            "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceHealthEmptyState",
+            "name": "暂无健康记录。候选规则事件与人工观察会分别标注；空列表不代表设备完全健康。",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              301,
+              1050,
+              1078,
+              1067
+            ]
+          },
+          "deviceHealthDetailCard": null,
+          "deviceObservationForm": null,
+          "deviceHealthModeNotice": {
+            "automation_id": "QGuiApplication.appWindow.deviceHealthScrollView.deviceHealthModeNotice",
+            "name": "信息：查看记录为只读。只有点击保存时，才会把人工观察和笔记写入本次临时隔离数据库；不会确认问题、诊断、修复或启动程序。",
+            "control_type": "Group",
+            "enabled": true,
+            "rect": [
+              276,
+              283,
+              1103,
+              355
+            ]
+          },
+          "deviceHealthConfirmQuestionDialog": null,
+          "deviceStartButton": null,
+          "deviceTrendsPanel": null
+        },
+        "shot_dialog_missing": true,
+        "shot_after": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\device\\04-health-no-confirm-dialog.png",
+          "bytes": 120530,
+          "sha256": "b5f16876f87de9f27a3a4e71c3c4ef1d28753211ed31227a423334918596a4a9",
+          "name": "04-health-no-confirm-dialog",
+          "group": "device",
+          "title": "设备",
+          "at": "2026-11-30 13:07:08",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        }
+      }
+    ],
+    "item_notes": {
+      "page-10": {
+        "surface": "设备历史趋势面板",
+        "distinct_sha": true,
+        "unique_controls": [
+          "deviceHistoryStatusNotice",
+          "deviceTrendDataCounts"
+        ],
+        "claim": "未证实独立趋势表面",
+        "ok_view": false
+      },
+      "ui-14": {
+        "surface": "设备历史趋势面板",
+        "distinct_sha": true,
+        "unique_controls": [
+          "deviceHistoryStatusNotice",
+          "deviceTrendDataCounts"
+        ],
+        "claim": "未证实独立趋势表面",
+        "ok_view": false
+      },
+      "page-11": {
+        "surface": "本地自检与报告面板",
+        "distinct_sha": true,
+        "unique_controls": [
+          "runLocalDeviceDiagnostics",
+          "cancelLocalDeviceDiagnostics",
+          "localDeviceDiagnosticsState",
+          "localDeviceDiagnosticsStatus",
+          "previewDiagnosticPackage",
+          "previewDeviceHealthReport",
+          "confirmDeviceHealthReport"
+        ],
+        "claim": "打开/查看，并尝试只读自检/预览；未保存报告、未点确认保存",
+        "ok_view": true,
+        "ran_readonly_diagnostics": true,
+        "preview_package": true,
+        "preview_report": false
+      },
+      "ui-15": {
+        "surface": "本地自检与报告面板",
+        "distinct_sha": true,
+        "unique_controls": [
+          "runLocalDeviceDiagnostics",
+          "cancelLocalDeviceDiagnostics",
+          "localDeviceDiagnosticsState",
+          "localDeviceDiagnosticsStatus",
+          "previewDiagnosticPackage",
+          "previewDeviceHealthReport",
+          "confirmDeviceHealthReport"
+        ],
+        "claim": "打开/查看，并尝试只读自检/预览；未保存报告、未点确认保存",
+        "ok_view": true,
+        "ran_readonly_diagnostics": true,
+        "preview_package": true,
+        "preview_report": false
+      },
+      "page-12": {
+        "surface": "健康记录面板 / 健康问题确认",
+        "distinct_sha": true,
+        "unique_controls": [
+          "deviceHealthEmptyState",
+          "deviceHealthModeNotice"
+        ],
+        "claim": "未证实独立健康记录表面",
+        "ok_view": false,
+        "confirm_dialog_seen": false
+      },
+      "ui-17": {
+        "surface": "健康记录列表/空态/详情",
+        "ok_view": false,
+        "claim": "未证实",
+        "unique_controls": [
+          "deviceHealthEmptyState",
+          "deviceHealthModeNotice"
+        ]
+      },
+      "ui-16": {
+        "surface": "健康问题确认对话框",
+        "ok_view": false,
+        "claim": "授权范围内未出现确认对话框，保持 NOT_RUN",
+        "shot": null
+      }
+    },
+    "start": {
+      "rect": [
+        0,
+        0,
+        1143,
+        860
+      ],
+      "width": 1143,
+      "height": 860,
+      "ok": true,
+      "method": "static_screenshot",
+      "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\device\\00-session-start.png",
+      "bytes": 151212,
+      "sha256": "4401cc0a42cc30a1d3d33bbce269d2d4a4a73197a40b0e42ed0fef3240c60e1f",
+      "name": "00-session-start",
+      "group": "device",
+      "title": "工作台",
+      "at": "2026-11-30 13:06:30",
+      "window_rect": [
+        0,
+        0,
+        1143,
+        860
+      ]
+    },
+    "end": {
+      "rect": [
+        0,
+        0,
+        1143,
+        860
+      ],
+      "width": 1143,
+      "height": 860,
+      "ok": true,
+      "method": "static_screenshot",
+      "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\device\\99-session-end.png",
+      "bytes": 120530,
+      "sha256": "b5f16876f87de9f27a3a4e71c3c4ef1d28753211ed31227a423334918596a4a9",
+      "name": "99-session-end",
+      "group": "device",
+      "title": "设备",
+      "at": "2026-11-30 13:07:09",
+      "window_rect": [
+        0,
+        0,
+        1143,
+        860
+      ]
+    }
+  },
+  "close": {
+    "at": "2026-11-30 13:07:09",
+    "hwnd": 1771656,
+    "wm_close": true,
+    "timezone": "Asia/Shanghai (UTC+8)",
+    "child": {
+      "pid": 27108,
+      "handle": 1988,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "launcher": {
+      "pid": 5164,
+      "handle": 1988,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "temp_files": [],
+    "temp_released": true,
+    "logs": {
+      "stderr_errors": [
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:399: TypeError: Cannot read property 'cutoffUtc' of undefined",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d58b97c80) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d5b306690) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:130:25: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:93:25: Unable to assign [undefined] to bool",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:101:21: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:399: TypeError: Cannot read property 'cutoffUtc' of undefined",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d698c1b10) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d5b3b5ff0) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:130:25: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:93:25: Unable to assign [undefined] to bool",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:101:21: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d5b306690) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d58b999c0) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d664c9540) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d5b37a740) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d5b372570) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d694ef060) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d69cf5ee0) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d69cfbe60) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d69c44b80) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d69cf41b0) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:399: TypeError: Cannot read property 'cutoffUtc' of undefined",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d65fd3470) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d695585a0) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:130:25: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:93:25: Unable to assign [undefined] to bool",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:101:21: Unable to assign [undefined] to QString",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d5ac27f50) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d69f82c20) is not a function",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462: TypeError: Cannot read property 'resultCount' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451: TypeError: Cannot read property 'catalogNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452: TypeError: Cannot read property 'catalogNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443: TypeError: Cannot read property 'status' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419: TypeError: Cannot read property 'query' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:312: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:302: TypeError: Cannot read property 'healthReportPreview' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:303: TypeError: Cannot read property 'healthReportPreview' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:289: TypeError: Cannot read property 'healthReportPreview' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:278: TypeError: Cannot read property 'healthReportPreview' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:251: TypeError: Cannot read property 'healthReportPreview' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:237: TypeError: Cannot read property 'healthReportPreview' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:230: TypeError: Cannot read property 'healthReportStatus' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:224: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:225: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:209: TypeError: Cannot read property 'diagnosticPackageStatus' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:203: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:189: TypeError: Cannot read property 'diagnosticChecks' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:175: TypeError: Cannot read property 'diagnosticSummary' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:168: TypeError: Cannot read property 'status' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:159: TypeError: Cannot read property 'stateLabel' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:160: TypeError: Cannot read property 'state' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:154: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:147: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:148: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:137: TypeError: Cannot read property 'modeNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:138: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:86: TypeError: Cannot read property 'diagnosticPackagePreview' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Cannot read property 'diagnosticPackagePreview' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Cannot read property 'diagnosticPackagePreview' of null"
+      ],
+      "stdout_tail": "",
+      "stderr_tail": "ect QVariant(PySide::PyObjectWrapper, 0x20d5b37a740) is not a function\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d5b372570) is not a function\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d694ef060) is not a function\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d69cf5ee0) is not a function\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d69cfbe60) is not a function\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d69c44b80) is not a function\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d69cf41b0) is not a function\nqt.qpa.dialogs: QWindowsDialogHelperBase<class QPlatformFileDialogHelper>::cleanupThread Thread failed to finish.\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:399: TypeError: Cannot read property 'cutoffUtc' of undefined\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d65fd3470) is not a function\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d695585a0) is not a function\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceLivePanel.qml:130:25: Unable to assign [undefined] to QString\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:93:25: Unable to assign [undefined] to bool\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceTrendsPanel.qml:101:21: Unable to assign [undefined] to QString\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d5ac27f50) is not a function\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Property 'join' of object QVariant(PySide::PyObjectWrapper, 0x20d69f82c20) is not a function\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462: TypeError: Cannot read property 'resultCount' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451: TypeError: Cannot read property 'catalogNotice' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452: TypeError: Cannot read property 'catalogNotice' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443: TypeError: Cannot read property 'status' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419: TypeError: Cannot read property 'query' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362: TypeError: Cannot read property 'paletteOpen' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355: TypeError: Cannot read property 'paletteOpen' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:312: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:302: TypeError: Cannot read property 'healthReportPreview' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:303: TypeError: Cannot read property 'healthReportPreview' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:289: TypeError: Cannot read property 'healthReportPreview' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:278: TypeError: Cannot read property 'healthReportPreview' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:251: TypeError: Cannot read property 'healthReportPreview' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:237: TypeError: Cannot read property 'healthReportPreview' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:230: TypeError: Cannot read property 'healthReportStatus' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:224: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:225: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:209: TypeError: Cannot read property 'diagnosticPackageStatus' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:203: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:189: TypeError: Cannot read property 'diagnosticChecks' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:175: TypeError: Cannot read property 'diagnosticSummary' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:168: TypeError: Cannot read property 'status' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:159: TypeError: Cannot read property 'stateLabel' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:160: TypeError: Cannot read property 'state' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:154: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:147: TypeError: Cannot read property 'busy' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:148: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:137: TypeError: Cannot read property 'modeNotice' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:138: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:86: TypeError: Cannot read property 'diagnosticPackagePreview' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:79: TypeError: Cannot read property 'diagnosticPackagePreview' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/DeviceSelfCheckPanel.qml:73: TypeError: Cannot read property 'diagnosticPackagePreview' of null\n"
+    }
+  }
+}

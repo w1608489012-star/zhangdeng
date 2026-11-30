@@ -1,0 +1,306 @@
+{
+  "at": "2026-11-30 13:13:35",
+  "timezone": "Asia/Shanghai (UTC+8)",
+  "purpose": "VISIBLE-UAT02-LAB01 supplement (scroll / real click)",
+  "group": "app",
+  "lab_flag": "--dev-app-lab",
+  "argv": [
+    "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+    "-u",
+    "-B",
+    "v2\\app\\main.py",
+    "--dev-isolated-db",
+    "--dev-window-size",
+    "900x650",
+    "--dev-app-lab"
+  ],
+  "hwnd": 3737418,
+  "isolation": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\runtime-app-20261130T131329",
+  "window_rect": [
+    0,
+    0,
+    1143,
+    860
+  ],
+  "result": {
+    "group": "app",
+    "steps": [
+      {
+        "stable_id": "skills-apps-tasks-tasks",
+        "open_catalog": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.nav_all",
+            "name": "全部工具",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              28,
+              435,
+              225,
+              485
+            ]
+          },
+          "title": "全部工具",
+          "method": "uia_invoke",
+          "suffix": "nav_all"
+        },
+        "catalog_invoke": {
+          "ok": true,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.ScrollView_QMLTYPE_13.featureAction_skills-apps-tasks-tasks",
+            "name": "打开页面",
+            "control_type": "Button",
+            "enabled": true,
+            "rect": [
+              956,
+              3400,
+              1066,
+              3450
+            ]
+          },
+          "title": "应用与权限",
+          "method": "uia_invoke",
+          "suffix": "featureAction_skills-apps-tasks-tasks"
+        },
+        "title": "应用与权限",
+        "scroll": {
+          "ok": true,
+          "suffix": "appPermissionCheckState",
+          "rounds": 1,
+          "control": {
+            "automation_id": "QGuiApplication.appWindow.appCatalogScrollView.appPermissionCheckState",
+            "name": "未满足只读权限检查",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              298,
+              791,
+              410,
+              807
+            ]
+          },
+          "log": [
+            {
+              "method": "real_mouse_wheel",
+              "steps": 3,
+              "at": [
+                651,
+                470
+              ]
+            }
+          ]
+        },
+        "shot": {
+          "rect": [
+            0,
+            0,
+            1143,
+            860
+          ],
+          "width": 1143,
+          "height": 860,
+          "ok": true,
+          "method": "static_screenshot",
+          "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+          "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\app\\11-task-permission-scrolled.png",
+          "bytes": 111807,
+          "sha256": "03a693316ae2a96d02fe8ea64a33202373e77063a680c2dfe24b3350740b4a58",
+          "name": "11-task-permission-scrolled",
+          "group": "app",
+          "title": "应用与权限",
+          "at": "2026-11-30 13:13:43",
+          "window_rect": [
+            0,
+            0,
+            1143,
+            860
+          ]
+        },
+        "controls": {
+          "appCatalogHistoryCard": null,
+          "appLaunchHistoryCard": null,
+          "appExecutionHistoryCard": null,
+          "appLaunchHistoryList": null,
+          "appCatalogHistoryList": null,
+          "appPermissionCheckState": {
+            "automation_id": "QGuiApplication.appWindow.appCatalogScrollView.appPermissionCheckState",
+            "name": "未满足只读权限检查",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              298,
+              791,
+              410,
+              807
+            ]
+          },
+          "appGrantState": {
+            "automation_id": "QGuiApplication.appWindow.appCatalogScrollView.appGrantState",
+            "name": "尚无目标授权",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              298,
+              656,
+              373,
+              672
+            ]
+          },
+          "appRegistrationState": {
+            "automation_id": "QGuiApplication.appWindow.appCatalogScrollView.appRegistrationState",
+            "name": "未登记",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              298,
+              611,
+              335,
+              627
+            ]
+          },
+          "appGlobalSkillState": {
+            "automation_id": "QGuiApplication.appWindow.appCatalogScrollView.appGlobalSkillState",
+            "name": "全局启动技能已启用",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              298,
+              701,
+              410,
+              717
+            ]
+          },
+          "appExecutionState": {
+            "automation_id": "QGuiApplication.appWindow.appCatalogScrollView.appExecutionState",
+            "name": "本批应用启动锁定",
+            "control_type": "Text",
+            "enabled": true,
+            "rect": [
+              298,
+              836,
+              398,
+              852
+            ]
+          }
+        }
+      }
+    ],
+    "start": {
+      "rect": [
+        0,
+        0,
+        1143,
+        860
+      ],
+      "width": 1143,
+      "height": 860,
+      "ok": true,
+      "method": "static_screenshot",
+      "api": "PrintWindow(PW_RENDERFULLCONTENT)",
+      "path": "C:\\Users\\16084\\agent-tools\\batch05-visible-uat02-lab01\\evidence\\app\\10-supplement-start.png",
+      "bytes": 154163,
+      "sha256": "dca63633c08b43ba696a7e03183e51fe2c69b34d50dfb73d666763b80070602c",
+      "name": "10-supplement-start",
+      "group": "app",
+      "title": "工作台",
+      "at": "2026-11-30 13:13:35",
+      "window_rect": [
+        0,
+        0,
+        1143,
+        860
+      ]
+    },
+    "item_notes": {
+      "ui-23": {
+        "ok_view": false,
+        "unique_controls": [
+          "appPermissionCheckState",
+          "appGrantState",
+          "appRegistrationState",
+          "appGlobalSkillState",
+          "appExecutionState"
+        ],
+        "visible_in_shot": "11-task-permission-scrolled.png"
+      }
+    }
+  },
+  "close": {
+    "at": "2026-11-30 13:13:44",
+    "hwnd": 3737418,
+    "wm_close": true,
+    "timezone": "Asia/Shanghai (UTC+8)",
+    "child": {
+      "pid": 8288,
+      "handle": 1208,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "launcher": {
+      "pid": 15728,
+      "handle": 1208,
+      "wait": 0,
+      "exit_code": 0,
+      "exit_code_hex": "0x0"
+    },
+    "temp_files": [],
+    "temp_released": true,
+    "logs": {
+      "stderr_errors": [
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462: TypeError: Cannot read property 'resultCount' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451: TypeError: Cannot read property 'catalogNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452: TypeError: Cannot read property 'catalogNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443: TypeError: Cannot read property 'status' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419: TypeError: Cannot read property 'query' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355: TypeError: Cannot read property 'paletteOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:942: TypeError: Cannot read property 'confirmationVisible' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:925: TypeError: Cannot read property 'status' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:671: TypeError: Cannot read property 'history' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:672: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:650: TypeError: Cannot read property 'history' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:638: TypeError: Cannot read property 'historyTruncated' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:639: TypeError: Cannot read property 'historyNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:552: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:523: TypeError: Cannot read property 'previewOpen' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:516: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:510: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:502: TypeError: Cannot read property 'selected' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:504: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:488: TypeError: Cannot read property 'selected' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:489: TypeError: Cannot read property 'selected' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:480: TypeError: Cannot read property 'selected' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:472: TypeError: Cannot read property 'selected' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:463: TypeError: Cannot read property 'selected' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:464: TypeError: Cannot read property 'selected' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:456: TypeError: Cannot read property 'selected' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:447: TypeError: Cannot read property 'selected' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:448: TypeError: Cannot read property 'selected' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:439: TypeError: Cannot read property 'selected' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:426: TypeError: Cannot read property 'selected' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:409: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:410: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:355: TypeError: Cannot read property 'candidates' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:348: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:340: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:325: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:112: TypeError: Cannot read property 'modeNotice' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:88: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:90: TypeError: Cannot read property 'enabled' of null",
+        "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:83: TypeError: Cannot read property 'enabled' of null"
+      ],
+      "stdout_tail": "",
+      "stderr_tail": "file:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1376: TypeError: Cannot read property 'paletteOpen' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1565: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1481: TypeError: Cannot read property 'resultCount' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1486: TypeError: Cannot read property 'results' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1487: TypeError: Cannot read property 'selectedIndex' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1467: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1462: TypeError: Cannot read property 'resultCount' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1451: TypeError: Cannot read property 'catalogNotice' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1452: TypeError: Cannot read property 'catalogNotice' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1443: TypeError: Cannot read property 'status' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1418: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1419: TypeError: Cannot read property 'query' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1420: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1362: TypeError: Cannot read property 'paletteOpen' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/App.qml:1355: TypeError: Cannot read property 'paletteOpen' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:942: TypeError: Cannot read property 'confirmationVisible' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:925: TypeError: Cannot read property 'status' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:671: TypeError: Cannot read property 'history' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:672: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:650: TypeError: Cannot read property 'history' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:638: TypeError: Cannot read property 'historyTruncated' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:639: TypeError: Cannot read property 'historyNotice' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:552: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:523: TypeError: Cannot read property 'previewOpen' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:516: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:510: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:502: TypeError: Cannot read property 'selected' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:504: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:488: TypeError: Cannot read property 'selected' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:489: TypeError: Cannot read property 'selected' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:480: TypeError: Cannot read property 'selected' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:472: TypeError: Cannot read property 'selected' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:463: TypeError: Cannot read property 'selected' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:464: TypeError: Cannot read property 'selected' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:456: TypeError: Cannot read property 'selected' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:447: TypeError: Cannot read property 'selected' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:448: TypeError: Cannot read property 'selected' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:439: TypeError: Cannot read property 'selected' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:426: TypeError: Cannot read property 'selected' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:409: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:410: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:355: TypeError: Cannot read property 'candidates' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:348: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:340: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:325: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:112: TypeError: Cannot read property 'modeNotice' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:88: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:90: TypeError: Cannot read property 'enabled' of null\nfile:///D:/codex/zhangdeng-final-batch03/v2/app/qml/pages/AppsPage.qml:83: TypeError: Cannot read property 'enabled' of null\n"
+    }
+  }
+}
