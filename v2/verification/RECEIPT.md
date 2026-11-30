@@ -13,15 +13,17 @@
 
 ## 本地 Git 身份（不推送）
 
-- Commit：`PENDING`
-- Tree：`PENDING`
-- Parent：`PENDING`
-- Subject：`PENDING`
+本 RECEIPT 在归档提交之后回填身份。若另有仅含本文件的 docs 提交，以 `git log -1` 的 HEAD 为准，其 parent 指向下面的归档提交。
+
+- 归档 Commit：`ab409049404b57b50f55dad468a3c3784cf4d064`
+- 归档 Tree：`d00f0c164de98e3712e8ae912a0a555cec5feda3`
+- 归档 Parent：`8a8129bd6faf378ebe2cebda0ebe6fbf94a75ece`
+- 归档 Subject：`docs: archive VISIBLE-UAT02 resume official isolated results (FINAL-BATCH05)`
 
 ## 会话关闭
 
-- 会话 1：HWND 264140，child/launcher 退出码 0 / 0，TEMP 已释放，11:42:54
-- 会话 2：HWND 1312720，child/launcher 退出码 0 / 0，TEMP 已释放，11:49:51
+- 会话 1：HWND 264140，child/launcher 退出码 0 / 0，TEMP 已释放，2026-11-30 11:42:54 Asia/Shanghai (UTC+8)
+- 会话 2：HWND 1312720，child/launcher 退出码 0 / 0，TEMP 已释放，2026-11-30 11:49:51 Asia/Shanghai (UTC+8)
 
 ## 声明
 
