@@ -12,6 +12,8 @@ from domain.workspace_core import (
     WorkspaceCoreSaveError,
     WorkspaceEditor,
     WorkspaceRepository,
+    WorkspaceSnapshot,
+    WorkspaceTargetView,
 )
 
 
@@ -38,6 +40,7 @@ class WorkspaceCoreBridge(QObject):
         self._navigation_guard_shell = None
         self._navigation_guard_remove = None
         self._navigation_discard_authorized = False
+        self._close_discard_snapshot = None
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
@@ -245,6 +248,113 @@ class WorkspaceCoreBridge(QObject):
     @Slot()
     def clearNavigationDiscardAuthorization(self) -> None:
         self._navigation_discard_authorized = False
+
+    def _current_draft_identity(self):
+        editor = self.editor
+        if editor is None or editor.saved is None:
+            return None
+        return (
+            str(editor.saved.workspace_id), int(editor.saved.version),
+            str(editor.draft_name), str(editor.draft_description),
+            tuple((item.target_type, int(item.target_id), item.display_name,
+                   bool(item.enabled), item.state) for item in editor.selected_draft_items),
+        )
+
+    @Slot(result=bool)
+    def authorizeCloseDiscard(self) -> bool:
+        """Record one explicit close-time discard choice without mutating the draft."""
+        editor = self.editor
+        if (editor is None or not editor.dirty or editor.stale
+                or self._management_unresolved):
+            self._close_discard_snapshot = None
+            self.changed.emit()
+            return False
+        self._close_discard_snapshot = self._current_draft_identity()
+        self.changed.emit()
+        return self._close_discard_snapshot is not None
+
+    @Slot()
+    def clearCloseDiscardAuthorization(self) -> None:
+        self._close_discard_snapshot = None
+
+    @Slot(result=bool)
+    def prepareClose(self) -> bool:
+        """Final lifecycle gate: dirty state needs an unchanged explicit decision."""
+        editor = self.editor
+        if editor is None:
+            self._close_discard_snapshot = None
+            return True
+        if editor.stale or self._management_unresolved:
+            return False
+        if not editor.dirty:
+            self._close_discard_snapshot = None
+            return True
+        return self._close_discard_snapshot is not None and (
+            self._close_discard_snapshot == self._current_draft_identity()
+        )
+
+    @Slot(result="QVariantMap")
+    def captureDraftSnapshot(self) -> dict[str, object]:
+        editor = self.editor
+        if editor is None or editor.saved is None or not editor.dirty:
+            return {"valid": False}
+        saved = editor.saved
+        return {
+            "valid": True,
+            "workspace_id": saved.workspace_id,
+            "saved_name": saved.name,
+            "saved_description": saved.description,
+            "version": saved.version,
+            "enabled": saved.enabled,
+            "saved_items": [item.to_dict() for item in saved.items],
+            "draft_name": editor.draft_name,
+            "draft_description": editor.draft_description,
+            "draft_items": [item.to_dict() for item in editor.selected_draft_items],
+        }
+
+    @Slot("QVariantMap", result=bool)
+    def restoreDraftSnapshot(self, snapshot: dict[str, object]) -> bool:
+        """Restore an explicitly discarded draft if its prepared route cannot commit."""
+        editor = self.editor
+        if editor is None or not isinstance(snapshot, dict) or not snapshot.get("valid"):
+            return False
+        try:
+            workspace_id = str(snapshot["workspace_id"])
+            version = int(snapshot["version"])
+            saved_items = tuple(WorkspaceTargetView(
+                str(item["target_type"]), int(item["target_id"]),
+                str(item["display_name"]), bool(item["enabled"]), str(item["state"]),
+            ) for item in snapshot["saved_items"])
+            draft_items = tuple(WorkspaceTargetView(
+                str(item["target_type"]), int(item["target_id"]),
+                str(item["display_name"]), bool(item["enabled"]), str(item["state"]),
+            ) for item in snapshot["draft_items"])
+            original = WorkspaceSnapshot(
+                workspace_id, str(snapshot["saved_name"]),
+                str(snapshot["saved_description"]), version,
+                bool(snapshot["enabled"]), saved_items,
+            )
+        except (KeyError, TypeError, ValueError):
+            return False
+
+        current = editor.saved
+        if current is not None and current.workspace_id != workspace_id:
+            return False
+        editor.saved = original if current is None else current
+        editor.selected_workspace_id = workspace_id
+        editor.draft_name = str(snapshot["draft_name"])
+        editor.draft_description = str(snapshot["draft_description"])
+        editor.draft_items = draft_items
+        editor.stale = editor.saved != original
+        editor.status = (
+            "导航未能提交；原工作空间草稿已恢复，但数据库版本变化，保存前需重新核验。"
+            if editor.stale else "导航未能提交；原工作空间草稿已恢复。"
+        )
+        if not any(row.workspace_id == workspace_id for row in editor.workspaces):
+            editor.workspaces = editor.workspaces + (original,)
+        self._close_discard_snapshot = None
+        self.changed.emit()
+        return True
 
     @Slot(str)
     def editName(self, value: str) -> None:

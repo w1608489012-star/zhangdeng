@@ -15,7 +15,29 @@ Item {
         ? workspaceExecution
         : ({ enabled: false, state: "disabled", status: "当前模式没有工作空间启动能力。",
              canPrepare: false, canRequestConfirmation: false, canRecheck: false,
-             processActive: false, processId: 0, itemResults: [], resultSummary: "", closePrompt: "" })
+             processActive: false, processId: 0, itemResults: [], resultSummary: "", closePrompt: "",
+             canCancelRemaining: false, cancellationRequested: false,
+             preparePreview: function() { return false },
+             issueConfirmation: function() { return "" },
+             cancelConfirmation: function(_token) { return false },
+             recheck: function() { return false },
+             cancelRemaining: function() { return false },
+             confirmAndStart: function(_token) { return false } })
+    property var userApplicationBridge:
+        (typeof workspaceUserApplication !== "undefined" && workspaceUserApplication !== null)
+        ? workspaceUserApplication
+        : ({ enabled: false, status: "应用登记服务未连接；不会读取应用或登记目标。",
+             selectedName: "", selectedTargetId: 0, registeredTargets: [], registered: false,
+             authorized: false, unresolved: false, canRegister: false, canAddToWorkspace: false,
+             canAuthorize: false, canAuthorizeStandalone: false, canRevoke: false,
+             selectExecutable: function(_path) { return false },
+             selectRegisteredTarget: function(_id) { return false },
+             registerSelected: function() { return false },
+             addSelectedTargetToWorkspace: function() { return false },
+             authorizeSelectedTarget: function() { return false },
+             authorizeSelectedTargetStandalone: function() { return false },
+             revokeSelectedTarget: function() { return false },
+             recheck: function() { return false } })
     property var windowLab: (typeof windowSwitchLab !== "undefined" && windowSwitchLab !== null)
         ? windowSwitchLab : ({ liveMode: false, workspaceRows: [], status: "", refreshWorkspaceRuntime: function() {} })
     property var associationBridge: (typeof workspaceAssociations !== "undefined" && workspaceAssociations !== null)
@@ -911,7 +933,7 @@ Item {
 
                     SectionCard {
                         objectName: "userSelectedApplicationCard"
-                        visible: workspaceUserApplication.enabled && workspaceCore.userApplicationLabEnabled
+                        visible: root.userApplicationBridge.enabled && workspaceCore.userApplicationLabEnabled
                         Layout.fillWidth: true
                         title: "登记本机应用"
                         subtitle: "逐个选择并登记 .exe；支持多个目标，但不扫描、不接受命令参数。"
@@ -926,8 +948,8 @@ Item {
                         Label {
                             objectName: "userSelectedApplicationName"
                             Layout.fillWidth: true
-                            text: workspaceUserApplication.selectedName.length > 0
-                                ? "当前选择：" + workspaceUserApplication.selectedName
+                            text: root.userApplicationBridge.selectedName.length > 0
+                                ? "当前选择：" + root.userApplicationBridge.selectedName
                                 : "尚未选择应用。"
                             color: Theme.Palette.textBody
                             wrapMode: Text.Wrap
@@ -936,20 +958,20 @@ Item {
                         StatusNotice {
                             objectName: "userSelectedApplicationStatus"
                             Layout.fillWidth: true
-                            warning: workspaceUserApplication.unresolved
-                            text: workspaceUserApplication.status
+                            warning: root.userApplicationBridge.unresolved
+                            text: root.userApplicationBridge.status
                         }
 
                         Repeater {
                             objectName: "registeredWorkspaceApplications"
-                            model: workspaceUserApplication.registeredTargets
+                            model: root.userApplicationBridge.registeredTargets
                             delegate: Rectangle {
                                 required property var modelData
                                 Layout.fillWidth: true
                                 implicitHeight: registeredApplicationFacts.implicitHeight + 16
                                 radius: 8
                                 color: Theme.Palette.surfaceSoft
-                                border.color: modelData.target_id === workspaceUserApplication.selectedTargetId
+                                border.color: modelData.target_id === root.userApplicationBridge.selectedTargetId
                                     ? Theme.Palette.borderAccent : Theme.Palette.borderSubtle
                                 RowLayout {
                                     anchors.fill: parent
@@ -968,11 +990,11 @@ Item {
                                     }
                                     ZDButton {
                                         objectName: "selectRegisteredWorkspaceApplication_" + modelData.target_id
-                                        text: modelData.target_id === workspaceUserApplication.selectedTargetId
+                                        text: modelData.target_id === root.userApplicationBridge.selectedTargetId
                                             ? "当前目标" : "选择"
-                                        enabled: modelData.target_id !== workspaceUserApplication.selectedTargetId
-                                            && !workspaceUserApplication.unresolved
-                                        onClicked: workspaceUserApplication.selectRegisteredTarget(modelData.target_id)
+                                        enabled: modelData.target_id !== root.userApplicationBridge.selectedTargetId
+                                            && !root.userApplicationBridge.unresolved
+                                        onClicked: root.userApplicationBridge.selectRegisteredTarget(modelData.target_id)
                                     }
                                 }
                             }
@@ -984,49 +1006,49 @@ Item {
                             ZDButton {
                                 objectName: "chooseUserApplicationExecutable"
                                 text: "选择 .exe 文件"
-                                enabled: !workspaceUserApplication.unresolved
+                                enabled: !root.userApplicationBridge.unresolved
                                 onClicked: userApplicationFileDialog.open()
                             }
                             ZDButton {
                                 objectName: "registerUserApplication"
                                 text: "登记所选应用"
-                                enabled: workspaceUserApplication.canRegister
+                                enabled: root.userApplicationBridge.canRegister
                                 onClicked: registerUserApplicationDialog.open()
                             }
                             ZDButton {
                                 objectName: "addUserApplicationToWorkspace"
                                 text: "加入工作空间草稿"
-                                visible: workspaceUserApplication.registered
-                                enabled: workspaceUserApplication.canAddToWorkspace
-                                onClicked: workspaceUserApplication.addSelectedTargetToWorkspace()
+                                visible: root.userApplicationBridge.registered
+                                enabled: root.userApplicationBridge.canAddToWorkspace
+                                onClicked: root.userApplicationBridge.addSelectedTargetToWorkspace()
                             }
                             ZDButton {
                                 objectName: "authorizeUserApplication"
                                 text: "单独授权此目标"
-                                visible: workspaceUserApplication.registered
-                                    && !workspaceUserApplication.authorized
-                                enabled: workspaceUserApplication.canAuthorize
+                                visible: root.userApplicationBridge.registered
+                                    && !root.userApplicationBridge.authorized
+                                enabled: root.userApplicationBridge.canAuthorize
                                 onClicked: authorizeUserApplicationDialog.open()
                             }
                             ZDButton {
                                 objectName: "revokeUserApplication"
                                 text: "撤销目标授权"
-                                visible: workspaceUserApplication.authorized
-                                enabled: workspaceUserApplication.canRevoke
+                                visible: root.userApplicationBridge.authorized
+                                enabled: root.userApplicationBridge.canRevoke
                                 onClicked: revokeUserApplicationDialog.open()
                             }
                             ZDButton {
                                 objectName: "recheckUserApplication"
                                 text: "只读核验登记结果"
-                                visible: workspaceUserApplication.unresolved
-                                onClicked: workspaceUserApplication.recheck()
+                                visible: root.userApplicationBridge.unresolved
+                                onClicked: root.userApplicationBridge.recheck()
                             }
                         }
 
                         Label {
                             objectName: "userApplicationSaveInstruction"
-                            visible: workspaceUserApplication.registered
-                                && !workspaceUserApplication.authorized
+                            visible: root.userApplicationBridge.registered
+                                && !root.userApplicationBridge.authorized
                             Layout.fillWidth: true
                             text: "加入草稿后请先用工作空间的“保存”按钮。保存完成后才可单独授权；授权不会自动启动应用。"
                             color: Theme.Palette.textSubtle
@@ -1554,7 +1576,7 @@ Item {
         nameFilters: ["Windows 应用程序 (*.exe)"]
         onAccepted: {
             if (selectedFile && selectedFile.toLocalFile().length > 0)
-                workspaceUserApplication.selectExecutable(selectedFile.toLocalFile())
+                root.userApplicationBridge.selectExecutable(selectedFile.toLocalFile())
         }
     }
 
@@ -1581,7 +1603,7 @@ Item {
                 text: "确认登记"
                 highlighted: true
                 onClicked: {
-                    workspaceUserApplication.registerSelected()
+                    root.userApplicationBridge.registerSelected()
                     registerUserApplicationDialog.close()
                 }
             }
@@ -1611,7 +1633,7 @@ Item {
                 text: "确认目标授权"
                 highlighted: true
                 onClicked: {
-                    workspaceUserApplication.authorizeSelectedTarget()
+                    root.userApplicationBridge.authorizeSelectedTarget()
                     authorizeUserApplicationDialog.close()
                 }
             }
@@ -1640,7 +1662,7 @@ Item {
                 objectName: "confirmRevokeUserApplication"
                 text: "确认撤权"
                 onClicked: {
-                    workspaceUserApplication.revokeSelectedTarget()
+                    root.userApplicationBridge.revokeSelectedTarget()
                     revokeUserApplicationDialog.close()
                 }
             }

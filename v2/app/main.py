@@ -855,6 +855,8 @@ def main() -> int:
     qml_path = Path(__file__).resolve().parent / "qml" / "App.qml"
     lifecycle = SessionLifecycleCoordinator()
     for name, check in (
+        ("workspace-core", workspace_core.prepareClose),
+        ("file-search", file_search.prepareClose),
         ("clipboard", clipboard_reader.prepareClose),
         ("skill-catalog", skill_catalog.prepareClose),
         ("workspace-execution", workspace_execution.prepareClose),
@@ -925,6 +927,10 @@ def main() -> int:
         if not roots:
             return
         root = roots[0]
+        restore = getattr(root, "restoreAfterShutdownFailure", None)
+        if callable(restore):
+            restore(str(message))
+            return
         root.setProperty("shutdownStatus", str(message))
         root.show()
 

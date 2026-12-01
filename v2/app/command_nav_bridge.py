@@ -169,13 +169,22 @@ class CommandNavigationBridge(QObject):
             self.changed.emit()
             return
         selected = self.navigator.selected_result
-        if (
-            selected is not None and selected.is_workspace and self.shell is not None
-            and not self.shell.prepare_navigation("workspace")
-        ):
-            self._blocked_navigation_action = "select"
-            self.changed.emit()
-            return
+        if selected is not None and selected.is_workspace and self.shell is not None:
+            same_page_dirty_retarget = (
+                self.shell.currentPage == "workspace"
+                and self.workspace_core is not None
+                and self.workspace_core.dirty
+                and str(selected.workspace_id) != str(self.workspace_core.selectedId)
+            )
+            prepared = (
+                self.shell.prepare_retarget_navigation("workspace")
+                if same_page_dirty_retarget
+                else self.shell.prepare_navigation("workspace")
+            )
+            if not prepared:
+                self._blocked_navigation_action = "select"
+                self.changed.emit()
+                return
         if selected is not None and getattr(selected, "target_type", None) == "ui_feature":
             route = str(getattr(selected, "feature_route", "") or "")
             section = str(getattr(selected, "feature_section", "") or "")

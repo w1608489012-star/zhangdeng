@@ -553,6 +553,18 @@ class ShellBridge(QObject):
         return True
 
     @Slot(str, result=bool)
+    def prepare_retarget_navigation(self, route: str) -> bool:
+        """Run page guards before changing the selected object on the same route."""
+        if route not in ROUTES or route != self._current_page:
+            return False
+        if not self._allow_navigation(route):
+            self._prepared_navigation = None
+            self.navigationBlocked.emit(self._current_page, route)
+            return False
+        self._prepared_navigation = (self._current_page, route, self._navigation_guard_revision)
+        return True
+
+    @Slot(str, result=bool)
     def navigate_prepared(self, route: str) -> bool:
         """Commit one immediately prechecked navigation without re-running guards."""
         prepared = self._prepared_navigation

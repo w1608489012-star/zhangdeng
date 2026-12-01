@@ -161,6 +161,17 @@ class FileSearchBridge(QObject):
     def busy(self) -> bool:
         return bool(self.adapter and self.adapter.busy)
 
+    @Slot(result=bool)
+    def prepareClose(self) -> bool:
+        """Do not tear down the store while a search or directory change is unresolved."""
+        if self.adapter is None:
+            return True
+        return not bool(
+            self.adapter.busy
+            or self.adapter.has_unresolved_directory_operation
+            or self.adapter.has_unresolved_pending_task
+        )
+
     @Property(bool, notify=changed)
     def canNextPage(self) -> bool:
         return bool(self.adapter and self.adapter.can_next_page)

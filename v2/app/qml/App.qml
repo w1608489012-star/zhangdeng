@@ -57,7 +57,11 @@ ApplicationWindow {
         (typeof workspaceCore !== "undefined" && workspaceCore !== null) ? workspaceCore : ({
             enabled: false, dirty: false, stale: false, managementUnresolved: false,
             refreshWorkspaces: function() { return false }, selectWorkspace: function() { return false },
-            discardAndReload: function() { return false }, status: "工作空间服务未连接。"
+            discardAndReload: function() { return false }, prepareClose: function() { return true },
+            authorizeCloseDiscard: function() { return false }, clearCloseDiscardAuthorization: function() {},
+            captureDraftSnapshot: function() { return ({valid: false}) },
+            restoreDraftSnapshot: function() { return false },
+            clearNavigationDiscardAuthorization: function() {}, status: "工作空间服务未连接。"
         })
     readonly property var workflowCenterState:
         (typeof workflowCenter !== "undefined" && workflowCenter !== null) ? workflowCenter : ({
@@ -155,6 +159,12 @@ ApplicationWindow {
         return shell.navigate(route)
     }
 
+    function hasDeferredNavigation(route) {
+        return pendingKnowledgeRoute === route || pendingWorkspaceRoute === route
+            || pendingWorkflowRoute === route || pendingAutomationRoute === route
+            || pendingCoordinationRoute === route
+    }
+
     function handleWorkspaceNavigationBlocked(fromRoute, targetRoute) {
         if (fromRoute !== "workspace" || !workspaceCoreState.enabled || !workspaceCoreState.dirty)
             return
@@ -177,6 +187,8 @@ ApplicationWindow {
         pendingWorkspaceQuickCommandTarget = null
         workspaceDraftDiscardAfterCloseAuthorized = false
         workspaceCoreState.clearNavigationDiscardAuthorization()
+        if (workspaceCoreState.clearCloseDiscardAuthorization)
+            workspaceCoreState.clearCloseDiscardAuthorization()
         workspaceDraftDecisionStatus = ""
         if (commandNavigationBridge && commandNavigationBridge.clearBlockedNavigation)
             commandNavigationBridge.clearBlockedNavigation()
@@ -193,11 +205,14 @@ ApplicationWindow {
         const quickTarget = pendingWorkspaceQuickCommandTarget
 
         // Closing must first pass every existing task, UNKNOWN and resource
-        // guard in onClosing. Only that final close path discards the draft.
+        // guard in onClosing. The user decision is recorded, but the draft is
+        // retained until the session's final lifecycle checks succeed.
         if (shouldClose) {
-            pendingWorkspaceRoute = ""
-            pendingWorkspaceClose = false
-            pendingWorkspaceQuickCommandTarget = null
+            if (!workspaceCoreState.authorizeCloseDiscard
+                    || !workspaceCoreState.authorizeCloseDiscard()) {
+                workspaceDraftDecisionStatus = "工作空间关闭状态未能核验；草稿仍保留。"
+                return false
+            }
             workspaceDraftDecisionStatus = ""
             workspaceDraftDiscardAfterCloseAuthorized = true
             workspaceDraftNavigation.close()
@@ -221,13 +236,28 @@ ApplicationWindow {
                 return false
             }
         } else {
-            if (!targetRoute || !workspaceCoreState.authorizeNavigationDiscard()
-                    || !shell.prepare_navigation(targetRoute)) {
+            const commandWorkspaceRetarget = Boolean(
+                sourceRoute === "workspace" && targetRoute === "workspace"
+                && commandNavigationBridge
+                && commandNavigationBridge.blockedNavigationAction === "select"
+            )
+            if (!targetRoute || !workspaceCoreState.authorizeNavigationDiscard()) {
+                workspaceCoreState.clearNavigationDiscardAuthorization()
+                workspaceDraftDecisionStatus = "其他离页安全检查尚未通过；草稿仍保留。"
+                return false
+            }
+            const prepared = commandWorkspaceRetarget
+                ? shell.prepare_retarget_navigation(targetRoute)
+                : shell.prepare_navigation(targetRoute)
+            if (!prepared) {
                 workspaceCoreState.clearNavigationDiscardAuthorization()
                 workspaceDraftDecisionStatus = "其他离页安全检查尚未通过；草稿仍保留。"
                 return false
             }
         }
+
+        const draftSnapshot = workspaceCoreState.captureDraftSnapshot
+            ? workspaceCoreState.captureDraftSnapshot() : null
 
         try {
             workspaceCoreState.discardAndReload()
@@ -247,33 +277,46 @@ ApplicationWindow {
             return false
         }
 
+        let navigationCommitted = true
+        if (quickTarget && samePageRetarget) {
+            if (commandNavigationBridge && commandNavigationBridge.blockedNavigationAction.length > 0) {
+                commandNavigationBridge.resumeBlockedNavigation()
+                navigationCommitted = workspaceCoreState.selectedId === String(quickTarget.targetId)
+            } else {
+                Qt.callLater(function() {
+                    window.openQuickCommandTarget(
+                        quickTarget.route, quickTarget.targetId, quickTarget.targetType, quickTarget.label)
+                })
+            }
+        } else if (commandNavigationBridge && commandNavigationBridge.blockedNavigationAction.length > 0) {
+            commandNavigationBridge.resumeBlockedNavigation()
+            navigationCommitted = shell.currentPage === targetRoute
+        } else if (targetRoute.length > 0) {
+            navigationCommitted = shell.navigate_prepared(targetRoute)
+            if (navigationCommitted && commandNavigationBridge && commandNavigationBridge.paletteOpen)
+                commandNavigationBridge.closePalette()
+        }
+        if (!navigationCommitted) {
+            if (workspaceCoreState.restoreDraftSnapshot)
+                workspaceCoreState.restoreDraftSnapshot(draftSnapshot || ({valid: false}))
+            workspaceCoreState.clearNavigationDiscardAuthorization()
+            workspaceDraftDecisionStatus = "页面导航未能提交；工作空间草稿已恢复并保留。请重新选择入口。"
+            workspaceDraftNavigation.open()
+            return false
+        }
         pendingWorkspaceRoute = ""
         pendingWorkspaceClose = false
         pendingWorkspaceQuickCommandTarget = null
         workspaceDraftDecisionStatus = ""
         workspaceDraftNavigation.close()
-        if (quickTarget && samePageRetarget) {
-            Qt.callLater(function() {
-                window.openQuickCommandTarget(
-                    quickTarget.route, quickTarget.targetId, quickTarget.targetType, quickTarget.label)
-            })
-        } else if (commandNavigationBridge && commandNavigationBridge.blockedNavigationAction.length > 0) {
-            if (commandNavigationBridge.paletteOpen)
-                commandNavigationBridge.closePalette()
-            Qt.callLater(function() { commandNavigationBridge.resumeBlockedNavigation() })
-        } else if (targetRoute.length > 0) {
-            if (commandNavigationBridge && commandNavigationBridge.paletteOpen)
-                commandNavigationBridge.closePalette()
-            if (!shell.navigate_prepared(targetRoute)) {
-                workspaceDraftDecisionStatus = "草稿已按确认放弃，但页面导航未能提交；请重新选择入口。"
-            } else if (quickTarget) {
-                Qt.callLater(window.finishPendingCoordinationTarget)
-            }
-        }
+        if (quickTarget && !samePageRetarget)
+            Qt.callLater(window.finishPendingCoordinationTarget)
         return true
     }
 
     function cancelWorkspaceDraftCloseApproval() {
+        if (workspaceCoreState.clearCloseDiscardAuthorization)
+            workspaceCoreState.clearCloseDiscardAuthorization()
         if (!workspaceDraftDiscardAfterCloseAuthorized)
             return
         workspaceDraftDiscardAfterCloseAuthorized = false
@@ -285,6 +328,25 @@ ApplicationWindow {
     function rejectCloseForExistingGuard(closeEvent) {
         closeEvent.accepted = false
         cancelWorkspaceDraftCloseApproval()
+    }
+
+    function restoreAfterShutdownFailure(message) {
+        closingAfterGuards = false
+        closeAuthorizedByLab = false
+        workspaceDraftDiscardAfterCloseAuthorized = false
+        if (workspaceCoreState.clearCloseDiscardAuthorization)
+            workspaceCoreState.clearCloseDiscardAuthorization()
+        if (workspaceCoreState.clearNavigationDiscardAuthorization)
+            workspaceCoreState.clearNavigationDiscardAuthorization()
+        shutdownStatus = String(message || "关闭检查未完成；未决状态与草稿仍保留。")
+        window.show()
+        if (workspaceCoreState.enabled && workspaceCoreState.dirty) {
+            pendingWorkspaceClose = true
+            pendingWorkspaceRoute = ""
+            pendingWorkspaceQuickCommandTarget = null
+            workspaceDraftDecisionStatus = "关闭失败；草稿仍保留。请重新核验后再决定。"
+            workspaceDraftNavigation.open()
+        }
     }
 
     function handleCoordinationNavigationBlocked(fromRoute, targetRoute) {
@@ -369,7 +431,7 @@ ApplicationWindow {
         }
         const previous = shell.currentPage
         if (!requestNavigate(route)) {
-            if (pendingWorkspaceRoute.length === 0)
+            if (!hasDeferredNavigation(route))
                 pendingCoordinationTarget = null
             return false
         }
@@ -434,8 +496,6 @@ ApplicationWindow {
         if (pendingFavoriteToken.length === 0 || shell.currentPage !== pendingFavoriteRoute)
             return false
         const token = pendingFavoriteToken
-        pendingFavoriteToken = ""
-        pendingFavoriteRoute = ""
         const item = (typeof favoritesStore !== "undefined" && favoritesStore)
             ? favoritesStore.resolveToken(token) : null
         if (!item || !item.available) {
@@ -443,8 +503,10 @@ ApplicationWindow {
                 favoritesStore.refreshTargets()
             return false
         }
-        if (item.kind !== "route")
-            return Boolean(favoritesStore.selectTarget(token))
+        if (item.kind !== "route" && !favoritesStore.selectTarget(token))
+            return false
+        pendingFavoriteToken = ""
+        pendingFavoriteRoute = ""
         return true
     }
 
@@ -458,7 +520,7 @@ ApplicationWindow {
         pendingFavoriteToken = token
         const before = shell.currentPage
         if (!requestNavigate(route)) {
-            if (pendingKnowledgeRoute !== route) {
+            if (!hasDeferredNavigation(route)) {
                 pendingFavoriteRoute = ""
                 pendingFavoriteToken = ""
             }
@@ -479,7 +541,7 @@ ApplicationWindow {
         if (!requestNavigate(route)) {
             // A dirty private note opens a confirmation dialog and keeps the
             // requested destination for its explicit follow-up navigation.
-            if (pendingKnowledgeRoute !== route) {
+            if (!hasDeferredNavigation(route)) {
                 pendingPageSectionRoute = ""
                 pendingPageSection = ""
             }
@@ -496,7 +558,7 @@ ApplicationWindow {
         pendingPageSectionRoute = "settings"
         pendingPageSection = category
         if (!requestNavigate("settings")) {
-            if (pendingKnowledgeRoute !== "settings") {
+            if (!hasDeferredNavigation("settings")) {
                 pendingPageSectionRoute = ""
                 pendingPageSection = ""
             }
@@ -518,12 +580,18 @@ ApplicationWindow {
 
     function prepareAllLabClose() {
         let allowed = true
+        if (workspaceCoreState && workspaceCoreState.prepareClose)
+            allowed = workspaceCoreState.prepareClose() && allowed
+        if (typeof fileSearch !== "undefined" && fileSearch && fileSearch.prepareClose)
+            allowed = fileSearch.prepareClose() && allowed
         if (workspaceExecutionBridge && workspaceExecutionBridge.enabled)
             allowed = workspaceExecutionBridge.prepareClose() && allowed
         if (executionLabBridge && executionLabBridge.enabled)
             allowed = executionLabBridge.prepareClose() && allowed
         if (launchPreviewBridge && launchPreviewBridge.enabled)
             allowed = launchPreviewBridge.prepareClose() && allowed
+        if (applicationDirectLaunchBridge && applicationDirectLaunchBridge.prepareClose)
+            allowed = applicationDirectLaunchBridge.prepareClose() && allowed
         if (windowSwitchBridge && windowSwitchBridge.enabled)
             allowed = windowSwitchBridge.prepareClose() && allowed
         if (knowledgeBridge && knowledgeBridge.enabled)
@@ -845,18 +913,10 @@ ApplicationWindow {
         }
         if (workspaceDraftDiscardAfterCloseAuthorized && workspaceCoreState.enabled
                 && workspaceCoreState.dirty) {
-            try {
-                workspaceCoreState.discardAndReload()
-            } catch (error) {
-                window.rejectCloseForExistingGuard(closeEvent)
-                workspaceDraftDecisionStatus = "重新读取失败；草稿仍保留。请继续编辑或稍后重试。"
-                workspaceDraftNavigation.open()
-                return
-            }
-            if (workspaceCoreState.dirty) {
+            if (!workspaceCoreState.prepareClose()) {
                 window.rejectCloseForExistingGuard(closeEvent)
                 workspaceDraftDecisionStatus = String(workspaceCoreState.status
-                    || "重新读取未能确认草稿已清除；草稿仍保留。")
+                    || "关闭决定与当前草稿不一致；草稿仍保留。")
                 workspaceDraftNavigation.open()
                 return
             }

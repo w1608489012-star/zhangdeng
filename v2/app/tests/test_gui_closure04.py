@@ -7,8 +7,8 @@ import re
 import sys
 
 import pytest
-from PySide6.QtCore import QObject, QCoreApplication, QPoint, QPointF, QUrl, Property, Slot, Qt
-from PySide6.QtGui import QColor, QGuiApplication
+from PySide6.QtCore import QObject, QCoreApplication, QEvent, QPoint, QPointF, QUrl, Property, Slot, Qt
+from PySide6.QtGui import QColor, QGuiApplication, QKeyEvent
 from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent
 from PySide6.QtQuickControls2 import QQuickStyle
 from PySide6.QtTest import QTest
@@ -49,6 +49,55 @@ class _WorkflowCloseBlocker(QObject):
     @Slot(result=bool)
     def prepareClose(self):
         return not self.blocked
+
+
+class _FileSearchBusyProbe(QObject):
+    def __init__(self, busy=True):
+        super().__init__()
+        self._busy = bool(busy)
+
+    @Property(bool)
+    def busy(self):
+        return self._busy
+
+    @Property(bool)
+    def hasUnresolvedDirectoryOperation(self):
+        return False
+
+    @Slot(result=bool)
+    def prepareClose(self):
+        return not self._busy
+
+
+class _FavoriteNavigationProbe(QObject):
+    def __init__(self):
+        super().__init__()
+        self.selected_token = ""
+
+    @Property("QVariantList")
+    def entries(self):
+        return []
+
+    @Property("QVariantList")
+    def candidates(self):
+        return []
+
+    @Property(str)
+    def diskStatus(self):
+        return "隔离测试收藏；不改变权限。"
+
+    @Slot(str, result="QVariantMap")
+    def resolveToken(self, token):
+        return {"available": token == "favorite-files", "route": "files", "kind": "route"}
+
+    @Slot(str, result=bool)
+    def selectTarget(self, token):
+        self.selected_token = str(token)
+        return token == "favorite-files"
+
+    @Slot()
+    def refreshTargets(self):
+        return None
 
 
 @pytest.fixture(scope="module")
@@ -134,6 +183,72 @@ def _simulate_quick_text_edit(item, value: str) -> None:
     QCoreApplication.processEvents()
 
 
+def _type_ascii_qquick(window, item, value: str) -> None:
+    """Send actual Qt key events to a focused Qt Quick text control."""
+    if not value.isascii():
+        raise ValueError("the deterministic key-event helper accepts ASCII only")
+    # Acquire focus through the visible control first. This is important for
+    # modal Popup content, whose focus scope may not be active immediately
+    # after the shortcut that opened it.
+    _mouse_click_item(window, item)
+    item.forceActiveFocus(Qt.OtherFocusReason)
+    QCoreApplication.processEvents()
+    if not bool(item.property("activeFocus")):
+        focus_item = window.activeFocusItem()
+        raise AssertionError(
+            "Qt Quick text control did not acquire keyboard focus: "
+            f"name={item.objectName()!r}, visible={item.property('visible')!r}, "
+            f"enabled={item.property('enabled')!r}, focus={item.property('focus')!r}, "
+            f"activeFocusItem={focus_item.objectName() if focus_item else None!r}"
+        )
+    QTest.keyClick(window, Qt.Key_A, Qt.ControlModifier)
+    for character in value:
+        if "a" <= character.lower() <= "z":
+            key = Qt.Key_A + ord(character.lower()) - ord("a")
+            modifiers = Qt.ShiftModifier if character.isupper() else Qt.NoModifier
+        elif "0" <= character <= "9":
+            key = Qt.Key_0 + ord(character) - ord("0")
+            modifiers = Qt.NoModifier
+        elif character == "-":
+            key, modifiers = Qt.Key_Minus, Qt.NoModifier
+        elif character == "_":
+            key, modifiers = Qt.Key_Minus, Qt.ShiftModifier
+        else:
+            raise ValueError(f"unsupported deterministic key character: {character!r}")
+        # QTest.keyClick maps letter key codes to uppercase text on this
+        # offscreen QWindow backend. Supply the intended key text in a native
+        # Qt key event so lowercase/uppercase input follows the same active
+        # focus delivery path without assigning the TextField property.
+        QCoreApplication.sendEvent(
+            window, QKeyEvent(QEvent.KeyPress, int(key), modifiers, character)
+        )
+        QCoreApplication.sendEvent(
+            window, QKeyEvent(QEvent.KeyRelease, int(key), modifiers, character)
+        )
+    QCoreApplication.processEvents()
+    assert str(item.property("text")) == value, "Qt 键盘事件未写入目标输入框"
+
+
+def _move_palette_selection_with_keys(window, command_nav, index: int) -> None:
+    """Move the visible command selection through actual Qt Up/Down events."""
+    selected = int(command_nav.selectedIndex)
+    if selected < 0:
+        QTest.keyClick(window, Qt.Key_Down)
+        QCoreApplication.processEvents()
+        selected = int(command_nav.selectedIndex)
+        if selected < 0:
+            raise AssertionError("命令面板没有键盘可选项")
+    while selected < index:
+        QTest.keyClick(window, Qt.Key_Down)
+        QCoreApplication.processEvents()
+        selected += 1
+    while selected > index:
+        QTest.keyClick(window, Qt.Key_Up)
+        QCoreApplication.processEvents()
+        selected -= 1
+    assert int(command_nav.selectedIndex) == index
+
+
 def _find(root, name: str):
     matches = root.findChildren(QObject, name)
     stack = [root.contentItem() if callable(getattr(root, "contentItem", None)) else root]
@@ -183,7 +298,7 @@ def test_feature_catalog_routes_all_18_responsibilities_and_has_current_settings
     assert len(ids) == 43 and len(set(ids)) == 43
 
 
-def test_settings_shortcut_directory_entry_requests_one_category_navigation(qapp):
+def test_settings_shortcut_directory_entry_requests_one_category_navigation(qapp, tmp_path):
     engine, _component, window = _window(qapp, "AllFeaturesPage")
     try:
         page = _find(window, "allFeaturesPage")
@@ -201,12 +316,44 @@ def test_settings_shortcut_directory_entry_requests_one_category_navigation(qapp
     finally:
         _close(engine, window)
 
+    state = _formal_app(qapp, tmp_path / "settings-section-guard", "section-initial", "section-target")
+    try:
+        window, shell, core = state["window"], state["shell"], state["workspace_core"]
+        assert shell.navigate("workspace")
+        _type_ascii_qquick(window, _find(window, "coreWorkspaceDescriptionInput"), "section-draft")
+        assert core.dirty
+        QTest.keyClick(window, Qt.Key_K, Qt.ControlModifier)
+        QCoreApplication.processEvents()
+        command_input = _find(window, "commandSearchInput")
+        _type_ascii_qquick(window, command_input, "settings-shortcut-editor")
+        assert state["command_nav"].query == "settings-shortcut-editor"
+        rows = state["command_nav"].results
+        feature_index = next((i for i, row in enumerate(rows)
+                              if row["command_id"] == "ui.feature.settings-shortcut-editor"), None)
+        assert feature_index is not None, [row["command_id"] for row in rows]
+        _move_palette_selection_with_keys(window, state["command_nav"], feature_index)
+        QTest.keyClick(window, Qt.Key_Return)
+        QCoreApplication.processEvents()
+        assert shell.currentPage == "workspace"
+        assert bool(_find(window, "workspaceDraftNavigationDialog").property("visible"))
+        assert window.property("pendingWorkspaceRoute") == "settings"
+        assert window.property("pendingPageSectionRoute") == "settings"
+        assert window.property("pendingPageSection") == "shortcuts"
+        _mouse_click_item(window, _find(window, "discardWorkspaceDraftAndContinue"))
+        QCoreApplication.processEvents()
+        assert shell.currentPage == "settings"
+        assert _find(window, "settingsPage").property("selectedCategory") == "shortcuts"
+    finally:
+        _close(state["engine"], state["window"])
+        state["workspace_core"].close()
+        state["store"].close()
+
 
 @pytest.mark.parametrize("screen_width,screen_height,content_width,content_height", [
     (900, 650, 710, 520), (1366, 768, 1142, 630),
 ], ids=["900x650", "1366x768"])
 def test_all_new_module_pages_load_and_keep_vertical_scrolling_at_both_sizes(
-        qapp, screen_width, screen_height, content_width, content_height):
+        qapp, tmp_path, screen_width, screen_height, content_width, content_height):
     from skill_catalog_bridge import SkillCatalogBridge
 
     cases = (
@@ -234,6 +381,27 @@ def test_all_new_module_pages_load_and_keep_vertical_scrolling_at_both_sizes(
             )) for warning in warnings), f"{page_type}: {warnings}"
         finally:
             _close(engine, window)
+
+    # The formal workspace page can also be loaded with its optional app
+    # registration service absent. That is an unavailable capability, not an
+    # empty or fabricated registered-app state.
+    workspace_state = _formal_app(
+        qapp, tmp_path / "workspace-fallback-probe",
+        "fallback-initial", "fallback-target",
+    )
+    try:
+        workspace_state["shell"].navigate("workspace")
+        QCoreApplication.processEvents()
+        assert not bool(_find(workspace_state["window"], "userSelectedApplicationCard").property("visible"))
+        assert not bool(_find(workspace_state["window"], "registerUserApplication").property("enabled"))
+        assert "未连接" in str(_find(workspace_state["window"], "userSelectedApplicationStatus").property("text"))
+        assert not any(any(marker in warning for marker in (
+            "TypeError", "ReferenceError", "Unable to assign undefined",
+        )) for warning in workspace_state["warnings"]), workspace_state["warnings"]
+    finally:
+        _close(workspace_state["engine"], workspace_state["window"])
+        workspace_state["workspace_core"].close()
+        workspace_state["store"].close()
 
 
 def test_automation_rule_draft_validation_and_cancel_never_claim_persistence(qapp):
@@ -567,7 +735,7 @@ def test_clipboard_is_not_read_on_page_load_and_only_explicit_click_reads_once(q
         _close(engine, window)
 
 
-def test_favorites_add_reorder_remove_and_route_are_session_only(qapp):
+def test_favorites_add_reorder_remove_and_route_are_session_only(qapp, tmp_path):
     engine, _component, window = _window(qapp, "FavoritesPage")
     try:
         page = _find(window, "favoritesPage")
@@ -599,6 +767,32 @@ def test_favorites_add_reorder_remove_and_route_are_session_only(qapp):
     finally:
         _close(engine, window)
 
+    favorites = _FavoriteNavigationProbe()
+    state = _formal_app(
+        qapp, tmp_path / "favorite-route-guard", "favorite-initial", "favorite-target",
+        favorite_store=favorites,
+    )
+    try:
+        window, shell, core = state["window"], state["shell"], state["workspace_core"]
+        assert shell.navigate("workspace")
+        _type_ascii_qquick(window, _find(window, "coreWorkspaceDescriptionInput"), "favorite-draft")
+        assert core.dirty
+        assert not window.openFavoriteTarget("files", "route", "favorite-files")
+        assert bool(_find(window, "workspaceDraftNavigationDialog").property("visible"))
+        assert window.property("pendingWorkspaceRoute") == "files"
+        assert window.property("pendingFavoriteRoute") == "files"
+        assert window.property("pendingFavoriteToken") == "favorite-files"
+        _mouse_click_item(window, _find(window, "discardWorkspaceDraftAndContinue"))
+        QCoreApplication.processEvents()
+        assert shell.currentPage == "files"
+        assert window.property("pendingFavoriteToken") == ""
+        assert favorites.selected_token == "", "路由收藏不得伪造对象选择"
+        assert not core.dirty
+    finally:
+        _close(state["engine"], state["window"])
+        state["workspace_core"].close()
+        state["store"].close()
+
 
 def test_new_routes_are_registered_and_existing_navigation_guards_remain(qapp, tmp_path):
     from shell_bridge import ShellBridge
@@ -615,11 +809,14 @@ def test_new_routes_are_registered_and_existing_navigation_guards_remain(qapp, t
     assert "function requestPageSection(route, section)" in qml
     assert "function requestSettingsCategory(category)" in qml
     assert "pendingPageSectionRoute" in qml
-    assert "if (pendingKnowledgeRoute !== route)" in qml
+    assert "function hasDeferredNavigation(route)" in qml
+    assert "if (!hasDeferredNavigation(route))" in qml
     assert qml.count("return shell.navigate(route)") == 1
     assert "return shell.navigate(route)" in qml
     main_source = (APP_ROOT / "main.py").read_text(encoding="utf-8")
     assert "workspace_core.install_navigation_guard(bridge)" in main_source
+    assert '("workspace-core", workspace_core.prepareClose)' in main_source
+    assert '("file-search", file_search.prepareClose)' in main_source
 
     state = _formal_app(qapp, tmp_path / "navigation", "草稿起始空间", "草稿目标空间")
     close_state = None
@@ -629,7 +826,7 @@ def test_new_routes_are_registered_and_existing_navigation_guards_remain(qapp, t
         workspace_core = state["workspace_core"]
         assert shell.navigate("workspace")
         description = _find(window, "coreWorkspaceDescriptionInput")
-        _simulate_quick_text_edit(description, "draftonly")
+        _type_ascii_qquick(window, description, "draftonly")
         assert workspace_core.dirty
         assert workspace_core.draftDescription == "draftonly"
         original_description = workspace_core.savedDescription
@@ -645,6 +842,7 @@ def test_new_routes_are_registered_and_existing_navigation_guards_remain(qapp, t
         assert bool(_find(window, "workspaceDraftNavigationDialog").property("visible"))
         assert workspace_core.dirty and workspace_core.draftDescription == "draftonly"
         assert _sqlite_table_counts(state["store"]) == before_counts
+
         _mouse_click_item(window, _find(window, "continueWorkspaceDraftEditing"))
         assert not bool(_find(window, "workspaceDraftNavigationDialog").property("visible"))
         assert shell.currentPage == "workspace"
@@ -653,6 +851,8 @@ def test_new_routes_are_registered_and_existing_navigation_guards_remain(qapp, t
 
         # Ctrl+K must enter the same route guard as the sidebar. Search and
         # select the real files feature entry through the existing command UI.
+        window.requestActivate()
+        QCoreApplication.processEvents()
         QTest.keyClick(window, Qt.Key_K, Qt.ControlModifier)
         QCoreApplication.processEvents()
         assert state["command_nav"].paletteOpen
@@ -663,8 +863,7 @@ def test_new_routes_are_registered_and_existing_navigation_guards_remain(qapp, t
             index for index, row in enumerate(state["command_nav"].results)
             if row["command_id"] == "skill.file.search"
         )
-        state["command_nav"].selectResult(file_candidate)
-        QCoreApplication.processEvents()
+        _move_palette_selection_with_keys(window, state["command_nav"], file_candidate)
         QTest.keyClick(window, Qt.Key_Return)
         QCoreApplication.processEvents()
         assert shell.currentPage == "workspace"
@@ -678,8 +877,7 @@ def test_new_routes_are_registered_and_existing_navigation_guards_remain(qapp, t
         # A later Shell guard may still refuse the destination. The one-shot
         # workspace waiver only preflights it; it must not discard on refusal.
         remove_late_guard = shell.add_navigation_guard(lambda: False)
-        state["command_nav"].selectResult(file_candidate)
-        QCoreApplication.processEvents()
+        _move_palette_selection_with_keys(window, state["command_nav"], file_candidate)
         QTest.keyClick(window, Qt.Key_Return)
         QCoreApplication.processEvents()
         assert shell.currentPage == "workspace" and workspace_core.dirty
@@ -701,12 +899,34 @@ def test_new_routes_are_registered_and_existing_navigation_guards_remain(qapp, t
         assert workspace_core.enabled and workspace_core._navigation_guard_shell is shell
         assert not workspace_core._navigation_discard_authorized
         assert shell._allow_navigation("files") is False
-        state["command_nav"].selectResult(file_candidate)
-        QCoreApplication.processEvents()
+
+        # Invalidate the prepared navigation synchronously during discard.
+        # The route commit must fail closed and restore the original draft.
+        guard_to_remove = []
+        def invalidate_prepared_navigation():
+            guard_to_remove.append(shell.add_navigation_guard(lambda: True))
+            workspace_core.changed.disconnect(invalidate_prepared_navigation)
+        workspace_core.changed.connect(invalidate_prepared_navigation)
+        _move_palette_selection_with_keys(window, state["command_nav"], file_candidate)
         QTest.keyClick(window, Qt.Key_Return)
         QCoreApplication.processEvents()
         assert shell.currentPage == "workspace" and workspace_core.dirty
         assert bool(_find(window, "workspaceDraftNavigationDialog").property("visible"))
+        _mouse_click_item(window, _find(window, "discardWorkspaceDraftAndContinue"))
+        QCoreApplication.processEvents()
+        assert shell.currentPage == "workspace" and workspace_core.dirty
+        assert workspace_core.draftDescription == "draftonly"
+        assert window.property("pendingWorkspaceRoute") == "files"
+        assert bool(_find(window, "workspaceDraftNavigationDialog").property("visible"))
+        assert _sqlite_table_counts(state["store"]) == before_counts
+        for unregister in guard_to_remove:
+            unregister()
+        _mouse_click_item(window, _find(window, "continueWorkspaceDraftEditing"))
+        assert state["command_nav"].paletteOpen
+        QCoreApplication.processEvents()
+        _move_palette_selection_with_keys(window, state["command_nav"], file_candidate)
+        QTest.keyClick(window, Qt.Key_Return)
+        QCoreApplication.processEvents()
         _mouse_click_item(window, _find(window, "discardWorkspaceDraftAndContinue"))
         QCoreApplication.processEvents()
         assert shell.currentPage == "files"
@@ -768,13 +988,60 @@ def test_new_routes_are_registered_and_existing_navigation_guards_remain(qapp, t
         _mouse_click_item(window, _find(window, "discardWorkspaceDraftAndContinue"))
         QCoreApplication.processEvents()
         assert not window.isVisible()
-        assert not workspace_core.dirty
-        assert workspace_core.draftDescription == original_description
+        # Explicit close authorization is held for the final lifecycle gate;
+        # the QML close handler itself does not pre-discard the draft.
+        assert workspace_core.dirty
+        assert workspace_core.draftDescription == "closeonly"
+        assert workspace_core.prepareClose()
+        assert _sqlite_table_counts(close_state["store"]) == before_counts
+
+        window.restoreAfterShutdownFailure("注入的最终资源关闭失败；资源保留。")
+        QCoreApplication.processEvents()
+        assert window.isVisible()
+        assert workspace_core.dirty and workspace_core.draftDescription == "closeonly"
+        assert not workspace_core.prepareClose(), "关闭失败后旧授权不得复用"
+        assert bool(_find(window, "workspaceDraftNavigationDialog").property("visible"))
         assert _sqlite_table_counts(close_state["store"]) == before_counts
     finally:
-        _close(close_state["engine"], close_state["window"])
+        close_state["window"].hide()
+        QCoreApplication.processEvents()
+        close_state["engine"].deleteLater()
+        QCoreApplication.processEvents()
         close_state["workspace_core"].close()
         close_state["store"].close()
+
+    palette_state = _formal_app(
+        qapp, tmp_path / "palette-resume", "initial-space", "target-space",
+    )
+    try:
+        window, shell, core = palette_state["window"], palette_state["shell"], palette_state["workspace_core"]
+        assert shell.navigate("workspace")
+        window.requestActivate()
+        QCoreApplication.processEvents()
+        _type_ascii_qquick(window, _find(window, "coreWorkspaceDescriptionInput"), "palette-draft")
+        assert core.dirty
+        _mouse_click_item(window, _find(window, "topSearchButton"))
+        QCoreApplication.processEvents()
+        assert palette_state["command_nav"].paletteOpen
+        command_input = _find(window, "commandSearchInput")
+        _type_ascii_qquick(window, command_input, "target-space")
+        workspace_index = next(i for i, row in enumerate(palette_state["command_nav"].results)
+                               if row["is_workspace"] and row["name"] == "target-space")
+        _move_palette_selection_with_keys(window, palette_state["command_nav"], workspace_index)
+        QTest.keyClick(window, Qt.Key_Return)
+        QCoreApplication.processEvents()
+        assert palette_state["command_nav"].blockedNavigationAction == "select"
+        assert palette_state["command_nav"].paletteOpen
+        assert bool(_find(window, "workspaceDraftNavigationDialog").property("visible"))
+        _mouse_click_item(window, _find(window, "discardWorkspaceDraftAndContinue"))
+        QCoreApplication.processEvents()
+        assert core.selectedId == palette_state["target_id"]
+        assert not palette_state["command_nav"].paletteOpen
+        assert not core.dirty
+    finally:
+        _close(palette_state["engine"], palette_state["window"])
+        palette_state["workspace_core"].close()
+        palette_state["store"].close()
 
 
 def test_workspace_target_rows_use_aligned_order_identity_and_state_columns():
@@ -793,13 +1060,15 @@ def test_workspace_target_rows_use_aligned_order_identity_and_state_columns():
 
 
 def _formal_app(qapp, directory: Path, initial_name: str, target_name: str,
-                width: int = 900, height: int = 650):
+                width: int = 900, height: int = 650, *, favorite_store=None,
+                file_search=None, theme="light", density="standard"):
     from super_brain.automation import WorkspaceService
-    from super_brain.quick_commands import QuickCommandService
+    from super_brain.quick_commands import BuiltinCommandProvider, QuickCommandService
     from super_brain.storage import LocalStore
     from super_brain.tasking import TaskService
     from command_nav_bridge import CommandNavigationBridge
     from domain.command_navigation import CommandNavigation
+    from domain.ui_feature_commands import StableUiFeatureCommandProvider
     from domain.workspace_core import WorkspaceEditor, WorkspaceRepository
     from plan_preview_bridge import PlanPreviewBridge
     from shell_bridge import ShellBridge
@@ -817,7 +1086,11 @@ def _formal_app(qapp, directory: Path, initial_name: str, target_name: str,
     workspace_core = WorkspaceCoreBridge(editor, tasks=tasks)
     shell = ShellBridge("isolated_workspace")
     workspace_core.install_navigation_guard(shell)
-    navigator = CommandNavigation(QuickCommandService(tasks), repository, editor)
+    navigator = CommandNavigation(
+        QuickCommandService(tasks, providers=(
+            BuiltinCommandProvider(tasks), StableUiFeatureCommandProvider(),
+        )), repository, editor,
+    )
     command_nav = CommandNavigationBridge(navigator, workspace_core, shell)
     workspace_history = WorkspaceHistoryBridge()
     plan_preview = PlanPreviewBridge()
@@ -826,16 +1099,25 @@ def _formal_app(qapp, directory: Path, initial_name: str, target_name: str,
     warnings = []
     engine.warnings.connect(lambda errors: warnings.extend(error.toString() for error in errors))
     context = engine.rootContext()
+    preferences = {
+        "theme": str(theme), "density": str(density),
+        "openPaletteShortcutSequences": ["Ctrl+K"], "closePaletteShortcut": "Escape",
+    }
     engine._retained_context_objects = (
         store, tasks, workspace_service, repository, editor, workspace_core,
         shell, navigator, command_nav, workspace_history, plan_preview,
+        favorite_store, file_search, preferences,
     )
     for key, value in (
         ("shell", shell), ("workspaceCore", workspace_core),
         ("workspaceHistory", workspace_history), ("planPreview", plan_preview),
-        ("commandNav", command_nav),
+        ("commandNav", command_nav), ("preferences", preferences),
     ):
         context.setContextProperty(key, value)
+    if favorite_store is not None:
+        context.setContextProperty("favoritesStore", favorite_store)
+    if file_search is not None:
+        context.setContextProperty("fileSearch", file_search)
     engine.addImportPath(str(APP_ROOT / "qml"))
     engine.load((APP_ROOT / "qml" / "App.qml").as_uri())
     assert engine.rootObjects(), "正式 App.qml 未能创建窗口: " + " | ".join(warnings)
@@ -1040,7 +1322,7 @@ def test_formal_ctrl_k_mouse_candidate_navigates_once_without_execution_writes(q
     ("light", "standard"), ("light", "compact"),
     ("dark", "standard"), ("dark", "compact"),
 ), ids=("sky-standard", "sky-compact", "night-standard", "night-compact"))
-def test_formal_button_states_use_readable_rendered_tokens(qapp, theme, density):
+def test_formal_button_states_use_readable_rendered_tokens(qapp, tmp_path, theme, density):
     engine = QQmlApplicationEngine()
     context = engine.rootContext()
     context.setContextProperty("requestedThemeMode", theme)
@@ -1069,8 +1351,8 @@ Window {
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
             spacing: 16
-            ZDButton { objectName: "renderedPrimary"; text: "主要操作"; tone: "primary"; Layout.preferredWidth: 190; onClicked: root.activationCount += 1 }
-            ZDButton { objectName: "renderedDanger"; text: "删除"; tone: "danger"; Layout.preferredWidth: 130; onClicked: root.activationCount += 1 }
+            ZDButton { objectName: "renderedPrimary"; text: "主要操作"; highlighted: true; Layout.preferredWidth: 190; onClicked: root.activationCount += 1 }
+            ZDButton { objectName: "renderedDanger"; text: "删除"; tone: "danger"; highlighted: true; Layout.preferredWidth: 130; onClicked: root.activationCount += 1 }
         }
         RowLayout {
             Layout.alignment: Qt.AlignHCenter
@@ -1078,6 +1360,7 @@ Window {
             ZDTextField { objectName: "renderedTextField"; placeholderText: "输入名称"; Layout.preferredWidth: 190 }
             ZDComboBox { objectName: "renderedComboBox"; model: ["设备", "工作流"]; Layout.preferredWidth: 190 }
         }
+        ZDButton { objectName: "renderedExplicitSecondary"; visible: false; text: "次级"; tone: "secondary"; highlighted: true }
     }
 }
 '''
@@ -1116,6 +1399,17 @@ Window {
             _find(window, "renderedComboBox"),
         ]
         text_field, combo_box = controls[2], controls[3]
+        expected_primary_fill = QColor("#83CCFF" if theme == "dark" else "#076BA8")
+        expected_primary_text = QColor("#10283A" if theme == "dark" else "#FFFFFF")
+        primary_foreground, primary_background, _shape = rendered_colors(primary)
+        assert bool(primary.property("highlighted"))
+        assert primary_background == expected_primary_fill
+        assert primary_foreground == expected_primary_text
+        danger_foreground, danger_background, _shape = rendered_colors(danger)
+        assert danger_background != expected_primary_fill, "explicit danger tone was overridden by highlighted"
+        secondary = _find(window, "renderedExplicitSecondary")
+        _secondary_foreground, secondary_background, _secondary_shape = rendered_colors(secondary)
+        assert secondary_background != expected_primary_fill, "explicit secondary tone was overridden by highlighted"
         for control in controls:
             assert round(control.property("implicitHeight")) == expected_height
             assert round(control.property("height")) == expected_height
@@ -1192,3 +1486,22 @@ Window {
         window.close()
         engine.deleteLater()
         QCoreApplication.processEvents()
+
+    # Also inspect the actual formal page's highlighted save button, rather
+    # than relying only on a component constructed with an explicit tone.
+    formal = _formal_app(
+        qapp, tmp_path / f"formal-button-{theme}-{density}",
+        "button-initial", "button-target", theme=theme, density=density,
+    )
+    try:
+        formal["shell"].navigate("workspace")
+        QCoreApplication.processEvents()
+        save_button = _find(formal["window"], "saveCoreWorkspace")
+        assert bool(save_button.property("highlighted"))
+        foreground, background, _shape = rendered_colors(save_button)
+        assert background == expected_primary_fill
+        assert foreground == expected_primary_text
+    finally:
+        _close(formal["engine"], formal["window"])
+        formal["workspace_core"].close()
+        formal["store"].close()
