@@ -15,6 +15,7 @@ Item {
         dirty: false, hasExecutionPending: false, executionUnresolved: false,
         hasPending: false, hasActiveRun: false, unresolved: false, runnerBusy: false,
         crossModuleEnabled: false, manualRunEnabled: false, automationSourceEnabled: false,
+        persistentConfigurationEnabled: false,
         currentRun: null, currentRunId: "", currentRunState: "unavailable",
         pendingApproval: null, pendingApprovalStatus: "审批服务未接入。",
         automationRecoveryCandidates: [], automationRecoveryStatus: "自动化恢复服务未接入。",
@@ -323,6 +324,7 @@ Item {
                             model: root.workflowBridge.items
                             delegate: ZDButton {
                                 required property var modelData
+                                required property int index
                                 objectName: "workflowRow_" + index
                                 Layout.fillWidth: true
                                 text: modelData.name + "  ·  " + modelData.category_label + " · v" + modelData.version + "  ·  "
@@ -629,7 +631,9 @@ Item {
                             Layout.fillWidth: true
                             text: root.workflowBridge.crossModuleEnabled
                                   ? "可添加经 V1 校验的摘要和本地记录，或将一个已授权工作空间作为“检查 → 人工审批 → 启动”固定步骤组。提醒仅写入本地活动；不发送系统通知。生成运行请求不等于批准；每个外部启动仍需单独审批。"
-                                  : "当前允许 V1 已定义的本地摘要与本地活动步骤；提醒仅写入隔离数据库，不发送系统通知。工作空间步骤仍需持久会话和独立权限。"
+                                  : (root.workflowBridge.persistentConfigurationEnabled
+                                     ? "当前允许编辑并保存禁用态工作流草稿，包括已保存工作空间的步骤配置。此权限不核验目标身份或运行资格，也不允许启用、运行或恢复工作流；实际执行仍需单独许可、目标授权与审批。提醒仅写入隔离数据库，不发送系统通知。"
+                                     : "当前允许 V1 已定义的本地摘要与本地活动步骤；提醒仅写入隔离数据库，不发送系统通知。工作空间步骤编辑需要独立的持久配置会话。")
                             color: Theme.Palette.textMuted
                             wrapMode: Text.Wrap
                         }
@@ -648,9 +652,12 @@ Item {
                         SectionCard {
                             objectName: "workflowWorkspaceFlowEditor"
                             visible: root.workflowBridge.crossModuleEnabled
+                                     || root.workflowBridge.persistentConfigurationEnabled
                             Layout.fillWidth: true
                             title: "添加受控工作空间步骤"
-                            subtitle: "选择完整工作空间身份。编辑时重新核验应用登记、文件身份与各自启动权限。"
+                            subtitle: root.workflowBridge.crossModuleEnabled
+                                      ? "选择完整工作空间身份。编辑时重新核验应用登记、文件身份与各自启动权限。"
+                                      : "仅配置禁用态工作流草稿中的工作空间步骤；不会核验或授予目标执行权限。"
                             ColumnLayout {
                                 objectName: "workflowWorkspaceFlowLayout"
                                 Layout.fillWidth: true
@@ -661,7 +668,9 @@ Item {
                                     model: root.workflowBridge.workspaces
                                     textRole: "label"
                                     valueRole: "workspace_id"
-                                    enabled: root.workflowBridge.crossModuleEnabled && !root.workflowBridge.unresolved
+                                    enabled: (root.workflowBridge.crossModuleEnabled
+                                              || root.workflowBridge.persistentConfigurationEnabled)
+                                             && !root.workflowBridge.unresolved
                                 }
                                 Label {
                                     Layout.fillWidth: true
@@ -679,15 +688,22 @@ Item {
                                 ZDTextField {
                                     objectName: "workflowWorkspaceApprovalPrompt"
                                     Layout.fillWidth: true
-                                    placeholderText: "本次启动审批提示（1 至 300 字）"
+                                    placeholderText: root.workflowBridge.crossModuleEnabled
+                                                     ? "本次启动审批提示（1 至 300 字）"
+                                                     : "工作流保存后的审批提示（配置草稿）"
                                     text: root.workspaceApprovalPrompt
-                                    enabled: root.workflowBridge.crossModuleEnabled && !root.workflowBridge.unresolved
+                                    enabled: (root.workflowBridge.crossModuleEnabled
+                                              || root.workflowBridge.persistentConfigurationEnabled)
+                                             && !root.workflowBridge.unresolved
                                     onTextEdited: root.workspaceApprovalPrompt = text
                                 }
                                 ZDButton {
                                     objectName: "addWorkspaceApprovalLaunchSteps"
-                                    text: "添加检查、审批和启动步骤"
-                                    enabled: root.workflowBridge.crossModuleEnabled && workspaceFlowChoice.currentIndex >= 0
+                                    text: root.workflowBridge.crossModuleEnabled
+                                          ? "添加检查、审批和启动步骤" : "添加工作空间步骤配置"
+                                    enabled: (root.workflowBridge.crossModuleEnabled
+                                              || root.workflowBridge.persistentConfigurationEnabled)
+                                             && workspaceFlowChoice.currentIndex >= 0
                                              && root.workflowBridge.workspaces[workspaceFlowChoice.currentIndex].available
                                              && !root.workflowBridge.unresolved
                                     onClicked: root.workflowBridge.addWorkspaceFlow(

@@ -1,0 +1,8 @@
+{
+  "python_executable": "D:\\codex\\skill-core01-validation01-env01\\venv\\Scripts\\python.exe",
+  "python_version": "3.12.4",
+  "pytest_version": "7.4.4",
+  "pyside6_version": "6.8.3",
+  "qt_platform": "offscreen for program tests",
+  "visible_windows_gui": "NOT_RUN"
+}\n

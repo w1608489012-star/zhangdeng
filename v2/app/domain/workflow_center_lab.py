@@ -34,7 +34,8 @@ class WorkflowCenterLabAdapter:
     INTENT_TTL_SECONDS = 300
 
     def __init__(self, workspace_core, *, clock=time.monotonic, manual_run_enabled: bool = False,
-                 cross_module_enabled: bool = False, automation_source_enabled: bool = False):
+                 cross_module_enabled: bool = False, automation_source_enabled: bool = False,
+                 persistent_configuration_enabled: bool = False):
         if workspace_core is None or not workspace_core.isolated_database_path:
             raise WorkflowCenterError("工作流配置仅能在隔离数据库中使用")
         self.workspace_core = workspace_core
@@ -76,6 +77,9 @@ class WorkflowCenterLabAdapter:
         self._unresolved: dict[str, Any] | None = None
         self._manual_run_enabled = bool(manual_run_enabled)
         self._cross_module_enabled = bool(cross_module_enabled and manual_run_enabled)
+        if type(persistent_configuration_enabled) is not bool:
+            raise WorkflowCenterError("持久配置许可必须为明确布尔值")
+        self._persistent_configuration_enabled = persistent_configuration_enabled
         if type(automation_source_enabled) is not bool or (automation_source_enabled and not manual_run_enabled):
             raise WorkflowCenterError("自动化来源执行许可必须依赖明确的工作流手动执行许可")
         self._automation_source_enabled = bool(automation_source_enabled)
@@ -100,10 +104,12 @@ class WorkflowCenterLabAdapter:
     @classmethod
     def create_isolated(cls, workspace_core, *, manual_run_enabled: bool = False,
                         cross_module_enabled: bool = False,
-                        automation_source_enabled: bool = False):
+                        automation_source_enabled: bool = False,
+                        persistent_configuration_enabled: bool = False):
         return cls(workspace_core, manual_run_enabled=manual_run_enabled,
                    cross_module_enabled=cross_module_enabled,
-                   automation_source_enabled=automation_source_enabled)
+                   automation_source_enabled=automation_source_enabled,
+                   persistent_configuration_enabled=persistent_configuration_enabled)
 
     @property
     def automation_source_enabled(self) -> bool:
@@ -114,9 +120,13 @@ class WorkflowCenterLabAdapter:
         return self._cross_module_enabled and not self._closed
 
     @property
+    def persistent_configuration_enabled(self) -> bool:
+        return self._persistent_configuration_enabled and not self._closed
+
+    @property
     def allowed_step_types(self) -> dict[str, str]:
         result = dict(self.ALLOWED_STEP_TYPES)
-        if self.cross_module_enabled:
+        if self.cross_module_enabled or self.persistent_configuration_enabled:
             result.update(self.CROSS_MODULE_STEP_TYPES)
         return result
 
@@ -183,7 +193,9 @@ class WorkflowCenterLabAdapter:
 
     @property
     def available_workspaces(self) -> list[dict[str, Any]]:
-        if not self.cross_module_enabled or self._workspace_execution_adapter is None:
+        execution_ready = self.cross_module_enabled and self._workspace_execution_adapter is not None
+        draft_only = self.persistent_configuration_enabled and not self.cross_module_enabled
+        if not execution_ready and not draft_only:
             return []
         try:
             rows = [dict(row) for row in self.store.workspaces(limit=101)]
@@ -195,12 +207,21 @@ class WorkflowCenterLabAdapter:
                 workspace_id = str(row["workspace_id"])
                 items = [dict(item) for item in self.store.workspace_items(workspace_id)]
                 target_names = []
-                available = bool(row.get("enabled")) and bool(items)
-                reason = ""
+                available = True if draft_only else bool(row.get("enabled")) and bool(items)
+                reason = (
+                    "仅确认工作空间配置引用；未核验目标身份、文件状态或执行权限。"
+                    if draft_only else ""
+                )
                 for item in items:
                     target_row = (self.store.get_application_target(int(item["target_id"]))
                               if str(item.get("target_type")) == "application" else None)
                     target = dict(target_row) if target_row is not None else None
+                    if draft_only:
+                        target_names.append(
+                            str(target.get("display_name", "已登记应用")) if target is not None
+                            else "已保存目标"
+                        )
+                        continue
                     if target is None or not bool(target["enabled"]):
                         available = False
                         reason = "含有未启用或非应用目标"
@@ -219,7 +240,7 @@ class WorkflowCenterLabAdapter:
                         reason = "应用启动权限不可用"
                         break
                     target_names.append(str(target.get("display_name", "已登记应用")))
-                if not row.get("enabled"):
+                if not draft_only and not row.get("enabled"):
                     reason = "工作空间已停用"
                 result.append({
                     "workspace_id": workspace_id,
@@ -761,19 +782,32 @@ class WorkflowCenterLabAdapter:
         return True
 
     def add_workspace_flow(self, workspace_id: str, prompt: str) -> bool:
-        if (not self.cross_module_enabled or not self._launcher_factory
+        draft_only = self.persistent_configuration_enabled and not self.cross_module_enabled
+        if (not (self.cross_module_enabled and self._launcher_factory or draft_only)
                 or self._closed or self.unresolved or self._pending is not None
                 or self._execution_pending is not None or self._list_error):
-            self._status = "工作空间型步骤仅在持久隔离会话中可用；当前状态未通过安全核验。"
+            self._status = "工作空间步骤草稿未获配置许可，或当前状态未通过安全核验。"
             return False
         text = str(prompt).strip()
         if not text or len(text) > 300 or "\x00" in text:
             self._status = "审批提示必须为 1 至 300 个字符。"
             return False
-        snapshot, reason = self._workspace_target_records(str(workspace_id))
-        if snapshot is None:
-            self._status = reason
-            return False
+        if draft_only:
+            workspace = self.store.workspace(str(workspace_id))
+            if workspace is None:
+                self._status = "所选工作空间不存在；草稿没有改变。"
+                return False
+            row = dict(workspace)
+            snapshot = {
+                "workspace_id": str(workspace_id),
+                "name": str(row.get("name", "未命名工作空间")),
+                "version": int(row.get("version", 0)),
+            }
+        else:
+            snapshot, reason = self._workspace_target_records(str(workspace_id))
+            if snapshot is None:
+                self._status = reason
+                return False
         if len(self._draft_steps) + 3 > self.MAX_STEPS:
             self._status = "添加工作空间检查、审批与启动步骤后会超过 V1 的 8 步上限。"
             return False
@@ -806,7 +840,8 @@ class WorkflowCenterLabAdapter:
         self._draft_steps = candidate
         self._status = (
             f"已添加工作空间“{snapshot['name']}”的检查、人工审批和启动步骤。"
-            "实际启动仍需工作流授权、逐项应用授权及一次性审批。"
+            + ("这是配置草稿；尚未核验目标身份或任何执行权限。保存不授权或启动。"
+               if draft_only else "实际启动仍需工作流授权、逐项应用授权及一次性审批。")
         )
         return True
 
@@ -916,14 +951,21 @@ class WorkflowCenterLabAdapter:
         if any(step.get("type") not in self.allowed_step_types for step in self._draft_steps):
             raise WorkflowCenterError("当前会话仅允许经核验的工作流步骤；当前定义中存在不允许的步骤。")
         if any(step.get("type") in self.CROSS_MODULE_STEP_TYPES for step in self._draft_steps):
-            if not self._cross_module_enabled or not self._launcher_factory:
-                raise WorkflowCenterError("工作空间步骤尚未绑定持久会话中的应用身份执行门。")
             workspace_ids = sorted({str(step.get("workspace_id", "")) for step in self._draft_steps
                                      if step.get("type") in self.CROSS_MODULE_STEP_TYPES})
-            for workspace_id in workspace_ids:
-                snapshot, reason = self._workspace_target_records(workspace_id)
-                if snapshot is None:
-                    raise WorkflowCenterError(reason)
+            if self.cross_module_enabled:
+                if not self._launcher_factory:
+                    raise WorkflowCenterError("工作空间步骤未绑定应用身份执行门；草稿保持阻断。")
+                for workspace_id in workspace_ids:
+                    snapshot, reason = self._workspace_target_records(workspace_id)
+                    if snapshot is None:
+                        raise WorkflowCenterError(reason)
+            elif self.persistent_configuration_enabled:
+                for workspace_id in workspace_ids:
+                    if self.store.workspace(workspace_id) is None:
+                        raise WorkflowCenterError("工作空间配置引用已失效；草稿未保存。")
+            else:
+                raise WorkflowCenterError("当前会话没有工作空间步骤草稿配置许可。")
         from super_brain.workflow import WorkflowValidationError, validate_definition
 
         try:

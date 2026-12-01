@@ -135,6 +135,10 @@ class WorkflowCenterBridge(QObject):
         return bool(self._adapter and self._adapter.cross_module_enabled)
 
     @Property(bool, notify=changed)
+    def persistentConfigurationEnabled(self) -> bool:
+        return bool(self._adapter and self._adapter.persistent_configuration_enabled)
+
+    @Property(bool, notify=changed)
     def automationSourceEnabled(self) -> bool:
         return bool(self._adapter and self._adapter.automation_source_enabled)
 
@@ -318,7 +322,8 @@ class WorkflowCenterBridge(QObject):
 
     def _start_runner(self, run_id: str, *, automation_source_enabled: bool = False,
                       approved_resume: bool = False) -> bool:
-        if not self._adapter or self._worker is not None or not run_id:
+        if (not self._adapter or not self._adapter.manual_run_enabled
+                or self._worker is not None or not run_id):
             return False
         source = self._adapter.store.connection.execute(
             "SELECT source_kind FROM workflow_runs WHERE run_id=?", (str(run_id),),
@@ -424,7 +429,8 @@ class WorkflowCenterBridge(QObject):
     @Slot(str, result=bool)
     def recoverAutomationRun(self, run_id: str) -> bool:
         """Resume one cross-source run only after durable read-only verification and a user click."""
-        if (not self._adapter or self._worker is not None or self._adapter.dirty
+        if (not self._adapter or not self._adapter.manual_run_enabled
+                or self._worker is not None or self._adapter.dirty
                 or self._adapter.unresolved or self._adapter.execution_unresolved
                 or self._adapter._execution_pending is not None):
             return False
@@ -482,7 +488,8 @@ class WorkflowCenterBridge(QObject):
 
     @Slot(str, str, str, bool, result=bool)
     def decideApproval(self, approval_id: str, run_id: str, plan_version: str, approved: bool) -> bool:
-        if (not self._adapter or not self._adapter.refresh_pending_approval()
+        if (not self._adapter or not self._adapter.cross_module_enabled
+                or not self._adapter.refresh_pending_approval()
                 or not self._verify_pending_approval_source()):
             self.changed.emit()
             return False
@@ -513,7 +520,8 @@ class WorkflowCenterBridge(QObject):
 
     @Slot(result=bool)
     def resumeApprovedRun(self) -> bool:
-        if not self._adapter or not self._adapter.can_resume_approved_run:
+        if (not self._adapter or not self._adapter.manual_run_enabled
+                or not self._adapter.can_resume_approved_run):
             return False
         run_id = self._adapter.current_run_id
         source = self._adapter.store.connection.execute(

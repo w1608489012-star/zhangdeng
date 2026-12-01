@@ -537,6 +537,7 @@ def main() -> int:
                 workspace_core, manual_run_enabled=options.dev_workflow_manual_run,
                 cross_module_enabled=bool(persistent_workflow_session and options.dev_workflow_manual_run),
                 automation_source_enabled=options.dev_automation_workflow_link,
+                persistent_configuration_enabled=persistent_workflow_session,
             )
             workspace_core.register_resource_closer(workflow_adapter.close)
         except Exception:

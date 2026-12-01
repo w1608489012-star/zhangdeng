@@ -20,6 +20,7 @@ for candidate in (APP_ROOT, REPOSITORY_ROOT / "src"):
         sys.path.insert(0, str(candidate))
 
 from workflow_center_bridge import WorkflowCenterBridge
+from workspace_core_bridge import _IsolatedResource
 
 
 class _ClipboardProbe(QObject):
@@ -478,8 +479,7 @@ def test_automation_activity_runs_and_triggered_plan_are_unknown_not_mocked(qapp
         _close(engine, window)
         core.close()
 
-
-def test_workflow_draft_order_preview_and_cancel_are_local_only(qapp):
+def test_workflow_draft_order_preview_and_cancel_are_local_only(qapp, tmp_path):
     warnings = []
     workflow_center = WorkflowCenterBridge(None)
     engine, _component, window = _window(
@@ -548,6 +548,197 @@ def test_workflow_draft_order_preview_and_cancel_are_local_only(qapp):
     finally:
         _close(engine, window)
         core.close()
+
+
+    # Persistent workflow configuration may edit a disabled workspace-step
+    # draft without the separate manual-run capability. No execution adapter
+    # is bound in this session, and every execution entry remains denied.
+    import uuid
+    from workspace_core_bridge import create_persistent_app_workspace_bridge
+
+    local_data = tmp_path.parents[2] / ("g4c-" + uuid.uuid4().hex[:8])
+    local_data.mkdir()
+    core = create_persistent_app_workspace_bridge(
+        REPOSITORY_ROOT, local_app_data_root=local_data,
+    )
+    try:
+        adapter = WorkflowCenterLabAdapter.create_isolated(
+            core, manual_run_enabled=False, cross_module_enabled=False,
+            persistent_configuration_enabled=True,
+        )
+        core.register_resource_closer(adapter.close)
+        workflow_center = WorkflowCenterBridge(adapter)
+        config_warnings = []
+        engine, _component, window = _window(
+            qapp, "WorkflowCenterPage", 900, 650,
+            workflow_center=workflow_center, qml_warnings=config_warnings,
+        )
+        try:
+            page = _find(window, "workflowCenterPage")
+            assert page.selectSection("editor")
+            QCoreApplication.processEvents()
+            assert workflow_center.persistentConfigurationEnabled
+            assert not workflow_center.crossModuleEnabled
+            assert not workflow_center.manualRunEnabled
+            assert bool(_find(window, "workflowWorkspaceFlowEditor").property("visible"))
+            assert bool(_find(window, "workflowWorkspaceChoice").property("enabled"))
+            assert bool(_find(window, "addWorkspaceApprovalLaunchSteps").property("enabled"))
+            assert not bool(_find(window, "authorizeWorkflow").property("visible"))
+            assert not bool(_find(window, "prepareManualWorkflowRun").property("visible"))
+
+            workspace_id = str(adapter.store.workspaces(limit=1)[0]["workspace_id"])
+            before = _sqlite_table_counts(core.tasks.store)
+            assert workflow_center.beginNew()
+            workflow_center.setDraftName("仅配置权限工作流")
+            assert workflow_center.addWorkspaceFlow(workspace_id, "仅保存待审批步骤草稿")
+            assert workflow_center.validateDraft()
+            token = workflow_center.prepareSave()
+            assert token
+            assert workflow_center.confirmIntent(token)
+
+            created = next(item for item in workflow_center.items
+                           if item["name"] == "仅配置权限工作流")
+            workflow_id = str(created["workflow_id"])
+            assert not bool(created["enabled"])
+            row = adapter._service.get_workflow(workflow_id)
+            assert row is not None and not bool(row["enabled"])
+            assert row["authorized_version"] is None
+            assert [step["type"] for step in row["definition"]["steps"]] == [
+                "device_status", "diagnostic_summary", "workspace_check", "approval",
+                "workspace_launch",
+            ]
+            assert workflow_center.prepareEnable(workflow_id, 1) == ""
+            assert workflow_center.prepareManualRun(workflow_id, 1) == ""
+            assert not workflow_center.confirmExecution("unissued-config-only-token")
+            approval_mutations = []
+            from unittest.mock import patch
+            with (
+                patch.object(adapter, "refresh_pending_approval", return_value=True),
+                patch.object(workflow_center, "_verify_pending_approval_source", return_value=True),
+                patch.object(adapter, "decide_approval",
+                             side_effect=lambda *args: approval_mutations.append(args) or True),
+            ):
+                assert not workflow_center.decideApproval("approval", "run", "plan", True)
+            assert approval_mutations == [], "配置许可不得批准具体运行步骤"
+            after_config_save = _sqlite_table_counts(core.tasks.store)
+            assert not workflow_center._start_runner("missing-run")
+            assert not workflow_center.startAutomationRun("missing-run", live_dispatch=True)
+            assert not workflow_center.recoverAutomationRun("missing-run")
+            assert not workflow_center.resumeApprovedRun()
+            after = _sqlite_table_counts(core.tasks.store)
+            assert after == after_config_save, "直接执行入口不得产生授权、运行或任务写入"
+            for table in ("workflow_runs", "workflow_run_steps", "workspace_runs", "tasks"):
+                if table in before:
+                    assert after[table] == before[table], table
+            assert after["workflows"] == before["workflows"] + 1
+            assert after["workflow_versions"] == before["workflow_versions"] + 1
+            assert after["workflow_config_events"] == before["workflow_config_events"] + 1
+
+            assert workflow_center.selectWorkflow(workflow_id)
+            assert page.selectSection("editor")
+            assert bool(_find(window, "workflowWorkspaceFlowEditor").property("visible"))
+            workflow_center.setDraftDescription("已重新打开并编辑，依然没有运行许可")
+            assert workflow_center.validateDraft()
+            update_token = workflow_center.prepareSave()
+            assert update_token and workflow_center.confirmIntent(update_token)
+            updated = adapter._service.get_workflow(workflow_id)
+            assert updated["version"] == 2
+            assert not bool(updated["enabled"]) and updated["authorized_version"] is None
+            assert not workflow_center.manualRunEnabled and not workflow_center.crossModuleEnabled
+            assert not bool(_find(window, "authorizeWorkflow").property("visible"))
+            assert not bool(_find(window, "prepareManualWorkflowRun").property("visible"))
+            assert not any(any(marker in warning for marker in (
+                "TypeError", "ReferenceError", "Unable to assign undefined",
+            )) for warning in config_warnings), config_warnings
+        finally:
+            _close(engine, window)
+    finally:
+        core.close()
+
+    reopened_core = create_persistent_app_workspace_bridge(
+        REPOSITORY_ROOT, local_app_data_root=local_data,
+    )
+    reopened_adapter = WorkflowCenterLabAdapter.create_isolated(
+        reopened_core, manual_run_enabled=False, cross_module_enabled=False,
+        persistent_configuration_enabled=True,
+    )
+    reopened_core.register_resource_closer(reopened_adapter.close)
+    reopened_bridge = WorkflowCenterBridge(reopened_adapter)
+    reopened_warnings = []
+    reopened_engine, _component, reopened_window = _window(
+        qapp, "WorkflowCenterPage", 900, 650,
+        workflow_center=reopened_bridge, qml_warnings=reopened_warnings,
+    )
+    try:
+        reopened_page = _find(reopened_window, "workflowCenterPage")
+        assert reopened_page.selectSection("editor")
+        assert reopened_bridge.persistentConfigurationEnabled
+        assert not reopened_bridge.manualRunEnabled and not reopened_bridge.crossModuleEnabled
+        assert bool(_find(reopened_window, "workflowWorkspaceFlowEditor").property("visible"))
+        reopened_workflow = next(item for item in reopened_bridge.items
+                                 if item["name"] == "仅配置权限工作流")
+        assert int(reopened_workflow["version"]) == 2
+        reopened_row = reopened_adapter._service.get_workflow(str(reopened_workflow["workflow_id"]))
+        assert not bool(reopened_row["enabled"])
+        assert reopened_row["authorized_version"] is None
+        assert not bool(_find(reopened_window, "authorizeWorkflow").property("visible"))
+        assert not bool(_find(reopened_window, "prepareManualWorkflowRun").property("visible"))
+        assert not any("TypeError" in warning for warning in reopened_warnings), reopened_warnings
+    finally:
+        _close(reopened_engine, reopened_window)
+        reopened_core.close()
+        import shutil
+        shutil.rmtree(local_data)
+
+    # A later isolated-resource closer may refuse after an earlier closer has
+    # already completed. Retrying shutdown must resume at the refusing owner,
+    # not invoke the completed owner a second time.
+    class _CloseProbeStore:
+        def __init__(self):
+            self.close_calls = 0
+
+        def close(self):
+            self.close_calls += 1
+
+    class _CloseProbeDirectory:
+        name = str(tmp_path / "resource-close-retry")
+
+        def __init__(self):
+            self.cleanup_calls = 0
+
+        def cleanup(self):
+            self.cleanup_calls += 1
+
+    close_probe_store = _CloseProbeStore()
+    close_probe_directory = _CloseProbeDirectory()
+    close_probe_calls = []
+    refusal_count = {"remaining": 1}
+
+    def close_probe_completed():
+        close_probe_calls.append("completed")
+        return True
+
+    def close_probe_refuses_once():
+        close_probe_calls.append("refusing")
+        if refusal_count["remaining"]:
+            refusal_count["remaining"] -= 1
+            return False
+        return True
+
+    close_probe = _IsolatedResource(
+        close_probe_store, None, close_probe_directory,
+        tmp_path / "resource-close-retry.sqlite3",
+    )
+    close_probe.register_closer(close_probe_refuses_once)
+    close_probe.register_closer(close_probe_completed)
+    with pytest.raises(RuntimeError, match="resource owner refused"):
+        close_probe.close()
+    assert close_probe_calls == ["completed", "refusing"]
+    assert close_probe_store.close_calls == 0 and close_probe_directory.cleanup_calls == 0
+    close_probe.close()
+    assert close_probe_calls == ["completed", "refusing", "refusing"]
+    assert close_probe.closed
+    assert close_probe_store.close_calls == 1 and close_probe_directory.cleanup_calls == 1
 
 
 def test_coordination_separates_unavailable_evidence_from_scenario_draft(qapp):
@@ -1001,6 +1192,11 @@ def test_new_routes_are_registered_and_existing_navigation_guards_remain(qapp, t
         assert workspace_core.dirty and workspace_core.draftDescription == "closeonly"
         assert not workspace_core.prepareClose(), "关闭失败后旧授权不得复用"
         assert bool(_find(window, "workspaceDraftNavigationDialog").property("visible"))
+        assert _sqlite_table_counts(close_state["store"]) == before_counts
+        _mouse_click_item(window, _find(window, "discardWorkspaceDraftAndContinue"))
+        QCoreApplication.processEvents()
+        assert not window.isVisible()
+        assert workspace_core.dirty and workspace_core.draftDescription == "closeonly"
         assert _sqlite_table_counts(close_state["store"]) == before_counts
     finally:
         close_state["window"].hide()

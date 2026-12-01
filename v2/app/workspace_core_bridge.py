@@ -859,10 +859,12 @@ class _IsolatedResource:
         self.database_path = Path(database_path)
         self.file_fixture_root = Path(file_fixture_root) if file_fixture_root is not None else None
         self._closers = []
+        self._close_order = None
+        self._close_index = 0
         self.closed = False
 
     def register_closer(self, callback) -> None:
-        if self.closed:
+        if self.closed or self._close_order is not None:
             raise RuntimeError("isolated resources are already closed")
         if callback not in self._closers:
             self._closers.append(callback)
@@ -871,9 +873,13 @@ class _IsolatedResource:
         if self.closed:
             return
         # Worker owners must finish before the store or temporary root can go away.
-        for callback in reversed(self._closers):
+        if self._close_order is None:
+            self._close_order = tuple(reversed(self._closers))
+        while self._close_index < len(self._close_order):
+            callback = self._close_order[self._close_index]
             if callback() is False:
                 raise RuntimeError("an isolated resource owner refused to close")
+            self._close_index += 1
         if self.temporary_directory is not None:
             self.closed = True
             try:
