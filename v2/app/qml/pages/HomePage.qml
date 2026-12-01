@@ -269,15 +269,126 @@ Item {
                             }
                             onClicked: root.navigate("personal-knowledge")
                         }
-                        Rectangle {
+                        Item {
                             objectName: "homePocketCenter"
+                            Accessible.ignored: true
                             Layout.row: 1; Layout.column: 1
-                            Layout.preferredWidth: 56; Layout.preferredHeight: 56
+                            Layout.preferredWidth: 96; Layout.preferredHeight: 96
                             Layout.alignment: Qt.AlignCenter
-                            radius: 18
-                            color: Theme.Palette.surfaceAccent
-                            border.color: Theme.Palette.borderAccent
-                            ZDLampMark { anchors.centerIn: parent; width: 30; height: 30 }
+                            clip: false
+
+                            Canvas {
+                                id: pocketIllustration
+                                objectName: "homePocketIllustration"
+                                anchors.fill: parent
+                                antialiasing: true
+                                Accessible.ignored: true
+
+                                function drawTool(context, centerX, centerY, angle) {
+                                    context.save()
+                                    context.translate(centerX, centerY)
+                                    context.rotate(angle * Math.PI / 180)
+                                    context.beginPath()
+                                    context.moveTo(-6, -17)
+                                    context.quadraticCurveTo(-8, -17, -8, -14)
+                                    context.lineTo(-8, 10)
+                                    context.quadraticCurveTo(-8, 14, -4, 14)
+                                    context.lineTo(4, 14)
+                                    context.quadraticCurveTo(8, 14, 8, 10)
+                                    context.lineTo(8, -14)
+                                    context.quadraticCurveTo(8, -17, 5, -17)
+                                    context.closePath()
+                                    context.fillStyle = Theme.Palette.surface
+                                    context.strokeStyle = Theme.Palette.primary
+                                    context.lineWidth = 1.5
+                                    context.fill()
+                                    context.stroke()
+                                    context.beginPath()
+                                    context.moveTo(-4, -7)
+                                    context.lineTo(4, -7)
+                                    context.moveTo(-4, -2)
+                                    context.lineTo(4, -2)
+                                    context.stroke()
+                                    context.restore()
+                                }
+
+                                onPaint: {
+                                    const ctx = getContext("2d")
+                                    ctx.reset()
+                                    ctx.lineCap = "round"
+                                    ctx.lineJoin = "round"
+
+                                    ctx.save()
+                                    ctx.globalAlpha = 0.30
+                                    ctx.strokeStyle = Theme.Palette.primary
+                                    ctx.lineWidth = 1.2
+                                    ctx.beginPath()
+                                    ctx.ellipse(width / 2, height / 2, width * 0.45,
+                                                height * 0.41, -0.12, 0, Math.PI * 2)
+                                    ctx.stroke()
+                                    ctx.restore()
+
+                                    drawTool(ctx, 30, 39, -12)
+                                    drawTool(ctx, 66, 38, 12)
+
+                                    ctx.beginPath()
+                                    ctx.moveTo(14, 50)
+                                    ctx.lineTo(82, 50)
+                                    ctx.lineTo(82, 58)
+                                    ctx.bezierCurveTo(82, 75, 67, 88, 48, 88)
+                                    ctx.bezierCurveTo(29, 88, 14, 75, 14, 58)
+                                    ctx.closePath()
+                                    ctx.fillStyle = Theme.Palette.surfaceAccentSoft
+                                    ctx.strokeStyle = Theme.Palette.primary
+                                    ctx.lineWidth = 1.8
+                                    ctx.fill()
+                                    ctx.stroke()
+
+                                    ctx.beginPath()
+                                    ctx.moveTo(15, 57)
+                                    ctx.lineTo(81, 57)
+                                    ctx.strokeStyle = Theme.Palette.primary
+                                    ctx.lineWidth = 1.5
+                                    ctx.stroke()
+
+                                    ctx.beginPath()
+                                    ctx.moveTo(34, 49)
+                                    ctx.lineTo(62, 49)
+                                    ctx.quadraticCurveTo(64, 49, 64, 51)
+                                    ctx.quadraticCurveTo(64, 53, 62, 53)
+                                    ctx.lineTo(34, 53)
+                                    ctx.quadraticCurveTo(32, 53, 32, 51)
+                                    ctx.quadraticCurveTo(32, 49, 34, 49)
+                                    ctx.closePath()
+                                    ctx.fillStyle = Theme.Palette.brandRed
+                                    ctx.fill()
+
+                                    ctx.beginPath()
+                                    ctx.moveTo(82, 10)
+                                    ctx.lineTo(84, 16)
+                                    ctx.lineTo(90, 18)
+                                    ctx.lineTo(84, 20)
+                                    ctx.lineTo(82, 26)
+                                    ctx.lineTo(80, 20)
+                                    ctx.lineTo(74, 18)
+                                    ctx.lineTo(80, 16)
+                                    ctx.closePath()
+                                    ctx.fillStyle = Theme.Palette.brandGold
+                                    ctx.fill()
+                                }
+                            }
+
+                            Connections {
+                                target: Theme.Palette
+                                function onThemeModeChanged() { pocketIllustration.requestPaint() }
+                                function onDensityModeChanged() { pocketIllustration.requestPaint() }
+                            }
+
+                            ZDLampMark {
+                                anchors.centerIn: parent
+                                width: 30
+                                height: 30
+                            }
                         }
                         ZDButton {
                             id: pocketAutomationButton

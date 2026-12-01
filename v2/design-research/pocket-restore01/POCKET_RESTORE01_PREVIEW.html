@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四次元口袋｜局部恢复预览</title>
+<style>
+:root {
+  color-scheme: light;
+  --canvas:#E9F4FB; --surface:#FFFFFF; --raised:#F7FBFE; --accent:#076BA8;
+  --ink:#17314A; --muted:#3C5365; --subtle:#496273; --border:#D5E3EC;
+  --border-accent:#A6CFDF; --surface-accent:#DCEFF8; --surface-hover:#EEF6FA;
+  --red:#DF4358; --gold:#F5C752; --shadow:0 8px 24px rgba(23,49,74,.08);
+  --old-pocket:#E2F3FF; --old-ink:#163D5A; --old-sky:#117FBF; --old-soft:#D9EFFE;
+}
+body[data-theme="night"] {
+  color-scheme: dark;
+  --canvas:#101E30; --surface:#192A3A; --raised:#203548; --accent:#83CCFF;
+  --ink:#EAF4FC; --muted:#B8C8D6; --subtle:#AFC2D1; --border:#344B60;
+  --border-accent:#3A627A; --surface-accent:#23415A; --surface-hover:#254057;
+  --red:#FF7689; --gold:#F5CD76; --shadow:0 8px 24px rgba(0,0,0,.24);
+  --old-pocket:#213E5D; --old-ink:#E8F6FF; --old-sky:#57BFFF; --old-soft:#284A66;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--canvas); color:var(--ink); font:14px/1.5 "Microsoft YaHei UI","Microsoft YaHei","Segoe UI",sans-serif; }
+.page { max-width:1660px; margin:0 auto; padding:30px 32px 42px; }
+.header { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; margin-bottom:22px; }
+h1 { margin:0 0 7px; font-size:25px; line-height:1.3; font-weight:650; }
+.intro { margin:0; color:var(--muted); }
+.actions { display:flex; gap:8px; flex-shrink:0; }
+.switch { border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--ink); padding:8px 13px; font:inherit; cursor:pointer; }
+.switch[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); background:var(--surface-accent); }
+.notice { border:1px solid var(--border-accent); border-radius:10px; background:var(--surface-accent); color:var(--muted); padding:11px 14px; margin-bottom:22px; }
+.compare { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; align-items:start; }
+.card { min-width:0; border:1px solid var(--border); border-radius:16px; background:var(--surface); box-shadow:var(--shadow); padding:18px 16px 16px; }
+.card-head { display:flex; align-items:center; gap:9px; margin-bottom:14px; }
+.badge { flex:0 0 auto; border-radius:7px; background:var(--surface-accent); color:var(--accent); padding:4px 8px; font-size:11px; font-weight:650; }
+.card h2 { margin:0; font-size:15px; font-weight:650; }
+.caption { min-height:44px; margin:0 0 14px; color:var(--muted); font-size:12px; }
+.sample-shell { min-height:246px; display:flex; align-items:center; justify-content:center; overflow:auto; border:1px solid var(--border); border-radius:12px; background:var(--raised); padding:16px 8px; }
+.artboard { width:488px; flex:0 0 488px; }
+.section-card { width:488px; border:1px solid var(--border); border-radius:16px; background:var(--surface); padding:16px; }
+.section-title { margin:0 0 3px; font-size:16px; font-weight:650; }
+.section-subtitle { margin:0 0 12px; color:var(--muted); font-size:12px; line-height:1.55; }
+.route-grid { display:grid; width:454px; grid-template-columns:repeat(3,146px); grid-template-rows:repeat(3,56px); gap:8px; }
+.route { display:flex; align-items:center; justify-content:center; text-align:center; padding:6px 8px; border:1px solid var(--border); border-radius:8px; background:transparent; color:var(--ink); font-size:14px; line-height:1.35; font-weight:650; }
+.route.top { grid-area:1 / 2; }
+.route.left { grid-area:2 / 1; }
+.route.right { grid-area:2 / 3; }
+.route.bottom { grid-area:3 / 2; }
+.hub { grid-area:2 / 2; width:56px; height:56px; justify-self:center; align-self:center; display:grid; place-items:center; border:1px solid var(--border-accent); border-radius:18px; background:var(--surface-accent); }
+.lamp { width:30px; height:30px; }
+.old-pocket { width:100%; min-height:86px; display:grid; grid-template-columns:66px minmax(0,1fr) 16px; align-items:center; gap:12px; padding:12px; border:1px solid var(--border-accent); border-radius:15px; background:var(--old-pocket); color:var(--old-ink); }
+.old-pocket svg.symbol { width:66px; height:64px; display:block; }
+.old-pocket strong { display:block; font-size:15px; }
+.old-pocket small { display:block; margin-top:3px; font-size:12px; }
+.arrow { color:var(--old-sky); font-size:18px; text-align:center; }
+.old-pocket .orbit { stroke:var(--old-sky); stroke-opacity:.45; }
+.old-pocket .tool { fill:var(--old-soft); stroke:var(--old-sky); }
+.old-pocket .tool-line { stroke:var(--old-sky); }
+.old-pocket .pocket-body { stroke:var(--old-sky); }
+.old-pocket .pocket-fold { stroke:var(--old-sky); }
+.old-pocket .spark { fill:var(--gold); stroke:#a97b20; stroke-width:.7; }
+.pocket-svg { display:block; width:56px; height:56px; }
+.orbit { fill:none; stroke:var(--accent); stroke-opacity:.32; stroke-width:1.4; }
+.tool { fill:var(--raised); stroke:var(--accent); stroke-width:1.5; }
+.tool-line { fill:none; stroke:var(--accent); stroke-width:1.35; stroke-linecap:round; }
+.pocket-body { fill:var(--surface); stroke:var(--accent); stroke-width:2; }
+.pocket-fold { fill:none; stroke:var(--accent); stroke-width:1.7; stroke-linecap:round; }
+.pocket-ribbon { fill:var(--red); }
+.flame-outer { fill:var(--red); }
+.flame-inner { fill:var(--gold); }
+.spark { fill:var(--gold); stroke:var(--gold); stroke-width:.5; }
+.meta { margin-top:14px; padding-top:12px; border-top:1px solid var(--border); color:var(--subtle); font-size:11px; line-height:1.65; }
+.meta b { color:var(--ink); font-weight:650; }
+.proposal-label { margin-top:14px; border-left:3px solid var(--gold); padding:8px 10px; background:var(--raised); color:var(--muted); font-size:12px; }
+.summary { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; }
+.summary > div { border:1px solid var(--border); border-radius:10px; background:var(--surface); padding:12px 14px; }
+.summary h3 { margin:0 0 5px; font-size:13px; }
+.summary p { margin:0; color:var(--muted); font-size:12px; }
+@media (max-width:1500px) { .compare { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:1020px) { .page { padding:20px 16px 30px; } .header { display:block; } .actions { margin-top:14px; } .compare,.summary { grid-template-columns:1fr; } .caption { min-height:0; } }
+@media (max-width:520px) { .card { padding:14px 10px; } .sample-shell { justify-content:flex-start; } }
+</style>
+</head>
+<body data-theme="sky">
+<main class="page">
+  <header class="header">
+    <div>
+      <h1>四次元口袋｜局部恢复预览</h1>
+      <p class="intro">只比较工作台口袋区域。新版提案沿用正式首页现有十字布局，为中心灯火标补回可辨识的口袋意象。</p>
+    </div>
+    <div class="actions" aria-label="预览主题">
+      <button class="switch" data-set-theme="sky" aria-pressed="true">蓝天</button>
+      <button class="switch" data-set-theme="night" aria-pressed="false">星夜</button>
+    </div>
+  </header>
+
+  <div class="notice">
+    这是独立 HTML 概念预览，不是正式 QML 截图。四向入口仅作视觉示意，不执行导航或业务操作。正式界面源码未修改。
+  </div>
+
+  <section class="compare" aria-label="历史、当前和局部恢复方案对照">
+    <article class="card">
+      <div class="card-head"><span class="badge">历史参考</span><h2>V0.13 原始口袋意象</h2></div>
+      <p class="caption">半圆口袋轮廓、两件抽象工具、红色袋口饰带、金色星点与环形装饰。历史版本以口袋图形作为工具搜索入口。</p>
+      <div class="sample-shell">
+        <div class="artboard">
+          <div class="old-pocket" aria-hidden="true">
+            <svg class="symbol" viewBox="0 0 72 70">
+              <ellipse class="orbit" cx="36" cy="36" rx="33" ry="29"/>
+              <rect class="tool" x="13" y="12" width="18" height="25" rx="5" transform="rotate(-13 22 25)"/>
+              <path class="tool-line" d="M18 21h8m-8 5h7"/>
+              <rect class="tool" x="39" y="8" width="17" height="28" rx="5" transform="rotate(15 47 22)"/>
+              <path class="tool-line" d="M44 16h6m-6 5h6"/>
+              <path class="pocket-body" d="M9 32h54v7a27 27 0 0 1-54 0Z"/>
+              <path class="pocket-fold" d="M10 38h52"/>
+              <rect class="pocket-ribbon" x="24" y="31" width="24" height="4" rx="2"/>
+              <path class="spark" d="M36 42l2.3 5.7L44 50l-5.7 2.3L36 58l-2.3-5.7L28 50l5.7-2.3Z"/>
+              <path class="spark" d="M62 6l1.4 3.6L67 11l-3.6 1.4L62 16l-1.4-3.6L57 11l3.6-1.4Z"/>
+            </svg>
+            <span><strong>四次元口袋</strong><small>打开工具搜索 · Ctrl+K</small></span>
+            <span class="arrow" aria-hidden="true">›</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta"><b>来源：</b>GitHub 设计归档分支 <code>v2-ui-design-archive</code>，Commit <code>29934ce94413cb42eba3566f8e0b7dfff2526a1c</code>。V0.13 Blob <code>b0399623419a71e4ab3047deb07c4a4b8382c549</code>；相关 V0.3 / V0.5 档案 Blob 分别为 <code>691c70ea4b7ce8f483375f1f3caea063c8cc902d</code>、<code>6f0976b4a4b455aff40317239e33af2462f6b77d</code>。这里只取抽象口袋几何，不复用 Dora 系列原型中的第三方角色或品牌表达。</div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><span class="badge">当前正式 QML</span><h2>四向导航与灯火中心</h2></div>
+      <p class="caption">正式页采用三行三列：上、左、右、下四向入口围绕中心火焰标，入口大小与间距已固定。</p>
+      <div class="sample-shell">
+        <div class="artboard">
+          <div class="section-card">
+            <h3 class="section-title">四次元口袋</h3>
+            <p class="section-subtitle">快速进入常用工作领域；导航不会代替授权或启动确认。</p>
+            <div class="route-grid" aria-hidden="true">
+              <div class="route top">工作空间</div>
+              <div class="route left">资料与技能</div>
+              <div class="hub">
+                <svg class="lamp" viewBox="0 0 30 30">
+                  <path class="flame-outer" d="M15 1.8 C20.4 8.4 24 12.6 24 18.6 C24 24.9 19.8 28.8 15 28.8 C8.1 28.8 5.1 22.8 6.3 17.4 C7.5 11.7 12.3 6.6 15 1.8Z"/>
+                  <path class="flame-inner" d="M15 10.2 C18.6 14.7 20.4 17.7 19.2 21.6 C18 25.2 12.3 25.8 10.8 22.2 C9.3 18.6 12.3 14.4 15 10.2Z"/>
+                </svg>
+              </div>
+              <div class="route right">自动化与工作流</div>
+              <div class="route bottom">设备与协同</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="meta"><b>来源：</b>当前正式源码 <code>HomePage.qml</code>，HEAD <code>1fb0d76a</code>，文件 Blob <code>76b939ca…</code>；口袋网格 454×184，四个按钮各 146×56。</div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><span class="badge">局部恢复提案</span><h2>保留十字，恢复口袋中心意象</h2></div>
+      <p class="caption">路由标签、GridLayout、按钮尺寸和灯火标形态保持不变；只在56×56中心底板内叠加原创口袋线稿。</p>
+      <div class="sample-shell">
+        <div class="artboard">
+          <div class="section-card">
+            <h3 class="section-title">四次元口袋</h3>
+            <p class="section-subtitle">快速进入常用工作领域；导航不会代替授权或启动确认。</p>
+            <div class="route-grid" aria-hidden="true">
+              <div class="route top">工作空间</div>
+              <div class="route left">资料与技能</div>
+              <div class="hub">
+                <svg class="pocket-svg" viewBox="0 0 72 70">
+                  <ellipse class="orbit" cx="36" cy="36" rx="33" ry="29"/>
+                  <rect class="tool" x="8" y="10" width="14" height="22" rx="4" transform="rotate(-12 15 21)"/>
+                  <path class="tool-line" d="M11 18h8m-8 5h7"/>
+                  <rect class="tool" x="50" y="9" width="14" height="23" rx="4" transform="rotate(12 57 20)"/>
+                  <path class="tool-line" d="M53 17h8m-8 5h7"/>
+                  <path class="pocket-body" d="M6 31h60v8a30 25 0 0 1-60 0Z"/>
+                  <path class="pocket-fold" d="M7 37h58"/>
+                  <rect class="pocket-ribbon" x="23" y="30" width="26" height="4" rx="2"/>
+                  <g transform="translate(21 19) scale(30 30)">
+                    <path class="flame-outer" d="M.5 .06 C.68 .28 .8 .42 .8 .62 C.8 .83 .66 .96 .5 .96 C.27 .96 .17 .76 .21 .58 C.25 .39 .41 .22 .5 .06Z"/>
+                    <path class="flame-inner" d="M.5 .34 C.62 .49 .68 .59 .64 .72 C.6 .84 .41 .86 .36 .74 C.31 .62 .41 .48 .5 .34Z"/>
+                  </g>
+                  <path class="spark" d="M64 4l1.2 3.1L68 8.3l-2.8 1.2L64 12.3l-1.2-2.8L60 8.3l2.8-1.2Z"/>
+                </svg>
+              </div>
+              <div class="route right">自动化与工作流</div>
+              <div class="route bottom">设备与协同</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="proposal-label">本提案没有新增入口，没有改变点击区域，也不增加授权、执行或数据读取行为。</div>
+      <div class="meta"><b>局部差异：</b>仅中心方形底板中的图形层。口袋弧线使用表面与主色描边；红金只作饰带、火焰与星点；环形线条低对比度，不覆盖四向按钮。</div>
+    </article>
+  </section>
+
+  <section class="summary">
+    <div><h3>保持不变</h3><p>四条路由与控件身份均不变：homePocketWork → workspace、homePocketKnowledge → personal-knowledge、homePocketAutomation → automation、homePocketTools → all。454px网格、146×56入口、56×56中心底板、主题 Token、键盘焦点与安全提示保持原样。</p></div>
+    <div><h3>需要体验确认</h3><p>请重点判断中心口袋图形是否恢复了明确的“收纳工具”意象，同时没有压过灯火标、挤占四向入口或显得过度装饰。确认后才进入最小 QML 施工。</p></div>
+  </section>
+</main>
+<script>
+document.querySelectorAll("[data-set-theme]").forEach(function(button) {
+  button.addEventListener("click", function() {
+    document.body.dataset.theme = button.dataset.setTheme;
+    document.querySelectorAll("[data-set-theme]").forEach(function(item) {
+      item.setAttribute("aria-pressed", String(item === button));
+    });
+  });
+});
+</script>
+</body>
+</html>

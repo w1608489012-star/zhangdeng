@@ -688,26 +688,79 @@ def _mouse_click_item(window, item):
 
 @pytest.mark.parametrize("window_size", (900, 1366))
 def test_formal_home_pocket_is_symmetric_and_routes_once_without_writes(qapp, tmp_path, window_size):
-    state = _formal_app(qapp, tmp_path, "口袋起始空间", "口袋目标空间", width=window_size)
+    initial_height = 768 if window_size == 1366 else 650
+    state = _formal_app(
+        qapp, tmp_path, "口袋起始空间", "口袋目标空间",
+        width=window_size, height=initial_height,
+    )
     try:
         window = state["window"]
         assert int(window.width()) == window_size
+        assert int(window.height()) == initial_height
         home_qml = (APP_ROOT / "qml/pages/HomePage.qml").read_text(encoding="utf-8")
         assert 'Accessible.name: "本机工作台"' in home_qml
         assert 'text: "本机工作台"' not in home_qml
-        buttons = [_find(window, name) for name in (
-            "homePocketWork", "homePocketKnowledge", "homePocketAutomation", "homePocketTools",
-        )]
-        sizes = {(round(button.width()), round(button.height())) for button in buttons}
-        assert len(sizes) == 1, f"四向入口尺寸不一致: {sizes}"
-        work, knowledge, automation, tools = buttons
-        assert round(work.x()) == round(tools.x()), "上下入口未对齐同一垂直轴"
-        assert round(knowledge.y()) == round(automation.y()), "左右入口未对齐同一水平轴"
-        grid = _find(window, "homePocketGrid")
-        card = _find(window, "homeFourDimensionalPocket")
-        assert grid.width() <= card.width(), "900x650 布局超出卡片内容宽度"
-        grid_center_x = grid.mapToItem(card, QPointF(grid.width() / 2, 0)).x()
-        assert abs(grid_center_x - card.width() / 2) <= 1, "四次元口袋未在卡片内居中"
+        pocket_routes = (
+            ("homePocketWork", "workspace", "homePocketKnowledge"),
+            ("homePocketKnowledge", "personal-knowledge", "homePocketAutomation"),
+            ("homePocketAutomation", "automation", "homePocketTools"),
+            ("homePocketTools", "all", None),
+        )
+        for button_name, route, next_button_name in pocket_routes:
+            start = home_qml.index(f'objectName: "{button_name}"')
+            end = home_qml.index(f'objectName: "{next_button_name}"', start) if next_button_name else len(home_qml)
+            assert f'onClicked: root.navigate("{route}")' in home_qml[start:end], (
+                f"{button_name} 路由合同发生变化"
+            )
+
+        for viewport_width, viewport_height in ((900, 650), (1366, 768), (1920, 1080)):
+            window.setWidth(viewport_width)
+            window.setHeight(viewport_height)
+            QCoreApplication.processEvents()
+            buttons = [_find(window, name) for name in (
+                "homePocketWork", "homePocketKnowledge", "homePocketAutomation", "homePocketTools",
+            )]
+            sizes = {(round(button.width()), round(button.height())) for button in buttons}
+            assert len(sizes) == 1, f"{viewport_width} 四向入口尺寸不一致: {sizes}"
+            work, knowledge, automation, tools = buttons
+            assert round(work.x()) == round(tools.x()), f"{viewport_width} 上下入口未对齐同一垂直轴"
+            assert round(knowledge.y()) == round(automation.y()), f"{viewport_width} 左右入口未对齐同一水平轴"
+
+            grid = _find(window, "homePocketGrid")
+            card = _find(window, "homeFourDimensionalPocket")
+            center = _find(window, "homePocketCenter")
+            illustration = _find(window, "homePocketIllustration")
+            assert grid.width() <= card.width(), f"{viewport_width} 布局超出卡片内容宽度"
+            grid_center_x = grid.mapToItem(card, QPointF(grid.width() / 2, 0)).x()
+            assert abs(grid_center_x - card.width() / 2) <= 1, (
+                f"{viewport_width} 四次元口袋未在卡片内居中"
+            )
+            assert round(center.width()) == 96 and round(center.height()) == 96, (
+                f"{viewport_width} 中心口袋图形未按96逻辑像素布局"
+            )
+            assert round(illustration.width()) == 96 and round(illustration.height()) == 96
+            assert not bool(center.property("clip")), "中心插画容器不得裁切图形"
+
+            center_origin = center.mapToItem(grid, QPointF(0, 0))
+            center_bounds = (
+                center_origin.x(), center_origin.y(),
+                center_origin.x() + center.width(), center_origin.y() + center.height(),
+            )
+            for button in buttons:
+                button_origin = button.mapToItem(grid, QPointF(0, 0))
+                button_bounds = (
+                    button_origin.x(), button_origin.y(),
+                    button_origin.x() + button.width(), button_origin.y() + button.height(),
+                )
+                overlaps = (
+                    max(center_bounds[0], button_bounds[0]) < min(center_bounds[2], button_bounds[2]) - 0.5
+                    and max(center_bounds[1], button_bounds[1]) < min(center_bounds[3], button_bounds[3]) - 0.5
+                )
+                assert not overlaps, f"{viewport_width} 中心图形覆盖了四向入口"
+
+        window.setWidth(window_size)
+        window.setHeight(initial_height)
+        QCoreApplication.processEvents()
         summary = _find(window, "homeWorkspaceSummary")
         continue_button = _find(window, "homeContinueWorkspace")
         summary_origin = summary.mapToItem(window.contentItem(), QPointF(0, 0))
@@ -721,10 +774,26 @@ def test_formal_home_pocket_is_symmetric_and_routes_once_without_writes(qapp, tm
             lambda: routes.append(state["shell"].currentPage)
         )
         before = _sqlite_table_counts(state["store"])
-        _mouse_click_item(window, tools)
-        assert state["shell"].currentPage == "all"
-        assert routes == ["all"], f"口袋操作触发了重复导航: {routes}"
-        assert _sqlite_table_counts(state["store"]) == before, "单纯导航产生了业务数据写入"
+        _mouse_click_item(window, _find(window, "homePocketIllustration"))
+        assert state["shell"].currentPage == "home", "中心口袋图形不应新增点击导航"
+        assert routes == [], f"中心图形触发了导航: {routes}"
+        assert _sqlite_table_counts(state["store"]) == before, "中心图形点击产生了业务数据写入"
+        for button_name, expected_page in (
+            ("homePocketKnowledge", "personal-knowledge"),
+            ("homePocketAutomation", "automation"),
+            ("homePocketTools", "all"),
+        ):
+            assert state["shell"].navigate("home")
+            QCoreApplication.processEvents()
+            routes.clear()
+            _mouse_click_item(window, _find(window, button_name))
+            assert state["shell"].currentPage == expected_page, (
+                f"{button_name} 应导航至 {expected_page}，实际为 {state['shell'].currentPage}"
+            )
+            assert routes == [expected_page], f"{button_name} 触发了重复或错误导航: {routes}"
+            assert _sqlite_table_counts(state["store"]) == before, (
+                f"{button_name} 单纯导航产生了业务数据写入"
+            )
         assert not any("TypeError" in warning for warning in state["warnings"]), state["warnings"]
 
         assert state["shell"].navigate("home")
@@ -941,4 +1010,3 @@ Window {
         window.close()
         engine.deleteLater()
         QCoreApplication.processEvents()
-
