@@ -1,0 +1,55 @@
+F..........                                                              [100%]
+================================== FAILURES ===================================
+_ test_normal_launch_selects_persistent_product_profile_without_enabling_unsafe_background_actions _
+
+    def test_normal_launch_selects_persistent_product_profile_without_enabling_unsafe_background_actions():
+        options = SimpleNamespace(demo_shell=False, dev_window_size=None, **{
+            field: False for field in _DEVELOPMENT_MODE_FIELDS
+        })
+        assert apply_startup_profile(options) is True
+        assert options.product_mode is True
+        assert options.dev_isolated_db is True
+        assert options.dev_app_workspace_persistent is True
+        assert options.dev_personal_skill_lab is True
+        assert options.dev_knowledge_lab is True
+        assert options.dev_device_lab is True
+        assert options.dev_automation_schedule is True
+        assert options.dev_automation_workflow_link is True
+        assert options.dev_file_lab is False
+        assert resolve_session_mode(
+            isolated_db=True, plan_lab=False, workspace_user_app_lab=True,
+            persistent_app_workspace_lab=True, personal_skill_lab=True,
+            window_management_lab=True, device_lab=True, knowledge_lab=True,
+            automation_lab=True, automation_manual_run_lab=True,
+            automation_schedule_lab=True, automation_workflow_link_lab=True,
+            workflow_lab=True, workflow_manual_run_lab=True, product_mode=True,
+        ) == "product"
+        assert PRODUCT_PROFILE_LAYOUT["product"][0] != PRODUCT_PROFILE_LAYOUT["lab"][0]
+        environment = dict(os.environ)
+        environment.pop("PYTHONPATH", None)
+>       probe = subprocess.run(
+            [sys.executable, "-B", str(REPOSITORY_ROOT / "v2" / "app" / "main.py"),
+             "--batch01-import-probe"],
+            cwd=str(REPOSITORY_ROOT), env=environment, shell=False,
+            capture_output=True, text=True, encoding="utf-8", timeout=15,
+        )
+
+v2\app\tests\test_final_batch01.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+popenargs = (['<WINDOWS_PATH> '-B', '<WINDOWS_PATH> '--batch01-import-probe'],)
+kwargs = {'capture_output': True, 'cwd': '<WINDOWS_PATH> 'encoding': 'utf-8', 'env': {'PATH': '<WINDOWS_PATH> (call)', ...}, ...}
+ticket = None
+
+    def guarded_run(*popenargs, **kwargs):
+        if len(popenargs) != 1 or getattr(run_authorization, "ticket", None) is not None:
+            raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+        ticket = _reviewed_run_ticket(popenargs[0], kwargs)
+        if ticket is None:
+>           raise RuntimeError("KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process")
+E           RuntimeError: KNOWLEDGE-CORE02-FIX01 guard blocked an unreviewed child process
+
+v2\app\evidence\knowledge_core02_test_safety.py:375: RuntimeError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_final_batch01.py::test_normal_launch_selects_persistent_product_profile_without_enabling_unsafe_background_actions
+1 failed, 10 passed in 6.74s

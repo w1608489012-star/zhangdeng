@@ -35,6 +35,9 @@ class WorkspaceCoreBridge(QObject):
         self._workspace_associations = None
         self._management_intent: dict[str, object] | None = None
         self._management_unresolved = False
+        self._navigation_guard_shell = None
+        self._navigation_guard_remove = None
+        self._navigation_discard_authorized = False
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
@@ -207,6 +210,41 @@ class WorkspaceCoreBridge(QObject):
         if coordinator is not None and coordinator.editor is not self.editor:
             raise ValueError("WorkspaceCoreBridge and WorkspaceCoordinator must share WorkspaceEditor")
         self.coordinator = coordinator
+
+    def install_navigation_guard(self, shell):
+        """Protect the workspace editor draft at the shared route boundary."""
+        if shell is None:
+            return lambda: None
+        if self._navigation_guard_shell is shell and self._navigation_guard_remove is not None:
+            return self._navigation_guard_remove
+        if self._navigation_guard_remove is not None:
+            self._navigation_guard_remove()
+
+        def allow_navigation() -> bool:
+            if shell.currentPage != "workspace" or not self.enabled or not self.dirty:
+                return True
+            if self._navigation_discard_authorized:
+                self._navigation_discard_authorized = False
+                return True
+            return False
+
+        self._navigation_guard_shell = shell
+        self._navigation_guard_remove = shell.add_navigation_guard(allow_navigation)
+        return self._navigation_guard_remove
+
+    @Slot(result=bool)
+    def authorizeNavigationDiscard(self) -> bool:
+        """Allow one guarded route preflight after an explicit discard choice."""
+        if (self._navigation_guard_shell is None
+                or self._navigation_guard_shell.currentPage != "workspace"
+                or not self.enabled or not self.dirty):
+            return False
+        self._navigation_discard_authorized = True
+        return True
+
+    @Slot()
+    def clearNavigationDiscardAuthorization(self) -> None:
+        self._navigation_discard_authorized = False
 
     @Slot(str)
     def editName(self, value: str) -> None:

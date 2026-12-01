@@ -7,7 +7,7 @@ import re
 import sys
 
 import pytest
-from PySide6.QtCore import QObject, QCoreApplication, QPoint, QPointF, QUrl, Slot, Qt
+from PySide6.QtCore import QObject, QCoreApplication, QPoint, QPointF, QUrl, Property, Slot, Qt
 from PySide6.QtGui import QColor, QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine, QQmlComponent
 from PySide6.QtQuickControls2 import QQuickStyle
@@ -31,6 +31,24 @@ class _ClipboardProbe(QObject):
     def readText(self):
         self.read_count += 1
         return {"success": True, "text": "synthetic clipboard text", "byte_count": 23}
+
+
+class _WorkflowCloseBlocker(QObject):
+    def __init__(self):
+        super().__init__()
+        self.blocked = True
+
+    @Property(bool)
+    def enabled(self):
+        return True
+
+    @Property(bool)
+    def unresolved(self):
+        return self.blocked
+
+    @Slot(result=bool)
+    def prepareClose(self):
+        return not self.blocked
 
 
 @pytest.fixture(scope="module")
@@ -582,7 +600,7 @@ def test_favorites_add_reorder_remove_and_route_are_session_only(qapp):
         _close(engine, window)
 
 
-def test_new_routes_are_registered_and_existing_navigation_guards_remain(qapp):
+def test_new_routes_are_registered_and_existing_navigation_guards_remain(qapp, tmp_path):
     from shell_bridge import ShellBridge
 
     shell = ShellBridge()
@@ -600,6 +618,163 @@ def test_new_routes_are_registered_and_existing_navigation_guards_remain(qapp):
     assert "if (pendingKnowledgeRoute !== route)" in qml
     assert qml.count("return shell.navigate(route)") == 1
     assert "return shell.navigate(route)" in qml
+    main_source = (APP_ROOT / "main.py").read_text(encoding="utf-8")
+    assert "workspace_core.install_navigation_guard(bridge)" in main_source
+
+    state = _formal_app(qapp, tmp_path / "navigation", "草稿起始空间", "草稿目标空间")
+    close_state = None
+    try:
+        window = state["window"]
+        shell = state["shell"]
+        workspace_core = state["workspace_core"]
+        assert shell.navigate("workspace")
+        description = _find(window, "coreWorkspaceDescriptionInput")
+        _simulate_quick_text_edit(description, "draftonly")
+        assert workspace_core.dirty
+        assert workspace_core.draftDescription == "draftonly"
+        original_description = workspace_core.savedDescription
+        before_counts = _sqlite_table_counts(state["store"])
+        assert state["store"].connection.execute(
+            "SELECT description FROM workspaces WHERE workspace_id = ?", (state["initial_id"],)
+        ).fetchone()[0] == original_description
+
+        # Real sidebar activation must be intercepted before the draft-owning
+        # workspace editor is left; no database write is part of typing.
+        _mouse_click_item(window, _find(window, "nav_files"))
+        assert shell.currentPage == "workspace", "工作空间脏草稿未经确认即可离开编辑面"
+        assert bool(_find(window, "workspaceDraftNavigationDialog").property("visible"))
+        assert workspace_core.dirty and workspace_core.draftDescription == "draftonly"
+        assert _sqlite_table_counts(state["store"]) == before_counts
+        _mouse_click_item(window, _find(window, "continueWorkspaceDraftEditing"))
+        assert not bool(_find(window, "workspaceDraftNavigationDialog").property("visible"))
+        assert shell.currentPage == "workspace"
+        assert workspace_core.dirty and workspace_core.draftDescription == "draftonly"
+        assert _sqlite_table_counts(state["store"]) == before_counts
+
+        # Ctrl+K must enter the same route guard as the sidebar. Search and
+        # select the real files feature entry through the existing command UI.
+        QTest.keyClick(window, Qt.Key_K, Qt.ControlModifier)
+        QCoreApplication.processEvents()
+        assert state["command_nav"].paletteOpen
+        command_input = _find(window, "commandSearchInput")
+        _simulate_quick_text_edit(command_input, "文件")
+        QCoreApplication.processEvents()
+        file_candidate = next(
+            index for index, row in enumerate(state["command_nav"].results)
+            if row["command_id"] == "skill.file.search"
+        )
+        state["command_nav"].selectResult(file_candidate)
+        QCoreApplication.processEvents()
+        QTest.keyClick(window, Qt.Key_Return)
+        QCoreApplication.processEvents()
+        assert shell.currentPage == "workspace"
+        assert bool(_find(window, "workspaceDraftNavigationDialog").property("visible"))
+        assert workspace_core.dirty and workspace_core.draftDescription == "draftonly"
+        assert _sqlite_table_counts(state["store"]) == before_counts
+        _mouse_click_item(window, _find(window, "continueWorkspaceDraftEditing"))
+        assert state["command_nav"].paletteOpen
+        assert shell.currentPage == "workspace" and workspace_core.dirty
+
+        # A later Shell guard may still refuse the destination. The one-shot
+        # workspace waiver only preflights it; it must not discard on refusal.
+        remove_late_guard = shell.add_navigation_guard(lambda: False)
+        state["command_nav"].selectResult(file_candidate)
+        QCoreApplication.processEvents()
+        QTest.keyClick(window, Qt.Key_Return)
+        QCoreApplication.processEvents()
+        assert shell.currentPage == "workspace" and workspace_core.dirty
+        assert bool(_find(window, "workspaceDraftNavigationDialog").property("visible"))
+        assert _sqlite_table_counts(state["store"]) == before_counts
+        _mouse_click_item(window, _find(window, "discardWorkspaceDraftAndContinue"))
+        assert shell.currentPage == "workspace" and workspace_core.dirty
+        assert bool(_find(window, "workspaceDraftNavigationDialog").property("visible"))
+        assert not workspace_core._navigation_discard_authorized
+        assert _find(window, "workspaceDraftDecisionStatus").property("text") == (
+            "其他离页安全检查尚未通过；草稿仍保留。"
+        )
+        assert _sqlite_table_counts(state["store"]) == before_counts
+        remove_late_guard()
+        _mouse_click_item(window, _find(window, "continueWorkspaceDraftEditing"))
+        assert state["command_nav"].paletteOpen
+        QCoreApplication.processEvents()
+        assert shell.currentPage == "workspace" and workspace_core.dirty
+        assert workspace_core.enabled and workspace_core._navigation_guard_shell is shell
+        assert not workspace_core._navigation_discard_authorized
+        assert shell._allow_navigation("files") is False
+        state["command_nav"].selectResult(file_candidate)
+        QCoreApplication.processEvents()
+        QTest.keyClick(window, Qt.Key_Return)
+        QCoreApplication.processEvents()
+        assert shell.currentPage == "workspace" and workspace_core.dirty
+        assert bool(_find(window, "workspaceDraftNavigationDialog").property("visible"))
+        _mouse_click_item(window, _find(window, "discardWorkspaceDraftAndContinue"))
+        QCoreApplication.processEvents()
+        assert shell.currentPage == "files"
+        assert not state["command_nav"].paletteOpen
+        assert not workspace_core.dirty
+        assert workspace_core.draftDescription == original_description
+        assert _sqlite_table_counts(state["store"]) == before_counts
+
+        # A clean workspace closes without prompting.
+        window.close()
+        QCoreApplication.processEvents()
+        assert not window.isVisible()
+    finally:
+        _close(state["engine"], state["window"])
+        state["workspace_core"].close()
+        state["store"].close()
+
+    close_state = _formal_app(qapp, tmp_path / "close", "关闭草稿空间", "关闭目标空间")
+    try:
+        window = close_state["window"]
+        workspace_core = close_state["workspace_core"]
+        shell = close_state["shell"]
+        assert shell.navigate("workspace")
+        description = _find(window, "coreWorkspaceDescriptionInput")
+        _simulate_quick_text_edit(description, "closeonly")
+        assert workspace_core.dirty
+        before_counts = _sqlite_table_counts(close_state["store"])
+        original_description = workspace_core.savedDescription
+
+        window.close()
+        QCoreApplication.processEvents()
+        assert window.isVisible()
+        assert bool(_find(window, "workspaceDraftNavigationDialog").property("visible"))
+        _mouse_click_item(window, _find(window, "continueWorkspaceDraftEditing"))
+        assert window.isVisible() and workspace_core.dirty
+
+        # Make a different existing close guard refuse after explicit draft
+        # discard was selected. No draft is destroyed until all guards pass.
+        window.close()
+        QCoreApplication.processEvents()
+        assert bool(_find(window, "workspaceDraftNavigationDialog").property("visible"))
+        blocker = _WorkflowCloseBlocker()
+        old_workflow_bridge = window.property("workflowBridge")
+        assert window.setProperty("workflowBridge", blocker)
+        assert window.property("workflowBridge") is blocker
+        _mouse_click_item(window, _find(window, "discardWorkspaceDraftAndContinue"))
+        assert window.isVisible() and workspace_core.dirty
+        assert workspace_core.draftDescription == "closeonly"
+        assert bool(_find(window, "unresolvedLabCloseDialog").property("visible"))
+        assert _sqlite_table_counts(close_state["store"]) == before_counts
+
+        blocker.blocked = False
+        window.setProperty("workflowBridge", old_workflow_bridge)
+        _find(window, "unresolvedLabCloseDialog").close()
+        QCoreApplication.processEvents()
+        window.close()
+        QCoreApplication.processEvents()
+        assert bool(_find(window, "workspaceDraftNavigationDialog").property("visible"))
+        _mouse_click_item(window, _find(window, "discardWorkspaceDraftAndContinue"))
+        QCoreApplication.processEvents()
+        assert not window.isVisible()
+        assert not workspace_core.dirty
+        assert workspace_core.draftDescription == original_description
+        assert _sqlite_table_counts(close_state["store"]) == before_counts
+    finally:
+        _close(close_state["engine"], close_state["window"])
+        close_state["workspace_core"].close()
+        close_state["store"].close()
 
 
 def test_workspace_target_rows_use_aligned_order_identity_and_state_columns():
@@ -641,6 +816,7 @@ def _formal_app(qapp, directory: Path, initial_name: str, target_name: str,
     assert editor.select_workspace(initial_id)
     workspace_core = WorkspaceCoreBridge(editor, tasks=tasks)
     shell = ShellBridge("isolated_workspace")
+    workspace_core.install_navigation_guard(shell)
     navigator = CommandNavigation(QuickCommandService(tasks), repository, editor)
     command_nav = CommandNavigationBridge(navigator, workspace_core, shell)
     workspace_history = WorkspaceHistoryBridge()

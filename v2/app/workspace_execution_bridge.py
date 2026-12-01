@@ -24,6 +24,10 @@ class WorkspaceExecutionBridge(QObject):
     def enabled(self) -> bool:
         return bool(self.adapter and self.adapter.enabled)
 
+    @Property(bool, notify=changed)
+    def navigationBlocked(self) -> bool:
+        return bool(self.adapter and self.adapter.navigation_blocked)
+
     @Property(str, notify=changed)
     def state(self) -> str:
         return self.adapter.state if self.adapter else "disabled"

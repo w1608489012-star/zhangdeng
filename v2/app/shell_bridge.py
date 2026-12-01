@@ -537,6 +537,7 @@ class ShellBridge(QObject):
                 return False
         return True
 
+    @Slot(str, result=bool)
     def prepare_navigation(self, route: str) -> bool:
         """Run the page-leave guard before a bridge performs its own state change."""
         if route not in ROUTES:
@@ -551,6 +552,7 @@ class ShellBridge(QObject):
         self._prepared_navigation = (self._current_page, route, self._navigation_guard_revision)
         return True
 
+    @Slot(str, result=bool)
     def navigate_prepared(self, route: str) -> bool:
         """Commit one immediately prechecked navigation without re-running guards."""
         prepared = self._prepared_navigation

@@ -774,6 +774,7 @@ def main() -> int:
     bridge.add_navigation_guard(
         lambda: not application_direct_launch.navigationBlocked
     )
+    workspace_core.install_navigation_guard(bridge)
     file_search_adapter = None
     file_rename_adapter = None
     file_task_history_adapter = None
