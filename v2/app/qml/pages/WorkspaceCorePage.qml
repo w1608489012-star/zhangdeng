@@ -135,12 +135,12 @@ Item {
 
         ColumnLayout {
             width: parent.width
-            spacing: 15
+            spacing: Theme.Palette.contentSpacing
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 26
-                Layout.rightMargin: 26
+                Layout.leftMargin: Theme.Palette.pageMargin
+                Layout.rightMargin: Theme.Palette.pageMargin
                 Layout.topMargin: 20
                 spacing: 12
                 ColumnLayout {
@@ -187,8 +187,8 @@ Item {
             StatusNotice {
                 objectName: "workspaceSessionNotice"
                 Layout.fillWidth: true
-                Layout.leftMargin: 26
-                Layout.rightMargin: 26
+                Layout.leftMargin: Theme.Palette.pageMargin
+                Layout.rightMargin: Theme.Palette.pageMargin
                 warning: true
                 text: workspaceCore.persistentWorkspaceMode
                     ? workspaceCore.persistenceStatus
@@ -206,18 +206,19 @@ Item {
                 id: coreGrid
                 objectName: "workspaceCoreGrid"
                 Layout.fillWidth: true
-                Layout.leftMargin: 26
-                Layout.rightMargin: 26
-                Layout.bottomMargin: 24
+                Layout.leftMargin: Theme.Palette.pageMargin
+                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.bottomMargin: Theme.Palette.pageMargin
                 columns: width >= 980 ? 2 : 1
-                columnSpacing: 15
-                rowSpacing: 15
+                columnSpacing: Theme.Palette.contentSpacing
+                rowSpacing: Theme.Palette.contentSpacing
 
                 SectionCard {
                     objectName: "coreWorkspaceListCard"
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignTop
-                    Layout.preferredWidth: coreGrid.columns === 2 ? 320 : coreGrid.width
+                    Layout.preferredWidth: coreGrid.columns === 2
+                        ? (coreGrid.width - coreGrid.columnSpacing) * 0.36 : coreGrid.width
                     title: "选择工作空间"
                     subtitle: workspaceCore.workspaces.length + " 个空间；按编号区分同名空间。"
 
@@ -280,16 +281,32 @@ Item {
                     Repeater {
                         model: workspaceCore.workspaces
                         delegate: ZDButton {
+                            id: workspaceOption
                             required property var modelData
                             objectName: "coreWorkspace_" + modelData.workspace_id
+                            accessibleLabel: (modelData.workspace_id === workspaceCore.selectedId
+                                ? "已选中，" : "选择，") + modelData.name + "，版本 v" + modelData.version
+                                + "，" + (modelData.enabled ? "启用" : "停用")
+                                + "，编号 " + String(modelData.workspace_id).slice(0, 8)
                             Layout.fillWidth: true
                             Layout.preferredHeight: 72
                             highlighted: modelData.workspace_id === workspaceCore.selectedId
+                            background: Rectangle {
+                                objectName: "coreWorkspaceBackground_" + modelData.workspace_id
+                                radius: Theme.Palette.rowRadius
+                                color: !workspaceOption.enabled ? Theme.Palette.surfaceRaised
+                                    : workspaceOption.down ? Theme.Palette.surfaceAccent
+                                    : workspaceOption.highlighted ? Theme.Palette.surfaceAccentSoft
+                                    : workspaceOption.hovered ? Theme.Palette.surfaceHover : "transparent"
+                                opacity: workspaceOption.enabled ? 1 : 0.56
+                                border.width: workspaceOption.visualFocus ? 2 : 0
+                                border.color: Theme.Palette.focus
+                            }
                             contentItem: ColumnLayout {
                                 spacing: 4
                                 Label {
                                     text: modelData.name
-                                    color: parent.parent.highlighted ? Theme.Palette.cardAccentInk : Theme.Palette.textPrimary
+                                    color: workspaceOption.highlighted ? Theme.Palette.cardAccentInk : Theme.Palette.textPrimary
                                     font.pixelSize: 12
                                     font.weight: Font.DemiBold
                                     wrapMode: Text.Wrap
@@ -327,8 +344,9 @@ Item {
                 ColumnLayout {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignTop
-                    Layout.preferredWidth: coreGrid.columns === 2 ? Math.max(420, coreGrid.width - 335) : coreGrid.width
-                    spacing: 15
+                    Layout.preferredWidth: coreGrid.columns === 2
+                        ? (coreGrid.width - coreGrid.columnSpacing) * 0.64 : coreGrid.width
+                    spacing: Theme.Palette.contentSpacing
 
                     SectionCard {
                         objectName: "coreWorkspaceEditorCard"

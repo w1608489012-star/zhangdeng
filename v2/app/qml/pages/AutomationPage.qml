@@ -251,7 +251,6 @@ Item {
                         anchors.right: parent.right
                         spacing: 10
                         visible: root.selectedSection === "rules" && !root.automationLabEnabled
-                        Label { text: "自动化规则列表尚未连接"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }
                         StatusNotice {
                             objectName: "automationRulesUnavailable"
                             Layout.fillWidth: true

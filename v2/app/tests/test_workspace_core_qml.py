@@ -9,7 +9,7 @@ import unittest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import QObject, QCoreApplication
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtGui import QColor, QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
 from PySide6.QtTest import QTest
@@ -128,6 +128,14 @@ class WorkspaceCoreQmlSmokeTests(unittest.TestCase):
         QCoreApplication.processEvents()
         self.assertEqual(self.core.selectedId, self.second_id)
         self.assertEqual(self.find("coreWorkspaceNameInput").property("text"), "合成空间乙")
+        selected_row = self.find("coreWorkspace_" + self.second_id)
+        unselected_row = self.find("coreWorkspace_" + self.first_id)
+        selected_background = self.find("coreWorkspaceBackground_" + self.second_id)
+        unselected_background = self.find("coreWorkspaceBackground_" + self.first_id)
+        self.assertTrue(selected_row.property("highlighted"))
+        self.assertIn("已选中", str(selected_row.property("accessibleLabel")))
+        self.assertGreater(QColor(selected_background.property("color")).alpha(), 0)
+        self.assertEqual(QColor(unselected_background.property("color")).alpha(), 0)
 
         self.core.editName("合成空间乙 已保存")
         QCoreApplication.processEvents()
@@ -139,6 +147,21 @@ class WorkspaceCoreQmlSmokeTests(unittest.TestCase):
         self.assertEqual(self.core.version, 2)
         self.assertEqual(self.store.workspace(self.second_id)["name"], "合成空间乙 已保存")
         self.assertIn("重新读取 v2", self.core.status)
+
+        for width, expected_columns in ((900, 1), (1366, 2)):
+            self.window.setWidth(width)
+            self.window.setHeight(650 if width == 900 else 768)
+            QCoreApplication.processEvents()
+            QTest.qWait(40)
+            grid = self.find("workspaceCoreGrid")
+            list_card = self.find("coreWorkspaceListCard")
+            editor_card = self.find("coreWorkspaceEditorCard")
+            self.assertEqual(int(grid.property("columns")), expected_columns)
+            if expected_columns == 2:
+                ratio = list_card.width() / (list_card.width() + editor_card.width())
+                self.assertLessEqual(abs(ratio - 0.36), 0.02, f"wide layout ratio: {ratio:.3f}")
+            else:
+                self.assertLessEqual(abs(list_card.width() - editor_card.width()), 1)
 
 
 if __name__ == "__main__":

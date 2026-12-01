@@ -221,6 +221,9 @@ def test_all_new_module_pages_load_and_keep_vertical_scrolling_at_both_sizes(
 def test_automation_rule_draft_validation_and_cancel_never_claim_persistence(qapp):
     engine, _component, window = _window(qapp, "AutomationPage")
     try:
+        automation_qml = (APP_ROOT / "qml/pages/AutomationPage.qml").read_text(encoding="utf-8")
+        assert "自动化规则列表尚未连接" not in automation_qml
+        assert bool(_find(window, "automationRulesUnavailable").property("visible"))
         page = _find(window, "automationCenterPage")
         assert page.selectSection("editor")
         page.setProperty("ruleName", "合成规则")
@@ -299,6 +302,8 @@ def test_workflow_draft_order_preview_and_cancel_are_local_only(qapp):
     try:
         assert not workflow_center.enabled
         assert "不会读取正式工作流数据" in str(_find(window, "workflowServiceNotice").property("text"))
+        assert bool(_find(window, "workflowServiceNotice").property("visible"))
+        assert not bool(_find(window, "workflowCenterStatus").property("visible"))
         assert not bool(_find(window, "newWorkflow").property("enabled"))
         assert not bool(_find(window, "openWorkflowDraftPreview").property("enabled"))
         assert "未接入隔离工作流配置" in str(_find(window, "workflowCenterStatus").property("text"))
@@ -324,6 +329,7 @@ def test_workflow_draft_order_preview_and_cancel_are_local_only(qapp):
     )
     try:
         assert workflow_center.preview is None
+        assert bool(_find(window, "workflowCenterStatus").property("visible"))
         page = _find(window, "workflowCenterPage")
         assert page.selectSection("editor")
         QCoreApplication.processEvents()
@@ -686,6 +692,9 @@ def test_formal_home_pocket_is_symmetric_and_routes_once_without_writes(qapp, tm
     try:
         window = state["window"]
         assert int(window.width()) == window_size
+        home_qml = (APP_ROOT / "qml/pages/HomePage.qml").read_text(encoding="utf-8")
+        assert 'Accessible.name: "本机工作台"' in home_qml
+        assert 'text: "本机工作台"' not in home_qml
         buttons = [_find(window, name) for name in (
             "homePocketWork", "homePocketKnowledge", "homePocketAutomation", "homePocketTools",
         )]
@@ -697,6 +706,15 @@ def test_formal_home_pocket_is_symmetric_and_routes_once_without_writes(qapp, tm
         grid = _find(window, "homePocketGrid")
         card = _find(window, "homeFourDimensionalPocket")
         assert grid.width() <= card.width(), "900x650 布局超出卡片内容宽度"
+        grid_center_x = grid.mapToItem(card, QPointF(grid.width() / 2, 0)).x()
+        assert abs(grid_center_x - card.width() / 2) <= 1, "四次元口袋未在卡片内居中"
+        summary = _find(window, "homeWorkspaceSummary")
+        continue_button = _find(window, "homeContinueWorkspace")
+        summary_origin = summary.mapToItem(window.contentItem(), QPointF(0, 0))
+        button_origin = continue_button.mapToItem(window.contentItem(), QPointF(0, 0))
+        assert summary_origin.x() + summary.width() <= button_origin.x() + 1, (
+            "工作空间状态与继续入口在同一行时不得重叠"
+        )
 
         routes = []
         state["shell"].currentPageChanged.connect(
@@ -785,7 +803,7 @@ import "components"
 import "theme" as Theme
 Window {
     id: root
-    width: 520; height: 230; visible: true
+    width: 520; height: 270; visible: true
     property int activationCount: 0
     color: Theme.Palette.canvas
     property color expectedDisabledText: Theme.Palette.mutedInk
@@ -794,11 +812,21 @@ Window {
         Theme.Palette.densityMode = requestedDensityMode
     }
     Component.onCompleted: applyAppearance()
-    RowLayout {
+    ColumnLayout {
         anchors.centerIn: parent
-        spacing: 16
-        ZDButton { objectName: "renderedPrimary"; text: "主要操作"; tone: "primary"; Layout.preferredWidth: 190; onClicked: root.activationCount += 1 }
-        ZDButton { objectName: "renderedDanger"; text: "删除"; tone: "danger"; Layout.preferredWidth: 130; onClicked: root.activationCount += 1 }
+        spacing: 12
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            spacing: 16
+            ZDButton { objectName: "renderedPrimary"; text: "主要操作"; tone: "primary"; Layout.preferredWidth: 190; onClicked: root.activationCount += 1 }
+            ZDButton { objectName: "renderedDanger"; text: "删除"; tone: "danger"; Layout.preferredWidth: 130; onClicked: root.activationCount += 1 }
+        }
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            spacing: 12
+            ZDTextField { objectName: "renderedTextField"; placeholderText: "输入名称"; Layout.preferredWidth: 190 }
+            ZDComboBox { objectName: "renderedComboBox"; model: ["设备", "工作流"]; Layout.preferredWidth: 190 }
+        }
     }
 }
 '''
@@ -831,8 +859,15 @@ Window {
         primary = _find(window, "renderedPrimary")
         danger = _find(window, "renderedDanger")
         expected_height = 32 if density == "compact" else 40
-        assert round(primary.property("implicitHeight")) == expected_height
-        assert round(danger.property("implicitHeight")) == expected_height
+        controls = [
+            primary, danger,
+            _find(window, "renderedTextField"),
+            _find(window, "renderedComboBox"),
+        ]
+        text_field, combo_box = controls[2], controls[3]
+        for control in controls:
+            assert round(control.property("implicitHeight")) == expected_height
+            assert round(control.property("height")) == expected_height
         for button in (primary, danger):
             foreground, background, _shape = rendered_colors(button)
             assert ratio(foreground, background) >= 4.5, (
@@ -875,6 +910,12 @@ Window {
             )
 
         danger.forceActiveFocus(Qt.OtherFocusReason)
+        QTest.keyClick(window, Qt.Key_Tab)
+        QCoreApplication.processEvents()
+        assert bool(text_field.property("activeFocus")), "Tab 应从危险按钮到达输入框"
+        QTest.keyClick(window, Qt.Key_Tab)
+        QCoreApplication.processEvents()
+        assert bool(combo_box.property("activeFocus")), "Tab 应从输入框到达下拉框"
         QTest.keyClick(window, Qt.Key_Tab)
         QCoreApplication.processEvents()
         assert bool(primary.property("activeFocus")), "键盘焦点未到达按钮"

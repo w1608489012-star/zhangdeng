@@ -269,6 +269,7 @@ Item {
                 }
                 StatusNotice {
                     objectName: "workflowCenterStatus"
+                    visible: root.workflowBridge.enabled || root.workflowBridge.unresolved
                     Layout.fillWidth: true
                     warning: root.workflowBridge.unresolved || !root.workflowBridge.enabled
                     text: root.workflowBridge.status

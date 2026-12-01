@@ -7,6 +7,7 @@ import "../theme" as Theme
 Item {
     id: root
     objectName: "homePage"
+    Accessible.name: "本机工作台"
     signal navigate(string route)
     signal navigateFavorite(string route, string kind, string token)
     readonly property var workspaceCoreState:
@@ -140,7 +141,7 @@ Item {
         contentWidth: availableWidth
         ColumnLayout {
             width: scroll.availableWidth
-            spacing: 16
+            spacing: Theme.Palette.contentSpacing
 
             RowLayout {
                 Layout.fillWidth: true
@@ -148,22 +149,12 @@ Item {
                 Layout.rightMargin: 28
                 Layout.topMargin: 22
                 spacing: 10
-                ColumnLayout {
+                Label {
                     Layout.fillWidth: true
-                    spacing: 5
-                    Label {
-                        text: "本机工作台"
-                        color: Theme.Palette.textPrimary
-                        font.pixelSize: 27
-                        font.weight: Font.Bold
-                    }
-                    Label {
-                        text: "查看当前会话状态，或继续整理工作空间。"
-                        color: Theme.Palette.textMuted
-                        font.pixelSize: 13
-                        wrapMode: Text.Wrap
-                        Layout.fillWidth: true
-                    }
+                    text: "查看当前会话状态，或继续整理工作空间。"
+                    color: Theme.Palette.textMuted
+                    font.pixelSize: 13
+                    wrapMode: Text.Wrap
                 }
                 Rectangle {
                     objectName: "homeSessionModeBadge"
@@ -200,19 +191,23 @@ Item {
                 subtitle: shell.sessionMode === "demo"
                     ? "以下为空间示例，不代表真实用户数据。"
                     : "状态来自当前隔离会话；这里仅读取已在页面中缓存的内容。"
-                Label {
-                    objectName: "homeWorkspaceSummary"
+                RowLayout {
                     Layout.fillWidth: true
-                    text: root.workspaceSummaryText
-                    color: workspaceCoreState.stale ? Theme.Palette.warningStatus : Theme.Palette.textPrimary
-                    font.pixelSize: 12
-                    wrapMode: Text.Wrap
-                }
-                ZDButton {
-                    objectName: "homeContinueWorkspace"
-                    text: shell.sessionMode === "demo" ? "查看演示空间"
-                        : workspaceCoreState.selectedId.length > 0 ? "继续当前工作空间" : "打开工作空间列表"
-                    onClicked: root.navigate("workspace")
+                    spacing: Theme.Palette.gap2
+                    Label {
+                        objectName: "homeWorkspaceSummary"
+                        Layout.fillWidth: true
+                        text: root.workspaceSummaryText
+                        color: workspaceCoreState.stale ? Theme.Palette.warningStatus : Theme.Palette.textPrimary
+                        font.pixelSize: 12
+                        wrapMode: Text.Wrap
+                    }
+                    ZDButton {
+                        objectName: "homeContinueWorkspace"
+                        text: shell.sessionMode === "demo" ? "查看演示空间"
+                            : workspaceCoreState.selectedId.length > 0 ? "继续当前工作空间" : "打开工作空间列表"
+                        onClicked: root.navigate("workspace")
+                    }
                 }
             }
 
@@ -223,102 +218,107 @@ Item {
                 Layout.rightMargin: 28
                 title: "四次元口袋"
                 subtitle: "快速进入常用工作领域；导航不会代替授权或启动确认。"
-                GridLayout {
-                    objectName: "homePocketGrid"
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: 454
-                    columns: 3
-                    columnSpacing: 8
-                    rowSpacing: 8
+                Item {
+                    Layout.fillWidth: true
+                    implicitHeight: homePocketGrid.implicitHeight
+                    GridLayout {
+                        id: homePocketGrid
+                        objectName: "homePocketGrid"
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: 454
+                        columns: 3
+                        columnSpacing: 8
+                        rowSpacing: 8
 
-                    Item { Layout.row: 0; Layout.column: 0; Layout.preferredWidth: 146; Layout.preferredHeight: 56 }
-                    ZDButton {
-                        id: pocketWorkButton
-                        objectName: "homePocketWork"
-                        text: "工作空间"
-                        tone: "quiet"
-                        Layout.row: 0; Layout.column: 1
-                        Layout.preferredWidth: 146; Layout.preferredHeight: 56
-                        contentItem: Text {
-                            text: pocketWorkButton.text
-                            color: pocketWorkButton.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk
-                            font.family: Theme.Palette.fontFamily
-                            font.pixelSize: Theme.Palette.fontBody
-                            font.weight: Font.DemiBold
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
+                        Item { Layout.row: 0; Layout.column: 0; Layout.preferredWidth: 146; Layout.preferredHeight: 56 }
+                        ZDButton {
+                            id: pocketWorkButton
+                            objectName: "homePocketWork"
+                            text: "工作空间"
+                            tone: "quiet"
+                            Layout.row: 0; Layout.column: 1
+                            Layout.preferredWidth: 146; Layout.preferredHeight: 56
+                            contentItem: Text {
+                                text: pocketWorkButton.text
+                                color: pocketWorkButton.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk
+                                font.family: Theme.Palette.fontFamily
+                                font.pixelSize: Theme.Palette.fontBody
+                                font.weight: Font.DemiBold
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            onClicked: root.navigate("workspace")
                         }
-                        onClicked: root.navigate("workspace")
-                    }
-                    Item { Layout.row: 0; Layout.column: 2; Layout.preferredWidth: 146; Layout.preferredHeight: 56 }
+                        Item { Layout.row: 0; Layout.column: 2; Layout.preferredWidth: 146; Layout.preferredHeight: 56 }
 
-                    ZDButton {
-                        id: pocketKnowledgeButton
-                        objectName: "homePocketKnowledge"
-                        text: "资料与技能"
-                        tone: "quiet"
-                        Layout.row: 1; Layout.column: 0
-                        Layout.preferredWidth: 146; Layout.preferredHeight: 56
-                        contentItem: Text {
-                            text: pocketKnowledgeButton.text
-                            color: pocketKnowledgeButton.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk
-                            font.family: Theme.Palette.fontFamily
-                            font.pixelSize: Theme.Palette.fontBody
-                            font.weight: Font.DemiBold
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
+                        ZDButton {
+                            id: pocketKnowledgeButton
+                            objectName: "homePocketKnowledge"
+                            text: "资料与技能"
+                            tone: "quiet"
+                            Layout.row: 1; Layout.column: 0
+                            Layout.preferredWidth: 146; Layout.preferredHeight: 56
+                            contentItem: Text {
+                                text: pocketKnowledgeButton.text
+                                color: pocketKnowledgeButton.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk
+                                font.family: Theme.Palette.fontFamily
+                                font.pixelSize: Theme.Palette.fontBody
+                                font.weight: Font.DemiBold
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            onClicked: root.navigate("personal-knowledge")
                         }
-                        onClicked: root.navigate("personal-knowledge")
-                    }
-                    Rectangle {
-                        objectName: "homePocketCenter"
-                        Layout.row: 1; Layout.column: 1
-                        Layout.preferredWidth: 56; Layout.preferredHeight: 56
-                        Layout.alignment: Qt.AlignCenter
-                        radius: 18
-                        color: Theme.Palette.surfaceAccent
-                        border.color: Theme.Palette.borderAccent
-                        ZDLampMark { anchors.centerIn: parent; width: 30; height: 30 }
-                    }
-                    ZDButton {
-                        id: pocketAutomationButton
-                        objectName: "homePocketAutomation"
-                        text: "自动化与工作流"
-                        tone: "quiet"
-                        Layout.row: 1; Layout.column: 2
-                        Layout.preferredWidth: 146; Layout.preferredHeight: 56
-                        contentItem: Text {
-                            text: pocketAutomationButton.text
-                            color: pocketAutomationButton.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk
-                            font.family: Theme.Palette.fontFamily
-                            font.pixelSize: Theme.Palette.fontBody
-                            font.weight: Font.DemiBold
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
+                        Rectangle {
+                            objectName: "homePocketCenter"
+                            Layout.row: 1; Layout.column: 1
+                            Layout.preferredWidth: 56; Layout.preferredHeight: 56
+                            Layout.alignment: Qt.AlignCenter
+                            radius: 18
+                            color: Theme.Palette.surfaceAccent
+                            border.color: Theme.Palette.borderAccent
+                            ZDLampMark { anchors.centerIn: parent; width: 30; height: 30 }
                         }
-                        onClicked: root.navigate("automation")
-                    }
+                        ZDButton {
+                            id: pocketAutomationButton
+                            objectName: "homePocketAutomation"
+                            text: "自动化与工作流"
+                            tone: "quiet"
+                            Layout.row: 1; Layout.column: 2
+                            Layout.preferredWidth: 146; Layout.preferredHeight: 56
+                            contentItem: Text {
+                                text: pocketAutomationButton.text
+                                color: pocketAutomationButton.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk
+                                font.family: Theme.Palette.fontFamily
+                                font.pixelSize: Theme.Palette.fontBody
+                                font.weight: Font.DemiBold
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            onClicked: root.navigate("automation")
+                        }
 
-                    Item { Layout.row: 2; Layout.column: 0; Layout.preferredWidth: 146; Layout.preferredHeight: 56 }
-                    ZDButton {
-                        id: pocketToolsButton
-                        objectName: "homePocketTools"
-                        text: "设备与协同"
-                        tone: "quiet"
-                        Layout.row: 2; Layout.column: 1
-                        Layout.preferredWidth: 146; Layout.preferredHeight: 56
-                        contentItem: Text {
-                            text: pocketToolsButton.text
-                            color: pocketToolsButton.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk
-                            font.family: Theme.Palette.fontFamily
-                            font.pixelSize: Theme.Palette.fontBody
-                            font.weight: Font.DemiBold
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
+                        Item { Layout.row: 2; Layout.column: 0; Layout.preferredWidth: 146; Layout.preferredHeight: 56 }
+                        ZDButton {
+                            id: pocketToolsButton
+                            objectName: "homePocketTools"
+                            text: "设备与协同"
+                            tone: "quiet"
+                            Layout.row: 2; Layout.column: 1
+                            Layout.preferredWidth: 146; Layout.preferredHeight: 56
+                            contentItem: Text {
+                                text: pocketToolsButton.text
+                                color: pocketToolsButton.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk
+                                font.family: Theme.Palette.fontFamily
+                                font.pixelSize: Theme.Palette.fontBody
+                                font.weight: Font.DemiBold
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                            onClicked: root.navigate("all")
                         }
-                        onClicked: root.navigate("all")
+                        Item { Layout.row: 2; Layout.column: 2; Layout.preferredWidth: 146; Layout.preferredHeight: 56 }
                     }
-                    Item { Layout.row: 2; Layout.column: 2; Layout.preferredWidth: 146; Layout.preferredHeight: 56 }
                 }
             }
 
@@ -327,8 +327,8 @@ Item {
                 Layout.leftMargin: 28
                 Layout.rightMargin: 28
                 columns: width >= 820 ? 2 : 1
-                columnSpacing: 16
-                rowSpacing: 16
+                columnSpacing: Theme.Palette.contentSpacing
+                rowSpacing: Theme.Palette.contentSpacing
                 SectionCard {
                     Layout.fillWidth: true
                     title: "设备状态"
