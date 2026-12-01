@@ -546,7 +546,7 @@ Item {
                         }
                         SettingsRow {
                             title: "恢复默认界面设置"
-                            description: "仅恢复主题为浅色、密度为标准；会在确认前再次说明范围。"
+                            description: "恢复主题、内容密度及掌灯应用内快捷键默认值；保存与影响范围见确认框。"
                             statusText: root.preferenceService ? root.preferenceService.diskStatus : "偏好服务未连接"
                             statusColor: Theme.Palette.infoText
                             controlWidth: 156

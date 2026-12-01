@@ -268,6 +268,7 @@ Item {
                     }
                 }
                 StatusNotice {
+                    id: workflowCenterStatusNotice
                     objectName: "workflowCenterStatus"
                     visible: root.workflowBridge.enabled || root.workflowBridge.unresolved
                     Layout.fillWidth: true
@@ -337,6 +338,7 @@ Item {
                         StatusNotice {
                             objectName: "workflowListUnavailable"
                             visible: root.workflowBridge.enabled && root.workflowBridge.items.length === 0
+                                     && !workflowCenterStatusNotice.visible
                             Layout.fillWidth: true
                             text: root.workflowBridge.status
                             warning: root.workflowBridge.status.indexOf("失败") >= 0 || root.workflowBridge.status.indexOf("未知") >= 0

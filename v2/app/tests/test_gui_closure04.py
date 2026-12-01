@@ -330,6 +330,12 @@ def test_workflow_draft_order_preview_and_cancel_are_local_only(qapp):
     try:
         assert workflow_center.preview is None
         assert bool(_find(window, "workflowCenterStatus").property("visible"))
+        if not workflow_center.items:
+            list_status = _find(window, "workflowListUnavailable")
+            assert not bool(list_status.property("visible"))
+            assert str(list_status.property("text")) == str(
+                _find(window, "workflowCenterStatus").property("text")
+            )
         page = _find(window, "workflowCenterPage")
         assert page.selectSection("editor")
         QCoreApplication.processEvents()
