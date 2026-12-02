@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "classification": "L3",
+  "status": "candidate_unreviewed_no_post_change_EE01_run",
+  "baseline_commit": "4a1f2638a317c4b7f27cba24556b7bc8f6956508",
+  "candidate_commit": "d060eb26f3d7c76c8721fd7a6cb725ae705b2888",
+  "candidate_tree": "fa4f755a5ebba1ff066b1062c725646b5a7b5428",
+  "candidate_parent": "4a1f2638a317c4b7f27cba24556b7bc8f6956508",
+  "product_source_change": "v2/app/domain/workflow_center_lab.py",
+  "old_sha256": "93a5ffdce5881e9c6d434188902e5d8306eb5b1c0d29d7d69c610746b62634f8",
+  "candidate_sha256": "9297d2dfbe5ac18b84e25fdbed9dde46325643da709e3bd5db981b5be68caf17",
+  "unmodified_security_identities": {
+    "main_py_sha256": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+    "security_plugin_sha256": "433d47efef0cc615bd3883081acd063d6228f250e98859165ee5888684d6043d",
+    "approved_nodes_changed": false,
+    "test_scopes_changed": false,
+    "static_only_executed": false
+  },
+  "shared_connection_users": [
+    "WorkspaceCoreBridge.tasks.store / LocalStore",
+    "WorkflowCenterLabAdapter and its WorkflowService",
+    "Automation persistent/manual/schedule adapters and V1 WorkflowService calls",
+    "ScenarioInsightLabAdapter and its WorkflowService",
+    "WorkflowCenterBridge history/approval/run fact reads",
+    "workspace/application/file/directory/history adapters assembled with workspace_core.tasks.store",
+    "SQLite triggers for workflow run coordination and audit facts"
+  ],
+  "v1_transaction_contracts": {
+    "update_workflow": "BEGIN IMMEDIATE; check workflow exists and expected version; validate definition and skill; update version/name/description, clear enabled/auth; add version; invalidate affected runs; add config event; commit or rollback",
+    "delete_workflow": "BEGIN IMMEDIATE; check workflow exists and expected version; soft-delete while revoking enabled/auth; invalidate affected runs; add config event; commit or rollback",
+    "set_workflow_enabled": "BEGIN IMMEDIATE; explicit user confirmation and expected version; enabling checks workflow skill; writes enabled/auth state and lifecycle events",
+    "start_run": "BEGIN IMMEDIATE; verifies explicit confirmation, skill, enabled state, authorized_version and expected workflow version before inserting actual run facts"
+  },
+  "contracts": [
+    "A stale V2 edit cannot overwrite changes to version/enabled/authorized state",
+    "V1 legal update/delete/enable/disable/authorization lifecycle remains usable",
+    "V1 writes retain atomic version checking, run invalidation, events and rollback",
+    "Workflow version change invalidates an old run preview",
+    "Transaction failures leave no partial config/version/event facts and preserve draft"
+  ],
+  "pin_impact": {
+    "prior_pin": "93a5ffdce5881e9c6d434188902e5d8306eb5b1c0d29d7d69c610746b62634f8",
+    "candidate_pin": "9297d2dfbe5ac18b84e25fdbed9dde46325643da709e3bd5db981b5be68caf17",
+    "direct_approved_ranges": {
+      "function_closure02": 17,
+      "function_closure03": 20,
+      "product_realuse12": 11,
+      "product_realuse13": 23
+    },
+    "source_pin_sync_authorized": false,
+    "catalog_or_runner_changed": false
+  },
+  "candidate_risk": [
+    "A connection-local TEMP trigger remains installed on the shared LocalStore connection, although it is normally inactive and activated only around V2 update/delete calls.",
+    "SQLite offers no operation isolation on a single connection; reentrant or unexpected same-connection updates during that scope remain an impact concern.",
+    "The candidate has no post-change tests or transaction fault-injection evidence.",
+    "Independent review should compare a dedicated V2 configuration write connection using the existing V1 WorkflowService against the shared-connection guarded candidate."
+  ],
+  "related_approved_test_ranges": [
+    "gui_closure04",
+    "function_closure02",
+    "function_closure03",
+    "product_realuse12",
+    "product_realuse13",
+    "final_batch01",
+    "product_realuse09",
+    "product_realuse10",
+    "product_realuse14"
+  ],
+  "test_result_before_candidate": {
+    "approved_node_count": 135,
+    "passed": 119,
+    "failed": 16,
+    "error_events": 2,
+    "unique_fail_or_error_nodes": 17,
+    "skipped": 0,
+    "full_29_scope_run": "NOT_RUN"
+  },
+  "next_gate": [
+    "Antigravity reviews L3 transaction and connection-scope proposal",
+    "Any approved source change is finalized before source pin synchronization",
+    "Obtain exact EE01 source-pin authorization before verify/run",
+    "Run the nine approved ranges only after all relevant contracts are accepted",
+    "Run full 29-range verify/run only if the nine-range gate passes"
+  ],
+  "preserved_state": {
+    "FILE_CORE03": "LOCKED",
+    "V03B": "UNRESOLVED",
+    "REM_005": "MITIGATED",
+    "N_05": "PARTIAL",
+    "D_UAT02_02": "OPEN",
+    "static_only_ranges_run": false,
+    "workflow_manual_run_enabled": false,
+    "v1_modified": false,
+    "push_merge_release": false
+  }
+}

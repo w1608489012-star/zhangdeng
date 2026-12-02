@@ -1,0 +1,13 @@
+Candidate commit: d060eb26f3d7c76c8721fd7a6cb725ae705b2888
+Candidate source: v2/app/domain/workflow_center_lab.py
+Candidate source SHA-256: 9297d2dfbe5ac18b84e25fdbed9dde46325643da709e3bd5db981b5be68caf17
+
+Checks performed before the Change-Impact-Gate01 supplement:
+- `git diff --check`: PASS on the source candidate before it was committed.
+- Python 3.12.4 AST parse of `workflow_center_lab.py`: PASS.
+- EE01 verify/run against the changed source: NOT RUN; the approved source pin remains 93a5ffdce5881e9c6d434188902e5d8306eb5b1c0d29d7d69c610746b62634f8.
+- Any post-change business test or transaction fault injection: NOT RUN.
+- 29 approved-scope complete run: NOT RUN.
+- Five `static_only` scopes: LOCKED, NOT RUN.
+
+The static checks do not establish correctness, race safety, V1 contract compatibility, or an EE01 PASS.

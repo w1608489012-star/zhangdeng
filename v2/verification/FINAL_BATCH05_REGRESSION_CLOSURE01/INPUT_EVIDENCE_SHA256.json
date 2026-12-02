@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "generated_local": "2026-12-02 Asia/Taipei",
+  "note": "Original EE01 run records remain at their original paths and were not copied or modified.",
+  "files": [
+    {
+      "path": "v2/verification/FINAL_BATCH05_SECURITY_PIN_UPDATE01/run-function_closure03-20261202T012428695791Z-run_log.log",
+      "sha256": "cab87f5f5738de4d565768704218756e968db62eb3d80c281bab357e5c59b211"
+    },
+    {
+      "path": "v2/verification/FINAL_BATCH05_SECURITY_PIN_UPDATE01/run-function_closure03-20261202T012428695791Z-summary.json",
+      "sha256": "60322e0b4eb36fdec14f397f0d0079a8c9d996c989777c5f1a9ca9d10757d1fe"
+    },
+    {
+      "path": "v2/verification/FINAL_BATCH05_SECURITY_PIN_UPDATE01/run-function_closure03-20261202T012428695791Z-collection_log.log",
+      "sha256": "7e5addb460062d5fc32da1022930e6cc5f7a854febd6ac2742b048a5ba1988b9"
+    },
+    {
+      "path": "v2/verification/FINAL_BATCH05_SECURITY_PIN_UPDATE01/run-product_realuse12-20261202T012453721095Z-run_log.log",
+      "sha256": "e49d99cf8d810a29a46ee3b2d08a94cb74b886463b9eb808e125f01321512782"
+    },
+    {
+      "path": "v2/verification/FINAL_BATCH05_SECURITY_PIN_UPDATE01/run-product_realuse12-20261202T012453721095Z-summary.json",
+      "sha256": "a906815b6afc4e965589ba1d41d37d9dd4b7f6c5fa16564a4b0714aee86f5c5f"
+    },
+    {
+      "path": "v2/verification/FINAL_BATCH05_SECURITY_PIN_UPDATE01/run-product_realuse12-20261202T012453721095Z-collection_log.log",
+      "sha256": "e92ab13ad6d6a5fd1a8fc81b38d0f75f9bf80a7f06d1f4dfb15da677286abd2d"
+    },
+    {
+      "path": "v2/verification/FINAL_BATCH05_SECURITY_PIN_UPDATE01/run-product_realuse13-20261202T012513297175Z-run_log.log",
+      "sha256": "d0f45514e14c81cc9d03a8026ba8a7f71dea209a8428b2c2f1d7c1b1607b7423"
+    },
+    {
+      "path": "v2/verification/FINAL_BATCH05_SECURITY_PIN_UPDATE01/run-product_realuse13-20261202T012513297175Z-summary.json",
+      "sha256": "a06c48eff54a0f3f78d3e9145fb9cace62f1c170521d989e9d4679f878b2267d"
+    },
+    {
+      "path": "v2/verification/FINAL_BATCH05_SECURITY_PIN_UPDATE01/run-product_realuse13-20261202T012513297175Z-collection_log.log",
+      "sha256": "89574cf99cb47552f8d70ec0edcab0d0f5b4f676d57c0980ac86be0a767f9bbd"
+    },
+    {
+      "path": "v2/verification/FINAL_BATCH05_SECURITY_PIN_UPDATE01/run-product_realuse14-20261202T012538954051Z-run_log.log",
+      "sha256": "a7113c73c81924a2d834062039c8ff499bb6240689e9791e60e5c9e5c7425b52"
+    },
+    {
+      "path": "v2/verification/FINAL_BATCH05_SECURITY_PIN_UPDATE01/run-product_realuse14-20261202T012538954051Z-summary.json",
+      "sha256": "d0b157f02d7c00fb3350d3adc92687a336e6d6ec3df13ce1316523b31377f146"
+    },
+    {
+      "path": "v2/verification/FINAL_BATCH05_SECURITY_PIN_UPDATE01/run-product_realuse14-20261202T012538954051Z-collection_log.log",
+      "sha256": "1546744e3dbfd5973e1974eab84e4e4eaebb1038a99c19c4a41ad42bf5fe1867"
+    },
+    {
+      "path": "v2/verification/FINAL_BATCH05_SECURITY_PIN_UPDATE01/EE01_RUN_LEDGER.json",
+      "sha256": "073d164135d7aabf13230b11a920d0157c77c1967162a3d54b5423d9bb8a9ed3"
+    },
+    {
+      "path": "v2/verification/FINAL_BATCH05_SECURITY_PIN_UPDATE01/SHA256SUMS.txt",
+      "sha256": "2bb802a5aee5eca9e24a0da66ace552818a37231b496bee5358cc79c97424c04"
+    },
+    {
+      "path": "v2/construction/FINAL_BATCH05_SECURITY_PIN_UPDATE01_REPORT.md",
+      "sha256": "4f54c075ce0719e29de9cdca0063bb238cc0dbc117413f5f4da3299fb59b2e62"
+    },
+    {
+      "path": "v2/app/domain/workflow_center_lab.py",
+      "sha256": "9297d2dfbe5ac18b84e25fdbed9dde46325643da709e3bd5db981b5be68caf17"
+    },
+    {
+      "path": "v2/app/main.py",
+      "sha256": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289"
+    },
+    {
+      "path": "v2/app/evidence/knowledge_core02_test_safety.py",
+      "sha256": "433d47efef0cc615bd3883081acd063d6228f250e98859165ee5888684d6043d"
+    },
+    {
+      "path": "v2/tools/test_scopes.json",
+      "sha256": "4a7fa128a952a8db8ea2b2a57d7a2d04b66c21387851bfa3a5bed570e5c8c85b"
+    },
+    {
+      "path": "v2/tools/approved_nodes.json",
+      "sha256": "3e306f1ee43da05e596c4662dd1fef5c0404dcfd3cabd34602a95072ea9f8268"
+    },
+    {
+      "path": "v2/verification/FINAL_BATCH05_REGRESSION_CLOSURE01/DEF-REG-01-CANDIDATE_CHANGE_SUMMARY.md",
+      "sha256": "0ab33611f1efb2a598f92c611246ec10c10403b782e417d3ef95fb9a6bfbdc15"
+    },
+    {
+      "path": "v2/verification/FINAL_BATCH05_REGRESSION_CLOSURE01/FAILURE_RESPONSIBILITY_MATRIX.csv",
+      "sha256": "a161c2fca97231564b6d25001f29d35ef858ee6e0c6ac1c0a0cfce0f74b2e5ba"
+    },
+    {
+      "path": "v2/verification/FINAL_BATCH05_REGRESSION_CLOSURE01/L3_IMPACT_ANALYSIS.json",
+      "sha256": "6cddf9da9aa0a4481277227e7da6ba64245d31d207a2203e2ab46075b3735fec"
+    },
+    {
+      "path": "v2/verification/FINAL_BATCH05_REGRESSION_CLOSURE01/CANDIDATE_STATIC_CHECKS.txt",
+      "sha256": "2d92c636ab6f6da09459bd45e8d5f70bffe24be77345f875edd25ba77c260ca3"
+    },
+    {
+      "path": "v2/construction/FINAL_BATCH05_REGRESSION_CLOSURE01_REPORT.md",
+      "sha256": "dbed6e6bea53ddaab96583fd7921eeca7e2cb239b0e07a5fb88fca12e419a4ce"
+    }
+  ]
+}
