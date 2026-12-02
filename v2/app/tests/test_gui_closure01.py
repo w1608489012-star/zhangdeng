@@ -409,8 +409,8 @@ class TestGuiClosure01:
         assert "function workspaceSummary()" in home_qml
         assert "function taskSummary()" in home_qml
         assert "workspaceCoreState.stale" in home_qml
-        assert "workspaceHistory.enabled" in home_qml
-        assert 'planPreview.lifecycle === "unknown"' in home_qml
+        assert "workspaceHistoryState.enabled" in home_qml
+        assert 'planPreviewState.lifecycle === "unknown"' in home_qml
         assert "当前计划状态未知，需核查" in home_qml
         assert 'title: "继续工作"' in home_qml
         assert 'title: "四次元口袋"' in home_qml
@@ -487,6 +487,14 @@ class TestGuiClosure01:
                                hasSelection=False, detailIsLatestForCurrentWorkspace=False, detailConsistency="unknown")
             QCoreApplication.processEvents()
             assert "需核查" in page.property("taskSummaryText")
+            plan.set_values(belongsToSelectedWorkspace=True, lifecycle="unknown")
+            plan.set_enabled(True)
+            QCoreApplication.processEvents()
+            assert page.property("taskSummaryText") == "当前计划状态未知，需核查；取消结果未通过核验。"
+            plan.set_values(belongsToSelectedWorkspace=False, lifecycle="none")
+            plan.set_enabled(False)
+            QCoreApplication.processEvents()
+            assert page.property("taskSummaryText") == "最近一条任务记录需核查；没有确认其执行结果。"
         finally:
             window.close()
             engine.clearComponentCache()
