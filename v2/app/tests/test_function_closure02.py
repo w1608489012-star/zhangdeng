@@ -66,9 +66,9 @@ def _begin(adapter, name="隔离只读工作流"):
     adapter.set_draft_description("仅保存受限只读步骤，不会运行。")
 
 
-def _confirm(adapter):
+def _confirm(adapter, name="隔离只读工作流"):
     if not adapter.dirty:
-        _begin(adapter)
+        _begin(adapter, name)
     token = adapter.prepare_save()
     assert token
     assert adapter.confirm_intent(token)
