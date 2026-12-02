@@ -97,7 +97,7 @@
         "v2/tools/tests/test_test_runner.py"
       ],
       "source_sha256": {
-        "v2/app/tests/test_skill_core01.py": "f5d9ff4695b33d52349e9daa9199ebada04fea999549240f2404f6728cdfde24",
+        "v2/app/tests/test_skill_core01.py": "b255147604d65c142844e249c823e8d1e1d7c56c97f6760b195e77f3cd72efe3",
         "v2/tools/tests/test_test_runner.py": "97ec22c89f9c6bdaed1b7678c4bf080630799e20ea03f412aed7471fcd56ffeb",
         "v2/app/main.py": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
         "v2/app/shell_bridge.py": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
@@ -290,7 +290,7 @@
         "v2/app/main.py": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
         "v2/app/shell_bridge.py": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
         "v2/app/workspace_core_bridge.py": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
-        "v2/app/tests/test_skill_core01.py": "f5d9ff4695b33d52349e9daa9199ebada04fea999549240f2404f6728cdfde24",
+        "v2/app/tests/test_skill_core01.py": "b255147604d65c142844e249c823e8d1e1d7c56c97f6760b195e77f3cd72efe3",
         "src/super_brain/personal_skill_templates.py": "2f74c24d8ba1984b5c97999fa9e311f65d328b35f86286151cb008961990838a",
         "src/super_brain/workflow.py": "7df6207b07cf205ec4ed7ecf2db3ed05226e2aaf868da8ad562064ec15dc4325",
         "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
@@ -340,7 +340,7 @@
         "v2/app/tests/test_gui_closure01.py"
       ],
       "source_sha256": {
-        "v2/app/tests/test_gui_closure01.py": "a6ff2b41e5bdef9641722c5c787d9bbcbf141567446b05efce68acf57fc45e22"
+        "v2/app/tests/test_gui_closure01.py": "4a595221e6e1b4284d7280dd85df580b6538806156efd1b99e069d4d34ccea4a"
       }
     },
     "gui_closure02": {
@@ -783,7 +783,7 @@
       ],
       "source_sha256": {
         "v2/app/tests/test_product_realuse04.py": "4b67c468771bbc98bd8370cffa3cfffcdbd7ccfc01ccdcdf310df69974b726fc",
-        "v2/app/tests/test_skill_core01.py": "f5d9ff4695b33d52349e9daa9199ebada04fea999549240f2404f6728cdfde24",
+        "v2/app/tests/test_skill_core01.py": "b255147604d65c142844e249c823e8d1e1d7c56c97f6760b195e77f3cd72efe3",
         "v2/app/tests/test_skill_core02.py": "798e43097d61471543a965dc820917fc81e20c8e7b88edbbdb501b92b06a39e2",
         "v2/app/main.py": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
         "v2/app/workspace_core_bridge.py": "b6664f0c4ca5f150e00848a850cf5248592cbb98e62a3e5e6ac0b8406ad36f5f",
