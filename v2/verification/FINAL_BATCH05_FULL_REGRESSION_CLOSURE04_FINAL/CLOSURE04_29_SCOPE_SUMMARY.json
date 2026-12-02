@@ -1,0 +1,18 @@
+{
+  "status": "QUALIFIED",
+  "scope_count": 29,
+  "node_count": 380,
+  "aggregate": {
+    "passed": 378,
+    "failed": 0,
+    "skipped": 2,
+    "error": 0
+  },
+  "fresh_scope": "gui_closure01",
+  "fresh_verify_run_id": "20261202T093210225760Z",
+  "fresh_run_id": "20261202T093218629740Z",
+  "reused_scope_count": 28,
+  "runner_sha256_canonical": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
+  "catalog_sha256": "fb5a49b909c8ac23bf196bde632c493f133283cd0c03f108f320149923500073",
+  "approved_nodes_sha256": "3e306f1ee43da05e596c4662dd1fef5c0404dcfd3cabd34602a95072ea9f8268"
+}
