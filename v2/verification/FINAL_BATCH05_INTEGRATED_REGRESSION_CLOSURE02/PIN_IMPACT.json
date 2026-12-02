@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "candidate_status": "WIP_NOT_ACCEPTED_AWAITING_ANTIGRAVITY_REVIEW_AND_EXACT_PIN_AUTHORIZATION",
+  "baseline_commit": "abbe246fd467a88c74519a7e99b5a80b7e21a6bf",
+  "baseline_tree": "34c5f93f0bc68bec3c0a44738964b423bf618ea5",
+  "baseline_app_tree": "6ac6a63da72546b1a1c621bee477b80d62dabadc",
+  "candidate_commit": "648b58debea188fe1b6951cf6a41eee19d38a386",
+  "candidate_tree": "4416ba24646dc00bbe995235d34b53823882d559",
+  "candidate_parent": "abbe246fd467a88c74519a7e99b5a80b7e21a6bf",
+  "candidate_app_tree": "d8248d3304c7a2f02c1973409d6dcdd091591558",
+  "files": {
+    "v2/app/domain/workflow_center_lab.py": {
+      "previous_pin": "93a5ffdce5881e9c6d434188902e5d8306eb5b1c0d29d7d69c610746b62634f8",
+      "candidate_sha256": "4a63784667eb84b967f3a782c7a5c5e76ca6cd9296081d05ce00cc278f120f53"
+    },
+    "v2/app/workflow_center_bridge.py": {
+      "previous_pin": "733bde49aa9dfeb3c0877f092df53df50059794c65dced031283b8a691c2b882",
+      "candidate_sha256": "c0b38ebf0694f2493e253c01ae303ad6d5c5940eafca66dbd952063df34de4d5"
+    },
+    "v2/app/qml/pages/WorkflowCenterPage.qml": {
+      "previous_pin": "c43e39fed66c0b981b490b85ee8fafcf2c3f20bd6feb8b91ced8b644d24efa6f",
+      "candidate_sha256": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c"
+    },
+    "v2/app/tests/test_function_closure02.py": {
+      "previous_pin": "ecd24f06a0329322f71745e24900bb1b794f6bcc6a12c3f0295d98e632c7586c",
+      "candidate_sha256": "805fc1ab7f09cd14de449d455d738440e308b1591b125d07a403643e7ab014a6"
+    },
+    "v2/app/tests/test_function_closure03.py": {
+      "previous_pin": "def5eb93526c53cbf5d5b31747630641e86976c59c0a4be9e9d6879b9a738f17",
+      "candidate_sha256": "48d614bb11a0ddb6eaa59d0aa65847c9a03dd408236bad3639cce7bc5327016d"
+    },
+    "v2/app/tests/test_gui_closure04.py": {
+      "previous_pin": "38e6a25779161af817663093d851dc9177a1ce94755b28ddd422c6019bf09093",
+      "candidate_sha256": "ea27b0f0df419c5bebc6f799180694da59b282b6fae829862f302a608232ff2d"
+    },
+    "v2/app/tests/test_product_realuse14.py": {
+      "previous_pin": "cfe5dbc83f0cc7b276bad24a337220e7bef2b907bd3244c9317fc33e47cd9e64",
+      "candidate_sha256": "454619a9ed06318a89276a3042bb97d78fd9268627fd96ffb6bbbf8d909b0593"
+    }
+  },
+  "affected_approved_scopes": {
+    "gui_closure04": {"nodes": 21, "changed_pins": ["v2/app/qml/pages/WorkflowCenterPage.qml", "v2/app/tests/test_gui_closure04.py"]},
+    "function_closure02": {"nodes": 17, "changed_pins": ["v2/app/domain/workflow_center_lab.py", "v2/app/workflow_center_bridge.py", "v2/app/qml/pages/WorkflowCenterPage.qml", "v2/app/tests/test_function_closure02.py"]},
+    "function_closure03": {"nodes": 20, "changed_pins": ["v2/app/domain/workflow_center_lab.py", "v2/app/workflow_center_bridge.py", "v2/app/qml/pages/WorkflowCenterPage.qml", "v2/app/tests/test_function_closure03.py"]},
+    "product_realuse12": {"nodes": 11, "changed_pins": ["v2/app/domain/workflow_center_lab.py", "v2/app/workflow_center_bridge.py", "v2/app/qml/pages/WorkflowCenterPage.qml"]},
+    "product_realuse13": {"nodes": 23, "changed_pins": ["v2/app/domain/workflow_center_lab.py", "v2/app/workflow_center_bridge.py", "v2/app/qml/pages/WorkflowCenterPage.qml"]},
+    "product_realuse14": {"nodes": 9, "changed_pins": ["v2/app/qml/pages/WorkflowCenterPage.qml", "v2/app/tests/test_product_realuse14.py"]}
+  },
+  "affected_node_total": 101,
+  "manifest_state": {
+    "approved_nodes_changed": false,
+    "test_scopes_changed": false,
+    "runner_changed": false,
+    "pins_synchronized": false,
+    "static_only_scopes_executed": false,
+    "static_only_scopes_remain_locked": true
+  },
+  "protected_identities": {
+    "approved_nodes_sha256": "3e306f1ee43da05e596c4662dd1fef5c0404dcfd3cabd34602a95072ea9f8268",
+    "test_scopes_sha256": "4a7fa128a952a8db8ea2b2a57d7a2d04b66c21387851bfa3a5bed570e5c8c85b",
+    "runner_file_sha256": "f73cfce676e6e43894d41f543b0fea26c76206eead92932237bbfe29895c8a08",
+    "runner_canonical_sha256": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
+    "main_py_sha256": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+    "safety_plugin_sha256": "433d47efef0cc615bd3883081acd063d6228f250e98859165ee5888684d6043d",
+    "v1_source_modified": false
+  },
+  "execution_status": "NO_PYTEST_NO_EE01_VERIFY_NO_EE01_RUN_NO_COMPILEALL_NO_QML_NO_GUI",
+  "old_pin_values_are_parent_manifest_values": true
+}

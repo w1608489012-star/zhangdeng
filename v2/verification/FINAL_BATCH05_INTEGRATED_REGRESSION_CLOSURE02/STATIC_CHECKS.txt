@@ -1,0 +1,19 @@
+FINAL-BATCH05-INTEGRATED-REGRESSION-CLOSURE02 static evidence
+Candidate commit: 648b58debea188fe1b6951cf6a41eee19d38a386
+Candidate tree: 4416ba24646dc00bbe995235d34b53823882d559
+
+PASS: git diff --check on candidate changes.
+PASS: AST parse of changed Python source and test files.
+PASS: test function names and parametrization decorators compared against parent; existing node identity was retained.
+PASS: approved_nodes.json unchanged (SHA-256 3e306f1ee43da05e596c4662dd1fef5c0404dcfd3cabd34602a95072ea9f8268).
+PASS: test_scopes.json unchanged (SHA-256 4a7fa128a952a8db8ea2b2a57d7a2d04b66c21387851bfa3a5bed570e5c8c85b).
+PASS: test_runner.py unchanged (file SHA-256 f73cfce676e6e43894d41f543b0fea26c76206eead92932237bbfe29895c8a08; canonical SHA-256 17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534).
+PASS: v2/app/main.py unchanged (SHA-256 7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289).
+PASS: safety plugin unchanged (SHA-256 433d47efef0cc615bd3883081acd063d6228f250e98859165ee5888684d6043d).
+PASS: no src/super_brain or V1 source change.
+
+NOT RUN: pytest or EE01 verify/run for the new candidate (awaiting Antigravity source review and exact Pin authorization).
+NOT RUN: compileall, QML runtime, GUI, Windows visible validation.
+NOT RUN: all five static_only ranges remain locked.
+
+These static checks establish text/syntax/identity facts only. They do not establish transaction correctness, concurrency safety, V1 compatibility, permission correctness, runtime UI behavior, or test PASS.
