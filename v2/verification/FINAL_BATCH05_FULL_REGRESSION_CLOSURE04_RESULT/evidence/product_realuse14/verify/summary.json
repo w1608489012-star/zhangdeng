@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "run_id_utc": "20261202T072327466366Z",
+  "baseline_sha": "50e7e2c20c3f007ee7e25c2bc4f930eda3fcdfe4",
+  "native_git_checkout": "PRESENT_NOT_VERIFIED",
+  "action": "verify",
+  "scope": "product_realuse14",
+  "status": "VERIFIED",
+  "execution_status": "NOT_RUN",
+  "failure_phase": null,
+  "counts": {},
+  "collected_node_count": 9,
+  "durations_seconds": {
+    "collection": 1.234
+  },
+  "exit_code": 0,
+  "skip_reasons": [],
+  "failure_nodes": [],
+  "command": {
+    "collect": [
+      "<ISOLATED_PYTHON>",
+      "-m",
+      "pytest",
+      "-p",
+      "knowledge_core02_test_safety",
+      "-p",
+      "no:cacheprovider",
+      "-c",
+      "v2/tools/pytest-locked.ini",
+      "--rootdir",
+      ".",
+      "--collect-only",
+      "-q",
+      "v2/app/tests/test_product_realuse14.py::test_scenario_insight_adapter_requires_explicit_persistent_session_and_matching_store",
+      "v2/app/tests/test_product_realuse14.py::test_scenario_cards_crud_versions_and_reopen_through_v1_store",
+      "v2/app/tests/test_product_realuse14.py::test_evidence_missing_is_unknown_and_fresh_match_is_navigation_only",
+      "v2/app/tests/test_product_realuse14.py::test_proactive_controls_and_dispositions_are_persisted_and_do_not_resolve_source",
+      "v2/app/tests/test_product_realuse14.py::test_local_insight_matches_independent_sqlite_facts_and_is_bounded",
+      "v2/app/tests/test_product_realuse14.py::test_main_wires_services_only_for_persistent_session_and_page_has_live_controls",
+      "v2/app/tests/test_product_realuse14.py::test_unified_task_history_is_read_only_redacted_and_flags_inconsistent_rows",
+      "v2/app/tests/test_product_realuse14.py::test_scenario_editor_saves_multiple_fixed_conditions_and_restores_them",
+      "v2/app/tests/test_product_realuse14.py::test_coordination_page_reads_v1_priority_queue_and_controls_device_alerts"
+    ]
+  },
+  "source": {
+    "scope_root": "repo",
+    "source_hashes": {
+      "v2/app/main.py": "7c6fc102660cf234be34432bd055e080b0975c0afd2c427026f498b7bea14289",
+      "v2/app/scenario_insight_bridge.py": "1544b40099440b12782bac677f8eb80c8d0f2b2711aa27c12343094b7fe9d397",
+      "v2/app/domain/scenario_insight_lab.py": "2e83121d3ec5785b4df77b08fb09fcb0730535b0e6d2b1cd7dd7afc69943d5c5",
+      "v2/app/qml/App.qml": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
+      "v2/app/qml/pages/CoordinationPage.qml": "4a74715f460e5fceb23c5532e798973a9d986b2a68897b7d3cdfafdea8f4e5da",
+      "v2/app/qml/pages/DevicePage.qml": "237be74c68ca1ec7328d2f1c3034e3cd4ae140759874fb1ec5e7e7a663f9d3f4",
+      "v2/app/qml/pages/WorkflowCenterPage.qml": "8e9107c518cde5746d1c0d81de54e687357e9345bfe11db289aef0362edbb12c",
+      "v2/app/qml/pages/HomePage.qml": "c3d6b5aea24087af5124f947c2af6b5ea71ec1cd079a645ea882d5281afa49ba",
+      "v2/app/qml/pages/FeatureCatalog.js": "d835a78c324f48e4bb73f55f564bd23f2c5c120a6c1a3b5ba47ff2dc6d3332c0",
+      "v2/app/file_rename_preview_bridge.py": "29e75836b976312df162d765ebe07827f7c36324d95d51db680661a72d6458e1",
+      "v2/app/shell_bridge.py": "311f9a78e9b920e292d028798ff4e339cae8d6312b04714b58bde1d82aa9cfb5",
+      "v2/app/tests/test_product_realuse14.py": "454619a9ed06318a89276a3042bb97d78fd9268627fd96ffb6bbbf8d909b0593",
+      "src/super_brain/automation.py": "03002b59d53973e549216c5cc062d06b0a8f40aa40c53a55ba91b04b173f9349",
+      "src/super_brain/automation_rules.py": "ade88bb7acc88f78b8cef8360d89ed44bf82da157e78e93eb50036e6d378f86a",
+      "src/super_brain/config.py": "abf63950166a7dad3a9e4b8cf85a0a16f882f0af755aa9595491411571b391d6",
+      "src/super_brain/diagnostics.py": "a9761eb38a6c06987c63ffaf730aaff46e4a2176f7895f5e38d793a0ba3e4c6c",
+      "src/super_brain/insights.py": "2cc8066cb19985846cd2a698571d27f8edb5d8701ed4bbb4cd9c266883c434ca",
+      "src/super_brain/models.py": "6843ef65246a7d38be4d9c019b66a438ba3e966f5f5cf489301d248ca8eec0ce",
+      "src/super_brain/navigation.py": "18ca2a53841ef524ffdef22497786a494ca7470c1be8d09d332e33ec07d9b500",
+      "src/super_brain/proactive_coordination.py": "b996847e2b333bab91a0d284363f848120d0dfbc116e66405a8a07c441fd767f",
+      "src/super_brain/resource_policy.py": "3a4c0a3262a9ac86fa1748d5783dec7cee49f3de83a0ab05699ba2b3831d1d5a",
+      "src/super_brain/scenario_advice.py": "565da24771200ac194f656f4415d7fc377986648c02ed8e78d3c1624a614854d",
+      "src/super_brain/scenarios.py": "eb4f722779cdc090c774caba30d1d2448d06690c0c02a3343b5937323d292391",
+      "src/super_brain/storage.py": "048773fbb970445491241d04b72d33a4ffd39724536a8a37fb8975f524574b20",
+      "src/super_brain/tasking.py": "39c148cffff24ccf8180a2442911dfcfe8fa57d52865d18ec8e43b3971e61d37",
+      "src/super_brain/workflow.py": "7df6207b07cf205ec4ed7ecf2db3ed05226e2aaf868da8ad562064ec15dc4325",
+      "v2/tools/test_runner.py": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534"
+    },
+    "safety_plugin_sha256": "433d47efef0cc615bd3883081acd063d6228f250e98859165ee5888684d6043d",
+    "runner_sha256_canonical": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534"
+  },
+  "evidence_files": {
+    "collection_log": "v2/tools/evidence/ee01-20261202T072327466366Z-collect.log"
+  },
+  "runtime": {
+    "python": "3.12.4",
+    "pytest": "7.4.4",
+    "pyside6": "6.8.3",
+    "qt": "offscreen",
+    "autoload_plugins": "disabled"
+  },
+  "collection_exit_code": 0
+}

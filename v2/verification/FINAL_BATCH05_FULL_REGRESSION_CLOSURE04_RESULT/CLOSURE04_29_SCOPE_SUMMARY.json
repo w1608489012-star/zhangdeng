@@ -1,0 +1,33 @@
+{
+  "status": "NOT_QUALIFIED",
+  "scope_count": 29,
+  "node_count": 380,
+  "aggregate": {
+    "passed": 377,
+    "failed": 1,
+    "skipped": 2,
+    "error": 0
+  },
+  "fresh_scopes": {
+    "gui_closure01": [
+      "20261202T085722179786Z",
+      "20261202T085728778419Z"
+    ],
+    "skill_core01": [
+      "20261202T085823229821Z",
+      "20261202T085830865530Z"
+    ],
+    "skill_core02": [
+      "20261202T085851199241Z",
+      "20261202T085857528895Z"
+    ],
+    "product_realuse08": [
+      "20261202T085918740446Z",
+      "20261202T085925924578Z"
+    ]
+  },
+  "reused_scope_count": 25,
+  "runner_sha256_canonical": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
+  "catalog_sha256": "0b7119170f01a8bd3bd5718171f97af56966b84362d29f2fe33cf72cf177cf74",
+  "approved_nodes_sha256": "3e306f1ee43da05e596c4662dd1fef5c0404dcfd3cabd34602a95072ea9f8268"
+}
