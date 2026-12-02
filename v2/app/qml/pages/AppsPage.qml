@@ -73,13 +73,14 @@ Item {
                     Label {
                         text: "查看合成应用登记状态，明确预览并管理单个目标授权。"
                         color: Theme.Palette.textMuted
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
                 }
                 Rectangle {
                     radius: 9
+                    visible: false
                     color: appCatalog.enabled ? Theme.Palette.surfaceWarning : Theme.Palette.surfaceSoft
                     implicitWidth: modeLabel.implicitWidth + 18
                     implicitHeight: modeLabel.implicitHeight + 12
@@ -89,7 +90,7 @@ Item {
                             : root.userApplicationBridge.enabled ? "持久化会话" : "功能演示"
                         color: appCatalog.enabled || root.userApplicationBridge.enabled
                             ? Theme.Palette.warningMuted : Theme.Palette.textMuted
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         anchors.centerIn: parent
                     }
                 }
@@ -108,7 +109,7 @@ Item {
                 warning: true
                 text: root.userApplicationBridge.enabled
                     ? root.userApplicationBridge.status
-                        + " 应用登记与授权来自同一 V1 服务；登记不等于授权，授权也不等于启动。"
+                        + " 应用登记与授权来自同一服务；登记不等于授权，授权也不等于启动。"
                     : appCatalog.modeNotice
             }
 
@@ -119,7 +120,7 @@ Item {
                 Layout.leftMargin: 22
                 Layout.rightMargin: 22
                 title: "已登记的本机应用"
-                subtitle: "每个目标都按当前文件身份和 V1 授权事实重新核验。独立启动和工作空间启动都须分别预览并逐次确认。"
+                subtitle: "每个目标都按当前文件身份和权限事实重新核验。独立启动和工作空间启动都须分别预览并逐次确认。"
 
                 Flow {
                     Layout.fillWidth: true
@@ -153,18 +154,18 @@ Item {
                                 Label {
                                     text: modelData.display_name || "未命名应用"
                                     color: Theme.Palette.textPrimary
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.Palette.fontSecondary
                                     font.weight: Font.DemiBold
                                     wrapMode: Text.Wrap
                                     Layout.fillWidth: true
                                 }
                                 Label {
                                     text: modelData.authorized
-                                        ? "V1 目标启动授权已启用；仍需工作空间逐次确认。"
+                                        ? "目标启动授权已启用；仍需工作空间逐次确认。"
                                         : (modelData.reason || "当前不可启动；请重新核验。")
                                     color: modelData.authorized
                                         ? Theme.Palette.dataSecondary : Theme.Palette.warningText
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.Palette.fontMetadata
                                     wrapMode: Text.Wrap
                                     Layout.fillWidth: true
                                 }
@@ -184,7 +185,7 @@ Item {
                     visible: root.userApplicationBridge.registeredTargets.length === 0
                     text: "没有已登记的本机应用。需要添加时，请在工作空间页面通过文件选择器逐个选择。"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.Palette.fontMetadata
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -197,7 +198,7 @@ Item {
                 Layout.leftMargin: 22
                 Layout.rightMargin: 22
                 title: "单应用独立启动"
-                subtitle: "使用 V1 TaskService、应用权限和 Windows 启动器；登记不等于授权，授权不等于本次启动。"
+                subtitle: "使用应用登记服务、应用权限和 Windows 启动器；登记不等于授权，授权不等于本次启动。"
 
                 StatusNotice {
                     objectName: "appDirectLaunchSafetyNotice"
@@ -252,7 +253,7 @@ Item {
                     visible: root.directLaunchBridge.previewOpen
                     columns: 2
                     Layout.fillWidth: true
-                    Label { text: "本次目标"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "本次目标"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                     Label {
                         objectName: "appDirectLaunchTarget"
                         text: (root.directLaunchBridge.preview.name || "")
@@ -261,7 +262,7 @@ Item {
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
-                    Label { text: "身份与权限"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "身份与权限"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                     Label {
                         text: (root.directLaunchBridge.preview.identity_text || "") + "\n"
                               + (root.directLaunchBridge.preview.permission_text || "")
@@ -269,7 +270,7 @@ Item {
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
-                    Label { text: "资源状态"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "资源状态"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                     Label {
                         text: root.directLaunchBridge.preview.resource_text || ""
                         color: root.directLaunchBridge.preview.warning_required
@@ -277,7 +278,7 @@ Item {
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
-                    Label { text: "任务结果"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "任务结果"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                     Label {
                         objectName: "appDirectLaunchStatus"
                         text: root.directLaunchBridge.status
@@ -299,7 +300,7 @@ Item {
                            : "已证明进程创建；当前运行状态未知。")
                         : (root.directLaunchBridge.unresolved
                            ? "进程创建事实未知；不可重试。"
-                           : "V1 未确认进程创建。")
+                           : "未确认进程创建。")
                     color: root.directLaunchBridge.unresolved
                         ? Theme.Palette.warningText : Theme.Palette.textMuted
                     wrapMode: Text.Wrap
@@ -331,7 +332,7 @@ Item {
                     Label {
                         text: "合成目标"
                         color: Theme.Palette.textBody
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.Palette.fontMetadata
                         Layout.fillWidth: true
                     }
                     ZDButton {
@@ -371,7 +372,7 @@ Item {
                                         text: modelData.display_name
                                         color: modelData.selected
                                             ? Theme.Palette.cardAccentInk : Theme.Palette.textPrimary
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.Palette.fontMetadata
                                         font.weight: Font.DemiBold
                                         elide: Text.ElideRight
                                         Layout.fillWidth: true
@@ -379,7 +380,7 @@ Item {
                                     Label {
                                         text: modelData.location_label + " · " + modelData.fixture_label
                                         color: Theme.Palette.dataSecondary
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.Palette.fontMetadata
                                         elide: Text.ElideRight
                                         Layout.fillWidth: true
                                     }
@@ -388,7 +389,7 @@ Item {
                                     text: modelData.registration_text
                                     color: modelData.registered
                                         ? Theme.Palette.infoText : Theme.Palette.textSubtle
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.Palette.fontMetadata
                                 }
                             }
                             background: Rectangle {
@@ -411,7 +412,7 @@ Item {
                         ? "当前没有可显示的合成应用样例。"
                         : "未读取任何真实应用；登记与授权操作在当前模式不可用。"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.Palette.fontMetadata
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -433,53 +434,53 @@ Item {
                     columnSpacing: 14
                     rowSpacing: 5
 
-                    Label { text: "登记状态"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "登记状态"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontMetadata }
                     Label {
                         objectName: "appRegistrationState"
                         text: appCatalog.selected.registration_text || "未选择"
                         color: Theme.Palette.textBody
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                     }
-                    Label { text: "目标授权"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "目标授权"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                     Label {
                         objectName: "appGrantState"
                         text: appCatalog.selected.grant_text || "未选择"
                         color: appCatalog.selected.has_conflict
                             ? Theme.Palette.warningText : Theme.Palette.textBody
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                     }
-                    Label { text: "全局启动技能"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "全局启动技能"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                     Label {
                         objectName: "appGlobalSkillState"
                         text: appCatalog.selected.skill_text || "状态未知"
                         color: Theme.Palette.textBody
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                     }
-                    Label { text: "文件身份"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "文件身份"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                     Label {
                         objectName: "appFileIdentityState"
                         text: appCatalog.selected.identity_text || "未核验"
                         color: appCatalog.selected.file_safe
                             ? Theme.Palette.textBody : Theme.Palette.warningText
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                     }
-                    Label { text: "V1 权限门"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "启动权限"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                     Label {
                         objectName: "appPermissionCheckState"
                         text: appCatalog.selected.permission_check_text || "未核验"
                         color: Theme.Palette.textBody
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                     }
-                    Label { text: "实际执行"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "实际执行"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                     Label {
                         objectName: "appExecutionState"
                         text: appCatalog.selected.execution_text || "本批应用启动锁定"
                         color: Theme.Palette.warningText
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontMetadata
                     }
                 }
 
@@ -488,7 +489,7 @@ Item {
                     text: appCatalog.selected.status_text || "应用目录未连接"
                     color: appCatalog.selected.has_conflict
                         ? Theme.Palette.warningText : Theme.Palette.textMuted
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -574,40 +575,40 @@ Item {
                     visible: appLaunchPreview.previewOpen
                     columns: 2
                     Layout.fillWidth: true
-                    Label { text: "当前目标"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "当前目标"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontMetadata }
                     Label {
                         objectName: "appLaunchTargetLabel"
                         text: (appLaunchPreview.preview.target_name || "") + " · "
                               + (appLaunchPreview.preview.target_location || "")
                         color: Theme.Palette.textBody
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
-                    Label { text: "身份与目标授权"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "身份与目标授权"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                     Label {
                         text: (appLaunchPreview.preview.identity_text || "等待核验")
                               + " · " + (appLaunchPreview.preview.permission_text || "")
                         color: Theme.Palette.infoText
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
-                    Label { text: "资源状态"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "资源状态"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                     Label {
                         objectName: "appLaunchResourceState"
                         text: appLaunchPreview.preview.resource_text || "尚未检查"
                         color: appLaunchPreview.preview.warning_required
                             ? Theme.Palette.warningText : Theme.Palette.textBody
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
-                    Label { text: "实际执行"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "实际执行"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                     Label {
                         text: appLaunchPreview.preview.execution_text || "真实启动已锁定"
                         color: Theme.Palette.warningText
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -618,7 +619,7 @@ Item {
                     text: appLaunchPreview.status
                     color: appLaunchPreview.status.startsWith("未知")
                         ? Theme.Palette.warningText : Theme.Palette.textMuted
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -638,7 +639,7 @@ Item {
                     visible: appCatalog.historyTruncated
                     text: appCatalog.historyNotice
                     color: Theme.Palette.warningText
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                 }
                 ListView {
                     id: historyList
@@ -656,14 +657,14 @@ Item {
                         Label {
                             text: modelData.action_text + " · " + modelData.decision_text
                             color: Theme.Palette.textBody
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Palette.fontMetadata
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
                         Label {
                             text: modelData.occurred_at
                             color: Theme.Palette.textSubtle
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Palette.fontMetadata
                         }
                     }
                 }
@@ -673,7 +674,7 @@ Item {
                         ? "所选目标暂无登记或授权变更记录。"
                         : "当前模式没有应用授权历史。"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontMetadata
                 }
             }
 
@@ -685,7 +686,7 @@ Item {
                 Layout.rightMargin: 22
                 Layout.bottomMargin: 20
                 title: "启动预览任务历史"
-                subtitle: "按当前合成目标读取 V1 任务、任务事件与权限审计；仅浏览不会创建任务或写入数据库。"
+                subtitle: "按当前合成目标读取任务、任务事件与权限审计；仅浏览不会创建任务或写入数据库。"
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -694,7 +695,7 @@ Item {
                         visible: appLaunchPreview.historyTruncated
                         text: appLaunchPreview.historyNotice
                         color: Theme.Palette.warningText
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         Layout.fillWidth: true
                     }
                     ZDButton {
@@ -720,20 +721,20 @@ Item {
                         Label {
                             text: modelData.task_text
                             color: Theme.Palette.textBody
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Palette.fontMetadata
                         }
                         Label {
                             text: modelData.status_text
                             color: modelData.status_text.startsWith("未知")
                                 ? Theme.Palette.warningText : Theme.Palette.textMuted
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Palette.fontSecondary
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }
                         Label {
                             text: modelData.occurred_at
                             color: Theme.Palette.textSubtle
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Palette.fontMetadata
                         }
                     }
                 }
@@ -741,7 +742,7 @@ Item {
                     visible: appLaunchPreview.history.length === 0
                     text: "当前合成目标尚无启动预览任务。"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontMetadata
                 }
             }
 
@@ -752,7 +753,7 @@ Item {
                 Layout.leftMargin: 22
                 Layout.rightMargin: 22
                 title: "固定测试替身模拟"
-                subtitle: "明确确认会消费 V1 一次性授权并记录模拟结果。只调用进程内固定替身，不启动真实应用。"
+                subtitle: "明确确认会消费一次性授权并记录本次隔离执行结果。只调用进程内固定替身，不启动真实应用。"
 
                 StatusNotice {
                     objectName: "appExecutionSafetyNotice"
@@ -796,7 +797,7 @@ Item {
                     visible: root.executionBridge.previewOpen
                     columns: 2
                     Layout.fillWidth: true
-                    Label { text: "当前目标"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "当前目标"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontMetadata }
                     Label {
                         objectName: "appExecutionTargetLabel"
                         text: (root.executionBridge.preview.target_name || "") + " · "
@@ -805,14 +806,14 @@ Item {
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
-                    Label { text: "固定场景"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "固定场景"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                     Label {
                         text: root.executionBridge.preview.scenario_text || ""
                         color: Theme.Palette.infoText
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
-                    Label { text: "授权与执行"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "授权与执行"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                     Label {
                         text: (root.executionBridge.preview.permission_text || "") + "\n"
                               + (root.executionBridge.preview.execution_text || "")
@@ -820,7 +821,7 @@ Item {
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
-                    Label { text: "资源状态"; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { text: "资源状态"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                     Label {
                         text: root.executionBridge.preview.resource_text || "尚未读取"
                         color: root.executionBridge.preview.warning_required
@@ -852,7 +853,7 @@ Item {
                     color: root.executionBridge.status.startsWith("未知")
                            || root.executionBridge.status.startsWith("执行结果")
                         ? Theme.Palette.warningText : Theme.Palette.textMuted
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -866,14 +867,14 @@ Item {
                 Layout.rightMargin: 22
                 Layout.bottomMargin: 20
                 title: "模拟任务与结果"
-                subtitle: "只读显示所选合成目标的 V1 任务、执行门和结果审计核验；浏览不会新增记录。"
+                subtitle: "只读显示所选合成目标的任务、执行门和结果审计核验；浏览不会新增记录。"
                 RowLayout {
                     Layout.fillWidth: true
                     Label {
                         visible: root.executionBridge.historyTruncated
                         text: root.executionBridge.historyNotice
                         color: Theme.Palette.warningText
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         Layout.fillWidth: true
                     }
                     ZDButton {
@@ -896,23 +897,23 @@ Item {
                         required property int index
                         width: executionHistoryList.width
                         height: 36
-                        Label { text: modelData.task_text; color: Theme.Palette.textBody; font.pixelSize: 10 }
+                        Label { text: modelData.task_text; color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontSecondary }
                         Label {
                             text: modelData.status_text
                             color: modelData.status_text.startsWith("未知")
                                 ? Theme.Palette.warningText : Theme.Palette.textMuted
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Palette.fontSecondary
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }
-                        Label { text: modelData.occurred_at; color: Theme.Palette.textSubtle; font.pixelSize: 10 }
+                        Label { text: modelData.occurred_at; color: Theme.Palette.textSubtle; font.pixelSize: Theme.Palette.fontMetadata }
                     }
                 }
                 Label {
                     visible: root.executionBridge.history.length === 0
                     text: "当前合成目标暂无可核验应用任务。"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontMetadata
                 }
             }
 
@@ -924,7 +925,7 @@ Item {
                 Layout.bottomMargin: 16
                 text: appCatalog.status
                 color: Theme.Palette.textMuted
-                font.pixelSize: 10
+                font.pixelSize: Theme.Palette.fontSecondary
                 wrapMode: Text.Wrap
             }
         }
@@ -980,19 +981,19 @@ Item {
                 text: (actionDialog.openedPreview.summary || "")
                     + "\n\n此处只修改本次隔离实验记录；应用启动仍锁定。"
                 color: Theme.Palette.textBody
-                font.pixelSize: 11
+                font.pixelSize: Theme.Palette.fontSecondary
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
             Label {
                 text: actionDialog.openedPreview.token_hint || ""
                 color: Theme.Palette.textMuted
-                font.pixelSize: 10
+                font.pixelSize: Theme.Palette.fontMetadata
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             spacing: 8
             ZDButton {
                 objectName: "appActionCancelButton"
@@ -1064,7 +1065,7 @@ Item {
                       + "\n" + (executionConfirmationDialog.openedPreview.task_state_text || "")
                       + "\n" + (executionConfirmationDialog.openedPreview.execution_text || "")
                 color: Theme.Palette.textBody
-                font.pixelSize: 11
+                font.pixelSize: Theme.Palette.fontSecondary
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
@@ -1084,12 +1085,12 @@ Item {
             Label {
                 text: "确认只会调用进程内固定测试替身；不会启动程序、创建系统进程或激活窗口。"
                 color: Theme.Palette.warningText
-                font.pixelSize: 10
+                font.pixelSize: Theme.Palette.fontSecondary
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton {
                 objectName: "appExecutionCancelPreviewButton"
                 text: "取消并核验未尝试任务"
@@ -1124,7 +1125,7 @@ Item {
         contentItem: ColumnLayout {
             spacing: 10
             Label {
-                text: "此操作只为当前已登记应用授予 V1 application.launch 权限。它不会启动应用；以后每次启动仍需重新生成预览并明确确认。"
+                text: "此操作只为当前已登记应用授予启动权限。它不会启动应用；以后每次启动仍需重新生成预览并明确确认。"
                 color: Theme.Palette.textBody
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
@@ -1136,7 +1137,7 @@ Item {
                 Layout.fillWidth: true
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             spacing: 8
             ZDButton { text: "返回"; onClicked: standalonePermissionConfirmation.close() }
             Item { Layout.fillWidth: true }
@@ -1224,13 +1225,13 @@ Item {
                 checked: false
             }
             Label {
-                text: "确认后 V1 会消费一次性授权并创建真实进程。掌灯不保证应用完成加载，也不会在失败或未知时自动重试。"
+                text: "确认后启动服务会消费一次性授权并创建真实进程。掌灯不保证应用完成加载，也不会在失败或未知时自动重试。"
                 color: Theme.Palette.warningText
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             spacing: 8
             ZDButton {
                 objectName: "directApplicationLaunchCancelButton"
@@ -1313,7 +1314,7 @@ Item {
                       + "\n" + (launchConfirmationDialog.openedPreview.task_state_text || "")
                       + "\n" + (launchConfirmationDialog.openedPreview.execution_text || "")
                 color: Theme.Palette.textBody
-                font.pixelSize: 11
+                font.pixelSize: Theme.Palette.fontSecondary
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
@@ -1332,15 +1333,15 @@ Item {
             }
             Label {
                 text: appLaunchPreview.drillAvailable
-                    ? "确认后 V1 会写入批准审计，系统立即尝试取消准确任务；启动器与执行许可消费均未接线。"
+                    ? "确认后系统会写入批准审计并尝试取消所选任务；启动器与执行许可消费均未接线。"
                     : "执行消费者隔离未能证明；本次仅可取消预览，肯定授权演练已锁定。"
                 color: Theme.Palette.warningText
-                font.pixelSize: 10
+                font.pixelSize: Theme.Palette.fontSecondary
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             spacing: 8
             ZDButton {
                 objectName: "appLaunchCancelButton"

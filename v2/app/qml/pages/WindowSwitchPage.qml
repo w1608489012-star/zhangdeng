@@ -57,7 +57,7 @@ Item {
                             ? "按需查看已登记应用的运行窗口；只有明确确认后才请求切换到所选窗口。"
                             : "查看固定合成窗口样例，并在逐次确认后进行隔离模拟切换。"
                         color: Theme.Palette.textMuted
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -113,7 +113,7 @@ Item {
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Label { text: "筛选"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    Label { text: "筛选"; color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontMetadata }
                     ZDTextField {
                         objectName: "windowSearchField"
                         Layout.fillWidth: true
@@ -137,7 +137,7 @@ Item {
                     objectName: "windowListingNotice"
                     text: root.lab.listingNotice
                     color: root.lab.listingPartial ? Theme.Palette.warningText : Theme.Palette.textMuted
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -161,7 +161,7 @@ Item {
                                 text: modelData.name + " · v" + modelData.version
                                 color: modelData.token === root.lab.selectedWorkspaceToken
                                     ? Theme.Palette.cardAccentInk : Theme.Palette.textPrimary
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 font.weight: Font.DemiBold
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
@@ -171,7 +171,7 @@ Item {
                                     + " · " + modelData.window_count + (root.lab.liveMode ? " 个关联窗口" : " 个合成窗口")
                                     + (modelData.application_summary ? " · " + modelData.application_summary : "")
                                 color: Theme.Palette.textMuted
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
@@ -203,7 +203,7 @@ Item {
                             Label {
                                 text: modelData.application_name + " · " + modelData.title
                                 color: Theme.Palette.textPrimary
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 font.weight: Font.DemiBold
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
@@ -211,7 +211,7 @@ Item {
                             Label {
                                 text: modelData.minimized_text + " · " + modelData.workspace_labels + " · " + modelData.operable_text
                                 color: Theme.Palette.textMuted
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
@@ -230,7 +230,7 @@ Item {
                               ? (root.lab.selected.application_name + " · " + root.lab.selected.title)
                               : "尚未选择窗口"
                         color: Theme.Palette.textMuted
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                     }
                     ZDButton {
@@ -257,11 +257,11 @@ Item {
                 Layout.bottomMargin: 22
                 title: root.lab.liveMode ? "真实窗口切换历史" : "切换任务历史"
                 subtitle: root.lab.liveMode
-                    ? "只读核对 V1 隔离任务、事件与授权审计；历史浏览不会切换窗口或写入数据库。"
-                    : "只读核对 V1 隔离任务、事件与授权审计；刷新历史不会创建任务或写入数据库。"
+                    ? "只读核对隔离任务、事件与授权审计；历史浏览不会切换窗口或写入数据库。"
+                    : "只读核对隔离任务、事件与授权审计；刷新历史不会创建任务或写入数据库。"
                 RowLayout {
                     Layout.fillWidth: true
-                    Label { Layout.fillWidth: true; text: root.lab.historyNotice; color: Theme.Palette.textMuted; font.pixelSize: 10 }
+                    Label { Layout.fillWidth: true; text: root.lab.historyNotice; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                     ZDButton { objectName: "refreshWindowTaskHistory"; text: "只读刷新"; enabled: root.lab.enabled; onClicked: root.lab.refreshHistory() }
                 }
                 Repeater {
@@ -279,7 +279,7 @@ Item {
                             anchors.margins: 9
                             text: modelData.label + " · " + modelData.verification
                             color: Theme.Palette.textBody
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Palette.fontSecondary
                             wrapMode: Text.Wrap
                         }
                     }
@@ -288,7 +288,7 @@ Item {
                     visible: root.lab.historyRows.length === 0
                     text: "尚无窗口切换任务记录。"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontMetadata
                 }
             }
 
@@ -351,14 +351,14 @@ Item {
             Label {
                 text: "工作空间：" + String((root.lab.preview || ({})).workspace_label || "未关联")
                 color: Theme.Palette.textBody
-                font.pixelSize: 11
+                font.pixelSize: Theme.Palette.fontSecondary
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
             Label {
                 text: String((root.lab.preview || ({})).minimized_text || "")
                 color: Theme.Palette.textMuted
-                font.pixelSize: 11
+                font.pixelSize: Theme.Palette.fontSecondary
                 Layout.fillWidth: true
             }
             StatusNotice {
@@ -367,7 +367,7 @@ Item {
                 text: String((root.lab.preview || ({})).notice || "当前没有可核验的切换预览。")
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton {
                 objectName: "cancelWindowSwitchConfirmation"
                 text: "取消"

@@ -57,6 +57,8 @@ QtObject {
     readonly property color borderInfo: darkTheme ? "#34536A" : "#C8E0EC"
     readonly property color borderWarning: darkTheme ? "#80663A" : "#E8C98F"
     readonly property color borderAccent: darkTheme ? "#3A627A" : "#A6CFDF"
+    // Stronger control boundary (target >= 3:1 against adjacent surfaces).
+    readonly property color controlBorder: darkTheme ? "#718DA3" : "#7B95A8"
     readonly property color divider: darkTheme ? "#2E465B" : "#DCE8EF"
 
     readonly property color success: darkTheme ? "#8DE0B8" : "#246947"

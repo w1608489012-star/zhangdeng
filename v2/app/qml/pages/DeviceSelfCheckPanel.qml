@@ -150,13 +150,13 @@ Item {
 
             SectionCard {
                 title: "本地自检"
-                subtitle: "显式运行有界的只读检查。检查对象为本次隔离 SQLite、隔离配置位置与随应用部署的源码清单；不扫描硬件或系统，不修复、不联网。"
+                subtitle: "显式运行有界的只读检查。检查对象为本次隔离数据库、隔离配置位置与随应用部署的源码清单；不扫描硬件或系统，不修复、不联网。"
                 Layout.fillWidth: true
 
                 Label {
                     text: root.deviceCore04Bridge.modeNotice
                     color: root.deviceCore04Bridge.enabled ? Theme.Palette.infoText : Theme.Palette.warningText
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -179,7 +179,7 @@ Item {
                         text: root.deviceCore04Bridge.stateLabel
                         color: root.deviceCore04Bridge.state === "failed" || root.deviceCore04Bridge.state === "unknown"
                             ? Theme.Palette.warningText : Theme.Palette.textMuted
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.Palette.fontSecondary
                         Layout.fillWidth: true
                     }
                 }
@@ -187,7 +187,7 @@ Item {
                     objectName: "localDeviceDiagnosticsStatus"
                     text: root.deviceCore04Bridge.status
                     color: Theme.Palette.textPrimary
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -201,7 +201,7 @@ Item {
                             + "/" + root.deviceCore04Bridge.diagnosticSummary.tablesExpected
                         : "尚无本次自检结果。"
                     color: Theme.Palette.dataSecondary
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -213,7 +213,7 @@ Item {
                         text: modelData.label + " · " + modelData.severityLabel + " · " + modelData.detail
                         color: modelData.severity === "error" || modelData.severity === "attention"
                             ? Theme.Palette.warningText : Theme.Palette.textMuted
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                     }
                 }
@@ -228,7 +228,7 @@ Item {
                     objectName: "diagnosticPackageStatus"
                     text: root.deviceCore04Bridge.diagnosticPackageStatus
                     color: Theme.Palette.textMuted
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -249,7 +249,7 @@ Item {
                     objectName: "deviceHealthReportStatus"
                     text: root.deviceCore04Bridge.healthReportStatus
                     color: Theme.Palette.textPrimary
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -263,7 +263,7 @@ Item {
                             + (root.deviceCore04Bridge.healthReportPreview.sampleLimited ? "（最近有界样本）" : "")
                         : "尚无报告预览。"
                     color: Theme.Palette.dataSecondary
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -290,7 +290,7 @@ Item {
                             + " · 供电变化 " + root.deviceCore04Bridge.healthReportPreview.powerChangeCount
                         : ""
                     color: Theme.Palette.textMuted
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -301,7 +301,7 @@ Item {
                         Layout.fillWidth: true
                         text: modelData.label + " · " + modelData.source + " · " + modelData.recordedAtUtc
                         color: Theme.Palette.textMuted
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontMetadata
                         wrapMode: Text.Wrap
                     }
                 }
@@ -314,7 +314,7 @@ Item {
                             + " · 待确认问题 " + root.deviceCore04Bridge.healthReportPreview.healthCounts.pendingQuestions
                         : "记录状态尚未读取。"
                     color: Theme.Palette.textMuted
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -322,7 +322,7 @@ Item {
                     visible: root.deviceCore04Bridge.healthReportPreview.interpretation !== undefined
                     text: root.deviceCore04Bridge.healthReportPreview.interpretation || ""
                     color: Theme.Palette.warningText
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }

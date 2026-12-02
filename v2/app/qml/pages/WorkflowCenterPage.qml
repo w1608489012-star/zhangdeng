@@ -260,11 +260,11 @@ Item {
                     spacing: 7
                     Repeater {
                         model: [{id:"workflows",label:"配置列表"},{id:"editor",label:"编辑配置"},{id:"preview",label:"保存预览"}]
-                        delegate: ZDButton {
+                        delegate: ZDTabButton {
                             required property var modelData
                             objectName: "workflowTab_" + modelData.id
                             text: modelData.label
-                            highlighted: root.selectedSection === modelData.id
+                            checked: root.selectedSection === modelData.id
                             onClicked: root.selectSection(modelData.id)
                         }
                     }
@@ -595,7 +595,7 @@ Item {
                             text: root.workflowBridge.draftName
                             onTextEdited: root.workflowBridge.setDraftName(text)
                         }
-                        TextArea {
+                        ZDTextArea {
                             objectName: "workflowDraftDescription"
                             Layout.fillWidth: true
                             Layout.preferredHeight: 74
@@ -738,7 +738,7 @@ Item {
                                     enabled: root.workflowBridge.canEditDraft
                                     onTextEdited: root.workflowBridge.setDraftStepField(index, "title", text)
                                 }
-                                TextArea {
+                                ZDTextArea {
                                     objectName: "workflowLocalActivityContent_" + index
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 64
@@ -878,7 +878,7 @@ Item {
                      : "没有操作可确认。"
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton { objectName: "cancelWorkflowExecution"; text: "取消"; onClicked: root.cancelExecution() }
             Item { Layout.fillWidth: true }
             ZDButton {
@@ -938,7 +938,7 @@ Item {
             }
             StatusNotice { Layout.fillWidth: true; warning: true; text: root.workflowBridge.preview ? root.workflowBridge.preview.state : "" }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton { objectName: "cancelWorkflowPreview"; text: "取消"; onClicked: root.cancelPreview() }
             Item { Layout.fillWidth: true }
             ZDButton { objectName: "confirmWorkflowSave"; text: "明确确认并保存"; enabled: Boolean(root.intentToken); onClicked: root.confirmSave() }
@@ -959,10 +959,10 @@ Item {
             Label { Layout.fillWidth: true; text: root.workflowBridge.preview ? "将软删除“" + root.workflowBridge.preview.name + "”，保留 V1 版本和配置历史。" : "当前没有可删除的预览。"; color: Theme.Palette.textPrimary; wrapMode: Text.Wrap }
             StatusNotice { Layout.fillWidth: true; warning: true; text: "此操作不删除运行记录，也不执行工作流。确认前没有写入。" }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton { objectName: "cancelWorkflowDelete"; text: "返回"; onClicked: root.cancelDelete() }
             Item { Layout.fillWidth: true }
-            ZDButton { objectName: "confirmWorkflowDelete"; text: "确认软删除"; enabled: Boolean(root.intentToken); onClicked: root.confirmDelete() }
+            ZDButton { objectName: "confirmWorkflowDelete"; text: "确认软删除"; tone: "danger-outline"; enabled: Boolean(root.intentToken); onClicked: root.confirmDelete() }
         }
     }
 }

@@ -129,7 +129,7 @@ Item {
         ruleConfirmDialog.intentKind = "authorization"
         var detail = root.automationBridge.selectedDetail
         if (!enabled) {
-            ruleConfirmDialog.previewSummary = "将按 V1 原有授权服务停用总开关或当前规则；排队项可能被跳过。不会启动新任务。"
+            ruleConfirmDialog.previewSummary = "将按现有授权服务停用总开关或当前规则；排队项可能被跳过。不会启动新任务。"
         } else if (!root.automationBridge.scheduleMode) {
             ruleConfirmDialog.previewSummary = "将明确启用自动化总开关或当前规则授权。启用总开关不会启用全部规则；手动运行仍须逐次预览和确认。"
         } else if (!ruleAuthorization) {
@@ -152,7 +152,7 @@ Item {
                     ? "\n" + root.automationBridge.scheduleOccurrenceWarning : "")
         } else if (detail && detail.definition.trigger.type === "device_event") {
             ruleConfirmDialog.previewSummary = "规则：“" + detail.name + "” · v" + detail.version
-                + "\n触发条件：V1 设备事件 " + detail.definition.trigger.event
+                + "\n触发条件：设备事件 " + detail.definition.trigger.event
                 + "\n动作：" + detail.definition.action.type
                 + "\n设备监测必须由用户显式开启；本规则不创建后台监听器。"
         } else {
@@ -231,7 +231,7 @@ Item {
                             { id: "activity", label: "活动" }, { id: "runs", label: "运行历史" },
                             { id: "plan", label: "触发计划预览" }
                         ]
-                        delegate: ZDButton {
+                        delegate: ZDTabButton {
                             required property var modelData
                             objectName: "automationTab_" + modelData.id
                             text: modelData.label
@@ -434,7 +434,7 @@ Item {
                             ZDButton {
                                 objectName: "automationContinueQueuedRun"
                                 visible: root.automationBridge.currentRunState === "queued"
-                                text: "再次尝试 V1 资源准入"
+                                text: "再次尝试任务资源准入"
                                 enabled: root.automationBridge.manualRunEnabled
                                     && !root.automationBridge.unresolved
                                 onClicked: root.automationBridge.continueQueuedRun()
@@ -479,7 +479,7 @@ Item {
                             currentIndex: Math.max(0, model.indexOf(root.ruleTrigger))
                             onActivated: root.ruleTrigger = currentText
                         }
-                        TextArea {
+                        ZDTextArea {
                             objectName: "automationRuleCondition"
                             Layout.fillWidth: true
                             Layout.preferredHeight: 100
@@ -525,7 +525,7 @@ Item {
                             text: root.automationBridge.draftName
                             onTextEdited: root.automationBridge.setDraftName(text)
                         }
-                        TextArea {
+                        ZDTextArea {
                             objectName: "automationLabRuleDescription"
                             Layout.fillWidth: true
                             Layout.preferredHeight: 84
@@ -538,7 +538,7 @@ Item {
                             Layout.fillWidth: true
                             title: "固定规则定义"
                             subtitle: root.automationBridge.scheduleMode
-                                ? "V1 负责手动、一次性、每日和每周触发的定义校验、日程去重、协调准入、执行锁与本地动作。"
+                                ? "本地调度服务负责手动、一次性、每日和每周触发的定义校验、日程去重、协调准入、执行锁与本地动作。"
                                 : root.automationBridge.manualRunEnabled
                                     ? "仅允许手动触发的本地记录或隔离历史摘要；不开放脚本、通知或外部动作。"
                                     : "手动触发 → 本地记录；没有自由表达式或可执行脚本。"
@@ -579,7 +579,7 @@ Item {
                             visible: root.automationBridge.deviceEventEnabled
                                 && root.automationBridge.draftTriggerType === "device_event"
                             Layout.fillWidth: true
-                            text: "仅使用 V1 已验证的设备采样转变及事件去重。须显式启动设备监测并分别授权总开关与规则；不会后台持续监听。"
+                            text: "仅使用已验证的设备采样变化及事件去重。须显式启动设备监测并分别授权总开关与规则；不会后台持续监听。"
                             color: Theme.Palette.textSecondary
                             wrapMode: Text.Wrap
                         }
@@ -626,7 +626,7 @@ Item {
                             visible: root.automationBridge.scheduleMode
                                 && root.automationBridge.draftTriggerType === "schedule"
                             Layout.fillWidth: true
-                            text: "保存只建立禁用配置。总开关与规则分别授权后，本程序才会唤醒；V1 的20秒迟到宽限、错过状态、时区换算和日程去重保持生效。"
+                            text: "保存只建立禁用配置。总开关与规则分别授权后，本程序才会唤醒；既有20秒迟到宽限、错过状态、时区换算和日程去重保持生效。"
                             color: Theme.Palette.textSecondary
                             wrapMode: Text.Wrap
                         }
@@ -722,7 +722,7 @@ Item {
                             text: root.automationBridge.draftActionTitle
                             onTextEdited: root.automationBridge.setDraftActionTitle(text)
                         }
-                        TextArea {
+                        ZDTextArea {
                             objectName: "automationLabActionContent"
                             visible: (root.automationBridge.manualRunEnabled || root.automationBridge.scheduleMode)
                                 && ["record_event", "notification"].indexOf(root.automationBridge.draftActionType) >= 0
@@ -786,7 +786,7 @@ Item {
                                 ? (root.selectedSection === "activity"
                                     ? "活动来源未接入；当前无法读取活动事实，不代表没有活动。"
                                     : "运行历史来源未接入；不能显示模拟运行、失败或完成记录。")
-                                : "只读展示 V1 隔离 SQLite 的手动运行、事件与本地活动；查看历史不会再次触发。"
+                                : "只读展示隔离数据库中的手动运行、事件与本地活动；查看历史不会再次触发。"
                         }
                         RowLayout {
                             visible: root.automationLabEnabled
@@ -919,7 +919,7 @@ Item {
                 text: ruleConfirmDialog.intentKind === "authorization" ? ruleConfirmDialog.previewSummary
                     : ruleConfirmDialog.intentKind === "delete"
                     ? "将软删除规则“" + (root.automationBridge.selectedDetail ? root.automationBridge.selectedDetail.name : "未知规则")
-                        + "”（v" + root.automationBridge.selectedVersion + "）。V1 会保留历史记录和审计；不会删除运行记录或执行动作。"
+                        + "”（v" + root.automationBridge.selectedVersion + "）。服务会保留历史记录和审计；不会删除运行记录或执行动作。"
                     : "规则名称：“" + root.automationBridge.draftName + "”\n说明：" + root.automationBridge.draftDescription
                         + "\n定义：" + (root.automationBridge.scheduleMode
                             ? root.scheduleDraftSummary() + " → " + root.automationBridge.draftActionType
@@ -932,7 +932,7 @@ Item {
                             ? "\n此时只保存禁用规则配置；仍需分别明确授权总开关与规则。定时规则获授权后，到点会在本程序运行期间自动执行本地动作。"
                             : root.automationBridge.manualRunEnabled
                                 ? "\n仅保存本次隔离规则配置，不会自动触发。"
-                                : "\n仅写入本次隔离 SQLite；总开关关闭、规则禁用，不创建运行、计划或通知。")
+                                : "\n仅写入本次隔离数据库；总开关关闭、规则禁用，不创建运行、计划或通知。")
                         + (root.automationBridge.scheduleMode
                             && root.automationBridge.scheduleOccurrenceWarning
                             ? "\n" + root.automationBridge.scheduleOccurrenceWarning : "")
@@ -977,14 +977,14 @@ Item {
                         + root.automationBridge.manualPreview.version
                         + "\n触发：用户手动触发；不会自动调度。\n动作："
                         + JSON.stringify(root.automationBridge.manualPreview.action)
-                        + "\n预计仅写入一条隔离 V1 运行事件链和一条本地活动。不会执行应用、文件、工作流或权限消费。"
+                        + "\n预计仅写入一条隔离运行事件链和一条本地活动。不会执行应用、文件、工作流或权限消费。"
                     : "预览已失效；没有创建运行。"
                 color: Theme.Palette.textBody
             }
             StatusNotice {
                 Layout.fillWidth: true
                 warning: true
-                text: "诊断摘要（如适用）只读取隔离数据库历史，不是正式设备诊断。再次确认将调用 V1 运行链。"
+                text: "诊断摘要（如适用）只读取隔离数据库历史，不是正式设备诊断。再次确认将提交本地运行请求。"
             }
             RowLayout {
                 Layout.fillWidth: true

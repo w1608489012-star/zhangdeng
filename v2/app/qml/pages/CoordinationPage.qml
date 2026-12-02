@@ -399,7 +399,7 @@ Item {
         }
         const conditions = conditionsForSave()
         if (conditions === null || Object.keys(conditions).length > 4) {
-            scenarioStatus = "条件重复或超过 V1 固定字段上限；尚未保存。"
+            scenarioStatus = "条件重复或超过支持的字段上限；尚未保存。"
             return
         }
         const result = scenarioInsight.saveScenarioCard(
@@ -548,7 +548,7 @@ Item {
                     + "\n确认后会重新读取来源与目标；此操作只导航，不授予权限或执行。"
                 : "没有待预览的目标。"
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             spacing: 8
             Item { Layout.fillWidth: true }
             ZDButton {
@@ -635,7 +635,7 @@ Item {
                             {id:"proactive",label:"主动协调"}, {id:"scenarios",label:"情境卡"},
                             {id:"scenario-editor",label:"编辑情境卡"}
                         ]
-                        delegate: ZDButton {
+                        delegate: ZDTabButton {
                             required property var modelData
                             objectName: "coordinationTab_" + modelData.id
                             text: modelData.label
@@ -663,7 +663,7 @@ Item {
                         color: root.scenarioServiceEnabled() ? Theme.Palette.textMuted : Theme.Palette.warningStatus
                         text: root.scenarioServiceEnabled()
                             ? scenarioInsight.coordinationStatus
-                            : "V1 协调服务未连接；没有读取或处理任务。"
+                            : "协调服务未连接；没有读取或处理任务。"
                     }
                     Label {
                         Layout.fillWidth: true
@@ -924,7 +924,7 @@ Item {
                 ColumnLayout {
                     visible: root.selectedSection === "insights"
                     Layout.fillWidth: true
-                    Label { Layout.fillWidth: true; text: "设备说明（V1 本地只读服务）"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }
+                    Label { Layout.fillWidth: true; text: "设备说明（本地只读服务）"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }
                     Label { objectName: "localDeviceInsightSummary"; Layout.fillWidth: true; text: root.insightInsights().device ? root.insightInsights().device.summary : "尚未刷新；状态未知。"; color: Theme.Palette.dataText; wrapMode: Text.Wrap }
                     Label { Layout.fillWidth: true; text: "设备结论状态：" + root.stateLabel(root.insightInsights().device ? root.insightInsights().device.state : "unknown") + "。候选异常不等于确诊故障。"; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
                     Repeater { model: root.insightInsights().device ? root.insightInsights().device.evidence || [] : []; delegate: Label { required property string modelData; Layout.fillWidth: true; text: "证据：" + modelData; color: Theme.Palette.textMuted; wrapMode: Text.Wrap } }
@@ -1019,7 +1019,7 @@ Item {
                     Layout.fillWidth: true
                     RowLayout {
                         Layout.fillWidth: true
-                        Label { Layout.fillWidth: true; text: "情境卡 · 最多显示当前 V1 服务上限内记录"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                        Label { Layout.fillWidth: true; text: "情境卡 · 最多显示服务当前可提供的记录"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
                         ZDButton { objectName: "newScenarioCard"; text: "新建情境卡"; enabled: true; onClicked: root.beginNewScenario() }
                         ZDButton { text: "刷新目录"; enabled: root.scenarioServiceEnabled(); onClicked: if (root.scenarioServiceEnabled()) scenarioInsight.refreshCards() }
                     }
@@ -1092,7 +1092,7 @@ Item {
                     Layout.fillWidth: true
                     Label { text: root.scenarioId.length ? "编辑已保存情境卡 v" + root.scenarioVersion : "新情境卡草稿"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }
                     ZDTextField { objectName: "scenarioDraftName"; Layout.fillWidth: true; placeholderText: "情境名称"; text: root.scenarioName; onTextEdited: { root.scenarioName = text; root.syncDraftDirty() } }
-                    TextArea { objectName: "scenarioDraftDescription"; Layout.fillWidth: true; Layout.preferredHeight: 64; placeholderText: "说明（不代表事实或执行许可）"; text: root.scenarioDescription; wrapMode: TextEdit.Wrap; onTextChanged: if (activeFocus && !root.suppressDraftTracking) { root.scenarioDescription = text; root.syncDraftDirty() } }
+                    ZDTextArea { objectName: "scenarioDraftDescription"; Layout.fillWidth: true; Layout.preferredHeight: 64; placeholderText: "说明（不代表事实或执行许可）"; text: root.scenarioDescription; wrapMode: TextEdit.Wrap; onTextChanged: if (activeFocus && !root.suppressDraftTracking) { root.scenarioDescription = text; root.syncDraftDirty() } }
                     Label { text: "入口目标"; color: Theme.Palette.textMuted }
                     RowLayout {
                         Layout.fillWidth: true

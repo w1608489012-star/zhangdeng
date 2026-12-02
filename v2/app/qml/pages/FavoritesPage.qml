@@ -259,7 +259,7 @@ Item {
                 }
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton { objectName: "cancelAddFavorite"; text: "取消"; onClicked: addFavoriteDialog.close() }
             Item { Layout.fillWidth: true }
             ZDButton { objectName: "confirmAddFavorite"; text: root.favoritesBridge ? "保存常用入口" : "添加到本次会话"; highlighted: true; onClicked: root.addSelected() }

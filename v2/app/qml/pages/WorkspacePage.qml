@@ -36,7 +36,7 @@ Item {
                     color: Theme.Palette.surfaceWarning
                     implicitWidth: sampleLabel.implicitWidth + 20
                     implicitHeight: 28
-                    Label { id: sampleLabel; anchors.centerIn: parent; text: "示例数据 · 不会启动程序"; color: Theme.Palette.warningMuted; font.pixelSize: 10 }
+                    Label { id: sampleLabel; anchors.centerIn: parent; text: "示例数据 · 不会启动程序"; color: Theme.Palette.warningMuted; font.pixelSize: Theme.Palette.fontSecondary }
                 }
             }
 
@@ -73,7 +73,7 @@ Item {
                         contentItem: ColumnLayout {
                             spacing: 4
                             Label { text: shell.savedName; color: Theme.Palette.cardAccentInk; font.pixelSize: 12; font.weight: Font.DemiBold; wrapMode: Text.Wrap; Layout.fillWidth: true }
-                            Label { text: "已保存 v" + shell.revision + " · 2 个合成目标"; color: Theme.Palette.dataSecondary; font.pixelSize: 10 }
+                            Label { text: "已保存 v" + shell.revision + " · 2 个合成目标"; color: Theme.Palette.dataSecondary; font.pixelSize: Theme.Palette.fontSecondary }
                         }
                         background: Rectangle { radius: 9; color: Theme.Palette.surfaceAccentSoft; border.color: Theme.Palette.borderAccent }
                         onClicked: shell.navigate("workspace")
@@ -81,7 +81,7 @@ Item {
                     Label {
                         text: "工作空间目标"
                         color: Theme.Palette.textLabel
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.Palette.fontMetadata
                         font.weight: Font.DemiBold
                         Layout.topMargin: 4
                     }
@@ -100,7 +100,7 @@ Item {
                                 anchors.margins: 9
                                 text: modelData
                                 color: Theme.Palette.dataSoft
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 wrapMode: Text.Wrap
                                 verticalAlignment: Text.AlignVCenter
                             }
@@ -123,18 +123,18 @@ Item {
 
                         RowLayout {
                             Layout.fillWidth: true
-                            Label { text: "草稿状态"; color: Theme.Palette.textMuted; font.pixelSize: 11 }
+                            Label { text: "草稿状态"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                             Item { Layout.fillWidth: true }
                             Label {
                                 objectName: "dirtyState"
                                 text: shell.dirty ? "草稿未保存" : "与已保存版本一致"
                                 color: shell.dirty ? Theme.Palette.warningStatus : Theme.Palette.successText
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 font.weight: Font.DemiBold
                             }
                         }
 
-                        Label { text: "工作空间名称"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                        Label { text: "工作空间名称"; color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontMetadata }
                         ZDTextField {
                             objectName: "workspaceNameInput"
                             Layout.fillWidth: true
@@ -144,7 +144,7 @@ Item {
                             onTextEdited: shell.editName(text)
                         }
 
-                        Label { text: "说明"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                        Label { text: "说明"; color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontMetadata }
                         ZDTextField {
                             objectName: "workspaceDescriptionInput"
                             Layout.fillWidth: true
@@ -154,7 +154,7 @@ Item {
                             onTextEdited: shell.editDescription(text)
                         }
 
-                        Label { text: "启动目标顺序（仅示例标签，不显示真实目标）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                        Label { text: "启动目标顺序（仅示例标签，不显示真实目标）"; color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontMetadata }
                         Repeater {
                             model: shell.workspaceTargets
                             delegate: RowLayout {
@@ -162,7 +162,7 @@ Item {
                                 required property string modelData
                                 Layout.fillWidth: true
                                 spacing: 6
-                                Label { text: (parent.index + 1) + "　"; color: Theme.Palette.dataFaint; font.pixelSize: 11 }
+                                Label { text: (parent.index + 1) + "　"; color: Theme.Palette.dataFaint; font.pixelSize: Theme.Palette.fontMetadata }
                                 ZDTextField {
                                     objectName: "workspaceTarget_" + parent.index
                                     Layout.fillWidth: true
@@ -194,7 +194,7 @@ Item {
                                 highlighted: true
                                 onClicked: shell.saveWorkspace()
                             }
-                            Label { text: "保存只更新当前进程的合成版本"; color: Theme.Palette.textSubtle; font.pixelSize: 10; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                            Label { text: "保存只更新当前进程的合成版本"; color: Theme.Palette.textSubtle; font.pixelSize: Theme.Palette.fontMetadata; wrapMode: Text.Wrap; Layout.fillWidth: true }
                         }
                     }
 
@@ -205,9 +205,9 @@ Item {
                         subtitle: "预览不启动应用，也不访问目录。"
                         RowLayout {
                             Layout.fillWidth: true
-                            Label { text: "最近预览"; color: Theme.Palette.dataText; font.pixelSize: 11; font.weight: Font.DemiBold }
+                            Label { text: "最近预览"; color: Theme.Palette.dataText; font.pixelSize: Theme.Palette.fontSecondary; font.weight: Font.DemiBold }
                             Item { Layout.fillWidth: true }
-                            Label { visible: shell.hasPreview; text: shell.hasPreview ? "v" + shell.previewRevision : ""; color: Theme.Palette.dataSubtle; font.pixelSize: 10 }
+                            Label { visible: shell.hasPreview; text: shell.hasPreview ? "v" + shell.previewRevision : ""; color: Theme.Palette.dataSubtle; font.pixelSize: Theme.Palette.fontMetadata }
                         }
                         Label {
                             objectName: "previewSavedName"
@@ -223,7 +223,7 @@ Item {
                             visible: shell.hasPreview
                             text: shell.previewDescription
                             color: Theme.Palette.dataMid
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.Palette.fontSecondary
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }
@@ -235,7 +235,7 @@ Item {
                                 visible: shell.hasPreview
                                 text: (index + 1) + " · " + modelData
                                 color: Theme.Palette.dataMid
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
@@ -251,7 +251,7 @@ Item {
                             visible: !shell.hasPreview
                             text: "尚无预览。选择“预览已保存版本”查看已保存内容。"
                             color: Theme.Palette.textSubtle
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.Palette.fontMetadata
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }
@@ -264,7 +264,7 @@ Item {
                             objectName: "workspaceStatus"
                             text: shell.status
                             color: Theme.Palette.textMuted
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Palette.fontSecondary
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }

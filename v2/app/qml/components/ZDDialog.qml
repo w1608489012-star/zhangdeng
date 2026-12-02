@@ -1,15 +1,15 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Layouts
 import "../theme" as Theme
 
 Dialog {
     id: control
     padding: 20
     topPadding: 0
-    bottomPadding: 18
+    bottomPadding: 16
     leftPadding: 20
     rightPadding: 20
+    spacing: 12
     modal: true
 
     header: Item {
@@ -41,9 +41,22 @@ Dialog {
     }
 
     background: Rectangle {
-        color: Theme.Palette.surface
+        color: "transparent"
         radius: Theme.Palette.dialogRadius
-        border.color: Theme.Palette.border
-        border.width: 1
+        Rectangle {
+            x: 0
+            y: 4
+            width: parent.width
+            height: parent.height
+            radius: parent.radius
+            color: Qt.alpha(Theme.Palette.ink, 0.12)
+        }
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            color: Theme.Palette.surface
+            border.color: Theme.Palette.border
+            border.width: 1
+        }
     }
 }

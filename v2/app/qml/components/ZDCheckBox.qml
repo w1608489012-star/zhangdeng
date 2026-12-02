@@ -23,7 +23,7 @@ CheckBox {
         radius: 5
         color: control.checked ? Theme.Palette.primary : Theme.Palette.surface
         border.width: control.visualFocus ? 2 : 1
-        border.color: control.visualFocus ? Theme.Palette.focus : (control.checked ? Theme.Palette.primary : Theme.Palette.border)
+        border.color: control.visualFocus ? Theme.Palette.focus : (control.checked ? Theme.Palette.primary : Theme.Palette.controlBorder)
         ZDIcon { anchors.centerIn: parent; name: "check"; ink: Theme.Palette.primaryText; width: 14; height: 14; visible: control.checked }
     }
 }

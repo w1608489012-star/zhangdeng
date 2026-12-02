@@ -47,7 +47,7 @@ Item {
                     Label {
                         text: shell.deviceHistorySourceLabel
                         color: Theme.Palette.textMuted
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -116,7 +116,7 @@ Item {
                     objectName: "deviceHistoryCleanupStatus"
                     text: root.cleanupStatus
                     color: root.cleanupUnknown ? Theme.Palette.warningStatus : Theme.Palette.textMuted
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -153,7 +153,7 @@ Item {
                             + " / 缺失 " + (m.cpu_frequency_ghz || 0)
                     }
                     color: Theme.Palette.textMuted
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -169,7 +169,7 @@ Item {
                             + Number(s.read_duration_ms || 0).toFixed(1) + " ms。"
                     }
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontMetadata
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -185,7 +185,7 @@ Item {
                         return "统计覆盖当前样本；图表仅展示最多 1000 个均匀抽样点。"
                     }
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontMetadata
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -194,7 +194,7 @@ Item {
                     visible: Boolean(shell.deviceTrendSummary.history_event_limited)
                     text: "候选事件统计只涵盖最近最多 10000 条；更早事件未纳入，不代表没有发生。"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -265,7 +265,7 @@ Item {
                     text: "缺失 " + Number((shell.deviceTrendSummary.missing_counts || ({})).cpu_frequency_ghz || 0)
                         + " 条 · 无效 " + Number((shell.deviceTrendSummary.invalid_counts || ({})).cpu_frequency_ghz || 0)
                     color: Theme.Palette.textMuted
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.Palette.fontMetadata
                     Layout.fillWidth: true
                 }
             }
@@ -288,7 +288,7 @@ Item {
                         required property var modelData
                         text: modelData.time + " UTC · " + modelData.from + " → " + modelData.to
                         color: Theme.Palette.textMuted
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontMetadata
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -298,7 +298,7 @@ Item {
                         && Number(shell.deviceTrendSummary.sample_count || 0) > 0
                     text: "当前记录中未见状态变化；这不表示设备没有其他问题。"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -306,7 +306,7 @@ Item {
                     visible: Boolean(shell.deviceTrendSummary.power_changes_limited)
                     text: "列表只显示最近状态变化；总次数基于完整历史。"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontMetadata
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -337,7 +337,7 @@ Item {
                             Label {
                                 text: modelData.label
                                 color: Theme.Palette.warningText
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 font.weight: Font.DemiBold
                                 Layout.fillWidth: true
                             }
@@ -345,7 +345,7 @@ Item {
                                 text: modelData.rule + " · " + modelData.started_at_utc + " UTC"
                                     + (modelData.ended_at_utc ? " · " + modelData.status : " · 尚未结束")
                                 color: Theme.Palette.textMuted
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
@@ -359,7 +359,7 @@ Item {
                         ? "候选事件统计仅分析最近最多 10000 条；更旧事件未纳入。详情另限最近 50 条。"
                         : "候选事件详情已截取；当前已分析事件范围内的计数有效。"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontMetadata
                     Layout.fillWidth: true
                 }
             }
@@ -373,9 +373,9 @@ Item {
                 title: "解释与数据边界"
                 subtitle: "候选异常不等于硬件故障结论；空档不代表持续采样。"
                 Label {
-                    text: shell.deviceTrendSummary.formatted_text || "刷新历史后显示 V1 趋势分析说明。"
+                    text: shell.deviceTrendSummary.formatted_text || "刷新历史后显示趋势分析说明。"
                     color: Theme.Palette.textMuted
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     textFormat: Text.PlainText
                     Layout.fillWidth: true
@@ -384,7 +384,7 @@ Item {
                     visible: Boolean(shell.deviceTrendSummary.formatted_text_limited)
                     text: "文字摘要为控制界面长度而截断；上方数量和图表范围保持明确。"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontMetadata
                     Layout.fillWidth: true
                 }
             }

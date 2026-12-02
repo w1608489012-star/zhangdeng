@@ -80,7 +80,7 @@ Item {
                 Layout.rightMargin: Theme.Palette.pageMargin
                 warning: true
                 text: root.bridge && root.bridge.connected
-                    ? "目录状态来自 V1 内置技能注册表。启用/停用需明确确认；登记状态不授予权限、不启动目标，具体调用仍由对应业务模块复核。个人技能卡由另一模块管理。"
+                    ? "目录状态来自掌灯内置技能列表。启用/停用需明确确认；登记状态不授予权限、不启动目标，具体调用仍由对应业务模块复核。个人技能卡由另一页面管理。"
                     : "此目录显示应用随附的技能声明；当前会话未连接注册表，状态不可核验。这里不能启动任意技能。"
             }
             Repeater {
@@ -156,7 +156,7 @@ Item {
             text: "将" + (root.pendingEnabled ? "启用" : "停用") + "“" + root.pendingName
                 + "”的登记状态。此操作不会授予权限、调用技能或启动任何目标。"
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton { objectName: "cancelSkillStateChange"; text: "取消"; onClicked: root.cancelStateChange() }
             Item { Layout.fillWidth: true }
             ZDButton { objectName: "confirmSkillStateChange"; text: "确认"; highlighted: true; onClicked: root.confirmStateChange() }

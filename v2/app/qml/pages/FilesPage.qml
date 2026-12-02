@@ -53,13 +53,14 @@ Item {
                             ? "仅读取本次合成目录中的文件名与基本信息；重命名预览权限与搜索授权分开核对。"
                             : "此模式尚未接入搜索；不会扫描任何目录。"
                         color: Theme.Palette.textMuted
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
                 }
                 Rectangle {
                     radius: 9
+                    visible: false
                     color: Theme.Palette.surfaceWarning
                     implicitWidth: modeLabel.implicitWidth + 18
                     implicitHeight: modeLabel.implicitHeight + 12
@@ -69,7 +70,7 @@ Item {
                         text: fileSearch.persistentMode ? "本机目录 · 明确授权"
                             : fileSearch.enabled ? "临时文件实验" : "功能演示"
                         color: Theme.Palette.warningMuted
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontMetadata
                     }
                 }
             }
@@ -79,7 +80,7 @@ Item {
                 Layout.leftMargin: 24
                 Layout.rightMargin: 24
                 text: fileSearch.persistentMode
-                    ? "搜索只读取你明确登记并单独授权的目录中的文件名和基本信息。定位需额外授权并由你点击；不会读取正文或修改文件。搜索任务与历史保存在此 V2 本地数据区。"
+                    ? "搜索只读取你明确登记并单独授权的目录中的文件名和基本信息。定位需额外授权并由你点击；不会读取正文或修改文件。搜索任务与历史保存在掌灯本地数据区。"
                     : fileSearch.enabled
                     ? "搜索只读取文件名和元数据。只有标明可预览的合成目录，才能显式生成重命名预览；预览和取消会写入本次临时数据库。不会确认执行、读取正文或修改文件。"
                     : fileSearch.status
@@ -100,7 +101,7 @@ Item {
 
                 Label {
                     text: fileSearch.persistentMode ? "已登记的本机目录" : "合成目录"
-                    color: Theme.Palette.textBody; font.pixelSize: 11
+                    color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontMetadata
                 }
                 RowLayout {
                     Layout.fillWidth: true
@@ -150,7 +151,7 @@ Item {
                             + (fileSearch.selectedScope.length > 0 ? " · " + fileSearch.selectedScope : "")
                         : "默认模式没有连接文件目录服务。"
                     color: fileSearch.canSearch ? Theme.Palette.successText : Theme.Palette.warningText
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -218,8 +219,8 @@ Item {
                     columns: width >= 620 ? 2 : 1
                     columnSpacing: 12
                     rowSpacing: 8
-                    Label { text: "文件名关键词（可留空）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                    Label { text: "扩展名（可选，逗号分隔）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    Label { text: "文件名关键词（可留空）"; color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontMetadata }
+                    Label { text: "扩展名（可选，逗号分隔）"; color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontMetadata }
                     ZDTextField {
                         id: keywordInput
                         objectName: "fileSearchKeywordInput"
@@ -244,8 +245,8 @@ Item {
                         Keys.onReturnPressed: fileSearch.search()
                         Keys.onEnterPressed: fileSearch.search()
                     }
-                    Label { text: "最小大小（字节）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                    Label { text: "最大大小（字节）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    Label { text: "最小大小（字节）"; color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontMetadata }
+                    Label { text: "最大大小（字节）"; color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontMetadata }
                     ZDTextField {
                         id: minimumSizeInput
                         objectName: "fileSearchMinimumSizeInput"
@@ -272,8 +273,8 @@ Item {
                         Keys.onReturnPressed: fileSearch.search()
                         Keys.onEnterPressed: fileSearch.search()
                     }
-                    Label { text: "修改时间起点（ISO 8601，需带时区）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                    Label { text: "修改时间终点（ISO 8601，需带时区）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                    Label { text: "修改时间起点（ISO 8601，需带时区）"; color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontMetadata }
+                    Label { text: "修改时间终点（ISO 8601，需带时区）"; color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontMetadata }
                     ZDTextField {
                         id: modifiedAfterInput
                         objectName: "fileSearchModifiedAfterInput"
@@ -343,7 +344,7 @@ Item {
                         ? "第 " + fileSearch.page + " 页 · 每页最多 " + fileSearch.pageSize + " 项"
                         : ""
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontMetadata
                 }
 
                 Label {
@@ -351,7 +352,7 @@ Item {
                     text: fileSearch.status
                     color: fileSearch.lifecycle === "failed" || fileSearch.lifecycle === "permission_denied"
                         ? Theme.Palette.warningText : Theme.Palette.textMuted
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -366,16 +367,16 @@ Item {
                         + " · 受限项 " + fileSearch.errorCount
                         + (fileSearch.truncated ? " · 已达到扫描上限" : "")
                     color: Theme.Palette.dataSecondary
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontMetadata
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
 
                 Label {
                     visible: fileSearch.truncated
-                    text: "扫描触及 V1 资源上限；上方匹配数仅适用于当前受限扫描。"
+                    text: "扫描触及资源上限；上方匹配数仅适用于当前受限扫描。"
                     color: Theme.Palette.warningText
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -402,7 +403,7 @@ Item {
                         ? "扫描受限；目前没有显示匹配项，不能确认未检查范围的结果。"
                         : "当前授权范围内没有匹配项；这不代表其它目录没有匹配。"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.Palette.fontMetadata
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -437,7 +438,7 @@ Item {
                                 Label {
                                     text: modelData.name
                                     color: Theme.Palette.textPrimary
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.Palette.fontSecondary
                                     font.weight: Font.DemiBold
                                     wrapMode: Text.Wrap
                                     Layout.fillWidth: true
@@ -445,14 +446,14 @@ Item {
                                 Label {
                                     text: modelData.relative_path + " · " + modelData.extension
                                     color: Theme.Palette.dataSecondary
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.Palette.fontMetadata
                                     wrapMode: Text.Wrap
                                     Layout.fillWidth: true
                                 }
                                 Label {
                                     text: modelData.size_bytes + " 字节 · " + modelData.modified_at
                                     color: Theme.Palette.textSubtle
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.Palette.fontMetadata
                                     Layout.fillWidth: true
                                 }
                                 Label {
@@ -460,7 +461,7 @@ Item {
                                     text: "整理建议：" + modelData.organization_suggestion
                                         + (modelData.organization_adopted ? " · 已加入本次草稿" : "")
                                     color: Theme.Palette.dataSecondary
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.Palette.fontSecondary
                                     wrapMode: Text.Wrap
                                     Layout.fillWidth: true
                                 }
@@ -507,10 +508,10 @@ Item {
 
                 Label {
                     text: fileSearch.persistentMode
-                        ? "建议由你逐项采纳；采纳不移动文件。重命名预览权限独立于搜索授权，并由 V1 逐次复核。"
-                        : "预览权限独立于搜索授权；每次生成前都会由 V1 复核目录和文件身份。"
+                        ? "建议由你逐项采纳；采纳不移动文件。重命名预览权限独立于搜索授权，并由服务逐次复核。"
+                        : "预览权限独立于搜索授权；每次生成前都会复核目录和文件身份。"
                     color: Theme.Palette.textMuted
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -523,7 +524,7 @@ Item {
                     rowSpacing: 8
                     ColumnLayout {
                         Layout.fillWidth: true
-                        Label { text: "规则"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                        Label { text: "规则"; color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontMetadata }
                         RowLayout {
                             Layout.fillWidth: true
                             ZDComboBox {
@@ -549,7 +550,7 @@ Item {
                     ColumnLayout {
                         Layout.fillWidth: true
                         visible: renameRuleSelector.currentIndex === 2
-                        Label { text: "替换为"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                        Label { text: "替换为"; color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontMetadata }
                         ZDTextField {
                             id: renameReplacementInput
                             objectName: "fileRenameReplacementValue"
@@ -567,7 +568,7 @@ Item {
                     objectName: "fileRenameSelectionCount"
                     text: "已选择 " + fileRenamePreview.selectedCount + " 项 · 最多 20 项"
                     color: Theme.Palette.dataSecondary
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontMetadata
                 }
 
                 Flow {
@@ -593,7 +594,7 @@ Item {
                             && fileRenamePreview.cancellationVerified
                         text: fileRenamePreview.cancellationVerified ? "最近取消已核验" : ""
                         color: Theme.Palette.successText
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                     }
                 }
 
@@ -615,7 +616,7 @@ Item {
                     color: fileRenamePreview.hasUnresolvedPlan
                         || ["conflict", "failed", "permission_denied"].indexOf(fileRenamePreview.lifecycle) >= 0
                         ? Theme.Palette.warningText : Theme.Palette.dataSecondary
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -629,7 +630,7 @@ Item {
                                 + " · 未纳入 " + fileRenamePreview.historicalOmittedCount + " 项"
                             : " · 逐项数量未核验")
                     color: Theme.Palette.dataSecondary
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -641,7 +642,7 @@ Item {
                         || fileRenamePreview.lifecycle === "permission_denied"
                         || fileRenamePreview.lifecycle === "conflict"
                         ? Theme.Palette.warningText : Theme.Palette.textMuted
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -666,14 +667,14 @@ Item {
                             Label {
                                 text: modelData.source_name + "  →  " + modelData.destination_name
                                 color: Theme.Palette.textPrimary
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
                             Label {
                                 text: modelData.precheck_status
                                 color: Theme.Palette.successText
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontMetadata
                             }
                         }
                     }
@@ -704,7 +705,7 @@ Item {
                         visible: fileTaskHistory.hasMore
                         text: "仅显示最近 20 条"
                         color: Theme.Palette.dataSecondary
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontMetadata
                     }
                 }
 
@@ -712,7 +713,7 @@ Item {
                     objectName: "fileTaskHistoryStatus"
                     text: fileTaskHistory.status
                     color: Theme.Palette.textMuted
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -741,7 +742,7 @@ Item {
                                 text: modelData.kind + " · " + modelData.occurred_at
                                     + " · " + modelData.task_status
                                 color: Theme.Palette.textPrimary
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontMetadata
                                 font.weight: Font.DemiBold
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
@@ -751,7 +752,7 @@ Item {
                                     + " · " + modelData.summary
                                 color: modelData.verification === "verified"
                                     ? Theme.Palette.dataSecondary : Theme.Palette.warningText
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
@@ -770,7 +771,7 @@ Item {
                             + fileTaskHistory.selectedDetail.task_status + " · "
                             + fileTaskHistory.selectedDetail.verification_label
                         color: Theme.Palette.textPrimary
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.Palette.fontSecondary
                         font.weight: Font.DemiBold
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
@@ -780,7 +781,7 @@ Item {
                         text: fileTaskHistory.selectedDetail.directory_label + " · "
                             + fileTaskHistory.selectedDetail.summary
                         color: Theme.Palette.dataSecondary
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -793,7 +794,7 @@ Item {
                             + " · 任务事件 " + fileTaskHistory.selectedDetail.event_count
                             + " · 权限记录 " + fileTaskHistory.selectedDetail.audit_count
                         color: Theme.Palette.textSubtle
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -801,7 +802,7 @@ Item {
                         objectName: "fileTaskHistoryDetailNotice"
                         text: String(fileTaskHistory.selectedDetail.history_notice || "")
                         color: Theme.Palette.warningText
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }

@@ -58,7 +58,7 @@ Item {
                         anchors.centerIn: parent
                         text: shell.deviceEnabled ? "隔离设备实验" : "当前模式未启用"
                         color: shell.deviceEnabled ? Theme.Palette.infoText : Theme.Palette.warningText
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         font.weight: Font.DemiBold
                     }
                 }
@@ -133,7 +133,7 @@ Item {
                         objectName: "deviceIntervalLabel"
                         text: root.intervalPreferenceLabel
                         color: Theme.Palette.textSubtle
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontMetadata
                         Layout.fillWidth: true
                         wrapMode: Text.Wrap
                     }
@@ -171,7 +171,7 @@ Item {
                                 Label {
                                     text: modelData.label
                                     color: Theme.Palette.textMuted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.Palette.fontMetadata
                                 }
                                 Label {
                                     objectName: "deviceMetricValue_" + modelData.key
@@ -193,7 +193,7 @@ Item {
                     color: shell.deviceUnavailableSummary.indexOf("不可用") >= 0
                         || shell.deviceUnavailableSummary.indexOf("失败") >= 0
                         ? Theme.Palette.warningMuted : Theme.Palette.textSubtle
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -202,7 +202,7 @@ Item {
                     text: "本次样本 " + shell.deviceSampleCount
                         + " 条 · 上次采样耗时 " + shell.deviceSampleDurationMs.toFixed(1) + " ms"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontMetadata
                     Layout.fillWidth: true
                 }
             }
@@ -221,7 +221,7 @@ Item {
                         objectName: "deviceProfileStatus"
                         text: shell.deviceProfileStatus
                         color: Theme.Palette.textMuted
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -251,7 +251,7 @@ Item {
                                 Label {
                                     text: modelData.label
                                     color: Theme.Palette.cardInk
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.Palette.fontMetadata
                                     font.weight: Font.DemiBold
                                     Layout.fillWidth: true
                                 }
@@ -259,13 +259,13 @@ Item {
                                     text: modelData.provenance === "automatic" ? "自动采集" : "未知来源"
                                     color: modelData.provenance === "automatic"
                                         ? Theme.Palette.infoText : Theme.Palette.warningText
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.Palette.fontMetadata
                                 }
                             }
                             Label {
                                 text: modelData.value
                                 color: Theme.Palette.textPrimary
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
@@ -275,7 +275,7 @@ Item {
                                 color: modelData.refresh_state === "historical_unverified"
                                     || modelData.refresh_state === "unavailable"
                                     ? Theme.Palette.warningText : Theme.Palette.infoText
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
@@ -285,7 +285,7 @@ Item {
                                     + (modelData.current_source_label
                                         ? " · 本次来源 " + modelData.current_source_label : "")
                                 color: Theme.Palette.textSubtle
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
@@ -296,7 +296,7 @@ Item {
                     visible: shell.deviceProfileFacts.length === 0
                     text: "尚无可展示的自动设备事实；未知状态会保留为空，不会用品牌规格补值。"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontMetadata
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }

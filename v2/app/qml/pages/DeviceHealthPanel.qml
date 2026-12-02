@@ -48,7 +48,7 @@ Item {
                     Label {
                         text: "本页记录设备观察，不是医疗健康，也不构成故障诊断。"
                         color: Theme.Palette.textMuted
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -82,7 +82,7 @@ Item {
                 Label {
                     text: "问题类别"
                     color: Theme.Palette.textMuted
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontMetadata
                 }
                 ZDComboBox {
                     id: categoryBox
@@ -99,7 +99,7 @@ Item {
                     placeholderText: "记录标题"
                     selectByMouse: true
                 }
-                TextArea {
+                ZDTextArea {
                     id: detailsField
                     objectName: "deviceObservationDetails"
                     Layout.fillWidth: true
@@ -109,7 +109,7 @@ Item {
                     selectByMouse: true
                     onTextChanged: if (text.length > 4000) text = text.slice(0, 4000)
                 }
-                TextArea {
+                ZDTextArea {
                     id: noteField
                     objectName: "deviceObservationNote"
                     Layout.fillWidth: true
@@ -148,7 +148,7 @@ Item {
                         text: shell.deviceHealthOperationStatus
                         color: shell.deviceHealthOperationStatus.indexOf("失败") >= 0
                             ? Theme.Palette.warningStatus : Theme.Palette.textMuted
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -169,7 +169,7 @@ Item {
                         ? "暂无健康记录。候选规则事件与人工观察会分别标注；空列表不代表设备完全健康。"
                         : "当前会话未启用设备健康记录。"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.Palette.fontMetadata
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -194,7 +194,7 @@ Item {
                             Label {
                                 text: modelData.title + " · " + modelData.status_label
                                 color: Theme.Palette.textPrimary
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.Palette.fontMetadata
                                 font.weight: Font.DemiBold
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
@@ -205,7 +205,7 @@ Item {
                                     + (modelData.occurrence_count > 0
                                         ? " · 关联候选事件 " + modelData.occurrence_count + " 次" : "")
                                 color: Theme.Palette.textMuted
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontMetadata
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
                             }
@@ -216,7 +216,7 @@ Item {
                     visible: Boolean(shell.deviceHistorySummaryLimited)
                     text: "记录列表为有界展示；可刷新后查看最近记录。"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontMetadata
                     Layout.fillWidth: true
                 }
             }
@@ -244,7 +244,7 @@ Item {
                                 + (c.resolved_at_utc ? " · 历史解决时间 " + c.resolved_at_utc + " UTC" : "")
                         }
                         color: Theme.Palette.textMuted
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontMetadata
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -257,14 +257,14 @@ Item {
                 Label {
                     text: (shell.deviceHealthDetail.case || ({})).details || "没有额外的问题描述。"
                     color: Theme.Palette.textPrimary
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
                 Label {
                     text: "观察笔记"
                     color: Theme.Palette.cardInk
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.Palette.fontSecondary
                     font.weight: Font.DemiBold
                     Layout.fillWidth: true
                 }
@@ -284,14 +284,14 @@ Item {
                                 text: modelData.kind_label + (modelData.pending_confirmation ? " · 待确认" : "")
                                     + (modelData.note_kind === "question" && modelData.resolved_at_utc ? " · 已确认" : "")
                                 color: modelData.pending_confirmation ? Theme.Palette.warningText : Theme.Palette.cardInk
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 font.weight: Font.DemiBold
                                 Layout.fillWidth: true
                             }
                             Label {
                                 text: modelData.content
                                 color: Theme.Palette.textPrimary
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
@@ -300,7 +300,7 @@ Item {
                                     + " · " + modelData.created_at_utc + " UTC"
                                     + (modelData.resolved_at_utc ? " · 确认时间 " + modelData.resolved_at_utc + " UTC" : "")
                                 color: Theme.Palette.textSubtle
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 wrapMode: Text.Wrap
                                 Layout.fillWidth: true
                             }
@@ -322,7 +322,7 @@ Item {
                     visible: (shell.deviceHealthDetail.notes || []).length === 0
                     text: "暂无观察笔记。"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontMetadata
                     Layout.fillWidth: true
                 }
                 SectionCard {
@@ -337,7 +337,7 @@ Item {
                         Layout.fillWidth: true
                         model: ["继续观察", "处理动作", "处理结果", "待确认问题"]
                     }
-                    TextArea {
+                    ZDTextArea {
                         id: continueNoteText
                         objectName: "deviceHealthContinueNoteText"
                         Layout.fillWidth: true
@@ -359,7 +359,7 @@ Item {
                         visible: continueNoteText.text.length > 0
                         text: "草稿只关联当前记录；离开后仍保留在本次运行内存中，保存前不会写入数据库。"
                         color: Theme.Palette.textSubtle
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -399,7 +399,7 @@ Item {
                     Label {
                         text: "此操作仅更新记录状态，不表示设备已修复。"
                         color: Theme.Palette.textMuted
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -407,7 +407,7 @@ Item {
                 Label {
                     text: "关联监测记录"
                     color: Theme.Palette.cardInk
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.Palette.fontMetadata
                     font.weight: Font.DemiBold
                     Layout.fillWidth: true
                 }
@@ -419,7 +419,7 @@ Item {
                             + (modelData.linked_candidate_event ? " · 关联规则候选事件（未确诊）" : "")
                             + " · " + modelData.evidence_source
                         color: Theme.Palette.textMuted
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -427,7 +427,7 @@ Item {
                 Label {
                     text: "问题确认只标记问题已确认，不代表设备已修复；解决记录也不等于设备健康已证实。"
                     color: Theme.Palette.warningText
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -450,7 +450,7 @@ Item {
             wrapMode: Text.Wrap
             width: parent ? parent.width : 360
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             spacing: 8
             Item { Layout.fillWidth: true }
             ZDButton {
@@ -494,7 +494,7 @@ Item {
             wrapMode: Text.Wrap
             width: parent ? parent.width : 360
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             spacing: 8
             Item { Layout.fillWidth: true }
             ZDButton {

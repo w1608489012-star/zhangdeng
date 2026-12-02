@@ -24,6 +24,7 @@ TextField {
         radius: Theme.Palette.controlRadius
         color: Theme.Palette.surface
         border.width: control.visualFocus ? 2 : 1
-        border.color: control.invalid ? Theme.Palette.danger : (control.visualFocus ? Theme.Palette.focus : Theme.Palette.border)
+        border.color: control.invalid ? Theme.Palette.danger
+            : (control.visualFocus ? Theme.Palette.focus : Theme.Palette.controlBorder)
     }
 }

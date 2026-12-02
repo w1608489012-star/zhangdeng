@@ -280,8 +280,8 @@ Item {
             warning: true
             text: personalSkills.enabled
                 ? (personalSkills.persistentWorkspaceBinding
-                    ? "技能卡配置保存在 V2 专属本地目录；工作空间、应用身份和授权来自当前持久化实验数据库。启用技能卡不会授权执行；调用预览后仍须再次明确确认，实际启动由工作空间原有 V1 权限链负责。"
-                    : "仅在本次隔离实验中使用合成目标。实验已在临时数据库登记不可运行的合成应用与目录，并预置对应 V1 权限记录；这些记录只用于权限复核。技能卡启停不会改变权限。确认调用只生成隔离配置，不执行工作流步骤。")
+                    ? "技能卡配置保存在本机独立目录；工作空间、应用身份和授权来自当前持久会话。启用技能卡不会授权执行；调用预览后仍须再次明确确认，实际启动仍使用工作空间原有权限流程。"
+                    : "仅在本次隔离实验中使用合成目标。实验已在临时数据库登记不可运行的合成应用与目录，并预置权限记录；这些记录只用于权限复核。技能卡启停不会改变权限。确认调用只生成隔离配置，不执行工作流步骤。")
                 : "当前模式没有接入个人技能卡；不会读取或创建正式个人技能配置。"
         }
 
@@ -472,9 +472,9 @@ Item {
                         ZDButton { objectName: "verifyUnknownSkillResult"; text: "只读核验本次生成结果"; visible: personalSkills.unresolved; highlighted: true; onClicked: personalSkills.verifyUnknown() }
                         StatusNotice { objectName: "personalSkillStatus"; Layout.fillWidth: true; warning: personalSkills.state === "error" || personalSkills.state === "conflict" || personalSkills.state === "unknown" || personalSkills.state === "blocked"; text: personalSkills.status }
                         Label { text: personalSkills.persistentWorkspaceBinding
-                            ? "启用技能卡不授予权限；每次调用都要生成新的 V1 预览并明确确认。"
+                            ? "启用技能卡不授予权限；每次调用都要生成新的预览并明确确认。"
                             : "启用技能卡不授予权限；生成配置不等于启动工作空间、应用或目录。"
-                            color: Theme.Palette.textSubtle; font.pixelSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                            color: Theme.Palette.textSubtle; font.pixelSize: Theme.Palette.fontSecondary; wrapMode: Text.Wrap; Layout.fillWidth: true }
                     }
                 }
             }
@@ -498,7 +498,7 @@ Item {
                 id: templateCombo
                 objectName: "skillTemplateKind"
                 Layout.fillWidth: true
-                model: ["工作空间型", "设备信息整理", "工作空间审批", "自定义 V1 工作流（2–8 步）"]
+                model: ["工作空间型", "设备信息整理", "工作空间审批", "自定义工作流（2–8 步）"]
                 enabled: root.creating
                 onCurrentIndexChanged: {
                     root.editorTypeKey = templateCombo.currentIndex === 0 ? "workspace"
@@ -512,13 +512,13 @@ Item {
                 }
             }
             ZDTextField { id: editName; objectName: "skillEditorName"; Layout.fillWidth: true; placeholderText: "技能卡名称"; maximumLength: 100 }
-            TextArea { id: editDescription; objectName: "skillEditorDescription"; Layout.fillWidth: true; Layout.preferredHeight: 75; placeholderText: "说明（可留空）"; wrapMode: TextEdit.Wrap }
+            ZDTextArea { id: editDescription; objectName: "skillEditorDescription"; Layout.fillWidth: true; Layout.preferredHeight: 75; placeholderText: "说明（可留空）"; wrapMode: TextEdit.Wrap }
             Label { visible: root.editorTypeKey === "device_info"; text: "固定步骤：读取已有设备状态 → 诊断摘要。本批只保存步骤定义，不读取设备信息或运行步骤。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap; Layout.fillWidth: true }
-            TextArea { id: editApprovalPrompt; objectName: "skillApprovalPrompt"; visible: root.editorTypeKey === "workspace_approval"; Layout.fillWidth: true; Layout.preferredHeight: 64; placeholderText: "工作空间审批提示语（最多 300 字）"; wrapMode: TextEdit.Wrap }
+            ZDTextArea { id: editApprovalPrompt; objectName: "skillApprovalPrompt"; visible: root.editorTypeKey === "workspace_approval"; Layout.fillWidth: true; Layout.preferredHeight: 64; placeholderText: "工作空间审批提示语（最多 300 字）"; wrapMode: TextEdit.Wrap }
             Label {
                 objectName: "structuredWorkflowEditorNotice"
                 visible: root.editorTypeKey === "custom_workflow"
-                text: "步骤类型与字段受 V1 白名单校验；本页只保存模板定义。提醒和事件写入本地活动，不发送系统通知。工作空间步骤仅生成配置，仍需原有独立授权与审批。"
+                text: "步骤类型与字段按支持范围校验；本页只保存模板定义。提醒和事件写入本地活动，不发送系统通知。工作空间步骤仅生成配置，仍需原有独立授权与审批。"
                 color: Theme.Palette.textMuted
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
@@ -588,7 +588,7 @@ Item {
                         maximumLength: 100
                         onTextEdited: root.setWorkflowStepField(index, "title", text)
                     }
-                    TextArea {
+                    ZDTextArea {
                         objectName: "skillWorkflowStepContent_" + index
                         Layout.fillWidth: true
                         Layout.preferredHeight: 60
@@ -607,7 +607,7 @@ Item {
                                 index, modelData.type === "notification" ? "message" : "note", text)
                         }
                     }
-                    TextArea {
+                    ZDTextArea {
                         objectName: "skillWorkflowStepPrompt_" + index
                         Layout.fillWidth: true
                         Layout.preferredHeight: 60
@@ -627,7 +627,7 @@ Item {
                     }
                 }
             }
-            Label { text: "目标旁会标明本实验预置的 V1 权限；选择目标只编辑模板，不新增或撤销权限。"; color: Theme.Palette.textMuted; font.pixelSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }
+            Label { text: "目标旁会标明本实验预置的 V1 权限；选择目标只编辑模板，不新增或撤销权限。"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary; wrapMode: Text.Wrap; Layout.fillWidth: true }
             RowLayout {
                 Layout.fillWidth: true
                 ZDComboBox { id: targetCombo; objectName: "skillTargetChoice"; visible: root.editorTypeKey === "workspace" && !personalSkills.persistentWorkspaceBinding; Layout.fillWidth: true; model: personalSkills.targetChoices; textRole: "displayLabel"; valueRole: "token" }
@@ -680,7 +680,7 @@ Item {
                 Label { anchors.centerIn: parent; visible: root.editWorkspaceTokens.length === 0; text: "至少绑定一个可用的隔离工作空间"; color: Theme.Palette.textMuted }
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             Label { text: personalSkills.status; color: Theme.Palette.warningText; wrapMode: Text.Wrap; Layout.fillWidth: true }
             ZDButton { text: "取消"; onClicked: editDialog.close() }
             ZDButton {
@@ -713,10 +713,10 @@ Item {
         closePolicy: Popup.CloseOnEscape
         anchors.centerIn: Overlay.overlay
         contentItem: Label { text: "只删除选中的技能卡。已经生成的工作空间或工作流配置及其历史记录会保留。"; color: Theme.Palette.textBody; wrapMode: Text.Wrap }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             Item { Layout.fillWidth: true }
             ZDButton { text: "取消"; onClicked: deleteDialog.close() }
-            ZDButton { objectName: "confirmDeleteSkill"; text: "确认删除"; highlighted: true; onClicked: { personalSkills.deleteCard(root.deleteToken, true); root.selectedToken = personalSkills.selectedToken; deleteDialog.close() } }
+            ZDButton { objectName: "confirmDeleteSkill"; text: "确认删除"; tone: "danger-outline"; onClicked: { personalSkills.deleteCard(root.deleteToken, true); root.selectedToken = personalSkills.selectedToken; deleteDialog.close() } }
         }
     }
 
@@ -744,20 +744,20 @@ Item {
         contentItem: ColumnLayout {
             spacing: 8
             Label { text: invocationTitle.text; color: Theme.Palette.textPrimary; font.pixelSize: 16; font.weight: Font.DemiBold; wrapMode: Text.Wrap; Layout.fillWidth: true }
-            Label { text: invocationVersion.text; color: Theme.Palette.textMuted; font.pixelSize: 11 }
+            Label { text: invocationVersion.text; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
             Repeater { id: invocationTargets; delegate: Label { required property string modelData; text: "• " + modelData; color: Theme.Palette.textBody; wrapMode: Text.Wrap; Layout.fillWidth: true } }
             Repeater { id: invocationSteps; delegate: Label { required property string modelData; text: "步骤：" + modelData; color: Theme.Palette.textBody; wrapMode: Text.Wrap; Layout.fillWidth: true } }
             StatusNotice { text: invocationNotice.text; warning: true; Layout.fillWidth: true }
             Label {
                 text: root.invocationKind === "workspace_execution"
-                    ? "确认后才会调用 V1 工作空间执行链；每个应用仍会复核独立权限和文件身份。应用进程创建不等于应用已完全加载。"
+                    ? "确认后才会调用工作空间执行服务；每个应用仍会复核独立权限和文件身份。应用进程创建不等于应用已完全加载。"
                     : (root.invocationKind === "workflow" ? "继续只会生成 version=1、停用且未经授权的隔离工作流配置；不会执行步骤或创建运行记录。" : "继续只会创建新的隔离工作空间配置；不会启动应用或打开目录。")
                 color: Theme.Palette.textMuted
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             Label { id: invocationVersion; visible: false }
             Label { id: invocationNotice; visible: false }
             Label { id: invocationTitle; visible: false }

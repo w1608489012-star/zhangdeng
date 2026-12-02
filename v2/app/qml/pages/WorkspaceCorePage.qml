@@ -94,7 +94,7 @@ Item {
             .replace(/task\/run/gi, "任务与计划")
             .replace(/task 与 run/gi, "任务与计划")
             .replace(/SQLite/gi, "临时数据库")
-            .replace(/V1/gi, "本地服务")
+            .replace(/V1/g, "本地服务")
             .replace(/CORE03/gi, "计划预览")
             .replace(/本地服务 预检 ready/gi, "检查通过")
             .replace(/本地服务 预检 blocked/gi, "检查未通过")
@@ -198,10 +198,11 @@ Item {
                     Label {
                         id: isolatedLabel
                         objectName: "workspaceModeBadge"
+                        visible: false
                         anchors.centerIn: parent
                         text: shell.modeLabel
                         color: Theme.Palette.warningMuted
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontMetadata
                     }
                 }
             }
@@ -216,9 +217,9 @@ Item {
                     ? workspaceCore.persistenceStatus
                     : root.executionLab.enabled
                     && workspaceCore.userApplicationLabEnabled
-                    ? "本次使用全新临时 SQLite 和你明确选择的单个本机 .exe。保存、计划、授权、启动任务及审计均写入临时数据库；只有明确确认后才会通过 V1 启动该目标。正常关闭前必须核验进程状态；掌灯只检查所选文件，不扫描其他目录，也不访问正式数据。"
+                    ? "本次使用全新临时数据库和你明确选择的单个本机应用。保存、计划、授权、启动任务及审计均写入临时数据库；只有明确确认后才会通过本地启动服务启动目标。正常关闭前必须核验进程状态；掌灯只检查所选文件，不扫描其他目录，也不访问正式数据。"
                     : root.executionLab.enabled
-                    ? "本次使用全新临时 SQLite 和固定测试目标。保存、计划、授权、启动任务及审计均写入临时数据库；只有明确确认后才会通过 V1 启动唯一固定目标。目标短时运行后自然退出。正常关闭前必须核验进程已退出；不会启动其他应用、打开文件夹或访问正式数据。"
+                    ? "本次使用全新临时数据库和固定测试目标。保存、计划、授权、启动任务及审计均写入临时数据库；只有明确确认后才会通过本地启动服务启动唯一固定目标。目标短时运行后自然退出。正常关闭前必须核验进程已退出；不会启动其他应用、打开文件夹或访问正式数据。"
                     : shell.sessionMode === "isolated_planlab"
                     ? "本次会话使用临时测试数据。保存配置会写入临时空间数据；显式生成或取消计划会写入任务、计划和审计记录。正常退出后清理，崩溃时不保证清理，也不能作为持久审计。目标保持只读，不会授权、启动程序或打开个人文件。"
                     : "本次会话使用临时测试数据。保存只影响当前空间；正常退出后清理，崩溃时不保证清理。目标保持只读，不会启动程序或打开个人文件。"
@@ -244,13 +245,17 @@ Item {
                     title: "选择工作空间"
                     subtitle: workspaceCore.workspaces.length + " 个空间；按编号区分同名空间。"
 
-                    Flow {
+                    GridLayout {
                         objectName: "workspaceManagementActions"
                         Layout.fillWidth: true
-                        spacing: 6
+                        columns: width >= 360 ? 4 : 2
+                        columnSpacing: 6
+                        rowSpacing: 6
                         ZDButton {
                             objectName: "createWorkspace"
                             text: "新建"
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
                             enabled: workspaceCore.canManageWorkspaces
                             onClicked: {
                                 workspaceManagementDialog.isCopy = false
@@ -260,6 +265,8 @@ Item {
                         ZDButton {
                             objectName: "copyWorkspace"
                             text: "复制"
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
                             enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
                             onClicked: {
                                 workspaceManagementDialog.isCopy = true
@@ -271,6 +278,8 @@ Item {
                         ZDButton {
                             objectName: "toggleWorkspaceEnabled"
                             text: workspaceCore.selectedEnabled ? "停用" : "启用"
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
                             enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
                             onClicked: {
                                 root.pendingWorkspaceEnabled = !workspaceCore.selectedEnabled
@@ -280,6 +289,9 @@ Item {
                         ZDButton {
                             objectName: "deleteWorkspace"
                             text: "删除"
+                            tone: "danger-outline"
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
                             enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
                             onClicked: deleteWorkspaceDialog.open()
                         }
@@ -339,7 +351,7 @@ Item {
                                     text: "v" + modelData.version + " · " + (modelData.enabled ? "启用" : "停用")
                                         + " · 编号 " + String(modelData.workspace_id).slice(0, 8)
                                     color: Theme.Palette.dataSecondary
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.Palette.fontMetadata
                                     elide: Text.ElideMiddle
                                     Layout.fillWidth: true
                                 }
@@ -380,7 +392,7 @@ Item {
 
                         RowLayout {
                             Layout.fillWidth: true
-                            Label { text: "草稿状态"; color: Theme.Palette.textMuted; font.pixelSize: 11 }
+                            Label { text: "草稿状态"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                             Item { Layout.fillWidth: true }
                             Label {
                                 objectName: "coreDirtyState"
@@ -388,12 +400,12 @@ Item {
                                     : workspaceCore.dirty ? "草稿未保存" : "与已保存版本一致"
                                 color: (workspaceCore.dirty || workspaceCore.stale)
                                     ? Theme.Palette.warningStatus : Theme.Palette.successText
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 font.weight: Font.DemiBold
                             }
                         }
 
-                        Label { text: "名称"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                        Label { text: "名称"; color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontMetadata }
                         ZDTextField {
                             objectName: "coreWorkspaceNameInput"
                             Layout.fillWidth: true
@@ -404,7 +416,7 @@ Item {
                             onTextEdited: workspaceCore.editName(text)
                         }
 
-                        Label { text: "说明"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                        Label { text: "说明"; color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontMetadata }
                         ZDTextField {
                             objectName: "coreWorkspaceDescriptionInput"
                             Layout.fillWidth: true
@@ -418,7 +430,7 @@ Item {
                         Label {
                             text: workspaceCore.userApplicationLabEnabled ? "工作空间目标顺序（草稿）" : "已登记目标（只读）"
                             color: Theme.Palette.textBody
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.Palette.fontSecondary
                         }
                         Repeater {
                             model: workspaceCore.userApplicationLabEnabled
@@ -428,9 +440,9 @@ Item {
                                 required property int index
                                 Layout.fillWidth: true
                                 implicitHeight: Math.max(66, coreTargetColumns.implicitHeight + 16)
-                                radius: 8
-                                color: Theme.Palette.surfaceSoft
-                                border.color: Theme.Palette.borderSubtle
+                                radius: 5
+                                color: index % 2 === 0 ? Theme.Palette.surfaceSoft : "transparent"
+                                border.width: 0
                                 RowLayout {
                                     anchors.fill: parent
                                     anchors.margins: 8
@@ -510,6 +522,14 @@ Item {
                                         }
                                     }
                                 }
+                                Rectangle {
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.bottom: parent.bottom
+                                    height: index < (workspaceCore.userApplicationLabEnabled
+                                        ? workspaceCore.draftItems.length : workspaceCore.items.length) - 1 ? 1 : 0
+                                    color: Theme.Palette.divider
+                                }
                             }
                         }
                         Label {
@@ -518,7 +538,7 @@ Item {
                                 && workspaceCore.workspaceDirectoryTargets.length > 0
                             text: "可加入的已授权目录"
                             color: Theme.Palette.textBody
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.Palette.fontMetadata
                         }
                         Repeater {
                             model: workspaceCore.userApplicationLabEnabled
@@ -543,7 +563,7 @@ Item {
                                 ? "已保存配置中没有目标；可先将固定测试目标加入草稿，再保存。"
                                 : "没有已登记目标；本模式不新增或启动目标。"
                             color: Theme.Palette.textSubtle
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Palette.fontMetadata
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }
@@ -641,7 +661,7 @@ Item {
                                         + (modelData.available ? "" : "（当前不可用）")
                                     color: modelData.available
                                         ? Theme.Palette.textBody : Theme.Palette.warningStatus
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.Palette.fontSecondary
                                     wrapMode: Text.Wrap
                                 }
                                 ZDButton {
@@ -667,10 +687,10 @@ Item {
                             visible: root.associationBridge.associations.length === 0
                             text: "当前工作空间没有关联对象。"
                             color: Theme.Palette.textMuted
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.Palette.fontMetadata
                         }
 
-                        Label { text: "关联现有收藏"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                        Label { text: "关联现有收藏"; color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontMetadata }
                         RowLayout {
                             Layout.fillWidth: true
                             ZDComboBox {
@@ -694,7 +714,7 @@ Item {
                             }
                         }
 
-                        Label { text: "保存剪贴板转换预设（不含正文）"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                        Label { text: "保存剪贴板转换预设（不含正文）"; color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontMetadata }
                         ZDTextField {
                             id: workspacePresetName
                             objectName: "workspaceClipboardPresetName"
@@ -728,7 +748,7 @@ Item {
                             }
                         }
 
-                        Label { text: "关联快捷入口"; color: Theme.Palette.textBody; font.pixelSize: 11 }
+                        Label { text: "关联快捷入口"; color: Theme.Palette.textBody; font.pixelSize: Theme.Palette.fontMetadata }
                         RowLayout {
                             Layout.fillWidth: true
                             ZDComboBox {
@@ -761,7 +781,7 @@ Item {
                         subtitle: "状态只在你点击刷新时读取；不会自动启动、关闭或切换应用。"
                         RowLayout {
                             Layout.fillWidth: true
-                            Label { Layout.fillWidth: true; text: root.windowLab.status; color: Theme.Palette.textMuted; wrapMode: Text.Wrap; font.pixelSize: 10 }
+                            Label { Layout.fillWidth: true; text: root.windowLab.status; color: Theme.Palette.textMuted; wrapMode: Text.Wrap; font.pixelSize: Theme.Palette.fontSecondary }
                             ZDButton {
                                 objectName: "refreshWorkspaceRuntimeWindows"
                                 text: "刷新运行状态"
@@ -785,7 +805,7 @@ Item {
                                     anchors.margins: 8
                                     text: modelData.name + " · v" + modelData.version + "\n" + modelData.application_summary
                                     color: Theme.Palette.textBody
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.Palette.fontMetadata
                                     wrapMode: Text.Wrap
                                 }
                             }
@@ -853,7 +873,7 @@ Item {
                                 text: "不会授权或启动程序"
                                 visible: !root.executionLab.enabled
                                 color: Theme.Palette.warningStatus
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 font.weight: Font.DemiBold
                             }
                         }
@@ -864,7 +884,7 @@ Item {
                             Layout.fillWidth: true
                             text: "设备状态有提示；原始详情未显示。计划仍未授权、未执行。"
                             color: Theme.Palette.warningMuted
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Palette.fontSecondary
                             wrapMode: Text.Wrap
                         }
 
@@ -889,7 +909,7 @@ Item {
                                         Label {
                                             text: modelData.order + " · " + modelData.display_name
                                             color: Theme.Palette.textPrimary
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.Palette.fontMetadata
                                             font.weight: Font.DemiBold
                                             Layout.fillWidth: true
                                             elide: Text.ElideRight
@@ -897,7 +917,7 @@ Item {
                                         Label {
                                             text: root.targetLabel(modelData.target_type)
                                             color: Theme.Palette.dataSecondary
-                                            font.pixelSize: 10
+                                            font.pixelSize: Theme.Palette.fontMetadata
                                         }
                                         Label {
                                             objectName: "planItemState_" + modelData.order
@@ -907,14 +927,14 @@ Item {
                                                 : modelData.state === "not_attempted"
                                                     ? Theme.Palette.textMuted
                                                     : Theme.Palette.warningStatus
-                                            font.pixelSize: 10
+                                            font.pixelSize: Theme.Palette.fontSecondary
                                             font.weight: Font.DemiBold
                                         }
                                     }
                                     Label {
                                         text: root.safeStatus(modelData.status_text)
                                         color: Theme.Palette.textSubtle
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.Palette.fontMetadata
                                         Layout.fillWidth: true
                                         wrapMode: Text.Wrap
                                     }
@@ -985,7 +1005,7 @@ Item {
                                             + (String(modelData.reason || "").length > 0
                                                 ? "\n" + modelData.reason : "")
                                         color: Theme.Palette.textBody
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.Palette.fontSecondary
                                         wrapMode: Text.Wrap
                                     }
                                     ZDButton {
@@ -1053,7 +1073,7 @@ Item {
                             text: "加入草稿后请先用工作空间的“保存”按钮。保存完成后才可单独授权；授权不会自动启动应用。"
                             color: Theme.Palette.textSubtle
                             wrapMode: Text.Wrap
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.Palette.fontMetadata
                         }
                     }
 
@@ -1090,7 +1110,7 @@ Item {
                             text: root.executionLab.resultSummary
                             color: root.executionLab.state === "completed"
                                 ? Theme.Palette.successText : Theme.Palette.textBody
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.Palette.fontSecondary
                             wrapMode: Text.Wrap
                         }
 
@@ -1120,7 +1140,7 @@ Item {
                                                 : modelData.process_created === false ? " · 未创建进程" : " · 需核查")
                                     color: modelData.state === "completed"
                                         ? Theme.Palette.successText : Theme.Palette.textBody
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.Palette.fontSecondary
                                     wrapMode: Text.Wrap
                                     verticalAlignment: Text.AlignVCenter
                                 }
@@ -1176,7 +1196,7 @@ Item {
                                       ? "UNKNOWN 已锁定；不会重试。"
                                       : "生成预览会写入任务和审计；未确认前不会启动。"
                                 color: Theme.Palette.warningStatus
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 wrapMode: Text.Wrap
                             }
                         }
@@ -1206,7 +1226,7 @@ Item {
                                     ? "筛选范围：当前工作空间 · 最近 20 条"
                                     : "请先选择工作空间。"
                                 color: Theme.Palette.textMuted
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontMetadata
                             }
                             ZDButton {
                                 objectName: "refreshWorkspaceHistory"
@@ -1223,7 +1243,7 @@ Item {
                             color: workspaceHistory.status.indexOf("需核查") >= 0
                                 || workspaceHistory.status.indexOf("失败") >= 0
                                 ? Theme.Palette.warningStatus : Theme.Palette.textSubtle
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Palette.fontSecondary
                             wrapMode: Text.Wrap
                         }
 
@@ -1250,7 +1270,7 @@ Item {
                                             text: "记录编号 " + modelData.run_id_short + " · v" + modelData.workspace_version
                                                 + " · " + modelData.created_at
                                             color: Theme.Palette.textPrimary
-                                            font.pixelSize: 10
+                                            font.pixelSize: Theme.Palette.fontMetadata
                                             font.weight: Font.DemiBold
                                             Layout.fillWidth: true
                                             elide: Text.ElideRight
@@ -1261,7 +1281,7 @@ Item {
                                                 + " · " + root.safeStatus(modelData.status_text)
                                             color: modelData.consistency === "unknown"
                                                 ? Theme.Palette.warningStatus : Theme.Palette.textSubtle
-                                            font.pixelSize: 10
+                                            font.pixelSize: Theme.Palette.fontSecondary
                                             Layout.fillWidth: true
                                             wrapMode: Text.Wrap
                                         }
@@ -1283,7 +1303,7 @@ Item {
                                 ? "当前工作空间还没有任务记录。"
                                 : "没有可显示的历史记录。"
                             color: Theme.Palette.textMuted
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Palette.fontMetadata
                         }
 
                         Rectangle {
@@ -1307,7 +1327,7 @@ Item {
                                     text: "记录详情 · 计划编号 " + workspaceHistory.detailRunIdShort
                                         + " · 任务编号 " + workspaceHistory.detailTaskIdShort
                                     color: Theme.Palette.textPrimary
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.Palette.fontSecondary
                                     font.weight: Font.DemiBold
                                     Layout.fillWidth: true
                                     wrapMode: Text.Wrap
@@ -1326,7 +1346,7 @@ Item {
                                         + (workspaceHistory.detailEndedAt.length > 0
                                             ? " · 结束 " + workspaceHistory.detailEndedAt : "")
                                     color: Theme.Palette.dataSecondary
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.Palette.fontSecondary
                                     Layout.fillWidth: true
                                     wrapMode: Text.Wrap
                                 }
@@ -1342,7 +1362,7 @@ Item {
                                     visible: workspaceHistory.items.length > 0
                                     text: "逐项结果"
                                     color: Theme.Palette.textBody
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.Palette.fontMetadata
                                     font.weight: Font.DemiBold
                                 }
                                 Repeater {
@@ -1357,7 +1377,7 @@ Item {
                                             + " · " + root.safeStatus(modelData.status_text)
                                         color: modelData.state === "blocked" || modelData.state === "unknown"
                                             ? Theme.Palette.warningStatus : Theme.Palette.textSubtle
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.Palette.fontSecondary
                                         wrapMode: Text.Wrap
                                     }
                                 }
@@ -1366,7 +1386,7 @@ Item {
                                     visible: workspaceHistory.audits.length > 0
                                     text: "审计结论"
                                     color: Theme.Palette.textBody
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.Palette.fontMetadata
                                     font.weight: Font.DemiBold
                                 }
                                 Repeater {
@@ -1378,7 +1398,7 @@ Item {
                                         text: modelData.occurred_at + " · " + modelData.label
                                         color: modelData.kind === "unknown"
                                             ? Theme.Palette.warningStatus : Theme.Palette.textSubtle
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.Palette.fontMetadata
                                         wrapMode: Text.Wrap
                                     }
                                 }
@@ -1387,7 +1407,7 @@ Item {
                                     visible: workspaceHistory.events.length > 0
                                     text: "任务状态事件"
                                     color: Theme.Palette.textBody
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.Palette.fontMetadata
                                     font.weight: Font.DemiBold
                                 }
                                 Repeater {
@@ -1400,7 +1420,7 @@ Item {
                                             + " · " + root.stateLabel(modelData.status)
                                         color: modelData.kind === "unknown"
                                             ? Theme.Palette.warningStatus : Theme.Palette.textSubtle
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.Palette.fontSecondary
                                         wrapMode: Text.Wrap
                                     }
                                 }
@@ -1435,7 +1455,7 @@ Item {
                 onTextEdited: workspaceManagementDialog.nameText = text
             }
             Label { text: "说明"; color: Theme.Palette.textBody }
-            TextArea {
+            ZDTextArea {
                 objectName: "workspaceManagementDescriptionInput"
                 Layout.fillWidth: true
                 Layout.preferredHeight: 90
@@ -1453,7 +1473,7 @@ Item {
                 wrapMode: Text.Wrap
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             Item { Layout.fillWidth: true }
             ZDButton { text: "取消"; onClicked: workspaceManagementDialog.close() }
             ZDButton {
@@ -1496,7 +1516,7 @@ Item {
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             Item { Layout.fillWidth: true }
             ZDButton { text: "取消"; onClicked: workspaceEnabledDialog.close() }
             ZDButton {
@@ -1526,12 +1546,13 @@ Item {
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             Item { Layout.fillWidth: true }
             ZDButton { text: "保留"; onClicked: deleteWorkspaceDialog.close() }
             ZDButton {
                 objectName: "confirmDeleteWorkspace"
                 text: "确认删除配置"
+                tone: "danger-outline"
                 onClicked: {
                     workspaceCore.deleteSelectedWorkspace()
                     deleteWorkspaceDialog.close()
@@ -1550,7 +1571,7 @@ Item {
             wrapMode: Text.Wrap
             width: 360
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             spacing: 8
             Item { Layout.fillWidth: true }
             ZDButton {
@@ -1595,7 +1616,7 @@ Item {
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             Item { Layout.fillWidth: true }
             ZDButton { text: "返回"; onClicked: registerUserApplicationDialog.close() }
             ZDButton {
@@ -1625,7 +1646,7 @@ Item {
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             Item { Layout.fillWidth: true }
             ZDButton { text: "取消"; onClicked: authorizeUserApplicationDialog.close() }
             ZDButton {
@@ -1655,7 +1676,7 @@ Item {
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             Item { Layout.fillWidth: true }
             ZDButton { text: "保留授权"; onClicked: revokeUserApplicationDialog.close() }
             ZDButton {
@@ -1685,7 +1706,7 @@ Item {
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             Item { Layout.fillWidth: true }
             ZDButton { text: "继续执行"; onClicked: cancelWorkspaceExecutionRemainingDialog.close() }
             ZDButton {
@@ -1718,7 +1739,7 @@ Item {
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             spacing: 8
             Item { Layout.fillWidth: true }
             ZDButton {

@@ -33,7 +33,8 @@ Rectangle {
             Label {
                 text: root.title
                 color: Theme.Palette.textPrimary
-                font.pixelSize: Theme.Palette.compactDensity ? 12 : 13
+                font.family: Theme.Palette.fontFamily
+                font.pixelSize: Theme.Palette.fontBody
                 font.weight: Font.DemiBold
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
@@ -41,7 +42,8 @@ Rectangle {
             Label {
                 text: root.description
                 color: Theme.Palette.textMuted
-                font.pixelSize: Theme.Palette.compactDensity ? 10 : 11
+                font.family: Theme.Palette.fontFamily
+                font.pixelSize: Theme.Palette.fontSecondary
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
@@ -49,7 +51,8 @@ Rectangle {
                 visible: root.statusText.length > 0
                 text: root.statusText
                 color: root.statusColor
-                font.pixelSize: 10
+                font.family: Theme.Palette.fontFamily
+                font.pixelSize: Theme.Palette.fontMetadata
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }

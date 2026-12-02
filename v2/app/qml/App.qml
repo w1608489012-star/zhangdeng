@@ -959,7 +959,7 @@ ApplicationWindow {
                 wrapMode: Text.Wrap
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton {
                 objectName: "continueWorkspaceDraftEditing"
                 text: "继续编辑"
@@ -969,7 +969,7 @@ ApplicationWindow {
             ZDButton {
                 objectName: "discardWorkspaceDraftAndContinue"
                 text: window.pendingWorkspaceClose ? "放弃草稿并关闭" : "放弃草稿并离开"
-                highlighted: true
+                tone: "danger-outline"
                 onClicked: window.discardWorkspaceDraftAndContinue()
             }
         }
@@ -991,7 +991,7 @@ ApplicationWindow {
             color: Theme.Palette.warningStatus
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             Item { Layout.fillWidth: true }
             ZDButton {
                 objectName: "continueWaitingWorkspaceExecution"
@@ -1016,9 +1016,10 @@ ApplicationWindow {
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton {
                 text: "继续编辑"
+                tone: "primary"
                 onClicked: {
                     pendingKnowledgeRoute = ""
                     pendingKnowledgeClose = false
@@ -1030,7 +1031,7 @@ ApplicationWindow {
             Item { Layout.fillWidth: true }
             ZDButton {
                 text: pendingKnowledgeClose ? "放弃草稿并关闭" : "放弃并离开"
-                highlighted: true
+                tone: "danger-outline"
                 onClicked: {
                     const route = window.pendingKnowledgeRoute
                     const shouldClose = window.pendingKnowledgeClose
@@ -1063,10 +1064,11 @@ ApplicationWindow {
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton {
                 objectName: "continueScenarioEditing"
                 text: "继续编辑"
+                tone: "primary"
                 onClicked: {
                     window.pendingCoordinationRoute = ""
                     window.pendingCoordinationClose = false
@@ -1077,7 +1079,7 @@ ApplicationWindow {
             ZDButton {
                 objectName: "discardScenarioDraftAndContinue"
                 text: window.pendingCoordinationClose ? "放弃草稿并关闭" : "放弃草稿并继续"
-                highlighted: true
+                tone: "danger-outline"
                 onClicked: {
                     const shouldClose = window.pendingCoordinationClose
                     coordinationDraftNavigation.close()
@@ -1107,10 +1109,11 @@ ApplicationWindow {
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton {
                 objectName: "continueWorkflowNavigation"
                 text: "继续编辑"
+                tone: "primary"
                 onClicked: {
                     window.clearWorkflowNavigationRequest()
                     workflowDraftNavigation.close()
@@ -1120,7 +1123,7 @@ ApplicationWindow {
             ZDButton {
                 objectName: "discardWorkflowDraftAndNavigate"
                 text: "放弃草稿并继续"
-                highlighted: true
+                tone: "danger-outline"
                 onClicked: {
                     if (!workflowBridge.cancelDraft())
                         return
@@ -1146,7 +1149,7 @@ ApplicationWindow {
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton {
                 objectName: "returnToWorkflowPreview"
                 text: "返回预览"
@@ -1186,7 +1189,7 @@ ApplicationWindow {
             color: Theme.Palette.warningText
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton {
                 objectName: "keepWorkflowForReview"
                 text: "留在工作流页"
@@ -1227,7 +1230,7 @@ ApplicationWindow {
             color: Theme.Palette.warningText
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton { text: "留在窗口等待"; onClicked: workflowRunCloseDialog.close() }
             Item { Layout.fillWidth: true }
             ZDButton {
@@ -1263,7 +1266,7 @@ ApplicationWindow {
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton {
                 objectName: "returnToWorkflowPreviewClose"
                 text: "返回预览"
@@ -1299,17 +1302,18 @@ ApplicationWindow {
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton {
                 objectName: "continueWorkflowClose"
                 text: "继续编辑"
+                tone: "primary"
                 onClicked: workflowDraftCloseDialog.close()
             }
             Item { Layout.fillWidth: true }
             ZDButton {
                 objectName: "discardWorkflowDraftAndClose"
                 text: "放弃草稿并关闭"
-                highlighted: true
+                tone: "danger-outline"
                 onClicked: {
                     if (!workflowBridge.cancelDraft())
                         return
@@ -1358,7 +1362,7 @@ ApplicationWindow {
                 Layout.fillWidth: true
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton {
                 objectName: "retryLabCloseVerification"
                 text: window.knowledgeBridge && window.knowledgeBridge.busy
@@ -1384,7 +1388,7 @@ ApplicationWindow {
                 objectName: "abandonLabRecordAndClose"
                 text: window.knowledgeBridge && window.knowledgeBridge.busy
                     ? "等待资料操作结束" : "确认放弃并退出"
-                highlighted: true
+                tone: "danger-outline"
                 enabled: !(window.knowledgeBridge && window.knowledgeBridge.busy)
                     && !(window.skillBridge && window.skillBridge.unresolved)
                     && !(window.automationBridge && window.automationBridge.unresolved)
@@ -1415,7 +1419,7 @@ ApplicationWindow {
             color: Theme.Palette.warningText
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton { text: "留在当前页面"; onClicked: automationNavigationGuardDialog.close() }
             Item { Layout.fillWidth: true }
             ZDButton {
@@ -1466,7 +1470,7 @@ ApplicationWindow {
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton { text: "继续编辑"; onClicked: automationPendingCloseDialog.close() }
             Item { Layout.fillWidth: true }
             ZDButton {
@@ -1495,7 +1499,7 @@ ApplicationWindow {
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton { text: "继续编辑"; onClicked: automationDraftCloseDialog.close() }
             Item { Layout.fillWidth: true }
             ZDButton {
@@ -1527,7 +1531,7 @@ ApplicationWindow {
             color: Theme.Palette.warningText
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton { text: "留在窗口"; onClicked: automationRunCloseDialog.close() }
             ZDButton {
                 visible: window.automationBridge && window.automationBridge.currentRunState === "queued"
@@ -1551,7 +1555,7 @@ ApplicationWindow {
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton { text: "返回"; onClicked: automationDisableCloseConfirm.close() }
             Item { Layout.fillWidth: true }
             ZDButton {
@@ -1588,6 +1592,9 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 currentPage: window.shellUiCurrentPage
                 sessionLabel: window.shellUiModeLabel
+                commandShortcutLabel: typeof preferences !== "undefined" && preferences
+                    ? String(preferences.openPaletteShortcut || "Ctrl+K").replace(/\+/g, " + ")
+                    : "Ctrl + K"
                 onOpenSearch: window.openCommandPalette()
             }
             StatusNotice {
@@ -1738,7 +1745,7 @@ ApplicationWindow {
         parent: Overlay.overlay
         anchors.centerIn: Overlay.overlay
         width: Math.min(window.width - 48, 760)
-        height: Math.min(window.height - 76, 570)
+        height: Math.min(window.height - 76, Math.max(168, commandPaletteContent.implicitHeight + 40))
         modal: true
         focus: true
         dim: true
@@ -1759,9 +1766,10 @@ ApplicationWindow {
         }
 
         contentItem: ColumnLayout {
+            id: commandPaletteContent
             anchors.fill: parent
             anchors.margins: 20
-            spacing: 12
+            spacing: 10
 
             RowLayout {
                 Layout.fillWidth: true
@@ -1772,7 +1780,13 @@ ApplicationWindow {
                     font.weight: Font.DemiBold
                     Layout.fillWidth: true
                 }
-                Label { text: "Ctrl + K"; color: Theme.Palette.textSubtle; font.pixelSize: 10 }
+                Label {
+                    text: typeof preferences !== "undefined" && preferences
+                        ? String(preferences.openPaletteShortcut || "Ctrl+K").replace(/\+/g, " + ")
+                        : "Ctrl + K"
+                    color: Theme.Palette.textSubtle
+                    font.pixelSize: Theme.Palette.fontMetadata
+                }
                 ZDButton {
                     objectName: "closeCommandPalette"
                     text: "关闭"
@@ -1811,35 +1825,34 @@ ApplicationWindow {
                 objectName: "commandResultSummary"
                 text: commandNavigationBridge.status
                 color: Theme.Palette.textMuted
-                font.pixelSize: 11
+                font.pixelSize: Theme.Palette.fontMetadata
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
+                visible: commandNavigationBridge.status.length > 0
             }
             Label {
                 objectName: "commandCatalogNotice"
                 visible: commandNavigationBridge.catalogNotice.length > 0
                 text: commandNavigationBridge.catalogNotice
                 color: Theme.Palette.warningMuted
-                font.pixelSize: 10
+                font.pixelSize: Theme.Palette.fontMetadata
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
 
             Item {
                 Layout.fillWidth: true
-                Layout.fillHeight: true
-                visible: commandNavigationBridge.resultCount === 0
+                Layout.preferredHeight: commandNavigationBridge.query.trim().length > 0
+                    && commandNavigationBridge.resultCount === 0 ? 60 : 0
+                visible: commandNavigationBridge.query.trim().length > 0
+                    && commandNavigationBridge.resultCount === 0
                 Label {
                     anchors.centerIn: parent
                     width: Math.min(parent.width - 24, 520)
                     horizontalAlignment: Text.AlignHCenter
-                    text: commandNavigationBridge.enabled
-                        ? (commandNavigationBridge.query.trim().length === 0
-                            ? "输入关键词开始查找。空查询不会扫描文件或列出真实内容。"
-                            : "没有匹配结果；可以调整关键词后重试。")
-                        : commandNavigationBridge.status
+                    text: "没有匹配结果；可以调整关键词后重试。"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                 }
             }
@@ -1849,7 +1862,8 @@ ApplicationWindow {
                 objectName: "commandResultList"
                 visible: commandNavigationBridge.resultCount > 0
                 Layout.fillWidth: true
-                Layout.fillHeight: true
+                Layout.preferredHeight: Math.min(300, Math.max(72,
+                    commandNavigationBridge.resultCount * 86))
                 clip: true
                 spacing: 7
                 model: commandNavigationBridge.results
@@ -1885,14 +1899,14 @@ ApplicationWindow {
                                             + " · v" + modelData.version
                                         : "")
                                 color: Theme.Palette.dataSecondary
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontMetadata
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
                             }
                             Label {
                                 text: modelData.purpose
                                 color: Theme.Palette.textSubtle
-                                font.pixelSize: 9
+                                font.pixelSize: Theme.Palette.fontMetadata
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
                             }
@@ -1900,7 +1914,7 @@ ApplicationWindow {
                                 text: modelData.availability
                                 color: modelData.catalog_enabled
                                     ? Theme.Palette.infoText : Theme.Palette.warningText
-                                font.pixelSize: 10
+                                font.pixelSize: Theme.Palette.fontSecondary
                                 wrapMode: Text.Wrap
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
@@ -1910,7 +1924,7 @@ ApplicationWindow {
                             text: modelData.selection_label
                             color: modelData.is_workspace
                                 ? Theme.Palette.accentText : Theme.Palette.textSubtle
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Palette.fontMetadata
                         }
                     }
                     background: Rectangle {
@@ -1935,7 +1949,7 @@ ApplicationWindow {
                     ? "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。"
                     : "当前演示模式未连接本地命令目录；没有读取或执行任何真实内容。"
                 color: Theme.Palette.textSubtle
-                font.pixelSize: 10
+                font.pixelSize: Theme.Palette.fontMetadata
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }

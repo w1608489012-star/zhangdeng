@@ -7,6 +7,7 @@ Rectangle {
     id: root
     property string currentPage: "home"
     property string sessionLabel: "本地会话"
+    property string commandShortcutLabel: "Ctrl + K"
     signal openSearch()
 
     function pageTitle(route) {
@@ -72,7 +73,7 @@ Rectangle {
                     elide: Text.ElideRight
                 }
                 Label {
-                    text: "Ctrl + K"
+                    text: root.commandShortcutLabel
                     color: Theme.Palette.textMuted
                     font.family: Theme.Palette.fontFamily
                     font.pixelSize: Theme.Palette.fontMetadata

@@ -63,7 +63,7 @@ Rectangle {
                     text: "本机工作台"
                     color: Theme.Palette.textMuted
                     font.family: Theme.Palette.fontFamily
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.Palette.fontMetadata
                 }
             }
         }
@@ -138,9 +138,16 @@ Rectangle {
             tone: "quiet"
             text: "设置"
             accessibleLabel: "设置与状态"
+            leftPadding: 10
+            rightPadding: 10
             contentItem: RowLayout {
                 spacing: 11
-                ZDIcon { Layout.preferredWidth: 19; Layout.preferredHeight: 19; name: "settings"; ink: Theme.Palette.textIcon }
+                ZDIcon {
+                    Layout.preferredWidth: 19
+                    Layout.preferredHeight: 19
+                    name: "settings"
+                    ink: root.currentPage === "settings" ? Theme.Palette.accent : Theme.Palette.textIcon
+                }
                 Label {
                     Layout.fillWidth: true
                     text: "设置"
@@ -157,6 +164,17 @@ Rectangle {
                     : (parent.hovered ? Theme.Palette.surfaceHover : "transparent")
                 border.width: parent.activeFocus ? 2 : 0
                 border.color: Theme.Palette.focus
+                Rectangle {
+                    visible: root.currentPage === "settings"
+                    width: 3
+                    radius: 2
+                    color: Theme.Palette.accent
+                    anchors.left: parent.left
+                    anchors.leftMargin: 2
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.margins: 7
+                }
             }
             onClicked: root.navigate("settings")
         }

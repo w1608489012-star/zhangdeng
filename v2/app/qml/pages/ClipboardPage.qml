@@ -218,7 +218,7 @@ Item {
                 title: "一次性读取"
                 subtitle: "读取只由下方按钮显式触发。清除本页显示不会修改系统剪贴板。"
                 Label { objectName: "clipboardReadStatus"; Layout.fillWidth: true; text: root.statusText; color: Theme.Palette.infoText; wrapMode: Text.Wrap }
-                TextArea {
+                ZDTextArea {
                     objectName: "clipboardTextContent"
                     Layout.fillWidth: true
                     Layout.preferredHeight: 240
@@ -242,7 +242,7 @@ Item {
                             && root.clearConfirmationToken.length === 0)
                         onClicked: root.importSnapshotToPrivateNote()
                     }
-                    ZDButton { objectName: "confirmClearClipboard"; text: "清空系统剪贴板…"; enabled: Boolean(root.bridge && root.bridge.prepareClearClipboard && root.snapshotToken.length > 0); onClicked: root.requestClearClipboard() }
+                    ZDButton { objectName: "confirmClearClipboard"; text: "清空系统剪贴板…"; tone: "danger-outline"; enabled: Boolean(root.bridge && root.bridge.prepareClearClipboard && root.snapshotToken.length > 0); onClicked: root.requestClearClipboard() }
                     ZDButton { objectName: "clearClipboardDisplay"; text: "清除本页显示"; enabled: root.displayedText.length > 0; onClicked: root.clearDisplayedText() }
                 }
             }
@@ -326,10 +326,10 @@ Item {
                 wrapMode: Text.Wrap
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton { objectName: "cancelClearClipboard"; text: "取消"; onClicked: { root.cancelClearConfirmation(); clearClipboardDialog.close() } }
             Item { Layout.fillWidth: true }
-            ZDButton { objectName: "applyClearClipboard"; text: "确认清空"; highlighted: true; onClicked: root.confirmClearClipboard() }
+            ZDButton { objectName: "applyClearClipboard"; text: "确认清空"; tone: "danger-outline"; onClicked: root.confirmClearClipboard() }
         }
     }
 
@@ -349,7 +349,7 @@ Item {
             color: Theme.Palette.warningText
             text: "确认后将用预览文本替换剪贴板内容。写入前会再次核对原内容未变化；任务记录只保存操作名称与字节数，不保存正文。"
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton { objectName: "cancelClipboardTransformConfirmation"; text: "返回修改"; onClicked: transformConfirmDialog.close() }
             Item { Layout.fillWidth: true }
             ZDButton { objectName: "applyClipboardTransform"; text: "确认写回"; highlighted: true; onClicked: root.confirmTransform() }

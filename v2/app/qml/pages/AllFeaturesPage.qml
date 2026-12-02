@@ -220,7 +220,7 @@ Item {
                                         Label {
                                             text: feature.kind
                                             color: Theme.Palette.textSubtle
-                                            font.pixelSize: 10
+                                            font.pixelSize: Theme.Palette.fontMetadata
                                         }
                                     }
                                     Label {
@@ -228,13 +228,13 @@ Item {
                                         text: root.statusFor(feature)
                                         color: feature.route && root.capabilityEnabled(feature.capability)
                                             ? Theme.Palette.infoText : Theme.Palette.warningStatus
-                                        font.pixelSize: 10
+                                        font.pixelSize: Theme.Palette.fontSecondary
                                         font.weight: Font.DemiBold
                                     }
                                     Label {
                                         text: root.detailFor(feature)
                                         color: Theme.Palette.textMuted
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.Palette.fontSecondary
                                         wrapMode: Text.Wrap
                                         Layout.fillWidth: true
                                     }
@@ -298,7 +298,7 @@ Item {
                 Layout.fillWidth: true
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             Item { Layout.fillWidth: true }
             ZDButton { objectName: "closeUnavailableFeature"; text: "返回目录"; onClicked: unavailableFeatureDialog.close() }
         }

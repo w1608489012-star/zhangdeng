@@ -131,7 +131,7 @@ Item {
         return String(value || "")
             .replace(/task\/run/gi, "任务与计划")
             .replace(/SQLite/gi, "临时数据库")
-            .replace(/V1/gi, "本地服务")
+            .replace(/V1/g, "本地服务")
     }
 
     ScrollView {
@@ -158,6 +158,7 @@ Item {
                 }
                 Rectangle {
                     objectName: "homeSessionModeBadge"
+                    visible: false
                     radius: 10
                     color: Theme.Palette.surfaceInfo
                     implicitWidth: homeSessionMode.implicitWidth + 20
@@ -168,7 +169,7 @@ Item {
                         anchors.centerIn: parent
                         text: shell.modeLabel
                         color: Theme.Palette.infoText
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontMetadata
                         font.weight: Font.DemiBold
                     }
                 }
@@ -204,6 +205,7 @@ Item {
                     }
                     ZDButton {
                         objectName: "homeContinueWorkspace"
+                        tone: "primary"
                         text: shell.sessionMode === "demo" ? "查看演示空间"
                             : workspaceCoreState.selectedId.length > 0 ? "继续当前工作空间" : "打开工作空间列表"
                         onClicked: root.navigate("workspace")
@@ -434,6 +436,7 @@ Item {
             }
 
             GridLayout {
+                objectName: "homeStatusOverviewGrid"
                 Layout.fillWidth: true
                 Layout.leftMargin: 28
                 Layout.rightMargin: 28
@@ -441,7 +444,10 @@ Item {
                 columnSpacing: Theme.Palette.contentSpacing
                 rowSpacing: Theme.Palette.contentSpacing
                 SectionCard {
+                    objectName: "homeDeviceStatusCard"
                     Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.alignment: Qt.AlignTop
                     title: "设备状态"
                     subtitle: shell.deviceEnabled
                         ? "用户开始监测后读取本机指标；采样可暂停或停止。"
@@ -467,7 +473,7 @@ Item {
                                 ? "CPU、内存与供电状态等待用户开始监测。"
                                 : "CPU、内存与设备趋势：尚未采样"
                         color: Theme.Palette.metricMuted
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
@@ -478,7 +484,10 @@ Item {
                     }
                 }
                 SectionCard {
+                    objectName: "homeRuntimeOverviewCard"
                     Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    Layout.alignment: Qt.AlignTop
                     title: "运行概览"
                     subtitle: "只展示当前已读取的工作空间运行记录。"
                     Label {
@@ -496,7 +505,7 @@ Item {
                             ? "当前工作空间已读取 " + workspaceHistoryState.runs.length + " 条运行记录。"
                             : "其他模块的任务记录请在其对应页面查看。"
                         color: Theme.Palette.metricMuted
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.Palette.fontSecondary
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }

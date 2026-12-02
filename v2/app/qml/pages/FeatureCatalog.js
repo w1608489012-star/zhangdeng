@@ -71,7 +71,7 @@ var groups = [
             { id: "automation-workspace-plan", label: "规则触发的工作空间计划", kind: "对话框 / 预览", route: "automation", section: "plan", capability: "automation", partial: true, detail: "计划不会替代工作空间目标授权或人工审批；生成请求不代表已执行。" },
             { id: "workflow", label: "工作流中心", kind: "页面", route: "workflow-center", section: "workflows", capability: "workflow", partial: true, detail: "保存、启用、审批与运行由版本和授权分别约束；未知状态须只读核验。" },
             { id: "workflow-approval-preview", label: "工作流审批预览", kind: "对话框 / 预览", route: "workflow-center", section: "preview", capability: "workflow", partial: true, detail: "审批绑定具体工作流版本和步骤；拒绝、等待、取消不代表完成。" },
-            { id: "workflow-editor", label: "工作流编辑器", kind: "编辑器", route: "workflow-center", section: "editor", capability: "workflow", partial: true, detail: "使用 V1 支持的步骤定义并进行版本校验；不开放任意脚本或未经授权写入。" }
+            { id: "workflow-editor", label: "工作流编辑器", kind: "编辑器", route: "workflow-center", section: "editor", capability: "workflow", partial: true, detail: "使用当前支持的步骤定义并进行版本校验；不开放任意脚本或未经授权写入。" }
         ]
     },
     {
@@ -87,7 +87,7 @@ var groups = [
     {
         key: "settings_management", title: "设置与管理", subtitle: "界面偏好与模块状态按真实服务回读。",
         items: [
-            { id: "settings", label: "设置与状态", kind: "页面", route: "settings", capability: "preferences", partial: true, detail: "主题、密度及应用内快捷键由 V2 偏好服务保存；不修改系统热键或 V1 设置。" },
+            { id: "settings", label: "设置与状态", kind: "页面", route: "settings", capability: "preferences", partial: true, detail: "主题、密度及应用内快捷键由本机偏好服务保存；不修改系统热键或业务配置。" },
             { id: "settings-shortcut-editor", label: "快捷键编辑", kind: "分类", route: "settings", settingsCategory: "shortcuts", capability: "preferences", partial: true, detail: "快捷键保存后作用于掌灯应用；冲突校验不注册系统全局热键。" }
         ]
     }

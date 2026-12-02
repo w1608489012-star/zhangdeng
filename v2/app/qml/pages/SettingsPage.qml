@@ -255,7 +255,7 @@ Item {
                 Label {
                     text: "调整当前窗口外观，并查看本次会话实际接入的功能。"
                     color: Theme.Palette.textMuted
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -273,7 +273,7 @@ Item {
                     anchors.centerIn: parent
                     text: root.modeName()
                     color: Theme.Palette.accentText
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     font.weight: Font.DemiBold
                     wrapMode: Text.Wrap
                 }
@@ -294,15 +294,15 @@ Item {
                 Label {
                     text: root.modeSummary()
                     color: Theme.Palette.infoText
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
                 Label {
                     objectName: "settingsSafetyNotice"
-                    text: "主题和密度保存在 V2 专属的本机偏好文件中；如果保存失败，当前窗口仍立即生效并会明确提示下次启动无法恢复。本页不写入 V1 配置或业务数据库、不改变 Windows 显示缩放，也不会触发搜索、任务、计划、取消、授权、程序启动或文件操作。"
+                    text: "主题和密度保存在本机独立偏好文件中；如果保存失败，当前窗口仍立即生效并会明确提示下次启动无法恢复。本页不写入业务配置或数据库、不改变 Windows 显示缩放，也不会触发搜索、任务、计划、取消、授权、程序启动或文件操作。"
                     color: Theme.Palette.textMuted
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontSecondary
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -329,7 +329,7 @@ Item {
                     Label {
                         text: "设置分类"
                         color: Theme.Palette.textSubtle
-                        font.pixelSize: 10
+                        font.pixelSize: Theme.Palette.fontMetadata
                         font.weight: Font.DemiBold
                         Layout.leftMargin: 7
                         Layout.bottomMargin: 2
@@ -417,7 +417,7 @@ Item {
                         Label {
                             text: "外观调整立即作用于当前窗口；当前值、磁盘保存状态及下次启动行为分别显示如下。"
                             color: Theme.Palette.textMuted
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Palette.fontSecondary
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }
@@ -425,7 +425,7 @@ Item {
                         SettingsRow {
                             objectName: "settingsThemeRow"
                             title: "界面主题"
-                            description: "浅色或深色，保存为 V2 专属界面偏好；不跟随 Windows 系统主题自动切换。"
+                            description: "浅色或深色，保存为本机界面偏好；不跟随 Windows 系统主题自动切换。"
                             statusText: "当前值：" + (Theme.Palette.themeMode === "dark" ? "深色" : "浅色")
                             statusColor: Theme.Palette.accentText
                             controlWidth: 208
@@ -452,7 +452,7 @@ Item {
                                         color: parent.checked ? Theme.Palette.accentText : Theme.Palette.textSecondary
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.Palette.fontMetadata
                                     }
                                 }
                                 ZDButton {
@@ -475,7 +475,7 @@ Item {
                                         color: parent.checked ? Theme.Palette.accentText : Theme.Palette.textSecondary
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.Palette.fontMetadata
                                     }
                                 }
                             }
@@ -483,7 +483,7 @@ Item {
                         SettingsRow {
                             objectName: "settingsDensityRow"
                             title: "内容密度"
-                            description: "标准或紧凑控件间距，保存为 V2 专属界面偏好；不会修改系统显示缩放。"
+                            description: "标准或紧凑控件间距，保存为本机界面偏好；不会修改系统显示缩放。"
                             statusText: "当前值：" + (Theme.Palette.densityMode === "compact" ? "紧凑" : "标准")
                             statusColor: Theme.Palette.accentText
                             controlWidth: 208
@@ -510,7 +510,7 @@ Item {
                                         color: parent.checked ? Theme.Palette.accentText : Theme.Palette.textSecondary
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.Palette.fontMetadata
                                     }
                                 }
                                 ZDButton {
@@ -533,7 +533,7 @@ Item {
                                         color: parent.checked ? Theme.Palette.accentText : Theme.Palette.textSecondary
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.Palette.fontMetadata
                                     }
                                 }
                             }
@@ -567,7 +567,7 @@ Item {
                                     color: Theme.Palette.textSecondary
                                     horizontalAlignment: Text.AlignHCenter
                                     verticalAlignment: Text.AlignVCenter
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.Palette.fontMetadata
                                 }
                             }
                         }
@@ -606,7 +606,7 @@ Item {
                                         "unreadable", "path_unavailable", "save_failed"].indexOf(
                                         root.preferenceService.statusCode) >= 0
                                 ? Theme.Palette.warningText : Theme.Palette.successText
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Palette.fontSecondary
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }
@@ -715,7 +715,7 @@ Item {
                             objectName: "settingsWorkspaceStatus"
                             title: "工作空间列表与保存"
                             description: root.isProductSession()
-                                ? "工作空间保存在掌灯 V2 专属本机数据库；启动仍需独立预览和逐次确认。"
+                                ? "工作空间保存在掌灯本机数据库；启动仍需独立预览和逐次确认。"
                                 : (typeof shell !== "undefined" && shell && shell.sessionMode === "demo"
                                     ? "默认演示数据保存在内存中，不会提交到本机配置。"
                                     : "本次隔离实验可能写入临时工作空间数据库；关闭应用后清理。")
@@ -745,7 +745,7 @@ Item {
                         Label {
                             text: "未保存草稿和未解决计划的切换保护仍由工作空间页面处理；本页不会绕过保护。"
                             color: Theme.Palette.warningText
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Palette.fontSecondary
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
                         }
@@ -894,14 +894,14 @@ Item {
                         SettingsRow {
                             title: "偏好保存"
                             description: root.isProductSession()
-                                ? "界面偏好保存在 V2 专属本机资料区；只含主题、密度与应用内快捷键。"
-                                : "隔离实验界面偏好保存在 V2 实验资料区；只含主题、密度与应用内快捷键。"
+                                ? "界面偏好保存在本机独立资料区；只含主题、密度与应用内快捷键。"
+                                : "隔离实验界面偏好保存在临时资料区；只含主题、密度与应用内快捷键。"
                             statusText: root.preferenceService ? root.preferenceService.diskStatus : "偏好服务未连接"
                             statusColor: Theme.Palette.infoText
                         }
                         SettingsRow {
                             title: "窗口与系统缩放"
-                            description: "窗口可按 Windows 常规方式调整大小；V2 不会修改系统 DPI。"
+                            description: "窗口可按 Windows 常规方式调整大小；掌灯不会修改系统显示缩放。"
                             statusText: "不会改变 Windows 显示缩放"
                             statusColor: Theme.Palette.infoText
                         }
@@ -991,7 +991,7 @@ Item {
                         }
                         SettingsRow {
                             title: "偏好数据"
-                            description: "主题、密度与应用内快捷键保存在 V2 专属偏好文件中，与业务数据库分开。"
+                            description: "主题、密度与应用内快捷键保存在独立偏好文件中，与业务数据库分开。"
                             statusText: root.preferenceService ? root.preferenceService.diskStatus : "偏好服务未连接"
                             statusColor: Theme.Palette.infoText
                         }
@@ -1019,9 +1019,9 @@ Item {
             spacing: 12
             Label {
                 objectName: "restoreSettingsScope"
-                text: "确认后将主题和内容密度恢复为浅色/标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape，分别保存到 V2 专属偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件、数据库或其他配置。若任一保存失败，当前显示值仍生效，但对应设置可能无法在下次启动恢复。"
+                text: "确认后将主题和内容密度恢复为浅色/标准，并将掌灯应用内快捷键恢复为 Ctrl+K / Escape，分别保存到本机偏好文件。不会删除或修改工作空间、任务、历史记录、审计、授权、收藏、文件、数据库或其他配置。若任一保存失败，当前显示值仍生效，但对应设置可能无法在下次启动恢复。"
                 color: Theme.Palette.textBody
-                font.pixelSize: 11
+                font.pixelSize: Theme.Palette.fontSecondary
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }

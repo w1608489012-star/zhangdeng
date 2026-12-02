@@ -95,7 +95,7 @@ Item {
         anchors.margins: 22
         spacing: 12
 
-        TabBar {
+        ZDTabBar {
             id: knowledgeTabs
             objectName: "knowledgeModeTabs"
             Layout.fillWidth: true
@@ -118,7 +118,7 @@ Item {
                 objectName: "knowledgeCount"
                 text: personalKnowledge.count + " / " + personalKnowledge.capacity + " 条"
                 color: Theme.Palette.textMuted
-                font.pixelSize: 11
+                font.pixelSize: Theme.Palette.fontMetadata
             }
             ZDButton {
                 objectName: "refreshKnowledgeNotes"
@@ -134,7 +134,7 @@ Item {
             visible: knowledgeTabs.currentIndex === 0
             warning: true
             text: personalKnowledge.persistentMode
-                ? "闪记保存在掌灯 V2 独立本地私人资料库中，可在下次启动后读取。资料正文不会进入主业务数据库、任务审计或日志；本地处理，不读取剪贴板、不联网。"
+                ? "闪记保存在掌灯独立本地私人资料库中，可在下次启动后读取。资料正文不会进入主业务数据库、任务审计或日志；本地处理，不读取剪贴板、不联网。"
                 : "仅限本次隔离实验和合成文本；不要录入真实私人信息。内容保存在独立临时资料库，正常退出后清理，异常退出不保证清理。这里不会读取剪贴板、扫描文件或联网。"
         }
 
@@ -211,7 +211,7 @@ Item {
                                 ? "当前无法读取列表；请查看上方状态。"
                                 : "还没有闪记。新建草稿并预览确认后即可保存。"))
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.Palette.fontMetadata
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                     Layout.topMargin: 6
@@ -252,14 +252,14 @@ Item {
                                     text: (modelData.tags || []).join(" · ")
                                     textFormat: Text.PlainText
                                     color: Theme.Palette.textMuted
-                                    font.pixelSize: 10
+                                    font.pixelSize: Theme.Palette.fontMetadata
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
                                 }
                                 Label {
                                     text: modelData.updatedAt
                                     color: Theme.Palette.textSubtle
-                                    font.pixelSize: 9
+                                    font.pixelSize: Theme.Palette.fontMetadata
                                     Layout.fillWidth: true
                                 }
                             }
@@ -281,7 +281,7 @@ Item {
                 title: "编辑与保存"
                 subtitle: "来源说明只是文字备注，不会打开或读取来源。"
 
-                Label { text: "标题"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
+                Label { text: "标题"; color: Theme.Palette.textLabel; font.pixelSize: Theme.Palette.fontSecondary }
                 ZDTextField {
                     objectName: "knowledgeTitleInput"
                     Layout.fillWidth: true
@@ -292,7 +292,7 @@ Item {
                     onTextEdited: personalKnowledge.editTitle(text)
                 }
 
-                Label { text: "标签（用逗号分隔）"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
+                Label { text: "标签（用逗号分隔）"; color: Theme.Palette.textLabel; font.pixelSize: Theme.Palette.fontMetadata }
                 ZDTextField {
                     objectName: "knowledgeTagsInput"
                     Layout.fillWidth: true
@@ -303,7 +303,7 @@ Item {
                     onTextEdited: personalKnowledge.editTags(text)
                 }
 
-                Label { text: "来源说明"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
+                Label { text: "来源说明"; color: Theme.Palette.textLabel; font.pixelSize: Theme.Palette.fontMetadata }
                 ZDTextField {
                     objectName: "knowledgeSourceInput"
                     Layout.fillWidth: true
@@ -314,14 +314,14 @@ Item {
                     onTextEdited: personalKnowledge.editSource(text)
                 }
 
-                Label { text: "正文"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
+                Label { text: "正文"; color: Theme.Palette.textLabel; font.pixelSize: Theme.Palette.fontMetadata }
                 ScrollView {
                     objectName: "knowledgeBodyScroll"
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.minimumHeight: 140
                     clip: true
-                    TextArea {
+                    ZDTextArea {
                         objectName: "knowledgeBodyInput"
                         enabled: !personalKnowledge.busy
                         text: personalKnowledge.draftBody
@@ -338,7 +338,7 @@ Item {
                 Label {
                     text: "标题最多 160 字；标签最多 20 个、每个最多 50 字；来源说明最多 1000 字。"
                     color: Theme.Palette.textSubtle
-                    font.pixelSize: 10
+                    font.pixelSize: Theme.Palette.fontMetadata
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
@@ -599,7 +599,7 @@ Item {
             objectName: "knowledgeIndexUnavailable"
             Layout.fillWidth: true
             visible: knowledgeTabs.currentIndex === 1 && !personalKnowledge.indexEnabled
-            text: "本地资料索引只在隔离知识实验或明确的 V2 持久会话中可用；当前模式不会登记目录或读取文件。"
+            text: "本地资料索引只在隔离知识实验或明确的持久会话中可用；当前模式不会登记目录或读取文件。"
             color: Theme.Palette.textMuted
             wrapMode: Text.Wrap
         }
@@ -640,7 +640,7 @@ Item {
                 wrapMode: Text.Wrap
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton {
                 objectName: "cancelOpenKnowledgeSource"
                 text: "取消"
@@ -708,7 +708,7 @@ Item {
             }
             Label {
                 text: indexAuthorizationDialog.capturedKind === "cleanup_retry"
-                    ? "当前访问已阻止。此操作只重试 V1 缓存清理；不会重新开放授权，也不修改来源文件。"
+                    ? "当前访问已阻止。此操作只重试索引缓存清理；不会重新开放授权，也不修改来源文件。"
                     : (personalKnowledge.persistentMode
                         ? "后续索引和搜索只访问文件工具中已登记且仍获授权的本机目录。正文读取仍需单独确认；授权变化或目录身份变化会使旧结果失效。"
                         : "后续索引和搜索只访问应用创建的固定合成目录；不接受任意路径。正文授权与目录授权彼此独立。")
@@ -717,7 +717,7 @@ Item {
                 Layout.fillWidth: true
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton {
                 objectName: "cancelKnowledgeIndexAuthorization"
                 text: "取消"
@@ -772,7 +772,7 @@ Item {
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton { text: "继续编辑"; onClicked: discardDialog.close() }
             Item { Layout.fillWidth: true }
             ZDButton {
@@ -877,7 +877,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
-                TextArea {
+                ZDTextArea {
                     objectName: "knowledgeSavePreviewBody"
                     readOnly: true
                     text: personalKnowledge.confirmation.body || ""
@@ -887,7 +887,7 @@ Item {
                 }
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton {
                 objectName: "cancelKnowledgeConfirmation"
                 text: "取消"
