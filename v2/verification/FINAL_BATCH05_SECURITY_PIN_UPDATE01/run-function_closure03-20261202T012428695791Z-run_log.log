@@ -1,0 +1,563 @@
+....F.FFFFFFEF..FF.F.                                                    [100%]
+=================================== ERRORS ====================================
+_ ERROR at teardown of test_coordination_admission_wait_is_visible_and_does_not_finish_the_run _
+
+    @pytest.fixture
+    def manual_lab():
+        from workspace_core_bridge import create_isolated_bridge
+        from domain.workflow_center_lab import WorkflowCenterLabAdapter
+        from workflow_center_bridge import WorkflowCenterBridge
+    
+        core = create_isolated_bridge(REPOSITORY_ROOT)
+        adapter = None
+        try:
+            factory = WorkflowCenterLabAdapter.create_isolated
+            if "manual_run_enabled" in inspect.signature(factory).parameters:
+                adapter = factory(core, manual_run_enabled=True)
+            else:
+                adapter = factory(core)
+            core.register_resource_closer(adapter.close)
+            bridge = WorkflowCenterBridge(adapter)
+            yield core, adapter, bridge
+        finally:
+            if adapter is not None:
+                if getattr(adapter, "execution_unresolved", False):
+                    adapter.review_execution_unresolved()
+                if getattr(adapter, "has_execution_pending", False):
+                    adapter.cancel_execution_intent(adapter.execution_preview.get("token", ""))
+                if adapter.unresolved:
+                    adapter.review_unresolved()
+                if adapter.has_pending:
+                    adapter.cancel_intent(adapter._pending["token"])
+                if adapter.dirty:
+                    adapter.cancel_draft()
+                if getattr(adapter, "current_run_id", ""):
+                    run = adapter.current_run
+                    if run and run.get("state") in {"queued", "running", "awaiting_approval"}:
+                        adapter.cancel_run(adapter.current_run_id)
+                if not getattr(adapter, "runner_busy", False):
+>                   assert adapter.prepare_close() is True
+E                   assert False is True
+E                    +  where False = <bound method WorkflowCenterLabAdapter.prepare_close of <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x000001AED3BAA210>>()
+E                    +    where <bound method WorkflowCenterLabAdapter.prepare_close of <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x000001AED3BAA210>> = <domain.workflow_center_lab.WorkflowCenterLabAdapter object at 0x000001AED3BAA210>.prepare_close
+
+v2\app\tests\test_function_closure03.py:66: AssertionError
+================================== FAILURES ===================================
+_ test_real_v1_runner_completes_approved_steps_and_independent_sqlite_readback _
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1aed2eefdf0) at 0x000001AED3A87100>, <domain.workflow_center_lab.Workflo...pter object at 0x000001AED3A656D0>, <workflow_center_bridge.WorkflowCenterBridge(0x1aed3137790) at 0x000001AED3A87FC0>)
+
+    def test_real_v1_runner_completes_approved_steps_and_independent_sqlite_readback(manual_lab):
+        from domain.workflow_manual_run import ApprovedWorkflowRunner
+        from super_brain.storage import LocalStore
+        from super_brain.workflow import WorkflowService
+    
+        core, adapter, _bridge = manual_lab
+        steps = [
+            {"id": "device", "type": "device_status"},
+            {"id": "diagnostics", "type": "diagnostic_summary"},
+            {"id": "summary", "type": "execution_summary"},
+        ]
+        workflow_id = _save(adapter, steps=steps)
+        _enable(adapter, workflow_id)
+        before = _counts(adapter.store)
+        token = _new_run(adapter, workflow_id)
+        assert _counts(adapter.store) == before
+        assert adapter.confirm_execution(token)
+        run_id = adapter.current_run_id
+        assert run_id
+        runner_type = ApprovedWorkflowRunner
+        raw_run = adapter.store.connection.execute("SELECT * FROM workflow_runs WHERE run_id=?", (run_id,)).fetchone()
+        current = adapter._service.get_workflow(workflow_id)
+        snapshot = runner_type._decode(raw_run["definition_json"])
+        canonical = runner_type._approved_definition(snapshot, adapter.store)
+        rows = adapter.store.connection.execute(
+            "SELECT step_id,workflow_version,step_type,step_json FROM workflow_run_steps WHERE run_id=? ORDER BY step_order",
+            (run_id,),
+        ).fetchall()
+        actual_diagnostics = {
+            "source_kind": raw_run["source_kind"],
+            "workflow_version": raw_run["workflow_version"],
+            "snapshot": snapshot,
+            "canonical": canonical,
+            "current_version": current["version"] if current else None,
+            "current_enabled": current["enabled"] if current else None,
+            "current_authorized_version": current["authorized_version"] if current else None,
+            "current_definition": current["definition"] if current else None,
+            "steps": [dict(row) for row in rows],
+            "authorization_failure": adapter._service._run_authorization_failure_tx(raw_run),
+        }
+        assert (raw_run["source_kind"] == "manual" and canonical == current["definition"]
+                and current["authorized_version"] == current["version"]
+                and all(r["step_json"] == json.dumps(s, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+                        for r, s in zip(rows, canonical["steps"]))), actual_diagnostics
+        result = ApprovedWorkflowRunner(adapter.database_path).run_to_checkpoint(run_id)
+        queue = adapter.store.connection.execute(
+            "SELECT state,latest_decision,wait_reason FROM coordination_jobs WHERE source_kind='workflow' AND source_id=?",
+            (run_id,),
+        ).fetchone()
+        queued_rows = [dict(row) for row in adapter.store.connection.execute(
+            "SELECT source_kind,job_type,priority,state,latest_decision,wait_reason "
+            "FROM coordination_jobs WHERE state='queued' ORDER BY priority,queue_order"
+        ).fetchall()]
+>       assert result["state"] == "completed", (
+            f"runner={result}; queue={dict(queue) if queue else None}; "
+            f"settings={dict(adapter.store.connection.execute('SELECT * FROM coordination_settings').fetchone())}; "
+            f"queued={queued_rows}"
+        )
+E       AssertionError: runner={'run_id': 'caa79523-4bf3-4a27-b2e9-ec2de1c05d99', 'state': 'queued', 'current_step': None}; queue={'state': 'queued', 'latest_decision': 'lifecycle_sync', 'wait_reason': None}; settings={'singleton_id': 1, 'enabled': 1, 'max_active': 4, 'max_background': 1, 'queue_capacity': 512, 'updated_at_utc': '1970-01-01T00:00:00+00:00'}; queued=[{'source_kind': 'workflow', 'job_type': 'workflow.run', 'priority': 0, 'state': 'queued', 'latest_decision': 'lifecycle_sync', 'wait_reason': None}]
+E       assert 'queued' == 'completed'
+E         - completed
+E         + queued
+
+v2\app\tests\test_function_closure03.py:291: AssertionError
+________ test_run_preview_fails_closed_after_workflow_version_changes _________
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1aed2ef0550) at 0x000001AED3B41500>, <domain.workflow_center_lab.Workflo...pter object at 0x000001AED3A95AC0>, <workflow_center_bridge.WorkflowCenterBridge(0x1aed31358f0) at 0x000001AED3B40E80>)
+
+    def test_run_preview_fails_closed_after_workflow_version_changes(manual_lab):
+        from super_brain.workflow import WorkflowService
+    
+        _core, adapter, _bridge = manual_lab
+        workflow_id = _save(adapter)
+        _enable(adapter, workflow_id)
+        token = _new_run(adapter, workflow_id)
+        service = WorkflowService(adapter.store)
+>       service.update_workflow(workflow_id, 1, "已改版", "版本改变", {
+            "on_failure": "stop",
+            "steps": [
+                {"id": "new_a", "type": "device_status"},
+                {"id": "new_b", "type": "execution_summary"},
+            ],
+        })
+
+v2\app\tests\test_function_closure03.py:349: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <super_brain.workflow.WorkflowService object at 0x000001AED362E000>
+workflow_id = 'cf209e52-b5a9-4b5a-87e3-91ce110b3ce6', expected_version = 1
+name = '已改版', description = '版本改变'
+definition = {'on_failure': 'stop', 'steps': [{'id': 'new_a', 'type': 'device_status'}, {'id': 'new_b', 'type': 'execution_summary'}]}
+
+    def update_workflow(
+        self, workflow_id: str, expected_version: int, name: str, description: str,
+        definition: Mapping[str, Any],
+    ) -> int:
+        name = _text(name, "工作流名称", 100)
+        description = _text(description, "工作流说明", 500, empty=True)
+        now = _utc_iso()
+        with _immediate(self.store.connection):
+            self._require_skill_tx()
+            row = self.store.connection.execute(
+                "SELECT * FROM workflows WHERE workflow_id = ? AND deleted_at_utc IS NULL", (workflow_id,),
+            ).fetchone()
+            if row is None or int(row["version"]) != expected_version:
+                raise WorkflowAuthorizationError("工作流已删除或定义版本已变化")
+            normalized = validate_definition(definition, self.store)
+            version = expected_version + 1
+>           self.store.connection.execute(
+                """UPDATE workflows SET name = ?, description = ?, version = ?, enabled = 0,
+                       authorized_version = NULL, updated_at_utc = ?
+                   WHERE workflow_id = ? AND version = ?""",
+                (name, description, version, now, workflow_id, expected_version),
+            )
+E           sqlite3.IntegrityError: v2_workflow_edit_protected
+
+src\super_brain\workflow.py:252: IntegrityError
+_____ test_disabling_or_deleting_workflow_after_preview_blocks_manual_run _____
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1aed2eeef50) at 0x000001AED3C59B40>, <domain.workflow_center_lab.Workflo...pter object at 0x000001AED3A97D40>, <workflow_center_bridge.WorkflowCenterBridge(0x1aed2eef670) at 0x000001AED3C5B4C0>)
+
+    def test_disabling_or_deleting_workflow_after_preview_blocks_manual_run(manual_lab):
+        from super_brain.workflow import WorkflowService
+    
+        _core, adapter, _bridge = manual_lab
+        workflow_id = _save(adapter)
+        _enable(adapter, workflow_id)
+        token = _new_run(adapter, workflow_id)
+        service = WorkflowService(adapter.store)
+        service.set_workflow_enabled(workflow_id, False, 1, user_confirmed=True)
+        before = _counts(adapter.store)
+        assert not adapter.confirm_execution(token)
+        assert adapter.store.connection.execute("SELECT COUNT(*) FROM workflow_runs").fetchone()[0] == before["workflow_runs"]
+        assert adapter.current_run_id == ""
+    
+        enable = adapter.prepare_enable(workflow_id, 1)
+        assert enable and adapter.confirm_execution(enable)
+        token = adapter.prepare_manual_run(workflow_id, 1)
+>       service.delete_workflow(workflow_id, 1, user_confirmed=True)
+
+v2\app\tests\test_function_closure03.py:381: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <super_brain.workflow.WorkflowService object at 0x000001AED3A65610>
+workflow_id = '4e79f370-1751-4e1b-9467-27048b3771ce', expected_version = 1
+
+    def delete_workflow(self, workflow_id: str, expected_version: int, *, user_confirmed: bool) -> None:
+        if not user_confirmed:
+            raise WorkflowAuthorizationError("删除工作流配置需要用户确认")
+        now = _utc_iso()
+        with _immediate(self.store.connection):
+            row = self.store.connection.execute(
+                "SELECT version FROM workflows WHERE workflow_id = ? AND deleted_at_utc IS NULL", (workflow_id,),
+            ).fetchone()
+            if row is None or int(row["version"]) != expected_version:
+                raise WorkflowAuthorizationError("工作流版本已变化")
+>           self.store.connection.execute(
+                """UPDATE workflows SET enabled = 0, authorized_version = NULL, deleted_at_utc = ?,
+                       updated_at_utc = ? WHERE workflow_id = ?""",
+                (now, now, workflow_id),
+            )
+E           sqlite3.IntegrityError: v2_workflow_edit_protected
+
+src\super_brain\workflow.py:323: IntegrityError
+________ test_unapproved_snapshot_step_is_cancelled_before_v1_dispatch ________
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1aed2eeb450) at 0x000001AED3C5EA40>, <domain.workflow_center_lab.Workflo...pter object at 0x000001AED3A97CB0>, <workflow_center_bridge.WorkflowCenterBridge(0x1aed3138790) at 0x000001AED3C5EEC0>)
+
+    def test_unapproved_snapshot_step_is_cancelled_before_v1_dispatch(manual_lab):
+        from domain.workflow_manual_run import ApprovedWorkflowRunner
+        from super_brain.workflow import WorkflowService
+    
+        _core, adapter, _bridge = manual_lab
+        workflow_id = _save(adapter)
+        _enable(adapter, workflow_id)
+        token = _new_run(adapter, workflow_id)
+        assert adapter.confirm_execution(token)
+        run_id = adapter.current_run_id
+        adapter.store.connection.execute(
+            "UPDATE workflow_runs SET definition_json=? WHERE run_id=?",
+            (json.dumps({"on_failure": "stop", "steps": [
+                {"id": "one", "type": "workspace_launch", "workspace_id": "synthetic-missing"},
+                {"id": "two", "type": "execution_summary"},
+            ]}), run_id),
+        )
+        adapter.store.connection.commit()
+        result = ApprovedWorkflowRunner(adapter.database_path).run_to_checkpoint(run_id)
+>       assert result["state"] in {"cancelled", "failed"}
+E       AssertionError: assert 'queued' in {'cancelled', 'failed'}
+
+v2\app\tests\test_function_closure03.py:406: AssertionError
+_________ test_runner_detects_unapproved_step_inserted_between_steps __________
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1aed2eed970) at 0x000001AED3B2D700>, <domain.workflow_center_lab.Workflo...pter object at 0x000001AED3A67260>, <workflow_center_bridge.WorkflowCenterBridge(0x1aed3134cf0) at 0x000001AED3B2D440>)
+
+    def test_runner_detects_unapproved_step_inserted_between_steps(manual_lab):
+        from domain.workflow_manual_run import ApprovedWorkflowRunner
+        from super_brain.storage import LocalStore
+        from super_brain.workflow import WorkflowService
+    
+        _core, adapter, _bridge = manual_lab
+        workflow_id = _save(adapter, steps=[
+            {"id": "first", "type": "device_status"},
+            {"id": "second", "type": "diagnostic_summary"},
+        ])
+        _enable(adapter, workflow_id)
+        token = _new_run(adapter, workflow_id)
+        assert adapter.confirm_execution(token)
+        run_id = adapter.current_run_id
+    
+        class RacingRunner(ApprovedWorkflowRunner):
+            changed = False
+    
+            def _execute_readonly(self, tasks, step):
+                result = super()._execute_readonly(tasks, step)
+                if step["id"] == "first" and not self.changed:
+                    self.changed = True
+                    second = LocalStore(self.database_path)
+                    try:
+                        second.connection.execute(
+                            "UPDATE workflow_run_steps SET step_type='workspace_launch', "
+                            "step_json=? WHERE run_id=? AND step_id='second'",
+                            (json.dumps({"id": "second", "type": "workspace_launch",
+                                         "workspace_id": "synthetic-missing"}), run_id),
+                        )
+                        second.connection.commit()
+                    finally:
+                        second.close()
+                return result
+    
+        result = RacingRunner(adapter.database_path).run_to_checkpoint(run_id)
+        assert result["state"] != "completed"
+        service = WorkflowService(adapter.store)
+        run = service.run(run_id)
+        queue_state = dict(adapter.store.connection.execute(
+            "SELECT state,latest_decision,wait_reason FROM coordination_jobs WHERE source_kind='workflow' AND source_id=?",
+            (run_id,),
+        ).fetchone())
+>       assert run["steps"][0]["state"] == "completed", (
+            f"runner state={result.get('state')}; queue={queue_state}"
+        )
+E       AssertionError: runner state=queued; queue={'state': 'queued', 'latest_decision': 'lifecycle_sync', 'wait_reason': None}
+E       assert 'pending' == 'completed'
+E         - completed
+E         + pending
+
+v2\app\tests\test_function_closure03.py:458: AssertionError
+_ test_live_worker_lock_identity_remains_active_and_is_never_reported_as_completed _
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1aed2ef0150) at 0x000001AED3C00A40>, <domain.workflow_center_lab.Workflo...pter object at 0x000001AED3BA8980>, <workflow_center_bridge.WorkflowCenterBridge(0x1aed31388d0) at 0x000001AED3B85F00>)
+
+    def test_live_worker_lock_identity_remains_active_and_is_never_reported_as_completed(manual_lab):
+        from domain.workflow_manual_run import ApprovedWorkflowRunner
+        from super_brain.worker_lock import WorkerFileLock
+        from super_brain.workflow import WorkflowService
+    
+        _core, adapter, _bridge = manual_lab
+        workflow_id = _save(adapter)
+        _enable(adapter, workflow_id)
+        token = _new_run(adapter, workflow_id)
+        assert adapter.confirm_execution(token)
+        run_id = adapter.current_run_id
+        lock = WorkerFileLock(adapter.database_path)
+>       assert lock.acquire()
+
+v2\app\tests\test_function_closure03.py:477: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\super_brain\worker_lock.py:91: in acquire
+    handle = self.path.open("a+b")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/16084/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{24fada80-bfd8-4c25-af55-9f...deng-v2-workspace-core01-lp59olgj/.super-brain-workers-deb62eaa10678c1b6bfea06b/f263523d64e642ed9f847eb6496f403d.lock')
+mode = 'a+b', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+E       FileNotFoundError: [Errno 2] No such file or directory: '<WINDOWS_PATH>
+
+<WINDOWS_PATH> FileNotFoundError
+___ test_coordination_admission_wait_is_visible_and_does_not_finish_the_run ___
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1aed2eee670) at 0x000001AED3BE2C00>, <domain.workflow_center_lab.Workflo...pter object at 0x000001AED3BAA210>, <workflow_center_bridge.WorkflowCenterBridge(0x1aed2eeee90) at 0x000001AED3C00500>)
+
+    def test_coordination_admission_wait_is_visible_and_does_not_finish_the_run(manual_lab):
+        from domain.workflow_manual_run import ApprovedWorkflowRunner
+        from super_brain.workflow import WorkflowService
+    
+        _core, adapter, _bridge = manual_lab
+        first_id = _save(adapter, name="先排队的合成工作流")
+        second_id = _save(adapter, name="等待前项的合成工作流")
+        _enable(adapter, first_id)
+        assert adapter.select_workflow(second_id)
+        _enable(adapter, second_id)
+        # The isolated V1 API still requires explicit confirmation for each run.
+        # Create both before dispatch so the second has a real earlier queue entry.
+        first_run_id = adapter._service.start_run(
+            first_id, expected_version=1, user_confirmed=True, trigger="manual",
+        )
+        run_id = adapter._service.start_run(
+            second_id, expected_version=1, user_confirmed=True, trigger="manual",
+        )
+        adapter._current_run_id = run_id
+        result = ApprovedWorkflowRunner(adapter.database_path).run_to_checkpoint(run_id)
+        assert result["state"] == "queued"
+>       assert adapter.display_run_state(run_id) == "resource_blocked"
+E       AssertionError: assert 'waiting' == 'resource_blocked'
+E         - resource_blocked
+E         + waiting
+
+v2\app\tests\test_function_closure03.py:527: AssertionError
+_____ test_history_selection_is_read_only_and_returns_v1_step_event_facts _____
+
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1aed2eeb290) at 0x000001AED3C0A380>, <domain.workflow_center_lab.Workflo...pter object at 0x000001AED3B57500>, <workflow_center_bridge.WorkflowCenterBridge(0x1aed2eea6f0) at 0x000001AED3C09C80>)
+
+    def test_history_selection_is_read_only_and_returns_v1_step_event_facts(manual_lab):
+        from domain.workflow_manual_run import ApprovedWorkflowRunner
+        from super_brain.workflow import WorkflowService
+    
+        _core, adapter, _bridge = manual_lab
+        workflow_id = _save(adapter, steps=[
+            {"id": "device", "type": "device_status"},
+            {"id": "summary", "type": "execution_summary"},
+        ])
+        _enable(adapter, workflow_id)
+        token = _new_run(adapter, workflow_id)
+        assert adapter.confirm_execution(token)
+        run_id = adapter.current_run_id
+>       assert ApprovedWorkflowRunner(adapter.database_path).run_to_checkpoint(run_id)["state"] == "completed"
+E       AssertionError: assert 'queued' == 'completed'
+E         - completed
+E         + queued
+
+v2\app\tests\test_function_closure03.py:556: AssertionError
+____ test_qml_exposes_separate_authorize_run_and_read_only_history_actions ____
+
+qapp = <PySide6.QtGui.QGuiApplication(0x1aed2b54c60) at 0x000001AED33D6B40>
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1aed0893390) at 0x000001AED3C5B840>, <domain.workflow_center_lab.Workflo...pter object at 0x000001AED3B56390>, <workflow_center_bridge.WorkflowCenterBridge(0x1aed31383b0) at 0x000001AED3C58C80>)
+
+    def test_qml_exposes_separate_authorize_run_and_read_only_history_actions(qapp, manual_lab):
+        core, adapter, bridge = manual_lab
+        workflow_id = _save(adapter, steps=[
+            {"id": "device", "type": "device_status"},
+            {"id": "diagnostics", "type": "diagnostic_summary"},
+            {"id": "summary", "type": "execution_summary"},
+        ])
+        engine, window, _shell = _qml_window(qapp, core, bridge)
+        try:
+            assert len(bridge.items) == 1
+            assert _find(window, "authorizeWorkflow")
+            assert _find(window, "prepareManualWorkflowRun")
+            assert _find(window, "workflowRunHistory")
+            assert bridge.selectWorkflow(workflow_id)
+            QCoreApplication.processEvents()
+            authorize = _find(window, "authorizeWorkflow")
+            assert authorize.isEnabled()
+            before = _counts(adapter.store)
+            authorize.click()
+            QCoreApplication.processEvents()
+            assert _find(window, "workflowExecutionConfirmation").property("visible") is True
+            assert _counts(adapter.store) == before
+            _find(window, "confirmWorkflowExecution").click()
+            QCoreApplication.processEvents()
+            assert bool(adapter._service.get_workflow(workflow_id)["enabled"])
+    
+            before = _counts(adapter.store)
+            _find(window, "prepareManualWorkflowRun").click()
+            QCoreApplication.processEvents()
+>           assert _find(window, "workflowExecutionConfirmation").property("visible") is True
+E           assert False is True
+E            +  where False = <built-in method property of PySide6.QtCore.QObject object at 0x000001AED3C2C180>('visible')
+E            +    where <built-in method property of PySide6.QtCore.QObject object at 0x000001AED3C2C180> = <PySide6.QtCore.QObject(0x1aed3cd7390, name = "workflowExecutionConfirmation") at 0x000001AED3C2C180>.property
+E            +      where <PySide6.QtCore.QObject(0x1aed3cd7390, name = "workflowExecutionConfirmation") at 0x000001AED3C2C180> = _find(<PySide6.QtQuick.QQuickWindow(0x1aed3e701a0 active exposed, visibility=QWindow::Windowed, flags=QFlags<Qt::WindowType>(Window), geometry=2,2 900x650) at 0x000001AED4CE5CC0>, 'workflowExecutionConfirmation')
+
+v2\app\tests\test_function_closure03.py:631: AssertionError
+________ test_qml_run_confirmation_uses_one_v1_run_and_history_detail _________
+
+qapp = <PySide6.QtGui.QGuiApplication(0x1aed2b54c60) at 0x000001AED33D6B40>
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1aed458db00) at 0x000001AED5F38740>, <domain.workflow_center_lab.Workflo...pter object at 0x000001AED3B56D80>, <workflow_center_bridge.WorkflowCenterBridge(0x1aed436d980) at 0x000001AED5F39880>)
+
+    def test_qml_run_confirmation_uses_one_v1_run_and_history_detail(qapp, manual_lab):
+        from super_brain.workflow import WorkflowService
+    
+        core, adapter, bridge = manual_lab
+        workflow_id = _save(adapter, steps=[
+            {"id": "device", "type": "device_status"},
+            {"id": "diagnostics", "type": "diagnostic_summary"},
+            {"id": "summary", "type": "execution_summary"},
+        ])
+        engine, window, _shell = _qml_window(qapp, core, bridge)
+        try:
+            assert len(bridge.items) == 1
+            assert bridge.selectWorkflow(workflow_id)
+            QCoreApplication.processEvents()
+            QCoreApplication.processEvents()
+            _find(window, "authorizeWorkflow").click()
+            QCoreApplication.processEvents()
+            _find(window, "confirmWorkflowExecution").click()
+            QCoreApplication.processEvents()
+            assert adapter._service.get_workflow(workflow_id)["authorized_version"] == 1
+    
+            _find(window, "prepareManualWorkflowRun").click()
+            QCoreApplication.processEvents()
+            preview = _find(window, "workflowExecutionConfirmation")
+>           assert preview.property("visible") is True
+E           assert False is True
+E            +  where False = <built-in method property of PySide6.QtCore.QObject object at 0x000001AED5F3B280>('visible')
+E            +    where <built-in method property of PySide6.QtCore.QObject object at 0x000001AED5F3B280> = <PySide6.QtCore.QObject(0x1aed2cb45b0, name = "workflowExecutionConfirmation") at 0x000001AED5F3B280>.property
+
+v2\app\tests\test_function_closure03.py:669: AssertionError
+________ test_qml_cancel_button_is_available_while_v1_step_is_running _________
+
+qapp = <PySide6.QtGui.QGuiApplication(0x1aed2b54c60) at 0x000001AED33D6B40>
+manual_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x1aed6fa6650) at 0x000001AED4E87C00>, <domain.workflow_center_lab.Workflo...pter object at 0x000001AED3B57110>, <workflow_center_bridge.WorkflowCenterBridge(0x1aed6fa6eb0) at 0x000001AED4E84200>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001AED3B56B40>
+
+    def test_qml_cancel_button_is_available_while_v1_step_is_running(qapp, manual_lab, monkeypatch):
+        from threading import Event
+        from time import monotonic
+    
+        from domain.workflow_manual_run import ApprovedWorkflowRunner
+        from super_brain.workflow import WorkflowService
+    
+        core, adapter, bridge = manual_lab
+        workflow_id = _save(adapter, steps=[
+            {"id": "device", "type": "device_status"},
+            {"id": "diagnostics", "type": "diagnostic_summary"},
+        ])
+        entered = Event()
+        release = Event()
+        original_execute = ApprovedWorkflowRunner._execute_readonly
+    
+        def hold_running_step(self, tasks, step):
+            if step.get("id") == "diagnostics":
+                entered.set()
+                if not release.wait(5):
+                    raise TimeoutError("test gate release timed out")
+            return original_execute(self, tasks, step)
+    
+        monkeypatch.setattr(ApprovedWorkflowRunner, "_execute_readonly", hold_running_step)
+        engine, window, _shell = _qml_window(qapp, core, bridge)
+        try:
+            assert bridge.selectWorkflow(workflow_id)
+            QCoreApplication.processEvents()
+            _find(window, "authorizeWorkflow").click()
+            QCoreApplication.processEvents()
+            _find(window, "confirmWorkflowExecution").click()
+            QCoreApplication.processEvents()
+            assert adapter._service.get_workflow(workflow_id)["authorized_version"] == 1
+    
+            _find(window, "prepareManualWorkflowRun").click()
+            QCoreApplication.processEvents()
+            _find(window, "confirmWorkflowExecution").click()
+            deadline = monotonic() + 4
+            while not entered.is_set() and monotonic() < deadline:
+                QTest.qWait(10)
+>           assert entered.is_set(), "V1 runner did not reach the held, already-running step"
+E           AssertionError: V1 runner did not reach the held, already-running step
+E           assert False
+E            +  where False = <bound method Event.is_set of <threading.Event at 0x1aed4f08860: unset>>()
+E            +    where <bound method Event.is_set of <threading.Event at 0x1aed4f08860: unset>> = <threading.Event at 0x1aed4f08860: unset>.is_set
+
+v2\app\tests\test_function_closure03.py:725: AssertionError
+============================== warnings summary ===============================
+v2/app/tests/test_function_closure03.py::test_post_start_readback_failure_is_unknown_until_manual_read_only_review
+  <PYTHON_ENV>\Lib\site-packages\_pytest\unraisableexception.py:78: PytestUnraisableExceptionWarning: Exception ignored in: <finalize object at 0x1aed3a0dd00; dead>
+  
+  Traceback (most recent call last):
+    File "<WINDOWS_PATH> line 633, in _rmtree_unsafe
+      os.unlink(fullname)
+  PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "<WINDOWS_PATH> line 590, in __call__
+      return info.func(*info.args, **(info.kwargs or {}))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<WINDOWS_PATH> line 935, in _cleanup
+      cls._rmtree(name, ignore_errors=ignore_errors)
+    File "<WINDOWS_PATH> line 930, in _rmtree
+      _shutil.rmtree(name, onexc=onexc)
+    File "<WINDOWS_PATH> line 781, in rmtree
+      return _rmtree_unsafe(path, onexc)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<WINDOWS_PATH> line 635, in _rmtree_unsafe
+      onexc(os.unlink, fullname, err)
+    File "<WINDOWS_PATH> line 905, in onexc
+      _os.unlink(path)
+  PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: '<WINDOWS_PATH>
+  
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+ERROR v2/app/tests/test_function_closure03.py::test_coordination_admission_wait_is_visible_and_does_not_finish_the_run
+FAILED v2/app/tests/test_function_closure03.py::test_real_v1_runner_completes_approved_steps_and_independent_sqlite_readback
+FAILED v2/app/tests/test_function_closure03.py::test_run_preview_fails_closed_after_workflow_version_changes
+FAILED v2/app/tests/test_function_closure03.py::test_disabling_or_deleting_workflow_after_preview_blocks_manual_run
+FAILED v2/app/tests/test_function_closure03.py::test_unapproved_snapshot_step_is_cancelled_before_v1_dispatch
+FAILED v2/app/tests/test_function_closure03.py::test_runner_detects_unapproved_step_inserted_between_steps
+FAILED v2/app/tests/test_function_closure03.py::test_live_worker_lock_identity_remains_active_and_is_never_reported_as_completed
+FAILED v2/app/tests/test_function_closure03.py::test_coordination_admission_wait_is_visible_and_does_not_finish_the_run
+FAILED v2/app/tests/test_function_closure03.py::test_history_selection_is_read_only_and_returns_v1_step_event_facts
+FAILED v2/app/tests/test_function_closure03.py::test_qml_exposes_separate_authorize_run_and_read_only_history_actions
+FAILED v2/app/tests/test_function_closure03.py::test_qml_run_confirmation_uses_one_v1_run_and_history_detail
+FAILED v2/app/tests/test_function_closure03.py::test_qml_cancel_button_is_available_while_v1_step_is_running
+11 failed, 9 passed, 1 warning, 1 error in 11.78s
