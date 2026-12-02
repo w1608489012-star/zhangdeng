@@ -7,6 +7,7 @@ import json
 import secrets
 import sqlite3
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -104,15 +105,42 @@ class WorkflowCenterLabAdapter:
         self.refresh()
 
     def _install_atomic_configuration_edit_guard(self) -> None:
-        """Reject stale configuration writes in V1's own SQLite transaction."""
+        """Fence only V2 edits at the final V1 transaction commit point.
+
+        The TEMP trigger is connection-local. A connection-scoped flag lets
+        ordinary V1 lifecycle calls keep their existing update/delete contract,
+        while a V2 edit still gets an atomic stale-authorization fence inside
+        the V1 service's BEGIN IMMEDIATE transaction.
+        """
+        state = getattr(self.store, "_v2_workflow_edit_guard_state", None)
+        if state is None:
+            state = {"active": False}
+            setattr(self.store, "_v2_workflow_edit_guard_state", state)
+            self.store.connection.create_function(
+                "v2_workflow_edit_guard_active", 0,
+                lambda: int(bool(state["active"])),
+            )
+        self._workflow_edit_guard_state = state
         self.store.connection.execute(
             """CREATE TEMP TRIGGER IF NOT EXISTS v2_workflow_edit_state_guard
                BEFORE UPDATE OF name, description, version, deleted_at_utc ON workflows
-               WHEN COALESCE(OLD.enabled, 0) <> 0 OR OLD.authorized_version IS NOT NULL
+               WHEN v2_workflow_edit_guard_active() <> 0
+                    AND (COALESCE(OLD.enabled, 0) <> 0 OR OLD.authorized_version IS NOT NULL)
                BEGIN
                    SELECT RAISE(ABORT, 'v2_workflow_edit_protected');
                END"""
         )
+
+    @contextmanager
+    def _v2_configuration_edit_scope(self):
+        """Activate the TEMP fence only around a V2-owned V1 service write."""
+        if self._workflow_edit_guard_state["active"]:
+            raise WorkflowCenterError("工作流配置写入保护已处于活动状态。")
+        self._workflow_edit_guard_state["active"] = True
+        try:
+            yield
+        finally:
+            self._workflow_edit_guard_state["active"] = False
 
     def _block_selected_edit(self, workflow_id: str, message: str) -> None:
         # Preserve the draft, but detach it from the row whose state changed.
@@ -1163,15 +1191,23 @@ class WorkflowCenterLabAdapter:
                     pending["name"], pending["description"], pending["definition"])
                 self._unresolved["result_id"] = workflow_id
             elif pending["operation"] == "update":
-                version = self._service.update_workflow(
-                    pending["id"], pending["version"], pending["name"],
-                    pending["description"], pending["definition"])
+                with self._v2_configuration_edit_scope():
+                    version = self._service.update_workflow(
+                        pending["id"], pending["version"], pending["name"],
+                        pending["description"], pending["definition"])
                 self._unresolved["result_version"] = version
             else:
-                self._service.delete_workflow(
-                    pending["id"], pending["version"], user_confirmed=True)
+                with self._v2_configuration_edit_scope():
+                    self._service.delete_workflow(
+                        pending["id"], pending["version"], user_confirmed=True)
         except Exception as exc:
             from super_brain.workflow import WorkflowAuthorizationError, WorkflowValidationError
+            if isinstance(exc, WorkflowCenterError):
+                # The scope itself refuses nested writes before invoking V1;
+                # this is a definite no-write outcome, not an UNKNOWN commit.
+                self._unresolved = None
+                self._status = str(exc)
+                return False
             if (isinstance(exc, sqlite3.IntegrityError)
                     and str(exc) == "v2_workflow_edit_protected"):
                 self._unresolved = None
