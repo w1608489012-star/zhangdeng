@@ -232,10 +232,10 @@ class TestGuiClosure01:
         expected = {
             "pages/AllFeaturesPage.qml": "81143896257659955e974bc0da9daa3e03f9e13f8b1db459f8d592eacc6b5550",
             "pages/FeatureCatalog.js": "d835a78c324f48e4bb73f55f564bd23f2c5c120a6c1a3b5ba47ff2dc6d3332c0",
-            "pages/HomePage.qml": "9342d0d1bc4aa0e7c6e4f680d52f503851067bb0e0ff249b3e9de673cc1e897a",
+            "pages/HomePage.qml": "c3d6b5aea24087af5124f947c2af6b5ea71ec1cd079a645ea882d5281afa49ba",
             # Pin the integrated shell with the Batch01 close guards; its
             # navigation and shortcut contracts are asserted below.
-            "App.qml": "093bac88565e290cf76917c6d9975be9d0d1352777bb06a2e00249376b7a791a",
+            "App.qml": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
             "components/Sidebar.qml": "1347b5f3636775ed02d26c4262c2c70d410f7bc2a204492600f20aa140f2cd92",
         }
         for relative, digest in expected.items():
@@ -408,7 +408,7 @@ class TestGuiClosure01:
         home_qml = (QML_ROOT / "pages" / "HomePage.qml").read_text(encoding="utf-8")
         assert "function workspaceSummary()" in home_qml
         assert "function taskSummary()" in home_qml
-        assert "workspaceCore.stale" in home_qml
+        assert "workspaceCoreState.stale" in home_qml
         assert "workspaceHistory.enabled" in home_qml
         assert 'planPreview.lifecycle === "unknown"' in home_qml
         assert "当前计划状态未知，需核查" in home_qml
@@ -474,6 +474,12 @@ class TestGuiClosure01:
                                  workspaces=[{"workspace_id": "WS-001"}], selectedEnabled=True, dirty=True)
             QCoreApplication.processEvents()
             assert "合成空间 · 编号 WS-001 · 已保存版本 v3 · 草稿未保存" == page.property("workspaceSummaryText")
+            workspace.set_values(stale=True, status="工作空间版本已变化")
+            QCoreApplication.processEvents()
+            assert "版本冲突；草稿已保留" in page.property("workspaceSummaryText")
+            workspace.set_values(stale=False, status="")
+            QCoreApplication.processEvents()
+            assert "草稿未保存" in page.property("workspaceSummaryText")
             assert "尚未接入任务历史" in page.property("taskSummaryText")
             history.set_enabled(True)
             history.set_values(workspaceId="WS-001", runs=[{"consistency": "unknown",

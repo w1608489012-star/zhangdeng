@@ -795,7 +795,13 @@ def test_skill_route_is_registered_and_not_a_workflow_route():
     shell = ShellBridge(session_mode="isolated_skilllab")
     assert shell.navigate("personal-skills")
     assert shell.currentPage == "personal-skills"
+    workflow_shell = ShellBridge(session_mode="isolated_workflowlab")
+    assert workflow_shell.navigate("workflow-center")
+    assert workflow_shell.currentPage == "workflow-center"
     source = (APP_ROOT / "qml" / "App.qml").read_text(encoding="utf-8")
-    assert 'if (shell.currentPage === "personal-skills") return skillComponent' in source
-    assert 'if (shell.currentPage === "workflow-center") return workflowCenterComponent' in source
+    assert 'if (window.shellUiCurrentPage === "personal-skills") return skillComponent' in source
+    assert 'if (window.shellUiCurrentPage === "workflow-center") return workflowCenterComponent' in source
+    assert 'Component { id: skillComponent; PersonalSkillsPage {} }' in source
+    assert 'Component { id: workflowCenterComponent; WorkflowCenterPage {' in source
+    assert 'if (window.shellUiCurrentPage === "personal-skills") return workflowCenterComponent' not in source
 
