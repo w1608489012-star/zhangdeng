@@ -6,8 +6,8 @@ import copy
 import json
 import secrets
 import sqlite3
+import threading
 import time
-from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -63,7 +63,6 @@ class WorkflowCenterLabAdapter:
         # deliberate disable into an implicit execution grant here.
 
         self._service = WorkflowService(self.store, self.tasks)
-        self._install_atomic_configuration_edit_guard()
         self._clock = clock
         self._items: list[dict[str, Any]] = []
         self._search_query = ""
@@ -71,6 +70,7 @@ class WorkflowCenterLabAdapter:
         self._selected_id = ""
         self._selected_version = 0
         self._selected: dict[str, Any] | None = None
+        self._selected_edit_facts: dict[str, Any] | None = None
         self._blocked_edit_identity = ""
         self._draft_name = ""
         self._draft_description = ""
@@ -78,6 +78,11 @@ class WorkflowCenterLabAdapter:
         self._draft_baseline: tuple[Any, ...] | None = None
         self._pending: dict[str, Any] | None = None
         self._unresolved: dict[str, Any] | None = None
+        self._configuration_write_lock = threading.Lock()
+        self._owner_thread_id = threading.get_ident()
+        self._configuration_write_owner: int | None = None
+        self._retained_configuration_store = None
+        self._configuration_close_error = ""
         self._manual_run_enabled = bool(manual_run_enabled)
         self._cross_module_enabled = bool(cross_module_enabled and manual_run_enabled)
         if type(persistent_configuration_enabled) is not bool:
@@ -104,50 +109,10 @@ class WorkflowCenterLabAdapter:
         self._closed = False
         self.refresh()
 
-    def _install_atomic_configuration_edit_guard(self) -> None:
-        """Fence only V2 edits at the final V1 transaction commit point.
-
-        The TEMP trigger is connection-local. A connection-scoped flag lets
-        ordinary V1 lifecycle calls keep their existing update/delete contract,
-        while a V2 edit still gets an atomic stale-authorization fence inside
-        the V1 service's BEGIN IMMEDIATE transaction.
-        """
-        state = getattr(self.store, "_v2_workflow_edit_guard_state", None)
-        if state is None:
-            state = {"active": False}
-            setattr(self.store, "_v2_workflow_edit_guard_state", state)
-            self.store.connection.create_function(
-                "v2_workflow_edit_guard_active", 0,
-                lambda: int(bool(state["active"])),
-            )
-        self._workflow_edit_guard_state = state
-        self.store.connection.execute(
-            """CREATE TEMP TRIGGER IF NOT EXISTS v2_workflow_edit_state_guard
-               BEFORE UPDATE OF name, description, version, deleted_at_utc ON workflows
-               WHEN v2_workflow_edit_guard_active() <> 0
-                    AND (COALESCE(OLD.enabled, 0) <> 0 OR OLD.authorized_version IS NOT NULL)
-               BEGIN
-                   SELECT RAISE(ABORT, 'v2_workflow_edit_protected');
-               END"""
-        )
-
-    @contextmanager
-    def _v2_configuration_edit_scope(self):
-        """Activate the TEMP fence only around a V2-owned V1 service write."""
-        if self._workflow_edit_guard_state["active"]:
-            raise WorkflowCenterError("工作流配置写入保护已处于活动状态。")
-        self._workflow_edit_guard_state["active"] = True
-        try:
-            yield
-        finally:
-            self._workflow_edit_guard_state["active"] = False
-
     def _block_selected_edit(self, workflow_id: str, message: str) -> None:
-        # Preserve the draft, but detach it from the row whose state changed.
+        # Keep object selection separate from edit eligibility. The detail,
+        # stop, run-preview, and history actions remain available.
         self._blocked_edit_identity = str(workflow_id)
-        self._selected = None
-        self._selected_id = ""
-        self._selected_version = 0
         self._status = str(message)
 
     @classmethod
@@ -583,6 +548,33 @@ class WorkflowCenterLabAdapter:
         return self._public_item(self._selected)
 
     @property
+    def has_edit_conflict(self) -> bool:
+        return bool(self._blocked_edit_identity)
+
+    @property
+    def can_edit_selected(self) -> bool:
+        row = self._selected
+        return bool(
+            not self._closed and row is not None and self._selected_id
+            and not self._blocked_edit_identity
+            and row.get("deleted_at_utc") is None
+            and not bool(row.get("enabled"))
+            and row.get("authorized_version") is None
+        )
+
+    @property
+    def can_edit_draft(self) -> bool:
+        if self._closed or self.unresolved or self._pending is not None or self._blocked_edit_identity:
+            return False
+        return not self._selected_id or self.can_edit_selected
+
+    def _require_editable_draft(self) -> bool:
+        if self.can_edit_draft:
+            return True
+        self._status = "当前工作流仅可查看或执行已获准操作；配置草稿编辑保持禁用。"
+        return False
+
+    @property
     def preview(self) -> dict[str, Any] | None:
         if self._pending is None:
             return None
@@ -691,24 +683,42 @@ class WorkflowCenterLabAdapter:
             return False
         self._list_error = False
         self._items = rows
-        selection_blocked = False
+        selection_blocked = bool(self._blocked_edit_identity)
         if self._selected_id:
-            current = next((row for row in rows if str(row["workflow_id"]) == self._selected_id), None)
-            if current is None:
-                self._block_selected_edit(
-                    self._selected_id,
-                    "所选工作流已删除或不可见；草稿仍保留，请明确取消后再继续。",
-                )
+            selected_id = self._selected_id
+            try:
+                facts = self._read_workflow_configuration_facts(selected_id)
+            except Exception:
+                self._status = "所选工作流状态读取失败；选择与草稿均保留，不能继续编辑或运行。"
+                self._blocked_edit_identity = selected_id
+                return False
+            if facts is None or facts["row"].get("deleted_at_utc") is not None:
+                self._selected = None
+                self._selected_edit_facts = None
+                self._blocked_edit_identity = selected_id
+                self._status = "所选工作流已删除或不可见；对象定位与草稿保留，请明确取消后再继续。"
                 selection_blocked = True
-            elif bool(current.get("enabled")) or current.get("authorized_version") is not None:
-                self._block_selected_edit(
-                    str(current["workflow_id"]),
-                    "工作流已启用或已授权；编辑选择已解除，未保存草稿仍保留。请明确取消草稿后再选择其他配置。",
+            else:
+                current = facts["row"]
+                baseline_changed = (
+                    self._selected_edit_facts is None
+                    or facts["signature"] != self._selected_edit_facts["signature"]
+                    or facts["watermark"] != self._selected_edit_facts["watermark"]
+                    or facts["version_count"] != self._selected_edit_facts["version_count"]
+                    or facts["raw_definition_json"] != self._selected_edit_facts["raw_definition_json"]
                 )
-                selection_blocked = True
-            elif not self.dirty:
-                self._load_selected(current)
-        if self._unresolved is None and not selection_blocked:
+                self._selected = copy.deepcopy(current)
+                self._selected_version = int(current["version"])
+                if baseline_changed:
+                    self._blocked_edit_identity = selected_id
+                    self._status = (
+                        "所选工作流版本、授权状态或生命周期事件已变化；对象仍保持选中，"
+                        "草稿未覆盖。请明确取消草稿后重新核验。"
+                    )
+                    selection_blocked = True
+                elif bool(current.get("enabled")) or current.get("authorized_version") is not None:
+                    self._status = "工作流已启用或已授权；当前仅提供只读详情及获准的停用、运行历史入口。"
+        if self._unresolved is None and not selection_blocked and not self._blocked_edit_identity:
             self._status = f"已读取 {len(rows)} 条隔离工作流配置；全部保持停用。"
         return True
 
@@ -730,11 +740,19 @@ class WorkflowCenterLabAdapter:
         if row is None:
             self._status = "工作流已不存在或已删除，请刷新列表。"
             return False
-        if bool(row.get("enabled")) or row.get("authorized_version") is not None:
-            self._status = "所选配置意外处于启用或授权状态；为保护隔离边界，已阻止编辑。"
+        try:
+            facts = self._read_workflow_configuration_facts(str(workflow_id))
+        except Exception:
+            self._status = "工作流详情及生命周期水位无法核验；没有改变当前选择。"
             return False
-        self._load_selected(row)
-        self._status = "已载入已保存的停用配置，可继续编辑并另存为新版本。"
+        if facts is None or facts["row"].get("deleted_at_utc") is not None:
+            self._status = "工作流已不存在或已删除；没有改变当前选择。"
+            return False
+        self._load_selected(facts["row"], facts=facts)
+        if bool(facts["row"].get("enabled")) or facts["row"].get("authorized_version") is not None:
+            self._status = "已选中启用或已授权工作流；详情可读，编辑保持禁用。"
+        else:
+            self._status = "已载入已保存的停用配置，可继续编辑并另存为新版本。"
         return True
 
     def begin_copy_selected(self) -> bool:
@@ -773,18 +791,27 @@ class WorkflowCenterLabAdapter:
         self._selected = None
         self._selected_id = ""
         self._selected_version = 0
+        self._selected_edit_facts = None
         self._draft_baseline = None
         self._status = "副本草稿已建立；源配置未更改，确认保存预览前不会写入新配置。"
         return True
 
-    def _load_selected(self, row: dict[str, Any]) -> None:
+    def _load_selected(self, row: dict[str, Any], *, facts: dict[str, Any] | None = None) -> None:
+        facts = facts or self._read_workflow_configuration_facts(str(row["workflow_id"]))
+        if facts is None or facts["signature"] != self._row_signature(row):
+            raise WorkflowCenterError("所选工作流状态在读取过程中发生变化；请重新选择。")
         self._blocked_edit_identity = ""
-        self._selected = copy.deepcopy(row)
-        self._selected_id = str(row["workflow_id"])
-        self._selected_version = int(row["version"])
-        definition = row.get("definition") or {}
-        self._draft_name = str(row.get("name", ""))
-        self._draft_description = str(row.get("description", ""))
+        self._selected = copy.deepcopy(facts["row"])
+        self._selected_id = str(facts["row"]["workflow_id"])
+        self._selected_version = int(facts["row"]["version"])
+        self._selected_edit_facts = {
+            "signature": facts["signature"], "watermark": facts["watermark"],
+            "version_count": facts["version_count"],
+            "raw_definition_json": facts["raw_definition_json"],
+        }
+        definition = facts["row"].get("definition") or {}
+        self._draft_name = str(facts["row"].get("name", ""))
+        self._draft_description = str(facts["row"].get("description", ""))
         self._draft_steps = copy.deepcopy(definition.get("steps", []))
         self._draft_baseline = self._draft_tuple()
 
@@ -796,6 +823,7 @@ class WorkflowCenterLabAdapter:
         self._selected = None
         self._selected_id = ""
         self._selected_version = 0
+        self._selected_edit_facts = None
         self._blocked_edit_identity = ""
         self._draft_name = ""
         self._draft_description = ""
@@ -808,12 +836,18 @@ class WorkflowCenterLabAdapter:
         return True
 
     def set_draft_name(self, value: str) -> None:
+        if not self._require_editable_draft():
+            return
         self._draft_name = str(value)
 
     def set_draft_description(self, value: str) -> None:
+        if not self._require_editable_draft():
+            return
         self._draft_description = str(value)
 
     def add_draft_step(self, step_type: str) -> bool:
+        if not self._require_editable_draft():
+            return False
         if step_type not in self.allowed_step_types or len(self._draft_steps) >= self.MAX_STEPS:
             self._status = "步骤类型不受支持或已达到最多 8 步。"
             return False
@@ -829,6 +863,8 @@ class WorkflowCenterLabAdapter:
         return True
 
     def set_draft_step_field(self, index: int, field: str, value: str) -> bool:
+        if not self._require_editable_draft():
+            return False
         if not 0 <= int(index) < len(self._draft_steps):
             return False
         step = self._draft_steps[int(index)]
@@ -848,7 +884,8 @@ class WorkflowCenterLabAdapter:
         draft_only = self.persistent_configuration_enabled and not self.cross_module_enabled
         if (not (self.cross_module_enabled and self._launcher_factory or draft_only)
                 or self._closed or self.unresolved or self._pending is not None
-                or self._execution_pending is not None or self._list_error):
+                or self._execution_pending is not None or self._list_error
+                or not self._require_editable_draft()):
             self._status = "工作空间步骤草稿未获配置许可，或当前状态未通过安全核验。"
             return False
         text = str(prompt).strip()
@@ -909,6 +946,8 @@ class WorkflowCenterLabAdapter:
         return True
 
     def remove_draft_step(self, index: int) -> bool:
+        if not self._require_editable_draft():
+            return False
         if not 0 <= index < len(self._draft_steps) or len(self._draft_steps) <= self.MIN_STEPS:
             self._status = "工作流至少需要 2 个步骤。"
             return False
@@ -916,6 +955,8 @@ class WorkflowCenterLabAdapter:
         return True
 
     def move_draft_step(self, index: int, delta: int) -> bool:
+        if not self._require_editable_draft():
+            return False
         target = index + delta
         if not 0 <= index < len(self._draft_steps) or not 0 <= target < len(self._draft_steps):
             return False
@@ -923,6 +964,8 @@ class WorkflowCenterLabAdapter:
         return True
 
     def set_draft_steps(self, steps: list[dict[str, Any]]) -> bool:
+        if not self._require_editable_draft():
+            return False
         if not isinstance(steps, list) or len(steps) > self.MAX_STEPS:
             return False
         self._draft_steps = copy.deepcopy(steps)
@@ -970,6 +1013,7 @@ class WorkflowCenterLabAdapter:
         self._selected = None
         self._selected_id = ""
         self._selected_version = 0
+        self._selected_edit_facts = None
         self._draft_name = str(name)
         self._draft_description = str(description)
         self._draft_steps = steps
@@ -981,33 +1025,27 @@ class WorkflowCenterLabAdapter:
         if self.unresolved or self._pending is not None:
             self._status = "存在待确认或未决操作，不能取消草稿。"
             return False
-        if self._blocked_edit_identity:
+        if not self._selected_id:
             self._clear_draft()
-            self._status = "草稿已按明确取消放弃；工作流状态已变化，没有重新载入已启用或已授权配置。"
+            self._status = "新建草稿已按明确取消放弃；没有写入工作流配置。"
             return True
-        if self._selected is None:
-            self._clear_draft()
         else:
             try:
-                current = self._service.get_workflow(self._selected_id)
+                facts = self._read_workflow_configuration_facts(self._selected_id)
             except Exception:
                 self._status = "取消草稿时无法重新读取已保存版本；草稿仍保留，请稍后重试。"
                 return False
-            if current is None:
+            if facts is None or facts["row"].get("deleted_at_utc") is not None:
                 self._clear_draft()
                 self._status = "所选工作流已删除；草稿已清除并回到列表。"
                 return True
-            if (int(current.get("version", 0)) != self._selected_version
-                    or bool(current.get("enabled"))
-                    or current.get("authorized_version") is not None):
-                self._clear_draft()
-                self._status = "草稿已按明确取消放弃；对象版本或授权状态已变化，没有重新载入该工作流。"
-                return True
-            self._load_selected(current)
-        self._status = "草稿已取消；未写入工作流配置、版本或运行记录。"
+            self._load_selected(facts["row"], facts=facts)
+        self._status = "草稿已按明确取消放弃；最新工作流详情已重新核验，没有写入配置或运行记录。"
         return True
 
     def validate_draft(self) -> bool:
+        if not self._require_editable_draft():
+            return False
         try:
             self._validate_draft()
         except Exception as exc:
@@ -1076,33 +1114,392 @@ class WorkflowCenterLabAdapter:
                 row.get("authorized_version"), row.get("deleted_at_utc"),
                 repr(definition))
 
+    @classmethod
+    def _workflow_configuration_facts(cls, connection, workflow_id: str) -> dict[str, Any] | None:
+        """Read one workflow row and its append-only event watermark atomically.
+
+        V1 configuration events are inserted in the same transaction as the
+        corresponding workflow/version transition. The application service
+        exposes no update/delete path for these events, so (count, max event_id)
+        is a per-workflow lifecycle watermark and ignores unrelated workflows.
+        """
+        from super_brain.workflow import _workflow_dict
+
+        row = connection.execute(
+            """SELECT w.*, v.definition_json,
+                      COALESCE((SELECT COUNT(*) FROM workflow_config_events e
+                                WHERE e.workflow_id=w.workflow_id), 0) AS lifecycle_event_count,
+                      COALESCE((SELECT MAX(e.event_id) FROM workflow_config_events e
+                                WHERE e.workflow_id=w.workflow_id), 0) AS lifecycle_event_id,
+                      COALESCE((SELECT COUNT(*) FROM workflow_versions h
+                                WHERE h.workflow_id=w.workflow_id), 0) AS lifecycle_version_count
+                 FROM workflows w
+                 LEFT JOIN workflow_versions v
+                   ON v.workflow_id=w.workflow_id AND v.version=w.version
+                WHERE w.workflow_id=?""",
+            (str(workflow_id),),
+        ).fetchone()
+        if row is None:
+            return None
+        item = _workflow_dict(row)
+        if item.get("definition_error") is not None:
+            raise WorkflowCenterError("工作流定义历史无法核验；拒绝编辑。")
+        watermark = (int(row["lifecycle_event_count"]), int(row["lifecycle_event_id"]))
+        return {"row": item, "signature": cls._row_signature(item), "watermark": watermark,
+                "version_count": int(row["lifecycle_version_count"]),
+                "raw_definition_json": str(row["definition_json"])}
+
+    def _read_workflow_configuration_facts(self, workflow_id: str) -> dict[str, Any] | None:
+        return self._workflow_configuration_facts(self.store.connection, workflow_id)
+
+    def _creation_snapshot(self) -> tuple[str, ...]:
+        rows = self._service.list_workflows(include_deleted=True, limit=101)
+        if len(rows) > 100:
+            raise WorkflowCenterError("工作流配置超过安全核验上限。")
+        return tuple(sorted(str(row["workflow_id"]) for row in rows))
+
+    def _selected_configuration_before_write(self) -> dict[str, Any]:
+        workflow_id = self._selected_id
+        baseline = self._selected_edit_facts
+        if not workflow_id or baseline is None:
+            raise WorkflowCenterError("当前没有可编辑的已核验工作流选择。")
+        facts = self._read_workflow_configuration_facts(workflow_id)
+        if facts is None or facts["row"].get("deleted_at_utc") is not None:
+            self._selected = None
+            self._block_selected_edit(
+                workflow_id, "工作流已删除或不可见；对象身份与草稿保留，拒绝写入。",
+            )
+            raise WorkflowCenterError(self._status)
+        self._selected = copy.deepcopy(facts["row"])
+        self._selected_version = int(facts["row"]["version"])
+        if (facts["signature"] != baseline["signature"]
+                or facts["watermark"] != baseline["watermark"]
+                or facts["version_count"] != baseline["version_count"]
+                or facts["raw_definition_json"] != baseline["raw_definition_json"]):
+            self._block_selected_edit(
+                workflow_id,
+                "工作流版本、授权状态或生命周期事件水位已变化；拒绝写入，草稿仍保留。",
+            )
+            raise WorkflowCenterError(self._status)
+        if bool(facts["row"].get("enabled")) or facts["row"].get("authorized_version") is not None:
+            self._block_selected_edit(
+                workflow_id, "工作流已启用或已授权；拒绝配置写入，草稿仍保留。",
+            )
+            raise WorkflowCenterError(self._status)
+        return facts
+
+    @staticmethod
+    def _install_configuration_write_guard(store, pending: dict[str, Any]) -> None:
+        """Install SQL-only, connection-local guards for one V2 config write."""
+        connection = store.connection
+        if connection.in_transaction:
+            raise WorkflowCenterError("专用配置连接存在活动事务；没有调用 V1 写服务。")
+        connection.isolation_level = None
+        required = {
+            "workflows": {"workflow_id", "name", "description", "version", "enabled",
+                          "authorized_version", "deleted_at_utc"},
+            "workflow_versions": {"workflow_id", "version", "definition_json"},
+            "workflow_config_events": {"event_id", "workflow_id", "workflow_version",
+                                        "event_name", "details_json"},
+        }
+        for table, expected in required.items():
+            columns = {str(row["name"]) for row in connection.execute(f"PRAGMA table_info({table})")}
+            if not expected.issubset(columns):
+                raise WorkflowCenterError("V1 工作流表结构不符合已核验写入合同；没有调用 V1 写服务。")
+
+        operation = str(pending["operation"])
+        workflow_id = str(pending["id"])
+        expected_version = int(pending["version"])
+        details = (
+            {"previous_version": expected_version, "step_count": len(pending["definition"]["steps"])}
+            if operation == "update" else {"history_retained": True}
+        )
+        expected_event_name = (
+            "definition_updated_approval_invalidated" if operation == "update" else "deleted_soft"
+        )
+        definition_json = json.dumps(
+            pending.get("definition", {}), ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+        )
+        details_json = json.dumps(details, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        nonce = secrets.token_urlsafe(24)
+        connection.execute(
+            """CREATE TEMP TABLE v2_workflow_edit_guard (
+                   workflow_id TEXT PRIMARY KEY,
+                   operation_nonce TEXT NOT NULL,
+                   expected_version INTEGER NOT NULL,
+                   event_count INTEGER NOT NULL,
+                   event_id INTEGER NOT NULL,
+                   expected_version_count INTEGER NOT NULL,
+                   operation TEXT NOT NULL,
+                   old_name TEXT NOT NULL,
+                   old_description TEXT NOT NULL,
+                   old_definition_json TEXT NOT NULL,
+                   new_name TEXT NOT NULL,
+                   new_description TEXT NOT NULL,
+                   expected_definition_json TEXT NOT NULL,
+                   expected_event_name TEXT NOT NULL,
+                   expected_event_details_json TEXT NOT NULL
+               )"""
+        )
+        connection.execute(
+            """CREATE TEMP TABLE v2_workflow_edit_commit_facts (
+                   fact_kind TEXT PRIMARY KEY,
+                   operation_nonce TEXT NOT NULL,
+                   workflow_id TEXT NOT NULL,
+                   workflow_version INTEGER NOT NULL,
+                   event_id INTEGER,
+                   event_name TEXT,
+                   event_details_json TEXT,
+                   name TEXT,
+                   description TEXT,
+                   enabled INTEGER,
+                   authorized_version INTEGER,
+                   deleted_at_utc TEXT,
+                   definition_json TEXT
+               )"""
+        )
+        connection.execute(
+            """INSERT INTO v2_workflow_edit_guard
+               (workflow_id, operation_nonce, expected_version, event_count, event_id,
+                expected_version_count, operation, old_name, old_description, old_definition_json,
+                new_name, new_description, expected_definition_json,
+                expected_event_name, expected_event_details_json)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (workflow_id, nonce, expected_version, int(pending["before"]["watermark"][0]),
+             int(pending["before"]["watermark"][1]),
+             int(pending["before"]["version_count"]), operation,
+             str(pending["before_row"]["name"]), str(pending["before_row"]["description"]),
+             str(pending["before"]["raw_definition_json"]),
+             str(pending.get("name", pending["before_row"]["name"])),
+             str(pending.get("description", pending["before_row"]["description"])),
+             definition_json, expected_event_name, details_json),
+        )
+        connection.execute(
+            """CREATE TEMP TRIGGER v2_workflow_configuration_state_guard
+               BEFORE UPDATE OF name, description, version, enabled, authorized_version, deleted_at_utc
+               ON main.workflows
+               WHEN EXISTS (
+                   SELECT 1 FROM v2_workflow_edit_guard g
+                    WHERE OLD.workflow_id = g.workflow_id
+                      AND (
+                          OLD.version <> g.expected_version
+                          OR OLD.name <> g.old_name
+                          OR OLD.description <> g.old_description
+                          OR COALESCE(OLD.enabled, 0) <> 0
+                          OR OLD.authorized_version IS NOT NULL
+                          OR OLD.deleted_at_utc IS NOT NULL
+                          OR (SELECT COUNT(*) FROM main.workflow_config_events e
+                               WHERE e.workflow_id=g.workflow_id) <> g.event_count
+                          OR COALESCE((SELECT MAX(e.event_id) FROM main.workflow_config_events e
+                                       WHERE e.workflow_id=g.workflow_id), 0) <> g.event_id
+                          OR (SELECT COUNT(*) FROM main.workflow_versions h
+                               WHERE h.workflow_id=g.workflow_id) <> g.expected_version_count
+                          OR COALESCE((SELECT h.definition_json FROM main.workflow_versions h
+                                       WHERE h.workflow_id=g.workflow_id AND h.version=g.expected_version), '')
+                             <> g.old_definition_json
+                          OR (g.operation='update' AND (
+                              NEW.workflow_id <> OLD.workflow_id
+                              OR NEW.version <> OLD.version + 1
+                              OR NEW.name <> g.new_name
+                              OR NEW.description <> g.new_description
+                              OR NEW.enabled <> 0
+                              OR NEW.authorized_version IS NOT NULL
+                              OR NEW.deleted_at_utc IS NOT OLD.deleted_at_utc
+                          ))
+                          OR (g.operation='delete' AND (
+                              NEW.workflow_id <> OLD.workflow_id
+                              OR NEW.version <> OLD.version
+                              OR NEW.name <> OLD.name
+                              OR NEW.description <> OLD.description
+                              OR NEW.enabled <> 0
+                              OR NEW.authorized_version IS NOT NULL
+                              OR NEW.deleted_at_utc IS NULL
+                          ))
+                      )
+               )
+               BEGIN SELECT RAISE(ABORT, 'v2_workflow_edit_conflict'); END"""
+        )
+        connection.execute(
+            """CREATE TEMP TRIGGER v2_workflow_definition_history_guard
+               BEFORE INSERT ON main.workflow_versions
+               WHEN EXISTS (
+                   SELECT 1 FROM v2_workflow_edit_guard g
+                    WHERE g.operation='update' AND NEW.workflow_id=g.workflow_id
+                      AND (NEW.version <> g.expected_version + 1
+                           OR NEW.definition_json <> g.expected_definition_json)
+               )
+               BEGIN SELECT RAISE(ABORT, 'v2_workflow_edit_conflict'); END"""
+        )
+        connection.execute(
+            """CREATE TEMP TRIGGER v2_workflow_row_commit_fact
+               AFTER UPDATE OF name, description, version, enabled, authorized_version, deleted_at_utc
+               ON main.workflows
+               WHEN EXISTS (SELECT 1 FROM v2_workflow_edit_guard g
+                             WHERE NEW.workflow_id=g.workflow_id)
+               BEGIN
+                   INSERT INTO v2_workflow_edit_commit_facts
+                       (fact_kind, operation_nonce, workflow_id, workflow_version, name, description,
+                        enabled, authorized_version, deleted_at_utc, definition_json)
+                   SELECT 'row_write', g.operation_nonce, NEW.workflow_id, NEW.version, NEW.name,
+                          NEW.description, NEW.enabled, NEW.authorized_version, NEW.deleted_at_utc,
+                          g.expected_definition_json
+                     FROM v2_workflow_edit_guard g WHERE g.workflow_id=NEW.workflow_id;
+               END"""
+        )
+        connection.execute(
+            """CREATE TEMP TRIGGER v2_workflow_event_commit_fact
+               AFTER INSERT ON main.workflow_config_events
+               WHEN EXISTS (
+                   SELECT 1 FROM v2_workflow_edit_guard g
+                    WHERE NEW.workflow_id=g.workflow_id
+                      AND NEW.workflow_version=g.expected_version + CASE WHEN g.operation='update' THEN 1 ELSE 0 END
+                      AND NEW.event_name=g.expected_event_name
+                      AND NEW.details_json=g.expected_event_details_json
+               )
+               BEGIN
+                   INSERT INTO v2_workflow_edit_commit_facts
+                       (fact_kind, operation_nonce, workflow_id, workflow_version, event_id,
+                        event_name, event_details_json)
+                   SELECT 'config_event', g.operation_nonce, NEW.workflow_id, NEW.workflow_version,
+                          NEW.event_id, NEW.event_name, NEW.details_json
+                     FROM v2_workflow_edit_guard g WHERE g.workflow_id=NEW.workflow_id;
+               END"""
+        )
+        pending["write_nonce"] = nonce
+
+    def _run_protected_configuration_write(self, pending: dict[str, Any]) -> bool:
+        if threading.get_ident() != self._owner_thread_id:
+            self._status = "工作流配置写入必须在所属界面线程执行；没有写入。"
+            return False
+        if not self._configuration_write_lock.acquire(blocking=False):
+            self._status = "已有工作流配置写入或同线程重入；本次操作没有写入。"
+            return False
+
+        writer_store = None
+        write_invoked = False
+        write_returned = False
+        write_result = None
+        write_error_type = ""
+        marker_facts: list[dict[str, Any]] | None = None
+        marker_read_error = False
+        close_error = ""
+        setup_error = ""
+        try:
+            if self.store.connection.in_transaction:
+                raise WorkflowCenterError("共享会话存在活动事务；拒绝开始专用配置写入。")
+            from super_brain.storage import LocalStore
+            from super_brain.workflow import WorkflowService
+
+            writer_store = LocalStore(self.database_path)
+            self._retained_configuration_store = writer_store
+            self._configuration_write_owner = threading.get_ident()
+            if writer_store.connection.in_transaction:
+                raise WorkflowCenterError("专用连接迁移后仍有活动事务；没有调用 V1 写服务。")
+            if writer_store.schema_version != self.store.schema_version:
+                raise WorkflowCenterError("专用连接与会话数据库版本不一致；没有调用 V1 写服务。")
+            # Do not let a second connection silently wait and then retry a
+            # contended configuration write. V1 remains the writer; SQLITE_BUSY
+            # is surfaced as a failed attempt and is resolved by read-only facts.
+            writer_store.connection.execute("PRAGMA busy_timeout = 0")
+            self._install_configuration_write_guard(writer_store, pending)
+            service = WorkflowService(writer_store)
+            self._unresolved = {**pending, "phase": "write_invoked"}
+            write_invoked = True
+            try:
+                if pending["operation"] == "update":
+                    write_result = service.update_workflow(
+                        pending["id"], pending["version"], pending["name"],
+                        pending["description"], pending["definition"],
+                    )
+                else:
+                    service.delete_workflow(
+                        pending["id"], pending["version"], user_confirmed=True,
+                    )
+                write_returned = True
+            except BaseException as exc:
+                write_error_type = type(exc).__name__
+
+            if writer_store.connection.in_transaction:
+                try:
+                    writer_store.connection.rollback()
+                except BaseException:
+                    marker_read_error = True
+            if not writer_store.connection.in_transaction:
+                try:
+                    marker_facts = [dict(row) for row in writer_store.connection.execute(
+                        "SELECT * FROM temp.v2_workflow_edit_commit_facts ORDER BY fact_kind"
+                    ).fetchall()]
+                except BaseException:
+                    marker_read_error = True
+        except BaseException as exc:
+            if not write_invoked:
+                setup_error = type(exc).__name__
+            else:
+                write_error_type = write_error_type or type(exc).__name__
+        finally:
+            if writer_store is not None:
+                try:
+                    writer_store.close()
+                except BaseException as exc:
+                    close_error = type(exc).__name__
+                else:
+                    self._retained_configuration_store = None
+                    self._configuration_write_owner = None
+            self._configuration_write_lock.release()
+
+        if close_error:
+            self._configuration_close_error = close_error
+            self._unresolved = {
+                **pending, "phase": "writer_close", "write_invoked": write_invoked,
+                "write_returned": write_returned, "write_result": write_result,
+                "write_error_type": write_error_type, "marker_facts": marker_facts,
+                "marker_read_error": marker_read_error,
+            }
+            self._status = "专用写入连接尚未可靠释放；禁止重试或关闭隔离资源，请先重试资源释放并只读核验。"
+            return False
+        self._configuration_close_error = ""
+
+        if not write_invoked:
+            self._unresolved = None
+            self._status = (
+                "配置写入准备失败；V1 写服务没有被调用，也没有工作流配置写入。"
+                if not setup_error else "配置写入准备失败；未调用 V1 写服务，请重新检查数据库与资源状态。"
+            )
+            return False
+
+        self._unresolved = {
+            **pending, "phase": "write_invoked", "write_invoked": True,
+            "write_returned": write_returned, "write_result": write_result,
+            "write_error_type": write_error_type, "marker_facts": marker_facts,
+            "marker_read_error": marker_read_error,
+        }
+        return self._verify_and_finalize(self._unresolved, independent=True)
+
     def prepare_save(self) -> str:
         if (self._closed or self.unresolved or self._pending is not None or self._list_error
-                or self._blocked_edit_identity):
+                or self._blocked_edit_identity or not self.can_edit_draft):
             self._status = "当前工作流状态不可确认，暂不能保存。"
             return ""
         try:
             definition = self._validate_draft()
-            before = self._snapshot()
+            operation = "create" if not self._selected_id else "update"
+            selected_facts = self._selected_configuration_before_write() if operation == "update" else None
+            before = (
+                {"workflow_ids": self._creation_snapshot()}
+                if operation == "create" else
+                {"signature": selected_facts["signature"],
+                 "watermark": selected_facts["watermark"],
+                 "version_count": selected_facts["version_count"],
+                 "raw_definition_json": selected_facts["raw_definition_json"]}
+            )
         except WorkflowCenterError as exc:
             self._status = str(exc)
             return ""
         except Exception:
             self._status = "校验或只读回读失败；未创建确认预览，也未写入。"
             return ""
-        operation = "create" if not self._selected_id else "update"
-        selected = None
+        selected = selected_facts["row"] if selected_facts is not None else None
         if operation == "update":
-            selected = self._service.get_workflow(self._selected_id)
-            if selected is None or int(selected["version"]) != self._selected_version:
-                self._status = "版本冲突：已保存版本发生变化，请刷新后重新检查。"
-                return ""
-            if bool(selected.get("enabled")) or selected.get("authorized_version") is not None:
-                self._block_selected_edit(
-                    self._selected_id,
-                    "工作流已启用或已授权；拒绝保存，草稿仍保留且既有授权未改变。",
-                )
-                return ""
             if self._draft_tuple() == self._draft_baseline:
                 self._status = "内容没有变化；不会创建新版本。"
                 return ""
@@ -1122,28 +1519,27 @@ class WorkflowCenterLabAdapter:
         self._pending = {"token": token, "operation": operation, "id": self._selected_id,
                          "version": self._selected_version, "name": preview["name"],
                          "description": preview["description"], "definition": definition,
-                         "before": before, "preview": preview,
+                         "before": before,
+                         "before_row": copy.deepcopy(selected) if selected is not None else None,
+                         "preview": preview,
                          "expires": self._clock() + self.INTENT_TTL_SECONDS}
         self._status = "预览已准备；确认前没有数据库写入。"
         return token
 
     def prepare_delete(self) -> str:
         if (self._closed or self.unresolved or self._pending is not None or self.dirty
-                or self._blocked_edit_identity or not self._selected_id):
+                or self._blocked_edit_identity or not self._selected_id or not self.can_edit_selected):
             self._status = "请先选择未修改的已保存工作流；当前操作不能删除。"
             return ""
         try:
-            before = self._snapshot()
-            selected = self._service.get_workflow(self._selected_id)
+            facts = self._selected_configuration_before_write()
         except Exception:
             self._status = "删除预览只读核验失败；没有写入。"
             return ""
-        if selected is None or int(selected["version"]) != self._selected_version:
-            self._status = "版本冲突：请刷新并重新检查删除对象。"
-            return ""
-        if bool(selected.get("enabled")) or selected.get("authorized_version") is not None:
-            self._status = "所选配置意外处于启用或授权状态；已阻止删除。"
-            return ""
+        selected = facts["row"]
+        before = {"signature": facts["signature"], "watermark": facts["watermark"],
+                  "version_count": facts["version_count"],
+                  "raw_definition_json": facts["raw_definition_json"]}
         token = secrets.token_urlsafe(24)
         preview = {"operation": "delete", "workflow_id": self._selected_id,
                    "name": str(selected["name"]), "current_version": self._selected_version,
@@ -1151,6 +1547,9 @@ class WorkflowCenterLabAdapter:
                    "state": "删除后该配置仍停用、未经授权；不会创建运行。"}
         self._pending = {"token": token, "operation": "delete", "id": self._selected_id,
                          "version": self._selected_version, "before": before,
+                         "before_row": copy.deepcopy(selected),
+                         "name": str(selected["name"]), "description": str(selected["description"]),
+                         "definition": copy.deepcopy(selected["definition"]),
                          "preview": preview, "expires": self._clock() + self.INTENT_TTL_SECONDS}
         self._status = "软删除预览已准备；确认前没有数据库写入。"
         return token
@@ -1174,170 +1573,445 @@ class WorkflowCenterLabAdapter:
             self._status = "确认已过期、重复或不匹配；没有执行本次操作。"
             return False
         self._pending = None
+        if threading.get_ident() != self._owner_thread_id:
+            self._status = "工作流配置确认必须在所属界面线程执行；没有写入。"
+            return False
+        if self.store.connection.in_transaction:
+            self._status = "共享会话存在活动事务；本次确认未调用 V1 写服务，请重新预览。"
+            return False
         try:
-            current = self._snapshot()
+            if pending["operation"] == "create":
+                # Readability is checked, but unrelated workflows or lifecycle
+                # events do not invalidate a new disabled configuration.
+                self._creation_snapshot()
+            else:
+                facts = self._read_workflow_configuration_facts(str(pending["id"]))
         except Exception:
-            self._unresolved = {**pending, "phase": "pre_write_read"}
-            self._status = "确认前数据库读取失败；操作状态未决，业务写入已锁定。可进行只读复核。"
+            self._status = "确认前只读核验失败；V1 写服务尚未调用，没有提交配置写入。请重新预览。"
             return False
-        if current != pending["before"]:
-            self.refresh()
-            self._status = "确认预览已过期：数据库事实发生变化，没有提交本次写入。"
-            return False
-        self._unresolved = {**pending, "phase": "write_invoked"}
+        if pending["operation"] in {"update", "delete"}:
+            before = pending["before"]
+            if (facts is None or facts["row"].get("deleted_at_utc") is not None
+                    or facts["signature"] != before["signature"]
+                    or facts["watermark"] != before["watermark"]
+                    or facts["version_count"] != before["version_count"]
+                    or facts["raw_definition_json"] != before["raw_definition_json"]
+                    or bool(facts["row"].get("enabled"))
+                    or facts["row"].get("authorized_version") is not None):
+                if facts is not None:
+                    self._selected = copy.deepcopy(facts["row"])
+                    self._selected_version = int(facts["row"]["version"])
+                self._block_selected_edit(
+                    str(pending["id"]),
+                    "确认预览已过期；确认前工作流身份、版本、授权或生命周期水位已变化，"
+                    "没有写入，草稿仍保留。",
+                )
+                return False
+            return self._run_protected_configuration_write(pending)
+
+        self._unresolved = {**pending, "phase": "write_invoked", "write_invoked": True}
         try:
             if pending["operation"] == "create":
                 workflow_id = self._service.create_workflow(
                     pending["name"], pending["description"], pending["definition"])
                 self._unresolved["result_id"] = workflow_id
-            elif pending["operation"] == "update":
-                with self._v2_configuration_edit_scope():
-                    version = self._service.update_workflow(
-                        pending["id"], pending["version"], pending["name"],
-                        pending["description"], pending["definition"])
-                self._unresolved["result_version"] = version
-            else:
-                with self._v2_configuration_edit_scope():
-                    self._service.delete_workflow(
-                        pending["id"], pending["version"], user_confirmed=True)
-        except Exception as exc:
-            from super_brain.workflow import WorkflowAuthorizationError, WorkflowValidationError
-            if isinstance(exc, WorkflowCenterError):
-                # The scope itself refuses nested writes before invoking V1;
-                # this is a definite no-write outcome, not an UNKNOWN commit.
-                self._unresolved = None
-                self._status = str(exc)
-                return False
-            if (isinstance(exc, sqlite3.IntegrityError)
-                    and str(exc) == "v2_workflow_edit_protected"):
-                self._unresolved = None
-                self._block_selected_edit(
-                    str(pending.get("id", "")),
-                    "保存被拒绝：工作流已启用或已授权。草稿仍保留，现有授权及配置未被覆盖。",
-                )
-                return False
-            if isinstance(exc, (WorkflowAuthorizationError, WorkflowValidationError, ValueError)):
-                self._unresolved = None
-                self._status = "V1 拒绝了配置变更；数据库事务已回滚，原配置保持不变。"
-                return False
+        except BaseException as exc:
+            self._unresolved["write_error_type"] = type(exc).__name__
             self._status = "写入结果未知；禁止重试，等待只读事实核验。"
             return False
         return self._verify_and_finalize(self._unresolved, independent=True)
 
-    def _independent_state(self) -> tuple[Any, dict[str, Any], list[dict[str, Any]], list[tuple[str, int, str]]]:
+    def _independent_state(self) -> tuple[Any, dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
         from super_brain.storage import LocalStore
         from super_brain.workflow import WorkflowService
 
         store = LocalStore(self.database_path)
         try:
+            store.connection.execute("BEGIN")
             service = WorkflowService(store)
             rows = service.list_workflows(include_deleted=True, limit=100)
+            all_ids = tuple(sorted(str(row["workflow_id"]) for row in rows))
             if int(store.connection.execute("SELECT COUNT(*) FROM workflows").fetchone()[0]) > 100:
                 raise WorkflowCenterError("工作流配置超过安全核验上限。")
             snapshot = {
                 "rows": [self._row_signature(row) for row in rows],
+                "workflow_ids": all_ids,
                 "versions": int(store.connection.execute("SELECT COUNT(*) FROM workflow_versions").fetchone()[0]),
                 "events": int(store.connection.execute("SELECT COUNT(*) FROM workflow_config_events").fetchone()[0]),
                 "workflow_runs": int(store.connection.execute("SELECT COUNT(*) FROM workflow_runs").fetchone()[0]),
                 "workspace_runs": int(store.connection.execute("SELECT COUNT(*) FROM workspace_runs").fetchone()[0]),
             }
-            target = next((row for row in rows if str(row["workflow_id"]) == self._unresolved.get("id")), None)
-            if self._unresolved["operation"] == "create" and target is None:
-                before_ids = {signature[0] for signature in self._unresolved["before"]["rows"]}
-                candidates = [row for row in rows if str(row["workflow_id"]) not in before_ids
-                              and row.get("name") == self._unresolved["name"]
-                              and row.get("description") == self._unresolved["description"]
-                              and row.get("definition") == self._unresolved["definition"]]
-                target = candidates[0] if len(candidates) == 1 else None
+            pending = self._unresolved or {}
+            history: list[dict[str, Any]] = []
+            events: list[dict[str, Any]] = []
+            if pending.get("operation") == "create":
+                before_ids = set(self._unresolved["before"]["workflow_ids"])
+                result_id = str(pending.get("result_id") or "")
+                candidates = []
+                for row in rows:
+                    workflow_id = str(row["workflow_id"])
+                    if workflow_id in before_ids or (result_id and workflow_id != result_id):
+                        continue
+                    candidate_history = service.definition_versions(workflow_id)
+                    candidate_events = [dict(event) for event in store.connection.execute(
+                        """SELECT event_id,workflow_id,workflow_version,event_name,details_json
+                             FROM workflow_config_events WHERE workflow_id=? ORDER BY event_id""",
+                        (workflow_id,),
+                    ).fetchall()]
+                    first_event = candidate_events[0] if candidate_events else None
+                    try:
+                        first_details = json.loads(str(first_event["details_json"])) if first_event else None
+                    except (TypeError, ValueError):
+                        first_details = None
+                    if (candidate_history and int(candidate_history[0]["version"]) == 1
+                            and candidate_history[0]["definition"] == pending["definition"]
+                            and first_event is not None
+                            and int(first_event["workflow_version"]) == 1
+                            and str(first_event["event_name"]) == "created"
+                            and first_details == {"step_count": len(pending["definition"]["steps"])}):
+                        candidates.append((row, candidate_history, candidate_events))
+                target = candidates[0][0] if len(candidates) == 1 else None
                 if target is not None:
+                    history = candidates[0][1]
+                    events = candidates[0][2]
                     self._unresolved["result_id"] = str(target["workflow_id"])
+                if store.connection.in_transaction:
+                    store.connection.commit()
+                return target, snapshot, history, events
+
+            target = next((row for row in rows if str(row["workflow_id"]) == pending.get("id")), None)
             if target is None:
+                if store.connection.in_transaction:
+                    store.connection.commit()
                 return None, snapshot, [], []
             history = service.definition_versions(str(target["workflow_id"]))
-            events = [
-                (str(event["workflow_id"]), int(event["workflow_version"]), str(event["event_name"]))
-                for event in store.connection.execute(
-                    "SELECT workflow_id,workflow_version,event_name FROM workflow_config_events "
-                    "WHERE workflow_id=? ORDER BY event_id",
-                    (str(target["workflow_id"]),),
-                ).fetchall()
-            ]
+            events = [dict(event) for event in store.connection.execute(
+                """SELECT event_id,workflow_id,workflow_version,event_name,details_json
+                     FROM workflow_config_events WHERE workflow_id=? ORDER BY event_id""",
+                (str(target["workflow_id"]),),
+            ).fetchall()]
+            if store.connection.in_transaction:
+                store.connection.commit()
             return target, snapshot, history, events
         finally:
+            if store.connection.in_transaction:
+                store.connection.rollback()
             store.close()
 
-    def _verify_and_finalize(self, pending: dict[str, Any], *, independent: bool) -> bool:
+    def _independent_configuration_state(self, workflow_id: str):
+        from super_brain.storage import LocalStore
+
+        store = LocalStore(self.database_path)
         try:
-            target, after, history, events = self._independent_state() if independent else (None, None, [], [])
+            store.connection.execute("BEGIN")
+            facts = self._workflow_configuration_facts(store.connection, workflow_id)
+            history = [
+                {"version": int(row["version"]), "definition": json.loads(str(row["definition_json"]))}
+                for row in store.connection.execute(
+                    "SELECT version,definition_json FROM workflow_versions WHERE workflow_id=? ORDER BY version",
+                    (str(workflow_id),),
+                ).fetchall()
+            ]
+            events = [dict(row) for row in store.connection.execute(
+                """SELECT event_id,workflow_id,workflow_version,event_name,details_json
+                     FROM workflow_config_events WHERE workflow_id=? ORDER BY event_id""",
+                (str(workflow_id),),
+            ).fetchall()]
+            if store.connection.in_transaction:
+                store.connection.commit()
+            return facts, history, events
+        finally:
+            if store.connection.in_transaction:
+                store.connection.rollback()
+            store.close()
+
+    @staticmethod
+    def _edit_commit_facts_match(pending: dict[str, Any], marker_facts: list[dict[str, Any]]) -> bool:
+        if not isinstance(marker_facts, list) or len(marker_facts) != 2:
+            return False
+        by_kind = {str(row.get("fact_kind")): row for row in marker_facts}
+        if set(by_kind) != {"row_write", "config_event"}:
+            return False
+        nonce = str(pending.get("write_nonce") or "")
+        workflow_id = str(pending.get("id") or "")
+        if (not nonce or any(str(row.get("operation_nonce")) != nonce
+                             or str(row.get("workflow_id")) != workflow_id
+                             for row in marker_facts)):
+            return False
+        row_fact = by_kind["row_write"]
+        event_fact = by_kind["config_event"]
+        operation = str(pending["operation"])
+        version = int(pending["version"])
+        if int(event_fact.get("event_id") or 0) <= int(pending["before"]["watermark"][1]):
+            return False
+        if operation == "update":
+            expected_definition = json.dumps(
+                pending["definition"], ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+            )
+            event_details = json.dumps(
+                {"previous_version": version, "step_count": len(pending["definition"]["steps"])},
+                ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+            )
+            return bool(
+                int(row_fact["workflow_version"]) == version + 1
+                and str(row_fact["name"]) == str(pending["name"])
+                and str(row_fact["description"]) == str(pending["description"])
+                and int(row_fact["enabled"]) == 0 and row_fact["authorized_version"] is None
+                and row_fact["deleted_at_utc"] is None
+                and str(row_fact["definition_json"]) == expected_definition
+                and int(event_fact["workflow_version"]) == version + 1
+                and str(event_fact["event_name"]) == "definition_updated_approval_invalidated"
+                and str(event_fact["event_details_json"]) == event_details
+            )
+        if operation == "delete":
+            expected_details = json.dumps(
+                {"history_retained": True}, ensure_ascii=False,
+                sort_keys=True, separators=(",", ":"),
+            )
+            before_row = pending["before_row"]
+            expected_definition = json.dumps(
+                pending["definition"], ensure_ascii=False,
+                sort_keys=True, separators=(",", ":"),
+            )
+            return bool(
+                int(row_fact["workflow_version"]) == version
+                and str(row_fact["name"]) == str(before_row["name"])
+                and str(row_fact["description"]) == str(before_row["description"])
+                and int(row_fact["enabled"]) == 0 and row_fact["authorized_version"] is None
+                and bool(row_fact["deleted_at_utc"])
+                and str(row_fact["definition_json"]) == expected_definition
+                and int(event_fact["workflow_version"]) == version
+                and str(event_fact["event_name"]) == "deleted_soft"
+                and str(event_fact["event_details_json"]) == expected_details
+            )
+        return False
+
+    def _release_retained_configuration_store(self) -> bool:
+        store = self._retained_configuration_store
+        if store is None:
+            return True
+        if self._configuration_write_owner != threading.get_ident():
+            self._status = "专用配置连接必须由其创建线程释放；隔离资源仍保持打开。"
+            return False
+        try:
+            store.close()
+        except BaseException as exc:
+            self._configuration_close_error = type(exc).__name__
+            self._status = "专用配置连接释放仍失败；隔离资源保持阻断，请稍后安全重试。"
+            return False
+        self._retained_configuration_store = None
+        self._configuration_write_owner = None
+        self._configuration_close_error = ""
+        return True
+
+    def _verify_and_finalize(self, pending: dict[str, Any], *, independent: bool) -> bool:
+        if not independent:
+            self._status = "配置写入尚未完成独立 SQLite 回读；结果保持待核查。"
+            return False
+        operation = str(pending["operation"])
+        if operation == "create":
+            try:
+                target, _snapshot, history, events = self._independent_state()
+            except Exception:
+                self._status = "写入后独立回读失败；状态仍为 UNKNOWN，禁止重复写入。"
+                return False
+            if target is None:
+                current_ids = set(_snapshot.get("workflow_ids", ()))
+                if current_ids == set(pending["before"]["workflow_ids"]):
+                    self._unresolved = None
+                    self._status = "只读事实证明没有创建工作流；没有自动重试，请重新预览。"
+                    return False
+                self._status = "新增工作流身份无法唯一核实；状态仍为 UNKNOWN，禁止重复创建。"
+                return False
+            target_id = str(target["workflow_id"])
+            created = events[0] if events else None
+            created_details = None
+            try:
+                created_details = json.loads(str(created["details_json"])) if created else None
+            except (TypeError, ValueError):
+                pass
+            if (target_id not in set(pending["before"]["workflow_ids"])
+                    and history and int(history[0]["version"]) == 1
+                    and history[0]["definition"] == pending["definition"]
+                    and created is not None and int(created["workflow_version"]) == 1
+                    and str(created["event_name"]) == "created"
+                    and created_details == {"step_count": len(pending["definition"]["steps"])}):
+                self._unresolved = None
+                self._selected_id = ""
+                self._selected = None
+                self._selected_edit_facts = None
+                self._blocked_edit_identity = ""
+                self.refresh()
+                try:
+                    latest = self._read_workflow_configuration_facts(target_id)
+                except Exception:
+                    self._status = "新配置已由创建事件核实，但当前状态回读失败；没有重放创建。"
+                    return True
+                if latest is not None and latest["row"].get("deleted_at_utc") is None:
+                    self._load_selected(latest["row"], facts=latest)
+                    if int(latest["row"]["version"]) == 1 and latest["row"].get("definition") == pending["definition"]:
+                        self._status = "工作流已创建并由独立 SQLite 版本与事件核实；仍为停用且未经授权。"
+                    else:
+                        self._status = "创建版本已核实；随后状态已变化，当前详情按最新记录显示。"
+                else:
+                    self._clear_draft()
+                    self._status = "工作流创建事实已核实；该对象随后被软删除，当前未选择可编辑配置。"
+                return True
+            self._status = "新增工作流的版本、创建事件或定义不一致；状态仍为 UNKNOWN，禁止重试。"
+            return False
+
+        if pending.get("phase") == "writer_close":
+            retained = self._retained_configuration_store
+            if retained is not None and pending.get("marker_read_error") and not retained.connection.in_transaction:
+                try:
+                    pending["marker_facts"] = [dict(row) for row in retained.connection.execute(
+                        "SELECT * FROM temp.v2_workflow_edit_commit_facts ORDER BY fact_kind"
+                    ).fetchall()]
+                    pending["marker_read_error"] = False
+                except BaseException:
+                    pass
+            if not self._release_retained_configuration_store():
+                return False
+            pending["phase"] = "write_invoked"
+
+        if not bool(pending.get("write_invoked")):
+            self._unresolved = None
+            self._status = "专用写入准备失败；V1 写服务没有调用，草稿保持不变。"
+            return False
+        if pending.get("marker_read_error"):
+            self._status = "事务内提交标记无法读取；状态仍为 UNKNOWN，禁止重复写入。"
+            return False
+
+        try:
+            facts, history, events = self._independent_configuration_state(str(pending["id"]))
         except Exception:
             self._status = "写入后独立回读失败；状态仍为 UNKNOWN，禁止重复写入。"
             return False
         before = pending["before"]
-        operation = pending["operation"]
-        run_counts_same = (after["workflow_runs"] == before["workflow_runs"]
-                           and after["workspace_runs"] == before["workspace_runs"])
-        if operation == "create":
-            target_id = pending.get("result_id")
-            if target is not None and target_id is None:
-                target_id = str(target["workflow_id"])
-            valid = bool(target and target_id == str(target["workflow_id"])
-                         and int(target["version"]) == 1 and not bool(target["enabled"])
-                         and target.get("authorized_version") is None
-                         and target.get("deleted_at_utc") is None
-                         and target.get("name") == pending["name"]
-                         and target.get("description") == pending["description"]
-                         and target.get("definition") == pending["definition"]
-                         and len(history) == 1 and history[-1]["version"] == 1
-                         and history[-1]["definition"] == pending["definition"]
-                         and bool(events) and events[-1] == (str(target["workflow_id"]), 1, "created")
-                         and after["versions"] == before["versions"] + 1
-                         and after["events"] == before["events"] + 1 and run_counts_same)
-        elif operation == "update":
-            valid = bool(target and int(target["version"]) == pending["version"] + 1
-                         and not bool(target["enabled"]) and target.get("authorized_version") is None
-                         and target.get("name") == pending["name"]
-                         and target.get("description") == pending["description"]
-                         and target.get("definition") == pending["definition"]
-                         and len(history) == pending["version"] + 1
-                         and history[-1]["version"] == pending["version"] + 1
-                         and history[-1]["definition"] == pending["definition"]
-                         and bool(events) and events[-1] == (
-                             str(target["workflow_id"]), pending["version"] + 1,
-                             "definition_updated_approval_invalidated")
-                         and after["versions"] == before["versions"] + 1
-                         and after["events"] == before["events"] + 1 and run_counts_same)
-        else:
-            valid = bool(target and target.get("deleted_at_utc") is not None
-                         and not bool(target["enabled"]) and target.get("authorized_version") is None
-                         and int(target["version"]) == pending["version"]
-                         and len(history) == pending["version"]
-                         and bool(events) and events[-1] == (
-                             str(target["workflow_id"]), pending["version"], "deleted_soft")
-                         and after["versions"] == before["versions"]
-                         and after["events"] == before["events"] + 1 and run_counts_same)
-        if valid:
-            self._unresolved = None
-            self.refresh()
-            if operation == "delete":
-                self._selected = None
-                self._selected_id = ""
-                self._selected_version = 0
-                self._clear_draft()
-                self._status = "工作流配置已软删除；历史保留，未创建运行。"
-            else:
-                self._selected_id = str(target["workflow_id"])
-                self._selected_version = int(target["version"])
-                refreshed = next((row for row in self._items if str(row["workflow_id"]) == self._selected_id), None)
-                if refreshed is not None:
-                    self._load_selected(refreshed)
-                self._status = f"配置已保存并独立回读为停用版本 {self._selected_version}；未创建运行。"
-            return True
-        if after == before:
-            self._unresolved = None
-            self._status = "只读事实证明没有提交配置变更；未自动重试，请重新预览。"
+        marker_facts = pending.get("marker_facts")
+
+        if marker_facts == []:
+            baseline_unchanged = bool(
+                facts is not None and facts["signature"] == before["signature"]
+                and facts["watermark"] == before["watermark"]
+                and facts["version_count"] == before["version_count"]
+                and str(facts["raw_definition_json"]) == str(before["raw_definition_json"])
+            )
+            if baseline_unchanged:
+                self._unresolved = None
+                self._status = "只读事实证明本次更新或删除未提交；未自动重试，草稿仍保留。"
+                return False
+
+            old_count, old_event_id = map(int, before["watermark"])
+            ordered_ids = [int(event["event_id"]) for event in events]
+            append_only = bool(
+                facts is not None and len(events) == facts["watermark"][0]
+                and len([event_id for event_id in ordered_ids if event_id <= old_event_id]) == old_count
+                and ordered_ids == sorted(set(ordered_ids))
+                and facts["watermark"][1] >= old_event_id
+            )
+            intended_event = (
+                "definition_updated_approval_invalidated" if operation == "update" else "deleted_soft"
+            )
+            matching_intended_event = any(
+                int(event["event_id"]) > old_event_id
+                and str(event["event_name"]) == intended_event
+                and int(event["workflow_version"]) == int(pending["version"])
+                          + (1 if operation == "update" else 0)
+                for event in events
+            )
+            if append_only and any(event_id > old_event_id for event_id in ordered_ids) and not matching_intended_event:
+                self._unresolved = None
+                if facts["row"].get("deleted_at_utc") is None:
+                    self._selected = copy.deepcopy(facts["row"])
+                    self._selected_version = int(facts["row"]["version"])
+                else:
+                    self._selected = None
+                self._block_selected_edit(
+                    str(pending["id"]),
+                    "其他合法生命周期操作已改变此工作流；本次 V2 写入未提交，用户草稿保留。",
+                )
+                return False
+            self._status = "工作流事实与事务标记不一致；状态仍为 UNKNOWN，禁止重复写入。"
             return False
-        self._status = "数据库事实与预期不一致；状态仍为 UNKNOWN，业务写入继续锁定。"
-        return False
+
+        if not self._edit_commit_facts_match(pending, marker_facts):
+            self._status = "事务内标记不完整或与 V1 写入不符；状态仍为 UNKNOWN，禁止重复写入。"
+            return False
+
+        by_kind = {str(row["fact_kind"]): row for row in marker_facts}
+        row_fact = by_kind["row_write"]
+        event_fact = by_kind["config_event"]
+        committed_version = int(pending["version"]) + (1 if operation == "update" else 0)
+        event_id = int(event_fact["event_id"])
+        durable_event = next((event for event in events if int(event["event_id"]) == event_id), None)
+        durable_history = next((
+            item for item in history if int(item["version"]) == committed_version
+        ), None)
+        expected_definition = pending.get("definition")
+        expected_event_name = (
+            "definition_updated_approval_invalidated" if operation == "update" else "deleted_soft"
+        )
+        try:
+            durable_event_details = json.loads(str(durable_event["details_json"])) if durable_event else None
+            marker_event_details = json.loads(str(event_fact["event_details_json"]))
+        except (TypeError, ValueError):
+            durable_event_details = marker_event_details = None
+        expected_details = (
+            {"previous_version": int(pending["version"]), "step_count": len(expected_definition["steps"])}
+            if operation == "update" else {"history_retained": True}
+        )
+        durable_commit = bool(
+            facts is not None and durable_history is not None and durable_event is not None
+            and int(facts["version_count"]) >= int(before["version_count"]) + (1 if operation == "update" else 0)
+            and int(facts["watermark"][0]) >= int(before["watermark"][0]) + 1
+            and int(event_id) > int(before["watermark"][1])
+            and int(durable_event["workflow_version"]) == committed_version
+            and str(durable_event["event_name"]) == expected_event_name
+            and durable_event_details == expected_details == marker_event_details
+            and durable_history["definition"] == expected_definition
+            and int(facts["row"]["version"]) >= committed_version
+            and (operation != "delete" or (
+                int(facts["version_count"]) == int(before["version_count"])
+                and int(facts["row"]["version"]) == committed_version
+                and facts["row"].get("deleted_at_utc") is not None
+            ))
+        )
+        if not durable_commit:
+            self._status = "事务标记与独立版本、事件或工作流事实不一致；状态仍为 UNKNOWN。"
+            return False
+
+        self._unresolved = None
+        self._selected_id = ""
+        self._selected = None
+        self._selected_edit_facts = None
+        self._blocked_edit_identity = ""
+        self.refresh()
+        if operation == "delete":
+            self._clear_draft()
+            self._status = "工作流软删除已由事务标记及独立 SQLite 事实核实；V1 历史保留。"
+            return True
+        if facts is not None and facts["row"].get("deleted_at_utc") is None:
+            self._load_selected(facts["row"], facts=facts)
+            saved_state_matches = bool(
+                int(facts["row"]["version"]) == committed_version
+                and not bool(facts["row"].get("enabled"))
+                and facts["row"].get("authorized_version") is None
+                and facts["row"].get("name") == pending["name"]
+                and facts["row"].get("description") == pending["description"]
+                and facts["row"].get("definition") == pending["definition"]
+                and facts["watermark"] == (int(before["watermark"][0]) + 1, event_id)
+            )
+            self._status = (
+                f"配置已保存并由事务标记及独立 SQLite 核实为版本 {committed_version}；"
+                "该版本仍停用且未经授权。"
+                if saved_state_matches else
+                f"版本 {committed_version} 的写入已核实；之后状态已变化，当前展示最新已保存详情。"
+            )
+        else:
+            self._clear_draft()
+            self._status = f"版本 {committed_version} 的写入已核实；对象随后被软删除。"
+        return True
 
     def review_unresolved(self) -> bool:
         if self._unresolved is not None:
@@ -2342,6 +3016,9 @@ class WorkflowCenterLabAdapter:
         if self.unresolved:
             self._status = "存在未解决的数据库写入结果；请先只读核验，临时数据库拒绝关闭。"
             return False
+        if self._retained_configuration_store is not None:
+            self._status = "专用配置连接尚未可靠释放；拒绝关闭隔离数据库。"
+            return False
         if self._runner_busy or self.has_active_run:
             self._status = "工作流仍在运行或等待资源；取消或结束前拒绝关闭临时数据库。"
             return False
@@ -2360,6 +3037,7 @@ class WorkflowCenterLabAdapter:
         self._selected = None
         self._selected_id = ""
         self._selected_version = 0
+        self._selected_edit_facts = None
         self._blocked_edit_identity = ""
         self._draft_name = ""
         self._draft_description = ""

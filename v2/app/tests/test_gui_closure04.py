@@ -702,16 +702,16 @@ def test_workflow_draft_order_preview_and_cancel_are_local_only(qapp, tmp_path):
         assert not any("TypeError" in warning for warning in reopened_warnings), reopened_warnings
 
         workflow_id = str(reopened_workflow["workflow_id"])
+        from super_brain.workflow import WorkflowService
+
         assert reopened_bridge.selectWorkflow(workflow_id)
         reopened_bridge.setDraftDescription("状态变化前的未保存说明")
         row_before = reopened_adapter._service.get_workflow(workflow_id)
-        reopened_core.tasks.store.connection.execute(
-            "UPDATE workflows SET enabled=1, authorized_version=version WHERE workflow_id=?",
-            (workflow_id,),
+        reopened_adapter._service.set_workflow_enabled(
+            workflow_id, True, row_before["version"], user_confirmed=True,
         )
-        reopened_core.tasks.store.connection.commit()
         assert reopened_bridge.refresh()
-        assert reopened_bridge.selectedWorkflowId == ""
+        assert reopened_bridge.selectedWorkflowId == workflow_id
         assert reopened_bridge.dirty
         assert reopened_bridge.draftDescription == "状态变化前的未保存说明"
         assert reopened_bridge.prepareSave() == ""
@@ -719,76 +719,76 @@ def test_workflow_draft_order_preview_and_cancel_are_local_only(qapp, tmp_path):
         assert row_after_refresh["version"] == row_before["version"]
         assert row_after_refresh["enabled"] and row_after_refresh["authorized_version"] == row_before["version"]
         assert reopened_bridge.cancelDraft()
-        assert reopened_bridge.selectedWorkflowId == ""
+        assert reopened_bridge.selectedWorkflowId == workflow_id
         assert not reopened_bridge.dirty
         assert reopened_adapter._service.get_workflow(workflow_id)["authorized_version"] == row_before["version"]
 
-        reopened_core.tasks.store.connection.execute(
-            "UPDATE workflows SET enabled=0, authorized_version=NULL WHERE workflow_id=?",
-            (workflow_id,),
+        reopened_adapter._service.set_workflow_enabled(
+            workflow_id, False, row_before["version"], user_confirmed=True,
         )
-        reopened_core.tasks.store.connection.commit()
         assert reopened_bridge.refresh()
+        assert reopened_bridge.selectedWorkflowId == workflow_id
+        assert reopened_bridge.cancelDraft()
         assert reopened_bridge.selectWorkflow(workflow_id)
         reopened_bridge.setDraftDescription("确认前授权状态变化")
         token = reopened_bridge.prepareSave()
         assert token
         counts_before = _sqlite_table_counts(reopened_core.tasks.store)
-        reopened_core.tasks.store.connection.execute(
-            "UPDATE workflows SET enabled=1, authorized_version=version WHERE workflow_id=?",
-            (workflow_id,),
+        reopened_adapter._service.set_workflow_enabled(
+            workflow_id, True, row_before["version"], user_confirmed=True,
         )
-        reopened_core.tasks.store.connection.commit()
         assert not reopened_bridge.confirmIntent(token)
         row_after_confirm = reopened_adapter._service.get_workflow(workflow_id)
         counts_after = _sqlite_table_counts(reopened_core.tasks.store)
         assert row_after_confirm["version"] == row_before["version"]
         assert row_after_confirm["enabled"] and row_after_confirm["authorized_version"] == row_before["version"]
         assert counts_after["workflow_versions"] == counts_before["workflow_versions"]
-        assert counts_after["workflow_config_events"] == counts_before["workflow_config_events"]
+        assert counts_after["workflow_config_events"] == counts_before["workflow_config_events"] + 1
         assert reopened_bridge.dirty and reopened_bridge.draftDescription == "确认前授权状态变化"
-        assert reopened_bridge.selectedWorkflowId == ""
+        assert reopened_bridge.selectedWorkflowId == workflow_id
         assert reopened_bridge.cancelDraft()
 
         # Interleave a state-only authorization change after the final read
-        # snapshot but before V1's write transaction. The adapter's atomic
-        # guard must reject this exact read/write race.
-        reopened_core.tasks.store.connection.execute(
-            "UPDATE workflows SET enabled=0, authorized_version=NULL WHERE workflow_id=?",
-            (workflow_id,),
+        # and prove the injected transition happens before V1 writes through
+        # the adapter's dedicated B2 connection. Its SQL guard must reject the
+        # actual shared-database transaction based on the event watermark.
+        reopened_adapter._service.set_workflow_enabled(
+            workflow_id, False, row_before["version"], user_confirmed=True,
         )
-        reopened_core.tasks.store.connection.commit()
         assert reopened_bridge.refresh()
+        assert reopened_bridge.selectedWorkflowId == workflow_id
+        assert reopened_bridge.cancelDraft()
         assert reopened_bridge.selectWorkflow(workflow_id)
         reopened_bridge.setDraftDescription("写入竞态保护反例")
         token = reopened_bridge.prepareSave()
         assert token
         counts_before_race = _sqlite_table_counts(reopened_core.tasks.store)
-        original_snapshot = reopened_adapter._snapshot
+        original_update = WorkflowService.update_workflow
 
-        def snapshot_then_authorize():
-            snapshot = original_snapshot()
-            reopened_core.tasks.store.connection.execute(
-                "UPDATE workflows SET enabled=1, authorized_version=version WHERE workflow_id=?",
-                (workflow_id,),
+        def lifecycle_aba_then_update(service, target_id, expected_version, name, description, definition):
+            assert service.store.connection is not reopened_core.tasks.store.connection
+            external = WorkflowService(reopened_core.tasks.store, reopened_core.tasks)
+            external.set_workflow_enabled(
+                target_id, True, expected_version, user_confirmed=True,
             )
-            reopened_core.tasks.store.connection.commit()
-            return snapshot
+            external.set_workflow_enabled(
+                target_id, False, expected_version, user_confirmed=True,
+            )
+            return original_update(service, target_id, expected_version, name, description, definition)
 
-        reopened_adapter._snapshot = snapshot_then_authorize
-        try:
+        from unittest.mock import patch
+        with patch.object(WorkflowService, "update_workflow", lifecycle_aba_then_update):
             assert not reopened_bridge.confirmIntent(token)
-        finally:
-            reopened_adapter._snapshot = original_snapshot
         row_after_race = reopened_adapter._service.get_workflow(workflow_id)
         counts_after_race = _sqlite_table_counts(reopened_core.tasks.store)
         assert row_after_race["version"] == row_before["version"]
-        assert row_after_race["enabled"] and row_after_race["authorized_version"] == row_before["version"]
+        assert not row_after_race["enabled"] and row_after_race["authorized_version"] is None
         assert counts_after_race["workflow_versions"] == counts_before_race["workflow_versions"]
-        assert counts_after_race["workflow_config_events"] == counts_before_race["workflow_config_events"]
+        assert counts_after_race["workflow_config_events"] == counts_before_race["workflow_config_events"] + 2
         assert reopened_bridge.dirty and reopened_bridge.draftDescription == "写入竞态保护反例"
         assert not reopened_bridge.unresolved
-        assert reopened_bridge.selectedWorkflowId == ""
+        assert reopened_bridge.selectedWorkflowId == workflow_id
+        assert reopened_adapter._retained_configuration_store is None
         assert reopened_bridge.cancelDraft()
     finally:
         _close(reopened_engine, reopened_window)

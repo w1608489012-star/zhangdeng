@@ -455,19 +455,49 @@ def test_create_persists_disabled_definition_versions_events_and_independent_rea
         second_store.close()
 
 
-def test_edit_increments_version_and_stale_preview_cannot_overwrite_newer_version(workflow_lab):
+def test_edit_increments_version_and_stale_preview_cannot_overwrite_newer_version(workflow_lab, monkeypatch):
     core, adapter, _bridge = workflow_lab
     workflow_id = _confirm(adapter)
+    unrelated_id = _confirm(adapter, "无关事件水位工作流")
+    assert adapter.select_workflow(workflow_id)
+    from super_brain.workflow import WorkflowService
+    external = WorkflowService(core.tasks.store, core.tasks)
+    # A lifecycle event for another workflow must not invalidate this editor.
+    external.set_workflow_enabled(unrelated_id, True, 1, user_confirmed=True)
+    external.set_workflow_enabled(unrelated_id, False, 1, user_confirmed=True)
     assert adapter.select_workflow(workflow_id)
     adapter.set_draft_name("V2正式版本")
     version_two = adapter.prepare_save()
-    assert version_two and adapter.confirm_intent(version_two)
+    assert version_two
+    before_active_transaction = _counts(core.tasks.store)
+    core.tasks.store.connection.execute("BEGIN IMMEDIATE")
+    assert not adapter.confirm_intent(version_two)
+    assert core.tasks.store.connection.in_transaction
+    core.tasks.store.connection.rollback()
+    assert not adapter.unresolved and adapter._retained_configuration_store is None
+    assert _counts(core.tasks.store) == before_active_transaction
+    assert adapter.dirty and adapter.draft_name == "V2正式版本"
+    version_two = adapter.prepare_save()
+    assert version_two
+    callback_changes = []
+
+    def synchronous_v1_observer():
+        if callback_changes:
+            return
+        callback_changes.append("ran")
+        external.set_workflow_enabled(unrelated_id, True, 1, user_confirmed=True)
+        external.set_workflow_enabled(unrelated_id, False, 1, user_confirmed=True)
+
+    unsubscribe = core.tasks.store.subscribe_scenario_target_changes(synchronous_v1_observer)
+    try:
+        assert adapter.confirm_intent(version_two)
+    finally:
+        unsubscribe()
+    assert callback_changes == ["ran"]
     assert adapter.selected_version == 2
     adapter.set_draft_name("本地旧草稿")
     token = adapter.prepare_save()
     assert token
-    from super_brain.workflow import WorkflowService
-    external = WorkflowService(core.tasks.store, core.tasks)
     assert external.update_workflow(
         workflow_id, 2, "外部版本", "并发变更", adapter._selected["definition"]
     ) == 3
@@ -476,7 +506,208 @@ def test_edit_increments_version_and_stale_preview_cannot_overwrite_newer_versio
     assert row["version"] == 3 and row["name"] == "外部版本"
     assert row["enabled"] == 0 and row["authorized_version"] is None
     assert adapter.status.startswith("确认预览已过期")
+    assert adapter.dirty and adapter.draft_name == "本地旧草稿"
+    assert adapter.selected_workflow_id == workflow_id
+    assert adapter.selected_detail["version"] == 3
+    assert adapter.can_edit_selected is False
     assert _counts(core.tasks.store)["workflow_runs"] == 0
+
+    # Explicitly discard the stale draft and reload the latest disabled state.
+    assert adapter.cancel_draft()
+    assert adapter.selected_workflow_id == workflow_id
+    assert adapter.draft_name == "外部版本"
+
+    # An enable-then-disable ABA keeps the row/version fields unchanged, but
+    # V1's per-workflow lifecycle events must invalidate the old edit session.
+    adapter.set_draft_name("ABA 旧草稿")
+    before_aba = _counts(core.tasks.store)
+    external.set_workflow_enabled(workflow_id, True, 3, user_confirmed=True)
+    external.set_workflow_enabled(workflow_id, False, 3, user_confirmed=True)
+    assert adapter.prepare_save() == ""
+    assert adapter.dirty and adapter.draft_name == "ABA 旧草稿"
+    assert adapter.selected_workflow_id == workflow_id
+    assert adapter.has_edit_conflict
+    after_aba = _counts(core.tasks.store)
+    assert after_aba["workflow_versions"] == before_aba["workflow_versions"]
+    assert after_aba["workflow_config_events"] == before_aba["workflow_config_events"] + 2
+    row = external.get_workflow(workflow_id)
+    assert row["version"] == 3 and row["enabled"] == 0 and row["authorized_version"] is None
+    assert adapter.cancel_draft()
+    assert adapter.selected_workflow_id == workflow_id
+    assert adapter.draft_name == "外部版本"
+
+    # Reproduce the narrower race after V2's final read but before V1 starts
+    # its BEGIN IMMEDIATE. The writer-connection SQL guard must see the two
+    # lifecycle events and reject the old draft without a V2 write.
+    adapter.set_draft_name("事务竞态旧草稿")
+    token = adapter.prepare_save()
+    assert token
+    before_race = _counts(core.tasks.store)
+    original_update = WorkflowService.update_workflow
+
+    def lifecycle_aba_then_v1_update(service, target_id, expected_version, name, description, definition):
+        external.set_workflow_enabled(target_id, True, expected_version, user_confirmed=True)
+        external.set_workflow_enabled(target_id, False, expected_version, user_confirmed=True)
+        return original_update(service, target_id, expected_version, name, description, definition)
+
+    monkeypatch.setattr(WorkflowService, "update_workflow", lifecycle_aba_then_v1_update)
+    try:
+        assert not adapter.confirm_intent(token)
+    finally:
+        monkeypatch.setattr(WorkflowService, "update_workflow", original_update)
+    after_race = _counts(core.tasks.store)
+    row = external.get_workflow(workflow_id)
+    assert row["version"] == 3 and row["name"] == "外部版本"
+    assert row["enabled"] == 0 and row["authorized_version"] is None
+    assert after_race["workflow_versions"] == before_race["workflow_versions"]
+    assert after_race["workflow_config_events"] == before_race["workflow_config_events"] + 2
+    assert after_race["workflow_runs"] == before_race["workflow_runs"]
+    assert adapter.dirty and adapter.draft_name == "事务竞态旧草稿"
+    assert adapter.selected_workflow_id == workflow_id and adapter.has_edit_conflict
+    assert not adapter.unresolved
+    assert adapter._retained_configuration_store is None
+
+    # Setup failure must be distinguished from a V1 write result: the V1
+    # service is not called, no facts change, and no writer remains retained.
+    assert adapter.cancel_draft()
+    adapter.set_draft_name("护栏安装失败反例")
+    setup_token = adapter.prepare_save()
+    assert setup_token
+    before_setup = _counts(core.tasks.store)
+    original_guard = adapter._install_configuration_write_guard
+
+    def fail_guard_install(_store, _pending):
+        raise OSError("injected TEMP guard installation failure")
+
+    monkeypatch.setattr(adapter, "_install_configuration_write_guard", fail_guard_install)
+    assert not adapter.confirm_intent(setup_token)
+    monkeypatch.setattr(adapter, "_install_configuration_write_guard", original_guard)
+    assert not adapter.unresolved and adapter._retained_configuration_store is None
+    assert _counts(core.tasks.store) == before_setup
+    assert adapter.dirty and adapter.draft_name == "护栏安装失败反例"
+    assert adapter.cancel_draft()
+
+    # Fail after V1 has updated the row and inserted the version, but before
+    # its config event. V1's transaction must roll all facts back, including
+    # the TEMP write markers; the subsequent operation must remain usable.
+    adapter.set_draft_name("事务回滚反例")
+    rollback_token = adapter.prepare_save()
+    assert rollback_token
+    before_rollback = _counts(core.tasks.store)
+    original_config_event = WorkflowService._config_event_tx
+    rollback_writer_connections = []
+
+    def fail_config_event(service, target_id, version, event_name, details):
+        rollback_writer_connections.append(service.store.connection)
+        if target_id == workflow_id and event_name == "definition_updated_approval_invalidated":
+            raise RuntimeError("injected failure after workflow/version writes")
+        return original_config_event(service, target_id, version, event_name, details)
+
+    monkeypatch.setattr(WorkflowService, "_config_event_tx", fail_config_event)
+    assert not adapter.confirm_intent(rollback_token)
+    monkeypatch.setattr(WorkflowService, "_config_event_tx", original_config_event)
+    assert rollback_writer_connections
+    assert rollback_writer_connections[0] is not core.tasks.store.connection
+    assert _counts(core.tasks.store) == before_rollback
+    assert not adapter.unresolved and adapter._retained_configuration_store is None
+    assert adapter.dirty and adapter.draft_name == "事务回滚反例"
+    assert adapter.cancel_draft()
+
+    # SQLITE_BUSY at V1's BEGIN IMMEDIATE is not retried. The injected blocker
+    # owns a separate connection only for this deterministic call boundary.
+    import sqlite3
+    adapter.set_draft_name("SQLITE_BUSY 反例")
+    busy_token = adapter.prepare_save()
+    assert busy_token
+    before_busy = _counts(core.tasks.store)
+    busy_calls = []
+    original_update = WorkflowService.update_workflow
+
+    def hold_sqlite_write_lock(service, target_id, expected_version, name, description, definition):
+        busy_calls.append(service.store.connection)
+        assert service.store.connection is not core.tasks.store.connection
+        blocker = sqlite3.connect(str(core.isolated_database_path), timeout=0)
+        try:
+            blocker.execute("BEGIN IMMEDIATE")
+            return original_update(service, target_id, expected_version, name, description, definition)
+        finally:
+            if blocker.in_transaction:
+                blocker.rollback()
+            blocker.close()
+
+    monkeypatch.setattr(WorkflowService, "update_workflow", hold_sqlite_write_lock)
+    assert not adapter.confirm_intent(busy_token)
+    monkeypatch.setattr(WorkflowService, "update_workflow", original_update)
+    assert len(busy_calls) == 1
+    assert _counts(core.tasks.store) == before_busy
+    assert not adapter.unresolved and adapter._retained_configuration_store is None
+    assert adapter.dirty and adapter.draft_name == "SQLITE_BUSY 反例"
+    assert adapter.cancel_draft()
+
+    # No TEMP protection leaked onto the shared V1 connection: its legitimate
+    # enabled-workflow update and soft-delete contracts remain usable after
+    # the dedicated writer closes.
+    assert adapter.cancel_draft()
+    external.set_workflow_enabled(workflow_id, True, 3, user_confirmed=True)
+    assert external.update_workflow(
+        workflow_id, 3, "V1 授权态合法更新", "保持 V1 原合同", row["definition"],
+    ) == 4
+    updated = external.get_workflow(workflow_id)
+    assert updated["version"] == 4 and not updated["enabled"]
+    assert updated["authorized_version"] is None
+    external.delete_workflow(workflow_id, 4, user_confirmed=True)
+    deleted = next(item for item in external.list_workflows(include_deleted=True)
+                   if item["workflow_id"] == workflow_id)
+    assert deleted["deleted_at_utc"] is not None and not deleted["enabled"]
+    assert not deleted["authorized_version"]
+    last_event = core.tasks.store.connection.execute(
+        "SELECT event_name FROM workflow_config_events WHERE workflow_id=? ORDER BY event_id DESC LIMIT 1",
+        (workflow_id,),
+    ).fetchone()
+    assert last_event[0] == "deleted_soft"
+
+    # A delete preview has the same transaction-time ABA protection. A V1
+    # enable/disable lifecycle on the shared connection after the preview must
+    # not be hidden by identical final row fields or overwritten by V2.
+    deleted_id = unrelated_id
+    assert adapter.cancel_draft()
+    assert adapter.select_workflow(deleted_id)
+    delete_token = adapter.prepare_delete()
+    assert delete_token
+    before_delete_race = _counts(core.tasks.store)
+    original_delete = WorkflowService.delete_workflow
+
+    def lifecycle_aba_then_v1_delete(service, target_id, expected_version, *, user_confirmed):
+        assert service.store.connection is not core.tasks.store.connection
+        external.set_workflow_enabled(target_id, True, expected_version, user_confirmed=True)
+        external.set_workflow_enabled(target_id, False, expected_version, user_confirmed=True)
+        return original_delete(service, target_id, expected_version, user_confirmed=user_confirmed)
+
+    monkeypatch.setattr(WorkflowService, "delete_workflow", lifecycle_aba_then_v1_delete)
+    assert not adapter.confirm_intent(delete_token)
+    monkeypatch.setattr(WorkflowService, "delete_workflow", original_delete)
+    after_delete_race = _counts(core.tasks.store)
+    still_live = next(item for item in external.list_workflows(include_deleted=True)
+                      if item["workflow_id"] == deleted_id)
+    assert still_live["deleted_at_utc"] is None
+    assert still_live["version"] == 1 and still_live["enabled"] == 0
+    assert still_live["authorized_version"] is None
+    assert after_delete_race["workflows"] == before_delete_race["workflows"]
+    assert after_delete_race["workflow_versions"] == before_delete_race["workflow_versions"]
+    assert after_delete_race["workflow_runs"] == before_delete_race["workflow_runs"]
+    assert after_delete_race["workflow_config_events"] == before_delete_race["workflow_config_events"] + 2
+    assert adapter.selected_workflow_id == deleted_id and adapter.has_edit_conflict
+    assert not adapter.unresolved and adapter._retained_configuration_store is None
+
+    # The failed B2 delete left no temporary trigger on the shared V1
+    # connection, so the legitimate V1 soft-delete operation still succeeds.
+    external.delete_workflow(deleted_id, 1, user_confirmed=True)
+    final_deleted = next(item for item in external.list_workflows(include_deleted=True)
+                         if item["workflow_id"] == deleted_id)
+    assert final_deleted["deleted_at_utc"] is not None
+    assert not final_deleted["enabled"] and final_deleted["authorized_version"] is None
+    assert adapter.cancel_draft()
+    assert adapter.selected_workflow_id == ""
 
 
 def test_expired_confirmation_has_no_write_and_does_not_poison_the_next_preview(workflow_lab):
@@ -579,25 +810,116 @@ def test_post_write_unknown_recovers_by_independent_readback_without_replaying(w
     assert len(calls) == 1
     assert not adapter.confirm_intent(token)
 
+    # Update uses the B2 dedicated LocalStore but still dispatches through the
+    # real V1 WorkflowService. Lose the response only after V1 committed; the
+    # transaction marker and independent SQLite facts must identify that one
+    # update without replaying it.
+    from super_brain.workflow import WorkflowService
+
+    workflow_id = adapter.selected_workflow_id
+    adapter.set_draft_name("B2提交后响应丢失")
+    update_token = adapter.prepare_save()
+    assert update_token
+    before_update = _counts(adapter.store)
+    update_calls = []
+    original_update = WorkflowService.update_workflow
+
+    def commit_update_then_raise(service, target_id, expected_version, name, description, definition):
+        update_calls.append(service.store.connection)
+        assert service.store.connection is not core.tasks.store.connection
+        original_update(service, target_id, expected_version, name, description, definition)
+        raise RuntimeError("injected committed B2 update response loss")
+
+    monkeypatch.setattr(WorkflowService, "update_workflow", commit_update_then_raise)
+    assert adapter.confirm_intent(update_token)
+    monkeypatch.setattr(WorkflowService, "update_workflow", original_update)
+    assert len(update_calls) == 1
+    after_update = _counts(adapter.store)
+    assert after_update["workflow_versions"] == before_update["workflow_versions"] + 1
+    assert after_update["workflow_config_events"] == before_update["workflow_config_events"] + 1
+    assert after_update["workflow_runs"] == before_update["workflow_runs"]
+    saved = adapter._service.get_workflow(workflow_id)
+    assert saved["version"] == 2 and saved["name"] == "B2提交后响应丢失"
+    assert saved["enabled"] == 0 and saved["authorized_version"] is None
+    assert not adapter.unresolved and adapter._retained_configuration_store is None
+    assert not adapter.dirty and adapter.selected_workflow_id == workflow_id
+
+    # A close exception is independent of the V1 commit result. Keep the
+    # adapter unresolved and block session closure until a later release retry
+    # succeeds and an independent SQLite read proves the committed facts.
+    from super_brain.storage import LocalStore
+
+    adapter.set_draft_name("关闭报错后只读恢复")
+    close_token = adapter.prepare_save()
+    assert close_token
+    before_close = _counts(adapter.store)
+    writer_instances = []
+    original_close = LocalStore.close
+    close_failures = []
+    close_update_calls = []
+    original_update = WorkflowService.update_workflow
+
+    def close_once_then_raise(store):
+        if (store is adapter._retained_configuration_store
+                and not close_failures):
+            writer_instances.append(store)
+            close_failures.append("after-close")
+            original_close(store)
+            raise OSError("injected writer close response loss")
+        return original_close(store)
+
+    def count_close_case_update(service, target_id, expected_version, name, description, definition):
+        close_update_calls.append(service.store.connection)
+        return original_update(service, target_id, expected_version, name, description, definition)
+
+    monkeypatch.setattr(LocalStore, "close", close_once_then_raise)
+    monkeypatch.setattr(WorkflowService, "update_workflow", count_close_case_update)
+    assert not adapter.confirm_intent(close_token)
+    assert adapter.unresolved and adapter._unresolved["phase"] == "writer_close"
+    assert len(close_update_calls) == 1
+    assert close_update_calls[0] is not core.tasks.store.connection
+    assert adapter._retained_configuration_store is writer_instances[0]
+    assert adapter.close() is False
+    with pytest.raises(RuntimeError, match="resource owner refused to close"):
+        core.close()
+    assert not core._isolated_resource.closed
+    assert _counts(adapter.store) == {
+        **before_close,
+        "workflow_versions": before_close["workflow_versions"] + 1,
+        "workflow_config_events": before_close["workflow_config_events"] + 1,
+    }
+    assert adapter.review_unresolved()
+    monkeypatch.setattr(LocalStore, "close", original_close)
+    monkeypatch.setattr(WorkflowService, "update_workflow", original_update)
+    assert len(close_update_calls) == 1
+    assert not adapter.unresolved and adapter._retained_configuration_store is None
+    assert adapter.selected_version == 3
+    assert not adapter.dirty
+    recovered = adapter._service.get_workflow(workflow_id)
+    assert recovered["version"] == 3 and recovered["name"] == "关闭报错后只读恢复"
+    assert recovered["enabled"] == 0 and recovered["authorized_version"] is None
+    assert adapter.close() is True
+
 
 def test_prewrite_read_failure_is_unknown_then_read_only_proves_no_write_and_allows_close(workflow_lab, monkeypatch):
     _core, adapter, _bridge = workflow_lab
     _begin(adapter)
     token = adapter.prepare_save()
     assert token
-    original = adapter._snapshot
+    original = adapter._creation_snapshot
 
     def read_failure():
         raise OSError("injected pre-write read failure")
 
-    monkeypatch.setattr(adapter, "_snapshot", read_failure)
+    monkeypatch.setattr(adapter, "_creation_snapshot", read_failure)
     assert not adapter.confirm_intent(token)
-    assert adapter.unresolved and adapter.status.startswith("确认前")
+    assert not adapter.unresolved and adapter.status.startswith("确认前")
     assert _counts(adapter.store)["workflows"] == 0
-    monkeypatch.setattr(adapter, "_snapshot", original)
-    assert adapter.review_unresolved()
-    assert not adapter.unresolved
+    monkeypatch.setattr(adapter, "_creation_snapshot", original)
     assert _counts(adapter.store)["workflows"] == 0
+    fresh = adapter.prepare_save()
+    assert fresh and fresh != token
+    assert adapter.cancel_intent(fresh)
 
 
 def test_qml_save_preview_cancel_and_confirm_use_bridge_without_execution(qapp, workflow_lab):

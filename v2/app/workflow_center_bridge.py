@@ -208,6 +208,18 @@ class WorkflowCenterBridge(QObject):
     def selectedDetail(self):
         return self._adapter.selected_detail if self._adapter else None
 
+    @Property(bool, notify=changed)
+    def canEditSelected(self) -> bool:
+        return bool(self._adapter and self._adapter.can_edit_selected)
+
+    @Property(bool, notify=changed)
+    def canEditDraft(self) -> bool:
+        return bool(self._adapter and self._adapter.can_edit_draft)
+
+    @Property(bool, notify=changed)
+    def hasEditConflict(self) -> bool:
+        return bool(self._adapter and self._adapter.has_edit_conflict)
+
     @Property(str, notify=changed)
     def draftName(self) -> str:
         return self._adapter.draft_name if self._adapter else ""

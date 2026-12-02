@@ -20,6 +20,7 @@ Item {
         pendingApproval: null, pendingApprovalStatus: "审批服务未接入。",
         automationRecoveryCandidates: [], automationRecoveryStatus: "自动化恢复服务未接入。",
         canLoadOfflineExample: false, canResumeApprovedRun: false,
+        canEditSelected: false, canEditDraft: false, hasEditConflict: false,
         draftDescription: "", draftName: "", draftSteps: [], items: [], workspaces: [],
         executionPreview: ({}), preview: ({}), selectedDetail: null, selectedRun: null,
         selectedRunEvents: [], runHistory: [], selectedWorkflowId: "", selectedVersion: 0,
@@ -366,9 +367,9 @@ Item {
                                 color: Theme.Palette.textBody
                                 wrapMode: Text.Wrap
                             }
-                            ZDButton { objectName: "editSelectedWorkflow"; text: "继续编辑"; enabled: root.workflowBridge.enabled && !root.workflowBridge.unresolved; onClicked: root.selectedSection = "editor" }
-                            ZDButton { objectName: "copySelectedWorkflow"; text: "复制为草稿"; enabled: root.workflowBridge.enabled && !root.workflowBridge.unresolved && !root.workflowBridge.dirty; onClicked: { if (root.workflowBridge.beginCopySelected()) root.selectedSection = "editor" } }
-                            ZDButton { objectName: "deleteSelectedWorkflow"; text: "软删除"; enabled: root.workflowBridge.enabled && !root.workflowBridge.dirty && !root.workflowBridge.unresolved; onClicked: root.prepareDelete() }
+                            ZDButton { objectName: "editSelectedWorkflow"; text: "继续编辑"; enabled: root.workflowBridge.enabled && root.workflowBridge.canEditSelected && !root.workflowBridge.unresolved; onClicked: root.selectedSection = "editor" }
+                            ZDButton { objectName: "copySelectedWorkflow"; text: "复制为草稿"; enabled: root.workflowBridge.enabled && root.workflowBridge.canEditSelected && !root.workflowBridge.unresolved && !root.workflowBridge.dirty; onClicked: { if (root.workflowBridge.beginCopySelected()) root.selectedSection = "editor" } }
+                            ZDButton { objectName: "deleteSelectedWorkflow"; text: "软删除"; enabled: root.workflowBridge.enabled && root.workflowBridge.canEditSelected && !root.workflowBridge.dirty && !root.workflowBridge.unresolved; onClicked: root.prepareDelete() }
                         }
                         Flow {
                             visible: root.workflowBridge.manualRunEnabled && Boolean(root.workflowBridge.selectedDetail)
@@ -590,7 +591,7 @@ Item {
                             objectName: "workflowDraftName"
                             Layout.fillWidth: true
                             placeholderText: "工作流名称"
-                            enabled: root.workflowBridge.enabled && !root.workflowBridge.unresolved
+                            enabled: root.workflowBridge.enabled && root.workflowBridge.canEditDraft
                             text: root.workflowBridge.draftName
                             onTextEdited: root.workflowBridge.setDraftName(text)
                         }
@@ -600,7 +601,7 @@ Item {
                             Layout.preferredHeight: 74
                             placeholderText: "工作流说明（最多 500 字）"
                             wrapMode: TextEdit.Wrap
-                            enabled: root.workflowBridge.enabled && !root.workflowBridge.unresolved
+                            enabled: root.workflowBridge.enabled && root.workflowBridge.canEditDraft
                             text: root.workflowBridge.draftDescription
                             onTextChanged: if (activeFocus) root.workflowBridge.setDraftDescription(text)
                         }
@@ -645,9 +646,10 @@ Item {
                                 Layout.fillWidth: true
                                 model: root.stepOptions
                                 textRole: "label"
+                                enabled: root.workflowBridge.canEditDraft
                                 onActivated: root.newStepChoice = model[index].type
                             }
-                            ZDButton { objectName: "addWorkflowDraftStep"; text: "添加步骤"; enabled: root.workflowBridge.enabled && !root.workflowBridge.unresolved; onClicked: root.workflowBridge.addStep(root.newStepChoice) }
+                            ZDButton { objectName: "addWorkflowDraftStep"; text: "添加步骤"; enabled: root.workflowBridge.enabled && root.workflowBridge.canEditDraft; onClicked: root.workflowBridge.addStep(root.newStepChoice) }
                         }
                         SectionCard {
                             objectName: "workflowWorkspaceFlowEditor"
@@ -668,7 +670,8 @@ Item {
                                     model: root.workflowBridge.workspaces
                                     textRole: "label"
                                     valueRole: "workspace_id"
-                                    enabled: (root.workflowBridge.crossModuleEnabled
+                                    enabled: root.workflowBridge.canEditDraft
+                                             && (root.workflowBridge.crossModuleEnabled
                                               || root.workflowBridge.persistentConfigurationEnabled)
                                              && !root.workflowBridge.unresolved
                                 }
@@ -692,20 +695,20 @@ Item {
                                                      ? "本次启动审批提示（1 至 300 字）"
                                                      : "工作流保存后的审批提示（配置草稿）"
                                     text: root.workspaceApprovalPrompt
-                                    enabled: (root.workflowBridge.crossModuleEnabled
+                                    enabled: root.workflowBridge.canEditDraft
+                                             && (root.workflowBridge.crossModuleEnabled
                                               || root.workflowBridge.persistentConfigurationEnabled)
-                                             && !root.workflowBridge.unresolved
                                     onTextEdited: root.workspaceApprovalPrompt = text
                                 }
                                 ZDButton {
                                     objectName: "addWorkspaceApprovalLaunchSteps"
                                     text: root.workflowBridge.crossModuleEnabled
                                           ? "添加检查、审批和启动步骤" : "添加工作空间步骤配置"
-                                    enabled: (root.workflowBridge.crossModuleEnabled
+                                    enabled: root.workflowBridge.canEditDraft
+                                             && (root.workflowBridge.crossModuleEnabled
                                               || root.workflowBridge.persistentConfigurationEnabled)
                                              && workspaceFlowChoice.currentIndex >= 0
                                              && root.workflowBridge.workspaces[workspaceFlowChoice.currentIndex].available
-                                             && !root.workflowBridge.unresolved
                                     onClicked: root.workflowBridge.addWorkspaceFlow(
                                                    workspaceFlowChoice.currentValue,
                                                    root.workspaceApprovalPrompt)
@@ -722,9 +725,9 @@ Item {
                                 RowLayout {
                                     Layout.fillWidth: true
                                     Label { Layout.fillWidth: true; text: (index + 1) + ". " + root.stepLabel(modelData.type) + "  [" + modelData.id + "]"; color: Theme.Palette.textBody; wrapMode: Text.Wrap }
-                                    ZDButton { objectName: "workflowStepUp_" + index; text: "上移"; enabled: index > 0 && !root.workflowBridge.unresolved; onClicked: root.workflowBridge.moveStep(index, -1) }
-                                    ZDButton { objectName: "workflowStepDown_" + index; text: "下移"; enabled: index < root.workflowBridge.draftSteps.length - 1 && !root.workflowBridge.unresolved; onClicked: root.workflowBridge.moveStep(index, 1) }
-                                    ZDButton { objectName: "workflowStepRemove_" + index; text: "移除"; enabled: root.workflowBridge.draftSteps.length > 2 && !root.workflowBridge.unresolved; onClicked: root.workflowBridge.removeStep(index) }
+                                    ZDButton { objectName: "workflowStepUp_" + index; text: "上移"; enabled: root.workflowBridge.canEditDraft && index > 0; onClicked: root.workflowBridge.moveStep(index, -1) }
+                                    ZDButton { objectName: "workflowStepDown_" + index; text: "下移"; enabled: root.workflowBridge.canEditDraft && index < root.workflowBridge.draftSteps.length - 1; onClicked: root.workflowBridge.moveStep(index, 1) }
+                                    ZDButton { objectName: "workflowStepRemove_" + index; text: "移除"; enabled: root.workflowBridge.canEditDraft && root.workflowBridge.draftSteps.length > 2; onClicked: root.workflowBridge.removeStep(index) }
                                 }
                                 ZDTextField {
                                     objectName: "workflowLocalActivityTitle_" + index
@@ -732,7 +735,7 @@ Item {
                                     visible: modelData.type === "notification" || modelData.type === "record_event"
                                     placeholderText: "本地记录标题（最多 100 字）"
                                     text: modelData.title || ""
-                                    enabled: !root.workflowBridge.unresolved
+                                    enabled: root.workflowBridge.canEditDraft
                                     onTextEdited: root.workflowBridge.setDraftStepField(index, "title", text)
                                 }
                                 TextArea {
@@ -743,7 +746,7 @@ Item {
                                     placeholderText: modelData.type === "notification" ? "本地提醒内容（最多 1000 字）" : "事件记录内容（最多 1000 字）"
                                     text: modelData.type === "notification" ? (modelData.message || "") : (modelData.note || "")
                                     wrapMode: TextEdit.Wrap
-                                    enabled: !root.workflowBridge.unresolved
+                                    enabled: root.workflowBridge.canEditDraft
                                     onTextChanged: if (activeFocus) root.workflowBridge.setDraftStepField(
                                                        index, modelData.type === "notification" ? "message" : "note", text)
                                 }
@@ -753,9 +756,9 @@ Item {
                         Flow {
                             Layout.fillWidth: true
                             spacing: 8
-                            ZDButton { objectName: "validateWorkflowDraft"; text: "使用 V1 校验"; enabled: root.workflowBridge.enabled && !root.workflowBridge.unresolved; onClicked: root.workflowBridge.validateDraft() }
-                            ZDButton { objectName: "openWorkflowDraftPreview"; text: "预览并保存"; enabled: root.workflowBridge.enabled && !root.workflowBridge.unresolved; onClicked: root.prepareSavePreview() }
-                            ZDButton { objectName: "cancelWorkflowDraft"; text: "取消草稿"; enabled: !root.workflowBridge.unresolved; onClicked: { root.workflowBridge.cancelDraft(); root.selectedSection = "workflows" } }
+                            ZDButton { objectName: "validateWorkflowDraft"; text: "使用 V1 校验"; enabled: root.workflowBridge.enabled && root.workflowBridge.canEditDraft; onClicked: root.workflowBridge.validateDraft() }
+                            ZDButton { objectName: "openWorkflowDraftPreview"; text: "预览并保存"; enabled: root.workflowBridge.enabled && root.workflowBridge.canEditDraft; onClicked: root.prepareSavePreview() }
+                            ZDButton { objectName: "cancelWorkflowDraft"; text: "取消草稿"; enabled: !root.workflowBridge.unresolved; onClicked: { if (root.workflowBridge.cancelDraft()) root.selectedSection = "workflows" } }
                         }
                     }
                 }
@@ -774,7 +777,7 @@ Item {
                             warning: true
                             text: "审批与执行未开放。保存仅生成停用、未经授权的工作流配置；不能启动或运行步骤。"
                         }
-                        ZDButton { objectName: "showWorkflowDraftPreview"; text: "预览并保存当前草稿"; enabled: root.workflowBridge.enabled && !root.workflowBridge.unresolved; onClicked: root.prepareSavePreview() }
+                        ZDButton { objectName: "showWorkflowDraftPreview"; text: "预览并保存当前草稿"; enabled: root.workflowBridge.enabled && root.workflowBridge.canEditDraft; onClicked: root.prepareSavePreview() }
                     }
                 }
             }

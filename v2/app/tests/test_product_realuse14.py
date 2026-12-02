@@ -935,6 +935,27 @@ def test_scenario_editor_saves_multiple_fixed_conditions_and_restores_them(tmp_p
     for event_source in event_sources:
         event_source.changed.emit()
     assert not bridge._event_refresh_timer.isActive()
+
+    # The shut-down bridge must remain a hard business-operation boundary.
+    closed_bridge = bridge
+    closed_adapter = adapter
+    before_closed_write = store.connection.total_changes
+    closed_result = closed_bridge.saveScenarioCard(
+        "关闭 Bridge 不可写", "安全反例", [], {}, "", 0,
+    )
+    assert closed_result["ok"] is False
+    assert store.connection.total_changes == before_closed_write
+
+    # QML editing below uses a separate, active bridge over the same isolated
+    # synthetic services; it no longer reuses the object whose lifecycle test
+    # intentionally shut down its business surface.
+    adapter = ScenarioInsightLabAdapter(
+        core, data_dir=data_dir, persistent_session=True,
+        workflow_service=workflows, automation_service=automation, now=lambda:NOW,
+    )
+    bridge = ScenarioInsightBridge(adapter)
+    bridge.bind_event_sources(*event_sources)
+    assert bridge.enabled
     engine = QQmlEngine()
     qml_warnings = []
     engine.warnings.connect(lambda errors: qml_warnings.extend(error.toString() for error in errors))
@@ -1104,6 +1125,8 @@ Window {
         window.close()
         QCoreApplication.processEvents()
         engine.deleteLater()
+        bridge.shutdown()
         adapter.close()
+        closed_adapter.close()
         automation.release_worker_after_shutdown()
         store.close()

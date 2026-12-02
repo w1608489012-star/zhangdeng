@@ -662,6 +662,16 @@ def test_qml_run_confirmation_uses_one_v1_run_and_history_detail(qapp, manual_la
         _find(window, "confirmWorkflowExecution").click()
         QCoreApplication.processEvents()
         assert adapter._service.get_workflow(workflow_id)["authorized_version"] == 1
+        assert bridge.selectWorkflow(workflow_id)
+        QCoreApplication.processEvents()
+        assert bridge.selectedWorkflowId == workflow_id
+        assert bridge.selectedDetail["enabled"] is True
+        assert not bool(_find(window, "editSelectedWorkflow").property("enabled"))
+        assert bool(_find(window, "disableWorkflow").property("enabled"))
+        assert bool(_find(window, "prepareManualWorkflowRun").property("enabled"))
+        original_name = adapter.draft_name
+        adapter.set_draft_name("未授权编辑尝试")
+        assert adapter.draft_name == original_name and not adapter.dirty
 
         _find(window, "prepareManualWorkflowRun").click()
         QCoreApplication.processEvents()
