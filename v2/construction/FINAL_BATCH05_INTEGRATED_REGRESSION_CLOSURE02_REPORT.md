@@ -1,7 +1,7 @@
 # FINAL-BATCH05-INTEGRATED-REGRESSION-CLOSURE02
 ## 统一回归整改候选报告
 
-日期：2026-12-02（Asia/Taipei）  
+日期：2026-12-02（Asia/Taipei）
 状态：**WIP / NOT ACCEPTED；等待 Antigravity 最终差异复审及总控精确 Pin 授权**
 
 ## 1. 结论
