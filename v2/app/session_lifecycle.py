@@ -25,6 +25,7 @@ class SessionLifecycleCoordinator:
         self._checks: list[tuple[str, Callable[[], object]]] = []
         self._closers: list[tuple[str, Callable[[], object]]] = []
         self._closer_index = 0
+        self._checks_prepared = False
         self._state = "running"
         self._last_result = LifecycleResult(True, self._state)
 
@@ -41,6 +42,34 @@ class SessionLifecycleCoordinator:
 
     def add_closer(self, name: str, callback: Callable[[], object]) -> Callable[[], None]:
         return self._add(self._closers, name, callback)
+
+    def prepare_close(self) -> LifecycleResult:
+        """Run all close gates before any asynchronous or irreversible cleanup."""
+        if self._state == "closed":
+            return LifecycleResult(True, "closed")
+        if self._state == "closing":
+            return LifecycleResult(False, "closing", message="已有关闭操作正在执行。")
+        self._state = "checking"
+        self._checks_prepared = False
+        for name, callback in tuple(self._checks):
+            try:
+                result = callback()
+            except Exception:
+                self._state = "blocked"
+                self._last_result = LifecycleResult(
+                    False, self._state, name, "关闭状态核验失败；资源保持打开。",
+                )
+                return self._last_result
+            if result is False:
+                self._state = "blocked"
+                self._last_result = LifecycleResult(
+                    False, self._state, name, "组件拒绝关闭；后续资源保持打开。",
+                )
+                return self._last_result
+        self._checks_prepared = True
+        self._state = "prepared"
+        self._last_result = LifecycleResult(True, self._state)
+        return self._last_result
 
     @staticmethod
     def _add(target, name: str, callback: Callable[[], object]) -> Callable[[], None]:
@@ -67,22 +96,11 @@ class SessionLifecycleCoordinator:
             return LifecycleResult(True, "closed")
         if self._state == "closing":
             return LifecycleResult(False, "closing", message="已有关闭操作正在执行。")
-        self._state = "checking"
-        for name, callback in tuple(self._checks):
-            try:
-                result = callback()
-            except Exception:
-                self._state = "blocked"
-                self._last_result = LifecycleResult(
-                    False, self._state, name, "关闭状态核验失败；资源保持打开。",
-                )
-                return self._last_result
-            if result is False:
-                self._state = "blocked"
-                self._last_result = LifecycleResult(
-                    False, self._state, name, "组件拒绝关闭；后续资源保持打开。",
-                )
-                return self._last_result
+        if not self._checks_prepared:
+            result = self.prepare_close()
+            if not result.success:
+                return result
+        self._checks_prepared = False
         self._state = "closing"
         while self._closer_index < len(self._closers):
             name, callback = self._closers[self._closer_index]

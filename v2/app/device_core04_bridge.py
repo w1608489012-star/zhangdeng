@@ -69,6 +69,8 @@ class DeviceCore04Bridge(QObject):
         self._shutdown_status = "设备工具仍可使用。"
 
     def _mode_notice(self) -> str:
+        if self._closed:
+            return "本地自检与报告服务已关闭；当前会话不再接收请求。"
         return (
             "仅在本次隔离设备实验中启用。自检读取隔离 SQLite 与隔离配置位置；"
             "不扫描硬件、不读取个人目录、不联网、不启动程序。"
@@ -78,7 +80,7 @@ class DeviceCore04Bridge(QObject):
 
     @Property(bool, notify=changed)
     def enabled(self):
-        return self._enabled
+        return self._enabled and not self._closed
 
     @Property(bool, notify=changed)
     def pageActive(self):
@@ -109,6 +111,8 @@ class DeviceCore04Bridge(QObject):
 
     @Property(str, notify=changed)
     def status(self):
+        if self._closed:
+            return self._shutdown_status
         return self._status
 
     @Property(str, notify=changed)
@@ -129,7 +133,7 @@ class DeviceCore04Bridge(QObject):
 
     @Property("QVariantMap", notify=changed)
     def diagnosticPackagePreview(self):
-        if not self._enabled:
+        if not self.enabled:
             return {}
         return self._adapter.diagnostic_package_preview()
 
@@ -407,8 +411,14 @@ class DeviceCore04Bridge(QObject):
 
     @Slot(result=bool)
     def shutdown(self):
+        if self._closed:
+            return self.shutdownComplete
         self._closed = True
         self._cancel_event.set()
+        self._diagnostic_snapshot = None
+        self._diagnostic_snapshot_token = ""
+        self._health_preview = {}
+        self._health_preview_token = ""
         complete = self.shutdownComplete
         self._shutdown_status = (
             "本地自检与报告工作已退出；临时数据库可以安全关闭。" if complete else

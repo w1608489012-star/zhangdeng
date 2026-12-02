@@ -31,6 +31,7 @@ ApplicationWindow {
     property bool closeAuthorizedByLab: false
     property bool closingAfterGuards: false
     property string shutdownStatus: ""
+    property bool shutdownDegraded: false
     readonly property bool shellAvailable: typeof shell !== "undefined" && shell !== null
     readonly property string shellUiCurrentPage:
         !window.closingAfterGuards && window.shellAvailable ? shell.currentPage : ""
@@ -339,6 +340,7 @@ ApplicationWindow {
         if (workspaceCoreState.clearNavigationDiscardAuthorization)
             workspaceCoreState.clearNavigationDiscardAuthorization()
         shutdownStatus = String(message || "关闭检查未完成；未决状态与草稿仍保留。")
+        shutdownDegraded = shutdownStatus.indexOf("部分后台服务已停止") >= 0
         window.show()
         if (workspaceCoreState.enabled && workspaceCoreState.dirty) {
             pendingWorkspaceClose = true
@@ -605,6 +607,9 @@ ApplicationWindow {
         if (typeof clipboardReader !== "undefined" && clipboardReader
                 && clipboardReader.prepareClose)
             allowed = clipboardReader.prepareClose() && allowed
+        if (typeof deviceMonitor !== "undefined" && deviceMonitor
+                && deviceMonitor.enabled && deviceMonitor.prepareClose)
+            allowed = deviceMonitor.prepareClose() && allowed
         if (typeof skillCatalog !== "undefined" && skillCatalog
                 && skillCatalog.connected && skillCatalog.prepareClose)
             allowed = skillCatalog.prepareClose() && allowed

@@ -112,7 +112,7 @@ class DeviceHistoryBridge(QObject):
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
-        return self._enabled
+        return self._enabled and not self._closed
 
     @Property(bool, notify=changed)
     def loading(self) -> bool:
@@ -120,10 +120,14 @@ class DeviceHistoryBridge(QObject):
 
     @Property(str, notify=changed)
     def status(self) -> str:
+        if self._closed:
+            return self._shutdown_status
         return self._status
 
     @Property(str, notify=changed)
     def sourceLabel(self) -> str:
+        if self._closed:
+            return "设备历史服务已关闭"
         if not self._enabled:
             return "当前模式未启用设备历史"
         if self._synthetic_fixture:
@@ -315,6 +319,8 @@ class DeviceHistoryBridge(QObject):
 
     @Slot(result=bool)
     def shutdown(self) -> bool:
+        if self._closed:
+            return self._finish_shutdown_if_idle()
         self._closed = True
         self._view_active = False
         self._cancel_event.set()
@@ -324,6 +330,8 @@ class DeviceHistoryBridge(QObject):
         self._pending_case_id = None
         self._pending_selection = None
         self._note_ids.clear()
+        self._data_fresh = False
+        self._status = "设备历史服务已关闭；当前会话不再读取或更新记录。"
         complete = self._finish_shutdown_if_idle()
         self._shutdown_status = (
             "设备历史读取已退出；只读连接可以安全释放。" if complete else

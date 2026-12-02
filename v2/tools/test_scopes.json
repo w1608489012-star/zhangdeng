@@ -383,12 +383,12 @@
         "v2/app/tests/test_gui_closure04.py"
       ],
       "source_sha256": {
-        "v2/app/tests/test_gui_closure04.py": "3f3768cd2e04f8b36a9b9c3b739470878ed77d4f390ff69a42ba86595a42c302",
+        "v2/app/tests/test_gui_closure04.py": "38e6a25779161af817663093d851dc9177a1ce94755b28ddd422c6019bf09093",
         "v2/app/main.py": "89b2df172b3ea7e221c79ef2fbe41bbe4e17917ce40fcca3dc42413263cb76ff",
         "v2/app/domain/workspace_state.py": "43dc51b46c4c516ce5414087387da49322292b6f784bee1e42b96689ad2513e6",
         "v2/app/clipboard_read_bridge.py": "3c83a4b2da4d0fc8ada69940df604f01fa6da7f18fbbc787ad9304b9f9acc055",
         "v2/app/skill_catalog_bridge.py": "13584e2f5ae954ec8ba2d7eb966217d10dd08f4ddf7f01637c77e929c59e54be",
-        "v2/app/qml/App.qml": "f8b0c709bd05168d9e290e85505b79517975917c4385c7cc55f40a569a9304d5",
+        "v2/app/qml/App.qml": "c70ac0dcdfa8667700b168e96e980e04992d543c36f413157f87124a49037a3d",
         "v2/app/qml/components/SectionCard.qml": "a14c0e4ae6b2830012cabe23fe0a24bd12c3c1376c9f80146cda36e66dbc3dfb",
         "v2/app/qml/components/Sidebar.qml": "1347b5f3636775ed02d26c4262c2c70d410f7bc2a204492600f20aa140f2cd92",
         "v2/app/qml/components/StatusNotice.qml": "c4d4216b9f3785335960e7ce6e5647321ae8115059cdf6d9567e033eeab9499f",

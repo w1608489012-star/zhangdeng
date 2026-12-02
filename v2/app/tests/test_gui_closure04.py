@@ -70,6 +70,22 @@ class _FileSearchBusyProbe(QObject):
         return not self._busy
 
 
+class _DeviceMonitorCloseProbe(QObject):
+    def __init__(self, blocked=True):
+        super().__init__()
+        self.blocked = bool(blocked)
+        self.calls = 0
+
+    @Property(bool)
+    def enabled(self):
+        return True
+
+    @Slot(result=bool)
+    def prepareClose(self):
+        self.calls += 1
+        return not self.blocked
+
+
 class _FavoriteNavigationProbe(QObject):
     def __init__(self):
         super().__init__()
@@ -684,6 +700,96 @@ def test_workflow_draft_order_preview_and_cancel_are_local_only(qapp, tmp_path):
         assert not bool(_find(reopened_window, "authorizeWorkflow").property("visible"))
         assert not bool(_find(reopened_window, "prepareManualWorkflowRun").property("visible"))
         assert not any("TypeError" in warning for warning in reopened_warnings), reopened_warnings
+
+        workflow_id = str(reopened_workflow["workflow_id"])
+        assert reopened_bridge.selectWorkflow(workflow_id)
+        reopened_bridge.setDraftDescription("状态变化前的未保存说明")
+        row_before = reopened_adapter._service.get_workflow(workflow_id)
+        reopened_core.tasks.store.connection.execute(
+            "UPDATE workflows SET enabled=1, authorized_version=version WHERE workflow_id=?",
+            (workflow_id,),
+        )
+        reopened_core.tasks.store.connection.commit()
+        assert reopened_bridge.refresh()
+        assert reopened_bridge.selectedWorkflowId == ""
+        assert reopened_bridge.dirty
+        assert reopened_bridge.draftDescription == "状态变化前的未保存说明"
+        assert reopened_bridge.prepareSave() == ""
+        row_after_refresh = reopened_adapter._service.get_workflow(workflow_id)
+        assert row_after_refresh["version"] == row_before["version"]
+        assert row_after_refresh["enabled"] and row_after_refresh["authorized_version"] == row_before["version"]
+        assert reopened_bridge.cancelDraft()
+        assert reopened_bridge.selectedWorkflowId == ""
+        assert not reopened_bridge.dirty
+        assert reopened_adapter._service.get_workflow(workflow_id)["authorized_version"] == row_before["version"]
+
+        reopened_core.tasks.store.connection.execute(
+            "UPDATE workflows SET enabled=0, authorized_version=NULL WHERE workflow_id=?",
+            (workflow_id,),
+        )
+        reopened_core.tasks.store.connection.commit()
+        assert reopened_bridge.refresh()
+        assert reopened_bridge.selectWorkflow(workflow_id)
+        reopened_bridge.setDraftDescription("确认前授权状态变化")
+        token = reopened_bridge.prepareSave()
+        assert token
+        counts_before = _sqlite_table_counts(reopened_core.tasks.store)
+        reopened_core.tasks.store.connection.execute(
+            "UPDATE workflows SET enabled=1, authorized_version=version WHERE workflow_id=?",
+            (workflow_id,),
+        )
+        reopened_core.tasks.store.connection.commit()
+        assert not reopened_bridge.confirmIntent(token)
+        row_after_confirm = reopened_adapter._service.get_workflow(workflow_id)
+        counts_after = _sqlite_table_counts(reopened_core.tasks.store)
+        assert row_after_confirm["version"] == row_before["version"]
+        assert row_after_confirm["enabled"] and row_after_confirm["authorized_version"] == row_before["version"]
+        assert counts_after["workflow_versions"] == counts_before["workflow_versions"]
+        assert counts_after["workflow_config_events"] == counts_before["workflow_config_events"]
+        assert reopened_bridge.dirty and reopened_bridge.draftDescription == "确认前授权状态变化"
+        assert reopened_bridge.selectedWorkflowId == ""
+        assert reopened_bridge.cancelDraft()
+
+        # Interleave a state-only authorization change after the final read
+        # snapshot but before V1's write transaction. The adapter's atomic
+        # guard must reject this exact read/write race.
+        reopened_core.tasks.store.connection.execute(
+            "UPDATE workflows SET enabled=0, authorized_version=NULL WHERE workflow_id=?",
+            (workflow_id,),
+        )
+        reopened_core.tasks.store.connection.commit()
+        assert reopened_bridge.refresh()
+        assert reopened_bridge.selectWorkflow(workflow_id)
+        reopened_bridge.setDraftDescription("写入竞态保护反例")
+        token = reopened_bridge.prepareSave()
+        assert token
+        counts_before_race = _sqlite_table_counts(reopened_core.tasks.store)
+        original_snapshot = reopened_adapter._snapshot
+
+        def snapshot_then_authorize():
+            snapshot = original_snapshot()
+            reopened_core.tasks.store.connection.execute(
+                "UPDATE workflows SET enabled=1, authorized_version=version WHERE workflow_id=?",
+                (workflow_id,),
+            )
+            reopened_core.tasks.store.connection.commit()
+            return snapshot
+
+        reopened_adapter._snapshot = snapshot_then_authorize
+        try:
+            assert not reopened_bridge.confirmIntent(token)
+        finally:
+            reopened_adapter._snapshot = original_snapshot
+        row_after_race = reopened_adapter._service.get_workflow(workflow_id)
+        counts_after_race = _sqlite_table_counts(reopened_core.tasks.store)
+        assert row_after_race["version"] == row_before["version"]
+        assert row_after_race["enabled"] and row_after_race["authorized_version"] == row_before["version"]
+        assert counts_after_race["workflow_versions"] == counts_before_race["workflow_versions"]
+        assert counts_after_race["workflow_config_events"] == counts_before_race["workflow_config_events"]
+        assert reopened_bridge.dirty and reopened_bridge.draftDescription == "写入竞态保护反例"
+        assert not reopened_bridge.unresolved
+        assert reopened_bridge.selectedWorkflowId == ""
+        assert reopened_bridge.cancelDraft()
     finally:
         _close(reopened_engine, reopened_window)
         reopened_core.close()
@@ -741,7 +847,7 @@ def test_workflow_draft_order_preview_and_cancel_are_local_only(qapp, tmp_path):
     assert close_probe_store.close_calls == 1 and close_probe_directory.cleanup_calls == 1
 
 
-def test_coordination_separates_unavailable_evidence_from_scenario_draft(qapp):
+def test_coordination_separates_unavailable_evidence_from_scenario_draft(qapp, tmp_path):
     from scenario_insight_bridge import ScenarioInsightBridge
 
     warnings = []
@@ -874,6 +980,63 @@ def test_coordination_separates_unavailable_evidence_from_scenario_draft(qapp):
         finally:
             _close(engine, window)
             core.close()
+
+    from device_core04_bridge import DeviceCore04Bridge
+    from device_history_bridge import DeviceHistoryBridge
+    from device_monitor_bridge import DeviceMonitorBridge
+
+    monitor = DeviceMonitorBridge(enabled=True, database_path=tmp_path / "closed-device.sqlite3")
+    history = DeviceHistoryBridge(enabled=True, database_path=tmp_path / "closed-history.sqlite3")
+
+    class _DiagnosticAdapter:
+        def __init__(self):
+            self.preview_calls = 0
+
+        def diagnostic_package_preview(self):
+            self.preview_calls += 1
+            return {"preview": True}
+
+    diagnostic_adapter = _DiagnosticAdapter()
+    diagnostics = DeviceCore04Bridge(diagnostic_adapter)
+
+    class _InsightAdapter:
+        enabled = True
+        status = "已连接合成情境服务。"
+        home_summary = "合成状态"
+
+        def __init__(self):
+            self.refresh_calls = 0
+
+        def refresh(self):
+            self.refresh_calls += 1
+            return {"readable": True}
+
+    insight_adapter = _InsightAdapter()
+    insight = ScenarioInsightBridge(insight_adapter)
+    insight_changes = []
+    insight.changed.connect(lambda: insight_changes.append(True))
+    assert monitor.enabled and history.enabled and diagnostics.enabled and insight.enabled
+    monitor.shutdown()
+    assert history.shutdown()
+    assert diagnostics.shutdown()
+    insight.shutdown()
+    QCoreApplication.processEvents()
+    assert not monitor.enabled and not history.enabled and not diagnostics.enabled and not insight.enabled
+    assert not monitor._timer.isActive() and not history.loading and not diagnostics.busy
+    assert "已关闭" in monitor.statusSummary
+    assert "已退出" in history.status
+    assert "已退出" in diagnostics.status
+    assert "已关闭" in insight.status
+    assert insight_changes, "情境洞察关闭必须通知 QML 刷新能力状态"
+    monitor.startMonitoring()
+    history.refresh()
+    assert not diagnostics.startDiagnostics()
+    assert diagnostics.diagnosticPackagePreview == {}
+    assert not insight.refresh()
+    assert diagnostic_adapter.preview_calls == 0
+    assert insight_adapter.refresh_calls == 0
+    assert not (tmp_path / "closed-device.sqlite3").exists()
+    assert not (tmp_path / "closed-history.sqlite3").exists()
 
 
 def test_quick_control_reuses_existing_routes_and_command_palette_signal_once(qapp):
@@ -1239,6 +1402,144 @@ def test_new_routes_are_registered_and_existing_navigation_guards_remain(qapp, t
         palette_state["workspace_core"].close()
         palette_state["store"].close()
 
+    # Device-monitor close checks must block the QML close before the app's
+    # deferred shutdown can stop any service.
+    device_probe = _DeviceMonitorCloseProbe(blocked=True)
+    device_state = _formal_app(
+        qapp, tmp_path / "device-close-preflight", "preflight-initial", "preflight-target",
+        device_monitor=device_probe,
+    )
+    try:
+        device_state["window"].close()
+        QCoreApplication.processEvents()
+        assert device_state["window"].isVisible()
+        assert device_probe.calls == 1
+        device_probe.blocked = False
+        device_state["window"].close()
+        QCoreApplication.processEvents()
+        assert not device_state["window"].isVisible()
+        assert device_probe.calls == 2
+    finally:
+        device_state["window"].hide()
+        QCoreApplication.processEvents()
+        device_state["engine"].deleteLater()
+        QCoreApplication.processEvents()
+        device_state["workspace_core"].close()
+        device_state["store"].close()
+
+    from deferred_device_shutdown import DeferredDeviceShutdown
+    from session_lifecycle import SessionLifecycleCoordinator
+
+    events = []
+
+    class _AppProbe:
+        def quit(self):
+            events.append("quit")
+
+    class _ShutdownBridgeProbe:
+        def __init__(self, name):
+            self.name = name
+            self.closed = False
+
+        @property
+        def shutdownComplete(self):
+            return self.closed
+
+        def shutdown(self):
+            events.append(self.name + ".shutdown")
+            self.closed = True
+
+        def waitForShutdown(self, _timeout):
+            self.shutdown()
+            return True
+
+    lifecycle = SessionLifecycleCoordinator()
+    lifecycle.add_check("all-readiness", lambda: events.append("check") or True)
+    lifecycle.add_closer("resource-owner", lambda: events.append("close-resource") or True)
+    history_probe = _ShutdownBridgeProbe("history")
+    core04_probe = _ShutdownBridgeProbe("core04")
+    shutdown = DeferredDeviceShutdown(
+        _AppProbe(), history_bridge=history_probe, device_core04_bridge=core04_probe,
+        preflight=lambda: lifecycle.prepare_close().success,
+        pause_sampling=lambda: events.append("pause"),
+        begin_resource_shutdown=lambda: events.append("begin-resource-shutdown"),
+        resources_ready=lambda: True,
+        close_resources=lambda: lifecycle.close().success,
+    )
+    assert shutdown.request_shutdown()
+    shutdown._poll()
+    QCoreApplication.processEvents()
+    assert events[:6] == [
+        "check", "pause", "history.shutdown", "core04.shutdown",
+        "begin-resource-shutdown", "close-resource",
+    ]
+    assert events[-1] == "quit"
+
+    blocked_events = []
+    blocked_lifecycle = SessionLifecycleCoordinator()
+    blocked_lifecycle.add_check("refuse", lambda: blocked_events.append("check") or False)
+    blocked_history = _ShutdownBridgeProbe("blocked-history")
+    blocked_core04 = _ShutdownBridgeProbe("blocked-core04")
+    blocked_shutdown = DeferredDeviceShutdown(
+        _AppProbe(), history_bridge=blocked_history, device_core04_bridge=blocked_core04,
+        preflight=lambda: blocked_lifecycle.prepare_close().success,
+        pause_sampling=lambda: blocked_events.append("pause"),
+        begin_resource_shutdown=lambda: blocked_events.append("begin-resource-shutdown"),
+        resources_ready=lambda: True,
+        close_resources=lambda: blocked_lifecycle.close().success,
+    )
+    assert not blocked_shutdown.request_shutdown()
+    assert blocked_events == ["check"]
+    assert not blocked_history.closed and not blocked_core04.closed
+
+    # A later resource refusal must not replay already completed shutdown
+    # actions; after the blocker is resolved, retry resumes at that closer.
+    retry_events = []
+    retry_lifecycle = SessionLifecycleCoordinator()
+    retry_lifecycle.add_check("preflight", lambda: retry_events.append("check") or True)
+    close_calls = {"resources": 0}
+
+    def close_resource_once_ready():
+        close_calls["resources"] += 1
+        retry_events.append("close-resource")
+        return close_calls["resources"] > 1
+
+    retry_lifecycle.add_closer("resource-owner", close_resource_once_ready)
+
+    class _RetryShutdownBridgeProbe(_ShutdownBridgeProbe):
+        def shutdown(self):
+            retry_events.append(self.name + ".shutdown")
+            self.closed = True
+
+        def waitForShutdown(self, _timeout):
+            self.shutdown()
+            return True
+
+    retry_history = _RetryShutdownBridgeProbe("retry-history")
+    retry_core04 = _RetryShutdownBridgeProbe("retry-core04")
+    pause_calls = []
+    begin_calls = []
+    retry_shutdown = DeferredDeviceShutdown(
+        _AppProbe(), history_bridge=retry_history, device_core04_bridge=retry_core04,
+        preflight=lambda: retry_lifecycle.prepare_close().success,
+        pause_sampling=lambda: pause_calls.append("pause"),
+        begin_resource_shutdown=lambda: begin_calls.append("begin"),
+        resources_ready=lambda: True,
+        close_resources=lambda: retry_lifecycle.close().success,
+    )
+    assert retry_shutdown.request_shutdown()
+    retry_shutdown._poll()
+    assert retry_shutdown.state == "cleanup_failed"
+    assert pause_calls == ["pause"] and begin_calls == ["begin"]
+    assert retry_history.closed and retry_core04.closed
+    assert retry_shutdown.request_shutdown()
+    retry_shutdown._poll()
+    assert retry_shutdown.complete
+    assert pause_calls == ["pause"] and begin_calls == ["begin"]
+    assert retry_events.count("retry-history.shutdown") == 1
+    assert retry_events.count("retry-core04.shutdown") == 1
+    assert retry_events.count("close-resource") == 2
+
 
 def test_workspace_target_rows_use_aligned_order_identity_and_state_columns():
     source = (APP_ROOT / "qml/pages/WorkspaceCorePage.qml").read_text(encoding="utf-8")
@@ -1257,7 +1558,7 @@ def test_workspace_target_rows_use_aligned_order_identity_and_state_columns():
 
 def _formal_app(qapp, directory: Path, initial_name: str, target_name: str,
                 width: int = 900, height: int = 650, *, favorite_store=None,
-                file_search=None, theme="light", density="standard"):
+                file_search=None, device_monitor=None, theme="light", density="standard"):
     from super_brain.automation import WorkspaceService
     from super_brain.quick_commands import BuiltinCommandProvider, QuickCommandService
     from super_brain.storage import LocalStore
@@ -1302,7 +1603,7 @@ def _formal_app(qapp, directory: Path, initial_name: str, target_name: str,
     engine._retained_context_objects = (
         store, tasks, workspace_service, repository, editor, workspace_core,
         shell, navigator, command_nav, workspace_history, plan_preview,
-        favorite_store, file_search, preferences,
+        favorite_store, file_search, device_monitor, preferences,
     )
     for key, value in (
         ("shell", shell), ("workspaceCore", workspace_core),
@@ -1314,6 +1615,8 @@ def _formal_app(qapp, directory: Path, initial_name: str, target_name: str,
         context.setContextProperty("favoritesStore", favorite_store)
     if file_search is not None:
         context.setContextProperty("fileSearch", file_search)
+    if device_monitor is not None:
+        context.setContextProperty("deviceMonitor", device_monitor)
     engine.addImportPath(str(APP_ROOT / "qml"))
     engine.load((APP_ROOT / "qml" / "App.qml").as_uri())
     assert engine.rootObjects(), "正式 App.qml 未能创建窗口: " + " | ".join(warnings)

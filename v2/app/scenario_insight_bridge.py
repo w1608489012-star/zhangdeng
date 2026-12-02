@@ -13,6 +13,7 @@ class ScenarioInsightBridge(QObject):
     def __init__(self, adapter=None, parent=None):
         super().__init__(parent)
         self._adapter = adapter
+        self._closed = False
         self._status = "默认模式未连接情境与协调服务；不会读取正式数据。"
         self._error = ""
         self._draft_dirty = False
@@ -63,14 +64,22 @@ class ScenarioInsightBridge(QObject):
 
     @Slot()
     def shutdown(self):
+        if self._closed:
+            return
+        self._closed = True
         self.unbind_event_sources()
+        self._status = "情境与协调服务已关闭；本次会话不会继续刷新。"
+        self._error = ""
+        self.changed.emit()
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
-        return bool(self._adapter and self._adapter.enabled)
+        return bool(not self._closed and self._adapter and self._adapter.enabled)
 
     @Property(str, notify=changed)
     def status(self) -> str:
+        if self._closed:
+            return self._status
         if self._error:
             return self._error
         return self._adapter.status if self.enabled else self._status

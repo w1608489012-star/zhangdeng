@@ -62,6 +62,7 @@ class WorkflowCenterLabAdapter:
         # deliberate disable into an implicit execution grant here.
 
         self._service = WorkflowService(self.store, self.tasks)
+        self._install_atomic_configuration_edit_guard()
         self._clock = clock
         self._items: list[dict[str, Any]] = []
         self._search_query = ""
@@ -69,6 +70,7 @@ class WorkflowCenterLabAdapter:
         self._selected_id = ""
         self._selected_version = 0
         self._selected: dict[str, Any] | None = None
+        self._blocked_edit_identity = ""
         self._draft_name = ""
         self._draft_description = ""
         self._draft_steps: list[dict[str, str]] = []
@@ -100,6 +102,25 @@ class WorkflowCenterLabAdapter:
         self._list_error = False
         self._closed = False
         self.refresh()
+
+    def _install_atomic_configuration_edit_guard(self) -> None:
+        """Reject stale configuration writes in V1's own SQLite transaction."""
+        self.store.connection.execute(
+            """CREATE TEMP TRIGGER IF NOT EXISTS v2_workflow_edit_state_guard
+               BEFORE UPDATE OF name, description, version, deleted_at_utc ON workflows
+               WHEN COALESCE(OLD.enabled, 0) <> 0 OR OLD.authorized_version IS NOT NULL
+               BEGIN
+                   SELECT RAISE(ABORT, 'v2_workflow_edit_protected');
+               END"""
+        )
+
+    def _block_selected_edit(self, workflow_id: str, message: str) -> None:
+        # Preserve the draft, but detach it from the row whose state changed.
+        self._blocked_edit_identity = str(workflow_id)
+        self._selected = None
+        self._selected_id = ""
+        self._selected_version = 0
+        self._status = str(message)
 
     @classmethod
     def create_isolated(cls, workspace_core, *, manual_run_enabled: bool = False,
@@ -642,22 +663,33 @@ class WorkflowCenterLabAdapter:
             return False
         self._list_error = False
         self._items = rows
+        selection_blocked = False
         if self._selected_id:
             current = next((row for row in rows if str(row["workflow_id"]) == self._selected_id), None)
             if current is None:
-                self._selected_id = ""
-                self._selected_version = 0
-                self._selected = None
-                self._clear_draft()
+                self._block_selected_edit(
+                    self._selected_id,
+                    "所选工作流已删除或不可见；草稿仍保留，请明确取消后再继续。",
+                )
+                selection_blocked = True
+            elif bool(current.get("enabled")) or current.get("authorized_version") is not None:
+                self._block_selected_edit(
+                    str(current["workflow_id"]),
+                    "工作流已启用或已授权；编辑选择已解除，未保存草稿仍保留。请明确取消草稿后再选择其他配置。",
+                )
+                selection_blocked = True
             elif not self.dirty:
                 self._load_selected(current)
-        if self._unresolved is None:
+        if self._unresolved is None and not selection_blocked:
             self._status = f"已读取 {len(rows)} 条隔离工作流配置；全部保持停用。"
         return True
 
     def select_workflow(self, workflow_id: str) -> bool:
         if self._closed or self.unresolved or self._pending is not None:
             self._status = "当前操作尚未完成，不能切换工作流。"
+            return False
+        if self._blocked_edit_identity:
+            self._status = "工作流状态已变化；请先明确取消保留的草稿，再选择其他配置。"
             return False
         if self.dirty:
             self._status = "草稿尚未保存；请先取消草稿或完成保存预览。"
@@ -678,7 +710,7 @@ class WorkflowCenterLabAdapter:
         return True
 
     def begin_copy_selected(self) -> bool:
-        if (self._closed or self.unresolved or self._pending is not None
+        if (self._closed or self.unresolved or self._pending is not None or self._blocked_edit_identity
                 or self._execution_pending is not None or self.dirty or self._list_error
                 or self._selected is None or not self._selected_id):
             self._status = "请先选择未修改且状态已核验的工作流，再创建副本草稿。"
@@ -718,6 +750,7 @@ class WorkflowCenterLabAdapter:
         return True
 
     def _load_selected(self, row: dict[str, Any]) -> None:
+        self._blocked_edit_identity = ""
         self._selected = copy.deepcopy(row)
         self._selected_id = str(row["workflow_id"])
         self._selected_version = int(row["version"])
@@ -728,12 +761,14 @@ class WorkflowCenterLabAdapter:
         self._draft_baseline = self._draft_tuple()
 
     def begin_new(self) -> bool:
-        if self._closed or self.unresolved or self._pending is not None or self.dirty:
+        if (self._closed or self.unresolved or self._pending is not None
+                or self._blocked_edit_identity or self.dirty):
             self._status = "当前草稿或未决操作需要先处理。"
             return False
         self._selected = None
         self._selected_id = ""
         self._selected_version = 0
+        self._blocked_edit_identity = ""
         self._draft_name = ""
         self._draft_description = ""
         self._draft_steps = [
@@ -918,6 +953,10 @@ class WorkflowCenterLabAdapter:
         if self.unresolved or self._pending is not None:
             self._status = "存在待确认或未决操作，不能取消草稿。"
             return False
+        if self._blocked_edit_identity:
+            self._clear_draft()
+            self._status = "草稿已按明确取消放弃；工作流状态已变化，没有重新载入已启用或已授权配置。"
+            return True
         if self._selected is None:
             self._clear_draft()
         else:
@@ -929,6 +968,12 @@ class WorkflowCenterLabAdapter:
             if current is None:
                 self._clear_draft()
                 self._status = "所选工作流已删除；草稿已清除并回到列表。"
+                return True
+            if (int(current.get("version", 0)) != self._selected_version
+                    or bool(current.get("enabled"))
+                    or current.get("authorized_version") is not None):
+                self._clear_draft()
+                self._status = "草稿已按明确取消放弃；对象版本或授权状态已变化，没有重新载入该工作流。"
                 return True
             self._load_selected(current)
         self._status = "草稿已取消；未写入工作流配置、版本或运行记录。"
@@ -1004,7 +1049,8 @@ class WorkflowCenterLabAdapter:
                 repr(definition))
 
     def prepare_save(self) -> str:
-        if self._closed or self.unresolved or self._pending is not None or self._list_error:
+        if (self._closed or self.unresolved or self._pending is not None or self._list_error
+                or self._blocked_edit_identity):
             self._status = "当前工作流状态不可确认，暂不能保存。"
             return ""
         try:
@@ -1022,6 +1068,12 @@ class WorkflowCenterLabAdapter:
             selected = self._service.get_workflow(self._selected_id)
             if selected is None or int(selected["version"]) != self._selected_version:
                 self._status = "版本冲突：已保存版本发生变化，请刷新后重新检查。"
+                return ""
+            if bool(selected.get("enabled")) or selected.get("authorized_version") is not None:
+                self._block_selected_edit(
+                    self._selected_id,
+                    "工作流已启用或已授权；拒绝保存，草稿仍保留且既有授权未改变。",
+                )
                 return ""
             if self._draft_tuple() == self._draft_baseline:
                 self._status = "内容没有变化；不会创建新版本。"
@@ -1048,7 +1100,8 @@ class WorkflowCenterLabAdapter:
         return token
 
     def prepare_delete(self) -> str:
-        if self._closed or self.unresolved or self._pending is not None or self.dirty or not self._selected_id:
+        if (self._closed or self.unresolved or self._pending is not None or self.dirty
+                or self._blocked_edit_identity or not self._selected_id):
             self._status = "请先选择未修改的已保存工作流；当前操作不能删除。"
             return ""
         try:
@@ -1119,6 +1172,14 @@ class WorkflowCenterLabAdapter:
                     pending["id"], pending["version"], user_confirmed=True)
         except Exception as exc:
             from super_brain.workflow import WorkflowAuthorizationError, WorkflowValidationError
+            if (isinstance(exc, sqlite3.IntegrityError)
+                    and str(exc) == "v2_workflow_edit_protected"):
+                self._unresolved = None
+                self._block_selected_edit(
+                    str(pending.get("id", "")),
+                    "保存被拒绝：工作流已启用或已授权。草稿仍保留，现有授权及配置未被覆盖。",
+                )
+                return False
             if isinstance(exc, (WorkflowAuthorizationError, WorkflowValidationError, ValueError)):
                 self._unresolved = None
                 self._status = "V1 拒绝了配置变更；数据库事务已回滚，原配置保持不变。"
@@ -2263,6 +2324,7 @@ class WorkflowCenterLabAdapter:
         self._selected = None
         self._selected_id = ""
         self._selected_version = 0
+        self._blocked_edit_identity = ""
         self._draft_name = ""
         self._draft_description = ""
         self._draft_steps = []

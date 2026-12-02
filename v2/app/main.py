@@ -861,8 +861,8 @@ def main() -> int:
         ("clipboard", clipboard_reader.prepareClose),
         ("skill-catalog", skill_catalog.prepareClose),
         ("workspace-execution", workspace_execution.prepareClose),
-        ("application-launch", app_launch_preview.invalidateOnShutdown),
-        ("application-execution", app_execution_lab.invalidateOnShutdown),
+        ("application-launch", app_launch_preview.prepareClose),
+        ("application-execution", app_execution_lab.prepareClose),
         ("application-direct-launch", application_direct_launch.prepareClose),
         ("window-switch", window_switch_lab.prepareClose),
         ("device-monitor", device_monitor.prepareClose),
@@ -879,28 +879,32 @@ def main() -> int:
             raise RuntimeError("剪贴板本地操作尚未完成；业务数据库仍保持打开。")
         return True
 
-    def close_device_services() -> bool:
-        app_catalog.invalidateOnShutdown()
-        device_monitor.pauseMonitoring()
-        if not device_monitor.prepareClose():
-            raise RuntimeError("设备历史清理结果仍未核验；隔离 SQLite 尚未关闭。")
-        device_monitor.shutdown()
-        return True
-
-    def close_read_services() -> bool:
-        scenario_insight.shutdown()
-        plan_preview.shutdown()
-        file_rename_preview.shutdown()
-        file_search.shutdown()
-        file_task_history.shutdown()
+    def close_personal_knowledge() -> bool:
         if not personal_knowledge.close():
             raise RuntimeError("私人资料仍有未解决状态或工作线程；隔离资源尚未关闭。")
         return True
 
+    def close_workspace_resource_owner() -> bool:
+        if workspace_core.close() is False:
+            raise RuntimeError("工作空间资源所有者拒绝关闭；隔离数据库仍保留。")
+        return True
+
     lifecycle.add_closer("clipboard", close_clipboard)
-    lifecycle.add_closer("device-services", close_device_services)
-    lifecycle.add_closer("read-services", close_read_services)
-    lifecycle.add_closer("workspace-resource-owner", workspace_core.close)
+    lifecycle.add_closer("application-catalog", app_catalog.invalidateOnShutdown)
+    lifecycle.add_closer("application-launch", app_launch_preview.invalidateOnShutdown)
+    lifecycle.add_closer("application-execution", app_execution_lab.invalidateOnShutdown)
+    def close_device_monitor() -> bool:
+        device_monitor.shutdown()
+        return True
+
+    lifecycle.add_closer("device-monitor", close_device_monitor)
+    lifecycle.add_closer("scenario-insight", scenario_insight.shutdown)
+    lifecycle.add_closer("plan-preview", plan_preview.shutdown)
+    lifecycle.add_closer("file-rename-preview", file_rename_preview.shutdown)
+    lifecycle.add_closer("file-search", file_search.shutdown)
+    lifecycle.add_closer("file-task-history", file_task_history.shutdown)
+    lifecycle.add_closer("personal-knowledge", close_personal_knowledge)
+    lifecycle.add_closer("workspace-resource-owner", close_workspace_resource_owner)
 
     def close_resources() -> bool:
         result = lifecycle.close()
@@ -920,6 +924,7 @@ def main() -> int:
         pause_sampling=device_monitor.pauseMonitoring,
         begin_resource_shutdown=personal_knowledge.beginShutdown,
         resources_ready=lambda: personal_knowledge.shutdownReady,
+        preflight=lambda: lifecycle.prepare_close().success,
         parent=app,
     )
 

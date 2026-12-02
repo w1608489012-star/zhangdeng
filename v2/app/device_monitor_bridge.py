@@ -165,10 +165,12 @@ class DeviceMonitorBridge(QObject):
 
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
-        return self._enabled
+        return self._enabled and not self._closed
 
     @Property(str, notify=changed)
     def modeNotice(self) -> str:
+        if self._closed:
+            return "设备监测服务已关闭；当前会话不会继续采样或接受记录操作。"
         if not self._enabled:
             return "默认演示与其它实验模式不会读取设备数据。"
         if self._persistent_session:
@@ -210,6 +212,8 @@ class DeviceMonitorBridge(QObject):
 
     @Property(str, notify=changed)
     def status(self) -> str:
+        if self._closed:
+            return "设备监测服务已关闭；当前会话不会继续采样。"
         return self._status
 
     @Property(bool, notify=changed)
@@ -351,7 +355,7 @@ class DeviceMonitorBridge(QObject):
         self.changed.emit()
 
     def bind_automation_event_handler(self, handler) -> bool:
-        if not self._enabled or not callable(handler):
+        if not self._enabled or self._closed or not callable(handler):
             return False
         self._automation_event_handler = handler
         return True
@@ -436,17 +440,21 @@ class DeviceMonitorBridge(QObject):
 
     @Slot(result="QVariantMap")
     def recheckHistoryCleanup(self) -> dict:
-        if self._cleanup_service is None:
+        if self._cleanup_service is None or self._closed:
             return {"status": "blocked", "message": "当前模式没有清理核验状态。"}
         result = self._cleanup_service.recheck()
         self.changed.emit()
         return result
 
     def prepareClose(self) -> bool:
-        return self._cleanup_service is None or self._cleanup_service.can_close()
+        return self._closed or self._cleanup_service is None or self._cleanup_service.can_close()
 
     @Slot()
     def refreshProfile(self) -> None:
+        if self._closed:
+            self._profile_status = "设备监测服务已关闭；没有读取档案。"
+            self.changed.emit()
+            return
         if not self._enabled:
             self._profile_status = "当前模式未启用设备档案读取。"
             self.changed.emit()
@@ -688,6 +696,7 @@ class DeviceMonitorBridge(QObject):
             finally:
                 self._session = None
         self._state = "closed"
+        self._status = "设备监测服务已关闭；本次会话不会继续采样。"
         self.changed.emit()
 
     @staticmethod
