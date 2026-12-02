@@ -683,41 +683,100 @@ class WorkflowCenterLabAdapter:
             return False
         self._list_error = False
         self._items = rows
-        selection_blocked = bool(self._blocked_edit_identity)
+        selection_blocked = bool(
+            self._blocked_edit_identity or self.dirty or self._pending is not None
+            or self._execution_pending is not None or self.unresolved
+        )
         if self._selected_id:
             selected_id = self._selected_id
+            dirty_before_refresh = self.dirty
+            conflict_before_refresh = bool(self._blocked_edit_identity)
+            execution_pending_before_refresh = self._execution_pending is not None
+            may_refresh_clean_baseline = not (
+                dirty_before_refresh or conflict_before_refresh
+                or self._pending is not None or execution_pending_before_refresh or self.unresolved
+            )
             try:
                 facts = self._read_workflow_configuration_facts(selected_id)
             except Exception:
                 self._status = "所选工作流状态读取失败；选择与草稿均保留，不能继续编辑或运行。"
-                self._blocked_edit_identity = selected_id
+                self._blocked_edit_identity = self._blocked_edit_identity or selected_id
                 return False
             if facts is None or facts["row"].get("deleted_at_utc") is not None:
                 self._selected = None
-                self._selected_edit_facts = None
-                self._blocked_edit_identity = selected_id
-                self._status = "所选工作流已删除或不可见；对象定位与草稿保留，请明确取消后再继续。"
+                if not may_refresh_clean_baseline:
+                    self._selected_edit_facts = None
+                    self._blocked_edit_identity = self._blocked_edit_identity or selected_id
+                    self._status = "所选工作流已删除或不可见；对象定位与草稿保留，请明确取消后再继续。"
+                    if self.unresolved:
+                        self._status += "写入结果仍须只读核验，不能重试。"
+                    elif self._pending is not None:
+                        self._status += "旧预览不能提交，请先取消后重新核验。"
+                    elif execution_pending_before_refresh:
+                        self._status += "旧授权或运行预览不能提交，请先取消后重新核验。"
+                else:
+                    self._clear_draft()
+                    self._status = "所选工作流已删除或不可见；干净选择已清除，可以继续选择其他配置。"
                 selection_blocked = True
             else:
                 current = facts["row"]
-                baseline_changed = (
-                    self._selected_edit_facts is None
-                    or facts["signature"] != self._selected_edit_facts["signature"]
-                    or facts["watermark"] != self._selected_edit_facts["watermark"]
-                    or facts["version_count"] != self._selected_edit_facts["version_count"]
-                    or facts["raw_definition_json"] != self._selected_edit_facts["raw_definition_json"]
+                baseline = self._selected_edit_facts
+                baseline_changed = baseline is None or (
+                    facts["signature"] != baseline["signature"]
+                    or facts["watermark"] != baseline["watermark"]
+                    or facts["version_count"] != baseline["version_count"]
+                    or facts["raw_definition_json"] != baseline["raw_definition_json"]
                 )
-                self._selected = copy.deepcopy(current)
-                self._selected_version = int(current["version"])
-                if baseline_changed:
-                    self._blocked_edit_identity = selected_id
-                    self._status = (
-                        "所选工作流版本、授权状态或生命周期事件已变化；对象仍保持选中，"
-                        "草稿未覆盖。请明确取消草稿后重新核验。"
-                    )
+                if baseline_changed and may_refresh_clean_baseline:
+                    # A clean, unconflicted selection has no user edit or
+                    # confirmation token to preserve. Reload both the detail
+                    # and draft baseline together so the next edit starts from
+                    # the latest independently-read facts.
+                    self._load_selected(current, facts=facts)
+                    if bool(current.get("enabled")) or current.get("authorized_version") is not None:
+                        self._status = "工作流状态已刷新；当前对象已启用或已授权，编辑保持禁用。"
+                    else:
+                        self._status = "工作流状态已刷新；当前对象已合法停用，可按现有权限继续编辑。"
+                    selection_blocked = True
+                elif baseline_changed:
+                    self._selected = copy.deepcopy(current)
+                    self._selected_version = int(current["version"])
+                    self._blocked_edit_identity = self._blocked_edit_identity or selected_id
+                    if self.unresolved:
+                        self._status = (
+                            "所选工作流状态已变化；草稿保留，写入结果仍须只读核验，不能重试。"
+                        )
+                    elif self._pending is not None:
+                        self._status = (
+                            "所选工作流状态已变化；草稿保留，旧确认预览不能提交。"
+                            "请明确取消预览后重新核验。"
+                        )
+                    elif execution_pending_before_refresh:
+                        self._status = (
+                            "所选工作流状态已变化；草稿保留，旧授权或运行预览不能提交。"
+                            "请明确取消预览后重新核验。"
+                        )
+                    else:
+                        self._status = (
+                            "所选工作流版本、授权状态或生命周期事件已变化；对象仍保持选中，"
+                            "草稿未覆盖。请明确取消草稿后重新核验。"
+                        )
+                    selection_blocked = True
+                elif conflict_before_refresh:
+                    self._selected = copy.deepcopy(current)
+                    self._selected_version = int(current["version"])
+                    self._status = "所选工作流仍有待明确处理的编辑冲突；草稿与冲突状态均保留。"
+                    selection_blocked = True
+                elif (dirty_before_refresh or self._pending is not None
+                      or execution_pending_before_refresh or self.unresolved):
+                    self._selected = copy.deepcopy(current)
+                    self._selected_version = int(current["version"])
                     selection_blocked = True
                 elif bool(current.get("enabled")) or current.get("authorized_version") is not None:
+                    self._selected = copy.deepcopy(current)
+                    self._selected_version = int(current["version"])
                     self._status = "工作流已启用或已授权；当前仅提供只读详情及获准的停用、运行历史入口。"
+                    selection_blocked = True
         if self._unresolved is None and not selection_blocked and not self._blocked_edit_identity:
             self._status = f"已读取 {len(rows)} 条隔离工作流配置；全部保持停用。"
         return True
