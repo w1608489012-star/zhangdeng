@@ -1,0 +1,41 @@
+........F.F.                                                             [100%]
+================================== FAILURES ===================================
+_ TestGuiClosure01.test_home_quick_entry_copy_is_derived_from_session_capabilities _
+
+self = <test_gui_closure01.TestGuiClosure01 object at 0x000001DDF96476E0>
+
+    def test_home_quick_entry_copy_is_derived_from_session_capabilities(self):
+        home_qml = (QML_ROOT / "pages" / "HomePage.qml").read_text(encoding="utf-8")
+        assert "function workspaceSummary()" in home_qml
+        assert "function taskSummary()" in home_qml
+>       assert "workspaceCore.stale" in home_qml
+E       assert 'workspaceCore.stale' in 'import QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\nimport "../components"\nimport "../theme" as Theme\n...icked: root.navigate("coordination")\n                    }\n                }\n            }\n        }\n    }\n}\n\n'
+
+v2\app\tests\test_gui_closure01.py:411: AssertionError
+____ TestGuiClosure01.test_reviewed_qml_sources_match_the_tested_ui_blobs _____
+
+self = <test_gui_closure01.TestGuiClosure01 object at 0x000001DDF9646960>
+
+    def test_reviewed_qml_sources_match_the_tested_ui_blobs(self):
+        expected = {
+            "pages/AllFeaturesPage.qml": "81143896257659955e974bc0da9daa3e03f9e13f8b1db459f8d592eacc6b5550",
+            "pages/FeatureCatalog.js": "d835a78c324f48e4bb73f55f564bd23f2c5c120a6c1a3b5ba47ff2dc6d3332c0",
+            "pages/HomePage.qml": "9342d0d1bc4aa0e7c6e4f680d52f503851067bb0e0ff249b3e9de673cc1e897a",
+            # Pin the integrated shell with the Batch01 close guards; its
+            # navigation and shortcut contracts are asserted below.
+            "App.qml": "093bac88565e290cf76917c6d9975be9d0d1352777bb06a2e00249376b7a791a",
+            "components/Sidebar.qml": "1347b5f3636775ed02d26c4262c2c70d410f7bc2a204492600f20aa140f2cd92",
+        }
+        for relative, digest in expected.items():
+            path = QML_ROOT / relative
+>           assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, relative
+E           AssertionError: pages/HomePage.qml
+E           assert 'c3d6b5aea240...2d5281afa49ba' == '9342d0d1bc4a...de673cc1e897a'
+E             - 9342d0d1bc4aa0e7c6e4f680d52f503851067bb0e0ff249b3e9de673cc1e897a
+E             + c3d6b5aea24087af5124f947c2af6b5ea71ec1cd079a645ea882d5281afa49ba
+
+v2\app\tests\test_gui_closure01.py:243: AssertionError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_home_quick_entry_copy_is_derived_from_session_capabilities
+FAILED v2/app/tests/test_gui_closure01.py::TestGuiClosure01::test_reviewed_qml_sources_match_the_tested_ui_blobs
+2 failed, 10 passed in 2.37s

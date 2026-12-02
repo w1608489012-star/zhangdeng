@@ -1,0 +1,17 @@
+..............s...F.                                                     [100%]
+================================== FAILURES ===================================
+___________ test_skill_route_is_registered_and_not_a_workflow_route ___________
+
+    def test_skill_route_is_registered_and_not_a_workflow_route():
+        shell = ShellBridge(session_mode="isolated_skilllab")
+        assert shell.navigate("personal-skills")
+        assert shell.currentPage == "personal-skills"
+        source = (APP_ROOT / "qml" / "App.qml").read_text(encoding="utf-8")
+>       assert 'if (shell.currentPage === "personal-skills") return skillComponent' in source
+E       assert 'if (shell.currentPage === "personal-skills") return skillComponent' in 'import QtQuick\nimport QtQuick.Controls\nimport QtQuick.Layouts\nimport "components"\nimport "pages"\nimport "theme" ...0\n                wrapMode: Text.Wrap\n                Layout.fillWidth: true\n            }\n        }\n    }\n}\n\n'
+
+v2\app\tests\test_skill_core01.py:799: AssertionError
+=========================== short test summary info ===========================
+SKIPPED [1] v2\app\tests\test_skill_core01.py:464: the current Windows account cannot create test symlinks
+FAILED v2/app/tests/test_skill_core01.py::test_skill_route_is_registered_and_not_a_workflow_route
+1 failed, 18 passed, 1 skipped in 9.02s

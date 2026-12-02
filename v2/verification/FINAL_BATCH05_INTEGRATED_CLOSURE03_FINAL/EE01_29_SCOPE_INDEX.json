@@ -1,0 +1,486 @@
+{
+  "schema_version": 1,
+  "candidate_commit": "595c1203593cb30b7ab98ff79afa7f998d0828db",
+  "catalog_sha256": "b745d3c4b29317726fc7863bb2db08c0e55bc8c1c4bf1429cb95b0670bcf54b8",
+  "approved_nodes_sha256": "3e306f1ee43da05e596c4662dd1fef5c0404dcfd3cabd34602a95072ea9f8268",
+  "runner_canonical_sha256": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
+  "safety_plugin_sha256": "433d47efef0cc615bd3883081acd063d6228f250e98859165ee5888684d6043d",
+  "approved_scopes": 29,
+  "approved_nodes": 380,
+  "all_scopes_verified": true,
+  "aggregate_counts": {
+    "passed": 375,
+    "failed": 3,
+    "skipped": 2,
+    "error": 0,
+    "xfailed": 0,
+    "xpassed": 0
+  },
+  "run_matrix": [
+    {
+      "scope": "efficiency_smoke",
+      "nodes": 15,
+      "verify_run_id": "20261202T075906853699Z",
+      "run_id": "20261202T080014037042Z",
+      "provenance": "executed_gate3",
+      "status": "PASS",
+      "counts": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "final_batch01",
+      "nodes": 11,
+      "verify_run_id": "20261202T075541722245Z",
+      "run_id": "20261202T012410304818Z",
+      "provenance": "reused_prior_exact_identity",
+      "status": "PASS",
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "function_closure01",
+      "nodes": 12,
+      "verify_run_id": "20261202T075908380680Z",
+      "run_id": "20261202T080016536859Z",
+      "provenance": "executed_gate3",
+      "status": "PASS",
+      "counts": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "function_closure02",
+      "nodes": 17,
+      "verify_run_id": "20261202T075344702328Z",
+      "run_id": "20261202T075402258568Z",
+      "provenance": "rerun_after_test_fix",
+      "status": "PASS",
+      "counts": {
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "function_closure03",
+      "nodes": 20,
+      "verify_run_id": "20261202T072322201495Z",
+      "run_id": "20261202T072430792462Z",
+      "provenance": "reused_gate1_same_candidate",
+      "status": "PASS",
+      "counts": {
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "function_closure04",
+      "nodes": 18,
+      "verify_run_id": "20261202T075909886670Z",
+      "run_id": "20261202T080021247983Z",
+      "provenance": "executed_gate3",
+      "status": "PASS",
+      "counts": {
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "function_closure05",
+      "nodes": 15,
+      "verify_run_id": "20261202T075911589634Z",
+      "run_id": "20261202T080027436857Z",
+      "provenance": "executed_gate3",
+      "status": "PASS",
+      "counts": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "gui_closure01",
+      "nodes": 12,
+      "verify_run_id": "20261202T075913050037Z",
+      "run_id": "20261202T080035695829Z",
+      "provenance": "executed_gate3",
+      "status": "FAIL",
+      "counts": {
+        "passed": 10,
+        "failed": 2,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "gui_closure02",
+      "nodes": 15,
+      "verify_run_id": "20261202T075914550109Z",
+      "run_id": "20261202T080040566165Z",
+      "provenance": "executed_gate3",
+      "status": "PASS",
+      "counts": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "gui_closure03",
+      "nodes": 10,
+      "verify_run_id": "20261202T075916802484Z",
+      "run_id": "20261202T080055906923Z",
+      "provenance": "executed_gate3",
+      "status": "PASS",
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "gui_closure04",
+      "nodes": 21,
+      "verify_run_id": "20261202T072240953140Z",
+      "run_id": "20261202T072404556033Z",
+      "provenance": "reused_gate1_same_candidate",
+      "status": "PASS",
+      "counts": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "product_realuse01",
+      "nodes": 7,
+      "verify_run_id": "20261202T075918297332Z",
+      "run_id": "20261202T080100424978Z",
+      "provenance": "executed_gate3",
+      "status": "PASS",
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "product_realuse02",
+      "nodes": 8,
+      "verify_run_id": "20261202T075920184041Z",
+      "run_id": "20261202T080122534730Z",
+      "provenance": "executed_gate3",
+      "status": "PASS",
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "product_realuse02_fix01",
+      "nodes": 6,
+      "verify_run_id": "20261202T075922160995Z",
+      "run_id": "20261202T080221390842Z",
+      "provenance": "executed_gate3",
+      "status": "PASS",
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "product_realuse03",
+      "nodes": 11,
+      "verify_run_id": "20261202T075923798361Z",
+      "run_id": "20261202T080415910137Z",
+      "provenance": "executed_gate3",
+      "status": "PASS",
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "product_realuse04",
+      "nodes": 9,
+      "verify_run_id": "20261202T075925435257Z",
+      "run_id": "20261202T080645304281Z",
+      "provenance": "executed_gate3",
+      "status": "PASS",
+      "counts": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "product_realuse05",
+      "nodes": 7,
+      "verify_run_id": "20261202T075927203433Z",
+      "run_id": "20261202T080843327328Z",
+      "provenance": "executed_gate3",
+      "status": "PASS",
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "product_realuse06",
+      "nodes": 9,
+      "verify_run_id": "20261202T075929050461Z",
+      "run_id": "20261202T080850746001Z",
+      "provenance": "executed_gate3",
+      "status": "PASS",
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 1,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "product_realuse07",
+      "nodes": 17,
+      "verify_run_id": "20261202T075930864189Z",
+      "run_id": "20261202T080859126936Z",
+      "provenance": "executed_gate3",
+      "status": "PASS",
+      "counts": {
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "product_realuse08",
+      "nodes": 10,
+      "verify_run_id": "20261202T075932719852Z",
+      "run_id": "20261202T080920123643Z",
+      "provenance": "executed_gate3",
+      "status": "PASS",
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "product_realuse09",
+      "nodes": 10,
+      "verify_run_id": "20261202T075543647404Z",
+      "run_id": "20261202T012442938234Z",
+      "provenance": "reused_prior_exact_identity",
+      "status": "PASS",
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "product_realuse10",
+      "nodes": 13,
+      "verify_run_id": "20261202T075545737081Z",
+      "run_id": "20261202T012448205575Z",
+      "provenance": "reused_prior_exact_identity",
+      "status": "PASS",
+      "counts": {
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "product_realuse11",
+      "nodes": 17,
+      "verify_run_id": "20261202T075934466500Z",
+      "run_id": "20261202T081003971876Z",
+      "provenance": "executed_gate3",
+      "status": "PASS",
+      "counts": {
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "product_realuse12",
+      "nodes": 11,
+      "verify_run_id": "20261202T072324061541Z",
+      "run_id": "20261202T072441408291Z",
+      "provenance": "reused_gate1_same_candidate",
+      "status": "PASS",
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "product_realuse13",
+      "nodes": 23,
+      "verify_run_id": "20261202T072325814411Z",
+      "run_id": "20261202T072501660656Z",
+      "provenance": "reused_gate1_same_candidate",
+      "status": "PASS",
+      "counts": {
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "product_realuse14",
+      "nodes": 9,
+      "verify_run_id": "20261202T072327466366Z",
+      "run_id": "20261202T072527146248Z",
+      "provenance": "reused_gate1_same_candidate",
+      "status": "PASS",
+      "counts": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "skill_core01",
+      "nodes": 20,
+      "verify_run_id": "20261202T075935991126Z",
+      "run_id": "20261202T081010522373Z",
+      "provenance": "executed_gate3",
+      "status": "FAIL",
+      "counts": {
+        "passed": 18,
+        "failed": 1,
+        "skipped": 1,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "skill_core02",
+      "nodes": 21,
+      "verify_run_id": "20261202T075937891723Z",
+      "run_id": "20261202T081022284134Z",
+      "provenance": "executed_gate3",
+      "status": "PASS",
+      "counts": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "scope": "skill_visible_fix01",
+      "nodes": 6,
+      "verify_run_id": "20261202T075939840061Z",
+      "run_id": "20261202T081032440049Z",
+      "provenance": "executed_gate3",
+      "status": "PASS",
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    }
+  ],
+  "result": "FAIL"
+}
