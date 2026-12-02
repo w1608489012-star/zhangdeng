@@ -1,0 +1,17 @@
+....F............                                                        [100%]
+================================== FAILURES ===================================
+_ test_edit_increments_version_and_stale_preview_cannot_overwrite_newer_version _
+
+workflow_lab = (<workspace_core_bridge.WorkspaceCoreBridge(0x22967fb9d60) at 0x0000022968AB52C0>, <domain.workflow_center_lab.Workflo...pter object at 0x0000022968976B70>, <workflow_center_bridge.WorkflowCenterBridge(0x22967fba1e0) at 0x0000022968A899C0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000022968A6A600>
+
+    def test_edit_increments_version_and_stale_preview_cannot_overwrite_newer_version(workflow_lab, monkeypatch):
+        core, adapter, _bridge = workflow_lab
+        workflow_id = _confirm(adapter)
+>       unrelated_id = _confirm(adapter, "无关事件水位工作流")
+E       TypeError: _confirm() takes 1 positional argument but 2 were given
+
+v2\app\tests\test_function_closure02.py:461: TypeError
+=========================== short test summary info ===========================
+FAILED v2/app/tests/test_function_closure02.py::test_edit_increments_version_and_stale_preview_cannot_overwrite_newer_version
+1 failed, 16 passed in 5.79s
