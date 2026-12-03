@@ -24,7 +24,7 @@
 | 06 设置说明间距 | FIXED（截图核查） | 设置页说明增加 Token 化上间距并与内容列对齐；提供 900/1366、蓝天/星夜候选截图。未改变设置行为。 |
 | 07 生产页签键盘与溢出菜单 | FIXED（QtTest，可见隔离 QML） | 在正式 WorkspaceCorePage ZDTabBar 委托项上，对非当前页分别发送 Return、Enter、Space。每次控件均可见、启用且实际获得焦点；按键前后 currentId 和内容页变化，选中信号各一次。七项溢出菜单真实打开；键盘与鼠标分别选中非当前项，动作次数均为一次。此为 QtTest 事件，不是物理键盘/鼠标验收。 |
 | 08 Ctrl+K 选择合同与测试锚点 | FIXED（程序化观察）；测试合同未改 | Ctrl+K 打开后读取查询结果数、selectedIndex、selectedCommandId、路由和任务数。4 个候选未选择时 index=-1、ID 为空、路由仍为 home、任务数 0；Down 后真实观测到索引 0 与 `skill.workspace.launch`，仍未导航且任务数 0。未发送 Enter，因此本轮不将 Enter 键分支单独标作实机通过。当前候选截图已归档。 |
-| 09 公共调用、状态兼容及防回归边界 | VERIFIED（静态映射 + 候选渲染），正式回归 NOT RUN | 扫描全部 29 个 approved 范围、380 节点：无直接字面引用 `workflowTab_*`、`workspaceDetailTab_*`、`workflowSectionTabs`、`workspaceDetailTabs`、`ZDTabBar`、`PageTab` 或 `MenuItem`；23 个范围存在通用对象发现/控件查询，须由独立复验检查其对象身份兼容性。正式应用仍保留两个 ZDTabBar 使用点及原稳定 objectName。`test_gui_closure04.py` 的断言原文及相关数据准备已收入包内；测试未改、未运行。本轮候选有 39 张程序化渲染截图且 QML warning 列表为空，但不替代 EE01 或全范围回归。 |
+| 09 公共调用、状态兼容及防回归边界 | VERIFIED（静态映射 + 候选渲染），正式回归 NOT RUN | 扫描全部 29 个 approved 范围、380 节点：无直接字面引用 `workflowTab_*`、`workspaceDetailTab_*`、`workflowSectionTabs`、`workspaceDetailTabs`、`ZDTabBar`、`PageTab` 或 `MenuItem`；23 个范围存在通用对象发现/控件查询，须由独立复验检查其对象身份兼容性。正式应用仍保留两个 ZDTabBar 使用点及原稳定 objectName。`test_gui_closure04.py` 的断言原文及相关数据准备已收入包内；测试未改、未运行。本轮候选有 42 张程序化可见窗口截图（15 张页面/模式、24 张状态矩阵、3 张键盘切换结果），且 QML warning 列表为空，但不替代 EE01 或全范围回归。 |
 
 ## 3. 页面状态矩阵
 
@@ -73,3 +73,5 @@
 - 无屏幕阅读器/UIA 证据；程序探针未能读取 Qt Attached `Accessible.name` 的运行值。
 - Ctrl+K 未选择时未发送 Enter，本轮只依据真实读取到的 selected index/ID、route 和 task count 证明未隐式定位/执行。
 - 不运行 EE01，不修改正式测试、Pin、批准节点或安全插件；不推送、不合并、不发布，不迁移其余页面。
+
+\n
