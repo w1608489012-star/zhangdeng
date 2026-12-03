@@ -1,0 +1,12 @@
+﻿baseline_file,baseline_line,old_small_px,replacement_token,semantic_role,context,review_note
+v2/app/qml/App.qml,1775,10,Theme.Palette.fontMetadata,metadata/keyboard hint,Label text Ctrl + K,补入原分类表遗漏项；不覆盖原始审计工作表。
+v2/app/qml/App.qml,1814,11,Theme.Palette.fontSecondary,secondary/status,commandResultSummary,补入原分类表遗漏项；不覆盖原始审计工作表。
+v2/app/qml/App.qml,1823,10,Theme.Palette.fontSecondary,secondary/caution notice,commandCatalogNotice,补入原分类表遗漏项；不覆盖原始审计工作表。
+v2/app/qml/App.qml,1938,10,Theme.Palette.fontSecondary,secondary/safety help,commandPaletteModeNotice,补入原分类表遗漏项；不覆盖原始审计工作表。
+v2/app/qml/components/SettingsRow.qml,44,10/11,Theme.Palette.fontSecondary,secondary/description,description; compact must not reduce font size,补入原分类表遗漏项；不覆盖原始审计工作表。
+v2/app/qml/components/SettingsRow.qml,52,10,Theme.Palette.fontMetadata,metadata/status,statusText,补入原分类表遗漏项；不覆盖原始审计工作表。
+v2/app/qml/pages/DevicePage.qml,41,10,Theme.Palette.fontSecondary,secondary/tab label,deviceMonitorTab,补入原分类表遗漏项；不覆盖原始审计工作表。
+v2/app/qml/pages/DevicePage.qml,58,10,Theme.Palette.fontSecondary,secondary/tab label,deviceTrendsTab,补入原分类表遗漏项；不覆盖原始审计工作表。
+v2/app/qml/pages/DevicePage.qml,75,10,Theme.Palette.fontSecondary,secondary/tab label,deviceHealthTab,补入原分类表遗漏项；不覆盖原始审计工作表。
+v2/app/qml/pages/DevicePage.qml,92,10,Theme.Palette.fontSecondary,secondary/tab label,deviceSelfCheckTab,补入原分类表遗漏项；不覆盖原始审计工作表。
+v2/app/qml/pages/SettingsPage.qml,359,10/11,Theme.Palette.fontSecondary,secondary/category label,settings category item; compact must not reduce font size,补入原分类表遗漏项；不覆盖原始审计工作表。
