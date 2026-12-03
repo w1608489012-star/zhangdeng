@@ -108,16 +108,6 @@ Item {
         return "当前会话"
     }
 
-    function compactGroupLabel(key, title, count) {
-        const labels = {
-            workbench: "台", workspace: "空间", files: "文件", devices: "设备",
-            apps_windows: "应用", knowledge_skills: "资料",
-            automation_workflows: "自动", coordination_suggestions: "协调",
-            settings_management: "设置"
-        }
-        return (labels[key] || title) + " " + count
-    }
-
     function statusFor(feature) {
         if (!feature.route && !feature.settingsCategory)
             return "尚未接入"
@@ -202,12 +192,33 @@ Item {
                 Repeater {
                     model: root.catalogGroups
                     delegate: ZDButton {
+                        id: categoryButton
                         required property var modelData
                         objectName: "allFeaturesCategory_" + modelData.key
-                        text: root.compactGroupLabel(modelData.key, modelData.title, modelData.items.length)
+                        readonly property string fullCategoryLabel: modelData.title + " · " + modelData.items.length
+                        text: fullCategoryLabel
                         Accessible.name: modelData.title + "，" + modelData.items.length + " 项"
                         tone: "quiet"
                         highlighted: root.selectedGroupKey === modelData.key
+                        width: Math.ceil(categoryLabelMetrics.width + leftPadding + rightPadding)
+                        height: Theme.Palette.compactDensity ? 30 : 32
+                        TextMetrics {
+                            id: categoryLabelMetrics
+                            font.family: Theme.Palette.fontFamily
+                            font.pixelSize: Theme.Metrics.bodyText
+                            font.weight: Font.DemiBold
+                            text: categoryButton.fullCategoryLabel
+                        }
+                        contentItem: Label {
+                            text: categoryButton.fullCategoryLabel
+                            color: !categoryButton.enabled ? Theme.Palette.mutedInk : Theme.Palette.ink
+                            font.family: Theme.Palette.fontFamily
+                            font.pixelSize: Theme.Metrics.bodyText
+                            font.weight: Font.DemiBold
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            elide: Text.ElideNone
+                        }
                         onClicked: root.selectedGroupKey = modelData.key
                     }
                 }
@@ -308,6 +319,9 @@ Item {
                                                 wrapMode: Text.Wrap
                                                 maximumLineCount: 2
                                                 elide: Text.ElideRight
+                                                Accessible.name: root.detailFor(feature)
+                                                ToolTip.text: root.detailFor(feature)
+                                                ToolTip.visible: rowAction.hovered || rowAction.activeFocus
                                                 Layout.fillWidth: true
                                             }
                                         }
@@ -327,8 +341,6 @@ Item {
                                                 font.pixelSize: Theme.Metrics.metadataText
                                                 font.weight: Font.DemiBold
                                                 wrapMode: Text.Wrap
-                                                maximumLineCount: 2
-                                                elide: Text.ElideRight
                                                 Layout.fillWidth: true
                                             }
                                         }

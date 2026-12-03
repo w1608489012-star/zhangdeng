@@ -402,8 +402,9 @@ Item {
                                     : workspaceOption.highlighted ? Theme.Palette.surfaceAccentSoft
                                     : workspaceOption.hovered ? Theme.Palette.surfaceHover : "transparent"
                                 opacity: workspaceOption.enabled ? 1 : 0.56
-                                border.width: workspaceOption.visualFocus ? 2 : 0
-                                border.color: Theme.Palette.focus
+                                border.width: workspaceOption.visualFocus ? 2 : (workspaceOption.highlighted ? 1 : 0)
+                                border.color: workspaceOption.visualFocus
+                                    ? Theme.Palette.focus : Theme.Palette.borderAccent
                             }
                             contentItem: ColumnLayout {
                                 spacing: 4
@@ -471,7 +472,7 @@ Item {
                         visible: root.workspaceDetailTab === "overview"
                         Layout.fillWidth: true
                         Layout.maximumWidth: 640
-                        Layout.alignment: Qt.AlignHCenter
+                        Layout.alignment: Qt.AlignLeft
                         title: "编辑当前空间"
                         subtitle: workspaceCore.selectedId.length > 0
                             ? "已保存版本 v" + workspaceCore.version + "；保存前会原子校验稳定 ID 与版本。"
@@ -1536,6 +1537,7 @@ Item {
         ZDButton {
             objectName: "saveCoreWorkspace"
             text: "保存修改"
+            accessibleLabel: "保存修改；仅在草稿有效且未发生版本冲突时可用"
             highlighted: true
             enabled: workspaceCore.selectedEnabled && workspaceCore.dirty && !workspaceCore.stale
             onClicked: workspaceCore.saveWorkspace()

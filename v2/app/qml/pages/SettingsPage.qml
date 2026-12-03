@@ -432,9 +432,11 @@ Item {
                         Label {
                             text: "外观调整立即作用于当前窗口；当前值、磁盘保存状态及下次启动行为分别显示如下。"
                             color: Theme.Palette.textMuted
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Metrics.secondaryText
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
+                            Layout.preferredHeight: implicitHeight + 4
+                            Layout.minimumHeight: implicitHeight + 4
                         }
 
                         SettingsRow {

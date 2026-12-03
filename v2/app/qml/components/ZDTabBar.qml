@@ -5,16 +5,28 @@ import "../theme" as Theme
 Item {
     id: root
     property var model: []
+    property var measuredTabWidths: ({})
     property string currentId: ""
     property string objectPrefix: "tab_"
     readonly property int totalTabWidth: {
         var total = Math.max(0, model.length - 1) * 4
         for (var i = 0; i < model.length; ++i)
-            total += String(model[i].label || "").length * 13 + 24
+            total += measuredTabWidths[String(model[i].id)] !== undefined
+                ? measuredTabWidths[String(model[i].id)]
+                : Math.max(72, String(model[i].label || "").length * Theme.Metrics.secondaryText + 40)
         return total
     }
     readonly property bool overflowed: width > 0 && totalTabWidth > width - 48
     signal selected(string id)
+
+    function updateMeasuredWidth(id, textWidth) {
+        var next = Object.assign({}, root.measuredTabWidths)
+        var width = Math.ceil(Math.max(72, textWidth + 40))
+        if (next[String(id)] === width)
+            return
+        next[String(id)] = width
+        root.measuredTabWidths = next
+    }
     implicitWidth: totalTabWidth
     implicitHeight: Theme.Palette.compactDensity ? 30 : 32
     Accessible.role: Accessible.PageTabList
@@ -43,6 +55,8 @@ Item {
                     font.family: Theme.Palette.fontFamily
                     font.pixelSize: Theme.Metrics.secondaryText
                     text: tabButton.text
+                    Component.onCompleted: root.updateMeasuredWidth(modelData.id, width)
+                    onWidthChanged: root.updateMeasuredWidth(modelData.id, width)
                 }
                 contentItem: Label {
                     text: tabButton.text

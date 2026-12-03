@@ -109,6 +109,8 @@ Rectangle {
             text: "●  " + root.sessionLabel + "  ▾"
             accessibleLabel: "查看当前会话、数据与安全范围"
             tone: "quiet"
+            Layout.minimumWidth: sessionStatusTextMetrics.width + 38
+            Layout.preferredWidth: sessionStatusTextMetrics.width + 38
             Layout.preferredHeight: 32
             highlighted: true
             background: Rectangle {
@@ -119,6 +121,13 @@ Rectangle {
             }
             onClicked: sessionDetailsDialog.open()
         }
+    }
+    TextMetrics {
+        id: sessionStatusTextMetrics
+        font.family: Theme.Palette.fontFamily
+        font.pixelSize: Theme.Metrics.bodyText
+        font.weight: Font.DemiBold
+        text: sessionStatusChip.text
     }
     ZDDialog {
         id: sessionDetailsDialog

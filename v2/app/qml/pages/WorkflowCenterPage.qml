@@ -52,6 +52,7 @@ Item {
     property bool approvalDecision: false
     property string workspaceApprovalPrompt: "确认后按已保存顺序启动当前已授权应用"
     property string newStepChoice: "device_status"
+    property string workflowSearchQuery: ""
     property int selectedDraftStepIndex: -1
     readonly property var selectedDraftStep: {
         const steps = root.workflowBridge.draftSteps
@@ -109,9 +110,6 @@ Item {
         return true
     }
     function workflowBannerSummary() {
-        const status = String(root.workflowBridge.status || "")
-        if (/失败|未知|错误|不可用|需核查|撤销/.test(status))
-            return status
         if (!root.workflowBridge.enabled)
             return "工作流服务未连接；不会读取正式配置或创建运行。"
         if (root.workflowBridge.unresolved)
@@ -123,6 +121,20 @@ Item {
         return root.workflowBridge.persistentConfigurationEnabled
             ? "配置可保存；执行授权与人工审批保持独立。"
             : "当前仅管理停用、未授权的工作流配置。"
+    }
+    function workflowStatusIsWarning(status) {
+        // Classification changes only visual severity; the complete bridge text remains visible.
+        return /失败|未知|错误|不可用|需核查|撤销|取消|阻断|未授权|未连接|unresolved|unknown|blocked|revoked|cancelled|failed|disconnected/i.test(String(status || ""))
+    }
+    function workflowListReadCount() {
+        const status = String(root.workflowBridge.status || "")
+        const match = status.match(/^已读取 (\d+) 条隔离工作流配置；全部保持停用。$/)
+        return match ? Number(match[1]) : -1
+    }
+    function workflowListEmptyIsConfirmed() {
+        return root.workflowBridge.enabled
+            && root.workflowBridge.items.length === 0
+            && root.workflowListReadCount() >= 0
     }
     function enterDraftEditor(selectFirstStep) {
         const steps = root.workflowBridge.draftSteps || []
@@ -254,18 +266,12 @@ Item {
         contentWidth: availableWidth
         ColumnLayout {
             width: parent.width
-            spacing: Theme.Palette.contentSpacing
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
-                Layout.topMargin: 4
-                Item { Layout.fillWidth: true }
-                ZDButton { objectName: "workflowBackToFeatures"; text: "全部工具"; onClicked: root.navigate("all") }
-            }
+            spacing: root.selectedSection === "editor"
+                ? 8
+                : Theme.Palette.contentSpacing
             InlineBanner {
                 objectName: "workflowServiceNotice"
-                compact: true
+                compact: false
                 Layout.fillWidth: true
                 Layout.leftMargin: Theme.Palette.pageMargin
                 Layout.rightMargin: Theme.Palette.pageMargin
@@ -292,29 +298,38 @@ Item {
                         : "")
             }
             SectionCard {
+                flat: true
                 Layout.fillWidth: true
                 Layout.leftMargin: Theme.Palette.pageMargin
                 Layout.rightMargin: Theme.Palette.pageMargin
-                title: "配置与版本"
-                subtitle: "工作流配置与个人技能卡不同；本页仅保存经 V1 校验的只读步骤定义。"
-                ZDTabBar {
-                    objectName: "workflowSectionTabs"
-                    Layout.fillWidth: false
-                    Layout.minimumWidth: 0
-                    Layout.preferredWidth: Math.min(parent.width, 340)
-                    model: [{id:"workflows",label:"配置列表",compactLabel:"列表"},
-                            {id:"editor",label:"编辑配置",compactLabel:"编辑"},
-                            {id:"preview",label:"保存预览",compactLabel:"预览"}]
-                    currentId: root.selectedSection
-                    objectPrefix: "workflowTab_"
-                    onSelected: function(id) { root.selectSection(id) }
+                RowLayout {
+                    Layout.fillWidth: true
+                    ZDTabBar {
+                        objectName: "workflowSectionTabs"
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        Layout.maximumWidth: 420
+                        model: [{id:"workflows",label:"配置列表",compactLabel:"列表"},
+                                {id:"editor",label:"编辑配置",compactLabel:"编辑"},
+                                {id:"preview",label:"保存预览",compactLabel:"预览"}]
+                        currentId: root.selectedSection
+                        objectPrefix: "workflowTab_"
+                        onSelected: function(id) { root.selectSection(id) }
+                    }
+                    Item { Layout.fillWidth: true }
+                    ZDButton {
+                        objectName: "workflowBackToFeatures"
+                        text: "全部工具"
+                        onClicked: root.navigate("all")
+                    }
                 }
                 StatusNotice {
                     id: workflowCenterStatusNotice
                     objectName: "workflowCenterStatus"
-                    visible: false
+                    visible: root.selectedSection !== "editor"
+                        && String(root.workflowBridge.status || "").length > 0
                     Layout.fillWidth: true
-                    warning: root.workflowBridge.unresolved || !root.workflowBridge.enabled
+                    warning: root.workflowStatusIsWarning(root.workflowBridge.status)
                     text: root.workflowBridge.status
                 }
                 StatusNotice {
@@ -347,7 +362,11 @@ Item {
                                 objectName: "workflowSearch"
                                 Layout.fillWidth: true
                                 placeholderText: "搜索名称、说明或步骤"
-                                onTextEdited: root.workflowBridge.setSearchQuery(text)
+                                text: root.workflowSearchQuery
+                                onTextEdited: {
+                                    root.workflowSearchQuery = text
+                                    root.workflowBridge.setSearchQuery(text)
+                                }
                             }
                             ZDComboBox {
                                 objectName: "workflowCategory"
@@ -380,12 +399,15 @@ Item {
                         }
                         StatusNotice {
                             objectName: "workflowListUnavailable"
-                            visible: root.workflowBridge.enabled && root.workflowBridge.items.length === 0
+                            visible: root.workflowListEmptyIsConfirmed()
+                                && (root.workflowListReadCount() === 0
+                                    ? root.workflowSearchQuery.trim().length === 0
+                                    : root.workflowSearchQuery.trim().length > 0)
                             Layout.fillWidth: true
-                            text: /失败|未知|错误|不可用|需核查/.test(root.workflowBridge.status)
-                                ? root.workflowBridge.status
-                                : "此会话没有已保存工作流；新配置仍保持停用且未授权。"
-                            warning: /失败|未知|错误|不可用|需核查/.test(root.workflowBridge.status)
+                            text: root.workflowListReadCount() === 0
+                                ? "已确认没有已保存工作流；新配置仍保持停用且未授权。"
+                                : "没有匹配的工作流配置；已保存数据未删除。"
+                            warning: false
                         }
                         Label {
                             objectName: "workflowRunStateContract"
@@ -628,9 +650,9 @@ Item {
                         objectName: "workflowEditorSplit"
                         anchors.left: parent.left
                         anchors.right: parent.right
-                        breakpoint: 900
-                        masterWidth: 320
-                        detailMinimumWidth: 420
+                        breakpoint: 700
+                        masterWidth: 276
+                        detailMinimumWidth: 360
 
                         ColumnLayout {
                             Layout.fillWidth: true
@@ -661,6 +683,217 @@ Item {
                                 enabled: root.workflowBridge.enabled && root.workflowBridge.canEditDraft
                                 text: root.workflowBridge.draftDescription
                                 onTextChanged: if (activeFocus) root.workflowBridge.setDraftDescription(text)
+                            }
+                            RowLayout {
+                                Layout.fillWidth: true
+                                ZDComboBox {
+                                    id: stepTypeChoice
+                                    objectName: "workflowDraftStepChoice"
+                                    Layout.fillWidth: true
+                                    model: root.stepOptions
+                                    textRole: "label"
+                                    enabled: root.workflowBridge.canEditDraft
+                                    onActivated: root.newStepChoice = model[index].type
+                                }
+                                ZDButton {
+                                    objectName: "addWorkflowDraftStep"
+                                    text: "添加步骤"
+                                    enabled: root.workflowBridge.enabled && root.workflowBridge.canEditDraft
+                                    onClicked: {
+                                        const added = root.workflowBridge.addStep(root.newStepChoice)
+                                        if (added)
+                                            root.selectedDraftStepIndex = root.workflowBridge.draftSteps.length - 1
+                                    }
+                                }
+                            }
+                            SectionCard {
+                                objectName: "workflowStepSequence"
+                                Layout.fillWidth: true
+                                title: "步骤顺序"
+                                Repeater {
+                                    model: root.workflowBridge.draftSteps
+                                    delegate: Rectangle {
+                                        required property var modelData
+                                        required property int index
+                                        objectName: "workflowDraftStep_" + index
+                                        Layout.fillWidth: true
+                                        implicitHeight: 46
+                                        radius: Theme.Palette.rowRadius
+                                        color: index === root.selectedDraftStepIndex
+                                            ? Theme.Palette.surfaceAccentSoft : Theme.Palette.surfaceSoft
+                                        border.color: index === root.selectedDraftStepIndex
+                                            ? Theme.Palette.borderAccent : "transparent"
+                                        border.width: 1
+                                        RowLayout {
+                                            anchors.fill: parent
+                                            anchors.leftMargin: 8
+                                            anchors.rightMargin: 6
+                                            spacing: 4
+                                            Label {
+                                                text: String(index + 1).padStart(2, "0")
+                                                color: Theme.Palette.textSubtle
+                                                font.pixelSize: Theme.Metrics.metadataText
+                                            }
+                                            ZDButton {
+                                                objectName: "workflowDraftStepSelect_" + index
+                                                Layout.fillWidth: true
+                                                text: root.stepLabel(modelData.type)
+                                                tone: "quiet"
+                                                highlighted: index === root.selectedDraftStepIndex
+                                                accessibleLabel: "选择第 " + (index + 1) + " 步，" + root.stepLabel(modelData.type)
+                                                onClicked: root.selectedDraftStepIndex = index
+                                            }
+                                            ZDButton {
+                                                objectName: "workflowStepUp_" + index
+                                                text: "↑"
+                                                Accessible.name: "上移第 " + (index + 1) + " 步"
+                                                ToolTip.text: "上移第 " + (index + 1) + " 步"
+                                                ToolTip.visible: hovered || activeFocus
+                                                implicitWidth: 30
+                                                implicitHeight: 30
+                                                leftPadding: 0
+                                                rightPadding: 0
+                                                Layout.preferredWidth: 30
+                                                Layout.minimumWidth: 30
+                                                Layout.maximumWidth: 30
+                                                enabled: root.workflowBridge.canEditDraft && index > 0
+                                                onClicked: {
+                                                    if (root.workflowBridge.moveStep(index, -1))
+                                                        root.selectedDraftStepIndex = index - 1
+                                                }
+                                            }
+                                            ZDButton {
+                                                objectName: "workflowStepDown_" + index
+                                                text: "↓"
+                                                Accessible.name: "下移第 " + (index + 1) + " 步"
+                                                ToolTip.text: "下移第 " + (index + 1) + " 步"
+                                                ToolTip.visible: hovered || activeFocus
+                                                implicitWidth: 30
+                                                implicitHeight: 30
+                                                leftPadding: 0
+                                                rightPadding: 0
+                                                Layout.preferredWidth: 30
+                                                Layout.minimumWidth: 30
+                                                Layout.maximumWidth: 30
+                                                enabled: root.workflowBridge.canEditDraft
+                                                    && index < root.workflowBridge.draftSteps.length - 1
+                                                onClicked: {
+                                                    if (root.workflowBridge.moveStep(index, 1))
+                                                        root.selectedDraftStepIndex = index + 1
+                                                }
+                                            }
+                                            ZDButton {
+                                                objectName: "workflowStepRemove_" + index
+                                                text: "×"
+                                                Accessible.name: "移除第 " + (index + 1) + " 步"
+                                                ToolTip.text: "移除第 " + (index + 1) + " 步"
+                                                ToolTip.visible: hovered || activeFocus
+                                                implicitWidth: 30
+                                                implicitHeight: 30
+                                                leftPadding: 0
+                                                rightPadding: 0
+                                                Layout.preferredWidth: 30
+                                                Layout.minimumWidth: 30
+                                                Layout.maximumWidth: 30
+                                                enabled: root.workflowBridge.canEditDraft
+                                                    && root.workflowBridge.draftSteps.length > 2
+                                                onClicked: {
+                                                    if (root.workflowBridge.removeStep(index))
+                                                        root.selectedDraftStepIndex = Math.min(index,
+                                                            root.workflowBridge.draftSteps.length - 1)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+
+
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignTop
+                            Layout.preferredWidth: workflowEditorSplit.sideBySide
+                                ? workflowEditorSplit.width - workflowEditorSplit.masterWidth
+                                    - workflowEditorSplit.columnSpacing
+                                : workflowEditorSplit.width
+                            spacing: 10
+                            SectionCard {
+                                objectName: "workflowStepPropertyEditor"
+                                Layout.fillWidth: true
+                                Layout.alignment: Qt.AlignTop
+                                title: root.selectedDraftStep
+                                    ? (root.selectedDraftStepIndex + 1) + ". " + root.stepLabel(root.selectedDraftStep.type)
+                                    : "步骤属性"
+                                Label {
+                                    objectName: "workflowStepPropertyEmpty"
+                                    visible: !root.selectedDraftStep
+                                    Layout.fillWidth: true
+                                    text: "当前草稿没有可选步骤。添加步骤后可在此查看属性。"
+                                    color: Theme.Palette.textMuted
+                                    wrapMode: Text.Wrap
+                                }
+                                ZDTextField {
+                                    objectName: "workflowLocalActivityTitle_" + root.selectedDraftStepIndex
+                                    visible: Boolean(root.selectedDraftStep)
+                                        && (root.selectedDraftStep.type === "notification"
+                                            || root.selectedDraftStep.type === "record_event")
+                                    Layout.fillWidth: true
+                                    placeholderText: "本地记录标题（最多 100 字）"
+                                    text: root.selectedDraftStep
+                                        ? (root.selectedDraftStep.title || "") : ""
+                                    enabled: root.workflowBridge.canEditDraft && Boolean(root.selectedDraftStep)
+                                    onTextEdited: root.workflowBridge.setDraftStepField(
+                                        root.selectedDraftStepIndex, "title", text)
+                                }
+                                ZDTextArea {
+                                    objectName: "workflowLocalActivityContent_" + root.selectedDraftStepIndex
+                                    visible: Boolean(root.selectedDraftStep)
+                                        && (root.selectedDraftStep.type === "notification"
+                                            || root.selectedDraftStep.type === "record_event")
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 120
+                                    minimumTextHeight: 120
+                                    placeholderText: root.selectedDraftStep
+                                        && root.selectedDraftStep.type === "notification"
+                                        ? "本地提醒内容（最多 1000 字）" : "事件记录内容（最多 1000 字）"
+                                    text: root.selectedDraftStep
+                                        ? (root.selectedDraftStep.type === "notification"
+                                            ? (root.selectedDraftStep.message || "")
+                                            : (root.selectedDraftStep.note || "")) : ""
+                                    wrapMode: TextEdit.Wrap
+                                    enabled: root.workflowBridge.canEditDraft && Boolean(root.selectedDraftStep)
+                                    onTextChanged: if (activeFocus && root.selectedDraftStep)
+                                        root.workflowBridge.setDraftStepField(root.selectedDraftStepIndex,
+                                            root.selectedDraftStep.type === "notification" ? "message" : "note", text)
+                                }
+                                Label {
+                                    objectName: "workflowStepPropertyReadonly"
+                                    visible: Boolean(root.selectedDraftStep)
+                                        && root.selectedDraftStep.type !== "notification"
+                                        && root.selectedDraftStep.type !== "record_event"
+                                    Layout.fillWidth: true
+                                    text: root.workflowBridge.unresolved
+                                        ? "运行状态未知；此步骤保持只读并等待核验。"
+                                        : "此步骤按 V1 合同读取摘要；当前没有额外可编辑参数。"
+                                    color: root.workflowBridge.unresolved
+                                        ? Theme.Palette.warningStatus : Theme.Palette.textMuted
+                                    font.family: Theme.Palette.fontFamily
+                                    font.pixelSize: Theme.Metrics.secondaryText
+                                    wrapMode: Text.Wrap
+                                }
+                                Label {
+                                    objectName: "workflowDraftStatus"
+                                    visible: root.selectedSection === "editor"
+                                        && String(root.workflowBridge.status || "").length > 0
+                                    Layout.fillWidth: true
+                                    text: root.workflowBridge.status
+                                    color: root.workflowBridge.unresolved
+                                        ? Theme.Palette.warningStatus : Theme.Palette.textMuted
+                                    wrapMode: Text.Wrap
+                                }
                             }
                             SectionCard {
                                 objectName: "workflowOfflineExamples"
@@ -773,182 +1006,6 @@ Item {
                                     }
                                 }
                             }
-                            RowLayout {
-                                Layout.fillWidth: true
-                                ZDComboBox {
-                                    id: stepTypeChoice
-                                    objectName: "workflowDraftStepChoice"
-                                    Layout.fillWidth: true
-                                    model: root.stepOptions
-                                    textRole: "label"
-                                    enabled: root.workflowBridge.canEditDraft
-                                    onActivated: root.newStepChoice = model[index].type
-                                }
-                                ZDButton {
-                                    objectName: "addWorkflowDraftStep"
-                                    text: "添加步骤"
-                                    enabled: root.workflowBridge.enabled && root.workflowBridge.canEditDraft
-                                    onClicked: {
-                                        const added = root.workflowBridge.addStep(root.newStepChoice)
-                                        if (added)
-                                            root.selectedDraftStepIndex = root.workflowBridge.draftSteps.length - 1
-                                    }
-                                }
-                            }
-                            SectionCard {
-                                objectName: "workflowStepSequence"
-                                Layout.fillWidth: true
-                                title: "步骤顺序"
-                                subtitle: "选择步骤后，在右侧查看其属性。"
-                                Repeater {
-                                    model: root.workflowBridge.draftSteps
-                                    delegate: Rectangle {
-                                        required property var modelData
-                                        required property int index
-                                        objectName: "workflowDraftStep_" + index
-                                        Layout.fillWidth: true
-                                        implicitHeight: 46
-                                        radius: Theme.Palette.rowRadius
-                                        color: index === root.selectedDraftStepIndex
-                                            ? Theme.Palette.surfaceAccentSoft : Theme.Palette.surfaceSoft
-                                        border.color: index === root.selectedDraftStepIndex
-                                            ? Theme.Palette.borderAccent : "transparent"
-                                        border.width: 1
-                                        RowLayout {
-                                            anchors.fill: parent
-                                            anchors.leftMargin: 8
-                                            anchors.rightMargin: 6
-                                            spacing: 4
-                                            Label {
-                                                text: String(index + 1).padStart(2, "0")
-                                                color: Theme.Palette.textSubtle
-                                                font.pixelSize: Theme.Metrics.metadataText
-                                            }
-                                            ZDButton {
-                                                objectName: "workflowDraftStepSelect_" + index
-                                                Layout.fillWidth: true
-                                                text: root.stepLabel(modelData.type)
-                                                tone: "quiet"
-                                                highlighted: index === root.selectedDraftStepIndex
-                                                accessibleLabel: "选择第 " + (index + 1) + " 步，" + root.stepLabel(modelData.type)
-                                                onClicked: root.selectedDraftStepIndex = index
-                                            }
-                                            ZDButton {
-                                                objectName: "workflowStepUp_" + index
-                                                text: "↑"
-                                                Accessible.name: "上移第 " + (index + 1) + " 步"
-                                                enabled: root.workflowBridge.canEditDraft && index > 0
-                                                onClicked: {
-                                                    if (root.workflowBridge.moveStep(index, -1))
-                                                        root.selectedDraftStepIndex = index - 1
-                                                }
-                                            }
-                                            ZDButton {
-                                                objectName: "workflowStepDown_" + index
-                                                text: "↓"
-                                                Accessible.name: "下移第 " + (index + 1) + " 步"
-                                                enabled: root.workflowBridge.canEditDraft
-                                                    && index < root.workflowBridge.draftSteps.length - 1
-                                                onClicked: {
-                                                    if (root.workflowBridge.moveStep(index, 1))
-                                                        root.selectedDraftStepIndex = index + 1
-                                                }
-                                            }
-                                            ZDButton {
-                                                objectName: "workflowStepRemove_" + index
-                                                text: "移除"
-                                                enabled: root.workflowBridge.canEditDraft
-                                                    && root.workflowBridge.draftSteps.length > 2
-                                                onClicked: {
-                                                    if (root.workflowBridge.removeStep(index))
-                                                        root.selectedDraftStepIndex = Math.min(index,
-                                                            root.workflowBridge.draftSteps.length - 1)
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        SectionCard {
-                            objectName: "workflowStepPropertyEditor"
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignTop
-                            Layout.preferredWidth: workflowEditorSplit.sideBySide
-                                ? workflowEditorSplit.width - workflowEditorSplit.masterWidth
-                                    - workflowEditorSplit.columnSpacing
-                                : workflowEditorSplit.width
-                            title: root.selectedDraftStep
-                                ? (root.selectedDraftStepIndex + 1) + ". " + root.stepLabel(root.selectedDraftStep.type)
-                                : "步骤属性"
-                            subtitle: root.selectedDraftStep
-                                ? "此编辑面板仅修改所选步骤草稿。"
-                                : "先从左侧选择一个步骤。"
-                            Label {
-                                objectName: "workflowStepPropertyEmpty"
-                                visible: !root.selectedDraftStep
-                                Layout.fillWidth: true
-                                text: "当前草稿没有可选步骤。添加步骤后可在此查看属性。"
-                                color: Theme.Palette.textMuted
-                                wrapMode: Text.Wrap
-                            }
-                            ZDTextField {
-                                objectName: "workflowLocalActivityTitle_" + root.selectedDraftStepIndex
-                                visible: Boolean(root.selectedDraftStep)
-                                    && (root.selectedDraftStep.type === "notification"
-                                        || root.selectedDraftStep.type === "record_event")
-                                Layout.fillWidth: true
-                                placeholderText: "本地记录标题（最多 100 字）"
-                                text: root.selectedDraftStep
-                                    ? (root.selectedDraftStep.title || "") : ""
-                                enabled: root.workflowBridge.canEditDraft && Boolean(root.selectedDraftStep)
-                                onTextEdited: root.workflowBridge.setDraftStepField(
-                                    root.selectedDraftStepIndex, "title", text)
-                            }
-                            ZDTextArea {
-                                objectName: "workflowLocalActivityContent_" + root.selectedDraftStepIndex
-                                visible: Boolean(root.selectedDraftStep)
-                                    && (root.selectedDraftStep.type === "notification"
-                                        || root.selectedDraftStep.type === "record_event")
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 120
-                                minimumTextHeight: 120
-                                placeholderText: root.selectedDraftStep
-                                    && root.selectedDraftStep.type === "notification"
-                                    ? "本地提醒内容（最多 1000 字）" : "事件记录内容（最多 1000 字）"
-                                text: root.selectedDraftStep
-                                    ? (root.selectedDraftStep.type === "notification"
-                                        ? (root.selectedDraftStep.message || "")
-                                        : (root.selectedDraftStep.note || "")) : ""
-                                wrapMode: TextEdit.Wrap
-                                enabled: root.workflowBridge.canEditDraft && Boolean(root.selectedDraftStep)
-                                onTextChanged: if (activeFocus && root.selectedDraftStep)
-                                    root.workflowBridge.setDraftStepField(root.selectedDraftStepIndex,
-                                        root.selectedDraftStep.type === "notification" ? "message" : "note", text)
-                            }
-                            Label {
-                                objectName: "workflowStepPropertyReadonly"
-                                visible: Boolean(root.selectedDraftStep)
-                                    && root.selectedDraftStep.type !== "notification"
-                                    && root.selectedDraftStep.type !== "record_event"
-                                Layout.fillWidth: true
-                                text: root.workflowBridge.unresolved
-                                    ? "运行状态未知；此步骤保持只读并等待核验。"
-                                    : "此步骤按 V1 合同读取摘要；当前没有额外可编辑参数。"
-                                color: root.workflowBridge.unresolved
-                                    ? Theme.Palette.warningStatus : Theme.Palette.textMuted
-                                font.family: Theme.Palette.fontFamily
-                                font.pixelSize: Theme.Metrics.secondaryText
-                                wrapMode: Text.Wrap
-                            }
-                            Label {
-                                objectName: "workflowDraftStatus"
-                                Layout.fillWidth: true
-                                text: root.workflowBridge.status
-                                color: root.workflowBridge.unresolved ? Theme.Palette.warningStatus : Theme.Palette.textMuted
-                                wrapMode: Text.Wrap
-                            }
                         }
                     }
                 }
@@ -969,7 +1026,7 @@ Item {
                     }
                 }
             }
-            Item { Layout.preferredHeight: 16 }
+            Item { Layout.preferredHeight: root.selectedSection === "editor" ? 0 : 16 }
         }
     }
 

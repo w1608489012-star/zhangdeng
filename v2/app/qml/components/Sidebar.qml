@@ -148,12 +148,16 @@ Rectangle {
             accessibleLabel: "设置与状态"
             contentItem: RowLayout {
                 spacing: 11
-                ZDIcon {
-                    Layout.preferredWidth: 19
+                Item {
+                    Layout.preferredWidth: root.compact ? 40 : 19
                     Layout.preferredHeight: 19
-                    Layout.fillWidth: root.compact
-                    name: "settings"
-                    ink: Theme.Palette.textIcon
+                    ZDIcon {
+                        anchors.centerIn: parent
+                        width: 19
+                        height: 19
+                        name: "settings"
+                        ink: Theme.Palette.textIcon
+                    }
                 }
                 Label {
                     visible: !root.compact

@@ -13,6 +13,13 @@ Button {
     hoverEnabled: true
     Accessible.role: Accessible.Button
     Accessible.name: accessibleLabel.length ? accessibleLabel : text
+    Keys.priority: Keys.BeforeItem
+    Keys.onPressed: function(event) {
+        if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && root.enabled) {
+            event.accepted = true
+            if (!event.isAutoRepeat) root.clicked()
+        }
+    }
 
     background: Rectangle {
         radius: Theme.Palette.rowRadius
