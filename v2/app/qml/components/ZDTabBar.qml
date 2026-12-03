@@ -16,7 +16,10 @@ Item {
                 : Math.max(72, String(model[i].label || "").length * Theme.Metrics.secondaryText + 40)
         return total
     }
-    readonly property bool overflowed: width > 0 && totalTabWidth > width - 48
+    // Reserve overflow only when all measured tabs truly exceed the row.
+    // The overflow button is an alternative representation, not a permanent
+    // 48px deduction from the available tab width.
+    readonly property bool overflowed: width > 0 && totalTabWidth > width
     signal selected(string id)
 
     function updateMeasuredWidth(id, textWidth) {
@@ -90,8 +93,10 @@ Item {
             visible: root.overflowed
             width: Math.max(72, implicitWidth)
             height: Theme.Palette.compactDensity ? 30 : 32
-            text: root.currentCompactLabel() + "  ▾"
-            accessibleLabel: root.currentLabel() + "；切换页签"
+            text: "切换页签  ▾"
+            accessibleLabel: "切换页签；当前为" + root.currentLabel()
+            ToolTip.text: root.currentLabel() + "；打开后可选择全部页签"
+            ToolTip.visible: hovered || activeFocus
             tone: "secondary"
             onClicked: overflowMenu.open()
             Menu {
@@ -100,7 +105,9 @@ Item {
                     model: root.model
                     delegate: MenuItem {
                         required property var modelData
+                        objectName: root.objectPrefix + "overflow_" + modelData.id
                         text: modelData.label
+                        Accessible.name: modelData.label
                         checked: root.currentId === modelData.id
                         onTriggered: root.selected(modelData.id)
                     }

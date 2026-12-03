@@ -435,6 +435,7 @@ Item {
                             font.pixelSize: Theme.Metrics.secondaryText
                             wrapMode: Text.Wrap
                             Layout.fillWidth: true
+                            Layout.topMargin: Theme.Metrics.space3
                             Layout.preferredHeight: implicitHeight + 4
                             Layout.minimumHeight: implicitHeight + 4
                         }

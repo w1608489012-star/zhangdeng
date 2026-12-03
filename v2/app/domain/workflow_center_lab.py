@@ -106,6 +106,7 @@ class WorkflowCenterLabAdapter:
         self._automation_recovery_status = "自动化来源恢复状态尚未核验。"
         self._status = "隔离工作流配置已连接；新配置默认停用且未经授权。"
         self._list_error = False
+        self._list_read_count = -1
         self._closed = False
         self.refresh()
 
@@ -284,6 +285,16 @@ class WorkflowCenterLabAdapter:
     @property
     def status(self) -> str:
         return self._status
+
+    @property
+    def list_read_succeeded(self) -> bool:
+        """Whether the last bounded workflow-list read completed successfully."""
+        return bool(not self._closed and not self._list_error and self._list_read_count >= 0)
+
+    @property
+    def list_read_count(self) -> int:
+        """Return the count from the last successful bounded read, else -1."""
+        return self._list_read_count if self.list_read_succeeded else -1
 
     @property
     def unresolved(self) -> bool:
@@ -668,8 +679,12 @@ class WorkflowCenterLabAdapter:
 
     def refresh(self) -> bool:
         if self._closed:
+            self._list_error = True
+            self._list_read_count = -1
             self._status = "工作流资源已关闭。"
             return False
+        self._list_error = True
+        self._list_read_count = -1
         try:
             rows = self._service.list_workflows(limit=100)
             total = int(self.store.connection.execute("SELECT COUNT(*) FROM workflows WHERE deleted_at_utc IS NULL").fetchone()[0])
@@ -683,6 +698,7 @@ class WorkflowCenterLabAdapter:
             return False
         self._list_error = False
         self._items = rows
+        self._list_read_count = total
         selection_blocked = bool(
             self._blocked_edit_identity or self.dirty or self._pending is not None
             or self._execution_pending is not None or self.unresolved

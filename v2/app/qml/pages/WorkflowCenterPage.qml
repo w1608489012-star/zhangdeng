@@ -16,6 +16,7 @@ Item {
         hasPending: false, hasActiveRun: false, unresolved: false, runnerBusy: false,
         crossModuleEnabled: false, manualRunEnabled: false, automationSourceEnabled: false,
         persistentConfigurationEnabled: false,
+        listReadSucceeded: false, listReadCount: -1,
         currentRun: null, currentRunId: "", currentRunState: "unavailable",
         pendingApproval: null, pendingApprovalStatus: "审批服务未接入。",
         automationRecoveryCandidates: [], automationRecoveryStatus: "自动化恢复服务未接入。",
@@ -53,6 +54,8 @@ Item {
     property string workspaceApprovalPrompt: "确认后按已保存顺序启动当前已授权应用"
     property string newStepChoice: "device_status"
     property string workflowSearchQuery: ""
+    property string workflowCategoryFilter: "all"
+    readonly property string workflowListState: root.workflowListStateKind()
     property int selectedDraftStepIndex: -1
     readonly property var selectedDraftStep: {
         const steps = root.workflowBridge.draftSteps
@@ -111,16 +114,22 @@ Item {
     }
     function workflowBannerSummary() {
         if (!root.workflowBridge.enabled)
-            return "工作流服务未连接；不会读取正式配置或创建运行。"
+            return String(root.workflowBridge.status || "工作流服务未连接；不会读取正式配置。")
+                + "\n不会读取正式工作流数据或创建运行。"
         if (root.workflowBridge.unresolved)
             return "写入或运行状态未知；只读核验前保持阻断。"
+        const listState = root.workflowListStateKind()
+        if (listState === "unverified" || listState === "mismatch")
+            return "工作流列表读取与展示事实尚未一致；请核查状态原文，不能据此认定为空。"
+        if (root.workflowStatusIsWarning(root.workflowBridge.status))
+            return "工作流当前存在需要核查的状态；请先查看上方完整状态，能力以当前对象核验结果为准。"
         if (root.selectedSection === "editor")
-            return root.workflowBridge.crossModuleEnabled
-                ? "当前编辑的是工作流配置草稿；运行请求仍需独立授权与人工审批。"
-                : "当前仅编辑停用、未授权草稿；保存不会授予运行权或发送系统通知。"
+            return root.workflowBridge.canEditDraft
+                ? "当前编辑的是工作流配置草稿；保存不会授予运行权或替代人工审批。"
+                : "当前对象处于只读或受保护状态；编辑资格按对象状态核验。"
         return root.workflowBridge.persistentConfigurationEnabled
-            ? "配置可保存；执行授权与人工审批保持独立。"
-            : "当前仅管理停用、未授权的工作流配置。"
+            ? "此会话接入持久配置；对象状态决定是否可编辑，配置不会授予运行权。"
+            : "当前仅管理隔离的停用、未授权工作流配置。"
     }
     function workflowStatusIsWarning(status) {
         // Classification changes only visual severity; the complete bridge text remains visible.
@@ -131,10 +140,44 @@ Item {
         const match = status.match(/^已读取 (\d+) 条隔离工作流配置；全部保持停用。$/)
         return match ? Number(match[1]) : -1
     }
+    function workflowListHasFilters() {
+        return root.workflowSearchQuery.trim().length > 0
+            || root.workflowCategoryFilter !== "all"
+    }
+    function workflowListStateKind() {
+        if (!root.workflowBridge.enabled)
+            return "unavailable"
+        if (root.workflowBridge.unresolved)
+            return "unresolved"
+        if (!root.workflowBridge.listReadSucceeded || Number(root.workflowBridge.listReadCount) < 0)
+            return "unverified"
+
+        const total = Number(root.workflowBridge.listReadCount)
+        const visibleCount = (root.workflowBridge.items || []).length
+        const statusCount = root.workflowListReadCount()
+        if (statusCount >= 0 && statusCount !== total)
+            return "mismatch"
+        if ((total === 0 && visibleCount !== 0)
+                || (total > 0 && visibleCount === 0 && !root.workflowListHasFilters())
+                || (total === 0 && String(root.workflowBridge.selectedWorkflowId || "").length > 0))
+            return "mismatch"
+
+        if (total === 0 && visibleCount === 0
+                && !root.workflowStatusIsWarning(root.workflowBridge.status))
+            return "confirmed-empty"
+        if (total > 0 && visibleCount === 0 && root.workflowListHasFilters())
+            return "filtered-no-match"
+        return "none"
+    }
     function workflowListEmptyIsConfirmed() {
-        return root.workflowBridge.enabled
-            && root.workflowBridge.items.length === 0
-            && root.workflowListReadCount() >= 0
+        return root.workflowListStateKind() === "confirmed-empty"
+    }
+    function workflowCurrentStateIsWarning() {
+        const listState = root.workflowListStateKind()
+        return !root.workflowBridge.enabled
+            || root.workflowBridge.unresolved
+            || root.workflowStatusIsWarning(root.workflowBridge.status)
+            || listState === "unverified" || listState === "mismatch"
     }
     function enterDraftEditor(selectFirstStep) {
         const steps = root.workflowBridge.draftSteps || []
@@ -275,7 +318,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.leftMargin: Theme.Palette.pageMargin
                 Layout.rightMargin: Theme.Palette.pageMargin
-                tone: !root.workflowBridge.enabled || root.workflowBridge.unresolved ? "warning" : "info"
+                tone: !root.workflowBridge.enabled || root.workflowCurrentStateIsWarning() ? "warning" : "info"
                 text: root.workflowBannerSummary()
                 detailText: (root.workflowBridge.enabled
                     ? (root.workflowBridge.crossModuleEnabled
@@ -326,10 +369,11 @@ Item {
                 StatusNotice {
                     id: workflowCenterStatusNotice
                     objectName: "workflowCenterStatus"
-                    visible: root.selectedSection !== "editor"
+                    visible: root.workflowBridge.enabled
+                        && root.selectedSection !== "editor"
                         && String(root.workflowBridge.status || "").length > 0
                     Layout.fillWidth: true
-                    warning: root.workflowStatusIsWarning(root.workflowBridge.status)
+                    warning: root.workflowCurrentStateIsWarning()
                     text: root.workflowBridge.status
                 }
                 StatusNotice {
@@ -377,7 +421,10 @@ Item {
                                     {id:"combined",label:"跨模块"}
                                 ]
                                 textRole: "label"
-                                onActivated: root.workflowBridge.setCategoryFilter(model[index].id)
+                                onActivated: {
+                                    root.workflowCategoryFilter = model[index].id
+                                    root.workflowBridge.setCategoryFilter(model[index].id)
+                                }
                             }
                         }
                         Repeater {
@@ -399,15 +446,22 @@ Item {
                         }
                         StatusNotice {
                             objectName: "workflowListUnavailable"
-                            visible: root.workflowListEmptyIsConfirmed()
-                                && (root.workflowListReadCount() === 0
-                                    ? root.workflowSearchQuery.trim().length === 0
-                                    : root.workflowSearchQuery.trim().length > 0)
+                            visible: root.workflowListStateKind() === "filtered-no-match"
                             Layout.fillWidth: true
-                            text: root.workflowListReadCount() === 0
-                                ? "已确认没有已保存工作流；新配置仍保持停用且未授权。"
+                            text: root.workflowListStateKind() === "confirmed-empty"
+                                ? root.workflowBridge.status
                                 : "没有匹配的工作流配置；已保存数据未删除。"
                             warning: false
+                        }
+                        StatusNotice {
+                            objectName: "workflowListIntegrityNotice"
+                            visible: root.workflowListStateKind() === "unverified"
+                                || root.workflowListStateKind() === "mismatch"
+                            Layout.fillWidth: true
+                            text: root.workflowListStateKind() === "mismatch"
+                                ? "工作流状态与当前列表数据不一致；未显示为空结果，请刷新或核查。"
+                                : "当前工作流列表读取尚未确认；不能据此认定为空结果，请查看上方状态。"
+                            warning: true
                         }
                         Label {
                             objectName: "workflowRunStateContract"
@@ -717,7 +771,7 @@ Item {
                                         required property int index
                                         objectName: "workflowDraftStep_" + index
                                         Layout.fillWidth: true
-                                        implicitHeight: 46
+                                        implicitHeight: Math.max(46, workflowStepRow.implicitHeight + 8)
                                         radius: Theme.Palette.rowRadius
                                         color: index === root.selectedDraftStepIndex
                                             ? Theme.Palette.surfaceAccentSoft : Theme.Palette.surfaceSoft
@@ -725,6 +779,7 @@ Item {
                                             ? Theme.Palette.borderAccent : "transparent"
                                         border.width: 1
                                         RowLayout {
+                                            id: workflowStepRow
                                             anchors.fill: parent
                                             anchors.leftMargin: 8
                                             anchors.rightMargin: 6
@@ -735,12 +790,32 @@ Item {
                                                 font.pixelSize: Theme.Metrics.metadataText
                                             }
                                             ZDButton {
+                                                id: workflowDraftStepSelectButton
                                                 objectName: "workflowDraftStepSelect_" + index
                                                 Layout.fillWidth: true
+                                                Layout.minimumWidth: 0
+                                                Layout.preferredHeight: Math.max(32, workflowStepLabel.implicitHeight + 8)
                                                 text: root.stepLabel(modelData.type)
                                                 tone: "quiet"
                                                 highlighted: index === root.selectedDraftStepIndex
                                                 accessibleLabel: "选择第 " + (index + 1) + " 步，" + root.stepLabel(modelData.type)
+                                                ToolTip.text: root.stepLabel(modelData.type)
+                                                ToolTip.visible: hovered || activeFocus
+                                                contentItem: Label {
+                                                    id: workflowStepLabel
+                                                    text: workflowDraftStepSelectButton.text
+                                                    color: !workflowDraftStepSelectButton.enabled
+                                                        ? Theme.Palette.mutedInk
+                                                        : (workflowDraftStepSelectButton.highlighted
+                                                            ? Theme.Palette.accentText : Theme.Palette.textSecondary)
+                                                    font.family: Theme.Palette.fontFamily
+                                                    font.pixelSize: Theme.Metrics.bodyText
+                                                    font.weight: Font.Medium
+                                                    horizontalAlignment: Text.AlignLeft
+                                                    verticalAlignment: Text.AlignVCenter
+                                                    wrapMode: Text.WordWrap
+                                                    elide: Text.ElideNone
+                                                }
                                                 onClicked: root.selectedDraftStepIndex = index
                                             }
                                             ZDButton {
@@ -878,7 +953,7 @@ Item {
                                     text: root.workflowBridge.unresolved
                                         ? "运行状态未知；此步骤保持只读并等待核验。"
                                         : "此步骤按 V1 合同读取摘要；当前没有额外可编辑参数。"
-                                    color: root.workflowBridge.unresolved
+                                    color: root.workflowCurrentStateIsWarning()
                                         ? Theme.Palette.warningStatus : Theme.Palette.textMuted
                                     font.family: Theme.Palette.fontFamily
                                     font.pixelSize: Theme.Metrics.secondaryText
@@ -886,11 +961,13 @@ Item {
                                 }
                                 Label {
                                     objectName: "workflowDraftStatus"
-                                    visible: root.selectedSection === "editor"
+                                    property bool warningState: root.workflowCurrentStateIsWarning()
+                                    visible: root.workflowBridge.enabled
+                                        && root.selectedSection === "editor"
                                         && String(root.workflowBridge.status || "").length > 0
                                     Layout.fillWidth: true
                                     text: root.workflowBridge.status
-                                    color: root.workflowBridge.unresolved
+                                    color: warningState
                                         ? Theme.Palette.warningStatus : Theme.Palette.textMuted
                                     wrapMode: Text.Wrap
                                 }

@@ -165,6 +165,7 @@ Item {
                 Layout.columnSpan: root.dashboardWideLayout ? 2 : 1
                 Layout.leftMargin: Theme.Metrics.pageInset(root.width)
                 Layout.rightMargin: Theme.Metrics.pageInset(root.width)
+                Layout.topMargin: Theme.Metrics.space3
                 Layout.preferredHeight: 68
                 radius: Theme.Metrics.cardRadius
                 color: Theme.Palette.surface
@@ -435,9 +436,13 @@ Item {
                 Layout.row: root.dashboardWideLayout ? 1 : 2
                 Layout.column: root.dashboardWideLayout ? 1 : 0
                 Layout.rowSpan: 1
-                Layout.preferredWidth: root.dashboardWideLayout ? 320 : root.width
-                Layout.maximumWidth: root.dashboardWideLayout ? 360 : root.width
-                Layout.fillWidth: !root.dashboardWideLayout
+                Layout.preferredWidth: root.dashboardWideLayout
+                    ? 320 : Math.max(0, root.width - 2 * Theme.Metrics.pageInset(root.width))
+                Layout.maximumWidth: root.dashboardWideLayout
+                    ? 360 : Math.max(0, root.width - 2 * Theme.Metrics.pageInset(root.width))
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
+                Layout.leftMargin: root.dashboardWideLayout ? 0 : Theme.Metrics.pageInset(root.width)
+                Layout.fillWidth: true
                 Layout.alignment: Qt.AlignTop
                 columns: 1
                 columnSpacing: Theme.Palette.contentSpacing

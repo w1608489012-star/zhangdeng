@@ -192,6 +192,14 @@ class WorkflowCenterBridge(QObject):
     def status(self) -> str:
         return self._adapter.status if self._adapter else "当前模式未接入隔离工作流配置；不会读取正式配置。"
 
+    @Property(bool, notify=changed)
+    def listReadSucceeded(self) -> bool:
+        return bool(self._adapter and self._adapter.list_read_succeeded)
+
+    @Property(int, notify=changed)
+    def listReadCount(self) -> int:
+        return int(self._adapter.list_read_count) if self._adapter else -1
+
     @Property("QVariantList", notify=changed)
     def items(self) -> list[dict]:
         return self._adapter.list_items() if self._adapter else []
