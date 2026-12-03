@@ -13,17 +13,17 @@ Rectangle {
     default property alias controls: actionColumn.data
 
     Layout.fillWidth: true
-    implicitHeight: row.implicitHeight + (Theme.Palette.compactDensity ? 12 : 18)
+    implicitHeight: row.implicitHeight + (Theme.Palette.compactDensity ? 12 : 14)
     color: "transparent"
     border.width: 0
 
     RowLayout {
         id: row
         anchors.fill: parent
-        anchors.leftMargin: Theme.Palette.compactDensity ? 8 : 12
-        anchors.rightMargin: Theme.Palette.compactDensity ? 8 : 12
-        anchors.topMargin: Theme.Palette.compactDensity ? 6 : 9
-        anchors.bottomMargin: Theme.Palette.compactDensity ? 6 : 9
+        anchors.leftMargin: Theme.Palette.compactDensity ? 8 : 10
+        anchors.rightMargin: Theme.Palette.compactDensity ? 8 : 10
+        anchors.topMargin: Theme.Palette.compactDensity ? 6 : 7
+        anchors.bottomMargin: Theme.Palette.compactDensity ? 6 : 7
         spacing: Theme.Palette.compactDensity ? 8 : 14
 
         ColumnLayout {
@@ -33,7 +33,7 @@ Rectangle {
             Label {
                 text: root.title
                 color: Theme.Palette.textPrimary
-                font.pixelSize: Theme.Palette.compactDensity ? 12 : 13
+                font.pixelSize: Theme.Palette.compactDensity ? 13 : 14
                 font.weight: Font.DemiBold
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
@@ -41,7 +41,7 @@ Rectangle {
             Label {
                 text: root.description
                 color: Theme.Palette.textMuted
-                font.pixelSize: Theme.Palette.compactDensity ? 10 : 11
+                font.pixelSize: Theme.Palette.compactDensity ? 11 : 12
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }
@@ -49,7 +49,7 @@ Rectangle {
                 visible: root.statusText.length > 0
                 text: root.statusText
                 color: root.statusColor
-                font.pixelSize: 10
+                font.pixelSize: 11
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }

@@ -7,18 +7,19 @@ Rectangle {
     id: root
     property string title: ""
     property string subtitle: ""
+    property bool flat: false
     default property alias content: contentColumn.data
-    radius: Theme.Palette.panelRadius
-    color: Theme.Palette.surface
+    radius: flat ? 0 : Theme.Palette.panelRadius
+    color: flat ? "transparent" : Theme.Palette.surface
     border.color: Theme.Palette.borderSubtle
-    border.width: 1
-    implicitHeight: cardColumn.implicitHeight + Theme.Palette.cardMargin * 2
+    border.width: flat ? 0 : 1
+    implicitHeight: cardColumn.implicitHeight + (flat ? 0 : Theme.Palette.cardMargin * 2)
 
     ColumnLayout {
         id: cardColumn
         anchors.fill: parent
-        anchors.margins: Theme.Palette.cardMargin
-        spacing: Theme.Palette.cardSpacing
+        anchors.margins: root.flat ? 0 : Theme.Palette.cardMargin
+        spacing: root.flat ? 8 : Theme.Palette.cardSpacing
 
         Label {
             text: root.title

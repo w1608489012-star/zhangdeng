@@ -172,30 +172,19 @@ Rectangle {
                     : (parent.hovered ? Theme.Palette.surfaceHover : "transparent")
                 border.width: parent.activeFocus ? 2 : 0
                 border.color: Theme.Palette.focus
+                Rectangle {
+                    visible: root.currentPage === "settings"
+                    width: 3
+                    radius: 2
+                    color: Theme.Palette.accent
+                    anchors.left: parent.left
+                    anchors.leftMargin: 2
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.margins: 7
+                }
             }
             onClicked: root.navigate("settings")
-        }
-        Label {
-            objectName: "sidebarSessionMode"
-            visible: !root.compact
-            text: root.modeLabel
-            color: Theme.Palette.textSecondary
-            font.family: Theme.Palette.fontFamily
-            font.pixelSize: Theme.Palette.fontMetadata
-            font.weight: Font.DemiBold
-            wrapMode: Text.Wrap
-            Layout.fillWidth: true
-            Layout.topMargin: 8
-        }
-        Label {
-            objectName: "sidebarSessionNotice"
-            visible: !root.compact
-            text: root.modeNotice
-            color: Theme.Palette.textMuted
-            font.family: Theme.Palette.fontFamily
-            font.pixelSize: Theme.Palette.fontMetadata
-            wrapMode: Text.Wrap
-            Layout.fillWidth: true
         }
     }
 }

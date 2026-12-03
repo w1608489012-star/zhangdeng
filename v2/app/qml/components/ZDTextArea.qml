@@ -10,6 +10,7 @@ TextArea {
     property int minimumTextHeight: 96
     implicitHeight: Math.max(minimumTextHeight, contentHeight + topPadding + bottomPadding)
     padding: 12
+    clip: true
     wrapMode: TextEdit.Wrap
     color: Theme.Palette.ink
     placeholderTextColor: Theme.Palette.textPlaceholder

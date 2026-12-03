@@ -14,6 +14,13 @@ Button {
     rightPadding: 12
     Accessible.name: (glyph.length ? glyph + "，" : "") + text
     Accessible.checked: selected
+    Keys.priority: Keys.BeforeItem
+    Keys.onPressed: function(event) {
+        if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && control.enabled) {
+            event.accepted = true
+            if (!event.isAutoRepeat) control.clicked()
+        }
+    }
 
     background: Rectangle {
         objectName: "zdNavBackground"

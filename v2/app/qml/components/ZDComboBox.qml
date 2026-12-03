@@ -12,8 +12,6 @@ ComboBox {
     Accessible.description: "使用方向键选择，Enter 确认，Esc 关闭列表"
 
     contentItem: Text {
-        leftPadding: control.leftPadding
-        rightPadding: control.rightPadding
         text: control.displayText
         color: control.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk
         font: control.font

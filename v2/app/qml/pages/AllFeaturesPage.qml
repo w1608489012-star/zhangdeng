@@ -16,18 +16,19 @@ Item {
 
     readonly property var catalogGroups: FeatureCatalog.groups
     property string filterQuery: ""
+    property string selectedGroupKey: ""
     readonly property var visibleCatalogGroups: root.filteredCatalogGroups()
     property var selectedUnavailableFeature: null
 
     function filteredCatalogGroups() {
         const query = String(root.filterQuery || "").trim().toLowerCase()
-        if (!query)
-            return root.catalogGroups
         return root.catalogGroups.map(function(group) {
             const items = group.items.filter(function(feature) {
-                return (String(feature.label || "") + " " + String(feature.kind || "") + " "
-                    + String(feature.detail || "") + " " + String(feature.route || ""))
-                    .toLowerCase().indexOf(query) >= 0
+                const haystack = String(feature.label || "") + " " + String(feature.kind || "")
+                    + " " + String(feature.detail || "") + " " + String(feature.route || "")
+                    + " " + String(feature.settingsCategory || "")
+                return (!query || haystack.toLowerCase().indexOf(query) >= 0)
+                    && (!root.selectedGroupKey || group.key === root.selectedGroupKey)
             })
             return ({ key: group.key, title: group.title, subtitle: group.subtitle, items: items })
         }).filter(function(group) { return group.items.length > 0 })
@@ -107,6 +108,16 @@ Item {
         return "当前会话"
     }
 
+    function compactGroupLabel(key, title, count) {
+        const labels = {
+            workbench: "台", workspace: "空间", files: "文件", devices: "设备",
+            apps_windows: "应用", knowledge_skills: "资料",
+            automation_workflows: "自动", coordination_suggestions: "协调",
+            settings_management: "设置"
+        }
+        return (labels[key] || title) + " " + count
+    }
+
     function statusFor(feature) {
         if (!feature.route && !feature.settingsCategory)
             return "尚未接入"
@@ -149,29 +160,8 @@ Item {
         contentWidth: availableWidth
         ColumnLayout {
             width: allScroll.availableWidth
-            spacing: Theme.Metrics.space4
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
-                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
-                Layout.topMargin: Theme.Metrics.space4
-                spacing: Theme.Metrics.space2
-                Label {
-                    objectName: "allFeaturesTitle"
-                    text: "全部功能"
-                    color: Theme.Palette.textPrimary
-                    font.pixelSize: Theme.Metrics.pageTitle
-                    font.weight: Font.Bold
-                }
-                Label {
-                    text: "搜索功能、页面和已登记对象。未接入状态会按真实服务显示。"
-                    color: Theme.Palette.textBody
-                    font.pixelSize: Theme.Metrics.secondaryText
-                    wrapMode: Text.Wrap
-                    Layout.fillWidth: true
-                }
-            }
+            spacing: Theme.Metrics.space3
+            Item { Layout.preferredHeight: Theme.Metrics.space2 }
 
             RowLayout {
                 Layout.fillWidth: true
@@ -181,27 +171,59 @@ Item {
                 ZDTextField {
                     objectName: "allFeaturesSearch"
                     Layout.fillWidth: true
-                    placeholderText: "搜索功能、页面或对象"
+                    Layout.preferredHeight: 36
+                    placeholderText: "搜索功能、页面或已登记对象"
                     Accessible.name: "搜索全部工具"
                     text: root.filterQuery
                     onTextEdited: root.filterQuery = text
                 }
                 ZDButton {
                     objectName: "clearAllFeaturesSearch"
-                    text: "清除"
                     visible: root.filterQuery.length > 0
+                    text: "清除"
                     onClicked: root.filterQuery = ""
+                }
+            }
+
+            Flow {
+                objectName: "allFeaturesCategoryFilters"
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
+                spacing: 6
+                ZDButton {
+                    objectName: "allFeaturesCategory_all"
+                    text: "全43"
+                    Accessible.name: "全部工具，43 项"
+                    tone: "quiet"
+                    highlighted: root.selectedGroupKey.length === 0
+                    onClicked: root.selectedGroupKey = ""
+                }
+                Repeater {
+                    model: root.catalogGroups
+                    delegate: ZDButton {
+                        required property var modelData
+                        objectName: "allFeaturesCategory_" + modelData.key
+                        text: root.compactGroupLabel(modelData.key, modelData.title, modelData.items.length)
+                        Accessible.name: modelData.title + "，" + modelData.items.length + " 项"
+                        tone: "quiet"
+                        highlighted: root.selectedGroupKey === modelData.key
+                        onClicked: root.selectedGroupKey = modelData.key
+                    }
                 }
             }
 
             InlineBanner {
                 objectName: "allFeaturesSessionNotice"
+                visible: false
                 Layout.fillWidth: true
                 Layout.leftMargin: Theme.Metrics.pageInset(root.width)
                 Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 tone: typeof shell !== "undefined" && shell.sessionMode === "demo" ? "warning" : "info"
-                text: typeof shell !== "undefined" ? shell.modeNotice
-                    : "功能状态由当前接入的隔离会话服务提供。"
+                text: typeof shell !== "undefined" && shell.sessionMode === "demo"
+                    ? "当前为隔离合成会话；目录只显示当前已接入入口。" : "入口根据当前会话服务显示；导航不会启动或执行功能。"
+                detailText: (typeof shell !== "undefined" ? shell.modeNotice : "当前会话状态尚未连接。")
+                    + " 搜索与定位不授予权限，不会启动应用、打开文件或执行任务。"
             }
 
             InlineBanner {
@@ -214,112 +236,124 @@ Item {
                 text: "没有匹配结果。调整关键词后重试；搜索不会启动任务或打开文件。"
             }
 
-            Repeater {
-                model: root.visibleCatalogGroups
-                delegate: SectionCard {
-                    id: groupCard
-                    required property var modelData
-                    property var group: modelData
-                    objectName: "featureGroup_" + group.key
-                    Layout.fillWidth: true
-                    Layout.leftMargin: Theme.Metrics.pageInset(root.width)
-                    Layout.rightMargin: Theme.Metrics.pageInset(root.width)
-                    title: group.title
-                    subtitle: group.subtitle
+            GridLayout {
+                objectName: "allFeaturesGroupGrid"
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
+                columns: allScroll.availableWidth >= 960 ? 2 : 1
+                columnSpacing: Theme.Metrics.space3
+                rowSpacing: Theme.Metrics.space3
 
-                    Repeater {
-                        model: group.items
-                        delegate: ListRow {
-                            id: featureRow
-                            required property var modelData
-                            property var feature: modelData
-                            objectName: "featureRow_" + feature.id
-                            Layout.fillWidth: true
-                            implicitHeight: featureContent.implicitHeight + (Theme.Palette.compactDensity ? 16 : 20)
-                            selected: Boolean(feature.route && typeof shell !== "undefined"
-                                && feature.route === shell.currentPage)
+                Repeater {
+                    model: root.visibleCatalogGroups
+                    delegate: SectionCard {
+                        id: groupCard
+                        required property var modelData
+                        property var group: modelData
+                        objectName: "featureGroup_" + group.key
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignTop
+                        title: group.title + " · " + group.items.length
+                        subtitle: ""
 
-                            RowLayout {
-                                id: featureContent
+                        Repeater {
+                            model: group.items
+                            delegate: Item {
+                                id: rowHost
+                                required property var modelData
+                                property var feature: modelData
+                                objectName: "featureRow_" + feature.id
                                 Layout.fillWidth: true
-                                spacing: Theme.Metrics.space3
-                                ColumnLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 3
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: 7
-                                        Label {
-                                            text: feature.label
-                                            color: Theme.Palette.textPrimary
-                                            font.pixelSize: 13
-                                            font.weight: Font.DemiBold
-                                            wrapMode: Text.Wrap
-                                            Layout.fillWidth: true
-                                        }
-                                        Label {
-                                            text: feature.kind
-                                            color: Theme.Palette.textSubtle
-                                            font.pixelSize: Theme.Metrics.metadataText
-                                        }
-                                    }
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: Theme.Metrics.space1
-                                        StatusDot {
-                                            state: feature.route && root.capabilityEnabled(feature.capability)
-                                                ? "available" : "warning"
-                                        }
-                                        Label {
-                                            objectName: "featureStatus_" + feature.id
-                                            text: root.statusFor(feature)
-                                            color: feature.route && root.capabilityEnabled(feature.capability)
-                                                ? Theme.Palette.infoText : Theme.Palette.warningStatus
-                                            font.pixelSize: Theme.Metrics.metadataText
-                                            font.weight: Font.DemiBold
-                                            wrapMode: Text.Wrap
-                                            Layout.fillWidth: true
-                                        }
-                                    }
-                                    Label {
-                                        text: root.detailFor(feature)
-                                        color: Theme.Palette.textMuted
-                                        font.pixelSize: Theme.Metrics.secondaryText
-                                        wrapMode: Text.Wrap
-                                        Layout.fillWidth: true
-                                    }
-                                }
-                                ZDButton {
+                                implicitHeight: rowAction.implicitHeight
+
+                                Item {
                                     objectName: feature.id === "personal-skills"
-                                        ? "openPersonalSkills"
-                                        : feature.route === "commands"
-                                            ? "featureAction_" + feature.id
-                                            : feature.route.length > 0 ? "featureAction_" + feature.id : ""
-                                    visible: feature.route.length > 0
-                                    text: feature.route === "commands" ? "打开 Ctrl+K"
-                                        : feature.route === "" ? "" : "打开页面"
-                                    Layout.preferredWidth: feature.route === "commands" ? 124 : 88
-                                    onClicked: {
-                                        if (feature.id === "personal-skills")
-                                            root.openSkills()
-                                        else
-                                            root.activateFeature(feature)
+                                        ? "featureAction_personal-skill-editor" : "featureRowContent_" + feature.id
+                                    anchors.fill: parent
+                                    implicitHeight: rowAction.implicitHeight
+                                    ListRow {
+                                        id: rowAction
+                                        objectName: feature.id === "personal-skills"
+                                            ? "openPersonalSkills" : "featureAction_" + feature.id
+                                        anchors.fill: parent
+                                        text: feature.id === "workflow" ? "打开页面" : feature.label
+                                        selected: Boolean(feature.route && typeof shell !== "undefined"
+                                            && feature.route === shell.currentPage)
+                                        accessibleLabel: feature.label + "；" + root.statusFor(feature)
+                                            + "；" + root.detailFor(feature)
+                                        Accessible.description: "只导航到页面或显示该入口状态；不会执行任务。"
+
+                                        RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: Theme.Metrics.space3
+                                        ColumnLayout {
+                                            Layout.fillWidth: true
+                                            Layout.minimumWidth: 0
+                                            spacing: 3
+                                            Label {
+                                                text: feature.label
+                                                color: Theme.Palette.textPrimary
+                                                font.family: Theme.Palette.fontFamily
+                                                font.pixelSize: Theme.Metrics.bodyText
+                                                font.weight: Font.DemiBold
+                                                elide: Text.ElideRight
+                                                Layout.fillWidth: true
+                                            }
+                                            Label {
+                                                text: root.detailFor(feature)
+                                                color: Theme.Palette.textMuted
+                                                font.family: Theme.Palette.fontFamily
+                                                font.pixelSize: Theme.Metrics.secondaryText
+                                                wrapMode: Text.Wrap
+                                                maximumLineCount: 2
+                                                elide: Text.ElideRight
+                                                Layout.fillWidth: true
+                                            }
+                                        }
+                                        RowLayout {
+                                            Layout.preferredWidth: 118
+                                            Layout.minimumWidth: 104
+                                            spacing: 5
+                                            StatusDot {
+                                                state: feature.route && root.capabilityEnabled(feature.capability)
+                                                    ? "available" : "warning"
+                                            }
+                                            Label {
+                                                objectName: "featureStatus_" + feature.id
+                                                text: root.statusFor(feature)
+                                                color: feature.route && root.capabilityEnabled(feature.capability)
+                                                    ? Theme.Palette.infoText : Theme.Palette.warningStatus
+                                                font.pixelSize: Theme.Metrics.metadataText
+                                                font.weight: Font.DemiBold
+                                                wrapMode: Text.Wrap
+                                                maximumLineCount: 2
+                                                elide: Text.ElideRight
+                                                Layout.fillWidth: true
+                                            }
+                                        }
+                                        ZDIcon {
+                                            name: "chevron-right"
+                                            ink: Theme.Palette.textSubtle
+                                            Layout.preferredWidth: 16
+                                            Layout.preferredHeight: 16
+                                        }
                                     }
-                                }
-                                ZDButton {
-                                    objectName: feature.route.length === 0 ? "featureAction_" + feature.id : ""
-                                    visible: feature.route.length === 0
-                                    text: feature.partial ? "查看状态" : "了解状态"
-                                    Layout.preferredWidth: 88
-                                    onClicked: root.activateFeature(feature)
+
+                                        onClicked: {
+                                            if (feature.id === "personal-skills")
+                                                root.openSkills()
+                                            else
+                                                root.activateFeature(feature)
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-
-            Item { Layout.preferredHeight: 18 }
+            Item { Layout.preferredHeight: Theme.Metrics.space4 }
         }
     }
 

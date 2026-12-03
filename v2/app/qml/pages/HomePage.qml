@@ -7,6 +7,7 @@ import "../theme" as Theme
 Item {
     id: root
     objectName: "homePage"
+    readonly property bool dashboardWideLayout: width >= 1040
     Accessible.name: "本机工作台"
     signal navigate(string route)
     signal navigateFavorite(string route, string kind, string token)
@@ -139,68 +140,63 @@ Item {
         anchors.fill: parent
         clip: true
         contentWidth: availableWidth
-        ColumnLayout {
+        GridLayout {
             width: scroll.availableWidth
-            spacing: Theme.Palette.contentSpacing
-
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
-                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
-                Layout.topMargin: Theme.Metrics.space4
-                spacing: 10
-                Label {
-                    Layout.fillWidth: true
-                    text: "查看当前会话状态，或继续整理工作空间。"
-                    color: Theme.Palette.textMuted
-                    font.pixelSize: 13
-                    wrapMode: Text.Wrap
-                }
-                Rectangle {
-                    objectName: "homeSessionModeBadge"
-                    radius: 10
-                    color: Theme.Palette.surfaceInfo
-                    implicitWidth: homeSessionMode.implicitWidth + 20
-                    implicitHeight: 32
-                    Label {
-                        id: homeSessionMode
-                        objectName: "homeSessionMode"
-                        anchors.centerIn: parent
-                        text: shell.modeLabel
-                        color: Theme.Palette.infoText
-                        font.pixelSize: 10
-                        font.weight: Font.DemiBold
-                    }
-                }
-            }
+            columns: root.dashboardWideLayout ? 2 : 1
+            columnSpacing: Theme.Palette.contentSpacing
+            rowSpacing: Theme.Palette.contentSpacing
 
             StatusNotice {
                 objectName: "homeSessionNotice"
+                visible: false
+                Layout.columnSpan: root.dashboardWideLayout ? 2 : 1
                 Layout.fillWidth: true
                 Layout.leftMargin: Theme.Metrics.pageInset(root.width)
                 Layout.rightMargin: Theme.Metrics.pageInset(root.width)
+                Layout.topMargin: Theme.Metrics.space3
                 text: shell.modeNotice
             }
 
-            SectionCard {
+            Rectangle {
                 objectName: "homeWorkspaceCard"
                 Layout.fillWidth: true
+                Layout.row: 0
+                Layout.column: 0
+                Layout.columnSpan: root.dashboardWideLayout ? 2 : 1
                 Layout.leftMargin: Theme.Metrics.pageInset(root.width)
                 Layout.rightMargin: Theme.Metrics.pageInset(root.width)
-                title: "继续工作"
-                subtitle: shell.sessionMode === "demo"
-                    ? "以下为空间示例，不代表真实用户数据。"
-                    : "状态来自当前隔离会话；这里仅读取已在页面中缓存的内容。"
+                Layout.preferredHeight: 68
+                radius: Theme.Metrics.cardRadius
+                color: Theme.Palette.surface
+                border.color: Theme.Palette.borderSoft
                 RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 16
+                    anchors.rightMargin: 14
+                    anchors.topMargin: 8
+                    anchors.bottomMargin: 8
                     Layout.fillWidth: true
                     spacing: Theme.Palette.gap2
-                    Label {
-                        objectName: "homeWorkspaceSummary"
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        text: root.workspaceSummaryText
-                        color: workspaceCoreState.stale ? Theme.Palette.warningStatus : Theme.Palette.textPrimary
-                        font.pixelSize: 12
-                        wrapMode: Text.Wrap
+                        spacing: 1
+                        Label {
+                            text: "继续工作"
+                            color: Theme.Palette.textPrimary
+                            font.family: Theme.Palette.fontFamily
+                            font.pixelSize: Theme.Metrics.bodyText
+                            font.weight: Font.DemiBold
+                        }
+                        Label {
+                            objectName: "homeWorkspaceSummary"
+                            text: root.workspaceSummaryText
+                            color: workspaceCoreState.stale ? Theme.Palette.warningStatus : Theme.Palette.textMuted
+                            font.family: Theme.Palette.fontFamily
+                            font.pixelSize: Theme.Metrics.secondaryText
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                            Accessible.name: root.workspaceSummaryText
+                        }
                     }
                     ZDButton {
                         objectName: "homeContinueWorkspace"
@@ -214,10 +210,15 @@ Item {
             SectionCard {
                 objectName: "homeFourDimensionalPocket"
                 Layout.fillWidth: true
+                Layout.preferredWidth: root.dashboardWideLayout
+                    ? Math.max(560, root.width - 420) : root.width
+                Layout.minimumWidth: root.dashboardWideLayout ? 560 : 0
+                Layout.row: 1
+                Layout.column: 0
                 Layout.leftMargin: Theme.Metrics.pageInset(root.width)
                 Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 title: "四次元口袋"
-                subtitle: "快速进入常用工作领域；导航不会代替授权或启动确认。"
+                subtitle: "快速进入常用工作领域。导航不代替授权或启动确认。"
                 Item {
                     Layout.fillWidth: true
                     implicitHeight: homePocketGrid.implicitHeight
@@ -225,31 +226,30 @@ Item {
                         id: homePocketGrid
                         objectName: "homePocketGrid"
                         anchors.horizontalCenter: parent.horizontalCenter
-                        width: 484
+                        width: Math.min(540, parent.width)
                         columns: 3
                         columnSpacing: 8
                         rowSpacing: 8
 
-                        Item { Layout.row: 0; Layout.column: 0; Layout.preferredWidth: 146; Layout.preferredHeight: 56 }
+                        Item { Layout.row: 0; Layout.column: 0; Layout.preferredWidth: 172; Layout.preferredHeight: 64 }
                         ZDButton {
                             id: pocketWorkButton
                             objectName: "homePocketWork"
                             text: "工作空间"
                             tone: "quiet"
                             Layout.row: 0; Layout.column: 1
-                            Layout.preferredWidth: 146; Layout.preferredHeight: 56
-                            contentItem: Text {
-                                text: pocketWorkButton.text
-                                color: pocketWorkButton.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk
-                                font.family: Theme.Palette.fontFamily
-                                font.pixelSize: Theme.Palette.fontBody
-                                font.weight: Font.DemiBold
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
+                            Layout.preferredWidth: 172; Layout.preferredHeight: 64
+                            contentItem: RowLayout {
+                                spacing: 7
+                                ZDIcon { name: "workspace"; Layout.preferredWidth: 20; Layout.preferredHeight: 20; ink: Theme.Palette.textIcon }
+                                ColumnLayout { spacing: 1
+                                    Label { text: "工作空间"; color: Theme.Palette.textPrimary; font.pixelSize: Theme.Metrics.secondaryText; font.weight: Font.DemiBold }
+                                    Label { text: "继续与管理"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Metrics.metadataText }
+                                }
                             }
                             onClicked: root.navigate("workspace")
                         }
-                        Item { Layout.row: 0; Layout.column: 2; Layout.preferredWidth: 146; Layout.preferredHeight: 56 }
+                        Item { Layout.row: 0; Layout.column: 2; Layout.preferredWidth: 172; Layout.preferredHeight: 64 }
 
                         ZDButton {
                             id: pocketKnowledgeButton
@@ -257,15 +257,14 @@ Item {
                             text: "资料与技能"
                             tone: "quiet"
                             Layout.row: 1; Layout.column: 0
-                            Layout.preferredWidth: 146; Layout.preferredHeight: 56
-                            contentItem: Text {
-                                text: pocketKnowledgeButton.text
-                                color: pocketKnowledgeButton.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk
-                                font.family: Theme.Palette.fontFamily
-                                font.pixelSize: Theme.Palette.fontBody
-                                font.weight: Font.DemiBold
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
+                            Layout.preferredWidth: 172; Layout.preferredHeight: 64
+                            contentItem: RowLayout {
+                                spacing: 7
+                                ZDIcon { name: "knowledge"; Layout.preferredWidth: 20; Layout.preferredHeight: 20; ink: Theme.Palette.textIcon }
+                                ColumnLayout { spacing: 1
+                                    Label { text: "资料与技能"; color: Theme.Palette.textPrimary; font.pixelSize: Theme.Metrics.secondaryText; font.weight: Font.DemiBold }
+                                    Label { text: "闪记与本地资料"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Metrics.metadataText; elide: Text.ElideRight }
+                                }
                             }
                             onClicked: root.navigate("personal-knowledge")
                         }
@@ -273,7 +272,7 @@ Item {
                             objectName: "homePocketCenter"
                             Accessible.ignored: true
                             Layout.row: 1; Layout.column: 1
-                            Layout.preferredWidth: 160; Layout.preferredHeight: 160
+                            Layout.preferredWidth: 150; Layout.preferredHeight: 150
                             Layout.alignment: Qt.AlignCenter
                             clip: false
 
@@ -396,48 +395,51 @@ Item {
                             text: "自动化与工作流"
                             tone: "quiet"
                             Layout.row: 1; Layout.column: 2
-                            Layout.preferredWidth: 146; Layout.preferredHeight: 56
-                            contentItem: Text {
-                                text: pocketAutomationButton.text
-                                color: pocketAutomationButton.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk
-                                font.family: Theme.Palette.fontFamily
-                                font.pixelSize: Theme.Palette.fontBody
-                                font.weight: Font.DemiBold
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
+                            Layout.preferredWidth: 172; Layout.preferredHeight: 64
+                            contentItem: RowLayout {
+                                spacing: 7
+                                ZDIcon { name: "automation"; Layout.preferredWidth: 20; Layout.preferredHeight: 20; ink: Theme.Palette.textIcon }
+                                ColumnLayout { spacing: 1
+                                    Label { text: "自动化"; color: Theme.Palette.textPrimary; font.pixelSize: Theme.Metrics.secondaryText; font.weight: Font.DemiBold }
+                                    Label { text: "规则与工作流"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Metrics.metadataText }
+                                }
                             }
                             onClicked: root.navigate("automation")
                         }
 
-                        Item { Layout.row: 2; Layout.column: 0; Layout.preferredWidth: 146; Layout.preferredHeight: 56 }
+                        Item { Layout.row: 2; Layout.column: 0; Layout.preferredWidth: 172; Layout.preferredHeight: 64 }
                         ZDButton {
                             id: pocketToolsButton
                             objectName: "homePocketTools"
                             text: "设备与协同"
                             tone: "quiet"
                             Layout.row: 2; Layout.column: 1
-                            Layout.preferredWidth: 146; Layout.preferredHeight: 56
-                            contentItem: Text {
-                                text: pocketToolsButton.text
-                                color: pocketToolsButton.enabled ? Theme.Palette.ink : Theme.Palette.mutedInk
-                                font.family: Theme.Palette.fontFamily
-                                font.pixelSize: Theme.Palette.fontBody
-                                font.weight: Font.DemiBold
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
+                            Layout.preferredWidth: 172; Layout.preferredHeight: 64
+                            contentItem: RowLayout {
+                                spacing: 7
+                                ZDIcon { name: "device"; Layout.preferredWidth: 20; Layout.preferredHeight: 20; ink: Theme.Palette.textIcon }
+                                ColumnLayout { spacing: 1
+                                    Label { text: "设备与协同"; color: Theme.Palette.textPrimary; font.pixelSize: Theme.Metrics.secondaryText; font.weight: Font.DemiBold }
+                                    Label { text: "状态与本地洞察"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Metrics.metadataText; elide: Text.ElideRight }
+                                }
                             }
                             onClicked: root.navigate("all")
                         }
-                        Item { Layout.row: 2; Layout.column: 2; Layout.preferredWidth: 146; Layout.preferredHeight: 56 }
+                        Item { Layout.row: 2; Layout.column: 2; Layout.preferredWidth: 172; Layout.preferredHeight: 64 }
                     }
                 }
             }
 
             GridLayout {
-                Layout.fillWidth: true
-                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
-                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
-                columns: width >= 820 ? 2 : 1
+                objectName: "homeStatusRail"
+                Layout.row: root.dashboardWideLayout ? 1 : 2
+                Layout.column: root.dashboardWideLayout ? 1 : 0
+                Layout.rowSpan: 1
+                Layout.preferredWidth: root.dashboardWideLayout ? 320 : root.width
+                Layout.maximumWidth: root.dashboardWideLayout ? 360 : root.width
+                Layout.fillWidth: !root.dashboardWideLayout
+                Layout.alignment: Qt.AlignTop
+                columns: 1
                 columnSpacing: Theme.Palette.contentSpacing
                 rowSpacing: Theme.Palette.contentSpacing
                 SectionCard {
@@ -505,6 +507,8 @@ Item {
 
             SectionCard {
                 objectName: "homeFavoritesCard"
+                Layout.row: root.dashboardWideLayout ? 2 : 3
+                Layout.column: 0
                 Layout.fillWidth: true
                 Layout.leftMargin: Theme.Metrics.pageInset(root.width)
                 Layout.rightMargin: Theme.Metrics.pageInset(root.width)
@@ -550,6 +554,9 @@ Item {
             }
 
             SectionCard {
+                objectName: "homeRecentTasksCard"
+                Layout.row: root.dashboardWideLayout ? 2 : 4
+                Layout.column: root.dashboardWideLayout ? 1 : 0
                 Layout.fillWidth: true
                 Layout.leftMargin: Theme.Metrics.pageInset(root.width)
                 Layout.rightMargin: Theme.Metrics.pageInset(root.width)
@@ -571,6 +578,9 @@ Item {
 
             SectionCard {
                 objectName: "homeCoordinationSummaryCard"
+                Layout.row: root.dashboardWideLayout ? 3 : 5
+                Layout.column: 0
+                Layout.columnSpan: root.dashboardWideLayout ? 2 : 1
                 Layout.fillWidth: true
                 Layout.leftMargin: Theme.Metrics.pageInset(root.width)
                 Layout.rightMargin: Theme.Metrics.pageInset(root.width)

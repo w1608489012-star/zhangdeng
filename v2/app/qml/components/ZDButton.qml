@@ -20,7 +20,8 @@ Button {
     rightPadding: 15
     topPadding: 0
     bottomPadding: 0
-    spacing: 8
+    // The icon item remains in the layout when hidden; only reserve its gap when an icon exists.
+    spacing: iconText.length > 0 ? 8 : 0
 
     Accessible.name: accessibleLabel.length ? accessibleLabel : text
     TextMetrics {

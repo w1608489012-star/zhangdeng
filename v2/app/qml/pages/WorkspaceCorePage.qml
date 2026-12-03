@@ -104,6 +104,23 @@ Item {
             .replace(/not_attempted/gi, "未尝试")
     }
 
+    function workspaceStatusText() {
+        const status = root.safeStatus(workspaceCore.status)
+        if (workspaceCore.selectedId.length > 0
+                && /^已选择工作空间(?: 本地服务)?[。.]?$/.test(status))
+            return "已选择工作空间 v" + workspaceCore.version
+                + " · 保存前校验稳定 ID 与版本。"
+        return status
+    }
+
+    function workspaceIndexForId(workspaceId) {
+        for (let i = 0; i < workspaceCore.workspaces.length; ++i) {
+            if (String(workspaceCore.workspaces[i].workspace_id) === String(workspaceId))
+                return i
+        }
+        return -1
+    }
+
     function planStatusText() {
         switch (planPreview.lifecycle) {
         case "awaiting_authorization":
@@ -153,6 +170,7 @@ Item {
     ScrollView {
         objectName: "workspaceCoreScrollView"
         anchors.fill: parent
+        anchors.bottomMargin: workspaceEditActionFlow.visible ? workspaceEditActionFlow.height : 0
         clip: true
         contentWidth: availableWidth
 
@@ -171,14 +189,19 @@ Item {
                     spacing: 4
                     Label {
                         objectName: "coreWorkspaceTitle"
-                        text: "工作空间配置"
+                        Accessible.role: Accessible.Heading
+                        text: workspaceCore.selectedId.length > 0
+                            ? workspaceCore.savedName : "选择工作空间"
                         color: Theme.Palette.textPrimary
-                        font.pixelSize: 24
-                        font.weight: Font.Bold
+                        font.pixelSize: 19
+                        font.weight: Font.DemiBold
                     }
                     Label {
                         objectName: "coreWorkspaceSubtitle"
-                        text: "查看和编辑当前空间；已登记目标保持只读。"
+                        text: workspaceCore.selectedId.length > 0
+                            ? "编号 " + workspaceCore.selectedId.slice(0, 8) + " · v" + workspaceCore.version
+                                + " · " + (workspaceCore.selectedEnabled ? "已启用" : "已停用")
+                            : "选择已有工作空间。"
                         color: Theme.Palette.textMuted
                         font.pixelSize: 12
                         wrapMode: Text.Wrap
@@ -191,38 +214,116 @@ Item {
                     text: "返回搜索结果"
                     onClicked: commandNav.returnToSearch()
                 }
-                Rectangle {
-                    radius: 10
-                    color: Theme.Palette.surfaceWarning
-                    implicitWidth: isolatedLabel.implicitWidth + 20
-                    implicitHeight: 30
-                    Label {
-                        id: isolatedLabel
-                        objectName: "workspaceModeBadge"
-                        anchors.centerIn: parent
-                        text: shell.modeLabel
-                        color: Theme.Palette.warningMuted
-                        font.pixelSize: 10
-                    }
+                ZDButton {
+                    objectName: "workspaceManagementMenuButton"
+                    text: "管理⌄"
+                    tone: "secondary"
+                    enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
+                    onClicked: workspaceManagementMenu.open()
                 }
             }
 
-            StatusNotice {
+            Menu {
+                id: workspaceManagementMenu
+                objectName: "workspaceManagementMenu"
+                MenuItem {
+                    objectName: "copyWorkspace"
+                    text: "复制此工作空间"
+                    enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
+                    onTriggered: {
+                        workspaceManagementDialog.isCopy = true
+                        workspaceManagementDialog.nameText = workspaceCore.savedName + "（副本）"
+                        workspaceManagementDialog.descriptionText = workspaceCore.savedDescription
+                        workspaceManagementDialog.open()
+                    }
+                }
+                MenuItem {
+                    objectName: "toggleWorkspaceEnabled"
+                    text: workspaceCore.selectedEnabled ? "停用工作空间" : "启用工作空间"
+                    enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
+                    onTriggered: {
+                        root.pendingWorkspaceEnabled = !workspaceCore.selectedEnabled
+                        workspaceEnabledDialog.open()
+                    }
+                }
+                MenuItem {
+                    objectName: "deleteWorkspace"
+                    text: "删除工作空间…"
+                    enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
+                    onTriggered: deleteWorkspaceDialog.open()
+                }
+            }
+
+            InlineBanner {
                 objectName: "workspaceSessionNotice"
+                compact: true
                 Layout.fillWidth: true
                 Layout.leftMargin: Theme.Palette.pageMargin
                 Layout.rightMargin: Theme.Palette.pageMargin
-                warning: true
+                tone: workspaceCore.stale || root.executionLab.enabled ? "warning" : "info"
                 text: workspaceCore.persistentWorkspaceMode
-                    ? workspaceCore.persistenceStatus
+                    ? "保存仅更新工作空间配置；不会授予权限或启动目标。"
                     : root.executionLab.enabled
-                    && workspaceCore.userApplicationLabEnabled
+                    ? "启动目标需逐次确认；保存配置不会启动程序。"
+                    : "当前只允许编辑隔离配置；保存不会授权、启动目标或打开文件。"
+                detailText: workspaceCore.persistentWorkspaceMode
+                    ? workspaceCore.persistenceStatus
+                    : root.executionLab.enabled && workspaceCore.userApplicationLabEnabled
                     ? "本次使用全新临时 SQLite 和你明确选择的单个本机 .exe。保存、计划、授权、启动任务及审计均写入临时数据库；只有明确确认后才会通过 V1 启动该目标。正常关闭前必须核验进程状态；掌灯只检查所选文件，不扫描其他目录，也不访问正式数据。"
                     : root.executionLab.enabled
                     ? "本次使用全新临时 SQLite 和固定测试目标。保存、计划、授权、启动任务及审计均写入临时数据库；只有明确确认后才会通过 V1 启动唯一固定目标。目标短时运行后自然退出。正常关闭前必须核验进程已退出；不会启动其他应用、打开文件夹或访问正式数据。"
                     : shell.sessionMode === "isolated_planlab"
                     ? "本次会话使用临时测试数据。保存配置会写入临时空间数据；显式生成或取消计划会写入任务、计划和审计记录。正常退出后清理，崩溃时不保证清理，也不能作为持久审计。目标保持只读，不会授权、启动程序或打开个人文件。"
                     : "本次会话使用临时测试数据。保存只影响当前空间；正常退出后清理，崩溃时不保证清理。目标保持只读，不会启动程序或打开个人文件。"
+            }
+
+            RowLayout {
+                objectName: "workspaceCompactSelectorRow"
+                visible: !coreGrid.sideBySide
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.Palette.pageMargin
+                Layout.rightMargin: Theme.Palette.pageMargin
+                spacing: 8
+
+                ZDComboBox {
+                    objectName: "workspaceCompactSelector"
+                    Layout.fillWidth: true
+                    visible: workspaceCore.workspaces.length > 0
+                    model: workspaceCore.workspaces
+                    textRole: "name"
+                    valueRole: "workspace_id"
+                    currentIndex: root.workspaceIndexForId(workspaceCore.selectedId)
+                    enabled: workspaceCore.workspaces.length > 0
+                    Accessible.name: "选择工作空间"
+                    onActivated: function(index) {
+                        const item = workspaceCore.workspaces[index]
+                        if (item)
+                            workspaceCore.selectWorkspace(String(item.workspace_id))
+                    }
+                }
+                Label {
+                    objectName: "workspaceCompactSelectorEmpty"
+                    visible: workspaceCore.workspaces.length === 0
+                    Layout.fillWidth: true
+                    text: "暂无已保存工作空间"
+                    color: Theme.Palette.textMuted
+                    font.pixelSize: Theme.Metrics.bodyText
+                    verticalAlignment: Text.AlignVCenter
+                }
+                ZDButton {
+                    objectName: "createWorkspaceCompact"
+                    text: "新建"
+                    enabled: workspaceCore.canManageWorkspaces
+                    onClicked: {
+                        workspaceManagementDialog.isCopy = false
+                        workspaceManagementDialog.open()
+                    }
+                }
+                ZDButton {
+                    objectName: "refreshCoreWorkspacesCompact"
+                    text: "刷新"
+                    onClicked: workspaceCore.refreshWorkspaces()
+                }
             }
 
             MasterDetailLayout {
@@ -232,65 +333,36 @@ Item {
                 Layout.leftMargin: Theme.Palette.pageMargin
                 Layout.rightMargin: Theme.Palette.pageMargin
                 Layout.bottomMargin: Theme.Palette.pageMargin
-                breakpoint: 760
-                masterWidth: 300
+                breakpoint: 960
+                masterWidth: 268
                 detailMinimumWidth: 420
 
                 SectionCard {
                     objectName: "coreWorkspaceListCard"
-                    Layout.fillWidth: true
+                    visible: coreGrid.sideBySide
+                    flat: true
+                    Layout.fillWidth: false
                     Layout.alignment: Qt.AlignTop
-                    Layout.preferredWidth: coreGrid.columns === 2
-                        ? (coreGrid.width - coreGrid.columnSpacing) * 0.36 : coreGrid.width
-                    title: "选择工作空间"
+                    Layout.preferredWidth: coreGrid.columns === 2 ? coreGrid.masterWidth : coreGrid.width
+                    Layout.minimumWidth: coreGrid.columns === 2 ? coreGrid.masterWidth - 8 : 0
+                    Layout.maximumWidth: coreGrid.columns === 2 ? coreGrid.masterWidth + 8 : 100000
+                    title: "已保存空间"
                     subtitle: workspaceCore.workspaces.length + " 个空间；按编号区分同名空间。"
 
-                    Flow {
+                    RowLayout {
                         id: workspaceManagementActions
                         objectName: "workspaceManagementActions"
                         Layout.fillWidth: true
-                        spacing: 6
-                        readonly property bool useTwoColumns: width < 320
-                        readonly property real itemWidth: useTwoColumns
-                            ? (width - spacing) / 2 : (width - spacing * 3) / 4
+                        spacing: 8
                         ZDButton {
                             objectName: "createWorkspace"
-                            width: workspaceManagementActions.itemWidth
+                            Layout.fillWidth: true
                             text: "新建"
                             enabled: workspaceCore.canManageWorkspaces
                             onClicked: {
                                 workspaceManagementDialog.isCopy = false
                                 workspaceManagementDialog.open()
                             }
-                        }
-                        ZDButton {
-                            objectName: "copyWorkspace"
-                            width: workspaceManagementActions.itemWidth
-                            text: "复制"
-                            enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
-                            onClicked: {
-                                workspaceManagementDialog.isCopy = true
-                                workspaceManagementDialog.nameText = workspaceCore.savedName + "（副本）"
-                                workspaceManagementDialog.descriptionText = workspaceCore.savedDescription
-                                workspaceManagementDialog.open()
-                            }
-                        }
-                        ZDButton {
-                            objectName: "toggleWorkspaceEnabled"
-                            width: workspaceManagementActions.itemWidth
-                            text: workspaceCore.selectedEnabled ? "停用" : "启用"
-                            enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
-                            onClicked: {
-                                root.pendingWorkspaceEnabled = !workspaceCore.selectedEnabled
-                                workspaceEnabledDialog.open()
-                            }
-                        }
-                        ZDButton {
-                            objectName: "deleteWorkspace"
-                            width: workspaceManagementActions.itemWidth
-                            text: "删除"
-                            enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
-                            onClicked: deleteWorkspaceDialog.open()
                         }
                     }
 
@@ -381,11 +453,13 @@ Item {
 
                     ZDTabBar {
                         objectName: "workspaceDetailTabs"
-                        Layout.fillWidth: true
+                        Layout.fillWidth: false
+                        Layout.minimumWidth: 0
+                        Layout.preferredWidth: Math.min(parent.width, 340)
                         model: [
-                            {id:"overview", label:"基本信息"},
-                            {id:"associations", label:"关联与快捷入口"},
-                            {id:"activity", label:"计划与历史"}
+                            {id:"overview", label:"基本信息", compactLabel:"基本"},
+                            {id:"associations", label:"关联与快捷入口", compactLabel:"关联"},
+                            {id:"activity", label:"计划与历史", compactLabel:"计划"}
                         ]
                         currentId: root.workspaceDetailTab
                         objectPrefix: "workspaceDetailTab_"
@@ -396,6 +470,8 @@ Item {
                         objectName: "coreWorkspaceEditorCard"
                         visible: root.workspaceDetailTab === "overview"
                         Layout.fillWidth: true
+                        Layout.maximumWidth: 640
+                        Layout.alignment: Qt.AlignHCenter
                         title: "编辑当前空间"
                         subtitle: workspaceCore.selectedId.length > 0
                             ? "已保存版本 v" + workspaceCore.version + "；保存前会原子校验稳定 ID 与版本。"
@@ -428,14 +504,17 @@ Item {
                         }
 
                         Label { text: "说明"; color: Theme.Palette.textBody; font.pixelSize: 11 }
-                        ZDTextField {
+                        ZDTextArea {
                             objectName: "coreWorkspaceDescriptionInput"
                             Layout.fillWidth: true
+                            Layout.preferredHeight: 78
+                            minimumTextHeight: 70
                             enabled: workspaceCore.selectedId.length > 0
                                 && workspaceCore.selectedEnabled
                             text: workspaceCore.draftDescription
                             selectByMouse: true
-                            onTextEdited: workspaceCore.editDescription(text)
+                            Accessible.name: "工作空间说明"
+                            onTextChanged: if (activeFocus) workspaceCore.editDescription(text)
                         }
 
                         Label {
@@ -593,35 +672,13 @@ Item {
                             onClicked: workspaceCore.addExecutionFixtureToDraft()
                         }
 
-                        ActionBar {
-                            objectName: "workspaceEditActionFlow"
-                            Layout.fillWidth: true
-                            ZDButton {
-                                objectName: "saveCoreWorkspace"
-                                text: "保存修改"
-                                highlighted: true
-                                enabled: workspaceCore.selectedEnabled && !workspaceCore.stale
-                                onClicked: workspaceCore.saveWorkspace()
-                            }
-                            ZDButton {
-                                objectName: "reloadCoreWorkspace"
-                                text: "重新读取"
-                                enabled: workspaceCore.selectedId.length > 0
-                                onClicked: {
-                                    if (workspaceCore.dirty)
-                                        confirmDiscardDialog.open()
-                                    else
-                                        workspaceCore.reloadSelected()
-                                }
-                            }
-                        }
                     }
 
                     StatusNotice {
                         objectName: "coreWorkspaceStatus"
                         Layout.fillWidth: true
                         warning: workspaceCore.dirty || workspaceCore.stale
-                        text: root.safeStatus(workspaceCore.status)
+                        text: root.workspaceStatusText()
                     }
 
                     SectionCard {
@@ -848,6 +905,7 @@ Item {
                             spacing: 8
                             ZDButton {
                                 objectName: "generateLaunchPlan"
+                                width: Math.max(160, implicitWidth)
                                 text: "生成启动前计划"
                                 highlighted: true
                                 visible: !root.executionLab.enabled
@@ -1437,6 +1495,50 @@ Item {
                     }
                 }
             }
+        }
+    }
+
+    // Keep workspace management available from both the wide detail header and
+    // the compact selector layout. The list itself can collapse at narrow widths.
+
+    ActionBar {
+        id: workspaceEditActionFlow
+        objectName: "workspaceEditActionFlow"
+        fixed: true
+        visible: root.workspaceDetailTab === "overview"
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        Label {
+            objectName: "workspaceActionBarStatus"
+            Layout.fillWidth: true
+            text: workspaceCore.stale ? "版本冲突 · 草稿已保留"
+                : workspaceCore.dirty ? "草稿未保存 · v" + workspaceCore.version
+                : workspaceCore.selectedId.length > 0 ? "已保存版本 v" + workspaceCore.version
+                    : "请选择工作空间"
+            color: workspaceCore.dirty || workspaceCore.stale
+                ? Theme.Palette.warningStatus : Theme.Palette.textMuted
+            font.pixelSize: Theme.Metrics.secondaryText
+            Accessible.role: Accessible.StatusBar
+            elide: Text.ElideRight
+        }
+        ZDButton {
+            objectName: "reloadCoreWorkspace"
+            text: "重新读取"
+            enabled: workspaceCore.selectedId.length > 0
+            onClicked: {
+                if (workspaceCore.dirty)
+                    confirmDiscardDialog.open()
+                else
+                    workspaceCore.reloadSelected()
+            }
+        }
+        ZDButton {
+            objectName: "saveCoreWorkspace"
+            text: "保存修改"
+            highlighted: true
+            enabled: workspaceCore.selectedEnabled && workspaceCore.dirty && !workspaceCore.stale
+            onClicked: workspaceCore.saveWorkspace()
         }
     }
 

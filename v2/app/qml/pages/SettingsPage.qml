@@ -21,6 +21,8 @@ Item {
     property string selectedCategory: "appearance"
     property string categorySearch: ""
     property string statusMessage: ""
+    property bool safetyDetailsExpanded: false
+    property bool preferenceDetailsExpanded: false
     readonly property string currentTheme: Theme.Palette.themeMode
     readonly property string currentDensity: Theme.Palette.densityMode
     readonly property int categoryCount: categoryRepeater.count
@@ -257,59 +259,46 @@ Item {
                     Accessible.role: Accessible.Heading
                     text: root.categoryLabel(root.selectedCategory)
                     color: Theme.Palette.textPrimary
-                    font.pixelSize: 23
+                    font.pixelSize: 16
                     font.weight: Font.DemiBold
                     Layout.fillWidth: true
-                }
-                Label {
-                    text: "调整当前窗口外观，并查看本次会话实际接入的功能。"
-                    color: Theme.Palette.textMuted
-                    font.pixelSize: 11
-                    wrapMode: Text.Wrap
-                    Layout.fillWidth: true
-                }
-            }
-            Rectangle {
-                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                implicitWidth: modeBadge.implicitWidth + 20
-                implicitHeight: modeBadge.implicitHeight + 14
-                radius: 9
-                color: Theme.Palette.surfaceAccent
-                border.color: Theme.Palette.borderAccent
-                Label {
-                    id: modeBadge
-                    objectName: "settingsModeStatus"
-                    anchors.centerIn: parent
-                    text: root.modeName()
-                    color: Theme.Palette.accentText
-                    font.pixelSize: 10
-                    font.weight: Font.DemiBold
-                    wrapMode: Text.Wrap
                 }
             }
         }
 
         Rectangle {
             Layout.fillWidth: true
-            implicitHeight: noticeColumn.implicitHeight + (Theme.Palette.compactDensity ? 16 : 22)
+            implicitHeight: noticeColumn.implicitHeight + 12
             radius: 10
             color: Theme.Palette.surfaceInfo
             border.color: Theme.Palette.borderInfo
             ColumnLayout {
                 id: noticeColumn
                 anchors.fill: parent
-                anchors.margins: Theme.Palette.compactDensity ? 8 : 11
-                spacing: 4
-                Label {
-                    text: root.modeSummary()
-                    color: Theme.Palette.infoText
-                    font.pixelSize: 10
-                    wrapMode: Text.Wrap
+                anchors.margins: 6
+                spacing: 3
+                RowLayout {
                     Layout.fillWidth: true
+                    spacing: 8
+                    Label {
+                        text: "外观偏好仅保存到 V2 偏好文件，不影响业务数据。"
+                        color: Theme.Palette.infoText
+                        font.pixelSize: Theme.Metrics.secondaryText
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                    }
+                    ZDButton {
+                        objectName: "settingsSafetyDetailsToggle"
+                        text: root.safetyDetailsExpanded ? "收起范围" : "安全范围"
+                        tone: "quiet"
+                        Layout.preferredHeight: 28
+                        onClicked: root.safetyDetailsExpanded = !root.safetyDetailsExpanded
+                    }
                 }
                 Label {
                     objectName: "settingsSafetyNotice"
-                    text: "主题和密度保存在 V2 专属的本机偏好文件中；如果保存失败，当前窗口仍立即生效并会明确提示下次启动无法恢复。本页不写入 V1 配置或业务数据库、不改变 Windows 显示缩放，也不会触发搜索、任务、计划、取消、授权、程序启动或文件操作。"
+                    visible: root.safetyDetailsExpanded
+                    text: root.modeSummary() + " 主题和密度保存在 V2 专属的本机偏好文件中；如果保存失败，当前窗口仍立即生效并会明确提示下次启动无法恢复。本页不写入 V1 配置或业务数据库、不改变 Windows 显示缩放，也不会触发搜索、任务、计划、取消、授权、程序启动或文件操作。"
                     color: Theme.Palette.textMuted
                     font.pixelSize: 10
                     wrapMode: Text.Wrap
@@ -323,21 +312,28 @@ Item {
             objectName: "settingsMasterDetailLayout"
             Layout.fillWidth: true
             Layout.fillHeight: true
-            breakpoint: 760
-            masterWidth: 220
+            breakpoint: 1000
+            masterWidth: 232
             detailMinimumWidth: 380
 
             Rectangle {
+                id: settingsCategoryPanel
                 objectName: "settingsCategoryPanel"
-                Layout.preferredWidth: settingsLayout.sideBySide ? 220 : root.width
+                property int innerMargins: Theme.Palette.compactDensity ? 8 : 11
+                implicitHeight: categoryContent.implicitHeight + innerMargins * 2
+                Layout.preferredWidth: settingsLayout.sideBySide ? 220 : settingsLayout.width
+                Layout.preferredHeight: settingsLayout.sideBySide ? 0 : implicitHeight
                 Layout.minimumWidth: 0
-                Layout.fillHeight: true
+                Layout.fillHeight: settingsLayout.sideBySide
                 radius: 12
                 color: Theme.Palette.surface
                 border.color: Theme.Palette.borderSoft
                 ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: Theme.Palette.compactDensity ? 8 : 11
+                    id: categoryContent
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: settingsCategoryPanel.innerMargins
                     spacing: 6
                     Label {
                         text: "设置分类"
@@ -355,35 +351,46 @@ Item {
                         onTextChanged: if (text !== root.categorySearch) root.applyCategorySearch(text)
                         Accessible.name: "搜索九类设置"
                     }
-                    Repeater {
-                        id: categoryRepeater
-                        model: root.filteredCategories()
-                        delegate: ZDButton {
-                            required property var modelData
-                            objectName: modelData.id === "shortcuts" ? "settingsShortcuts"
-                                : ("settings" + modelData.id.charAt(0).toUpperCase()
-                                    + modelData.id.slice(1) + "Category")
-                            Layout.fillWidth: true
-                    Layout.preferredHeight: Theme.Palette.compactDensity ? 36 : 40
-                            text: modelData.label
-                            highlighted: root.selectedCategory === modelData.id
-                            leftPadding: 9
-                            rightPadding: 7
-                            font.pixelSize: Theme.Metrics.secondaryText
-                            contentItem: Label {
-                                text: parent.text
-                                color: parent.highlighted ? Theme.Palette.accentText : Theme.Palette.textSecondary
-                                font: parent.font
-                                verticalAlignment: Text.AlignVCenter
-                                elide: Text.ElideRight
+                    Flow {
+                        id: settingsCategoryChoices
+                        objectName: "settingsCategoryChoices"
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: implicitHeight
+                        spacing: 4
+                        Repeater {
+                            id: categoryRepeater
+                            model: root.filteredCategories()
+                            delegate: ZDButton {
+                                required property var modelData
+                                objectName: modelData.id === "shortcuts" ? "settingsShortcuts"
+                                    : ("settings" + modelData.id.charAt(0).toUpperCase()
+                                        + modelData.id.slice(1) + "Category")
+                                width: settingsLayout.sideBySide ? settingsCategoryChoices.width
+                                    : (settingsCategoryChoices.width - settingsCategoryChoices.spacing * 2) / 3
+                                height: Theme.Palette.compactDensity ? 34 : 38
+                                text: modelData.label
+                                highlighted: root.selectedCategory === modelData.id
+                                leftPadding: 9
+                                rightPadding: 7
+                                font.pixelSize: Theme.Metrics.secondaryText
+                                Accessible.name: modelData.label
+                                contentItem: Label {
+                                    text: parent.text
+                                    color: parent.highlighted ? Theme.Palette.accentText : Theme.Palette.textSecondary
+                                    font: parent.font
+                                    horizontalAlignment: settingsLayout.sideBySide ? Text.AlignLeft : Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                    elide: Text.ElideRight
+                                }
+                                background: Rectangle {
+                                    radius: 7
+                                    color: parent.highlighted ? Theme.Palette.surfaceAccent
+                                        : (parent.hovered ? Theme.Palette.surfaceHover : "transparent")
+                                    border.width: parent.visualFocus ? 2 : (parent.highlighted ? 1 : 0)
+                                    border.color: parent.visualFocus ? Theme.Palette.focus : Theme.Palette.borderAccent
+                                }
+                                onClicked: root.selectedCategory = modelData.id
                             }
-                            background: Rectangle {
-                                radius: 7
-                                color: parent.highlighted ? Theme.Palette.surfaceAccent : (parent.hovered ? Theme.Palette.surfaceHover : "transparent")
-                                border.width: parent.activeFocus ? 2 : 0
-                                border.color: Theme.Palette.focus
-                            }
-                            onClicked: root.selectedCategory = modelData.id
                         }
                     }
                     Label {
@@ -394,7 +401,7 @@ Item {
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                     }
-                    Item { Layout.fillHeight: true }
+                    Item { visible: settingsLayout.sideBySide; Layout.fillHeight: true }
                 }
             }
 
@@ -404,6 +411,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
+                contentWidth: availableWidth
                 ScrollBar.vertical.policy: ScrollBar.AsNeeded
                 background: Rectangle {
                     radius: 12
@@ -412,21 +420,15 @@ Item {
                 }
 
                 ColumnLayout {
-                    width: settingsScroll.availableWidth
-                    anchors.margins: Theme.Palette.compactDensity ? 12 : 16
+                    width: Math.max(0, Math.min(settingsScroll.availableWidth, 720)
+                                    - (Theme.Palette.compactDensity ? 24 : 32))
+                    x: Math.max(0, (settingsScroll.availableWidth - width) / 2)
                     spacing: Theme.Palette.compactDensity ? 8 : 11
 
                     ColumnLayout {
                         visible: root.selectedCategory === "appearance"
                         Layout.fillWidth: true
                         spacing: Theme.Palette.compactDensity ? 4 : 7
-                        Label {
-                            text: "外观与操作"
-                            color: Theme.Palette.textPrimary
-                            font.pixelSize: 16
-                            font.weight: Font.DemiBold
-                            Layout.fillWidth: true
-                        }
                         Label {
                             text: "外观调整立即作用于当前窗口；当前值、磁盘保存状态及下次启动行为分别显示如下。"
                             color: Theme.Palette.textMuted
@@ -439,7 +441,7 @@ Item {
                             objectName: "settingsThemeRow"
                             title: "界面主题"
                             description: "浅色或深色，保存为 V2 专属界面偏好；不跟随 Windows 系统主题自动切换。"
-                            statusText: "当前值：" + (Theme.Palette.themeMode === "dark" ? "深色" : "浅色")
+                            statusText: Theme.Palette.themeMode === "dark" ? "深色" : "浅色"
                             statusColor: Theme.Palette.accentText
                             controlWidth: 208
                             RowLayout {
@@ -497,7 +499,7 @@ Item {
                             objectName: "settingsDensityRow"
                             title: "内容密度"
                             description: "标准或紧凑控件间距，保存为 V2 专属界面偏好；不会修改系统显示缩放。"
-                            statusText: "当前值：" + (Theme.Palette.densityMode === "compact" ? "紧凑" : "标准")
+                            statusText: Theme.Palette.densityMode === "compact" ? "紧凑" : "标准"
                             statusColor: Theme.Palette.accentText
                             controlWidth: 208
                             RowLayout {
@@ -585,27 +587,48 @@ Item {
                             }
                         }
                         SettingsRow {
-                            objectName: "settingsPreferenceSession"
-                            title: "本次会话"
-                            description: "当前窗口实际使用的界面偏好。"
-                            statusText: root.preferenceService ? root.preferenceService.sessionStatus : "偏好服务未连接"
-                            statusColor: Theme.Palette.accentText
-                        }
-                        SettingsRow {
-                            objectName: "settingsPreferenceDiskStatus"
-                            title: "磁盘保存状态"
-                            description: "只保存版本、主题和内容密度，不包含业务或个人数据。"
-                            statusText: root.preferenceService ? root.preferenceService.diskStatus : "偏好服务未连接"
+                            objectName: "settingsPreferenceStorageSummary"
+                            title: "本地保存状态"
+                            description: "只保存界面偏好；不包含业务或个人数据。"
+                            statusText: root.preferenceService
+                                ? root.preferenceService.diskStatus : "偏好服务未连接"
                             statusColor: root.preferenceService && root.preferenceService.statusCode === "save_failed"
                                 ? Theme.Palette.warningText : Theme.Palette.infoText
+                            ZDButton {
+                                objectName: "settingsPreferenceDetailsToggle"
+                                text: root.preferenceDetailsExpanded ? "收起" : "会话与下次启动"
+                                tone: "quiet"
+                                Layout.preferredHeight: Theme.Metrics.buttonHeight(Theme.Palette.compactDensity)
+                                onClicked: root.preferenceDetailsExpanded = !root.preferenceDetailsExpanded
+                            }
                         }
-                        SettingsRow {
-                            objectName: "settingsPreferenceNextLaunch"
-                            title: "下次启动"
-                            description: "读取失败时会安全回退，不会伪称已保存。"
-                            statusText: root.preferenceService ? root.preferenceService.nextLaunchStatus : "下次启动状态未知"
-                            statusColor: root.preferenceService && root.preferenceService.statusCode === "save_failed"
-                                ? Theme.Palette.warningText : Theme.Palette.infoText
+                        ColumnLayout {
+                            objectName: "settingsPreferenceDetails"
+                            visible: root.preferenceDetailsExpanded
+                            Layout.fillWidth: true
+                            SettingsRow {
+                                objectName: "settingsPreferenceSession"
+                                title: "本次会话"
+                                description: "当前窗口实际使用的界面偏好。"
+                                statusText: root.preferenceService ? root.preferenceService.sessionStatus : "偏好服务未连接"
+                                statusColor: Theme.Palette.accentText
+                            }
+                            SettingsRow {
+                                objectName: "settingsPreferenceDiskStatus"
+                                title: "磁盘保存状态"
+                                description: "只保存版本、主题和内容密度，不包含业务或个人数据。"
+                                statusText: root.preferenceService ? root.preferenceService.diskStatus : "偏好服务未连接"
+                                statusColor: root.preferenceService && root.preferenceService.statusCode === "save_failed"
+                                    ? Theme.Palette.warningText : Theme.Palette.infoText
+                            }
+                            SettingsRow {
+                                objectName: "settingsPreferenceNextLaunch"
+                                title: "下次启动"
+                                description: "读取失败时会安全回退，不会伪称已保存。"
+                                statusText: root.preferenceService ? root.preferenceService.nextLaunchStatus : "下次启动状态未知"
+                                statusColor: root.preferenceService && root.preferenceService.statusCode === "save_failed"
+                                    ? Theme.Palette.warningText : Theme.Palette.infoText
+                            }
                         }
                         Label {
                             objectName: "settingsPreferenceFeedback"
@@ -629,26 +652,17 @@ Item {
                         visible: root.selectedCategory === "shortcuts"
                         Layout.fillWidth: true
                         spacing: Theme.Palette.compactDensity ? 5 : 8
-                        Label {
-                            text: "快捷键编辑"
-                            color: Theme.Palette.textPrimary
-                            font.pixelSize: 16
-                            font.weight: Font.DemiBold
-                            Layout.fillWidth: true
-                        }
                         StatusNotice {
                             objectName: "shortcutDraftScopeNotice"
                             warning: true
                             Layout.fillWidth: true
-                            text: "这里只编辑掌灯应用内快捷键；不会注册系统热键（包括全局热键）或修改 Windows 设置。草稿不会保存或更改当前快捷键，只有显式点击“保存并应用”后才生效。当前值：打开 "
-                                + (root.preferenceService ? root.preferenceService.openPaletteShortcut : "Ctrl+K")
-                                + "，关闭 " + (root.preferenceService ? root.preferenceService.closePaletteShortcut : "Escape") + "。"
+                            text: "这里只编辑掌灯应用内快捷键；不会注册系统热键（包括全局热键）或修改 Windows 设置。草稿不会保存或更改当前快捷键，只有显式点击“保存并应用”后才生效。"
                         }
                         SettingsRow {
                             objectName: "shortcutOpenPaletteRow"
                             title: "打开快捷命令"
                             description: "仅在掌灯窗口内打开快捷命令，不注册系统全局热键。"
-                            statusText: "当前值：" + (root.preferenceService ? root.preferenceService.openPaletteShortcut : "Ctrl+K")
+                            statusText: root.preferenceService ? root.preferenceService.openPaletteShortcut : "Ctrl+K"
                             controlWidth: 210
                             ZDTextField {
                                 objectName: "shortcutOpenPaletteDraft"
@@ -663,7 +677,7 @@ Item {
                             objectName: "shortcutClosePaletteRow"
                             title: "关闭快捷命令"
                             description: "仅在快捷命令面板打开时关闭面板。"
-                            statusText: "当前值：" + (root.preferenceService ? root.preferenceService.closePaletteShortcut : "Escape")
+                            statusText: root.preferenceService ? root.preferenceService.closePaletteShortcut : "Escape"
                             controlWidth: 210
                             ZDTextField {
                                 objectName: "shortcutClosePaletteDraft"
@@ -717,13 +731,6 @@ Item {
                         visible: root.selectedCategory === "workspace"
                         Layout.fillWidth: true
                         spacing: Theme.Palette.compactDensity ? 5 : 8
-                        Label {
-                            text: "工作空间"
-                            color: Theme.Palette.textPrimary
-                            font.pixelSize: 16
-                            font.weight: Font.DemiBold
-                            Layout.fillWidth: true
-                        }
                         SettingsRow {
                             objectName: "settingsWorkspaceStatus"
                             title: "工作空间列表与保存"
@@ -768,13 +775,6 @@ Item {
                         visible: root.selectedCategory === "files"
                         Layout.fillWidth: true
                         spacing: Theme.Palette.compactDensity ? 5 : 8
-                        Label {
-                            text: "文件与记录"
-                            color: Theme.Palette.textPrimary
-                            font.pixelSize: 16
-                            font.weight: Font.DemiBold
-                            Layout.fillWidth: true
-                        }
                         SettingsRow {
                             objectName: "settingsFileStatus"
                             title: "只读文件搜索"
@@ -805,13 +805,6 @@ Item {
                         visible: root.selectedCategory === "security"
                         Layout.fillWidth: true
                         spacing: Theme.Palette.compactDensity ? 5 : 8
-                        Label {
-                            text: "权限与安全"
-                            color: Theme.Palette.textPrimary
-                            font.pixelSize: 16
-                            font.weight: Font.DemiBold
-                            Layout.fillWidth: true
-                        }
                         SettingsRow {
                             title: "操作授权"
                             description: "授权仅在原有业务操作中按目标和权限逐次核验。"
@@ -839,13 +832,6 @@ Item {
                         visible: root.selectedCategory === "system"
                         Layout.fillWidth: true
                         spacing: Theme.Palette.compactDensity ? 5 : 8
-                        Label {
-                            text: "设备与应用"
-                            color: Theme.Palette.textPrimary
-                            font.pixelSize: 16
-                            font.weight: Font.DemiBold
-                            Layout.fillWidth: true
-                        }
                         SettingsRow {
                             objectName: "settingsDeviceStatus"
                             title: "设备监测与系统资源"
@@ -937,13 +923,6 @@ Item {
                         visible: root.selectedCategory === "coordination"
                         Layout.fillWidth: true
                         spacing: Theme.Palette.compactDensity ? 5 : 8
-                        Label {
-                            text: "协调与提醒"
-                            color: Theme.Palette.textPrimary
-                            font.pixelSize: 16
-                            font.weight: Font.DemiBold
-                            Layout.fillWidth: true
-                        }
                         Label {
                             text: "这些选项与协调中心共用同一偏好事实；暂停或免打扰只影响提醒展示，不授权、取消或完成底层任务。"
                             color: Theme.Palette.textMuted

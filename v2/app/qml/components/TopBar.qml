@@ -42,8 +42,8 @@ Rectangle {
         Label {
             objectName: "currentPageTitle"
             Accessible.role: Accessible.Heading
-            Layout.minimumWidth: 142
-            Layout.preferredWidth: 190
+            Layout.minimumWidth: 116
+            Layout.preferredWidth: 176
             text: root.pageTitle(root.currentPage)
             color: Theme.Palette.textPrimary
             font.family: Theme.Palette.fontFamily
@@ -53,13 +53,16 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
 
+        Item { Layout.fillWidth: true }
+
         ZDButton {
             id: searchButton
             objectName: "topSearchButton"
             tone: "secondary"
-            Layout.fillWidth: true
-            Layout.maximumWidth: 520
-            Layout.minimumWidth: 180
+            Layout.fillWidth: false
+            Layout.maximumWidth: 440
+            Layout.minimumWidth: 280
+            Layout.preferredWidth: Math.min(420, Math.max(280, parent.width * 0.32))
             Layout.preferredHeight: Theme.Palette.controlHeight
             leftPadding: 12
             rightPadding: 12
@@ -74,11 +77,21 @@ Rectangle {
                     font.pixelSize: Theme.Palette.fontSecondary
                     elide: Text.ElideRight
                 }
-                Label {
-                    text: "Ctrl + K"
-                    color: Theme.Palette.textMuted
-                    font.family: Theme.Palette.fontFamily
-                    font.pixelSize: Theme.Palette.fontMetadata
+                Rectangle {
+                    radius: 5
+                    color: Theme.Palette.surfaceSoft
+                    border.color: Theme.Palette.borderSubtle
+                    border.width: 1
+                    implicitWidth: shortcutHint.implicitWidth + 12
+                    implicitHeight: 23
+                    Label {
+                        id: shortcutHint
+                        anchors.centerIn: parent
+                        text: "Ctrl+K"
+                        color: Theme.Palette.textMuted
+                        font.family: Theme.Palette.fontFamily
+                        font.pixelSize: Theme.Palette.fontMetadata
+                    }
                 }
             }
             background: Rectangle {
@@ -90,11 +103,10 @@ Rectangle {
             onClicked: root.openSearch()
         }
 
-        Item { Layout.fillWidth: true }
         ZDButton {
             id: sessionStatusChip
             objectName: "sessionStatusChip"
-            text: root.sessionLabel
+            text: "●  " + root.sessionLabel + "  ▾"
             accessibleLabel: "查看当前会话、数据与安全范围"
             tone: "quiet"
             Layout.preferredHeight: 32

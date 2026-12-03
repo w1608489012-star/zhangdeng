@@ -1754,14 +1754,15 @@ ApplicationWindow {
     Popup {
         id: commandPalette
         objectName: "commandPalette"
+        readonly property int visibleResultRows: Math.min(commandNavigationBridge.resultCount, 5)
         parent: Overlay.overlay
         anchors.centerIn: Overlay.overlay
         width: Math.min(window.width - 32, 640)
-        height: Math.min(window.height - 48,
-                         commandNavigationBridge.enabled && commandNavigationBridge.resultCount > 0
-                            ? 480
-                            : (commandNavigationBridge.enabled && commandNavigationBridge.query.trim().length > 0
-                               ? 240 : 192))
+        height: Math.min(window.height - 48, Math.min(480,
+            Theme.Metrics.dialogInset * 2 + 44 + 22
+            + (commandNavigationBridge.resultCount > 0
+                ? commandPalette.visibleResultRows * 51 - 7 : 58)
+            + (commandNavigationBridge.catalogNotice.length > 0 ? 36 : 0) + 44))
         modal: true
         focus: true
         dim: true
@@ -1784,64 +1785,66 @@ ApplicationWindow {
         contentItem: ColumnLayout {
             anchors.fill: parent
             anchors.margins: Theme.Metrics.dialogInset
-            spacing: Theme.Metrics.space3
+            spacing: Theme.Metrics.space2
 
             RowLayout {
                 Layout.fillWidth: true
-                Label {
-                    text: "搜索"
-                    color: Theme.Palette.textPrimary
-                    font.pixelSize: 18
-                    font.weight: Font.DemiBold
+                spacing: 8
+                ZDTextField {
+                    id: commandSearchInput
+                    objectName: "commandSearchInput"
                     Layout.fillWidth: true
-                }
-                Label {
-                    text: typeof preferences !== "undefined" && preferences
-                        ? preferences.openPaletteShortcut : "Ctrl+K"
-                    color: Theme.Palette.textSubtle
-                    font.pixelSize: Theme.Metrics.metadataText
+                    Layout.preferredHeight: 44
+                    Accessible.name: "搜索页面、功能或工作空间"
+                    enabled: commandNavigationBridge.enabled
+                    text: commandNavigationBridge.query
+                    placeholderText: "搜索功能、页面或已登记对象"
+                    selectByMouse: true
+                    onTextEdited: commandNavigationBridge.updateQuery(text)
+                    Keys.onPressed: function(event) {
+                        if (!commandNavigationBridge.enabled)
+                            return
+                        if (event.key === Qt.Key_Down) {
+                            commandNavigationBridge.moveSelection(1)
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_Up) {
+                            commandNavigationBridge.moveSelection(-1)
+                            event.accepted = true
+                        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                            commandNavigationBridge.confirmSelection()
+                            event.accepted = true
+                        }
+                    }
                 }
                 ZDButton {
-                    objectName: "closeCommandPalette"
-                    text: "关闭"
-                    onClicked: commandNavigationBridge.closePalette()
-                }
-            }
-
-            ZDTextField {
-                id: commandSearchInput
-                objectName: "commandSearchInput"
-                Layout.fillWidth: true
-                enabled: commandNavigationBridge.enabled
-                text: commandNavigationBridge.query
-                placeholderText: commandNavigationBridge.enabled
-                    ? "搜索已审核命令或工作空间名称"
-                    : "默认合成模式未连接本地目录"
-                selectByMouse: true
-                onTextEdited: commandNavigationBridge.updateQuery(text)
-                Keys.onPressed: function(event) {
-                    if (!commandNavigationBridge.enabled)
-                        return
-                    if (event.key === Qt.Key_Down) {
-                        commandNavigationBridge.moveSelection(1)
-                        event.accepted = true
-                    } else if (event.key === Qt.Key_Up) {
-                        commandNavigationBridge.moveSelection(-1)
-                        event.accepted = true
-                    } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                        commandNavigationBridge.confirmSelection()
-                        event.accepted = true
+                    objectName: "commandPaletteCloseButton"
+                    text: "×"
+                    tone: "quiet"
+                    Accessible.name: "关闭命令面板"
+                    Layout.preferredWidth: 32
+                    Layout.preferredHeight: 32
+                    contentItem: Text {
+                        text: "×"
+                        color: Theme.Palette.textPrimary
+                        font.family: Theme.Palette.fontFamily
+                        font.pixelSize: 22
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
                     }
+                    onClicked: commandNavigationBridge.closePalette()
                 }
             }
 
             Label {
                 objectName: "commandResultSummary"
-                visible: commandNavigationBridge.enabled
-                text: commandNavigationBridge.status
+                visible: true
+                text: commandNavigationBridge.enabled
+                    ? commandNavigationBridge.status
+                    : "当前会话未连接命令目录；关闭面板不会影响任何业务数据。"
                 color: Theme.Palette.textMuted
                 font.pixelSize: 11
-                wrapMode: Text.Wrap
+                wrapMode: Text.NoWrap
+                elide: Text.ElideRight
                 Layout.fillWidth: true
             }
             Label {
@@ -1856,7 +1859,8 @@ ApplicationWindow {
 
             Item {
                 Layout.fillWidth: true
-                Layout.fillHeight: true
+                Layout.fillHeight: false
+                Layout.preferredHeight: 58
                 visible: commandNavigationBridge.enabled && commandNavigationBridge.resultCount === 0
                 Label {
                     anchors.centerIn: parent
@@ -1878,7 +1882,8 @@ ApplicationWindow {
                 objectName: "commandResultList"
                 visible: commandNavigationBridge.resultCount > 0
                 Layout.fillWidth: true
-                Layout.fillHeight: true
+                Layout.fillHeight: false
+                Layout.preferredHeight: Math.max(0, commandPalette.visibleResultRows * 51 - 7)
                 clip: true
                 spacing: 7
                 model: commandNavigationBridge.results
@@ -1892,54 +1897,41 @@ ApplicationWindow {
                     required property int index
                     objectName: "commandResult_" + index
                     width: commandResults.width
-                    height: 90
+                    height: 44
                     highlighted: index === commandNavigationBridge.selectedIndex
+                    Accessible.name: modelData.name
+                    Accessible.description: modelData.module + "；" + modelData.purpose + "；" + modelData.availability
                     contentItem: RowLayout {
-                        spacing: 12
-                        ColumnLayout {
+                        spacing: 8
+                        Label {
+                            text: modelData.name
+                            color: Theme.Palette.textPrimary
+                            font.pixelSize: Theme.Metrics.bodyText
+                            font.weight: Font.DemiBold
+                            elide: Text.ElideRight
                             Layout.fillWidth: true
-                            spacing: 3
-                            Label {
-                                text: modelData.name
-                                color: Theme.Palette.textPrimary
-                                font.pixelSize: 12
-                                font.weight: Font.DemiBold
-                                elide: Text.ElideRight
-                                Layout.fillWidth: true
-                            }
-                            Label {
-                                text: modelData.module
-                                    + (modelData.is_workspace
-                                        ? " · ID " + modelData.workspace_id_short
-                                            + " · v" + modelData.version
-                                        : "")
-                                color: Theme.Palette.dataSecondary
-                                font.pixelSize: 10
-                                elide: Text.ElideRight
-                                Layout.fillWidth: true
-                            }
-                            Label {
-                                text: modelData.purpose
-                                color: Theme.Palette.textSubtle
-                                font.pixelSize: 9
-                                elide: Text.ElideRight
-                                Layout.fillWidth: true
-                            }
-                            Label {
-                                text: modelData.availability
-                                color: modelData.catalog_enabled
-                                    ? Theme.Palette.infoText : Theme.Palette.warningText
-                                font.pixelSize: 10
-                                wrapMode: Text.Wrap
-                                elide: Text.ElideRight
-                                Layout.fillWidth: true
-                            }
+                        }
+                        Label {
+                            Layout.preferredWidth: 110
+                            text: modelData.module + (modelData.is_workspace
+                                  ? " · v" + modelData.version : "")
+                            color: Theme.Palette.dataSecondary
+                            font.pixelSize: Theme.Metrics.metadataText
+                            elide: Text.ElideRight
+                        }
+                        Label {
+                            Layout.preferredWidth: 112
+                            text: modelData.availability
+                            color: modelData.catalog_enabled
+                                ? Theme.Palette.infoText : Theme.Palette.warningText
+                            font.pixelSize: Theme.Metrics.metadataText
+                            elide: Text.ElideRight
                         }
                         Label {
                             text: modelData.selection_label
                             color: modelData.is_workspace
                                 ? Theme.Palette.accentText : Theme.Palette.textSubtle
-                            font.pixelSize: 10
+                            font.pixelSize: Theme.Metrics.metadataText
                         }
                     }
                     background: Rectangle {
@@ -1953,7 +1945,6 @@ ApplicationWindow {
                     }
                     onClicked: {
                         commandNavigationBridge.selectResult(index)
-                        commandNavigationBridge.confirmSelection()
                     }
                 }
             }
@@ -1961,11 +1952,14 @@ ApplicationWindow {
             Label {
                 objectName: "commandPaletteModeNotice"
                 text: commandNavigationBridge.enabled
-                    ? "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。"
-                    : commandNavigationBridge.status
+                    ? (commandNavigationBridge.resultCount > 0 && commandNavigationBridge.selectedIndex < 0
+                        ? "只定位，不执行 · 按 ↓ 选择后 Enter 定位 · Esc 关闭"
+                        : "只定位，不执行 · ↑↓ 选择 · Enter 定位 · Esc 关闭")
+                    : "目录未连接 · 不执行 · Esc 关闭"
                 color: Theme.Palette.textSubtle
-                font.pixelSize: 10
-                wrapMode: Text.Wrap
+                font.pixelSize: Theme.Metrics.metadataText
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
                 Layout.fillWidth: true
             }
         }

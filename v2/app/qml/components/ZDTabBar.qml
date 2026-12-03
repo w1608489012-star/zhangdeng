@@ -1,31 +1,110 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Layouts
 import "../theme" as Theme
 
-RowLayout {
+Item {
     id: root
     property var model: []
     property string currentId: ""
     property string objectPrefix: "tab_"
+    readonly property int totalTabWidth: {
+        var total = Math.max(0, model.length - 1) * 4
+        for (var i = 0; i < model.length; ++i)
+            total += String(model[i].label || "").length * 13 + 24
+        return total
+    }
+    readonly property bool overflowed: width > 0 && totalTabWidth > width - 48
     signal selected(string id)
-    spacing: 4
+    implicitWidth: totalTabWidth
+    implicitHeight: Theme.Palette.compactDensity ? 30 : 32
     Accessible.role: Accessible.PageTabList
 
-    Repeater {
-        model: root.model
-        delegate: ZDButton {
-            required property var modelData
-            objectName: root.objectPrefix + modelData.id
-            text: modelData.label
-            highlighted: root.currentId === modelData.id
-            Layout.fillWidth: true
-            Layout.minimumWidth: 0
-            Layout.preferredHeight: Theme.Metrics.buttonHeight(Theme.Palette.compactDensity)
-            Accessible.role: Accessible.PageTab
-            Accessible.name: modelData.label
-            Accessible.checked: root.currentId === modelData.id
-            onClicked: root.selected(modelData.id)
+    Row {
+        id: tabRow
+        anchors.left: parent.left
+        anchors.top: parent.top
+        spacing: 4
+
+        Repeater {
+            model: root.model
+            delegate: ZDButton {
+                id: tabButton
+                required property var modelData
+                objectName: root.objectPrefix + modelData.id
+                visible: !root.overflowed
+                width: Math.max(72, tabTextMetrics.width + 40)
+                height: Theme.Palette.compactDensity ? 30 : 32
+                text: modelData.label
+                tone: "quiet"
+                leftPadding: 12
+                rightPadding: 12
+                TextMetrics {
+                    id: tabTextMetrics
+                    font.family: Theme.Palette.fontFamily
+                    font.pixelSize: Theme.Metrics.secondaryText
+                    text: tabButton.text
+                }
+                contentItem: Label {
+                    text: tabButton.text
+                    color: root.currentId === modelData.id
+                        ? Theme.Palette.textPrimary : Theme.Palette.textSecondary
+                    font.family: Theme.Palette.fontFamily
+                    font.pixelSize: Theme.Metrics.secondaryText
+                    font.weight: root.currentId === modelData.id ? Font.DemiBold : Font.Medium
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                }
+                background: Rectangle {
+                    radius: 7
+                    color: root.currentId === modelData.id ? Theme.Palette.surface
+                        : (tabButton.hovered ? Theme.Palette.surfaceHover : "transparent")
+                    border.color: root.currentId === modelData.id
+                        ? Theme.Palette.borderAccent : "transparent"
+                    border.width: root.currentId === modelData.id || tabButton.visualFocus ? 1 : 0
+                }
+                Accessible.role: Accessible.PageTab
+                Accessible.name: modelData.label
+                Accessible.checked: root.currentId === modelData.id
+                onClicked: root.selected(modelData.id)
+            }
         }
+
+        ZDButton {
+            id: overflowButton
+            objectName: root.objectPrefix + "overflow"
+            visible: root.overflowed
+            width: Math.max(72, implicitWidth)
+            height: Theme.Palette.compactDensity ? 30 : 32
+            text: root.currentCompactLabel() + "  ▾"
+            accessibleLabel: root.currentLabel() + "；切换页签"
+            tone: "secondary"
+            onClicked: overflowMenu.open()
+            Menu {
+                id: overflowMenu
+                Repeater {
+                    model: root.model
+                    delegate: MenuItem {
+                        required property var modelData
+                        text: modelData.label
+                        checked: root.currentId === modelData.id
+                        onTriggered: root.selected(modelData.id)
+                    }
+                }
+            }
+        }
+    }
+
+    function currentLabel() {
+        for (var i = 0; i < model.length; ++i)
+            if (model[i].id === currentId) return String(model[i].label || "选项")
+        return "选择"
+    }
+
+    function currentCompactLabel() {
+        for (var i = 0; i < model.length; ++i)
+            if (model[i].id === currentId)
+                return String(model[i].compactLabel || model[i].label || "选项")
+        return "选择"
     }
 }

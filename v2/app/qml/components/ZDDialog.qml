@@ -6,8 +6,8 @@ import "../theme" as Theme
 Dialog {
     id: control
     padding: 0
-    topPadding: 16
-    bottomPadding: 8
+    topPadding: 14
+    bottomPadding: 14
     leftPadding: Theme.Metrics.dialogInset
     rightPadding: Theme.Metrics.dialogInset
     modal: true

@@ -43,6 +43,8 @@ Canvas {
             const c = p(10, 10); ctx.beginPath(); ctx.arc(c.x, c.y, width * 6 / 24, 0, Math.PI * 2); ctx.stroke(); line([14.5, 14.5], [21, 21])
         } else if (name === "chevron-down") {
             line([6, 9], [12, 15]); line([12, 15], [18, 9])
+        } else if (name === "chevron-right") {
+            line([9, 6], [15, 12]); line([15, 12], [9, 18])
         } else if (name === "check") {
             ctx.beginPath(); ctx.moveTo(p(4, 12).x, p(4, 12).y); ctx.lineTo(p(10, 18).x, p(10, 18).y); ctx.lineTo(p(20, 6).x, p(20, 6).y); ctx.stroke()
         } else if (name === "alert") {
