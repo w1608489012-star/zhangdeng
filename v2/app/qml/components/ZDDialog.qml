@@ -5,7 +5,7 @@ import "../theme" as Theme
 Dialog {
     id: control
     padding: 20
-    topPadding: 0
+    topPadding: 16
     bottomPadding: 16
     leftPadding: 20
     rightPadding: 20

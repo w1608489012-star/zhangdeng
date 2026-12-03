@@ -224,6 +224,7 @@ Item {
         anchors.fill: parent
         clip: true
         contentWidth: availableWidth
+        ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
         ColumnLayout {
             width: parent.width
             spacing: Theme.Palette.contentSpacing
@@ -243,9 +244,9 @@ Item {
                 warning: !root.workflowBridge.enabled || root.workflowBridge.unresolved
                 text: root.workflowBridge.enabled
                       ? (root.workflowBridge.crossModuleEnabled
-                         ? "持久隔离会话：工作流使用 V1 运行器。工作空间启动需先授权工作流，再逐项核对应用身份与权限，并在运行中单独人工审批；不会自动批准后续步骤。"
+                         ? "持久隔离会话：工作流由本地服务运行。工作空间启动需先授权工作流，再逐项核对应用身份与权限，并在运行中单独人工审批；不会自动批准后续步骤。"
                          : (root.workflowBridge.manualRunEnabled
-                            ? "隔离手动运行模式：只有用户分别确认授权与运行后，V1 才处理批准的本地步骤；不启动外部程序、工作空间或自动调度。"
+                            ? "隔离手动运行模式：只有用户分别确认授权与运行后，本地服务才处理批准的步骤；不启动外部程序、工作空间或自动调度。"
                             : "仅管理隔离数据库中的工作流定义。保存后的配置仍停用且未经授权；当前未开放授权、调度或运行。"))
                       : "当前模式未接入隔离工作流配置；不会读取正式工作流数据。"
             }
@@ -254,17 +255,19 @@ Item {
                 Layout.leftMargin: Theme.Palette.pageMargin
                 Layout.rightMargin: Theme.Palette.pageMargin
                 title: "配置与版本"
-                subtitle: "工作流配置与个人技能卡不同；本页仅保存经 V1 校验的只读步骤定义。"
-                Flow {
+                subtitle: "工作流配置与个人技能卡不同；本页仅保存经本地服务校验的步骤定义。"
+                ZDTabBar {
+                    id: workflowSectionTabs
+                    objectName: "workflowSectionTabs"
                     Layout.fillWidth: true
-                    spacing: 7
+                    currentIndex: ["workflows", "editor", "preview"].indexOf(root.selectedSection)
                     Repeater {
                         model: [{id:"workflows",label:"配置列表"},{id:"editor",label:"编辑配置"},{id:"preview",label:"保存预览"}]
                         delegate: ZDTabButton {
                             required property var modelData
                             objectName: "workflowTab_" + modelData.id
                             text: modelData.label
-                            checked: root.selectedSection === modelData.id
+                            Layout.fillWidth: true
                             onClicked: root.selectSection(modelData.id)
                         }
                     }
@@ -351,7 +354,7 @@ Item {
                             visible: root.workflowBridge.enabled
                             Layout.fillWidth: true
                             text: root.workflowBridge.manualRunEnabled
-                                  ? "运行状态来自 V1 SQLite：等待运行、资源准入受阻、正在运行、已完成、失败、已取消或需要核查。"
+                                  ? "运行状态来自本地记录：等待运行、资源准入受阻、正在运行、已完成、失败、已取消或需要核查。"
                                   : "运行历史状态仅作识别说明；当前模式不会创建运行记录。"
                             color: Theme.Palette.textMuted
                             wrapMode: Text.Wrap
@@ -405,7 +408,7 @@ Item {
                             visible: root.workflowBridge.manualRunEnabled
                             Layout.fillWidth: true
                             title: "运行历史（只读）"
-                            subtitle: "读取 V1 隔离 SQLite 运行、步骤、事件和结果；选择历史不会重新运行。"
+                            subtitle: "读取本地隔离数据中的运行、步骤、事件和结果；选择历史不会重新运行。"
                             StatusNotice {
                                 objectName: "workflowApprovalStatus"
                                 visible: root.workflowBridge.crossModuleEnabled
@@ -420,7 +423,7 @@ Item {
                                 visible: root.workflowBridge.automationSourceEnabled
                                 Layout.fillWidth: true
                                 title: "重启后待核验的自动化工作流"
-                                subtitle: "只读核对 V1 自动化来源、授权、版本、审批和步骤事实；不会自动继续。继续处理需要你逐项明确选择。"
+                                subtitle: "只读核对自动化来源、授权、版本、审批和步骤记录；不会自动继续。继续处理需要你逐项明确选择。"
                                 StatusNotice {
                                     objectName: "automationWorkflowRecoveryStatus"
                                     Layout.fillWidth: true
@@ -455,7 +458,7 @@ Item {
                                 visible: root.workflowBridge.crossModuleEnabled && Boolean(root.workflowBridge.pendingApproval)
                                 Layout.fillWidth: true
                                 title: "待人工审批"
-                                subtitle: "批准只处理此审批步骤；V1 随后还会重新核验工作空间版本、应用身份与权限。"
+                                subtitle: "批准只处理此审批步骤；本地服务随后还会重新核验工作空间版本、应用身份与权限。"
                                 Label {
                                     Layout.fillWidth: true
                                     text: root.workflowBridge.pendingApproval
@@ -609,8 +612,8 @@ Item {
                             objectName: "workflowOfflineExamples"
                             visible: root.workflowBridge.canLoadOfflineExample
                             Layout.fillWidth: true
-                            title: "V1 内置离线示例"
-                            subtitle: "只载入经过 V1 定义校验的步骤草稿；保存需另行预览确认，载入不会授权或运行。"
+                            title: "内置离线示例"
+                            subtitle: "只载入经过定义校验的步骤草稿；保存需另行预览确认，载入不会授权或运行。"
                             Flow {
                                 Layout.fillWidth: true
                                 spacing: 8
@@ -631,10 +634,10 @@ Item {
                         Label {
                             Layout.fillWidth: true
                             text: root.workflowBridge.crossModuleEnabled
-                                  ? "可添加经 V1 校验的摘要和本地记录，或将一个已授权工作空间作为“检查 → 人工审批 → 启动”固定步骤组。提醒仅写入本地活动；不发送系统通知。生成运行请求不等于批准；每个外部启动仍需单独审批。"
+                                  ? "可添加经校验的摘要和本地记录，或将一个已授权工作空间作为“检查 → 人工审批 → 启动”固定步骤组。提醒仅写入本地活动；不发送系统通知。生成运行请求不等于批准；每个外部启动仍需单独审批。"
                                   : (root.workflowBridge.persistentConfigurationEnabled
                                      ? "当前允许编辑并保存禁用态工作流草稿，包括已保存工作空间的步骤配置。此权限不核验目标身份或运行资格，也不允许启用、运行或恢复工作流；实际执行仍需单独许可、目标授权与审批。提醒仅写入隔离数据库，不发送系统通知。"
-                                     : "当前允许 V1 已定义的本地摘要与本地活动步骤；提醒仅写入隔离数据库，不发送系统通知。工作空间步骤编辑需要独立的持久配置会话。")
+                                     : "当前允许既有的本地摘要与本地活动步骤；提醒仅写入隔离数据，不发送系统通知。工作空间步骤编辑需要独立的持久配置会话。")
                             color: Theme.Palette.textMuted
                             wrapMode: Text.Wrap
                         }
@@ -756,7 +759,7 @@ Item {
                         Flow {
                             Layout.fillWidth: true
                             spacing: 8
-                            ZDButton { objectName: "validateWorkflowDraft"; text: "使用 V1 校验"; enabled: root.workflowBridge.enabled && root.workflowBridge.canEditDraft; onClicked: root.workflowBridge.validateDraft() }
+                            ZDButton { objectName: "validateWorkflowDraft"; text: "检查工作流配置"; enabled: root.workflowBridge.enabled && root.workflowBridge.canEditDraft; onClicked: root.workflowBridge.validateDraft() }
                             ZDButton { objectName: "openWorkflowDraftPreview"; text: "预览并保存"; enabled: root.workflowBridge.enabled && root.workflowBridge.canEditDraft; onClicked: root.prepareSavePreview() }
                             ZDButton { objectName: "cancelWorkflowDraft"; text: "取消草稿"; enabled: !root.workflowBridge.unresolved; onClicked: { if (root.workflowBridge.cancelDraft()) root.selectedSection = "workflows" } }
                         }
@@ -803,7 +806,7 @@ Item {
                         + " · 工作空间：" + root.workflowBridge.pendingApproval.workspace_name
                         + " · 目标：" + root.workflowBridge.pendingApproval.targets.map(function(x) { return x.name }).join("、")
                         + (root.approvalDecision
-                           ? "\n批准仅放行此审批步骤。V1 会再次检查版本、权限和文件身份；如果计划变化，将要求重新审批。"
+                           ? "\n批准仅放行此审批步骤。本地服务会再次检查版本、权限和文件身份；如果计划变化，将要求重新审批。"
                            : "\n拒绝将取消当前工作流剩余步骤，不会启动任何目标。")
                       : "审批已失效；没有处理"
                 color: Theme.Palette.textPrimary
@@ -956,7 +959,7 @@ Item {
         onRejected: root.cancelDelete()
         onClosed: if (root.intentToken) root.cancelDelete()
         contentItem: ColumnLayout {
-            Label { Layout.fillWidth: true; text: root.workflowBridge.preview ? "将软删除“" + root.workflowBridge.preview.name + "”，保留 V1 版本和配置历史。" : "当前没有可删除的预览。"; color: Theme.Palette.textPrimary; wrapMode: Text.Wrap }
+            Label { Layout.fillWidth: true; text: root.workflowBridge.preview ? "将软删除“" + root.workflowBridge.preview.name + "”，保留版本和配置历史。" : "当前没有可删除的预览。"; color: Theme.Palette.textPrimary; wrapMode: Text.Wrap }
             StatusNotice { Layout.fillWidth: true; warning: true; text: "此操作不删除运行记录，也不执行工作流。确认前没有写入。" }
         }
         footer: ZDDialogFooter {

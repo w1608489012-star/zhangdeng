@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import "../theme" as Theme
 
 Button {
@@ -7,18 +8,18 @@ Button {
     property string glyph: ""
     property bool selected: false
     property int badgeCount: 0
-    // Design-sample-only override for rendering hover state in offscreen visual checks.
-    property bool visualHoverPreview: false
+    property string accessibleLabel: ""
     implicitHeight: Theme.Palette.navHeight
     leftPadding: 12
     rightPadding: 12
-    Accessible.name: (glyph.length ? glyph + "，" : "") + text
+    Accessible.name: accessibleLabel.length ? accessibleLabel : (glyph.length ? glyph + "，" : "") + text
     Accessible.checked: selected
 
     background: Rectangle {
         objectName: "zdNavBackground"
         radius: 10
-        color: control.selected ? Theme.Palette.infoSurface : ((control.hovered || control.visualHoverPreview) ? Theme.Palette.surfaceRaised : "transparent")
+        color: control.selected ? Theme.Palette.surfaceAccentSoft
+            : (control.down ? Theme.Palette.surfaceAccent : (control.hovered ? Theme.Palette.surfaceHover : "transparent"))
         Rectangle {
             width: 3
             height: parent.height - 14
@@ -32,25 +33,27 @@ Button {
         border.width: control.visualFocus ? 2 : 0
         border.color: Theme.Palette.focus
     }
-    contentItem: Row {
+    contentItem: RowLayout {
+        anchors.fill: parent
+        anchors.leftMargin: 10
+        anchors.rightMargin: 10
         spacing: 11
-        anchors.verticalCenter: parent.verticalCenter
         ZDIcon {
             name: control.glyph
-            ink: (control.selected || control.hovered || control.visualHoverPreview) ? Theme.Palette.primary : Theme.Palette.mutedInk
-            width: 20
-            height: 20
-            anchors.verticalCenter: parent.verticalCenter
+            ink: (control.selected || control.hovered) ? Theme.Palette.accent : Theme.Palette.textIcon
+            Layout.preferredWidth: 20
+            Layout.preferredHeight: 20
         }
         Text {
             objectName: "zdNavLabel"
             text: control.text
-            color: (control.selected || control.hovered || control.visualHoverPreview) ? Theme.Palette.ink : Theme.Palette.mutedInk
+            color: (control.selected || control.hovered) ? Theme.Palette.textPrimary : Theme.Palette.textSecondary
             font.family: Theme.Palette.fontFamily
             font.pixelSize: Theme.Palette.fontBody
-            font.weight: (control.selected || control.hovered || control.visualHoverPreview) ? Font.DemiBold : Font.Medium
+            font.weight: (control.selected || control.hovered) ? Font.DemiBold : Font.Medium
             verticalAlignment: Text.AlignVCenter
-            anchors.verticalCenter: parent.verticalCenter
+            elide: Text.ElideRight
+            Layout.fillWidth: true
         }
     }
 }

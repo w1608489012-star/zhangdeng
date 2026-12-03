@@ -963,6 +963,7 @@ ApplicationWindow {
             ZDButton {
                 objectName: "continueWorkspaceDraftEditing"
                 text: "继续编辑"
+                tone: "primary"
                 onClicked: window.continueWorkspaceDraftEditing()
             }
             Item { Layout.fillWidth: true }
@@ -1420,7 +1421,7 @@ ApplicationWindow {
             wrapMode: Text.Wrap
         }
         footer: ZDDialogFooter {
-            ZDButton { text: "留在当前页面"; onClicked: automationNavigationGuardDialog.close() }
+            ZDButton { text: "留在当前页面"; tone: "primary"; onClicked: automationNavigationGuardDialog.close() }
             Item { Layout.fillWidth: true }
             ZDButton {
                 visible: window.automationBridge && window.automationBridge.hasPending
@@ -1436,6 +1437,7 @@ ApplicationWindow {
                 visible: window.automationBridge && window.automationBridge.dirty
                     && !window.automationBridge.hasPending
                 text: "放弃草稿并离开"
+                tone: "danger-outline"
                 onClicked: {
                     if (!window.automationBridge.cancelDraft())
                         return
@@ -1466,15 +1468,16 @@ ApplicationWindow {
         width: Math.min(window.width - 40, 520)
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
-            text: "请明确取消当前确认。取消保存或授权预览不会写入；取消手动运行预览不会创建 V1 运行。"
+            text: "请明确取消当前确认。取消保存或授权预览不会写入；取消手动运行预览不会创建工作流运行记录。"
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
         footer: ZDDialogFooter {
-            ZDButton { text: "继续编辑"; onClicked: automationPendingCloseDialog.close() }
+            ZDButton { text: "继续编辑"; tone: "primary"; onClicked: automationPendingCloseDialog.close() }
             Item { Layout.fillWidth: true }
             ZDButton {
                 text: "取消确认并退出"
+                tone: "secondary"
                 onClicked: {
                     if (!window.cancelAutomationPending())
                         return
@@ -1500,10 +1503,11 @@ ApplicationWindow {
             wrapMode: Text.Wrap
         }
         footer: ZDDialogFooter {
-            ZDButton { text: "继续编辑"; onClicked: automationDraftCloseDialog.close() }
+            ZDButton { text: "继续编辑"; tone: "primary"; onClicked: automationDraftCloseDialog.close() }
             Item { Layout.fillWidth: true }
             ZDButton {
                 text: "放弃草稿并退出"
+                tone: "danger-outline"
                 onClicked: {
                     if (!window.automationBridge.cancelDraft())
                         return
@@ -1551,7 +1555,7 @@ ApplicationWindow {
         width: Math.min(window.width - 40, 520)
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
-            text: "将调用 V1 授权服务关闭总开关，并按其原有规则将排队运行标记为已跳过。此操作不执行动作；确认后才会继续退出。"
+            text: "将调用本地自动化服务关闭总开关，并按现行规则将排队运行标记为已跳过。此操作不执行动作；确认后才会继续退出。"
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
@@ -1836,6 +1840,17 @@ ApplicationWindow {
                 text: commandNavigationBridge.catalogNotice
                 color: Theme.Palette.warningMuted
                 font.pixelSize: Theme.Palette.fontMetadata
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            Label {
+                objectName: "commandPaletteEmptyQueryHint"
+                visible: commandNavigationBridge.enabled
+                    && commandNavigationBridge.query.trim().length === 0
+                    && commandNavigationBridge.resultCount === 0
+                text: "输入页面或工作空间名称查找，例如：工作空间、设置、文件。"
+                color: Theme.Palette.textSubtle
+                font.pixelSize: Theme.Palette.fontSecondary
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
             }

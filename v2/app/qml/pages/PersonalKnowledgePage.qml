@@ -187,7 +187,7 @@ Item {
                     ZDButton {
                         objectName: "newKnowledgeNote"
                         text: "新建闪记"
-                        highlighted: true
+                        highlighted: personalKnowledge.enabled
                         enabled: !personalKnowledge.busy
                         onClicked: root.requestNewNote()
                     }
@@ -195,6 +195,7 @@ Item {
                     ZDButton {
                         objectName: "clearKnowledgeNotes"
                         text: "清空本次"
+                        tone: "danger-outline"
                         enabled: !personalKnowledge.busy && personalKnowledge.count > 0
                         onClicked: root.openClearPreview()
                     }
@@ -222,6 +223,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
+                    ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
                     contentWidth: availableWidth
                     ListView {
                         id: noteList
@@ -321,6 +323,7 @@ Item {
                     Layout.fillHeight: true
                     Layout.minimumHeight: 140
                     clip: true
+                    ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
                     ZDTextArea {
                         objectName: "knowledgeBodyInput"
                         enabled: !personalKnowledge.busy
@@ -355,6 +358,7 @@ Item {
                     ZDButton {
                         objectName: "deleteKnowledgeNote"
                         text: "删除所选"
+                        tone: "danger-outline"
                         enabled: personalKnowledge.selectedToken.length > 0
                             && !personalKnowledge.dirty && !personalKnowledge.busy
                         onClicked: root.openDeletePreview()
@@ -560,6 +564,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
+                ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
                 contentWidth: availableWidth
                 ListView {
                     id: indexResultList
@@ -877,6 +882,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
+                ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
                 ZDTextArea {
                     objectName: "knowledgeSavePreviewBody"
                     readOnly: true
@@ -903,7 +909,7 @@ Item {
                 objectName: "confirmKnowledgeOperation"
                 text: confirmationDialog.capturedKind === "save" ? "确认保存"
                     : (confirmationDialog.capturedKind === "delete" ? "确认删除" : "确认清空")
-                highlighted: true
+                tone: confirmationDialog.capturedKind === "save" ? "primary" : "danger-outline"
                 onClicked: {
                     const token = confirmationDialog.capturedToken
                     const kind = confirmationDialog.capturedKind

@@ -219,13 +219,14 @@ Item {
                     }
                 }
 
-                Flow {
+                RowLayout {
                     objectName: "windowLabActionFlow"
                     Layout.fillWidth: true
+                    spacing: 8
                     Label {
                         objectName: "windowLabSelectedSummary"
                         Layout.fillWidth: true
-                        width: Math.min(460, Math.max(180, root.width - 270))
+                        Layout.minimumWidth: 0
                         text: root.lab.selected.title
                               ? (root.lab.selected.application_name + " · " + root.lab.selected.title)
                               : "尚未选择窗口"

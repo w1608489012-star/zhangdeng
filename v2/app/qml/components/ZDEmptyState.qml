@@ -8,7 +8,6 @@ Column {
     property string title: "这里还没有内容"
     property string detail: "数据由真实业务服务提供；读取失败不会显示成空列表。"
     spacing: 8
-    horizontalAlignment: Qt.AlignHCenter
     Accessible.role: Accessible.StaticText
     Accessible.name: title + "。" + detail
     Rectangle {

@@ -9,14 +9,15 @@ Button {
         tone === "auto" ? (highlighted ? "primary" : "secondary") : tone
     property string iconText: ""
     property string accessibleLabel: ""
-    // Design-sample-only overrides let offscreen checks render states that need a native pointer.
+    property bool compactWidth: false
+    // Deterministic state injection retained for approved offscreen visual checks.
     property bool visualHoverPreview: false
     property bool visualPressedPreview: false
     implicitHeight: Theme.Palette.controlHeight
-    implicitWidth: Math.max(88, contentItem.implicitWidth + leftPadding + rightPadding)
+    implicitWidth: Math.max(compactWidth ? 72 : 88, contentItem.implicitWidth + leftPadding + rightPadding)
     hoverEnabled: true
-    leftPadding: 15
-    rightPadding: 15
+    leftPadding: compactWidth ? 9 : 15
+    rightPadding: compactWidth ? 9 : 15
     topPadding: 0
     bottomPadding: 0
     spacing: 8
@@ -37,9 +38,9 @@ Button {
             if (!control.enabled) return Theme.Palette.surfaceRaised
             if (control.resolvedTone === "primary") return (control.down || control.visualPressedPreview) ? Qt.darker(Theme.Palette.primary, 1.12) : ((control.hovered || control.visualHoverPreview) ? Qt.lighter(Theme.Palette.primary, 1.08) : Theme.Palette.primary)
             if (control.resolvedTone === "danger") return (control.down || control.visualPressedPreview) ? Qt.darker(Theme.Palette.danger, 1.12) : ((control.hovered || control.visualHoverPreview) ? Qt.lighter(Theme.Palette.danger, 1.04) : Theme.Palette.danger)
-            if (control.resolvedTone === "danger-outline") return (control.down || control.visualPressedPreview) ? Theme.Palette.surfaceDanger : ((control.hovered || control.visualHoverPreview) ? Theme.Palette.surfaceDanger : Theme.Palette.surface)
-            if (control.resolvedTone === "secondary") return (control.hovered || control.visualHoverPreview) ? Theme.Palette.infoSurface : Theme.Palette.surface
-            return (control.hovered || control.visualHoverPreview) ? Theme.Palette.surfaceRaised : "transparent"
+            if (control.resolvedTone === "danger-outline") return (control.down || control.visualPressedPreview || control.hovered || control.visualHoverPreview) ? Theme.Palette.surfaceDanger : Theme.Palette.surface
+            if (control.resolvedTone === "secondary") return (control.down || control.visualPressedPreview) ? Theme.Palette.surfaceAccentSoft : ((control.hovered || control.visualHoverPreview) ? Theme.Palette.surfaceHover : Theme.Palette.surface)
+            return (control.down || control.visualPressedPreview) ? Theme.Palette.surfaceAccentSoft : ((control.hovered || control.visualHoverPreview) ? Theme.Palette.surfaceHover : "transparent")
         }
         border.width: control.visualFocus ? 2 : ((control.resolvedTone === "secondary" || control.resolvedTone === "quiet" || control.resolvedTone === "danger-outline" || !control.enabled) ? 1 : 0)
         border.color: control.visualFocus ? Theme.Palette.focus

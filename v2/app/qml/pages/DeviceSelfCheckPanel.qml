@@ -142,7 +142,7 @@ Item {
         id: scroll
         anchors.fill: parent
         clip: true
-        ScrollBar.vertical.policy: ScrollBar.AsNeeded
+        ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
 
         ColumnLayout {
             width: scroll.availableWidth

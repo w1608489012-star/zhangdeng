@@ -140,6 +140,7 @@ Item {
         objectName: "favoritesPageScroll"
         anchors.fill: parent
         clip: true
+        ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
         contentWidth: availableWidth
         ColumnLayout {
             width: parent.width
@@ -168,12 +169,14 @@ Item {
                 title: "我的入口"
                 subtitle: root.statusText
                 ZDButton { objectName: "openAddFavoriteDialog"; text: "添加常用入口"; onClicked: addFavoriteDialog.open() }
-                Label {
+                ZDEmptyState {
                     objectName: "favoritesEmptyState"
                     visible: root.favoriteEntries.length === 0
                     Layout.fillWidth: true
-                    text: root.favoritesBridge ? "还没有已保存的常用入口。" : "本次会话尚未添加入口。"
-                    color: Theme.Palette.textMuted
+                    Layout.preferredHeight: 128
+                    symbol: "✦"
+                    title: root.favoritesBridge ? "还没有已保存的常用入口" : "本次会话尚未添加入口"
+                    detail: "添加入口只保存定位信息，不会授予权限或自动启动目标。"
                 }
                 Repeater {
                     model: root.favoriteEntries

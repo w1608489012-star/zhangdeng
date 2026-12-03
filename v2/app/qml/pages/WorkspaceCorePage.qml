@@ -119,12 +119,12 @@ Item {
             return "未生成可核实的计划；请查看当前状态后再决定。"
         case "execution_running":
             return workspaceCore.userApplicationLabEnabled
-                ? "V1 正在处理已确认的所选应用；不要重复提交。"
-                : "V1 正在处理已确认的固定测试目标；不要重复提交。"
-        case "execution_completed": return "启动结果已由 V1 任务、运行、事件与审计回读核验。"
+                ? "本地服务正在处理已确认的所选应用；不要重复提交。"
+                : "本地服务正在处理已确认的固定测试目标；不要重复提交。"
+        case "execution_completed": return "启动结果已通过任务、运行、事件与审计记录回读核验。"
         case "execution_partial_success": return "执行存在部分结果；历史保留，不会自动重试。"
-        case "execution_failed": return "V1 已记录失败；不会显示为启动成功。"
-        case "execution_cancelled": return "V1 已记录取消；本次没有显示为成功。"
+        case "execution_failed": return "本地服务已记录失败；不会显示为启动成功。"
+        case "execution_cancelled": return "本地服务已记录取消；本次没有显示为成功。"
         case "execution_unknown": return "启动结果未知；保持阻断并等待只读核验，不会自动重试。"
         default:
             return "尚未生成计划。点击后会在临时数据库写入预检记录；不会授权或执行。"
@@ -153,6 +153,7 @@ Item {
         objectName: "workspaceCoreScrollView"
         anchors.fill: parent
         clip: true
+        ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
         contentWidth: availableWidth
 
         ColumnLayout {
@@ -193,6 +194,7 @@ Item {
                 Rectangle {
                     radius: 10
                     color: Theme.Palette.surfaceWarning
+                    visible: false
                     implicitWidth: isolatedLabel.implicitWidth + 20
                     implicitHeight: 30
                     Label {
@@ -221,8 +223,8 @@ Item {
                     : root.executionLab.enabled
                     ? "本次使用全新临时数据库和固定测试目标。保存、计划、授权、启动任务及审计均写入临时数据库；只有明确确认后才会通过本地启动服务启动唯一固定目标。目标短时运行后自然退出。正常关闭前必须核验进程已退出；不会启动其他应用、打开文件夹或访问正式数据。"
                     : shell.sessionMode === "isolated_planlab"
-                    ? "本次会话使用临时测试数据。保存配置会写入临时空间数据；显式生成或取消计划会写入任务、计划和审计记录。正常退出后清理，崩溃时不保证清理，也不能作为持久审计。目标保持只读，不会授权、启动程序或打开个人文件。"
-                    : "本次会话使用临时测试数据。保存只影响当前空间；正常退出后清理，崩溃时不保证清理。目标保持只读，不会启动程序或打开个人文件。"
+                    ? "本次会话使用临时数据。保存配置会写入临时空间数据；显式生成或取消计划会写入任务、计划和审计记录。正常退出后清理，异常退出时不保证清理，也不能作为持久审计。目标保持只读，不会授权、启动程序或打开个人文件。"
+                    : "本次会话使用临时数据。保存只影响当前空间；正常退出后清理，异常退出时不保证清理。目标保持只读，不会启动程序或打开个人文件。"
             }
 
             GridLayout {
@@ -248,12 +250,13 @@ Item {
                     GridLayout {
                         objectName: "workspaceManagementActions"
                         Layout.fillWidth: true
-                        columns: width >= 360 ? 4 : 2
+                        columns: width >= 350 ? 4 : 2
                         columnSpacing: 6
                         rowSpacing: 6
                         ZDButton {
                             objectName: "createWorkspace"
                             text: "新建"
+                            compactWidth: true
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
                             enabled: workspaceCore.canManageWorkspaces
@@ -265,6 +268,7 @@ Item {
                         ZDButton {
                             objectName: "copyWorkspace"
                             text: "复制"
+                            compactWidth: true
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
                             enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
@@ -278,6 +282,7 @@ Item {
                         ZDButton {
                             objectName: "toggleWorkspaceEnabled"
                             text: workspaceCore.selectedEnabled ? "停用" : "启用"
+                            compactWidth: true
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
                             enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
@@ -290,6 +295,7 @@ Item {
                             objectName: "deleteWorkspace"
                             text: "删除"
                             tone: "danger-outline"
+                            compactWidth: true
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
                             enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
@@ -1091,7 +1097,7 @@ Item {
                             warning: true
                             text: workspaceCore.userApplicationLabEnabled
                                 ? "本模式会按工作空间保存顺序调用本地启动服务，可能真实启动多个明确选择的本机 .exe。每个目标需单独授权，并对完整列表再次确认；单项失败或结果未知不会自动重试或终止其他应用。进程创建不代表应用已完全加载。"
-                                : "本实验会真实创建一个固定、无害的本地测试进程。必须先保存配置、生成 V1 预检，再逐次明确授权。目标只运行约 10 秒后自然退出；不启动第三方应用、不执行命令、不打开文件夹。"
+                                : "本实验会真实创建一个固定、无害的本地测试进程。必须先保存配置、生成启动预检，再逐次明确授权。目标只运行约 10 秒后自然退出；不启动第三方应用、不执行命令、不打开文件夹。"
                         }
 
                         StatusNotice {
@@ -1188,7 +1194,7 @@ Item {
                             Label {
                                 objectName: "workspaceExecutionNoRepeatNotice"
                                 text: root.executionLab.cancellationRequested
-                                    ? "V1 已记录取消后续目标请求；正在核验当前项目与剩余项目。"
+                                    ? "已记录取消后续目标的请求；正在核验当前项目与剩余项目。"
                                     : root.executionLab.state === "running"
                                     || root.executionLab.state === "starting"
                                     ? "正在执行；重复启动已锁定。"
@@ -1542,7 +1548,7 @@ Item {
         width: Math.min(root.width - 40, 520)
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
-            text: "将删除“" + workspaceCore.savedName + "”的配置。应用登记、目录权限及既有历史不会由此删除；若 V1 数据关系要求保留关联记录，删除会被拒绝。"
+            text: "将删除“" + workspaceCore.savedName + "”的配置。应用登记、目录权限及既有历史不会由此删除；若现有数据关系要求保留关联记录，删除会被拒绝。"
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
@@ -1612,7 +1618,7 @@ Item {
         width: Math.min(root.width - 40, 520)
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
-            text: "只登记当前选择的单个 .exe，不扫描其他目录。V1 登记接口会建立默认授权；此隔离适配会在同一操作中立即撤销并独立核验。此步骤不会启动程序，后续需单独授权目标。"
+            text: "只登记当前选择的单个 .exe，不扫描其他目录。登记过程会建立默认授权；此隔离适配会在同一操作中立即撤销并独立核验。此步骤不会启动程序，后续需单独授权目标。"
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
@@ -1642,7 +1648,7 @@ Item {
         width: Math.min(root.width - 40, 520)
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
-            text: "确认后，本隔离会话的 V1 权限服务将允许此单个登记目标进入工作空间预检。此项授权不启动程序；启动仍需生成计划并再次明确确认。"
+            text: "确认后，本隔离会话的本地权限服务将允许此单个登记目标进入工作空间预检。此项授权不启动程序；启动仍需生成计划并再次明确确认。"
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
@@ -1702,7 +1708,7 @@ Item {
         anchors.centerIn: Overlay.overlay
         contentItem: Label {
             objectName: "cancelWorkspaceExecutionRemainingNotice"
-            text: "此操作请求 V1 停止后续尚未开始的目标。已经提交的启动操作不会被撤销，也不会关闭已经打开的应用。页面将等待 SQLite 逐项回读后显示已完成、未执行或需核查的结果。"
+            text: "此操作请求本地服务停止后续尚未开始的目标。已经提交的启动操作不会被撤销，也不会关闭已经打开的应用。页面将等待逐项回读后显示已完成、未执行或需核查的结果。"
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }
@@ -1734,8 +1740,8 @@ Item {
         contentItem: Label {
             objectName: "workspaceExecutionConfirmationText"
             text: workspaceCore.userApplicationLabEnabled
-                ? "即将授权本次 V1 工作空间启动请求，目标为你明确选择并登记的单个 .exe。系统会复核保存版本、文件身份、内容指纹和逐项目标权限，并消费一次性启动授权。结果只说明进程创建与首次观察，不保证应用已完全加载；任务、事件和权限审计写入临时隔离数据库。启动后的程序可能按自身行为访问其数据；掌灯仅检查你选择的 .exe，不扫描其他目录。"
-                : "即将授权 V1 启动已保存工作空间中的唯一固定测试目标。目标是本批随源码提供的无害程序，只等待约 10 秒后自然退出；本次会真实创建操作系统进程，并在临时 SQLite 中记录任务、计划、事件和权限审计。不会启动第三方应用、执行脚本、打开目录或接入正式数据。"
+                ? "即将授权本次工作空间启动请求，目标为你明确选择并登记的单个 .exe。系统会复核保存版本、文件身份、内容指纹和逐项目标权限，并消费一次性启动授权。结果只说明进程创建与首次观察，不保证应用已完全加载；任务、事件和权限审计写入临时隔离数据库。启动后的程序可能按自身行为访问其数据；掌灯仅检查你选择的 .exe，不扫描其他目录。"
+                : "即将授权启动已保存工作空间中的唯一固定测试目标。目标是随应用提供的无害程序，只等待约 10 秒后自然退出；本次会真实创建操作系统进程，并在临时数据库中记录任务、计划、事件和权限审计。不会启动第三方应用、执行脚本、打开目录或接入正式数据。"
             color: Theme.Palette.textBody
             wrapMode: Text.Wrap
         }

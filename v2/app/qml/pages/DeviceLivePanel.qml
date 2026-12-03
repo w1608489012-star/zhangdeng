@@ -16,6 +16,7 @@ Item {
         id: scroll
         anchors.fill: parent
         clip: true
+        ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
         contentWidth: availableWidth
 
         ColumnLayout {

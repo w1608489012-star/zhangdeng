@@ -16,6 +16,15 @@ Item {
     property bool pendingEnabled: false
     property string actionStatus: ""
 
+    function statusColor(value) {
+        const text = String(value || "")
+        if (/(未知|不可用|未授权|失败|冲突|阻断|撤销|未接入)/.test(text))
+            return Theme.Palette.warningText
+        if (/(已启用|已完成|可用|通过)/.test(text))
+            return Theme.Palette.infoText
+        return Theme.Palette.textSecondary
+    }
+
     function requestStateChange(skillId, enabled) {
         if (!skillCatalog || !skillCatalog.prepareStateChange) return
         const intent = skillCatalog.prepareStateChange(skillId, enabled)
@@ -61,6 +70,7 @@ Item {
         objectName: "skillsCatalogScroll"
         anchors.fill: parent
         clip: true
+        ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
         contentWidth: availableWidth
         ColumnLayout {
             width: parent.width
@@ -83,37 +93,69 @@ Item {
                     ? "目录状态来自掌灯内置技能列表。启用/停用需明确确认；登记状态不授予权限、不启动目标，具体调用仍由对应业务模块复核。个人技能卡由另一页面管理。"
                     : "此目录显示应用随附的技能声明；当前会话未连接注册表，状态不可核验。这里不能启动任意技能。"
             }
-            Repeater {
-                model: root.entries
-                delegate: SectionCard {
-                    required property var modelData
-                    objectName: "genericSkill_" + modelData.skill_id
-                    Layout.fillWidth: true
-                    Layout.leftMargin: Theme.Palette.pageMargin
-                    Layout.rightMargin: Theme.Palette.pageMargin
-                    title: modelData.name + " · v" + modelData.version
-                    subtitle: modelData.purpose
-                    ColumnLayout {
+            GridLayout {
+                id: skillsGrid
+                objectName: "skillsCatalogGrid"
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.Palette.pageMargin
+                Layout.rightMargin: Theme.Palette.pageMargin
+                columns: width >= 1040 ? 2 : 1
+                columnSpacing: Theme.Palette.contentSpacing
+                rowSpacing: Theme.Palette.contentSpacing
+                Repeater {
+                    model: root.entries
+                    delegate: SectionCard {
+                        required property var modelData
+                        objectName: "genericSkill_" + modelData.skill_id
                         Layout.fillWidth: true
-                        Label { Layout.fillWidth: true; text: "来源：" + modelData.source; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
-                        Label { Layout.fillWidth: true; text: "声明权限：" + modelData.permissions.join("、"); color: Theme.Palette.textBody; wrapMode: Text.Wrap }
-                        Label { Layout.fillWidth: true; text: "启用状态：" + modelData.enabled_status; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
-                        Label { Layout.fillWidth: true; text: "执行资格：" + modelData.execution_eligibility; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
-                        Flow {
+                        Layout.minimumWidth: 0
+                        Layout.preferredWidth: skillsGrid.columns === 2
+                            ? (skillsGrid.width - skillsGrid.columnSpacing) / 2
+                            : skillsGrid.width
+                        title: modelData.name + " · v" + modelData.version
+                        subtitle: modelData.purpose
+                        ColumnLayout {
                             Layout.fillWidth: true
-                            spacing: 8
-                            ZDButton {
-                                visible: Boolean(root.bridge && root.bridge.connected)
-                                objectName: "toggleSkill_" + modelData.skill_id
-                                text: modelData.enabled ? "停用登记" : "启用登记"
-                                onClicked: root.requestStateChange(modelData.skill_id, !modelData.enabled)
+                            Label {
+                                Layout.fillWidth: true
+                                text: "来源：" + modelData.source
+                                color: Theme.Palette.textMuted
+                                wrapMode: Text.Wrap
                             }
-                            ZDButton {
-                                visible: Boolean(modelData.route)
-                                objectName: "openSkillRoute_" + modelData.skill_id
-                                text: modelData.invocation_available === false
-                                    ? "调用不可用" : "进入统一调用流程"
-                                onClicked: root.invokeSkill(modelData.skill_id)
+                            Label {
+                                Layout.fillWidth: true
+                                text: "声明权限：" + modelData.permissions.join("、")
+                                color: Theme.Palette.textBody
+                                wrapMode: Text.Wrap
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: "启用状态：" + modelData.enabled_status
+                                color: root.statusColor(modelData.enabled_status)
+                                wrapMode: Text.Wrap
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: "执行资格：" + modelData.execution_eligibility
+                                color: root.statusColor(modelData.execution_eligibility)
+                                wrapMode: Text.Wrap
+                            }
+                            Flow {
+                                Layout.fillWidth: true
+                                spacing: 8
+                                ZDButton {
+                                    visible: Boolean(root.bridge && root.bridge.connected)
+                                    objectName: "toggleSkill_" + modelData.skill_id
+                                    text: modelData.enabled ? "停用登记" : "启用登记"
+                                    onClicked: root.requestStateChange(modelData.skill_id, !modelData.enabled)
+                                }
+                                ZDButton {
+                                    visible: Boolean(modelData.route)
+                                    objectName: "openSkillRoute_" + modelData.skill_id
+                                    text: modelData.invocation_available === false
+                                        ? "调用不可用" : "进入统一调用流程"
+                                    onClicked: root.invokeSkill(modelData.skill_id)
+                                }
                             }
                         }
                     }
@@ -132,8 +174,10 @@ Item {
                 Layout.fillWidth: true
                 Layout.leftMargin: Theme.Palette.pageMargin
                 Layout.rightMargin: Theme.Palette.pageMargin
-                warning: true
-                text: "技能清单不可用；当前无法读取声明。"
+                warning: !(root.bridge && root.bridge.connected)
+                text: root.bridge && root.bridge.connected
+                    ? "当前没有可显示的技能声明。"
+                    : "技能清单不可用；当前无法读取声明。"
             }
             Item { Layout.preferredHeight: 16 }
         }

@@ -430,7 +430,7 @@ Item {
 
                 GridLayout {
                     Layout.fillWidth: true
-                    columns: width >= 600 ? 2 : 1
+                    columns: width >= 920 ? 4 : (width >= 560 ? 2 : 1)
                     columnSpacing: 14
                     rowSpacing: 5
 
@@ -478,7 +478,7 @@ Item {
                     Label { text: "实际执行"; color: Theme.Palette.textMuted; font.pixelSize: Theme.Palette.fontSecondary }
                     Label {
                         objectName: "appExecutionState"
-                        text: appCatalog.selected.execution_text || "本批应用启动锁定"
+                        text: appCatalog.selected.execution_text || "当前没有可核验的启动状态"
                         color: Theme.Palette.warningText
                         font.pixelSize: Theme.Palette.fontMetadata
                     }

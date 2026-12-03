@@ -130,6 +130,7 @@ Item {
         id: allScroll
         anchors.fill: parent
         clip: true
+        ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
         contentWidth: availableWidth
         ColumnLayout {
             width: allScroll.availableWidth
@@ -248,7 +249,8 @@ Item {
                                     visible: feature.route.length > 0
                                     text: feature.route === "commands" ? "打开 Ctrl+K"
                                         : feature.route === "" ? "" : "打开页面"
-                                    Layout.preferredWidth: 88
+                                    Layout.minimumWidth: 96
+                                    Layout.preferredWidth: implicitWidth
                                     onClicked: {
                                         if (feature.id === "personal-skills")
                                             root.openSkills()
@@ -260,7 +262,8 @@ Item {
                                     objectName: feature.route.length === 0 ? "featureAction_" + feature.id : ""
                                     visible: feature.route.length === 0
                                     text: feature.partial ? "查看状态" : "了解状态"
-                                    Layout.preferredWidth: 88
+                                    Layout.minimumWidth: 96
+                                    Layout.preferredWidth: implicitWidth
                                     onClicked: root.activateFeature(feature)
                                 }
                             }

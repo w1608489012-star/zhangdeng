@@ -175,6 +175,7 @@ Item {
         objectName: "automationPageScroll"
         anchors.fill: parent
         clip: true
+        ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
         contentWidth: availableWidth
         ColumnLayout {
             width: parent.width
@@ -222,9 +223,11 @@ Item {
                 Layout.rightMargin: Theme.Palette.pageMargin
                 title: "规则与记录"
                 subtitle: "活动记录、运行历史和规则触发计划需要独立的真实服务事实。"
-                Flow {
+                ZDTabBar {
+                    id: automationSectionTabs
+                    objectName: "automationSectionTabs"
                     Layout.fillWidth: true
-                    spacing: 7
+                    currentIndex: ["rules", "editor", "activity", "runs", "plan"].indexOf(root.selectedSection)
                     Repeater {
                         model: [
                             { id: "rules", label: "规则中心" }, { id: "editor", label: "规则编辑" },
@@ -235,8 +238,7 @@ Item {
                             required property var modelData
                             objectName: "automationTab_" + modelData.id
                             text: modelData.label
-                            checkable: true
-                            checked: root.selectedSection === modelData.id
+                            Layout.fillWidth: true
                             onClicked: root.selectSection(modelData.id)
                         }
                     }
@@ -752,6 +754,7 @@ Item {
                             ZDButton {
                                 objectName: "automationDeleteRule"
                                 text: "删除规则"
+                                tone: "danger-outline"
                                 enabled: Boolean(root.automationBridge.selectedRuleId) && !root.automationBridge.unresolved
                                 onClicked: root.openRuleDeleteConfirmation()
                             }
@@ -943,6 +946,7 @@ Item {
                     objectName: "automationRuleConfirm"
                     text: ruleConfirmDialog.intentKind === "delete" ? "确认删除"
                         : ruleConfirmDialog.intentKind === "authorization" ? "明确确认授权变化" : "确认保存"
+                    tone: ruleConfirmDialog.intentKind === "delete" ? "danger-outline" : "primary"
                     onClicked: ruleConfirmDialog.accept()
                 }
                 ZDButton {

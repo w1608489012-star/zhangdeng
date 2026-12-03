@@ -70,8 +70,7 @@ Rectangle {
 
         Repeater {
             model: navItems
-            delegate: ZDButton {
-                id: navButton
+            delegate: ZDNavItem {
                 required property string route
                 required property string section
                 required property string label
@@ -79,107 +78,29 @@ Rectangle {
                 objectName: "nav_" + route
                 Layout.fillWidth: true
                 Layout.preferredHeight: Theme.Palette.navHeight
-                tone: "quiet"
                 text: label
+                glyph: iconName
+                selected: root.sectionForPage(root.currentPage) === section
                 accessibleLabel: label
-                leftPadding: 10
-                rightPadding: 10
-                contentItem: RowLayout {
-                    spacing: 11
-                    ZDIcon {
-                        Layout.preferredWidth: 19
-                        Layout.preferredHeight: 19
-                        name: navButton.iconName
-                        ink: root.sectionForPage(root.currentPage) === navButton.section
-                            ? Theme.Palette.accent : Theme.Palette.textIcon
-                    }
-                    Label {
-                        Layout.fillWidth: true
-                        text: navButton.text
-                        color: root.sectionForPage(root.currentPage) === navButton.section
-                            ? Theme.Palette.textPrimary : Theme.Palette.textSecondary
-                        font.family: Theme.Palette.fontFamily
-                        font.pixelSize: Theme.Palette.fontBody
-                        font.weight: root.sectionForPage(root.currentPage) === navButton.section
-                            ? Font.DemiBold : Font.Medium
-                        verticalAlignment: Text.AlignVCenter
-                        elide: Text.ElideRight
-                    }
-                }
-                background: Rectangle {
-                    radius: Theme.Palette.controlRadius
-                    color: root.sectionForPage(root.currentPage) === navButton.section
-                        ? Theme.Palette.surfaceAccentSoft
-                        : (navButton.hovered ? Theme.Palette.surfaceHover : "transparent")
-                    border.width: navButton.activeFocus ? 2 : 0
-                    border.color: Theme.Palette.focus
-                    Rectangle {
-                        visible: root.sectionForPage(root.currentPage) === navButton.section
-                        width: 3
-                        radius: 2
-                        color: Theme.Palette.accent
-                        anchors.left: parent.left
-                        anchors.leftMargin: 2
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        anchors.margins: 7
-                    }
-                }
                 onClicked: root.navigate(route)
             }
         }
 
         Item { Layout.fillHeight: true }
         Rectangle { Layout.fillWidth: true; height: 1; color: Theme.Palette.divider }
-        ZDButton {
+        ZDNavItem {
             objectName: "nav_settings"
             Layout.fillWidth: true
             Layout.preferredHeight: Theme.Palette.navHeight
-            tone: "quiet"
             text: "设置"
+            glyph: "settings"
+            selected: root.currentPage === "settings"
             accessibleLabel: "设置与状态"
-            leftPadding: 10
-            rightPadding: 10
-            contentItem: RowLayout {
-                spacing: 11
-                ZDIcon {
-                    Layout.preferredWidth: 19
-                    Layout.preferredHeight: 19
-                    name: "settings"
-                    ink: root.currentPage === "settings" ? Theme.Palette.accent : Theme.Palette.textIcon
-                }
-                Label {
-                    Layout.fillWidth: true
-                    text: "设置"
-                    color: root.currentPage === "settings" ? Theme.Palette.textPrimary : Theme.Palette.textSecondary
-                    font.family: Theme.Palette.fontFamily
-                    font.pixelSize: Theme.Palette.fontBody
-                    font.weight: root.currentPage === "settings" ? Font.DemiBold : Font.Medium
-                    verticalAlignment: Text.AlignVCenter
-                }
-            }
-            background: Rectangle {
-                radius: Theme.Palette.controlRadius
-                color: root.currentPage === "settings" ? Theme.Palette.surfaceAccentSoft
-                    : (parent.hovered ? Theme.Palette.surfaceHover : "transparent")
-                border.width: parent.activeFocus ? 2 : 0
-                border.color: Theme.Palette.focus
-                Rectangle {
-                    visible: root.currentPage === "settings"
-                    width: 3
-                    radius: 2
-                    color: Theme.Palette.accent
-                    anchors.left: parent.left
-                    anchors.leftMargin: 2
-                    anchors.top: parent.top
-                    anchors.bottom: parent.bottom
-                    anchors.margins: 7
-                }
-            }
             onClicked: root.navigate("settings")
         }
         Label {
             objectName: "sidebarSessionMode"
+            visible: false
             text: root.modeLabel
             color: Theme.Palette.textSecondary
             font.family: Theme.Palette.fontFamily

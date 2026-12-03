@@ -575,6 +575,7 @@ Item {
         objectName: "coordinationPageScroll"
         anchors.fill: parent
         clip: true
+        ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
         contentWidth: availableWidth
         ColumnLayout {
             width: parent.width
@@ -624,9 +625,11 @@ Item {
                 Layout.rightMargin: Theme.Palette.pageMargin
                 title: "任务、建议与情境"
                 subtitle: "事实和规则推断分开显示；所有建议都须回到原业务入口复核。"
-                Flow {
+                ZDTabBar {
+                    id: coordinationSectionTabs
+                    objectName: "coordinationSectionTabs"
                     Layout.fillWidth: true
-                    spacing: 7
+                    currentIndex: ["tasks", "queue", "task-history", "insights", "proactive", "scenarios", "scenario-editor"].indexOf(root.selectedSection)
                     Repeater {
                         model: [
                             {id:"tasks",label:"待处理事项"}, {id:"queue",label:"协调队列"},
@@ -639,8 +642,7 @@ Item {
                             required property var modelData
                             objectName: "coordinationTab_" + modelData.id
                             text: modelData.label
-                            checkable: true
-                            checked: root.selectedSection === modelData.id
+                            Layout.fillWidth: true
                             onClicked: root.selectSection(modelData.id)
                         }
                     }

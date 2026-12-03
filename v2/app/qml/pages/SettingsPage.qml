@@ -261,6 +261,7 @@ Item {
                 }
             }
             Rectangle {
+                visible: false
                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
                 implicitWidth: modeBadge.implicitWidth + 20
                 implicitHeight: modeBadge.implicitHeight + 14
@@ -316,8 +317,8 @@ Item {
 
             Rectangle {
                 objectName: "settingsCategoryPanel"
-                Layout.preferredWidth: Theme.Palette.compactDensity ? 150 : 170
-                Layout.minimumWidth: 138
+                Layout.preferredWidth: Theme.Palette.compactDensity ? 190 : 210
+                Layout.minimumWidth: 176
                 Layout.fillHeight: true
                 radius: 12
                 color: Theme.Palette.surface
@@ -356,7 +357,7 @@ Item {
                             highlighted: root.selectedCategory === modelData.id
                             leftPadding: 9
                             rightPadding: 7
-                            font.pixelSize: Theme.Palette.compactDensity ? 10 : 11
+                            font.pixelSize: Theme.Palette.fontSecondary
                             contentItem: Label {
                                 text: parent.text
                                 color: parent.highlighted ? Theme.Palette.accentText : Theme.Palette.textSecondary
@@ -391,7 +392,8 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
-                ScrollBar.vertical.policy: ScrollBar.AsNeeded
+                padding: Theme.Palette.compactDensity ? 12 : 16
+                ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
                 background: Rectangle {
                     radius: 12
                     color: Theme.Palette.surface
@@ -400,7 +402,6 @@ Item {
 
                 ColumnLayout {
                     width: settingsScroll.availableWidth
-                    anchors.margins: Theme.Palette.compactDensity ? 12 : 16
                     spacing: Theme.Palette.compactDensity ? 8 : 11
 
                     ColumnLayout {
@@ -443,9 +444,12 @@ Item {
                                     Layout.preferredHeight: Theme.Palette.compactDensity ? 28 : 32
                                     background: Rectangle {
                                         radius: 7
-                                        color: parent.checked ? Theme.Palette.surfaceAccent : Theme.Palette.surfaceSoft
-                                        border.color: parent.checked ? Theme.Palette.borderAccent : Theme.Palette.border
-                                        border.width: 1
+                                        color: parent.checked ? Theme.Palette.surfaceAccent
+                                            : (parent.down ? Theme.Palette.surfaceHover
+                                                : (parent.hovered ? Theme.Palette.surfaceHover : Theme.Palette.surfaceSoft))
+                                        border.color: parent.visualFocus ? Theme.Palette.focus
+                                            : (parent.checked ? Theme.Palette.primary : Theme.Palette.border)
+                                        border.width: parent.visualFocus || parent.checked ? 2 : 1
                                     }
                                     contentItem: Label {
                                         text: parent.text
@@ -466,9 +470,12 @@ Item {
                                     Layout.preferredHeight: Theme.Palette.compactDensity ? 28 : 32
                                     background: Rectangle {
                                         radius: 7
-                                        color: parent.checked ? Theme.Palette.surfaceAccent : Theme.Palette.surfaceSoft
-                                        border.color: parent.checked ? Theme.Palette.borderAccent : Theme.Palette.border
-                                        border.width: 1
+                                        color: parent.checked ? Theme.Palette.surfaceAccent
+                                            : (parent.down ? Theme.Palette.surfaceHover
+                                                : (parent.hovered ? Theme.Palette.surfaceHover : Theme.Palette.surfaceSoft))
+                                        border.color: parent.visualFocus ? Theme.Palette.focus
+                                            : (parent.checked ? Theme.Palette.primary : Theme.Palette.border)
+                                        border.width: parent.visualFocus || parent.checked ? 2 : 1
                                     }
                                     contentItem: Label {
                                         text: parent.text
@@ -501,9 +508,12 @@ Item {
                                     Layout.preferredHeight: Theme.Palette.compactDensity ? 28 : 32
                                     background: Rectangle {
                                         radius: 7
-                                        color: parent.checked ? Theme.Palette.surfaceAccent : Theme.Palette.surfaceSoft
-                                        border.color: parent.checked ? Theme.Palette.borderAccent : Theme.Palette.border
-                                        border.width: 1
+                                        color: parent.checked ? Theme.Palette.surfaceAccent
+                                            : (parent.down ? Theme.Palette.surfaceHover
+                                                : (parent.hovered ? Theme.Palette.surfaceHover : Theme.Palette.surfaceSoft))
+                                        border.color: parent.visualFocus ? Theme.Palette.focus
+                                            : (parent.checked ? Theme.Palette.primary : Theme.Palette.border)
+                                        border.width: parent.visualFocus || parent.checked ? 2 : 1
                                     }
                                     contentItem: Label {
                                         text: parent.text
@@ -524,9 +534,12 @@ Item {
                                     Layout.preferredHeight: Theme.Palette.compactDensity ? 28 : 32
                                     background: Rectangle {
                                         radius: 7
-                                        color: parent.checked ? Theme.Palette.surfaceAccent : Theme.Palette.surfaceSoft
-                                        border.color: parent.checked ? Theme.Palette.borderAccent : Theme.Palette.border
-                                        border.width: 1
+                                        color: parent.checked ? Theme.Palette.surfaceAccent
+                                            : (parent.down ? Theme.Palette.surfaceHover
+                                                : (parent.hovered ? Theme.Palette.surfaceHover : Theme.Palette.surfaceSoft))
+                                        border.color: parent.visualFocus ? Theme.Palette.focus
+                                            : (parent.checked ? Theme.Palette.primary : Theme.Palette.border)
+                                        border.width: parent.visualFocus || parent.checked ? 2 : 1
                                     }
                                     contentItem: Label {
                                         text: parent.text
@@ -631,34 +644,39 @@ Item {
                                 + (root.preferenceService ? root.preferenceService.openPaletteShortcut : "Ctrl+K")
                                 + "，关闭 " + (root.preferenceService ? root.preferenceService.closePaletteShortcut : "Escape") + "。"
                         }
-                        SettingsRow {
-                            objectName: "shortcutOpenPaletteRow"
-                            title: "打开快捷命令"
-                            description: "仅在掌灯窗口内打开快捷命令，不注册系统全局热键。"
-                            statusText: "当前值：" + (root.preferenceService ? root.preferenceService.openPaletteShortcut : "Ctrl+K")
-                            controlWidth: 210
-                            ZDTextField {
-                                objectName: "shortcutOpenPaletteDraft"
-                                text: root.shortcutOpenPaletteDraft
-                                maximumLength: 32
-                                selectByMouse: true
-                                onTextChanged: { root.shortcutOpenPaletteDraft = text; root.shortcutDraftDirty = true }
-                                Layout.fillWidth: true
+                        GridLayout {
+                            objectName: "shortcutDraftGrid"
+                            Layout.fillWidth: true
+                            columns: width >= 780 ? 2 : 1
+                            columnSpacing: Theme.Palette.contentSpacing
+                            rowSpacing: Theme.Palette.compactDensity ? 4 : 7
+                            SettingsRow {
+                                objectName: "shortcutOpenPaletteRow"
+                                title: "打开快捷命令"
+                                description: "仅在掌灯窗口内打开快捷命令，不注册系统全局热键。"
+                                controlWidth: 210
+                                ZDTextField {
+                                    objectName: "shortcutOpenPaletteDraft"
+                                    text: root.shortcutOpenPaletteDraft
+                                    maximumLength: 32
+                                    selectByMouse: true
+                                    onTextChanged: { root.shortcutOpenPaletteDraft = text; root.shortcutDraftDirty = true }
+                                    Layout.fillWidth: true
+                                }
                             }
-                        }
-                        SettingsRow {
-                            objectName: "shortcutClosePaletteRow"
-                            title: "关闭快捷命令"
-                            description: "仅在快捷命令面板打开时关闭面板。"
-                            statusText: "当前值：" + (root.preferenceService ? root.preferenceService.closePaletteShortcut : "Escape")
-                            controlWidth: 210
-                            ZDTextField {
-                                objectName: "shortcutClosePaletteDraft"
-                                text: root.shortcutClosePaletteDraft
-                                maximumLength: 32
-                                selectByMouse: true
-                                onTextChanged: { root.shortcutClosePaletteDraft = text; root.shortcutDraftDirty = true }
-                                Layout.fillWidth: true
+                            SettingsRow {
+                                objectName: "shortcutClosePaletteRow"
+                                title: "关闭快捷命令"
+                                description: "仅在快捷命令面板打开时关闭面板。"
+                                controlWidth: 210
+                                ZDTextField {
+                                    objectName: "shortcutClosePaletteDraft"
+                                    text: root.shortcutClosePaletteDraft
+                                    maximumLength: 32
+                                    selectByMouse: true
+                                    onTextChanged: { root.shortcutClosePaletteDraft = text; root.shortcutDraftDirty = true }
+                                    Layout.fillWidth: true
+                                }
                             }
                         }
                         Label {
@@ -1008,14 +1026,7 @@ Item {
         width: Math.min(root.width - 40, 470)
         modal: true
         title: "恢复默认界面设置？"
-        padding: 18
-        background: Rectangle {
-            radius: 12
-            color: Theme.Palette.surface
-            border.color: Theme.Palette.border
-            border.width: 1
-        }
-        contentItem: ColumnLayout {
+                contentItem: ColumnLayout {
             spacing: 12
             Label {
                 objectName: "restoreSettingsScope"
@@ -1036,6 +1047,7 @@ Item {
                 ZDButton {
                     objectName: "confirmRestoreSettings"
                     text: "确认恢复默认"
+                    highlighted: true
                     onClicked: {
                         if (root.preferenceService) {
                             root.preferenceService.restoreDefaults()
