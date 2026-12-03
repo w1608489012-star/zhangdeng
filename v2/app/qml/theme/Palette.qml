@@ -94,14 +94,14 @@ QtObject {
     readonly property int gap4: 16
     readonly property int gap6: 24
     readonly property int gap8: 32
-    readonly property int pageMargin: compactDensity ? 20 : 32
+    readonly property int pageMargin: compactDensity ? 16 : 24
     readonly property int sidebarMargin: compactDensity ? 12 : 16
     readonly property int sidebarGap: compactDensity ? 5 : 8
     readonly property int sidebarItemHeight: compactDensity ? 34 : 40
     readonly property int cardMargin: compactDensity ? 14 : 20
     readonly property int cardSpacing: compactDensity ? 8 : 12
     readonly property int contentSpacing: compactDensity ? 8 : 12
-    readonly property int topBarHeight: compactDensity ? 60 : 72
+    readonly property int topBarHeight: 56
     readonly property int controlHeight: compactDensity ? 32 : 40
     readonly property int navHeight: compactDensity ? 34 : 40
     readonly property int panelRadius: 16

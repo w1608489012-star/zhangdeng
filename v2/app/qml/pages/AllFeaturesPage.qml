@@ -15,7 +15,23 @@ Item {
     signal openCommands()
 
     readonly property var catalogGroups: FeatureCatalog.groups
+    property string filterQuery: ""
+    readonly property var visibleCatalogGroups: root.filteredCatalogGroups()
     property var selectedUnavailableFeature: null
+
+    function filteredCatalogGroups() {
+        const query = String(root.filterQuery || "").trim().toLowerCase()
+        if (!query)
+            return root.catalogGroups
+        return root.catalogGroups.map(function(group) {
+            const items = group.items.filter(function(feature) {
+                return (String(feature.label || "") + " " + String(feature.kind || "") + " "
+                    + String(feature.detail || "") + " " + String(feature.route || ""))
+                    .toLowerCase().indexOf(query) >= 0
+            })
+            return ({ key: group.key, title: group.title, subtitle: group.subtitle, items: items })
+        }).filter(function(group) { return group.items.length > 0 })
+    }
 
     function capabilityEnabled(name) {
         if (name === "")
@@ -133,76 +149,100 @@ Item {
         contentWidth: availableWidth
         ColumnLayout {
             width: allScroll.availableWidth
-            spacing: 14
+            spacing: Theme.Metrics.space4
 
             ColumnLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
-                Layout.topMargin: 20
-                spacing: 6
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
+                Layout.topMargin: Theme.Metrics.space4
+                spacing: Theme.Metrics.space2
                 Label {
                     objectName: "allFeaturesTitle"
                     text: "全部功能"
                     color: Theme.Palette.textPrimary
-                    font.pixelSize: 25
+                    font.pixelSize: Theme.Metrics.pageTitle
                     font.weight: Font.Bold
                 }
                 Label {
-                    text: "按任务查找功能、页面和对象。43 个稳定入口对应正式业务责任；服务未连接、权限受限与空结果分别显示。"
-                    color: Theme.Palette.textMuted
-                    font.pixelSize: 12
+                    text: "搜索功能、页面和已登记对象。未接入状态会按真实服务显示。"
+                    color: Theme.Palette.textBody
+                    font.pixelSize: Theme.Metrics.secondaryText
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
             }
 
-            StatusNotice {
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
+                spacing: Theme.Metrics.space2
+                ZDTextField {
+                    objectName: "allFeaturesSearch"
+                    Layout.fillWidth: true
+                    placeholderText: "搜索功能、页面或对象"
+                    Accessible.name: "搜索全部工具"
+                    text: root.filterQuery
+                    onTextEdited: root.filterQuery = text
+                }
+                ZDButton {
+                    objectName: "clearAllFeaturesSearch"
+                    text: "清除"
+                    visible: root.filterQuery.length > 0
+                    onClicked: root.filterQuery = ""
+                }
+            }
+
+            InlineBanner {
                 objectName: "allFeaturesSessionNotice"
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
-                warning: typeof shell !== "undefined" && shell.sessionMode === "demo"
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
+                tone: typeof shell !== "undefined" && shell.sessionMode === "demo" ? "warning" : "info"
                 text: typeof shell !== "undefined" ? shell.modeNotice
                     : "功能状态由当前接入的隔离会话服务提供。"
             }
 
+            InlineBanner {
+                objectName: "allFeaturesNoMatches"
+                visible: root.filterQuery.trim().length > 0 && root.visibleCatalogGroups.length === 0
+                Layout.fillWidth: true
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
+                tone: "info"
+                text: "没有匹配结果。调整关键词后重试；搜索不会启动任务或打开文件。"
+            }
+
             Repeater {
-                model: root.catalogGroups
+                model: root.visibleCatalogGroups
                 delegate: SectionCard {
                     id: groupCard
                     required property var modelData
                     property var group: modelData
                     objectName: "featureGroup_" + group.key
                     Layout.fillWidth: true
-                    Layout.leftMargin: 24
-                    Layout.rightMargin: 24
+                    Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                    Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                     title: group.title
                     subtitle: group.subtitle
 
                     Repeater {
                         model: group.items
-                        delegate: Rectangle {
+                        delegate: ListRow {
                             id: featureRow
                             required property var modelData
                             property var feature: modelData
                             objectName: "featureRow_" + feature.id
                             Layout.fillWidth: true
-                            implicitHeight: featureContent.implicitHeight + 18
-                            radius: 10
-                            color: feature.route && typeof shell !== "undefined"
-                                && feature.route === shell.currentPage
-                                ? Theme.Palette.surfaceAccentSoft : Theme.Palette.surfaceSoft
-                            border.color: feature.route && typeof shell !== "undefined"
-                                && feature.route === shell.currentPage
-                                ? Theme.Palette.borderAccent : Theme.Palette.borderSubtle
-                            border.width: 1
+                            implicitHeight: featureContent.implicitHeight + (Theme.Palette.compactDensity ? 16 : 20)
+                            selected: Boolean(feature.route && typeof shell !== "undefined"
+                                && feature.route === shell.currentPage)
 
                             RowLayout {
                                 id: featureContent
-                                anchors.fill: parent
-                                anchors.margins: 10
-                                spacing: 10
+                                Layout.fillWidth: true
+                                spacing: Theme.Metrics.space3
                                 ColumnLayout {
                                     Layout.fillWidth: true
                                     spacing: 3
@@ -220,21 +260,31 @@ Item {
                                         Label {
                                             text: feature.kind
                                             color: Theme.Palette.textSubtle
-                                            font.pixelSize: 10
+                                            font.pixelSize: Theme.Metrics.metadataText
                                         }
                                     }
-                                    Label {
-                                        objectName: "featureStatus_" + feature.id
-                                        text: root.statusFor(feature)
-                                        color: feature.route && root.capabilityEnabled(feature.capability)
-                                            ? Theme.Palette.infoText : Theme.Palette.warningStatus
-                                        font.pixelSize: 10
-                                        font.weight: Font.DemiBold
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        spacing: Theme.Metrics.space1
+                                        StatusDot {
+                                            state: feature.route && root.capabilityEnabled(feature.capability)
+                                                ? "available" : "warning"
+                                        }
+                                        Label {
+                                            objectName: "featureStatus_" + feature.id
+                                            text: root.statusFor(feature)
+                                            color: feature.route && root.capabilityEnabled(feature.capability)
+                                                ? Theme.Palette.infoText : Theme.Palette.warningStatus
+                                            font.pixelSize: Theme.Metrics.metadataText
+                                            font.weight: Font.DemiBold
+                                            wrapMode: Text.Wrap
+                                            Layout.fillWidth: true
+                                        }
                                     }
                                     Label {
                                         text: root.detailFor(feature)
                                         color: Theme.Palette.textMuted
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.Metrics.secondaryText
                                         wrapMode: Text.Wrap
                                         Layout.fillWidth: true
                                     }
@@ -248,7 +298,7 @@ Item {
                                     visible: feature.route.length > 0
                                     text: feature.route === "commands" ? "打开 Ctrl+K"
                                         : feature.route === "" ? "" : "打开页面"
-                                    Layout.preferredWidth: 88
+                                    Layout.preferredWidth: feature.route === "commands" ? 124 : 88
                                     onClicked: {
                                         if (feature.id === "personal-skills")
                                             root.openSkills()

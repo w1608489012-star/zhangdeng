@@ -20,3 +20,11 @@ ZDEmptyState 1.0 ZDEmptyState.qml
 ZDCard 1.0 ZDCard.qml
 ZDScrollBar 1.0 ZDScrollBar.qml
 ZDDialog 1.0 ZDDialog.qml
+ActionBar 1.0 ActionBar.qml
+InlineBanner 1.0 InlineBanner.qml
+ListRow 1.0 ListRow.qml
+MasterDetailLayout 1.0 MasterDetailLayout.qml
+StatusDot 1.0 StatusDot.qml
+ZDDialogFooter 1.0 ZDDialogFooter.qml
+ZDTabBar 1.0 ZDTabBar.qml
+ZDTextArea 1.0 ZDTextArea.qml

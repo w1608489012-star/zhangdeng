@@ -5,16 +5,16 @@ import "../theme" as Theme
 
 Dialog {
     id: control
-    padding: 20
-    topPadding: 0
-    bottomPadding: 18
-    leftPadding: 20
-    rightPadding: 20
+    padding: 0
+    topPadding: 16
+    bottomPadding: 8
+    leftPadding: Theme.Metrics.dialogInset
+    rightPadding: Theme.Metrics.dialogInset
     modal: true
 
     header: Item {
         visible: control.title.length > 0
-        implicitHeight: visible ? 58 : 0
+        implicitHeight: visible ? 56 : 0
         Rectangle {
             anchors.fill: parent
             color: "transparent"
@@ -28,12 +28,12 @@ Dialog {
         }
         Label {
             anchors.fill: parent
-            anchors.leftMargin: 20
-            anchors.rightMargin: 20
+            anchors.leftMargin: Theme.Metrics.dialogInset
+            anchors.rightMargin: Theme.Metrics.dialogInset
             text: control.title
             color: Theme.Palette.textPrimary
             font.family: Theme.Palette.fontFamily
-            font.pixelSize: Theme.Palette.fontSection
+            font.pixelSize: Theme.Metrics.sectionTitle
             font.weight: Font.DemiBold
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
@@ -42,7 +42,7 @@ Dialog {
 
     background: Rectangle {
         color: Theme.Palette.surface
-        radius: Theme.Palette.dialogRadius
+        radius: Theme.Metrics.dialogRadius
         border.color: Theme.Palette.border
         border.width: 1
     }

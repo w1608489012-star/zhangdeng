@@ -22,7 +22,7 @@ Item {
         canLoadOfflineExample: false, canResumeApprovedRun: false,
         canEditSelected: false, canEditDraft: false, hasEditConflict: false,
         draftDescription: "", draftName: "", draftSteps: [], items: [], workspaces: [],
-        executionPreview: ({}), preview: ({}), selectedDetail: null, selectedRun: null,
+        executionPreview: null, preview: null, selectedDetail: null, selectedRun: null,
         selectedRunEvents: [], runHistory: [], selectedWorkflowId: "", selectedVersion: 0,
         selectRun: function() { return false }, selectWorkflow: function() { return false },
         addStep: function() { return false }, addWorkspaceFlow: function() { return false },
@@ -255,19 +255,13 @@ Item {
                 Layout.rightMargin: Theme.Palette.pageMargin
                 title: "配置与版本"
                 subtitle: "工作流配置与个人技能卡不同；本页仅保存经 V1 校验的只读步骤定义。"
-                Flow {
+                ZDTabBar {
+                    objectName: "workflowSectionTabs"
                     Layout.fillWidth: true
-                    spacing: 7
-                    Repeater {
-                        model: [{id:"workflows",label:"配置列表"},{id:"editor",label:"编辑配置"},{id:"preview",label:"保存预览"}]
-                        delegate: ZDButton {
-                            required property var modelData
-                            objectName: "workflowTab_" + modelData.id
-                            text: modelData.label
-                            highlighted: root.selectedSection === modelData.id
-                            onClicked: root.selectSection(modelData.id)
-                        }
-                    }
+                    model: [{id:"workflows",label:"配置列表"},{id:"editor",label:"编辑配置"},{id:"preview",label:"保存预览"}]
+                    currentId: root.selectedSection
+                    objectPrefix: "workflowTab_"
+                    onSelected: function(id) { root.selectSection(id) }
                 }
                 StatusNotice {
                     id: workflowCenterStatusNotice
@@ -738,10 +732,11 @@ Item {
                                     enabled: root.workflowBridge.canEditDraft
                                     onTextEdited: root.workflowBridge.setDraftStepField(index, "title", text)
                                 }
-                                TextArea {
+                                ZDTextArea {
                                     objectName: "workflowLocalActivityContent_" + index
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 64
+                                    minimumTextHeight: 64
                                     visible: modelData.type === "notification" || modelData.type === "record_event"
                                     placeholderText: modelData.type === "notification" ? "本地提醒内容（最多 1000 字）" : "事件记录内容（最多 1000 字）"
                                     text: modelData.type === "notification" ? (modelData.message || "") : (modelData.note || "")
@@ -878,7 +873,7 @@ Item {
                      : "没有操作可确认。"
             }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton { objectName: "cancelWorkflowExecution"; text: "取消"; onClicked: root.cancelExecution() }
             Item { Layout.fillWidth: true }
             ZDButton {
@@ -938,7 +933,7 @@ Item {
             }
             StatusNotice { Layout.fillWidth: true; warning: true; text: root.workflowBridge.preview ? root.workflowBridge.preview.state : "" }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton { objectName: "cancelWorkflowPreview"; text: "取消"; onClicked: root.cancelPreview() }
             Item { Layout.fillWidth: true }
             ZDButton { objectName: "confirmWorkflowSave"; text: "明确确认并保存"; enabled: Boolean(root.intentToken); onClicked: root.confirmSave() }
@@ -959,7 +954,7 @@ Item {
             Label { Layout.fillWidth: true; text: root.workflowBridge.preview ? "将软删除“" + root.workflowBridge.preview.name + "”，保留 V1 版本和配置历史。" : "当前没有可删除的预览。"; color: Theme.Palette.textPrimary; wrapMode: Text.Wrap }
             StatusNotice { Layout.fillWidth: true; warning: true; text: "此操作不删除运行记录，也不执行工作流。确认前没有写入。" }
         }
-        footer: RowLayout {
+        footer: ZDDialogFooter {
             ZDButton { objectName: "cancelWorkflowDelete"; text: "返回"; onClicked: root.cancelDelete() }
             Item { Layout.fillWidth: true }
             ZDButton { objectName: "confirmWorkflowDelete"; text: "确认软删除"; enabled: Boolean(root.intentToken); onClicked: root.confirmDelete() }

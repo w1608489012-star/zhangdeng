@@ -39,6 +39,7 @@ ApplicationWindow {
         !window.closingAfterGuards && window.shellAvailable ? shell.modeLabel : ""
     readonly property string shellUiSidebarModeNotice:
         !window.closingAfterGuards && window.shellAvailable ? shell.sidebarModeNotice : ""
+    readonly property string shellUiSessionDetails: window.sessionScopeSummary()
     readonly property var commandNavSource:
         (typeof commandNav !== "undefined" && commandNav !== null) ? commandNav : null
     readonly property var commandNavigationBridge: window.commandNavSource !== null
@@ -115,6 +116,21 @@ ApplicationWindow {
     property string pendingCoordinationRoute: ""
     property bool pendingCoordinationClose: false
     property var pendingCoordinationTarget: null
+
+    function sessionScopeSummary() {
+        if (window.closingAfterGuards || !window.shellAvailable)
+            return "当前会话已关闭或尚未连接。没有读取数据，也不会恢复未决执行。"
+        const store = typeof workspaceCore !== "undefined" && workspaceCore !== null
+            ? workspaceCore : null
+        const dataPath = store && store.dataDirectoryPath
+            ? String(store.dataDirectoryPath) : "当前会话未公开数据目录路径。"
+        return shell.modeLabel + "\n\n" + shell.sidebarModeNotice
+            + "\n\n主业务数据：" + dataPath
+            + "\n私人资料库保持独立的数据边界。"
+            + "\n导航只定位页面或对象；任务、工作流和外部操作需要各自授权与确认。"
+            + "\n未知结果只允许核验，不会自动重试。"
+            + "\n剪贴板不会在后台持续读取。"
+    }
 
     Component.onCompleted: {
         if (typeof preferences !== "undefined" && preferences) {
@@ -1573,7 +1589,9 @@ ApplicationWindow {
         spacing: 0
         Sidebar {
             objectName: "appSidebar"
-            Layout.preferredWidth: window.width < 1050 ? 190 : 224
+            compact: window.width < 1000
+            Layout.preferredWidth: window.width < 1000 ? Theme.Metrics.sidebarRailWidth
+                : window.width < 1600 ? Theme.Metrics.sidebarRegularWidth : Theme.Metrics.sidebarWideWidth
             Layout.fillHeight: true
             currentPage: window.shellUiCurrentPage
             modeLabel: window.shellUiModeLabel
@@ -1588,6 +1606,7 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 currentPage: window.shellUiCurrentPage
                 sessionLabel: window.shellUiModeLabel
+                sessionDetails: window.shellUiSessionDetails
                 onOpenSearch: window.openCommandPalette()
             }
             StatusNotice {
@@ -1737,8 +1756,12 @@ ApplicationWindow {
         objectName: "commandPalette"
         parent: Overlay.overlay
         anchors.centerIn: Overlay.overlay
-        width: Math.min(window.width - 48, 760)
-        height: Math.min(window.height - 76, 570)
+        width: Math.min(window.width - 32, 640)
+        height: Math.min(window.height - 48,
+                         commandNavigationBridge.enabled && commandNavigationBridge.resultCount > 0
+                            ? 480
+                            : (commandNavigationBridge.enabled && commandNavigationBridge.query.trim().length > 0
+                               ? 240 : 192))
         modal: true
         focus: true
         dim: true
@@ -1760,19 +1783,24 @@ ApplicationWindow {
 
         contentItem: ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 20
-            spacing: 12
+            anchors.margins: Theme.Metrics.dialogInset
+            spacing: Theme.Metrics.space3
 
             RowLayout {
                 Layout.fillWidth: true
                 Label {
-                    text: "本地命令与工作空间"
+                    text: "搜索"
                     color: Theme.Palette.textPrimary
-                    font.pixelSize: 19
+                    font.pixelSize: 18
                     font.weight: Font.DemiBold
                     Layout.fillWidth: true
                 }
-                Label { text: "Ctrl + K"; color: Theme.Palette.textSubtle; font.pixelSize: 10 }
+                Label {
+                    text: typeof preferences !== "undefined" && preferences
+                        ? preferences.openPaletteShortcut : "Ctrl+K"
+                    color: Theme.Palette.textSubtle
+                    font.pixelSize: Theme.Metrics.metadataText
+                }
                 ZDButton {
                     objectName: "closeCommandPalette"
                     text: "关闭"
@@ -1809,6 +1837,7 @@ ApplicationWindow {
 
             Label {
                 objectName: "commandResultSummary"
+                visible: commandNavigationBridge.enabled
                 text: commandNavigationBridge.status
                 color: Theme.Palette.textMuted
                 font.pixelSize: 11
@@ -1817,7 +1846,7 @@ ApplicationWindow {
             }
             Label {
                 objectName: "commandCatalogNotice"
-                visible: commandNavigationBridge.catalogNotice.length > 0
+                visible: commandNavigationBridge.enabled && commandNavigationBridge.catalogNotice.length > 0
                 text: commandNavigationBridge.catalogNotice
                 color: Theme.Palette.warningMuted
                 font.pixelSize: 10
@@ -1828,7 +1857,7 @@ ApplicationWindow {
             Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                visible: commandNavigationBridge.resultCount === 0
+                visible: commandNavigationBridge.enabled && commandNavigationBridge.resultCount === 0
                 Label {
                     anchors.centerIn: parent
                     width: Math.min(parent.width - 24, 520)
@@ -1933,7 +1962,7 @@ ApplicationWindow {
                 objectName: "commandPaletteModeNotice"
                 text: commandNavigationBridge.enabled
                     ? "方向键选择 · Enter 确认 · Esc 关闭。搜索只定位页面或对象；启动、写入和运行仍须各自授权。"
-                    : "当前演示模式未连接本地命令目录；没有读取或执行任何真实内容。"
+                    : commandNavigationBridge.status
                 color: Theme.Palette.textSubtle
                 font.pixelSize: 10
                 wrapMode: Text.Wrap

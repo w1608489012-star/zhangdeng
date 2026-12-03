@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import "../theme" as Theme
 
 Button {
@@ -12,8 +13,8 @@ Button {
     // Design-sample-only overrides let offscreen checks render states that need a native pointer.
     property bool visualHoverPreview: false
     property bool visualPressedPreview: false
-    implicitHeight: Theme.Palette.controlHeight
-    implicitWidth: Math.max(88, contentItem.implicitWidth + leftPadding + rightPadding)
+    implicitHeight: Theme.Metrics.buttonHeight(Theme.Palette.compactDensity)
+    implicitWidth: Math.max(72, buttonTextMetrics.width + (iconText.length ? 30 : 0) + leftPadding + rightPadding)
     hoverEnabled: true
     leftPadding: 15
     rightPadding: 15
@@ -22,6 +23,13 @@ Button {
     spacing: 8
 
     Accessible.name: accessibleLabel.length ? accessibleLabel : text
+    TextMetrics {
+        id: buttonTextMetrics
+        font.family: Theme.Palette.fontFamily
+        font.pixelSize: Theme.Metrics.bodyText
+        font.weight: Font.DemiBold
+        text: control.text
+    }
     Keys.priority: Keys.BeforeItem
     Keys.onPressed: function(event) {
         if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && control.enabled) {
@@ -45,26 +53,38 @@ Button {
         opacity: control.enabled ? 1 : 0.56
     }
 
-    contentItem: Row {
+    contentItem: RowLayout {
         spacing: control.spacing
-        anchors.centerIn: parent
+        anchors.fill: parent
+        anchors.leftMargin: control.leftPadding
+        anchors.rightMargin: control.rightPadding
+        anchors.topMargin: control.topPadding
+        anchors.bottomMargin: control.bottomPadding
+        clip: true
         Text {
             objectName: "zdButtonIcon"
             visible: control.iconText.length > 0
             text: control.iconText
+            Layout.preferredWidth: visible ? 18 : 0
+            Layout.preferredHeight: 18
             color: !control.enabled ? Theme.Palette.mutedInk : (control.resolvedTone === "primary" ? Theme.Palette.primaryText : (control.resolvedTone === "danger" ? Theme.Palette.dangerText : Theme.Palette.ink))
-            font.pixelSize: 18
+            font.pixelSize: 16
             font.weight: Font.DemiBold
-            anchors.verticalCenter: parent.verticalCenter
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
         }
         Text {
             objectName: "zdButtonLabel"
             text: control.text
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
             color: !control.enabled ? Theme.Palette.mutedInk : (control.resolvedTone === "primary" ? Theme.Palette.primaryText : (control.resolvedTone === "danger" ? Theme.Palette.dangerText : Theme.Palette.ink))
             font.family: Theme.Palette.fontFamily
-            font.pixelSize: Theme.Palette.fontBody
+            font.pixelSize: Theme.Metrics.bodyText
             font.weight: Font.DemiBold
-            anchors.verticalCenter: parent.verticalCenter
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
         }
     }
 }

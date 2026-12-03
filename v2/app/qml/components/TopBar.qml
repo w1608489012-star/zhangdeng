@@ -1,12 +1,14 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Window
 import "../theme" as Theme
 
 Rectangle {
     id: root
     property string currentPage: "home"
     property string sessionLabel: "本地会话"
+    property string sessionDetails: "当前会话范围尚未连接。"
     signal openSearch()
 
     function pageTitle(route) {
@@ -39,12 +41,13 @@ Rectangle {
 
         Label {
             objectName: "currentPageTitle"
+            Accessible.role: Accessible.Heading
             Layout.minimumWidth: 142
             Layout.preferredWidth: 190
             text: root.pageTitle(root.currentPage)
             color: Theme.Palette.textPrimary
             font.family: Theme.Palette.fontFamily
-            font.pixelSize: Theme.Palette.fontPage
+            font.pixelSize: 19
             font.weight: Font.DemiBold
             elide: Text.ElideRight
             verticalAlignment: Text.AlignVCenter
@@ -88,20 +91,41 @@ Rectangle {
         }
 
         Item { Layout.fillWidth: true }
-        Rectangle {
-            radius: 11
-            color: Theme.Palette.surfaceAccentSoft
-            implicitWidth: sessionLabel.implicitWidth + 20
-            implicitHeight: 30
-            Label {
-                id: sessionLabel
-                anchors.centerIn: parent
-                text: root.sessionLabel
-                color: Theme.Palette.accentText
-                font.family: Theme.Palette.fontFamily
-                font.pixelSize: Theme.Palette.fontMetadata
-                font.weight: Font.DemiBold
+        ZDButton {
+            id: sessionStatusChip
+            objectName: "sessionStatusChip"
+            text: root.sessionLabel
+            accessibleLabel: "查看当前会话、数据与安全范围"
+            tone: "quiet"
+            Layout.preferredHeight: 32
+            highlighted: true
+            background: Rectangle {
+                radius: 11
+                color: sessionStatusChip.hovered ? Theme.Palette.surfaceAccent : Theme.Palette.surfaceAccentSoft
+                border.width: sessionStatusChip.activeFocus ? 2 : 1
+                border.color: sessionStatusChip.activeFocus ? Theme.Palette.focus : Theme.Palette.borderAccent
             }
+            onClicked: sessionDetailsDialog.open()
+        }
+    }
+    ZDDialog {
+        id: sessionDetailsDialog
+        objectName: "sessionDetailsDialog"
+        title: "本次会话范围"
+        modal: true
+        focus: true
+        width: Math.min(520, Window.window ? Window.window.width - 32 : 520)
+        anchors.centerIn: Overlay.overlay
+        contentItem: Label {
+            objectName: "sessionDetailsText"
+            text: root.sessionDetails
+            color: Theme.Palette.textBody
+            font.family: Theme.Palette.fontFamily
+            font.pixelSize: Theme.Metrics.bodyText
+            wrapMode: Text.Wrap
+        }
+        footer: ZDDialogFooter {
+            ZDButton { objectName: "closeSessionDetails"; text: "关闭"; onClicked: sessionDetailsDialog.close() }
         }
     }
     Rectangle {

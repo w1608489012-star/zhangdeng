@@ -145,9 +145,9 @@ Item {
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 28
-                Layout.rightMargin: 28
-                Layout.topMargin: 22
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
+                Layout.topMargin: Theme.Metrics.space4
                 spacing: 10
                 Label {
                     Layout.fillWidth: true
@@ -177,16 +177,16 @@ Item {
             StatusNotice {
                 objectName: "homeSessionNotice"
                 Layout.fillWidth: true
-                Layout.leftMargin: 28
-                Layout.rightMargin: 28
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 text: shell.modeNotice
             }
 
             SectionCard {
                 objectName: "homeWorkspaceCard"
                 Layout.fillWidth: true
-                Layout.leftMargin: 28
-                Layout.rightMargin: 28
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 title: "继续工作"
                 subtitle: shell.sessionMode === "demo"
                     ? "以下为空间示例，不代表真实用户数据。"
@@ -214,8 +214,8 @@ Item {
             SectionCard {
                 objectName: "homeFourDimensionalPocket"
                 Layout.fillWidth: true
-                Layout.leftMargin: 28
-                Layout.rightMargin: 28
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 title: "四次元口袋"
                 subtitle: "快速进入常用工作领域；导航不会代替授权或启动确认。"
                 Item {
@@ -225,7 +225,7 @@ Item {
                         id: homePocketGrid
                         objectName: "homePocketGrid"
                         anchors.horizontalCenter: parent.horizontalCenter
-                        width: 454
+                        width: 484
                         columns: 3
                         columnSpacing: 8
                         rowSpacing: 8
@@ -273,7 +273,7 @@ Item {
                             objectName: "homePocketCenter"
                             Accessible.ignored: true
                             Layout.row: 1; Layout.column: 1
-                            Layout.preferredWidth: 96; Layout.preferredHeight: 96
+                            Layout.preferredWidth: 160; Layout.preferredHeight: 160
                             Layout.alignment: Qt.AlignCenter
                             clip: false
 
@@ -317,14 +317,14 @@ Item {
                                     ctx.reset()
                                     ctx.lineCap = "round"
                                     ctx.lineJoin = "round"
+                                    ctx.scale(width / 96, height / 96)
 
                                     ctx.save()
                                     ctx.globalAlpha = 0.30
                                     ctx.strokeStyle = Theme.Palette.primary
                                     ctx.lineWidth = 1.2
                                     ctx.beginPath()
-                                    ctx.ellipse(width / 2, height / 2, width * 0.45,
-                                                height * 0.41, -0.12, 0, Math.PI * 2)
+                                    ctx.ellipse(48, 48, 43, 39, -0.12, 0, Math.PI * 2)
                                     ctx.stroke()
                                     ctx.restore()
 
@@ -435,8 +435,8 @@ Item {
 
             GridLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 28
-                Layout.rightMargin: 28
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 columns: width >= 820 ? 2 : 1
                 columnSpacing: Theme.Palette.contentSpacing
                 rowSpacing: Theme.Palette.contentSpacing
@@ -506,8 +506,8 @@ Item {
             SectionCard {
                 objectName: "homeFavoritesCard"
                 Layout.fillWidth: true
-                Layout.leftMargin: 28
-                Layout.rightMargin: 28
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 title: "常用入口"
                 subtitle: typeof favoritesStore !== "undefined" && favoritesStore
                     ? favoritesStore.diskStatus + " 收藏仅用于定位，不会改变权限。"
@@ -551,8 +551,8 @@ Item {
 
             SectionCard {
                 Layout.fillWidth: true
-                Layout.leftMargin: 28
-                Layout.rightMargin: 28
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 Layout.bottomMargin: 24
                 title: "近期任务摘要"
                 subtitle: shell.sessionMode === "demo" ? "演示文字，不是实际任务记录。"
@@ -572,8 +572,8 @@ Item {
             SectionCard {
                 objectName: "homeCoordinationSummaryCard"
                 Layout.fillWidth: true
-                Layout.leftMargin: 28
-                Layout.rightMargin: 28
+                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 Layout.bottomMargin: 24
                 title: "本地关注与建议"
                 subtitle: "只汇总已读取的本地事实；需用户主动刷新，不会自动执行建议。"

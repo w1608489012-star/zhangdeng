@@ -10,6 +10,7 @@ Item {
     objectName: "workspaceCorePage"
     property string historyWorkspaceId: ""
     property string executionConfirmToken: ""
+    property string workspaceDetailTab: "overview"
     property bool pendingWorkspaceEnabled: true
     property var executionLab: (typeof workspaceExecution !== "undefined" && workspaceExecution !== null)
         ? workspaceExecution
@@ -224,16 +225,16 @@ Item {
                     : "本次会话使用临时测试数据。保存只影响当前空间；正常退出后清理，崩溃时不保证清理。目标保持只读，不会启动程序或打开个人文件。"
             }
 
-            GridLayout {
+            MasterDetailLayout {
                 id: coreGrid
                 objectName: "workspaceCoreGrid"
                 Layout.fillWidth: true
                 Layout.leftMargin: Theme.Palette.pageMargin
                 Layout.rightMargin: Theme.Palette.pageMargin
                 Layout.bottomMargin: Theme.Palette.pageMargin
-                columns: width >= 980 ? 2 : 1
-                columnSpacing: Theme.Palette.contentSpacing
-                rowSpacing: Theme.Palette.contentSpacing
+                breakpoint: 760
+                masterWidth: 300
+                detailMinimumWidth: 420
 
                 SectionCard {
                     objectName: "coreWorkspaceListCard"
@@ -245,11 +246,16 @@ Item {
                     subtitle: workspaceCore.workspaces.length + " 个空间；按编号区分同名空间。"
 
                     Flow {
+                        id: workspaceManagementActions
                         objectName: "workspaceManagementActions"
                         Layout.fillWidth: true
                         spacing: 6
+                        readonly property bool useTwoColumns: width < 320
+                        readonly property real itemWidth: useTwoColumns
+                            ? (width - spacing) / 2 : (width - spacing * 3) / 4
                         ZDButton {
                             objectName: "createWorkspace"
+                            width: workspaceManagementActions.itemWidth
                             text: "新建"
                             enabled: workspaceCore.canManageWorkspaces
                             onClicked: {
@@ -259,6 +265,7 @@ Item {
                         }
                         ZDButton {
                             objectName: "copyWorkspace"
+                            width: workspaceManagementActions.itemWidth
                             text: "复制"
                             enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
                             onClicked: {
@@ -270,6 +277,7 @@ Item {
                         }
                         ZDButton {
                             objectName: "toggleWorkspaceEnabled"
+                            width: workspaceManagementActions.itemWidth
                             text: workspaceCore.selectedEnabled ? "停用" : "启用"
                             enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
                             onClicked: {
@@ -279,6 +287,7 @@ Item {
                         }
                         ZDButton {
                             objectName: "deleteWorkspace"
+                            width: workspaceManagementActions.itemWidth
                             text: "删除"
                             enabled: workspaceCore.canManageWorkspaces && workspaceCore.selectedId.length > 0
                             onClicked: deleteWorkspaceDialog.open()
@@ -370,8 +379,22 @@ Item {
                         ? (coreGrid.width - coreGrid.columnSpacing) * 0.64 : coreGrid.width
                     spacing: Theme.Palette.contentSpacing
 
+                    ZDTabBar {
+                        objectName: "workspaceDetailTabs"
+                        Layout.fillWidth: true
+                        model: [
+                            {id:"overview", label:"基本信息"},
+                            {id:"associations", label:"关联与快捷入口"},
+                            {id:"activity", label:"计划与历史"}
+                        ]
+                        currentId: root.workspaceDetailTab
+                        objectPrefix: "workspaceDetailTab_"
+                        onSelected: function(id) { root.workspaceDetailTab = id }
+                    }
+
                     SectionCard {
                         objectName: "coreWorkspaceEditorCard"
+                        visible: root.workspaceDetailTab === "overview"
                         Layout.fillWidth: true
                         title: "编辑当前空间"
                         subtitle: workspaceCore.selectedId.length > 0
@@ -570,10 +593,9 @@ Item {
                             onClicked: workspaceCore.addExecutionFixtureToDraft()
                         }
 
-                        Flow {
+                        ActionBar {
                             objectName: "workspaceEditActionFlow"
                             Layout.fillWidth: true
-                            spacing: 8
                             ZDButton {
                                 objectName: "saveCoreWorkspace"
                                 text: "保存修改"
@@ -604,6 +626,7 @@ Item {
 
                     SectionCard {
                         objectName: "workspaceAssociationsCard"
+                        visible: root.workspaceDetailTab === "associations"
                         Layout.fillWidth: true
                         title: "关联收藏、剪贴板预设与快捷入口"
                         subtitle: workspaceCore.selectedId.length > 0
@@ -755,7 +778,7 @@ Item {
 
                     SectionCard {
                         objectName: "workspaceRuntimeWindowCard"
-                        visible: root.windowLab.liveMode
+                        visible: root.workspaceDetailTab === "activity" && root.windowLab.liveMode
                         Layout.fillWidth: true
                         title: "应用运行与窗口状态"
                         subtitle: "状态只在你点击刷新时读取；不会自动启动、关闭或切换应用。"
@@ -794,6 +817,7 @@ Item {
 
                     SectionCard {
                         objectName: "workspacePlanCard"
+                        visible: root.workspaceDetailTab === "activity"
                         Layout.fillWidth: true
                         title: "启动前预检"
                         subtitle: planPreview.hasPreview
@@ -933,7 +957,8 @@ Item {
 
                     SectionCard {
                         objectName: "userSelectedApplicationCard"
-                        visible: root.userApplicationBridge.enabled && workspaceCore.userApplicationLabEnabled
+                        visible: root.workspaceDetailTab === "overview"
+                            && root.userApplicationBridge.enabled && workspaceCore.userApplicationLabEnabled
                         Layout.fillWidth: true
                         title: "登记本机应用"
                         subtitle: "逐个选择并登记 .exe；支持多个目标，但不扫描、不接受命令参数。"
@@ -1059,7 +1084,7 @@ Item {
 
                     SectionCard {
                         objectName: "workspaceExecutionCard"
-                        visible: root.executionLab.enabled
+                        visible: root.workspaceDetailTab === "activity" && root.executionLab.enabled
                         Layout.fillWidth: true
                         title: workspaceCore.userApplicationLabEnabled
                             ? "多应用工作空间启动" : "固定测试目标启动"
@@ -1184,6 +1209,7 @@ Item {
 
                     SectionCard {
                         objectName: "workspaceHistoryCard"
+                        visible: root.workspaceDetailTab === "activity"
                         Layout.fillWidth: true
                         title: "最近任务记录"
                         subtitle: "只显示当前空间；选择一条记录查看状态和核验详情。"
@@ -1218,6 +1244,8 @@ Item {
 
                         Label {
                             objectName: "workspaceHistoryStatus"
+                            visible: workspaceHistory.enabled
+                                || workspaceHistory.status !== "当前模式尚未接入任务历史；没有读取记录。"
                             Layout.fillWidth: true
                             text: workspaceHistory.status
                             color: workspaceHistory.status.indexOf("需核查") >= 0

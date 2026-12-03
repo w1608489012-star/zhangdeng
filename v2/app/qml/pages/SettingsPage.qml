@@ -91,6 +91,13 @@ Item {
         return false
     }
 
+    function categoryLabel(categoryId) {
+        for (var index = 0; index < categories.length; index++)
+            if (categories[index].id === categoryId)
+                return categories[index].label
+        return "设置"
+    }
+
     function loadCurrentShortcuts() {
         if (!preferenceService)
             return
@@ -246,7 +253,9 @@ Item {
                 Layout.fillWidth: true
                 spacing: 2
                 Label {
-                    text: "设置中心"
+                    objectName: "settingsCurrentCategoryTitle"
+                    Accessible.role: Accessible.Heading
+                    text: root.categoryLabel(root.selectedCategory)
                     color: Theme.Palette.textPrimary
                     font.pixelSize: 23
                     font.weight: Font.DemiBold
@@ -309,15 +318,19 @@ Item {
             }
         }
 
-        RowLayout {
+        MasterDetailLayout {
+            id: settingsLayout
+            objectName: "settingsMasterDetailLayout"
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: Theme.Palette.compactDensity ? 10 : 14
+            breakpoint: 760
+            masterWidth: 220
+            detailMinimumWidth: 380
 
             Rectangle {
                 objectName: "settingsCategoryPanel"
-                Layout.preferredWidth: Theme.Palette.compactDensity ? 150 : 170
-                Layout.minimumWidth: 138
+                Layout.preferredWidth: settingsLayout.sideBySide ? 220 : root.width
+                Layout.minimumWidth: 0
                 Layout.fillHeight: true
                 radius: 12
                 color: Theme.Palette.surface
@@ -351,12 +364,12 @@ Item {
                                 : ("settings" + modelData.id.charAt(0).toUpperCase()
                                     + modelData.id.slice(1) + "Category")
                             Layout.fillWidth: true
-                            Layout.preferredHeight: Theme.Palette.compactDensity ? 34 : 38
+                    Layout.preferredHeight: Theme.Palette.compactDensity ? 36 : 40
                             text: modelData.label
                             highlighted: root.selectedCategory === modelData.id
                             leftPadding: 9
                             rightPadding: 7
-                            font.pixelSize: Theme.Palette.compactDensity ? 10 : 11
+                            font.pixelSize: Theme.Metrics.secondaryText
                             contentItem: Label {
                                 text: parent.text
                                 color: parent.highlighted ? Theme.Palette.accentText : Theme.Palette.textSecondary

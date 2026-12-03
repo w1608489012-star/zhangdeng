@@ -8,6 +8,7 @@ Rectangle {
     property string currentPage: "home"
     property string modeLabel: "本地产品会话"
     property string modeNotice: "本机数据与操作状态按当前服务核验。"
+    property bool compact: false
     signal navigate(string route)
 
     function sectionForPage(page) {
@@ -48,9 +49,14 @@ Rectangle {
             Layout.fillWidth: true
             Layout.leftMargin: 4
             Layout.bottomMargin: 14
+            Layout.alignment: root.compact ? Qt.AlignHCenter : Qt.AlignLeft
             spacing: 10
-            ZDLampMark { Layout.preferredWidth: 30; Layout.preferredHeight: 30 }
+            ZDLampMark {
+                Layout.preferredWidth: 30
+                Layout.preferredHeight: 30
+            }
             ColumnLayout {
+                visible: !root.compact
                 spacing: 1
                 Label {
                     text: "掌灯"
@@ -89,11 +95,13 @@ Rectangle {
                     ZDIcon {
                         Layout.preferredWidth: 19
                         Layout.preferredHeight: 19
+                        Layout.fillWidth: root.compact
                         name: navButton.iconName
                         ink: root.sectionForPage(root.currentPage) === navButton.section
                             ? Theme.Palette.accent : Theme.Palette.textIcon
                     }
                     Label {
+                        visible: !root.compact
                         Layout.fillWidth: true
                         text: navButton.text
                         color: root.sectionForPage(root.currentPage) === navButton.section
@@ -140,8 +148,15 @@ Rectangle {
             accessibleLabel: "设置与状态"
             contentItem: RowLayout {
                 spacing: 11
-                ZDIcon { Layout.preferredWidth: 19; Layout.preferredHeight: 19; name: "settings"; ink: Theme.Palette.textIcon }
+                ZDIcon {
+                    Layout.preferredWidth: 19
+                    Layout.preferredHeight: 19
+                    Layout.fillWidth: root.compact
+                    name: "settings"
+                    ink: Theme.Palette.textIcon
+                }
                 Label {
+                    visible: !root.compact
                     Layout.fillWidth: true
                     text: "设置"
                     color: root.currentPage === "settings" ? Theme.Palette.textPrimary : Theme.Palette.textSecondary
@@ -162,6 +177,7 @@ Rectangle {
         }
         Label {
             objectName: "sidebarSessionMode"
+            visible: !root.compact
             text: root.modeLabel
             color: Theme.Palette.textSecondary
             font.family: Theme.Palette.fontFamily
@@ -173,6 +189,7 @@ Rectangle {
         }
         Label {
             objectName: "sidebarSessionNotice"
+            visible: !root.compact
             text: root.modeNotice
             color: Theme.Palette.textMuted
             font.family: Theme.Palette.fontFamily
