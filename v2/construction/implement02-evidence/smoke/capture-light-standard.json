@@ -1,0 +1,27 @@
+{
+  "theme": "light",
+  "density": "standard",
+  "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+  "captures": [
+    {
+      "id": "files-900",
+      "route": "files",
+      "current_route_observed": "files",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "files-900-light-standard-900x650.png"
+    }
+  ],
+  "errors": []
+}

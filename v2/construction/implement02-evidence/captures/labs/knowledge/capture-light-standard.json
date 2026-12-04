@@ -1,0 +1,49 @@
+{
+  "theme": "light",
+  "density": "standard",
+  "isolated_lab": "knowledge",
+  "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+  "captures": [
+    {
+      "id": "knowledge-notes-isolated",
+      "route": "personal-knowledge",
+      "current_route_observed": "personal-knowledge",
+      "target_object": "knowledgeModeTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "knowledge",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "knowledge-notes-isolated-light-standard-1366x768.png"
+    },
+    {
+      "id": "knowledge-index-isolated",
+      "route": "personal-knowledge",
+      "current_route_observed": "personal-knowledge",
+      "target_object": "knowledgeModeTabs",
+      "target_found": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "knowledge",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "knowledge-index-isolated-light-standard-900x650.png"
+    }
+  ],
+  "errors": []
+}

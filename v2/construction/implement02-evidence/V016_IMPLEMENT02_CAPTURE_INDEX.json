@@ -1,0 +1,2269 @@
+{
+  "schema_version": 1,
+  "source_identity": "All 96 captures use QML bytes committed in product commit dfed42f3f42eb75754978be73cc0e8e61e3b88bd (App Tree 1cf2bdfea35ecef1ee8436779ea9958cc654c7f4); the initial 94 were rendered before the commit from the exact same working-tree QML bytes, and two file-action geometry captures after commit.",
+  "capture_count": 96,
+  "capture_errors": [],
+  "summaries": [
+    {
+      "path": "captures/light-standard-final/capture-light-standard.json",
+      "sha256": "39197df45410737d4fd80da37c1a740ea34a76458f8987f6507c711c30568ebe"
+    },
+    {
+      "path": "captures/narrow-light-standard-final/capture-light-standard.json",
+      "sha256": "de0dfa6d7fe5bde8905372c74e1d513d25186ad485183687fa47b378c2b31564"
+    },
+    {
+      "path": "captures/light-compact-final/capture-light-compact.json",
+      "sha256": "50908a6cc3e4a8905f78c26a9aae3fdd428d6c44fe91ec16adbe0b0902f253e8"
+    },
+    {
+      "path": "captures/dark-standard-final/capture-dark-standard.json",
+      "sha256": "251ce74ee99cd21e786f98308e5f110505aa7dbc0315e8dc5f5b59eecae80e0a"
+    },
+    {
+      "path": "captures/dark-compact-final/capture-dark-compact.json",
+      "sha256": "fde669daa3d38c204cd7add87ba3d50dcc0b3cca49306b85165d488bae29e7eb"
+    },
+    {
+      "path": "captures/narrow-dark-compact-final/capture-dark-compact.json",
+      "sha256": "d14ff780ec385c705a2d99cc08f264283bc294ea73ee2f497260c6d4347e98e2"
+    },
+    {
+      "path": "captures/wide-light-standard-1920/capture-light-standard.json",
+      "sha256": "fb3cb8415f6b876b32bd3b732ff317a80fd22d70126cbb691279729966804827"
+    },
+    {
+      "path": "captures/labs/file/capture-light-standard.json",
+      "sha256": "572b34ee6ad8656ea41507dd17450db565524d17b1e3029ad5a7078fdb12e4f1"
+    },
+    {
+      "path": "captures/labs/knowledge/capture-light-standard.json",
+      "sha256": "8777dacb799007b2b71cc0169e78860e36329961d98e89c474da94f68c20fca1"
+    },
+    {
+      "path": "captures/labs/skills/capture-light-standard.json",
+      "sha256": "c04a6157082ab24f8d207d8d46341e195acec3f01d0d552168b7f0014bb2253d"
+    },
+    {
+      "path": "captures/labs/automation/capture-light-standard.json",
+      "sha256": "c80bfd63e974f32feb36ead2467c817b83612e08477dac33a2cdcef0295bb254"
+    },
+    {
+      "path": "captures/labs/apps/capture-light-standard.json",
+      "sha256": "7040161fa287c204d3ab4d4ed13eaf6ccc23a362ee206cff972c93b5591a4e7c"
+    },
+    {
+      "path": "captures/labs/workflow/capture-light-standard.json",
+      "sha256": "fc2dbebd2fa985b53e86dab0ddb092ad728fbed684e0c35be128ab0582eecd57"
+    },
+    {
+      "path": "captures/file-actions-geometry/capture-light-standard.json",
+      "sha256": "3a8f059c9746c494444f324835cda08be747db1f02f68fa5dcfcc112129e7cbf"
+    }
+  ],
+  "captures": [
+    {
+      "id": "quick-control",
+      "route": "quick-control",
+      "current_route_observed": "quick-control",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "quick-control-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "95701207540b4bc3bdea05b89159803f5349bf729b96a5cff9d3f9dceae18520"
+    },
+    {
+      "id": "clipboard",
+      "route": "clipboard",
+      "current_route_observed": "clipboard",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "clipboard-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "79ddd115c7a67e9be1ba29c2c33e3e310e408d130d22bbf42abfcafb829e1cfa"
+    },
+    {
+      "id": "favorites",
+      "route": "favorites",
+      "current_route_observed": "favorites",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "favorites-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "e8b21da376e69aeec898518c8ddc408d638465c799bbbc7691e4cfac9360f3c8"
+    },
+    {
+      "id": "files",
+      "route": "files",
+      "current_route_observed": "files",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "files-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "88a575e98086d40d4257168e6326861584646610178da87a4ba551daf9048463"
+    },
+    {
+      "id": "device-monitor",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-monitor-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "0305ed7d444fc2116408549bc34e1b9d43cc85e5e6264fb894532a1db9613ca4"
+    },
+    {
+      "id": "device-trends",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-trends-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "309f5890cee55cb38847c0d3ff8044211ea2d3e64d32f88cacf74c54a528f00a"
+    },
+    {
+      "id": "device-health",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-health-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "6ef9746ac70bb89644446cae44228ef87250381bcbd07a1deb15bbd9062db682"
+    },
+    {
+      "id": "device-self-check",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-self-check-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "5daeba6db0bee45575705b041d64c24bdac3bb5283b4b91aa54206036567a5f6"
+    },
+    {
+      "id": "running-windows",
+      "route": "running-windows",
+      "current_route_observed": "running-windows",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "running-windows-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "56171d24c67f1a5ed678cdeebe8576aa510bf9a024363642b7f2dc3bbef4271b"
+    },
+    {
+      "id": "apps",
+      "route": "apps",
+      "current_route_observed": "apps",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "apps-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "b95731b510457c4df3747889370aa0ea885ae6a0688d556455d537912f737a86"
+    },
+    {
+      "id": "skills-catalog",
+      "route": "skills-catalog",
+      "current_route_observed": "skills-catalog",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "skills-catalog-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "2f495bf4e0fbe0602d7cc096a05710f14f5683bc2fdf78a0025dbe86311dfbe8"
+    },
+    {
+      "id": "knowledge-notes",
+      "route": "personal-knowledge",
+      "current_route_observed": "personal-knowledge",
+      "target_object": "knowledgeModeTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "knowledge-notes-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "ba0fdf15aa408f22b3c94a211178ce24fee069af51604f3665425689ce250f09"
+    },
+    {
+      "id": "knowledge-index",
+      "route": "personal-knowledge",
+      "current_route_observed": "personal-knowledge",
+      "target_object": "knowledgeModeTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "knowledge-index-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "34f541e151417cb21dc62f6e43678b22413918c64aa0db4b3b44df0ed676f507"
+    },
+    {
+      "id": "personal-skills",
+      "route": "personal-skills",
+      "current_route_observed": "personal-skills",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "personal-skills-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "a6e711a9a0cda99b1f7a0d79a3998d75d23edd99a7c558b33593b5fdb76427d0"
+    },
+    {
+      "id": "automation-rules",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-rules-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "ec7a48559d144ac9eb700e7f9106c361eaf29fb1fbb32b285234ad4446297267"
+    },
+    {
+      "id": "automation-editor",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-editor-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "a9b4b8acc9a6b7018b08839379089f0e9057b59aebfb607a3eec7a4de966a855"
+    },
+    {
+      "id": "automation-activity",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-activity-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "42662aaaf1a25dc3ce9c664fcb1da6a8dfa22b3f36cbecf2f0b632a9ddfac5e0"
+    },
+    {
+      "id": "automation-runs",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-runs-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "42662aaaf1a25dc3ce9c664fcb1da6a8dfa22b3f36cbecf2f0b632a9ddfac5e0"
+    },
+    {
+      "id": "automation-plan",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-plan-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "57e700edb84c1594a52ca23c620cf65d58301bd70ad335eeca63b1d5ebb5635f"
+    },
+    {
+      "id": "coordination-tasks",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-tasks-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "b9efa1c23d3ebba47962e4dc31ea61dac0d22882647ad5d3e59879e03886552a"
+    },
+    {
+      "id": "coordination-queue",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-queue-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "951f1029b9be199ebe544b6f777d8ef5227b89505d6227923c291269a4302ae8"
+    },
+    {
+      "id": "coordination-task-history",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-task-history-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "771520e44c080aebb97a043aa057f547f99f1e6324e7084a874948d93cd3e167"
+    },
+    {
+      "id": "coordination-insights",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-insights-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "1d9eec16f4e1911136e2d3b5419ad78b112c42e989a33f74055d3f9a56f36189"
+    },
+    {
+      "id": "coordination-proactive",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-proactive-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "b957f7ac775ea4b83b62908c8a6659050115d3f3e81ccc0784c3f67a3dfbe0a8"
+    },
+    {
+      "id": "coordination-scenarios",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-scenarios-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "dc246e2b297d15a572ec1c1e8ea78a890061094e1c0e6ba61442f18a3ea644fa"
+    },
+    {
+      "id": "coordination-scenario-editor",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-scenario-editor-light-standard-1366x768.png",
+      "directory": "captures/light-standard-final",
+      "sha256": "43c02165fc0415ef8ed2e05b175586c7dd9085d836d8c8e81da7c0259be44596"
+    },
+    {
+      "id": "quick-control-900",
+      "route": "quick-control",
+      "current_route_observed": "quick-control",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "none",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "quick-control-900-light-standard-900x650.png",
+      "directory": "captures/narrow-light-standard-final",
+      "sha256": "f65f57b6c815551059b4ed16ae03df3cd5c03783008d583f571f1ef2d7ab1ff2"
+    },
+    {
+      "id": "clipboard-900",
+      "route": "clipboard",
+      "current_route_observed": "clipboard",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "none",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "clipboard-900-light-standard-900x650.png",
+      "directory": "captures/narrow-light-standard-final",
+      "sha256": "bb4bdbd2fa8a6d57ba62cdad1f0acc0207a9195d2155c92a0cce21e3f4ba197d"
+    },
+    {
+      "id": "favorites-900",
+      "route": "favorites",
+      "current_route_observed": "favorites",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "none",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "favorites-900-light-standard-900x650.png",
+      "directory": "captures/narrow-light-standard-final",
+      "sha256": "9c257954cf22d8d2385072592182957e51887f60509b72b05dfe7788e85b945b"
+    },
+    {
+      "id": "files-900",
+      "route": "files",
+      "current_route_observed": "files",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "none",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "files-900-light-standard-900x650.png",
+      "directory": "captures/narrow-light-standard-final",
+      "sha256": "a9d33e1397bca841716aaa7493a4f2d5b6087c2887b5906420be74c5191fdcaa"
+    },
+    {
+      "id": "device-trends-900",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "none",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-trends-900-light-standard-900x650.png",
+      "directory": "captures/narrow-light-standard-final",
+      "sha256": "7a53afb165ab0e1d7c6914529f534b3bedfcb01655aeafe59a821ee590a18f27"
+    },
+    {
+      "id": "device-self-check-900",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "none",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-self-check-900-light-standard-900x650.png",
+      "directory": "captures/narrow-light-standard-final",
+      "sha256": "44e91825dc1a34e143918a80f41f77eb8352eab8514db5d0b856847595b62e37"
+    },
+    {
+      "id": "running-windows-900",
+      "route": "running-windows",
+      "current_route_observed": "running-windows",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "none",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "running-windows-900-light-standard-900x650.png",
+      "directory": "captures/narrow-light-standard-final",
+      "sha256": "54b0e6459639805ff1419c37052f350482569f34a2ff03797dce62961d77daba"
+    },
+    {
+      "id": "apps-900",
+      "route": "apps",
+      "current_route_observed": "apps",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "none",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "apps-900-light-standard-900x650.png",
+      "directory": "captures/narrow-light-standard-final",
+      "sha256": "1558e0d5b31f65cca8eb3644c4f87ae43c8052671cace587d784254a1f2d188e"
+    },
+    {
+      "id": "skills-catalog-900",
+      "route": "skills-catalog",
+      "current_route_observed": "skills-catalog",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "none",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "skills-catalog-900-light-standard-900x650.png",
+      "directory": "captures/narrow-light-standard-final",
+      "sha256": "c719e672976c2ad2b4fc9dc503f6488420e0ec32c7ceb0e2806df7378c9cdc87"
+    },
+    {
+      "id": "knowledge-index-900",
+      "route": "personal-knowledge",
+      "current_route_observed": "personal-knowledge",
+      "target_object": "knowledgeModeTabs",
+      "target_found": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "none",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "knowledge-index-900-light-standard-900x650.png",
+      "directory": "captures/narrow-light-standard-final",
+      "sha256": "6ffd0a0aa6744a5a69a9552253a9ca1ea05ad6b0d654932a3b38f1dd64a8eed9"
+    },
+    {
+      "id": "personal-skills-900",
+      "route": "personal-skills",
+      "current_route_observed": "personal-skills",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "none",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "personal-skills-900-light-standard-900x650.png",
+      "directory": "captures/narrow-light-standard-final",
+      "sha256": "c7f381607cace9a0ba8d016b7254ee90018279840272172629f0a681f8286daf"
+    },
+    {
+      "id": "automation-editor-900",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "none",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-editor-900-light-standard-900x650.png",
+      "directory": "captures/narrow-light-standard-final",
+      "sha256": "4791f84ad07cec9a1231c75b9fb1274597352dd4b394de79940a3e2ea3d64579"
+    },
+    {
+      "id": "coordination-scenario-editor-900",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "none",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-scenario-editor-900-light-standard-900x650.png",
+      "directory": "captures/narrow-light-standard-final",
+      "sha256": "3279aac6e9413b8f16ad2590768c685c86ed7d81bf7d046212ccec0f8bbda50c"
+    },
+    {
+      "id": "favorites",
+      "route": "favorites",
+      "current_route_observed": "favorites",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "favorites-light-compact-1366x768.png",
+      "directory": "captures/light-compact-final",
+      "sha256": "ba55c0eedea19046f92b3be2be4cbf327a7c4b3897bc333b5f19302dde10a74d"
+    },
+    {
+      "id": "files",
+      "route": "files",
+      "current_route_observed": "files",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "files-light-compact-1366x768.png",
+      "directory": "captures/light-compact-final",
+      "sha256": "6650e96d2edf5e5e016a5ca95cd933dbdf4c23510bb7d9bc54e18b94d00c4122"
+    },
+    {
+      "id": "device-monitor",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-monitor-light-compact-1366x768.png",
+      "directory": "captures/light-compact-final",
+      "sha256": "22023a43ee674d81091a8caddf065d1affb6e2e10f860ceab7889c1109f621c2"
+    },
+    {
+      "id": "device-trends",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-trends-light-compact-1366x768.png",
+      "directory": "captures/light-compact-final",
+      "sha256": "ed4f0eeb040352547b69f39003756b01a69f50fc9bad5a3748ac28c3cbe3a96d"
+    },
+    {
+      "id": "apps",
+      "route": "apps",
+      "current_route_observed": "apps",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "apps-light-compact-1366x768.png",
+      "directory": "captures/light-compact-final",
+      "sha256": "352f2e0e1aa34c4f3a3d268965182c7b0d8662c5cdaf776a534de83f913b9f2c"
+    },
+    {
+      "id": "knowledge-notes",
+      "route": "personal-knowledge",
+      "current_route_observed": "personal-knowledge",
+      "target_object": "knowledgeModeTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "knowledge-notes-light-compact-1366x768.png",
+      "directory": "captures/light-compact-final",
+      "sha256": "598642e5cd0925c6382419d5a5a94a180ed2c3d2501a38467438963087369ae2"
+    },
+    {
+      "id": "automation-editor",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-editor-light-compact-1366x768.png",
+      "directory": "captures/light-compact-final",
+      "sha256": "e0431b720ae6f63d0512e7e4f95d3df1e83e7954d2fc237fa5f2daf5068f6fbd"
+    },
+    {
+      "id": "coordination-insights",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-insights-light-compact-1366x768.png",
+      "directory": "captures/light-compact-final",
+      "sha256": "9c8393b2ebea4d6dceec88b90d3e4a072cdc079ec147e27b3d041cab0c69da60"
+    },
+    {
+      "id": "favorites",
+      "route": "favorites",
+      "current_route_observed": "favorites",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "favorites-dark-standard-1366x768.png",
+      "directory": "captures/dark-standard-final",
+      "sha256": "282d05d3679e1b7aba4676bdda7905a917a0738cc096563d81d9fa4f8c436895"
+    },
+    {
+      "id": "files",
+      "route": "files",
+      "current_route_observed": "files",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "files-dark-standard-1366x768.png",
+      "directory": "captures/dark-standard-final",
+      "sha256": "ea7ad43c341580a63dd51c78e6e55ef0fe29edb6c3dde60ff2e55b17249fc044"
+    },
+    {
+      "id": "device-monitor",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-monitor-dark-standard-1366x768.png",
+      "directory": "captures/dark-standard-final",
+      "sha256": "10c576bced2827bc64c86ac44e63d830dd365962ac3b346da9b6b51e18a4f9ec"
+    },
+    {
+      "id": "device-trends",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-trends-dark-standard-1366x768.png",
+      "directory": "captures/dark-standard-final",
+      "sha256": "f88f632a789ac364c2285775964c844b4c14c000bb7b142ad9dc4423754ee826"
+    },
+    {
+      "id": "apps",
+      "route": "apps",
+      "current_route_observed": "apps",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "apps-dark-standard-1366x768.png",
+      "directory": "captures/dark-standard-final",
+      "sha256": "0de4af1660fd89104cd62ceaafbf76c3e3bd5f2f56801cf38a9a1c62d782c131"
+    },
+    {
+      "id": "knowledge-notes",
+      "route": "personal-knowledge",
+      "current_route_observed": "personal-knowledge",
+      "target_object": "knowledgeModeTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "knowledge-notes-dark-standard-1366x768.png",
+      "directory": "captures/dark-standard-final",
+      "sha256": "6f5e09f9c393516b6483cda91ac99303c0b084a70a9a7b70fa53801425982f92"
+    },
+    {
+      "id": "automation-editor",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-editor-dark-standard-1366x768.png",
+      "directory": "captures/dark-standard-final",
+      "sha256": "69ea872358610653d57850c9dd8cd73ec4e51fdfbe5a63b0608aac781c704501"
+    },
+    {
+      "id": "coordination-insights",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-insights-dark-standard-1366x768.png",
+      "directory": "captures/dark-standard-final",
+      "sha256": "470774b051d215fc779eaa4765148d4d30739c1a82956d37708951141337adc7"
+    },
+    {
+      "id": "favorites",
+      "route": "favorites",
+      "current_route_observed": "favorites",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "favorites-dark-compact-1366x768.png",
+      "directory": "captures/dark-compact-final",
+      "sha256": "f1464e4d1d526d50eff3c921236a9528ba558b8fc89b9f62e815ee671a520913"
+    },
+    {
+      "id": "files",
+      "route": "files",
+      "current_route_observed": "files",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "files-dark-compact-1366x768.png",
+      "directory": "captures/dark-compact-final",
+      "sha256": "9ada8c9e95a5af721c199e1305254c8c133be6770e3432aeb53d54858842bfdc"
+    },
+    {
+      "id": "device-monitor",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-monitor-dark-compact-1366x768.png",
+      "directory": "captures/dark-compact-final",
+      "sha256": "13660c4bad7229e8909ba0142678ed74444f06f8bf68d75f89c69edcf8c99d80"
+    },
+    {
+      "id": "device-trends",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-trends-dark-compact-1366x768.png",
+      "directory": "captures/dark-compact-final",
+      "sha256": "01faf87a4ae14c2f0b9d4bff16950410cd9c943ecee678c8a2943f101dce35e3"
+    },
+    {
+      "id": "apps",
+      "route": "apps",
+      "current_route_observed": "apps",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "apps-dark-compact-1366x768.png",
+      "directory": "captures/dark-compact-final",
+      "sha256": "6a303c307b2fc913294dbec4d0a70492c69adf1ded6a55d904ca70d934256b28"
+    },
+    {
+      "id": "knowledge-notes",
+      "route": "personal-knowledge",
+      "current_route_observed": "personal-knowledge",
+      "target_object": "knowledgeModeTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "knowledge-notes-dark-compact-1366x768.png",
+      "directory": "captures/dark-compact-final",
+      "sha256": "843fa7b153af3ddb9de4e3113dbc65ad3ecc2fc5248f4fe1c9b9e6a293a78579"
+    },
+    {
+      "id": "automation-editor",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-editor-dark-compact-1366x768.png",
+      "directory": "captures/dark-compact-final",
+      "sha256": "201ae6914a9e77289a64a4f4499a3229284b326b92cb1c9e57e2d0970c095b88"
+    },
+    {
+      "id": "coordination-insights",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-insights-dark-compact-1366x768.png",
+      "directory": "captures/dark-compact-final",
+      "sha256": "a3e5344c5d6061febeef19dd575bb97b43d7f9a0dcd6e96b9da5865db0de977c"
+    },
+    {
+      "id": "quick-control-900",
+      "route": "quick-control",
+      "current_route_observed": "quick-control",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "quick-control-900-dark-compact-900x650.png",
+      "directory": "captures/narrow-dark-compact-final",
+      "sha256": "a81fbdc8f2d9fd72ab85fe77a32b4a692702e4d5b40226e1ab36b06575d24ba7"
+    },
+    {
+      "id": "clipboard-900",
+      "route": "clipboard",
+      "current_route_observed": "clipboard",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "clipboard-900-dark-compact-900x650.png",
+      "directory": "captures/narrow-dark-compact-final",
+      "sha256": "335e6a89481fdae556246a36b8a372677e1d293a4489fc567b13a35e5a77bdf2"
+    },
+    {
+      "id": "favorites-900",
+      "route": "favorites",
+      "current_route_observed": "favorites",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "favorites-900-dark-compact-900x650.png",
+      "directory": "captures/narrow-dark-compact-final",
+      "sha256": "d188a2bb333029a1eb8c2efbcbe87ebebb8c1475527d74d7f16b626fedf2bfbe"
+    },
+    {
+      "id": "files-900",
+      "route": "files",
+      "current_route_observed": "files",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "files-900-dark-compact-900x650.png",
+      "directory": "captures/narrow-dark-compact-final",
+      "sha256": "8bdbd756f097dd6c05b6e5e48d2384821c27f26884fc166660ace037b968261e"
+    },
+    {
+      "id": "device-trends-900",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-trends-900-dark-compact-900x650.png",
+      "directory": "captures/narrow-dark-compact-final",
+      "sha256": "772b3d8df659ee5340ebc529a1fb40f034f873b1ed6ee5ef1c955ed4b2706104"
+    },
+    {
+      "id": "device-self-check-900",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-self-check-900-dark-compact-900x650.png",
+      "directory": "captures/narrow-dark-compact-final",
+      "sha256": "aaadb21807606ccafead167b980a3eea2480b7d8fd1ec3a573ab06660b4adda2"
+    },
+    {
+      "id": "running-windows-900",
+      "route": "running-windows",
+      "current_route_observed": "running-windows",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "running-windows-900-dark-compact-900x650.png",
+      "directory": "captures/narrow-dark-compact-final",
+      "sha256": "beb7c8915f316fb630bf44521211e021f022a6873a9545a527cf7d228cad0358"
+    },
+    {
+      "id": "apps-900",
+      "route": "apps",
+      "current_route_observed": "apps",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "apps-900-dark-compact-900x650.png",
+      "directory": "captures/narrow-dark-compact-final",
+      "sha256": "70de0a6db3e0f727b5eb69b7911efbf1a52187c9910844331d2ea9be87ae0438"
+    },
+    {
+      "id": "skills-catalog-900",
+      "route": "skills-catalog",
+      "current_route_observed": "skills-catalog",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "skills-catalog-900-dark-compact-900x650.png",
+      "directory": "captures/narrow-dark-compact-final",
+      "sha256": "6f0612433cf7d53b1222016161f6438d788ee578376f072f66ec296ade280ec5"
+    },
+    {
+      "id": "knowledge-index-900",
+      "route": "personal-knowledge",
+      "current_route_observed": "personal-knowledge",
+      "target_object": "knowledgeModeTabs",
+      "target_found": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "knowledge-index-900-dark-compact-900x650.png",
+      "directory": "captures/narrow-dark-compact-final",
+      "sha256": "4c20463cd11e83ae4e5714efeddbd2881f4747f648e0fee80cbce2f0cafe62c6"
+    },
+    {
+      "id": "personal-skills-900",
+      "route": "personal-skills",
+      "current_route_observed": "personal-skills",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "personal-skills-900-dark-compact-900x650.png",
+      "directory": "captures/narrow-dark-compact-final",
+      "sha256": "5221e21da0bd6d2555360bd48800de68013959b521cc216393f7ab57728fcad2"
+    },
+    {
+      "id": "automation-editor-900",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-editor-900-dark-compact-900x650.png",
+      "directory": "captures/narrow-dark-compact-final",
+      "sha256": "a01ebe1ac098ebc74757e5927f702f91f767a1160681f08d18796d7f8a157ac5"
+    },
+    {
+      "id": "coordination-scenario-editor-900",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-scenario-editor-900-dark-compact-900x650.png",
+      "directory": "captures/narrow-dark-compact-final",
+      "sha256": "65daf659925f9d773c8354c5dde70cd2b1ee35356b06f668e427a0b075d2fc39"
+    },
+    {
+      "id": "files-wide",
+      "route": "files",
+      "current_route_observed": "files",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1920,
+        1080
+      ],
+      "image_px": [
+        1920,
+        1080
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "files-wide-light-standard-1920x1080.png",
+      "directory": "captures/wide-light-standard-1920",
+      "sha256": "ef17bbc73d9c8cbbbda1cedfd0c102d5473e0403f74f0731ede4cccb6d98fb53"
+    },
+    {
+      "id": "favorites-wide",
+      "route": "favorites",
+      "current_route_observed": "favorites",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1920,
+        1080
+      ],
+      "image_px": [
+        1920,
+        1080
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "favorites-wide-light-standard-1920x1080.png",
+      "directory": "captures/wide-light-standard-1920",
+      "sha256": "de854f4301dbf0da49f9aa0b96c43a36a0bef490aa3c7d59a1940acf2c2b15c3"
+    },
+    {
+      "id": "device-trends-wide",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        1920,
+        1080
+      ],
+      "image_px": [
+        1920,
+        1080
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-trends-wide-light-standard-1920x1080.png",
+      "directory": "captures/wide-light-standard-1920",
+      "sha256": "9cfa3178591f20ff11e9fe9fa3ca6e1536b4c068da0106f63f1585837ee38343"
+    },
+    {
+      "id": "apps-wide",
+      "route": "apps",
+      "current_route_observed": "apps",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1920,
+        1080
+      ],
+      "image_px": [
+        1920,
+        1080
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "apps-wide-light-standard-1920x1080.png",
+      "directory": "captures/wide-light-standard-1920",
+      "sha256": "93e53a02e96a333643314955c6cc16502f6a3948e477bd78c09984c7234e0555"
+    },
+    {
+      "id": "automation-rules-wide",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1920,
+        1080
+      ],
+      "image_px": [
+        1920,
+        1080
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-rules-wide-light-standard-1920x1080.png",
+      "directory": "captures/wide-light-standard-1920",
+      "sha256": "6766052068360d7bfe911a8ff529caa3af10eadfdb7cd84c82a3f4cceb166b02"
+    },
+    {
+      "id": "coordination-insights-wide",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1920,
+        1080
+      ],
+      "image_px": [
+        1920,
+        1080
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-insights-wide-light-standard-1920x1080.png",
+      "directory": "captures/wide-light-standard-1920",
+      "sha256": "6b1e208d59bb46c7ba2505b4bea96d073920e2624deb69675916607fa7b6cfd2"
+    },
+    {
+      "id": "files-synthetic-directory",
+      "route": "files",
+      "current_route_observed": "files",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "file",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "files-synthetic-directory-light-standard-1366x768.png",
+      "directory": "captures/labs/file",
+      "sha256": "0c46d96e260ef1ff5d9c9a97c1a90587507ee37e61d32eeb7292a5ea7c080511"
+    },
+    {
+      "id": "knowledge-notes-isolated",
+      "route": "personal-knowledge",
+      "current_route_observed": "personal-knowledge",
+      "target_object": "knowledgeModeTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "knowledge",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "knowledge-notes-isolated-light-standard-1366x768.png",
+      "directory": "captures/labs/knowledge",
+      "sha256": "4d6c665e1b342948d33c347a92d5f29a7b8ee95dc086c7186dfdb846f7bf4f08"
+    },
+    {
+      "id": "knowledge-index-isolated",
+      "route": "personal-knowledge",
+      "current_route_observed": "personal-knowledge",
+      "target_object": "knowledgeModeTabs",
+      "target_found": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "knowledge",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "knowledge-index-isolated-light-standard-900x650.png",
+      "directory": "captures/labs/knowledge",
+      "sha256": "074df3fee1300912b06168cc20ba3f06ad2b7fea0563c623493d171aef0fc95b"
+    },
+    {
+      "id": "personal-skills-isolated",
+      "route": "personal-skills",
+      "current_route_observed": "personal-skills",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "skills",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "personal-skills-isolated-light-standard-1366x768.png",
+      "directory": "captures/labs/skills",
+      "sha256": "c1eb2ee4317c26144d8f8b41a3c2e1b10ddfc53c71c405415e70fd394cbcb778"
+    },
+    {
+      "id": "automation-rules-isolated-config",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "automation",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-rules-isolated-config-light-standard-1366x768.png",
+      "directory": "captures/labs/automation",
+      "sha256": "5d3ee726aca174168509facae2744c1802c94689a20d3e042cfe88a02cfbb1c9"
+    },
+    {
+      "id": "automation-editor-isolated-config",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "automation",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-editor-isolated-config-light-standard-1366x768.png",
+      "directory": "captures/labs/automation",
+      "sha256": "8558a8c3ff21bebe0b67627e860b1b27599574f0e511545dfcf47baff363e155"
+    },
+    {
+      "id": "automation-activity-isolated-config",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "automation",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-activity-isolated-config-light-standard-1366x768.png",
+      "directory": "captures/labs/automation",
+      "sha256": "d5e55492670a32e016bcedf59ec689756453b31dabbefb901932b273b520e3ac"
+    },
+    {
+      "id": "automation-runs-isolated-config",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "automation",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-runs-isolated-config-light-standard-1366x768.png",
+      "directory": "captures/labs/automation",
+      "sha256": "d5e55492670a32e016bcedf59ec689756453b31dabbefb901932b273b520e3ac"
+    },
+    {
+      "id": "automation-plan-isolated-config",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "automation",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-plan-isolated-config-light-standard-1366x768.png",
+      "directory": "captures/labs/automation",
+      "sha256": "cbe21d47ed832495414cfa1a354c86c24881d6287070326391306e10b94faa85"
+    },
+    {
+      "id": "apps-synthetic-registry",
+      "route": "apps",
+      "current_route_observed": "apps",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "apps",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "apps-synthetic-registry-light-standard-1366x768.png",
+      "directory": "captures/labs/apps",
+      "sha256": "275788a97f10c8e5d9846ff48c18cb5e7c17397783a01ec02363d33a7f916e80"
+    },
+    {
+      "id": "workflow-center-disabled-config",
+      "route": "workflow-center",
+      "current_route_observed": "workflow-center",
+      "target_object": "workflowCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "workflow",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "workflow-center-disabled-config-light-standard-1366x768.png",
+      "directory": "captures/labs/workflow",
+      "sha256": "6c9d864b56dff2fc3770e86601affee3d9c09fdca6eddf7332f3a8cd3bc3c412"
+    },
+    {
+      "id": "workflow-editor-disabled-config",
+      "route": "workflow-center",
+      "current_route_observed": "workflow-center",
+      "target_object": "workflowCenterPage",
+      "target_found": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "workflow",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "workflow-editor-disabled-config-light-standard-900x650.png",
+      "directory": "captures/labs/workflow",
+      "sha256": "94ddd1ccf41d67698961691af1a6fb9060e2dbfed62027fcbb6effa0420a04bf"
+    },
+    {
+      "id": "file-actions-900x650",
+      "route": "files",
+      "current_route_observed": "files",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "file",
+      "geometry": {
+        "fileSearchActionBar": {
+          "found": true,
+          "visible": true,
+          "enabled": true,
+          "x": 0.0,
+          "y": 492.0,
+          "width": 836.0,
+          "height": 102.0,
+          "window_x": 64.0,
+          "window_y": 548.0,
+          "window_right": 900.0,
+          "window_bottom": 650.0
+        },
+        "fileSearchScrollView": {
+          "found": true,
+          "visible": true,
+          "enabled": true,
+          "x": 0.0,
+          "y": 0.0,
+          "width": 836.0,
+          "height": 492.0,
+          "window_x": 64.0,
+          "window_y": 56.0,
+          "window_right": 900.0,
+          "window_bottom": 548.0
+        },
+        "fileSearchButton": {
+          "found": true,
+          "visible": true,
+          "enabled": true,
+          "x": 0.0,
+          "y": 0.0,
+          "width": 486.0,
+          "height": 40.0,
+          "window_x": 84.0,
+          "window_y": 556.0,
+          "window_right": 570.0,
+          "window_bottom": 596.0
+        },
+        "fileSearchCancelButton": {
+          "found": true,
+          "visible": true,
+          "enabled": false,
+          "x": 494.0,
+          "y": 0.0,
+          "width": 302.0,
+          "height": 40.0,
+          "window_x": 578.0,
+          "window_y": 556.0,
+          "window_right": 880.0,
+          "window_bottom": 596.0
+        },
+        "fileSearchPreviousPage": {
+          "found": true,
+          "visible": true,
+          "enabled": false,
+          "x": 0.0,
+          "y": 46.0,
+          "width": 486.0,
+          "height": 40.0,
+          "window_x": 84.0,
+          "window_y": 602.0,
+          "window_right": 570.0,
+          "window_bottom": 642.0
+        },
+        "fileSearchNextPage": {
+          "found": true,
+          "visible": true,
+          "enabled": false,
+          "x": 494.0,
+          "y": 46.0,
+          "width": 302.0,
+          "height": 40.0,
+          "window_x": 578.0,
+          "window_y": 602.0,
+          "window_right": 880.0,
+          "window_bottom": 642.0
+        }
+      },
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "file-actions-900x650-light-standard-900x650.png",
+      "directory": "captures/file-actions-geometry",
+      "sha256": "a563f7462bd078c30637d77f7ef09f5f31b6ce84209281ee39e040a39835b4c4"
+    },
+    {
+      "id": "file-actions-1366x768",
+      "route": "files",
+      "current_route_observed": "files",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "file",
+      "geometry": {
+        "fileSearchActionBar": {
+          "found": true,
+          "visible": true,
+          "enabled": true,
+          "x": 0.0,
+          "y": 656.0,
+          "width": 1146.0,
+          "height": 56.0,
+          "window_x": 220.0,
+          "window_y": 712.0,
+          "window_right": 1366.0,
+          "window_bottom": 768.0
+        },
+        "fileSearchScrollView": {
+          "found": true,
+          "visible": true,
+          "enabled": true,
+          "x": 0.0,
+          "y": 0.0,
+          "width": 1146.0,
+          "height": 656.0,
+          "window_x": 220.0,
+          "window_y": 56.0,
+          "window_right": 1366.0,
+          "window_bottom": 712.0
+        },
+        "fileSearchButton": {
+          "found": true,
+          "visible": true,
+          "enabled": true,
+          "x": 0.0,
+          "y": 0.0,
+          "width": 404.0,
+          "height": 40.0,
+          "window_x": 240.0,
+          "window_y": 720.0,
+          "window_right": 644.0,
+          "window_bottom": 760.0
+        },
+        "fileSearchCancelButton": {
+          "found": true,
+          "visible": true,
+          "enabled": false,
+          "x": 412.0,
+          "y": 0.0,
+          "width": 252.0,
+          "height": 40.0,
+          "window_x": 652.0,
+          "window_y": 720.0,
+          "window_right": 904.0,
+          "window_bottom": 760.0
+        },
+        "fileSearchPreviousPage": {
+          "found": true,
+          "visible": true,
+          "enabled": false,
+          "x": 672.0,
+          "y": 0.0,
+          "width": 213.0,
+          "height": 40.0,
+          "window_x": 912.0,
+          "window_y": 720.0,
+          "window_right": 1125.0,
+          "window_bottom": 760.0
+        },
+        "fileSearchNextPage": {
+          "found": true,
+          "visible": true,
+          "enabled": false,
+          "x": 893.0,
+          "y": 0.0,
+          "width": 213.0,
+          "height": 40.0,
+          "window_x": 1133.0,
+          "window_y": 720.0,
+          "window_right": 1346.0,
+          "window_bottom": 760.0
+        }
+      },
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "file-actions-1366x768-light-standard-1366x768.png",
+      "directory": "captures/file-actions-geometry",
+      "sha256": "0c46d96e260ef1ff5d9c9a97c1a90587507ee37e61d32eeb7292a5ea7c080511"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.4",
+  "pyside6": "6.8.3",
+  "qt": "6.8.3",
+  "qpa_platform": "offscreen",
+  "font_family_count": 0,
+  "font_families": [],
+  "rendering": "Qt Quick offscreen/software; not native Windows UI, DPI or input acceptance",
+  "isolated_db": "--dev-isolated-db; temporary LOCALAPPDATA/TEMP created per run and removed at process exit",
+  "business_actions": "no operation buttons clicked; only shell route changes and page tab/section selection",
+  "capture_count": 96,
+  "capture_errors": [],
+  "capture_addendum": "Two additional file-page geometry probes were added at 900x650 and 1366x768; overall capture index contains 96 records."
+}

@@ -1,0 +1,264 @@
+[
+  {
+    "id": "quick-control",
+    "route": "quick-control",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "id": "clipboard",
+    "route": "clipboard",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "id": "favorites",
+    "route": "favorites",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "id": "files",
+    "route": "files",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "id": "device-monitor",
+    "route": "device",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "deviceSectionTabs",
+    "targetProperty": "currentIndex",
+    "targetValue": 0
+  },
+  {
+    "id": "device-trends",
+    "route": "device",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "deviceSectionTabs",
+    "targetProperty": "currentIndex",
+    "targetValue": 1
+  },
+  {
+    "id": "device-health",
+    "route": "device",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "deviceSectionTabs",
+    "targetProperty": "currentIndex",
+    "targetValue": 2
+  },
+  {
+    "id": "device-self-check",
+    "route": "device",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "deviceSectionTabs",
+    "targetProperty": "currentIndex",
+    "targetValue": 3
+  },
+  {
+    "id": "running-windows",
+    "route": "running-windows",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "id": "apps",
+    "route": "apps",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "id": "skills-catalog",
+    "route": "skills-catalog",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "id": "knowledge-notes",
+    "route": "personal-knowledge",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "knowledgeModeTabs",
+    "targetProperty": "currentIndex",
+    "targetValue": 0
+  },
+  {
+    "id": "knowledge-index",
+    "route": "personal-knowledge",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "knowledgeModeTabs",
+    "targetProperty": "currentIndex",
+    "targetValue": 1
+  },
+  {
+    "id": "personal-skills",
+    "route": "personal-skills",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "id": "automation-rules",
+    "route": "automation",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "automationCenterPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "rules"
+  },
+  {
+    "id": "automation-editor",
+    "route": "automation",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "automationCenterPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "editor"
+  },
+  {
+    "id": "automation-activity",
+    "route": "automation",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "automationCenterPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "activity"
+  },
+  {
+    "id": "automation-runs",
+    "route": "automation",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "automationCenterPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "runs"
+  },
+  {
+    "id": "automation-plan",
+    "route": "automation",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "automationCenterPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "plan"
+  },
+  {
+    "id": "coordination-tasks",
+    "route": "coordination",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "coordinationInsightsPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "tasks"
+  },
+  {
+    "id": "coordination-queue",
+    "route": "coordination",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "coordinationInsightsPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "queue"
+  },
+  {
+    "id": "coordination-task-history",
+    "route": "coordination",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "coordinationInsightsPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "task-history"
+  },
+  {
+    "id": "coordination-insights",
+    "route": "coordination",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "coordinationInsightsPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "insights"
+  },
+  {
+    "id": "coordination-proactive",
+    "route": "coordination",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "coordinationInsightsPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "proactive"
+  },
+  {
+    "id": "coordination-scenarios",
+    "route": "coordination",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "coordinationInsightsPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "scenarios"
+  },
+  {
+    "id": "coordination-scenario-editor",
+    "route": "coordination",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "coordinationInsightsPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "scenario-editor"
+  }
+]

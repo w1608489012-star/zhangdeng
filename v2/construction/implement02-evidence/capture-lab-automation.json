@@ -1,0 +1,57 @@
+[
+  {
+    "id": "automation-rules-isolated-config",
+    "route": "automation",
+    "targetObject": "automationCenterPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "rules",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "id": "automation-editor-isolated-config",
+    "route": "automation",
+    "targetObject": "automationCenterPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "editor",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "id": "automation-activity-isolated-config",
+    "route": "automation",
+    "targetObject": "automationCenterPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "activity",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "id": "automation-runs-isolated-config",
+    "route": "automation",
+    "targetObject": "automationCenterPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "runs",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "id": "automation-plan-isolated-config",
+    "route": "automation",
+    "targetObject": "automationCenterPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "plan",
+    "size": [
+      1366,
+      768
+    ]
+  }
+]

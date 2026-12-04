@@ -1,0 +1,24 @@
+[
+  {
+    "id": "workflow-center-disabled-config",
+    "route": "workflow-center",
+    "targetObject": "workflowCenterPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "workflows",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "id": "workflow-editor-disabled-config",
+    "route": "workflow-center",
+    "targetObject": "workflowCenterPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "editor",
+    "size": [
+      900,
+      650
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "exit_code": 0,
+  "changed_qml_files": 15,
+  "diagnostic_lines": 3437,
+  "warning_lines": 793,
+  "error_lines": 0,
+  "note": "Static qmllint warnings include pre-existing unqualified access and modelData warnings; runtime import/load also verified through isolated captures."
+}

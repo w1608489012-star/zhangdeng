@@ -1,0 +1,209 @@
+{
+  "theme": "light",
+  "density": "standard",
+  "isolated_lab": "file",
+  "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+  "captures": [
+    {
+      "id": "file-actions-900x650",
+      "route": "files",
+      "current_route_observed": "files",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "file",
+      "geometry": {
+        "fileSearchActionBar": {
+          "found": true,
+          "visible": true,
+          "enabled": true,
+          "x": 0.0,
+          "y": 492.0,
+          "width": 836.0,
+          "height": 102.0,
+          "window_x": 64.0,
+          "window_y": 548.0,
+          "window_right": 900.0,
+          "window_bottom": 650.0
+        },
+        "fileSearchScrollView": {
+          "found": true,
+          "visible": true,
+          "enabled": true,
+          "x": 0.0,
+          "y": 0.0,
+          "width": 836.0,
+          "height": 492.0,
+          "window_x": 64.0,
+          "window_y": 56.0,
+          "window_right": 900.0,
+          "window_bottom": 548.0
+        },
+        "fileSearchButton": {
+          "found": true,
+          "visible": true,
+          "enabled": true,
+          "x": 0.0,
+          "y": 0.0,
+          "width": 486.0,
+          "height": 40.0,
+          "window_x": 84.0,
+          "window_y": 556.0,
+          "window_right": 570.0,
+          "window_bottom": 596.0
+        },
+        "fileSearchCancelButton": {
+          "found": true,
+          "visible": true,
+          "enabled": false,
+          "x": 494.0,
+          "y": 0.0,
+          "width": 302.0,
+          "height": 40.0,
+          "window_x": 578.0,
+          "window_y": 556.0,
+          "window_right": 880.0,
+          "window_bottom": 596.0
+        },
+        "fileSearchPreviousPage": {
+          "found": true,
+          "visible": true,
+          "enabled": false,
+          "x": 0.0,
+          "y": 46.0,
+          "width": 486.0,
+          "height": 40.0,
+          "window_x": 84.0,
+          "window_y": 602.0,
+          "window_right": 570.0,
+          "window_bottom": 642.0
+        },
+        "fileSearchNextPage": {
+          "found": true,
+          "visible": true,
+          "enabled": false,
+          "x": 494.0,
+          "y": 46.0,
+          "width": 302.0,
+          "height": 40.0,
+          "window_x": 578.0,
+          "window_y": 602.0,
+          "window_right": 880.0,
+          "window_bottom": 642.0
+        }
+      },
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "file-actions-900x650-light-standard-900x650.png"
+    },
+    {
+      "id": "file-actions-1366x768",
+      "route": "files",
+      "current_route_observed": "files",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "file",
+      "geometry": {
+        "fileSearchActionBar": {
+          "found": true,
+          "visible": true,
+          "enabled": true,
+          "x": 0.0,
+          "y": 656.0,
+          "width": 1146.0,
+          "height": 56.0,
+          "window_x": 220.0,
+          "window_y": 712.0,
+          "window_right": 1366.0,
+          "window_bottom": 768.0
+        },
+        "fileSearchScrollView": {
+          "found": true,
+          "visible": true,
+          "enabled": true,
+          "x": 0.0,
+          "y": 0.0,
+          "width": 1146.0,
+          "height": 656.0,
+          "window_x": 220.0,
+          "window_y": 56.0,
+          "window_right": 1366.0,
+          "window_bottom": 712.0
+        },
+        "fileSearchButton": {
+          "found": true,
+          "visible": true,
+          "enabled": true,
+          "x": 0.0,
+          "y": 0.0,
+          "width": 404.0,
+          "height": 40.0,
+          "window_x": 240.0,
+          "window_y": 720.0,
+          "window_right": 644.0,
+          "window_bottom": 760.0
+        },
+        "fileSearchCancelButton": {
+          "found": true,
+          "visible": true,
+          "enabled": false,
+          "x": 412.0,
+          "y": 0.0,
+          "width": 252.0,
+          "height": 40.0,
+          "window_x": 652.0,
+          "window_y": 720.0,
+          "window_right": 904.0,
+          "window_bottom": 760.0
+        },
+        "fileSearchPreviousPage": {
+          "found": true,
+          "visible": true,
+          "enabled": false,
+          "x": 672.0,
+          "y": 0.0,
+          "width": 213.0,
+          "height": 40.0,
+          "window_x": 912.0,
+          "window_y": 720.0,
+          "window_right": 1125.0,
+          "window_bottom": 760.0
+        },
+        "fileSearchNextPage": {
+          "found": true,
+          "visible": true,
+          "enabled": false,
+          "x": 893.0,
+          "y": 0.0,
+          "width": 213.0,
+          "height": 40.0,
+          "window_x": 1133.0,
+          "window_y": 720.0,
+          "window_right": 1346.0,
+          "window_bottom": 760.0
+        }
+      },
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "file-actions-1366x768-light-standard-1366x768.png"
+    }
+  ],
+  "errors": []
+}

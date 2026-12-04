@@ -1,0 +1,109 @@
+{
+  "theme": "light",
+  "density": "standard",
+  "isolated_lab": "automation",
+  "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+  "captures": [
+    {
+      "id": "automation-rules-isolated-config",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "automation",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-rules-isolated-config-light-standard-1366x768.png"
+    },
+    {
+      "id": "automation-editor-isolated-config",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "automation",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-editor-isolated-config-light-standard-1366x768.png"
+    },
+    {
+      "id": "automation-activity-isolated-config",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "automation",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-activity-isolated-config-light-standard-1366x768.png"
+    },
+    {
+      "id": "automation-runs-isolated-config",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "automation",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-runs-isolated-config-light-standard-1366x768.png"
+    },
+    {
+      "id": "automation-plan-isolated-config",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "automation",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-plan-isolated-config-light-standard-1366x768.png"
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,81 @@
+[
+  {
+    "id": "favorites",
+    "route": "favorites",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "id": "files",
+    "route": "files",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "id": "device-monitor",
+    "route": "device",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "deviceSectionTabs",
+    "targetProperty": "currentIndex",
+    "targetValue": 0
+  },
+  {
+    "id": "device-trends",
+    "route": "device",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "deviceSectionTabs",
+    "targetProperty": "currentIndex",
+    "targetValue": 1
+  },
+  {
+    "id": "apps",
+    "route": "apps",
+    "size": [
+      1366,
+      768
+    ]
+  },
+  {
+    "id": "knowledge-notes",
+    "route": "personal-knowledge",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "knowledgeModeTabs",
+    "targetProperty": "currentIndex",
+    "targetValue": 0
+  },
+  {
+    "id": "automation-editor",
+    "route": "automation",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "automationCenterPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "editor"
+  },
+  {
+    "id": "coordination-insights",
+    "route": "coordination",
+    "size": [
+      1366,
+      768
+    ],
+    "targetObject": "coordinationInsightsPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "insights"
+  }
+]

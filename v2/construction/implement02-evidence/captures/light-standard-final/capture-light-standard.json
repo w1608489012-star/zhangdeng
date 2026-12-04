@@ -1,0 +1,502 @@
+{
+  "theme": "light",
+  "density": "standard",
+  "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+  "captures": [
+    {
+      "id": "quick-control",
+      "route": "quick-control",
+      "current_route_observed": "quick-control",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "quick-control-light-standard-1366x768.png"
+    },
+    {
+      "id": "clipboard",
+      "route": "clipboard",
+      "current_route_observed": "clipboard",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "clipboard-light-standard-1366x768.png"
+    },
+    {
+      "id": "favorites",
+      "route": "favorites",
+      "current_route_observed": "favorites",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "favorites-light-standard-1366x768.png"
+    },
+    {
+      "id": "files",
+      "route": "files",
+      "current_route_observed": "files",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "files-light-standard-1366x768.png"
+    },
+    {
+      "id": "device-monitor",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-monitor-light-standard-1366x768.png"
+    },
+    {
+      "id": "device-trends",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-trends-light-standard-1366x768.png"
+    },
+    {
+      "id": "device-health",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-health-light-standard-1366x768.png"
+    },
+    {
+      "id": "device-self-check",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-self-check-light-standard-1366x768.png"
+    },
+    {
+      "id": "running-windows",
+      "route": "running-windows",
+      "current_route_observed": "running-windows",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "running-windows-light-standard-1366x768.png"
+    },
+    {
+      "id": "apps",
+      "route": "apps",
+      "current_route_observed": "apps",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "apps-light-standard-1366x768.png"
+    },
+    {
+      "id": "skills-catalog",
+      "route": "skills-catalog",
+      "current_route_observed": "skills-catalog",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "skills-catalog-light-standard-1366x768.png"
+    },
+    {
+      "id": "knowledge-notes",
+      "route": "personal-knowledge",
+      "current_route_observed": "personal-knowledge",
+      "target_object": "knowledgeModeTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "knowledge-notes-light-standard-1366x768.png"
+    },
+    {
+      "id": "knowledge-index",
+      "route": "personal-knowledge",
+      "current_route_observed": "personal-knowledge",
+      "target_object": "knowledgeModeTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "knowledge-index-light-standard-1366x768.png"
+    },
+    {
+      "id": "personal-skills",
+      "route": "personal-skills",
+      "current_route_observed": "personal-skills",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "personal-skills-light-standard-1366x768.png"
+    },
+    {
+      "id": "automation-rules",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-rules-light-standard-1366x768.png"
+    },
+    {
+      "id": "automation-editor",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-editor-light-standard-1366x768.png"
+    },
+    {
+      "id": "automation-activity",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-activity-light-standard-1366x768.png"
+    },
+    {
+      "id": "automation-runs",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-runs-light-standard-1366x768.png"
+    },
+    {
+      "id": "automation-plan",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-plan-light-standard-1366x768.png"
+    },
+    {
+      "id": "coordination-tasks",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-tasks-light-standard-1366x768.png"
+    },
+    {
+      "id": "coordination-queue",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-queue-light-standard-1366x768.png"
+    },
+    {
+      "id": "coordination-task-history",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-task-history-light-standard-1366x768.png"
+    },
+    {
+      "id": "coordination-insights",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-insights-light-standard-1366x768.png"
+    },
+    {
+      "id": "coordination-proactive",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-proactive-light-standard-1366x768.png"
+    },
+    {
+      "id": "coordination-scenarios",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-scenarios-light-standard-1366x768.png"
+    },
+    {
+      "id": "coordination-scenario-editor",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-scenario-editor-light-standard-1366x768.png"
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,29 @@
+{
+  "theme": "light",
+  "density": "standard",
+  "isolated_lab": "skills",
+  "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+  "captures": [
+    {
+      "id": "personal-skills-isolated",
+      "route": "personal-skills",
+      "current_route_observed": "personal-skills",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "light",
+      "density": "standard",
+      "isolated_lab": "skills",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "personal-skills-isolated-light-standard-1366x768.png"
+    }
+  ],
+  "errors": []
+}

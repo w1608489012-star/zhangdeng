@@ -1,0 +1,255 @@
+{
+  "theme": "dark",
+  "density": "compact",
+  "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+  "captures": [
+    {
+      "id": "quick-control-900",
+      "route": "quick-control",
+      "current_route_observed": "quick-control",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "quick-control-900-dark-compact-900x650.png"
+    },
+    {
+      "id": "clipboard-900",
+      "route": "clipboard",
+      "current_route_observed": "clipboard",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "clipboard-900-dark-compact-900x650.png"
+    },
+    {
+      "id": "favorites-900",
+      "route": "favorites",
+      "current_route_observed": "favorites",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "favorites-900-dark-compact-900x650.png"
+    },
+    {
+      "id": "files-900",
+      "route": "files",
+      "current_route_observed": "files",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "files-900-dark-compact-900x650.png"
+    },
+    {
+      "id": "device-trends-900",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-trends-900-dark-compact-900x650.png"
+    },
+    {
+      "id": "device-self-check-900",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-self-check-900-dark-compact-900x650.png"
+    },
+    {
+      "id": "running-windows-900",
+      "route": "running-windows",
+      "current_route_observed": "running-windows",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "running-windows-900-dark-compact-900x650.png"
+    },
+    {
+      "id": "apps-900",
+      "route": "apps",
+      "current_route_observed": "apps",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "apps-900-dark-compact-900x650.png"
+    },
+    {
+      "id": "skills-catalog-900",
+      "route": "skills-catalog",
+      "current_route_observed": "skills-catalog",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "skills-catalog-900-dark-compact-900x650.png"
+    },
+    {
+      "id": "knowledge-index-900",
+      "route": "personal-knowledge",
+      "current_route_observed": "personal-knowledge",
+      "target_object": "knowledgeModeTabs",
+      "target_found": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "knowledge-index-900-dark-compact-900x650.png"
+    },
+    {
+      "id": "personal-skills-900",
+      "route": "personal-skills",
+      "current_route_observed": "personal-skills",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "personal-skills-900-dark-compact-900x650.png"
+    },
+    {
+      "id": "automation-editor-900",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-editor-900-dark-compact-900x650.png"
+    },
+    {
+      "id": "coordination-scenario-editor-900",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        900,
+        650
+      ],
+      "image_px": [
+        900,
+        650
+      ],
+      "theme": "dark",
+      "density": "compact",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-scenario-editor-900-dark-compact-900x650.png"
+    }
+  ],
+  "errors": []
+}

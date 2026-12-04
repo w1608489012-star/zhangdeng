@@ -1,0 +1,121 @@
+[
+  {
+    "id": "quick-control-900",
+    "route": "quick-control",
+    "size": [
+      900,
+      650
+    ]
+  },
+  {
+    "id": "clipboard-900",
+    "route": "clipboard",
+    "size": [
+      900,
+      650
+    ]
+  },
+  {
+    "id": "favorites-900",
+    "route": "favorites",
+    "size": [
+      900,
+      650
+    ]
+  },
+  {
+    "id": "files-900",
+    "route": "files",
+    "size": [
+      900,
+      650
+    ]
+  },
+  {
+    "id": "device-trends-900",
+    "route": "device",
+    "size": [
+      900,
+      650
+    ],
+    "targetObject": "deviceSectionTabs",
+    "targetProperty": "currentIndex",
+    "targetValue": 1
+  },
+  {
+    "id": "device-self-check-900",
+    "route": "device",
+    "size": [
+      900,
+      650
+    ],
+    "targetObject": "deviceSectionTabs",
+    "targetProperty": "currentIndex",
+    "targetValue": 3
+  },
+  {
+    "id": "running-windows-900",
+    "route": "running-windows",
+    "size": [
+      900,
+      650
+    ]
+  },
+  {
+    "id": "apps-900",
+    "route": "apps",
+    "size": [
+      900,
+      650
+    ]
+  },
+  {
+    "id": "skills-catalog-900",
+    "route": "skills-catalog",
+    "size": [
+      900,
+      650
+    ]
+  },
+  {
+    "id": "knowledge-index-900",
+    "route": "personal-knowledge",
+    "size": [
+      900,
+      650
+    ],
+    "targetObject": "knowledgeModeTabs",
+    "targetProperty": "currentIndex",
+    "targetValue": 1
+  },
+  {
+    "id": "personal-skills-900",
+    "route": "personal-skills",
+    "size": [
+      900,
+      650
+    ]
+  },
+  {
+    "id": "automation-editor-900",
+    "route": "automation",
+    "size": [
+      900,
+      650
+    ],
+    "targetObject": "automationCenterPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "editor"
+  },
+  {
+    "id": "coordination-scenario-editor-900",
+    "route": "coordination",
+    "size": [
+      900,
+      650
+    ],
+    "targetObject": "coordinationInsightsPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "scenario-editor"
+  }
+]

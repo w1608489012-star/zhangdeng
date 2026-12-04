@@ -1,0 +1,59 @@
+[
+  {
+    "id": "files-wide",
+    "route": "files",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "id": "favorites-wide",
+    "route": "favorites",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "id": "device-trends-wide",
+    "route": "device",
+    "size": [
+      1920,
+      1080
+    ],
+    "targetObject": "deviceSectionTabs",
+    "targetProperty": "currentIndex",
+    "targetValue": 1
+  },
+  {
+    "id": "apps-wide",
+    "route": "apps",
+    "size": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "id": "automation-rules-wide",
+    "route": "automation",
+    "size": [
+      1920,
+      1080
+    ],
+    "targetObject": "automationCenterPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "rules"
+  },
+  {
+    "id": "coordination-insights-wide",
+    "route": "coordination",
+    "size": [
+      1920,
+      1080
+    ],
+    "targetObject": "coordinationInsightsPage",
+    "targetProperty": "selectedSection",
+    "targetValue": "insights"
+  }
+]

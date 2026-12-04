@@ -1,0 +1,160 @@
+{
+  "theme": "dark",
+  "density": "standard",
+  "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+  "captures": [
+    {
+      "id": "favorites",
+      "route": "favorites",
+      "current_route_observed": "favorites",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "favorites-dark-standard-1366x768.png"
+    },
+    {
+      "id": "files",
+      "route": "files",
+      "current_route_observed": "files",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "files-dark-standard-1366x768.png"
+    },
+    {
+      "id": "device-monitor",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-monitor-dark-standard-1366x768.png"
+    },
+    {
+      "id": "device-trends",
+      "route": "device",
+      "current_route_observed": "device",
+      "target_object": "deviceSectionTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "device-trends-dark-standard-1366x768.png"
+    },
+    {
+      "id": "apps",
+      "route": "apps",
+      "current_route_observed": "apps",
+      "target_object": null,
+      "target_found": null,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "apps-dark-standard-1366x768.png"
+    },
+    {
+      "id": "knowledge-notes",
+      "route": "personal-knowledge",
+      "current_route_observed": "personal-knowledge",
+      "target_object": "knowledgeModeTabs",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "knowledge-notes-dark-standard-1366x768.png"
+    },
+    {
+      "id": "automation-editor",
+      "route": "automation",
+      "current_route_observed": "automation",
+      "target_object": "automationCenterPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "automation-editor-dark-standard-1366x768.png"
+    },
+    {
+      "id": "coordination-insights",
+      "route": "coordination",
+      "current_route_observed": "coordination",
+      "target_object": "coordinationInsightsPage",
+      "target_found": true,
+      "logical_window": [
+        1366,
+        768
+      ],
+      "image_px": [
+        1366,
+        768
+      ],
+      "theme": "dark",
+      "density": "standard",
+      "rendering": "Qt Quick offscreen/software; not a native Windows screenshot or input test",
+      "file": "coordination-insights-dark-standard-1366x768.png"
+    }
+  ],
+  "errors": []
+}
