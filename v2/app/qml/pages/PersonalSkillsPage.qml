@@ -285,14 +285,15 @@ Item {
                 : "当前模式没有接入个人技能卡；不会读取或创建正式个人技能配置。"
         }
 
-        RowLayout {
+        MasterDetailLayout {
+            breakpoint: 960
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 12
 
             SectionCard {
                 objectName: "skillCardListPanel"
                 Layout.preferredWidth: Math.max(250, Math.min(330, root.width * 0.32))
+                Layout.fillWidth: true
                 Layout.fillHeight: true
                 title: "技能卡"
                 subtitle: "选择后查看卡片类型、步骤、绑定目标与当前状态。"

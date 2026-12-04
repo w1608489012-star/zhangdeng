@@ -18,14 +18,16 @@ Item {
         clip: true
         contentWidth: availableWidth
 
-        ColumnLayout {
-            width: scroll.availableWidth
-            spacing: 14
+        GridLayout {
+            x: 28
+            width: Math.max(0, scroll.availableWidth - 56)
+            columns: scroll.availableWidth >= 1040 ? 2 : 1
+            rowSpacing: 14
+            columnSpacing: 16
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 28
-                Layout.rightMargin: 28
+                Layout.columnSpan: scroll.availableWidth >= 1040 ? 2 : 1
                 Layout.topMargin: 22
                 spacing: 10
                 ColumnLayout {
@@ -67,8 +69,7 @@ Item {
             StatusNotice {
                 objectName: "deviceSafetyNotice"
                 Layout.fillWidth: true
-                Layout.leftMargin: 28
-                Layout.rightMargin: 28
+                Layout.columnSpan: scroll.availableWidth >= 1040 ? 2 : 1
                 warning: !shell.deviceEnabled
                 text: shell.deviceModeNotice
             }
@@ -76,8 +77,6 @@ Item {
             SectionCard {
                 objectName: "deviceMonitorCard"
                 Layout.fillWidth: true
-                Layout.leftMargin: 28
-                Layout.rightMargin: 28
                 title: "本机监测"
                 subtitle: shell.deviceStatusSummary
                 Label {
@@ -210,8 +209,6 @@ Item {
             SectionCard {
                 objectName: "deviceProfileCard"
                 Layout.fillWidth: true
-                Layout.leftMargin: 28
-                Layout.rightMargin: 28
                 Layout.bottomMargin: 24
                 title: "设备档案"
                 subtitle: "只有显式刷新后才读取本机设备事实；只显示自动来源，不会把人工目标型号当成本机信息。"

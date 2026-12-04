@@ -20,18 +20,21 @@ Item {
         root.cleanupServiceAvailable ? deviceMonitor.historyCleanupPreview : ({})
 
     ScrollView {
+        id: scroll
         anchors.fill: parent
         clip: true
         contentWidth: availableWidth
 
-        ColumnLayout {
-            width: parent.width
-            spacing: 12
+        GridLayout {
+            x: 24
+            width: Math.max(0, scroll.availableWidth - 48)
+            columns: scroll.availableWidth >= 1040 ? 2 : 1
+            rowSpacing: 12
+            columnSpacing: 16
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
+                Layout.columnSpan: scroll.availableWidth >= 1040 ? 2 : 1
                 Layout.topMargin: 16
                 spacing: 10
 
@@ -63,8 +66,7 @@ Item {
             StatusNotice {
                 objectName: "deviceHistoryStatusNotice"
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
+                Layout.columnSpan: scroll.availableWidth >= 1040 ? 2 : 1
                 warning: shell.deviceHistoryStatus.indexOf("失败") >= 0
                     || shell.deviceHistoryStatus.indexOf("尚无") >= 0
                 text: shell.deviceHistoryStatus
@@ -73,8 +75,6 @@ Item {
             SectionCard {
                 objectName: "deviceHistoryCleanupCard"
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
                 title: "设备历史保留"
                 subtitle: "不会自动删除历史。清理只作用于预览中明确列出的旧采样，其他设备档案、候选事件和健康记录保留。"
                 RowLayout {
@@ -125,8 +125,6 @@ Item {
             SectionCard {
                 objectName: "deviceTrendSummaryCard"
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
                 title: "采样范围与数据质量"
                 subtitle: {
                     const s = shell.deviceTrendSummary
@@ -203,8 +201,6 @@ Item {
             SectionCard {
                 objectName: "deviceCpuTrendCard"
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
                 title: "CPU 使用率"
                 subtitle: _statsText(shell.deviceTrendSummary.cpu_percent, "%")
                 TrendLineChart {
@@ -220,8 +216,6 @@ Item {
             SectionCard {
                 objectName: "deviceMemoryTrendCard"
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
                 title: "内存使用率"
                 subtitle: _statsText(shell.deviceTrendSummary.memory_percent, "%")
                 TrendLineChart {
@@ -236,10 +230,8 @@ Item {
 
             SectionCard {
                 objectName: "deviceFrequencyTrendCard"
-                visible: Number((shell.deviceTrendSummary.cpu_frequency_ghz || ({})).count || 0) > 0
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
+                visible: Number((shell.deviceTrendSummary.cpu_frequency_ghz || ({})).count || 0) > 0
                 title: "CPU 频率"
                 subtitle: _statsText(shell.deviceTrendSummary.cpu_frequency_ghz, " GHz")
                 TrendLineChart {
@@ -254,11 +246,9 @@ Item {
 
             SectionCard {
                 objectName: "deviceFrequencyUnavailableCard"
+                Layout.fillWidth: true
                 visible: Number((shell.deviceTrendSummary.cpu_frequency_ghz || ({})).count || 0) === 0
                     && shell.deviceTrendSummary.sample_count > 0
-                Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
                 title: "CPU 频率"
                 subtitle: "没有有效频率读数；不把不可用值当作降频。"
                 Label {
@@ -273,8 +263,6 @@ Item {
             SectionCard {
                 objectName: "devicePowerHistoryCard"
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
                 title: "供电状态"
                 subtitle: {
                     const counts = shell.deviceTrendSummary.power_counts || ({})
@@ -315,8 +303,6 @@ Item {
             SectionCard {
                 objectName: "deviceTrendCandidatesCard"
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
                 title: "规则候选事件"
                 subtitle: Number(shell.deviceTrendSummary.event_count || 0) > 0
                     ? "候选事件来自既有本地规则，不能作为已确诊硬件故障。"
@@ -367,8 +353,7 @@ Item {
             SectionCard {
                 objectName: "deviceTrendExplanationCard"
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
+                Layout.columnSpan: scroll.availableWidth >= 1040 ? 2 : 1
                 Layout.bottomMargin: 20
                 title: "解释与数据边界"
                 subtitle: "候选异常不等于硬件故障结论；空档不代表持续采样。"

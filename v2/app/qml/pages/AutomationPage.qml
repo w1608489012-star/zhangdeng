@@ -220,8 +220,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.leftMargin: Theme.Palette.pageMargin
                 Layout.rightMargin: Theme.Palette.pageMargin
-                title: "规则与记录"
-                subtitle: "活动记录、运行历史和规则触发计划需要独立的真实服务事实。"
+                flat: true
                 Flow {
                     Layout.fillWidth: true
                     spacing: 7
@@ -504,14 +503,18 @@ Item {
                             ZDButton { objectName: "toggleAutomationRuleDisabled"; text: "启停（未接入）"; enabled: false }
                         }
                     }
-                    ColumnLayout {
+                    GridLayout {
                         id: automationLabEditor
                         anchors.left: parent.left
                         anchors.right: parent.right
-                        spacing: 9
+                        columns: width >= 1000 ? 2 : 1
+                        rowSpacing: 9
+                        columnSpacing: 16
                         visible: root.selectedSection === "editor" && root.automationLabEnabled
                         Label {
                             objectName: "automationLabRuleVersion"
+                            Layout.fillWidth: true
+                            Layout.columnSpan: automationLabEditor.columns
                             text: root.automationBridge.selectedRuleId
                                 ? "已保存规则 v" + root.automationBridge.selectedVersion + "；保存新版本会使其继续保持禁用。"
                                 : "新规则配置；确认后创建版本 v1，默认禁用。"
@@ -536,6 +539,7 @@ Item {
                         }
                         SectionCard {
                             Layout.fillWidth: true
+                            Layout.columnSpan: automationLabEditor.columns
                             title: "固定规则定义"
                             subtitle: root.automationBridge.scheduleMode
                                 ? "V1 负责手动、一次性、每日和每周触发的定义校验、日程去重、协调准入、执行锁与本地动作。"
@@ -579,6 +583,7 @@ Item {
                             visible: root.automationBridge.deviceEventEnabled
                                 && root.automationBridge.draftTriggerType === "device_event"
                             Layout.fillWidth: true
+                            Layout.columnSpan: automationLabEditor.columns
                             text: "仅使用 V1 已验证的设备采样转变及事件去重。须显式启动设备监测并分别授权总开关与规则；不会后台持续监听。"
                             color: Theme.Palette.textSecondary
                             wrapMode: Text.Wrap
@@ -626,6 +631,7 @@ Item {
                             visible: root.automationBridge.scheduleMode
                                 && root.automationBridge.draftTriggerType === "schedule"
                             Layout.fillWidth: true
+                            Layout.columnSpan: automationLabEditor.columns
                             text: "保存只建立禁用配置。总开关与规则分别授权后，本程序才会唤醒；V1 的20秒迟到宽限、错过状态、时区换算和日程去重保持生效。"
                             color: Theme.Palette.textSecondary
                             wrapMode: Text.Wrap
@@ -681,6 +687,7 @@ Item {
                             visible: root.automationBridge.scheduleMode
                                 && root.automationBridge.draftActionType === "workspace_confirmation"
                             Layout.fillWidth: true
+                            Layout.columnSpan: automationLabEditor.columns
                             warning: true
                             text: "此动作只生成待确认工作空间计划。自动化不会授权或启动工作空间；实际启动仍须回到工作空间页面复核当前版本、权限并单独确认。"
                         }
@@ -709,6 +716,7 @@ Item {
                             visible: root.automationBridge.workflowLinkEnabled
                                 && root.automationBridge.draftActionType === "start_workflow"
                             Layout.fillWidth: true
+                            Layout.columnSpan: automationLabEditor.columns
                             warning: true
                             text: "自动化只请求所选版本的工作流；不会代替工作流授权或人工审批。工作空间、应用及其他外部副作用仍由原有独立权限门控制。"
                         }
@@ -737,11 +745,13 @@ Item {
                         StatusNotice {
                             objectName: "automationLabEditorStatus"
                             Layout.fillWidth: true
+                            Layout.columnSpan: automationLabEditor.columns
                             warning: root.automationBridge.unresolved
                             text: root.automationBridge.status
                         }
                         Flow {
                             Layout.fillWidth: true
+                            Layout.columnSpan: automationLabEditor.columns
                             spacing: 8
                             ZDButton {
                                 objectName: "automationSaveRuleDisabled"

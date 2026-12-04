@@ -163,10 +163,7 @@ Item {
             }
             SectionCard {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
-                title: "我的入口"
-                subtitle: root.statusText
+                flat: true
                 ZDButton { objectName: "openAddFavoriteDialog"; text: "添加常用入口"; onClicked: addFavoriteDialog.open() }
                 Label {
                     objectName: "favoritesEmptyState"
@@ -175,15 +172,37 @@ Item {
                     text: root.favoritesBridge ? "还没有已保存的常用入口。" : "本次会话尚未添加入口。"
                     color: Theme.Palette.textMuted
                 }
-                Repeater {
-                    model: root.favoriteEntries
-                    delegate: RowLayout {
-                        required property var modelData
-                        required property int index
-                        objectName: "favoriteRow_" + index
-                        Layout.fillWidth: true
-                        ColumnLayout {
-                            Layout.fillWidth: true
+                StatusNotice {
+                    objectName: "favoritesActionStatus"
+                    Layout.fillWidth: true
+                    visible: root.statusText.length > 0
+                    text: root.statusText
+                    warning: root.statusText.indexOf("失败") >= 0
+                        || root.statusText.indexOf("不可用") >= 0
+                        || root.statusText.indexOf("失效") >= 0
+                }
+                Flow {
+                    id: favoritesEntriesFlow
+                    objectName: "favoritesEntriesFlow"
+                    Layout.fillWidth: true
+                    spacing: 12
+                    Repeater {
+                        model: root.favoriteEntries
+                        delegate: SectionCard {
+                            required property var modelData
+                            required property int index
+                            objectName: "favoriteRow_" + index
+                            width: favoritesEntriesFlow.width >= 920
+                                ? (favoritesEntriesFlow.width - favoritesEntriesFlow.spacing) / 2
+                                : favoritesEntriesFlow.width
+                            title: modelData.label
+                            subtitle: modelData.source + " · " + modelData.availability
+                            Label {
+                                visible: Boolean(root.favoritesBridge)
+                                Layout.fillWidth: true
+                                text: "对象名称"
+                                color: Theme.Palette.textMuted
+                            }
                             ZDTextField {
                                 id: labelEditor
                                 objectName: "favoriteLabel_" + index
@@ -192,31 +211,47 @@ Item {
                                 text: modelData.label
                                 maximumLength: 120
                             }
-                            Label {
-                                visible: !root.favoritesBridge
+                            Flow {
                                 Layout.fillWidth: true
-                                text: modelData.label
-                                color: Theme.Palette.textPrimary
-                                elide: Text.ElideRight
+                                spacing: 8
+                                ZDButton {
+                                    objectName: "saveFavoriteLabel_" + index
+                                    visible: Boolean(root.favoritesBridge)
+                                    text: "保存名称"
+                                    onClicked: root.renameFavorite(index, labelEditor.text)
+                                }
+                                ZDButton {
+                                    objectName: "openFavorite_" + index
+                                    text: "打开"
+                                    enabled: !root.favoritesBridge || modelData.available
+                                    onClicked: root.openFavorite(index)
+                                }
+                                ZDButton {
+                                    objectName: "favoriteUp_" + index
+                                    text: "上移"
+                                    enabled: index > 0
+                                    onClicked: root.moveFavorite(index, -1)
+                                }
+                                ZDButton {
+                                    objectName: "favoriteDown_" + index
+                                    text: "下移"
+                                    enabled: index < root.favoriteEntries.length - 1
+                                    onClicked: root.moveFavorite(index, 1)
+                                }
+                                ZDButton {
+                                    objectName: "removeFavorite_" + index
+                                    text: "移除"
+                                    onClicked: root.removeFavorite(index)
+                                }
                             }
                             Label {
-                                visible: Boolean(root.favoritesBridge)
+                                visible: Boolean(root.favoritesBridge) && !modelData.available
                                 Layout.fillWidth: true
-                                text: modelData.source + " · " + modelData.availability
-                                color: modelData.available ? Theme.Palette.textMuted : Theme.Palette.warningText
+                                text: "目标不可用；打开操作已禁用。"
+                                color: Theme.Palette.warningText
                                 wrapMode: Text.Wrap
                             }
                         }
-                        ZDButton {
-                            objectName: "saveFavoriteLabel_" + index
-                            visible: Boolean(root.favoritesBridge)
-                            text: "保存名称"
-                            onClicked: root.renameFavorite(index, labelEditor.text)
-                        }
-                        ZDButton { objectName: "openFavorite_" + index; text: "打开"; enabled: !root.favoritesBridge || modelData.available; onClicked: root.openFavorite(index) }
-                        ZDButton { objectName: "favoriteUp_" + index; text: "上移"; enabled: index > 0; onClicked: root.moveFavorite(index, -1) }
-                        ZDButton { objectName: "favoriteDown_" + index; text: "下移"; enabled: index < root.favoriteEntries.length - 1; onClicked: root.moveFavorite(index, 1) }
-                        ZDButton { objectName: "removeFavorite_" + index; text: "移除"; onClicked: root.removeFavorite(index) }
                     }
                 }
             }

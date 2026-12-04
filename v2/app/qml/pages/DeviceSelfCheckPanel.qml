@@ -144,14 +144,18 @@ Item {
         clip: true
         ScrollBar.vertical.policy: ScrollBar.AsNeeded
 
-        ColumnLayout {
-            width: scroll.availableWidth
-            spacing: 14
+        GridLayout {
+            x: 24
+            width: Math.max(0, scroll.availableWidth - 48)
+            columns: scroll.availableWidth >= 1040 ? 2 : 1
+            rowSpacing: 14
+            columnSpacing: 16
 
             SectionCard {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
                 title: "本地自检"
                 subtitle: "显式运行有界的只读检查。检查对象为本次隔离 SQLite、隔离配置位置与随应用部署的源码清单；不扫描硬件或系统，不修复、不联网。"
-                Layout.fillWidth: true
 
                 Label {
                     text: root.deviceCore04Bridge.modeNotice
@@ -235,9 +239,10 @@ Item {
             }
 
             SectionCard {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
                 title: "本机完整健康报告"
                 subtitle: "与脱敏分享诊断包分开，汇总本机隔离历史的完整有界范围。预览不会创建文件；确认后生成离线 HTML。候选事件不是确诊故障。"
-                Layout.fillWidth: true
 
                 ZDButton {
                     objectName: "previewDeviceHealthReport"

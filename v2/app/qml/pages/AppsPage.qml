@@ -48,15 +48,17 @@ Item {
         contentWidth: availableWidth
         ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
 
-        ColumnLayout {
+        GridLayout {
             id: pageColumn
-            width: pageScroll.availableWidth
-            spacing: 12
+            x: 22
+            width: Math.max(0, pageScroll.availableWidth - 44)
+            columns: pageScroll.availableWidth >= 1160 ? 2 : 1
+            rowSpacing: 12
+            columnSpacing: 16
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 22
-                Layout.rightMargin: 22
+                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
                 Layout.topMargin: 18
                 spacing: 12
 
@@ -103,8 +105,7 @@ Item {
             StatusNotice {
                 objectName: "appCatalogSafetyNotice"
                 Layout.fillWidth: true
-                Layout.leftMargin: 22
-                Layout.rightMargin: 22
+                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
                 warning: true
                 text: root.userApplicationBridge.enabled
                     ? root.userApplicationBridge.status
@@ -116,8 +117,6 @@ Item {
                 objectName: "appRegisteredTargetsCard"
                 visible: root.userApplicationBridge.enabled
                 Layout.fillWidth: true
-                Layout.leftMargin: 22
-                Layout.rightMargin: 22
                 title: "已登记的本机应用"
                 subtitle: "每个目标都按当前文件身份和 V1 授权事实重新核验。独立启动和工作空间启动都须分别预览并逐次确认。"
 
@@ -194,8 +193,6 @@ Item {
                 objectName: "appDirectLaunchCard"
                 visible: root.userApplicationBridge.enabled
                 Layout.fillWidth: true
-                Layout.leftMargin: 22
-                Layout.rightMargin: 22
                 title: "单应用独立启动"
                 subtitle: "使用 V1 TaskService、应用权限和 Windows 启动器；登记不等于授权，授权不等于本次启动。"
 
@@ -319,8 +316,6 @@ Item {
                 objectName: "appCatalogCandidateCard"
                 visible: !root.userApplicationBridge.enabled || appCatalog.enabled
                 Layout.fillWidth: true
-                Layout.leftMargin: 22
-                Layout.rightMargin: 22
                 title: "应用登记"
                 subtitle: appCatalog.enabled
                     ? "目录只含本次临时实验创建的不可运行 .exe。相同名称可能属于不同合成位置，请核对位置标签。"
@@ -420,8 +415,6 @@ Item {
             SectionCard {
                 objectName: "appCatalogDetailsCard"
                 Layout.fillWidth: true
-                Layout.leftMargin: 22
-                Layout.rightMargin: 22
                 title: "当前目标"
                 subtitle: appCatalog.selected.display_name
                     ? appCatalog.selected.display_name + " · " + appCatalog.selected.location_label
@@ -530,8 +523,6 @@ Item {
                 objectName: "appLaunchPreviewCard"
                 visible: !root.executionBridge.enabled
                 Layout.fillWidth: true
-                Layout.leftMargin: 22
-                Layout.rightMargin: 22
                 title: "启动前检查与授权演练"
                 subtitle: "生成预览会创建真实临时任务与预检审计；授权演练只在确认执行通道隔离后开放，并立即取消未执行任务。"
 
@@ -627,8 +618,6 @@ Item {
             SectionCard {
                 objectName: "appCatalogHistoryCard"
                 Layout.fillWidth: true
-                Layout.leftMargin: 22
-                Layout.rightMargin: 22
                 Layout.bottomMargin: 20
                 title: "本应用的相关授权历史"
                 subtitle: "只读取当前选中目标的登记、重新授权与启停记录；不显示路径原文或审计详情。"
@@ -681,8 +670,6 @@ Item {
                 objectName: "appLaunchHistoryCard"
                 visible: !root.executionBridge.enabled
                 Layout.fillWidth: true
-                Layout.leftMargin: 22
-                Layout.rightMargin: 22
                 Layout.bottomMargin: 20
                 title: "启动预览任务历史"
                 subtitle: "按当前合成目标读取 V1 任务、任务事件与权限审计；仅浏览不会创建任务或写入数据库。"
@@ -749,8 +736,6 @@ Item {
                 objectName: "appExecutionLabCard"
                 visible: root.executionBridge.enabled
                 Layout.fillWidth: true
-                Layout.leftMargin: 22
-                Layout.rightMargin: 22
                 title: "固定测试替身模拟"
                 subtitle: "明确确认会消费 V1 一次性授权并记录模拟结果。只调用进程内固定替身，不启动真实应用。"
 
@@ -862,8 +847,6 @@ Item {
                 objectName: "appExecutionHistoryCard"
                 visible: root.executionBridge.enabled
                 Layout.fillWidth: true
-                Layout.leftMargin: 22
-                Layout.rightMargin: 22
                 Layout.bottomMargin: 20
                 title: "模拟任务与结果"
                 subtitle: "只读显示所选合成目标的 V1 任务、执行门和结果审计核验；浏览不会新增记录。"
@@ -919,8 +902,6 @@ Item {
             Label {
                 objectName: "appCatalogStatus"
                 Layout.fillWidth: true
-                Layout.leftMargin: 22
-                Layout.rightMargin: 22
                 Layout.bottomMargin: 16
                 text: appCatalog.status
                 color: Theme.Palette.textMuted
@@ -1070,6 +1051,7 @@ Item {
             }
             StatusNotice {
                 objectName: "appExecutionResourceNotice"
+                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
                 Layout.fillWidth: true
                 warning: Boolean(executionConfirmationDialog.openedPreview.warning_required)
                 text: (executionConfirmationDialog.openedPreview.resource_text || "")
@@ -1212,6 +1194,7 @@ Item {
             }
             StatusNotice {
                 objectName: "directApplicationLaunchResourceNotice"
+                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
                 Layout.fillWidth: true
                 warning: Boolean(directLaunchConfirmation.openedPreview.warning_required)
                 text: directLaunchConfirmation.openedPreview.resource_text || ""
@@ -1319,6 +1302,7 @@ Item {
             }
             StatusNotice {
                 objectName: "appLaunchResourceWarning"
+                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
                 Layout.fillWidth: true
                 warning: Boolean(launchConfirmationDialog.openedPreview.warning_required)
                 text: (launchConfirmationDialog.openedPreview.resource_text || "") + "\n" + (launchConfirmationDialog.openedPreview.resource_warning || "")

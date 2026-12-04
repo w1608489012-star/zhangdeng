@@ -150,15 +150,16 @@ Item {
             text: personalKnowledge.status
         }
 
-        RowLayout {
+        MasterDetailLayout {
+            breakpoint: 960
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: knowledgeTabs.currentIndex === 0
-            spacing: 12
 
             SectionCard {
                 objectName: "knowledgeListPanel"
                 Layout.preferredWidth: Math.max(250, Math.min(360, root.width * 0.31))
+                Layout.fillWidth: true
                 Layout.fillHeight: true
                 title: "本地闪记"
                 subtitle: "列表只显示标题和标签；选择后才读取正文。"
@@ -447,8 +448,10 @@ Item {
                 }
             }
 
-            RowLayout {
+            Flow {
+                objectName: "knowledgeIndexAuthorizationActions"
                 Layout.fillWidth: true
+                spacing: 8
                 ZDButton {
                     objectName: "authorizeKnowledgeIndexBody"
                     text: "单独授权正文"

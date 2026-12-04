@@ -22,28 +22,27 @@ Item {
         anchors.fill: parent
         clip: true
         contentWidth: availableWidth
-        ColumnLayout {
-            width: parent.width
-            spacing: Theme.Palette.contentSpacing
+        GridLayout {
+            x: Theme.Palette.pageMargin
+            width: Math.max(0, parent.width - Theme.Palette.pageMargin * 2)
+            columns: root.width >= 960 ? 2 : 1
+            rowSpacing: Theme.Palette.contentSpacing
+            columnSpacing: Theme.Palette.contentSpacing
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.columnSpan: root.width >= 960 ? 2 : 1
                 Layout.topMargin: Theme.Palette.pageMargin
                 Label { Layout.fillWidth: true; text: "快捷控制"; color: Theme.Palette.textPrimary; font.pixelSize: 24; font.weight: Font.DemiBold }
                 ZDButton { objectName: "quickControlBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
             }
             StatusNotice {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
+                Layout.columnSpan: root.width >= 960 ? 2 : 1
                 text: "快捷控制复用现有导航与 Ctrl+K 本地命令面板。入口只打开对应页面，不变更模块权限，也不新增命令解析或执行系统。"
             }
             SectionCard {
                 objectName: "quickControlCoordinationSection"
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
                 title: "建议与提醒控制"
                 subtitle: "只改变本地协调偏好，不会暂停底层任务或自动处理提醒。"
                 RowLayout {
@@ -83,8 +82,6 @@ Item {
             }
             SectionCard {
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Palette.pageMargin
-                Layout.rightMargin: Theme.Palette.pageMargin
                 title: "常用操作"
                 subtitle: "选择后由统一导航守卫处理草稿和未决状态。"
                 Flow {

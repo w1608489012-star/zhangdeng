@@ -32,14 +32,16 @@ Item {
         contentWidth: availableWidth
         ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
 
-        ColumnLayout {
-            width: pageScroll.availableWidth
-            spacing: 12
+        GridLayout {
+            x: 22
+            width: Math.max(0, pageScroll.availableWidth - 44)
+            columns: pageScroll.availableWidth >= 1040 ? 2 : 1
+            rowSpacing: 12
+            columnSpacing: 16
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 22
-                Layout.rightMargin: 22
+                Layout.columnSpan: pageScroll.availableWidth >= 1040 ? 2 : 1
                 Layout.topMargin: 18
                 ZDButton { objectName: "runningWindowsBack"; text: "返回应用与权限"; onClicked: shell.navigate("apps") }
                 ColumnLayout {
@@ -67,8 +69,7 @@ Item {
             StatusNotice {
                 objectName: "windowLabSafetyNotice"
                 Layout.fillWidth: true
-                Layout.leftMargin: 22
-                Layout.rightMargin: 22
+                Layout.columnSpan: pageScroll.availableWidth >= 1040 ? 2 : 1
                 warning: true
                 text: root.lab.modeNotice
             }
@@ -76,8 +77,6 @@ Item {
             SectionCard {
                 objectName: "windowLabControlsCard"
                 Layout.fillWidth: true
-                Layout.leftMargin: 22
-                Layout.rightMargin: 22
                 title: "窗口与工作空间"
                 subtitle: root.lab.enabled
                     ? (root.lab.liveMode
@@ -252,8 +251,6 @@ Item {
             SectionCard {
                 objectName: "windowLabHistoryCard"
                 Layout.fillWidth: true
-                Layout.leftMargin: 22
-                Layout.rightMargin: 22
                 Layout.bottomMargin: 22
                 title: root.lab.liveMode ? "真实窗口切换历史" : "切换任务历史"
                 subtitle: root.lab.liveMode
@@ -295,8 +292,7 @@ Item {
             StatusNotice {
                 objectName: "windowLabStatus"
                 Layout.fillWidth: true
-                Layout.leftMargin: 22
-                Layout.rightMargin: 22
+                Layout.columnSpan: pageScroll.availableWidth >= 1040 ? 2 : 1
                 Layout.bottomMargin: 18
                 warning: root.lab.unresolved || root.lab.listingPartial
                 text: root.lab.status
@@ -305,8 +301,7 @@ Item {
             RowLayout {
                 visible: root.lab.unresolved
                 Layout.fillWidth: true
-                Layout.leftMargin: 22
-                Layout.rightMargin: 22
+                Layout.columnSpan: pageScroll.availableWidth >= 1040 ? 2 : 1
                 Layout.bottomMargin: 24
                 Label { Layout.fillWidth: true; text: root.lab.closePrompt; color: Theme.Palette.warningText; wrapMode: Text.Wrap }
                 ZDButton { objectName: "cancelUnattemptedWindowRequest"; text: "取消未尝试请求"; onClicked: root.lab.cancelUnattempted() }

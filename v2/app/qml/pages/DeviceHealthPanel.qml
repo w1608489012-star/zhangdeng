@@ -20,20 +20,23 @@ Item {
     }
 
     ScrollView {
+        id: healthScroll
         objectName: "deviceHealthScrollView"
         anchors.fill: parent
         ScrollBar.vertical: ZDScrollBar { objectName: "deviceHealthVerticalScrollBar" }
         clip: true
         contentWidth: availableWidth
 
-        ColumnLayout {
-            width: parent.width
-            spacing: 12
+        GridLayout {
+            x: 24
+            width: Math.max(0, healthScroll.availableWidth - 48)
+            columns: healthScroll.availableWidth >= 1040 ? 2 : 1
+            rowSpacing: 12
+            columnSpacing: 16
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
+                Layout.columnSpan: healthScroll.availableWidth >= 1040 ? 2 : 1
                 Layout.topMargin: 16
                 spacing: 10
                 ColumnLayout {
@@ -64,8 +67,7 @@ Item {
             StatusNotice {
                 objectName: "deviceHealthModeNotice"
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
+                Layout.columnSpan: healthScroll.availableWidth >= 1040 ? 2 : 1
                 warning: !shell.deviceHistoryEnabled
                 text: shell.deviceHistoryEnabled
                     ? "查看记录为只读。只有点击保存时，才会把人工观察和笔记写入本次临时隔离数据库；不会确认问题、诊断、修复或启动程序。"
@@ -75,8 +77,7 @@ Item {
             SectionCard {
                 objectName: "deviceObservationForm"
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
+                Layout.columnSpan: healthScroll.availableWidth >= 1040 ? 2 : 1
                 title: "新增人工观察"
                 subtitle: "保存后记录为“待观察”；来源标记为人工。"
                 Label {
@@ -158,8 +159,8 @@ Item {
             SectionCard {
                 objectName: "deviceHealthListCard"
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
+                Layout.row: 3
+                Layout.column: 0
                 title: "记录列表"
                 subtitle: shell.deviceHistoryStatus
                 Label {
@@ -225,8 +226,8 @@ Item {
                 objectName: "deviceHealthDetailCard"
                 visible: Object.keys(shell.deviceHealthDetail || ({})).length > 0
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
+                Layout.row: healthScroll.availableWidth >= 1040 ? 3 : 4
+                Layout.column: healthScroll.availableWidth >= 1040 ? 1 : 0
                 Layout.bottomMargin: 20
                 title: (shell.deviceHealthDetail.case || ({})).title || "记录详情"
                 subtitle: {
@@ -327,6 +328,7 @@ Item {
                 }
                 SectionCard {
                     objectName: "deviceHealthContinueNoteCard"
+                    flat: true
                     visible: (shell.deviceHealthDetail.case || ({})).status !== "resolved"
                     Layout.fillWidth: true
                     title: "继续记录"

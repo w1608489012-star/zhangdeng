@@ -17,7 +17,10 @@ Item {
     ScrollView {
         id: scroll
         objectName: "fileSearchScrollView"
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: fileSearchActionBar.top
         clip: true
         contentWidth: availableWidth
         ScrollBar.vertical: ZDScrollBar {
@@ -25,16 +28,18 @@ Item {
             policy: ScrollBar.AsNeeded
         }
 
-        ColumnLayout {
+        GridLayout {
             id: pageColumn
             objectName: "fileSearchPageColumn"
-            width: scroll.availableWidth
-            spacing: 14
+            x: 24
+            width: Math.max(0, scroll.availableWidth - 48)
+            columns: scroll.availableWidth >= 1000 ? 2 : 1
+            rowSpacing: 14
+            columnSpacing: 16
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
+                Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
                 Layout.topMargin: 20
                 spacing: 12
                 ColumnLayout {
@@ -76,8 +81,7 @@ Item {
 
             StatusNotice {
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
+                Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
                 text: fileSearch.persistentMode
                     ? "搜索只读取你明确登记并单独授权的目录中的文件名和基本信息。定位需额外授权并由你点击；不会读取正文或修改文件。搜索任务与历史保存在此 V2 本地数据区。"
                     : fileSearch.enabled
@@ -88,8 +92,7 @@ Item {
             SectionCard {
                 objectName: "fileSearchControls"
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
+                Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
                 Layout.bottomMargin: 24
                 title: "选择搜索范围"
                 subtitle: fileSearch.persistentMode
@@ -300,42 +303,6 @@ Item {
                     }
                 }
 
-                GridLayout {
-                    objectName: "fileSearchActionGrid"
-                    Layout.fillWidth: true
-                    columns: width >= 900 ? 4 : 2
-                    columnSpacing: 8
-                    rowSpacing: 8
-                    ZDButton {
-                        objectName: "fileSearchButton"
-                        text: fileSearch.busy ? "正在搜索…" : "搜索文件（只读）"
-                        highlighted: true
-                        enabled: fileSearch.canSearch
-                        Layout.fillWidth: true
-                        onClicked: fileSearch.search()
-                    }
-                    ZDButton {
-                        objectName: "fileSearchCancelButton"
-                        text: "请求取消"
-                        enabled: fileSearch.canCancel
-                        Layout.fillWidth: true
-                        onClicked: fileSearch.cancel()
-                    }
-                    ZDButton {
-                        objectName: "fileSearchPreviousPage"
-                        text: "上一页"
-                        enabled: fileSearch.canPreviousPage
-                        Layout.fillWidth: true
-                        onClicked: fileSearch.previousPage()
-                    }
-                    ZDButton {
-                        objectName: "fileSearchNextPage"
-                        text: "下一页"
-                        enabled: fileSearch.canNextPage
-                        Layout.fillWidth: true
-                        onClicked: fileSearch.nextPage()
-                    }
-                }
                 Label {
                     objectName: "fileSearchPageLabel"
                     Layout.fillWidth: true
@@ -383,11 +350,10 @@ Item {
 
             SectionCard {
                 objectName: "fileSearchResultsCard"
+                Layout.fillWidth: true
+                Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
                 visible: fileSearch.enabled && (fileSearch.results.length > 0
                     || fileSearch.lifecycle === "completed")
-                Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
                 Layout.bottomMargin: 24
                 Layout.preferredHeight: fileSearch.results.length > 0 ? 450 : 190
                 title: "搜索结果"
@@ -495,10 +461,9 @@ Item {
 
             SectionCard {
                 objectName: "fileRenamePreviewCard"
-                visible: fileSearch.renameCapabilityEnabled
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
+                Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
+                visible: fileSearch.renameCapabilityEnabled
                 Layout.bottomMargin: 24
                 title: "文件整理与重命名规则"
                 subtitle: fileSearch.persistentMode
@@ -682,10 +647,9 @@ Item {
 
             SectionCard {
                 objectName: "fileTaskHistoryCard"
-                visible: fileTaskHistory.enabled
                 Layout.fillWidth: true
-                Layout.leftMargin: 24
-                Layout.rightMargin: 24
+                Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
+                visible: fileTaskHistory.enabled
                 Layout.bottomMargin: 24
                 title: fileSearch.persistentMode ? "已登记目录的搜索历史" : "本次临时会话的文件历史"
                 subtitle: "只读取搜索、预览与取消记录；历史事实不代表当前授权，也不提供文件操作。"
@@ -812,6 +776,53 @@ Item {
                         onClicked: fileTaskHistory.clearSelection()
                     }
                 }
+            }
+        }
+    }
+
+    ActionBar {
+        id: fileSearchActionBar
+        objectName: "fileSearchActionBar"
+        fixed: true
+        height: fileSearchActionGrid.width >= 900 ? 56 : 102
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        GridLayout {
+            id: fileSearchActionGrid
+            objectName: "fileSearchActionGrid"
+            Layout.fillWidth: true
+            columns: width >= 900 ? 4 : 2
+            columnSpacing: 8
+            rowSpacing: 6
+            ZDButton {
+                objectName: "fileSearchButton"
+                text: fileSearch.busy ? "正在搜索…" : "搜索文件（只读）"
+                highlighted: true
+                enabled: fileSearch.canSearch
+                Layout.fillWidth: true
+                onClicked: fileSearch.search()
+            }
+            ZDButton {
+                objectName: "fileSearchCancelButton"
+                text: "请求取消"
+                enabled: fileSearch.canCancel
+                Layout.fillWidth: true
+                onClicked: fileSearch.cancel()
+            }
+            ZDButton {
+                objectName: "fileSearchPreviousPage"
+                text: "上一页"
+                enabled: fileSearch.canPreviousPage
+                Layout.fillWidth: true
+                onClicked: fileSearch.previousPage()
+            }
+            ZDButton {
+                objectName: "fileSearchNextPage"
+                text: "下一页"
+                enabled: fileSearch.canNextPage
+                Layout.fillWidth: true
+                onClicked: fileSearch.nextPage()
             }
         }
     }
