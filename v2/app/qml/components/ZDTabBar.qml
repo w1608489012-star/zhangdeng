@@ -104,13 +104,17 @@ Item {
                 Repeater {
                     model: root.model
                     delegate: MenuItem {
+                        id: overflowItem
                         required property var modelData
                         objectName: root.objectPrefix + "overflow_" + modelData.id
                         text: modelData.label
                         Accessible.name: modelData.label
                         checkable: true
                         checked: root.currentId === modelData.id
-                        onTriggered: root.selected(modelData.id)
+                        onTriggered: {
+                            overflowItem.checked = Qt.binding(function() { return root.currentId === modelData.id })
+                            root.selected(modelData.id)
+                        }
                     }
                 }
             }

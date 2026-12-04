@@ -53,6 +53,12 @@ Item {
     property bool approvalDecision: false
     property string workspaceApprovalPrompt: "确认后按已保存顺序启动当前已授权应用"
     property string newStepChoice: "device_status"
+    onWorkflowBridgeChanged: root.syncWorkflowSearchFromBridge()
+    // The input buffer may contain leading/trailing spaces while the user edits.
+    // The Bridge remains the sole source for the normalized filtering query.
+    property string workflowSearchDraft: ""
+    property string workflowSearchAcceptedQuery: ""
+    property bool workflowSearchEditInProgress: false
     readonly property var workflowCategoryOptions: [
         {id:"all",label:"全部分类"},
         {id:"local",label:"本地摘要"},
@@ -155,6 +161,13 @@ Item {
                 return i
         }
         return -1
+    }
+    function syncWorkflowSearchFromBridge() {
+        const accepted = String(root.workflowBridge.searchQuery || "")
+        root.workflowSearchAcceptedQuery = accepted
+        root.workflowSearchDraft = accepted
+        if (workflowSearchField && workflowSearchField.text !== accepted)
+            workflowSearchField.text = accepted
     }
     function workflowListStateKind() {
         if (!root.workflowBridge.enabled)
@@ -426,13 +439,34 @@ Item {
                         RowLayout {
                             Layout.fillWidth: true
                             ZDTextField {
+                                id: workflowSearchField
                                 objectName: "workflowSearch"
                                 Layout.fillWidth: true
                                 enabled: root.workflowBridge.enabled
                                 maximumLength: 120
                                 placeholderText: "搜索名称、说明或步骤"
-                                text: root.workflowBridge.searchQuery
-                                onTextEdited: root.workflowBridge.setSearchQuery(text)
+                                Component.onCompleted: root.syncWorkflowSearchFromBridge()
+                                onTextEdited: {
+                                    root.workflowSearchDraft = text
+                                    root.workflowSearchEditInProgress = true
+                                    const accepted = root.workflowBridge.setSearchQuery(text)
+                                    root.workflowSearchAcceptedQuery = String(root.workflowBridge.searchQuery || "")
+                                    root.workflowSearchEditInProgress = false
+                                    if (!accepted)
+                                        root.syncWorkflowSearchFromBridge()
+                                }
+                                onEditingFinished: root.syncWorkflowSearchFromBridge()
+                            }
+                            Connections {
+                                target: root.workflowBridgeConnected ? root.workflowBridge : null
+                                function onChanged() {
+                                    const accepted = String(root.workflowBridge.searchQuery || "")
+                                    if (root.workflowSearchEditInProgress) {
+                                        root.workflowSearchAcceptedQuery = accepted
+                                    } else if (accepted !== root.workflowSearchAcceptedQuery) {
+                                        root.syncWorkflowSearchFromBridge()
+                                    }
+                                }
                             }
                             ZDComboBox {
                                 objectName: "workflowCategory"
