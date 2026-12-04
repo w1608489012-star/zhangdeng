@@ -570,7 +570,7 @@ Item {
                             controlWidth: 156
                             ZDButton {
                                 objectName: "restoreSettingsButton"
-                                text: "恢复默认…"
+                                text: "恢复默认界面设置"
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 32
                                 onClicked: restoreSettingsDialog.open()
