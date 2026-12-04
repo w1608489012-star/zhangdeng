@@ -81,5 +81,3 @@ FILE-CORE03 仍 LOCKED。实际文件重命名执行没有开放，重命名仍�
 源码与文档的最终提交、Tree、Parent、App Tree 和文件校验值以提交后的 Git 回执及包内 `PACKAGE_MANIFEST.json`、`SHA256SUMS.txt` 为准。
 
 本阶段停在 V0.16 页面迁移交付点，提交 Antigravity 累计独立复审。没有推送、合并、发布或启动 Batch 06。
-
-

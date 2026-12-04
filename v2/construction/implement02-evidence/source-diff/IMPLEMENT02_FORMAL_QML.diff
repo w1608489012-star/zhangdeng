@@ -2,13 +2,10 @@ diff --git a/v2/app/qml/pages/AppsPage.qml b/v2/app/qml/pages/AppsPage.qml
 index 684d726..2841341 100644
 --- a/v2/app/qml/pages/AppsPage.qml
 +++ b/v2/app/qml/pages/AppsPage.qml
-@@ -48,15 +48,17 @@ Item {
-         contentWidth: availableWidth
-         ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
- 
+@@ -51 +51 @@ Item {
 -        ColumnLayout {
 +        GridLayout {
-             id: pageColumn
+@@ -53,2 +53,5 @@ Item {
 -            width: pageScroll.availableWidth
 -            spacing: 12
 +            x: 22
@@ -16,236 +13,88 @@ index 684d726..2841341 100644
 +            columns: pageScroll.availableWidth >= 1160 ? 2 : 1
 +            rowSpacing: 12
 +            columnSpacing: 16
- 
-             RowLayout {
-                 Layout.fillWidth: true
+@@ -58,2 +61 @@ Item {
 -                Layout.leftMargin: 22
 -                Layout.rightMargin: 22
 +                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
-                 Layout.topMargin: 18
-                 spacing: 12
- 
-@@ -103,8 +105,7 @@ Item {
-             StatusNotice {
-                 objectName: "appCatalogSafetyNotice"
-                 Layout.fillWidth: true
+@@ -106,2 +108 @@ Item {
 -                Layout.leftMargin: 22
 -                Layout.rightMargin: 22
 +                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
-                 warning: true
-                 text: root.userApplicationBridge.enabled
-                     ? root.userApplicationBridge.status
-@@ -116,8 +117,6 @@ Item {
-                 objectName: "appRegisteredTargetsCard"
-                 visible: root.userApplicationBridge.enabled
-                 Layout.fillWidth: true
+@@ -119,2 +119,0 @@ Item {
 -                Layout.leftMargin: 22
 -                Layout.rightMargin: 22
-                 title: "已登记的本机应用"
-                 subtitle: "每个目标都按当前文件身份和 V1 授权事实重新核验。独立启动和工作空间启动都须分别预览并逐次确认。"
- 
-@@ -194,8 +193,6 @@ Item {
-                 objectName: "appDirectLaunchCard"
-                 visible: root.userApplicationBridge.enabled
-                 Layout.fillWidth: true
+@@ -197,2 +195,0 @@ Item {
 -                Layout.leftMargin: 22
 -                Layout.rightMargin: 22
-                 title: "单应用独立启动"
-                 subtitle: "使用 V1 TaskService、应用权限和 Windows 启动器；登记不等于授权，授权不等于本次启动。"
- 
-@@ -319,8 +316,6 @@ Item {
-                 objectName: "appCatalogCandidateCard"
-                 visible: !root.userApplicationBridge.enabled || appCatalog.enabled
-                 Layout.fillWidth: true
+@@ -322,2 +318,0 @@ Item {
 -                Layout.leftMargin: 22
 -                Layout.rightMargin: 22
-                 title: "应用登记"
-                 subtitle: appCatalog.enabled
-                     ? "目录只含本次临时实验创建的不可运行 .exe。相同名称可能属于不同合成位置，请核对位置标签。"
-@@ -420,8 +415,6 @@ Item {
-             SectionCard {
-                 objectName: "appCatalogDetailsCard"
-                 Layout.fillWidth: true
+@@ -423,2 +417,0 @@ Item {
 -                Layout.leftMargin: 22
 -                Layout.rightMargin: 22
-                 title: "当前目标"
-                 subtitle: appCatalog.selected.display_name
-                     ? appCatalog.selected.display_name + " · " + appCatalog.selected.location_label
-@@ -530,8 +523,6 @@ Item {
-                 objectName: "appLaunchPreviewCard"
-                 visible: !root.executionBridge.enabled
-                 Layout.fillWidth: true
+@@ -533,2 +525,0 @@ Item {
 -                Layout.leftMargin: 22
 -                Layout.rightMargin: 22
-                 title: "启动前检查与授权演练"
-                 subtitle: "生成预览会创建真实临时任务与预检审计；授权演练只在确认执行通道隔离后开放，并立即取消未执行任务。"
- 
-@@ -627,8 +618,6 @@ Item {
-             SectionCard {
-                 objectName: "appCatalogHistoryCard"
-                 Layout.fillWidth: true
+@@ -630,2 +620,0 @@ Item {
 -                Layout.leftMargin: 22
 -                Layout.rightMargin: 22
-                 Layout.bottomMargin: 20
-                 title: "本应用的相关授权历史"
-                 subtitle: "只读取当前选中目标的登记、重新授权与启停记录；不显示路径原文或审计详情。"
-@@ -681,8 +670,6 @@ Item {
-                 objectName: "appLaunchHistoryCard"
-                 visible: !root.executionBridge.enabled
-                 Layout.fillWidth: true
+@@ -684,2 +672,0 @@ Item {
 -                Layout.leftMargin: 22
 -                Layout.rightMargin: 22
-                 Layout.bottomMargin: 20
-                 title: "启动预览任务历史"
-                 subtitle: "按当前合成目标读取 V1 任务、任务事件与权限审计；仅浏览不会创建任务或写入数据库。"
-@@ -749,8 +736,6 @@ Item {
-                 objectName: "appExecutionLabCard"
-                 visible: root.executionBridge.enabled
-                 Layout.fillWidth: true
+@@ -752,2 +738,0 @@ Item {
 -                Layout.leftMargin: 22
 -                Layout.rightMargin: 22
-                 title: "固定测试替身模拟"
-                 subtitle: "明确确认会消费 V1 一次性授权并记录模拟结果。只调用进程内固定替身，不启动真实应用。"
- 
-@@ -862,8 +847,6 @@ Item {
-                 objectName: "appExecutionHistoryCard"
-                 visible: root.executionBridge.enabled
-                 Layout.fillWidth: true
+@@ -865,2 +849,0 @@ Item {
 -                Layout.leftMargin: 22
 -                Layout.rightMargin: 22
-                 Layout.bottomMargin: 20
-                 title: "模拟任务与结果"
-                 subtitle: "只读显示所选合成目标的 V1 任务、执行门和结果审计核验；浏览不会新增记录。"
-@@ -919,8 +902,6 @@ Item {
-             Label {
-                 objectName: "appCatalogStatus"
-                 Layout.fillWidth: true
+@@ -922,2 +904,0 @@ Item {
 -                Layout.leftMargin: 22
 -                Layout.rightMargin: 22
-                 Layout.bottomMargin: 16
-                 text: appCatalog.status
-                 color: Theme.Palette.textMuted
-@@ -1070,6 +1051,7 @@ Item {
-             }
-             StatusNotice {
-                 objectName: "appExecutionResourceNotice"
+@@ -1072,0 +1054 @@ Item {
 +                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
-                 Layout.fillWidth: true
-                 warning: Boolean(executionConfirmationDialog.openedPreview.warning_required)
-                 text: (executionConfirmationDialog.openedPreview.resource_text || "")
-@@ -1212,6 +1194,7 @@ Item {
-             }
-             StatusNotice {
-                 objectName: "directApplicationLaunchResourceNotice"
+@@ -1214,0 +1197 @@ Item {
 +                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
-                 Layout.fillWidth: true
-                 warning: Boolean(directLaunchConfirmation.openedPreview.warning_required)
-                 text: directLaunchConfirmation.openedPreview.resource_text || ""
-@@ -1319,6 +1302,7 @@ Item {
-             }
-             StatusNotice {
-                 objectName: "appLaunchResourceWarning"
+@@ -1321,0 +1305 @@ Item {
 +                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
-                 Layout.fillWidth: true
-                 warning: Boolean(launchConfirmationDialog.openedPreview.warning_required)
-                 text: (launchConfirmationDialog.openedPreview.resource_text || "") + "\n" + (launchConfirmationDialog.openedPreview.resource_warning || "")
 diff --git a/v2/app/qml/pages/AutomationPage.qml b/v2/app/qml/pages/AutomationPage.qml
 index 071c854..311aad2 100644
 --- a/v2/app/qml/pages/AutomationPage.qml
 +++ b/v2/app/qml/pages/AutomationPage.qml
-@@ -220,8 +220,7 @@ Item {
-                 Layout.fillWidth: true
-                 Layout.leftMargin: Theme.Palette.pageMargin
-                 Layout.rightMargin: Theme.Palette.pageMargin
+@@ -223,2 +223 @@ Item {
 -                title: "规则与记录"
 -                subtitle: "活动记录、运行历史和规则触发计划需要独立的真实服务事实。"
 +                flat: true
-                 Flow {
-                     Layout.fillWidth: true
-                     spacing: 7
-@@ -504,14 +503,18 @@ Item {
-                             ZDButton { objectName: "toggleAutomationRuleDisabled"; text: "启停（未接入）"; enabled: false }
-                         }
-                     }
+@@ -507 +506 @@ Item {
 -                    ColumnLayout {
 +                    GridLayout {
-                         id: automationLabEditor
-                         anchors.left: parent.left
-                         anchors.right: parent.right
+@@ -511 +510,3 @@ Item {
 -                        spacing: 9
 +                        columns: width >= 1000 ? 2 : 1
 +                        rowSpacing: 9
 +                        columnSpacing: 16
-                         visible: root.selectedSection === "editor" && root.automationLabEnabled
-                         Label {
-                             objectName: "automationLabRuleVersion"
+@@ -514,0 +516,2 @@ Item {
 +                            Layout.fillWidth: true
 +                            Layout.columnSpan: automationLabEditor.columns
-                             text: root.automationBridge.selectedRuleId
-                                 ? "已保存规则 v" + root.automationBridge.selectedVersion + "；保存新版本会使其继续保持禁用。"
-                                 : "新规则配置；确认后创建版本 v1，默认禁用。"
-@@ -536,6 +539,7 @@ Item {
-                         }
-                         SectionCard {
-                             Layout.fillWidth: true
+@@ -538,0 +542 @@ Item {
 +                            Layout.columnSpan: automationLabEditor.columns
-                             title: "固定规则定义"
-                             subtitle: root.automationBridge.scheduleMode
-                                 ? "V1 负责手动、一次性、每日和每周触发的定义校验、日程去重、协调准入、执行锁与本地动作。"
-@@ -579,6 +583,7 @@ Item {
-                             visible: root.automationBridge.deviceEventEnabled
-                                 && root.automationBridge.draftTriggerType === "device_event"
-                             Layout.fillWidth: true
+@@ -581,0 +586 @@ Item {
 +                            Layout.columnSpan: automationLabEditor.columns
-                             text: "仅使用 V1 已验证的设备采样转变及事件去重。须显式启动设备监测并分别授权总开关与规则；不会后台持续监听。"
-                             color: Theme.Palette.textSecondary
-                             wrapMode: Text.Wrap
-@@ -626,6 +631,7 @@ Item {
-                             visible: root.automationBridge.scheduleMode
-                                 && root.automationBridge.draftTriggerType === "schedule"
-                             Layout.fillWidth: true
+@@ -628,0 +634 @@ Item {
 +                            Layout.columnSpan: automationLabEditor.columns
-                             text: "保存只建立禁用配置。总开关与规则分别授权后，本程序才会唤醒；V1 的20秒迟到宽限、错过状态、时区换算和日程去重保持生效。"
-                             color: Theme.Palette.textSecondary
-                             wrapMode: Text.Wrap
-@@ -681,6 +687,7 @@ Item {
-                             visible: root.automationBridge.scheduleMode
-                                 && root.automationBridge.draftActionType === "workspace_confirmation"
-                             Layout.fillWidth: true
+@@ -683,0 +690 @@ Item {
 +                            Layout.columnSpan: automationLabEditor.columns
-                             warning: true
-                             text: "此动作只生成待确认工作空间计划。自动化不会授权或启动工作空间；实际启动仍须回到工作空间页面复核当前版本、权限并单独确认。"
-                         }
-@@ -709,6 +716,7 @@ Item {
-                             visible: root.automationBridge.workflowLinkEnabled
-                                 && root.automationBridge.draftActionType === "start_workflow"
-                             Layout.fillWidth: true
+@@ -711,0 +719 @@ Item {
 +                            Layout.columnSpan: automationLabEditor.columns
-                             warning: true
-                             text: "自动化只请求所选版本的工作流；不会代替工作流授权或人工审批。工作空间、应用及其他外部副作用仍由原有独立权限门控制。"
-                         }
-@@ -737,11 +745,13 @@ Item {
-                         StatusNotice {
-                             objectName: "automationLabEditorStatus"
-                             Layout.fillWidth: true
+@@ -739,0 +748 @@ Item {
 +                            Layout.columnSpan: automationLabEditor.columns
-                             warning: root.automationBridge.unresolved
-                             text: root.automationBridge.status
-                         }
-                         Flow {
-                             Layout.fillWidth: true
+@@ -744,0 +754 @@ Item {
 +                            Layout.columnSpan: automationLabEditor.columns
-                             spacing: 8
-                             ZDButton {
-                                 objectName: "automationSaveRuleDisabled"
 diff --git a/v2/app/qml/pages/ClipboardPage.qml b/v2/app/qml/pages/ClipboardPage.qml
 index 56ae4ca..287ae8a 100644
 --- a/v2/app/qml/pages/ClipboardPage.qml
 +++ b/v2/app/qml/pages/ClipboardPage.qml
-@@ -192,13 +192,15 @@ Item {
-         anchors.fill: parent
-         clip: true
-         contentWidth: availableWidth
+@@ -195,3 +195,6 @@ Item {
 -        ColumnLayout {
 -            width: parent.width
 -            spacing: Theme.Palette.contentSpacing
@@ -255,143 +104,68 @@ index 56ae4ca..287ae8a 100644
 +            columns: root.width >= 960 ? 2 : 1
 +            rowSpacing: Theme.Palette.contentSpacing
 +            columnSpacing: Theme.Palette.contentSpacing
-             RowLayout {
-                 Layout.fillWidth: true
+@@ -200,2 +203 @@ Item {
 -                Layout.leftMargin: Theme.Palette.pageMargin
 -                Layout.rightMargin: Theme.Palette.pageMargin
 +                Layout.columnSpan: root.width >= 960 ? 2 : 1
-                 Layout.topMargin: Theme.Palette.pageMargin
-                 Label { Layout.fillWidth: true; text: "剪贴板文本"; color: Theme.Palette.textPrimary; font.pixelSize: 24; font.weight: Font.DemiBold }
-                 ZDButton { objectName: "clipboardBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
-@@ -206,15 +208,12 @@ Item {
-             StatusNotice {
-                 objectName: "clipboardPrivacyNotice"
-                 Layout.fillWidth: true
+@@ -209,2 +211 @@ Item {
 -                Layout.leftMargin: Theme.Palette.pageMargin
 -                Layout.rightMargin: Theme.Palette.pageMargin
 +                Layout.columnSpan: root.width >= 960 ? 2 : 1
-                 warning: true
-                 text: "剪贴板不会自动读取或持续监听。只有点击“读取一次”才会将不超过 1,000,000 字节的纯文本放入本页内存。复制和清空要求使用未过期快照；清空需二次确认，内容变化时会拒绝覆盖。不会保存正文到掌灯数据或日志。请勿在验收时读取真实私人内容。"
-             }
-             SectionCard {
-                 Layout.fillWidth: true
+@@ -216,2 +216,0 @@ Item {
 -                Layout.leftMargin: Theme.Palette.pageMargin
 -                Layout.rightMargin: Theme.Palette.pageMargin
-                 title: "一次性读取"
-                 subtitle: "读取只由下方按钮显式触发。清除本页显示不会修改系统剪贴板。"
-                 Label { objectName: "clipboardReadStatus"; Layout.fillWidth: true; text: root.statusText; color: Theme.Palette.infoText; wrapMode: Text.Wrap }
-@@ -248,8 +247,6 @@ Item {
-             }
-             SectionCard {
-                 Layout.fillWidth: true
+@@ -251,2 +249,0 @@ Item {
 -                Layout.leftMargin: Theme.Palette.pageMargin
 -                Layout.rightMargin: Theme.Palette.pageMargin
-                 title: "本地文本转换"
-                 subtitle: "只处理上方这次主动读取的纯文本；选择顺序按固定服务规则执行。预览不会写回，确认时会再次核对剪贴板快照。"
-                 Flow {
 diff --git a/v2/app/qml/pages/CoordinationPage.qml b/v2/app/qml/pages/CoordinationPage.qml
 index 19decef..e564f7e 100644
 --- a/v2/app/qml/pages/CoordinationPage.qml
 +++ b/v2/app/qml/pages/CoordinationPage.qml
-@@ -622,8 +622,7 @@ Item {
-                 Layout.fillWidth: true
-                 Layout.leftMargin: Theme.Palette.pageMargin
-                 Layout.rightMargin: Theme.Palette.pageMargin
+@@ -625,2 +625 @@ Item {
 -                title: "任务、建议与情境"
 -                subtitle: "事实和规则推断分开显示；所有建议都须回到原业务入口复核。"
 +                flat: true
-                 Flow {
-                     Layout.fillWidth: true
-                     spacing: 7
-@@ -1087,15 +1086,19 @@ Item {
-                     Label { visible: root.scenarioServiceEnabled() && root.insightCards().length === 0; text: "当前没有已保存情境卡；目录读取与刷新状态见上方。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
-                 }
- 
+@@ -1090 +1089 @@ Item {
 -                ColumnLayout {
 +                GridLayout {
-                     visible: root.selectedSection === "scenario-editor"
-                     Layout.fillWidth: true
+@@ -1093 +1092,4 @@ Item {
 -                    Label { text: root.scenarioId.length ? "编辑已保存情境卡 v" + root.scenarioVersion : "新情境卡草稿"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold }
 +                    columns: root.width >= 1000 ? 2 : 1
 +                    rowSpacing: 9
 +                    columnSpacing: 16
 +                    Label { text: root.scenarioId.length ? "编辑已保存情境卡 v" + root.scenarioVersion : "新情境卡草稿"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold; Layout.columnSpan: 2 }
-                     ZDTextField { objectName: "scenarioDraftName"; Layout.fillWidth: true; placeholderText: "情境名称"; text: root.scenarioName; onTextEdited: { root.scenarioName = text; root.syncDraftDirty() } }
+@@ -1095,2 +1097,2 @@ Item {
 -                    TextArea { objectName: "scenarioDraftDescription"; Layout.fillWidth: true; Layout.preferredHeight: 64; placeholderText: "说明（不代表事实或执行许可）"; text: root.scenarioDescription; wrapMode: TextEdit.Wrap; onTextChanged: if (activeFocus && !root.suppressDraftTracking) { root.scenarioDescription = text; root.syncDraftDirty() } }
 -                    Label { text: "入口目标"; color: Theme.Palette.textMuted }
 +                    TextArea { objectName: "scenarioDraftDescription"; Layout.fillWidth: true; Layout.preferredHeight: 64; Layout.columnSpan: 2; placeholderText: "说明（不代表事实或执行许可）"; text: root.scenarioDescription; wrapMode: TextEdit.Wrap; onTextChanged: if (activeFocus && !root.suppressDraftTracking) { root.scenarioDescription = text; root.syncDraftDirty() } }
 +                    Label { text: "入口目标"; color: Theme.Palette.textMuted; Layout.columnSpan: 2 }
-                     RowLayout {
-                         Layout.fillWidth: true
+@@ -1098,0 +1101 @@ Item {
 +                        Layout.columnSpan: 2
-                         ZDComboBox {
-                             id: scenarioTarget
-                             objectName: "scenarioTargetSelector"
-@@ -1117,13 +1120,14 @@ Item {
-                             required property var modelData
-                             required property int index
-                             Layout.fillWidth: true
+@@ -1119,0 +1123 @@ Item {
 +                            Layout.columnSpan: 2
-                             Label { Layout.fillWidth: true; text: (index + 1) + ". " + root.targetLabel(modelData); color: Theme.Palette.dataText; wrapMode: Text.Wrap }
-                             ZDButton { objectName: "scenarioTargetMoveUp_" + index; text: "上移"; enabled: index > 0; onClicked: root.moveTarget(index, -1) }
-                             ZDButton { objectName: "scenarioTargetMoveDown_" + index; text: "下移"; enabled: index < root.draftItems.length - 1; onClicked: root.moveTarget(index, 1) }
-                             ZDButton { text: "移除"; onClicked: root.removeTarget(index) }
-                         }
-                     }
+@@ -1126 +1130 @@ Item {
 -                    Label { text: "固定条件（最多4项，全部满足才推荐；不执行自由表达式）"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
 +                    Label { text: "固定条件（最多4项，全部满足才推荐；不执行自由表达式）"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap; Layout.columnSpan: 2 }
-                     Repeater {
-                         objectName: "scenarioConditionRows"
-                         model: root.conditionDrafts
-@@ -1132,6 +1136,7 @@ Item {
-                             required property var modelData
-                             required property int index
-                             Layout.fillWidth: true
+@@ -1134,0 +1139 @@ Item {
 +                            Layout.columnSpan: 2
-                             ZDComboBox {
-                                 objectName: index === 0 ? "scenarioConditionType" : "scenarioConditionType_" + index
-                                 Layout.fillWidth: true
-@@ -1169,6 +1174,7 @@ Item {
-                     }
-                     RowLayout {
-                         Layout.fillWidth: true
+@@ -1171,0 +1177 @@ Item {
 +                        Layout.columnSpan: 2
-                         ZDButton {
-                             objectName: "addScenarioCondition"
-                             text: "添加固定条件"
-@@ -1184,14 +1190,15 @@ Item {
-                             wrapMode: Text.Wrap
-                         }
-                     }
+@@ -1187 +1193 @@ Item {
 -                    Label { objectName: "scenarioDraftStatus"; Layout.fillWidth: true; text: root.scenarioStatus; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
 +                    Label { objectName: "scenarioDraftStatus"; Layout.fillWidth: true; Layout.columnSpan: 2; text: root.scenarioStatus; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
-                     Flow {
-                         Layout.fillWidth: true
+@@ -1189,0 +1196 @@ Item {
 +                        Layout.columnSpan: 2
-                         spacing: 8
-                         ZDButton { objectName: "cancelScenarioDraft"; text: "取消草稿"; onClicked: root.cancelScenario() }
-                         ZDButton { objectName: "saveScenarioCard"; text: "保存情境卡"; enabled: root.scenarioServiceEnabled(); onClicked: root.saveScenario() }
-                     }
+@@ -1194 +1201 @@ Item {
 -                    Label { Layout.fillWidth: true; text: "保存或启用情境卡只影响本地建议；打开目标仍会重新核验，不会启动或批准任何操作。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
 +                    Label { Layout.fillWidth: true; Layout.columnSpan: 2; text: "保存或启用情境卡只影响本地建议；打开目标仍会重新核验，不会启动或批准任何操作。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
-                 }
-             }
-             Item { Layout.preferredHeight: 16 }
 diff --git a/v2/app/qml/pages/DeviceHealthPanel.qml b/v2/app/qml/pages/DeviceHealthPanel.qml
 index 53b878e..1fdcc41 100644
 --- a/v2/app/qml/pages/DeviceHealthPanel.qml
 +++ b/v2/app/qml/pages/DeviceHealthPanel.qml
-@@ -20,20 +20,23 @@ Item {
-     }
- 
-     ScrollView {
+@@ -22,0 +23 @@ Item {
 +        id: healthScroll
-         objectName: "deviceHealthScrollView"
-         anchors.fill: parent
-         ScrollBar.vertical: ZDScrollBar { objectName: "deviceHealthVerticalScrollBar" }
-         clip: true
-         contentWidth: availableWidth
- 
+@@ -29,3 +30,6 @@ Item {
 -        ColumnLayout {
 -            width: parent.width
 -            spacing: 12
@@ -401,73 +175,35 @@ index 53b878e..1fdcc41 100644
 +            columns: healthScroll.availableWidth >= 1040 ? 2 : 1
 +            rowSpacing: 12
 +            columnSpacing: 16
- 
-             RowLayout {
-                 Layout.fillWidth: true
+@@ -35,2 +39 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
 +                Layout.columnSpan: healthScroll.availableWidth >= 1040 ? 2 : 1
-                 Layout.topMargin: 16
-                 spacing: 10
-                 ColumnLayout {
-@@ -64,8 +67,7 @@ Item {
-             StatusNotice {
-                 objectName: "deviceHealthModeNotice"
-                 Layout.fillWidth: true
+@@ -67,2 +70 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
 +                Layout.columnSpan: healthScroll.availableWidth >= 1040 ? 2 : 1
-                 warning: !shell.deviceHistoryEnabled
-                 text: shell.deviceHistoryEnabled
-                     ? "查看记录为只读。只有点击保存时，才会把人工观察和笔记写入本次临时隔离数据库；不会确认问题、诊断、修复或启动程序。"
-@@ -75,8 +77,7 @@ Item {
-             SectionCard {
-                 objectName: "deviceObservationForm"
-                 Layout.fillWidth: true
+@@ -78,2 +80 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
 +                Layout.columnSpan: healthScroll.availableWidth >= 1040 ? 2 : 1
-                 title: "新增人工观察"
-                 subtitle: "保存后记录为“待观察”；来源标记为人工。"
-                 Label {
-@@ -158,8 +159,8 @@ Item {
-             SectionCard {
-                 objectName: "deviceHealthListCard"
-                 Layout.fillWidth: true
+@@ -161,2 +162,2 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
 +                Layout.row: 3
 +                Layout.column: 0
-                 title: "记录列表"
-                 subtitle: shell.deviceHistoryStatus
-                 Label {
-@@ -225,8 +226,8 @@ Item {
-                 objectName: "deviceHealthDetailCard"
-                 visible: Object.keys(shell.deviceHealthDetail || ({})).length > 0
-                 Layout.fillWidth: true
+@@ -228,2 +229,2 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
 +                Layout.row: healthScroll.availableWidth >= 1040 ? 3 : 4
 +                Layout.column: healthScroll.availableWidth >= 1040 ? 1 : 0
-                 Layout.bottomMargin: 20
-                 title: (shell.deviceHealthDetail.case || ({})).title || "记录详情"
-                 subtitle: {
-@@ -327,6 +328,7 @@ Item {
-                 }
-                 SectionCard {
-                     objectName: "deviceHealthContinueNoteCard"
+@@ -329,0 +331 @@ Item {
 +                    flat: true
-                     visible: (shell.deviceHealthDetail.case || ({})).status !== "resolved"
-                     Layout.fillWidth: true
-                     title: "继续记录"
 diff --git a/v2/app/qml/pages/DeviceLivePanel.qml b/v2/app/qml/pages/DeviceLivePanel.qml
 index a42c89d..18a37e2 100644
 --- a/v2/app/qml/pages/DeviceLivePanel.qml
 +++ b/v2/app/qml/pages/DeviceLivePanel.qml
-@@ -18,14 +18,16 @@ Item {
-         clip: true
-         contentWidth: availableWidth
- 
+@@ -21,3 +21,6 @@ Item {
 -        ColumnLayout {
 -            width: scroll.availableWidth
 -            spacing: 14
@@ -477,51 +213,25 @@ index a42c89d..18a37e2 100644
 +            columns: scroll.availableWidth >= 1040 ? 2 : 1
 +            rowSpacing: 14
 +            columnSpacing: 16
- 
-             RowLayout {
-                 Layout.fillWidth: true
+@@ -27,2 +30 @@ Item {
 -                Layout.leftMargin: 28
 -                Layout.rightMargin: 28
 +                Layout.columnSpan: scroll.availableWidth >= 1040 ? 2 : 1
-                 Layout.topMargin: 22
-                 spacing: 10
-                 ColumnLayout {
-@@ -67,8 +69,7 @@ Item {
-             StatusNotice {
-                 objectName: "deviceSafetyNotice"
-                 Layout.fillWidth: true
+@@ -70,2 +72 @@ Item {
 -                Layout.leftMargin: 28
 -                Layout.rightMargin: 28
 +                Layout.columnSpan: scroll.availableWidth >= 1040 ? 2 : 1
-                 warning: !shell.deviceEnabled
-                 text: shell.deviceModeNotice
-             }
-@@ -76,8 +77,6 @@ Item {
-             SectionCard {
-                 objectName: "deviceMonitorCard"
-                 Layout.fillWidth: true
+@@ -79,2 +79,0 @@ Item {
 -                Layout.leftMargin: 28
 -                Layout.rightMargin: 28
-                 title: "本机监测"
-                 subtitle: shell.deviceStatusSummary
-                 Label {
-@@ -210,8 +209,6 @@ Item {
-             SectionCard {
-                 objectName: "deviceProfileCard"
-                 Layout.fillWidth: true
+@@ -213,2 +211,0 @@ Item {
 -                Layout.leftMargin: 28
 -                Layout.rightMargin: 28
-                 Layout.bottomMargin: 24
-                 title: "设备档案"
-                 subtitle: "只有显式刷新后才读取本机设备事实；只显示自动来源，不会把人工目标型号当成本机信息。"
 diff --git a/v2/app/qml/pages/DeviceSelfCheckPanel.qml b/v2/app/qml/pages/DeviceSelfCheckPanel.qml
 index 506bc54..ecf61a6 100644
 --- a/v2/app/qml/pages/DeviceSelfCheckPanel.qml
 +++ b/v2/app/qml/pages/DeviceSelfCheckPanel.qml
-@@ -144,14 +144,18 @@ Item {
-         clip: true
-         ScrollBar.vertical.policy: ScrollBar.AsNeeded
- 
+@@ -147,3 +147,6 @@ Item {
 -        ColumnLayout {
 -            width: scroll.availableWidth
 -            spacing: 14
@@ -531,41 +241,23 @@ index 506bc54..ecf61a6 100644
 +            columns: scroll.availableWidth >= 1040 ? 2 : 1
 +            rowSpacing: 14
 +            columnSpacing: 16
- 
-             SectionCard {
+@@ -151,0 +155,2 @@ Item {
 +                Layout.fillWidth: true
 +                Layout.fillHeight: true
-                 title: "本地自检"
-                 subtitle: "显式运行有界的只读检查。检查对象为本次隔离 SQLite、隔离配置位置与随应用部署的源码清单；不扫描硬件或系统，不修复、不联网。"
+@@ -154 +158,0 @@ Item {
 -                Layout.fillWidth: true
- 
-                 Label {
-                     text: root.deviceCore04Bridge.modeNotice
-@@ -235,9 +239,10 @@ Item {
-             }
- 
-             SectionCard {
+@@ -237,0 +242,2 @@ Item {
 +                Layout.fillWidth: true
 +                Layout.fillHeight: true
-                 title: "本机完整健康报告"
-                 subtitle: "与脱敏分享诊断包分开，汇总本机隔离历史的完整有界范围。预览不会创建文件；确认后生成离线 HTML。候选事件不是确诊故障。"
+@@ -240 +245,0 @@ Item {
 -                Layout.fillWidth: true
- 
-                 ZDButton {
-                     objectName: "previewDeviceHealthReport"
 diff --git a/v2/app/qml/pages/DeviceTrendsPanel.qml b/v2/app/qml/pages/DeviceTrendsPanel.qml
 index 7077012..2017593 100644
 --- a/v2/app/qml/pages/DeviceTrendsPanel.qml
 +++ b/v2/app/qml/pages/DeviceTrendsPanel.qml
-@@ -20,18 +20,21 @@ Item {
-         root.cleanupServiceAvailable ? deviceMonitor.historyCleanupPreview : ({})
- 
-     ScrollView {
+@@ -22,0 +23 @@ Item {
 +        id: scroll
-         anchors.fill: parent
-         clip: true
-         contentWidth: availableWidth
- 
+@@ -27,3 +28,6 @@ Item {
 -        ColumnLayout {
 -            width: parent.width
 -            spacing: 12
@@ -575,134 +267,59 @@ index 7077012..2017593 100644
 +            columns: scroll.availableWidth >= 1040 ? 2 : 1
 +            rowSpacing: 12
 +            columnSpacing: 16
- 
-             RowLayout {
-                 Layout.fillWidth: true
+@@ -33,2 +37 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
 +                Layout.columnSpan: scroll.availableWidth >= 1040 ? 2 : 1
-                 Layout.topMargin: 16
-                 spacing: 10
- 
-@@ -63,8 +66,7 @@ Item {
-             StatusNotice {
-                 objectName: "deviceHistoryStatusNotice"
-                 Layout.fillWidth: true
+@@ -66,2 +69 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
 +                Layout.columnSpan: scroll.availableWidth >= 1040 ? 2 : 1
-                 warning: shell.deviceHistoryStatus.indexOf("失败") >= 0
-                     || shell.deviceHistoryStatus.indexOf("尚无") >= 0
-                 text: shell.deviceHistoryStatus
-@@ -73,8 +75,6 @@ Item {
-             SectionCard {
-                 objectName: "deviceHistoryCleanupCard"
-                 Layout.fillWidth: true
+@@ -76,2 +77,0 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
-                 title: "设备历史保留"
-                 subtitle: "不会自动删除历史。清理只作用于预览中明确列出的旧采样，其他设备档案、候选事件和健康记录保留。"
-                 RowLayout {
-@@ -125,8 +125,6 @@ Item {
-             SectionCard {
-                 objectName: "deviceTrendSummaryCard"
-                 Layout.fillWidth: true
+@@ -128,2 +127,0 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
-                 title: "采样范围与数据质量"
-                 subtitle: {
-                     const s = shell.deviceTrendSummary
-@@ -203,8 +201,6 @@ Item {
-             SectionCard {
-                 objectName: "deviceCpuTrendCard"
-                 Layout.fillWidth: true
+@@ -206,2 +203,0 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
-                 title: "CPU 使用率"
-                 subtitle: _statsText(shell.deviceTrendSummary.cpu_percent, "%")
-                 TrendLineChart {
-@@ -220,8 +216,6 @@ Item {
-             SectionCard {
-                 objectName: "deviceMemoryTrendCard"
-                 Layout.fillWidth: true
+@@ -223,2 +218,0 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
-                 title: "内存使用率"
-                 subtitle: _statsText(shell.deviceTrendSummary.memory_percent, "%")
-                 TrendLineChart {
-@@ -236,10 +230,8 @@ Item {
- 
-             SectionCard {
-                 objectName: "deviceFrequencyTrendCard"
+@@ -239 +232,0 @@ Item {
 -                visible: Number((shell.deviceTrendSummary.cpu_frequency_ghz || ({})).count || 0) > 0
-                 Layout.fillWidth: true
+@@ -241,2 +234 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
 +                visible: Number((shell.deviceTrendSummary.cpu_frequency_ghz || ({})).count || 0) > 0
-                 title: "CPU 频率"
-                 subtitle: _statsText(shell.deviceTrendSummary.cpu_frequency_ghz, " GHz")
-                 TrendLineChart {
-@@ -254,11 +246,9 @@ Item {
- 
-             SectionCard {
-                 objectName: "deviceFrequencyUnavailableCard"
+@@ -256,0 +249 @@ Item {
 +                Layout.fillWidth: true
-                 visible: Number((shell.deviceTrendSummary.cpu_frequency_ghz || ({})).count || 0) === 0
-                     && shell.deviceTrendSummary.sample_count > 0
+@@ -259,3 +251,0 @@ Item {
 -                Layout.fillWidth: true
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
-                 title: "CPU 频率"
-                 subtitle: "没有有效频率读数；不把不可用值当作降频。"
-                 Label {
-@@ -273,8 +263,6 @@ Item {
-             SectionCard {
-                 objectName: "devicePowerHistoryCard"
-                 Layout.fillWidth: true
+@@ -276,2 +265,0 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
-                 title: "供电状态"
-                 subtitle: {
-                     const counts = shell.deviceTrendSummary.power_counts || ({})
-@@ -315,8 +303,6 @@ Item {
-             SectionCard {
-                 objectName: "deviceTrendCandidatesCard"
-                 Layout.fillWidth: true
+@@ -318,2 +305,0 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
-                 title: "规则候选事件"
-                 subtitle: Number(shell.deviceTrendSummary.event_count || 0) > 0
-                     ? "候选事件来自既有本地规则，不能作为已确诊硬件故障。"
-@@ -367,8 +353,7 @@ Item {
-             SectionCard {
-                 objectName: "deviceTrendExplanationCard"
-                 Layout.fillWidth: true
+@@ -370,2 +356 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
 +                Layout.columnSpan: scroll.availableWidth >= 1040 ? 2 : 1
-                 Layout.bottomMargin: 20
-                 title: "解释与数据边界"
-                 subtitle: "候选异常不等于硬件故障结论；空档不代表持续采样。"
 diff --git a/v2/app/qml/pages/FavoritesPage.qml b/v2/app/qml/pages/FavoritesPage.qml
 index bc2fa6a..c034814 100644
 --- a/v2/app/qml/pages/FavoritesPage.qml
 +++ b/v2/app/qml/pages/FavoritesPage.qml
-@@ -163,10 +163,7 @@ Item {
-             }
-             SectionCard {
-                 Layout.fillWidth: true
+@@ -166,4 +166 @@ Item {
 -                Layout.leftMargin: Theme.Palette.pageMargin
 -                Layout.rightMargin: Theme.Palette.pageMargin
 -                title: "我的入口"
 -                subtitle: root.statusText
 +                flat: true
-                 ZDButton { objectName: "openAddFavoriteDialog"; text: "添加常用入口"; onClicked: addFavoriteDialog.open() }
-                 Label {
-                     objectName: "favoritesEmptyState"
-@@ -175,15 +172,37 @@ Item {
-                     text: root.favoritesBridge ? "还没有已保存的常用入口。" : "本次会话尚未添加入口。"
-                     color: Theme.Palette.textMuted
-                 }
+@@ -178,9 +175,31 @@ Item {
 -                Repeater {
 -                    model: root.favoriteEntries
 -                    delegate: RowLayout {
@@ -743,17 +360,11 @@ index bc2fa6a..c034814 100644
 +                                text: "对象名称"
 +                                color: Theme.Palette.textMuted
 +                            }
-                             ZDTextField {
-                                 id: labelEditor
-                                 objectName: "favoriteLabel_" + index
-@@ -192,31 +211,47 @@ Item {
-                                 text: modelData.label
-                                 maximumLength: 120
-                             }
+@@ -195,2 +214 @@ Item {
 -                            Label {
 -                                visible: !root.favoritesBridge
 +                            Flow {
-                                 Layout.fillWidth: true
+@@ -198,3 +216,30 @@ Item {
 -                                text: modelData.label
 -                                color: Theme.Palette.textPrimary
 -                                elide: Text.ElideRight
@@ -787,18 +398,15 @@ index bc2fa6a..c034814 100644
 +                                    text: "移除"
 +                                    onClicked: root.removeFavorite(index)
 +                                }
-                             }
-                             Label {
+@@ -203 +248 @@ Item {
 -                                visible: Boolean(root.favoritesBridge)
 +                                visible: Boolean(root.favoritesBridge) && !modelData.available
-                                 Layout.fillWidth: true
+@@ -205,2 +250,2 @@ Item {
 -                                text: modelData.source + " · " + modelData.availability
 -                                color: modelData.available ? Theme.Palette.textMuted : Theme.Palette.warningText
 +                                text: "目标不可用；打开操作已禁用。"
 +                                color: Theme.Palette.warningText
-                                 wrapMode: Text.Wrap
-                             }
-                         }
+@@ -210,10 +254,0 @@ Item {
 -                        ZDButton {
 -                            objectName: "saveFavoriteLabel_" + index
 -                            visible: Boolean(root.favoritesBridge)
@@ -809,33 +417,20 @@ index bc2fa6a..c034814 100644
 -                        ZDButton { objectName: "favoriteUp_" + index; text: "上移"; enabled: index > 0; onClicked: root.moveFavorite(index, -1) }
 -                        ZDButton { objectName: "favoriteDown_" + index; text: "下移"; enabled: index < root.favoriteEntries.length - 1; onClicked: root.moveFavorite(index, 1) }
 -                        ZDButton { objectName: "removeFavorite_" + index; text: "移除"; onClicked: root.removeFavorite(index) }
-                     }
-                 }
-             }
 diff --git a/v2/app/qml/pages/FilesPage.qml b/v2/app/qml/pages/FilesPage.qml
 index 557a7b3..5721bf9 100644
 --- a/v2/app/qml/pages/FilesPage.qml
 +++ b/v2/app/qml/pages/FilesPage.qml
-@@ -17,7 +17,10 @@ Item {
-     ScrollView {
-         id: scroll
-         objectName: "fileSearchScrollView"
+@@ -20 +20,4 @@ Item {
 -        anchors.fill: parent
 +        anchors.left: parent.left
 +        anchors.right: parent.right
 +        anchors.top: parent.top
 +        anchors.bottom: fileSearchActionBar.top
-         clip: true
-         contentWidth: availableWidth
-         ScrollBar.vertical: ZDScrollBar {
-@@ -25,16 +28,18 @@ Item {
-             policy: ScrollBar.AsNeeded
-         }
- 
+@@ -28 +31 @@ Item {
 -        ColumnLayout {
 +        GridLayout {
-             id: pageColumn
-             objectName: "fileSearchPageColumn"
+@@ -31,2 +34,5 @@ Item {
 -            width: scroll.availableWidth
 -            spacing: 14
 +            x: 24
@@ -843,39 +438,19 @@ index 557a7b3..5721bf9 100644
 +            columns: scroll.availableWidth >= 1000 ? 2 : 1
 +            rowSpacing: 14
 +            columnSpacing: 16
- 
-             RowLayout {
-                 Layout.fillWidth: true
+@@ -36,2 +42 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
 +                Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
-                 Layout.topMargin: 20
-                 spacing: 12
-                 ColumnLayout {
-@@ -76,8 +81,7 @@ Item {
- 
-             StatusNotice {
-                 Layout.fillWidth: true
+@@ -79,2 +84 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
 +                Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
-                 text: fileSearch.persistentMode
-                     ? "搜索只读取你明确登记并单独授权的目录中的文件名和基本信息。定位需额外授权并由你点击；不会读取正文或修改文件。搜索任务与历史保存在此 V2 本地数据区。"
-                     : fileSearch.enabled
-@@ -88,8 +92,7 @@ Item {
-             SectionCard {
-                 objectName: "fileSearchControls"
-                 Layout.fillWidth: true
+@@ -91,2 +95 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
 +                Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
-                 Layout.bottomMargin: 24
-                 title: "选择搜索范围"
-                 subtitle: fileSearch.persistentMode
-@@ -300,42 +303,6 @@ Item {
-                     }
-                 }
- 
+@@ -303,36 +305,0 @@ Item {
 -                GridLayout {
 -                    objectName: "fileSearchActionGrid"
 -                    Layout.fillWidth: true
@@ -912,53 +487,28 @@ index 557a7b3..5721bf9 100644
 -                        onClicked: fileSearch.nextPage()
 -                    }
 -                }
-                 Label {
-                     objectName: "fileSearchPageLabel"
-                     Layout.fillWidth: true
-@@ -383,11 +350,10 @@ Item {
- 
-             SectionCard {
-                 objectName: "fileSearchResultsCard"
+@@ -385,0 +353,2 @@ Item {
 +                Layout.fillWidth: true
 +                Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
-                 visible: fileSearch.enabled && (fileSearch.results.length > 0
-                     || fileSearch.lifecycle === "completed")
+@@ -388,3 +356,0 @@ Item {
 -                Layout.fillWidth: true
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
-                 Layout.bottomMargin: 24
-                 Layout.preferredHeight: fileSearch.results.length > 0 ? 450 : 190
-                 title: "搜索结果"
-@@ -495,10 +461,9 @@ Item {
- 
-             SectionCard {
-                 objectName: "fileRenamePreviewCard"
+@@ -498 +463,0 @@ Item {
 -                visible: fileSearch.renameCapabilityEnabled
-                 Layout.fillWidth: true
+@@ -500,2 +465,2 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
 +                Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
 +                visible: fileSearch.renameCapabilityEnabled
-                 Layout.bottomMargin: 24
-                 title: "文件整理与重命名规则"
-                 subtitle: fileSearch.persistentMode
-@@ -682,10 +647,9 @@ Item {
- 
-             SectionCard {
-                 objectName: "fileTaskHistoryCard"
+@@ -685 +649,0 @@ Item {
 -                visible: fileTaskHistory.enabled
-                 Layout.fillWidth: true
+@@ -687,2 +651,2 @@ Item {
 -                Layout.leftMargin: 24
 -                Layout.rightMargin: 24
 +                Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
 +                visible: fileTaskHistory.enabled
-                 Layout.bottomMargin: 24
-                 title: fileSearch.persistentMode ? "已登记目录的搜索历史" : "本次临时会话的文件历史"
-                 subtitle: "只读取搜索、预览与取消记录；历史事实不代表当前授权，也不提供文件操作。"
-@@ -816,6 +780,53 @@ Item {
-         }
-     }
- 
+@@ -818,0 +783,47 @@ Item {
 +    ActionBar {
 +        id: fileSearchActionBar
 +        objectName: "fileSearchActionBar"
@@ -1006,74 +556,41 @@ index 557a7b3..5721bf9 100644
 +        }
 +    }
 +
-     FolderDialog {
-         id: directoryPicker
-         objectName: "fileDirectoryPicker"
 diff --git a/v2/app/qml/pages/PersonalKnowledgePage.qml b/v2/app/qml/pages/PersonalKnowledgePage.qml
 index 695ab05..205f2d2 100644
 --- a/v2/app/qml/pages/PersonalKnowledgePage.qml
 +++ b/v2/app/qml/pages/PersonalKnowledgePage.qml
-@@ -150,15 +150,16 @@ Item {
-             text: personalKnowledge.status
-         }
- 
+@@ -153 +153,2 @@ Item {
 -        RowLayout {
 +        MasterDetailLayout {
 +            breakpoint: 960
-             Layout.fillWidth: true
-             Layout.fillHeight: true
-             visible: knowledgeTabs.currentIndex === 0
+@@ -157 +157,0 @@ Item {
 -            spacing: 12
- 
-             SectionCard {
-                 objectName: "knowledgeListPanel"
-                 Layout.preferredWidth: Math.max(250, Math.min(360, root.width * 0.31))
+@@ -161,0 +162 @@ Item {
 +                Layout.fillWidth: true
-                 Layout.fillHeight: true
-                 title: "本地闪记"
-                 subtitle: "列表只显示标题和标签；选择后才读取正文。"
-@@ -447,8 +448,10 @@ Item {
-                 }
-             }
- 
+@@ -450 +451,2 @@ Item {
 -            RowLayout {
 +            Flow {
 +                objectName: "knowledgeIndexAuthorizationActions"
-                 Layout.fillWidth: true
+@@ -451,0 +454 @@ Item {
 +                spacing: 8
-                 ZDButton {
-                     objectName: "authorizeKnowledgeIndexBody"
-                     text: "单独授权正文"
 diff --git a/v2/app/qml/pages/PersonalSkillsPage.qml b/v2/app/qml/pages/PersonalSkillsPage.qml
 index 9df9e16..807f1e5 100644
 --- a/v2/app/qml/pages/PersonalSkillsPage.qml
 +++ b/v2/app/qml/pages/PersonalSkillsPage.qml
-@@ -285,14 +285,15 @@ Item {
-                 : "当前模式没有接入个人技能卡；不会读取或创建正式个人技能配置。"
-         }
- 
+@@ -288 +288,2 @@ Item {
 -        RowLayout {
 +        MasterDetailLayout {
 +            breakpoint: 960
-             Layout.fillWidth: true
-             Layout.fillHeight: true
+@@ -291 +291,0 @@ Item {
 -            spacing: 12
- 
-             SectionCard {
-                 objectName: "skillCardListPanel"
-                 Layout.preferredWidth: Math.max(250, Math.min(330, root.width * 0.32))
+@@ -295,0 +296 @@ Item {
 +                Layout.fillWidth: true
-                 Layout.fillHeight: true
-                 title: "技能卡"
-                 subtitle: "选择后查看卡片类型、步骤、绑定目标与当前状态。"
 diff --git a/v2/app/qml/pages/QuickControlPage.qml b/v2/app/qml/pages/QuickControlPage.qml
 index 36d3533..daa9ba7 100644
 --- a/v2/app/qml/pages/QuickControlPage.qml
 +++ b/v2/app/qml/pages/QuickControlPage.qml
-@@ -22,28 +22,27 @@ Item {
-         anchors.fill: parent
-         clip: true
-         contentWidth: availableWidth
+@@ -25,3 +25,6 @@ Item {
 -        ColumnLayout {
 -            width: parent.width
 -            spacing: Theme.Palette.contentSpacing
@@ -1083,47 +600,25 @@ index 36d3533..daa9ba7 100644
 +            columns: root.width >= 960 ? 2 : 1
 +            rowSpacing: Theme.Palette.contentSpacing
 +            columnSpacing: Theme.Palette.contentSpacing
-             RowLayout {
-                 Layout.fillWidth: true
+@@ -30,2 +33 @@ Item {
 -                Layout.leftMargin: Theme.Palette.pageMargin
 -                Layout.rightMargin: Theme.Palette.pageMargin
 +                Layout.columnSpan: root.width >= 960 ? 2 : 1
-                 Layout.topMargin: Theme.Palette.pageMargin
-                 Label { Layout.fillWidth: true; text: "快捷控制"; color: Theme.Palette.textPrimary; font.pixelSize: 24; font.weight: Font.DemiBold }
-                 ZDButton { objectName: "quickControlBackToFeatures"; text: "全部功能"; onClicked: root.navigate("all") }
-             }
-             StatusNotice {
-                 Layout.fillWidth: true
+@@ -38,2 +40 @@ Item {
 -                Layout.leftMargin: Theme.Palette.pageMargin
 -                Layout.rightMargin: Theme.Palette.pageMargin
 +                Layout.columnSpan: root.width >= 960 ? 2 : 1
-                 text: "快捷控制复用现有导航与 Ctrl+K 本地命令面板。入口只打开对应页面，不变更模块权限，也不新增命令解析或执行系统。"
-             }
-             SectionCard {
-                 objectName: "quickControlCoordinationSection"
-                 Layout.fillWidth: true
+@@ -45,2 +45,0 @@ Item {
 -                Layout.leftMargin: Theme.Palette.pageMargin
 -                Layout.rightMargin: Theme.Palette.pageMargin
-                 title: "建议与提醒控制"
-                 subtitle: "只改变本地协调偏好，不会暂停底层任务或自动处理提醒。"
-                 RowLayout {
-@@ -83,8 +82,6 @@ Item {
-             }
-             SectionCard {
-                 Layout.fillWidth: true
+@@ -86,2 +84,0 @@ Item {
 -                Layout.leftMargin: Theme.Palette.pageMargin
 -                Layout.rightMargin: Theme.Palette.pageMargin
-                 title: "常用操作"
-                 subtitle: "选择后由统一导航守卫处理草稿和未决状态。"
-                 Flow {
 diff --git a/v2/app/qml/pages/SkillsCatalogPage.qml b/v2/app/qml/pages/SkillsCatalogPage.qml
 index b2b6e03..bc3a975 100644
 --- a/v2/app/qml/pages/SkillsCatalogPage.qml
 +++ b/v2/app/qml/pages/SkillsCatalogPage.qml
-@@ -83,37 +83,42 @@ Item {
-                     ? "目录状态来自 V1 内置技能注册表。启用/停用需明确确认；登记状态不授予权限、不启动目标，具体调用仍由对应业务模块复核。个人技能卡由另一模块管理。"
-                     : "此目录显示应用随附的技能声明；当前会话未连接注册表，状态不可核验。这里不能启动任意技能。"
-             }
+@@ -86,17 +86,15 @@ Item {
 -            Repeater {
 -                model: root.entries
 -                delegate: SectionCard {
@@ -1156,7 +651,7 @@ index b2b6e03..bc3a975 100644
 +                        title: modelData.name + " · v" + modelData.version
 +                        subtitle: modelData.purpose
 +                        ColumnLayout {
-                             Layout.fillWidth: true
+@@ -104,13 +102,20 @@ Item {
 -                            spacing: 8
 -                            ZDButton {
 -                                visible: Boolean(root.bridge && root.bridge.connected)
@@ -1190,17 +685,11 @@ index b2b6e03..bc3a975 100644
 +                                        ? "调用不可用" : "进入统一调用流程"
 +                                    onClicked: root.invokeSkill(modelData.skill_id)
 +                                }
-                             }
-                         }
-                     }
 diff --git a/v2/app/qml/pages/WindowSwitchPage.qml b/v2/app/qml/pages/WindowSwitchPage.qml
 index ad2b3d3..7b5f136 100644
 --- a/v2/app/qml/pages/WindowSwitchPage.qml
 +++ b/v2/app/qml/pages/WindowSwitchPage.qml
-@@ -32,14 +32,16 @@ Item {
-         contentWidth: availableWidth
-         ScrollBar.vertical: ZDScrollBar { policy: ScrollBar.AsNeeded }
- 
+@@ -35,3 +35,6 @@ Item {
 -        ColumnLayout {
 -            width: pageScroll.availableWidth
 -            spacing: 12
@@ -1210,60 +699,25 @@ index ad2b3d3..7b5f136 100644
 +            columns: pageScroll.availableWidth >= 1040 ? 2 : 1
 +            rowSpacing: 12
 +            columnSpacing: 16
- 
-             RowLayout {
-                 Layout.fillWidth: true
+@@ -41,2 +44 @@ Item {
 -                Layout.leftMargin: 22
 -                Layout.rightMargin: 22
 +                Layout.columnSpan: pageScroll.availableWidth >= 1040 ? 2 : 1
-                 Layout.topMargin: 18
-                 ZDButton { objectName: "runningWindowsBack"; text: "返回应用与权限"; onClicked: shell.navigate("apps") }
-                 ColumnLayout {
-@@ -67,8 +69,7 @@ Item {
-             StatusNotice {
-                 objectName: "windowLabSafetyNotice"
-                 Layout.fillWidth: true
+@@ -70,2 +72 @@ Item {
 -                Layout.leftMargin: 22
 -                Layout.rightMargin: 22
 +                Layout.columnSpan: pageScroll.availableWidth >= 1040 ? 2 : 1
-                 warning: true
-                 text: root.lab.modeNotice
-             }
-@@ -76,8 +77,6 @@ Item {
-             SectionCard {
-                 objectName: "windowLabControlsCard"
-                 Layout.fillWidth: true
+@@ -79,2 +79,0 @@ Item {
 -                Layout.leftMargin: 22
 -                Layout.rightMargin: 22
-                 title: "窗口与工作空间"
-                 subtitle: root.lab.enabled
-                     ? (root.lab.liveMode
-@@ -252,8 +251,6 @@ Item {
-             SectionCard {
-                 objectName: "windowLabHistoryCard"
-                 Layout.fillWidth: true
+@@ -255,2 +253,0 @@ Item {
 -                Layout.leftMargin: 22
 -                Layout.rightMargin: 22
-                 Layout.bottomMargin: 22
-                 title: root.lab.liveMode ? "真实窗口切换历史" : "切换任务历史"
-                 subtitle: root.lab.liveMode
-@@ -295,8 +292,7 @@ Item {
-             StatusNotice {
-                 objectName: "windowLabStatus"
-                 Layout.fillWidth: true
+@@ -298,2 +295 @@ Item {
 -                Layout.leftMargin: 22
 -                Layout.rightMargin: 22
 +                Layout.columnSpan: pageScroll.availableWidth >= 1040 ? 2 : 1
-                 Layout.bottomMargin: 18
-                 warning: root.lab.unresolved || root.lab.listingPartial
-                 text: root.lab.status
-@@ -305,8 +301,7 @@ Item {
-             RowLayout {
-                 visible: root.lab.unresolved
-                 Layout.fillWidth: true
+@@ -308,2 +304 @@ Item {
 -                Layout.leftMargin: 22
 -                Layout.rightMargin: 22
 +                Layout.columnSpan: pageScroll.availableWidth >= 1040 ? 2 : 1
-                 Layout.bottomMargin: 24
-                 Label { Layout.fillWidth: true; text: root.lab.closePrompt; color: Theme.Palette.warningText; wrapMode: Text.Wrap }
-                 ZDButton { objectName: "cancelUnattemptedWindowRequest"; text: "取消未尝试请求"; onClicked: root.lab.cancelUnattempted() }
