@@ -279,8 +279,7 @@ Item {
                                 implicitHeight: rowAction.implicitHeight
 
                                 Item {
-                                    objectName: feature.id === "personal-skills"
-                                        ? "featureAction_personal-skill-editor" : "featureRowContent_" + feature.id
+                                    objectName: "featureRowContent_" + feature.id
                                     anchors.fill: parent
                                     implicitHeight: rowAction.implicitHeight
                                     ListRow {

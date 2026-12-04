@@ -146,10 +146,13 @@ Rectangle {
             tone: "quiet"
             text: "设置"
             accessibleLabel: "设置与状态"
+            leftPadding: root.compact ? 10 : 15
+            rightPadding: root.compact ? 10 : 15
             contentItem: RowLayout {
-                spacing: 11
+                spacing: root.compact ? 0 : 11
                 Item {
-                    Layout.preferredWidth: root.compact ? 40 : 19
+                    Layout.preferredWidth: 19
+                    Layout.fillWidth: root.compact
                     Layout.preferredHeight: 19
                     ZDIcon {
                         anchors.centerIn: parent

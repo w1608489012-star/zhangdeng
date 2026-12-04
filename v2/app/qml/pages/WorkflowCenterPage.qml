@@ -16,7 +16,7 @@ Item {
         hasPending: false, hasActiveRun: false, unresolved: false, runnerBusy: false,
         crossModuleEnabled: false, manualRunEnabled: false, automationSourceEnabled: false,
         persistentConfigurationEnabled: false,
-        listReadSucceeded: false, listReadCount: -1,
+        listReadSucceeded: false, listReadCount: -1, searchQuery: "", categoryFilter: "all",
         currentRun: null, currentRunId: "", currentRunState: "unavailable",
         pendingApproval: null, pendingApprovalStatus: "审批服务未接入。",
         automationRecoveryCandidates: [], automationRecoveryStatus: "自动化恢复服务未接入。",
@@ -53,8 +53,12 @@ Item {
     property bool approvalDecision: false
     property string workspaceApprovalPrompt: "确认后按已保存顺序启动当前已授权应用"
     property string newStepChoice: "device_status"
-    property string workflowSearchQuery: ""
-    property string workflowCategoryFilter: "all"
+    readonly property var workflowCategoryOptions: [
+        {id:"all",label:"全部分类"},
+        {id:"local",label:"本地摘要"},
+        {id:"workspace",label:"工作空间审批"},
+        {id:"combined",label:"跨模块"}
+    ]
     readonly property string workflowListState: root.workflowListStateKind()
     property int selectedDraftStepIndex: -1
     readonly property var selectedDraftStep: {
@@ -133,7 +137,7 @@ Item {
     }
     function workflowStatusIsWarning(status) {
         // Classification changes only visual severity; the complete bridge text remains visible.
-        return /失败|未知|错误|不可用|需核查|撤销|取消|阻断|未授权|未连接|unresolved|unknown|blocked|revoked|cancelled|failed|disconnected/i.test(String(status || ""))
+        return /失败|未知|错误|无效|不一致|不可用|需核查|撤销|取消|阻断|未授权|未连接|unresolved|unknown|blocked|revoked|cancelled|failed|disconnected/i.test(String(status || ""))
     }
     function workflowListReadCount() {
         const status = String(root.workflowBridge.status || "")
@@ -141,8 +145,16 @@ Item {
         return match ? Number(match[1]) : -1
     }
     function workflowListHasFilters() {
-        return root.workflowSearchQuery.trim().length > 0
-            || root.workflowCategoryFilter !== "all"
+        return String(root.workflowBridge.searchQuery || "").trim().length > 0
+            || String(root.workflowBridge.categoryFilter || "all") !== "all"
+    }
+    function workflowCategoryIndex() {
+        const category = String(root.workflowBridge.categoryFilter || "all")
+        for (let i = 0; i < root.workflowCategoryOptions.length; ++i) {
+            if (root.workflowCategoryOptions[i].id === category)
+                return i
+        }
+        return -1
     }
     function workflowListStateKind() {
         if (!root.workflowBridge.enabled)
@@ -376,13 +388,24 @@ Item {
                     warning: root.workflowCurrentStateIsWarning()
                     text: root.workflowBridge.status
                 }
-                StatusNotice {
-                    objectName: "workflowUnresolvedNotice"
+                RowLayout {
                     visible: root.workflowBridge.unresolved
-                    warning: true
                     Layout.fillWidth: true
-                    text: "写入结果尚未核实。禁止重复保存；请使用只读复核恢复。"
-                    ZDButton { objectName: "reviewWorkflowUnknown"; text: "只读复核"; onClicked: root.workflowBridge.reviewUnresolved() }
+                    spacing: 8
+                    StatusNotice {
+                        objectName: "workflowUnresolvedNotice"
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        warning: true
+                        text: "写入结果尚未核实。禁止重复保存；请使用只读复核恢复。"
+                    }
+                    ZDButton {
+                        objectName: "reviewWorkflowUnknown"
+                        text: "只读复核"
+                        accessibleLabel: "只读复核工作流写入状态"
+                        Layout.minimumWidth: implicitWidth
+                        onClicked: root.workflowBridge.reviewUnresolved()
+                    }
                 }
 
                 Item {
@@ -405,26 +428,19 @@ Item {
                             ZDTextField {
                                 objectName: "workflowSearch"
                                 Layout.fillWidth: true
+                                enabled: root.workflowBridge.enabled
+                                maximumLength: 120
                                 placeholderText: "搜索名称、说明或步骤"
-                                text: root.workflowSearchQuery
-                                onTextEdited: {
-                                    root.workflowSearchQuery = text
-                                    root.workflowBridge.setSearchQuery(text)
-                                }
+                                text: root.workflowBridge.searchQuery
+                                onTextEdited: root.workflowBridge.setSearchQuery(text)
                             }
                             ZDComboBox {
                                 objectName: "workflowCategory"
-                                model: [
-                                    {id:"all",label:"全部分类"},
-                                    {id:"local",label:"本地摘要"},
-                                    {id:"workspace",label:"工作空间审批"},
-                                    {id:"combined",label:"跨模块"}
-                                ]
+                                enabled: root.workflowBridge.enabled
+                                model: root.workflowCategoryOptions
                                 textRole: "label"
-                                onActivated: {
-                                    root.workflowCategoryFilter = model[index].id
-                                    root.workflowBridge.setCategoryFilter(model[index].id)
-                                }
+                                currentIndex: root.workflowCategoryIndex()
+                                onActivated: root.workflowBridge.setCategoryFilter(model[index].id)
                             }
                         }
                         Repeater {
@@ -821,7 +837,7 @@ Item {
                                             ZDButton {
                                                 objectName: "workflowStepUp_" + index
                                                 text: "↑"
-                                                Accessible.name: "上移第 " + (index + 1) + " 步"
+                                                accessibleLabel: "上移第 " + (index + 1) + " 步"
                                                 ToolTip.text: "上移第 " + (index + 1) + " 步"
                                                 ToolTip.visible: hovered || activeFocus
                                                 implicitWidth: 30
@@ -840,7 +856,7 @@ Item {
                                             ZDButton {
                                                 objectName: "workflowStepDown_" + index
                                                 text: "↓"
-                                                Accessible.name: "下移第 " + (index + 1) + " 步"
+                                                accessibleLabel: "下移第 " + (index + 1) + " 步"
                                                 ToolTip.text: "下移第 " + (index + 1) + " 步"
                                                 ToolTip.visible: hovered || activeFocus
                                                 implicitWidth: 30
@@ -860,7 +876,7 @@ Item {
                                             ZDButton {
                                                 objectName: "workflowStepRemove_" + index
                                                 text: "×"
-                                                Accessible.name: "移除第 " + (index + 1) + " 步"
+                                                accessibleLabel: "移除第 " + (index + 1) + " 步"
                                                 ToolTip.text: "移除第 " + (index + 1) + " 步"
                                                 ToolTip.visible: hovered || activeFocus
                                                 implicitWidth: 30
@@ -1120,7 +1136,7 @@ Item {
             text: root.workflowBridge.unresolved
                 ? "状态未知 · 只读核验后再继续"
                 : root.workflowBridge.dirty ? "草稿未保存" : root.workflowBridge.status
-            color: root.workflowBridge.unresolved || root.workflowBridge.dirty
+            color: root.workflowCurrentStateIsWarning() || root.workflowBridge.dirty
                 ? Theme.Palette.warningStatus : Theme.Palette.textMuted
             font.pixelSize: Theme.Metrics.secondaryText
             elide: Text.ElideRight
@@ -1134,7 +1150,7 @@ Item {
         ZDButton {
             objectName: "cancelWorkflowDraft"
             text: "取消草稿"
-            enabled: !root.workflowBridge.unresolved
+            enabled: root.workflowBridge.enabled && !root.workflowBridge.unresolved
             onClicked: {
                 if (root.workflowBridge.cancelDraft())
                     root.selectedSection = "workflows"

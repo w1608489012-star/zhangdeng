@@ -200,6 +200,14 @@ class WorkflowCenterBridge(QObject):
     def listReadCount(self) -> int:
         return int(self._adapter.list_read_count) if self._adapter else -1
 
+    @Property(str, notify=changed)
+    def searchQuery(self) -> str:
+        return str(self._adapter.search_query) if self._adapter else ""
+
+    @Property(str, notify=changed)
+    def categoryFilter(self) -> str:
+        return str(self._adapter.category_filter) if self._adapter else "all"
+
     @Property("QVariantList", notify=changed)
     def items(self) -> list[dict]:
         return self._adapter.list_items() if self._adapter else []

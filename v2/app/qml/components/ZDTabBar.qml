@@ -108,6 +108,7 @@ Item {
                         objectName: root.objectPrefix + "overflow_" + modelData.id
                         text: modelData.label
                         Accessible.name: modelData.label
+                        checkable: true
                         checked: root.currentId === modelData.id
                         onTriggered: root.selected(modelData.id)
                     }

@@ -563,7 +563,7 @@ Item {
                 Layout.row: root.dashboardWideLayout ? 2 : 4
                 Layout.column: root.dashboardWideLayout ? 1 : 0
                 Layout.fillWidth: true
-                Layout.leftMargin: Theme.Metrics.pageInset(root.width)
+                Layout.leftMargin: root.dashboardWideLayout ? 0 : Theme.Metrics.pageInset(root.width)
                 Layout.rightMargin: Theme.Metrics.pageInset(root.width)
                 Layout.bottomMargin: 24
                 title: "近期任务摘要"

@@ -14,7 +14,8 @@ Rectangle {
     property string detailLabelObjectName: "inlineBannerDetail"
     signal detailsRequested()
     readonly property bool warning: tone === "warning" || tone === "danger"
-    implicitHeight: compact ? 36 : body.implicitHeight + 20
+    implicitHeight: (compact && !detailsExpanded)
+        ? 36 : body.implicitHeight + (compact ? 12 : 20)
     radius: Theme.Metrics.controlRadius
     color: tone === "warning" ? Theme.Palette.surfaceWarning
          : tone === "danger" ? Theme.Palette.surfaceDanger
@@ -33,7 +34,7 @@ Rectangle {
         anchors.rightMargin: root.compact ? 12 : 10
         anchors.topMargin: root.compact ? 4 : 10
         anchors.bottomMargin: root.compact ? 4 : 10
-        spacing: root.compact ? 0 : 6
+        spacing: (root.compact && !root.detailsExpanded) ? 0 : 6
         RowLayout {
             Layout.fillWidth: true
             spacing: 8

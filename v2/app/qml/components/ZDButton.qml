@@ -14,7 +14,8 @@ Button {
     property bool visualHoverPreview: false
     property bool visualPressedPreview: false
     implicitHeight: Theme.Metrics.buttonHeight(Theme.Palette.compactDensity)
-    implicitWidth: Math.max(72, buttonTextMetrics.width + (iconText.length ? 30 : 0) + leftPadding + rightPadding)
+    implicitWidth: Math.max(72, Math.ceil(buttonTextMetrics.width) + 6
+        + (iconText.length ? 30 : 0) + leftPadding + rightPadding)
     hoverEnabled: true
     leftPadding: 15
     rightPadding: 15

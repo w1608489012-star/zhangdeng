@@ -297,6 +297,16 @@ class WorkflowCenterLabAdapter:
         return self._list_read_count if self.list_read_succeeded else -1
 
     @property
+    def search_query(self) -> str:
+        """Return the authoritative workflow-list search condition."""
+        return self._search_query
+
+    @property
+    def category_filter(self) -> str:
+        """Return the authoritative workflow-list category condition."""
+        return self._category_filter
+
+    @property
     def unresolved(self) -> bool:
         return (self._unresolved is not None or self._execution_unresolved is not None
                 or self._has_unresolved_run())
@@ -691,6 +701,13 @@ class WorkflowCenterLabAdapter:
             if total > 100:
                 self._list_error = True
                 self._status = "工作流配置超过安全显示上限，列表不完整；请先缩小数据范围。"
+                return False
+            if total != len(rows):
+                self._list_error = True
+                self._status = (
+                    f"工作流配置读取数量不一致：数据库记录 {total} 条，"
+                    f"列表读取 {len(rows)} 条；列表状态未知，不能视为空列表。"
+                )
                 return False
         except Exception:
             self._list_error = True
