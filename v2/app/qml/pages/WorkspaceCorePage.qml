@@ -1221,7 +1221,7 @@ Item {
                                 enabled: root.executionLab.canPrepare
                                     && (workspaceCore.selectedId === workspaceCore.executionFixtureWorkspaceId
                                         || (workspaceCore.userApplicationLabEnabled
-                                            && workspaceCore.selectedId === workspaceCore.userApplicationWorkspaceId))
+                                            && root.userApplicationBridge.enabled))
                                     && !workspaceCore.dirty && !workspaceCore.stale
                                 onClicked: root.executionLab.preparePreview()
                             }

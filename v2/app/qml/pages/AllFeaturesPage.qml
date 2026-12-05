@@ -74,7 +74,13 @@ Item {
         if (name === "device-report")
             return typeof deviceCore04 !== "undefined" && deviceCore04.enabled
         if (name === "apps")
-            return typeof appCatalog !== "undefined" && appCatalog.enabled
+            return (typeof appCatalog !== "undefined" && appCatalog !== null && appCatalog.enabled)
+                || (typeof workspaceUserApplication !== "undefined" && workspaceUserApplication !== null
+                    && workspaceUserApplication.enabled)
+                || (typeof applicationDirectLaunch !== "undefined" && applicationDirectLaunch !== null
+                    && applicationDirectLaunch.enabled)
+                || (typeof appLaunchPreview !== "undefined" && appLaunchPreview !== null
+                    && appLaunchPreview.enabled)
         if (name === "windows")
             return typeof windowSwitchLab !== "undefined" && windowSwitchLab.enabled
         if (name === "knowledge")

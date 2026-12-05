@@ -752,7 +752,6 @@ class PersonalKnowledgeLabAdapter:
                     }
                     if any(
                         (str(item[0]), str(item[1])) not in allowed_grants
-                        or (str(item[1]) != "filesystem.search" and bool(item[2]))
                         for item in grants
                     ):
                         raise KnowledgeLabError(

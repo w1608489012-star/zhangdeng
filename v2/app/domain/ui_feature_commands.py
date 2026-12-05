@@ -40,7 +40,7 @@ ALLOWED_SECTIONS = {
     "favorites": frozenset({"add", "list"}),
     "automation": frozenset({"editor", "rules", "activity", "runs", "plan"}),
     "workflow-center": frozenset({"workflows", "preview", "editor"}),
-    "coordination": frozenset({"tasks", "insights", "proactive", "scenario-editor", "scenarios"}),
+    "coordination": frozenset({"tasks", "task-history", "insights", "proactive", "scenario-editor", "scenarios"}),
 }
 FIELD_PATTERN = re.compile(
     r'([A-Za-z][A-Za-z0-9_]*):\s*("(?:\\.|[^"\\])*"|true|false|null|-?\d+)'

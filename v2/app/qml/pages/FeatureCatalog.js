@@ -48,7 +48,7 @@ var groups = [
             { id: "skills-apps-tasks", label: "技能、应用与任务中心", kind: "页面 / 中心", route: "apps", capability: "apps", partial: true, detail: "显示应用登记、技能资格和真实任务事实；执行须通过各自授权入口。" },
             { id: "skills-apps-tasks-apps", label: "应用登记", kind: "标签", route: "apps", capability: "apps", partial: true, detail: "登记与启动许可分离；本次启动仍须身份复核和明确确认。" },
             { id: "skills-apps-tasks-skills", label: "通用技能目录", kind: "标签", route: "skills-catalog", capability: "skills-catalog", partial: true, detail: "显示技能来源、启停和执行资格；没有安全运行合同的技能保持不可调用。" },
-            { id: "skills-apps-tasks-tasks", label: "任务与权限记录中心", kind: "标签", route: "apps", capability: "apps", partial: true, detail: "查看本地任务与授权事实；未知状态不提供自动重试。" }
+            { id: "skills-apps-tasks-tasks", label: "任务与权限记录中心", kind: "标签", route: "coordination", section: "task-history", capability: "coordination", partial: true, detail: "查看本地任务与授权事实；未知状态不提供自动重试。" }
         ]
     },
     {

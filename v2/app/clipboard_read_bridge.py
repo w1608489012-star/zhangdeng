@@ -64,6 +64,11 @@ class ClipboardReadBridge(QObject):
         ]
 
     @Property(bool, notify=changed)
+    def enabled(self) -> bool:
+        """Report whether the audited bridge is attached; never probes the clipboard."""
+        return self._tasks is not None
+
+    @Property(bool, notify=changed)
     def transformEnabled(self) -> bool:
         return self._tasks is not None
 

@@ -42,7 +42,7 @@ Item {
                     }
                     Label {
                         text: "按需查看本机只读指标；开始监测后约每 "
-                            + shell.deviceIntervalSeconds + " 秒采样一次。"
+                            + deviceMonitor.intervalSeconds + " 秒采样一次。"
                         color: Theme.Palette.textMuted
                         font.pixelSize: 12
                         wrapMode: Text.Wrap
@@ -118,14 +118,14 @@ Item {
                         ]
                         currentIndex: {
                             const values = [5, 10, 30, 60, 300, 900, 3600]
-                            const index = values.indexOf(shell.deviceIntervalSeconds)
+                            const index = values.indexOf(deviceMonitor.intervalSeconds)
                             return index >= 0 ? index : 1
                         }
                         textRole: "display"
                         displayText: model[currentIndex].display
                         enabled: shell.deviceEnabled && !shell.deviceMonitoring
                         onActivated: function(index) {
-                            shell.setDeviceSampleInterval(model[index].seconds)
+                            deviceMonitor.setSampleInterval(model[index].seconds)
                         }
                     }
                     Label {

@@ -419,6 +419,7 @@ Item {
 
             SectionCard {
                 objectName: "appCatalogDetailsCard"
+                visible: appCatalog.enabled
                 Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 title: "当前目标"
@@ -528,7 +529,7 @@ Item {
             SectionCard {
                 objectName: "appLaunchPreviewCard"
                 Layout.alignment: Qt.AlignTop
-                visible: !root.executionBridge.enabled
+                visible: appLaunchPreview.enabled
                 Layout.fillWidth: true
                 Layout.minimumWidth: pageScroll.availableWidth >= root.appTwoColumnBreakpoint ? 320 : 0
                 title: "启动前检查与授权演练"
@@ -626,6 +627,7 @@ Item {
             SectionCard {
                 objectName: "appCatalogHistoryCard"
                 Layout.alignment: Qt.AlignTop
+                visible: appCatalog.enabled
                 Layout.fillWidth: true
                 Layout.bottomMargin: 20
                 title: "本应用的相关授权历史"
@@ -678,7 +680,7 @@ Item {
             SectionCard {
                 objectName: "appLaunchHistoryCard"
                 Layout.alignment: Qt.AlignTop
-                visible: !root.executionBridge.enabled
+                visible: appLaunchPreview.enabled
                 Layout.fillWidth: true
                 Layout.bottomMargin: 20
                 title: "启动预览任务历史"

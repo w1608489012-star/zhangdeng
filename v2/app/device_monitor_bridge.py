@@ -446,6 +446,7 @@ class DeviceMonitorBridge(QObject):
         self.changed.emit()
         return result
 
+    @Slot(result=bool)
     def prepareClose(self) -> bool:
         return self._closed or self._cleanup_service is None or self._cleanup_service.can_close()
 
