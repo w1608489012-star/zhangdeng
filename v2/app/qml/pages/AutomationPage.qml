@@ -478,7 +478,7 @@ Item {
                             currentIndex: Math.max(0, model.indexOf(root.ruleTrigger))
                             onActivated: root.ruleTrigger = currentText
                         }
-                        TextArea {
+                        ZDTextArea {
                             objectName: "automationRuleCondition"
                             Layout.fillWidth: true
                             Layout.preferredHeight: 100
@@ -528,7 +528,7 @@ Item {
                             text: root.automationBridge.draftName
                             onTextEdited: root.automationBridge.setDraftName(text)
                         }
-                        TextArea {
+                        ZDTextArea {
                             objectName: "automationLabRuleDescription"
                             Layout.fillWidth: true
                             Layout.preferredHeight: 84
@@ -730,7 +730,7 @@ Item {
                             text: root.automationBridge.draftActionTitle
                             onTextEdited: root.automationBridge.setDraftActionTitle(text)
                         }
-                        TextArea {
+                        ZDTextArea {
                             objectName: "automationLabActionContent"
                             visible: (root.automationBridge.manualRunEnabled || root.automationBridge.scheduleMode)
                                 && ["record_event", "notification"].indexOf(root.automationBridge.draftActionType) >= 0

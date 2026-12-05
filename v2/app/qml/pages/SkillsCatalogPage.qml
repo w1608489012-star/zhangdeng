@@ -94,7 +94,7 @@ Item {
                     delegate: SectionCard {
                         required property var modelData
                         objectName: "genericSkill_" + modelData.skill_id
-                        width: root.width >= 1120 ? (parent.width - 16) / 2 : parent.width
+                        width: root.width >= 1120 ? Math.floor((parent.width - 16) / 2) : parent.width
                         title: modelData.name + " · v" + modelData.version
                         subtitle: modelData.purpose
                         ColumnLayout {

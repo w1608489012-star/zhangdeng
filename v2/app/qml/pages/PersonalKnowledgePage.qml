@@ -150,222 +150,252 @@ Item {
             text: personalKnowledge.status
         }
 
-        MasterDetailLayout {
-            breakpoint: 960
+        ScrollView {
+            id: knowledgeNotesScroll
+            objectName: "knowledgeNotesScroll"
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: knowledgeTabs.currentIndex === 0
+            clip: true
+            contentWidth: availableWidth
+            contentHeight: knowledgeNotesContent.height
+            ScrollBar.vertical: ZDScrollBar { objectName: "knowledgeNotesVerticalScrollBar" }
 
-            SectionCard {
-                objectName: "knowledgeListPanel"
-                Layout.preferredWidth: Math.max(250, Math.min(360, root.width * 0.31))
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                title: "本地闪记"
-                subtitle: "列表只显示标题和标签；选择后才读取正文。"
+            ColumnLayout {
+                id: knowledgeNotesContent
+                width: knowledgeNotesScroll.availableWidth
+                // Derive the minimum from the page viewport. ScrollView's
+                // availableHeight depends on contentHeight, so it must not feed
+                // back into this content column's height.
+                height: Math.max(0, root.height - 180, implicitHeight)
+                spacing: 12
 
-                RowLayout {
+                MasterDetailLayout {
+                    id: knowledgeSplit
+                    breakpoint: 820
                     Layout.fillWidth: true
-                    ZDTextField {
-                        id: searchInput
-                        objectName: "knowledgeSearchInput"
-                        Layout.fillWidth: true
-                        enabled: !personalKnowledge.busy
-                        placeholderText: "搜索标题、正文或标签"
-                        selectByMouse: true
-                        onAccepted: personalKnowledge.search(text)
-                    }
-                    ZDButton {
-                        objectName: "searchKnowledge"
-                        text: "搜索"
-                        enabled: !personalKnowledge.busy
-                        onClicked: personalKnowledge.search(searchInput.text)
-                    }
-                }
+                    Layout.fillHeight: knowledgeSplit.sideBySide
+                    Layout.preferredHeight: knowledgeSplit.sideBySide
+                        ? Math.max(320, root.height - 180) : implicitHeight
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    ZDButton {
-                        objectName: "newKnowledgeNote"
-                        text: "新建闪记"
-                        highlighted: true
-                        enabled: !personalKnowledge.busy
-                        onClicked: root.requestNewNote()
-                    }
-                    Item { Layout.fillWidth: true }
-                    ZDButton {
-                        objectName: "clearKnowledgeNotes"
-                        text: "清空本次"
-                        enabled: !personalKnowledge.busy && personalKnowledge.count > 0
-                        onClicked: root.openClearPreview()
-                    }
-                }
+                    SectionCard {
+                        objectName: "knowledgeListPanel"
+                        Layout.preferredWidth: Math.max(250, Math.min(360, root.width * 0.31))
+                        Layout.minimumWidth: knowledgeSplit.sideBySide ? 250 : 0
+                        Layout.maximumWidth: knowledgeSplit.sideBySide
+                            ? Math.max(250, Math.min(360, root.width * 0.31)) : 100000
+                        Layout.fillWidth: !knowledgeSplit.sideBySide
+                        Layout.fillHeight: knowledgeSplit.sideBySide
+                        Layout.preferredHeight: knowledgeSplit.sideBySide ? 0 : 320
+                        title: "本地闪记"
+                        subtitle: "列表只显示标题和标签；选择后才读取正文。"
 
-                Label {
-                    objectName: "knowledgeEmptyState"
-                    visible: personalKnowledge.rows.length === 0
-                    text: personalKnowledge.state === "not_initialized"
-                        ? "尚未创建私人资料库；浏览不会创建数据库。"
-                        : (personalKnowledge.state === "no_results"
-                            ? "没有匹配的闪记。可以更改条件后重新搜索。"
-                            : (personalKnowledge.state === "error"
-                                ? "当前无法读取列表；请查看上方状态。"
-                                : "还没有闪记。新建草稿并预览确认后即可保存。"))
-                    color: Theme.Palette.textSubtle
-                    font.pixelSize: 11
-                    wrapMode: Text.Wrap
-                    Layout.fillWidth: true
-                    Layout.topMargin: 6
-                }
-
-                ScrollView {
-                    objectName: "knowledgeListScroll"
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    clip: true
-                    contentWidth: availableWidth
-                    ListView {
-                        id: noteList
-                        objectName: "knowledgeNoteList"
-                        width: parent.width
-                        model: personalKnowledge.rows
-                        spacing: 6
-                        delegate: ZDButton {
-                            required property var modelData
-                            required property int index
-                            objectName: "knowledgeNote_" + index
-                            width: noteList.width
-                            height: 70
-                            highlighted: modelData.token === personalKnowledge.selectedToken
-                            onClicked: root.requestSelection(modelData.token)
-                            contentItem: ColumnLayout {
-                                spacing: 3
-                                Label {
-                                    text: modelData.title
-                                    textFormat: Text.PlainText
-                                    color: Theme.Palette.textPrimary
-                                    font.pixelSize: 12
-                                    font.weight: Font.DemiBold
-                                    elide: Text.ElideRight
-                                    Layout.fillWidth: true
-                                }
-                                Label {
-                                    text: (modelData.tags || []).join(" · ")
-                                    textFormat: Text.PlainText
-                                    color: Theme.Palette.textMuted
-                                    font.pixelSize: 10
-                                    elide: Text.ElideRight
-                                    Layout.fillWidth: true
-                                }
-                                Label {
-                                    text: modelData.updatedAt
-                                    color: Theme.Palette.textSubtle
-                                    font.pixelSize: 9
-                                    Layout.fillWidth: true
-                                }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            ZDTextField {
+                                id: searchInput
+                                objectName: "knowledgeSearchInput"
+                                Layout.fillWidth: true
+                                enabled: !personalKnowledge.busy
+                                placeholderText: "搜索标题、正文或标签"
+                                selectByMouse: true
+                                onAccepted: personalKnowledge.search(text)
                             }
-                            background: Rectangle {
-                                radius: 8
-                                color: parent.highlighted ? Theme.Palette.surfaceAccent : Theme.Palette.surfaceSoft
-                                border.color: parent.highlighted ? Theme.Palette.borderAccent : Theme.Palette.borderSubtle
-                                border.width: 1
+                            ZDButton {
+                                objectName: "searchKnowledge"
+                                text: "搜索"
+                                enabled: !personalKnowledge.busy
+                                onClicked: personalKnowledge.search(searchInput.text)
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            ZDButton {
+                                objectName: "newKnowledgeNote"
+                                text: "新建闪记"
+                                highlighted: true
+                                enabled: !personalKnowledge.busy
+                                onClicked: root.requestNewNote()
+                            }
+                            Item { Layout.fillWidth: true }
+                            ZDButton {
+                                objectName: "clearKnowledgeNotes"
+                                text: "清空本次"
+                                enabled: !personalKnowledge.busy && personalKnowledge.count > 0
+                                onClicked: root.openClearPreview()
+                            }
+                        }
+
+                        Label {
+                            objectName: "knowledgeEmptyState"
+                            visible: personalKnowledge.rows.length === 0
+                            text: personalKnowledge.state === "not_initialized"
+                                ? "尚未创建私人资料库；浏览不会创建数据库。"
+                                : (personalKnowledge.state === "no_results"
+                                    ? "没有匹配的闪记。可以更改条件后重新搜索。"
+                                    : (personalKnowledge.state === "error"
+                                        ? "当前无法读取列表；请查看上方状态。"
+                                        : "还没有闪记。新建草稿并预览确认后即可保存。"))
+                            color: Theme.Palette.textSubtle
+                            font.pixelSize: 11
+                            wrapMode: Text.Wrap
+                            Layout.fillWidth: true
+                            Layout.topMargin: 6
+                        }
+
+                        ScrollView {
+                            objectName: "knowledgeListScroll"
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            clip: true
+                            contentWidth: availableWidth
+                            ListView {
+                                id: noteList
+                                objectName: "knowledgeNoteList"
+                                width: parent.width
+                                model: personalKnowledge.rows
+                                spacing: 6
+                                delegate: ZDButton {
+                                    required property var modelData
+                                    required property int index
+                                    objectName: "knowledgeNote_" + index
+                                    width: noteList.width
+                                    height: 70
+                                    highlighted: modelData.token === personalKnowledge.selectedToken
+                                    onClicked: root.requestSelection(modelData.token)
+                                    contentItem: ColumnLayout {
+                                        spacing: 3
+                                        Label {
+                                            text: modelData.title
+                                            textFormat: Text.PlainText
+                                            color: Theme.Palette.textPrimary
+                                            font.pixelSize: 12
+                                            font.weight: Font.DemiBold
+                                            elide: Text.ElideRight
+                                            Layout.fillWidth: true
+                                        }
+                                        Label {
+                                            text: (modelData.tags || []).join(" · ")
+                                            textFormat: Text.PlainText
+                                            color: Theme.Palette.textMuted
+                                            font.pixelSize: 10
+                                            elide: Text.ElideRight
+                                            Layout.fillWidth: true
+                                        }
+                                        Label {
+                                            text: modelData.updatedAt
+                                            color: Theme.Palette.textSubtle
+                                            font.pixelSize: 9
+                                            Layout.fillWidth: true
+                                        }
+                                    }
+                                    background: Rectangle {
+                                        radius: 8
+                                        color: parent.highlighted ? Theme.Palette.surfaceAccent : Theme.Palette.surfaceSoft
+                                        border.color: parent.highlighted ? Theme.Palette.borderAccent : Theme.Palette.borderSubtle
+                                        border.width: 1
+                                    }
+                                }
                             }
                         }
                     }
-                }
-            }
 
-            SectionCard {
-                objectName: "knowledgeEditorPanel"
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                title: "编辑与保存"
-                subtitle: "来源说明只是文字备注，不会打开或读取来源。"
+                    SectionCard {
+                        objectName: "knowledgeEditorPanel"
+                        Layout.preferredWidth: 420
+                        Layout.minimumWidth: 0
+                        Layout.fillWidth: true
+                        Layout.fillHeight: knowledgeSplit.sideBySide
+                        title: "编辑与保存"
+                        subtitle: "来源说明只是文字备注，不会打开或读取来源。"
 
-                Label { text: "标题"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
-                ZDTextField {
-                    objectName: "knowledgeTitleInput"
-                    Layout.fillWidth: true
-                    enabled: !personalKnowledge.busy
-                    text: personalKnowledge.draftTitle
-                    placeholderText: "为这条闪记命名"
-                    selectByMouse: true
-                    onTextEdited: personalKnowledge.editTitle(text)
-                }
+                        Label { text: "标题"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
+                        ZDTextField {
+                            objectName: "knowledgeTitleInput"
+                            Layout.fillWidth: true
+                            enabled: !personalKnowledge.busy
+                            text: personalKnowledge.draftTitle
+                            placeholderText: "为这条闪记命名"
+                            selectByMouse: true
+                            onTextEdited: personalKnowledge.editTitle(text)
+                        }
 
-                Label { text: "标签（用逗号分隔）"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
-                ZDTextField {
-                    objectName: "knowledgeTagsInput"
-                    Layout.fillWidth: true
-                    enabled: !personalKnowledge.busy
-                    text: personalKnowledge.draftTagsText
-                    placeholderText: "例如：灵感，待整理"
-                    selectByMouse: true
-                    onTextEdited: personalKnowledge.editTags(text)
-                }
+                        Label { text: "标签（用逗号分隔）"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
+                        ZDTextField {
+                            objectName: "knowledgeTagsInput"
+                            Layout.fillWidth: true
+                            enabled: !personalKnowledge.busy
+                            text: personalKnowledge.draftTagsText
+                            placeholderText: "例如：灵感，待整理"
+                            selectByMouse: true
+                            onTextEdited: personalKnowledge.editTags(text)
+                        }
 
-                Label { text: "来源说明"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
-                ZDTextField {
-                    objectName: "knowledgeSourceInput"
-                    Layout.fillWidth: true
-                    enabled: !personalKnowledge.busy
-                    text: personalKnowledge.draftSource
-                    placeholderText: "可选的纯文字说明"
-                    selectByMouse: true
-                    onTextEdited: personalKnowledge.editSource(text)
-                }
+                        Label { text: "来源说明"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
+                        ZDTextField {
+                            objectName: "knowledgeSourceInput"
+                            Layout.fillWidth: true
+                            enabled: !personalKnowledge.busy
+                            text: personalKnowledge.draftSource
+                            placeholderText: "可选的纯文字说明"
+                            selectByMouse: true
+                            onTextEdited: personalKnowledge.editSource(text)
+                        }
 
-                Label { text: "正文"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
-                ScrollView {
-                    objectName: "knowledgeBodyScroll"
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    Layout.minimumHeight: 140
-                    clip: true
-                    TextArea {
-                        objectName: "knowledgeBodyInput"
-                        enabled: !personalKnowledge.busy
-                        text: personalKnowledge.draftBody
-                        placeholderText: personalKnowledge.persistentMode
-                            ? "在本地记录闪记内容；上限 64 KiB UTF-8"
-                            : "输入本次实验的合成内容；上限 64 KiB UTF-8"
-                        textFormat: TextEdit.PlainText
-                        wrapMode: TextEdit.Wrap
-                        selectByMouse: true
-                        onTextChanged: if (activeFocus) personalKnowledge.editBody(text)
-                    }
-                }
+                        Label { text: "正文"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
+                        ScrollView {
+                            objectName: "knowledgeBodyScroll"
+                            Layout.fillWidth: true
+                            Layout.fillHeight: knowledgeSplit.sideBySide
+                            Layout.minimumHeight: 140
+                            clip: true
+                            ZDTextArea {
+                                objectName: "knowledgeBodyInput"
+                                enabled: !personalKnowledge.busy
+                                text: personalKnowledge.draftBody
+                                placeholderText: personalKnowledge.persistentMode
+                                    ? "在本地记录闪记内容；上限 64 KiB UTF-8"
+                                    : "输入本次实验的合成内容；上限 64 KiB UTF-8"
+                                textFormat: TextEdit.PlainText
+                                wrapMode: TextEdit.Wrap
+                                selectByMouse: true
+                                onTextChanged: if (activeFocus) personalKnowledge.editBody(text)
+                            }
+                        }
 
-                Label {
-                    text: "标题最多 160 字；标签最多 20 个、每个最多 50 字；来源说明最多 1000 字。"
-                    color: Theme.Palette.textSubtle
-                    font.pixelSize: 10
-                    wrapMode: Text.Wrap
-                    Layout.fillWidth: true
-                }
+                        Label {
+                            text: "标题最多 160 字；标签最多 20 个、每个最多 50 字；来源说明最多 1000 字。"
+                            color: Theme.Palette.textSubtle
+                            font.pixelSize: 10
+                            wrapMode: Text.Wrap
+                            Layout.fillWidth: true
+                        }
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    ZDButton {
-                        objectName: "previewSaveKnowledge"
-                        text: "预览并保存"
-                        highlighted: true
-                        enabled: personalKnowledge.dirty && !personalKnowledge.busy
-                        onClicked: root.openSavePreview()
-                    }
-                    ZDButton {
-                        objectName: "deleteKnowledgeNote"
-                        text: "删除所选"
-                        enabled: personalKnowledge.selectedToken.length > 0
-                            && !personalKnowledge.dirty && !personalKnowledge.busy
-                        onClicked: root.openDeletePreview()
-                    }
-                    Item { Layout.fillWidth: true }
-                    ZDButton {
-                        objectName: "verifyKnowledgeResult"
-                        text: "只读复核"
-                        enabled: personalKnowledge.state === "unknown"
-                        onClicked: personalKnowledge.verifyUncertain()
+                        RowLayout {
+                            Layout.fillWidth: true
+                            ZDButton {
+                                objectName: "previewSaveKnowledge"
+                                text: "预览并保存"
+                                highlighted: true
+                                enabled: personalKnowledge.dirty && !personalKnowledge.busy
+                                onClicked: root.openSavePreview()
+                            }
+                            ZDButton {
+                                objectName: "deleteKnowledgeNote"
+                                text: "删除所选"
+                                enabled: personalKnowledge.selectedToken.length > 0
+                                    && !personalKnowledge.dirty && !personalKnowledge.busy
+                                onClicked: root.openDeletePreview()
+                            }
+                            Item { Layout.fillWidth: true }
+                            ZDButton {
+                                objectName: "verifyKnowledgeResult"
+                                text: "只读复核"
+                                enabled: personalKnowledge.state === "unknown"
+                                onClicked: personalKnowledge.verifyUncertain()
+                            }
+                        }
                     }
                 }
             }
@@ -484,7 +514,6 @@ Item {
                     enabled: !personalKnowledge.busy && indexDirectoryChoice.currentValue !== ""
                     onClicked: personalKnowledge.refreshIndexStatus()
                 }
-                Item { Layout.fillWidth: true }
                 ZDButton {
                     objectName: "revokeKnowledgeIndexBody"
                     text: "撤回正文授权并清缓存"
@@ -605,6 +634,12 @@ Item {
             text: "本地资料索引只在隔离知识实验或明确的 V2 持久会话中可用；当前模式不会登记目录或读取文件。"
             color: Theme.Palette.textMuted
             wrapMode: Text.Wrap
+        }
+
+        Item {
+            objectName: "knowledgeIndexUnavailableFill"
+            Layout.fillHeight: true
+            visible: knowledgeTabs.currentIndex === 1 && !personalKnowledge.indexEnabled
         }
     }
 

@@ -1087,18 +1087,19 @@ Item {
                 }
 
                 GridLayout {
+                    id: scenarioEditorGrid
                     visible: root.selectedSection === "scenario-editor"
                     Layout.fillWidth: true
                     columns: root.width >= 1000 ? 2 : 1
                     rowSpacing: 9
                     columnSpacing: 16
-                    Label { text: root.scenarioId.length ? "编辑已保存情境卡 v" + root.scenarioVersion : "新情境卡草稿"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold; Layout.columnSpan: 2 }
-                    ZDTextField { objectName: "scenarioDraftName"; Layout.fillWidth: true; placeholderText: "情境名称"; text: root.scenarioName; onTextEdited: { root.scenarioName = text; root.syncDraftDirty() } }
-                    TextArea { objectName: "scenarioDraftDescription"; Layout.fillWidth: true; Layout.preferredHeight: 64; Layout.columnSpan: 2; placeholderText: "说明（不代表事实或执行许可）"; text: root.scenarioDescription; wrapMode: TextEdit.Wrap; onTextChanged: if (activeFocus && !root.suppressDraftTracking) { root.scenarioDescription = text; root.syncDraftDirty() } }
-                    Label { text: "入口目标"; color: Theme.Palette.textMuted; Layout.columnSpan: 2 }
+                    Label { text: root.scenarioId.length ? "编辑已保存情境卡 v" + root.scenarioVersion : "新情境卡草稿"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold; Layout.columnSpan: scenarioEditorGrid.columns }
+                    ZDTextField { objectName: "scenarioDraftName"; Layout.fillWidth: true; Layout.columnSpan: scenarioEditorGrid.columns; placeholderText: "情境名称"; text: root.scenarioName; onTextEdited: { root.scenarioName = text; root.syncDraftDirty() } }
+                    ZDTextArea { objectName: "scenarioDraftDescription"; Layout.fillWidth: true; Layout.preferredHeight: 64; Layout.columnSpan: scenarioEditorGrid.columns; placeholderText: "说明（不代表事实或执行许可）"; text: root.scenarioDescription; wrapMode: TextEdit.Wrap; onTextChanged: if (activeFocus && !root.suppressDraftTracking) { root.scenarioDescription = text; root.syncDraftDirty() } }
+                    Label { text: "入口目标"; color: Theme.Palette.textMuted; Layout.columnSpan: scenarioEditorGrid.columns }
                     RowLayout {
                         Layout.fillWidth: true
-                        Layout.columnSpan: 2
+                        Layout.columnSpan: scenarioEditorGrid.columns
                         ZDComboBox {
                             id: scenarioTarget
                             objectName: "scenarioTargetSelector"
@@ -1120,14 +1121,14 @@ Item {
                             required property var modelData
                             required property int index
                             Layout.fillWidth: true
-                            Layout.columnSpan: 2
+                            Layout.columnSpan: scenarioEditorGrid.columns
                             Label { Layout.fillWidth: true; text: (index + 1) + ". " + root.targetLabel(modelData); color: Theme.Palette.dataText; wrapMode: Text.Wrap }
                             ZDButton { objectName: "scenarioTargetMoveUp_" + index; text: "上移"; enabled: index > 0; onClicked: root.moveTarget(index, -1) }
                             ZDButton { objectName: "scenarioTargetMoveDown_" + index; text: "下移"; enabled: index < root.draftItems.length - 1; onClicked: root.moveTarget(index, 1) }
                             ZDButton { text: "移除"; onClicked: root.removeTarget(index) }
                         }
                     }
-                    Label { text: "固定条件（最多4项，全部满足才推荐；不执行自由表达式）"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap; Layout.columnSpan: 2 }
+                    Label { text: "固定条件（最多4项，全部满足才推荐；不执行自由表达式）"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap; Layout.columnSpan: scenarioEditorGrid.columns }
                     Repeater {
                         objectName: "scenarioConditionRows"
                         model: root.conditionDrafts
@@ -1136,7 +1137,7 @@ Item {
                             required property var modelData
                             required property int index
                             Layout.fillWidth: true
-                            Layout.columnSpan: 2
+                            Layout.columnSpan: scenarioEditorGrid.columns
                             ZDComboBox {
                                 objectName: index === 0 ? "scenarioConditionType" : "scenarioConditionType_" + index
                                 Layout.fillWidth: true
@@ -1174,7 +1175,7 @@ Item {
                     }
                     RowLayout {
                         Layout.fillWidth: true
-                        Layout.columnSpan: 2
+                        Layout.columnSpan: scenarioEditorGrid.columns
                         ZDButton {
                             objectName: "addScenarioCondition"
                             text: "添加固定条件"
@@ -1190,15 +1191,15 @@ Item {
                             wrapMode: Text.Wrap
                         }
                     }
-                    Label { objectName: "scenarioDraftStatus"; Layout.fillWidth: true; Layout.columnSpan: 2; text: root.scenarioStatus; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
+                    Label { objectName: "scenarioDraftStatus"; Layout.fillWidth: true; Layout.columnSpan: scenarioEditorGrid.columns; text: root.scenarioStatus; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
                     Flow {
                         Layout.fillWidth: true
-                        Layout.columnSpan: 2
+                        Layout.columnSpan: scenarioEditorGrid.columns
                         spacing: 8
                         ZDButton { objectName: "cancelScenarioDraft"; text: "取消草稿"; onClicked: root.cancelScenario() }
                         ZDButton { objectName: "saveScenarioCard"; text: "保存情境卡"; enabled: root.scenarioServiceEnabled(); onClicked: root.saveScenario() }
                     }
-                    Label { Layout.fillWidth: true; Layout.columnSpan: 2; text: "保存或启用情境卡只影响本地建议；打开目标仍会重新核验，不会启动或批准任何操作。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+                    Label { Layout.fillWidth: true; Layout.columnSpan: scenarioEditorGrid.columns; text: "保存或启用情境卡只影响本地建议；打开目标仍会重新核验，不会启动或批准任何操作。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
                 }
             }
             Item { Layout.preferredHeight: 16 }

@@ -23,6 +23,7 @@ Rectangle {
 
         Label {
             text: root.title
+            visible: root.title.length > 0
             color: Theme.Palette.textPrimary
             font.family: Theme.Palette.fontFamily
             font.pixelSize: Theme.Palette.fontSection

@@ -285,197 +285,228 @@ Item {
                 : "当前模式没有接入个人技能卡；不会读取或创建正式个人技能配置。"
         }
 
-        MasterDetailLayout {
-            breakpoint: 960
+        ScrollView {
+            id: skillsSplitScroll
+            objectName: "personalSkillsSplitScroll"
             Layout.fillWidth: true
             Layout.fillHeight: true
+            clip: true
+            contentWidth: availableWidth
+            contentHeight: skillsSplitContent.height
+            ScrollBar.vertical: ZDScrollBar { objectName: "personalSkillsVerticalScrollBar" }
 
-            SectionCard {
-                objectName: "skillCardListPanel"
-                Layout.preferredWidth: Math.max(250, Math.min(330, root.width * 0.32))
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                title: "技能卡"
-                subtitle: "选择后查看卡片类型、步骤、绑定目标与当前状态。"
+            ColumnLayout {
+                id: skillsSplitContent
+                width: skillsSplitScroll.availableWidth
+                // ScrollView's availableHeight depends on contentHeight; derive
+                // the minimum from the page viewport to avoid a binding cycle.
+                height: Math.max(0, root.height - 150, implicitHeight)
+                spacing: 10
 
-                ZDTextField {
-                    objectName: "personalSkillSearch"
+                MasterDetailLayout {
+                    id: skillsSplit
+                    breakpoint: 820
                     Layout.fillWidth: true
-                    placeholderText: "搜索技能名称或说明"
-                    onTextChanged: root.skillSearchText = text
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    ZDComboBox {
-                        objectName: "personalSkillCategory"
-                        Layout.fillWidth: true
-                        model: ["全部类型", "工作空间型", "工作流模板"]
-                        onCurrentTextChanged: root.skillCategory = currentText
-                    }
-                    ZDComboBox {
-                        objectName: "personalSkillSort"
-                        Layout.fillWidth: true
-                        model: ["名称", "最近更新"]
-                        onCurrentTextChanged: root.skillSort = currentText
-                    }
-                }
+                    Layout.fillHeight: skillsSplit.sideBySide
+                    Layout.preferredHeight: skillsSplit.sideBySide
+                        ? Math.max(320, root.height - 150) : implicitHeight
 
-                ListView {
-                    id: cardList
-                    objectName: "personalSkillCardList"
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    clip: true
-                    model: root.visibleCards()
-                    spacing: 6
-                    delegate: ZDButton {
-                        id: cardDelegate
-                        required property var modelData
-                        objectName: "skillCardDelegate"
-                        property string skillCardName: modelData.name
-                        property bool disabledCardText: !modelData.available || !modelData.enabled
-                        width: cardList.width
-                        height: 72
-                        text: modelData.name + "\n" + modelData.kind + " · v" + modelData.version
-                              + " · " + (modelData.enabled ? "启用" : "停用")
-                              + " · " + (modelData.available ? "目标可用" : "目标不可用")
-                        highlighted: modelData.token === root.selectedToken
-                        onClicked: {
-                            root.selectedToken = String(modelData.token)
-                            workflowWorkspace.currentIndex = -1
-                            personalSkills.selectCard(root.selectedToken)
-                        }
-                        background: Rectangle {
-                            objectName: "skillCardBackground"
-                            property color visibleBorderColor: cardDelegate.activeFocus
-                                ? Theme.Palette.focus
-                                : (cardDelegate.highlighted ? Theme.Palette.borderAccent : Theme.Palette.borderSoft)
-                            property real visibleBorderWidth: cardDelegate.activeFocus ? 2 : 1
-                            radius: 9
-                            color: cardDelegate.highlighted ? Theme.Palette.surfaceAccent
-                                : (cardDelegate.hovered ? Theme.Palette.surfaceHover : Theme.Palette.surfaceSoft)
-                            border.color: visibleBorderColor
-                            border.width: visibleBorderWidth
-                        }
-                        contentItem: Label {
-                            objectName: "skillCardLabel"
-                            property bool disabledCardText: cardDelegate.disabledCardText
-                            text: parent.text
-                            color: cardDelegate.highlighted ? Theme.Palette.accentText : Theme.Palette.textSecondary
-                            font.pixelSize: 12
-                            font.italic: cardDelegate.disabledCardText
-                            wrapMode: Text.Wrap
-                            elide: Text.ElideRight
-                            verticalAlignment: Text.AlignVCenter
-                            leftPadding: 12
-                            rightPadding: 12
-                        }
-                    }
-                    Label {
-                        anchors.centerIn: parent
-                        visible: personalSkills.enabled && personalSkills.cards.length === 0
-                        text: "暂无个人技能卡"
-                        color: Theme.Palette.textMuted
-                    }
-                }
-            }
+                    SectionCard {
+                        objectName: "skillCardListPanel"
+                        Layout.preferredWidth: Math.max(250, Math.min(330, root.width * 0.32))
+                        Layout.minimumWidth: skillsSplit.sideBySide ? 250 : 0
+                        Layout.maximumWidth: skillsSplit.sideBySide
+                            ? Math.max(250, Math.min(330, root.width * 0.32)) : 100000
+                        Layout.fillWidth: !skillsSplit.sideBySide
+                        Layout.fillHeight: skillsSplit.sideBySide
+                        Layout.preferredHeight: skillsSplit.sideBySide ? 0 : 340
+                        title: "技能卡"
+                        subtitle: "选择后查看卡片类型、步骤、绑定目标与当前状态。"
 
-            SectionCard {
-                objectName: "skillCardDetailsPanel"
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                title: "卡片详情"
-                subtitle: "卡片保存固定模板与目标引用；工作流步骤仅作定义，不会在本页运行。"
-
-                ScrollView {
-                    id: skillDetailsScrollView
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    clip: true
-                    contentWidth: availableWidth
-                    ColumnLayout {
-                        width: skillDetailsScrollView.availableWidth
-                        spacing: 9
-                        Label { objectName: "skillSelectedName"; text: root.selectedCard() ? root.selectedCard().name : "未选择技能卡"; color: Theme.Palette.textPrimary; font.pixelSize: 17; font.weight: Font.DemiBold; wrapMode: Text.Wrap; Layout.fillWidth: true }
-                        Label { objectName: "skillSelectedDescription"; text: root.selectedCard() ? (root.selectedCard().description || "（无说明）") : "新建或选择一张卡片。"; color: Theme.Palette.textMuted; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
-                        Label { objectName: "skillWorkspaceBinding"; visible: personalSkills.persistentWorkspaceBinding && root.selectedCard() && root.selectedCard().typeKey === "workspace"; text: root.selectedCard() ? "绑定工作空间：" + (root.selectedCard().binding || "未绑定") : ""; color: root.selectedCard() && !root.selectedCard().available ? Theme.Palette.warningText : Theme.Palette.textSecondary; wrapMode: Text.Wrap; Layout.fillWidth: true }
-                        Label {
-                            objectName: "skillSelectedStatus"
-                            text: root.selectedCard()
-                                ? root.selectedCard().kind + " · 版本 v" + root.selectedCard().version + " · "
-                                  + (root.selectedCard().enabled ? "技能卡已启用" : "技能卡已停用") + " · "
-                                  + (root.selectedCard().available ? "目标可用" : (root.selectedCard().reason || "目标状态未知"))
-                                : "工作空间配置与工作流配置只会在明确确认后生成。"
-                            color: root.selectedCard() && !root.selectedCard().available ? Theme.Palette.warningText : Theme.Palette.textSecondary
-                            font.pixelSize: 12
-                            wrapMode: Text.Wrap
-                            Layout.fillWidth: true
-                        }
-                        Label { text: root.selectedCard() && root.selectedCard().typeKey === "workflow" ? "绑定工作空间" : "绑定目标顺序"; color: Theme.Palette.textPrimary; font.pixelSize: 13; font.weight: Font.DemiBold; Layout.topMargin: 8 }
-                        Repeater {
-                            model: root.selectedCard() ? root.selectedCard().targets : []
-                            delegate: Label { required property string modelData; required property int index; text: (index + 1) + ". " + modelData; color: Theme.Palette.textBody; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
-                        }
-                        Label { visible: root.selectedCard() && root.selectedCard().typeKey === "workflow"; text: "固定工作流步骤（仅保存定义，本页不运行）"; color: Theme.Palette.textPrimary; font.pixelSize: 13; font.weight: Font.DemiBold; Layout.topMargin: 6 }
-                        Repeater {
-                            model: root.selectedCard() && root.selectedCard().typeKey === "workflow" ? root.selectedCard().steps : []
-                            delegate: Label { required property string modelData; required property int index; text: modelData; color: Theme.Palette.textBody; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
-                        }
-                        RowLayout {
-                            Layout.fillWidth: true
-                            ZDButton { objectName: "editPersonalSkill"; text: "编辑"; enabled: root.selectedCard() && personalSkills.writable; onClicked: root.beginUpdate() }
-                            ZDButton { objectName: "copyPersonalSkill"; text: "复制"; enabled: root.selectedCard() && personalSkills.writable; onClicked: { personalSkills.copyCard(root.selectedToken); root.selectedToken = personalSkills.selectedToken } }
-                            ZDButton { objectName: "togglePersonalSkill"; text: root.selectedCard() && root.selectedCard().enabled ? "停用" : "启用"; enabled: root.selectedCard() && personalSkills.writable && (root.selectedCard().enabled || root.selectedCard().available); onClicked: { personalSkills.setCardEnabled(root.selectedToken, !root.selectedCard().enabled); root.selectedToken = personalSkills.selectedToken } }
-                        }
                         ZDTextField {
-                            id: outputName
-                            objectName: "skillOutputName"
-                            visible: !(personalSkills.persistentWorkspaceBinding && root.selectedCard() && root.selectedCard().typeKey === "workspace")
+                            objectName: "personalSkillSearch"
                             Layout.fillWidth: true
-                            placeholderText: root.selectedCard() && root.selectedCard().typeKey === "workflow" ? "新工作流配置名称" : "新工作空间名称"
-                            enabled: personalSkills.writable && root.selectedCard() && root.selectedCard().enabled && root.selectedCard().available
-                        }
-                        ZDComboBox {
-                            id: workflowWorkspace
-                            objectName: "workflowWorkspaceChoice"
-                            visible: root.selectedCard() && root.selectedCard().typeKey === "workflow" && root.selectedCard().requiresWorkspace
-                            enabled: visible && personalSkills.writable && root.selectedCard().enabled && root.selectedCard().available
-                            Layout.fillWidth: true
-                            model: personalSkills.workspaceChoices
-                            textRole: "label"
-                            valueRole: "token"
-                            currentIndex: -1
+                            placeholderText: "搜索技能名称或说明"
+                            onTextChanged: root.skillSearchText = text
                         }
                         RowLayout {
                             Layout.fillWidth: true
-                            ZDButton {
-                                objectName: "previewPersonalSkill"
-                                text: "查看调用预览"
-                                highlighted: true
-                                enabled: personalSkills.writable && root.selectedCard() && root.selectedCard().enabled && root.selectedCard().available
-                                    && (personalSkills.persistentWorkspaceBinding && root.selectedCard().typeKey === "workspace"
-                                        ? (!personalSkills.workspaceExecutionActive || !["starting", "running", "unknown", "awaiting_authorization"].includes(personalSkills.state))
-                                        : outputName.text.trim().length > 0)
-                                    && (root.selectedCard().typeKey !== "workflow" || !root.selectedCard().requiresWorkspace || (workflowWorkspace.currentIndex >= 0 && root.workspaceAvailable(String(workflowWorkspace.currentValue || ""))))
-                                onClicked: root.openInvocation()
-                                Keys.onReturnPressed: function(event) { event.accepted = true; root.openInvocation() }
-                                Keys.onEnterPressed: function(event) { event.accepted = true; root.openInvocation() }
+                            ZDComboBox {
+                                objectName: "personalSkillCategory"
+                                Layout.fillWidth: true
+                                model: ["全部类型", "工作空间型", "工作流模板"]
+                                onCurrentTextChanged: root.skillCategory = currentText
                             }
-                            ZDButton {
-                                objectName: "deletePersonalSkill"
-                                text: "删除"
-                                enabled: root.selectedCard() && personalSkills.writable
-                                onClicked: { root.deleteToken = root.selectedToken; deleteDialog.open() }
+                            ZDComboBox {
+                                objectName: "personalSkillSort"
+                                Layout.fillWidth: true
+                                model: ["名称", "最近更新"]
+                                onCurrentTextChanged: root.skillSort = currentText
                             }
-                            Item { Layout.fillWidth: true }
                         }
-                        StatusNotice { objectName: "skillUnknownNotice"; Layout.fillWidth: true; visible: personalSkills.unresolved; warning: true; text: personalSkills.status }
-                        ZDButton { objectName: "verifyUnknownSkillResult"; text: "只读核验本次生成结果"; visible: personalSkills.unresolved; highlighted: true; onClicked: personalSkills.verifyUnknown() }
-                        StatusNotice { objectName: "personalSkillStatus"; Layout.fillWidth: true; warning: personalSkills.state === "error" || personalSkills.state === "conflict" || personalSkills.state === "unknown" || personalSkills.state === "blocked"; text: personalSkills.status }
-                        Label { text: personalSkills.persistentWorkspaceBinding
-                            ? "启用技能卡不授予权限；每次调用都要生成新的 V1 预览并明确确认。"
-                            : "启用技能卡不授予权限；生成配置不等于启动工作空间、应用或目录。"
-                            color: Theme.Palette.textSubtle; font.pixelSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }
+
+                        ListView {
+                            id: cardList
+                            objectName: "personalSkillCardList"
+                            Layout.fillWidth: true
+                            Layout.fillHeight: skillsSplit.sideBySide
+                            Layout.preferredHeight: skillsSplit.sideBySide ? 0 : 170
+                            clip: true
+                            model: root.visibleCards()
+                            spacing: 6
+                            delegate: ZDButton {
+                                id: cardDelegate
+                                required property var modelData
+                                objectName: "skillCardDelegate"
+                                property string skillCardName: modelData.name
+                                property bool disabledCardText: !modelData.available || !modelData.enabled
+                                width: cardList.width
+                                height: 72
+                                text: modelData.name + "\n" + modelData.kind + " · v" + modelData.version
+                                      + " · " + (modelData.enabled ? "启用" : "停用")
+                                      + " · " + (modelData.available ? "目标可用" : "目标不可用")
+                                highlighted: modelData.token === root.selectedToken
+                                onClicked: {
+                                    root.selectedToken = String(modelData.token)
+                                    workflowWorkspace.currentIndex = -1
+                                    personalSkills.selectCard(root.selectedToken)
+                                }
+                                background: Rectangle {
+                                    objectName: "skillCardBackground"
+                                    property color visibleBorderColor: cardDelegate.activeFocus
+                                        ? Theme.Palette.focus
+                                        : (cardDelegate.highlighted ? Theme.Palette.borderAccent : Theme.Palette.borderSoft)
+                                    property real visibleBorderWidth: cardDelegate.activeFocus ? 2 : 1
+                                    radius: 9
+                                    color: cardDelegate.highlighted ? Theme.Palette.surfaceAccent
+                                        : (cardDelegate.hovered ? Theme.Palette.surfaceHover : Theme.Palette.surfaceSoft)
+                                    border.color: visibleBorderColor
+                                    border.width: visibleBorderWidth
+                                }
+                                contentItem: Label {
+                                    objectName: "skillCardLabel"
+                                    property bool disabledCardText: cardDelegate.disabledCardText
+                                    text: parent.text
+                                    color: cardDelegate.highlighted ? Theme.Palette.accentText : Theme.Palette.textSecondary
+                                    font.pixelSize: 12
+                                    font.italic: cardDelegate.disabledCardText
+                                    wrapMode: Text.Wrap
+                                    elide: Text.ElideRight
+                                    verticalAlignment: Text.AlignVCenter
+                                    leftPadding: 12
+                                    rightPadding: 12
+                                }
+                            }
+                            Label {
+                                anchors.centerIn: parent
+                                visible: personalSkills.enabled && personalSkills.cards.length === 0
+                                text: "暂无个人技能卡"
+                                color: Theme.Palette.textMuted
+                            }
+                        }
+                    }
+
+                    SectionCard {
+                        objectName: "skillCardDetailsPanel"
+                        Layout.preferredWidth: 420
+                        Layout.minimumWidth: 0
+                        Layout.fillWidth: true
+                        Layout.fillHeight: skillsSplit.sideBySide
+                        Layout.preferredHeight: skillsSplit.sideBySide ? 0 : 560
+                        title: "卡片详情"
+                        subtitle: "卡片保存固定模板与目标引用；工作流步骤仅作定义，不会在本页运行。"
+
+                        ScrollView {
+                            id: skillDetailsScrollView
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            clip: true
+                            contentWidth: availableWidth
+                            ColumnLayout {
+                                width: skillDetailsScrollView.availableWidth
+                                spacing: 9
+                                Label { objectName: "skillSelectedName"; text: root.selectedCard() ? root.selectedCard().name : "未选择技能卡"; color: Theme.Palette.textPrimary; font.pixelSize: 17; font.weight: Font.DemiBold; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                                Label { objectName: "skillSelectedDescription"; text: root.selectedCard() ? (root.selectedCard().description || "（无说明）") : "新建或选择一张卡片。"; color: Theme.Palette.textMuted; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                                Label { objectName: "skillWorkspaceBinding"; visible: personalSkills.persistentWorkspaceBinding && root.selectedCard() && root.selectedCard().typeKey === "workspace"; text: root.selectedCard() ? "绑定工作空间：" + (root.selectedCard().binding || "未绑定") : ""; color: root.selectedCard() && !root.selectedCard().available ? Theme.Palette.warningText : Theme.Palette.textSecondary; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                                Label {
+                                    objectName: "skillSelectedStatus"
+                                    text: root.selectedCard()
+                                        ? root.selectedCard().kind + " · 版本 v" + root.selectedCard().version + " · "
+                                          + (root.selectedCard().enabled ? "技能卡已启用" : "技能卡已停用") + " · "
+                                          + (root.selectedCard().available ? "目标可用" : (root.selectedCard().reason || "目标状态未知"))
+                                        : "工作空间配置与工作流配置只会在明确确认后生成。"
+                                    color: root.selectedCard() && !root.selectedCard().available ? Theme.Palette.warningText : Theme.Palette.textSecondary
+                                    font.pixelSize: 12
+                                    wrapMode: Text.Wrap
+                                    Layout.fillWidth: true
+                                }
+                                Label { text: root.selectedCard() && root.selectedCard().typeKey === "workflow" ? "绑定工作空间" : "绑定目标顺序"; color: Theme.Palette.textPrimary; font.pixelSize: 13; font.weight: Font.DemiBold; Layout.topMargin: 8 }
+                                Repeater {
+                                    model: root.selectedCard() ? root.selectedCard().targets : []
+                                    delegate: Label { required property string modelData; required property int index; text: (index + 1) + ". " + modelData; color: Theme.Palette.textBody; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                                }
+                                Label { visible: root.selectedCard() && root.selectedCard().typeKey === "workflow"; text: "固定工作流步骤（仅保存定义，本页不运行）"; color: Theme.Palette.textPrimary; font.pixelSize: 13; font.weight: Font.DemiBold; Layout.topMargin: 6 }
+                                Repeater {
+                                    model: root.selectedCard() && root.selectedCard().typeKey === "workflow" ? root.selectedCard().steps : []
+                                    delegate: Label { required property string modelData; required property int index; text: modelData; color: Theme.Palette.textBody; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                                }
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    ZDButton { objectName: "editPersonalSkill"; text: "编辑"; enabled: root.selectedCard() && personalSkills.writable; onClicked: root.beginUpdate() }
+                                    ZDButton { objectName: "copyPersonalSkill"; text: "复制"; enabled: root.selectedCard() && personalSkills.writable; onClicked: { personalSkills.copyCard(root.selectedToken); root.selectedToken = personalSkills.selectedToken } }
+                                    ZDButton { objectName: "togglePersonalSkill"; text: root.selectedCard() && root.selectedCard().enabled ? "停用" : "启用"; enabled: root.selectedCard() && personalSkills.writable && (root.selectedCard().enabled || root.selectedCard().available); onClicked: { personalSkills.setCardEnabled(root.selectedToken, !root.selectedCard().enabled); root.selectedToken = personalSkills.selectedToken } }
+                                }
+                                ZDTextField {
+                                    id: outputName
+                                    objectName: "skillOutputName"
+                                    visible: !(personalSkills.persistentWorkspaceBinding && root.selectedCard() && root.selectedCard().typeKey === "workspace")
+                                    Layout.fillWidth: true
+                                    placeholderText: root.selectedCard() && root.selectedCard().typeKey === "workflow" ? "新工作流配置名称" : "新工作空间名称"
+                                    enabled: personalSkills.writable && root.selectedCard() && root.selectedCard().enabled && root.selectedCard().available
+                                }
+                                ZDComboBox {
+                                    id: workflowWorkspace
+                                    objectName: "workflowWorkspaceChoice"
+                                    visible: root.selectedCard() && root.selectedCard().typeKey === "workflow" && root.selectedCard().requiresWorkspace
+                                    enabled: visible && personalSkills.writable && root.selectedCard().enabled && root.selectedCard().available
+                                    Layout.fillWidth: true
+                                    model: personalSkills.workspaceChoices
+                                    textRole: "label"
+                                    valueRole: "token"
+                                    currentIndex: -1
+                                }
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    ZDButton {
+                                        objectName: "previewPersonalSkill"
+                                        text: "查看调用预览"
+                                        highlighted: true
+                                        enabled: personalSkills.writable && root.selectedCard() && root.selectedCard().enabled && root.selectedCard().available
+                                            && (personalSkills.persistentWorkspaceBinding && root.selectedCard().typeKey === "workspace"
+                                                ? (!personalSkills.workspaceExecutionActive || !["starting", "running", "unknown", "awaiting_authorization"].includes(personalSkills.state))
+                                                : outputName.text.trim().length > 0)
+                                            && (root.selectedCard().typeKey !== "workflow" || !root.selectedCard().requiresWorkspace || (workflowWorkspace.currentIndex >= 0 && root.workspaceAvailable(String(workflowWorkspace.currentValue || ""))))
+                                        onClicked: root.openInvocation()
+                                        Keys.onReturnPressed: function(event) { event.accepted = true; root.openInvocation() }
+                                        Keys.onEnterPressed: function(event) { event.accepted = true; root.openInvocation() }
+                                    }
+                                    ZDButton {
+                                        objectName: "deletePersonalSkill"
+                                        text: "删除"
+                                        enabled: root.selectedCard() && personalSkills.writable
+                                        onClicked: { root.deleteToken = root.selectedToken; deleteDialog.open() }
+                                    }
+                                    Item { Layout.fillWidth: true }
+                                }
+                                StatusNotice { objectName: "skillUnknownNotice"; Layout.fillWidth: true; visible: personalSkills.unresolved; warning: true; text: personalSkills.status }
+                                ZDButton { objectName: "verifyUnknownSkillResult"; text: "只读核验本次生成结果"; visible: personalSkills.unresolved; highlighted: true; onClicked: personalSkills.verifyUnknown() }
+                                StatusNotice { objectName: "personalSkillStatus"; Layout.fillWidth: true; warning: personalSkills.state === "error" || personalSkills.state === "conflict" || personalSkills.state === "unknown" || personalSkills.state === "blocked"; text: personalSkills.status }
+                                Label { text: personalSkills.persistentWorkspaceBinding
+                                    ? "启用技能卡不授予权限；每次调用都要生成新的 V1 预览并明确确认。"
+                                    : "启用技能卡不授予权限；生成配置不等于启动工作空间、应用或目录。"
+                                    color: Theme.Palette.textSubtle; font.pixelSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                            }
+                        }
                     }
                 }
             }
@@ -513,9 +544,9 @@ Item {
                 }
             }
             ZDTextField { id: editName; objectName: "skillEditorName"; Layout.fillWidth: true; placeholderText: "技能卡名称"; maximumLength: 100 }
-            TextArea { id: editDescription; objectName: "skillEditorDescription"; Layout.fillWidth: true; Layout.preferredHeight: 75; placeholderText: "说明（可留空）"; wrapMode: TextEdit.Wrap }
+            ZDTextArea { id: editDescription; objectName: "skillEditorDescription"; Layout.fillWidth: true; Layout.preferredHeight: 75; placeholderText: "说明（可留空）"; wrapMode: TextEdit.Wrap }
             Label { visible: root.editorTypeKey === "device_info"; text: "固定步骤：读取已有设备状态 → 诊断摘要。本批只保存步骤定义，不读取设备信息或运行步骤。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap; Layout.fillWidth: true }
-            TextArea { id: editApprovalPrompt; objectName: "skillApprovalPrompt"; visible: root.editorTypeKey === "workspace_approval"; Layout.fillWidth: true; Layout.preferredHeight: 64; placeholderText: "工作空间审批提示语（最多 300 字）"; wrapMode: TextEdit.Wrap }
+            ZDTextArea { id: editApprovalPrompt; objectName: "skillApprovalPrompt"; visible: root.editorTypeKey === "workspace_approval"; Layout.fillWidth: true; Layout.preferredHeight: 64; placeholderText: "工作空间审批提示语（最多 300 字）"; wrapMode: TextEdit.Wrap }
             Label {
                 objectName: "structuredWorkflowEditorNotice"
                 visible: root.editorTypeKey === "custom_workflow"
@@ -589,7 +620,7 @@ Item {
                         maximumLength: 100
                         onTextEdited: root.setWorkflowStepField(index, "title", text)
                     }
-                    TextArea {
+                    ZDTextArea {
                         objectName: "skillWorkflowStepContent_" + index
                         Layout.fillWidth: true
                         Layout.preferredHeight: 60
@@ -608,7 +639,7 @@ Item {
                                 index, modelData.type === "notification" ? "message" : "note", text)
                         }
                     }
-                    TextArea {
+                    ZDTextArea {
                         objectName: "skillWorkflowStepPrompt_" + index
                         Layout.fillWidth: true
                         Layout.preferredHeight: 60

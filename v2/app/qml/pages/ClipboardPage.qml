@@ -213,11 +213,12 @@ Item {
                 text: "剪贴板不会自动读取或持续监听。只有点击“读取一次”才会将不超过 1,000,000 字节的纯文本放入本页内存。复制和清空要求使用未过期快照；清空需二次确认，内容变化时会拒绝覆盖。不会保存正文到掌灯数据或日志。请勿在验收时读取真实私人内容。"
             }
             SectionCard {
+                Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 title: "一次性读取"
                 subtitle: "读取只由下方按钮显式触发。清除本页显示不会修改系统剪贴板。"
                 Label { objectName: "clipboardReadStatus"; Layout.fillWidth: true; text: root.statusText; color: Theme.Palette.infoText; wrapMode: Text.Wrap }
-                TextArea {
+                ZDTextArea {
                     objectName: "clipboardTextContent"
                     Layout.fillWidth: true
                     Layout.preferredHeight: 240
@@ -246,6 +247,7 @@ Item {
                 }
             }
             SectionCard {
+                Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 title: "本地文本转换"
                 subtitle: "只处理上方这次主动读取的纯文本；选择顺序按固定服务规则执行。预览不会写回，确认时会再次核对剪贴板快照。"

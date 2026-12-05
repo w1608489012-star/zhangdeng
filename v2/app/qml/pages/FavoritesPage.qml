@@ -163,6 +163,8 @@ Item {
             }
             SectionCard {
                 Layout.fillWidth: true
+                Layout.leftMargin: Theme.Palette.pageMargin
+                Layout.rightMargin: Theme.Palette.pageMargin
                 flat: true
                 ZDButton { objectName: "openAddFavoriteDialog"; text: "添加常用入口"; onClicked: addFavoriteDialog.open() }
                 Label {
@@ -193,10 +195,18 @@ Item {
                             required property int index
                             objectName: "favoriteRow_" + index
                             width: favoritesEntriesFlow.width >= 920
-                                ? (favoritesEntriesFlow.width - favoritesEntriesFlow.spacing) / 2
+                                ? Math.floor((favoritesEntriesFlow.width - favoritesEntriesFlow.spacing) / 2)
                                 : favoritesEntriesFlow.width
                             title: modelData.label
-                            subtitle: modelData.source + " · " + modelData.availability
+                            subtitle: {
+                                if (!root.favoritesBridge)
+                                    return "本次会话入口"
+                                const source = String(modelData.source || "")
+                                const availability = String(modelData.availability || "")
+                                return [source, availability].filter(function(value) {
+                                    return value.length > 0
+                                }).join(" · ")
+                            }
                             Label {
                                 visible: Boolean(root.favoritesBridge)
                                 Layout.fillWidth: true

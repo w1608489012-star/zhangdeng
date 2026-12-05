@@ -100,7 +100,7 @@ Item {
                     placeholderText: "记录标题"
                     selectByMouse: true
                 }
-                TextArea {
+                ZDTextArea {
                     id: detailsField
                     objectName: "deviceObservationDetails"
                     Layout.fillWidth: true
@@ -110,7 +110,7 @@ Item {
                     selectByMouse: true
                     onTextChanged: if (text.length > 4000) text = text.slice(0, 4000)
                 }
-                TextArea {
+                ZDTextArea {
                     id: noteField
                     objectName: "deviceObservationNote"
                     Layout.fillWidth: true
@@ -161,6 +161,8 @@ Item {
                 Layout.fillWidth: true
                 Layout.row: 3
                 Layout.column: 0
+                Layout.columnSpan: healthScroll.availableWidth >= 1040 && !deviceHealthDetailCard.visible ? 2 : 1
+                Layout.alignment: Qt.AlignTop
                 title: "记录列表"
                 subtitle: shell.deviceHistoryStatus
                 Label {
@@ -223,6 +225,7 @@ Item {
             }
 
             SectionCard {
+                id: deviceHealthDetailCard
                 objectName: "deviceHealthDetailCard"
                 visible: Object.keys(shell.deviceHealthDetail || ({})).length > 0
                 Layout.fillWidth: true
@@ -339,7 +342,7 @@ Item {
                         Layout.fillWidth: true
                         model: ["继续观察", "处理动作", "处理结果", "待确认问题"]
                     }
-                    TextArea {
+                    ZDTextArea {
                         id: continueNoteText
                         objectName: "deviceHealthContinueNoteText"
                         Layout.fillWidth: true

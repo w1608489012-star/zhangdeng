@@ -8,6 +8,7 @@ Item {
     id: root
     objectName: "appsPage"
     signal navigate(string route)
+    readonly property int appTwoColumnBreakpoint: 1040
     // App.qml is also loaded by narrow tests that exercise the existing approval drill.
     property var executionBridge: (typeof appExecution !== "undefined" && appExecution !== null)
         ? appExecution : ({
@@ -52,13 +53,13 @@ Item {
             id: pageColumn
             x: 22
             width: Math.max(0, pageScroll.availableWidth - 44)
-            columns: pageScroll.availableWidth >= 1160 ? 2 : 1
+            columns: pageScroll.availableWidth >= root.appTwoColumnBreakpoint ? 2 : 1
             rowSpacing: 12
             columnSpacing: 16
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
+                Layout.columnSpan: pageScroll.availableWidth >= root.appTwoColumnBreakpoint ? 2 : 1
                 Layout.topMargin: 18
                 spacing: 12
 
@@ -105,7 +106,7 @@ Item {
             StatusNotice {
                 objectName: "appCatalogSafetyNotice"
                 Layout.fillWidth: true
-                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
+                Layout.columnSpan: pageScroll.availableWidth >= root.appTwoColumnBreakpoint ? 2 : 1
                 warning: true
                 text: root.userApplicationBridge.enabled
                     ? root.userApplicationBridge.status
@@ -115,6 +116,7 @@ Item {
 
             SectionCard {
                 objectName: "appRegisteredTargetsCard"
+                Layout.alignment: Qt.AlignTop
                 visible: root.userApplicationBridge.enabled
                 Layout.fillWidth: true
                 title: "已登记的本机应用"
@@ -191,6 +193,7 @@ Item {
 
             SectionCard {
                 objectName: "appDirectLaunchCard"
+                Layout.alignment: Qt.AlignTop
                 visible: root.userApplicationBridge.enabled
                 Layout.fillWidth: true
                 title: "单应用独立启动"
@@ -314,8 +317,10 @@ Item {
 
             SectionCard {
                 objectName: "appCatalogCandidateCard"
+                Layout.alignment: Qt.AlignTop
                 visible: !root.userApplicationBridge.enabled || appCatalog.enabled
                 Layout.fillWidth: true
+                Layout.minimumWidth: pageScroll.availableWidth >= root.appTwoColumnBreakpoint ? 320 : 0
                 title: "应用登记"
                 subtitle: appCatalog.enabled
                     ? "目录只含本次临时实验创建的不可运行 .exe。相同名称可能属于不同合成位置，请核对位置标签。"
@@ -414,6 +419,7 @@ Item {
 
             SectionCard {
                 objectName: "appCatalogDetailsCard"
+                Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 title: "当前目标"
                 subtitle: appCatalog.selected.display_name
@@ -521,8 +527,10 @@ Item {
 
             SectionCard {
                 objectName: "appLaunchPreviewCard"
+                Layout.alignment: Qt.AlignTop
                 visible: !root.executionBridge.enabled
                 Layout.fillWidth: true
+                Layout.minimumWidth: pageScroll.availableWidth >= root.appTwoColumnBreakpoint ? 320 : 0
                 title: "启动前检查与授权演练"
                 subtitle: "生成预览会创建真实临时任务与预检审计；授权演练只在确认执行通道隔离后开放，并立即取消未执行任务。"
 
@@ -617,6 +625,7 @@ Item {
 
             SectionCard {
                 objectName: "appCatalogHistoryCard"
+                Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 Layout.bottomMargin: 20
                 title: "本应用的相关授权历史"
@@ -668,6 +677,7 @@ Item {
 
             SectionCard {
                 objectName: "appLaunchHistoryCard"
+                Layout.alignment: Qt.AlignTop
                 visible: !root.executionBridge.enabled
                 Layout.fillWidth: true
                 Layout.bottomMargin: 20
@@ -734,6 +744,7 @@ Item {
 
             SectionCard {
                 objectName: "appExecutionLabCard"
+                Layout.alignment: Qt.AlignTop
                 visible: root.executionBridge.enabled
                 Layout.fillWidth: true
                 title: "固定测试替身模拟"
@@ -845,6 +856,7 @@ Item {
 
             SectionCard {
                 objectName: "appExecutionHistoryCard"
+                Layout.alignment: Qt.AlignTop
                 visible: root.executionBridge.enabled
                 Layout.fillWidth: true
                 Layout.bottomMargin: 20
@@ -1051,7 +1063,7 @@ Item {
             }
             StatusNotice {
                 objectName: "appExecutionResourceNotice"
-                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
+                Layout.columnSpan: pageScroll.availableWidth >= root.appTwoColumnBreakpoint ? 2 : 1
                 Layout.fillWidth: true
                 warning: Boolean(executionConfirmationDialog.openedPreview.warning_required)
                 text: (executionConfirmationDialog.openedPreview.resource_text || "")
@@ -1194,7 +1206,7 @@ Item {
             }
             StatusNotice {
                 objectName: "directApplicationLaunchResourceNotice"
-                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
+                Layout.columnSpan: pageScroll.availableWidth >= root.appTwoColumnBreakpoint ? 2 : 1
                 Layout.fillWidth: true
                 warning: Boolean(directLaunchConfirmation.openedPreview.warning_required)
                 text: directLaunchConfirmation.openedPreview.resource_text || ""
@@ -1302,7 +1314,7 @@ Item {
             }
             StatusNotice {
                 objectName: "appLaunchResourceWarning"
-                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
+                Layout.columnSpan: pageScroll.availableWidth >= root.appTwoColumnBreakpoint ? 2 : 1
                 Layout.fillWidth: true
                 warning: Boolean(launchConfirmationDialog.openedPreview.warning_required)
                 text: (launchConfirmationDialog.openedPreview.resource_text || "") + "\n" + (launchConfirmationDialog.openedPreview.resource_warning || "")

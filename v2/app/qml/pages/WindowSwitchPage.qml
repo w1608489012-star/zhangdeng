@@ -76,6 +76,7 @@ Item {
 
             SectionCard {
                 objectName: "windowLabControlsCard"
+                Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 title: "窗口与工作空间"
                 subtitle: root.lab.enabled
@@ -223,7 +224,6 @@ Item {
                     Layout.fillWidth: true
                     Label {
                         objectName: "windowLabSelectedSummary"
-                        Layout.fillWidth: true
                         width: Math.min(460, Math.max(180, root.width - 270))
                         text: root.lab.selected.title
                               ? (root.lab.selected.application_name + " · " + root.lab.selected.title)
@@ -250,6 +250,7 @@ Item {
 
             SectionCard {
                 objectName: "windowLabHistoryCard"
+                Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 Layout.bottomMargin: 22
                 title: root.lab.liveMode ? "真实窗口切换历史" : "切换任务历史"

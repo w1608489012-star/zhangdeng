@@ -74,6 +74,7 @@ Item {
 
             SectionCard {
                 objectName: "deviceHistoryCleanupCard"
+                Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 title: "设备历史保留"
                 subtitle: "不会自动删除历史。清理只作用于预览中明确列出的旧采样，其他设备档案、候选事件和健康记录保留。"
@@ -124,6 +125,7 @@ Item {
 
             SectionCard {
                 objectName: "deviceTrendSummaryCard"
+                Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 title: "采样范围与数据质量"
                 subtitle: {
@@ -200,6 +202,7 @@ Item {
 
             SectionCard {
                 objectName: "deviceCpuTrendCard"
+                Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 title: "CPU 使用率"
                 subtitle: _statsText(shell.deviceTrendSummary.cpu_percent, "%")
@@ -215,6 +218,7 @@ Item {
 
             SectionCard {
                 objectName: "deviceMemoryTrendCard"
+                Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 title: "内存使用率"
                 subtitle: _statsText(shell.deviceTrendSummary.memory_percent, "%")
@@ -230,6 +234,7 @@ Item {
 
             SectionCard {
                 objectName: "deviceFrequencyTrendCard"
+                Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 visible: Number((shell.deviceTrendSummary.cpu_frequency_ghz || ({})).count || 0) > 0
                 title: "CPU 频率"
@@ -246,6 +251,7 @@ Item {
 
             SectionCard {
                 objectName: "deviceFrequencyUnavailableCard"
+                Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 visible: Number((shell.deviceTrendSummary.cpu_frequency_ghz || ({})).count || 0) === 0
                     && shell.deviceTrendSummary.sample_count > 0
@@ -262,6 +268,7 @@ Item {
 
             SectionCard {
                 objectName: "devicePowerHistoryCard"
+                Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 title: "供电状态"
                 subtitle: {
@@ -302,6 +309,7 @@ Item {
 
             SectionCard {
                 objectName: "deviceTrendCandidatesCard"
+                Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 title: "规则候选事件"
                 subtitle: Number(shell.deviceTrendSummary.event_count || 0) > 0
@@ -352,6 +360,7 @@ Item {
 
             SectionCard {
                 objectName: "deviceTrendExplanationCard"
+                Layout.alignment: Qt.AlignTop
                 Layout.fillWidth: true
                 Layout.columnSpan: scroll.availableWidth >= 1040 ? 2 : 1
                 Layout.bottomMargin: 20
