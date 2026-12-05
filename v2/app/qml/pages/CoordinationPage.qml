@@ -626,6 +626,10 @@ Item {
                 Flow {
                     Layout.fillWidth: true
                     spacing: 7
+                    ButtonGroup {
+                        id: coordinationSectionGroup
+                        exclusive: true
+                    }
                     Repeater {
                         model: [
                             {id:"tasks",label:"待处理事项"}, {id:"queue",label:"协调队列"},
@@ -639,8 +643,9 @@ Item {
                             objectName: "coordinationTab_" + modelData.id
                             text: modelData.label
                             checkable: true
+                            ButtonGroup.group: coordinationSectionGroup
                             checked: root.selectedSection === modelData.id
-                            highlighted: checked
+                            highlighted: root.selectedSection === modelData.id
                             onClicked: root.selectSection(modelData.id)
                         }
                     }

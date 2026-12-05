@@ -224,6 +224,10 @@ Item {
                 Flow {
                     Layout.fillWidth: true
                     spacing: 7
+                    ButtonGroup {
+                        id: automationSectionGroup
+                        exclusive: true
+                    }
                     Repeater {
                         model: [
                             { id: "rules", label: "规则中心" }, { id: "editor", label: "规则编辑" },
@@ -235,8 +239,9 @@ Item {
                             objectName: "automationTab_" + modelData.id
                             text: modelData.label
                             checkable: true
+                            ButtonGroup.group: automationSectionGroup
                             checked: root.selectedSection === modelData.id
-                            highlighted: checked
+                            highlighted: root.selectedSection === modelData.id
                             onClicked: root.selectSection(modelData.id)
                         }
                     }
