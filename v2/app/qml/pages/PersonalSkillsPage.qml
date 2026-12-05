@@ -298,8 +298,8 @@ Item {
             ColumnLayout {
                 id: skillsSplitContent
                 width: skillsSplitScroll.availableWidth
-                // ScrollView's availableHeight depends on contentHeight; derive
-                // the minimum from the page viewport to avoid a binding cycle.
+                // Keep the content at least as tall as its viewport, but let
+                // stacked panels contribute their full natural height.
                 height: Math.max(0, root.height - 150, implicitHeight)
                 spacing: 10
 
@@ -309,9 +309,14 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: skillsSplit.sideBySide
                     Layout.preferredHeight: skillsSplit.sideBySide
-                        ? Math.max(320, root.height - 150) : implicitHeight
+                        ? Math.max(root.height - 150,
+                                   skillCardListPanel.implicitHeight,
+                                   skillCardDetailsPanel.implicitHeight)
+                        : implicitHeight
+                    onSideBySideChanged: skillsSplitScroll.contentItem.contentY = 0
 
                     SectionCard {
+                        id: skillCardListPanel
                         objectName: "skillCardListPanel"
                         Layout.preferredWidth: Math.max(250, Math.min(330, root.width * 0.32))
                         Layout.minimumWidth: skillsSplit.sideBySide ? 250 : 0
@@ -319,7 +324,7 @@ Item {
                             ? Math.max(250, Math.min(330, root.width * 0.32)) : 100000
                         Layout.fillWidth: !skillsSplit.sideBySide
                         Layout.fillHeight: skillsSplit.sideBySide
-                        Layout.preferredHeight: skillsSplit.sideBySide ? 0 : 340
+                        Layout.preferredHeight: skillsSplit.sideBySide ? 0 : implicitHeight
                         title: "技能卡"
                         subtitle: "选择后查看卡片类型、步骤、绑定目标与当前状态。"
 
@@ -407,6 +412,7 @@ Item {
                     }
 
                     SectionCard {
+                        id: skillCardDetailsPanel
                         objectName: "skillCardDetailsPanel"
                         Layout.preferredWidth: 420
                         Layout.minimumWidth: 0

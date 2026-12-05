@@ -164,9 +164,10 @@ Item {
             ColumnLayout {
                 id: knowledgeNotesContent
                 width: knowledgeNotesScroll.availableWidth
-                // Derive the minimum from the page viewport. ScrollView's
-                // availableHeight depends on contentHeight, so it must not feed
-                // back into this content column's height.
+                // Keep the column at least as tall as its viewport while
+                // allowing its natural content height to drive vertical scroll.
+                // Do not derive this from ScrollView.availableHeight: that
+                // value depends on contentHeight and would create a loop.
                 height: Math.max(0, root.height - 180, implicitHeight)
                 spacing: 12
 
@@ -176,9 +177,14 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: knowledgeSplit.sideBySide
                     Layout.preferredHeight: knowledgeSplit.sideBySide
-                        ? Math.max(320, root.height - 180) : implicitHeight
+                        ? Math.max(root.height - 180,
+                                   knowledgeListPanel.implicitHeight,
+                                   knowledgeEditorPanel.implicitHeight)
+                        : implicitHeight
+                    onSideBySideChanged: knowledgeNotesScroll.contentItem.contentY = 0
 
                     SectionCard {
+                        id: knowledgeListPanel
                         objectName: "knowledgeListPanel"
                         Layout.preferredWidth: Math.max(250, Math.min(360, root.width * 0.31))
                         Layout.minimumWidth: knowledgeSplit.sideBySide ? 250 : 0
@@ -302,6 +308,7 @@ Item {
                     }
 
                     SectionCard {
+                        id: knowledgeEditorPanel
                         objectName: "knowledgeEditorPanel"
                         Layout.preferredWidth: 420
                         Layout.minimumWidth: 0
@@ -916,12 +923,26 @@ Item {
                 Layout.fillHeight: true
                 clip: true
                 TextArea {
+                    id: knowledgeSavePreviewBody
                     objectName: "knowledgeSavePreviewBody"
                     readOnly: true
                     text: personalKnowledge.confirmation.body || ""
                     textFormat: TextEdit.PlainText
                     wrapMode: TextEdit.Wrap
                     selectByMouse: true
+                    color: Theme.Palette.textPrimary
+                    selectionColor: Theme.Palette.surfaceAccent
+                    selectedTextColor: Theme.Palette.textPrimary
+                    font.family: Theme.Palette.fontFamily
+                    font.pixelSize: Theme.Palette.fontBody
+                    padding: Theme.Palette.gap3
+                    background: Rectangle {
+                        color: Theme.Palette.surface
+                        radius: Theme.Palette.controlRadius
+                        border.color: knowledgeSavePreviewBody.activeFocus
+                            ? Theme.Palette.focus : Theme.Palette.borderSubtle
+                        border.width: knowledgeSavePreviewBody.activeFocus ? 2 : 1
+                    }
                 }
             }
         }

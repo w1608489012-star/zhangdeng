@@ -640,6 +640,7 @@ Item {
                             text: modelData.label
                             checkable: true
                             checked: root.selectedSection === modelData.id
+                            highlighted: checked
                             onClicked: root.selectSection(modelData.id)
                         }
                     }
