@@ -1,0 +1,12 @@
+{
+  "scope": "FINAL-BATCH05-LAYOUT-REDESIGN-FULL-FIX02",
+  "lab_mode": "knowledge",
+  "route": "personal-knowledge",
+  "rendering_mode": "visible Windows QPA; temporary isolated LocalStore and LocalAppData",
+  "settings_path": "theme/density set by QTest mouse clicks on SettingsPage controls; no direct preference setters or palette mutation",
+  "captures": [],
+  "qml_warnings": [],
+  "errors": [
+    "RuntimeError:long_preview_body_did_not_scroll_to_bottom_by_qt_wheel\nTraceback (most recent call last):\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\tools\\capture_full_fix02_windows.py\", line 928, in run_probe\n    raise RuntimeError(\"long_preview_body_did_not_scroll_to_bottom_by_qt_wheel\")\nRuntimeError: long_preview_body_did_not_scroll_to_bottom_by_qt_wheel\n"
+  ]
+}

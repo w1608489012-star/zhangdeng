@@ -1,0 +1,12 @@
+{
+  "scope": "FINAL-BATCH05-LAYOUT-REDESIGN-FULL-FIX02",
+  "lab_mode": "knowledge",
+  "route": "personal-knowledge",
+  "rendering_mode": "visible Windows QPA; temporary isolated LocalStore and LocalAppData",
+  "settings_path": "theme/density set by QTest mouse clicks on SettingsPage controls; no direct preference setters or palette mutation",
+  "captures": [],
+  "qml_warnings": [],
+  "errors": [
+    "TypeError:'PySide6.QtTest.QTest.wheelEvent' called with wrong argument types:\n  PySide6.QtTest.QTest.wheelEvent(QQuickWindow, QPoint, QPoint, KeyboardModifier, int)\nSupported signatures:\n  PySide6.QtTest.QTest.wheelEvent(window: PySide6.QtGui.QWindow, pos: PySide6.QtCore.QPointF | PySide6.QtCore.QPoint, angleDelta: PySide6.QtCore.QPoint, /, pixelDelta: PySide6.QtCore.QPoint = PySide6.QtCore.QPoint(0, 0), stateKey: PySide6.QtCore.Qt.KeyboardModifier = Instance(Qt.NoModifier), phase: PySide6.QtCore.Qt.ScrollPhase = Instance(Qt.NoScrollPhase))\nTraceback (most recent call last):\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\tools\\capture_full_fix02_windows.py\", line 910, in run_probe\n    dialog_record[\"long_body_wheel_scroll\"] = _wheel_scroll_to_bottom(\n                                              ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\tools\\capture_full_fix02_windows.py\", line 197, in _wheel_scroll_to_bottom\n    QTest.wheelEvent(root, local, QPoint(0, -120), Qt.NoModifier, 35)\nTypeError: 'PySide6.QtTest.QTest.wheelEvent' called with wrong argument types:\n  PySide6.QtTest.QTest.wheelEvent(QQuickWindow, QPoint, QPoint, KeyboardModifier, int)\nSupported signatures:\n  PySide6.QtTest.QTest.wheelEvent(window: PySide6.QtGui.QWindow, pos: PySide6.QtCore.QPointF | PySide6.QtCore.QPoint, angleDelta: PySide6.QtCore.QPoint, /, pixelDelta: PySide6.QtCore.QPoint = PySide6.QtCore.QPoint(0, 0), stateKey: PySide6.QtCore.Qt.KeyboardModifier = Instance(Qt.NoModifier), phase: PySide6.QtCore.Qt.ScrollPhase = Instance(Qt.NoScrollPhase))\n"
+  ]
+}

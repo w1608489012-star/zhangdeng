@@ -1,0 +1,44 @@
+{
+  "workflow_center": [
+    {
+      "route": "workflow-center",
+      "theme": "light",
+      "density": "standard",
+      "size": [
+        900,
+        650
+      ],
+      "win_color": "#e9f4fb",
+      "file": "midgate_workflow_center_900_light_standard_900x650.png"
+    },
+    {
+      "route": "workflow-center",
+      "theme": "dark",
+      "density": "compact",
+      "size": [
+        1366,
+        768
+      ],
+      "win_color": "#101e30",
+      "file": "midgate_workflow_center_1366_dark_compact_1366x768.png"
+    }
+  ],
+  "fr06_close_restore": {
+    "closed1_list_w": 1098.0,
+    "open1_list_detail_vis": [
+      542.0,
+      540.0,
+      true
+    ],
+    "open2_list_detail_vis": [
+      542.0,
+      540.0,
+      true
+    ],
+    "closed2_list_w_and_detail_vis": [
+      1098.0,
+      false
+    ]
+  },
+  "workflow_warnings": []
+}

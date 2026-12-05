@@ -1,0 +1,12 @@
+{
+  "scope": "FINAL-BATCH05-LAYOUT-REDESIGN-FULL-FIX02",
+  "lab_mode": "knowledge",
+  "route": "personal-knowledge",
+  "rendering_mode": "visible Windows QPA; temporary isolated LocalStore and LocalAppData",
+  "settings_path": "theme/density set by QTest mouse clicks on SettingsPage controls; no direct preference setters or palette mutation",
+  "captures": [],
+  "qml_warnings": [],
+  "errors": [
+    "RuntimeError:preview_save_button_not_inside_visible_page_viewport:{\"button\": {\"active_focus\": false, \"bottom\": 2084.0, \"content_height\": null, \"content_y\": null, \"enabled\": true, \"height\": 40.0, \"implicit_height\": 40.0, \"implicit_width\": 106.0, \"quick_item\": true, \"right\": 212.0, \"text\": \"预览并保存\", \"visible\": true, \"width\": 106.0, \"x\": 106.0, \"y\": 2044.0}, \"scroll\": {\"content_height\": 945.0, \"content_y_after\": 623.0, \"content_y_before\": 0.0, \"object\": \"knowledgeNotesScroll\", \"reached_bottom\": true, \"requested_bottom\": 623.0, \"viewport_height\": 322.0}, \"viewport\": {\"active_focus\": false, \"bottom\": 628.0, \"content_height\": 2421.0, \"content_y\": null, \"enabled\": true, \"height\": 322.0, \"implicit_height\": 2421.0, \"implicit_width\": 792.0, \"quick_item\": true, \"right\": 878.0, \"text\": null, \"visible\": true, \"width\": 792.0, \"x\": 86.0, \"y\": 306.0}}\nTraceback (most recent call last):\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\tools\\capture_full_fix02_windows.py\", line 953, in run_probe\n    raise RuntimeError(\nRuntimeError: preview_save_button_not_inside_visible_page_viewport:{\"button\": {\"active_focus\": false, \"bottom\": 2084.0, \"content_height\": null, \"content_y\": null, \"enabled\": true, \"height\": 40.0, \"implicit_height\": 40.0, \"implicit_width\": 106.0, \"quick_item\": true, \"right\": 212.0, \"text\": \"预览并保存\", \"visible\": true, \"width\": 106.0, \"x\": 106.0, \"y\": 2044.0}, \"scroll\": {\"content_height\": 945.0, \"content_y_after\": 623.0, \"content_y_before\": 0.0, \"object\": \"knowledgeNotesScroll\", \"reached_bottom\": true, \"requested_bottom\": 623.0, \"viewport_height\": 322.0}, \"viewport\": {\"active_focus\": false, \"bottom\": 628.0, \"content_height\": 2421.0, \"content_y\": null, \"enabled\": true, \"height\": 322.0, \"implicit_height\": 2421.0, \"implicit_width\": 792.0, \"quick_item\": true, \"right\": 878.0, \"text\": null, \"visible\": true, \"width\": 792.0, \"x\": 86.0, \"y\": 306.0}}\n"
+  ]
+}

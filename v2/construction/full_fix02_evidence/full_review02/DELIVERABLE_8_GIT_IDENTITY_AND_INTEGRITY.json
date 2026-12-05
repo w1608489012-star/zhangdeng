@@ -1,0 +1,40 @@
+{
+  "repository": "D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01",
+  "branch": "v2-final-batch05-layout-redesign-implement01",
+  "qualified_baseline_commit": "c4ec436de67a4ff0b40eb5628b5c6078f8fa311f",
+  "midgate_product_commit": "b3caec430b66a5d17cab10cb7518521568bd2279",
+  "implement02_product_commit": "dfed42f3f42eb75754978be73cc0e8e61e3b88bd",
+  "implement02_report_parent": "d209f042cf39841207a7df66f5f2f360b5e6f1af",
+  "full_fix01_product_commit": "02f894a2f70d5b82c9feaf2fbc1e3d542f76786f",
+  "full_fix01_product_tree": "7b66bd648b8b4a8108b26a0faa8ffbdb34d4d841",
+  "full_fix01_app_tree": "d4a19f0d5bf948abf107b480c19c4d9eb7a5ed97",
+  "report_head_commit": "1f0081155fddbc727b6e568ffc71e3f55233633b",
+  "report_head_tree": "409c8b5be2daee2e13bc303a7bc9e54c6224aaa5",
+  "report_head_app_tree": "d4a19f0d5bf948abf107b480c19c4d9eb7a5ed97",
+  "identity_matches_mandate": true,
+  "worktree_clean": false,
+  "git_status_short": [
+    "?? v2/construction/full_fix01_evidence/knowledge-final2/probe-knowledge.json"
+  ],
+  "worktree_note": "正式工作树存在Codex遗留的1个未跟踪文件 v2/construction/full_fix01_evidence/knowledge-final2/probe-knowledge.json(本轮严格只读未删除)；复审全程未对正式仓库进行任何写入或修改。",
+  "handoff_zip_path": "D:\\codex\\handoff\\FINAL_BATCH05_LAYOUT_REDESIGN_FULL_FIX01.zip",
+  "handoff_zip_sha256": "63c0aaea90c705e32f0aa89172c47cba550510d661da5fe678ad0fff2554dcb0",
+  "handoff_zip_internal_170_sha256_all_match": true,
+  "handoff_zip_embedded_baseline_32_sha256_all_match": true,
+  "repo_sha256sums_170_all_match": true,
+  "changed_app_files_12": [
+    "v2/app/qml/components/SectionCard.qml",
+    "v2/app/qml/pages/AppsPage.qml",
+    "v2/app/qml/pages/AutomationPage.qml",
+    "v2/app/qml/pages/ClipboardPage.qml",
+    "v2/app/qml/pages/CoordinationPage.qml",
+    "v2/app/qml/pages/DeviceHealthPanel.qml",
+    "v2/app/qml/pages/DeviceTrendsPanel.qml",
+    "v2/app/qml/pages/FavoritesPage.qml",
+    "v2/app/qml/pages/PersonalKnowledgePage.qml",
+    "v2/app/qml/pages/PersonalSkillsPage.qml",
+    "v2/app/qml/pages/SkillsCatalogPage.qml",
+    "v2/app/qml/pages/WindowSwitchPage.qml"
+  ],
+  "protected_paths_clean": true
+}

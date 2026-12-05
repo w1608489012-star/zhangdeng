@@ -1,0 +1,107 @@
+{
+  "schema": "FINAL-BATCH05-FULL-FIX02-TEST-IMPACT-v1",
+  "baseline_commit": "02f894a2f70d5b82c9feaf2fbc1e3d542f76786f",
+  "product_commit": "ac2d83931460026c0b73618b320e941d240363dd",
+  "approved_ranges": {
+    "count": 29,
+    "nodes": 380
+  },
+  "pin_mismatch_baseline": {
+    "ranges": 21,
+    "nodes": 275,
+    "range_names": [
+      "final_batch01",
+      "function_closure01",
+      "function_closure02",
+      "function_closure03",
+      "function_closure04",
+      "function_closure05",
+      "gui_closure04",
+      "product_realuse01",
+      "product_realuse02",
+      "product_realuse03",
+      "product_realuse04",
+      "product_realuse05",
+      "product_realuse06",
+      "product_realuse07",
+      "product_realuse08",
+      "product_realuse09",
+      "product_realuse10",
+      "product_realuse11",
+      "product_realuse12",
+      "product_realuse13",
+      "product_realuse14"
+    ]
+  },
+  "pin_mismatch_after_candidate": {
+    "ranges": 21,
+    "nodes": 275,
+    "range_names": [
+      "final_batch01",
+      "function_closure01",
+      "function_closure02",
+      "function_closure03",
+      "function_closure04",
+      "function_closure05",
+      "gui_closure04",
+      "product_realuse01",
+      "product_realuse02",
+      "product_realuse03",
+      "product_realuse04",
+      "product_realuse05",
+      "product_realuse06",
+      "product_realuse07",
+      "product_realuse08",
+      "product_realuse09",
+      "product_realuse10",
+      "product_realuse11",
+      "product_realuse12",
+      "product_realuse13",
+      "product_realuse14"
+    ],
+    "newly_mismatched_ranges": []
+  },
+  "changed_qml_files": [
+    "v2/app/qml/pages/PersonalKnowledgePage.qml",
+    "v2/app/qml/pages/PersonalSkillsPage.qml",
+    "v2/app/qml/pages/CoordinationPage.qml",
+    "v2/app/qml/pages/AutomationPage.qml"
+  ],
+  "direct_pin_consumers": {
+    "ranges": 9,
+    "nodes": 142,
+    "range_names": [
+      "function_closure01",
+      "function_closure04",
+      "function_closure05",
+      "gui_closure04",
+      "product_realuse07",
+      "product_realuse08",
+      "product_realuse11",
+      "product_realuse13",
+      "product_realuse14"
+    ],
+    "all_were_already_mismatched_at_baseline": true
+  },
+  "runner_canonical_anchor": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
+  "test_runner_logic_changed": false,
+  "test_scopes_changed": false,
+  "approved_nodes_changed": false,
+  "safety_plugin_changed": false,
+  "main_py_changed": false,
+  "v1_source_changed": false,
+  "static_only_locked_count": 5,
+  "static_only_executed": false,
+  "baseline_cumulative_counts": {
+    "pin_clean_ranges": 8,
+    "pin_clean_nodes": 105,
+    "fixed_hash_migrations": 9,
+    "design_contract_migrations": 5,
+    "unpinned_product_files": 12,
+    "unverified_external_v09_pins": 11
+  },
+  "formal_ee01_run": false,
+  "formal_test_sources_modified": false,
+  "pin_files_modified": false,
+  "note": "This is source identity impact accounting only. It is not EE01 verify/run and does not claim a qualified regression baseline."
+}

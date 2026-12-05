@@ -1,0 +1,386 @@
+{
+  "skills_fix01_and_overflow": [
+    {
+      "size": [
+        900,
+        650
+      ],
+      "formal_306_310_pass": true,
+      "formal_317_322_save_reachable": true,
+      "controls_geom": {
+        "skillOutputName": {
+          "x_in_details": 20.0,
+          "w": 520.0,
+          "details_w": 560.0,
+          "ok": true
+        },
+        "workflowWorkspaceChoice": {
+          "x_in_details": 20.0,
+          "w": 520.0,
+          "details_w": 560.0,
+          "ok": true
+        },
+        "previewPersonalSkill": {
+          "x_in_details": 20.0,
+          "w": 120.0,
+          "details_w": 560.0,
+          "ok": true
+        },
+        "deletePersonalSkill": {
+          "x_in_details": 145.0,
+          "w": 72.0,
+          "details_w": 560.0,
+          "ok": true
+        }
+      },
+      "list_panel_rect": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 18.0,
+        "y": 136.0,
+        "w": 288.0,
+        "h": 500.0,
+        "right": 306.0,
+        "bottom": 636.0,
+        "implicitHeight": 219.0,
+        "contentHeight": null
+      },
+      "card_list_rect": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 38.0,
+        "y": 335.0,
+        "w": 248.0,
+        "h": 281.0,
+        "right": 286.0,
+        "bottom": 616.0,
+        "implicitHeight": 0.0,
+        "contentHeight": 306.0
+      },
+      "card_list_overflow_beyond_list_panel_px": -20.0,
+      "skillApprovalPrompt_rect": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 149.0,
+        "y": 300.0,
+        "w": 602.0,
+        "h": 64.0,
+        "right": 751.0,
+        "bottom": 364.0,
+        "implicitHeight": 168.0,
+        "contentHeight": 144.0
+      },
+      "skillApprovalPrompt_text_len": 300
+    },
+    {
+      "size": [
+        1366,
+        768
+      ],
+      "formal_306_310_pass": true,
+      "formal_317_322_save_reachable": true,
+      "controls_geom": {
+        "skillOutputName": {
+          "x_in_details": 20.0,
+          "w": 944.0,
+          "details_w": 984.0,
+          "ok": true
+        },
+        "workflowWorkspaceChoice": {
+          "x_in_details": 20.0,
+          "w": 944.0,
+          "details_w": 984.0,
+          "ok": true
+        },
+        "previewPersonalSkill": {
+          "x_in_details": 20.0,
+          "w": 120.0,
+          "details_w": 984.0,
+          "ok": true
+        },
+        "deletePersonalSkill": {
+          "x_in_details": 145.0,
+          "w": 72.0,
+          "details_w": 984.0,
+          "ok": true
+        }
+      },
+      "list_panel_rect": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 18.0,
+        "y": 120.0,
+        "w": 330.0,
+        "h": 618.0,
+        "right": 348.0,
+        "bottom": 738.0,
+        "implicitHeight": 219.0,
+        "contentHeight": null
+      },
+      "card_list_rect": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 38.0,
+        "y": 319.0,
+        "w": 290.0,
+        "h": 399.0,
+        "right": 328.0,
+        "bottom": 718.0,
+        "implicitHeight": 0.0,
+        "contentHeight": 306.0
+      },
+      "card_list_overflow_beyond_list_panel_px": -20.0,
+      "skillApprovalPrompt_rect": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 382.0,
+        "y": 359.0,
+        "w": 602.0,
+        "h": 64.0,
+        "right": 984.0,
+        "bottom": 423.0,
+        "implicitHeight": 168.0,
+        "contentHeight": 144.0
+      },
+      "skillApprovalPrompt_text_len": 300
+    },
+    {
+      "size": [
+        836,
+        594
+      ],
+      "mode": "stacked_like_app_900x650",
+      "list_panel_rect": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 18.0,
+        "y": 136.0,
+        "w": 800.0,
+        "h": 340.0,
+        "right": 818.0,
+        "bottom": 476.0,
+        "implicitHeight": 372.0,
+        "contentHeight": null
+      },
+      "card_list_rect": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 38.0,
+        "y": 318.0,
+        "w": 760.0,
+        "h": 170.0,
+        "right": 798.0,
+        "bottom": 488.0,
+        "implicitHeight": 0.0,
+        "contentHeight": 306.0
+      },
+      "details_panel_rect": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 18.0,
+        "y": 488.0,
+        "w": 800.0,
+        "h": 560.0,
+        "right": 818.0,
+        "bottom": 1048.0,
+        "implicitHeight": 670.0,
+        "contentHeight": null
+      },
+      "card_list_overflow_beyond_list_panel_px": 12.0
+    }
+  ],
+  "favorites_held_bridge": {
+    "rows": [
+      {
+        "index": 0,
+        "title": "正常条目",
+        "subtitle": "工作空间 · 可用"
+      },
+      {
+        "index": 1,
+        "title": "仅来源无状态",
+        "subtitle": "应用目录"
+      },
+      {
+        "index": 2,
+        "title": "仅状态无来源",
+        "subtitle": "目标不可用"
+      },
+      {
+        "index": 3,
+        "title": "双空字段",
+        "subtitle": ""
+      },
+      {
+        "index": 4,
+        "title": "不可用条目",
+        "subtitle": "本地工具 · 已移除或未授权"
+      }
+    ],
+    "warnings": []
+  },
+  "fr04_and_dark_preview": {
+    "unavail_rect": {
+      "found": true,
+      "visible": true,
+      "enabled": true,
+      "x": 22.0,
+      "y": 74.0,
+      "w": 792.0,
+      "h": 16.0,
+      "right": 814.0,
+      "bottom": 90.0,
+      "implicitHeight": 16.0,
+      "contentHeight": 16.0
+    },
+    "fill_rect": {
+      "found": true,
+      "visible": true,
+      "enabled": true,
+      "x": 22.0,
+      "y": 102.0,
+      "w": 0.0,
+      "h": 470.0,
+      "right": 22.0,
+      "bottom": 572.0,
+      "implicitHeight": 0.0,
+      "contentHeight": null
+    },
+    "notes_scroll_visible": false,
+    "bottom_leaks": [],
+    "dark_preview_text_color": "#17314a"
+  },
+  "fr06_device_lifecycle": {
+    "case_count": 2,
+    "closed1": {
+      "list": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 24.0,
+        "y": 582.0,
+        "w": 1098.0,
+        "h": 238.0,
+        "right": 1122.0,
+        "bottom": 820.0,
+        "implicitHeight": 238.0,
+        "contentHeight": null
+      },
+      "detail": {
+        "found": true,
+        "visible": false,
+        "enabled": true,
+        "x": 24.0,
+        "y": 0.0,
+        "w": 0.0,
+        "h": 581.0,
+        "right": 24.0,
+        "bottom": 581.0,
+        "implicitHeight": 581.0,
+        "contentHeight": null
+      }
+    },
+    "open1": {
+      "list": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 24.0,
+        "y": 582.0,
+        "w": 542.0,
+        "h": 238.0,
+        "right": 566.0,
+        "bottom": 820.0,
+        "implicitHeight": 238.0,
+        "contentHeight": null
+      },
+      "detail": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 582.0,
+        "y": 582.0,
+        "w": 540.0,
+        "h": 581.0,
+        "right": 1122.0,
+        "bottom": 1163.0,
+        "implicitHeight": 581.0,
+        "contentHeight": null
+      },
+      "selected_title": "合成记录甲：设备布局验证"
+    },
+    "open2_switched": {
+      "list": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 24.0,
+        "y": 582.0,
+        "w": 542.0,
+        "h": 238.0,
+        "right": 566.0,
+        "bottom": 820.0,
+        "implicitHeight": 238.0,
+        "contentHeight": null
+      },
+      "detail": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 582.0,
+        "y": 582.0,
+        "w": 540.0,
+        "h": 581.0,
+        "right": 1122.0,
+        "bottom": 1163.0,
+        "implicitHeight": 581.0,
+        "contentHeight": null
+      },
+      "selected_title": "合成记录乙：详情切换验证"
+    },
+    "closed2_restored": {
+      "list": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 24.0,
+        "y": 582.0,
+        "w": 542.0,
+        "h": 238.0,
+        "right": 566.0,
+        "bottom": 820.0,
+        "implicitHeight": 238.0,
+        "contentHeight": null
+      },
+      "detail": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 582.0,
+        "y": 582.0,
+        "w": 540.0,
+        "h": 581.0,
+        "right": 1122.0,
+        "bottom": 1163.0,
+        "implicitHeight": 581.0,
+        "contentHeight": null
+      }
+    },
+    "warnings": [
+      "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/DeviceHealthPanel.qml:525:5: QML Connections: Detected function \"onCurrentPageChanged\" in Connections element. This is probably intended to be a signal handler but no signal of the target matches the name.",
+      "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/DeviceHealthPanel.qml:150: TypeError: Cannot call method 'indexOf' of undefined",
+      "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/DeviceHealthPanel.qml:149:25: Unable to assign [undefined] to QString",
+      "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/DeviceHealthPanel.qml:375: TypeError: Cannot read property 'length' of undefined",
+      "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/DeviceHealthPanel.qml:258: TypeError: Property 'clearDeviceHealthDetail' of object MockDeviceShell(0x1fd3f7af9c0) is not a function"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "scope": "FINAL-BATCH05-LAYOUT-REDESIGN-FULL-FIX02",
+  "lab_mode": "knowledge",
+  "route": "personal-knowledge",
+  "rendering_mode": "visible Windows QPA; temporary isolated LocalStore and LocalAppData",
+  "settings_path": "theme/density set by QTest mouse clicks on SettingsPage controls; no direct preference setters or palette mutation",
+  "captures": [],
+  "qml_warnings": [],
+  "errors": [
+    "RuntimeError:preview_save_button_not_inside_visible_page_viewport\nTraceback (most recent call last):\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\tools\\capture_full_fix02_windows.py\", line 901, in run_probe\n    raise RuntimeError(\"preview_save_button_not_inside_visible_page_viewport\")\nRuntimeError: preview_save_button_not_inside_visible_page_viewport\n"
+  ]
+}

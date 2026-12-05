@@ -1,0 +1,145 @@
+[
+  {
+    "id": "BLK-FR01",
+    "severity": "P0",
+    "module": "CoordinationPage.qml (scenario-editor)",
+    "codex_claim": "FIXED (candidate)",
+    "independent_verdict": "CLOSED_PASS",
+    "blocking": "NO",
+    "evidence_summary": "11处columnSpan均已改为scenarioEditorGrid.columns；实测1366→1220(pageW=1000,2列)→1219(pageW=999,1列)→900(1列)→1366(2列)动态缩放全程0重叠；900×650滚到底部(contentY=74)cancelScenarioDraft/saveScenarioCard底边y=597完全在视口内；暗色紧凑900×650无需滚动即全显。",
+    "evidence_files": "probe_none.json; fr01_coord_editor_1220_light_standard_1220x768.png; fr01_coord_editor_1219_light_standard_1219x768.png; fr01_coord_editor_900_bottom_light_standard_900x650.png; fr01_coord_editor_900_dc_dark_compact_900x650.png",
+    "minimal_remediation": "无需整改（本项已关闭；页签选中不可辨识归入MIN-FR10独立追踪）。"
+  },
+  {
+    "id": "BLK-FR02",
+    "severity": "P0",
+    "module": "PersonalKnowledgePage.qml (notes tab)",
+    "codex_claim": "FIXED (candidate)",
+    "independent_verdict": "OPEN_BLOCKING",
+    "blocking": "YES",
+    "evidence_summary": "test_gui_closure03:197-206水平断言已通过，但垂直布局存在实质性P0裁切阻断：(1)App.qml内1366×768浅色标准下knowledgeSplit.Layout.preferredHeight=root.height-180=532 < knowledgeEditorPanel.implicitHeight=567，即使滚至最大contentY=76，底部三按钮(预览并保存/删除所选/只读复核)bottom=761超出视口bottom=746达15px被clip永久裁切不可完整点击，且顶部标题被滚出76px；(2)独立900×650(test_gui_closure03容器)下editor高度470 < 567，滚到底部仍被裁切+77px(按钮100%不可见)；(3)900滚底后动态拉大至1366残留contentY=76同时上下双裁切。",
+    "evidence_files": "probe_knowledge.json; step5_contracts.json; fr02_knowledge_1366_ls_bottom_light_standard_1366x768.png; fr02_knowledge_dyn_900_to_1366_light_standard_1366x768.png; fr02_knowledge_1366_dc_bottom_dark_compact_1366x768.png",
+    "minimal_remediation": "PersonalKnowledgePage.qml中sideBySide模式禁止将knowledgeSplit压低于子卡片implicitHeight：令knowledgeNotesContent.height=Math.max(knowledgeNotesScroll.height, implicitHeight)，knowledgeSplit.Layout.preferredHeight=knowledgeSplit.sideBySide ? Math.max(knowledgeNotesScroll.height, knowledgeListPanel.implicitHeight, knowledgeEditorPanel.implicitHeight) : implicitHeight，并在sideBySide切换时重置knowledgeNotesScroll.contentItem.contentY=0。"
+  },
+  {
+    "id": "BLK-FR03",
+    "severity": "P0->P1",
+    "module": "PersonalSkillsPage.qml",
+    "codex_claim": "FIXED (candidate)",
+    "independent_verdict": "PARTIAL_OPEN_BLOCKING",
+    "blocking": "YES",
+    "evidence_summary": "原宽屏2px塌缩与test_skill_visible_fix01:306-310及317-322合同均已恢复通过；但新增布局溢出缺陷：(1)900×650堆叠模式(App内836×594)下skillCardListPanel硬编码Layout.preferredHeight:340小于自身implicitHeight:372，导致子ListView(personalSkillCardList, bottom=544)越出父卡片底框(bottom=532)达+12px并直接贴撞skillCardDetailsPanel(3张合成卡实测截图已证实越界溢出)；(2)900→1366动态缩放后root.height-150=562 > 视口558，残留contentY=4裁切两卡顶边4px圆角。",
+    "evidence_files": "probe_skills.json; step5_followup.json; step5_skills_stacked_836x594_3cards_overflow.png; fr03_skills_900_ls_top_light_standard_900x650.png; fr03_skills_1366_dc_dark_compact_1366x768.png",
+    "minimal_remediation": "PersonalSkillsPage.qml将skillCardListPanel堆叠态Layout.preferredHeight从硬编码340改为implicitHeight(或>=380)；将skillsSplitContent/skillsSplit中的root.height-150改为skillsSplitScroll.height，并在sideBySide切换时重置contentY=0。"
+  },
+  {
+    "id": "MAJ-FR04",
+    "severity": "P1",
+    "module": "PersonalKnowledgePage.qml (index tab)",
+    "codex_claim": "FIXED (candidate)",
+    "independent_verdict": "CLOSED_PASS",
+    "blocking": "NO",
+    "evidence_summary": "非lab态新增knowledgeIndexUnavailableFill(Layout.fillHeight:true, h=470)将提示语自然顶对齐，无多余空白挤压或信息隐藏，bottom_leaks=[]；隔离knowledge-lab态移除Flow中无效Layout.fillWidth子项，0 QML警告，900/1366浅深双态显示完整。",
+    "evidence_files": "probe_knowledge.json; step5_followup.json; step5_fr04_nonlab_index_836x594.png; fr04_knowledge_index_lab_1366_dc_dark_compact_1366x768.png",
+    "minimal_remediation": "无需整改。"
+  },
+  {
+    "id": "MAJ-FR05",
+    "severity": "P1",
+    "module": "FavoritesPage.qml",
+    "codex_claim": "FIXED (candidate)",
+    "independent_verdict": "CLOSED_PASS",
+    "blocking": "NO",
+    "evidence_summary": "flat SectionCard左右pageMargin已恢复；实测5类副标题边界(正常'工作空间 · 可用'、仅来源'应用目录'、仅状态'目标不可用'、双空''、不可用'本地工具 · 已移除或未授权')及Bridge缺失('本次会话入口')均无undefined与悬空分隔符，Math.floor取整消除半像素宽度。",
+    "evidence_files": "probe_none.json; step5_contracts.json; step5_followup.json; fr05_favorites_1366_dc_dark_compact_1366x768.png; step5_favorites_edge_subtitles_900.png",
+    "minimal_remediation": "无需整改。"
+  },
+  {
+    "id": "MAJ-FR06",
+    "severity": "P1",
+    "module": "DeviceHealthPanel.qml",
+    "codex_claim": "FIXED (candidate)",
+    "independent_verdict": "CLOSED_PASS",
+    "blocking": "NO",
+    "evidence_summary": "1366×768实测完整生命周期(sampler_started=false)：初始关闭详情列表宽1098px全宽 → 打开记录甲切换双栏(列表542/详情540) → 切换记录乙保持双栏(542/540) → 点击收起详情恢复1098px全宽；900×650暗色紧凑单栏788px正常无重叠。",
+    "evidence_files": "probe_device.json; step5_followup.json; step6_workflow_and_fr06.json; fr06_device_900_dc_open_dark_compact_900x650.png; step5_fr06_device_open1_1146.png",
+    "minimal_remediation": "无需整改。"
+  },
+  {
+    "id": "MAJ-FR07",
+    "severity": "P1",
+    "module": "AppsPage.qml",
+    "codex_claim": "FIXED (candidate)",
+    "independent_verdict": "CLOSED_PASS",
+    "blocking": "NO",
+    "evidence_summary": "精确1039/1040内容宽度断点动态反复穿越实测(900→1259[1039px,1列995]→1260[1040px,2列592/388/592]→1259[1列995]→1260[2列592/388/592]→1366[2列656/430/656]及暗色紧凑1260)，双列卡片不再塌缩至2px，选中态与操作区完整。",
+    "evidence_files": "probe_apps.json; fr07_apps_cross_1039_w1259_light_standard_1259x768.png; fr07_apps_cross_1040_w1260_light_standard_1260x768.png; fr07_apps_1040_dc_dark_compact_1260x768.png",
+    "minimal_remediation": "无需整改。"
+  },
+  {
+    "id": "MIN-FR08",
+    "severity": "P2",
+    "module": "13处ZDTextArea迁移 + 原生TextArea核查",
+    "codex_claim": "FIXED (candidate)",
+    "independent_verdict": "PARTIAL_PASS_SEE_NEW_FR11",
+    "blocking": "NO (但关联NEW-FR11阻断)",
+    "evidence_summary": "13处ZDTextArea在9维度程序化合同核查(双向同步/事件/4000字截断/readOnly防输入/光标与选区中间插删/Tab与原生一致/objectName与Accessible)全部通过；但两项事实纠偏：(1)ClipboardPage.qml:221实为readOnly:true非可编辑字段，WorkspaceCorePage.qml:1570仍保留未迁移可编辑原生TextArea；(2)未套ScrollView的60/64px紧凑ZDTextArea(如skillApprovalPrompt 300字)被clip截断第3行且无滚动条；(3)保留原生TextArea的只读确认预览在深色模式出现不可读故障(另立NEW-FR11)。",
+    "evidence_files": "step2_textarea_audit.json; step5_contracts.json; step5_zdtextarea_contract_matrix.png; step5_skills_approval_prompt_dialog_900.png",
+    "minimal_remediation": "13处ZDTextArea合同本身通过；建议对skillApprovalPrompt/deviceObservationDetails长文本编辑框补ScrollView(P2优化)，并修复NEW-FR11深色只读预览。"
+  },
+  {
+    "id": "MIN-FR09",
+    "severity": "P2",
+    "module": "SectionCard.qml(21页) + DeviceTrends/Clipboard/WindowSwitch/SkillsCatalog/Apps/Favorites",
+    "codex_claim": "FIXED (candidate)",
+    "independent_verdict": "CLOSED_PASS",
+    "blocking": "NO",
+    "evidence_summary": "全部21个静态SectionCard调用文件(75实例,含4个空标题与10个动态标题)核查完成；SectionCard动态标题''→'动态展开标题'→''高度56→89→56精确还原且0警告；5个中间门禁页(Home/WorkspaceCore/WorkflowCenter[含空标题flat卡L368]/Settings/AllFeatures)浅深双态实测均0回归；卡片顶对齐与Math.floor取整正常。",
+    "evidence_files": "step2_sectioncard_audit.json; step5_contracts.json; step6_workflow_and_fr06.json; midgate_workflow_center_900_light_standard_900x650.png; midgate_workflow_center_1366_dark_compact_1366x768.png; fr09_window_switch_1366_light_standard_1366x768.png; fr09_skills_catalog_1366_light_standard_1366x768.png",
+    "minimal_remediation": "无需整改。"
+  },
+  {
+    "id": "MIN-FR10",
+    "severity": "P2->P1 (客观失能)",
+    "module": "ZDButton.qml / CoordinationPage.qml:637 / AutomationPage.qml:233,317",
+    "codex_claim": "DEFERRED (审美对比偏弱)",
+    "independent_verdict": "DEFER_REJECTED_BLOCKING",
+    "blocking": "YES",
+    "evidence_summary": "客观不满足第七条DEFERRED前提('前提是选中状态仍可辨识，且不存在实际交互或可访问性缺陷')：ZDButton.qml全文件未读取control.checked，导致CoordinationPage 7个页签与AutomationPage 5个页签在选中(checked=true)与未选中(checked=false)时像素RGB完全一致(浅色[255,255,255] vs [255,255,255]，深色[25,42,58] vs [25,42,58]，对比差0.00)，用户无法凭视觉辨识当前所在页签。",
+    "evidence_files": "probe_none.json; fr01_coord_editor_900_bottom_light_standard_900x650.png; fr01_coord_editor_900_dc_dark_compact_900x650.png; fr10_automation_1366_light_standard_1366x768.png",
+    "minimal_remediation": "在CoordinationPage.qml:637、AutomationPage.qml:233/317为选中态增加可辨识样式(如highlighted: checked，或在ZDButton.qml为checkable && checked状态绑定surfaceAccent/borderAccent/accentText，与SettingsPage现有选中风格一致)。"
+  },
+  {
+    "id": "NEW-FR11",
+    "severity": "P1 (新增复审发现)",
+    "module": "PersonalKnowledgePage.qml:918 (knowledgeSavePreviewBody)",
+    "codex_claim": "保留原生TextArea作为只读确认预览",
+    "independent_verdict": "OPEN_BLOCKING",
+    "blocking": "YES",
+    "evidence_summary": "独立核验保留原生TextArea的只读确认预览发现严重星夜深色可读性故障：在浅色启动后通过设置页切换为深色主题时，原生TextArea(knowledgeSavePreviewBody)未绑定Theme.Palette.ink，渲染#17314a深蓝文字于#192a3a深蓝背景上(对比度约1.1:1)，保存前核对正文几乎完全不可辨认(直接危及写入确认安全合同)。",
+    "evidence_files": "step5_followup.json; step5_knowledge_readonly_preview_dark_836x594.png",
+    "minimal_remediation": "为PersonalKnowledgePage.qml:918 knowledgeSavePreviewBody显式绑定color: Theme.Palette.ink; font.family: Theme.Palette.fontFamily与深浅适配背景，或改为readOnly: true的ZDTextArea(与ClipboardPage一致)。"
+  },
+  {
+    "id": "EVD-FR12",
+    "severity": "P1 (证据失真治理项)",
+    "module": "v2/construction/tools/capture_full_fix01_windows.py & CAPTURE_INDEX.csv",
+    "codex_claim": "覆盖浅色/深色与标准/紧凑截图证据",
+    "independent_verdict": "EVIDENCE_INVALID_FOR_DARK_COMPACT",
+    "blocking": "YES (须在下一轮取证脚本修复)",
+    "evidence_summary": "App.qml仅在Component.onCompleted同步Theme.Palette，动态同步在SettingsPage.qml的Connections中；Codex取证脚本调用preferences.setTheme('dark')/setDensity('compact')但从未实例化SettingsPage，导致FULL-FIX01交付中所有标称dark/compact的截图实际均为浅色+标准模式渲染，掩盖了NEW-FR11等深色问题。",
+    "evidence_files": "FULL-FIX01 knowledge-final/fr02-knowledge-synthetic-saved-1366-dark-compact*.png; skills-final/fr03-*-dark-compact*.png; apps-final2/fr07-*-dark-standard*.png",
+    "minimal_remediation": "下一轮取证脚本通过SettingsPage真实路径切换主题/密度，并在探针JSON中强制断言window.color与图像平均亮度(dark luma<0.25, light luma>0.80)。"
+  },
+  {
+    "id": "HYG-FR13",
+    "severity": "P2 (工作树洁净度)",
+    "module": "Formal worktree git status",
+    "codex_claim": "工作树洁净交付",
+    "independent_verdict": "WORKTREE_DIRTY_UNTRACKED",
+    "blocking": "NO (需Codex清理后重新封包)",
+    "evidence_summary": "正式工作树git status --short非空，残留1个未跟踪崩溃探针文件：?? v2/construction/full_fix01_evidence/knowledge-final2/probe-knowledge.json(含RuntimeError: Internal C++ object QQuickWindow already deleted)。该文件在v2/app之外，不影响App Tree，但破坏工作树洁净要求。",
+    "evidence_files": "DELIVERABLE_8_GIT_IDENTITY_AND_INTEGRITY.json",
+    "minimal_remediation": "Codex在FULL-FIX02提交前清理该未跟踪残留文件，确保git status --short完全为空。"
+  }
+]

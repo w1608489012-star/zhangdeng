@@ -1,0 +1,12 @@
+{
+  "scope": "FINAL-BATCH05-LAYOUT-REDESIGN-FULL-FIX02",
+  "lab_mode": "skills",
+  "route": "personal-skills",
+  "rendering_mode": "visible Windows QPA; temporary isolated LocalStore and LocalAppData",
+  "settings_path": "theme/density set by QTest mouse clicks on SettingsPage controls; no direct preference setters or palette mutation",
+  "captures": [],
+  "qml_warnings": [],
+  "errors": [
+    "RuntimeError:synthetic_skill_fixture_create_failed:1\nTraceback (most recent call last):\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\tools\\capture_full_fix02_windows.py\", line 516, in run_probe\n    fixture = _seed_skills(skills_adapter, target_count)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\codex\\zhangdeng-final-batch05-layout-redesign-implement01\\v2\\construction\\tools\\capture_full_fix02_windows.py\", line 339, in _seed_skills\n    raise RuntimeError(f\"synthetic_skill_fixture_create_failed:{index + 1}\")\nRuntimeError: synthetic_skill_fixture_create_failed:1\n"
+  ]
+}

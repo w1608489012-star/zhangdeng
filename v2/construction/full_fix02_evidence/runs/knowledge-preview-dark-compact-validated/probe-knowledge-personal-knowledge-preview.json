@@ -1,0 +1,728 @@
+{
+  "scope": "FINAL-BATCH05-LAYOUT-REDESIGN-FULL-FIX02",
+  "lab_mode": "knowledge",
+  "route": "personal-knowledge",
+  "rendering_mode": "visible Windows QPA; temporary isolated LocalStore and LocalAppData",
+  "settings_path": "theme/density set by QTest mouse clicks on SettingsPage controls; no direct preference setters or palette mutation",
+  "captures": [
+    {
+      "environment": {
+        "python": "3.12.4",
+        "pyside": "6.8.3",
+        "qt": "6.8.3",
+        "qpa": "windows",
+        "windows": "Windows-11-10.0.26300-SP0",
+        "font_family_count": 230,
+        "chinese_font_available": {
+          "Microsoft YaHei UI": true,
+          "Microsoft YaHei": true,
+          "SimSun": true
+        },
+        "screen_logical_geometry": [
+          1536,
+          864
+        ],
+        "screen_dpr": 1.25,
+        "local_window_size_before_probe": [
+          1366,
+          768
+        ],
+        "temporary_root": "D:\\codex\\zdff02-e62k94j8",
+        "window_dpi": 120,
+        "synthetic_knowledge_fixture": {
+          "count": 3,
+          "records": [
+            {
+              "title": "合成闪记布局样例 1 · 只读视觉验收",
+              "body_chars": 248,
+              "fixture_only": true
+            },
+            {
+              "title": "合成闪记布局样例 2 · 只读视觉验收",
+              "body_chars": 248,
+              "fixture_only": true
+            },
+            {
+              "title": "合成闪记布局样例 3 · 只读视觉验收",
+              "body_chars": 1111,
+              "fixture_only": true
+            }
+          ],
+          "database_scope": "fresh disposable isolated V2 knowledge store; removed with TemporaryDirectory"
+        }
+      },
+      "mode_scenes": [
+        {
+          "theme": "dark",
+          "density": "compact",
+          "settings_evidence": {
+            "settings_page_current_theme": "dark",
+            "settings_page_current_density": "compact",
+            "settings_toggle_clicks": [
+              {
+                "control": "themeDarkButton",
+                "property": "currentTheme",
+                "before": "light",
+                "after": "dark",
+                "checked": true,
+                "visible": true
+              },
+              {
+                "control": "densityCompactButton",
+                "property": "currentDensity",
+                "before": "standard",
+                "after": "compact",
+                "checked": true,
+                "visible": true
+              }
+            ],
+            "window_color_after_settings": "#101e30",
+            "density_control_height": 28.0,
+            "density_control_height_expected": 28,
+            "theme_controls_checked": {
+              "light": false,
+              "dark": true
+            }
+          },
+          "split_900": {
+            "found": true,
+            "route": "personal-knowledge",
+            "panel_names": [
+              "knowledgeListPanel",
+              "knowledgeEditorPanel"
+            ],
+            "side_by_side": false,
+            "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+            "panels": [
+              {
+                "quick_item": true,
+                "visible": true,
+                "enabled": true,
+                "active_focus": false,
+                "x": 86.0,
+                "y": 290.0,
+                "width": 792.0,
+                "height": 320.0,
+                "right": 878.0,
+                "bottom": 610.0,
+                "implicit_width": 0.0,
+                "implicit_height": 392.0,
+                "content_y": null,
+                "content_height": null,
+                "text": null
+              },
+              {
+                "quick_item": true,
+                "visible": true,
+                "enabled": true,
+                "active_focus": false,
+                "x": 86.0,
+                "y": 622.0,
+                "width": 792.0,
+                "height": 573.0,
+                "right": 878.0,
+                "bottom": 1195.0,
+                "implicit_width": 0.0,
+                "implicit_height": 573.0,
+                "content_y": null,
+                "content_height": null,
+                "text": null
+              }
+            ]
+          },
+          "viewport_900": [
+            900,
+            650
+          ],
+          "knowledge_top_900": {
+            "capture_id": "knowledge-0-900-top",
+            "file": "knowledge-0-900-top-dark-compact-900x650.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-knowledge",
+            "requested_theme": "dark",
+            "requested_density": "compact",
+            "settings_evidence": {
+              "settings_page_current_theme": "dark",
+              "settings_page_current_density": "compact",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeDarkButton",
+                  "property": "currentTheme",
+                  "before": "light",
+                  "after": "dark",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#101e30",
+              "density_control_height": 28.0,
+              "density_control_height_expected": 28,
+              "theme_controls_checked": {
+                "light": false,
+                "dark": true
+              }
+            },
+            "window_color": "#101e30",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              900,
+              650
+            ],
+            "image_pixels": [
+              1125,
+              813
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#101e30",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 768,
+              "mean_luminance": 0.04419
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "knowledge_scroll_bottom_900": {
+            "object": "knowledgeNotesScroll",
+            "content_height": 905.0,
+            "viewport_height": 338.0,
+            "content_y_before": 0.0,
+            "requested_bottom": 567.0,
+            "content_y_after": 567.0,
+            "reached_bottom": true
+          },
+          "action_buttons_900_bottom": {
+            "previewSaveKnowledge": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": false,
+              "active_focus": false,
+              "x": 100.0,
+              "y": 582.0,
+              "width": 106.0,
+              "height": 32.0,
+              "right": 206.0,
+              "bottom": 614.0,
+              "implicit_width": 106.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "预览并保存"
+            },
+            "deleteKnowledgeNote": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 211.0,
+              "y": 582.0,
+              "width": 92.0,
+              "height": 32.0,
+              "right": 303.0,
+              "bottom": 614.0,
+              "implicit_width": 92.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "删除所选"
+            },
+            "verifyKnowledgeResult": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": false,
+              "active_focus": false,
+              "x": 772.0,
+              "y": 582.0,
+              "width": 92.0,
+              "height": 32.0,
+              "right": 864.0,
+              "bottom": 614.0,
+              "implicit_width": 92.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "只读复核"
+            }
+          },
+          "knowledge_bottom_900": {
+            "capture_id": "knowledge-0-900-bottom",
+            "file": "knowledge-0-900-bottom-dark-compact-900x650.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-knowledge",
+            "requested_theme": "dark",
+            "requested_density": "compact",
+            "settings_evidence": {
+              "settings_page_current_theme": "dark",
+              "settings_page_current_density": "compact",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeDarkButton",
+                  "property": "currentTheme",
+                  "before": "light",
+                  "after": "dark",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#101e30",
+              "density_control_height": 28.0,
+              "density_control_height_expected": 28,
+              "theme_controls_checked": {
+                "light": false,
+                "dark": true
+              }
+            },
+            "window_color": "#101e30",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              900,
+              650
+            ],
+            "image_pixels": [
+              1125,
+              813
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#101e30",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 698,
+              "mean_luminance": 0.05397
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "dynamic_900_to_1366": {
+            "content_y_before_resize": 567.0,
+            "content_y_after_resize": 0.0,
+            "split": {
+              "found": true,
+              "route": "personal-knowledge",
+              "panel_names": [
+                "knowledgeListPanel",
+                "knowledgeEditorPanel"
+              ],
+              "side_by_side": true,
+              "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+              "panels": [
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 242.0,
+                  "y": 274.0,
+                  "width": 355.26,
+                  "height": 573.0,
+                  "right": 597.26,
+                  "bottom": 847.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 392.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                },
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 614.0,
+                  "y": 274.0,
+                  "width": 730.0,
+                  "height": 573.0,
+                  "right": 1344.0,
+                  "bottom": 847.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 573.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                }
+              ]
+            }
+          },
+          "knowledge_top_1366": {
+            "capture_id": "knowledge-0-1366-top",
+            "file": "knowledge-0-1366-top-dark-compact-1366x768.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-knowledge",
+            "requested_theme": "dark",
+            "requested_density": "compact",
+            "settings_evidence": {
+              "settings_page_current_theme": "dark",
+              "settings_page_current_density": "compact",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeDarkButton",
+                  "property": "currentTheme",
+                  "before": "light",
+                  "after": "dark",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#101e30",
+              "density_control_height": 28.0,
+              "density_control_height_expected": 28,
+              "theme_controls_checked": {
+                "light": false,
+                "dark": true
+              }
+            },
+            "window_color": "#101e30",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              1366,
+              768
+            ],
+            "image_pixels": [
+              1708,
+              960
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#101e30",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 573,
+              "mean_luminance": 0.03731
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "knowledge_scroll_bottom_1366": {
+            "object": "knowledgeNotesScroll",
+            "content_height": 573.0,
+            "viewport_height": 472.0,
+            "content_y_before": 0.0,
+            "requested_bottom": 101.0,
+            "content_y_after": 101.0,
+            "reached_bottom": true
+          },
+          "action_buttons_1366_bottom": {
+            "previewSaveKnowledge": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": false,
+              "active_focus": false,
+              "x": 628.0,
+              "y": 700.0,
+              "width": 106.0,
+              "height": 32.0,
+              "right": 734.0,
+              "bottom": 732.0,
+              "implicit_width": 106.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "预览并保存"
+            },
+            "deleteKnowledgeNote": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 739.0,
+              "y": 700.0,
+              "width": 92.0,
+              "height": 32.0,
+              "right": 831.0,
+              "bottom": 732.0,
+              "implicit_width": 92.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "删除所选"
+            },
+            "verifyKnowledgeResult": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": false,
+              "active_focus": false,
+              "x": 1238.0,
+              "y": 700.0,
+              "width": 92.0,
+              "height": 32.0,
+              "right": 1330.0,
+              "bottom": 732.0,
+              "implicit_width": 92.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "只读复核"
+            }
+          },
+          "knowledge_bottom_1366": {
+            "capture_id": "knowledge-0-1366-bottom",
+            "file": "knowledge-0-1366-bottom-dark-compact-1366x768.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-knowledge",
+            "requested_theme": "dark",
+            "requested_density": "compact",
+            "settings_evidence": {
+              "settings_page_current_theme": "dark",
+              "settings_page_current_density": "compact",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeDarkButton",
+                  "property": "currentTheme",
+                  "before": "light",
+                  "after": "dark",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#101e30",
+              "density_control_height": 28.0,
+              "density_control_height_expected": 28,
+              "theme_controls_checked": {
+                "light": false,
+                "dark": true
+              }
+            },
+            "window_color": "#101e30",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              1366,
+              768
+            ],
+            "image_pixels": [
+              1708,
+              960
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#101e30",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 572,
+              "mean_luminance": 0.03895
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "dynamic_1366_to_900": {
+            "content_y_before_resize": 101.0,
+            "content_y_after_resize": 0.0,
+            "split": {
+              "found": true,
+              "route": "personal-knowledge",
+              "panel_names": [
+                "knowledgeListPanel",
+                "knowledgeEditorPanel"
+              ],
+              "side_by_side": false,
+              "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+              "panels": [
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 86.0,
+                  "y": 290.0,
+                  "width": 792.0,
+                  "height": 320.0,
+                  "right": 878.0,
+                  "bottom": 610.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 392.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                },
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 86.0,
+                  "y": 622.0,
+                  "width": 792.0,
+                  "height": 573.0,
+                  "right": 878.0,
+                  "bottom": 1195.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 573.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                }
+              ]
+            }
+          },
+          "knowledge_preview_dialog": {
+            "dialog_visible": true,
+            "kind": "save",
+            "body_text_chars": 2335,
+            "body_read_only": true,
+            "body_select_by_mouse": true,
+            "body_font_family": "Microsoft YaHei UI",
+            "body_font_pixel_size": 15,
+            "body_text_color": "#eaf4fc",
+            "body_background_color": "#192a3a",
+            "wcag_contrast_ratio": 13.14,
+            "scroll_body_rect": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 164.0,
+              "y": 248.0,
+              "width": 572.0,
+              "height": 2764.0,
+              "right": 736.0,
+              "bottom": 3012.0,
+              "implicit_width": 564.44,
+              "implicit_height": 2764.0,
+              "content_y": null,
+              "content_height": 2740.0,
+              "text": "合成确认正文第 1 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 2 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 3 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 4 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 5 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 6 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 7 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 8 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 9 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 10 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 11 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 12 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 13 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 14 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 15 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 16 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 17 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 18 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 19 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 20 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 21 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 22 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 23 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 24 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 25 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 26 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 27 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 28 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 29 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 30 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 31 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 32 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 33 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 34 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 35 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 36 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 37 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 38 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 39 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 40 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 41 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 42 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 43 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 44 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 45 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。\n\n合成确认正文第 46 段：仅用于验证星夜与蓝天主题下的只读预览文字对比度、字体、滚动和按钮可达性。"
+            },
+            "cancel_button": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 140.0,
+              "y": 570.0,
+              "width": 72.0,
+              "height": 32.0,
+              "right": 212.0,
+              "bottom": 602.0,
+              "implicit_width": 72.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "取消"
+            },
+            "confirm_button": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 668.0,
+              "y": 570.0,
+              "width": 92.0,
+              "height": 32.0,
+              "right": 760.0,
+              "bottom": 602.0,
+              "implicit_width": 92.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "确认保存"
+            },
+            "business_confirm_clicked": false,
+            "capture": {
+              "capture_id": "knowledge-preview-dark-compact",
+              "file": "knowledge-preview-dark-compact-dark-compact-900x650.png",
+              "validity": "VALID",
+              "invalid_reasons": [],
+              "route": "personal-knowledge",
+              "requested_theme": "dark",
+              "requested_density": "compact",
+              "settings_evidence": {
+                "settings_page_current_theme": "dark",
+                "settings_page_current_density": "compact",
+                "settings_toggle_clicks": [
+                  {
+                    "control": "themeDarkButton",
+                    "property": "currentTheme",
+                    "before": "light",
+                    "after": "dark",
+                    "checked": true,
+                    "visible": true
+                  },
+                  {
+                    "control": "densityCompactButton",
+                    "property": "currentDensity",
+                    "before": "standard",
+                    "after": "compact",
+                    "checked": true,
+                    "visible": true
+                  }
+                ],
+                "window_color_after_settings": "#101e30",
+                "density_control_height": 28.0,
+                "density_control_height_expected": 28,
+                "theme_controls_checked": {
+                  "light": false,
+                  "dark": true
+                }
+              },
+              "window_color": "#101e30",
+              "root_window_font_family": "Microsoft YaHei UI",
+              "chinese_font_available": true,
+              "font_family_count": 230,
+              "window_active": true,
+              "size_logical": [
+                900,
+                650
+              ],
+              "image_pixels": [
+                1125,
+                813
+              ],
+              "image_device_pixel_ratio": 1.0,
+              "screenshot_pixel_reference_color": "#192a3a",
+              "pixel_theme_check": {
+                "sampled_pixel_count": 2400,
+                "root_color_matches": 1214,
+                "mean_luminance": 0.05146
+              },
+              "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+            },
+            "dialog_closed_by_cancel": true,
+            "synthetic_draft_discarded_via_ui": true
+          }
+        }
+      ]
+    }
+  ],
+  "qml_warnings": [],
+  "errors": []
+}

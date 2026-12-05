@@ -1,0 +1,833 @@
+{
+  "manifest_id": "FINAL-BATCH05-LAYOUT-REDESIGN-FULL-REVIEW02-TEST-GOVERNANCE-MANIFEST",
+  "verdict_recommendation": "BLOCK",
+  "candidate_commit": "02f894a2f70d5b82c9feaf2fbc1e3d542f76786f",
+  "app_tree": "d4a19f0d5bf948abf107b480c19c4d9eb7a5ed97",
+  "report_head": "1f0081155fddbc727b6e568ffc71e3f55233633b",
+  "protected_anchors_verified": {
+    "test_runner_canonical_sha256": "17ba66f30a99165111da0014441dd290822a2bfd45ce810030f2d21656801534",
+    "test_runner_match": false,
+    "safety_plugin_sha256": "433d47efef0cc615bd3883081acd063d6228f250e98859165ee5888684d6043d",
+    "approved_nodes_sha256": "3e306f1ee43da05e596c4662dd1fef5c0404dcfd3cabd34602a95072ea9f8268",
+    "test_scopes_sha256": "fb5a49b909c8ac23bf196bde632c493f133283cd0c03f108f320149923500073",
+    "formal_tests_modified": false,
+    "ee01_executed": false,
+    "static_only_executed": false
+  },
+  "summary": {
+    "approved_scope_count": 29,
+    "approved_node_count": 380,
+    "cumulative_pin_mismatch_scope_count": 21,
+    "cumulative_pin_mismatch_node_count": 275,
+    "cumulative_pin_clean_scope_count": 8,
+    "cumulative_pin_clean_node_count": 105,
+    "full_fix01_touched_scope_count": 14,
+    "full_fix01_touched_node_count": 191,
+    "pin_impact_expanded_by_full_fix01": false,
+    "pin_impact_expansion_reason": "SectionCard.qml与11个修改页在中间门禁或IMPLEMENT02阶段已处于修改清单内，累计失配维持21范围/275节点、缺Pin文件维持12个。",
+    "pin_clean_ne_pass_rule": "PIN_CLEAN绝不等于测试通过(如gui_closure01/02/03、skill_core02、skill_visible_fix01均PIN_CLEAN但存在硬编码SHA/合法V0.16合同迁移)。",
+    "frozen_static_only_scope_count": 5,
+    "frozen_static_only_scopes": [
+      "app_security",
+      "knowledge",
+      "v09_safe",
+      "v1_safe",
+      "v2_full"
+    ],
+    "external_v09_unverified_pin_count": 11,
+    "unpinned_cumulative_product_files_count": 12,
+    "hardcoded_sha256_migrations_count": 9,
+    "legitimate_v016_contract_migrations_count": 5
+  },
+  "two_product_regression_test_contracts_reverification": {
+    "test_gui_closure03_lines_197_206": {
+      "formal_horizontal_assertions_restored": true,
+      "900x650_standalone": {
+        "list_x_ge_0": true,
+        "editor_right_of_list": true,
+        "editor_fits_page_w": true
+      },
+      "1366x768_standalone": {
+        "list_x_ge_0": true,
+        "editor_right_of_list": true,
+        "editor_fits_page_w": true
+      },
+      "critical_caveat": "虽然test_gui_closure03:197-206仅断言水平坐标并可通过，但独立实测暴露900×650独立态下底部操作按钮垂直裁切+77px(100%不可见)、App内1366×768标准态垂直裁切+15px，故BLK-FR02产品本质缺陷并未闭环！"
+    },
+    "test_skill_visible_fix01_lines_306_310": {
+      "formal_horizontal_assertions_restored": true,
+      "formal_317_322_save_reachable": true,
+      "900x650_pass": true,
+      "1366x768_pass": true,
+      "critical_caveat": "虽然306-310与317-322正式断言恢复(除35-39行硬编码SHA迁移外)，但独立实测在App 900×650堆叠态(836×594)发现skillCardListPanel 340<372致列表底边越框+12px。"
+    }
+  },
+  "hardcoded_sha256_migrations_9": [
+    {
+      "test_file": "v2/app/tests/test_gui_closure01.py",
+      "line": 233,
+      "target": "v2/app/qml/pages/AllFeaturesPage.qml",
+      "status": "STALE_HASH_SYNC_AFTER_FINAL_PASS"
+    },
+    {
+      "test_file": "v2/app/tests/test_gui_closure01.py",
+      "line": 235,
+      "target": "v2/app/qml/pages/HomePage.qml",
+      "status": "STALE_HASH_SYNC_AFTER_FINAL_PASS"
+    },
+    {
+      "test_file": "v2/app/tests/test_gui_closure01.py",
+      "line": 238,
+      "target": "v2/app/qml/App.qml",
+      "status": "STALE_HASH_SYNC_AFTER_FINAL_PASS"
+    },
+    {
+      "test_file": "v2/app/tests/test_gui_closure01.py",
+      "line": 239,
+      "target": "v2/app/qml/components/Sidebar.qml",
+      "status": "STALE_HASH_SYNC_AFTER_FINAL_PASS"
+    },
+    {
+      "test_file": "v2/app/tests/test_skill_core02.py",
+      "line": 22,
+      "target": "v2/app/qml/pages/PersonalSkillsPage.qml",
+      "status": "STALE_HASH_UPDATED_AGAIN_IN_FULL_FIX01"
+    },
+    {
+      "test_file": "v2/app/tests/test_skill_visible_fix01.py",
+      "line": 35,
+      "target": "v2/app/qml/pages/PersonalSkillsPage.qml",
+      "status": "STALE_HASH_UPDATED_AGAIN_IN_FULL_FIX01"
+    },
+    {
+      "test_file": "v2/app/tests/test_skill_visible_fix01.py",
+      "line": 36,
+      "target": "v2/app/qml/components/SectionCard.qml",
+      "status": "STALE_HASH_UPDATED_AGAIN_IN_FULL_FIX01"
+    },
+    {
+      "test_file": "v2/app/tests/test_skill_visible_fix01.py",
+      "line": 38,
+      "target": "v2/app/qml/theme/Palette.qml",
+      "status": "STALE_HASH_SYNC_AFTER_FINAL_PASS"
+    },
+    {
+      "test_file": "v2/app/tests/test_skill_visible_fix01.py",
+      "line": 39,
+      "target": "v2/app/qml/theme/qmldir",
+      "status": "STALE_HASH_SYNC_AFTER_FINAL_PASS"
+    }
+  ],
+  "legitimate_v016_contract_migrations_5_inherited": [
+    "gui_closure01 (sidebar/layout V0.16 contract)",
+    "gui_closure02 (sidebar/topbar V0.16 contract)",
+    "gui_closure04 (V0.16 component contract)",
+    "product_realuse01 (workspace V0.16 layout contract)",
+    "product_realuse12 (workflow V0.16 layout contract)"
+  ],
+  "unpinned_cumulative_product_files_12": [
+    "v2/app/qml/components/ActionBar.qml",
+    "v2/app/qml/components/InlineBanner.qml",
+    "v2/app/qml/components/ListRow.qml",
+    "v2/app/qml/components/MasterDetailLayout.qml",
+    "v2/app/qml/components/SettingsRow.qml",
+    "v2/app/qml/components/StatusDot.qml",
+    "v2/app/qml/components/ZDDialogFooter.qml",
+    "v2/app/qml/components/ZDTabBar.qml",
+    "v2/app/qml/components/ZDTextArea.qml",
+    "v2/app/qml/components/qmldir",
+    "v2/app/qml/theme/Metrics.qml",
+    "v2/app/qml/theme/qmldir"
+  ],
+  "external_v09_unverified_pins_11": [
+    {
+      "scope": "v09_safe",
+      "root_kind": "v09",
+      "pin": "@v09/tests/test_contracts.py",
+      "expected_sha": "e47203db87484c4b3804b6e6b6bf62b72bb6944adb7164dc1e095cebb137616e"
+    },
+    {
+      "scope": "v09_safe",
+      "root_kind": "v09",
+      "pin": "@v09/tests/test_durable_journal_spike.py",
+      "expected_sha": "cd028c8804a8fe525ddd0ccd250a92efc6bb984a89c9406ce66c510db8888117"
+    },
+    {
+      "scope": "v09_safe",
+      "root_kind": "v09",
+      "pin": "@v09/tests/test_golden_contracts.py",
+      "expected_sha": "35c948caf75b71408d349c92e4a6bc5e806159275a10e2ebff2d070692bbccfd"
+    },
+    {
+      "scope": "v09_safe",
+      "root_kind": "v09",
+      "pin": "@v09/tests/test_preview_freshness_v07.py",
+      "expected_sha": "0b3d510a7fdc7b1f2ac559cc432e89fa7af76fb5cc0e81572c376740334e030e"
+    },
+    {
+      "scope": "v09_safe",
+      "root_kind": "v09",
+      "pin": "@v09/tests/test_preview_guard_v06.py",
+      "expected_sha": "570b2b5da066f9938fd456b1fe8fcc90a59b7f1d7f7b2791e228eed5bc2ad8dc"
+    },
+    {
+      "scope": "v09_safe",
+      "root_kind": "v09",
+      "pin": "@v09/tests/test_sandbox_file_spike.py",
+      "expected_sha": "fd3d92bf13bac34d208dd75615b8e624e1a006621d478f7aaab572ddbc0b09a0"
+    },
+    {
+      "scope": "v09_safe",
+      "root_kind": "v09",
+      "pin": "@v09/tests/test_source_structure.py",
+      "expected_sha": "077364437073f03561555e7c9174f0f02170deb8bb83c60686ef512da1e6c1e5"
+    },
+    {
+      "scope": "v09_safe",
+      "root_kind": "v09",
+      "pin": "@v09/tests/test_v08_sqlite_handle_cleanup.py",
+      "expected_sha": "8c127bdf847c26946f73d83801d554dc81e5dd7f2bbb827e6d0c238c51558158"
+    },
+    {
+      "scope": "v09_safe",
+      "root_kind": "v09",
+      "pin": "@v09/tests/test_v09_qml_smoke_static.py",
+      "expected_sha": "be0ac21edb56891cc13ffa56f3b8d19f0a5ede7aceb61f7a19ff3c7cea23adb3"
+    },
+    {
+      "scope": "v09_safe",
+      "root_kind": "v09",
+      "pin": "@v09/tests/test_windows_ntfs_v08_gate.py",
+      "expected_sha": "5161f63513e1f3eb7da0dcd57ac701f4c7b2649f6b4503fbca914eaddfd2a00e"
+    },
+    {
+      "scope": "v09_safe",
+      "root_kind": "v09",
+      "pin": "@v09/tests/test_windows_v05_static.py",
+      "expected_sha": "ea720547ab5f5baedfbe7a1a785312492e40d9eb6a890ee4380f867efac09626"
+    }
+  ],
+  "scopes_34_full_table": [
+    {
+      "scope": "app_security",
+      "static_only": true,
+      "node_count": 104,
+      "total_pins": 5,
+      "local_mismatch_count": 0,
+      "local_mismatches": [],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "STATIC_ONLY_LOCKED",
+      "runner_canon_ok": true
+    },
+    {
+      "scope": "efficiency_smoke",
+      "static_only": false,
+      "node_count": 15,
+      "total_pins": 2,
+      "local_mismatch_count": 0,
+      "local_mismatches": [],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "PIN_CLEAN",
+      "runner_canon_ok": true
+    },
+    {
+      "scope": "knowledge",
+      "static_only": true,
+      "node_count": 62,
+      "total_pins": 1,
+      "local_mismatch_count": 0,
+      "local_mismatches": [],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "STATIC_ONLY_LOCKED",
+      "runner_canon_ok": true
+    },
+    {
+      "scope": "skill_core01",
+      "static_only": false,
+      "node_count": 20,
+      "total_pins": 16,
+      "local_mismatch_count": 0,
+      "local_mismatches": [],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "PIN_CLEAN",
+      "runner_canon_ok": true
+    },
+    {
+      "scope": "v09_safe",
+      "static_only": true,
+      "node_count": 80,
+      "total_pins": 11,
+      "local_mismatch_count": 0,
+      "local_mismatches": [],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [
+        {
+          "scope": "v09_safe",
+          "root_kind": "v09",
+          "pin": "@v09/tests/test_contracts.py",
+          "expected_sha": "e47203db87484c4b3804b6e6b6bf62b72bb6944adb7164dc1e095cebb137616e"
+        },
+        {
+          "scope": "v09_safe",
+          "root_kind": "v09",
+          "pin": "@v09/tests/test_durable_journal_spike.py",
+          "expected_sha": "cd028c8804a8fe525ddd0ccd250a92efc6bb984a89c9406ce66c510db8888117"
+        },
+        {
+          "scope": "v09_safe",
+          "root_kind": "v09",
+          "pin": "@v09/tests/test_golden_contracts.py",
+          "expected_sha": "35c948caf75b71408d349c92e4a6bc5e806159275a10e2ebff2d070692bbccfd"
+        },
+        {
+          "scope": "v09_safe",
+          "root_kind": "v09",
+          "pin": "@v09/tests/test_preview_freshness_v07.py",
+          "expected_sha": "0b3d510a7fdc7b1f2ac559cc432e89fa7af76fb5cc0e81572c376740334e030e"
+        },
+        {
+          "scope": "v09_safe",
+          "root_kind": "v09",
+          "pin": "@v09/tests/test_preview_guard_v06.py",
+          "expected_sha": "570b2b5da066f9938fd456b1fe8fcc90a59b7f1d7f7b2791e228eed5bc2ad8dc"
+        },
+        {
+          "scope": "v09_safe",
+          "root_kind": "v09",
+          "pin": "@v09/tests/test_sandbox_file_spike.py",
+          "expected_sha": "fd3d92bf13bac34d208dd75615b8e624e1a006621d478f7aaab572ddbc0b09a0"
+        },
+        {
+          "scope": "v09_safe",
+          "root_kind": "v09",
+          "pin": "@v09/tests/test_source_structure.py",
+          "expected_sha": "077364437073f03561555e7c9174f0f02170deb8bb83c60686ef512da1e6c1e5"
+        },
+        {
+          "scope": "v09_safe",
+          "root_kind": "v09",
+          "pin": "@v09/tests/test_v08_sqlite_handle_cleanup.py",
+          "expected_sha": "8c127bdf847c26946f73d83801d554dc81e5dd7f2bbb827e6d0c238c51558158"
+        },
+        {
+          "scope": "v09_safe",
+          "root_kind": "v09",
+          "pin": "@v09/tests/test_v09_qml_smoke_static.py",
+          "expected_sha": "be0ac21edb56891cc13ffa56f3b8d19f0a5ede7aceb61f7a19ff3c7cea23adb3"
+        },
+        {
+          "scope": "v09_safe",
+          "root_kind": "v09",
+          "pin": "@v09/tests/test_windows_ntfs_v08_gate.py",
+          "expected_sha": "5161f63513e1f3eb7da0dcd57ac701f4c7b2649f6b4503fbca914eaddfd2a00e"
+        },
+        {
+          "scope": "v09_safe",
+          "root_kind": "v09",
+          "pin": "@v09/tests/test_windows_v05_static.py",
+          "expected_sha": "ea720547ab5f5baedfbe7a1a785312492e40d9eb6a890ee4380f867efac09626"
+        }
+      ],
+      "pin_status": "STATIC_ONLY_LOCKED",
+      "runner_canon_ok": true
+    },
+    {
+      "scope": "v1_safe",
+      "static_only": true,
+      "node_count": 277,
+      "total_pins": 14,
+      "local_mismatch_count": 0,
+      "local_mismatches": [],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "STATIC_ONLY_LOCKED",
+      "runner_canon_ok": true
+    },
+    {
+      "scope": "v2_full",
+      "static_only": true,
+      "node_count": 479,
+      "total_pins": 36,
+      "local_mismatch_count": 0,
+      "local_mismatches": [],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "STATIC_ONLY_LOCKED",
+      "runner_canon_ok": true
+    },
+    {
+      "scope": "skill_core02",
+      "static_only": false,
+      "node_count": 21,
+      "total_pins": 14,
+      "local_mismatch_count": 0,
+      "local_mismatches": [],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "PIN_CLEAN",
+      "runner_canon_ok": true
+    },
+    {
+      "scope": "skill_visible_fix01",
+      "static_only": false,
+      "node_count": 6,
+      "total_pins": 23,
+      "local_mismatch_count": 0,
+      "local_mismatches": [],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "PIN_CLEAN",
+      "runner_canon_ok": true
+    },
+    {
+      "scope": "gui_closure01",
+      "static_only": false,
+      "node_count": 12,
+      "total_pins": 1,
+      "local_mismatch_count": 0,
+      "local_mismatches": [],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "PIN_CLEAN",
+      "runner_canon_ok": true
+    },
+    {
+      "scope": "gui_closure02",
+      "static_only": false,
+      "node_count": 15,
+      "total_pins": 6,
+      "local_mismatch_count": 0,
+      "local_mismatches": [],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "PIN_CLEAN",
+      "runner_canon_ok": true
+    },
+    {
+      "scope": "gui_closure03",
+      "static_only": false,
+      "node_count": 10,
+      "total_pins": 1,
+      "local_mismatch_count": 0,
+      "local_mismatches": [],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "PIN_CLEAN",
+      "runner_canon_ok": true
+    },
+    {
+      "scope": "gui_closure04",
+      "static_only": false,
+      "node_count": 21,
+      "total_pins": 52,
+      "local_mismatch_count": 31,
+      "local_mismatches": [
+        "v2/app/qml/App.qml",
+        "v2/app/qml/components/SectionCard.qml",
+        "v2/app/qml/components/Sidebar.qml",
+        "v2/app/qml/components/TopBar.qml",
+        "v2/app/qml/components/ZDButton.qml",
+        "v2/app/qml/components/ZDComboBox.qml",
+        "v2/app/qml/components/ZDDialog.qml",
+        "v2/app/qml/components/ZDIcon.qml",
+        "v2/app/qml/components/ZDNavItem.qml",
+        "v2/app/qml/components/ZDTextField.qml",
+        "v2/app/qml/pages/AllFeaturesPage.qml",
+        "v2/app/qml/pages/AppsPage.qml",
+        "v2/app/qml/pages/AutomationPage.qml",
+        "v2/app/qml/pages/ClipboardPage.qml",
+        "v2/app/qml/pages/CoordinationPage.qml",
+        "v2/app/qml/pages/DeviceHealthPanel.qml",
+        "v2/app/qml/pages/DeviceLivePanel.qml",
+        "v2/app/qml/pages/DeviceSelfCheckPanel.qml",
+        "v2/app/qml/pages/DeviceTrendsPanel.qml",
+        "v2/app/qml/pages/FavoritesPage.qml",
+        "v2/app/qml/pages/FilesPage.qml",
+        "v2/app/qml/pages/HomePage.qml",
+        "v2/app/qml/pages/PersonalKnowledgePage.qml",
+        "v2/app/qml/pages/PersonalSkillsPage.qml",
+        "v2/app/qml/pages/QuickControlPage.qml",
+        "v2/app/qml/pages/SettingsPage.qml",
+        "v2/app/qml/pages/SkillsCatalogPage.qml",
+        "v2/app/qml/pages/WindowSwitchPage.qml",
+        "v2/app/qml/pages/WorkflowCenterPage.qml",
+        "v2/app/qml/pages/WorkspaceCorePage.qml",
+        "v2/app/qml/theme/Palette.qml"
+      ],
+      "fix01_touched_pins": [
+        "v2/app/qml/components/SectionCard.qml",
+        "v2/app/qml/pages/AppsPage.qml",
+        "v2/app/qml/pages/AutomationPage.qml",
+        "v2/app/qml/pages/ClipboardPage.qml",
+        "v2/app/qml/pages/CoordinationPage.qml",
+        "v2/app/qml/pages/DeviceHealthPanel.qml",
+        "v2/app/qml/pages/DeviceTrendsPanel.qml",
+        "v2/app/qml/pages/FavoritesPage.qml",
+        "v2/app/qml/pages/PersonalKnowledgePage.qml",
+        "v2/app/qml/pages/PersonalSkillsPage.qml",
+        "v2/app/qml/pages/SkillsCatalogPage.qml",
+        "v2/app/qml/pages/WindowSwitchPage.qml"
+      ],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": true
+    },
+    {
+      "scope": "function_closure01",
+      "static_only": false,
+      "node_count": 12,
+      "total_pins": 10,
+      "local_mismatch_count": 1,
+      "local_mismatches": [
+        "v2/app/qml/pages/AutomationPage.qml"
+      ],
+      "fix01_touched_pins": [
+        "v2/app/qml/pages/AutomationPage.qml"
+      ],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": true
+    },
+    {
+      "scope": "function_closure02",
+      "static_only": false,
+      "node_count": 17,
+      "total_pins": 12,
+      "local_mismatch_count": 4,
+      "local_mismatches": [
+        "v2/app/domain/workflow_center_lab.py",
+        "v2/app/workflow_center_bridge.py",
+        "v2/app/qml/pages/WorkflowCenterPage.qml",
+        "v2/app/qml/App.qml"
+      ],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": true
+    },
+    {
+      "scope": "function_closure03",
+      "static_only": false,
+      "node_count": 20,
+      "total_pins": 13,
+      "local_mismatch_count": 4,
+      "local_mismatches": [
+        "v2/app/workflow_center_bridge.py",
+        "v2/app/domain/workflow_center_lab.py",
+        "v2/app/qml/pages/WorkflowCenterPage.qml",
+        "v2/app/qml/App.qml"
+      ],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": true
+    },
+    {
+      "scope": "function_closure04",
+      "static_only": false,
+      "node_count": 18,
+      "total_pins": 17,
+      "local_mismatch_count": 2,
+      "local_mismatches": [
+        "v2/app/qml/pages/AutomationPage.qml",
+        "v2/app/qml/App.qml"
+      ],
+      "fix01_touched_pins": [
+        "v2/app/qml/pages/AutomationPage.qml"
+      ],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": false
+    },
+    {
+      "scope": "function_closure05",
+      "static_only": false,
+      "node_count": 15,
+      "total_pins": 17,
+      "local_mismatch_count": 2,
+      "local_mismatches": [
+        "v2/app/qml/pages/AutomationPage.qml",
+        "v2/app/qml/App.qml"
+      ],
+      "fix01_touched_pins": [
+        "v2/app/qml/pages/AutomationPage.qml"
+      ],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": false
+    },
+    {
+      "scope": "product_realuse01",
+      "static_only": false,
+      "node_count": 7,
+      "total_pins": 15,
+      "local_mismatch_count": 2,
+      "local_mismatches": [
+        "v2/app/qml/App.qml",
+        "v2/app/qml/pages/WorkspaceCorePage.qml"
+      ],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": false
+    },
+    {
+      "scope": "product_realuse02",
+      "static_only": false,
+      "node_count": 8,
+      "total_pins": 23,
+      "local_mismatch_count": 2,
+      "local_mismatches": [
+        "v2/app/qml/pages/WorkspaceCorePage.qml",
+        "v2/app/qml/pages/AppsPage.qml"
+      ],
+      "fix01_touched_pins": [
+        "v2/app/qml/pages/AppsPage.qml"
+      ],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": false
+    },
+    {
+      "scope": "product_realuse02_fix01",
+      "static_only": false,
+      "node_count": 6,
+      "total_pins": 11,
+      "local_mismatch_count": 0,
+      "local_mismatches": [],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "PIN_CLEAN",
+      "runner_canon_ok": false
+    },
+    {
+      "scope": "product_realuse03",
+      "static_only": false,
+      "node_count": 11,
+      "total_pins": 15,
+      "local_mismatch_count": 1,
+      "local_mismatches": [
+        "v2/app/qml/pages/WorkspaceCorePage.qml"
+      ],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": false
+    },
+    {
+      "scope": "product_realuse04",
+      "static_only": false,
+      "node_count": 9,
+      "total_pins": 22,
+      "local_mismatch_count": 1,
+      "local_mismatches": [
+        "v2/app/qml/pages/WorkspaceCorePage.qml"
+      ],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": false
+    },
+    {
+      "scope": "product_realuse05",
+      "static_only": false,
+      "node_count": 7,
+      "total_pins": 17,
+      "local_mismatch_count": 2,
+      "local_mismatches": [
+        "v2/app/qml/pages/WindowSwitchPage.qml",
+        "v2/app/qml/pages/WorkspaceCorePage.qml"
+      ],
+      "fix01_touched_pins": [
+        "v2/app/qml/pages/WindowSwitchPage.qml"
+      ],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": false
+    },
+    {
+      "scope": "product_realuse06",
+      "static_only": false,
+      "node_count": 9,
+      "total_pins": 18,
+      "local_mismatch_count": 1,
+      "local_mismatches": [
+        "v2/app/qml/pages/FilesPage.qml"
+      ],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": false
+    },
+    {
+      "scope": "product_realuse07",
+      "static_only": false,
+      "node_count": 17,
+      "total_pins": 17,
+      "local_mismatch_count": 2,
+      "local_mismatches": [
+        "v2/app/qml/pages/PersonalKnowledgePage.qml",
+        "v2/app/qml/pages/ClipboardPage.qml"
+      ],
+      "fix01_touched_pins": [
+        "v2/app/qml/pages/PersonalKnowledgePage.qml",
+        "v2/app/qml/pages/ClipboardPage.qml"
+      ],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": false
+    },
+    {
+      "scope": "product_realuse08",
+      "static_only": false,
+      "node_count": 10,
+      "total_pins": 30,
+      "local_mismatch_count": 1,
+      "local_mismatches": [
+        "v2/app/qml/pages/PersonalSkillsPage.qml"
+      ],
+      "fix01_touched_pins": [
+        "v2/app/qml/pages/PersonalSkillsPage.qml"
+      ],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": false
+    },
+    {
+      "scope": "product_realuse09",
+      "static_only": false,
+      "node_count": 10,
+      "total_pins": 24,
+      "local_mismatch_count": 3,
+      "local_mismatches": [
+        "v2/app/qml/pages/DeviceSelfCheckPanel.qml",
+        "v2/app/qml/pages/DeviceLivePanel.qml",
+        "v2/app/qml/pages/DeviceTrendsPanel.qml"
+      ],
+      "fix01_touched_pins": [
+        "v2/app/qml/pages/DeviceTrendsPanel.qml"
+      ],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": false
+    },
+    {
+      "scope": "product_realuse10",
+      "static_only": false,
+      "node_count": 13,
+      "total_pins": 30,
+      "local_mismatch_count": 7,
+      "local_mismatches": [
+        "v2/app/qml/App.qml",
+        "v2/app/qml/pages/SettingsPage.qml",
+        "v2/app/qml/pages/FavoritesPage.qml",
+        "v2/app/qml/pages/ClipboardPage.qml",
+        "v2/app/qml/pages/HomePage.qml",
+        "v2/app/qml/pages/QuickControlPage.qml",
+        "v2/app/qml/pages/AppsPage.qml"
+      ],
+      "fix01_touched_pins": [
+        "v2/app/qml/pages/FavoritesPage.qml",
+        "v2/app/qml/pages/ClipboardPage.qml",
+        "v2/app/qml/pages/AppsPage.qml"
+      ],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": true
+    },
+    {
+      "scope": "product_realuse11",
+      "static_only": false,
+      "node_count": 17,
+      "total_pins": 16,
+      "local_mismatch_count": 1,
+      "local_mismatches": [
+        "v2/app/qml/pages/AutomationPage.qml"
+      ],
+      "fix01_touched_pins": [
+        "v2/app/qml/pages/AutomationPage.qml"
+      ],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": false
+    },
+    {
+      "scope": "product_realuse12",
+      "static_only": false,
+      "node_count": 11,
+      "total_pins": 18,
+      "local_mismatch_count": 3,
+      "local_mismatches": [
+        "v2/app/domain/workflow_center_lab.py",
+        "v2/app/workflow_center_bridge.py",
+        "v2/app/qml/pages/WorkflowCenterPage.qml"
+      ],
+      "fix01_touched_pins": [],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": false
+    },
+    {
+      "scope": "product_realuse13",
+      "static_only": false,
+      "node_count": 23,
+      "total_pins": 25,
+      "local_mismatch_count": 4,
+      "local_mismatches": [
+        "v2/app/qml/pages/AutomationPage.qml",
+        "v2/app/domain/workflow_center_lab.py",
+        "v2/app/workflow_center_bridge.py",
+        "v2/app/qml/pages/WorkflowCenterPage.qml"
+      ],
+      "fix01_touched_pins": [
+        "v2/app/qml/pages/AutomationPage.qml"
+      ],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": false
+    },
+    {
+      "scope": "product_realuse14",
+      "static_only": false,
+      "node_count": 9,
+      "total_pins": 27,
+      "local_mismatch_count": 4,
+      "local_mismatches": [
+        "v2/app/qml/App.qml",
+        "v2/app/qml/pages/CoordinationPage.qml",
+        "v2/app/qml/pages/WorkflowCenterPage.qml",
+        "v2/app/qml/pages/HomePage.qml"
+      ],
+      "fix01_touched_pins": [
+        "v2/app/qml/pages/CoordinationPage.qml"
+      ],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": false
+    },
+    {
+      "scope": "final_batch01",
+      "static_only": false,
+      "node_count": 11,
+      "total_pins": 35,
+      "local_mismatch_count": 4,
+      "local_mismatches": [
+        "v2/app/qml/App.qml",
+        "v2/app/qml/pages/ClipboardPage.qml",
+        "v2/app/qml/pages/SettingsPage.qml",
+        "v2/app/qml/pages/SkillsCatalogPage.qml"
+      ],
+      "fix01_touched_pins": [
+        "v2/app/qml/pages/ClipboardPage.qml",
+        "v2/app/qml/pages/SkillsCatalogPage.qml"
+      ],
+      "v09_external_pins": [],
+      "pin_status": "PIN_MISMATCH",
+      "runner_canon_ok": false
+    }
+  ]
+}

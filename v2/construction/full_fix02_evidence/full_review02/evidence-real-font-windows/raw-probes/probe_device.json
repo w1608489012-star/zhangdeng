@@ -1,0 +1,475 @@
+{
+  "mode": "device",
+  "environment": {
+    "python": "3.12.4",
+    "qt": "6.8.3",
+    "qpa": "windows",
+    "quick_backend": "software",
+    "font_family_count": 230,
+    "has_yahei_ui": true,
+    "has_yahei": true,
+    "has_simsun": true,
+    "screen_geometry": [
+      1536,
+      864
+    ],
+    "dpr": 1.25,
+    "native_dpi": 120
+  },
+  "captures": [
+    {
+      "id": "fr06_device_1366_closed1",
+      "file": "fr06_device_1366_closed1_light_standard_1366x768.png",
+      "theme_req": "light",
+      "density_req": "standard",
+      "window_color": "#e9f4fb",
+      "avg_luma": 0.9748,
+      "size_logical": [
+        1366,
+        768
+      ],
+      "image_pixels": [
+        1708,
+        960
+      ],
+      "route": "device",
+      "geom": {
+        "deviceHealthListCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthListCard",
+          "visible": true,
+          "enabled": true,
+          "x": 244.0,
+          "y": 652.0,
+          "w": 1098.0,
+          "h": 116.0,
+          "right": 1342.0,
+          "bottom": 768.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 116.0
+        },
+        "deviceHealthDetailCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthDetailCard",
+          "visible": false,
+          "enabled": true,
+          "x": 244.0,
+          "y": 70.0,
+          "w": 0.0,
+          "h": 581.0,
+          "right": 244.0,
+          "bottom": 651.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 581.0
+        }
+      },
+      "sampler_started": false
+    },
+    {
+      "id": "fr06_device_1366_open1",
+      "file": "fr06_device_1366_open1_light_standard_1366x768.png",
+      "theme_req": "light",
+      "density_req": "standard",
+      "window_color": "#e9f4fb",
+      "avg_luma": 0.9696,
+      "size_logical": [
+        1366,
+        768
+      ],
+      "image_pixels": [
+        1708,
+        960
+      ],
+      "route": "device",
+      "geom": {
+        "deviceHealthListCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthListCard",
+          "visible": true,
+          "enabled": true,
+          "x": 244.0,
+          "y": 652.0,
+          "w": 1098.0,
+          "h": 238.0,
+          "right": 1342.0,
+          "bottom": 890.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 238.0
+        },
+        "deviceHealthDetailCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthDetailCard",
+          "visible": false,
+          "enabled": true,
+          "x": 244.0,
+          "y": 70.0,
+          "w": 0.0,
+          "h": 581.0,
+          "right": 244.0,
+          "bottom": 651.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 581.0
+        },
+        "deviceHealthCloseDetailButton": {
+          "found": true,
+          "class": "ZDButton_QMLTYPE_11",
+          "objectName": "deviceHealthCloseDetailButton",
+          "visible": false,
+          "enabled": true,
+          "x": 552.0,
+          "y": 90.0,
+          "w": 92.0,
+          "h": 40.0,
+          "right": 644.0,
+          "bottom": 130.0,
+          "implicitWidth": 92.0,
+          "implicitHeight": 40.0,
+          "text": "收起详情",
+          "checked": false,
+          "highlighted": false,
+          "availableHeight": 40.0,
+          "availableWidth": 62.0
+        }
+      },
+      "case_count": 2
+    },
+    {
+      "id": "fr06_device_1366_open2_switched",
+      "file": "fr06_device_1366_open2_switched_light_standard_1366x768.png",
+      "theme_req": "light",
+      "density_req": "standard",
+      "window_color": "#e9f4fb",
+      "avg_luma": 0.9686,
+      "size_logical": [
+        1366,
+        768
+      ],
+      "image_pixels": [
+        1708,
+        960
+      ],
+      "route": "device",
+      "geom": {
+        "deviceHealthListCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthListCard",
+          "visible": true,
+          "enabled": true,
+          "x": 244.0,
+          "y": 652.0,
+          "w": 1098.0,
+          "h": 238.0,
+          "right": 1342.0,
+          "bottom": 890.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 238.0
+        },
+        "deviceHealthDetailCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthDetailCard",
+          "visible": false,
+          "enabled": true,
+          "x": 802.0,
+          "y": 652.0,
+          "w": 540.0,
+          "h": 581.0,
+          "right": 1342.0,
+          "bottom": 1233.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 581.0
+        }
+      }
+    },
+    {
+      "id": "fr06_device_1366_closed2_restored",
+      "file": "fr06_device_1366_closed2_restored_light_standard_1366x768.png",
+      "theme_req": "light",
+      "density_req": "standard",
+      "window_color": "#e9f4fb",
+      "avg_luma": 0.9735,
+      "size_logical": [
+        1366,
+        768
+      ],
+      "image_pixels": [
+        1708,
+        960
+      ],
+      "route": "device",
+      "geom": {
+        "deviceHealthListCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthListCard",
+          "visible": true,
+          "enabled": true,
+          "x": 244.0,
+          "y": 652.0,
+          "w": 1098.0,
+          "h": 238.0,
+          "right": 1342.0,
+          "bottom": 890.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 238.0
+        },
+        "deviceHealthDetailCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthDetailCard",
+          "visible": false,
+          "enabled": true,
+          "x": 802.0,
+          "y": 652.0,
+          "w": 540.0,
+          "h": 581.0,
+          "right": 1342.0,
+          "bottom": 1233.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 581.0
+        }
+      }
+    },
+    {
+      "id": "fr06_device_900_dc_open",
+      "file": "fr06_device_900_dc_open_dark_compact_900x650.png",
+      "theme_req": "dark",
+      "density_req": "compact",
+      "window_color": "#101e30",
+      "avg_luma": 0.1788,
+      "size_logical": [
+        900,
+        650
+      ],
+      "image_pixels": [
+        1125,
+        813
+      ],
+      "route": "device",
+      "geom": {
+        "deviceHealthListCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthListCard",
+          "visible": true,
+          "enabled": true,
+          "x": 88.0,
+          "y": -112.0,
+          "w": 788.0,
+          "h": 218.0,
+          "right": 876.0,
+          "bottom": 106.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 218.0
+        },
+        "deviceHealthDetailCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthDetailCard",
+          "visible": true,
+          "enabled": true,
+          "x": 88.0,
+          "y": 118.0,
+          "w": 788.0,
+          "h": 512.0,
+          "right": 876.0,
+          "bottom": 630.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 512.0
+        }
+      }
+    }
+  ],
+  "dynamic_checks": [
+    {
+      "id": "MAJ-FR06_lifecycle",
+      "closed1": {
+        "deviceHealthListCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthListCard",
+          "visible": true,
+          "enabled": true,
+          "x": 244.0,
+          "y": 652.0,
+          "w": 1098.0,
+          "h": 116.0,
+          "right": 1342.0,
+          "bottom": 768.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 116.0
+        },
+        "deviceHealthDetailCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthDetailCard",
+          "visible": false,
+          "enabled": true,
+          "x": 244.0,
+          "y": 70.0,
+          "w": 0.0,
+          "h": 581.0,
+          "right": 244.0,
+          "bottom": 651.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 581.0
+        }
+      },
+      "open1": {
+        "deviceHealthListCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthListCard",
+          "visible": true,
+          "enabled": true,
+          "x": 244.0,
+          "y": 652.0,
+          "w": 1098.0,
+          "h": 238.0,
+          "right": 1342.0,
+          "bottom": 890.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 238.0
+        },
+        "deviceHealthDetailCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthDetailCard",
+          "visible": false,
+          "enabled": true,
+          "x": 244.0,
+          "y": 70.0,
+          "w": 0.0,
+          "h": 581.0,
+          "right": 244.0,
+          "bottom": 651.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 581.0
+        },
+        "deviceHealthCloseDetailButton": {
+          "found": true,
+          "class": "ZDButton_QMLTYPE_11",
+          "objectName": "deviceHealthCloseDetailButton",
+          "visible": false,
+          "enabled": true,
+          "x": 552.0,
+          "y": 90.0,
+          "w": 92.0,
+          "h": 40.0,
+          "right": 644.0,
+          "bottom": 130.0,
+          "implicitWidth": 92.0,
+          "implicitHeight": 40.0,
+          "text": "收起详情",
+          "checked": false,
+          "highlighted": false,
+          "availableHeight": 40.0,
+          "availableWidth": 62.0
+        }
+      },
+      "open2": {
+        "deviceHealthListCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthListCard",
+          "visible": true,
+          "enabled": true,
+          "x": 244.0,
+          "y": 652.0,
+          "w": 1098.0,
+          "h": 238.0,
+          "right": 1342.0,
+          "bottom": 890.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 238.0
+        },
+        "deviceHealthDetailCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthDetailCard",
+          "visible": false,
+          "enabled": true,
+          "x": 802.0,
+          "y": 652.0,
+          "w": 540.0,
+          "h": 581.0,
+          "right": 1342.0,
+          "bottom": 1233.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 581.0
+        }
+      },
+      "closed2": {
+        "deviceHealthListCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthListCard",
+          "visible": true,
+          "enabled": true,
+          "x": 244.0,
+          "y": 652.0,
+          "w": 1098.0,
+          "h": 238.0,
+          "right": 1342.0,
+          "bottom": 890.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 238.0
+        },
+        "deviceHealthDetailCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthDetailCard",
+          "visible": false,
+          "enabled": true,
+          "x": 802.0,
+          "y": 652.0,
+          "w": 540.0,
+          "h": 581.0,
+          "right": 1342.0,
+          "bottom": 1233.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 581.0
+        }
+      },
+      "open_900_dc": {
+        "deviceHealthListCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthListCard",
+          "visible": true,
+          "enabled": true,
+          "x": 88.0,
+          "y": -112.0,
+          "w": 788.0,
+          "h": 218.0,
+          "right": 876.0,
+          "bottom": 106.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 218.0
+        },
+        "deviceHealthDetailCard": {
+          "found": true,
+          "class": "SectionCard_QMLTYPE_19",
+          "objectName": "deviceHealthDetailCard",
+          "visible": true,
+          "enabled": true,
+          "x": 88.0,
+          "y": 118.0,
+          "w": 788.0,
+          "h": 512.0,
+          "right": 876.0,
+          "bottom": 630.0,
+          "implicitWidth": 0.0,
+          "implicitHeight": 512.0
+        }
+      }
+    }
+  ],
+  "qml_warnings": [],
+  "errors": []
+}

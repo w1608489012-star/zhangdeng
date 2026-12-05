@@ -1,0 +1,3058 @@
+{
+  "scope": "FINAL-BATCH05-LAYOUT-REDESIGN-FULL-FIX02",
+  "lab_mode": "skills",
+  "route": "personal-skills",
+  "capture_driver_sha256": "f9944fd7c8213fde32b08b914933f67a53fcca43ccb06089801f97cbfa5bc68a",
+  "product_source_sha256": {
+    "v2/app/qml/pages/PersonalKnowledgePage.qml": "7b0d786dc339af07060fa36c55e7458700febd0481533ea195c89752cc84cc05",
+    "v2/app/qml/pages/PersonalSkillsPage.qml": "764b93f240818218b48105d7e0e9ba54d8aa9c3c5951caf1d9017b33ef7dd859",
+    "v2/app/qml/pages/CoordinationPage.qml": "8efc315063349dc61bf7753479be5279b1cc4677149ca1532c623c7e0ef999ef",
+    "v2/app/qml/pages/AutomationPage.qml": "bc28b990e84a5acf194bfba9b132b5a2485dc992ac905af29e14b7334735f3c8"
+  },
+  "rendering_mode": "visible Windows QPA; temporary isolated LocalStore and LocalAppData",
+  "settings_path": "theme/density set by QTest mouse clicks on SettingsPage controls; no direct preference setters or palette mutation",
+  "captures": [
+    {
+      "environment": {
+        "python": "3.12.4",
+        "pyside": "6.8.3",
+        "qt": "6.8.3",
+        "qpa": "windows",
+        "windows": "Windows-11-10.0.26300-SP0",
+        "font_family_count": 230,
+        "chinese_font_available": {
+          "Microsoft YaHei UI": true,
+          "Microsoft YaHei": true,
+          "SimSun": true
+        },
+        "screen_logical_geometry": [
+          1536,
+          864
+        ],
+        "screen_dpr": 1.25,
+        "local_window_size_before_probe": [
+          1366,
+          768
+        ],
+        "temporary_root": "D:\\codex\\zdff02-f8_snglj",
+        "window_dpi": 120
+      },
+      "mode_scenes": [
+        {
+          "theme": "dark",
+          "density": "compact",
+          "settings_evidence": {
+            "settings_page_current_theme": "dark",
+            "settings_page_current_density": "compact",
+            "settings_toggle_clicks": [
+              {
+                "control": "themeDarkButton",
+                "property": "currentTheme",
+                "before": "light",
+                "after": "dark",
+                "checked": true,
+                "visible": true
+              },
+              {
+                "control": "densityCompactButton",
+                "property": "currentDensity",
+                "before": "standard",
+                "after": "compact",
+                "checked": true,
+                "visible": true
+              }
+            ],
+            "window_color_after_settings": "#101e30",
+            "density_control_height": 28.0,
+            "density_control_height_expected": 28,
+            "theme_controls_checked": {
+              "light": false,
+              "dark": true
+            }
+          },
+          "synthetic_skill_fixture": {
+            "count": 0,
+            "all_disabled": true,
+            "all_workflow_configs_without_workspace_targets": true,
+            "records": [],
+            "fixture_scope": "V1-approved offline device-information skill template copied through PersonalSkillLabAdapter into a disposable isolated skill store; default disabled; no authorization, target launch, invocation preview, or workflow run"
+          },
+          "selected_card_before_resize": {
+            "token_present": false,
+            "name": "",
+            "enabled": false,
+            "available": false,
+            "page_editing_token": ""
+          },
+          "split_900": {
+            "found": true,
+            "route": "personal-skills",
+            "panel_names": [
+              "skillCardListPanel",
+              "skillCardDetailsPanel"
+            ],
+            "side_by_side": false,
+            "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+            "panels": [
+              {
+                "quick_item": true,
+                "visible": true,
+                "enabled": true,
+                "active_focus": false,
+                "x": 82.0,
+                "y": 184.0,
+                "active_focus_on_tab": false,
+                "focus_policy": 0,
+                "accessible_name": null,
+                "width": 800.0,
+                "height": 340.0,
+                "right": 882.0,
+                "bottom": 524.0,
+                "implicit_width": 0.0,
+                "implicit_height": 340.0,
+                "content_y": null,
+                "content_height": null,
+                "text": null
+              },
+              {
+                "quick_item": true,
+                "visible": true,
+                "enabled": true,
+                "active_focus": false,
+                "x": 82.0,
+                "y": 536.0,
+                "active_focus_on_tab": false,
+                "focus_policy": 0,
+                "accessible_name": null,
+                "width": 800.0,
+                "height": 560.0,
+                "right": 882.0,
+                "bottom": 1096.0,
+                "implicit_width": 0.0,
+                "implicit_height": 385.0,
+                "content_y": null,
+                "content_height": null,
+                "text": null
+              }
+            ]
+          },
+          "viewport_900": [
+            900,
+            650
+          ],
+          "skills_top_900": {
+            "capture_id": "skills-0-0-900-top",
+            "file": "skills-0-0-900-top-dark-compact-900x650.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-skills",
+            "requested_theme": "dark",
+            "requested_density": "compact",
+            "settings_evidence": {
+              "settings_page_current_theme": "dark",
+              "settings_page_current_density": "compact",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeDarkButton",
+                  "property": "currentTheme",
+                  "before": "light",
+                  "after": "dark",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#101e30",
+              "density_control_height": 28.0,
+              "density_control_height_expected": 28,
+              "theme_controls_checked": {
+                "light": false,
+                "dark": true
+              }
+            },
+            "window_color": "#101e30",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              900,
+              650
+            ],
+            "image_pixels": [
+              1125,
+              813
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#101e30",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 541,
+              "mean_luminance": 0.04303
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "skill_list_geometry_900": {
+            "quick_item": true,
+            "visible": true,
+            "enabled": true,
+            "active_focus": false,
+            "x": 96.0,
+            "y": 340.0,
+            "active_focus_on_tab": false,
+            "focus_policy": 0,
+            "accessible_name": null,
+            "width": 772.0,
+            "height": 170.0,
+            "right": 868.0,
+            "bottom": 510.0,
+            "implicit_width": 0.0,
+            "implicit_height": 0.0,
+            "content_y": -0.0,
+            "content_height": 0.0,
+            "text": null
+          },
+          "skill_list_count": 0,
+          "skill_list_bottom": {
+            "count": 0,
+            "content_height": 0.0,
+            "viewport_height": 170.0,
+            "content_y": 0.0
+          },
+          "skills_bottom_900": {
+            "object": "personalSkillsSplitScroll",
+            "content_height": 912.0,
+            "viewport_height": 448.0,
+            "content_y_before": 0.0,
+            "requested_bottom": 464.0,
+            "content_y_after": 464.0,
+            "reached_bottom": true
+          },
+          "skill_page_bottom_capture_900": {
+            "capture_id": "skills-0-0-900-bottom",
+            "file": "skills-0-0-900-bottom-dark-compact-900x650.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-skills",
+            "requested_theme": "dark",
+            "requested_density": "compact",
+            "settings_evidence": {
+              "settings_page_current_theme": "dark",
+              "settings_page_current_density": "compact",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeDarkButton",
+                  "property": "currentTheme",
+                  "before": "light",
+                  "after": "dark",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#101e30",
+              "density_control_height": 28.0,
+              "density_control_height_expected": 28,
+              "theme_controls_checked": {
+                "light": false,
+                "dark": true
+              }
+            },
+            "window_color": "#101e30",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              900,
+              650
+            ],
+            "image_pixels": [
+              1125,
+              813
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#101e30",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 489,
+              "mean_luminance": 0.04386
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "skill_action_buttons_900_bottom": {
+            "editPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": false,
+              "active_focus": false,
+              "x": 96.0,
+              "y": 255.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 32.0,
+              "right": 168.0,
+              "bottom": 287.0,
+              "implicit_width": 72.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "编辑",
+              "within_viewport": true
+            },
+            "copyPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": false,
+              "active_focus": false,
+              "x": 173.0,
+              "y": 255.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 32.0,
+              "right": 245.0,
+              "bottom": 287.0,
+              "implicit_width": 72.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "复制",
+              "within_viewport": true
+            },
+            "togglePersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": false,
+              "active_focus": false,
+              "x": 250.0,
+              "y": 255.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 32.0,
+              "right": 322.0,
+              "bottom": 287.0,
+              "implicit_width": 72.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "启用",
+              "within_viewport": true
+            },
+            "previewPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": false,
+              "active_focus": false,
+              "x": 96.0,
+              "y": 337.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 120.0,
+              "height": 32.0,
+              "right": 216.0,
+              "bottom": 369.0,
+              "implicit_width": 120.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "查看调用预览",
+              "within_viewport": true
+            }
+          },
+          "split_1366": {
+            "found": true,
+            "route": "personal-skills",
+            "panel_names": [
+              "skillCardListPanel",
+              "skillCardDetailsPanel"
+            ],
+            "side_by_side": true,
+            "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+            "panels": [
+              {
+                "quick_item": true,
+                "visible": true,
+                "enabled": true,
+                "active_focus": false,
+                "x": 238.0,
+                "y": 184.0,
+                "active_focus_on_tab": false,
+                "focus_policy": 0,
+                "accessible_name": null,
+                "width": 330.0,
+                "height": 562.0,
+                "right": 568.0,
+                "bottom": 746.0,
+                "implicit_width": 0.0,
+                "implicit_height": 170.0,
+                "content_y": null,
+                "content_height": null,
+                "text": null
+              },
+              {
+                "quick_item": true,
+                "visible": true,
+                "enabled": true,
+                "active_focus": false,
+                "x": 584.0,
+                "y": 184.0,
+                "active_focus_on_tab": false,
+                "focus_policy": 0,
+                "accessible_name": null,
+                "width": 764.0,
+                "height": 562.0,
+                "right": 1348.0,
+                "bottom": 746.0,
+                "implicit_width": 0.0,
+                "implicit_height": 385.0,
+                "content_y": null,
+                "content_height": null,
+                "text": null
+              }
+            ]
+          },
+          "dynamic_900_to_1366": {
+            "content_y_before_resize": 464.0,
+            "content_y_after_resize": 0.0,
+            "split": {
+              "found": true,
+              "route": "personal-skills",
+              "panel_names": [
+                "skillCardListPanel",
+                "skillCardDetailsPanel"
+              ],
+              "side_by_side": true,
+              "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+              "panels": [
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 238.0,
+                  "y": 184.0,
+                  "active_focus_on_tab": false,
+                  "focus_policy": 0,
+                  "accessible_name": null,
+                  "width": 330.0,
+                  "height": 562.0,
+                  "right": 568.0,
+                  "bottom": 746.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 170.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                },
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 584.0,
+                  "y": 184.0,
+                  "active_focus_on_tab": false,
+                  "focus_policy": 0,
+                  "accessible_name": null,
+                  "width": 764.0,
+                  "height": 562.0,
+                  "right": 1348.0,
+                  "bottom": 746.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 385.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                }
+              ]
+            },
+            "selected_token_preserved": true
+          },
+          "skills_top_1366": {
+            "capture_id": "skills-0-0-1366-top",
+            "file": "skills-0-0-1366-top-dark-compact-1366x768.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-skills",
+            "requested_theme": "dark",
+            "requested_density": "compact",
+            "settings_evidence": {
+              "settings_page_current_theme": "dark",
+              "settings_page_current_density": "compact",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeDarkButton",
+                  "property": "currentTheme",
+                  "before": "light",
+                  "after": "dark",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#101e30",
+              "density_control_height": 28.0,
+              "density_control_height_expected": 28,
+              "theme_controls_checked": {
+                "light": false,
+                "dark": true
+              }
+            },
+            "window_color": "#101e30",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              1366,
+              768
+            ],
+            "image_pixels": [
+              1708,
+              960
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#101e30",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 469,
+              "mean_luminance": 0.03553
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "skills_bottom_1366": {
+            "object": "personalSkillsSplitScroll",
+            "content_height": 562.0,
+            "viewport_height": 566.0,
+            "content_y_before": 0.0,
+            "requested_bottom": 0.0,
+            "content_y_after": 0.0,
+            "reached_bottom": true
+          },
+          "skills_bottom_capture_1366": {
+            "capture_id": "skills-0-0-1366-bottom",
+            "file": "skills-0-0-1366-bottom-dark-compact-1366x768.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-skills",
+            "requested_theme": "dark",
+            "requested_density": "compact",
+            "settings_evidence": {
+              "settings_page_current_theme": "dark",
+              "settings_page_current_density": "compact",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeDarkButton",
+                  "property": "currentTheme",
+                  "before": "light",
+                  "after": "dark",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#101e30",
+              "density_control_height": 28.0,
+              "density_control_height_expected": 28,
+              "theme_controls_checked": {
+                "light": false,
+                "dark": true
+              }
+            },
+            "window_color": "#101e30",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              1366,
+              768
+            ],
+            "image_pixels": [
+              1708,
+              960
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#101e30",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 469,
+              "mean_luminance": 0.03553
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "skill_action_buttons_1366_bottom": {
+            "editPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": false,
+              "active_focus": false,
+              "x": 598.0,
+              "y": 367.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 32.0,
+              "right": 670.0,
+              "bottom": 399.0,
+              "implicit_width": 72.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "编辑",
+              "within_viewport": true
+            },
+            "copyPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": false,
+              "active_focus": false,
+              "x": 675.0,
+              "y": 367.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 32.0,
+              "right": 747.0,
+              "bottom": 399.0,
+              "implicit_width": 72.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "复制",
+              "within_viewport": true
+            },
+            "togglePersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": false,
+              "active_focus": false,
+              "x": 752.0,
+              "y": 367.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 32.0,
+              "right": 824.0,
+              "bottom": 399.0,
+              "implicit_width": 72.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "启用",
+              "within_viewport": true
+            },
+            "previewPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": false,
+              "active_focus": false,
+              "x": 598.0,
+              "y": 449.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 120.0,
+              "height": 32.0,
+              "right": 718.0,
+              "bottom": 481.0,
+              "implicit_width": 120.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "查看调用预览",
+              "within_viewport": true
+            }
+          },
+          "dynamic_1366_to_900": {
+            "content_y_before_resize": 0.0,
+            "content_y_after_resize": 0.0,
+            "split": {
+              "found": true,
+              "route": "personal-skills",
+              "panel_names": [
+                "skillCardListPanel",
+                "skillCardDetailsPanel"
+              ],
+              "side_by_side": false,
+              "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+              "panels": [
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 82.0,
+                  "y": 184.0,
+                  "active_focus_on_tab": false,
+                  "focus_policy": 0,
+                  "accessible_name": null,
+                  "width": 800.0,
+                  "height": 340.0,
+                  "right": 882.0,
+                  "bottom": 524.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 340.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                },
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 82.0,
+                  "y": 536.0,
+                  "active_focus_on_tab": false,
+                  "focus_policy": 0,
+                  "accessible_name": null,
+                  "width": 800.0,
+                  "height": 560.0,
+                  "right": 882.0,
+                  "bottom": 1096.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 385.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                }
+              ]
+            },
+            "selected_token_preserved": true
+          }
+        },
+        {
+          "theme": "light",
+          "density": "standard",
+          "settings_evidence": {
+            "settings_page_current_theme": "light",
+            "settings_page_current_density": "standard",
+            "settings_toggle_clicks": [
+              {
+                "control": "themeLightButton",
+                "property": "currentTheme",
+                "before": "dark",
+                "after": "light",
+                "checked": true,
+                "visible": true
+              },
+              {
+                "control": "densityStandardButton",
+                "property": "currentDensity",
+                "before": "compact",
+                "after": "standard",
+                "checked": true,
+                "visible": true
+              }
+            ],
+            "window_color_after_settings": "#e9f4fb",
+            "density_control_height": 32.0,
+            "density_control_height_expected": 32,
+            "theme_controls_checked": {
+              "light": true,
+              "dark": false
+            }
+          },
+          "synthetic_skill_fixture": {
+            "count": 1,
+            "all_disabled": true,
+            "all_workflow_configs_without_workspace_targets": true,
+            "records": [
+              {
+                "name": "隔离合成技能卡 · 长标题用于检查窄屏换行、列表可读性、宽窄布局切换以及多个停用模板记录是否完整显示",
+                "description_chars": 220,
+                "enabled": false,
+                "available": true,
+                "typeKey": "workflow",
+                "requiresWorkspace": false,
+                "version": 1
+              }
+            ],
+            "fixture_scope": "V1-approved offline device-information skill template copied through PersonalSkillLabAdapter into a disposable isolated skill store; default disabled; no authorization, target launch, invocation preview, or workflow run"
+          },
+          "selected_card_before_resize": {
+            "token_present": true,
+            "name": "隔离合成技能卡 · 长标题用于检查窄屏换行、列表可读性、宽窄布局切换以及多个停用模板记录是否完整显示",
+            "enabled": false,
+            "available": true,
+            "page_editing_token": ""
+          },
+          "split_900": {
+            "found": true,
+            "route": "personal-skills",
+            "panel_names": [
+              "skillCardListPanel",
+              "skillCardDetailsPanel"
+            ],
+            "side_by_side": false,
+            "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+            "panels": [
+              {
+                "quick_item": true,
+                "visible": true,
+                "enabled": true,
+                "active_focus": false,
+                "x": 82.0,
+                "y": 192.0,
+                "active_focus_on_tab": false,
+                "focus_policy": 0,
+                "accessible_name": null,
+                "width": 800.0,
+                "height": 372.0,
+                "right": 882.0,
+                "bottom": 564.0,
+                "implicit_width": 0.0,
+                "implicit_height": 372.0,
+                "content_y": null,
+                "content_height": null,
+                "text": null
+              },
+              {
+                "quick_item": true,
+                "visible": true,
+                "enabled": true,
+                "active_focus": false,
+                "x": 82.0,
+                "y": 576.0,
+                "active_focus_on_tab": false,
+                "focus_policy": 0,
+                "accessible_name": null,
+                "width": 800.0,
+                "height": 560.0,
+                "right": 882.0,
+                "bottom": 1136.0,
+                "implicit_width": 0.0,
+                "implicit_height": 577.0,
+                "content_y": null,
+                "content_height": null,
+                "text": null
+              }
+            ]
+          },
+          "viewport_900": [
+            900,
+            650
+          ],
+          "skills_top_900": {
+            "capture_id": "skills-1-1-900-top",
+            "file": "skills-1-1-900-top-light-standard-900x650.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-skills",
+            "requested_theme": "light",
+            "requested_density": "standard",
+            "settings_evidence": {
+              "settings_page_current_theme": "light",
+              "settings_page_current_density": "standard",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeLightButton",
+                  "property": "currentTheme",
+                  "before": "dark",
+                  "after": "light",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityStandardButton",
+                  "property": "currentDensity",
+                  "before": "compact",
+                  "after": "standard",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#e9f4fb",
+              "density_control_height": 32.0,
+              "density_control_height_expected": 32,
+              "theme_controls_checked": {
+                "light": true,
+                "dark": false
+              }
+            },
+            "window_color": "#e9f4fb",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              900,
+              650
+            ],
+            "image_pixels": [
+              1125,
+              813
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#e9f4fb",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 594,
+              "mean_luminance": 0.89896
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "skill_list_geometry_900": {
+            "quick_item": true,
+            "visible": true,
+            "enabled": true,
+            "active_focus": true,
+            "x": 102.0,
+            "y": 374.0,
+            "active_focus_on_tab": false,
+            "focus_policy": 0,
+            "accessible_name": null,
+            "width": 760.0,
+            "height": 170.0,
+            "right": 862.0,
+            "bottom": 544.0,
+            "implicit_width": 0.0,
+            "implicit_height": 0.0,
+            "content_y": -0.0,
+            "content_height": 72.0,
+            "text": null
+          },
+          "skill_list_count": 1,
+          "skill_list_bottom": {
+            "count": 1,
+            "content_height": 72.0,
+            "viewport_height": 170.0,
+            "content_y": 0.0
+          },
+          "skills_bottom_900": {
+            "object": "personalSkillsSplitScroll",
+            "content_height": 944.0,
+            "viewport_height": 440.0,
+            "content_y_before": 0.0,
+            "requested_bottom": 504.0,
+            "content_y_after": 504.0,
+            "reached_bottom": true
+          },
+          "skill_page_bottom_capture_900": {
+            "capture_id": "skills-1-1-900-bottom",
+            "file": "skills-1-1-900-bottom-light-standard-900x650.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-skills",
+            "requested_theme": "light",
+            "requested_density": "standard",
+            "settings_evidence": {
+              "settings_page_current_theme": "light",
+              "settings_page_current_density": "standard",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeLightButton",
+                  "property": "currentTheme",
+                  "before": "dark",
+                  "after": "light",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityStandardButton",
+                  "property": "currentDensity",
+                  "before": "compact",
+                  "after": "standard",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#e9f4fb",
+              "density_control_height": 32.0,
+              "density_control_height_expected": 32,
+              "theme_controls_checked": {
+                "light": true,
+                "dark": false
+              }
+            },
+            "window_color": "#e9f4fb",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              900,
+              650
+            ],
+            "image_pixels": [
+              1125,
+              813
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#e9f4fb",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 542,
+              "mean_luminance": 0.88295
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "skill_action_buttons_900_bottom": {
+            "editPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 102.0,
+              "y": 421.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 40.0,
+              "right": 174.0,
+              "bottom": 461.0,
+              "implicit_width": 72.0,
+              "implicit_height": 40.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "编辑",
+              "within_viewport": true
+            },
+            "copyPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 179.0,
+              "y": 421.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 40.0,
+              "right": 251.0,
+              "bottom": 461.0,
+              "implicit_width": 72.0,
+              "implicit_height": 40.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "复制",
+              "within_viewport": true
+            },
+            "togglePersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 256.0,
+              "y": 421.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 40.0,
+              "right": 328.0,
+              "bottom": 461.0,
+              "implicit_width": 72.0,
+              "implicit_height": 40.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "启用",
+              "within_viewport": true
+            },
+            "previewPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": false,
+              "active_focus": false,
+              "x": 102.0,
+              "y": 515.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 120.0,
+              "height": 40.0,
+              "right": 222.0,
+              "bottom": 555.0,
+              "implicit_width": 120.0,
+              "implicit_height": 40.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "查看调用预览",
+              "within_viewport": true
+            }
+          },
+          "split_1366": {
+            "found": true,
+            "route": "personal-skills",
+            "panel_names": [
+              "skillCardListPanel",
+              "skillCardDetailsPanel"
+            ],
+            "side_by_side": true,
+            "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+            "panels": [
+              {
+                "quick_item": true,
+                "visible": true,
+                "enabled": true,
+                "active_focus": false,
+                "x": 238.0,
+                "y": 192.0,
+                "active_focus_on_tab": false,
+                "focus_policy": 0,
+                "accessible_name": null,
+                "width": 330.0,
+                "height": 577.0,
+                "right": 568.0,
+                "bottom": 769.0,
+                "implicit_width": 0.0,
+                "implicit_height": 219.0,
+                "content_y": null,
+                "content_height": null,
+                "text": null
+              },
+              {
+                "quick_item": true,
+                "visible": true,
+                "enabled": true,
+                "active_focus": false,
+                "x": 584.0,
+                "y": 192.0,
+                "active_focus_on_tab": false,
+                "focus_policy": 0,
+                "accessible_name": null,
+                "width": 764.0,
+                "height": 577.0,
+                "right": 1348.0,
+                "bottom": 769.0,
+                "implicit_width": 0.0,
+                "implicit_height": 577.0,
+                "content_y": null,
+                "content_height": null,
+                "text": null
+              }
+            ]
+          },
+          "dynamic_900_to_1366": {
+            "content_y_before_resize": 504.0,
+            "content_y_after_resize": 0.0,
+            "split": {
+              "found": true,
+              "route": "personal-skills",
+              "panel_names": [
+                "skillCardListPanel",
+                "skillCardDetailsPanel"
+              ],
+              "side_by_side": true,
+              "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+              "panels": [
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 238.0,
+                  "y": 192.0,
+                  "active_focus_on_tab": false,
+                  "focus_policy": 0,
+                  "accessible_name": null,
+                  "width": 330.0,
+                  "height": 577.0,
+                  "right": 568.0,
+                  "bottom": 769.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 219.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                },
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 584.0,
+                  "y": 192.0,
+                  "active_focus_on_tab": false,
+                  "focus_policy": 0,
+                  "accessible_name": null,
+                  "width": 764.0,
+                  "height": 577.0,
+                  "right": 1348.0,
+                  "bottom": 769.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 577.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                }
+              ]
+            },
+            "selected_token_preserved": true
+          },
+          "skills_top_1366": {
+            "capture_id": "skills-1-1-1366-top",
+            "file": "skills-1-1-1366-top-light-standard-1366x768.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-skills",
+            "requested_theme": "light",
+            "requested_density": "standard",
+            "settings_evidence": {
+              "settings_page_current_theme": "light",
+              "settings_page_current_density": "standard",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeLightButton",
+                  "property": "currentTheme",
+                  "before": "dark",
+                  "after": "light",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityStandardButton",
+                  "property": "currentDensity",
+                  "before": "compact",
+                  "after": "standard",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#e9f4fb",
+              "density_control_height": 32.0,
+              "density_control_height_expected": 32,
+              "theme_controls_checked": {
+                "light": true,
+                "dark": false
+              }
+            },
+            "window_color": "#e9f4fb",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              1366,
+              768
+            ],
+            "image_pixels": [
+              1708,
+              960
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#e9f4fb",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 389,
+              "mean_luminance": 0.92172
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "skills_bottom_1366": {
+            "object": "personalSkillsSplitScroll",
+            "content_height": 577.0,
+            "viewport_height": 558.0,
+            "content_y_before": 0.0,
+            "requested_bottom": 19.0,
+            "content_y_after": 19.0,
+            "reached_bottom": true
+          },
+          "skills_bottom_capture_1366": {
+            "capture_id": "skills-1-1-1366-bottom",
+            "file": "skills-1-1-1366-bottom-light-standard-1366x768.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-skills",
+            "requested_theme": "light",
+            "requested_density": "standard",
+            "settings_evidence": {
+              "settings_page_current_theme": "light",
+              "settings_page_current_density": "standard",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeLightButton",
+                  "property": "currentTheme",
+                  "before": "dark",
+                  "after": "light",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityStandardButton",
+                  "property": "currentDensity",
+                  "before": "compact",
+                  "after": "standard",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#e9f4fb",
+              "density_control_height": 32.0,
+              "density_control_height_expected": 32,
+              "theme_controls_checked": {
+                "light": true,
+                "dark": false
+              }
+            },
+            "window_color": "#e9f4fb",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              1366,
+              768
+            ],
+            "image_pixels": [
+              1708,
+              960
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#e9f4fb",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 390,
+              "mean_luminance": 0.92292
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "skill_action_buttons_1366_bottom": {
+            "editPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 604.0,
+              "y": 522.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 40.0,
+              "right": 676.0,
+              "bottom": 562.0,
+              "implicit_width": 72.0,
+              "implicit_height": 40.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "编辑",
+              "within_viewport": true
+            },
+            "copyPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 681.0,
+              "y": 522.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 40.0,
+              "right": 753.0,
+              "bottom": 562.0,
+              "implicit_width": 72.0,
+              "implicit_height": 40.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "复制",
+              "within_viewport": true
+            },
+            "togglePersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 758.0,
+              "y": 522.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 40.0,
+              "right": 830.0,
+              "bottom": 562.0,
+              "implicit_width": 72.0,
+              "implicit_height": 40.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "启用",
+              "within_viewport": true
+            },
+            "previewPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": false,
+              "active_focus": false,
+              "x": 604.0,
+              "y": 616.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 120.0,
+              "height": 40.0,
+              "right": 724.0,
+              "bottom": 656.0,
+              "implicit_width": 120.0,
+              "implicit_height": 40.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "查看调用预览",
+              "within_viewport": true
+            }
+          },
+          "dynamic_1366_to_900": {
+            "content_y_before_resize": 19.0,
+            "content_y_after_resize": 0.0,
+            "split": {
+              "found": true,
+              "route": "personal-skills",
+              "panel_names": [
+                "skillCardListPanel",
+                "skillCardDetailsPanel"
+              ],
+              "side_by_side": false,
+              "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+              "panels": [
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 82.0,
+                  "y": 192.0,
+                  "active_focus_on_tab": false,
+                  "focus_policy": 0,
+                  "accessible_name": null,
+                  "width": 800.0,
+                  "height": 372.0,
+                  "right": 882.0,
+                  "bottom": 564.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 372.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                },
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 82.0,
+                  "y": 576.0,
+                  "active_focus_on_tab": false,
+                  "focus_policy": 0,
+                  "accessible_name": null,
+                  "width": 800.0,
+                  "height": 560.0,
+                  "right": 882.0,
+                  "bottom": 1136.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 577.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                }
+              ]
+            },
+            "selected_token_preserved": true
+          }
+        },
+        {
+          "theme": "dark",
+          "density": "standard",
+          "settings_evidence": {
+            "settings_page_current_theme": "dark",
+            "settings_page_current_density": "standard",
+            "settings_toggle_clicks": [
+              {
+                "control": "themeDarkButton",
+                "property": "currentTheme",
+                "before": "light",
+                "after": "dark",
+                "checked": true,
+                "visible": true
+              },
+              {
+                "control": "densityCompactButton",
+                "property": "currentDensity",
+                "before": "standard",
+                "after": "compact",
+                "checked": true,
+                "visible": true
+              },
+              {
+                "control": "densityStandardButton",
+                "property": "currentDensity",
+                "before": "compact",
+                "after": "standard",
+                "checked": true,
+                "visible": true
+              }
+            ],
+            "window_color_after_settings": "#101e30",
+            "density_control_height": 32.0,
+            "density_control_height_expected": 32,
+            "theme_controls_checked": {
+              "light": false,
+              "dark": true
+            }
+          },
+          "synthetic_skill_fixture": {
+            "count": 3,
+            "all_disabled": true,
+            "all_workflow_configs_without_workspace_targets": true,
+            "records": [
+              {
+                "name": "隔离合成技能卡 · 长标题用于检查窄屏换行、列表可读性、宽窄布局切换以及多个停用模板记录是否完整显示",
+                "description_chars": 220,
+                "enabled": false,
+                "available": true,
+                "typeKey": "workflow",
+                "requiresWorkspace": false,
+                "version": 1
+              },
+              {
+                "name": "隔离合成技能卡 · 长标题用于检查窄屏换行、列表可读性、宽窄布局切换以及多个停用模板记录是否完整显示（副本）",
+                "description_chars": 220,
+                "enabled": false,
+                "available": true,
+                "typeKey": "workflow",
+                "requiresWorkspace": false,
+                "version": 1
+              },
+              {
+                "name": "隔离合成技能卡 · 长标题用于检查窄屏换行、列表可读性、宽窄布局切换以及多个停用模板记录是否完整显示（副本）",
+                "description_chars": 220,
+                "enabled": false,
+                "available": true,
+                "typeKey": "workflow",
+                "requiresWorkspace": false,
+                "version": 1
+              }
+            ],
+            "fixture_scope": "V1-approved offline device-information skill template copied through PersonalSkillLabAdapter into a disposable isolated skill store; default disabled; no authorization, target launch, invocation preview, or workflow run"
+          },
+          "selected_card_before_resize": {
+            "token_present": true,
+            "name": "隔离合成技能卡 · 长标题用于检查窄屏换行、列表可读性、宽窄布局切换以及多个停用模板记录是否完整显示",
+            "enabled": false,
+            "available": true,
+            "page_editing_token": ""
+          },
+          "split_900": {
+            "found": true,
+            "route": "personal-skills",
+            "panel_names": [
+              "skillCardListPanel",
+              "skillCardDetailsPanel"
+            ],
+            "side_by_side": false,
+            "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+            "panels": [
+              {
+                "quick_item": true,
+                "visible": true,
+                "enabled": true,
+                "active_focus": false,
+                "x": 82.0,
+                "y": 192.0,
+                "active_focus_on_tab": false,
+                "focus_policy": 0,
+                "accessible_name": null,
+                "width": 800.0,
+                "height": 372.0,
+                "right": 882.0,
+                "bottom": 564.0,
+                "implicit_width": 0.0,
+                "implicit_height": 372.0,
+                "content_y": null,
+                "content_height": null,
+                "text": null
+              },
+              {
+                "quick_item": true,
+                "visible": true,
+                "enabled": true,
+                "active_focus": false,
+                "x": 82.0,
+                "y": 576.0,
+                "active_focus_on_tab": false,
+                "focus_policy": 0,
+                "accessible_name": null,
+                "width": 800.0,
+                "height": 560.0,
+                "right": 882.0,
+                "bottom": 1136.0,
+                "implicit_width": 0.0,
+                "implicit_height": 577.0,
+                "content_y": null,
+                "content_height": null,
+                "text": null
+              }
+            ]
+          },
+          "viewport_900": [
+            900,
+            650
+          ],
+          "skills_top_900": {
+            "capture_id": "skills-2-3-900-top",
+            "file": "skills-2-3-900-top-dark-standard-900x650.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-skills",
+            "requested_theme": "dark",
+            "requested_density": "standard",
+            "settings_evidence": {
+              "settings_page_current_theme": "dark",
+              "settings_page_current_density": "standard",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeDarkButton",
+                  "property": "currentTheme",
+                  "before": "light",
+                  "after": "dark",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityStandardButton",
+                  "property": "currentDensity",
+                  "before": "compact",
+                  "after": "standard",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#101e30",
+              "density_control_height": 32.0,
+              "density_control_height_expected": 32,
+              "theme_controls_checked": {
+                "light": false,
+                "dark": true
+              }
+            },
+            "window_color": "#101e30",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              900,
+              650
+            ],
+            "image_pixels": [
+              1125,
+              813
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#101e30",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 594,
+              "mean_luminance": 0.05486
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "skill_list_geometry_900": {
+            "quick_item": true,
+            "visible": true,
+            "enabled": true,
+            "active_focus": true,
+            "x": 102.0,
+            "y": 374.0,
+            "active_focus_on_tab": false,
+            "focus_policy": 0,
+            "accessible_name": null,
+            "width": 760.0,
+            "height": 170.0,
+            "right": 862.0,
+            "bottom": 544.0,
+            "implicit_width": 0.0,
+            "implicit_height": 0.0,
+            "content_y": -0.0,
+            "content_height": 228.0,
+            "text": null
+          },
+          "skill_list_count": 3,
+          "skill_list_bottom": {
+            "count": 3,
+            "content_height": 228.0,
+            "viewport_height": 170.0,
+            "content_y": 58.0
+          },
+          "skills_bottom_900": {
+            "object": "personalSkillsSplitScroll",
+            "content_height": 944.0,
+            "viewport_height": 440.0,
+            "content_y_before": 0.0,
+            "requested_bottom": 504.0,
+            "content_y_after": 504.0,
+            "reached_bottom": true
+          },
+          "skill_page_bottom_capture_900": {
+            "capture_id": "skills-2-3-900-bottom",
+            "file": "skills-2-3-900-bottom-dark-standard-900x650.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-skills",
+            "requested_theme": "dark",
+            "requested_density": "standard",
+            "settings_evidence": {
+              "settings_page_current_theme": "dark",
+              "settings_page_current_density": "standard",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeDarkButton",
+                  "property": "currentTheme",
+                  "before": "light",
+                  "after": "dark",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityStandardButton",
+                  "property": "currentDensity",
+                  "before": "compact",
+                  "after": "standard",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#101e30",
+              "density_control_height": 32.0,
+              "density_control_height_expected": 32,
+              "theme_controls_checked": {
+                "light": false,
+                "dark": true
+              }
+            },
+            "window_color": "#101e30",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              900,
+              650
+            ],
+            "image_pixels": [
+              1125,
+              813
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#101e30",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 542,
+              "mean_luminance": 0.06126
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "skill_action_buttons_900_bottom": {
+            "editPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 102.0,
+              "y": 421.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 40.0,
+              "right": 174.0,
+              "bottom": 461.0,
+              "implicit_width": 72.0,
+              "implicit_height": 40.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "编辑",
+              "within_viewport": true
+            },
+            "copyPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 179.0,
+              "y": 421.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 40.0,
+              "right": 251.0,
+              "bottom": 461.0,
+              "implicit_width": 72.0,
+              "implicit_height": 40.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "复制",
+              "within_viewport": true
+            },
+            "togglePersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 256.0,
+              "y": 421.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 40.0,
+              "right": 328.0,
+              "bottom": 461.0,
+              "implicit_width": 72.0,
+              "implicit_height": 40.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "启用",
+              "within_viewport": true
+            },
+            "previewPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": false,
+              "active_focus": false,
+              "x": 102.0,
+              "y": 515.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 120.0,
+              "height": 40.0,
+              "right": 222.0,
+              "bottom": 555.0,
+              "implicit_width": 120.0,
+              "implicit_height": 40.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "查看调用预览",
+              "within_viewport": true
+            }
+          },
+          "split_1366": {
+            "found": true,
+            "route": "personal-skills",
+            "panel_names": [
+              "skillCardListPanel",
+              "skillCardDetailsPanel"
+            ],
+            "side_by_side": true,
+            "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+            "panels": [
+              {
+                "quick_item": true,
+                "visible": true,
+                "enabled": true,
+                "active_focus": false,
+                "x": 238.0,
+                "y": 192.0,
+                "active_focus_on_tab": false,
+                "focus_policy": 0,
+                "accessible_name": null,
+                "width": 330.0,
+                "height": 577.0,
+                "right": 568.0,
+                "bottom": 769.0,
+                "implicit_width": 0.0,
+                "implicit_height": 219.0,
+                "content_y": null,
+                "content_height": null,
+                "text": null
+              },
+              {
+                "quick_item": true,
+                "visible": true,
+                "enabled": true,
+                "active_focus": false,
+                "x": 584.0,
+                "y": 192.0,
+                "active_focus_on_tab": false,
+                "focus_policy": 0,
+                "accessible_name": null,
+                "width": 764.0,
+                "height": 577.0,
+                "right": 1348.0,
+                "bottom": 769.0,
+                "implicit_width": 0.0,
+                "implicit_height": 577.0,
+                "content_y": null,
+                "content_height": null,
+                "text": null
+              }
+            ]
+          },
+          "dynamic_900_to_1366": {
+            "content_y_before_resize": 504.0,
+            "content_y_after_resize": 0.0,
+            "split": {
+              "found": true,
+              "route": "personal-skills",
+              "panel_names": [
+                "skillCardListPanel",
+                "skillCardDetailsPanel"
+              ],
+              "side_by_side": true,
+              "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+              "panels": [
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 238.0,
+                  "y": 192.0,
+                  "active_focus_on_tab": false,
+                  "focus_policy": 0,
+                  "accessible_name": null,
+                  "width": 330.0,
+                  "height": 577.0,
+                  "right": 568.0,
+                  "bottom": 769.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 219.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                },
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 584.0,
+                  "y": 192.0,
+                  "active_focus_on_tab": false,
+                  "focus_policy": 0,
+                  "accessible_name": null,
+                  "width": 764.0,
+                  "height": 577.0,
+                  "right": 1348.0,
+                  "bottom": 769.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 577.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                }
+              ]
+            },
+            "selected_token_preserved": true
+          },
+          "skills_top_1366": {
+            "capture_id": "skills-2-3-1366-top",
+            "file": "skills-2-3-1366-top-dark-standard-1366x768.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-skills",
+            "requested_theme": "dark",
+            "requested_density": "standard",
+            "settings_evidence": {
+              "settings_page_current_theme": "dark",
+              "settings_page_current_density": "standard",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeDarkButton",
+                  "property": "currentTheme",
+                  "before": "light",
+                  "after": "dark",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityStandardButton",
+                  "property": "currentDensity",
+                  "before": "compact",
+                  "after": "standard",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#101e30",
+              "density_control_height": 32.0,
+              "density_control_height_expected": 32,
+              "theme_controls_checked": {
+                "light": false,
+                "dark": true
+              }
+            },
+            "window_color": "#101e30",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              1366,
+              768
+            ],
+            "image_pixels": [
+              1708,
+              960
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#101e30",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 426,
+              "mean_luminance": 0.04579
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "skills_bottom_1366": {
+            "object": "personalSkillsSplitScroll",
+            "content_height": 577.0,
+            "viewport_height": 558.0,
+            "content_y_before": 0.0,
+            "requested_bottom": 19.0,
+            "content_y_after": 19.0,
+            "reached_bottom": true
+          },
+          "skills_bottom_capture_1366": {
+            "capture_id": "skills-2-3-1366-bottom",
+            "file": "skills-2-3-1366-bottom-dark-standard-1366x768.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-skills",
+            "requested_theme": "dark",
+            "requested_density": "standard",
+            "settings_evidence": {
+              "settings_page_current_theme": "dark",
+              "settings_page_current_density": "standard",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeDarkButton",
+                  "property": "currentTheme",
+                  "before": "light",
+                  "after": "dark",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityStandardButton",
+                  "property": "currentDensity",
+                  "before": "compact",
+                  "after": "standard",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#101e30",
+              "density_control_height": 32.0,
+              "density_control_height_expected": 32,
+              "theme_controls_checked": {
+                "light": false,
+                "dark": true
+              }
+            },
+            "window_color": "#101e30",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              1366,
+              768
+            ],
+            "image_pixels": [
+              1708,
+              960
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#101e30",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 427,
+              "mean_luminance": 0.04617
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "skill_action_buttons_1366_bottom": {
+            "editPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 604.0,
+              "y": 522.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 40.0,
+              "right": 676.0,
+              "bottom": 562.0,
+              "implicit_width": 72.0,
+              "implicit_height": 40.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "编辑",
+              "within_viewport": true
+            },
+            "copyPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 681.0,
+              "y": 522.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 40.0,
+              "right": 753.0,
+              "bottom": 562.0,
+              "implicit_width": 72.0,
+              "implicit_height": 40.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "复制",
+              "within_viewport": true
+            },
+            "togglePersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 758.0,
+              "y": 522.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 40.0,
+              "right": 830.0,
+              "bottom": 562.0,
+              "implicit_width": 72.0,
+              "implicit_height": 40.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "启用",
+              "within_viewport": true
+            },
+            "previewPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": false,
+              "active_focus": false,
+              "x": 604.0,
+              "y": 616.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 120.0,
+              "height": 40.0,
+              "right": 724.0,
+              "bottom": 656.0,
+              "implicit_width": 120.0,
+              "implicit_height": 40.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "查看调用预览",
+              "within_viewport": true
+            }
+          },
+          "dynamic_1366_to_900": {
+            "content_y_before_resize": 19.0,
+            "content_y_after_resize": 0.0,
+            "split": {
+              "found": true,
+              "route": "personal-skills",
+              "panel_names": [
+                "skillCardListPanel",
+                "skillCardDetailsPanel"
+              ],
+              "side_by_side": false,
+              "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+              "panels": [
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 82.0,
+                  "y": 192.0,
+                  "active_focus_on_tab": false,
+                  "focus_policy": 0,
+                  "accessible_name": null,
+                  "width": 800.0,
+                  "height": 372.0,
+                  "right": 882.0,
+                  "bottom": 564.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 372.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                },
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 82.0,
+                  "y": 576.0,
+                  "active_focus_on_tab": false,
+                  "focus_policy": 0,
+                  "accessible_name": null,
+                  "width": 800.0,
+                  "height": 560.0,
+                  "right": 882.0,
+                  "bottom": 1136.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 577.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                }
+              ]
+            },
+            "selected_token_preserved": true
+          }
+        },
+        {
+          "theme": "light",
+          "density": "compact",
+          "settings_evidence": {
+            "settings_page_current_theme": "light",
+            "settings_page_current_density": "compact",
+            "settings_toggle_clicks": [
+              {
+                "control": "themeLightButton",
+                "property": "currentTheme",
+                "before": "dark",
+                "after": "light",
+                "checked": true,
+                "visible": true
+              },
+              {
+                "control": "densityCompactButton",
+                "property": "currentDensity",
+                "before": "standard",
+                "after": "compact",
+                "checked": true,
+                "visible": true
+              }
+            ],
+            "window_color_after_settings": "#e9f4fb",
+            "density_control_height": 28.0,
+            "density_control_height_expected": 28,
+            "theme_controls_checked": {
+              "light": true,
+              "dark": false
+            }
+          },
+          "synthetic_skill_fixture": {
+            "count": 5,
+            "all_disabled": true,
+            "all_workflow_configs_without_workspace_targets": true,
+            "records": [
+              {
+                "name": "隔离合成技能卡 · 长标题用于检查窄屏换行、列表可读性、宽窄布局切换以及多个停用模板记录是否完整显示",
+                "description_chars": 220,
+                "enabled": false,
+                "available": true,
+                "typeKey": "workflow",
+                "requiresWorkspace": false,
+                "version": 1
+              },
+              {
+                "name": "隔离合成技能卡 · 长标题用于检查窄屏换行、列表可读性、宽窄布局切换以及多个停用模板记录是否完整显示（副本）",
+                "description_chars": 220,
+                "enabled": false,
+                "available": true,
+                "typeKey": "workflow",
+                "requiresWorkspace": false,
+                "version": 1
+              },
+              {
+                "name": "隔离合成技能卡 · 长标题用于检查窄屏换行、列表可读性、宽窄布局切换以及多个停用模板记录是否完整显示（副本）",
+                "description_chars": 220,
+                "enabled": false,
+                "available": true,
+                "typeKey": "workflow",
+                "requiresWorkspace": false,
+                "version": 1
+              },
+              {
+                "name": "隔离合成技能卡 · 长标题用于检查窄屏换行、列表可读性、宽窄布局切换以及多个停用模板记录是否完整显示（副本）",
+                "description_chars": 220,
+                "enabled": false,
+                "available": true,
+                "typeKey": "workflow",
+                "requiresWorkspace": false,
+                "version": 1
+              },
+              {
+                "name": "隔离合成技能卡 · 长标题用于检查窄屏换行、列表可读性、宽窄布局切换以及多个停用模板记录是否完整显示（副本）",
+                "description_chars": 220,
+                "enabled": false,
+                "available": true,
+                "typeKey": "workflow",
+                "requiresWorkspace": false,
+                "version": 1
+              }
+            ],
+            "fixture_scope": "V1-approved offline device-information skill template copied through PersonalSkillLabAdapter into a disposable isolated skill store; default disabled; no authorization, target launch, invocation preview, or workflow run"
+          },
+          "selected_card_before_resize": {
+            "token_present": true,
+            "name": "隔离合成技能卡 · 长标题用于检查窄屏换行、列表可读性、宽窄布局切换以及多个停用模板记录是否完整显示",
+            "enabled": false,
+            "available": true,
+            "page_editing_token": ""
+          },
+          "split_900": {
+            "found": true,
+            "route": "personal-skills",
+            "panel_names": [
+              "skillCardListPanel",
+              "skillCardDetailsPanel"
+            ],
+            "side_by_side": false,
+            "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+            "panels": [
+              {
+                "quick_item": true,
+                "visible": true,
+                "enabled": true,
+                "active_focus": false,
+                "x": 82.0,
+                "y": 184.0,
+                "active_focus_on_tab": false,
+                "focus_policy": 0,
+                "accessible_name": null,
+                "width": 800.0,
+                "height": 340.0,
+                "right": 882.0,
+                "bottom": 524.0,
+                "implicit_width": 0.0,
+                "implicit_height": 340.0,
+                "content_y": null,
+                "content_height": null,
+                "text": null
+              },
+              {
+                "quick_item": true,
+                "visible": true,
+                "enabled": true,
+                "active_focus": false,
+                "x": 82.0,
+                "y": 536.0,
+                "active_focus_on_tab": false,
+                "focus_policy": 0,
+                "accessible_name": null,
+                "width": 800.0,
+                "height": 560.0,
+                "right": 882.0,
+                "bottom": 1096.0,
+                "implicit_width": 0.0,
+                "implicit_height": 537.0,
+                "content_y": null,
+                "content_height": null,
+                "text": null
+              }
+            ]
+          },
+          "viewport_900": [
+            900,
+            650
+          ],
+          "skills_top_900": {
+            "capture_id": "skills-3-5-900-top",
+            "file": "skills-3-5-900-top-light-compact-900x650.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-skills",
+            "requested_theme": "light",
+            "requested_density": "compact",
+            "settings_evidence": {
+              "settings_page_current_theme": "light",
+              "settings_page_current_density": "compact",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeLightButton",
+                  "property": "currentTheme",
+                  "before": "dark",
+                  "after": "light",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#e9f4fb",
+              "density_control_height": 28.0,
+              "density_control_height_expected": 28,
+              "theme_controls_checked": {
+                "light": true,
+                "dark": false
+              }
+            },
+            "window_color": "#e9f4fb",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              900,
+              650
+            ],
+            "image_pixels": [
+              1125,
+              813
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#e9f4fb",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 539,
+              "mean_luminance": 0.86645
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "skill_list_geometry_900": {
+            "quick_item": true,
+            "visible": true,
+            "enabled": true,
+            "active_focus": true,
+            "x": 96.0,
+            "y": 340.0,
+            "active_focus_on_tab": false,
+            "focus_policy": 0,
+            "accessible_name": null,
+            "width": 772.0,
+            "height": 170.0,
+            "right": 868.0,
+            "bottom": 510.0,
+            "implicit_width": 0.0,
+            "implicit_height": 0.0,
+            "content_y": -0.0,
+            "content_height": 384.0,
+            "text": null
+          },
+          "skill_list_count": 5,
+          "skill_list_bottom": {
+            "count": 5,
+            "content_height": 384.0,
+            "viewport_height": 170.0,
+            "content_y": 214.0
+          },
+          "skills_bottom_900": {
+            "object": "personalSkillsSplitScroll",
+            "content_height": 912.0,
+            "viewport_height": 448.0,
+            "content_y_before": 0.0,
+            "requested_bottom": 464.0,
+            "content_y_after": 464.0,
+            "reached_bottom": true
+          },
+          "skill_page_bottom_capture_900": {
+            "capture_id": "skills-3-5-900-bottom",
+            "file": "skills-3-5-900-bottom-light-compact-900x650.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-skills",
+            "requested_theme": "light",
+            "requested_density": "compact",
+            "settings_evidence": {
+              "settings_page_current_theme": "light",
+              "settings_page_current_density": "compact",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeLightButton",
+                  "property": "currentTheme",
+                  "before": "dark",
+                  "after": "light",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#e9f4fb",
+              "density_control_height": 28.0,
+              "density_control_height_expected": 28,
+              "theme_controls_checked": {
+                "light": true,
+                "dark": false
+              }
+            },
+            "window_color": "#e9f4fb",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              900,
+              650
+            ],
+            "image_pixels": [
+              1125,
+              813
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#e9f4fb",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 487,
+              "mean_luminance": 0.87705
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "skill_action_buttons_900_bottom": {
+            "editPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 96.0,
+              "y": 407.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 32.0,
+              "right": 168.0,
+              "bottom": 439.0,
+              "implicit_width": 72.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "编辑",
+              "within_viewport": true
+            },
+            "copyPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 173.0,
+              "y": 407.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 32.0,
+              "right": 245.0,
+              "bottom": 439.0,
+              "implicit_width": 72.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "复制",
+              "within_viewport": true
+            },
+            "togglePersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 250.0,
+              "y": 407.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 32.0,
+              "right": 322.0,
+              "bottom": 439.0,
+              "implicit_width": 72.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "启用",
+              "within_viewport": true
+            },
+            "previewPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": false,
+              "active_focus": false,
+              "x": 96.0,
+              "y": 489.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 120.0,
+              "height": 32.0,
+              "right": 216.0,
+              "bottom": 521.0,
+              "implicit_width": 120.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "查看调用预览",
+              "within_viewport": true
+            }
+          },
+          "split_1366": {
+            "found": true,
+            "route": "personal-skills",
+            "panel_names": [
+              "skillCardListPanel",
+              "skillCardDetailsPanel"
+            ],
+            "side_by_side": true,
+            "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+            "panels": [
+              {
+                "quick_item": true,
+                "visible": true,
+                "enabled": true,
+                "active_focus": false,
+                "x": 238.0,
+                "y": 184.0,
+                "active_focus_on_tab": false,
+                "focus_policy": 0,
+                "accessible_name": null,
+                "width": 330.0,
+                "height": 562.0,
+                "right": 568.0,
+                "bottom": 746.0,
+                "implicit_width": 0.0,
+                "implicit_height": 170.0,
+                "content_y": null,
+                "content_height": null,
+                "text": null
+              },
+              {
+                "quick_item": true,
+                "visible": true,
+                "enabled": true,
+                "active_focus": false,
+                "x": 584.0,
+                "y": 184.0,
+                "active_focus_on_tab": false,
+                "focus_policy": 0,
+                "accessible_name": null,
+                "width": 764.0,
+                "height": 562.0,
+                "right": 1348.0,
+                "bottom": 746.0,
+                "implicit_width": 0.0,
+                "implicit_height": 537.0,
+                "content_y": null,
+                "content_height": null,
+                "text": null
+              }
+            ]
+          },
+          "dynamic_900_to_1366": {
+            "content_y_before_resize": 464.0,
+            "content_y_after_resize": 0.0,
+            "split": {
+              "found": true,
+              "route": "personal-skills",
+              "panel_names": [
+                "skillCardListPanel",
+                "skillCardDetailsPanel"
+              ],
+              "side_by_side": true,
+              "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+              "panels": [
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 238.0,
+                  "y": 184.0,
+                  "active_focus_on_tab": false,
+                  "focus_policy": 0,
+                  "accessible_name": null,
+                  "width": 330.0,
+                  "height": 562.0,
+                  "right": 568.0,
+                  "bottom": 746.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 170.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                },
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 584.0,
+                  "y": 184.0,
+                  "active_focus_on_tab": false,
+                  "focus_policy": 0,
+                  "accessible_name": null,
+                  "width": 764.0,
+                  "height": 562.0,
+                  "right": 1348.0,
+                  "bottom": 746.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 537.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                }
+              ]
+            },
+            "selected_token_preserved": true
+          },
+          "skills_top_1366": {
+            "capture_id": "skills-3-5-1366-top",
+            "file": "skills-3-5-1366-top-light-compact-1366x768.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-skills",
+            "requested_theme": "light",
+            "requested_density": "compact",
+            "settings_evidence": {
+              "settings_page_current_theme": "light",
+              "settings_page_current_density": "compact",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeLightButton",
+                  "property": "currentTheme",
+                  "before": "dark",
+                  "after": "light",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#e9f4fb",
+              "density_control_height": 28.0,
+              "density_control_height_expected": 28,
+              "theme_controls_checked": {
+                "light": true,
+                "dark": false
+              }
+            },
+            "window_color": "#e9f4fb",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              1366,
+              768
+            ],
+            "image_pixels": [
+              1708,
+              960
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#e9f4fb",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 432,
+              "mean_luminance": 0.91893
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "skills_bottom_1366": {
+            "object": "personalSkillsSplitScroll",
+            "content_height": 562.0,
+            "viewport_height": 566.0,
+            "content_y_before": 0.0,
+            "requested_bottom": 0.0,
+            "content_y_after": 0.0,
+            "reached_bottom": true
+          },
+          "skills_bottom_capture_1366": {
+            "capture_id": "skills-3-5-1366-bottom",
+            "file": "skills-3-5-1366-bottom-light-compact-1366x768.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "personal-skills",
+            "requested_theme": "light",
+            "requested_density": "compact",
+            "settings_evidence": {
+              "settings_page_current_theme": "light",
+              "settings_page_current_density": "compact",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeLightButton",
+                  "property": "currentTheme",
+                  "before": "dark",
+                  "after": "light",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#e9f4fb",
+              "density_control_height": 28.0,
+              "density_control_height_expected": 28,
+              "theme_controls_checked": {
+                "light": true,
+                "dark": false
+              }
+            },
+            "window_color": "#e9f4fb",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              1366,
+              768
+            ],
+            "image_pixels": [
+              1708,
+              960
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#e9f4fb",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 432,
+              "mean_luminance": 0.91893
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "skill_action_buttons_1366_bottom": {
+            "editPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 598.0,
+              "y": 519.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 32.0,
+              "right": 670.0,
+              "bottom": 551.0,
+              "implicit_width": 72.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "编辑",
+              "within_viewport": true
+            },
+            "copyPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 675.0,
+              "y": 519.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 32.0,
+              "right": 747.0,
+              "bottom": 551.0,
+              "implicit_width": 72.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "复制",
+              "within_viewport": true
+            },
+            "togglePersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": true,
+              "active_focus": false,
+              "x": 752.0,
+              "y": 519.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 72.0,
+              "height": 32.0,
+              "right": 824.0,
+              "bottom": 551.0,
+              "implicit_width": 72.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "启用",
+              "within_viewport": true
+            },
+            "previewPersonalSkill": {
+              "quick_item": true,
+              "visible": true,
+              "enabled": false,
+              "active_focus": false,
+              "x": 598.0,
+              "y": 601.0,
+              "active_focus_on_tab": true,
+              "focus_policy": 11,
+              "accessible_name": null,
+              "width": 120.0,
+              "height": 32.0,
+              "right": 718.0,
+              "bottom": 633.0,
+              "implicit_width": 120.0,
+              "implicit_height": 32.0,
+              "content_y": null,
+              "content_height": null,
+              "text": "查看调用预览",
+              "within_viewport": true
+            }
+          },
+          "dynamic_1366_to_900": {
+            "content_y_before_resize": 0.0,
+            "content_y_after_resize": 0.0,
+            "split": {
+              "found": true,
+              "route": "personal-skills",
+              "panel_names": [
+                "skillCardListPanel",
+                "skillCardDetailsPanel"
+              ],
+              "side_by_side": false,
+              "layout_inference": "measured panel x/y/width/height in root logical coordinates",
+              "panels": [
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 82.0,
+                  "y": 184.0,
+                  "active_focus_on_tab": false,
+                  "focus_policy": 0,
+                  "accessible_name": null,
+                  "width": 800.0,
+                  "height": 340.0,
+                  "right": 882.0,
+                  "bottom": 524.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 340.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                },
+                {
+                  "quick_item": true,
+                  "visible": true,
+                  "enabled": true,
+                  "active_focus": false,
+                  "x": 82.0,
+                  "y": 536.0,
+                  "active_focus_on_tab": false,
+                  "focus_policy": 0,
+                  "accessible_name": null,
+                  "width": 800.0,
+                  "height": 560.0,
+                  "right": 882.0,
+                  "bottom": 1096.0,
+                  "implicit_width": 0.0,
+                  "implicit_height": 537.0,
+                  "content_y": null,
+                  "content_height": null,
+                  "text": null
+                }
+              ]
+            },
+            "selected_token_preserved": true
+          }
+        }
+      ]
+    }
+  ],
+  "qml_warnings": [],
+  "errors": []
+}

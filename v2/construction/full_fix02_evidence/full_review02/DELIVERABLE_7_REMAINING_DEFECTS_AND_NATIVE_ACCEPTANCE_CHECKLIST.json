@@ -1,0 +1,58 @@
+{
+  "verdict": "BLOCK",
+  "blocking_defects_requiring_full_fix02": [
+    {
+      "id": "BLK-FR02",
+      "severity": "P0",
+      "file": "v2/app/qml/pages/PersonalKnowledgePage.qml",
+      "summary": "1366×768标准态及900×650独立态下knowledgeSplit强制压缩高度低于editor implicitHeight(567)，底部操作按钮永久裁切15px/77px且顶标题滚出；动态缩放残留contentY。"
+    },
+    {
+      "id": "BLK-FR03",
+      "severity": "P1",
+      "file": "v2/app/qml/pages/PersonalSkillsPage.qml",
+      "summary": "900×650堆叠态skillCardListPanel硬编码高度340<implicitHeight 372，personalSkillCardList越出卡片底框+12px；900→1366动态缩放顶边裁切4px。"
+    },
+    {
+      "id": "NEW-FR11",
+      "severity": "P1",
+      "file": "v2/app/qml/pages/PersonalKnowledgePage.qml:918",
+      "summary": "只读确认预览knowledgeSavePreviewBody保留未样式化原生TextArea，星夜深色下呈#17314a文字于#192a3a背景(~1.1:1不可读)。"
+    },
+    {
+      "id": "MIN-FR10",
+      "severity": "P1/客观失能",
+      "file": "v2/app/qml/components/ZDButton.qml + CoordinationPage/AutomationPage",
+      "summary": "ZDButton完全忽略control.checked，协调页7页签与自动化页5页签选中态与未选中态RGB差0.00，不满足DEFERRED前提。"
+    }
+  ],
+  "non_blocking_or_governance_items": [
+    {
+      "id": "EVD-FR12",
+      "summary": "Codex FULL-FIX01取证脚本未通过SettingsPage同步Theme.Palette，致全部dark/compact截图实为浅色标准；下一轮须修复并校验window.color与亮度。"
+    },
+    {
+      "id": "HYG-FR13",
+      "summary": "清理正式工作树中1个未跟踪残留文件 v2/construction/full_fix01_evidence/knowledge-final2/probe-knowledge.json。"
+    },
+    {
+      "id": "P2-TEXTAREA-CLIP",
+      "summary": "建议对skillApprovalPrompt(64px)/deviceObservationDetails(84px)等长文本ZDTextArea补ScrollView，避免超长文本无滚动条；WorkspaceCorePage.qml:1570仍保留原生可编辑TextArea。"
+    }
+  ],
+  "preserved_historical_locks_and_open_items": [
+    "FILE-CORE03 LOCKED (真实文件重命名执行保持锁定)",
+    "V03B UNRESOLVED",
+    "D-UAT02-02 OPEN",
+    "N-05 未完整通过",
+    "5个 static_only 冻结范围 (app_security, knowledge, v09_safe, v1_safe, v2_full)",
+    "11个未验证外部 @v09 Pin"
+  ],
+  "mandatory_native_human_acceptance_items_after_full_review_pass": [
+    "真实 Windows 100% DPI 与 150% DPI 缩放实测（当前仅采集 125% DPI / 120 API）",
+    "真实 1920×1080 逻辑窗口实测（当前宿主机屏幕几何仅 1536×864）",
+    "真实物理鼠标滚轮/点击与物理键盘 Tab/Enter/Esc 操作（程序化 Qt 事件不等价）",
+    "真实 Windows 中文输入法 (IME) 候选窗/组合串输入实测（覆盖全部13+3处ZDTextArea，程序化Unicode事件不等价）",
+    "NATIVE04 51项原生验收账本完整复核与 29 批准范围 / 380 节点正式 EE01 回归（含Pin同步及9处硬编码SHA+5处V0.16合法合同迁移）"
+  ]
+}

@@ -1,0 +1,918 @@
+{
+  "scope": "FINAL-BATCH05-LAYOUT-REDESIGN-FULL-FIX02",
+  "lab_mode": "none",
+  "route": "automation",
+  "capture_driver_sha256": "6ad45c48e46336b1c4c4e2866fa942b8ba7b866fe15bf7babec15255589e5e4b",
+  "product_source_sha256": {
+    "v2/app/qml/pages/PersonalKnowledgePage.qml": "7b0d786dc339af07060fa36c55e7458700febd0481533ea195c89752cc84cc05",
+    "v2/app/qml/pages/PersonalSkillsPage.qml": "764b93f240818218b48105d7e0e9ba54d8aa9c3c5951caf1d9017b33ef7dd859",
+    "v2/app/qml/pages/CoordinationPage.qml": "8efc315063349dc61bf7753479be5279b1cc4677149ca1532c623c7e0ef999ef",
+    "v2/app/qml/pages/AutomationPage.qml": "bc28b990e84a5acf194bfba9b132b5a2485dc992ac905af29e14b7334735f3c8"
+  },
+  "rendering_mode": "visible Windows QPA; temporary isolated LocalStore and LocalAppData",
+  "settings_path": "theme/density set by QTest mouse clicks on SettingsPage controls; no direct preference setters or palette mutation",
+  "captures": [
+    {
+      "environment": {
+        "python": "3.12.4",
+        "pyside": "6.8.3",
+        "qt": "6.8.3",
+        "qpa": "windows",
+        "windows": "Windows-11-10.0.26300-SP0",
+        "font_family_count": 230,
+        "chinese_font_available": {
+          "Microsoft YaHei UI": true,
+          "Microsoft YaHei": true,
+          "SimSun": true
+        },
+        "screen_logical_geometry": [
+          1536,
+          864
+        ],
+        "screen_dpr": 1.25,
+        "local_window_size_before_probe": [
+          1366,
+          768
+        ],
+        "temporary_root": "D:\\codex\\zdff02-cts3647z",
+        "window_dpi": 120
+      },
+      "mode_scenes": [
+        {
+          "theme": "dark",
+          "density": "compact",
+          "settings_evidence": {
+            "settings_page_current_theme": "dark",
+            "settings_page_current_density": "compact",
+            "settings_toggle_clicks": [
+              {
+                "control": "themeDarkButton",
+                "property": "currentTheme",
+                "before": "light",
+                "after": "dark",
+                "checked": true,
+                "visible": true
+              },
+              {
+                "control": "densityCompactButton",
+                "property": "currentDensity",
+                "before": "standard",
+                "after": "compact",
+                "checked": true,
+                "visible": true
+              }
+            ],
+            "window_color_after_settings": "#101e30",
+            "density_control_height": 28.0,
+            "density_control_height_expected": 28,
+            "theme_controls_checked": {
+              "light": false,
+              "dark": true
+            }
+          },
+          "split_900": {
+            "found": false,
+            "route": "automation",
+            "panel_names": [
+              "skillCardListPanel",
+              "skillCardDetailsPanel"
+            ]
+          },
+          "viewport_900": [
+            900,
+            650
+          ],
+          "tab_probe": {
+            "initial": {
+              "selected_section": "rules",
+              "selected_target_is_noncurrent": true,
+              "target_object_name": "automationTab_editor",
+              "checked": false,
+              "highlighted": false,
+              "background_color": "#192a3a",
+              "label_color": null,
+              "sampled_actual_pixel_near_right": "#192a3a",
+              "checked_object_names": [
+                "automationTab_rules"
+              ],
+              "active_focus": true,
+              "focus_border": null,
+              "hovered": true,
+              "hover_background": "#17344a",
+              "hover_pixel_near_right": "#17344a"
+            },
+            "disabled_render_only": {
+              "enabled": false,
+              "opacity": 0.56,
+              "background": "#203548",
+              "mouse_activation_blocked": true
+            },
+            "pressed_state": {
+              "down": true,
+              "checked": false,
+              "background": "#17344a",
+              "selected_section_while_pressed": "rules"
+            },
+            "after_mouse_selection": {
+              "selected_section": "editor",
+              "expected_section": "editor",
+              "checked": true,
+              "highlighted": true,
+              "background": "#97d4ff",
+              "label_color": null,
+              "sampled_actual_pixel_near_right": "#97d4ff",
+              "action_count_signal_count": 1,
+              "checked_object_names": [
+                "automationTab_editor"
+              ],
+              "highlighted_object_names": [
+                "automationTab_editor"
+              ]
+            },
+            "selection_contract_pass": true
+          },
+          "page_900": {
+            "capture_id": "automation-0-900",
+            "file": "automation-0-900-dark-compact-900x650.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "automation",
+            "requested_theme": "dark",
+            "requested_density": "compact",
+            "settings_evidence": {
+              "settings_page_current_theme": "dark",
+              "settings_page_current_density": "compact",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeDarkButton",
+                  "property": "currentTheme",
+                  "before": "light",
+                  "after": "dark",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#101e30",
+              "density_control_height": 28.0,
+              "density_control_height_expected": 28,
+              "theme_controls_checked": {
+                "light": false,
+                "dark": true
+              }
+            },
+            "window_color": "#101e30",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              900,
+              650
+            ],
+            "image_pixels": [
+              1125,
+              813
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#101e30",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 1313,
+              "mean_luminance": 0.03881
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "page_1366": {
+            "capture_id": "automation-0-1366",
+            "file": "automation-0-1366-dark-compact-1366x768.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "automation",
+            "requested_theme": "dark",
+            "requested_density": "compact",
+            "settings_evidence": {
+              "settings_page_current_theme": "dark",
+              "settings_page_current_density": "compact",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeDarkButton",
+                  "property": "currentTheme",
+                  "before": "light",
+                  "after": "dark",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#101e30",
+              "density_control_height": 28.0,
+              "density_control_height_expected": 28,
+              "theme_controls_checked": {
+                "light": false,
+                "dark": true
+              }
+            },
+            "window_color": "#101e30",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              1366,
+              768
+            ],
+            "image_pixels": [
+              1708,
+              960
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#101e30",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 1345,
+              "mean_luminance": 0.02612
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          }
+        },
+        {
+          "theme": "light",
+          "density": "standard",
+          "settings_evidence": {
+            "settings_page_current_theme": "light",
+            "settings_page_current_density": "standard",
+            "settings_toggle_clicks": [
+              {
+                "control": "themeLightButton",
+                "property": "currentTheme",
+                "before": "dark",
+                "after": "light",
+                "checked": true,
+                "visible": true
+              },
+              {
+                "control": "densityStandardButton",
+                "property": "currentDensity",
+                "before": "compact",
+                "after": "standard",
+                "checked": true,
+                "visible": true
+              }
+            ],
+            "window_color_after_settings": "#e9f4fb",
+            "density_control_height": 32.0,
+            "density_control_height_expected": 32,
+            "theme_controls_checked": {
+              "light": true,
+              "dark": false
+            }
+          },
+          "split_900": {
+            "found": false,
+            "route": "automation",
+            "panel_names": [
+              "skillCardListPanel",
+              "skillCardDetailsPanel"
+            ]
+          },
+          "viewport_900": [
+            900,
+            650
+          ],
+          "tab_probe": {
+            "initial": {
+              "selected_section": "rules",
+              "selected_target_is_noncurrent": true,
+              "target_object_name": "automationTab_editor",
+              "checked": false,
+              "highlighted": false,
+              "background_color": "#ffffff",
+              "label_color": null,
+              "sampled_actual_pixel_near_right": "#ffffff",
+              "checked_object_names": [
+                "automationTab_rules"
+              ],
+              "active_focus": true,
+              "focus_border": null,
+              "hovered": true,
+              "hover_background": "#e5f4fb",
+              "hover_pixel_near_right": "#e5f4fb"
+            },
+            "disabled_render_only": {
+              "enabled": false,
+              "opacity": 0.56,
+              "background": "#f7fbfe",
+              "mouse_activation_blocked": true
+            },
+            "pressed_state": {
+              "down": true,
+              "checked": false,
+              "background": "#e5f4fb",
+              "selected_section_while_pressed": "rules"
+            },
+            "after_mouse_selection": {
+              "selected_section": "editor",
+              "expected_section": "editor",
+              "checked": true,
+              "highlighted": true,
+              "background": "#0874b5",
+              "label_color": null,
+              "sampled_actual_pixel_near_right": "#0874b5",
+              "action_count_signal_count": 1,
+              "checked_object_names": [
+                "automationTab_editor"
+              ],
+              "highlighted_object_names": [
+                "automationTab_editor"
+              ]
+            },
+            "selection_contract_pass": true
+          },
+          "page_900": {
+            "capture_id": "automation-1-900",
+            "file": "automation-1-900-light-standard-900x650.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "automation",
+            "requested_theme": "light",
+            "requested_density": "standard",
+            "settings_evidence": {
+              "settings_page_current_theme": "light",
+              "settings_page_current_density": "standard",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeLightButton",
+                  "property": "currentTheme",
+                  "before": "dark",
+                  "after": "light",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityStandardButton",
+                  "property": "currentDensity",
+                  "before": "compact",
+                  "after": "standard",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#e9f4fb",
+              "density_control_height": 32.0,
+              "density_control_height_expected": 32,
+              "theme_controls_checked": {
+                "light": true,
+                "dark": false
+              }
+            },
+            "window_color": "#e9f4fb",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              900,
+              650
+            ],
+            "image_pixels": [
+              1125,
+              813
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#e9f4fb",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 1258,
+              "mean_luminance": 0.89767
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "page_1366": {
+            "capture_id": "automation-1-1366",
+            "file": "automation-1-1366-light-standard-1366x768.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "automation",
+            "requested_theme": "light",
+            "requested_density": "standard",
+            "settings_evidence": {
+              "settings_page_current_theme": "light",
+              "settings_page_current_density": "standard",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeLightButton",
+                  "property": "currentTheme",
+                  "before": "dark",
+                  "after": "light",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityStandardButton",
+                  "property": "currentDensity",
+                  "before": "compact",
+                  "after": "standard",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#e9f4fb",
+              "density_control_height": 32.0,
+              "density_control_height_expected": 32,
+              "theme_controls_checked": {
+                "light": true,
+                "dark": false
+              }
+            },
+            "window_color": "#e9f4fb",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              1366,
+              768
+            ],
+            "image_pixels": [
+              1708,
+              960
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#e9f4fb",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 1311,
+              "mean_luminance": 0.90683
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          }
+        },
+        {
+          "theme": "dark",
+          "density": "standard",
+          "settings_evidence": {
+            "settings_page_current_theme": "dark",
+            "settings_page_current_density": "standard",
+            "settings_toggle_clicks": [
+              {
+                "control": "themeDarkButton",
+                "property": "currentTheme",
+                "before": "light",
+                "after": "dark",
+                "checked": true,
+                "visible": true
+              },
+              {
+                "control": "densityCompactButton",
+                "property": "currentDensity",
+                "before": "standard",
+                "after": "compact",
+                "checked": true,
+                "visible": true
+              },
+              {
+                "control": "densityStandardButton",
+                "property": "currentDensity",
+                "before": "compact",
+                "after": "standard",
+                "checked": true,
+                "visible": true
+              }
+            ],
+            "window_color_after_settings": "#101e30",
+            "density_control_height": 32.0,
+            "density_control_height_expected": 32,
+            "theme_controls_checked": {
+              "light": false,
+              "dark": true
+            }
+          },
+          "split_900": {
+            "found": false,
+            "route": "automation",
+            "panel_names": [
+              "skillCardListPanel",
+              "skillCardDetailsPanel"
+            ]
+          },
+          "viewport_900": [
+            900,
+            650
+          ],
+          "tab_probe": {
+            "initial": {
+              "selected_section": "rules",
+              "selected_target_is_noncurrent": true,
+              "target_object_name": "automationTab_editor",
+              "checked": false,
+              "highlighted": false,
+              "background_color": "#192a3a",
+              "label_color": null,
+              "sampled_actual_pixel_near_right": "#192a3a",
+              "checked_object_names": [
+                "automationTab_rules"
+              ],
+              "active_focus": true,
+              "focus_border": null,
+              "hovered": true,
+              "hover_background": "#17344a",
+              "hover_pixel_near_right": "#17344a"
+            },
+            "disabled_render_only": {
+              "enabled": false,
+              "opacity": 0.56,
+              "background": "#203548",
+              "mouse_activation_blocked": true
+            },
+            "pressed_state": {
+              "down": true,
+              "checked": false,
+              "background": "#17344a",
+              "selected_section_while_pressed": "rules"
+            },
+            "after_mouse_selection": {
+              "selected_section": "editor",
+              "expected_section": "editor",
+              "checked": true,
+              "highlighted": true,
+              "background": "#97d4ff",
+              "label_color": null,
+              "sampled_actual_pixel_near_right": "#97d4ff",
+              "action_count_signal_count": 1,
+              "checked_object_names": [
+                "automationTab_editor"
+              ],
+              "highlighted_object_names": [
+                "automationTab_editor"
+              ]
+            },
+            "selection_contract_pass": true
+          },
+          "page_900": {
+            "capture_id": "automation-2-900",
+            "file": "automation-2-900-dark-standard-900x650.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "automation",
+            "requested_theme": "dark",
+            "requested_density": "standard",
+            "settings_evidence": {
+              "settings_page_current_theme": "dark",
+              "settings_page_current_density": "standard",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeDarkButton",
+                  "property": "currentTheme",
+                  "before": "light",
+                  "after": "dark",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityStandardButton",
+                  "property": "currentDensity",
+                  "before": "compact",
+                  "after": "standard",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#101e30",
+              "density_control_height": 32.0,
+              "density_control_height_expected": 32,
+              "theme_controls_checked": {
+                "light": false,
+                "dark": true
+              }
+            },
+            "window_color": "#101e30",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              900,
+              650
+            ],
+            "image_pixels": [
+              1125,
+              813
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#101e30",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 1313,
+              "mean_luminance": 0.03767
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "page_1366": {
+            "capture_id": "automation-2-1366",
+            "file": "automation-2-1366-dark-standard-1366x768.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "automation",
+            "requested_theme": "dark",
+            "requested_density": "standard",
+            "settings_evidence": {
+              "settings_page_current_theme": "dark",
+              "settings_page_current_density": "standard",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeDarkButton",
+                  "property": "currentTheme",
+                  "before": "light",
+                  "after": "dark",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityStandardButton",
+                  "property": "currentDensity",
+                  "before": "compact",
+                  "after": "standard",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#101e30",
+              "density_control_height": 32.0,
+              "density_control_height_expected": 32,
+              "theme_controls_checked": {
+                "light": false,
+                "dark": true
+              }
+            },
+            "window_color": "#101e30",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              1366,
+              768
+            ],
+            "image_pixels": [
+              1708,
+              960
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#101e30",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 1348,
+              "mean_luminance": 0.02762
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          }
+        },
+        {
+          "theme": "light",
+          "density": "compact",
+          "settings_evidence": {
+            "settings_page_current_theme": "light",
+            "settings_page_current_density": "compact",
+            "settings_toggle_clicks": [
+              {
+                "control": "themeLightButton",
+                "property": "currentTheme",
+                "before": "dark",
+                "after": "light",
+                "checked": true,
+                "visible": true
+              },
+              {
+                "control": "densityCompactButton",
+                "property": "currentDensity",
+                "before": "standard",
+                "after": "compact",
+                "checked": true,
+                "visible": true
+              }
+            ],
+            "window_color_after_settings": "#e9f4fb",
+            "density_control_height": 28.0,
+            "density_control_height_expected": 28,
+            "theme_controls_checked": {
+              "light": true,
+              "dark": false
+            }
+          },
+          "split_900": {
+            "found": false,
+            "route": "automation",
+            "panel_names": [
+              "skillCardListPanel",
+              "skillCardDetailsPanel"
+            ]
+          },
+          "viewport_900": [
+            900,
+            650
+          ],
+          "tab_probe": {
+            "initial": {
+              "selected_section": "rules",
+              "selected_target_is_noncurrent": true,
+              "target_object_name": "automationTab_editor",
+              "checked": false,
+              "highlighted": false,
+              "background_color": "#ffffff",
+              "label_color": null,
+              "sampled_actual_pixel_near_right": "#ffffff",
+              "checked_object_names": [
+                "automationTab_rules"
+              ],
+              "active_focus": true,
+              "focus_border": null,
+              "hovered": true,
+              "hover_background": "#e5f4fb",
+              "hover_pixel_near_right": "#e5f4fb"
+            },
+            "disabled_render_only": {
+              "enabled": false,
+              "opacity": 0.56,
+              "background": "#f7fbfe",
+              "mouse_activation_blocked": true
+            },
+            "pressed_state": {
+              "down": true,
+              "checked": false,
+              "background": "#e5f4fb",
+              "selected_section_while_pressed": "rules"
+            },
+            "after_mouse_selection": {
+              "selected_section": "editor",
+              "expected_section": "editor",
+              "checked": true,
+              "highlighted": true,
+              "background": "#0874b5",
+              "label_color": null,
+              "sampled_actual_pixel_near_right": "#0874b5",
+              "action_count_signal_count": 1,
+              "checked_object_names": [
+                "automationTab_editor"
+              ],
+              "highlighted_object_names": [
+                "automationTab_editor"
+              ]
+            },
+            "selection_contract_pass": true
+          },
+          "page_900": {
+            "capture_id": "automation-3-900",
+            "file": "automation-3-900-light-compact-900x650.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "automation",
+            "requested_theme": "light",
+            "requested_density": "compact",
+            "settings_evidence": {
+              "settings_page_current_theme": "light",
+              "settings_page_current_density": "compact",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeLightButton",
+                  "property": "currentTheme",
+                  "before": "dark",
+                  "after": "light",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#e9f4fb",
+              "density_control_height": 28.0,
+              "density_control_height_expected": 28,
+              "theme_controls_checked": {
+                "light": true,
+                "dark": false
+              }
+            },
+            "window_color": "#e9f4fb",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              900,
+              650
+            ],
+            "image_pixels": [
+              1125,
+              813
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#e9f4fb",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 1258,
+              "mean_luminance": 0.8947
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          },
+          "page_1366": {
+            "capture_id": "automation-3-1366",
+            "file": "automation-3-1366-light-compact-1366x768.png",
+            "validity": "VALID",
+            "invalid_reasons": [],
+            "route": "automation",
+            "requested_theme": "light",
+            "requested_density": "compact",
+            "settings_evidence": {
+              "settings_page_current_theme": "light",
+              "settings_page_current_density": "compact",
+              "settings_toggle_clicks": [
+                {
+                  "control": "themeLightButton",
+                  "property": "currentTheme",
+                  "before": "dark",
+                  "after": "light",
+                  "checked": true,
+                  "visible": true
+                },
+                {
+                  "control": "densityCompactButton",
+                  "property": "currentDensity",
+                  "before": "standard",
+                  "after": "compact",
+                  "checked": true,
+                  "visible": true
+                }
+              ],
+              "window_color_after_settings": "#e9f4fb",
+              "density_control_height": 28.0,
+              "density_control_height_expected": 28,
+              "theme_controls_checked": {
+                "light": true,
+                "dark": false
+              }
+            },
+            "window_color": "#e9f4fb",
+            "root_window_font_family": "Microsoft YaHei UI",
+            "chinese_font_available": true,
+            "font_family_count": 230,
+            "window_active": true,
+            "size_logical": [
+              1366,
+              768
+            ],
+            "image_pixels": [
+              1708,
+              960
+            ],
+            "image_device_pixel_ratio": 1.0,
+            "screenshot_pixel_reference_color": "#e9f4fb",
+            "pixel_theme_check": {
+              "sampled_pixel_count": 2400,
+              "root_color_matches": 1308,
+              "mean_luminance": 0.90983
+            },
+            "capture_method": "visible Windows QPA QQuickWindow.grabWindow; isolated synthetic session; not physical DPI certification"
+          }
+        }
+      ]
+    }
+  ],
+  "qml_warnings": [],
+  "errors": []
+}

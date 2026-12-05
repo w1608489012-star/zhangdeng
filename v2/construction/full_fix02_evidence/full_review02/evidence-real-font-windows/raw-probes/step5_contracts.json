@@ -1,0 +1,342 @@
+{
+  "environment": {
+    "qpa": "windows",
+    "font_family_count": 230,
+    "has_yahei_ui": true
+  },
+  "readonly_preview_native_textarea": {
+    "objectName": "knowledgeSavePreviewBody",
+    "class": "TextArea_QMLTYPE_27",
+    "readOnly": true,
+    "selectByMouse": true,
+    "rect": {
+      "found": true,
+      "visible": true,
+      "enabled": true,
+      "x": 164.0,
+      "y": 245.0,
+      "w": 572.0,
+      "h": 412.0,
+      "right": 736.0,
+      "bottom": 657.0,
+      "implicitHeight": 412.0,
+      "contentHeight": 400.0
+    },
+    "text_len": 1115,
+    "in_scrollview": true
+  },
+  "test_gui_closure03_check": [
+    {
+      "size": [
+        900,
+        650
+      ],
+      "formal_test_assertions_pass": true,
+      "assertions": {
+        "list_x_ge_0": true,
+        "editor_right_of_list": true,
+        "editor_fits_page_w": true
+      },
+      "local_coords": {
+        "list_x": 0.0,
+        "list_w": 279.0,
+        "editor_x": 295.0,
+        "editor_w": 561.0,
+        "page_w": 900.0
+      },
+      "scroll_ch": 470.0,
+      "scroll_ah": 378.0,
+      "max_scroll": 92.0,
+      "scroll_rect": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 22.0,
+        "y": 250.0,
+        "w": 856.0,
+        "h": 378.0,
+        "right": 878.0,
+        "bottom": 628.0,
+        "implicitHeight": 470.0,
+        "contentHeight": 470.0
+      },
+      "editor_rect": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 317.0,
+        "y": 158.0,
+        "w": 561.0,
+        "h": 470.0,
+        "right": 878.0,
+        "bottom": 628.0,
+        "implicitHeight": 567.0,
+        "contentHeight": null
+      },
+      "save_btn_rect_at_max_scroll": {
+        "found": true,
+        "visible": true,
+        "enabled": false,
+        "x": 337.0,
+        "y": 665.0,
+        "w": 106.0,
+        "h": 40.0,
+        "right": 443.0,
+        "bottom": 705.0,
+        "implicitHeight": 40.0,
+        "contentHeight": null
+      },
+      "save_btn_clipped_beyond_viewport_px": 77.0,
+      "warnings": [
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:600: TypeError: Cannot read property 'indexResults' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:574: TypeError: Cannot read property 'indexResults' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:575: TypeError: Cannot read property 'indexStatus' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:565: TypeError: Cannot read property 'indexStatus' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:561: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:550: TypeError: Cannot read property 'indexQuery' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:551: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:538: TypeError: Cannot read property 'indexCleanupRetryAvailable' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:528: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:520: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:514: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:507: TypeError: Cannot read property 'indexBusy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:508: TypeError: Cannot read property 'indexBusy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:500: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:488: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:470: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:471: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:464: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:451: TypeError: Cannot read property 'indexDirectories' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:444: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:435: TypeError: Cannot read property 'indexStatus' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:438: TypeError: Cannot read property 'status' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:428: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:421: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:395: TypeError: Cannot read property 'state' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:387: TypeError: Cannot read property 'selectedToken' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:381: TypeError: Cannot read property 'dirty' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:355: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:356: TypeError: Cannot read property 'draftBody' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:357: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:339: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:340: TypeError: Cannot read property 'draftSource' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:328: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:329: TypeError: Cannot read property 'draftTagsText' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:317: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:318: TypeError: Cannot read property 'draftTitle' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:257: TypeError: Cannot read property 'rows' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:232: TypeError: Cannot read property 'rows' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:233: TypeError: Cannot read property 'state' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:225: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:218: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:207: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:199: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:145: TypeError: Cannot read property 'state' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:150: TypeError: Cannot read property 'status' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:136: TypeError: Cannot read property 'persistentMode' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:126: TypeError: Cannot read property 'busy' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:119: TypeError: Cannot read property 'count' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:921: TypeError: Cannot read property 'confirmation' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:907: TypeError: Cannot read property 'confirmation' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:899: TypeError: Cannot read property 'confirmation' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:891: TypeError: Cannot read property 'confirmation' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:885: TypeError: Cannot read property 'confirmation' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:877: TypeError: Cannot read property 'confirmation' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:867: TypeError: Cannot read property 'confirmation' of null",
+        "file:///D:/codex/zhangdeng-final-batch05-layout-redesign-implement01/v2/app/qml/pages/PersonalKnowledgePage.qml:750: TypeError: Cannot read property 'persistentMode' of null"
+      ]
+    },
+    {
+      "size": [
+        1366,
+        768
+      ],
+      "formal_test_assertions_pass": true,
+      "assertions": {
+        "list_x_ge_0": true,
+        "editor_right_of_list": true,
+        "editor_fits_page_w": true
+      },
+      "local_coords": {
+        "list_x": 0.0,
+        "list_w": 360.0,
+        "editor_x": 376.0,
+        "editor_w": 946.0,
+        "page_w": 1366.0
+      },
+      "scroll_ch": 588.0,
+      "scroll_ah": 512.0,
+      "max_scroll": 76.0,
+      "scroll_rect": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 22.0,
+        "y": 234.0,
+        "w": 1322.0,
+        "h": 512.0,
+        "right": 1344.0,
+        "bottom": 746.0,
+        "implicitHeight": 588.0,
+        "contentHeight": 588.0
+      },
+      "editor_rect": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 398.0,
+        "y": 158.0,
+        "w": 946.0,
+        "h": 588.0,
+        "right": 1344.0,
+        "bottom": 746.0,
+        "implicitHeight": 567.0,
+        "contentHeight": null
+      },
+      "save_btn_rect_at_max_scroll": {
+        "found": true,
+        "visible": true,
+        "enabled": false,
+        "x": 418.0,
+        "y": 686.0,
+        "w": 106.0,
+        "h": 40.0,
+        "right": 524.0,
+        "bottom": 726.0,
+        "implicitHeight": 40.0,
+        "contentHeight": null
+      },
+      "save_btn_clipped_beyond_viewport_px": -20.0,
+      "warnings": []
+    }
+  ],
+  "test_skill_visible_fix01_check": [
+    {
+      "error": "Traceback (most recent call last):\n  File \"C:\\Users\\16084\\.gemini\\antigravity\\brain\\d984acb1-cb68-4b92-b091-0c673402e190\\scratch\\full_review02_step5_contracts.py\", line 247, in <module>\n    from super_brain.local_store import LocalStore\nModuleNotFoundError: No module named 'super_brain.local_store'\n"
+    }
+  ],
+  "zdtextarea_9dim_contract": {
+    "focus_ok": true,
+    "programmatic_unicode_note": "Programmatic QKeyEvent Unicode input ONLY; NOT equivalent to real Windows IME composition/candidate window",
+    "text_after_unicode": "掌灯桌面测试文本",
+    "bound_draft_two_way_sync": true,
+    "mid_insert_text": "掌灯V2桌面测试文本",
+    "cursor_after_mid_insert": 4,
+    "selected_text": "V2",
+    "text_after_sel_delete": "掌灯桌面测试文本",
+    "tab_behavior_matches_native": true,
+    "zd_tab_inserted": true,
+    "zd_focus_after_tab": true,
+    "native_tab_inserted": true,
+    "native_focus_after_tab": true,
+    "standalone_prefH60_10lines": {
+      "zd_rect": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 16.0,
+        "y": 74.0,
+        "w": 728.0,
+        "h": 60.0,
+        "right": 744.0,
+        "bottom": 134.0,
+        "implicitHeight": 204.0,
+        "contentHeight": 180.0
+      },
+      "zd_clip": true,
+      "native_rect": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 16.0,
+        "y": 567.0,
+        "w": 728.0,
+        "h": 60.0,
+        "right": 744.0,
+        "bottom": 627.0,
+        "implicitHeight": 172.0,
+        "contentHeight": 160.0
+      },
+      "native_clip": false,
+      "zd_content_overflows_box": true,
+      "native_content_overflows_box": true
+    },
+    "in_scrollview_10lines": {
+      "zd_rect": {
+        "found": true,
+        "visible": true,
+        "enabled": true,
+        "x": 16.0,
+        "y": 420.0,
+        "w": 728.0,
+        "h": 204.0,
+        "right": 744.0,
+        "bottom": 624.0,
+        "implicitHeight": 204.0,
+        "contentHeight": 180.0
+      },
+      "scrollview_contentHeight": 204.0,
+      "scrollview_availableHeight": 120.0,
+      "scrollable": true
+    },
+    "char_limit_4000_truncated_len": 4000,
+    "readonly_rejects_typing": true,
+    "enabled_toggle_ok": true,
+    "visible_toggle_ok": true,
+    "objectName_preserved": true,
+    "warnings": []
+  },
+  "sectioncard_contract": {
+    "empty_flat_implicitHeight": 16.0,
+    "titled_implicitHeight": 89.0,
+    "dynamic_empty_h": 56.0,
+    "dynamic_filled_h": 89.0,
+    "dynamic_cleared_h": 56.0,
+    "dynamic_restores_exact_height": true,
+    "warnings": []
+  },
+  "favorites_edge_cases": {
+    "missing_bridge": {
+      "row0_found": true,
+      "title": "工作空间",
+      "subtitle": "本次会话入口",
+      "no_undefined_or_dangling_dot": true,
+      "warnings": []
+    },
+    "bridge_edge_rows": {
+      "rows": [
+        {
+          "index": 0,
+          "title": "正常条目",
+          "subtitle": "本次会话入口",
+          "clean": true
+        },
+        {
+          "index": 1,
+          "title": "仅来源无状态",
+          "subtitle": "本次会话入口",
+          "clean": true
+        },
+        {
+          "index": 2,
+          "title": "仅状态无来源",
+          "subtitle": "本次会话入口",
+          "clean": true
+        },
+        {
+          "index": 3,
+          "title": "双空字段",
+          "subtitle": "本次会话入口",
+          "clean": true
+        },
+        {
+          "index": 4,
+          "title": "不可用条目",
+          "subtitle": "本次会话入口",
+          "clean": true
+        }
+      ],
+      "warnings": []
+    }
+  }
+}
