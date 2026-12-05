@@ -10,6 +10,7 @@ from PySide6.QtCore import Property, QObject, Signal, Slot
 from domain.workspace_core import (
     WorkspaceCoreError,
     WorkspaceCoreSaveError,
+    WorkspaceCoreValidationError,
     WorkspaceEditor,
     WorkspaceRepository,
     WorkspaceSnapshot,
@@ -591,6 +592,79 @@ class WorkspaceCoreBridge(QObject):
         editor.clear_selection("当前没有工作空间；可创建一个新的空白工作空间。")
         return True
 
+    def _persistent_workspace_delete_guard(self, connection, workspace_id: str) -> str | None:
+        """Keep the V2 bootstrap anchor inside the V1 delete transaction."""
+        if not self._persistent_mode:
+            return None
+        resource = getattr(self, "_isolated_resource", None)
+        lease = getattr(resource, "persistent_lease", None) if resource is not None else None
+        if lease is None:
+            raise WorkspaceCoreSaveError(
+                "持久化身份保护未连接；没有删除工作空间。", "persistence_unavailable",
+            )
+        markers = connection.execute(
+            f"SELECT schema_version, workspace_id FROM {lease.meta_table} LIMIT 2"
+        ).fetchall()
+        if (len(markers) != 1 or int(markers[0]["schema_version"]) != lease.meta_schema_version
+                or not str(markers[0]["workspace_id"])):
+            raise WorkspaceCoreSaveError(
+                "档案工作空间身份无法核验；没有删除配置。", "persistence_identity_invalid",
+            )
+        workspaces = connection.execute(
+            "SELECT workspace_id FROM workspaces ORDER BY created_at_utc, workspace_id"
+        ).fetchall()
+        if len(workspaces) <= 1:
+            raise WorkspaceCoreValidationError(
+                "至少保留一个工作空间；最后一个工作空间没有删除。", "last_workspace_protected",
+            )
+        anchor_id = str(markers[0]["workspace_id"])
+        if anchor_id != str(workspace_id):
+            return None
+        fallback = connection.execute(
+            "SELECT workspace_id FROM workspaces WHERE workspace_id <> ? "
+            "ORDER BY created_at_utc, workspace_id LIMIT 1",
+            (str(workspace_id),),
+        ).fetchone()
+        if fallback is None:
+            raise WorkspaceCoreValidationError(
+                "找不到可承接档案身份的工作空间；没有删除。", "workspace_anchor_successor_missing",
+            )
+        successor_id = str(fallback["workspace_id"])
+        updated = connection.execute(
+            f"UPDATE {lease.meta_table} SET workspace_id=? "
+            "WHERE schema_version=? AND workspace_id=?",
+            (successor_id, lease.meta_schema_version, anchor_id),
+        )
+        if updated.rowcount != 1:
+            raise WorkspaceCoreSaveError(
+                "档案身份在删除期间发生变化；没有删除工作空间。", "persistence_identity_changed",
+            )
+        return successor_id
+
+    def _persistent_anchor_id(self) -> str | None:
+        resource = getattr(self, "_isolated_resource", None)
+        lease = getattr(resource, "persistent_lease", None) if resource is not None else None
+        store = getattr(resource, "store", None) if resource is not None else None
+        if lease is None or store is None or getattr(resource, "closed", True):
+            return None
+        try:
+            rows = store.connection.execute(
+                f"SELECT schema_version, workspace_id FROM {lease.meta_table} LIMIT 2"
+            ).fetchall()
+            if (len(rows) != 1 or int(rows[0]["schema_version"]) != lease.meta_schema_version):
+                return None
+            workspace_id = str(rows[0]["workspace_id"] or "")
+            return workspace_id if store.workspace(workspace_id) is not None else None
+        except Exception:
+            return None
+
+    def _sync_user_application_workspace_id(self, workspace_id: str | None) -> None:
+        if not workspace_id:
+            return
+        fixture = self._user_application_fixture
+        if fixture is not None and fixture.get("user_selected"):
+            fixture["workspace_id"] = str(workspace_id)
+
     def _remember_management_intent(self, intent: dict[str, object]) -> None:
         self._management_intent = intent
 
@@ -704,13 +778,25 @@ class WorkspaceCoreBridge(QObject):
         expected = self.editor.saved
         self._remember_management_intent({"kind": "delete", "expected": expected})
         try:
-            self.editor.repository.delete_workspace(expected)
+            anchor_successor: str | None = None
+
+            def keep_profile_identity(connection) -> None:
+                nonlocal anchor_successor
+                anchor_successor = self._persistent_workspace_delete_guard(
+                    connection, expected.workspace_id,
+                )
+
+            self.editor.repository.delete_workspace(
+                expected,
+                before_delete=keep_profile_identity if self._persistent_mode else None,
+            )
+            self._sync_user_application_workspace_id(anchor_successor)
             associations_clean = True
             if self._workspace_associations is not None:
                 associations_clean = bool(
                     self._workspace_associations.deleteWorkspace(expected.workspace_id)
                 )
-            if not self._refresh_and_select(None):
+            if not self._refresh_and_select(anchor_successor):
                 raise WorkspaceCoreSaveError(
                     "删除已提交，但列表回读失败；请只读核验。", "management_uncertain",
                 )
@@ -798,9 +884,11 @@ class WorkspaceCoreBridge(QObject):
                     return True
                 if current is None and repository._audit_confirms(
                         "workspace_deleted", expected.workspace_id, version=expected.version):
+                    anchor_id = self._persistent_anchor_id()
+                    self._sync_user_application_workspace_id(anchor_id)
                     self._management_unresolved = False
                     self._management_intent = None
-                    self._refresh_and_select(None)
+                    self._refresh_and_select(anchor_id)
                     self.editor.status = "只读核验确认删除审计；配置已删除，其他目标和历史未操作。"
                     self.changed.emit()
                     return True
@@ -1117,6 +1205,7 @@ def create_persistent_app_workspace_bridge(
     from domain.persistent_app_workspace import (
         DATABASE_NAME, PersistentDataLease,
         PersistentWorkspaceError, WORKSPACE_DESCRIPTION, WORKSPACE_NAME,
+        has_confirmed_workspace_deletion,
         resolve_persistent_data_root,
     )
     from super_brain.automation import WorkspaceService
@@ -1130,6 +1219,7 @@ def create_persistent_app_workspace_bridge(
     path = root / DATABASE_NAME
     new_database = not path.exists()
     store = None
+    recovery_status = ""
     try:
         store = LocalStore(path)
         tasks = TaskService(store, sample_interval_seconds=10)
@@ -1157,7 +1247,85 @@ def create_persistent_app_workspace_bridge(
             workspace_id = str(rows[0]["workspace_id"])
             workspace = store.workspace(workspace_id)
             if workspace is None:
-                raise PersistentWorkspaceError("已保存工作空间身份不存在；原数据保持不变并拒绝写入。")
+                if not has_confirmed_workspace_deletion(store.connection, workspace_id):
+                    raise PersistentWorkspaceError(
+                        "已保存工作空间身份不存在且没有匹配的删除审计；原数据保持不变并拒绝写入。"
+                    )
+                # Repair only the exact historical failure mode: a valid profile
+                # marker whose target has a durable V1 workspace_deleted audit.
+                connection = store.connection
+                if connection.in_transaction:
+                    raise PersistentWorkspaceError(
+                        "恢复档案身份前发现未结束事务；原数据保持不变并拒绝写入。"
+                    )
+                connection.execute("BEGIN IMMEDIATE")
+                try:
+                    latest = connection.execute(
+                        f"SELECT schema_version, workspace_id FROM {meta_table} LIMIT 2"
+                    ).fetchall()
+                    if (len(latest) != 1
+                            or int(latest[0]["schema_version"]) != meta_schema_version
+                            or str(latest[0]["workspace_id"]) != workspace_id
+                            or not has_confirmed_workspace_deletion(connection, workspace_id)):
+                        raise PersistentWorkspaceError(
+                            "恢复档案身份的审计或标记发生变化；原数据保持不变。"
+                        )
+                    fallback = connection.execute(
+                        "SELECT workspace_id FROM workspaces "
+                        "ORDER BY created_at_utc, workspace_id LIMIT 1"
+                    ).fetchone()
+                    connection.commit()
+                except Exception:
+                    if connection.in_transaction:
+                        connection.rollback()
+                    raise
+                if fallback is None:
+                    # A legacy profile may have had its last workspace deleted
+                    # before the guard existed. Preserve every existing table
+                    # and history row; create only an empty recovery workspace.
+                    workspace_id = service.create_workspace(
+                        WORKSPACE_NAME, "自动恢复的空白工作空间；尚未配置启动目标。", [],
+                    )
+                    recovery_status = (
+                        "已核实历史删除记录并创建空白工作空间以恢复档案访问；"
+                        "原数据库及其他历史数据均予以保留。"
+                    )
+                else:
+                    workspace_id = str(fallback["workspace_id"])
+                    recovery_status = (
+                        "已依据历史删除审计恢复到现存工作空间；"
+                        "原数据库及其他工作空间均予以保留。"
+                    )
+                connection.execute("BEGIN IMMEDIATE")
+                try:
+                    current_marker = connection.execute(
+                        f"SELECT schema_version, workspace_id FROM {meta_table} LIMIT 2"
+                    ).fetchall()
+                    if (len(current_marker) != 1
+                            or int(current_marker[0]["schema_version"]) != meta_schema_version
+                            or str(current_marker[0]["workspace_id"]) != str(rows[0]["workspace_id"])
+                            or connection.execute(
+                                "SELECT 1 FROM workspaces WHERE workspace_id=? LIMIT 1",
+                                (workspace_id,),
+                            ).fetchone() is None):
+                        raise PersistentWorkspaceError(
+                            "恢复后的工作空间身份无法原子核验；原数据保持并拒绝继续。"
+                        )
+                    changed = connection.execute(
+                        f"UPDATE {meta_table} SET workspace_id=? "
+                        "WHERE schema_version=? AND workspace_id=?",
+                        (workspace_id, meta_schema_version, str(rows[0]["workspace_id"])),
+                    )
+                    if changed.rowcount != 1:
+                        raise PersistentWorkspaceError(
+                            "恢复档案身份更新未能唯一提交；原数据保持并拒绝继续。"
+                        )
+                    connection.commit()
+                except Exception:
+                    if connection.in_transaction:
+                        connection.rollback()
+                    raise
+                workspace = store.workspace(workspace_id)
         workspace = store.workspace(workspace_id)
         if workspace is None:
             raise PersistentWorkspaceError("持久化工作空间回读失败；数据库保持打开保护。")
@@ -1178,7 +1346,7 @@ def create_persistent_app_workspace_bridge(
                 if profile == "product" else
                 "已打开 V2 专属本地数据库；工作空间与历史会保留。"
                 "应用身份与授权会在本次会话重新核验，不恢复旧确认或执行状态。"
-            ),
+            ) + (" " + recovery_status if recovery_status else ""),
         )
         bridge._isolated_resource = _IsolatedResource(
             store, tasks, None, path, persistent_lease=lease,

@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 import json
 import sqlite3
 import threading
-from typing import Any
+from typing import Any, Callable
 
 
 class WorkspaceCoreError(Exception):
@@ -313,7 +313,9 @@ class WorkspaceRepository:
             "启停结果与版本、审计事实不一致；状态未决，禁止重试。", "management_uncertain",
         ) from call_error
 
-    def delete_workspace(self, expected: WorkspaceSnapshot) -> None:
+    def delete_workspace(
+        self, expected: WorkspaceSnapshot, *, before_delete: Callable[[sqlite3.Connection], object] | None = None,
+    ) -> object | None:
         self._assert_owner_thread()
         current = self.get_workspace(expected.workspace_id)
         if current != expected:
@@ -322,8 +324,11 @@ class WorkspaceRepository:
         if connection.in_transaction:
             raise WorkspaceCoreSaveError("SQLite 尚有未结束事务；没有删除工作空间。", "transaction_already_open")
         call_error: Exception | None = None
+        hook_result: object | None = None
         try:
             connection.execute("BEGIN IMMEDIATE")
+            if before_delete is not None:
+                hook_result = before_delete(connection)
             self.workspace_service.delete_workspace(expected.workspace_id)
             if connection.in_transaction:
                 raise RuntimeError("V1 service did not commit workspace deletion")
@@ -340,11 +345,13 @@ class WorkspaceRepository:
         if result is None:
             # V1 deletion writes its own durable workspace_deleted audit record.
             if self._audit_confirms("workspace_deleted", expected.workspace_id, version=expected.version):
-                return
+                return hook_result
             raise WorkspaceCoreSaveError("工作空间已不存在，但删除审计无法核验；状态未决。", "management_uncertain") from call_error
         if result == expected and call_error is not None:
+            if isinstance(call_error, WorkspaceCoreError):
+                raise call_error
             raise WorkspaceCoreSaveError(
-                "V1 拒绝删除；只读回读确认原工作空间仍存在。运行历史可能要求保留。", "service_rejected",
+                "删除未提交；只读回读确认原工作空间仍存在。运行历史可能要求保留。", "service_rejected",
             ) from call_error
         raise WorkspaceCoreSaveError("删除后状态与预期不一致；状态未决，禁止重试。", "management_uncertain") from call_error
 

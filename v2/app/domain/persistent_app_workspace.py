@@ -6,6 +6,7 @@ small V2 bootstrap marker; it never migrates an existing database.
 """
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 import sqlite3
@@ -16,6 +17,31 @@ import uuid
 
 class PersistentWorkspaceError(RuntimeError):
     """Persistent mode is unsafe or cannot be read without modifying old data."""
+
+
+def has_confirmed_workspace_deletion(connection: sqlite3.Connection, workspace_id: str) -> bool:
+    """Require a durable V1 audit fact before repairing an orphaned profile anchor."""
+    identity = str(workspace_id or "")
+    if not identity:
+        return False
+    try:
+        rows = connection.execute(
+            """SELECT details_json FROM permission_audit
+               WHERE task_id IS NULL AND skill_id = 'workspace.launch'
+                 AND permission = 'workspace.configuration'
+                 AND action = 'workspace_deleted' AND decision = 'deleted'
+               ORDER BY id DESC LIMIT 5000"""
+        ).fetchall()
+    except sqlite3.Error:
+        return False
+    for row in rows:
+        try:
+            details = json.loads(str(row[0] or "{}"))
+        except (TypeError, ValueError):
+            continue
+        if isinstance(details, dict) and str(details.get("workspace_id") or "") == identity:
+            return True
+    return False
 
 
 PRODUCT_DIRECTORY = "ZhangdengV2-Lab"
@@ -289,7 +315,8 @@ class PersistentDataLease:
                     "SELECT workspace_id FROM workspaces WHERE workspace_id=? LIMIT 2",
                     (str(markers[0][1]),),
                 ).fetchall()
-                if len(workspace) != 1:
+                if len(workspace) != 1 and not has_confirmed_workspace_deletion(
+                        connection, str(markers[0][1])):
                     raise PersistentWorkspaceError("已保存工作空间身份无法核验；原数据保持不变。")
             finally:
                 connection.close()
