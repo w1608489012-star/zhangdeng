@@ -69,7 +69,7 @@ DEF-01 已单独提交的三文件差异见产品提交 `462a91a`。完整差异
 
 ## 7. 直接 Pin 影响与回归责任
 
-按当前 `test_scopes.json` 精确 `source_sha256` 引用，九个变更文件直接涉及下列 **12 个 approved 范围、146 个节点**：
+按当前 `test_scopes.json` 精确 `source_sha256` 引用，DEF-02 至 DEF-07 的九个变更文件直接涉及下列 **12 个 approved 范围、146 个节点**：
 
 | 范围 | 节点 |
 |---|---:|
@@ -87,7 +87,7 @@ DEF-01 已单独提交的三文件差异见产品提交 `462a91a`。完整差异
 | `final_batch01` | 11 |
 | **合计** | **146** |
 
-这是源码 Pin 的直接消费者统计，不表示最终风险仅限于这些范围；QML/Bridge 的间接关联范围仍须由独立复审确认。总清单仍为 29 个 approved 范围、380 节点；5 个 static_only 保持锁定。未做任何 Pin 同步或正式回归。
+将 DEF-01 的三个持久化文件一并纳入本轮累计变更后，直接 Pin 消费者并集为 **22 个 approved 范围、280 个节点**。新增的10个范围为 `function_closure01`、`function_closure02`、`function_closure04`、`function_closure05`、`product_realuse02_fix01`、`product_realuse06`、`product_realuse08`、`skill_core01`、`skill_core02`、`skill_visible_fix01`。这些是精确源文件 Pin 消费范围，不表示最终影响仅限于此；QML/Bridge 的间接关联范围仍须由独立复审确认。总清单仍为 29 个 approved 范围、380 节点；5 个 static_only 保持锁定。未做任何 Pin 同步或正式回归。
 
 ## 8. DEF-08 只读重命名预览安全建议（未实施）
 
