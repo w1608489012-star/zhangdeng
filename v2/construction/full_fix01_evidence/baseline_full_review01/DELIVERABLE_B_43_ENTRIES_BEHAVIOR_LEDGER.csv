@@ -1,0 +1,44 @@
+stable_ui_id,stable_id,frozen_feature_name,formal_surface,migration_stage,live_route,route_nav_ok,verified_object_name,object_found_live,operability_verdict,defect_ids,notes
+1,home,本机工作台,HomePage.qml,MIDGATE_INHERITED,home,True,homePage,True,OPERABLE_MIDGATE_INHERITED,—,实时路由与objectName命中；继承中间门禁与NATIVE02-04验收
+2,navigation,导航与功能目录,AllFeaturesPage.qml + Sidebar.qml,MIDGATE_INHERITED,all,True,allFeaturesPage,True,OPERABLE_MIDGATE_INHERITED,—,实时路由与objectName命中；继承中间门禁与NATIVE02-04验收
+3,quick-commands,快捷命令,App.qml / commandPalette,MIDGATE_INHERITED,commands,True,commandPalette,True,OPERABLE_MIDGATE_INHERITED,—,实时路由与objectName命中；继承中间门禁与NATIVE02-04验收
+4,quick-control,快捷控制,QuickControlPage.qml,IMPLEMENT02_SOURCE_MIGRATED,quick-control,True,quickControlPage,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+5,workspace-clipboard,工作空间与剪贴板,WorkspaceCorePage.qml,MIDGATE_INHERITED,workspace,True,workspaceCorePage,True,OPERABLE_MIDGATE_INHERITED,—,实时路由与objectName命中；继承中间门禁与NATIVE02-04验收
+6,workspace-clipboard-text,剪贴板文本,ClipboardPage.qml,IMPLEMENT02_SOURCE_MIGRATED,clipboard,True,clipboardTextPage,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+7,workspace-favorite-add,添加常用入口,FavoritesPage.qml / addFavoriteDialog + HomePage.qml,IMPLEMENT02_SOURCE_MIGRATED,favorites,True,addFavoriteDialog,True,OPERABLE_WITH_PARENT_P1,MAJ-FR05,addFavoriteDialog可正常打开与关闭，父页入口按钮受贴边错位影响
+8,workspace-favorites,常用入口,FavoritesPage.qml + HomePage.qml,IMPLEMENT02_SOURCE_MIGRATED,favorites,True,favoritesPage,True,DEGRADED_BY_P1_LAYOUT,MAJ-FR05,控件存在可操作，但页面左贴边错位且非bridge模式卡片副标题渲染undefined·undefined
+9,workspace-launch-preview,工作空间启动前计划,WorkspaceCorePage.qml / launch preview,MIDGATE_INHERITED,workspace,True,workspaceCorePage,True,OPERABLE_MIDGATE_INHERITED,—,实时路由与objectName命中；继承中间门禁与NATIVE02-04验收
+10,file-rename-preview,重命名预览,FilesPage.qml / rename preview,IMPLEMENT02_SOURCE_MIGRATED,files,True,fileRenameGenerateButton,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+11,file-task-details,文件任务详情,FilesPage.qml / task history detail,IMPLEMENT02_SOURCE_MIGRATED,files,True,fileTaskHistoryRefreshButton,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+12,files,文件工具,FilesPage.qml,IMPLEMENT02_SOURCE_MIGRATED,files,True,fileSearchActionBar,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+13,device-profile,设备档案,DevicePage.qml + DeviceLivePanel.qml,IMPLEMENT02_SOURCE_MIGRATED,device,True,deviceLivePanel,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+14,device-trends,设备历史趋势,DeviceTrendsPanel.qml,IMPLEMENT02_SOURCE_MIGRATED,device,True,deviceTrendsPanel,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+15,diagnostics,本地自检与报告,DeviceSelfCheckPanel.qml,IMPLEMENT02_SOURCE_MIGRATED,device,True,deviceSelfCheckPanel,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+16,health-question-confirmation,健康问题确认,DeviceHealthPanel.qml / confirmation dialog,IMPLEMENT02_SOURCE_MIGRATED,device,True,deviceHealthPanel,True,OPERABLE_WITH_PARENT_P1,MAJ-FR06,确认弹窗与动态按钮objectName保留；父页受列表半宽布局影响
+17,health-records,健康记录,DeviceHealthPanel.qml,IMPLEMENT02_SOURCE_MIGRATED,device,True,deviceHealthPanel,True,DEGRADED_BY_P1_LAYOUT,MAJ-FR06; MIN-FR08,可操作但1366无详情时列表半宽滞留，原生TextArea无边框
+18,running-windows,运行窗口,WindowSwitchPage.qml,IMPLEMENT02_SOURCE_MIGRATED,running-windows,True,runningWindowsPage,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+19,running-windows-workspaces,工作空间运行视图,WorkspaceCorePage.qml / runtime tab,MIDGATE_INHERITED,running-windows,True,runningWindowsPage,True,OPERABLE_MIDGATE_INHERITED,—,实时路由与objectName命中；继承中间门禁与NATIVE02-04验收
+20,skills-apps-tasks,技能、应用与任务中心,AppsPage.qml,IMPLEMENT02_SOURCE_MIGRATED,apps,True,appsPage,True,DEGRADED_BY_P1_LAYOUT,MAJ-FR07,控件可达但1366×768因1160断点永远退回单列
+21,skills-apps-tasks-apps,应用登记,AppsPage.qml / registered apps,IMPLEMENT02_SOURCE_MIGRATED,apps,True,appsPage,True,DEGRADED_BY_P1_LAYOUT,MAJ-FR07,同AppsPage 1160断点问题
+22,skills-apps-tasks-skills,通用技能目录,SkillsCatalogPage.qml,IMPLEMENT02_SOURCE_MIGRATED,skills-catalog,True,genericSkillsCatalogPage,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+23,skills-apps-tasks-tasks,任务与权限记录中心,AppsPage.qml / tasks and permission records,IMPLEMENT02_SOURCE_MIGRATED,apps,True,appsPage,True,DEGRADED_BY_P1_LAYOUT,MAJ-FR07,同AppsPage 1160断点问题
+24,personal-knowledge,私人闪记与资料库,PersonalKnowledgePage.qml / flash notes,IMPLEMENT02_SOURCE_MIGRATED,personal-knowledge,True,personalKnowledgePage,True,BLOCKED_BY_P0_LAYOUT,BLK-FR02,对象存在但1366编辑栏挤出屏幕、900保存/删除按钮裁切不可达
+25,personal-knowledge-index,本地文本索引,PersonalKnowledgePage.qml / local index,IMPLEMENT02_SOURCE_MIGRATED,personal-knowledge,True,knowledgeModeTabs,True,DEGRADED_BY_P1_LAYOUT,MAJ-FR04,lab态可操作；非lab态TabBar悬浮画面中央大面积空白且Flow残留无效Item
+26,personal-skill-editor,个人技能卡编辑器,PersonalSkillsPage.qml / editor dialog,IMPLEMENT02_SOURCE_MIGRATED,personal-skills,True,personalSkillEditorDialog,True,PASS_DIALOG_SURFACE_ONLY,BLK-FR03; MIN-FR08,弹窗自身900×650可打开且保存按钮可见，但依赖被BLK-FR03挤出屏幕的详情栏编辑入口
+27,personal-skill-invocation-preview,个人技能调用预览,PersonalSkillsPage.qml / invocation preview,IMPLEMENT02_SOURCE_MIGRATED,personal-skills,True,skillInvocationConfirmation,True,BLOCKED_BY_P0_LAYOUT,BLK-FR03,调用预览按钮previewPersonalSkill在1366位于x=1366..1486屏外、900位于y=668..708屏外，无法正常触发
+28,personal-skills,个人技能卡,PersonalSkillsPage.qml,IMPLEMENT02_SOURCE_MIGRATED,personal-skills,True,personalSkillsPage,True,BLOCKED_BY_P0_LAYOUT,BLK-FR03,对象存在但1366卡片详情完全挤出屏幕、900下拉框与详情重叠且列表高度塌缩
+29,automation-rule-editor,自动化规则编辑器,AutomationPage.qml / rule editor,IMPLEMENT02_SOURCE_MIGRATED,automation,True,automationRuleName,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+30,automation-rules,自动化规则中心,AutomationPage.qml / rules,IMPLEMENT02_SOURCE_MIGRATED,automation,True,automationCenterPage,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+31,automation-rules-activity,自动化活动记录,AutomationPage.qml / activity,IMPLEMENT02_SOURCE_MIGRATED,automation,True,automationCenterPage,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+32,automation-rules-runs,自动化运行记录,AutomationPage.qml / run history,IMPLEMENT02_SOURCE_MIGRATED,automation,True,automationCenterPage,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+33,automation-workspace-plan,规则触发的工作空间计划,AutomationPage.qml / pending workspace plans,IMPLEMENT02_SOURCE_MIGRATED,automation,True,automationCenterPage,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+34,workflow,工作流中心,WorkflowCenterPage.qml / center,MIDGATE_INHERITED,workflow-center,True,workflowCenterPage,True,OPERABLE_MIDGATE_INHERITED,—,实时路由与objectName命中；继承中间门禁与NATIVE02-04验收
+35,workflow-approval-preview,工作流审批预览,WorkflowCenterPage.qml / approval preview,MIDGATE_INHERITED,workflow-center,True,workflowCenterPage,True,OPERABLE_MIDGATE_INHERITED,—,实时路由与objectName命中；继承中间门禁与NATIVE02-04验收
+36,workflow-editor,工作流编辑器,WorkflowCenterPage.qml / editor,MIDGATE_INHERITED,workflow-center,True,workflowCenterPage,True,OPERABLE_MIDGATE_INHERITED,—,实时路由与objectName命中；继承中间门禁与NATIVE02-04验收
+37,coordination,任务协调,CoordinationPage.qml / queue,IMPLEMENT02_SOURCE_MIGRATED,coordination,True,coordinationInsightsPage,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+38,insights,只读洞察,CoordinationPage.qml / insights,IMPLEMENT02_SOURCE_MIGRATED,coordination,True,coordinationInsightsPage,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+39,proactive-coordination,主动协调,CoordinationPage.qml / proactive,IMPLEMENT02_SOURCE_MIGRATED,coordination,True,coordinationInsightsPage,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+40,scenario-editor,情境规则编辑器,CoordinationPage.qml / scenario editor,IMPLEMENT02_SOURCE_MIGRATED,coordination,True,scenarioDraftName,True,BLOCKED_BY_P0_LAYOUT,BLK-FR01; MIN-FR08,1366可操作但900×650塌缩19处重叠完全不可操作
+41,scenarios,情境建议目录,CoordinationPage.qml / scenarios,IMPLEMENT02_SOURCE_MIGRATED,coordination,True,coordinationInsightsPage,True,OPERABLE_VERIFIED_QT,—,实时路由、分区切换、目标控件与动态delegate/安全合同核验通过（待原生窗口UAT终验）
+42,settings,设置与状态,SettingsPage.qml,MIDGATE_INHERITED,settings,True,settingsPage,True,OPERABLE_MIDGATE_INHERITED,—,实时路由与objectName命中；继承中间门禁与NATIVE02-04验收
+43,settings-shortcut-editor,快捷键编辑,SettingsPage.qml / shortcut editor,MIDGATE_INHERITED,settings,True,settingsPage,True,OPERABLE_MIDGATE_INHERITED,—,实时路由与objectName命中；继承中间门禁与NATIVE02-04验收

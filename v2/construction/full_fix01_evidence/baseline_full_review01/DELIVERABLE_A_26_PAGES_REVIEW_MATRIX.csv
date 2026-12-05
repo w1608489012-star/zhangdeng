@@ -1,0 +1,27 @@
+page_no,responsibility,formal_surface,stable_ids,design01_prototype,migration_stage,visual_layout_verdict,security_contract_verdict,defect_ids,independent_review_notes
+1,本机工作台,HomePage.qml,home,P1 总览型,MIDGATE_INHERITED,PASS_INHERITED,PASS,—,继承中间门禁；b3caec43..dfed42f3 零字节变动
+2,导航与功能目录,AllFeaturesPage.qml + Sidebar.qml,navigation,P3 目录型,MIDGATE_INHERITED,PASS_INHERITED,PASS,—,继承中间门禁；b3caec43..dfed42f3 零字节变动
+3,全局命令面板,App.qml / commandPalette,quick-commands,Overlay 全局浮层,MIDGATE_INHERITED,PASS_INHERITED,PASS,—,继承中间门禁；Ctrl+K 仅定位不执行合同未动
+4,快捷控制,QuickControlPage.qml,quick-control,P4 轻量控制,IMPLEMENT02_MIGRATED,PASS,PASS,—,900/1366 蓝天真字体实测双列/单列清晰可读，无裁切无重叠；协调偏好开关与守卫保留
+5,工作空间与关联对象,WorkspaceCorePage.qml,workspace-clipboard; workspace-launch-preview; running-windows-workspaces,P2 主从型,MIDGATE_INHERITED,PASS_INHERITED,PASS,—,继承中间门禁；b3caec43..dfed42f3 零字节变动
+6,剪贴板文本,ClipboardPage.qml,workspace-clipboard-text,P2 工具变体,IMPLEMENT02_MIGRATED,PASS_WITH_MINOR,PASS,MIN-FR08; MIN-FR09,900/1366 浅色/深色可读、按钮完整；显式读取/快照/二次清空确认合同未变；次要：原生TextArea无边框、右卡默认居中
+7,收藏与常用入口,FavoritesPage.qml + HomePage.qml,workspace-favorite-add; workspace-favorites,P3 对象目录,IMPLEMENT02_MIGRATED,FAIL_MAJOR,PASS_WITH_UI_BUG,MAJ-FR05,flat:true 删去pageMargin导致整体左贴边错位；非bridge态subtitle将渲染undefined·undefined，bridge空可用态拖尾 middot；addFavoriteDialog 合同完整
+8,文件工具与任务详情,FilesPage.qml,files; file-task-details; file-rename-preview,P2 检索-结果变体,IMPLEMENT02_MIGRATED,PASS,PASS,—,D-NATIVE02-02 专项实证通过：900/1366×浅深×标准紧凑吸底ActionBar与ScrollView零重叠，4按钮可达可聚焦，FileSearch与FILE-CORE03锁定不变
+9,设备档案与实时状态,DevicePage.qml + DeviceLivePanel.qml,device-profile,P1 设备总览,IMPLEMENT02_MIGRATED,PASS,PASS,—,900/1366 浅色/深色真字体可读、响应式网格正常；手动启停采样与只读合同不变
+10,设备历史趋势,DeviceTrendsPanel.qml,device-trends,P1 图表子域,IMPLEMENT02_MIGRATED,PASS_WITH_MINOR,PASS,MIN-FR09,900/1366 浅色/深色双列图表与空档/无样本边界清晰可读；清理确认对话框与UNKNOWN复核保留；次要：不等高卡片垂直居中
+11,本地自检与报告,DeviceSelfCheckPanel.qml,diagnostics,P2 检查-报告变体,IMPLEMENT02_MIGRATED,PASS,PASS,—,1366 双列等高清晰可读；有界只读检查与预览/保存位置合同不变（首次已离开提示为既有DeviceCore04Bridge行为）
+12,健康记录与问题确认,DeviceHealthPanel.qml,health-records; health-question-confirmation,P2 主从型,IMPLEMENT02_MIGRATED,FAIL_MAJOR,PASS,MAJ-FR06; MIN-FR08,1366 未选记录时deviceHealthListCard硬编码row:3/col:0滞留左侧50%留白；原生TextArea在深/浅色无边框；人工观察/问题确认弹窗合同不变
+13,运行窗口管理,WindowSwitchPage.qml,running-windows,P2 主从型,IMPLEMENT02_MIGRATED,PASS_WITH_MINOR,PASS,MIN-FR09,900/1366 真字体可读、双列/单列切换正常；不暴露HWND/PID及逐次确认合同不变；次要：右卡垂直居中、Flow内残留Layout.fillWidth
+14,应用登记与任务/权限记录,AppsPage.qml,skills-apps-tasks; skills-apps-tasks-apps; skills-apps-tasks-tasks,P2 主从型,IMPLEMENT02_MIGRATED,FAIL_MAJOR,PASS,MAJ-FR07,双列断点1160>1366可用宽1146（差14px）致1366×768标准窗永远单列堆叠；应用登记/授权/启动/执行分离与确认合同不变
+15,通用技能目录,SkillsCatalogPage.qml,skills-apps-tasks-skills,P3 目录型,IMPLEMENT02_MIGRATED,PASS,PASS,MIN-FR09,900单列、1366/1920双列响应式Flow卡片极清晰可读；FILE-CORE03锁定与启停确认弹窗完整（次要建议width加Math.floor）
+16,私人闪记,PersonalKnowledgePage.qml / notes,personal-knowledge,P2 主从型,IMPLEMENT02_MIGRATED,BLOCK_P0,FAIL_REGRESSION,BLK-FR02; MIN-FR08,P0阻断：1366右栏knowledgeEditorPanel缩至2px、保存/删除按钮飞出x=1362..2580；900无滚动条压碎列表并裁切底部按钮至y=944；破坏test_gui_closure03
+17,本地文本索引,PersonalKnowledgePage.qml / index,personal-knowledge-index,P2 授权目录变体,IMPLEMENT02_MIGRATED,FAIL_MAJOR,PASS,MAJ-FR04,非lab态TabBar悬浮于y≈260画面正中上下各>200px空白（缺底部fillHeight占位）；lab态布局正常但Flow L487残留Item{Layout.fillWidth:true}；双层授权与撤权清缓存合同不变
+18,个人技能卡、编辑与调用预览,PersonalSkillsPage.qml,personal-skills; personal-skill-editor; personal-skill-invocation-preview,P2 主从型,IMPLEMENT02_MIGRATED,BLOCK_P0,FAIL_REGRESSION,BLK-FR03; MIN-FR08,P0阻断：1366右栏skillCardDetailsPanel缩至2px、调用预览飞出x=1366..1486；900下拉框溢出与详情卡4处重叠且列表塌缩、底部按钮裁切至y=668；破坏test_skill_visible_fix01
+19,自动化规则/编辑/活动/运行/计划,AutomationPage.qml,automation-rules; automation-rule-editor; automation-rules-activity; automation-rules-runs; automation-workspace-plan,P2 主从+列表,IMPLEMENT02_MIGRATED,PASS_WITH_MINOR,PASS,MIN-FR08; MIN-FR10,900/1366 浅色/深色lab与非lab均无重叠、可滚动可达底部确认按钮；规则默认禁用/总开关/审批/UNKNOWN合同不变；次要：原生TextArea无框、flat卡片顶部留空
+20,工作流中心,WorkflowCenterPage.qml / list,workflow,P2 主从型,MIDGATE_INHERITED,PASS_INHERITED,PASS,—,继承中间门禁与NATIVE02-04原生验收；b3caec43..dfed42f3 零字节变动
+21,工作流编辑与审批预览,WorkflowCenterPage.qml / editor,workflow-editor; workflow-approval-preview,P2 序列编排,MIDGATE_INHERITED,PASS_INHERITED,PASS,—,继承中间门禁与NATIVE02-04原生验收；b3caec43..dfed42f3 零字节变动
+22,任务协调,CoordinationPage.qml / queue,coordination,P3 收件箱变体,IMPLEMENT02_MIGRATED,PASS_WITH_MINOR,PASS,MIN-FR10,900/1366 浅色/深色可读无重叠；真实来源与未接入状态准确；次要：flat卡片空标题留空、页签高亮较弱
+23,只读洞察,CoordinationPage.qml / insights,insights,P1 摘要子域,IMPLEMENT02_MIGRATED,PASS_WITH_MINOR,PASS,MIN-FR10,900/1366 可读无重叠；本地事实/未知边界说明保留
+24,主动协调,CoordinationPage.qml / proactive,proactive-coordination,P4 订阅规则变体,IMPLEMENT02_MIGRATED,PASS_WITH_MINOR,PASS,MIN-FR10,900/1366 可读无重叠；节流与忽略不等于解决合同保留
+25,情境建议目录与规则编辑器,CoordinationPage.qml / scenarios + editor,scenarios; scenario-editor,P2 主从型,IMPLEMENT02_MIGRATED,BLOCK_P0,FAIL_REGRESSION,BLK-FR01; MIN-FR08,P0阻断：scenario-editor在900×650(columns:1)因11处硬编码Layout.columnSpan:2彻底塌缩产生19处重叠完全不可操作；1366无重叠但原生TextArea无框
+26,设置中心与应用内快捷键,SettingsPage.qml,settings; settings-shortcut-editor,P4 设置型,MIDGATE_INHERITED,PASS_INHERITED,PASS,—,继承中间门禁与NATIVE03-04（D-NATIVE02-01已关闭）；b3caec43..dfed42f3 零字节变动

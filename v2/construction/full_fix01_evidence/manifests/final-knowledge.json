@@ -1,0 +1,49 @@
+[
+  {
+    "id": "fr02-knowledge-empty-900-light-standard",
+    "route": "personal-knowledge",
+    "size": [900, 650],
+    "theme": "light",
+    "density": "standard",
+    "scrollToBottom": "knowledgeNotesScroll",
+    "bottomInspect": ["knowledgeListPanel", "knowledgeEditorPanel", "knowledgeBodyInput", "previewSaveKnowledge", "verifyKnowledgeResult"],
+    "inspect": ["personalKnowledgePage", "knowledgeModeTabs", "knowledgeNotesScroll", "knowledgeListPanel", "knowledgeEditorPanel", "knowledgeTitleInput", "knowledgeTagsInput", "knowledgeSourceInput", "knowledgeBodyInput", "previewSaveKnowledge", "deleteKnowledgeNote", "verifyKnowledgeResult"],
+    "objectNamePrefixes": ["knowledgeNote_"]
+  },
+  {
+    "id": "fr02-knowledge-synthetic-save-preview-900-light-standard",
+    "route": "personal-knowledge",
+    "size": [900, 650],
+    "theme": "light",
+    "density": "standard",
+    "actions": [
+      {"replace": "knowledgeTitleInput", "text": "Synthetic Note Layout Fixture"},
+      {"replace": "knowledgeTagsInput", "text": "fixture,layout"},
+      {"replace": "knowledgeSourceInput", "text": "Disposable synthetic-only note"},
+      {"replace": "knowledgeBodyInput", "text": "Synthetic layout content. This note exists only in the disposable isolated private database for visual and scrolling verification. No real personal material, file source, clipboard content, or network data is used. "},
+      {"click": "previewSaveKnowledge"}
+    ],
+    "inspect": ["knowledgeConfirmationDialog", "knowledgeSavePreviewBody", "cancelKnowledgeConfirmation", "confirmKnowledgeOperation"]
+  },
+  {
+    "id": "fr02-knowledge-synthetic-saved-900-light-standard",
+    "route": "personal-knowledge",
+    "size": [900, 650],
+    "theme": "light",
+    "density": "standard",
+    "actions": [{"click": "confirmKnowledgeOperation"}],
+    "scrollToBottom": "knowledgeNotesScroll",
+    "bottomInspect": ["knowledgeListPanel", "knowledgeEditorPanel", "knowledgeBodyInput", "previewSaveKnowledge", "verifyKnowledgeResult"],
+    "inspect": ["personalKnowledgePage", "knowledgeNotesScroll", "knowledgeListPanel", "knowledgeEditorPanel", "knowledgeTitleInput", "knowledgeTagsInput", "knowledgeSourceInput", "knowledgeBodyInput", "previewSaveKnowledge", "deleteKnowledgeNote", "verifyKnowledgeResult"],
+    "objectNamePrefixes": ["knowledgeNote_"]
+  },
+  {
+    "id": "fr02-knowledge-synthetic-saved-1366-dark-compact",
+    "route": "personal-knowledge",
+    "size": [1366, 768],
+    "theme": "dark",
+    "density": "compact",
+    "inspect": ["personalKnowledgePage", "knowledgeNotesScroll", "knowledgeListPanel", "knowledgeEditorPanel", "knowledgeTitleInput", "knowledgeBodyInput", "previewSaveKnowledge", "deleteKnowledgeNote", "verifyKnowledgeResult"],
+    "objectNamePrefixes": ["knowledgeNote_"]
+  }
+]

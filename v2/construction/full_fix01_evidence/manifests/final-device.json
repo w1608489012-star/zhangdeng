@@ -1,0 +1,68 @@
+[
+  {
+    "id": "fr06-device-health-synthetic-detail-open-1366-light-standard",
+    "route": "device",
+    "size": [1366, 768],
+    "theme": "light",
+    "density": "standard",
+    "set": [{"object": "deviceSectionTabs", "property": "currentIndex", "value": 2}],
+    "actions": [
+      {"scrollToBottom": "deviceHealthScrollView"},
+      {"selectFirstDeviceCase": true}
+    ],
+    "bottomInspect": ["deviceHealthListCard", "deviceHealthDetailCard", "deviceHealthEmptyState", "deviceHealthCloseDetailButton"],
+    "inspect": ["devicePage", "deviceSectionTabs", "deviceHealthPanel", "deviceHealthScrollView", "deviceHealthListCard", "deviceHealthDetailCard", "deviceHealthCloseDetailButton", "deviceHealthEmptyState"],
+    "objectNamePrefixes": ["deviceHealthCase_"]
+  },
+  {
+    "id": "fr06-device-health-synthetic-detail-closed-1366-light-standard",
+    "route": "device",
+    "size": [1366, 768],
+    "theme": "light",
+    "density": "standard",
+    "set": [{"object": "deviceSectionTabs", "property": "currentIndex", "value": 2}],
+    "actions": [{"clearDeviceHealthDetail": true}],
+    "inspect": ["deviceHealthPanel", "deviceHealthScrollView", "deviceHealthListCard", "deviceHealthDetailCard", "deviceHealthEmptyState", "deviceHealthCloseDetailButton"],
+    "objectNamePrefixes": ["deviceHealthCase_"]
+  },
+  {
+    "id": "fr06-device-health-synthetic-detail-open-900-dark-standard",
+    "route": "device",
+    "size": [900, 650],
+    "theme": "dark",
+    "density": "standard",
+    "set": [{"object": "deviceSectionTabs", "property": "currentIndex", "value": 2}],
+    "actions": [
+      {"scrollToBottom": "deviceHealthScrollView"},
+      {"selectFirstDeviceCase": true}
+    ],
+    "scrollToBottom": "deviceHealthScrollView",
+    "bottomInspect": ["deviceHealthListCard", "deviceHealthDetailCard", "deviceHealthCloseDetailButton"],
+    "inspect": ["devicePage", "deviceHealthPanel", "deviceHealthScrollView", "deviceHealthListCard", "deviceHealthDetailCard", "deviceHealthCloseDetailButton"],
+    "objectNamePrefixes": ["deviceHealthCase_"]
+  },
+  {
+    "id": "fr06-device-health-synthetic-detail-closed-900-dark-standard",
+    "route": "device",
+    "size": [900, 650],
+    "theme": "dark",
+    "density": "standard",
+    "set": [{"object": "deviceSectionTabs", "property": "currentIndex", "value": 2}],
+    "actions": [
+      {"scrollToBottom": "deviceHealthScrollView"},
+      {"click": "deviceHealthCloseDetailButton"}
+    ],
+    "inspect": ["devicePage", "deviceHealthPanel", "deviceHealthScrollView", "deviceHealthListCard", "deviceHealthDetailCard", "deviceHealthEmptyState"],
+    "objectNamePrefixes": ["deviceHealthCase_"]
+  },
+  {
+    "id": "fr06-device-health-empty-1366-dark-standard",
+    "route": "device",
+    "size": [1366, 768],
+    "theme": "dark",
+    "density": "standard",
+    "set": [{"object": "deviceSectionTabs", "property": "currentIndex", "value": 2}],
+    "inspect": ["devicePage", "deviceHealthPanel", "deviceHealthScrollView", "deviceHealthListCard", "deviceHealthDetailCard", "deviceHealthEmptyState"],
+    "objectNamePrefixes": ["deviceHealthCase_"]
+  }
+]

@@ -1,0 +1,663 @@
+{
+  "task": "FINAL-BATCH05-LAYOUT-REDESIGN-FULL-FIX01",
+  "candidate": {
+    "branch": "v2-final-batch05-layout-redesign-implement01",
+    "commit": "02f894a2f70d5b82c9feaf2fbc1e3d542f76786f",
+    "tree": "7b66bd648b8b4a8108b26a0faa8ffbdb34d4d841",
+    "parent": "d209f042cf39841207a7df66f5f2f360b5e6f1af",
+    "app_tree": "d4a19f0d5bf948abf107b480c19c4d9eb7a5ed97",
+    "base": "d209f042cf39841207a7df66f5f2f360b5e6f1af"
+  },
+  "changed_product_files": [
+    {
+      "path": "v2/app/qml/components/SectionCard.qml",
+      "sha256": "80a4d0fe2c82d759236e87ff4ec40e3b908d72d5d34ca3730b6a0187346d8440"
+    },
+    {
+      "path": "v2/app/qml/pages/AppsPage.qml",
+      "sha256": "c89bab1d2ab97e3c5e996c380bde95d4097e1124bcdcc298ad8a4e63624847cf"
+    },
+    {
+      "path": "v2/app/qml/pages/AutomationPage.qml",
+      "sha256": "75b982990a9a853858bc0c72564487087211ca6c02273f1be4da9fdcc208219a"
+    },
+    {
+      "path": "v2/app/qml/pages/ClipboardPage.qml",
+      "sha256": "342e2bb428957bca94359b4cf6fc2331e55a625fc9f9b9c28547b049a93dbf55"
+    },
+    {
+      "path": "v2/app/qml/pages/CoordinationPage.qml",
+      "sha256": "22a95b9440df751bbd876d3abb570bac04a78004a35b19c5fb1eb6e15323a6b7"
+    },
+    {
+      "path": "v2/app/qml/pages/DeviceHealthPanel.qml",
+      "sha256": "87faa5d4097b8b84a05f106b4bcd962651330857137519f3a3699b1b3de3dcb3"
+    },
+    {
+      "path": "v2/app/qml/pages/DeviceTrendsPanel.qml",
+      "sha256": "1864d88afeb93e40af90acfe7705f34fc1533160cbc78fae7956295d668e769f"
+    },
+    {
+      "path": "v2/app/qml/pages/FavoritesPage.qml",
+      "sha256": "b8d1b23be6bc5268f93247cbf942bf9b26b0a6fff468e637f65a0625f15f67a6"
+    },
+    {
+      "path": "v2/app/qml/pages/PersonalKnowledgePage.qml",
+      "sha256": "19b27eb2bcf79f6829dec1e70dcc326aa99d8d87dd29ff8b299d48ab72d5e84f"
+    },
+    {
+      "path": "v2/app/qml/pages/PersonalSkillsPage.qml",
+      "sha256": "d786b980637cc3e1916a8afdb9b0d71e9bd8b18a95ad66b3bb7d147bfe2a570b"
+    },
+    {
+      "path": "v2/app/qml/pages/SkillsCatalogPage.qml",
+      "sha256": "f42464e66580173c51021a32a85a9e43ded682e9b022f4df0a3ff5f5bf71aa5d"
+    },
+    {
+      "path": "v2/app/qml/pages/WindowSwitchPage.qml",
+      "sha256": "1a0e6a8447fe98201cbf3499d36eebedc921c8dc1854bdf4dbf30206d0baefe8"
+    }
+  ],
+  "changed_file_count": 12,
+  "diff_check": true,
+  "protected_area_diff_paths": {
+    "v2/app/main.py": [],
+    "v2/app/evidence/knowledge_core02_test_safety.py": [],
+    "v2/tools/approved_nodes.json": [],
+    "v2/tools/test_runner.py": [],
+    "src/super_brain": []
+  },
+  "literal_object_name_delta": [
+    {
+      "file": "v2/app/qml/components/SectionCard.qml",
+      "removed_literal_object_names": [],
+      "added_literal_object_names": []
+    },
+    {
+      "file": "v2/app/qml/pages/AppsPage.qml",
+      "removed_literal_object_names": [],
+      "added_literal_object_names": []
+    },
+    {
+      "file": "v2/app/qml/pages/AutomationPage.qml",
+      "removed_literal_object_names": [],
+      "added_literal_object_names": []
+    },
+    {
+      "file": "v2/app/qml/pages/ClipboardPage.qml",
+      "removed_literal_object_names": [],
+      "added_literal_object_names": []
+    },
+    {
+      "file": "v2/app/qml/pages/CoordinationPage.qml",
+      "removed_literal_object_names": [],
+      "added_literal_object_names": []
+    },
+    {
+      "file": "v2/app/qml/pages/DeviceHealthPanel.qml",
+      "removed_literal_object_names": [],
+      "added_literal_object_names": []
+    },
+    {
+      "file": "v2/app/qml/pages/DeviceTrendsPanel.qml",
+      "removed_literal_object_names": [],
+      "added_literal_object_names": []
+    },
+    {
+      "file": "v2/app/qml/pages/FavoritesPage.qml",
+      "removed_literal_object_names": [],
+      "added_literal_object_names": []
+    },
+    {
+      "file": "v2/app/qml/pages/PersonalKnowledgePage.qml",
+      "removed_literal_object_names": [],
+      "added_literal_object_names": [
+        "knowledgeIndexUnavailableFill",
+        "knowledgeNotesScroll",
+        "knowledgeNotesVerticalScrollBar"
+      ]
+    },
+    {
+      "file": "v2/app/qml/pages/PersonalSkillsPage.qml",
+      "removed_literal_object_names": [],
+      "added_literal_object_names": [
+        "personalSkillsSplitScroll",
+        "personalSkillsVerticalScrollBar"
+      ]
+    },
+    {
+      "file": "v2/app/qml/pages/SkillsCatalogPage.qml",
+      "removed_literal_object_names": [],
+      "added_literal_object_names": []
+    },
+    {
+      "file": "v2/app/qml/pages/WindowSwitchPage.qml",
+      "removed_literal_object_names": [],
+      "added_literal_object_names": []
+    }
+  ],
+  "runtime_environment": [
+    {
+      "python": "3.12.4",
+      "pyside": "6.8.3",
+      "qt": "6.8.3",
+      "qpa": "windows",
+      "quick_backend": "software",
+      "font_family_count": 230,
+      "chinese_fonts_available": {
+        "Microsoft YaHei UI": true,
+        "Microsoft YaHei": true,
+        "SimSun": true
+      },
+      "screen_geometry_px": [
+        1536,
+        864
+      ],
+      "screen_device_pixel_ratio": 1.25,
+      "native_window_dpi": 120,
+      "windows": "Windows-11-10.0.26300-SP0",
+      "isolated_root": "D:\\codex\\zdff01-26a3lucz"
+    },
+    {
+      "python": "3.12.4",
+      "pyside": "6.8.3",
+      "qt": "6.8.3",
+      "qpa": "windows",
+      "quick_backend": "software",
+      "font_family_count": 230,
+      "chinese_fonts_available": {
+        "Microsoft YaHei UI": true,
+        "Microsoft YaHei": true,
+        "SimSun": true
+      },
+      "screen_geometry_px": [
+        1536,
+        864
+      ],
+      "screen_device_pixel_ratio": 1.25,
+      "native_window_dpi": 120,
+      "windows": "Windows-11-10.0.26300-SP0",
+      "isolated_root": "D:\\codex\\zdff01-t74marc8"
+    },
+    {
+      "python": "3.12.4",
+      "pyside": "6.8.3",
+      "qt": "6.8.3",
+      "qpa": "windows",
+      "quick_backend": "software",
+      "font_family_count": 230,
+      "chinese_fonts_available": {
+        "Microsoft YaHei UI": true,
+        "Microsoft YaHei": true,
+        "SimSun": true
+      },
+      "screen_geometry_px": [
+        1536,
+        864
+      ],
+      "screen_device_pixel_ratio": 1.25,
+      "native_window_dpi": 120,
+      "windows": "Windows-11-10.0.26300-SP0",
+      "isolated_root": "D:\\codex\\zdff01-lfffid5v"
+    },
+    {
+      "python": "3.12.4",
+      "pyside": "6.8.3",
+      "qt": "6.8.3",
+      "qpa": "windows",
+      "quick_backend": "software",
+      "font_family_count": 230,
+      "chinese_fonts_available": {
+        "Microsoft YaHei UI": true,
+        "Microsoft YaHei": true,
+        "SimSun": true
+      },
+      "screen_geometry_px": [
+        1536,
+        864
+      ],
+      "screen_device_pixel_ratio": 1.25,
+      "native_window_dpi": 120,
+      "windows": "Windows-11-10.0.26300-SP0",
+      "isolated_root": "D:\\codex\\zdff01-qmr4l5ca",
+      "synthetic_device_case": {
+        "id": 1,
+        "title": "合成布局样例：设备记录（非诊断）",
+        "provenance": "manual",
+        "evidence_source": "FULL-FIX01 隔离合成视觉夹具",
+        "sampler_started": false,
+        "scope": "disposable isolated SQLite only; no device samples requested"
+      }
+    },
+    {
+      "python": "3.12.4",
+      "pyside": "6.8.3",
+      "qt": "6.8.3",
+      "qpa": "windows",
+      "quick_backend": "software",
+      "font_family_count": 230,
+      "chinese_fonts_available": {
+        "Microsoft YaHei UI": true,
+        "Microsoft YaHei": true,
+        "SimSun": true
+      },
+      "screen_geometry_px": [
+        1536,
+        864
+      ],
+      "screen_device_pixel_ratio": 1.25,
+      "native_window_dpi": 120,
+      "windows": "Windows-11-10.0.26300-SP0",
+      "isolated_root": "D:\\codex\\zdff01-1pbdeftd"
+    },
+    {
+      "python": "3.12.4",
+      "pyside": "6.8.3",
+      "qt": "6.8.3",
+      "qpa": "windows",
+      "quick_backend": "software",
+      "font_family_count": 230,
+      "chinese_fonts_available": {
+        "Microsoft YaHei UI": true,
+        "Microsoft YaHei": true,
+        "SimSun": true
+      },
+      "screen_geometry_px": [
+        1536,
+        864
+      ],
+      "screen_device_pixel_ratio": 1.25,
+      "native_window_dpi": 120,
+      "windows": "Windows-11-10.0.26300-SP0",
+      "isolated_root": "D:\\codex\\zdff01-niib4qi8"
+    },
+    {
+      "python": "3.12.4",
+      "pyside": "6.8.3",
+      "qt": "6.8.3",
+      "qpa": "windows",
+      "quick_backend": "software",
+      "font_family_count": 230,
+      "chinese_fonts_available": {
+        "Microsoft YaHei UI": true,
+        "Microsoft YaHei": true,
+        "SimSun": true
+      },
+      "screen_geometry_px": [
+        1536,
+        864
+      ],
+      "screen_device_pixel_ratio": 1.25,
+      "native_window_dpi": 120,
+      "windows": "Windows-11-10.0.26300-SP0",
+      "isolated_root": "D:\\codex\\zdff01-sndtb63v"
+    }
+  ],
+  "formal_test_and_pin_policy": "No formal test source, test_scopes.json, approved_nodes.json, runner, safety plugin, Python backend, SQL, V1 or main.py changed; EE01 not run.",
+  "test_scope_inventory": {
+    "approved_ranges": 29,
+    "approved_nodes": 380,
+    "static_only_ranges_locked": 5,
+    "pin_consumer_ranges": 14,
+    "pin_consumer_nodes_not_run": 191,
+    "pin_consumers": [
+      {
+        "scope": "gui_closure04",
+        "nodes": 21,
+        "files": [
+          "v2/app/qml/components/SectionCard.qml",
+          "v2/app/qml/pages/AppsPage.qml",
+          "v2/app/qml/pages/AutomationPage.qml",
+          "v2/app/qml/pages/ClipboardPage.qml",
+          "v2/app/qml/pages/CoordinationPage.qml",
+          "v2/app/qml/pages/DeviceHealthPanel.qml",
+          "v2/app/qml/pages/DeviceTrendsPanel.qml",
+          "v2/app/qml/pages/FavoritesPage.qml",
+          "v2/app/qml/pages/PersonalKnowledgePage.qml",
+          "v2/app/qml/pages/PersonalSkillsPage.qml",
+          "v2/app/qml/pages/SkillsCatalogPage.qml",
+          "v2/app/qml/pages/WindowSwitchPage.qml"
+        ]
+      },
+      {
+        "scope": "function_closure01",
+        "nodes": 12,
+        "files": [
+          "v2/app/qml/pages/AutomationPage.qml"
+        ]
+      },
+      {
+        "scope": "function_closure04",
+        "nodes": 18,
+        "files": [
+          "v2/app/qml/pages/AutomationPage.qml"
+        ]
+      },
+      {
+        "scope": "function_closure05",
+        "nodes": 15,
+        "files": [
+          "v2/app/qml/pages/AutomationPage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse02",
+        "nodes": 8,
+        "files": [
+          "v2/app/qml/pages/AppsPage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse05",
+        "nodes": 7,
+        "files": [
+          "v2/app/qml/pages/WindowSwitchPage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse07",
+        "nodes": 17,
+        "files": [
+          "v2/app/qml/pages/ClipboardPage.qml",
+          "v2/app/qml/pages/PersonalKnowledgePage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse08",
+        "nodes": 10,
+        "files": [
+          "v2/app/qml/pages/PersonalSkillsPage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse09",
+        "nodes": 10,
+        "files": [
+          "v2/app/qml/pages/DeviceTrendsPanel.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse10",
+        "nodes": 13,
+        "files": [
+          "v2/app/qml/pages/AppsPage.qml",
+          "v2/app/qml/pages/ClipboardPage.qml",
+          "v2/app/qml/pages/FavoritesPage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse11",
+        "nodes": 17,
+        "files": [
+          "v2/app/qml/pages/AutomationPage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse13",
+        "nodes": 23,
+        "files": [
+          "v2/app/qml/pages/AutomationPage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse14",
+        "nodes": 9,
+        "files": [
+          "v2/app/qml/pages/CoordinationPage.qml"
+        ]
+      },
+      {
+        "scope": "final_batch01",
+        "nodes": 11,
+        "files": [
+          "v2/app/qml/pages/ClipboardPage.qml",
+          "v2/app/qml/pages/SkillsCatalogPage.qml"
+        ]
+      }
+    ],
+    "currently_mismatched_local_pin_ranges_excluding_runner_canonical_and_v09": 21,
+    "currently_mismatched_local_pin_nodes_excluding_runner_canonical_and_v09": 275,
+    "mismatched_pin_ranges": [
+      {
+        "scope": "gui_closure04",
+        "nodes": 21,
+        "files": [
+          "v2/app/qml/App.qml",
+          "v2/app/qml/components/SectionCard.qml",
+          "v2/app/qml/components/Sidebar.qml",
+          "v2/app/qml/components/TopBar.qml",
+          "v2/app/qml/components/ZDButton.qml",
+          "v2/app/qml/components/ZDComboBox.qml",
+          "v2/app/qml/components/ZDDialog.qml",
+          "v2/app/qml/components/ZDIcon.qml",
+          "v2/app/qml/components/ZDNavItem.qml",
+          "v2/app/qml/components/ZDTextField.qml",
+          "v2/app/qml/pages/AllFeaturesPage.qml",
+          "v2/app/qml/pages/AppsPage.qml",
+          "v2/app/qml/pages/AutomationPage.qml",
+          "v2/app/qml/pages/ClipboardPage.qml",
+          "v2/app/qml/pages/CoordinationPage.qml",
+          "v2/app/qml/pages/DeviceHealthPanel.qml",
+          "v2/app/qml/pages/DeviceLivePanel.qml",
+          "v2/app/qml/pages/DeviceSelfCheckPanel.qml",
+          "v2/app/qml/pages/DeviceTrendsPanel.qml",
+          "v2/app/qml/pages/FavoritesPage.qml",
+          "v2/app/qml/pages/FilesPage.qml",
+          "v2/app/qml/pages/HomePage.qml",
+          "v2/app/qml/pages/PersonalKnowledgePage.qml",
+          "v2/app/qml/pages/PersonalSkillsPage.qml",
+          "v2/app/qml/pages/QuickControlPage.qml",
+          "v2/app/qml/pages/SettingsPage.qml",
+          "v2/app/qml/pages/SkillsCatalogPage.qml",
+          "v2/app/qml/pages/WindowSwitchPage.qml",
+          "v2/app/qml/pages/WorkflowCenterPage.qml",
+          "v2/app/qml/pages/WorkspaceCorePage.qml",
+          "v2/app/qml/theme/Palette.qml"
+        ]
+      },
+      {
+        "scope": "function_closure01",
+        "nodes": 12,
+        "files": [
+          "v2/app/qml/pages/AutomationPage.qml"
+        ]
+      },
+      {
+        "scope": "function_closure02",
+        "nodes": 17,
+        "files": [
+          "v2/app/domain/workflow_center_lab.py",
+          "v2/app/workflow_center_bridge.py",
+          "v2/app/qml/pages/WorkflowCenterPage.qml",
+          "v2/app/qml/App.qml"
+        ]
+      },
+      {
+        "scope": "function_closure03",
+        "nodes": 20,
+        "files": [
+          "v2/app/workflow_center_bridge.py",
+          "v2/app/domain/workflow_center_lab.py",
+          "v2/app/qml/pages/WorkflowCenterPage.qml",
+          "v2/app/qml/App.qml"
+        ]
+      },
+      {
+        "scope": "function_closure04",
+        "nodes": 18,
+        "files": [
+          "v2/app/qml/pages/AutomationPage.qml",
+          "v2/app/qml/App.qml"
+        ]
+      },
+      {
+        "scope": "function_closure05",
+        "nodes": 15,
+        "files": [
+          "v2/app/qml/pages/AutomationPage.qml",
+          "v2/app/qml/App.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse01",
+        "nodes": 7,
+        "files": [
+          "v2/app/qml/App.qml",
+          "v2/app/qml/pages/WorkspaceCorePage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse02",
+        "nodes": 8,
+        "files": [
+          "v2/app/qml/pages/WorkspaceCorePage.qml",
+          "v2/app/qml/pages/AppsPage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse03",
+        "nodes": 11,
+        "files": [
+          "v2/app/qml/pages/WorkspaceCorePage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse04",
+        "nodes": 9,
+        "files": [
+          "v2/app/qml/pages/WorkspaceCorePage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse05",
+        "nodes": 7,
+        "files": [
+          "v2/app/qml/pages/WindowSwitchPage.qml",
+          "v2/app/qml/pages/WorkspaceCorePage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse06",
+        "nodes": 9,
+        "files": [
+          "v2/app/qml/pages/FilesPage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse07",
+        "nodes": 17,
+        "files": [
+          "v2/app/qml/pages/PersonalKnowledgePage.qml",
+          "v2/app/qml/pages/ClipboardPage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse08",
+        "nodes": 10,
+        "files": [
+          "v2/app/qml/pages/PersonalSkillsPage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse09",
+        "nodes": 10,
+        "files": [
+          "v2/app/qml/pages/DeviceSelfCheckPanel.qml",
+          "v2/app/qml/pages/DeviceLivePanel.qml",
+          "v2/app/qml/pages/DeviceTrendsPanel.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse10",
+        "nodes": 13,
+        "files": [
+          "v2/app/qml/App.qml",
+          "v2/app/qml/pages/SettingsPage.qml",
+          "v2/app/qml/pages/FavoritesPage.qml",
+          "v2/app/qml/pages/ClipboardPage.qml",
+          "v2/app/qml/pages/HomePage.qml",
+          "v2/app/qml/pages/QuickControlPage.qml",
+          "v2/app/qml/pages/AppsPage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse11",
+        "nodes": 17,
+        "files": [
+          "v2/app/qml/pages/AutomationPage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse12",
+        "nodes": 11,
+        "files": [
+          "v2/app/domain/workflow_center_lab.py",
+          "v2/app/workflow_center_bridge.py",
+          "v2/app/qml/pages/WorkflowCenterPage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse13",
+        "nodes": 23,
+        "files": [
+          "v2/app/qml/pages/AutomationPage.qml",
+          "v2/app/domain/workflow_center_lab.py",
+          "v2/app/workflow_center_bridge.py",
+          "v2/app/qml/pages/WorkflowCenterPage.qml"
+        ]
+      },
+      {
+        "scope": "product_realuse14",
+        "nodes": 9,
+        "files": [
+          "v2/app/qml/App.qml",
+          "v2/app/qml/pages/CoordinationPage.qml",
+          "v2/app/qml/pages/WorkflowCenterPage.qml",
+          "v2/app/qml/pages/HomePage.qml"
+        ]
+      },
+      {
+        "scope": "final_batch01",
+        "nodes": 11,
+        "files": [
+          "v2/app/qml/App.qml",
+          "v2/app/qml/pages/ClipboardPage.qml",
+          "v2/app/qml/pages/SettingsPage.qml",
+          "v2/app/qml/pages/SkillsCatalogPage.qml"
+        ]
+      }
+    ],
+    "external_v09_pins": "11 external source pins remain unverified; not accessed or recalibrated."
+  },
+  "sectioncard_callers": [
+    "AllFeaturesPage.qml",
+    "AppsPage.qml",
+    "AutomationPage.qml",
+    "ClipboardPage.qml",
+    "CoordinationPage.qml",
+    "DeviceHealthPanel.qml",
+    "DeviceLivePanel.qml",
+    "DeviceSelfCheckPanel.qml",
+    "DeviceTrendsPanel.qml",
+    "FavoritesPage.qml",
+    "FilesPage.qml",
+    "HomePage.qml",
+    "PersonalKnowledgePage.qml",
+    "PersonalSkillsPage.qml",
+    "PlaceholderPage.qml",
+    "QuickControlPage.qml",
+    "SkillsCatalogPage.qml",
+    "WindowSwitchPage.qml",
+    "WorkflowCenterPage.qml",
+    "WorkspaceCorePage.qml",
+    "WorkspacePage.qml"
+  ],
+  "sectioncard_caller_count": 21,
+  "evidence_counts": {
+    "all_preserved_raw_files": 161,
+    "all_preserved_pngs": 122,
+    "all_preserved_json": 33,
+    "indexed_current_or_red_screenshots": 48,
+    "indexed_final_screenshots": 43
+  }
+}

@@ -1,0 +1,45 @@
+[
+  {
+    "id": "fr03-personal-skills-seeded-900-light-standard",
+    "route": "personal-skills",
+    "size": [900, 650],
+    "theme": "light",
+    "density": "standard",
+    "actions": [{"click": "skillCardDelegate"}],
+    "scrollToBottom": "personalSkillsSplitScroll",
+    "bottomInspect": ["skillCardListPanel", "skillCardDetailsPanel", "skillSelectedName", "skillSelectedDescription", "editPersonalSkill", "togglePersonalSkill", "previewPersonalSkill"],
+    "inspect": ["personalSkillsPage", "skillCardListPanel", "personalSkillCardList", "skillCardDetailsPanel", "skillSelectedName", "skillSelectedDescription", "skillSelectedStatus", "skillTargetChoice", "editPersonalSkill", "togglePersonalSkill", "previewPersonalSkill"],
+    "classes": ["Flickable"],
+    "objectNamePrefixes": ["skillCard"]
+  },
+  {
+    "id": "fr03-personal-skills-long-edit-900-light-standard",
+    "route": "personal-skills",
+    "size": [900, 650],
+    "theme": "light",
+    "density": "standard",
+    "actions": [
+      {"click": "skillCardDelegate"},
+      {"click": "editPersonalSkill"},
+      {"replace": "skillEditorName", "text": "Synthetic Layout Skill With A Longer Display Name"},
+      {"replace": "skillEditorDescription", "text": "A synthetic description used only to check wrapping, lower viewport reachability, the real edit dialog and the disabled non-runnable fixture. No target is launched and no capability is enabled."},
+      {"click": "savePersonalSkill"}
+    ],
+    "scrollToBottom": "personalSkillsSplitScroll",
+    "bottomInspect": ["skillCardListPanel", "skillCardDetailsPanel", "skillSelectedName", "skillSelectedDescription", "editPersonalSkill", "togglePersonalSkill", "previewPersonalSkill"],
+    "inspect": ["personalSkillsPage", "skillCardListPanel", "personalSkillCardList", "skillCardDetailsPanel", "skillSelectedName", "skillSelectedDescription", "skillSelectedStatus", "skillTargetChoice", "editPersonalSkill", "togglePersonalSkill", "previewPersonalSkill", "skillTemplateKind", "skillEditorName", "skillEditorDescription", "savePersonalSkill"],
+    "classes": ["Flickable"],
+    "objectNamePrefixes": ["skillCard"]
+  },
+  {
+    "id": "fr03-personal-skills-long-1366-dark-compact",
+    "route": "personal-skills",
+    "size": [1366, 768],
+    "theme": "dark",
+    "density": "compact",
+    "actions": [{"click": "skillCardDelegate"}],
+    "inspect": ["personalSkillsPage", "skillCardListPanel", "personalSkillCardList", "skillCardDetailsPanel", "skillSelectedName", "skillSelectedDescription", "skillSelectedStatus", "skillTargetChoice", "editPersonalSkill", "togglePersonalSkill", "previewPersonalSkill"],
+    "classes": ["Flickable"],
+    "objectNamePrefixes": ["skillCard"]
+  }
+]

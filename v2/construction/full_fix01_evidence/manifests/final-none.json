@@ -1,0 +1,113 @@
+[
+  {
+    "id": "fr01-coordination-900-light-standard",
+    "route": "coordination",
+    "size": [900, 650],
+    "theme": "light",
+    "density": "standard",
+    "set": [{"object": "coordinationInsightsPage", "property": "selectedSection", "value": "scenario-editor"}],
+    "focus": "scenarioDraftName",
+    "objectNamePrefixes": ["scenarioCondition", "scenarioTarget"],
+    "classes": ["GridLayout"],
+    "scrollToBottom": "coordinationPageScroll",
+    "bottomInspect": ["cancelScenarioDraft", "saveScenarioCard", "scenarioEditorGrid"],
+    "inspect": ["coordinationInsightsPage", "scenarioDraftName", "scenarioDraftDescription", "scenarioTargetSelector", "addScenarioTarget", "scenarioConditionType", "scenarioConditionValue", "scenarioDraftStatus", "cancelScenarioDraft", "saveScenarioCard", "scenarioEditorGrid"]
+  },
+  {
+    "id": "fr01-coordination-900-dark-compact",
+    "route": "coordination",
+    "size": [900, 650],
+    "theme": "dark",
+    "density": "compact",
+    "set": [{"object": "coordinationInsightsPage", "property": "selectedSection", "value": "scenario-editor"}],
+    "inspect": ["scenarioDraftName", "scenarioDraftDescription", "scenarioTargetSelector", "addScenarioTarget", "scenarioConditionType", "scenarioConditionValue", "scenarioDraftStatus", "cancelScenarioDraft", "saveScenarioCard", "scenarioEditorGrid"]
+  },
+  {
+    "id": "fr01-coordination-1366-light-standard",
+    "route": "coordination",
+    "size": [1366, 768],
+    "theme": "light",
+    "density": "standard",
+    "set": [{"object": "coordinationInsightsPage", "property": "selectedSection", "value": "scenario-editor"}],
+    "inspect": ["coordinationInsightsPage", "scenarioDraftName", "scenarioDraftDescription", "scenarioTargetSelector", "addScenarioTarget", "scenarioConditionType", "scenarioConditionValue", "scenarioDraftStatus", "cancelScenarioDraft", "saveScenarioCard", "scenarioEditorGrid"]
+  },
+  {
+    "id": "fr01-coordination-1366-dark-standard",
+    "route": "coordination",
+    "size": [1366, 768],
+    "theme": "dark",
+    "density": "standard",
+    "set": [{"object": "coordinationInsightsPage", "property": "selectedSection", "value": "scenario-editor"}],
+    "inspect": ["scenarioDraftName", "scenarioDraftDescription", "scenarioTargetSelector", "addScenarioTarget", "scenarioConditionType", "scenarioConditionValue", "scenarioDraftStatus", "cancelScenarioDraft", "saveScenarioCard", "scenarioEditorGrid"]
+  },
+  {
+    "id": "fr04-knowledge-index-unavailable-900-light-standard",
+    "route": "personal-knowledge",
+    "size": [900, 650],
+    "theme": "light",
+    "density": "standard",
+    "set": [{"object": "knowledgeModeTabs", "property": "currentIndex", "value": 1}],
+    "inspect": ["personalKnowledgePage", "knowledgeIndexPanel", "knowledgeIndexUnavailable", "knowledgeIndexUnavailableFill", "knowledgeIndexStatus"]
+  },
+  {
+    "id": "fr04-knowledge-index-unavailable-1366-dark-compact",
+    "route": "personal-knowledge",
+    "size": [1366, 768],
+    "theme": "dark",
+    "density": "compact",
+    "set": [{"object": "knowledgeModeTabs", "property": "currentIndex", "value": 1}],
+    "inspect": ["personalKnowledgePage", "knowledgeIndexPanel", "knowledgeIndexUnavailable", "knowledgeIndexUnavailableFill", "knowledgeIndexStatus"]
+  },
+  {
+    "id": "fr05-favorites-900-light-standard",
+    "route": "favorites",
+    "size": [900, 650],
+    "theme": "light",
+    "density": "standard",
+    "inspect": ["favoritesPage", "favoritesPageScroll", "favoritesSessionNotice", "favoritesEmptyState", "favoritesEntriesFlow", "confirmAddFavorite"]
+  },
+  {
+    "id": "fr05-favorites-1366-dark-standard",
+    "route": "favorites",
+    "size": [1366, 768],
+    "theme": "dark",
+    "density": "standard",
+    "inspect": ["favoritesPage", "favoritesPageScroll", "favoritesSessionNotice", "favoritesEmptyState", "favoritesEntriesFlow", "confirmAddFavorite"]
+  },
+  {
+    "id": "fr06-device-health-empty-900-light-standard",
+    "route": "device",
+    "size": [900, 650],
+    "theme": "light",
+    "density": "standard",
+    "set": [{"object": "deviceSectionTabs", "property": "currentIndex", "value": 2}],
+    "scrollToBottom": "deviceHealthScrollView",
+    "bottomInspect": ["deviceHealthEmptyState", "deviceHealthListCard", "deviceHealthDetailCard"],
+    "inspect": ["devicePage", "deviceSectionTabs", "deviceHealthPanel", "deviceHealthListCard", "deviceHealthDetailCard", "deviceHealthEmptyState", "deviceHealthRefreshButton"]
+  },
+  {
+    "id": "fr06-device-health-empty-1366-dark-compact",
+    "route": "device",
+    "size": [1366, 768],
+    "theme": "dark",
+    "density": "compact",
+    "set": [{"object": "deviceSectionTabs", "property": "currentIndex", "value": 2}],
+    "inspect": ["devicePage", "deviceSectionTabs", "deviceHealthPanel", "deviceHealthListCard", "deviceHealthDetailCard", "deviceHealthEmptyState", "deviceHealthRefreshButton"]
+  },
+  {
+    "id": "files-actionbar-900-light-standard",
+    "route": "files",
+    "size": [900, 650],
+    "theme": "light",
+    "density": "standard",
+    "inspect": ["filesPage", "fileSearchScrollView", "fileSearchPageColumn", "fileSearchActionBar", "fileSearchButton", "fileSearchCancelButton"]
+  },
+  {
+    "id": "files-actionbar-1366-dark-standard",
+    "route": "files",
+    "size": [1366, 768],
+    "theme": "dark",
+    "density": "standard",
+    "inspect": ["filesPage", "fileSearchScrollView", "fileSearchPageColumn", "fileSearchActionBar", "fileSearchButton", "fileSearchCancelButton"]
+  }
+]

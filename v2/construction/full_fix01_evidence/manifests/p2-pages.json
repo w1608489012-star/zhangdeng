@@ -1,0 +1,10 @@
+[
+ {"id":"p2-clipboard-900-light-standard","route":"clipboard","size":[900,650],"theme":"light","density":"standard","inspect":["clipboardTextPage","clipboardPageScroll","clipboardPrivacyNotice","clipboardReadStatus","clipboardTextContent"]},
+ {"id":"p2-clipboard-1366-dark-compact","route":"clipboard","size":[1366,768],"theme":"dark","density":"compact","inspect":["clipboardTextPage","clipboardPageScroll","clipboardPrivacyNotice","clipboardReadStatus","clipboardTextContent"]},
+ {"id":"p2-window-switch-900-light-standard","route":"running-windows","size":[900,650],"theme":"light","density":"standard","inspect":["runningWindowsPage","runningWindowsScrollView","windowLabControlsCard","windowLabHistoryCard","windowLabActionFlow"]},
+ {"id":"p2-window-switch-1366-dark-standard","route":"running-windows","size":[1366,768],"theme":"dark","density":"standard","inspect":["runningWindowsPage","runningWindowsScrollView","windowLabControlsCard","windowLabHistoryCard","windowLabActionFlow"]},
+ {"id":"p2-skills-catalog-900-light-standard","route":"skills-catalog","size":[900,650],"theme":"light","density":"standard","inspect":["genericSkillsCatalogPage","skillsCatalogScroll","skillsCatalogNotice","skillsCatalogCardFlow"]},
+ {"id":"p2-skills-catalog-1366-dark-standard","route":"skills-catalog","size":[1366,768],"theme":"dark","density":"standard","inspect":["genericSkillsCatalogPage","skillsCatalogScroll","skillsCatalogNotice","skillsCatalogCardFlow"]},
+ {"id":"p2-device-trends-900-light-compact","route":"device","size":[900,650],"theme":"light","density":"compact","set":[{"object":"deviceSectionTabs","property":"currentIndex","value":1}],"inspect":["devicePage","deviceSectionTabs","deviceTrendsPage","deviceTrendsScroll","deviceCpuHistoryCard","devicePowerHistoryCard","deviceTrendExplanationCard"]},
+ {"id":"p2-device-trends-1366-dark-compact","route":"device","size":[1366,768],"theme":"dark","density":"compact","set":[{"object":"deviceSectionTabs","property":"currentIndex","value":1}],"inspect":["devicePage","deviceSectionTabs","deviceTrendsPage","deviceTrendsScroll","deviceCpuHistoryCard","devicePowerHistoryCard","deviceTrendExplanationCard"]}
+]

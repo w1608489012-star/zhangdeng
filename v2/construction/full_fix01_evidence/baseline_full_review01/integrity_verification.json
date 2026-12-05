@@ -1,0 +1,200 @@
+{
+  "archive": "copied from D:/codex/handoff/final-batch05-layout-redesign-full-review01",
+  "manifest_entries": 32,
+  "matched": 32,
+  "failed": 0,
+  "entries": [
+    {
+      "file": "DELIVERABLE_A_26_PAGES_REVIEW_MATRIX.csv",
+      "expected_sha256": "fbbe2522f8361d8816ef9495ec354b187fb7ca79630e480271921c003b337f26",
+      "actual_sha256": "fbbe2522f8361d8816ef9495ec354b187fb7ca79630e480271921c003b337f26",
+      "result": "MATCH"
+    },
+    {
+      "file": "DELIVERABLE_B_43_ENTRIES_BEHAVIOR_LEDGER.csv",
+      "expected_sha256": "4c6bff8666383ea68dfe595aef7ad03c716463634e10a010fc5d1ce6335e12bd",
+      "actual_sha256": "4c6bff8666383ea68dfe595aef7ad03c716463634e10a010fc5d1ce6335e12bd",
+      "result": "MATCH"
+    },
+    {
+      "file": "DELIVERABLE_E_DEFECT_LEDGER.json",
+      "expected_sha256": "6d72525837a7b97229ea48331cc3fa62e9a61ebd65cd3c7e7ffac368691951bf",
+      "actual_sha256": "6d72525837a7b97229ea48331cc3fa62e9a61ebd65cd3c7e7ffac368691951bf",
+      "result": "MATCH"
+    },
+    {
+      "file": "DELIVERABLE_F_29_SCOPES_380_NODES_TEST_IMPACT_MANIFEST.json",
+      "expected_sha256": "c2bb8fd3b0af8122fb61ef26ce0aa93424f7507fdf2086832d305f4e11b5dae8",
+      "actual_sha256": "c2bb8fd3b0af8122fb61ef26ce0aa93424f7507fdf2086832d305f4e11b5dae8",
+      "result": "MATCH"
+    },
+    {
+      "file": "DELIVERABLE_G_NATIVE04_51_ITEM_INHERITANCE_LEDGER.csv",
+      "expected_sha256": "a37b2bf134b526850374d28f658942135d67e9a0efb32f6afc09b181f7e2c7ee",
+      "actual_sha256": "a37b2bf134b526850374d28f658942135d67e9a0efb32f6afc09b181f7e2c7ee",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/01_BLK-FR01_coord-scenario-editor-900-light-standard.png",
+      "expected_sha256": "e89e1b11b06b58dc0117909cd510dcb4521c05bcec0dc33052209e8ea8f31bb6",
+      "actual_sha256": "e89e1b11b06b58dc0117909cd510dcb4521c05bcec0dc33052209e8ea8f31bb6",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/02_BLK-FR01_coord-scenario-editor-900-dark-compact.png",
+      "expected_sha256": "f2a2eb2429b58ed08b6f8fb3cfdd9524a7b7143c530696a5aff92aa68c018958",
+      "actual_sha256": "f2a2eb2429b58ed08b6f8fb3cfdd9524a7b7143c530696a5aff92aa68c018958",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/03_coord-scenario-editor-1366-light-standard.png",
+      "expected_sha256": "113f57fcd98618baeb3cef85f55a3db36e3f21a6fc11089a1fb1b7812cbecaf4",
+      "actual_sha256": "113f57fcd98618baeb3cef85f55a3db36e3f21a6fc11089a1fb1b7812cbecaf4",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/04_BLK-FR02_knowledge-notes-1366-light-standard.png",
+      "expected_sha256": "48748768aa4c47377101850577608cca8e71bf109339c7cad5e568d087610614",
+      "actual_sha256": "48748768aa4c47377101850577608cca8e71bf109339c7cad5e568d087610614",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/05_BLK-FR02_knowledge-notes-900-light-standard.png",
+      "expected_sha256": "d7dc222b2bfe20b596609c4af0bf64265bb5a0f1cf9f8bbd8348d87c004c9923",
+      "actual_sha256": "d7dc222b2bfe20b596609c4af0bf64265bb5a0f1cf9f8bbd8348d87c004c9923",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/06_BLK-FR03_personal-skills-1366-light-standard.png",
+      "expected_sha256": "aaf9fe3a8a0e6e3e0743ce93869a264b6aedec599d74795327d9995d9ee4d2cd",
+      "actual_sha256": "aaf9fe3a8a0e6e3e0743ce93869a264b6aedec599d74795327d9995d9ee4d2cd",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/07_BLK-FR03_personal-skills-900-light-standard.png",
+      "expected_sha256": "db13e480efab8319b09f5505c66db86776c97baad832510b9b3c29e1af2bf59c",
+      "actual_sha256": "db13e480efab8319b09f5505c66db86776c97baad832510b9b3c29e1af2bf59c",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/08_MAJ-FR04_knowledge-index-nonlab-900-light-standard.png",
+      "expected_sha256": "e35c5ddc209e23f19a622b6cec1b8656591cf6b1aa4882ca29e6485bf978404e",
+      "actual_sha256": "e35c5ddc209e23f19a622b6cec1b8656591cf6b1aa4882ca29e6485bf978404e",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/09_knowledge-index-lab-900-dark-compact.png",
+      "expected_sha256": "f03c27c98d4366b749e33530be84de083c6b8bdd4f7a333fbf1786c71be4eac5",
+      "actual_sha256": "f03c27c98d4366b749e33530be84de083c6b8bdd4f7a333fbf1786c71be4eac5",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/10_MAJ-FR05_favorites-added-900-light-standard.png",
+      "expected_sha256": "4d6a606fbddb0e52f2f0560bba1ac3d25f9ccb9d3e55323f0c4e33ace31f1020",
+      "actual_sha256": "4d6a606fbddb0e52f2f0560bba1ac3d25f9ccb9d3e55323f0c4e33ace31f1020",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/11_MAJ-FR06_device-health-1366-light-standard.png",
+      "expected_sha256": "04607cf74722aa192f442c739679a17fe986f96c428b4fc2f14057b28172d477",
+      "actual_sha256": "04607cf74722aa192f442c739679a17fe986f96c428b4fc2f14057b28172d477",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/12_MAJ-FR07_apps-lab-1366-light-standard.png",
+      "expected_sha256": "9a3021b970fe3f11f9b52514ffb11cd6265c1a3952cb6f0fe68fbdc192c54034",
+      "actual_sha256": "9a3021b970fe3f11f9b52514ffb11cd6265c1a3952cb6f0fe68fbdc192c54034",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/13_PASS_D-NATIVE02-02_files-900-light-standard.png",
+      "expected_sha256": "02ee8150afd1ea66afcf1bd1ef77989b3be1329ca9e47e33f42280ba21b5b493",
+      "actual_sha256": "02ee8150afd1ea66afcf1bd1ef77989b3be1329ca9e47e33f42280ba21b5b493",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/14_PASS_D-NATIVE02-02_files-900-dark-compact.png",
+      "expected_sha256": "39d43f5a279315a3cf1117743ec6ca07acf11f0114419d77de4b3fcca45fb676",
+      "actual_sha256": "39d43f5a279315a3cf1117743ec6ca07acf11f0114419d77de4b3fcca45fb676",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/15_PASS_D-NATIVE02-02_files-1366-light-standard.png",
+      "expected_sha256": "269bb601c61b747d3256f20fd5ff64ec44753f5da23b027400a713ce22c432a4",
+      "actual_sha256": "269bb601c61b747d3256f20fd5ff64ec44753f5da23b027400a713ce22c432a4",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/16_PASS_skills-catalog-1366-dark-compact.png",
+      "expected_sha256": "afd2b7a026bd47b6d39daa2d0f69ddd64051b14c89537be65ca481b7745f37af",
+      "actual_sha256": "afd2b7a026bd47b6d39daa2d0f69ddd64051b14c89537be65ca481b7745f37af",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/17_PASS_skills-catalog-1920-light-standard.png",
+      "expected_sha256": "013574851d3bfdc27183167bdfdd25a4cc6a362f9ff8a561429bcc04c4781c3a",
+      "actual_sha256": "013574851d3bfdc27183167bdfdd25a4cc6a362f9ff8a561429bcc04c4781c3a",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/18_PASS_device-trends-1366-dark-compact.png",
+      "expected_sha256": "0419120317ae9e589e0420435664950cb96da5629aed1dd02df482a5ecc5ce83",
+      "actual_sha256": "0419120317ae9e589e0420435664950cb96da5629aed1dd02df482a5ecc5ce83",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/19_PASS_device-selfcheck-1366-light-standard.png",
+      "expected_sha256": "4a896d9937055c3df3ece7fe0f7130ccede6f2524f6cc1f7912c1fe8f59acc30",
+      "actual_sha256": "4a896d9937055c3df3ece7fe0f7130ccede6f2524f6cc1f7912c1fe8f59acc30",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/20_PASS_automation-editor-1366-light-standard.png",
+      "expected_sha256": "09e1e0477569f8964c34b51c1288710ced37d7f4e300c79c8f36c39d0ff06eb0",
+      "actual_sha256": "09e1e0477569f8964c34b51c1288710ced37d7f4e300c79c8f36c39d0ff06eb0",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/21_PASS_quick-control-1366-light-standard.png",
+      "expected_sha256": "0df072016f1e31bf36ad958ce605be801c72d5908fd1b684ff95dc8ae2c77cb5",
+      "actual_sha256": "0df072016f1e31bf36ad958ce605be801c72d5908fd1b684ff95dc8ae2c77cb5",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/22_PASS_clipboard-1366-light-standard.png",
+      "expected_sha256": "99bbcee7fc643c3c9068509ce9f9fb1ea55a59e5f941b1796d34eb2571d7d3f3",
+      "actual_sha256": "99bbcee7fc643c3c9068509ce9f9fb1ea55a59e5f941b1796d34eb2571d7d3f3",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/23_PASS_window-switch-1366-light-standard.png",
+      "expected_sha256": "9abb1766081ad23681f7fb4e7bf12860e5e2f0fcf338900839644eed61fb6c26",
+      "actual_sha256": "9abb1766081ad23681f7fb4e7bf12860e5e2f0fcf338900839644eed61fb6c26",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/24_DIALOG_favorites-add-900-light-standard.png",
+      "expected_sha256": "40b9c455e1435b7271a13032a1c0f061af977cf10e0313e93b1a036e6971ef3c",
+      "actual_sha256": "40b9c455e1435b7271a13032a1c0f061af977cf10e0313e93b1a036e6971ef3c",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/25_DIALOG_personal-skills-editor-900-light-standard.png",
+      "expected_sha256": "83153d6a85de14f5f13552ea312b92a68e907c30c1d6f857119c738c317c303c",
+      "actual_sha256": "83153d6a85de14f5f13552ea312b92a68e907c30c1d6f857119c738c317c303c",
+      "result": "MATCH"
+    },
+    {
+      "file": "evidence-real-font-windows/REAL_FONT_VISUAL_INDEX.json",
+      "expected_sha256": "b29280c7e149eabe38c002e981c7eacc577dea21b121acba37a23c6382d3b8ac",
+      "actual_sha256": "b29280c7e149eabe38c002e981c7eacc577dea21b121acba37a23c6382d3b8ac",
+      "result": "MATCH"
+    },
+    {
+      "file": "FINAL_BATCH05_LAYOUT_REDESIGN_FULL_REVIEW01_REPORT.md",
+      "expected_sha256": "a965f3cdcc7368304c519530651df07bfeecb972dfa964b37df36ac5957d6eac",
+      "actual_sha256": "a965f3cdcc7368304c519530651df07bfeecb972dfa964b37df36ac5957d6eac",
+      "result": "MATCH"
+    }
+  ]
+}

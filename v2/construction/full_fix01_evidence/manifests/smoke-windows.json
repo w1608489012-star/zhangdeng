@@ -1,0 +1,24 @@
+[
+  {
+    "id": "coordination-scenario-900",
+    "route": "coordination",
+    "size": [900, 650],
+    "theme": "light",
+    "density": "standard",
+    "set": [{"object": "coordinationInsightsPage", "property": "selectedSection", "value": "scenario-editor"}],
+    "focus": "scenarioDraftName",
+    "objectNamePrefixes": ["scenarioCondition", "scenarioTarget", "coordination"],
+    "classes": ["GridLayout"],
+    "scrollToBottom": "coordinationPageScroll",
+    "bottomInspect": ["cancelScenarioDraft", "saveScenarioCard", "scenarioEditorGrid"],
+    "inspect": ["coordinationInsightsPage", "scenarioDraftName", "scenarioDraftDescription", "scenarioTargetSelector", "addScenarioTarget", "scenarioConditionType", "scenarioConditionValue", "scenarioDraftStatus", "cancelScenarioDraft", "saveScenarioCard"]
+  },
+  {
+    "id": "files-fixed-actionbar-900",
+    "route": "files",
+    "size": [900, 650],
+    "theme": "light",
+    "density": "standard",
+    "inspect": ["filesPage", "fileSearchScrollView", "fileSearchPageColumn", "fileSearchActionBar", "fileSearchButton", "fileSearchCancelButton"]
+  }
+]

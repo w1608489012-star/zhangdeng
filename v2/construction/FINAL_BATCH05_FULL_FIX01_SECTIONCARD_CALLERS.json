@@ -1,0 +1,26 @@
+{
+  "count": 21,
+  "files": [
+    "AllFeaturesPage.qml",
+    "AppsPage.qml",
+    "AutomationPage.qml",
+    "ClipboardPage.qml",
+    "CoordinationPage.qml",
+    "DeviceHealthPanel.qml",
+    "DeviceLivePanel.qml",
+    "DeviceSelfCheckPanel.qml",
+    "DeviceTrendsPanel.qml",
+    "FavoritesPage.qml",
+    "FilesPage.qml",
+    "HomePage.qml",
+    "PersonalKnowledgePage.qml",
+    "PersonalSkillsPage.qml",
+    "PlaceholderPage.qml",
+    "QuickControlPage.qml",
+    "SkillsCatalogPage.qml",
+    "WindowSwitchPage.qml",
+    "WorkflowCenterPage.qml",
+    "WorkspaceCorePage.qml",
+    "WorkspacePage.qml"
+  ]
+}

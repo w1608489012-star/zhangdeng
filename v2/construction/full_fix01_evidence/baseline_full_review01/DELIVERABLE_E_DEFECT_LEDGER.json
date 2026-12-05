@@ -1,0 +1,328 @@
+{
+  "review_id": "FINAL-BATCH05-LAYOUT-REDESIGN-FULL-REVIEW01",
+  "audited_product_commit": "dfed42f3f42eb75754978be73cc0e8e61e3b88bd",
+  "verdict": "BLOCK",
+  "counts": {
+    "P0_BLOCKER": 3,
+    "P1_MAJOR": 4,
+    "P2_MINOR": 3,
+    "NON_PRODUCT_ENV_OR_FIXTURE": 3
+  },
+  "defects": [
+    {
+      "id": "BLK-FR01",
+      "severity": "P0_BLOCKER",
+      "category": "REAL_PRODUCT_REGRESSION",
+      "file": "v2/app/qml/pages/CoordinationPage.qml",
+      "lines": "1089-1202",
+      "title": "情境规则编辑器在 900×650 窄屏因硬编码 Layout.columnSpan: 2 彻底塌缩并产生 19 处控件/文字重叠",
+      "repro": "以可见 Windows Qt 启动 --dev-isolated-db --dev-window-size 900x650，导航至 coordination 并切换 selectedSection='scenario-editor'。",
+      "evidence": [
+        "evidence-real-font-windows/01_BLK-FR01_coord-scenario-editor-900-light-standard.png",
+        "evidence-real-font-windows/02_BLK-FR01_coord-scenario-editor-900-dark-compact.png"
+      ],
+      "root_cause": "L1092 columns: root.width >= 1000 ? 2 : 1 在 900×650 为 1 列，但 11 个子控件（L1095/1097/1098/1101/1123/1130/1139/1177/1193/1196/1201）硬编码 Layout.columnSpan: 2，破坏 Qt QGridLayoutEngine 行分配。",
+      "minimal_fix": "为 GridLayout 增加 id: scenarioEditorGrid，将全部 11 处 Layout.columnSpan: 2 改为 Layout.columnSpan: scenarioEditorGrid.columns（并为 scenarioDraftName 同样设跨列或合法双列配对）。"
+    },
+    {
+      "id": "BLK-FR02",
+      "severity": "P0_BLOCKER",
+      "category": "REAL_PRODUCT_REGRESSION",
+      "file": "v2/app/qml/pages/PersonalKnowledgePage.qml",
+      "lines": "153-372",
+      "title": "私人闪记 MasterDetailLayout 在 1366×768 将编辑面板挤出右边界（w=2px）、在 900×650 压碎列表并裁切保存按钮且无滚动条",
+      "repro": "启动 --dev-isolated-db --dev-knowledge-lab，进入 personal-knowledge 闪记页签，分别在 1366×768 与 900×650 观察。",
+      "evidence": [
+        "evidence-real-font-windows/04_BLK-FR02_knowledge-notes-1366-light-standard.png",
+        "evidence-real-font-windows/05_BLK-FR02_knowledge-notes-900-light-standard.png"
+      ],
+      "measured_geometry": {
+        "1366x768": {
+          "master_detail": {
+            "w": 1102.0,
+            "h": 668.0,
+            "sideBySide": false,
+            "columns": 2,
+            "grid_w": 1102.0,
+            "grid_iw": 0.0
+          },
+          "list_panel": {
+            "w": 1084.0,
+            "h": 456.0,
+            "iw": 0.0,
+            "ih": 238.0,
+            "wx": 242.0,
+            "wy": 290.0,
+            "wr": 1326.0,
+            "wb": 746.0
+          },
+          "detail_panel": {
+            "w": 2.0,
+            "h": 456.0,
+            "iw": 0.0,
+            "ih": 567.0,
+            "wx": 1342.0,
+            "wy": 290.0,
+            "wr": 1344.0,
+            "wb": 746.0
+          },
+          "action_btn": {
+            "w": 106.0,
+            "h": 40.0,
+            "iw": 106.0,
+            "ih": 40.0,
+            "wx": 1362.0,
+            "wy": 797.0,
+            "wr": 1468.0,
+            "wb": 837.0
+          }
+        },
+        "900x650": {
+          "master_detail": {
+            "w": 792.0,
+            "h": 550.0,
+            "sideBySide": false,
+            "columns": 1,
+            "grid_w": 792.0,
+            "grid_iw": 0.0
+          },
+          "list_panel": {
+            "w": 792.0,
+            "h": 119.0,
+            "iw": 0.0,
+            "ih": 238.0,
+            "wx": 86.0,
+            "wy": 306.0,
+            "wr": 878.0,
+            "wb": 425.0
+          },
+          "detail_panel": {
+            "w": 792.0,
+            "h": 191.0,
+            "iw": 0.0,
+            "ih": 567.0,
+            "wx": 86.0,
+            "wy": 437.0,
+            "wr": 878.0,
+            "wb": 628.0
+          },
+          "action_btn": {
+            "w": 106.0,
+            "h": 40.0,
+            "iw": 106.0,
+            "ih": 40.0,
+            "wx": 106.0,
+            "wy": 944.0,
+            "wr": 212.0,
+            "wb": 984.0
+          }
+        }
+      },
+      "broken_formal_tests": [
+        "v2/app/tests/test_gui_closure03.py:197-206 (test_private_knowledge_page_panels_fit_both_programmatic_logic_sizes, PIN_CLEAN scope)"
+      ],
+      "root_cause": "SectionCard implicitWidth=0；左列 knowledgeListPanel 新增 Layout.fillWidth: true 但无 Layout.maximumWidth，右列 knowledgeEditorPanel 无 Layout.preferredWidth，导致 2 列 GridLayout 按 341:0 分配宽度（左 1084px / 右 2px，按钮飞至 x=1362..2580）；900×650 触发 breakpoint: 960 在无 ScrollView 的固定 ColumnLayout 内强行上下堆叠。",
+      "minimal_fix": "给 MasterDetailLayout 设 id: knowledgeSplit; breakpoint: 720；knowledgeListPanel 设 Layout.fillWidth: !knowledgeSplit.sideBySide; Layout.minimumWidth: knowledgeSplit.sideBySide ? 250 : 0; Layout.maximumWidth: knowledgeSplit.sideBySide ? Math.max(250, Math.min(360, root.width * 0.31)) : 100000（保留原 preferredWidth 表达式）；knowledgeEditorPanel 设 Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.preferredWidth: 420。"
+    },
+    {
+      "id": "BLK-FR03",
+      "severity": "P0_BLOCKER",
+      "category": "REAL_PRODUCT_REGRESSION",
+      "file": "v2/app/qml/pages/PersonalSkillsPage.qml",
+      "lines": "288-482",
+      "title": "个人技能卡 MasterDetailLayout 在 1366×768 将详情与调用预览完全挤出右边界（w=2px）、在 900×650 下拉框溢出重叠且裁切底部按钮",
+      "repro": "启动 --dev-isolated-db --dev-skill-lab，进入 personal-skills，分别在 1366×768 与 900×650 观察。",
+      "evidence": [
+        "evidence-real-font-windows/06_BLK-FR03_personal-skills-1366-light-standard.png",
+        "evidence-real-font-windows/07_BLK-FR03_personal-skills-900-light-standard.png"
+      ],
+      "measured_geometry": {
+        "1366x768": {
+          "master_detail": {
+            "w": 1110.0,
+            "h": 676.0,
+            "sideBySide": false,
+            "columns": 2,
+            "grid_w": 1110.0,
+            "grid_iw": 0.0
+          },
+          "list_panel": {
+            "w": 1092.0,
+            "h": 558.0,
+            "iw": 0.0,
+            "ih": 202.0,
+            "wx": 238.0,
+            "wy": 192.0,
+            "wr": 1330.0,
+            "wb": 750.0
+          },
+          "detail_panel": {
+            "w": 2.0,
+            "h": 558.0,
+            "iw": 0.0,
+            "ih": 450.0,
+            "wx": 1346.0,
+            "wy": 192.0,
+            "wr": 1348.0,
+            "wb": 750.0
+          },
+          "action_btn": {
+            "w": 120.0,
+            "h": 40.0,
+            "iw": 120.0,
+            "ih": 40.0,
+            "wx": 1366.0,
+            "wy": 508.0,
+            "wr": 1486.0,
+            "wb": 548.0
+          }
+        },
+        "900x650": {
+          "master_detail": {
+            "w": 800.0,
+            "h": 558.0,
+            "sideBySide": false,
+            "columns": 1,
+            "grid_w": 800.0,
+            "grid_iw": 0.0
+          },
+          "list_panel": {
+            "w": 800.0,
+            "h": 148.0,
+            "iw": 0.0,
+            "ih": 202.0,
+            "wx": 82.0,
+            "wy": 192.0,
+            "wr": 882.0,
+            "wb": 340.0
+          },
+          "detail_panel": {
+            "w": 800.0,
+            "h": 280.0,
+            "iw": 0.0,
+            "ih": 450.0,
+            "wx": 82.0,
+            "wy": 352.0,
+            "wr": 882.0,
+            "wb": 632.0
+          },
+          "action_btn": {
+            "w": 120.0,
+            "h": 40.0,
+            "iw": 120.0,
+            "ih": 40.0,
+            "wx": 102.0,
+            "wy": 668.0,
+            "wr": 222.0,
+            "wb": 708.0
+          }
+        }
+      },
+      "broken_formal_tests": [
+        "v2/app/tests/test_skill_visible_fix01.py:306-310 (PIN_CLEAN scope)"
+      ],
+      "root_cause": "与 BLK-FR02 相同：skillCardListPanel 新增 Layout.fillWidth: true 但无 Layout.maximumWidth，右侧 skillCardDetailsPanel 无 preferredWidth 且 iw=0，导致 1366 下左列 1092px / 右列 2px（previewPersonalSkill 飞至 x=1366..1486）；900 下无 ScrollView 强行上下堆叠，引发下拉框与详情卡 4 处重叠且列表塌缩。",
+      "minimal_fix": "给 MasterDetailLayout 设 id: skillsSplit; breakpoint: 720；skillCardListPanel 设 Layout.fillWidth: !skillsSplit.sideBySide; Layout.minimumWidth: skillsSplit.sideBySide ? 250 : 0; Layout.maximumWidth: skillsSplit.sideBySide ? Math.max(250, Math.min(330, root.width * 0.32)) : 100000；skillCardDetailsPanel 设 Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.preferredWidth: 420。"
+    },
+    {
+      "id": "MAJ-FR04",
+      "severity": "P1_MAJOR",
+      "category": "REAL_PRODUCT_DEFECT",
+      "file": "v2/app/qml/pages/PersonalKnowledgePage.qml",
+      "lines": "93-106, 487, 601-609",
+      "title": "非 lab 模式“本地资料索引”页签 TabBar 悬浮画面中央产生大面积空白 + Flow 内残留无效 Item{Layout.fillWidth:true}",
+      "repro": "启动 --dev-isolated-db（不带 --dev-knowledge-lab）900×650，进入 personal-knowledge 并点击“本地资料索引”页签。",
+      "evidence": [
+        "evidence-real-font-windows/08_MAJ-FR04_knowledge-index-nonlab-900-light-standard.png"
+      ],
+      "root_cause": "外层 ColumnLayout{anchors.fill:parent} 在 knowledgeIndexPanel 隐藏时无任何可见子项设 Layout.fillHeight:true，导致 TabBar 与底部提示被平分高度悬浮于 y≈260；另 L487 在 Flow 内残留原 RowLayout 的 Item{Layout.fillWidth:true}。",
+      "minimal_fix": "在 knowledgeIndexUnavailable 后增加 Item { Layout.fillHeight: true; visible: knowledgeTabs.currentIndex === 1 && !personalKnowledge.indexEnabled }，并删除 L487 Flow 内无效 Item。"
+    },
+    {
+      "id": "MAJ-FR05",
+      "severity": "P1_MAJOR",
+      "category": "REAL_PRODUCT_DEFECT",
+      "file": "v2/app/qml/pages/FavoritesPage.qml",
+      "lines": "164-200",
+      "title": "收藏页移除 SectionCard 外边距致内容贴边错位 + 副标题在非 bridge 态拼接 undefined·undefined / 空可用态拖尾 middot",
+      "repro": "启动 --dev-isolated-db，进入 favorites 并添加一条入口。",
+      "evidence": [
+        "evidence-real-font-windows/10_MAJ-FR05_favorites-added-900-light-standard.png"
+      ],
+      "root_cause": "L164-166 改为 flat:true 且删除 Layout.leftMargin/rightMargin；L199 无条件拼接 modelData.source + ' · ' + modelData.availability，未守卫 !root.favoritesBridge（对象无 source/availability）及空 availability。",
+      "minimal_fix": "为 L164 SectionCard 恢复 Layout.leftMargin/rightMargin: Theme.Palette.pageMargin；L199 改为 Boolean(root.favoritesBridge) ? [modelData.source, modelData.availability].filter(Boolean).join(' · ') : '本次会话入口'；L196 宽度加 Math.floor。"
+    },
+    {
+      "id": "MAJ-FR06",
+      "severity": "P1_MAJOR",
+      "category": "REAL_PRODUCT_DEFECT",
+      "file": "v2/app/qml/pages/DeviceHealthPanel.qml",
+      "lines": "159-231",
+      "title": "设备健康记录在 1366 宽屏未展开详情时“记录列表”仅占左侧 50% 宽度留出大块空白",
+      "repro": "启动 --dev-isolated-db --dev-device-lab 1366×768，进入设备 → 故障与健康记录。",
+      "evidence": [
+        "evidence-real-font-windows/11_MAJ-FR06_device-health-1366-light-standard.png"
+      ],
+      "root_cause": "deviceHealthListCard 硬编码 Layout.row:3; Layout.column:0 且未在 deviceHealthDetailCard 隐藏时跨 2 列。",
+      "minimal_fix": "给 deviceHealthDetailCard 设 id 并为 deviceHealthListCard 设 Layout.columnSpan: (healthScroll.availableWidth >= 1040 && !deviceHealthDetailCard.visible) ? 2 : 1。"
+    },
+    {
+      "id": "MAJ-FR07",
+      "severity": "P1_MAJOR",
+      "category": "REAL_PRODUCT_DEFECT",
+      "file": "v2/app/qml/pages/AppsPage.qml",
+      "lines": "55-61, 108, 1054, 1197, 1305",
+      "title": "AppsPage 双列断点 1160px 超出 1366×768 内容区可用宽 1146px（差 14px），导致标准窗永远退回单列",
+      "repro": "启动 --dev-isolated-db --dev-app-lab 1366×768，进入应用与权限。",
+      "evidence": [
+        "evidence-real-font-windows/12_MAJ-FR07_apps-lab-1366-light-standard.png"
+      ],
+      "root_cause": "1366 - 220(Sidebar) = 1146 < 1160，而同期其他页面均用 >= 1040。",
+      "minimal_fix": "将 AppsPage.qml 的 1160 断点统一调整为 1040，并给卡片增加 Layout.alignment: Qt.AlignTop。"
+    },
+    {
+      "id": "MIN-FR08",
+      "severity": "P2_MINOR",
+      "category": "VISUAL_POLISH",
+      "file": "AutomationPage.qml; ClipboardPage.qml; CoordinationPage.qml; DeviceHealthPanel.qml; PersonalKnowledgePage.qml; PersonalSkillsPage.qml",
+      "lines": "multi",
+      "title": "13 处仍使用原生无边框 TextArea 而非 V0.16 ZDTextArea，在浅/深主题下缺少输入框边界",
+      "minimal_fix": "建议在整改轮次按合同替换为 ZDTextArea（保留全部 objectName 与高度/文本绑定）。"
+    },
+    {
+      "id": "MIN-FR09",
+      "severity": "P2_MINOR",
+      "category": "VISUAL_POLISH",
+      "file": "DeviceTrendsPanel.qml; ClipboardPage.qml; WindowSwitchPage.qml; SkillsCatalogPage.qml; SectionCard.qml",
+      "lines": "multi",
+      "title": "GridLayout 不等高卡片默认垂直居中、SkillsCatalogPage /2 未取整、WindowSwitchPage Flow 内残留 Layout.fillWidth、flat SectionCard 空标题占约 30px",
+      "minimal_fix": "补齐 Layout.alignment: Qt.AlignTop、Math.floor((parent.width - 16) / 2)、移除 Flow 子项 Layout.fillWidth，视范围决定是否为 SectionCard 标题 Label 加 visible: root.title.length > 0。"
+    },
+    {
+      "id": "MIN-FR10",
+      "severity": "P2_MINOR",
+      "category": "PREEXISTING_OBSERVATION",
+      "file": "AutomationPage.qml; CoordinationPage.qml",
+      "lines": "multi",
+      "title": "5/7 项平铺 ZDButton 页签未采用 ZDTabBar 且当前页签选中态对比偏弱（既有形态，未导致操作失效）",
+      "minimal_fix": "非本轮阻塞项，可选后续微调高亮态。"
+    }
+  ],
+  "non_product_limits": [
+    {
+      "id": "ENV-01",
+      "type": "RENDER_ENVIRONMENT",
+      "detail": "IMPLEMENT02 离屏截图使用 QT_QPA_PLATFORM=offscreen 致字体族=0呈方框；本轮可见 Windows Qt（230 字体族含 Microsoft YaHei UI）证实中文字体渲染正常。"
+    },
+    {
+      "id": "ENV-02",
+      "type": "PHYSICAL_DISPLAY_LIMIT",
+      "detail": "本机 1920×1080 显示器在 hidpi=0 下受 Windows 窗口边框/任务栏限制，逻辑客户区夹紧至 1920×1055；hidpi=1 (125%) 下沿用 NATIVE04 VIS-03 UNVERIFIED。"
+    },
+    {
+      "id": "FIXTURE-01",
+      "type": "ISOLATED_FIXTURE_BOUNDARY",
+      "detail": "未启用对应 --dev-*-lab 时页面正确展示未连接状态并禁用敏感按钮；FILE-CORE03 持续 LOCKED；DeviceSelfCheckPanel 首次“已离开设备自检页”为既有 Bridge 状态机行为。"
+    }
+  ]
+}

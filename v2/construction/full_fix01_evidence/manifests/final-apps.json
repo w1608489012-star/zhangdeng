@@ -1,0 +1,7 @@
+[
+  {"id":"fr07-apps-900-light-standard","route":"apps","size":[900,650],"theme":"light","density":"standard","inspect":["appsPage","appCatalogCandidateCard","appCatalogDetailsCard","appLaunchPreviewCard","appCatalogCandidateList"]},
+  {"id":"fr07-apps-1039-light-standard","route":"apps","size":[1039,768],"theme":"light","density":"standard","inspect":["appsPage","appCatalogCandidateCard","appCatalogDetailsCard","appLaunchPreviewCard","appCatalogCandidateList"]},
+  {"id":"fr07-apps-1040-dark-standard","route":"apps","size":[1040,768],"theme":"dark","density":"standard","inspect":["appsPage","appCatalogCandidateCard","appCatalogDetailsCard","appLaunchPreviewCard","appCatalogCandidateList"]},
+  {"id":"fr07-apps-1080-light-compact","route":"apps","size":[1080,768],"theme":"light","density":"compact","inspect":["appsPage","appCatalogCandidateCard","appCatalogDetailsCard","appLaunchPreviewCard","appCatalogCandidateList"]},
+  {"id":"fr07-apps-1366-dark-standard","route":"apps","size":[1366,768],"theme":"dark","density":"standard","inspect":["appsPage","appCatalogCandidateCard","appCatalogDetailsCard","appLaunchPreviewCard","appCatalogCandidateList"]}
+]

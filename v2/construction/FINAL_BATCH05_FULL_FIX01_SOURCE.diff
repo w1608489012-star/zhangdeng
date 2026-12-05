@@ -1,0 +1,1057 @@
+diff --git a/v2/app/qml/components/SectionCard.qml b/v2/app/qml/components/SectionCard.qml
+index 6535c4d..4ecc6bb 100644
+--- a/v2/app/qml/components/SectionCard.qml
++++ b/v2/app/qml/components/SectionCard.qml
+@@ -25,0 +26 @@ Rectangle {
++            visible: root.title.length > 0
+diff --git a/v2/app/qml/pages/AppsPage.qml b/v2/app/qml/pages/AppsPage.qml
+index 2841341..021bd72 100644
+--- a/v2/app/qml/pages/AppsPage.qml
++++ b/v2/app/qml/pages/AppsPage.qml
+@@ -10,0 +11 @@ Item {
++    readonly property int appTwoColumnBreakpoint: 1040
+@@ -55 +56 @@ Item {
+-            columns: pageScroll.availableWidth >= 1160 ? 2 : 1
++            columns: pageScroll.availableWidth >= root.appTwoColumnBreakpoint ? 2 : 1
+@@ -61 +62 @@ Item {
+-                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
++                Layout.columnSpan: pageScroll.availableWidth >= root.appTwoColumnBreakpoint ? 2 : 1
+@@ -108 +109 @@ Item {
+-                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
++                Layout.columnSpan: pageScroll.availableWidth >= root.appTwoColumnBreakpoint ? 2 : 1
+@@ -117,0 +119 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -193,0 +196 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -316,0 +320 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -318,0 +323 @@ Item {
++                Layout.minimumWidth: pageScroll.availableWidth >= root.appTwoColumnBreakpoint ? 320 : 0
+@@ -416,0 +422 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -523,0 +530 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -525,0 +533 @@ Item {
++                Layout.minimumWidth: pageScroll.availableWidth >= root.appTwoColumnBreakpoint ? 320 : 0
+@@ -619,0 +628 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -670,0 +680 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -736,0 +747 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -847,0 +859 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -1054 +1066 @@ Item {
+-                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
++                Layout.columnSpan: pageScroll.availableWidth >= root.appTwoColumnBreakpoint ? 2 : 1
+@@ -1197 +1209 @@ Item {
+-                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
++                Layout.columnSpan: pageScroll.availableWidth >= root.appTwoColumnBreakpoint ? 2 : 1
+@@ -1305 +1317 @@ Item {
+-                Layout.columnSpan: pageScroll.availableWidth >= 1160 ? 2 : 1
++                Layout.columnSpan: pageScroll.availableWidth >= root.appTwoColumnBreakpoint ? 2 : 1
+diff --git a/v2/app/qml/pages/AutomationPage.qml b/v2/app/qml/pages/AutomationPage.qml
+index 311aad2..b99b966 100644
+--- a/v2/app/qml/pages/AutomationPage.qml
++++ b/v2/app/qml/pages/AutomationPage.qml
+@@ -481 +481 @@ Item {
+-                        TextArea {
++                        ZDTextArea {
+@@ -531 +531 @@ Item {
+-                        TextArea {
++                        ZDTextArea {
+@@ -733 +733 @@ Item {
+-                        TextArea {
++                        ZDTextArea {
+diff --git a/v2/app/qml/pages/ClipboardPage.qml b/v2/app/qml/pages/ClipboardPage.qml
+index 287ae8a..84ae3b6 100644
+--- a/v2/app/qml/pages/ClipboardPage.qml
++++ b/v2/app/qml/pages/ClipboardPage.qml
+@@ -215,0 +216 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -220 +221 @@ Item {
+-                TextArea {
++                ZDTextArea {
+@@ -248,0 +250 @@ Item {
++                Layout.alignment: Qt.AlignTop
+diff --git a/v2/app/qml/pages/CoordinationPage.qml b/v2/app/qml/pages/CoordinationPage.qml
+index e564f7e..baf6661 100644
+--- a/v2/app/qml/pages/CoordinationPage.qml
++++ b/v2/app/qml/pages/CoordinationPage.qml
+@@ -1089,0 +1090 @@ Item {
++                    id: scenarioEditorGrid
+@@ -1095,4 +1096,4 @@ Item {
+-                    Label { text: root.scenarioId.length ? "编辑已保存情境卡 v" + root.scenarioVersion : "新情境卡草稿"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold; Layout.columnSpan: 2 }
+-                    ZDTextField { objectName: "scenarioDraftName"; Layout.fillWidth: true; placeholderText: "情境名称"; text: root.scenarioName; onTextEdited: { root.scenarioName = text; root.syncDraftDirty() } }
+-                    TextArea { objectName: "scenarioDraftDescription"; Layout.fillWidth: true; Layout.preferredHeight: 64; Layout.columnSpan: 2; placeholderText: "说明（不代表事实或执行许可）"; text: root.scenarioDescription; wrapMode: TextEdit.Wrap; onTextChanged: if (activeFocus && !root.suppressDraftTracking) { root.scenarioDescription = text; root.syncDraftDirty() } }
+-                    Label { text: "入口目标"; color: Theme.Palette.textMuted; Layout.columnSpan: 2 }
++                    Label { text: root.scenarioId.length ? "编辑已保存情境卡 v" + root.scenarioVersion : "新情境卡草稿"; color: Theme.Palette.textPrimary; font.weight: Font.DemiBold; Layout.columnSpan: scenarioEditorGrid.columns }
++                    ZDTextField { objectName: "scenarioDraftName"; Layout.fillWidth: true; Layout.columnSpan: scenarioEditorGrid.columns; placeholderText: "情境名称"; text: root.scenarioName; onTextEdited: { root.scenarioName = text; root.syncDraftDirty() } }
++                    ZDTextArea { objectName: "scenarioDraftDescription"; Layout.fillWidth: true; Layout.preferredHeight: 64; Layout.columnSpan: scenarioEditorGrid.columns; placeholderText: "说明（不代表事实或执行许可）"; text: root.scenarioDescription; wrapMode: TextEdit.Wrap; onTextChanged: if (activeFocus && !root.suppressDraftTracking) { root.scenarioDescription = text; root.syncDraftDirty() } }
++                    Label { text: "入口目标"; color: Theme.Palette.textMuted; Layout.columnSpan: scenarioEditorGrid.columns }
+@@ -1101 +1102 @@ Item {
+-                        Layout.columnSpan: 2
++                        Layout.columnSpan: scenarioEditorGrid.columns
+@@ -1123 +1124 @@ Item {
+-                            Layout.columnSpan: 2
++                            Layout.columnSpan: scenarioEditorGrid.columns
+@@ -1130 +1131 @@ Item {
+-                    Label { text: "固定条件（最多4项，全部满足才推荐；不执行自由表达式）"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap; Layout.columnSpan: 2 }
++                    Label { text: "固定条件（最多4项，全部满足才推荐；不执行自由表达式）"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap; Layout.columnSpan: scenarioEditorGrid.columns }
+@@ -1139 +1140 @@ Item {
+-                            Layout.columnSpan: 2
++                            Layout.columnSpan: scenarioEditorGrid.columns
+@@ -1177 +1178 @@ Item {
+-                        Layout.columnSpan: 2
++                        Layout.columnSpan: scenarioEditorGrid.columns
+@@ -1193 +1194 @@ Item {
+-                    Label { objectName: "scenarioDraftStatus"; Layout.fillWidth: true; Layout.columnSpan: 2; text: root.scenarioStatus; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
++                    Label { objectName: "scenarioDraftStatus"; Layout.fillWidth: true; Layout.columnSpan: scenarioEditorGrid.columns; text: root.scenarioStatus; color: Theme.Palette.warningStatus; wrapMode: Text.Wrap }
+@@ -1196 +1197 @@ Item {
+-                        Layout.columnSpan: 2
++                        Layout.columnSpan: scenarioEditorGrid.columns
+@@ -1201 +1202 @@ Item {
+-                    Label { Layout.fillWidth: true; Layout.columnSpan: 2; text: "保存或启用情境卡只影响本地建议；打开目标仍会重新核验，不会启动或批准任何操作。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
++                    Label { Layout.fillWidth: true; Layout.columnSpan: scenarioEditorGrid.columns; text: "保存或启用情境卡只影响本地建议；打开目标仍会重新核验，不会启动或批准任何操作。"; color: Theme.Palette.textMuted; wrapMode: Text.Wrap }
+diff --git a/v2/app/qml/pages/DeviceHealthPanel.qml b/v2/app/qml/pages/DeviceHealthPanel.qml
+index 1fdcc41..fe6097e 100644
+--- a/v2/app/qml/pages/DeviceHealthPanel.qml
++++ b/v2/app/qml/pages/DeviceHealthPanel.qml
+@@ -103 +103 @@ Item {
+-                TextArea {
++                ZDTextArea {
+@@ -113 +113 @@ Item {
+-                TextArea {
++                ZDTextArea {
+@@ -163,0 +164,2 @@ Item {
++                Layout.columnSpan: healthScroll.availableWidth >= 1040 && !deviceHealthDetailCard.visible ? 2 : 1
++                Layout.alignment: Qt.AlignTop
+@@ -225,0 +228 @@ Item {
++                id: deviceHealthDetailCard
+@@ -342 +345 @@ Item {
+-                    TextArea {
++                    ZDTextArea {
+diff --git a/v2/app/qml/pages/DeviceTrendsPanel.qml b/v2/app/qml/pages/DeviceTrendsPanel.qml
+index 2017593..9360fec 100644
+--- a/v2/app/qml/pages/DeviceTrendsPanel.qml
++++ b/v2/app/qml/pages/DeviceTrendsPanel.qml
+@@ -76,0 +77 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -126,0 +128 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -202,0 +205 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -217,0 +221 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -232,0 +237 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -248,0 +254 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -264,0 +271 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -304,0 +312 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -354,0 +363 @@ Item {
++                Layout.alignment: Qt.AlignTop
+diff --git a/v2/app/qml/pages/FavoritesPage.qml b/v2/app/qml/pages/FavoritesPage.qml
+index c034814..4554782 100644
+--- a/v2/app/qml/pages/FavoritesPage.qml
++++ b/v2/app/qml/pages/FavoritesPage.qml
+@@ -165,0 +166,2 @@ Item {
++                Layout.leftMargin: Theme.Palette.pageMargin
++                Layout.rightMargin: Theme.Palette.pageMargin
+@@ -196 +198 @@ Item {
+-                                ? (favoritesEntriesFlow.width - favoritesEntriesFlow.spacing) / 2
++                                ? Math.floor((favoritesEntriesFlow.width - favoritesEntriesFlow.spacing) / 2)
+@@ -199 +201,9 @@ Item {
+-                            subtitle: modelData.source + " · " + modelData.availability
++                            subtitle: {
++                                if (!root.favoritesBridge)
++                                    return "本次会话入口"
++                                const source = String(modelData.source || "")
++                                const availability = String(modelData.availability || "")
++                                return [source, availability].filter(function(value) {
++                                    return value.length > 0
++                                }).join(" · ")
++                            }
+diff --git a/v2/app/qml/pages/PersonalKnowledgePage.qml b/v2/app/qml/pages/PersonalKnowledgePage.qml
+index 205f2d2..48c8401 100644
+--- a/v2/app/qml/pages/PersonalKnowledgePage.qml
++++ b/v2/app/qml/pages/PersonalKnowledgePage.qml
+@@ -153,2 +153,3 @@ Item {
+-        MasterDetailLayout {
+-            breakpoint: 960
++        ScrollView {
++            id: knowledgeNotesScroll
++            objectName: "knowledgeNotesScroll"
+@@ -158,10 +159,17 @@ Item {
+-
+-            SectionCard {
+-                objectName: "knowledgeListPanel"
+-                Layout.preferredWidth: Math.max(250, Math.min(360, root.width * 0.31))
+-                Layout.fillWidth: true
+-                Layout.fillHeight: true
+-                title: "本地闪记"
+-                subtitle: "列表只显示标题和标签；选择后才读取正文。"
+-
+-                RowLayout {
++            clip: true
++            contentWidth: availableWidth
++            contentHeight: knowledgeNotesContent.height
++            ScrollBar.vertical: ZDScrollBar { objectName: "knowledgeNotesVerticalScrollBar" }
++
++            ColumnLayout {
++                id: knowledgeNotesContent
++                width: knowledgeNotesScroll.availableWidth
++                // Derive the minimum from the page viewport. ScrollView's
++                // availableHeight depends on contentHeight, so it must not feed
++                // back into this content column's height.
++                height: Math.max(0, root.height - 180, implicitHeight)
++                spacing: 12
++
++                MasterDetailLayout {
++                    id: knowledgeSplit
++                    breakpoint: 820
+@@ -169,16 +177,34 @@ Item {
+-                    ZDTextField {
+-                        id: searchInput
+-                        objectName: "knowledgeSearchInput"
+-                        Layout.fillWidth: true
+-                        enabled: !personalKnowledge.busy
+-                        placeholderText: "搜索标题、正文或标签"
+-                        selectByMouse: true
+-                        onAccepted: personalKnowledge.search(text)
+-                    }
+-                    ZDButton {
+-                        objectName: "searchKnowledge"
+-                        text: "搜索"
+-                        enabled: !personalKnowledge.busy
+-                        onClicked: personalKnowledge.search(searchInput.text)
+-                    }
+-                }
++                    Layout.fillHeight: knowledgeSplit.sideBySide
++                    Layout.preferredHeight: knowledgeSplit.sideBySide
++                        ? Math.max(320, root.height - 180) : implicitHeight
++
++                    SectionCard {
++                        objectName: "knowledgeListPanel"
++                        Layout.preferredWidth: Math.max(250, Math.min(360, root.width * 0.31))
++                        Layout.minimumWidth: knowledgeSplit.sideBySide ? 250 : 0
++                        Layout.maximumWidth: knowledgeSplit.sideBySide
++                            ? Math.max(250, Math.min(360, root.width * 0.31)) : 100000
++                        Layout.fillWidth: !knowledgeSplit.sideBySide
++                        Layout.fillHeight: knowledgeSplit.sideBySide
++                        Layout.preferredHeight: knowledgeSplit.sideBySide ? 0 : 320
++                        title: "本地闪记"
++                        subtitle: "列表只显示标题和标签；选择后才读取正文。"
++
++                        RowLayout {
++                            Layout.fillWidth: true
++                            ZDTextField {
++                                id: searchInput
++                                objectName: "knowledgeSearchInput"
++                                Layout.fillWidth: true
++                                enabled: !personalKnowledge.busy
++                                placeholderText: "搜索标题、正文或标签"
++                                selectByMouse: true
++                                onAccepted: personalKnowledge.search(text)
++                            }
++                            ZDButton {
++                                objectName: "searchKnowledge"
++                                text: "搜索"
++                                enabled: !personalKnowledge.busy
++                                onClicked: personalKnowledge.search(searchInput.text)
++                            }
++                        }
+@@ -186,17 +212,17 @@ Item {
+-                RowLayout {
+-                    Layout.fillWidth: true
+-                    ZDButton {
+-                        objectName: "newKnowledgeNote"
+-                        text: "新建闪记"
+-                        highlighted: true
+-                        enabled: !personalKnowledge.busy
+-                        onClicked: root.requestNewNote()
+-                    }
+-                    Item { Layout.fillWidth: true }
+-                    ZDButton {
+-                        objectName: "clearKnowledgeNotes"
+-                        text: "清空本次"
+-                        enabled: !personalKnowledge.busy && personalKnowledge.count > 0
+-                        onClicked: root.openClearPreview()
+-                    }
+-                }
++                        RowLayout {
++                            Layout.fillWidth: true
++                            ZDButton {
++                                objectName: "newKnowledgeNote"
++                                text: "新建闪记"
++                                highlighted: true
++                                enabled: !personalKnowledge.busy
++                                onClicked: root.requestNewNote()
++                            }
++                            Item { Layout.fillWidth: true }
++                            ZDButton {
++                                objectName: "clearKnowledgeNotes"
++                                text: "清空本次"
++                                enabled: !personalKnowledge.busy && personalKnowledge.count > 0
++                                onClicked: root.openClearPreview()
++                            }
++                        }
+@@ -204,16 +230,16 @@ Item {
+-                Label {
+-                    objectName: "knowledgeEmptyState"
+-                    visible: personalKnowledge.rows.length === 0
+-                    text: personalKnowledge.state === "not_initialized"
+-                        ? "尚未创建私人资料库；浏览不会创建数据库。"
+-                        : (personalKnowledge.state === "no_results"
+-                            ? "没有匹配的闪记。可以更改条件后重新搜索。"
+-                            : (personalKnowledge.state === "error"
+-                                ? "当前无法读取列表；请查看上方状态。"
+-                                : "还没有闪记。新建草稿并预览确认后即可保存。"))
+-                    color: Theme.Palette.textSubtle
+-                    font.pixelSize: 11
+-                    wrapMode: Text.Wrap
+-                    Layout.fillWidth: true
+-                    Layout.topMargin: 6
+-                }
++                        Label {
++                            objectName: "knowledgeEmptyState"
++                            visible: personalKnowledge.rows.length === 0
++                            text: personalKnowledge.state === "not_initialized"
++                                ? "尚未创建私人资料库；浏览不会创建数据库。"
++                                : (personalKnowledge.state === "no_results"
++                                    ? "没有匹配的闪记。可以更改条件后重新搜索。"
++                                    : (personalKnowledge.state === "error"
++                                        ? "当前无法读取列表；请查看上方状态。"
++                                        : "还没有闪记。新建草稿并预览确认后即可保存。"))
++                            color: Theme.Palette.textSubtle
++                            font.pixelSize: 11
++                            wrapMode: Text.Wrap
++                            Layout.fillWidth: true
++                            Layout.topMargin: 6
++                        }
+@@ -221,44 +247,52 @@ Item {
+-                ScrollView {
+-                    objectName: "knowledgeListScroll"
+-                    Layout.fillWidth: true
+-                    Layout.fillHeight: true
+-                    clip: true
+-                    contentWidth: availableWidth
+-                    ListView {
+-                        id: noteList
+-                        objectName: "knowledgeNoteList"
+-                        width: parent.width
+-                        model: personalKnowledge.rows
+-                        spacing: 6
+-                        delegate: ZDButton {
+-                            required property var modelData
+-                            required property int index
+-                            objectName: "knowledgeNote_" + index
+-                            width: noteList.width
+-                            height: 70
+-                            highlighted: modelData.token === personalKnowledge.selectedToken
+-                            onClicked: root.requestSelection(modelData.token)
+-                            contentItem: ColumnLayout {
+-                                spacing: 3
+-                                Label {
+-                                    text: modelData.title
+-                                    textFormat: Text.PlainText
+-                                    color: Theme.Palette.textPrimary
+-                                    font.pixelSize: 12
+-                                    font.weight: Font.DemiBold
+-                                    elide: Text.ElideRight
+-                                    Layout.fillWidth: true
+-                                }
+-                                Label {
+-                                    text: (modelData.tags || []).join(" · ")
+-                                    textFormat: Text.PlainText
+-                                    color: Theme.Palette.textMuted
+-                                    font.pixelSize: 10
+-                                    elide: Text.ElideRight
+-                                    Layout.fillWidth: true
+-                                }
+-                                Label {
+-                                    text: modelData.updatedAt
+-                                    color: Theme.Palette.textSubtle
+-                                    font.pixelSize: 9
+-                                    Layout.fillWidth: true
++                        ScrollView {
++                            objectName: "knowledgeListScroll"
++                            Layout.fillWidth: true
++                            Layout.fillHeight: true
++                            clip: true
++                            contentWidth: availableWidth
++                            ListView {
++                                id: noteList
++                                objectName: "knowledgeNoteList"
++                                width: parent.width
++                                model: personalKnowledge.rows
++                                spacing: 6
++                                delegate: ZDButton {
++                                    required property var modelData
++                                    required property int index
++                                    objectName: "knowledgeNote_" + index
++                                    width: noteList.width
++                                    height: 70
++                                    highlighted: modelData.token === personalKnowledge.selectedToken
++                                    onClicked: root.requestSelection(modelData.token)
++                                    contentItem: ColumnLayout {
++                                        spacing: 3
++                                        Label {
++                                            text: modelData.title
++                                            textFormat: Text.PlainText
++                                            color: Theme.Palette.textPrimary
++                                            font.pixelSize: 12
++                                            font.weight: Font.DemiBold
++                                            elide: Text.ElideRight
++                                            Layout.fillWidth: true
++                                        }
++                                        Label {
++                                            text: (modelData.tags || []).join(" · ")
++                                            textFormat: Text.PlainText
++                                            color: Theme.Palette.textMuted
++                                            font.pixelSize: 10
++                                            elide: Text.ElideRight
++                                            Layout.fillWidth: true
++                                        }
++                                        Label {
++                                            text: modelData.updatedAt
++                                            color: Theme.Palette.textSubtle
++                                            font.pixelSize: 9
++                                            Layout.fillWidth: true
++                                        }
++                                    }
++                                    background: Rectangle {
++                                        radius: 8
++                                        color: parent.highlighted ? Theme.Palette.surfaceAccent : Theme.Palette.surfaceSoft
++                                        border.color: parent.highlighted ? Theme.Palette.borderAccent : Theme.Palette.borderSubtle
++                                        border.width: 1
++                                    }
+@@ -267,6 +300,0 @@ Item {
+-                            background: Rectangle {
+-                                radius: 8
+-                                color: parent.highlighted ? Theme.Palette.surfaceAccent : Theme.Palette.surfaceSoft
+-                                border.color: parent.highlighted ? Theme.Palette.borderAccent : Theme.Palette.borderSubtle
+-                                border.width: 1
+-                            }
+@@ -275,2 +302,0 @@ Item {
+-                }
+-            }
+@@ -278,6 +304,8 @@ Item {
+-            SectionCard {
+-                objectName: "knowledgeEditorPanel"
+-                Layout.fillWidth: true
+-                Layout.fillHeight: true
+-                title: "编辑与保存"
+-                subtitle: "来源说明只是文字备注，不会打开或读取来源。"
++                    SectionCard {
++                        objectName: "knowledgeEditorPanel"
++                        Layout.preferredWidth: 420
++                        Layout.minimumWidth: 0
++                        Layout.fillWidth: true
++                        Layout.fillHeight: knowledgeSplit.sideBySide
++                        title: "编辑与保存"
++                        subtitle: "来源说明只是文字备注，不会打开或读取来源。"
+@@ -285,10 +313,10 @@ Item {
+-                Label { text: "标题"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
+-                ZDTextField {
+-                    objectName: "knowledgeTitleInput"
+-                    Layout.fillWidth: true
+-                    enabled: !personalKnowledge.busy
+-                    text: personalKnowledge.draftTitle
+-                    placeholderText: "为这条闪记命名"
+-                    selectByMouse: true
+-                    onTextEdited: personalKnowledge.editTitle(text)
+-                }
++                        Label { text: "标题"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
++                        ZDTextField {
++                            objectName: "knowledgeTitleInput"
++                            Layout.fillWidth: true
++                            enabled: !personalKnowledge.busy
++                            text: personalKnowledge.draftTitle
++                            placeholderText: "为这条闪记命名"
++                            selectByMouse: true
++                            onTextEdited: personalKnowledge.editTitle(text)
++                        }
+@@ -296,10 +324,10 @@ Item {
+-                Label { text: "标签（用逗号分隔）"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
+-                ZDTextField {
+-                    objectName: "knowledgeTagsInput"
+-                    Layout.fillWidth: true
+-                    enabled: !personalKnowledge.busy
+-                    text: personalKnowledge.draftTagsText
+-                    placeholderText: "例如：灵感，待整理"
+-                    selectByMouse: true
+-                    onTextEdited: personalKnowledge.editTags(text)
+-                }
++                        Label { text: "标签（用逗号分隔）"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
++                        ZDTextField {
++                            objectName: "knowledgeTagsInput"
++                            Layout.fillWidth: true
++                            enabled: !personalKnowledge.busy
++                            text: personalKnowledge.draftTagsText
++                            placeholderText: "例如：灵感，待整理"
++                            selectByMouse: true
++                            onTextEdited: personalKnowledge.editTags(text)
++                        }
+@@ -307,10 +335,10 @@ Item {
+-                Label { text: "来源说明"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
+-                ZDTextField {
+-                    objectName: "knowledgeSourceInput"
+-                    Layout.fillWidth: true
+-                    enabled: !personalKnowledge.busy
+-                    text: personalKnowledge.draftSource
+-                    placeholderText: "可选的纯文字说明"
+-                    selectByMouse: true
+-                    onTextEdited: personalKnowledge.editSource(text)
+-                }
++                        Label { text: "来源说明"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
++                        ZDTextField {
++                            objectName: "knowledgeSourceInput"
++                            Layout.fillWidth: true
++                            enabled: !personalKnowledge.busy
++                            text: personalKnowledge.draftSource
++                            placeholderText: "可选的纯文字说明"
++                            selectByMouse: true
++                            onTextEdited: personalKnowledge.editSource(text)
++                        }
+@@ -318,20 +346,20 @@ Item {
+-                Label { text: "正文"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
+-                ScrollView {
+-                    objectName: "knowledgeBodyScroll"
+-                    Layout.fillWidth: true
+-                    Layout.fillHeight: true
+-                    Layout.minimumHeight: 140
+-                    clip: true
+-                    TextArea {
+-                        objectName: "knowledgeBodyInput"
+-                        enabled: !personalKnowledge.busy
+-                        text: personalKnowledge.draftBody
+-                        placeholderText: personalKnowledge.persistentMode
+-                            ? "在本地记录闪记内容；上限 64 KiB UTF-8"
+-                            : "输入本次实验的合成内容；上限 64 KiB UTF-8"
+-                        textFormat: TextEdit.PlainText
+-                        wrapMode: TextEdit.Wrap
+-                        selectByMouse: true
+-                        onTextChanged: if (activeFocus) personalKnowledge.editBody(text)
+-                    }
+-                }
++                        Label { text: "正文"; color: Theme.Palette.textLabel; font.pixelSize: 11 }
++                        ScrollView {
++                            objectName: "knowledgeBodyScroll"
++                            Layout.fillWidth: true
++                            Layout.fillHeight: knowledgeSplit.sideBySide
++                            Layout.minimumHeight: 140
++                            clip: true
++                            ZDTextArea {
++                                objectName: "knowledgeBodyInput"
++                                enabled: !personalKnowledge.busy
++                                text: personalKnowledge.draftBody
++                                placeholderText: personalKnowledge.persistentMode
++                                    ? "在本地记录闪记内容；上限 64 KiB UTF-8"
++                                    : "输入本次实验的合成内容；上限 64 KiB UTF-8"
++                                textFormat: TextEdit.PlainText
++                                wrapMode: TextEdit.Wrap
++                                selectByMouse: true
++                                onTextChanged: if (activeFocus) personalKnowledge.editBody(text)
++                            }
++                        }
+@@ -339,7 +367,7 @@ Item {
+-                Label {
+-                    text: "标题最多 160 字；标签最多 20 个、每个最多 50 字；来源说明最多 1000 字。"
+-                    color: Theme.Palette.textSubtle
+-                    font.pixelSize: 10
+-                    wrapMode: Text.Wrap
+-                    Layout.fillWidth: true
+-                }
++                        Label {
++                            text: "标题最多 160 字；标签最多 20 个、每个最多 50 字；来源说明最多 1000 字。"
++                            color: Theme.Palette.textSubtle
++                            font.pixelSize: 10
++                            wrapMode: Text.Wrap
++                            Layout.fillWidth: true
++                        }
+@@ -347,22 +375,24 @@ Item {
+-                RowLayout {
+-                    Layout.fillWidth: true
+-                    ZDButton {
+-                        objectName: "previewSaveKnowledge"
+-                        text: "预览并保存"
+-                        highlighted: true
+-                        enabled: personalKnowledge.dirty && !personalKnowledge.busy
+-                        onClicked: root.openSavePreview()
+-                    }
+-                    ZDButton {
+-                        objectName: "deleteKnowledgeNote"
+-                        text: "删除所选"
+-                        enabled: personalKnowledge.selectedToken.length > 0
+-                            && !personalKnowledge.dirty && !personalKnowledge.busy
+-                        onClicked: root.openDeletePreview()
+-                    }
+-                    Item { Layout.fillWidth: true }
+-                    ZDButton {
+-                        objectName: "verifyKnowledgeResult"
+-                        text: "只读复核"
+-                        enabled: personalKnowledge.state === "unknown"
+-                        onClicked: personalKnowledge.verifyUncertain()
++                        RowLayout {
++                            Layout.fillWidth: true
++                            ZDButton {
++                                objectName: "previewSaveKnowledge"
++                                text: "预览并保存"
++                                highlighted: true
++                                enabled: personalKnowledge.dirty && !personalKnowledge.busy
++                                onClicked: root.openSavePreview()
++                            }
++                            ZDButton {
++                                objectName: "deleteKnowledgeNote"
++                                text: "删除所选"
++                                enabled: personalKnowledge.selectedToken.length > 0
++                                    && !personalKnowledge.dirty && !personalKnowledge.busy
++                                onClicked: root.openDeletePreview()
++                            }
++                            Item { Layout.fillWidth: true }
++                            ZDButton {
++                                objectName: "verifyKnowledgeResult"
++                                text: "只读复核"
++                                enabled: personalKnowledge.state === "unknown"
++                                onClicked: personalKnowledge.verifyUncertain()
++                            }
++                        }
+@@ -487 +516,0 @@ Item {
+-                Item { Layout.fillWidth: true }
+@@ -608,0 +638,6 @@ Item {
++
++        Item {
++            objectName: "knowledgeIndexUnavailableFill"
++            Layout.fillHeight: true
++            visible: knowledgeTabs.currentIndex === 1 && !personalKnowledge.indexEnabled
++        }
+diff --git a/v2/app/qml/pages/PersonalSkillsPage.qml b/v2/app/qml/pages/PersonalSkillsPage.qml
+index 807f1e5..62bf47b 100644
+--- a/v2/app/qml/pages/PersonalSkillsPage.qml
++++ b/v2/app/qml/pages/PersonalSkillsPage.qml
+@@ -288,2 +288,3 @@ Item {
+-        MasterDetailLayout {
+-            breakpoint: 960
++        ScrollView {
++            id: skillsSplitScroll
++            objectName: "personalSkillsSplitScroll"
+@@ -291,0 +293,4 @@ Item {
++            clip: true
++            contentWidth: availableWidth
++            contentHeight: skillsSplitContent.height
++            ScrollBar.vertical: ZDScrollBar { objectName: "personalSkillsVerticalScrollBar" }
+@@ -293,7 +298,7 @@ Item {
+-            SectionCard {
+-                objectName: "skillCardListPanel"
+-                Layout.preferredWidth: Math.max(250, Math.min(330, root.width * 0.32))
+-                Layout.fillWidth: true
+-                Layout.fillHeight: true
+-                title: "技能卡"
+-                subtitle: "选择后查看卡片类型、步骤、绑定目标与当前状态。"
++            ColumnLayout {
++                id: skillsSplitContent
++                width: skillsSplitScroll.availableWidth
++                // ScrollView's availableHeight depends on contentHeight; derive
++                // the minimum from the page viewport to avoid a binding cycle.
++                height: Math.max(0, root.height - 150, implicitHeight)
++                spacing: 10
+@@ -301,7 +306,3 @@ Item {
+-                ZDTextField {
+-                    objectName: "personalSkillSearch"
+-                    Layout.fillWidth: true
+-                    placeholderText: "搜索技能名称或说明"
+-                    onTextChanged: root.skillSearchText = text
+-                }
+-                RowLayout {
++                MasterDetailLayout {
++                    id: skillsSplit
++                    breakpoint: 820
+@@ -309,73 +310,3 @@ Item {
+-                    ZDComboBox {
+-                        objectName: "personalSkillCategory"
+-                        Layout.fillWidth: true
+-                        model: ["全部类型", "工作空间型", "工作流模板"]
+-                        onCurrentTextChanged: root.skillCategory = currentText
+-                    }
+-                    ZDComboBox {
+-                        objectName: "personalSkillSort"
+-                        Layout.fillWidth: true
+-                        model: ["名称", "最近更新"]
+-                        onCurrentTextChanged: root.skillSort = currentText
+-                    }
+-                }
+-
+-                ListView {
+-                    id: cardList
+-                    objectName: "personalSkillCardList"
+-                    Layout.fillWidth: true
+-                    Layout.fillHeight: true
+-                    clip: true
+-                    model: root.visibleCards()
+-                    spacing: 6
+-                    delegate: ZDButton {
+-                        id: cardDelegate
+-                        required property var modelData
+-                        objectName: "skillCardDelegate"
+-                        property string skillCardName: modelData.name
+-                        property bool disabledCardText: !modelData.available || !modelData.enabled
+-                        width: cardList.width
+-                        height: 72
+-                        text: modelData.name + "\n" + modelData.kind + " · v" + modelData.version
+-                              + " · " + (modelData.enabled ? "启用" : "停用")
+-                              + " · " + (modelData.available ? "目标可用" : "目标不可用")
+-                        highlighted: modelData.token === root.selectedToken
+-                        onClicked: {
+-                            root.selectedToken = String(modelData.token)
+-                            workflowWorkspace.currentIndex = -1
+-                            personalSkills.selectCard(root.selectedToken)
+-                        }
+-                        background: Rectangle {
+-                            objectName: "skillCardBackground"
+-                            property color visibleBorderColor: cardDelegate.activeFocus
+-                                ? Theme.Palette.focus
+-                                : (cardDelegate.highlighted ? Theme.Palette.borderAccent : Theme.Palette.borderSoft)
+-                            property real visibleBorderWidth: cardDelegate.activeFocus ? 2 : 1
+-                            radius: 9
+-                            color: cardDelegate.highlighted ? Theme.Palette.surfaceAccent
+-                                : (cardDelegate.hovered ? Theme.Palette.surfaceHover : Theme.Palette.surfaceSoft)
+-                            border.color: visibleBorderColor
+-                            border.width: visibleBorderWidth
+-                        }
+-                        contentItem: Label {
+-                            objectName: "skillCardLabel"
+-                            property bool disabledCardText: cardDelegate.disabledCardText
+-                            text: parent.text
+-                            color: cardDelegate.highlighted ? Theme.Palette.accentText : Theme.Palette.textSecondary
+-                            font.pixelSize: 12
+-                            font.italic: cardDelegate.disabledCardText
+-                            wrapMode: Text.Wrap
+-                            elide: Text.ElideRight
+-                            verticalAlignment: Text.AlignVCenter
+-                            leftPadding: 12
+-                            rightPadding: 12
+-                        }
+-                    }
+-                    Label {
+-                        anchors.centerIn: parent
+-                        visible: personalSkills.enabled && personalSkills.cards.length === 0
+-                        text: "暂无个人技能卡"
+-                        color: Theme.Palette.textMuted
+-                    }
+-                }
+-            }
++                    Layout.fillHeight: skillsSplit.sideBySide
++                    Layout.preferredHeight: skillsSplit.sideBySide
++                        ? Math.max(320, root.height - 150) : implicitHeight
+@@ -383,6 +314,11 @@ Item {
+-            SectionCard {
+-                objectName: "skillCardDetailsPanel"
+-                Layout.fillWidth: true
+-                Layout.fillHeight: true
+-                title: "卡片详情"
+-                subtitle: "卡片保存固定模板与目标引用；工作流步骤仅作定义，不会在本页运行。"
++                    SectionCard {
++                        objectName: "skillCardListPanel"
++                        Layout.preferredWidth: Math.max(250, Math.min(330, root.width * 0.32))
++                        Layout.minimumWidth: skillsSplit.sideBySide ? 250 : 0
++                        Layout.maximumWidth: skillsSplit.sideBySide
++                            ? Math.max(250, Math.min(330, root.width * 0.32)) : 100000
++                        Layout.fillWidth: !skillsSplit.sideBySide
++                        Layout.fillHeight: skillsSplit.sideBySide
++                        Layout.preferredHeight: skillsSplit.sideBySide ? 0 : 340
++                        title: "技能卡"
++                        subtitle: "选择后查看卡片类型、步骤、绑定目标与当前状态。"
+@@ -390,22 +326,2 @@ Item {
+-                ScrollView {
+-                    id: skillDetailsScrollView
+-                    Layout.fillWidth: true
+-                    Layout.fillHeight: true
+-                    clip: true
+-                    contentWidth: availableWidth
+-                    ColumnLayout {
+-                        width: skillDetailsScrollView.availableWidth
+-                        spacing: 9
+-                        Label { objectName: "skillSelectedName"; text: root.selectedCard() ? root.selectedCard().name : "未选择技能卡"; color: Theme.Palette.textPrimary; font.pixelSize: 17; font.weight: Font.DemiBold; wrapMode: Text.Wrap; Layout.fillWidth: true }
+-                        Label { objectName: "skillSelectedDescription"; text: root.selectedCard() ? (root.selectedCard().description || "（无说明）") : "新建或选择一张卡片。"; color: Theme.Palette.textMuted; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
+-                        Label { objectName: "skillWorkspaceBinding"; visible: personalSkills.persistentWorkspaceBinding && root.selectedCard() && root.selectedCard().typeKey === "workspace"; text: root.selectedCard() ? "绑定工作空间：" + (root.selectedCard().binding || "未绑定") : ""; color: root.selectedCard() && !root.selectedCard().available ? Theme.Palette.warningText : Theme.Palette.textSecondary; wrapMode: Text.Wrap; Layout.fillWidth: true }
+-                        Label {
+-                            objectName: "skillSelectedStatus"
+-                            text: root.selectedCard()
+-                                ? root.selectedCard().kind + " · 版本 v" + root.selectedCard().version + " · "
+-                                  + (root.selectedCard().enabled ? "技能卡已启用" : "技能卡已停用") + " · "
+-                                  + (root.selectedCard().available ? "目标可用" : (root.selectedCard().reason || "目标状态未知"))
+-                                : "工作空间配置与工作流配置只会在明确确认后生成。"
+-                            color: root.selectedCard() && !root.selectedCard().available ? Theme.Palette.warningText : Theme.Palette.textSecondary
+-                            font.pixelSize: 12
+-                            wrapMode: Text.Wrap
++                        ZDTextField {
++                            objectName: "personalSkillSearch"
+@@ -413,10 +329,2 @@ Item {
+-                        }
+-                        Label { text: root.selectedCard() && root.selectedCard().typeKey === "workflow" ? "绑定工作空间" : "绑定目标顺序"; color: Theme.Palette.textPrimary; font.pixelSize: 13; font.weight: Font.DemiBold; Layout.topMargin: 8 }
+-                        Repeater {
+-                            model: root.selectedCard() ? root.selectedCard().targets : []
+-                            delegate: Label { required property string modelData; required property int index; text: (index + 1) + ". " + modelData; color: Theme.Palette.textBody; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
+-                        }
+-                        Label { visible: root.selectedCard() && root.selectedCard().typeKey === "workflow"; text: "固定工作流步骤（仅保存定义，本页不运行）"; color: Theme.Palette.textPrimary; font.pixelSize: 13; font.weight: Font.DemiBold; Layout.topMargin: 6 }
+-                        Repeater {
+-                            model: root.selectedCard() && root.selectedCard().typeKey === "workflow" ? root.selectedCard().steps : []
+-                            delegate: Label { required property string modelData; required property int index; text: modelData; color: Theme.Palette.textBody; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
++                            placeholderText: "搜索技能名称或说明"
++                            onTextChanged: root.skillSearchText = text
+@@ -426,11 +334,12 @@ Item {
+-                            ZDButton { objectName: "editPersonalSkill"; text: "编辑"; enabled: root.selectedCard() && personalSkills.writable; onClicked: root.beginUpdate() }
+-                            ZDButton { objectName: "copyPersonalSkill"; text: "复制"; enabled: root.selectedCard() && personalSkills.writable; onClicked: { personalSkills.copyCard(root.selectedToken); root.selectedToken = personalSkills.selectedToken } }
+-                            ZDButton { objectName: "togglePersonalSkill"; text: root.selectedCard() && root.selectedCard().enabled ? "停用" : "启用"; enabled: root.selectedCard() && personalSkills.writable && (root.selectedCard().enabled || root.selectedCard().available); onClicked: { personalSkills.setCardEnabled(root.selectedToken, !root.selectedCard().enabled); root.selectedToken = personalSkills.selectedToken } }
+-                        }
+-                        ZDTextField {
+-                            id: outputName
+-                            objectName: "skillOutputName"
+-                            visible: !(personalSkills.persistentWorkspaceBinding && root.selectedCard() && root.selectedCard().typeKey === "workspace")
+-                            Layout.fillWidth: true
+-                            placeholderText: root.selectedCard() && root.selectedCard().typeKey === "workflow" ? "新工作流配置名称" : "新工作空间名称"
+-                            enabled: personalSkills.writable && root.selectedCard() && root.selectedCard().enabled && root.selectedCard().available
++                            ZDComboBox {
++                                objectName: "personalSkillCategory"
++                                Layout.fillWidth: true
++                                model: ["全部类型", "工作空间型", "工作流模板"]
++                                onCurrentTextChanged: root.skillCategory = currentText
++                            }
++                            ZDComboBox {
++                                objectName: "personalSkillSort"
++                                Layout.fillWidth: true
++                                model: ["名称", "最近更新"]
++                                onCurrentTextChanged: root.skillSort = currentText
++                            }
+@@ -438,5 +347,4 @@ Item {
+-                        ZDComboBox {
+-                            id: workflowWorkspace
+-                            objectName: "workflowWorkspaceChoice"
+-                            visible: root.selectedCard() && root.selectedCard().typeKey === "workflow" && root.selectedCard().requiresWorkspace
+-                            enabled: visible && personalSkills.writable && root.selectedCard().enabled && root.selectedCard().available
++
++                        ListView {
++                            id: cardList
++                            objectName: "personalSkillCardList"
+@@ -444,4 +352,54 @@ Item {
+-                            model: personalSkills.workspaceChoices
+-                            textRole: "label"
+-                            valueRole: "token"
+-                            currentIndex: -1
++                            Layout.fillHeight: skillsSplit.sideBySide
++                            Layout.preferredHeight: skillsSplit.sideBySide ? 0 : 170
++                            clip: true
++                            model: root.visibleCards()
++                            spacing: 6
++                            delegate: ZDButton {
++                                id: cardDelegate
++                                required property var modelData
++                                objectName: "skillCardDelegate"
++                                property string skillCardName: modelData.name
++                                property bool disabledCardText: !modelData.available || !modelData.enabled
++                                width: cardList.width
++                                height: 72
++                                text: modelData.name + "\n" + modelData.kind + " · v" + modelData.version
++                                      + " · " + (modelData.enabled ? "启用" : "停用")
++                                      + " · " + (modelData.available ? "目标可用" : "目标不可用")
++                                highlighted: modelData.token === root.selectedToken
++                                onClicked: {
++                                    root.selectedToken = String(modelData.token)
++                                    workflowWorkspace.currentIndex = -1
++                                    personalSkills.selectCard(root.selectedToken)
++                                }
++                                background: Rectangle {
++                                    objectName: "skillCardBackground"
++                                    property color visibleBorderColor: cardDelegate.activeFocus
++                                        ? Theme.Palette.focus
++                                        : (cardDelegate.highlighted ? Theme.Palette.borderAccent : Theme.Palette.borderSoft)
++                                    property real visibleBorderWidth: cardDelegate.activeFocus ? 2 : 1
++                                    radius: 9
++                                    color: cardDelegate.highlighted ? Theme.Palette.surfaceAccent
++                                        : (cardDelegate.hovered ? Theme.Palette.surfaceHover : Theme.Palette.surfaceSoft)
++                                    border.color: visibleBorderColor
++                                    border.width: visibleBorderWidth
++                                }
++                                contentItem: Label {
++                                    objectName: "skillCardLabel"
++                                    property bool disabledCardText: cardDelegate.disabledCardText
++                                    text: parent.text
++                                    color: cardDelegate.highlighted ? Theme.Palette.accentText : Theme.Palette.textSecondary
++                                    font.pixelSize: 12
++                                    font.italic: cardDelegate.disabledCardText
++                                    wrapMode: Text.Wrap
++                                    elide: Text.ElideRight
++                                    verticalAlignment: Text.AlignVCenter
++                                    leftPadding: 12
++                                    rightPadding: 12
++                                }
++                            }
++                            Label {
++                                anchors.centerIn: parent
++                                visible: personalSkills.enabled && personalSkills.cards.length === 0
++                                text: "暂无个人技能卡"
++                                color: Theme.Palette.textMuted
++                            }
+@@ -449 +407,14 @@ Item {
+-                        RowLayout {
++                    }
++
++                    SectionCard {
++                        objectName: "skillCardDetailsPanel"
++                        Layout.preferredWidth: 420
++                        Layout.minimumWidth: 0
++                        Layout.fillWidth: true
++                        Layout.fillHeight: skillsSplit.sideBySide
++                        Layout.preferredHeight: skillsSplit.sideBySide ? 0 : 560
++                        title: "卡片详情"
++                        subtitle: "卡片保存固定模板与目标引用；工作流步骤仅作定义，不会在本页运行。"
++
++                        ScrollView {
++                            id: skillDetailsScrollView
+@@ -451,18 +422,86 @@ Item {
+-                            ZDButton {
+-                                objectName: "previewPersonalSkill"
+-                                text: "查看调用预览"
+-                                highlighted: true
+-                                enabled: personalSkills.writable && root.selectedCard() && root.selectedCard().enabled && root.selectedCard().available
+-                                    && (personalSkills.persistentWorkspaceBinding && root.selectedCard().typeKey === "workspace"
+-                                        ? (!personalSkills.workspaceExecutionActive || !["starting", "running", "unknown", "awaiting_authorization"].includes(personalSkills.state))
+-                                        : outputName.text.trim().length > 0)
+-                                    && (root.selectedCard().typeKey !== "workflow" || !root.selectedCard().requiresWorkspace || (workflowWorkspace.currentIndex >= 0 && root.workspaceAvailable(String(workflowWorkspace.currentValue || ""))))
+-                                onClicked: root.openInvocation()
+-                                Keys.onReturnPressed: function(event) { event.accepted = true; root.openInvocation() }
+-                                Keys.onEnterPressed: function(event) { event.accepted = true; root.openInvocation() }
+-                            }
+-                            ZDButton {
+-                                objectName: "deletePersonalSkill"
+-                                text: "删除"
+-                                enabled: root.selectedCard() && personalSkills.writable
+-                                onClicked: { root.deleteToken = root.selectedToken; deleteDialog.open() }
++                            Layout.fillHeight: true
++                            clip: true
++                            contentWidth: availableWidth
++                            ColumnLayout {
++                                width: skillDetailsScrollView.availableWidth
++                                spacing: 9
++                                Label { objectName: "skillSelectedName"; text: root.selectedCard() ? root.selectedCard().name : "未选择技能卡"; color: Theme.Palette.textPrimary; font.pixelSize: 17; font.weight: Font.DemiBold; wrapMode: Text.Wrap; Layout.fillWidth: true }
++                                Label { objectName: "skillSelectedDescription"; text: root.selectedCard() ? (root.selectedCard().description || "（无说明）") : "新建或选择一张卡片。"; color: Theme.Palette.textMuted; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
++                                Label { objectName: "skillWorkspaceBinding"; visible: personalSkills.persistentWorkspaceBinding && root.selectedCard() && root.selectedCard().typeKey === "workspace"; text: root.selectedCard() ? "绑定工作空间：" + (root.selectedCard().binding || "未绑定") : ""; color: root.selectedCard() && !root.selectedCard().available ? Theme.Palette.warningText : Theme.Palette.textSecondary; wrapMode: Text.Wrap; Layout.fillWidth: true }
++                                Label {
++                                    objectName: "skillSelectedStatus"
++                                    text: root.selectedCard()
++                                        ? root.selectedCard().kind + " · 版本 v" + root.selectedCard().version + " · "
++                                          + (root.selectedCard().enabled ? "技能卡已启用" : "技能卡已停用") + " · "
++                                          + (root.selectedCard().available ? "目标可用" : (root.selectedCard().reason || "目标状态未知"))
++                                        : "工作空间配置与工作流配置只会在明确确认后生成。"
++                                    color: root.selectedCard() && !root.selectedCard().available ? Theme.Palette.warningText : Theme.Palette.textSecondary
++                                    font.pixelSize: 12
++                                    wrapMode: Text.Wrap
++                                    Layout.fillWidth: true
++                                }
++                                Label { text: root.selectedCard() && root.selectedCard().typeKey === "workflow" ? "绑定工作空间" : "绑定目标顺序"; color: Theme.Palette.textPrimary; font.pixelSize: 13; font.weight: Font.DemiBold; Layout.topMargin: 8 }
++                                Repeater {
++                                    model: root.selectedCard() ? root.selectedCard().targets : []
++                                    delegate: Label { required property string modelData; required property int index; text: (index + 1) + ". " + modelData; color: Theme.Palette.textBody; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
++                                }
++                                Label { visible: root.selectedCard() && root.selectedCard().typeKey === "workflow"; text: "固定工作流步骤（仅保存定义，本页不运行）"; color: Theme.Palette.textPrimary; font.pixelSize: 13; font.weight: Font.DemiBold; Layout.topMargin: 6 }
++                                Repeater {
++                                    model: root.selectedCard() && root.selectedCard().typeKey === "workflow" ? root.selectedCard().steps : []
++                                    delegate: Label { required property string modelData; required property int index; text: modelData; color: Theme.Palette.textBody; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
++                                }
++                                RowLayout {
++                                    Layout.fillWidth: true
++                                    ZDButton { objectName: "editPersonalSkill"; text: "编辑"; enabled: root.selectedCard() && personalSkills.writable; onClicked: root.beginUpdate() }
++                                    ZDButton { objectName: "copyPersonalSkill"; text: "复制"; enabled: root.selectedCard() && personalSkills.writable; onClicked: { personalSkills.copyCard(root.selectedToken); root.selectedToken = personalSkills.selectedToken } }
++                                    ZDButton { objectName: "togglePersonalSkill"; text: root.selectedCard() && root.selectedCard().enabled ? "停用" : "启用"; enabled: root.selectedCard() && personalSkills.writable && (root.selectedCard().enabled || root.selectedCard().available); onClicked: { personalSkills.setCardEnabled(root.selectedToken, !root.selectedCard().enabled); root.selectedToken = personalSkills.selectedToken } }
++                                }
++                                ZDTextField {
++                                    id: outputName
++                                    objectName: "skillOutputName"
++                                    visible: !(personalSkills.persistentWorkspaceBinding && root.selectedCard() && root.selectedCard().typeKey === "workspace")
++                                    Layout.fillWidth: true
++                                    placeholderText: root.selectedCard() && root.selectedCard().typeKey === "workflow" ? "新工作流配置名称" : "新工作空间名称"
++                                    enabled: personalSkills.writable && root.selectedCard() && root.selectedCard().enabled && root.selectedCard().available
++                                }
++                                ZDComboBox {
++                                    id: workflowWorkspace
++                                    objectName: "workflowWorkspaceChoice"
++                                    visible: root.selectedCard() && root.selectedCard().typeKey === "workflow" && root.selectedCard().requiresWorkspace
++                                    enabled: visible && personalSkills.writable && root.selectedCard().enabled && root.selectedCard().available
++                                    Layout.fillWidth: true
++                                    model: personalSkills.workspaceChoices
++                                    textRole: "label"
++                                    valueRole: "token"
++                                    currentIndex: -1
++                                }
++                                RowLayout {
++                                    Layout.fillWidth: true
++                                    ZDButton {
++                                        objectName: "previewPersonalSkill"
++                                        text: "查看调用预览"
++                                        highlighted: true
++                                        enabled: personalSkills.writable && root.selectedCard() && root.selectedCard().enabled && root.selectedCard().available
++                                            && (personalSkills.persistentWorkspaceBinding && root.selectedCard().typeKey === "workspace"
++                                                ? (!personalSkills.workspaceExecutionActive || !["starting", "running", "unknown", "awaiting_authorization"].includes(personalSkills.state))
++                                                : outputName.text.trim().length > 0)
++                                            && (root.selectedCard().typeKey !== "workflow" || !root.selectedCard().requiresWorkspace || (workflowWorkspace.currentIndex >= 0 && root.workspaceAvailable(String(workflowWorkspace.currentValue || ""))))
++                                        onClicked: root.openInvocation()
++                                        Keys.onReturnPressed: function(event) { event.accepted = true; root.openInvocation() }
++                                        Keys.onEnterPressed: function(event) { event.accepted = true; root.openInvocation() }
++                                    }
++                                    ZDButton {
++                                        objectName: "deletePersonalSkill"
++                                        text: "删除"
++                                        enabled: root.selectedCard() && personalSkills.writable
++                                        onClicked: { root.deleteToken = root.selectedToken; deleteDialog.open() }
++                                    }
++                                    Item { Layout.fillWidth: true }
++                                }
++                                StatusNotice { objectName: "skillUnknownNotice"; Layout.fillWidth: true; visible: personalSkills.unresolved; warning: true; text: personalSkills.status }
++                                ZDButton { objectName: "verifyUnknownSkillResult"; text: "只读核验本次生成结果"; visible: personalSkills.unresolved; highlighted: true; onClicked: personalSkills.verifyUnknown() }
++                                StatusNotice { objectName: "personalSkillStatus"; Layout.fillWidth: true; warning: personalSkills.state === "error" || personalSkills.state === "conflict" || personalSkills.state === "unknown" || personalSkills.state === "blocked"; text: personalSkills.status }
++                                Label { text: personalSkills.persistentWorkspaceBinding
++                                    ? "启用技能卡不授予权限；每次调用都要生成新的 V1 预览并明确确认。"
++                                    : "启用技能卡不授予权限；生成配置不等于启动工作空间、应用或目录。"
++                                    color: Theme.Palette.textSubtle; font.pixelSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }
+@@ -470 +508,0 @@ Item {
+-                            Item { Layout.fillWidth: true }
+@@ -472,7 +509,0 @@ Item {
+-                        StatusNotice { objectName: "skillUnknownNotice"; Layout.fillWidth: true; visible: personalSkills.unresolved; warning: true; text: personalSkills.status }
+-                        ZDButton { objectName: "verifyUnknownSkillResult"; text: "只读核验本次生成结果"; visible: personalSkills.unresolved; highlighted: true; onClicked: personalSkills.verifyUnknown() }
+-                        StatusNotice { objectName: "personalSkillStatus"; Layout.fillWidth: true; warning: personalSkills.state === "error" || personalSkills.state === "conflict" || personalSkills.state === "unknown" || personalSkills.state === "blocked"; text: personalSkills.status }
+-                        Label { text: personalSkills.persistentWorkspaceBinding
+-                            ? "启用技能卡不授予权限；每次调用都要生成新的 V1 预览并明确确认。"
+-                            : "启用技能卡不授予权限；生成配置不等于启动工作空间、应用或目录。"
+-                            color: Theme.Palette.textSubtle; font.pixelSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }
+@@ -516 +547 @@ Item {
+-            TextArea { id: editDescription; objectName: "skillEditorDescription"; Layout.fillWidth: true; Layout.preferredHeight: 75; placeholderText: "说明（可留空）"; wrapMode: TextEdit.Wrap }
++            ZDTextArea { id: editDescription; objectName: "skillEditorDescription"; Layout.fillWidth: true; Layout.preferredHeight: 75; placeholderText: "说明（可留空）"; wrapMode: TextEdit.Wrap }
+@@ -518 +549 @@ Item {
+-            TextArea { id: editApprovalPrompt; objectName: "skillApprovalPrompt"; visible: root.editorTypeKey === "workspace_approval"; Layout.fillWidth: true; Layout.preferredHeight: 64; placeholderText: "工作空间审批提示语（最多 300 字）"; wrapMode: TextEdit.Wrap }
++            ZDTextArea { id: editApprovalPrompt; objectName: "skillApprovalPrompt"; visible: root.editorTypeKey === "workspace_approval"; Layout.fillWidth: true; Layout.preferredHeight: 64; placeholderText: "工作空间审批提示语（最多 300 字）"; wrapMode: TextEdit.Wrap }
+@@ -592 +623 @@ Item {
+-                    TextArea {
++                    ZDTextArea {
+@@ -611 +642 @@ Item {
+-                    TextArea {
++                    ZDTextArea {
+diff --git a/v2/app/qml/pages/SkillsCatalogPage.qml b/v2/app/qml/pages/SkillsCatalogPage.qml
+index bc3a975..adb3b9c 100644
+--- a/v2/app/qml/pages/SkillsCatalogPage.qml
++++ b/v2/app/qml/pages/SkillsCatalogPage.qml
+@@ -97 +97 @@ Item {
+-                        width: root.width >= 1120 ? (parent.width - 16) / 2 : parent.width
++                        width: root.width >= 1120 ? Math.floor((parent.width - 16) / 2) : parent.width
+diff --git a/v2/app/qml/pages/WindowSwitchPage.qml b/v2/app/qml/pages/WindowSwitchPage.qml
+index 7b5f136..80d8f4c 100644
+--- a/v2/app/qml/pages/WindowSwitchPage.qml
++++ b/v2/app/qml/pages/WindowSwitchPage.qml
+@@ -78,0 +79 @@ Item {
++                Layout.alignment: Qt.AlignTop
+@@ -226 +226,0 @@ Item {
+-                        Layout.fillWidth: true
+@@ -252,0 +253 @@ Item {
++                Layout.alignment: Qt.AlignTop
