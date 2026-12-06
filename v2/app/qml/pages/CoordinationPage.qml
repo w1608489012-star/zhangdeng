@@ -924,6 +924,85 @@ Item {
                             wrapMode: Text.Wrap
                         }
                     }
+                    ColumnLayout {
+                        objectName: "coordinationStandalonePermissionHistory"
+                        Layout.fillWidth: true
+                        spacing: 8
+                        Label {
+                            objectName: "coordinationStandalonePermissionHeading"
+                            Layout.fillWidth: true
+                            text: "独立权限记录（不关联任务）"
+                            color: Theme.Palette.textPrimary
+                            font.weight: Font.DemiBold
+                        }
+                        Label {
+                            objectName: "coordinationStandalonePermissionStatus"
+                            Layout.fillWidth: true
+                            text: root.scenarioServiceEnabled()
+                                ? scenarioInsight.standalonePermissionAuditStatus
+                                : (!root.hasScenarioInsight()
+                                    ? "当前会话未连接权限记录；没有读取业务数据库。"
+                                    : scenarioInsight.standalonePermissionAuditStatus)
+                            color: Theme.Palette.textMuted
+                            wrapMode: Text.Wrap
+                        }
+                        Repeater {
+                            model: root.scenarioServiceEnabled()
+                                ? scenarioInsight.standalonePermissionAudits : []
+                            delegate: Rectangle {
+                                required property var modelData
+                                objectName: "coordinationStandalonePermission_" + modelData.recordKey
+                                Layout.fillWidth: true
+                                implicitHeight: standaloneAuditColumn.implicitHeight + 16
+                                radius: 8
+                                color: Theme.Palette.surface
+                                border.color: modelData.verification === "verified"
+                                    ? Theme.Palette.borderSoft : Theme.Palette.borderWarning
+                                ColumnLayout {
+                                    id: standaloneAuditColumn
+                                    anchors.fill: parent
+                                    anchors.margins: 8
+                                    Label {
+                                        Layout.fillWidth: true
+                                        text: modelData.category + " · " + modelData.action
+                                        color: Theme.Palette.textPrimary
+                                        font.weight: Font.DemiBold
+                                        wrapMode: Text.Wrap
+                                    }
+                                    Label {
+                                        Layout.fillWidth: true
+                                        text: modelData.decision + " · UTC " + modelData.timeUtc
+                                        color: modelData.verification === "verified"
+                                            ? Theme.Palette.textMuted : Theme.Palette.warningStatus
+                                        wrapMode: Text.Wrap
+                                    }
+                                }
+                            }
+                        }
+                        ZDButton {
+                            objectName: "coordinationLoadMoreStandalonePermissionAudits"
+                            visible: root.scenarioServiceEnabled()
+                                && scenarioInsight.standalonePermissionAuditHasMore
+                            enabled: visible
+                            text: "读取更早的权限记录"
+                            onClicked: scenarioInsight.loadMoreStandalonePermissionAudits()
+                        }
+                        Label {
+                            visible: root.scenarioServiceEnabled()
+                                && scenarioInsight.standalonePermissionAudits.length === 0
+                                && scenarioInsight.standalonePermissionAuditStatus.includes("没有独立权限审计记录")
+                            text: "没有与任务关联的独立权限审计记录。"
+                            color: Theme.Palette.textMuted
+                            wrapMode: Text.Wrap
+                            Layout.fillWidth: true
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            text: "独立权限记录为只读摘要；不显示目标路径、正文、审计原因或原始数据库字段。"
+                            color: Theme.Palette.textSubtle
+                            wrapMode: Text.Wrap
+                        }
+                    }
                 }
 
                 ColumnLayout {

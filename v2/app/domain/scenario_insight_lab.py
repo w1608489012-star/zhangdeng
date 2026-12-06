@@ -32,6 +32,7 @@ MAX_HISTORY = 64
 MAX_TASK_HISTORY = 50
 MAX_TASK_EVENTS = 8
 MAX_TASK_AUDITS = 8
+MAX_STANDALONE_PERMISSION_AUDITS = 50
 TASK_HISTORY_TYPES = ("全部类型", "应用启动", "工作空间启动", "文件搜索", "文件预览",
                       "工作流", "自动化规则", "设备监测", "私人资料", "本地任务")
 TASK_HISTORY_STATUSES = ("全部状态", "等待处理", "等待授权", "正在执行", "已完成记录",
@@ -115,6 +116,10 @@ class ScenarioInsightLabAdapter:
         self._task_history_salt = secrets.token_bytes(32)
         self._task_history: tuple[dict[str, Any], ...] = ()
         self._task_history_details: dict[str, dict[str, Any]] = {}
+        self._standalone_permission_audits: tuple[dict[str, Any], ...] = ()
+        self._standalone_permission_audit_status = "尚未读取独立权限审计记录。"
+        self._standalone_permission_audit_cursor: tuple[str, int] | None = None
+        self._standalone_permission_audit_has_more = False
         self._task_history_filter_type = "全部类型"
         self._task_history_filter_status = "全部状态"
         self._task_history_approval_summary: dict[str, int] = {
@@ -430,6 +435,21 @@ class ScenarioInsightLabAdapter:
         self._assert_owner()
         return dict(self._task_history_approval_summary)
 
+    @property
+    def standalone_permission_audits(self) -> tuple[dict[str, Any], ...]:
+        self._assert_owner()
+        return tuple(dict(row) for row in self._standalone_permission_audits)
+
+    @property
+    def standalone_permission_audit_status(self) -> str:
+        self._assert_owner()
+        return self._standalone_permission_audit_status
+
+    @property
+    def standalone_permission_audit_has_more(self) -> bool:
+        self._assert_owner()
+        return bool(self._standalone_permission_audit_has_more)
+
     def set_task_history_filters(self, *, skill: str | None = None, status: str | None = None) -> bool:
         self._assert_owner()
         self._check_scope()
@@ -461,6 +481,125 @@ class ScenarioInsightLabAdapter:
             return parsed.astimezone(timezone.utc).isoformat(timespec="seconds")
         except (ValueError, OverflowError):
             return "时间未知"
+
+    def _standalone_permission_audit_row(
+        self, row: Any, registered_skill_ids: set[str],
+    ) -> dict[str, Any]:
+        skill_id = str(row["skill_id"] or "")
+        permission = str(row["permission"] or "")
+        action = str(row["action"] or "")
+        decision = str(row["decision"] or "")
+        target_id = row["target_id"]
+        target_is_positive_id = isinstance(target_id, int) and not isinstance(target_id, bool) and target_id > 0
+        category = "其他独立权限记录"
+        action_label = "记录需核查"
+        decision_label = "状态需核查"
+        recognized = False
+
+        if (skill_id == "app.launch" and permission == "application.launch"
+                and action in {"application_registered", "application_reauthorized", "application_grant_changed"}
+                and target_is_positive_id
+                and decision in {"granted", "revoked"}):
+            category = "应用授权"
+            action_label = {
+                "application_registered": "登记应用",
+                "application_reauthorized": "重新核验应用",
+                "application_grant_changed": "变更应用授权",
+            }[action]
+            decision_label = "已授权" if decision == "granted" else "已撤权"
+            recognized = True
+        elif (skill_id, permission) in {
+                ("file.search", "filesystem.search"),
+                ("file.rename", "filesystem.rename"),
+                ("filesystem.open_directory", "filesystem.open_directory"),
+        } and action in {"file_directory_authorization", "file_directory_grant_changed"} \
+                and target_id is None and decision in {"granted", "not_granted", "revoked"}:
+            category = "文件目录授权"
+            action_label = {
+                ("file.search", "filesystem.search"): "目录搜索权限",
+                ("file.rename", "filesystem.rename"): "重命名权限记录",
+                ("filesystem.open_directory", "filesystem.open_directory"): "目录定位权限",
+            }[(skill_id, permission)]
+            decision_label = {
+                "granted": "已授权", "not_granted": "未授权", "revoked": "已撤权",
+            }[decision]
+            if action == "file_directory_grant_changed":
+                action_label = "变更" + action_label
+            recognized = True
+        elif (skill_id == "file.rename" and permission == "filesystem.directory"
+                and target_id is None and action == "file_directory_state_changed"
+                and decision in {"enabled", "revoked"}):
+            category = "文件目录授权"
+            action_label = "目录授权状态"
+            decision_label = "目录已启用" if decision == "enabled" else "目录已撤权"
+            recognized = True
+        elif (skill_id == "workspace.launch" and permission == "workspace.configuration"
+                and target_id is None
+                and action in {"workspace_created", "workspace_updated", "workspace_enabled",
+                               "workspace_disabled", "workspace_deleted"}
+                and decision in {"completed", "enabled", "revoked", "deleted"}):
+            category = "工作空间配置"
+            action_label = {
+                "workspace_created": "创建配置",
+                "workspace_updated": "更新配置",
+                "workspace_enabled": "启用配置",
+                "workspace_disabled": "停用配置",
+                "workspace_deleted": "删除配置",
+            }[action]
+            decision_label = {
+                "completed": "已记录", "enabled": "已启用",
+                "revoked": "已停用", "deleted": "已删除",
+            }[decision]
+            recognized = True
+        elif (skill_id in registered_skill_ids and permission == "skill.enable"
+                and action == "skill_state_changed" and target_id is None
+                and decision in {"enabled", "disabled"}):
+            category = "个人技能状态"
+            action_label = "更改技能状态"
+            decision_label = "已启用" if decision == "enabled" else "已停用"
+            recognized = True
+
+        audit_id = int(row["id"])
+        opaque_key = hmac.new(
+            self._task_history_salt, f"permission-audit:{audit_id}".encode("ascii"), hashlib.sha256,
+        ).hexdigest()[:24]
+        return {
+            "recordKey": opaque_key,
+            "category": category,
+            "action": action_label,
+            "decision": decision_label,
+            "timeUtc": self._safe_history_timestamp(row["occurred_at_utc"]),
+            "verification": "verified" if recognized else "needs_review",
+        }
+
+    def _read_standalone_permission_audit_page(
+        self, connection: sqlite3.Connection, before: tuple[str, int] | None,
+        registered_skill_ids: set[str],
+    ) -> tuple[tuple[dict[str, Any], ...], tuple[str, int] | None, bool]:
+        limit = MAX_STANDALONE_PERMISSION_AUDITS + 1
+        if before is None:
+            rows = connection.execute(
+                """SELECT id, skill_id, permission, target_id, action, decision, occurred_at_utc
+                   FROM permission_audit WHERE task_id IS NULL
+                   ORDER BY occurred_at_utc DESC, id DESC LIMIT ?""",
+                (limit,),
+            ).fetchall()
+        else:
+            rows = connection.execute(
+                """SELECT id, skill_id, permission, target_id, action, decision, occurred_at_utc
+                   FROM permission_audit WHERE task_id IS NULL
+                     AND (occurred_at_utc < ? OR (occurred_at_utc = ? AND id < ?))
+                   ORDER BY occurred_at_utc DESC, id DESC LIMIT ?""",
+                (str(before[0]), str(before[0]), int(before[1]), limit),
+            ).fetchall()
+        has_more = len(rows) > MAX_STANDALONE_PERMISSION_AUDITS
+        page = rows[:MAX_STANDALONE_PERMISSION_AUDITS]
+        entries = tuple(self._standalone_permission_audit_row(item, registered_skill_ids) for item in page)
+        cursor = (
+            (str(page[-1]["occurred_at_utc"] or ""), int(page[-1]["id"]))
+            if page else before
+        )
+        return entries, cursor, has_more
 
     def clear_selected_task_history_item(self) -> None:
         self._assert_owner()
@@ -500,6 +639,14 @@ class ScenarioInsightLabAdapter:
                    WHERE a.status='pending' AND a.expires_at_utc>? AND r.state='awaiting_approval'""",
                 (now_utc,),
             ).fetchone()[0])
+            registered_skill_ids = {
+                str(item[0]) for item in connection.execute("SELECT skill_id FROM skills").fetchall()
+            }
+            standalone_permission_audits, standalone_cursor, standalone_has_more = (
+                self._read_standalone_permission_audit_page(
+                    connection, None, registered_skill_ids,
+                )
+            )
             for row in rows:
                 task_id = str(row["task_id"])
                 task_key = hmac.new(self._task_history_salt, task_id.encode("utf-8"), hashlib.sha256).hexdigest()[:24]
@@ -582,18 +729,101 @@ class ScenarioInsightLabAdapter:
             self._task_history_details = {}
             self._selected_task = {}
             self._task_history_approval_summary = {}
+            self._standalone_permission_audits = ()
+            self._standalone_permission_audit_cursor = None
+            self._standalone_permission_audit_has_more = False
+            self._standalone_permission_audit_status = (
+                "独立权限审计读取失败或结构未知；没有显示为空记录。"
+            )
             self.task_history_status = "任务历史读取失败或结构未知；没有将未知显示为空记录。"
             return False
         previous_key = str(self._selected_task.get("selectionKey", ""))
         self._task_history = tuple(entries)
         self._task_history_details = details_by_key
         self._task_history_approval_summary = approval_summary
+        self._standalone_permission_audits = standalone_permission_audits
+        self._standalone_permission_audit_cursor = standalone_cursor
+        self._standalone_permission_audit_has_more = standalone_has_more
         self._selected_task = dict(details_by_key.get(previous_key, {}))
+        unknown_standalone = any(
+            row["verification"] != "verified" for row in standalone_permission_audits
+        )
+        if not standalone_permission_audits:
+            self._standalone_permission_audit_status = "已只读核验；没有独立权限审计记录。"
+        elif standalone_has_more:
+            self._standalone_permission_audit_status = (
+                f"已只读读取最近 {len(standalone_permission_audits)} 条独立权限记录；"
+                "仍有更早记录可继续读取。"
+            )
+        elif unknown_standalone:
+            self._standalone_permission_audit_status = (
+                f"已只读读取 {len(standalone_permission_audits)} 条独立权限记录；"
+                "其中有记录需核查，未展示原始原因或目标内容。"
+            )
+        else:
+            self._standalone_permission_audit_status = (
+                f"已只读读取 {len(standalone_permission_audits)} 条独立权限记录。"
+            )
         self.task_history_status = (
             f"已只读回读最近 {len(entries)} 条 V1 任务记录；事件与权限审计摘要已脱敏。"
             if len(rows) == MAX_TASK_HISTORY else
             f"已只读回读 {len(entries)} 条 V1 任务记录；事件与权限审计摘要已脱敏。"
         )
+        return True
+
+    def load_more_standalone_permission_audits(self) -> bool:
+        """Read the next bounded page of task-independent permission facts."""
+        self._assert_owner()
+        self._check_scope()
+        if not self._standalone_permission_audit_has_more:
+            return False
+        connection = self.store.connection
+        savepoint = "standalone_permission_audit_read_page"
+        before = int(connection.total_changes)
+        previous_cursor = self._standalone_permission_audit_cursor
+        connection.execute(f"SAVEPOINT {savepoint}")
+        try:
+            registered_skill_ids = {
+                str(item[0]) for item in connection.execute("SELECT skill_id FROM skills").fetchall()
+            }
+            page, cursor, has_more = self._read_standalone_permission_audit_page(
+                connection, previous_cursor, registered_skill_ids,
+            )
+            if int(connection.total_changes) != before:
+                raise sqlite3.DatabaseError("permission audit read page changed SQLite data")
+            connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+        except (sqlite3.Error, OSError, ValueError, TypeError, KeyError):
+            try:
+                connection.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+                connection.execute(f"RELEASE SAVEPOINT {savepoint}")
+            except sqlite3.Error:
+                pass
+            self._standalone_permission_audit_status = (
+                "更早的独立权限记录读取失败；已读取记录保留，未报告为完整。"
+            )
+            return False
+        existing = {row["recordKey"] for row in self._standalone_permission_audits}
+        appended = tuple(row for row in page if row["recordKey"] not in existing)
+        self._standalone_permission_audits += appended
+        self._standalone_permission_audit_cursor = cursor
+        self._standalone_permission_audit_has_more = has_more
+        unknown = any(
+            row["verification"] != "verified" for row in self._standalone_permission_audits
+        )
+        if has_more:
+            self._standalone_permission_audit_status = (
+                f"已只读读取 {len(self._standalone_permission_audits)} 条独立权限记录；"
+                "仍有更早记录可继续读取。"
+            )
+        elif unknown:
+            self._standalone_permission_audit_status = (
+                f"已只读读取 {len(self._standalone_permission_audits)} 条独立权限记录；"
+                "其中有记录需核查，未展示原始原因或目标内容。"
+            )
+        else:
+            self._standalone_permission_audit_status = (
+                f"已只读读取 {len(self._standalone_permission_audits)} 条独立权限记录。"
+            )
         return True
 
     def select_task_history_item(self, selection_key: str) -> bool:

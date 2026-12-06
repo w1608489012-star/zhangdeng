@@ -750,8 +750,13 @@ class PersonalKnowledgeLabAdapter:
                         ("file.rename", "filesystem.rename"),
                         ("filesystem.open_directory", "filesystem.open_directory"),
                     }
+                    index_grants = {
+                        ("file.search", "filesystem.search"),
+                        ("filesystem.open_directory", "filesystem.open_directory"),
+                    }
                     if any(
                         (str(item[0]), str(item[1])) not in allowed_grants
+                        or (bool(item[2]) and (str(item[0]), str(item[1])) not in index_grants)
                         for item in grants
                     ):
                         raise KnowledgeLabError(

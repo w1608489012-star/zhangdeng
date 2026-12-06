@@ -54,6 +54,7 @@ class ClipboardReadBridge(QObject):
         self._active_task_id = ""
         self._last_task_id = ""
         self._status = "剪贴板不会自动读取；请先由用户明确点击读取。"
+        self._closed = False
 
     @Property("QVariantList", constant=True)
     def operationOptions(self) -> list[dict[str, str]]:
@@ -66,11 +67,11 @@ class ClipboardReadBridge(QObject):
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
         """Report whether the audited bridge is attached; never probes the clipboard."""
-        return self._tasks is not None
+        return self._tasks is not None and not self._closed
 
     @Property(bool, notify=changed)
     def transformEnabled(self) -> bool:
-        return self._tasks is not None
+        return self._tasks is not None and not self._closed
 
     @Property(bool, notify=changed)
     def busy(self) -> bool:
@@ -153,7 +154,7 @@ class ClipboardReadBridge(QObject):
     def _begin_direct_operation(self, action: str) -> str:
         """Create an audited task and consume the V1 one-use permission gate."""
         tasks = self._tasks
-        if tasks is None:
+        if self._closed or tasks is None:
             self._status = "剪贴板操作不可用；没有访问系统剪贴板。"
             self.changed.emit()
             return ""
@@ -201,7 +202,7 @@ class ClipboardReadBridge(QObject):
             return ""
 
     def _fail_unclaimed_task(self, task_id: str, action: str, category: str) -> None:
-        if self._tasks is None:
+        if self._closed or self._tasks is None:
             return
         store = self._tasks.store
         try:
@@ -228,7 +229,7 @@ class ClipboardReadBridge(QObject):
     def _finish_direct_operation(
         self, task_id: str, action: str, succeeded: bool, category: str,
     ) -> bool:
-        if self._tasks is None:
+        if self._closed or self._tasks is None:
             return False
         safe_category = str(category)
         if not safe_category.replace("_", "").isalnum():
@@ -252,7 +253,7 @@ class ClipboardReadBridge(QObject):
     @Slot(str, "QVariantList", result="QVariant")
     def previewTransform(self, snapshot_token: str, operations: list[str]) -> dict[str, object]:
         snapshot = self._snapshots.get(str(snapshot_token))
-        if snapshot is None or self._tasks is None:
+        if self._closed or snapshot is None or self._tasks is None:
             return {"success": False, "message": "转换预览不可用；请重新主动读取。"}
         try:
             from super_brain.automation import ClipboardTaskService
@@ -282,6 +283,8 @@ class ClipboardReadBridge(QObject):
 
     @Slot(str, result=bool)
     def cancelTransformPreview(self, preview_token: str) -> bool:
+        if self._closed:
+            return False
         preview = self._transform_previews.pop(str(preview_token), None)
         if preview is None or self._clipboard_service is None:
             return False
@@ -297,7 +300,7 @@ class ClipboardReadBridge(QObject):
 
     @Slot(str, result=bool)
     def confirmTransformPreview(self, preview_token: str) -> bool:
-        if self._active_task_id or self._tasks is None or self._clipboard_service is None:
+        if self._closed or self._active_task_id or self._tasks is None or self._clipboard_service is None:
             self._status = "剪贴板任务不可用或仍在执行；没有启动新操作。"
             self.changed.emit()
             return False
@@ -333,7 +336,7 @@ class ClipboardReadBridge(QObject):
             return False
 
     def _on_transform_finished(self, task_id: str, category: str) -> None:
-        if task_id != self._active_task_id:
+        if self._closed or task_id != self._active_task_id:
             return
         self._active_task_id = ""
         state = "unknown"
@@ -354,6 +357,8 @@ class ClipboardReadBridge(QObject):
 
     @Slot(result=bool)
     def prepareClose(self) -> bool:
+        if self._closed:
+            return True
         if self._active_task_id:
             self._status = "剪贴板写回仍在执行；主窗口关闭等待任务与审计完成。"
             self.changed.emit()
@@ -365,13 +370,30 @@ class ClipboardReadBridge(QObject):
         return True
 
     def close(self) -> bool:
+        if self._closed:
+            return True
         if not self.prepareClose():
             return False
-        return bool(self._thread_pool.waitForDone(1000))
+        if not self._thread_pool.waitForDone(1000):
+            self._status = "剪贴板后台任务尚未安全结束；服务保持可核验状态。"
+            self.changed.emit()
+            return False
+        self._closed = True
+        self._active_task_id = ""
+        self._snapshots.clear()
+        self._clear_intents.clear()
+        self._transform_previews.clear()
+        self._clipboard_service = None
+        self._tasks = None
+        self._status = "剪贴板服务已关闭；不会继续读取或修改系统剪贴板。"
+        self.changed.emit()
+        return True
 
     @Slot(str, result=bool)
     def discardSnapshot(self, token: str) -> bool:
         """Invalidate a page-local preview without touching the system clipboard."""
+        if self._closed:
+            return False
         removed = self._snapshots.pop(str(token), None) is not None
         self._discard_clear_intents(str(token))
         return removed
@@ -384,6 +406,9 @@ class ClipboardReadBridge(QObject):
     def _write_from_snapshot(
         self, token: str, replacement: str, action: str,
     ) -> dict[str, object]:
+        if self._closed:
+            return {"success": False, "code": "service_closed",
+                    "message": "剪贴板服务已关闭；没有访问系统剪贴板。"}
         snapshot = self._snapshots.get(str(token))
         if snapshot is None:
             self._record_denied_request(action, "stale_preview")
@@ -436,6 +461,8 @@ class ClipboardReadBridge(QObject):
     @Slot(str, result="QVariant")
     def snapshotTextForPrivateImport(self, token: str) -> dict[str, object]:
         """Return only the already-read in-memory snapshot; this never rereads the OS clipboard."""
+        if self._closed:
+            return {"success": False, "message": "剪贴板服务已关闭；没有提供导入内容。"}
         snapshot = self._snapshots.get(str(token))
         if snapshot is None:
             return {"success": False, "message": "读取快照已过期；没有导入内容，请重新明确读取。"}
@@ -446,6 +473,9 @@ class ClipboardReadBridge(QObject):
 
     @Slot(str, result="QVariant")
     def prepareClearClipboard(self, snapshot_token: str) -> dict[str, object]:
+        if self._closed:
+            return {"success": False, "code": "service_closed",
+                    "message": "剪贴板服务已关闭；没有生成清空确认。"}
         snapshot = self._snapshots.get(str(snapshot_token))
         if snapshot is None:
             return {"success": False, "code": "stale_preview",
@@ -464,6 +494,8 @@ class ClipboardReadBridge(QObject):
 
     @Slot(str, result=bool)
     def cancelClearClipboard(self, confirmation_token: str) -> bool:
+        if self._closed:
+            return False
         return self._clear_intents.pop(str(confirmation_token), None) is not None
 
     @Slot(str, result="QVariant")
@@ -471,6 +503,9 @@ class ClipboardReadBridge(QObject):
     def clearClipboard(
         self, token: str, confirmation_token: str = "",
     ) -> dict[str, object]:
+        if self._closed:
+            return {"success": False, "code": "service_closed",
+                    "message": "剪贴板服务已关闭；系统剪贴板未改变。"}
         intent = self._clear_intents.pop(str(confirmation_token), None)
         if not confirmation_token or intent is None:
             self._record_denied_request("clipboard.clear", "confirmation_required")
@@ -486,7 +521,7 @@ class ClipboardReadBridge(QObject):
 
     def _record_denied_request(self, action: str, category: str) -> None:
         """Audit a rejected direct invocation without touching the OS clipboard."""
-        if self._tasks is None:
+        if self._closed or self._tasks is None:
             return
         task_id = str(uuid.uuid4())
         store = self._tasks.store

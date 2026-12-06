@@ -127,6 +127,35 @@ class ScenarioInsightBridge(QObject):
             self._error = "统一任务历史读取失败或状态未知；没有显示为空记录。"
             return []
 
+    @Property("QVariantList", notify=changed)
+    def standalonePermissionAudits(self) -> list[dict]:
+        if not self.enabled:
+            return []
+        try:
+            return list(self._adapter.standalone_permission_audits)
+        except Exception:
+            return []
+
+    @Property(str, notify=changed)
+    def standalonePermissionAuditStatus(self) -> str:
+        if self._closed:
+            return "任务与权限记录服务已关闭；没有读取记录。"
+        if not self.enabled:
+            return "当前会话未连接权限记录；没有读取业务数据库。"
+        try:
+            return str(self._adapter.standalone_permission_audit_status)
+        except Exception:
+            return "独立权限记录状态未知；没有显示为空记录。"
+
+    @Property(bool, notify=changed)
+    def standalonePermissionAuditHasMore(self) -> bool:
+        if not self.enabled:
+            return False
+        try:
+            return bool(self._adapter.standalone_permission_audit_has_more)
+        except Exception:
+            return False
+
     @Property(str, notify=changed)
     def taskHistoryTypeFilter(self) -> str:
         return str(self._adapter.task_history_filter_type) if self.enabled else "全部类型"
@@ -259,6 +288,23 @@ class ScenarioInsightBridge(QObject):
         except Exception:
             ok = False
             self._error = "统一任务历史读取失败或状态未知；没有显示为空记录。"
+        self.changed.emit()
+        return ok
+
+    @Slot(result=bool)
+    def loadMoreStandalonePermissionAudits(self) -> bool:
+        if not self.enabled:
+            self._error = "独立权限记录仅在连接的本地只读会话中可用。"
+            self.changed.emit()
+            return False
+        try:
+            ok = bool(self._adapter.load_more_standalone_permission_audits())
+        except Exception:
+            ok = False
+        if not ok:
+            self._error = "更早的独立权限记录未完整读取；现有记录保持只读。"
+        else:
+            self._error = ""
         self.changed.emit()
         return ok
 
