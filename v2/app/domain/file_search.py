@@ -97,6 +97,7 @@ class _SelectedFile:
     identity: FileIdentity
     parent_identity: DirectoryIdentity
     directory_key: str | None = None
+    search_authorization_marker: tuple[int, str, int, str, int] | None = None
 
 
 class FileSearchAdapter:
@@ -111,6 +112,7 @@ class FileSearchAdapter:
         database_path: str | Path,
         worker_fn: Callable[..., Any] | None = None,
         directory_registry: Any | None = None,
+        read_only_rename_preview: bool = False,
     ) -> None:
         if tasks.store is not store:
             raise ValueError("FileSearchAdapter and TaskService must share LocalStore")
@@ -124,6 +126,10 @@ class FileSearchAdapter:
                 directory_registry.store is not store or directory_registry.tasks is not tasks):
             raise ValueError("persistent directory registry must share this TaskService and LocalStore")
         self.directory_registry = directory_registry
+        self.read_only_rename_preview = bool(read_only_rename_preview)
+        self._search_authorization_marker_cache: tuple[
+            int, int, tuple[int, str, int, str, int] | None,
+        ] | None = None
         self._owner_thread = threading.get_ident()
         self._worker_fn = worker_fn or execute_file_search_and_audit
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="v2-file-search")
@@ -192,6 +198,11 @@ class FileSearchAdapter:
         return selected.directory_id if selected is not None and selected.directory_id > 0 else None
 
     @property
+    def selected_directory_registry_key(self) -> str | None:
+        selected = self._selected_directory()
+        return selected.registry_key if selected is not None else None
+
+    @property
     def selected_directory_path(self) -> str | None:
         selected = self._selected_directory()
         return selected.canonical_path if selected is not None else None
@@ -199,7 +210,11 @@ class FileSearchAdapter:
     @property
     def selected_directory_rename_enabled(self) -> bool:
         selected = self._selected_directory()
-        return bool(selected and selected.to_dict()["rename_preview_enabled"])
+        if selected is None:
+            return False
+        if self.read_only_rename_preview and selected.registered:
+            return bool(selected.to_dict()["search_enabled"])
+        return bool(selected.to_dict()["rename_preview_enabled"])
 
     @property
     def persistent_mode(self) -> bool:
@@ -245,7 +260,7 @@ class FileSearchAdapter:
         """Return Python-owned identities for the current result generation only."""
         self._assert_owner_thread()
         selected = self._selected_directory()
-        if selected is None or not selected.to_dict()["rename_preview_enabled"]:
+        if selected is None or not self.selected_directory_rename_enabled:
             return ()
         records = []
         for row in self._results:
@@ -1447,6 +1462,11 @@ class FileSearchAdapter:
         if any(part in {".", ".."} for part in relative.parts):
             raise ValueError("unsafe relative path")
         relative_name = "/".join(self._safe_text(part, 100) for part in relative.parts)
+        selection_enabled = bool(
+            selected.to_dict()["rename_preview_enabled"]
+            or (self.read_only_rename_preview and selected.registered
+                and selected.to_dict()["search_enabled"])
+        )
         result = {
             "name": self._safe_text(hit.name, 120),
             "relative_path": relative_name,
@@ -1455,18 +1475,22 @@ class FileSearchAdapter:
             "organization_adopted": False,
             "size_bytes": max(0, int(hit.size)),
             "modified_at": hit.modified_at_utc.isoformat(timespec="seconds"),
-            "selectable": bool(selected.to_dict()["rename_preview_enabled"]),
+            "selectable": selection_enabled,
             "selected": False,
         }
         if selected.to_dict()["rename_preview_enabled"] or selected.registered:
             safe_source = validate_file_in_directory(root, candidate)
             key = secrets.token_urlsafe(18)
+            authorization_marker = (
+                self._search_authorization_marker(directory_id)
+                if self.read_only_rename_preview and selected.registered else None
+            )
             self._selected_files[key] = _SelectedFile(
                 key, generation, directory_id, safe_source,
                 file_identity(safe_source), directory_identity(safe_source.parent),
-                selected.registry_key,
+                selected.registry_key, authorization_marker,
             )
-            if selected.to_dict()["rename_preview_enabled"]:
+            if selection_enabled:
                 result["selection_key"] = key
             if selected.registered:
                 result["location_key"] = key
@@ -1474,6 +1498,49 @@ class FileSearchAdapter:
             elif selected.to_dict()["rename_preview_enabled"]:
                 result["organization_key"] = key
         return result
+
+    def _search_authorization_marker(
+        self, directory_id: int,
+        *, fresh: bool = False,
+    ) -> tuple[int, str, int, str, int] | None:
+        """Snapshot the exact search grant and its latest authorization audit identity."""
+        if not self.read_only_rename_preview:
+            return None
+        cache = self._search_authorization_marker_cache
+        generation = self._generation
+        if (not fresh and cache is not None
+                and cache[0] == generation and cache[1] == directory_id):
+            return cache[2]
+        marker = None
+        try:
+            directory = self.store.get_file_directory(directory_id)
+            grant = self.store.file_directory_grant(
+                directory_id, "file.search", "filesystem.search",
+            )
+            if directory is None or grant is None or not bool(directory["enabled"]) or not bool(grant["enabled"]):
+                marker = None
+            else:
+                audit = self.store.connection.execute(
+                    """SELECT COALESCE(MAX(id), 0) AS watermark FROM permission_audit
+                       WHERE (
+                           (skill_id = 'file.search' AND permission = 'filesystem.search'
+                            AND action IN ('file_directory_authorization', 'file_directory_grant_changed'))
+                           OR (skill_id = 'file.rename' AND permission = 'filesystem.directory'
+                               AND action = 'file_directory_state_changed')
+                       )
+                       AND json_valid(details_json) = 1
+                       AND CAST(json_extract(details_json, '$.directory_id') AS INTEGER) = ?""",
+                    (directory_id,),
+                ).fetchone()
+                marker = (
+                    int(grant["id"]), str(grant["updated_at_utc"]), int(audit["watermark"]),
+                    str(directory["updated_at_utc"]), int(directory["enabled"]),
+                )
+        except Exception:
+            # If the authorization history cannot be read, a later preview must fail closed.
+            marker = None
+        self._search_authorization_marker_cache = (generation, directory_id, marker)
+        return marker
 
     @staticmethod
     def _organization_category(extension: object) -> str:

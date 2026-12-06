@@ -789,21 +789,25 @@ def main() -> int:
             isolated_root=workspace_core.isolated_root,
             database_path=workspace_core.isolated_database_path,
             directory_registry=directory_registry,
+            read_only_rename_preview=product_mode,
         )
         workspace_core.set_file_search_adapter(file_search_adapter)
         workspace_core.register_resource_closer(file_search_adapter.close)
         if options.dev_file_lab or product_mode:
-            from domain.file_rename_preview import (
-                FileRenamePreviewAdapter, FileRenameRulePreferenceStore,
-            )
-            file_rename_adapter = FileRenamePreviewAdapter(
-                workspace_core.tasks, workspace_core.tasks.store, file_search_adapter,
-                isolated_root=workspace_core.isolated_root,
-                rule_preference_store=(
-                    FileRenameRulePreferenceStore(preferences.store.root_dir)
-                    if product_mode else None
-                ),
-            )
+            from domain.file_rename_preview import FileRenameRulePreferenceStore
+            if product_mode:
+                from domain.readonly_file_rename_preview import ReadOnlyAuthorizedRenamePreviewAdapter
+                file_rename_adapter = ReadOnlyAuthorizedRenamePreviewAdapter(
+                    workspace_core.tasks, file_search_adapter, directory_registry,
+                    protected_roots=(workspace_core.isolated_root, preferences.store.root_dir),
+                    rule_preference_store=FileRenameRulePreferenceStore(preferences.store.root_dir),
+                )
+            else:
+                from domain.file_rename_preview import FileRenamePreviewAdapter
+                file_rename_adapter = FileRenamePreviewAdapter(
+                    workspace_core.tasks, workspace_core.tasks.store, file_search_adapter,
+                    isolated_root=workspace_core.isolated_root,
+                )
             workspace_core.register_resource_closer(file_rename_adapter.close)
         file_task_history_adapter = FileTaskHistoryAdapter(
             workspace_core.tasks.store, file_search_adapter,

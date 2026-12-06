@@ -465,14 +465,14 @@ Item {
                 Layout.columnSpan: scroll.availableWidth >= 1000 ? 2 : 1
                 visible: fileSearch.renameCapabilityEnabled
                 Layout.bottomMargin: 24
-                title: "文件整理与重命名规则"
-                subtitle: fileSearch.persistentMode
-                    ? "整理建议按扩展名生成，只形成会话草稿。预览规则保存在本机设置；没有独立授权时不能生成预览，真实重命名仍保持锁定。"
+                title: fileRenamePreview.readOnlyMode ? "文件整理建议与名称预览" : "文件整理与重命名规则"
+                subtitle: fileRenamePreview.readOnlyMode
+                    ? "仅使用已授权搜索目录中的当前结果。只生成名称预览，不读取正文、不修改文件，也不会创建执行任务。"
                     : "只使用当前搜索页的合成文件结果。选择项目和修改规则不会创建任务。"
 
                 Label {
-                    text: fileSearch.persistentMode
-                        ? "建议由你逐项采纳；采纳不移动文件。重命名预览权限独立于搜索授权，并由 V1 逐次复核。"
+                    text: fileRenamePreview.readOnlyMode
+                        ? "预览只在本次会话保留。搜索结果、目录授权或文件状态变化后，旧预览会清除；需要重新搜索再生成。"
                         : "预览权限独立于搜索授权；每次生成前都会由 V1 复核目录和文件身份。"
                     color: Theme.Palette.textMuted
                     font.pixelSize: 10
@@ -541,20 +541,20 @@ Item {
                     spacing: 8
                     ZDButton {
                         objectName: "fileRenameGenerateButton"
-                        text: "生成重命名预览"
+                        text: fileRenamePreview.readOnlyMode ? "生成名称预览" : "生成重命名预览"
                         highlighted: true
                         enabled: fileRenamePreview.canGenerate
                         onClicked: fileRenamePreview.generatePreview()
                     }
                     ZDButton {
                         objectName: "fileRenameCancelButton"
-                        text: "取消并核验"
+                        text: fileRenamePreview.readOnlyMode ? "取消预览" : "取消并核验"
                         enabled: fileRenamePreview.canCancel
                         onClicked: fileRenamePreview.cancelPreview()
                     }
                     Label {
                         objectName: "fileRenameCancellationVerified"
-                        visible: fileRenamePreview.lifecycle === "cancelled"
+                        visible: !fileRenamePreview.readOnlyMode && fileRenamePreview.lifecycle === "cancelled"
                             && fileRenamePreview.cancellationVerified
                         text: fileRenamePreview.cancellationVerified ? "最近取消已核验" : ""
                         color: Theme.Palette.successText
@@ -566,8 +566,14 @@ Item {
                     objectName: "fileRenamePreviewSummary"
                     visible: fileRenamePreview.hasCurrentPlan
                         || fileRenamePreview.hasUnresolvedPlan
-                        || ["conflict", "failed", "permission_denied"].indexOf(fileRenamePreview.lifecycle) >= 0
-                    text: fileRenamePreview.hasCurrentPlan
+                        || ["conflict", "failed", "permission_denied", "invalid", "stale", "unavailable", "expired"]
+                            .indexOf(fileRenamePreview.lifecycle) >= 0
+                    text: fileRenamePreview.readOnlyMode
+                        ? (fileRenamePreview.hasCurrentPlan
+                            ? "名称预览：" + fileRenamePreview.items.length + " 项 · 需核查 "
+                                + fileRenamePreview.conflictCount + " 项"
+                            : "尚未生成名称预览。")
+                        : fileRenamePreview.hasCurrentPlan
                         ? "当前临时计划版本 " + fileRenamePreview.planVersion
                             + " · " + (fileRenamePreview.conflictCountKnown
                                 ? "冲突 " + fileRenamePreview.conflictCount + " 项"
@@ -577,8 +583,12 @@ Item {
                         : fileRenamePreview.hasUnresolvedPlan
                             ? "当前计划记录未核验 · 已阻止新预览"
                             : "本次未生成计划 · 冲突数量未核验"
-                    color: fileRenamePreview.hasUnresolvedPlan
-                        || ["conflict", "failed", "permission_denied"].indexOf(fileRenamePreview.lifecycle) >= 0
+                    color: (fileRenamePreview.readOnlyMode
+                        && fileRenamePreview.hasCurrentPlan
+                        && fileRenamePreview.conflictCount > 0)
+                        || fileRenamePreview.hasUnresolvedPlan
+                        || ["conflict", "failed", "permission_denied", "invalid", "stale", "unavailable", "expired"]
+                            .indexOf(fileRenamePreview.lifecycle) >= 0
                         ? Theme.Palette.warningText : Theme.Palette.dataSecondary
                     font.pixelSize: 10
                     wrapMode: Text.Wrap
@@ -587,7 +597,7 @@ Item {
 
                 Label {
                     objectName: "fileRenamePreviewHistory"
-                    visible: fileRenamePreview.historicalPlanVersion > 0
+                    visible: !fileRenamePreview.readOnlyMode && fileRenamePreview.historicalPlanVersion > 0
                     text: "历史计划版本 " + fileRenamePreview.historicalPlanVersion + " · 取消并核验"
                         + (fileRenamePreview.historicalConflictCountKnown
                             ? " · 冲突 " + fileRenamePreview.historicalConflictCount + " 项"
@@ -605,6 +615,10 @@ Item {
                     color: fileRenamePreview.lifecycle === "unknown"
                         || fileRenamePreview.lifecycle === "permission_denied"
                         || fileRenamePreview.lifecycle === "conflict"
+                        || fileRenamePreview.lifecycle === "stale"
+                        || fileRenamePreview.lifecycle === "unavailable"
+                        || fileRenamePreview.lifecycle === "expired"
+                        || fileRenamePreview.lifecycle === "invalid"
                         ? Theme.Palette.warningText : Theme.Palette.textMuted
                     font.pixelSize: 11
                     wrapMode: Text.Wrap
@@ -637,7 +651,8 @@ Item {
                             }
                             Label {
                                 text: modelData.precheck_status
-                                color: Theme.Palette.successText
+                                color: modelData.status_code === "ready"
+                                    ? Theme.Palette.successText : Theme.Palette.warningText
                                 font.pixelSize: 10
                             }
                         }

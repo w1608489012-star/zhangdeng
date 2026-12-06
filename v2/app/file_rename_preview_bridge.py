@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import Property, QObject, Signal, Slot
+from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 
 if TYPE_CHECKING:
     from domain.file_rename_preview import FileRenamePreviewAdapter
@@ -21,6 +21,9 @@ class FileRenamePreviewBridge(QObject):
         self.search_bridge = search_bridge
         self.shell = shell
         self._closed = False
+        self._expiry_timer = QTimer(self)
+        self._expiry_timer.setSingleShot(True)
+        self._expiry_timer.timeout.connect(self._expire_preview)
         if self.search_bridge is not None:
             self.search_bridge.changed.connect(self._on_search_changed)
         if self.shell is not None:
@@ -29,6 +32,10 @@ class FileRenamePreviewBridge(QObject):
     @Property(bool, notify=changed)
     def enabled(self) -> bool:
         return self.adapter is not None and not self._closed
+
+    @Property(bool, notify=changed)
+    def readOnlyMode(self) -> bool:
+        return bool(self.adapter and getattr(self.adapter, "read_only_mode", False))
 
     @Property(str, notify=changed)
     def lifecycle(self) -> str:
@@ -122,10 +129,16 @@ class FileRenamePreviewBridge(QObject):
     def generatePreview(self) -> None:
         if self.adapter is not None and not self._closed:
             self.adapter.generate_preview()
+            ttl = int(getattr(self.adapter, "preview_ttl_ms", 0) or 0)
+            if ttl > 0 and self.adapter.has_current_plan:
+                self._expiry_timer.start(ttl)
+            else:
+                self._expiry_timer.stop()
         self._emit_changed()
 
     @Slot()
     def cancelPreview(self) -> None:
+        self._expiry_timer.stop()
         if self.adapter is not None and not self._closed:
             self.adapter.cancel_preview()
         self._emit_changed()
@@ -141,12 +154,27 @@ class FileRenamePreviewBridge(QObject):
         if self._closed:
             return
         self._closed = True
+        self._expiry_timer.stop()
         if self.adapter is not None:
             self.adapter.close()
         self.changed.emit()
 
     @Slot()
     def _on_search_changed(self) -> None:
+        if self.adapter is not None and not self._closed:
+            handler = getattr(self.adapter, "on_search_changed", None)
+            if callable(handler):
+                handler()
+            if not self.adapter.has_current_plan:
+                self._expiry_timer.stop()
+        self.changed.emit()
+
+    @Slot()
+    def _expire_preview(self) -> None:
+        if self.adapter is not None and not self._closed:
+            expire = getattr(self.adapter, "expire_preview", None)
+            if callable(expire):
+                expire()
         self.changed.emit()
 
     def _before_navigation(self) -> bool:
